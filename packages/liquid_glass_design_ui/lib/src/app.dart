@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
@@ -33,6 +34,7 @@ import 'toast.dart';
 import 'tones.dart' show GlassAccent, pageInk;
 import 'traversal.dart';
 import 'type.dart';
+import 'window_active.dart';
 
 /// The least a tap or a click on a glass part reaches: 28 by 28 points for a finger, a small [GlassButton]'s height and Apple's least for
 /// iOS, and 24 by 24 for a pointer. [GlassHost] declares it for what stands on it; an app that wants larger targets gives its own.
@@ -73,6 +75,7 @@ class GlassHost extends StatefulWidget {
     required this.child,
     this.brightness,
     this.device,
+    this.windowActive,
     this.accent,
     this.style,
     this.tintAmount,
@@ -93,6 +96,12 @@ class GlassHost extends StatefulWidget {
 
   /// Whose design the parts have, a phone's or a Mac's. When null, that of the device the app presents: see [GlassDevice].
   final GlassDevice? device;
+
+  /// Whether the app's window is the one in use. In one that isn't, a Mac's controls go grey where they are in the accent, as Apple's do.
+  ///
+  /// When null, an app on macOS finds out by itself, and every other one, a web page too, is always in use. An app with several windows gives
+  /// each its own answer.
+  final bool? windowActive;
 
   /// The accent of the parts given no colour of their own, and of the keyboard's ring; [GlassAccent.blue] when null.
   final GlassAccent? accent;
@@ -134,12 +143,31 @@ class GlassHost extends StatefulWidget {
   State<GlassHost> createState() => _GlassHostState();
 }
 
-class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
+class _GlassHostState extends State<GlassHost>
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   // What is presented over the app greys the tint under it.
   late final _dim = TintDim(this);
 
+  // Whether the system says that another app is in use.
+  late bool _left = _leftIn(WidgetsBinding.instance.lifecycleState);
+
+  static bool _leftIn(AppLifecycleState? state) =>
+      state != null && state != AppLifecycleState.resumed;
+
+  // Windows and Linux tell it too, and a web page that loses the keyboard to a frame beside it: their controls keep the accent.
+  bool get _active =>
+      widget.windowActive ??
+      (kIsWeb || defaultTargetPlatform != TargetPlatform.macOS || !_left);
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final left = _leftIn(state);
+    if (left != _left) setState(() => _left = left);
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     MouseHeard.release();
     GlassPrograms.hosted(there: false);
     _dim.dispose();
@@ -149,6 +177,7 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     MouseHeard.hold();
     GlassPrograms.awaited = true;
     GlassPrograms.load(anyway: widget.glassWithoutWasm);
@@ -203,7 +232,7 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
               dark: dark,
               style: widget.textStyle,
               child: HostLook(
-                look: _look(widget),
+                look: _look(widget, active: _active),
                 child: widget.toasts
                     ? GlassToaster(brightness: asked, child: child)
                     : child,
@@ -227,26 +256,29 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
           systemNavigationBarColor: told ?? plain,
           systemNavigationBarIconBrightness: icons,
         ),
-        child: TintDimScope(
-          notifier: _dim,
-          child: RawTapTargetScope(
-            targets: widget.tapTargets,
-            // In a builder of its own, so that a change of the screen (a keyboard coming up) builds no more than this.
-            child: Builder(
-              builder: (context) {
-                final media = MediaQuery.of(context),
-                    slop = media.gestureSettings.touchSlop;
-                return MediaQuery(
-                  data: media.copyWith(
-                    platformBrightness: asked,
-                    // Flutter's own 18 stands where nobody told one.
-                    gestureSettings: slop == null || slop == kTouchSlop
-                        ? const DeviceGestureSettings(touchSlop: _slack)
-                        : null,
-                  ),
-                  child: page,
-                );
-              },
+        child: WindowActive(
+          active: _active,
+          child: TintDimScope(
+            notifier: _dim,
+            child: RawTapTargetScope(
+              targets: widget.tapTargets,
+              // In a builder of its own, so that a change of the screen (a keyboard coming up) builds no more than this.
+              child: Builder(
+                builder: (context) {
+                  final media = MediaQuery.of(context),
+                      slop = media.gestureSettings.touchSlop;
+                  return MediaQuery(
+                    data: media.copyWith(
+                      platformBrightness: asked,
+                      // Flutter's own 18 stands where nobody told one.
+                      gestureSettings: slop == null || slop == kTouchSlop
+                          ? const DeviceGestureSettings(touchSlop: _slack)
+                          : null,
+                    ),
+                    child: page,
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -255,23 +287,29 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
   }
 
   // What [host] gives the parts on it, without its ground, round something that opens from there elsewhere in the app.
-  static Widget Function(Widget child) _look(GlassHost host) =>
+  static Widget Function(Widget child) _look(
+    GlassHost host, {
+    required bool active,
+  }) =>
       (child) => Builder(
-        builder: (context) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(platformBrightness: host.brightness),
-          child: withAccent(
-            host.accent,
-            GlassSettings(
-              style: host.style,
-              tintAmount: host.tintAmount,
-              child: Builder(
-                builder: (context) => _HostWords(
-                  dark:
-                      MediaQuery.platformBrightnessOf(context) ==
-                      Brightness.dark,
-                  style: host.textStyle,
-                  child: child,
+        builder: (context) => WindowActive(
+          active: active,
+          child: MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(platformBrightness: host.brightness),
+            child: withAccent(
+              host.accent,
+              GlassSettings(
+                style: host.style,
+                tintAmount: host.tintAmount,
+                child: Builder(
+                  builder: (context) => _HostWords(
+                    dark:
+                        MediaQuery.platformBrightnessOf(context) ==
+                        Brightness.dark,
+                    style: host.textStyle,
+                    child: child,
+                  ),
                 ),
               ),
             ),
@@ -372,6 +410,7 @@ class GlassApp extends StatefulWidget {
     this.onGenerateTitle,
     this.brightness,
     this.device,
+    this.windowActive,
     this.accent,
     this.style,
     this.tintAmount,
@@ -410,6 +449,7 @@ class GlassApp extends StatefulWidget {
     this.onGenerateTitle,
     this.brightness,
     this.device,
+    this.windowActive,
     this.accent,
     this.style,
     this.tintAmount,
@@ -496,6 +536,9 @@ class GlassApp extends StatefulWidget {
   /// See [GlassHost.device].
   final GlassDevice? device;
 
+  /// See [GlassHost.windowActive].
+  final bool? windowActive;
+
   /// See [GlassHost.accent].
   final GlassAccent? accent;
 
@@ -565,6 +608,7 @@ class _GlassAppState extends State<GlassApp> {
     return GlassHost(
       brightness: widget.brightness,
       device: widget.device,
+      windowActive: widget.windowActive,
       accent: widget.accent,
       style: widget.style,
       tintAmount: widget.tintAmount,
@@ -704,12 +748,15 @@ class GlassScrollBehavior extends ScrollBehavior {
     ScrollableDetails details,
   ) {
     final platform = getPlatform(context);
-    final desktop = switch (platform) {
-      TargetPlatform.linux ||
-      TargetPlatform.macOS ||
-      TargetPlatform.windows => true,
-      _ => false,
-    };
+    // A Mac's design has a Mac's bar, also in an app that presents itself as iOS's.
+    final desktop =
+        macSizesAt(context) ||
+        switch (platform) {
+          TargetPlatform.linux ||
+          TargetPlatform.macOS ||
+          TargetPlatform.windows => true,
+          _ => false,
+        };
     if (axisDirectionToAxis(details.direction) != Axis.vertical &&
         !(desktop && SidewaysBar._over(context))) {
       return child;
@@ -718,7 +765,7 @@ class GlassScrollBehavior extends ScrollBehavior {
     // An iPhone's indicator while a list moves, under a finger or a wheel (iOS 27.2): 3 points wide, 3 from the side and 3 inside the room
     // the bars leave (MediaQuery's padding), black at 35 % on a light page and white at 49 % on a dark one; it stays a second after the list
     // stops and fades in about a sixth of one. A finger can't take it.
-    if (platform == TargetPlatform.iOS) {
+    if (platform == TargetPlatform.iOS && !desktop) {
       return RawScrollbar(
         controller: details.controller,
         thickness: 3,

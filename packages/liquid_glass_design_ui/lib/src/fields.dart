@@ -44,6 +44,7 @@ import 'step_pane.dart';
 import 'style.dart' show pageStyle;
 import 'tone.dart';
 import 'tones.dart';
+import 'window_active.dart';
 
 // Sizes and colours are measured on Apple's own fields and steppers, iOS 27.2.
 
@@ -2950,6 +2951,7 @@ Color markedWash(BuildContext context, Color accent, double dark) {
   if (!macSizesAt(context)) {
     return accent.withValues(alpha: .2 + .15 * dark);
   }
+  if (calmAt(context)) return calmChosen.at(dark, 0);
   final wash = accent.withValues(alpha: .3);
   return Color.lerp(
     wash,
@@ -3344,35 +3346,6 @@ Color _chosen(BuildContext context, double dark, double strong) =>
     ? accentUnderWhite(context, dark, strong)
     : controlTone(context, dark, strong);
 
-// Whether the window is not the key one: a Mac greys its chosen boxes then. Only a Mac's own app; a web page or a phone keeps its colours.
-mixin _KeyWindow<T extends StatefulWidget> on State<T>, WidgetsBindingObserver {
-  bool _away = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _away =
-        WidgetsBinding.instance.lifecycleState == AppLifecycleState.inactive;
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    final away = state == AppLifecycleState.inactive;
-    if (away != _away) setState(() => _away = away);
-  }
-
-  bool get away => GlassCheckbox.debugKeyWindow == null
-      ? _away && !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS
-      : !GlassCheckbox.debugKeyWindow!;
-}
-
 /// A checkbox with its words beside it, as a Mac draws SwiftUI's `Toggle` in the checkbox style: a small rounded box, grey when clear,
 /// in the accent colour with a white check when checked, or with a white bar when mixed. On a phone and an iPad, where Apple has none, it is
 /// larger and its words are as large as those round it; [GlassDevice] chooses.
@@ -3426,18 +3399,11 @@ class GlassCheckbox extends StatefulWidget {
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// Draws every checkbox and radio button as in a key window (true) or not (false), whatever the platform says; null: the platform's.
-  /// For tests and for pictures of the inactive state.
-  @visibleForTesting
-  @internal
-  static bool? debugKeyWindow;
-
   @override
   State<GlassCheckbox> createState() => _GlassCheckboxState();
 }
 
-class _GlassCheckboxState extends State<GlassCheckbox>
-    with WidgetsBindingObserver, _KeyWindow {
+class _GlassCheckboxState extends State<GlassCheckbox> {
   bool _focused = false;
 
   @override
@@ -3487,11 +3453,11 @@ class _GlassCheckboxState extends State<GlassCheckbox>
                       context,
                       value != false,
                       onChanged == null,
-                      away,
+                      calmAt(context),
                       dark,
                       strong,
                     ),
-                    ink: _ink(onChanged == null, away, dark, strong),
+                    ink: _ink(onChanged == null, calmAt(context), dark, strong),
                     held: states.contains(WidgetState.pressed)
                         ? _held.at(dark, strong)
                         : null,
@@ -3576,8 +3542,7 @@ class GlassRadio<T> extends StatefulWidget {
   State<GlassRadio<T>> createState() => _GlassRadioState<T>();
 }
 
-class _GlassRadioState<T> extends State<GlassRadio<T>>
-    with WidgetsBindingObserver, _KeyWindow {
+class _GlassRadioState<T> extends State<GlassRadio<T>> {
   FocusNode? _own;
 
   FocusNode get _node =>
@@ -3641,11 +3606,11 @@ class _GlassRadioState<T> extends State<GlassRadio<T>>
                             context,
                             chosen,
                             !enabled,
-                            away,
+                            calmAt(context),
                             dark,
                             strong,
                           ),
-                          ink: _ink(!enabled, away, dark, strong),
+                          ink: _ink(!enabled, calmAt(context), dark, strong),
                           held: radio.downPosition != null && enabled
                               ? _held.at(dark, strong)
                               : null,

@@ -13,6 +13,7 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/desk_menu.dart' show ShortcutKeySign;
 import 'package:liquid_glass_design_ui/src/faint.dart' show Strength;
 import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
+import 'package:liquid_glass_design_ui/src/window_active.dart';
 import 'package:ui_core/ui_core.dart'
     show RawPalette, RawPlatformScope, RawTapTargetScope;
 
@@ -1229,7 +1230,6 @@ void main() {
   });
 
   group('checkbox and radio', () {
-    tearDown(() => GlassCheckbox.debugKeyWindow = null);
     final box = find.byWidgetPredicate(
       (w) =>
           w is CustomPaint && w.painter.runtimeType.toString() == '_BoxPainter',
@@ -1447,15 +1447,16 @@ void main() {
     testWidgets(
       "in a window that is not the key one a checked box greys (14 %) and its check goes dark, as a Mac's does",
       (t) async {
-        GlassCheckbox.debugKeyWindow = false;
-        await t.pumpWidget(page(check(true, (_) {})));
+        Widget behind(Widget child) =>
+            page(WindowActive(active: false, child: mac(child)));
+        await t.pumpWidget(behind(check(true, (_) {})));
         expect(
           box,
           paints
             ..rrect(color: const Color(0x24000000))
             ..path(color: const Color(0xDE000000)),
         );
-        await t.pumpWidget(page(check(false, (_) {})));
+        await t.pumpWidget(behind(check(false, (_) {})));
         expect(
           box,
           paints..rrect(color: const Color(0x1A000000)),

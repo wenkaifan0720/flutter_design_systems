@@ -1,5 +1,13 @@
 ## 1.8.0
 
+- **With a Mac's design an app goes calm while another window is in use**, as a Mac's own do. Buttons in the accent or another colour are as plain ones.
+  A switch, a slider, a progress bar, a chip, what is on in a toggle group, marked words and a chosen row or place turn grey. A bar's title and signs go to
+  half strength. Links, words and icons in the accent, and the colours an app gives a switch or a slider, stay. It is so by itself on macOS; Windows,
+  Linux and the web don't change.
+- **New: `windowActive` on `GlassApp` and `GlassHost`** tells it yourself: for each window of an app with several, or for a web page that should do it too.
+- With a Mac's design a chosen row of a list without the keyboard is in a Mac's grey, a little stronger than before.
+- **With a Mac's design a mouse drags the scroll indicator**, and a click beside it goes on by a page, also in an app that presents itself as iOS's with
+  `RawPlatformScope`. It had an iPhone's indicator there, which nothing takes hold of.
 - **A knob of marked words goes under a bar with its line**, in a field and in a `GlassSelectionArea`, as on an iPhone. It lay on the bar as the page
   scrolled.
 - **On a folding phone held like a book a `GlassSheet` stands in one half of the screen**, the one where reading starts, as Apple's does, also one that

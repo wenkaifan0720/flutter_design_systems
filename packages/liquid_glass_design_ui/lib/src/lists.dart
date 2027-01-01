@@ -49,6 +49,7 @@ import 'tone.dart';
 import 'tones.dart';
 import 'tree.dart' show GlassTree;
 import 'under_keyboard.dart';
+import 'window_active.dart' show calmAt, calmChosen;
 
 // Apple's inset grouped list, as iOS 26 draws it (every number is measured on Apple's).
 
@@ -4201,8 +4202,13 @@ class _Row extends StatelessWidget {
                 ? null
                 : lit
                 ? accentRow(context, dark, strong)
-                // On a card as grey as a row held down.
-                : (place.onCard ? _held : columnIdle).at(dark, strong);
+                // On a card as grey as a row held down; a Mac has one grey for all.
+                : (desk
+                          ? calmChosen
+                          : place.onCard
+                          ? _held
+                          : columnIdle)
+                      .at(dark, strong);
         final ink = onLit ?? pageInk(context).at(dark, strong);
         final words = switch (role) {
           _ when lit => ink,
@@ -5347,7 +5353,10 @@ class GlassTable extends StatelessWidget {
               sizes = Sizes.of(context),
               s = MediaQuery.textScalerOf(context).scale(sizes.body);
           final tint = accentTone(context, dark, strong),
-              chosen = accentRow(context, dark, strong);
+              calm = calmAt(context),
+              chosen = calm
+                  ? calmChosen.at(dark, strong)
+                  : accentRow(context, dark, strong);
           // Where one row opens, the words of all stand clear of its arrow.
           final opens = rows.any((row) => row.onExpansionChanged != null);
           // Columns of their own width, which people can change; else all are as wide.
@@ -6270,7 +6279,7 @@ class _TableRowState extends State<_TableRow>
     final alone = widget.press == null;
     // An iPhone's arrow turns once the rows are still, a Mac's at once.
     final turned = desk || !_out.isAnimating ? row.expanded : !row.expanded;
-    final second = widget.chosen && !compact
+    final second = widget.chosen && !compact && !calmAt(context)
         ? _white
         : _half.at(widget.dark, widget.strong);
     final words = RawWidgetsLocalizations.of(context);
@@ -6445,7 +6454,7 @@ class _TableRowState extends State<_TableRow>
     Widget cell(int i, Widget child) => DefaultTextStyle.merge(
       // On the capsule the other columns are in the dark's second grey, as in Files; with more contrast all white, to read well.
       style: style.copyWith(
-        color: chosen && !w.compact
+        color: chosen && !w.compact && !calmAt(context)
             ? (i == w.lead || desk
                   ? _white
                   : Color.lerp(_onCapsule, _white, w.strong))
