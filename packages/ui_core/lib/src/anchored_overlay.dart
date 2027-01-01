@@ -95,9 +95,9 @@ enum RawPopoverFit {
   /// side when only that one has space for it, and covers its anchor when
   /// neither has.
   ///
-  /// Over an on-screen keyboard it doesn't cover its anchor. One that grows as
-  /// it opens is measured at its full size, unless the part of it that grows
-  /// stands inside a `Column`.
+  /// Over an on-screen keyboard it doesn't cover an anchor above or below it.
+  /// One that grows as it opens is measured at its full size, unless the part of
+  /// it that grows stands inside a `Column`.
   whole,
 }
 
@@ -949,12 +949,12 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   // in the larger room round its anchor: what its side must hold.
   double? _extent;
   // Whether the next frame lays the surface out anew, on its other side or with
-  // more height.
+  // more room.
   bool _isPlacedAnew = false;
 
   // Told the surface's extent as it is laid out. On the wrong side for it,
   // the surface waits unpainted for the next frame, built with it; with too
-  // little height it is built again too.
+  // little room it is built again too.
   void _onExtent(double extent, bool isWrong) {
     _extent = extent;
     _isPlacedAnew = isWrong;
@@ -1919,7 +1919,9 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       extent: _extent,
     );
     // A field that is typed in stays in view over the on-screen keyboard.
-    final mayCover = delegate == null && (view?.viewInsets.bottom ?? 0) == 0;
+    final mayCover =
+        delegate == null &&
+        (!side.isVertical || (view?.viewInsets.bottom ?? 0) == 0);
     final covers =
         mayCover &&
         rawCoversAnchor(

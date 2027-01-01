@@ -152,15 +152,15 @@ bool rawCoversAnchor(
   final RawPopoverPlacement(:side, :gap) = placement;
   if (extent == null ||
       !placement.flip ||
-      placement.fit != RawPopoverFit.whole ||
-      !side.isVertical) {
+      placement.fit != RawPopoverFit.whole) {
     return false;
   }
   final room = math.max(
     rawOverlayRoom(anchor, bounds, side, gap, textDirection),
     rawOverlayRoom(anchor, bounds, side.opposite, gap, textDirection),
   );
-  return extent >= room - 0.5 && bounds.height > room;
+  final most = side.isVertical ? bounds.height : bounds.width;
+  return extent >= room - 0.5 && most > room;
 }
 
 /// The largest size of a surface on [side] of [anchor].
@@ -292,7 +292,7 @@ class RawOverlayLayout extends SingleChildLayoutDelegate {
   /// Whether the surface can cover its anchor.
   final bool mayCover;
 
-  /// Whether the surface has the full height, because it covers its anchor.
+  /// Whether the surface has all of [bounds], because it covers its anchor.
   final bool covers;
 
   /// The side the surface is on.
@@ -495,13 +495,12 @@ class _RenderOverlayPlace extends RenderShiftedBox {
         layout.textDirection,
       );
       // Measured in the larger room, past the parts kept clear; in all of the
-      // bounds where it may have their height, so that one that keeps to whole
-      // lines or rows of its room says what it needs too.
+      // bounds where it may have them, so that one that keeps to whole lines or
+      // rows of its room says what it needs too.
       final inBounds =
           layout.mayCover &&
           !layout.covers &&
-          placement.fit == RawPopoverFit.whole &&
-          layout.side.isVertical;
+          placement.fit == RawPopoverFit.whole;
       if (inBounds || roomier != layout.side || outer != layout.bounds) {
         final measure = RawOverlayLayout(
           anchor: layout.anchor,
@@ -549,7 +548,7 @@ class _RenderOverlayPlace extends RenderShiftedBox {
         extent: extent,
       );
       _wrongSide = side != layout.side || bounds != layout.bounds;
-      // With too little height it is on its side: painted, and built again.
+      // With too little room it is on its side: painted, and built again.
       final covers =
           layout.mayCover &&
           !layout.covers &&
