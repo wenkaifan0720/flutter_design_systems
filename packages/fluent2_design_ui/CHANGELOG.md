@@ -11,6 +11,32 @@
   is, and an end before the start is on the next day.
 - `Fluent2Contents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a phone a button above the
   page opens the list.
+- `Fluent2FilterEditor` lets people put conditions together, such as "Due date: before Friday" or "Hours: more than 2",
+  to see only the rows they ask for. Each condition is a tag that opens in a popover, or in a sheet on a phone.
+  `Fluent2FilterEditor.panel` shows them open below each other, with groups of which all or any count. Your app gets a
+  `RawFilterGroup`, tests its rows with it or reads it for a query. It needs ui_core 3.29.0.
+
+### Changed
+
+- The name of the month over a calendar is now a button: it leads to the months of the year, and from there to other
+  years.
+- With `Fluent2Device.windows` the calendar looks as it does in Windows 11: today is filled, the selected day has a
+  ring, and a day that can't be selected has a line through it.
+- With `Fluent2Device.windows` a submenu opens once the mouse has rested on its entry for 400 milliseconds, as in
+  Windows, and not at once.
+
+### Fixed
+
+- In the list of a `Fluent2Select`, the second text of an option is no longer cut while there is room, and the scroll
+  bar no longer touches it.
+- On a phone the label of a `Fluent2FormField` stands as close to a `Fluent2TimePicker` as to other fields.
+- On a Mac, VoiceOver reads the value of `Fluent2Spinner`, `Fluent2StepProgress` and `Fluent2PageDots` after the name, such as
+  "Payment, done". It read the name alone.
+
+## 5.15.0
+
+### Added
+
 - An entry of a `Fluent2Menu` can have `children`, a menu that opens beside it. `isRadio` marks it as one of several.
 - `Fluent2MenuBar` is the row of an app's menus, such as File, Edit and View. The mouse opens a menu as it goes down and
   moves on to the next one, the arrow keys go through them all, and on Windows Alt and a letter opens one. The letters
@@ -37,19 +63,9 @@
 - `Fluent2SplitButton.selected` is for a split button that turns something on and off, such as a list with the kinds of
   list in its menu. It needs ui_core 3.28.0.
 - `Fluent2Slider` has an `axis`: with `Axis.vertical` it stands upright, with its largest value at the top.
-- `Fluent2FilterEditor` lets people put conditions together, such as "Due date: before Friday" or "Hours: more than 2",
-  to see only the rows they ask for. Each condition is a tag that opens in a popover, or in a sheet on a phone.
-  `Fluent2FilterEditor.panel` shows them open below each other, with groups of which all or any count. Your app gets a
-  `RawFilterGroup`, tests its rows with it or reads it for a query. It needs ui_core 3.29.0.
 
 ### Changed
 
-- The name of the month over a calendar is now a button: it leads to the months of the year, and from there to other
-  years.
-- With `Fluent2Device.windows` the calendar looks as it does in Windows 11: today is filled, the selected day has a
-  ring, and a day that can't be selected has a line through it.
-- With `Fluent2Device.windows` a submenu opens once the mouse has rested on its entry for 400 milliseconds, as in
-  Windows, and not at once.
 - On Windows a menu has the sizes of Windows 11: it is 96 to 456 wide, its words stand in columns after the mark and the
   icon, and a submenu covers the edge of its menu. An entry that is on has only its mark, a dot for one of several. It
   was filled, with a blue bar at its start.
@@ -67,11 +83,6 @@
 
 ### Fixed
 
-- In the list of a `Fluent2Select`, the second text of an option is no longer cut while there is room, and the scroll
-  bar no longer touches it.
-- On a phone the label of a `Fluent2FormField` stands as close to a `Fluent2TimePicker` as to other fields.
-- On a Mac, VoiceOver reads the value of `Fluent2Spinner`, `Fluent2StepProgress` and `Fluent2PageDots` after the name, such as
-  "Payment, done". It read the name alone.
 - The page of `Fluent2Pagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A `Fluent2Tooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
