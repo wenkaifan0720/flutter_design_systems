@@ -48,6 +48,12 @@ void main() => testErrorHeard(
       labelText: 'City',
       errorText: error,
     ),
+    'a time range picker': (error) => AntTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a text field': (error) =>
         AntInput(labelText: 'City', errorText: error, onChanged: (_) {}),
     'a number field': (error) => AntInputNumber(
