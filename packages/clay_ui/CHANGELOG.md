@@ -5,6 +5,7 @@
 - A row that is lifted out of a `ClayReorderableList` leaves the line above it in the list. It took the line along.
 - The page of `ClayPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
+- A screen reader reads the number of a page in `ClayPagination` once. It read it twice.
 
 ## 5.13.0
 

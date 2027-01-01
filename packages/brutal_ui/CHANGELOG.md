@@ -4,6 +4,7 @@
 
 - The page of `BrutalPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
+- A screen reader reads the number of a page in `BrutalPagination` once. It read it twice.
 
 ## 5.12.0
 

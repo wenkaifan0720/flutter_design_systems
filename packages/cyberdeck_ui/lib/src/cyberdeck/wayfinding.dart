@@ -289,16 +289,18 @@ class CyberdeckPagination extends StatelessWidget {
                         width: size.width,
                         height: size.height,
                         child: Center(
-                          child: Text(
-                            words
-                                .formatDecimal(p)
-                                .padLeft(2, words.formatDecimal(0)),
-                            style: cyberdeckTextOf(
-                              theme.textTheme.mono.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: fg,
+                          child: ExcludeSemantics(
+                            child: Text(
+                              words
+                                  .formatDecimal(p)
+                                  .padLeft(2, words.formatDecimal(0)),
+                              style: cyberdeckTextOf(
+                                theme.textTheme.mono.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: fg,
+                                ),
+                                layered.textStyle,
                               ),
-                              layered.textStyle,
                             ),
                           ),
                         ),

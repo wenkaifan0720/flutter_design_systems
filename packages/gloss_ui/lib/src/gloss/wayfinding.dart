@@ -471,7 +471,7 @@ class GlossPagination extends StatelessWidget {
                       semanticLabel: words.positionLabel(p + 1, pageCount),
                       onPressed: p == page ? () {} : () => onPageChanged!(p),
                       current: p == page,
-                      child: figure(p),
+                      child: ExcludeSemantics(child: figure(p)),
                     ),
                 cell(
                   ends: true,

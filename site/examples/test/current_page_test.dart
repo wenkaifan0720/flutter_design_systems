@@ -379,6 +379,9 @@ void main() {
         printOnFailure('$look: ${_pages(tester).keys}');
         // Some say "Page 1 of 12" between two arrows.
         if (_pages(tester).length > 1) {
+          for (final data in _pages(tester).values) {
+            expect(data.label, isNot(contains('\n')), reason: 'said once');
+          }
           expect(_current(tester), [first]);
           for (var i = 0; i < 12 && _focused(tester) != next; i++) {
             await tester.sendKeyEvent(LogicalKeyboardKey.tab);

@@ -428,7 +428,7 @@ class BrutalPagination extends StatelessWidget {
                   chosen: p == page,
                   layers: layers,
                   semanticLabel: words.positionLabel(p, pageCount),
-                  child: Text(words.formatDecimal(p)),
+                  child: ExcludeSemantics(child: Text(words.formatDecimal(p))),
                 ),
               ],
             _StripCell(
