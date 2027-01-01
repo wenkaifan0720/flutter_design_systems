@@ -484,6 +484,17 @@ final Map<String, _Framed> _framed = {
     ),
     _hairInside,
   ),
+  'MinimalTimeRangePicker': _f(
+    () => SizedBox(
+      width: 320,
+      child: MinimalTimeRangePicker(
+        labelText: 'Working hours',
+        value: null,
+        onChanged: (_) {},
+      ),
+    ),
+    _small,
+  ),
   'MinimalDateRangePicker': _f(
     () => SizedBox(
       width: 320,
@@ -1065,6 +1076,7 @@ void main() {
         'MinimalColorPicker',
         'MinimalCalendar',
         'MinimalDateRangePicker',
+        'MinimalTimeRangePicker',
         'MinimalMenuBar',
       ])
         name: _framed[name]!.build(),

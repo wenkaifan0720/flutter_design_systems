@@ -18,11 +18,13 @@ A date picker takes one day, chosen from a calendar or typed.
 - `DateTime? value`: The date and time; null shows `hintText`.
 - `String? hintText`: Shown while `value` is null; `MinimalLocalizations.choose` when null.
 - `ValueChanged<DateTime>? onChanged`: Called with the new date and time; null disables it.
-- `MinimalDatePickerMode mode = MinimalDatePickerMode.dateAndTime`: Whether it is for a date, a time or both.
+- `MinimalDatePickerMode mode = MinimalDatePickerMode.dateAndTime`: Whether it is for a date, a time or both, or for a month, a quarter, a year or a week.
 - `MinimalDatePickerPresentation presentation = MinimalDatePickerPresentation.compact`: How it stands in the page.
 - `DateTime? firstDate`: The earliest date and time; an earlier choice becomes this one.
 - `DateTime? lastDate`: The latest date and time; a later choice becomes this one.
 - `bool Function(DateTime)? selectable`: Which days between `firstDate` and `lastDate` can be chosen; null for all.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses the language's.
+- `bool? showWeekNumbers`: Whether the number of each week stands beside it.
 - `bool use24HourFormat = true`: Whether it shows 24 hours instead of AM and PM.
 - `bool confirmSelection = false`: Whether the choice has to be confirmed with Done.
 - `DateTime? currentDate`: The day marked as today; null marks none.
@@ -34,7 +36,7 @@ A date picker takes one day, chosen from a calendar or typed.
 
 ## Its pieces
 
-`MinimalDatePickerMode`: `date`, `time`, `dateAndTime`
+`MinimalDatePickerMode`: `date`, `time`, `dateAndTime`, `month`, `quarter`, `year`, `week`
 
 `MinimalDatePickerPresentation`: `compact`, `field`, `inline`, `wheel`
 

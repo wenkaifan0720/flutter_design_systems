@@ -199,9 +199,9 @@ class RawNamedDateRange {
   String _labelIn(BuildContext context) {
     if (label.isNotEmpty || _name.isEmpty) return label;
     final names = PeriodNames.of(context);
-    final name = _count > 0 ? names.counted(_name, _count) : names.text(_name);
-    final first = name.characters.first;
-    return first.toUpperCase() + name.substring(first.length);
+    return names.titleOf(
+      _count > 0 ? names.counted(_name, _count) : names.text(_name),
+    );
   }
 
   /// Returns the days, from today and the first day of the week
@@ -826,6 +826,10 @@ enum RawCalendarUnit {
 class RawCalendarController extends ChangeNotifier {
   /// A calendar from [firstDate] to [lastDate]. It opens on `initialMonth`, or
   /// else on the month of the selection or of [currentDate].
+  ///
+  /// With [RawCalendarMode.range] and several months, where nothing is selected, the
+  /// month of [currentDate] is the last one when more days can be selected before
+  /// it than after it, as for a report. Otherwise it is the first one.
   RawCalendarController({
     required DateTime firstDate,
     required DateTime lastDate,
@@ -852,6 +856,11 @@ class RawCalendarController extends ChangeNotifier {
         this.currentDate;
     _focused = _clamp(dateOnly(start));
     _month = unit._pageOf(_focused);
+    if (mode == RawCalendarMode.range &&
+        initialMonth == null &&
+        _range == null) {
+      _opening = _month;
+    }
   }
 
   /// The first day that can be selected. A month can be selected when one of its
@@ -875,6 +884,8 @@ class RawCalendarController extends ChangeNotifier {
   final DateTime currentDate;
 
   late DateTime _month;
+  // The month it opened on by itself for a range, until the user turns to another.
+  DateTime? _opening;
   late DateTime _focused;
   DateTime? _selected;
   RawDateRange? _range;
@@ -950,12 +961,23 @@ class RawCalendarController extends ChangeNotifier {
       _addMonths(date, count * unit._pageMonths);
 
   // Opens [months] at once on ones with days to choose: none stands after the
-  // last day's month while an earlier one could be shown.
+  // last day's month while an earlier one could be shown. For a range, today's
+  // month is the last of them where there is more to choose before today.
   void _open(int months) {
-    final latest = _pagesOn(unit._pageOf(lastDate), 1 - months);
-    if (!_month.isAfter(latest)) return;
+    final opens = _month == _opening && _range == null;
+    if (opens) {
+      final looksBack =
+          lastDate.difference(currentDate) < currentDate.difference(firstDate);
+      _month = _pagesOn(
+        unit._pageOf(_clamp(currentDate)),
+        looksBack ? 1 - months : 0,
+      );
+    }
     final earliest = unit._pageOf(firstDate);
-    _month = latest.isBefore(earliest) ? earliest : latest;
+    final latest = _pagesOn(unit._pageOf(lastDate), 1 - months);
+    if (_month.isAfter(latest)) _month = latest;
+    if (_month.isBefore(earliest)) _month = earliest;
+    if (opens) _opening = _month;
   }
 
   /// Moves on by [delta] months, or back when it is negative. Does nothing past
@@ -1126,6 +1148,7 @@ class RawCalendarController extends ChangeNotifier {
     final isEnd = r != null && _sameDay(last, r.end);
     return RawCalendarDayDetails(
       date: d,
+      unit: unit,
       inMonth:
           !unit._showsDays ||
           d.month == inMonth.month && d.year == inMonth.year,
@@ -1188,11 +1211,17 @@ class RawCalendarDayDetails {
     required this.isPreviewEnd,
     required this.enabled,
     required this.focused,
+    this.unit = RawCalendarUnit.day,
     this._label,
   });
 
   /// The date. Of a month, a quarter or a year, its first day.
   final DateTime date;
+
+  /// What it is. Of a [RawCalendarUnit.week] it is one of the days. Also where the
+  /// user selects days they go through months and years
+  /// ([RawCalendarHeaderDetails.zoomOut]).
+  final RawCalendarUnit unit;
 
   /// Whether it belongs to the month shown, and not to the one before or after.
   final bool inMonth;
@@ -1257,6 +1286,10 @@ class RawCalendarHeaderDetails {
     required this.label,
     required this.previous,
     required this.next,
+    this.unit = RawCalendarUnit.day,
+    this.index = 0,
+    this.turnBack,
+    this.turnForward,
     this.previousLabel = '',
     this.nextLabel = '',
     this.zoomOut,
@@ -1276,6 +1309,19 @@ class RawCalendarHeaderDetails {
   /// Shows the month after. Null when there is none, and for all but the last
   /// of several months.
   final VoidCallback? next;
+
+  /// What is under it: days, weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
+  /// Its place among the months shown at once, from 0.
+  final int index;
+
+  /// As [previous], but for each of several months: for a header with both
+  /// buttons.
+  final VoidCallback? turnBack;
+
+  /// As [next], but for each of several months.
+  final VoidCallback? turnForward;
 
   /// The name of the button for [previous], such as "Previous month", or "Previous
   /// year" over months.
@@ -1792,10 +1838,9 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
         return _dayLabel(day);
       case RawCalendarUnit.week:
         final start = unit._startOf(day, _firstWeekday);
-        final name = widget.dayLabel ?? words.formatMediumDate;
         final days = words.chartRangeLabel(
-          name(start),
-          name(_addDays(start, 6)),
+          words.formatMediumDate(start),
+          words.formatMediumDate(_addDays(start, 6)),
         );
         return _numbersWeeks ? '${_weekLabel(start)}, $days' : days;
       case RawCalendarUnit.month:
@@ -1823,6 +1868,8 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
     final names = RawPeriodWords.of(context);
     final showsYear =
         c.unit == RawCalendarUnit.month || c.unit == RawCalendarUnit.quarter;
+    final back = c.canGoBack ? () => c.turn(-1) : null;
+    final forward = c.canGoForward(widget.months) ? () => c.turn(1) : null;
     return RawCalendarHeaderDetails(
       month: page,
       label: c.unit._showsDays
@@ -1834,10 +1881,12 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
               words.formatYear(page),
               words.formatYear(DateTime(page.year + 11)),
             ),
-      previous: index == 0 && c.canGoBack ? () => c.turn(-1) : null,
-      next: index == widget.months - 1 && c.canGoForward(widget.months)
-          ? () => c.turn(1)
-          : null,
+      previous: index == 0 ? back : null,
+      next: index == widget.months - 1 ? forward : null,
+      unit: c.unit,
+      index: index,
+      turnBack: back,
+      turnForward: forward,
       previousLabel: c.unit._showsDays
           ? words.previousMonthTooltip
           : showsYear

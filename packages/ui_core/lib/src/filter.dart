@@ -22,7 +22,6 @@ import 'localizations.dart' show RawTranslations, RawWidgetsLocalizations;
 import 'money.dart';
 import 'motion.dart' show RawMotion;
 import 'roving_focus.dart';
-import 'upper_case.dart';
 
 part 'filter_editor.dart';
 part 'filter_words.dart';

@@ -77,6 +77,14 @@ final Map<String, (Type, _Part)> _parts = {
       ),
     ),
   ),
+  'time range picker': (
+    MinimalTimeRangePicker,
+    ({required wrong}) => _field(
+      'Working hours',
+      wrong: wrong,
+      child: MinimalTimeRangePicker(value: null, onChanged: (_) {}),
+    ),
+  ),
   'time picker': (
     MinimalTimePicker,
     ({required wrong}) => _field(

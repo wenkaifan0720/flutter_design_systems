@@ -26,6 +26,15 @@
   the events of a day below. It turns by a swipe, the arrows or Page Up and Page Down. With `onCreate` people draw a new event
   over free time, and with `onMove` they drag one to another time or make it longer by its edge, by mouse, finger or keyboard.
   `MinimalScheduleEvent` draws one in a tone or a colour of your own. It needs ui_core 3.28.0.
+- **`MinimalDatePicker` also takes a month, a quarter, a year or a week** (`MinimalDatePickerMode`). The value is its first day. A week reads
+  "Dec 28, 2026 – Jan 3, 2027", or "Week 53 of 2026" where weeks are numbered.
+- **`MinimalTimeRangePicker` takes a range of times**, such as 9:00 to 17:30. Start and end are chosen side by side, in a sheet on a phone, and the
+  field shows the length. An end before the start is on the next day.
+- **The name of the month leads to the other months and years**, in every calendar, so that a date of birth is a few presses away.
+- `unit` of a `MinimalCalendar` and a `MinimalDateRangePicker`, for whole weeks, months, quarters or years, such as January to March.
+- `showWeekNumbers` of the calendar and both date pickers, and `firstWeekday` of a `MinimalDatePicker`. The numbers show by themselves where
+  people choose a week that begins on Monday.
+- A `RawNamedDateRange` needs no label any more: `RawNamedDateRange.lastDays(7)` reads "Last 7 days" in the app's language.
 
 ### Changed
 
@@ -34,6 +43,11 @@
   one too.
 - What scrolls in a sheet without buttons runs down to its edge. It was cut off a little above it.
 - The text field of a `MinimalMultiSelect` stays on the line of the choices in less room, so that an empty line below them is rarer.
+- A `MinimalDateRangePicker` begins with its dates and ends in a calendar, in the same face as a `MinimalDatePicker`, so that the fields of a form are
+  alike. It began with a calendar and ended in two arrows.
+- Its two months are last month and this one where there is more to choose before today than after it, as for a report. They were this month and the next.
+- The calendar of a `MinimalDatePicker` uses the `calendar` style of the `MinimalComponentThemes`, as a `MinimalCalendar` does, and its arrows stop at
+  `firstDate` and `lastDate`. They led on to months without a day to choose.
 
 ### Fixed
 
