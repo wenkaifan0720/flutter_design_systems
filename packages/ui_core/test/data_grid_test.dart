@@ -19,6 +19,7 @@ class _Entry {
 }
 
 void main() {
+  const grip = Color(0xFF00FF00);
   late RawDataGridController<_Entry> controller;
   late RawTableLayout layout;
   late int built;
@@ -87,6 +88,7 @@ void main() {
     Locale locale = const Locale('en'),
     bool changes = true,
     Widget Function(BuildContext context)? handle,
+    Widget Function(BuildContext context)? edge,
     double text = 1,
   }) => t.pumpWidget(
     Localizations(
@@ -133,6 +135,9 @@ void main() {
                             onLayoutChanged: changes
                                 ? (now) => set(() => layout = now)
                                 : null,
+                            edgeBuilder: edge == null
+                                ? null
+                                : (context, _) => edge(context),
                             onChooseColumns: (heading, id) => asked.add(
                               '$id of '
                               '${RawTableColumns.choicesOf(heading).length}',
@@ -253,6 +258,31 @@ void main() {
       expect(find.text('Hours'), findsNothing);
       await show(t, width: 200);
       expect(at(t, 'Name').dx, -100);
+    });
+
+    testWidgets('the columns at the end go even if only those at the start are '
+        'too wide', (t) async {
+      layout = const RawTableLayout(widths: {'name': 230});
+      await show(t, width: 400);
+      await wheel(t, const Offset(50, 0));
+      expect(at(t, 'Name').dx, -50);
+      expect(find.text('Hours'), findsNothing);
+    });
+
+    testWidgets('a grip is at the edge that people drag, at the start of a '
+        'column that is pinned at the end', (t) async {
+      await show(
+        t,
+        edge: (context) => const Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: SizedBox(width: 2, height: 10, child: ColoredBox(color: grip)),
+        ),
+      );
+      final grips = find.byWidgetPredicate(
+        (box) => box is ColoredBox && box.color == grip,
+      );
+      expect(t.getCenter(grips.first).dx, at(t, 'Column 1').dx - 1);
+      expect(t.getCenter(grips.last).dx, at(t, 'Hours').dx + 1);
     });
 
     testWidgets('larger text makes the columns wider, but not those that '
