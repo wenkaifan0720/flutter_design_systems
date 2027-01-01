@@ -648,17 +648,15 @@ class Fluent2FormField extends StatelessWidget {
     required List<Widget> under,
   }) {
     final line = _isLine(context.fluent2Theme);
-    // The label and the lines under the control are the field's: a tap or a
-    // long press on them reaches a text editor in the control (its caret where
-    // the press is nearest its words), as on Flutter's text field's
-    // decoration, and a press there keeps a focused editor's focus.
+    // The label and the lines under the control are the field's: a tap on them
+    // reaches a text editor in the control (its caret where the press is
+    // nearest its words), as on Flutter's text field's decoration, and a press
+    // there keeps a focused editor's focus.
     Widget reach(Widget child) => TextFieldTapRegion(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
         onTapUp: (details) =>
-            fluent2ReachEditor(context, details.globalPosition),
-        onLongPressStart: (details) =>
             fluent2ReachEditor(context, details.globalPosition),
         child: child,
       ),

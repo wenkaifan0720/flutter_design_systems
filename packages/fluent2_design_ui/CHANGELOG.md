@@ -57,6 +57,7 @@
   it opens, and on a computer the keyboard focus goes into it. It needs ui_core 3.28.0.
 - On a phone held sideways a `Fluent2NavigationRail`, a `Fluent2NavigationDrawer` and the side of a `Fluent2AppShell`
   keep clear of the notch. It lay over the icons.
+- A button in a field or its label is pressed however long you hold it. After half a second the press went to the text.
 
 ## 5.14.0
 
