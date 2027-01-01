@@ -42,7 +42,10 @@ Packages are tested on their least Flutter version and on the latest stable.
    each it checks the version and CHANGELOG, waits until pub.dev serves what the package needs from the same run, stages
    it, publishes the stage and tags the commit `<package>-v<version>` (`ui_core-v3.1.0`). `tool/release.sh <package>...`
    releases only those; `tool/release.sh --no-push` stages every package that would go, each beside the stages of the
-   ones before it, and publishes nothing.
+   ones before it, and publishes nothing. To stage many packages the day before, run
+   `tool/stage.sh --coming --jobs 4 --out <dir> <package>...` on the commit, and release with
+   `tool/release.sh --staged <dir>`: it publishes those stages, unless one is of other code, of another Flutter, more
+   than a day old or changed since.
    The tags carry the committer's address: a release stops before it publishes anything unless that address is a
    GitHub noreply one (`git config user.email <id>+<login>@users.noreply.github.com`).
    CI makes the API docs of all packages in one job and their stages in another. When a fault found there is mended, a run
