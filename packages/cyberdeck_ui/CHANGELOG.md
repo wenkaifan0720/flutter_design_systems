@@ -25,6 +25,7 @@
 - The tabs of a `CyberdeckTabBar` change from one to the other in their own colour. On the way both were olive and grey.
 - The calendar that a `CyberdeckDatePicker` and a `CyberdeckDateRangePicker` open is raised, with a dark edge, as their menus are. It had
   the colour and the thin line of a card, and didn't stand out from the form it covers.
+- The README's table names only components the package has. It also listed a floating action button.
 
 ## 5.14.0
 

@@ -23,6 +23,7 @@
 - The mark of a `ClayPullToRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
 - The card of a `ClayTour` is gone with its dark ground. It stood there for a moment longer.
 - The arrow of a `ClaySelect` stands in the middle of its round end in every density, as that of a `ClayCombobox` does. Under each other in a form the two were 2 px apart.
+- The README's table names only components the package has. It also listed a floating action button.
 
 ## 5.12.0
 

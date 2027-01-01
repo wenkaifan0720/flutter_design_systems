@@ -18,6 +18,8 @@
 - The sign at the end of a `LedgerCombobox` ends with the line under it, as that of a `LedgerSelect` does. Under each other in a form the two were 4 px apart.
 - The week in a `LedgerDatePicker` and a `LedgerDateField` begins where it does in the app's language, as in a
   `LedgerDateRangeField`. It always began on Monday.
+- The README's table names only components the package has. It also listed a floating action button, a rating, a
+  colour picker, a menu bar, resizable panels, a tree view and a hover card.
 
 ## 5.11.0
 
