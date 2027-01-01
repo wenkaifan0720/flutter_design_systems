@@ -82,6 +82,7 @@
 
 ### Fixed
 
+- Escape that puts back a held card of a `RawBoard` goes no further: a dialog round the board stays open.
 - The numbers of a `RawPicker` stay whole when you pull it past its end on the web. A fade round the wheel cut them off.
 - On a Mac whose screen has one pixel for each logical one, the caret of a `RawTextField` stands after the last letter.
   It covered half of it.

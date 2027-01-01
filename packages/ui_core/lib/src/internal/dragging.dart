@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import '../haptics.dart';
 import '../motion.dart';
 import 'announce.dart';
+import 'cancel_key.dart';
 import 'drags.dart' show SlopDragRecognizer;
 
 // How long the place is still looked for once nothing moves.
@@ -49,6 +50,16 @@ abstract class DraggedThing {
 
   /// How it moves to its place.
   RawMotion get motion;
+
+  /// How [Dragging.lift] goes as it is picked up and put down.
+  RawMotion get lifts => motion;
+
+  /// Whether it is seen on its way back if nothing took it. Else it is there in
+  /// the next frame.
+  bool get fliesBack => true;
+
+  /// Where its top left corner goes for a pointer that has it at [corner].
+  Offset within(Offset corner) => corner;
 
   /// Its box in the place it goes to; null while that isn't built.
   RenderBox? get home;
@@ -169,7 +180,7 @@ class Dragging {
   void dispose() {
     // A pointer may still move what was held.
     _held = null;
-    HardwareKeyboard.instance.removeHandler(_escape);
+    _deafen();
     _recognizer?.dispose();
     _up();
     _ticker.dispose();
@@ -193,12 +204,13 @@ class Dragging {
 
   /// A pointer went down on the thing [key]. A mouse picks it up as it moves, a
   /// finger after it has rested for [rest]: zero picks it up as the finger moves
-  /// too, and null leaves a finger to [pickUp].
+  /// too, and null leaves a finger to [pickUp]. If a [mouseRests] it does so too.
   /// [take] picks it up with [takeAt].
   void pointerDown(
     PointerDownEvent event, {
     required Object key,
     required Duration? rest,
+    bool mouseRests = false,
     required GestureMultiDragStartCallback take,
   }) {
     _up();
@@ -207,13 +219,18 @@ class Dragging {
     _recognizer?.dispose();
     _recognizer = null;
     final mouse =
-        event.kind == PointerDeviceKind.mouse ||
-        event.kind == PointerDeviceKind.trackpad;
+        !mouseRests &&
+        (event.kind == PointerDeviceKind.mouse ||
+            event.kind == PointerDeviceKind.trackpad);
     if (!mouse && rest == null) return;
     final context = _state.context;
     _recognizer =
         (mouse || rest == Duration.zero
-              ? SlopDragRecognizer(debugOwner: _state)
+              ? SlopDragRecognizer(
+                  debugOwner: _state,
+                  // A handle isn't clicked.
+                  slop: mouse && rest == Duration.zero ? 1 : 5,
+                )
               : DelayedMultiDragGestureRecognizer(
                   debugOwner: _state,
                   delay: rest!,
@@ -285,32 +302,43 @@ class Dragging {
     thing
       ..grab = pointer - corner
       ..pointer = pointer;
-    _flying.value = corner;
+    _flying.value = thing.within(corner);
     _landing.value = 0;
     take(thing);
     _overlay.show();
-    HardwareKeyboard.instance.addHandler(_escape);
+    FocusManager.instance
+      ..removeEarlyKeyEventHandler(_escape)
+      ..addEarlyKeyEventHandler(_escape);
     follow();
     return _ThingDrag(this, thing);
   }
 
-  // Escape puts back a thing a pointer holds, wherever the focus is.
-  bool _escape(KeyEvent event) {
-    final held = _held;
-    if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.escape ||
-        held == null ||
-        held.landing) {
-      return false;
+  // The key that put a thing back, until it comes up.
+  LogicalKeyboardKey? _cancelledBy;
+
+  // Escape puts back a thing a pointer holds, wherever the focus is. Only that: a
+  // dialog round it stays open, also while the key is held on.
+  KeyEventResult _escape(KeyEvent event) {
+    if (_held case final held? when follows && pressesCancel(event)) {
+      _cancelledBy = event.logicalKey;
+      put(held, commit: false);
+      return KeyEventResult.handled;
     }
-    put(held, commit: false);
-    return true;
+    if (event.logicalKey != _cancelledBy) return KeyEventResult.ignored;
+    if (event is KeyRepeatEvent) return KeyEventResult.handled;
+    _cancelledBy = null;
+    if (!follows) _deafen();
+    return event is KeyUpEvent
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored;
   }
+
+  void _deafen() => FocusManager.instance.removeEarlyKeyEventHandler(_escape);
 
   void _moveTo(DraggedThing thing, Offset pointer) {
     if (!identical(_held, thing) || thing.landing) return;
     thing.pointer = pointer;
-    _flying.value = pointer - thing.grab;
+    _flying.value = thing.within(pointer - thing.grab);
     follow();
   }
 
@@ -333,7 +361,7 @@ class Dragging {
     if (elapsed - _stirred > _settles) _ticker.stop();
   }
 
-  void _driveLift(double to) => _lifted?.motion.drive(
+  void _driveLift(double to) => _lifted?.lifts.drive(
     lift,
     to,
     mode: RawMotionScope.of(_state.context),
@@ -362,6 +390,11 @@ class Dragging {
     }
     thing.landing = true;
     final isPut = commit && (target?.put(thing) ?? false);
+    if (!isPut && !thing.byKeys && !thing.fliesBack) {
+      letGo();
+      thing.changed();
+      return;
+    }
     if (!isPut) thing.putBack();
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
@@ -450,7 +483,7 @@ class Dragging {
   void _stopFlying() {
     _ticker.stop();
     _landing.stop();
-    HardwareKeyboard.instance.removeHandler(_escape);
+    if (_cancelledBy == null) _deafen();
     // The overlay is built by the frame under way.
     if (_overlay.isShowing) {
       if (SchedulerBinding.instance.schedulerPhase ==
