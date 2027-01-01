@@ -13,6 +13,7 @@ import '../menu_row.dart';
 import '../menubar.dart';
 import '../motion.dart' show RawMotion;
 import 'key_owner.dart';
+import 'submenu_way.dart';
 import 'surface_focus.dart';
 
 /// Whether an app has access keys by itself: on Windows and Linux, where Alt
@@ -322,11 +323,43 @@ class _RawSubmenuState extends State<RawSubmenu> {
 
   Timer? _leaving, _opening;
 
+  final GlobalKey _items = GlobalKey(debugLabel: 'submenu');
+
+  // The pointer's way into the submenu, across the rows between.
+  RawSubmenuWay? _way;
+  Offset? _pointer;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _way = RawSurfaceFocus.maybeOf(context)?.submenuWay;
+  }
+
   @override
   void dispose() {
     _leaving?.cancel();
     _opening?.cancel();
+    _way?.closed(_node);
     super.dispose();
+  }
+
+  Rect? _place() {
+    final box = _items.currentContext?.findRenderObject();
+    return box is RenderBox && box.attached && box.hasSize
+        ? MatrixUtils.transformRect(
+            box.getTransformTo(null),
+            Offset.zero & box.size,
+          )
+        : null;
+  }
+
+  void _openChanged(bool open) {
+    setState(_stopOpening);
+    if (!open) {
+      _way?.closed(_node);
+    } else if (widget.painters.submenuDelay == null) {
+      _way?.opened(_node, _place, _pointer);
+    }
   }
 
   // The pointer is on the row: after [RawMenuPainters.submenuDelay] its menu
@@ -415,10 +448,15 @@ class _RawSubmenuState extends State<RawSubmenu> {
           // width and lies over its menu.
           fit: RawPopoverFit.whole,
         ),
-        onOpenChanged: (_) => setState(_stopOpening),
+        onOpenChanged: _openChanged,
         anchorBuilder: (context, anchor) => MouseRegion(
           opaque: false,
-          onExit: (_) => _stopOpening(),
+          onEnter: (event) => _pointer = event.position,
+          onHover: (event) => _pointer = event.position,
+          onExit: (_) {
+            _pointer = null;
+            _stopOpening();
+          },
           child: RawMenuRow(
             focusNode: _node,
             highlightFollowsPointer: painters.highlightFollowsPointer,
@@ -439,6 +477,7 @@ class _RawSubmenuState extends State<RawSubmenu> {
           ),
         ),
         overlayBuilder: (context, info) => RawMenuItems(
+          key: _items,
           info: info,
           entries: e.children ?? const [],
           root: widget.root,

@@ -7,6 +7,8 @@
   browser goes a step back, and `confirmLeave` asks before something typed is lost. `RawWizard.of(context)` goes to a step from
   inside another. When your app's answer throws, `errorMessage` says what to tell people near the buttons. In a sheet that is a
   dialog, the head stays where it is from step to step.
+- **The pointer reaches a submenu in a straight line.** The rows it crosses on the way neither light up nor open their own submenus, until it
+  rests on one of them or turns elsewhere. So it is in every menu with submenus, unless `submenuDelay` is set.
 - `rawCloseRoute` closes the dialog or the sheet around a button, as `RawBottomSheetDetails.close` does, where the details aren't at hand.
   A `Navigator.maybePop` in its place is a step back in a wizard.
 - `onChanged` of a `RawForm` is called when the value of a field changes, as Flutter's `Form` has it. `RawFormState.validate()` checks the

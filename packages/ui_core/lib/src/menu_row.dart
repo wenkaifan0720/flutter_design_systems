@@ -226,20 +226,33 @@ class _RawMenuRowState extends State<RawMenuRow> {
         onPointerOver?.call();
       }
 
+      // Not while the pointer only crosses it on the way into a submenu.
+      final way = surface?.submenuWay;
+      void come(Offset position) {
+        final crosses = way?.crosses(node, position, () {
+          if (mounted && surface!.byPointer.value) enter();
+        });
+        if (!(crosses ?? false)) enter();
+      }
+
       row = MouseRegion(
         // A key may bring the row under a pointer that rests, as the menu opens
         // or scrolls: it waits for the pointer to move.
-        onEnter: (_) {
-          if (surface?.byPointer.value ?? true) enter();
+        onEnter: (event) {
+          if (surface?.byPointer.value ?? true) come(event.position);
         },
         // Not a finger's hover: the web sends one as a finger lifts, and no
         // exit follows it.
         onHover: (event) {
-          if (event.kind != PointerDeviceKind.touch) enter();
+          if (event.kind != PointerDeviceKind.touch) come(event.position);
         },
-        onExit: (_) {
+        onExit: (event) {
           _underPointer = false;
-          if (shared != null) _left(shared);
+          void leave() {
+            if (shared != null) _left(shared);
+          }
+
+          if (!(way?.left(node, event.position, leave) ?? false)) leave();
         },
         child: row,
       );
