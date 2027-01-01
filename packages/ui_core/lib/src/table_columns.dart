@@ -245,6 +245,76 @@ class RawTableColumns extends StatefulWidget {
 
   @override
   State<RawTableColumns> createState() => _RawTableColumnsState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        IterableProperty<String>('columns', [
+          for (final column in columns) column.id,
+        ]),
+      )
+      ..add(
+        DiagnosticsProperty<RawTableLayout>(
+          'layout',
+          layout,
+          defaultValue: const RawTableLayout(),
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawTableLayout>?>.has(
+          'onLayoutChanged',
+          onLayoutChanged,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<EdgeInsetsGeometry>(
+          'padding',
+          padding,
+          defaultValue: EdgeInsets.zero,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<ScrollController>(
+          'controller',
+          controller,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'moveAfterHold',
+          value: moveAfterHold,
+          ifTrue: 'moves after a hold',
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Decoration>(
+          'heldDecoration',
+          heldDecoration,
+          defaultValue: null,
+        ),
+      )
+      ..add(DoubleProperty('heldOpacity', heldOpacity, defaultValue: .5))
+      ..add(
+        DiagnosticsProperty<Offset>(
+          'heldOffset',
+          heldOffset,
+          defaultValue: Offset.zero,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'motion',
+          motion,
+          defaultValue: const RawMotion.timed(
+            duration: Duration(milliseconds: 100),
+            curve: Curves.easeOut,
+          ),
+        ),
+      );
+  }
 }
 
 class _RawTableColumnsState extends State<RawTableColumns>
@@ -1100,6 +1170,18 @@ class RawTableLine extends StatelessWidget {
   final Widget child;
 
   @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Decoration>(
+        'heldDecoration',
+        heldDecoration,
+        defaultValue: null,
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final table = _Scope.of(context);
     return _Line(
@@ -1276,6 +1358,18 @@ class RawTableCells extends StatelessWidget {
   final CrossAxisAlignment crossAxisAlignment;
 
   @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      EnumProperty<CrossAxisAlignment>(
+        'crossAxisAlignment',
+        crossAxisAlignment,
+        defaultValue: CrossAxisAlignment.center,
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) => _Cells(
     columns: _Scope.of(context)._columns,
     way: Directionality.of(context),
@@ -1321,6 +1415,26 @@ class RawTableHeadings extends StatelessWidget {
 
   /// See [edgeBefore].
   final double edgeAfter;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        EnumProperty<CrossAxisAlignment>(
+          'crossAxisAlignment',
+          crossAxisAlignment,
+          defaultValue: CrossAxisAlignment.center,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<
+          Widget Function(BuildContext context, Set<WidgetState> states)?
+        >.has('edgeBuilder', edgeBuilder),
+      )
+      ..add(DoubleProperty('edgeBefore', edgeBefore, defaultValue: 3))
+      ..add(DoubleProperty('edgeAfter', edgeAfter, defaultValue: 2));
+  }
 
   @override
   Widget build(BuildContext context) {
