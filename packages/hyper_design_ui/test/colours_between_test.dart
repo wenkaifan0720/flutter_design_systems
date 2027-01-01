@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 
+import 'every_part.dart';
 import 'support.dart';
 
 void main() {
@@ -107,6 +108,28 @@ void main() {
           reason: 'behind $number',
         );
       }
+      await clear(tester);
+    });
+
+    testWidgets('a picture that closes leaves no black behind, $mode', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        everyPart['small picture']!(),
+        theme: theme,
+        size: const Size(1200, 800),
+      );
+      await tester.tap(find.byType(HyperThumbnail));
+      await wait(tester, 12);
+      expect(
+        await strays(
+          tester,
+          const Offset(600, 780),
+          () => tester.sendKeyEvent(LogicalKeyboardKey.escape),
+        ),
+        lessThan(0.03),
+      );
       await clear(tester);
     });
   }

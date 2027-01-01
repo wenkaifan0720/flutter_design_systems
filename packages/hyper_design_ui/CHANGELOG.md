@@ -6,6 +6,7 @@
 - A `HyperIconButton` that turns on over a picture goes straight to its colour. It got darker first.
 - The page number that you choose in a `HyperPagination` goes straight to its colour, as does everything else that gets
   a ground where it had none. It went through a dark grey.
+- The page comes back behind a picture that closes in `showHyperImageViewer`. The ground turned black first.
 
 ## 1.3.0
 
