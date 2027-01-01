@@ -1910,6 +1910,7 @@ Widget _ledgerPickedLine(
     builder: (context, parts) => LedgerFieldFrame(
       parts: parts,
       focusNode: focusNode,
+      open: open,
       line: parts.control,
       style: ledgerLayered(style, t.components.textField),
     ),

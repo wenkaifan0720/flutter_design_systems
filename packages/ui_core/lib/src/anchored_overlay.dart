@@ -1506,7 +1506,12 @@ class _RawAnchoredOverlayState extends State<RawPopover>
           _keepInView(primary);
           return;
         }
-        if (widget.arrowKeyNavigation && _openedBy == RawOpenedBy.pointer) {
+        // The app opens a menu in answer to a press, too: of the second mouse
+        // button, or with a controller from the press of a control elsewhere.
+        if (widget.arrowKeyNavigation &&
+            (_openedBy == RawOpenedBy.pointer ||
+                _openedBy == RawOpenedBy.other &&
+                    RawFocusVisible.pressedLast)) {
           _focusSurface();
         } else {
           RawQuietFocus.open(_scope, () => _focusEdge(first: true));
