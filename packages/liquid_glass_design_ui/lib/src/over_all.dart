@@ -203,8 +203,14 @@ Widget Function(Widget child) sameLook(
   );
 }
 
-/// The navigator for a dialog that [context] opens, and what puts the dialog in the look, the reading direction and the size of text of the page
-/// that opened it, where that has them from further in than the navigator; and in that of a [GlassHost] round a part of the page.
+/// The device of the part at [context]; null where the page at [over] has the same one, for what opens there to follow the app's.
+GlassDevice? deviceApart(BuildContext context, BuildContext over) {
+  final device = GlassDevice.of(context);
+  return device == GlassDevice.of(over) ? null : device;
+}
+
+/// The navigator for a dialog that [context] opens, and what puts the dialog in the look, the device, the reading direction and the size of text
+/// of the page that opened it, where that has them from further in than the navigator; and in that of a [GlassHost] round a part of the page.
 (NavigatorState, Widget Function(Widget dialog)) navigatorOver(
   BuildContext context,
 ) {
@@ -213,11 +219,19 @@ Widget Function(Widget child) sameLook(
           ? Navigator.of(context, rootNavigator: true)
           : own;
   if (all == own || !sameGlassPage(context, all.context)) {
-    return (own, HostLook._between(context, own.context));
+    final device = deviceApart(context, own.context),
+        hosts = HostLook._between(context, own.context);
+    return (
+      own,
+      (dialog) => GlassDeviceScope(device: device, child: hosts(dialog)),
+    );
   }
   final themes = InheritedTheme.capture(from: own.context, to: all.context),
       settings = settingsAt(context),
-      desktop = macSizesAt(context),
+          // The page's navigator may be in a part with a device of its own, which [themes] has.
+          device =
+          deviceApart(context, all.context) ??
+          deviceApart(context, own.context),
       way = Directionality.of(context),
       hosts = HostLook._between(context, all.context),
       light = MediaQuery.platformBrightnessOf(context),
@@ -236,15 +250,7 @@ Widget Function(Widget child) sameLook(
           child: Directionality(
             textDirection: way,
             child: settings(
-              desktop
-                  ? GlassDeviceScope(
-                      device: GlassDevice.desktop,
-                      child: hosts(dialog),
-                    )
-                  : GlassDeviceScope(
-                      device: GlassDevice.mobile,
-                      child: hosts(dialog),
-                    ),
+              GlassDeviceScope(device: device, child: hosts(dialog)),
             ),
           ),
         ),

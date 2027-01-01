@@ -1,6 +1,8 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/desk_menu.dart' show DeskMenu;
 
 // Counts how often it was made anew, and shows the device at its place.
 class _Seen extends StatefulWidget {
@@ -26,6 +28,30 @@ class _SeenState extends State<_Seen> {
     expect(GlassSizes.isDesktopOf(context), device == GlassDevice.desktop);
     return Text(device.name);
   }
+}
+
+class _Popover extends StatefulWidget {
+  const _Popover({required this.content});
+
+  final Widget content;
+
+  @override
+  State<_Popover> createState() => _PopoverState();
+}
+
+class _PopoverState extends State<_Popover> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) => GlassPopover(
+    open: _open,
+    onOpenChanged: (open) => setState(() => _open = open),
+    content: (_) => widget.content,
+    child: GestureDetector(
+      onTap: () => setState(() => _open = true),
+      child: const Text('Open'),
+    ),
+  );
 }
 
 void main() {
@@ -89,30 +115,151 @@ void main() {
     expect(find.text('desktop'), findsOneWidget);
   });
 
-  on('what a part opens has its device', .macOS, (tester) async {
+  const icon = SizedBox.square(key: ValueKey('inside'), dimension: 16);
+  Widget opens(void Function(BuildContext context) open) => Builder(
+    builder: (context) =>
+        GestureDetector(onTap: () => open(context), child: const Text('Open')),
+  );
+  Widget drawn(BuildContext context) => const SizedBox.expand();
+  for (final MapEntry(key: what, value: part) in {
+    'an alert': opens(
+      (context) => showGlassAlert(
+        context,
+        title: 'Delete this walk?',
+        content: icon,
+        actions: const [GlassAlertAction(label: 'OK', onPressed: null)],
+      ),
+    ),
+    'a sheet': opens(
+      (context) => showGlassSheet<void>(context, builder: (_) => icon),
+    ),
+    'a menu a function shows': opens(
+      (context) => showGlassMenu(
+        context,
+        items: [GlassMenuItem(label: 'Copy', icon: icon, onPressed: () {})],
+      ),
+    ),
+    'the command palette': opens(
+      (context) => showGlassCommandPalette(
+        context,
+        commands: [GlassCommand(label: 'Copy', icon: icon, onPressed: () {})],
+      ),
+    ),
+    'an image on the whole page': opens(
+      (context) => showGlassImageViewer(
+        context,
+        images: [RawViewerImage.builder(drawn, size: const Size(40, 30))],
+        actionsBuilder: (_, _) => const [icon],
+      ),
+    ),
+    'a menu': GlassMenu(
+      items: [GlassMenuItem(label: 'Copy', icon: icon, onPressed: () {})],
+      child: const Text('Open'),
+    ),
+    'a popover': const _Popover(content: icon),
+  }.entries) {
+    for (final (device, other) in const <(GlassDevice, GlassDevice)>[
+      (.desktop, .mobile),
+      (.mobile, .desktop),
+    ]) {
+      on('$what from a ${device.name} part has its device', .macOS, (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          app(
+            device: other,
+            child: GlassDeviceScope(device: device, child: part),
+          ),
+        );
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
+        final inside = find.byKey(const ValueKey('inside'));
+        expect(GlassDevice.of(tester.element(inside.first)), device);
+      });
+    }
+  }
+
+  on('what opens from a part without a device follows the app', .macOS, (
+    tester,
+  ) async {
+    Widget page(GlassDevice device) => app(
+      device: device,
+      child: opens(
+        (context) => showGlassSheet<void>(context, builder: (_) => icon),
+      ),
+    );
+    await tester.pumpWidget(page(.mobile));
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    GlassDevice seen() =>
+        GlassDevice.of(tester.element(find.byKey(const ValueKey('inside'))));
+    expect(seen(), GlassDevice.mobile);
+    await tester.pumpWidget(page(.desktop));
+    expect(seen(), GlassDevice.desktop);
+  });
+
+  on('what is dragged out of a part keeps its device', .macOS, (tester) async {
     await tester.pumpWidget(
       app(
         device: .mobile,
-        child: GlassDeviceScope(
+        child: const GlassDeviceScope(
           device: .desktop,
-          child: Builder(
-            builder: (context) => GestureDetector(
-              onTap: () => showGlassAlert(
-                context,
-                title: 'Delete this walk?',
-                content: const _Seen(),
-                actions: const [GlassAlertAction(label: 'OK', onPressed: null)],
-              ),
-              child: const Text('Ask'),
-            ),
-          ),
+          child: GlassDraggable(data: 1, child: icon),
         ),
       ),
     );
-    await tester.tap(find.text('Ask'));
+    final inside = find.byKey(const ValueKey('inside')),
+        drag = await tester.startGesture(
+          tester.getCenter(inside),
+          kind: PointerDeviceKind.mouse,
+        );
+    await drag.moveBy(const Offset(0, 60));
+    await tester.pump();
+    await drag.moveBy(const Offset(0, 60));
     await tester.pumpAndSettle();
-    expect(find.text('desktop'), findsOneWidget);
+    final carried = find.descendant(of: find.byType(Overlay), matching: inside);
+    expect(carried, findsWidgets);
+    for (final one in carried.evaluate()) {
+      expect(GlassDevice.of(one), GlassDevice.desktop);
+    }
+    await drag.up();
+    await tester.pumpAndSettle();
   });
+
+  for (final (device, other) in const <(GlassDevice, GlassDevice)>[
+    (.desktop, .mobile),
+    (.mobile, .desktop),
+  ]) {
+    on(
+      'a right click in a field of a ${device.name} part shows its device\'s '
+      'menu',
+      .macOS,
+      (tester) async {
+        final words = TextEditingController(text: 'Hello');
+        addTearDown(words.dispose);
+        await tester.pumpWidget(
+          app(
+            device: other,
+            child: GlassDeviceScope(
+              device: device,
+              child: GlassTextField(controller: words),
+            ),
+          ),
+        );
+        await tester.tap(
+          find.byType(EditableText),
+          buttons: kSecondaryMouseButton,
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(GlassEditMenu), findsOneWidget);
+        expect(
+          find.byType(DeskMenu),
+          device == .desktop ? findsOneWidget : findsNothing,
+        );
+      },
+    );
+  }
 
   on('a preview of a phone follows the platform round it', .macOS, (
     tester,

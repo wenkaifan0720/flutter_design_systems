@@ -20,6 +20,7 @@ import 'button.dart';
 import 'carousel.dart' show PageChevron;
 import 'glass.dart';
 import 'hover.dart' show presentsAsPhone;
+import 'over_all.dart' show deviceApart;
 import 'presence.dart';
 import 'progress.dart';
 import 'ring.dart';
@@ -203,7 +204,8 @@ Future<int?> showGlassImageViewer(
   Brightness? brightness,
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  final themes = InheritedTheme.capture(from: context, to: navigator.context),
+      device = deviceApart(context, navigator.context);
   return navigator.push(
     RawImageViewerRoute(
       images: images,
@@ -218,7 +220,8 @@ Future<int?> showGlassImageViewer(
       pullShrink: .31,
       closesPast: .08,
       // On an iPhone a picture has the whole screen, with the bars over it.
-      paddingOf: (context, size) => macSizesAt(context)
+      paddingOf: (context, size) =>
+          (device ?? GlassDevice.of(context)) == GlassDevice.desktop
           ? MediaQuery.paddingOf(context) +
                 const EdgeInsets.only(top: _macBar, bottom: _macFoot)
           : EdgeInsets.zero,

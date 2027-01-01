@@ -5,6 +5,8 @@
 - **New: `GlassCustomizableGroup`, a toolbar that each person arranges**, as in a Mac's apps. Command and a drag move a tool along the bar or out of
   it, a right click takes it out or opens the palette of all tools, and the palette has them as a list too, for the keys and a screen reader. On an
   iPad the ··· menu opens it. Your app saves the order from `onOrderChanged` and gives it back as `order`.
+- **What opens from a part with a device of its own has that device too**: a sheet, the menu of `showGlassMenu`, the command palette, the image
+  viewer, a field's menu and what is dragged. They had the app's; an alert had the part's already.
 - `GlassSizes` is deprecated and does what it did until 2.0.0. `dart fix --apply` writes `GlassDeviceScope` for it; for `GlassSizes.isDesktopOf(context)`
   write `GlassDevice.of(context) == GlassDevice.desktop`.
 - **`RawPlatformScope` comes with the package**, for a preview of an iPhone on a computer: round it with the phone's platform and a `MediaQuery` of

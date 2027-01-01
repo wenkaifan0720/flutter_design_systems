@@ -297,10 +297,8 @@ class _GlassCustomizableGroupState extends State<GlassCustomizableGroup>
     if (_palette != null || widget.onOrderChanged == null) return;
     final (navigator, look) = navigatorOver(context);
     _list = openedByKeys(context) || MediaQuery.accessibleNavigationOf(context);
-    // As large as the bar, where that has its device from further in than the navigator.
-    final device = GlassDevice.of(context);
     final route = StayRoute<void>(
-      look: (part) => look(GlassDeviceScope(device: device, child: part)),
+      look: look,
       bars: false,
       goes: const Duration(milliseconds: 300),
       builder: (open, onOpenChanged) =>
