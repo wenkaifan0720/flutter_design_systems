@@ -591,9 +591,8 @@ abstract final class Fluent2WinMetrics {
   /// The height of a tab.
   static const double tabViewItem = 32;
 
-  /// The corners at the top of a tab, and those where the selected one runs out
-  /// into the page.
-  static const double tabViewCorner = 8, tabViewFoot = 4;
+  /// The largest radius with which the selected tab runs out into the page.
+  static const double tabViewFoot = 4;
 
   /// The space in a tab, without and with a close button.
   static const EdgeInsetsDirectional tabViewPadding =

@@ -379,18 +379,27 @@ class _RowPainter extends CustomPainter {
 
 /// The selected tab: round at the top, and its bottom runs out into the page.
 class _SelectedPainter extends CustomPainter {
-  const _SelectedPainter(this.colors);
+  const _SelectedPainter(
+    this.colors, {
+    required this.corner,
+    required this.foot,
+  });
 
   final _TabViewColors colors;
 
+  /// The radius at the top, and where it meets the page.
+  final double corner, foot;
+
   @override
   void paint(Canvas canvas, Size size) {
-    const foot = Radius.circular(Fluent2WinMetrics.tabViewFoot);
-    const corner = Radius.circular(Fluent2WinMetrics.tabViewCorner);
     final bottom = size.height;
     // It covers the line of the tab before it too.
     const left = -1.0;
     final right = size.width + 1;
+    final foot = Radius.circular(this.foot);
+    final corner = Radius.circular(
+      math.min(this.corner, math.min(bottom - foot.y, (right - left) / 2)),
+    );
     final edge = Path()
       ..moveTo(left - foot.x, bottom)
       ..arcToPoint(
@@ -426,7 +435,9 @@ class _SelectedPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SelectedPainter oldDelegate) =>
-      colors != oldDelegate.colors;
+      colors != oldDelegate.colors ||
+      corner != oldDelegate.corner ||
+      foot != oldDelegate.foot;
 }
 
 /// What is drawn of a tab.
@@ -465,7 +476,7 @@ class _TabFace<T extends Object> extends StatelessWidget {
       return DecoratedBox(
         decoration: BoxDecoration(
           color: colors.page,
-          borderRadius: BorderRadius.circular(Fluent2WinMetrics.tabViewCorner),
+          borderRadius: BorderRadius.circular(t.radiusXLarge),
           border: Border.all(color: fluent2FloatingLine(t, t.shadows.shadow16)),
           boxShadow: t.shadows.shadow16,
         ),
@@ -484,8 +495,18 @@ class _TabFace<T extends Object> extends StatelessWidget {
         children: [
           Positioned.fill(
             child: selected
-                ? CustomPaint(painter: _SelectedPainter(colors))
-                : _background(states),
+                ? CustomPaint(
+                    painter: _SelectedPainter(
+                      colors,
+                      corner: t.radiusXLarge,
+                      // Beside the first tab there is no more room.
+                      foot: math.min(
+                        t.radiusMedium,
+                        Fluent2WinMetrics.tabViewFoot,
+                      ),
+                    ),
+                  )
+                : _background(t, states),
           ),
           if (!selected) _divider(),
           // Its place, while the tab goes along with the pointer.
@@ -494,11 +515,9 @@ class _TabFace<T extends Object> extends StatelessWidget {
             child: inside,
           ),
           if (states.focused)
-            const Positioned.fill(
+            Positioned.fill(
               child: IgnorePointer(
-                child: Fluent2FocusRing(
-                  radius: Fluent2WinMetrics.tabViewCorner,
-                ),
+                child: Fluent2FocusRing(radius: t.radiusXLarge),
               ),
             ),
         ],
@@ -514,15 +533,15 @@ class _TabFace<T extends Object> extends StatelessWidget {
     );
   }
 
-  Widget _background(Set<WidgetState> states) {
+  Widget _background(Fluent2ThemeData t, Set<WidgetState> states) {
     final none = colors.hover.withValues(alpha: 0);
     return fluent2EasedColors(
       [states.press.pick(none, colors.hover, colors.pressed, none)],
       (context, fills) => DecoratedBox(
         decoration: BoxDecoration(
           color: fills.single,
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(Fluent2WinMetrics.tabViewCorner),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(t.radiusXLarge),
           ),
         ),
       ),
@@ -666,7 +685,7 @@ class _Sign extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: inks[0],
-          borderRadius: BorderRadius.circular(Fluent2WinMetrics.controlCorner),
+          borderRadius: BorderRadius.circular(t.radiusMedium),
         ),
         child: Icon(icon, size: Fluent2WinMetrics.tabViewGlyph, color: inks[1]),
       ),
@@ -695,7 +714,7 @@ class _AddButton extends StatelessWidget {
         Fluent2Pressable(
           onPressed: onPressed,
           semanticLabel: label,
-          radius: Fluent2WinMetrics.controlCorner,
+          radius: context.fluent2Theme.radiusMedium,
           builder: (context, states) =>
               _Sign(Fluent2Icons.add16, states: states),
         ),

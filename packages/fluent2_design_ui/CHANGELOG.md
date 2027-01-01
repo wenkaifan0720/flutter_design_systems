@@ -30,6 +30,7 @@
 - A context menu leaves room for icons only in the menu that has icons. A submenu without any was indented as well.
 - The phone design's `Fluent2Switch` draws its shadow without a blur, as all other components do. In a browser the first
   switch held the page up.
+- The back and menu buttons of a `Fluent2TitleBar` have the corners of the theme. They were always 4.
 - The signs on the window's buttons in a `Fluent2TitleBar`, and in high contrast the line round the arrow of a popover or a
   tooltip, are as dark on a sharp screen as on any other. They were a single pixel of the screen wide there.
 

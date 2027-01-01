@@ -160,6 +160,8 @@ check('Stint: Fluent’s designs for a computer stand among the devices', 'stint
   await device('1440');
   await told(page, '');
   await page.click('[data-set="preset"] [data-value="desktop"]');
+  // The settings show a style once the app has it.
+  await page.waitForFunction(() => window.told?.preset === 'desktop');
   assert.equal(await chosen('#settings'), 'Windows');
   assert.equal(adjusted(page), null);
   await device('1440');
