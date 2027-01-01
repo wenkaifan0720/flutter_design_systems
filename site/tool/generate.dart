@@ -354,6 +354,7 @@ class Component {
       align = data['align'] as String?,
       opens = data['opens'] as String?,
       openText = data['openText'] as String?,
+      apart = data['apart'] as bool? ?? false,
       parameters = ((data['parameters'] as Json?) ?? const {})
           .cast<String, String>(),
       examples = (data['examples'] as Json).cast<String, String>(),
@@ -403,6 +404,10 @@ class Component {
 
   /// What the check types into the part's field when a click opens nothing (a combobox that suggests as you type).
   final String? openText;
+
+  /// Whether its examples are loaded only once one is shown, for those built on a heavy package: a look's other previews
+  /// don't wait for it.
+  final bool apart;
 
   /// What a parameter is for in every look whose package has no comment on it: a function's, which Dart has no place for.
   final Map<String, String> parameters;
@@ -880,9 +885,15 @@ void generateRoutes([String build = 'all', Set<String>? some]) {
         if (!File.fromUri(libraries.uri.resolve(path)).existsSync()) {
           throw StateError('Missing example $path');
         }
-        exampleImports.add("import '../$path' as $alias;");
+        final apart = component.apart;
+        exampleImports.add(
+          "import '../$path' ${apart ? 'deferred ' : ''}as $alias;",
+        );
+        final name = '$alias.${titleCase(example)}';
         builders.add(
-          "    '$slug/$example': (_) => const $alias.${titleCase(example)}(),",
+          apart
+              ? "    '$slug/$example': (_) => LoadedExample($alias.loadLibrary, (_) => $name()),"
+              : "    '$slug/$example': (_) => const $name(),",
         );
         typed.add(id, slug, example, path);
         if (cornersMove) cornered.add(id, slug, example, path);
