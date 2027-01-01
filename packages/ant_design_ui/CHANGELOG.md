@@ -19,6 +19,10 @@
 - `AntTimeRangePicker` takes a start and an end, such as opening hours, also over midnight. People type the times or choose
   them in columns, where OK goes from the start to the end.
 - `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+- **`AntFilterEditor` lets people put conditions together**, such as "Due date: before Friday" or "Hours: more than 2", to
+  see only the rows they ask for. Each condition is a label as in the LightFilter of ProComponents, which opens in a
+  popover, or in a sheet on a phone. `AntFilterEditor.panel` shows them open below each other, with groups of which all
+  or any count. Your app gets a `RawFilterGroup`, tests its rows with it or reads it for a query. It needs ui_core 3.29.0.
 
 ### Changed
 
