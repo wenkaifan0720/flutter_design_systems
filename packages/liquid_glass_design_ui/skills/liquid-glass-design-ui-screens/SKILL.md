@@ -50,7 +50,8 @@ void main() => runApp(
 `GlassApp` is the whole app: light and dark after the device, the opaque colour under every page, page motion, toasts, the
 words of every part. Put no other app widget around it. A brand's colour is `accent: GlassAccent.from(…)`.
 
-In a browser run and build it with WebAssembly: `flutter run -d chrome --wasm`, `flutter build web --wasm`.
+In a browser run and build it with WebAssembly: `flutter run -d chrome --wasm`, `flutter build web --wasm`. A swipe sideways
+over a page can go back in the history there; `overscroll-behavior: none` in `web/index.html` stops that.
 
 Icons are `Icon(LucideIcons.map)`, from the import above, by their names on lucide.dev written as one word (`trash2`,
 `wifiOff`); any icon package will do. The examples of the parts take theirs from `cupertino_ui`: put a Lucide icon in

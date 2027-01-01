@@ -394,6 +394,8 @@ class _Ground extends CustomPainter {
 /// ```dart
 /// void main() => runApp(const GlassApp(home: Today()));
 /// ```
+///
+/// In a browser a swipe sideways over a page can go back in the history; `overscroll-behavior: none` in `web/index.html` stops that.
 class GlassApp extends StatefulWidget {
   /// An app of [home] or [routes].
   const GlassApp({
