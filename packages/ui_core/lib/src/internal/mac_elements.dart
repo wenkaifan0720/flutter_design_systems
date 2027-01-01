@@ -19,11 +19,18 @@ abstract interface class MacElements {
   /// What [element] is called, or an empty text.
   String nameOf(Object element);
 
+  /// Whether [element] is a text field.
+  bool isField(Object element);
+
   /// Calls [element] so.
   void name(Object element, String name);
 
   /// Tells VoiceOver that the keyboard has come to [element].
   void goTo(Object element);
+
+  /// Gives the keyboard back to the app, where a text field of the system's has
+  /// it. True if one had.
+  bool takeKeyboard();
 
   /// Keeps the view that holds what is being typed from VoiceOver, for as long
   /// as the app runs. A text field is read by its own element all the same.

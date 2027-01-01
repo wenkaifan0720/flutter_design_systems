@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:ui_core/src/internal/hidden_text.dart';
+import 'package:ui_core/src/internal/mac_reader.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'docs/action_sheet_file_actions.dart' as action_sheet_file_actions;
@@ -183,6 +184,7 @@ const _pages = <String, List<(Widget, double, double)>>{
   'panel': [(_Opens('panel'), 420, 420)],
   'window': [(_Opens('window'), 420, 420)],
   'second': [(_Opens('second'), 420, 420)],
+  'cleared': [(_Cleared(), 420, 420)],
   'raw': [(_Raw(), 420, 420)],
   'beside': [(_Beside(), 420, 420)],
   'filled': [(_Filled(), 420, 420)],
@@ -192,6 +194,22 @@ const _pages = <String, List<(Widget, double, double)>>{
   ],
 };
 
+// What ui_core finds of the system's elements from here.
+void _sayElements() {
+  final mac = MacReader.system;
+  String told(Object one, int depth) => [
+    '${mac!.isField(one) ? 'field ' : ''}"${mac.nameOf(one)}"',
+    if (depth < 8)
+      for (final part in mac.childrenOf(one)) '(${told(part, depth + 1)})',
+  ].join(' ');
+  _say(
+    'SECOND semantics ${SemanticsBinding.instance.semanticsEnabled}, system ${mac != null}, '
+    'keys ${FocusManager.instance.primaryFocus}\n'
+    '  pages ${[for (final page in mac?.pages ?? const []) told(page, 0)].join(' | ')}\n'
+    '  in front ${[for (final page in mac?.frontPages ?? const []) told(page, 0)].join(' | ')}',
+  );
+}
+
 void _say(String what) =>
     File('${_ask.path}.log')
         .writeAsStringSync('$what\n', mode: FileMode.append, flush: true);
@@ -199,6 +217,9 @@ void _say(String what) =>
 Future<void> main(List<String> words) async {
   WidgetsFlutterBinding.ensureInitialized();
   if (words.contains('second')) {
+    FlutterError.onError = (details) =>
+        _say('SECOND ERROR ${details.exceptionAsString()}');
+    Timer.periodic(const Duration(seconds: 2), (_) => _sayElements());
     await loadGlass();
     return runApp(
       GlassApp(
@@ -697,6 +718,33 @@ class _RawState extends State<_Raw> {
           ),
         ),
       ),
+      GlassButton(onPressed: () {}, child: const Text('Done')),
+    ],
+  );
+}
+
+// Buttons that change what stands in a field.
+class _Cleared extends StatefulWidget {
+  const _Cleared();
+
+  @override
+  State<_Cleared> createState() => _ClearedState();
+}
+
+class _ClearedState extends State<_Cleared> {
+  final _city = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 20,
+    children: [
+      GlassTextField(semanticLabel: 'City', controller: _city),
+      GlassButton(
+        onPressed: () => _city.text = 'Oslo',
+        child: const Text('Fill in'),
+      ),
+      GlassButton(onPressed: _city.clear, child: const Text('Empty it')),
       GlassButton(onPressed: () {}, child: const Text('Done')),
     ],
   );

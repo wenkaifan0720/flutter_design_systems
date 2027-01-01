@@ -44,6 +44,7 @@ const STEPS = {
   rush: ['walk 1', 'type fig', 'rush tab pl', 'type um', 'rush tab', 'rush tab el', 'type m', 'rush shift+tab', 'rush shift+tab xy', 'tree'],
   stands: ['next 1', 'type fig', 'next 1', 'type plum', 'next 1', 'next 1', 'type elm', 'walk 1', 'tree'],
   repeat: ['walk 1', 'type fig', 'walk 1', 'type plum', 'walk 2', 'type pear', 'key left', 'key shift+tab', 'key shift+tab', 'type s', 'tree'],
+  cleared: ['walk 1', 'type fig', 'walk 2', 'key space', 'walk 1', 'key shift+tab', 'key shift+tab', 'key space', 'walk 1', 'key space', 'walk 1', 'tree'],
   filled: ['next 2', 'act', 'next 1', 'tree'],
   states: ['walk 1', 'next 1', 'act', 'next 1', 'act', 'next 1', 'act', 'act', 'next 6', 'given', 'tree'],
   code: ['walk 1', 'type 42', 'key left'],
