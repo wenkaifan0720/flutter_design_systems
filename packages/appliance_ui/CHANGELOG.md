@@ -2,6 +2,11 @@
 
 ### Added
 
+- `ApplianceDevice` says which device the components are made for. With `desktop` controls are 40 high and rows of a
+  menu 36. With `mobile`, for a phone and a tablet, controls are 48 high and rows of a menu 44. Set `device` on
+  `ApplianceApp`, on an `ApplianceHost` or in `ApplianceThemeData`. Without it the device decides, as before. With
+  `mobile` a mouse gets the room of a finger too, for a till or a screen on a wall. A `density` still sets the sizes
+  whatever the device is.
 - `ApplianceDatePicker`, `ApplianceDateField` and `ApplianceDateRangePicker` take whole weeks, months, quarters or years with
   `unit`, such as the month of an invoice or the week of a timesheet. So does `ApplianceCalendar` with the `unit` of its
   controller. `firstWeekday` sets the first day of the week, and `showWeekNumbers` shows the number of each week.
@@ -17,6 +22,8 @@
 
 - On a Mac, VoiceOver reads the value of `ApplianceStepper`, `ApplianceMeter` and `ApplianceListTile` after the name, such as
   "Storage, 70%". It read the name alone.
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
 - The buttons for AM and PM of an `ApplianceTimePicker` hold their words at the largest text. They ran over the edge.
 - A screen reader hears the label of `ApplianceDateTimePicker` once. It heard it twice.
 

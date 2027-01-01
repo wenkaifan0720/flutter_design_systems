@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'device.dart';
 import 'lists.dart';
 import 'navigation.dart';
 import 'overlays.dart';
@@ -36,6 +37,7 @@ class BrutalHost extends StatelessWidget {
     this.darkTheme,
     this.brightness,
     this.density,
+    this.device,
     required this.child,
   });
 
@@ -57,6 +59,13 @@ class BrutalHost extends StatelessWidget {
   /// ([BrutalDensity.adaptivePlatformDensity]).
   final BrutalDensity? density;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `BrutalDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [BrutalTheme] around it.
+  final BrutalDevice? device;
+
   /// The app.
   final Widget child;
 
@@ -69,9 +78,9 @@ class BrutalHost extends StatelessWidget {
           palette ?? BrutalThemeData.defaultPalette,
           wanted,
         );
-    final data = density == null || given.density == density
+    final data = density == null && device == null
         ? given
-        : given.copyWith(density: density);
+        : given.copyWith(density: density, device: device);
     return AnimatedBrutalTheme(
       data: data,
       child: BrutalToaster(
@@ -120,6 +129,7 @@ class BrutalHost extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(EnumProperty<BrutalDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<BrutalDensity>(
           'density',
@@ -178,6 +188,7 @@ class BrutalApp extends StatefulWidget {
     this.palette,
     this.brightness,
     this.density,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -216,6 +227,7 @@ class BrutalApp extends StatefulWidget {
     this.palette,
     this.brightness,
     this.density,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -315,6 +327,13 @@ class BrutalApp extends StatefulWidget {
   /// theme.
   final BrutalDensity? density;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `BrutalDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [BrutalTheme] around it.
+  final BrutalDevice? device;
+
   /// {@macro flutter.widgets.widgetsApp.locale}
   final Locale? locale;
 
@@ -391,6 +410,7 @@ class BrutalApp extends StatefulWidget {
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
+      ..add(EnumProperty<BrutalDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<BrutalDensity>(
           'density',
@@ -450,6 +470,7 @@ class _BrutalAppState extends State<BrutalApp> {
       palette: widget.palette,
       brightness: widget.brightness,
       density: widget.density,
+      device: widget.device,
       child: FocusTraversalGroup(
         policy: _order,
         child: own == null

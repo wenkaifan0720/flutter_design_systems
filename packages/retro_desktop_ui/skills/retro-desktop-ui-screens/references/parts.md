@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `RetroDesktopApp`: The whole app, with light and dark mode, the desktop and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 24 more.
+- `RetroDesktopApp`: The whole app, with light and dark mode, the desktop and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 25 more.
 - `RetroDesktopScaffold`: A page with its bar and its windows. Needs `body`. Takes `appBar`, `footer`, `scroll`, `fullBleed`, `scrollController`, `initials`, `utility`.
 - `RetroDesktopDesktop`: A page of several windows. Needs `tiles`. Takes `active`, `whole`, `marks`, `strip`, `phoneOrder`.
 - `RetroDesktopWindow`: A window with a title bar; each section of a page is one. Needs `title`, `child`. Takes `icon`, `info`, `infoEnd`, `infoFlag`, `toolbar`, `status`, `statusAction`, `padding` and 2 more.
@@ -93,7 +93,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Range slider](parts/range-slider.md), `RetroDesktopRangeSlider`: A range slider sets a lowest and a highest value on one track. Use it for a filter with two ends, such as a price range. Needs `values`, `onChanged`. Takes `min`, `max`, `divisions`, `label`, `valueLabel`, `startLabel`, `endLabel`.
 - [Segmented control](parts/segmented-control.md), `RetroDesktopSegmentedButton`: A segmented control is a row of short options, one of which is always on. Use it for two to five options that take effect at once, such as day, week or month. Needs `label`, `segments`. Takes `value`, `onChanged`, `showLabel`, `rowSegmentWidth`.
 - [Chips](parts/chips.md), `RetroDesktopChip`: Chips are small labels that each turn a filter on or off. Use them above a list, for a few filters people switch often. First `label`, without its name. Takes `onPressed`, `selected`, `leading`, `icon`, `size`, `isEnabled`, `filter`, `onDeleted` and 1 more.
-- No filter editor: only Ant Design, Fluent and Minimal have it so far; chips above a list turn a few filters on and off.
+- No filter editor: only Ant Design, Carbon, Fluent, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 - [Rating](parts/rating.md), `RetroDesktopRating`: A rating gives a mark on a short scale, such as one to five stars. Use it for what people think of something, such as a guide or a stay. Needs `value`. Takes `max`, `onChanged`, `enabled`.
 - [File upload](parts/file-upload.md), `RetroDesktopFileUpload`: A file upload takes a file from someone’s device. Use it for a document or a picture that goes with a form. Takes `hint`, `onChoose`, `active`, `files`, `onRemove`, `errorText`.
 - No image cropper: only Minimal has it so far.
@@ -137,7 +137,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Accordion](parts/accordion.md), `RetroDesktopAccordion`: An accordion is a stack of headings that each open their own text. Use it for questions and answers, or groups of settings. Needs `children`. Takes `expanded`, `initiallyExpanded`, `onExpansionChanged`, `multiple`, `collapsible`, `headingLevel`.
 - [Table](parts/table.md), `RetroDesktopTable`: A table sets the same facts of several items side by side. Use it for comparing a few items, such as the prices of three plans. Needs `columns`, `rows`. Takes `cellBuilder`, `total`, `due`.
 - [Data table](parts/data-table.md), `RetroDesktopDataTable`: A data table is a table whose rows people can sort. Use it for records people work with, such as stock or invoices. Needs `controller`, `cellText`. Takes `cellBuilder`, `selectable`, `detailBuilder`, `onActivate`, `selectLabel`, `selectAllLabel`.
-- No data grid: only Ant Design, Carbon, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
+- No data grid: only Ant Design, Carbon, Material Expressive, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
 - [Divider](parts/divider.md), `RetroDesktopDivider`: A divider is a line between two parts of a page. Use it where space alone doesn’t keep them apart. Takes `indent`, `endIndent`.
 - [Scroll area](parts/scroll-area.md), `RetroDesktopScrollArea`: A scroll area keeps long content in a part of the page that scrolls by itself. Use it when what is around it has to stay in view. Needs `controller`, `child`. Takes `trackStyle`, `axis`.
 - [Resizable panels](parts/resizable-panels.md), `RetroDesktopResizable`: Resizable panels are two panes with an edge between them that people can move. Use them on a wide window, for two views used together, such as a list and a message. Needs `first`, `second`. Takes `axis`, `initialFraction`, `minFirst`, `minSecond`, `onChanged`.

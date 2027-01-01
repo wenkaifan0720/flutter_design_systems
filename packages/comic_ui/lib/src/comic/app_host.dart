@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 
+import 'device.dart';
 import 'knobs.dart' show ComicDensity;
 import 'press.dart' show comicStateCurve;
 import 'raised.dart' show ComicAppToaster;
@@ -28,6 +29,7 @@ class ComicHost extends StatelessWidget {
     this.dark,
     this.brightness,
     this.density,
+    this.device,
     required this.child,
   });
 
@@ -47,14 +49,22 @@ class ComicHost extends StatelessWidget {
   /// when null.
   final ComicDensity? density;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `ComicDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [ComicTheme] around it.
+  final ComicDevice? device;
+
   /// The app.
   final Widget child;
   @override
   Widget build(BuildContext context) {
     final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
-    final theme =
+    final given =
         (wanted == Brightness.dark ? dark : light) ??
         ComicThemeData(palette: palette, brightness: wanted, density: density);
+    final theme = device == null ? given : given.copyWith(device: device);
     // Light to dark (and one preset to another) moves: every colour of the page lerps to the new palette.
     return AnimatedComicTheme(
       data: theme,
@@ -101,6 +111,7 @@ class ComicHost extends StatelessWidget {
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
+      ..add(EnumProperty<ComicDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<ComicDensity>(
           'density',

@@ -99,7 +99,9 @@ class AuroraCommandPalette extends StatelessWidget {
     final raws = [for (final command in commands) command._raw];
     final chosen = onSelected;
     final icons = commands.any((command) => command.icon != null);
-    final phone = part.isTouch && MediaQuery.sizeOf(context).shortestSide < 600;
+    final phone =
+        RawTapTargets.of(context).inputOn() == RawInput.touch &&
+        MediaQuery.sizeOf(context).shortestSide < 600;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 560),
       child: AuroraOpening(

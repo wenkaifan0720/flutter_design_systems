@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'device.dart';
 import 'fonts.dart';
 
 /// The style of a component: Cyberpunk's name for ui_core's [RawStyle]. A component's `style` comes before that of the
@@ -1617,7 +1618,8 @@ class CyberdeckThemeData with Diagnosticable {
   CyberdeckThemeData({
     required this.colors,
     CyberdeckTextTheme? textTheme,
-    RawDensity? density,
+    this._density,
+    this.device,
     RawShapeScheme shapeScheme = cyberdeckShapeScheme,
     RawCornerStyle? cutStyle,
     this.effects = CyberdeckEffects.full,
@@ -1720,7 +1722,6 @@ class CyberdeckThemeData with Diagnosticable {
     this.imageViewerStyle,
     this.boardStyle,
   }) : textTheme = textTheme ?? CyberdeckTextTheme.from(colors),
-       density = density ?? RawDensity.adaptivePlatformDensity,
        shapeScheme = cutStyle == null
            ? shapeScheme
            : shapeScheme.copyWith(
@@ -1730,7 +1731,8 @@ class CyberdeckThemeData with Diagnosticable {
   const CyberdeckThemeData._raw({
     required this.colors,
     required this.textTheme,
-    required this.density,
+    required this._density,
+    required this.device,
     required this.shapeScheme,
     required this.effects,
     required this.cuts,
@@ -1836,20 +1838,24 @@ class CyberdeckThemeData with Diagnosticable {
   /// The dark theme with the default palette, acid.
   factory CyberdeckThemeData.dark({
     RawDensity? density,
+    CyberdeckDevice? device,
     CyberdeckEffects effects = CyberdeckEffects.full,
   }) => CyberdeckThemeData(
     colors: CyberdeckColors.dark,
     density: density,
+    device: device,
     effects: effects,
   );
 
   /// The light theme with the default palette, acid.
   factory CyberdeckThemeData.light({
     RawDensity? density,
+    CyberdeckDevice? device,
     CyberdeckEffects effects = CyberdeckEffects.full,
   }) => CyberdeckThemeData(
     colors: CyberdeckColors.light,
     density: density,
+    device: device,
     effects: effects,
   );
 
@@ -1859,6 +1865,7 @@ class CyberdeckThemeData with Diagnosticable {
   )
   factory CyberdeckThemeData.night({
     RawDensity? density,
+    CyberdeckDevice? device,
     CyberdeckEffects effects,
   }) = CyberdeckThemeData.dark;
 
@@ -1868,6 +1875,7 @@ class CyberdeckThemeData with Diagnosticable {
   )
   factory CyberdeckThemeData.day({
     RawDensity? density,
+    CyberdeckDevice? device,
     CyberdeckEffects effects,
   }) = CyberdeckThemeData.light;
 
@@ -1875,10 +1883,19 @@ class CyberdeckThemeData with Diagnosticable {
   factory CyberdeckThemeData.of(
     Brightness brightness, {
     RawDensity? density,
+    CyberdeckDevice? device,
     CyberdeckEffects effects = CyberdeckEffects.full,
   }) => brightness == Brightness.dark
-      ? CyberdeckThemeData.dark(density: density, effects: effects)
-      : CyberdeckThemeData.light(density: density, effects: effects);
+      ? CyberdeckThemeData.dark(
+          density: density,
+          device: device,
+          effects: effects,
+        )
+      : CyberdeckThemeData.light(
+          density: density,
+          device: device,
+          effects: effects,
+        );
 
   /// The default palette, acid. [CyberdeckPaletteSwatch] shows it in a setting.
   static const RawNamedPalette defaultPalette = RawNamedPalette(
@@ -1906,6 +1923,7 @@ class CyberdeckThemeData with Diagnosticable {
     RawNamedPalette palette,
     Brightness brightness, {
     RawDensity? density,
+    CyberdeckDevice? device,
     RawShapeScheme shapeScheme = cyberdeckShapeScheme,
     CyberdeckEffects effects = CyberdeckEffects.full,
   }) {
@@ -1914,6 +1932,7 @@ class CyberdeckThemeData with Diagnosticable {
       return CyberdeckThemeData(
         colors: dark ? CyberdeckColors.dark : CyberdeckColors.light,
         density: density,
+        device: device,
         shapeScheme: shapeScheme,
         effects: effects,
       );
@@ -1927,6 +1946,7 @@ class CyberdeckThemeData with Diagnosticable {
     return CyberdeckThemeData(
       colors: inks.length > 2 ? colors.copyWith(mark: inks[2]) : colors,
       density: density,
+      device: device,
       shapeScheme: shapeScheme,
       effects: effects,
     );
@@ -1943,6 +1963,7 @@ class CyberdeckThemeData with Diagnosticable {
     Color? line,
     RawTypeface? typeface,
     RawDensity? density,
+    CyberdeckDevice? device,
     RawShapeScheme shapeScheme = cyberdeckShapeScheme,
     CyberdeckEffects effects = CyberdeckEffects.full,
     RawCornerStyle? cutStyle,
@@ -1963,6 +1984,7 @@ class CyberdeckThemeData with Diagnosticable {
           ? null
           : CyberdeckTextTheme.from(colors, typeface: typeface),
       density: density,
+      device: device,
       shapeScheme: shapeScheme,
       cutStyle: cutStyle,
       effects: effects,
@@ -1981,7 +2003,13 @@ class CyberdeckThemeData with Diagnosticable {
   final CyberdeckTextTheme textTheme;
 
   /// How compact the controls are.
-  final RawDensity density;
+  RawDensity get density =>
+      _density ?? device?.density ?? RawDensity.adaptivePlatformDensity;
+  final RawDensity? _density;
+
+  /// The device that the components are made for: [CyberdeckDevice.desktop] or
+  /// [CyberdeckDevice.mobile]. When null, it is the one that the app runs on.
+  final CyberdeckDevice? device;
 
   /// The size of the corners and the width of lines.
   final RawShapeScheme shapeScheme;
@@ -2435,6 +2463,7 @@ class CyberdeckThemeData with Diagnosticable {
     CyberdeckColors? colors,
     CyberdeckTextTheme? textTheme,
     RawDensity? density,
+    CyberdeckDevice? device,
     RawShapeScheme? shapeScheme,
     RawCornerStyle? cutStyle,
     CyberdeckEffects? effects,
@@ -2543,7 +2572,8 @@ class CyberdeckThemeData with Diagnosticable {
         (colors == null
             ? this.textTheme
             : this.textTheme._recoloured(this.colors, colors)),
-    density: density ?? this.density,
+    density: density ?? _density,
+    device: device ?? this.device,
     shapeScheme: shapeScheme ?? this.shapeScheme,
     cutStyle: cutStyle,
     effects: effects ?? this.effects,
@@ -2660,7 +2690,10 @@ class CyberdeckThemeData with Diagnosticable {
     return CyberdeckThemeData._raw(
       colors: CyberdeckColors.lerp(a.colors, b.colors, t),
       textTheme: CyberdeckTextTheme.lerp(a.textTheme, b.textTheme, t),
-      density: RawDensity.lerp(a.density, b.density, t),
+      density: a._density == null && b._density == null
+          ? null
+          : RawDensity.lerp(a.density, b.density, t),
+      device: (t < 0.5 ? a : b).device,
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
       effects: CyberdeckEffects.lerp(a.effects, b.effects, t),
       cuts: t < 0.5 ? a.cuts : b.cuts,
@@ -2769,7 +2802,8 @@ class CyberdeckThemeData with Diagnosticable {
       other is CyberdeckThemeData &&
       other.colors == colors &&
       other.textTheme == textTheme &&
-      other.density == density &&
+      other._density == _density &&
+      other.device == device &&
       other.shapeScheme == shapeScheme &&
       other.effects == effects &&
       other.cuts == cuts &&
@@ -2787,7 +2821,8 @@ class CyberdeckThemeData with Diagnosticable {
   int get hashCode => Object.hash(
     colors,
     textTheme,
-    density,
+    _density,
+    device,
     shapeScheme,
     effects,
     cuts,
@@ -2809,6 +2844,7 @@ class CyberdeckThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<CyberdeckColors>('colors', colors))
       ..add(DiagnosticsProperty<CyberdeckTextTheme>('textTheme', textTheme))
       ..add(DiagnosticsProperty<RawDensity>('density', density))
+      ..add(EnumProperty<CyberdeckDevice>('device', device, defaultValue: null))
       ..add(DiagnosticsProperty<RawShapeScheme>('shapeScheme', shapeScheme))
       ..add(
         DiagnosticsProperty<CyberdeckEffects>(
@@ -2910,7 +2946,10 @@ class CyberdeckTheme extends StatelessWidget {
       child: RawSpacingScope(
         spacing: RawSpacing.fallback,
         child: RawTapTargetScope(
-          targets: data.tapTargets,
+          // What is made for a finger is as large to press with a mouse.
+          targets: data.device == CyberdeckDevice.mobile
+              ? data.tapTargets.copyWith(pointer: data.tapTargets.touch)
+              : data.tapTargets,
           child: DefaultSelectionStyle(
             cursorColor: colors.line,
             selectionColor: colors.line.withValues(alpha: 0.32),

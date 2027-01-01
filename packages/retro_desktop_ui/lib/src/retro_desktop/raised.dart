@@ -15,6 +15,7 @@ import 'package:ui_core/ui_core.dart';
 import 'behavior.dart';
 import 'component_themes.dart';
 import 'acts.dart';
+import 'device.dart';
 import 'localizations.dart';
 import 'parts/layout.dart';
 import 'parts/list_lines.dart' show retroDesktopOptionPadding;
@@ -1546,6 +1547,7 @@ class _MenuState<T> extends State<RetroDesktopMenu<T>> {
         style: widget.style,
         padding: const EdgeInsets.symmetric(vertical: RetroDesktopSpacing.s4),
         child: RawTypeToFind(
+          inMenu: true,
           child: Focus(
             canRequestFocus: false,
             skipTraversal: true,
@@ -1635,9 +1637,13 @@ class _MenuState<T> extends State<RetroDesktopMenu<T>> {
                                     child: Padding(
                                       padding: field
                                           ? retroDesktopOptionPadding(t)
-                                          : const EdgeInsets.symmetric(
+                                          : EdgeInsets.symmetric(
                                               horizontal: 16,
-                                              vertical: 10,
+                                              vertical:
+                                                  t.device ==
+                                                      RetroDesktopDevice.desktop
+                                                  ? 6
+                                                  : 10,
                                             ),
                                       child: Row(
                                         children: [

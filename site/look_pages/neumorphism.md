@@ -51,6 +51,7 @@ A card on a card has no second shadow. To draw it as if it stood alone, give the
 | Value | What it changes |
 | --- | --- |
 | `shapeScheme` | How round the corners are. |
+| `device` | Whether controls have the sizes for a computer or the larger ones for a phone and a tablet. |
 | `density` | How tall controls and rows are. |
 | `typeface`, `glyphs` | Your own typefaces and icons. |
 | `motion` | The animations. `NeumorphicMotion.off` turns them off. |
@@ -69,6 +70,19 @@ NeumorphicButton(
 ```
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:neumorphism_ui/neumorphism_parts.dart`.
+
+## On a computer, a tablet and a phone
+
+On a computer controls are 40 high. On a phone and a tablet they are 48 high. That comes by itself. `device` sets one of the two for the whole app, here the larger one for a till or a screen on a wall, where a mouse gets the larger sizes too:
+
+```dart
+NeumorphicApp(
+  device: NeumorphicDevice.mobile,
+  home: const HomePage(),
+)
+```
+
+For a part of a page, set `device` in a theme around it. A `density` in the theme, such as `NeumorphicDensity.comfortable`, sets the sizes whatever the device is. A phone's browser is a phone, and a narrow window on a computer is still a computer's. Whether the main pages are in a bar or at the side depends on the width of the window alone.
 
 ## Make a component of your own
 

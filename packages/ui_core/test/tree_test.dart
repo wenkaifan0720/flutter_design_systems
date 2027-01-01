@@ -213,6 +213,24 @@ void main() {
     expect(_states.values.any((s) => s.contains(WidgetState.focused)), isFalse);
   });
 
+  testWidgets('on a Mac Right does nothing on an open node', (tester) async {
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTraditional;
+    addTearDown(
+      () => FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.automatic,
+    );
+    final c = _controller();
+    addTearDown(c.dispose);
+    await tester.pumpWidget(_tree(c));
+    await _key(tester, LogicalKeyboardKey.tab);
+    await _key(tester, LogicalKeyboardKey.arrowRight);
+    expect(c.isExpanded('src'), isTrue);
+    await _key(tester, LogicalKeyboardKey.arrowRight);
+    expect(_lit('src'), isTrue);
+    expect(c.isExpanded('src'), isTrue);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
   testWidgets(
     'a typed letter goes to the row in sight that starts with it, and '
     'selects and opens nothing',

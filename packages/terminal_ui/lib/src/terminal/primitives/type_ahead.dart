@@ -25,7 +25,7 @@ class _TermTypeAheadState extends State<TermTypeAhead> {
     canRequestFocus: false,
     skipTraversal: true,
   );
-  final _letters = RawTypedLetters();
+  final _letters = RawTypedLetters(inMenu: true);
 
   @override
   void initState() {

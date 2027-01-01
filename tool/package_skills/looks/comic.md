@@ -182,6 +182,8 @@ class _FridayPageState extends State<FridayPage> {
   form takes 760. For a long list set `scroll: false` on it and give it a `ListView.builder`.
 - `ComicSplash` opens the page that sells or tells something. With `compact: true` on it the rest of the page still shows. Keep
   its `title:` to two or three short words: a longer one makes a taller panel.
+- `device: ComicDevice.adaptive(context)` on `ComicApp` makes controls and rows of a menu 40 high on a computer; without it they are
+  48 high on every device. `ComicDevice.mobile` is for a till or a screen on a wall.
 - Another page: `Navigator.of(context).push(ComicPageRoute<void>(builder: (context) => const FridayPage()))`. Its
   `ComicAppBar` brings the way back by itself.
 

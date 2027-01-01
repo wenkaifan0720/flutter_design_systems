@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `NeumorphicApp`: The app itself: the look in light and dark mode, page motion, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers` and 22 more.
+- `NeumorphicApp`: The app itself: the look in light and dark mode, page motion, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers` and 23 more.
 - `NeumorphicScaffold`: Every page: its bar, its scrolling body, its footer with the main act. Needs `body`. Takes `topBar`, `footer`, `scroll`, `fullBleed`, `scrollController`, `rail`, `railFoot`, `railAction` and 3 more.
 - `NeumorphicPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `requestFocus`, `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `barrierDismissible`.
 - `NeumorphicDestination`: One place of the app shell. Needs `label`, `icon`. Takes `selectedIcon`, `enabled`.
@@ -101,7 +101,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Range slider](parts/range-slider.md), `NeumorphicRangeSlider`: A range slider sets a lowest and a highest value on one track. Use it for a filter with two ends, such as a price range. Needs `values`, `onChanged`. Takes `label`, `labelText`, `min`, `max`, `divisions`, `minGap`, `valueLabel`.
 - [Segmented control](parts/segmented-control.md), `NeumorphicSegmentedButton`: A segmented control is a row of short options, one of which is always on. Use it for two to five options that take effect at once, such as day, week or month. Needs `segments`. Takes `value`, `onChanged`.
 - [Chips](parts/chips.md), `NeumorphicChip`: Chips are small labels that each turn a filter on or off. Use them above a list, for a few filters people switch often. Needs `label`. Takes `icon`, `leading`, `trailingIcon`, `onPressed`, `onDeleted`, `deleteLabel`, `isEnabled`, `selected` and 2 more.
-- No filter editor: only Ant Design, Fluent and Minimal have it so far; chips above a list turn a few filters on and off.
+- No filter editor: only Ant Design, Carbon, Fluent, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 - [Rating](parts/rating.md), `NeumorphicRating`: A rating gives a mark on a short scale, such as one to five stars. Use it for what people think of something, such as a guide or a stay. Needs `value`. Takes `count`, `onChanged`, `enabled`, `size`.
 - [File upload](parts/file-upload.md), `NeumorphicFileUpload`: A file upload takes a file from someone’s device. Use it for a document or a picture that goes with a form. Takes `title`, `hint`, `buttonLabel`, `onPressed`, `active`, `acceptsDrops`, `files`, `onRemove` and 1 more.
 - No image cropper: only Minimal has it so far.
@@ -145,7 +145,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Accordion](parts/accordion.md), `NeumorphicAccordion`: An accordion is a stack of headings that each open their own text. Use it for questions and answers, or groups of settings. Needs `children`. Takes `expanded`, `initiallyExpanded`, `onExpansionChanged`, `multiple`, `collapsible`, `headingLevel`.
 - [Table](parts/table.md), `NeumorphicTable`: A table sets the same facts of several items side by side. Use it for comparing a few items, such as the prices of three plans. Needs `columns`, `rows`. Takes `stackBelow`.
 - [Data table](parts/data-table.md), `NeumorphicDataTable`: A data table is a table whose rows people can sort. Use it for records people work with, such as stock or invoices. Needs `controller`, `cell`. Takes `cellBuilder`, `selectable`, `onActivate`, `detailBuilder`.
-- No data grid: only Ant Design, Carbon, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
+- No data grid: only Ant Design, Carbon, Material Expressive, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
 - [Divider](parts/divider.md), `NeumorphicDivider`: A divider is a line between two parts of a page. Use it where space alone doesn’t keep them apart. Takes `space`, `indent`, `endIndent`.
 - [Scroll area](parts/scroll-area.md), `NeumorphicScrollArea`: A scroll area keeps long content in a part of the page that scrolls by itself. Use it when what is around it has to stay in view. Needs `child`. Takes `controller`, `axis`, `thumbVisibility`.
 - [Resizable panels](parts/resizable-panels.md), `NeumorphicResizable`: Resizable panels are two panes with an edge between them that people can move. Use them on a wide window, for two views used together, such as a list and a message. Needs `first`, `second`. Takes `axis`, `initialFraction`, `minFirst`, `minSecond`, `onChanged`.

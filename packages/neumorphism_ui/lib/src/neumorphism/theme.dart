@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'component_themes.dart';
+import 'device.dart';
 import 'knobs.dart';
 import 'merge.dart';
 import 'shapes.dart';
@@ -1295,6 +1296,7 @@ class NeumorphicThemeData with Diagnosticable {
     required this.colors,
     this._highContrast,
     this._density,
+    this.device,
     this.typeface = NeumorphicTypeface.look,
     this.motion = NeumorphicMotion.look,
     this.shapeScheme = defaultShapeScheme,
@@ -1377,6 +1379,7 @@ class NeumorphicThemeData with Diagnosticable {
     required this.colors,
     required this._highContrast,
     required this._density,
+    required this.device,
     required this.typeface,
     required this.motion,
     required this.shapeScheme,
@@ -1525,8 +1528,12 @@ class NeumorphicThemeData with Diagnosticable {
 
   /// How much space the controls take. By default they are smaller on a desktop than on a phone.
   NeumorphicDensity get density =>
-      _density ?? NeumorphicDensity.adaptivePlatformDensity;
+      _density ?? device?.density ?? NeumorphicDensity.adaptivePlatformDensity;
   final NeumorphicDensity? _density;
+
+  /// The device that the components are made for: [NeumorphicDevice.desktop] or
+  /// [NeumorphicDevice.mobile]. When null, it is the one that the app runs on.
+  final NeumorphicDevice? device;
 
   /// The font, and how large the text is.
   final NeumorphicTypeface typeface;
@@ -1856,6 +1863,7 @@ class NeumorphicThemeData with Diagnosticable {
     NeumorphicColors? colors,
     bool? highContrast,
     NeumorphicDensity? density,
+    NeumorphicDevice? device,
     NeumorphicTypeface? typeface,
     NeumorphicMotion? motion,
     RawShapeScheme? shapeScheme,
@@ -1934,6 +1942,7 @@ class NeumorphicThemeData with Diagnosticable {
     colors: colors,
     highContrast: highContrast,
     density: density,
+    device: device,
     typeface: typeface,
     motion: motion,
     shapeScheme: shapeScheme,
@@ -2014,6 +2023,7 @@ class NeumorphicThemeData with Diagnosticable {
     NeumorphicColors? colors,
     bool? highContrast,
     NeumorphicDensity? density,
+    NeumorphicDevice? device,
     NeumorphicTypeface? typeface,
     NeumorphicMotion? motion,
     RawShapeScheme? shapeScheme,
@@ -2094,6 +2104,7 @@ class NeumorphicThemeData with Diagnosticable {
     colors: colors ?? this.colors,
     highContrast: highContrast ?? _highContrast,
     density: density ?? _density,
+    device: device ?? this.device,
     typeface: typeface ?? this.typeface,
     motion: motion ?? this.motion,
     shapeScheme: shapeScheme ?? this.shapeScheme,
@@ -2187,6 +2198,7 @@ class NeumorphicThemeData with Diagnosticable {
       density: a._density == null && b._density == null
           ? null
           : NeumorphicDensity.lerp(a.density, b.density, t),
+      device: t < .5 ? a.device : b.device,
       typeface: NeumorphicTypeface.lerp(a.typeface, b.typeface, t),
       motion: t < .5 ? a.motion : b.motion,
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
@@ -2429,6 +2441,7 @@ class NeumorphicThemeData with Diagnosticable {
           other.colors == colors &&
           other._highContrast == _highContrast &&
           other._density == _density &&
+          other.device == device &&
           other.typeface == typeface &&
           other.motion == motion &&
           other.shapeScheme == shapeScheme &&
@@ -2511,6 +2524,7 @@ class NeumorphicThemeData with Diagnosticable {
     colors,
     _highContrast,
     _density,
+    device,
     typeface,
     motion,
     shapeScheme,
@@ -2603,6 +2617,9 @@ class NeumorphicThemeData with Diagnosticable {
           _highContrast,
           defaultValue: null,
         ),
+      )
+      ..add(
+        EnumProperty<NeumorphicDevice>('device', device, defaultValue: null),
       )
       ..add(
         DiagnosticsProperty<NeumorphicDensity>(
@@ -3175,8 +3192,15 @@ class NeumorphicTheme extends StatelessWidget {
     // The look stands on ui_core's floors (40 square under a finger, every control laid out at it on every platform)
     // and declares them, as it declares its light, so what reads the scope reads the look's. An app's own scope above
     // stands.
-    if (RawTapTargets.maybeOf(context) == null) {
-      under = RawTapTargetScope(targets: RawTapTargets.fallback, child: under);
+    // What is made for a finger is as large to press with a mouse.
+    final targets = RawTapTargets.maybeOf(context);
+    final tall = data.device == NeumorphicDevice.mobile;
+    if (targets == null || tall) {
+      final own = targets ?? RawTapTargets.fallback;
+      under = RawTapTargetScope(
+        targets: tall ? own.copyWith(pointer: own.touch) : own,
+        child: under,
+      );
     }
     // The theme set for the window's width, resolved here once: the parts under it read only the theme, and hear of a
     // resize when the window class changes, not at every pixel.

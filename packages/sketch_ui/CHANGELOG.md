@@ -2,6 +2,10 @@
 
 ### Added
 
+- `SketchDevice` says which device the components are made for. With `desktop` buttons are 36 high and fields 40. With
+  `mobile`, for a phone and a tablet, buttons are 44 high and fields 48. Set `device` on `SketchApp`, on a
+  `SketchHost` or in `SketchThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the room
+  of a finger too, for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
 - `SketchDatePicker`, `SketchDateRangePicker` and `SketchCalendar` take whole weeks, months, quarters or years with
   `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
   `showWeekNumbers` shows the number of each week.

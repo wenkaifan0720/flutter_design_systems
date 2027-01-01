@@ -2,6 +2,10 @@
 
 ### Added
 
+- `CyberdeckDevice` says which device the components are made for. With `desktop` buttons are 40 high and fields 36.
+  With `mobile`, for a phone and a tablet, both are 44 high. Set `device` on `CyberdeckApp`, on a `CyberdeckHost` or
+  in `CyberdeckThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the room of a finger
+  too, for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
 - `CyberdeckDatePicker`, `CyberdeckDateRangePicker` and `CyberdeckCalendar` take whole weeks, months, quarters or years with
   `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
   `showWeekNumbers` shows the number of each week.

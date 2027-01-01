@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'device.dart';
 import 'navigation.dart';
 import 'overlays.dart';
 import 'page_transitions.dart';
@@ -31,6 +32,7 @@ class ClayHost extends StatelessWidget {
     this.palette,
     this.brightness,
     this.density,
+    this.device,
     required this.child,
   });
 
@@ -51,6 +53,13 @@ class ClayHost extends StatelessWidget {
   /// themes'.
   final ClayDensity? density;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `ClayDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [ClayTheme] around it.
+  final ClayDevice? device;
+
   /// The app.
   final Widget child;
 
@@ -64,7 +73,9 @@ class ClayHost extends StatelessWidget {
           wanted,
         );
     final tight = density;
-    final data = tight == null ? chosen : chosen.copyWith(density: tight);
+    final data = tight == null && device == null
+        ? chosen
+        : chosen.copyWith(density: tight, device: device);
     return RawGradientHost(
       child: AnimatedClayTheme(
         data: data,
@@ -111,6 +122,7 @@ class ClayHost extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(EnumProperty<ClayDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<ClayDensity>(
           'density',
@@ -166,6 +178,7 @@ class ClayApp extends StatefulWidget {
     this.palette,
     this.brightness,
     this.density,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -203,6 +216,7 @@ class ClayApp extends StatefulWidget {
     this.palette,
     this.brightness,
     this.density,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -303,6 +317,13 @@ class ClayApp extends StatefulWidget {
   /// themes'.
   final ClayDensity? density;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `ClayDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [ClayTheme] around it.
+  final ClayDevice? device;
+
   /// {@macro flutter.widgets.widgetsApp.locale}
   final Locale? locale;
 
@@ -373,6 +394,7 @@ class ClayApp extends StatefulWidget {
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
+      ..add(EnumProperty<ClayDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<ClayDensity>(
           'density',
@@ -432,6 +454,7 @@ class _ClayAppState extends State<ClayApp> {
       palette: widget.palette,
       brightness: widget.brightness,
       density: widget.density,
+      device: widget.device,
       child: FocusTraversalGroup(
         policy: _order,
         child: own == null

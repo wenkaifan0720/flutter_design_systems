@@ -858,7 +858,7 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
               inset: list.row,
               panelInset: list.panel,
               checkAtEnd: true,
-              style: neumorphicOptionStyle,
+              style: neumorphicOptionStyleIn(t),
             ),
             motion: _listMotion,
             surfaceBuilder: (context, rows) =>
@@ -1216,7 +1216,7 @@ class _NeumorphicMultiSelectState<T extends Object>
                 inset: list.row,
                 panelInset: list.panel,
                 checkAtEnd: true,
-                style: neumorphicOptionStyle,
+                style: neumorphicOptionStyleIn(t),
               ),
               motion: _listMotion,
               surfaceBuilder: (context, rows) =>

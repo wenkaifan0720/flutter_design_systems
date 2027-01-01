@@ -15,6 +15,7 @@ export 'src/comic/component_themes.dart';
 export 'src/comic/frames.dart';
 export 'src/comic/ink.dart';
 export 'src/comic/action_rows.dart';
+export 'src/comic/device.dart';
 export 'src/comic/inputs.dart';
 export 'src/comic/layout.dart';
 export 'src/comic/parts/cap_label.dart';

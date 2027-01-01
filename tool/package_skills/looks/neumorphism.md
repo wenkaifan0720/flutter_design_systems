@@ -164,6 +164,8 @@ class _WarmthPageState extends State<WarmthPage> {
   `NeumorphicScaffold`. There is no floating button: a raised part over raised parts is mud.
 - Two to five main places: `NeumorphicAppShell` with a page for each in `branches:`. It is a raised bar on a phone and a
   column down the side from 1024.
+- On a computer controls are 40 high; on a phone and a tablet they are 48 high. That comes by itself. Set `device: NeumorphicDevice.mobile` on `NeumorphicApp` only for a till
+  or a screen on a wall.
 - Another page: `Navigator.of(context).push(NeumorphicPageRoute<void>(builder: (context) => const WarmthPage()))`. The bar
   shows its way back by itself.
 - A form is checked when it is sent: `RawForm` stands round the page, `NeumorphicTextFormField` takes a `validator:`,

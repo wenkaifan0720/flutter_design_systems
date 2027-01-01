@@ -60,6 +60,7 @@ export 'studio/collections.dart';
 export 'studio/component_themes.dart';
 export 'studio/confirm.dart';
 export 'studio/controls.dart' hide studioPartLight;
+export 'studio/device.dart';
 export 'studio/editing.dart';
 export 'studio/display.dart';
 export 'studio/entry.dart';

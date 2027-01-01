@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `FrostedApp`: The app itself: theme, dark theme, background, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
+- `FrostedApp`: The app itself: theme, dark theme, background, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 23 more.
 - `FrostedScaffold`: Every page: its bar, its scrolling body, its footer with the main act. Needs `body`. Takes `topBar`, `footer`, `scroll`, `padding`, `lights`, `maxWidth`.
 - `FrostedPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `maintainState`, `fullscreenDialog`, `allowSnapshotting`.
 - `FrostedButtonRow`: Two or three buttons in a page's footer. Needs `children`. Takes `columns`.
@@ -95,7 +95,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Range slider](parts/range-slider.md), `FrostedRangeSlider`: A range slider sets a lowest and a highest value on one track. Use it for a filter with two ends, such as a price range. Needs `values`, `onChanged`. Takes `min`, `max`, `divisions`, `minGap`, `semanticFormatterCallback`, `onChangeStart`, `onChangeEnd`, `startLabel` and 1 more.
 - [Segmented control](parts/segmented-control.md), `FrostedSegmentedButton`: A segmented control is a row of short options, one of which is always on. Use it for two to five options that take effect at once, such as day, week or month. Needs `segments`, `value`, `onChanged`, `label`. Takes `fill`, `labelled`.
 - [Chips](parts/chips.md), `FrostedChip`: Chips are small labels that each turn a filter on or off. Use them above a list, for a few filters people switch often. First `label`, without its name. Takes `onPressed`, `selected`, `onDeleted`, `deleteLabel`, `icon`, `isEnabled`.
-- No filter editor: only Ant Design, Fluent and Minimal have it so far; chips above a list turn a few filters on and off.
+- No filter editor: only Ant Design, Carbon, Fluent, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 - [Rating](parts/rating.md), `FrostedRating`: A rating gives a mark on a short scale, such as one to five stars. Use it for what people think of something, such as a guide or a stay. Needs `value`. Takes `onChanged`, `max`, `allowHalf`, `size`.
 - [File upload](parts/file-upload.md), `FrostedFileUpload`: A file upload takes a file from someone’s device. Use it for a document or a picture that goes with a form. Takes `labelText`, `label`, `onPressed`, `files`, `onRemoved`, `hintText`, `hint`, `dragging` and 3 more.
 - No image cropper: only Minimal has it so far.
@@ -139,7 +139,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Accordion](parts/accordion.md), `FrostedAccordion`: An accordion is a stack of headings that each open their own text. Use it for questions and answers, or groups of settings. Needs `children`. Takes `expanded`, `initiallyExpanded`, `onExpansionChanged`, `multiple`, `collapsible`.
 - [Table](parts/table.md), `FrostedTable`: A table sets the same facts of several items side by side. Use it for comparing a few items, such as the prices of three plans. Needs `columns`, `rows`. Takes `minColumnWidth`, `semanticsLabel`.
 - [Data table](parts/data-table.md), `FrostedDataTable`: A data table is a table whose rows people can sort. Use it for records people work with, such as stock or invoices. Needs `controller`, `cellBuilder`. Takes `selectable`, `onActivate`, `detailBuilder`.
-- No data grid: only Ant Design, Carbon, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
+- No data grid: only Ant Design, Carbon, Material Expressive, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
 - [Divider](parts/divider.md), `FrostedDivider`: A divider is a line between two parts of a page. Use it where space alone doesn’t keep them apart. Takes `height`, `thickness`, `indent`, `endIndent`, `color`.
 - [Scroll area](parts/scroll-area.md), `FrostedScrollArea`: A scroll area keeps long content in a part of the page that scrolls by itself. Use it when what is around it has to stay in view. Needs `controller`, `child`. Takes `axis`, `alwaysShown`, `focusable`.
 - [Resizable panels](parts/resizable-panels.md), `FrostedResizable`: Resizable panels are two panes with an edge between them that people can move. Use them on a wide window, for two views used together, such as a list and a message. Needs `first`, `second`. Takes `axis`, `fraction`, `initialFraction`, `onChanged`, `minFirst`, `minSecond`.

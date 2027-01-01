@@ -207,6 +207,8 @@ class _HeatingPageState extends State<HeatingPage> {
   of `ApplianceScreen`, under the thumb. In a form it stands under the last field. A page that is only looked through has
   none.
 - `ApplianceKnob` keeps room for its words all round it: put no gap between it and what stands over or under it.
+- On a computer controls are 40 high and rows of a menu 36; on a phone and a tablet controls are 48 high and rows of a menu 44. That comes by itself. Set `device: ApplianceDevice.mobile` on `ApplianceApp` only for a till
+  or a screen on a wall.
 - Another page: `Navigator.of(context).push(AppliancePageRoute<void>(builder: (context) => const HeatingPage()))`. Its
   `ApplianceAppBar` takes `leading: ApplianceAppBar.autoLeading(context)` for the way back.
 

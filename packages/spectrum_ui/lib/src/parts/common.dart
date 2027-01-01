@@ -245,6 +245,20 @@ class SpectrumOpener extends InheritedWidget {
   bool updateShouldNotify(SpectrumOpener old) => old.isOpen != isOpen;
 }
 
+/// Tells a tag that the keyboard removes it with Backspace or Delete, so that
+/// Tab passes its cross by.
+class SpectrumOneStop extends InheritedWidget {
+  /// Tells the tag in [child].
+  const SpectrumOneStop({super.key, required super.child});
+
+  /// Whether the tag at [context] is one.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SpectrumOneStop>() != null;
+
+  @override
+  bool updateShouldNotify(SpectrumOneStop old) => false;
+}
+
 /// [style] with the font weight [weight].
 TextStyle spectrumWeight(TextStyle style, int weight) => style.copyWith(
   fontWeight: FontWeight.values[weight ~/ 100 - 1],

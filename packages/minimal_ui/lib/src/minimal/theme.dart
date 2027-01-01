@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import 'chrome_metrics.dart';
 import 'component_themes.dart';
 import 'components/routes.dart';
+import 'device.dart';
 import 'glyphs.dart';
 import 'helpers/bundled.dart';
 import 'knobs.dart';
@@ -1159,6 +1160,7 @@ class MinimalThemeData with Diagnosticable {
     MinimalTextTheme? text,
     RawShapeScheme? shapeScheme,
     MinimalDensity? density,
+    this.device,
     this.typeface = MinimalTypeface.look,
     this.components = const MinimalComponentThemes(),
     this.iconStroke = 1.75,
@@ -1316,11 +1318,18 @@ class MinimalThemeData with Diagnosticable {
   /// How tall and wide controls are. Unless you set it, standard on a phone and
   /// compact on a desktop.
   MinimalDensity get density =>
-      _chosenDensity ?? MinimalDensity.adaptivePlatformDensity;
+      _chosenDensity ??
+      device?.density ??
+      MinimalDensity.adaptivePlatformDensity;
   final MinimalDensity? _chosenDensity;
 
-  /// Whether [density] follows the platform, because you didn't set it.
-  bool get followsPlatformDensity => _chosenDensity == null;
+  /// The device that the components are made for: [MinimalDevice.desktop] or
+  /// [MinimalDevice.mobile]. When null, it is the one that the app runs on.
+  final MinimalDevice? device;
+
+  /// Whether [density] follows the platform, because you set neither it nor a
+  /// [device].
+  bool get followsPlatformDensity => _chosenDensity == null && device == null;
 
   /// This theme with stronger text and lines. [MinimalTheme] uses it when the
   /// platform asks for more contrast.
@@ -1543,6 +1552,7 @@ class MinimalThemeData with Diagnosticable {
     MinimalTextTheme? text,
     RawShapeScheme? shapeScheme,
     MinimalDensity? density,
+    MinimalDevice? device,
     MinimalTypeface? typeface,
     MinimalComponentThemes? components,
     double? iconStroke,
@@ -1576,6 +1586,7 @@ class MinimalThemeData with Diagnosticable {
       text: nextText,
       shapeScheme: shapeScheme ?? this.shapeScheme,
       density: density ?? _chosenDensity,
+      device: device ?? this.device,
       typeface: nextFace,
       components: components ?? this.components,
       iconStroke: iconStroke ?? this.iconStroke,
@@ -1612,6 +1623,7 @@ class MinimalThemeData with Diagnosticable {
       density: a._chosenDensity == null && b._chosenDensity == null
           ? null
           : MinimalDensity.lerp(a.density, b.density, t),
+      device: t < .5 ? a.device : b.device,
       typeface: MinimalTypeface.lerp(a.typeface, b.typeface, t),
       components: MinimalComponentThemes.lerp(a.components, b.components, t),
       // An overshooting curve never reaches a stroke of nothing.
@@ -1643,6 +1655,7 @@ class MinimalThemeData with Diagnosticable {
           other.elevation == elevation &&
           other.shapeScheme == shapeScheme &&
           other._chosenDensity == _chosenDensity &&
+          other.device == device &&
           other.typeface == typeface &&
           other.components == components &&
           other.iconStroke == iconStroke &&
@@ -1664,6 +1677,7 @@ class MinimalThemeData with Diagnosticable {
     elevation,
     shapeScheme,
     _chosenDensity,
+    device,
     typeface,
     components,
     iconStroke,
@@ -1695,6 +1709,7 @@ class MinimalThemeData with Diagnosticable {
           defaultValue: defaultShapeScheme,
         ),
       )
+      ..add(EnumProperty<MinimalDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<MinimalDensity>(
           'density',
@@ -1862,7 +1877,13 @@ class MinimalTheme extends StatelessWidget {
               style: shown.body,
               // Minimal's tap-target floors, which its parts lay out at.
               child: RawTapTargetScope(
-                targets: MinimalLayout.tapTargets,
+                // What is made for a finger is as large to press with a
+                // mouse.
+                targets: data.device == MinimalDevice.mobile
+                    ? MinimalLayout.tapTargets.copyWith(
+                        pointer: MinimalLayout.tapTargets.touch,
+                      )
+                    : MinimalLayout.tapTargets,
                 // Each label centres its capitals by its own face's cap
                 // height: an app's face as the look's.
                 child: RawTypefaceScope.merge(

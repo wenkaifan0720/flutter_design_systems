@@ -123,6 +123,29 @@ void main() {
     }
   }
 
+  // SwiftUI's on a Mac (macOS 26), over its foot at 740: 30 above it nothing, 18
+  // above by about 75 a second, 8 above from 240 to 440 within 1.7 seconds.
+  for (final (y, first, then) in [
+    (710, 0, 0),
+    (722, 75, 75),
+    (732, 270, 440),
+  ]) {
+    testWidgets(
+      'a list on a Mac goes on by $first a second at $y, then by $then',
+      (t) async {
+        await list(t);
+        final mouse = await carry(t, 5, y.toDouble());
+        expect(await pace(t), closeTo(first, 30));
+        await t.pump(const Duration(milliseconds: 600));
+        await t.pump(const Duration(milliseconds: 600));
+        expect(await pace(t), closeTo(then, 30));
+        await mouse.up();
+        await t.pumpAndSettle();
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    );
+  }
+
   testWidgets('it goes back before the item is under the bar at the top', (
     t,
   ) async {

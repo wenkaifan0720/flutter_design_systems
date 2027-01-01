@@ -187,7 +187,7 @@ class TermCalendar extends StatelessWidget {
     final theme = TermTheme.of(context);
     final rest = RawStyleOf([style, theme.components.calendar], const {});
     final floor = termMinTapTargetSize(context);
-    final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
+    final touch = termForFingers(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final columns = _columnsOf(controller.unit, showWeekNumbers);
     return LayoutBuilder(

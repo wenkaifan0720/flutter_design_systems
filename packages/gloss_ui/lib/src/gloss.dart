@@ -43,6 +43,7 @@ export 'gloss/collections.dart';
 export 'gloss/confirm.dart';
 export 'gloss/context_menu.dart';
 export 'gloss/counter.dart';
+export 'gloss/device.dart';
 export 'gloss/dial_picker.dart';
 export 'gloss/display.dart' hide glossAccentPlate, glossSuccessPlate;
 export 'gloss/entry.dart';

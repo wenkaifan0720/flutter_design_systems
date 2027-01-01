@@ -9,6 +9,7 @@ The app itself: light and dark theme, toasts, page transitions.
 - `CarbonThemeData? theme`: The theme in light mode; `CarbonThemeData.light` when null.
 - `CarbonThemeData? darkTheme`: The theme in dark mode; `CarbonThemeData.dark` when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
+- `CarbonDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `TransitionBuilder? builder`: Wraps all pages, below the theme.
 - `String? title`: The title.
 - `Color? color`: The app's colour in the list of open apps; the light theme's `CarbonColors.interactive` when null.
@@ -57,3 +58,7 @@ One step of grey for a section of your own; the components on it follow.
 
 - `required int level`: The number of layers above the page, which is 0.
 - `required Widget child`: The widget below this widget in the tree.
+
+## Its pieces
+
+`CarbonDevice`: `desktop`, `mobile`

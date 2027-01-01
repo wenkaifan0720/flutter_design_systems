@@ -2,6 +2,10 @@
 
 ### Added
 
+- `TermDevice` says which device the components are made for. With `desktop` a row is one line high. With `mobile`,
+  for a phone and a tablet, it is two lines high. Set `device` on `TermApp`, on a `TermHost` or in `TermThemeData`.
+  Without it the device decides, as before. With `mobile` a mouse gets the room of a finger too, for a till or a
+  screen on a wall.
 - `TermDatePicker`, `TermDateRangePicker` and `TermCalendar` take whole weeks, months, quarters or years with
   `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
   `showWeekNumbers` shows the number of each week.
@@ -17,6 +21,8 @@
 
 - On a Mac, VoiceOver reads the value of `TermNumberField` and `TermMeter` after the name, such as "Storage, 70%". It read the
   name alone.
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
 
 ## 5.16.0
 

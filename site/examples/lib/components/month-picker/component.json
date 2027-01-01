@@ -3,10 +3,14 @@
   "group": "Inputs",
   "title": "Month picker",
   "opens": "click",
+  "scrollsIn": ["hyper"],
   "opener": "month|week",
   "previewHeight": 520,
   "phonePreviewHeight": 640,
-  "examplePreviewHeights": { "choose-month": { "previewHeight": 430 } },
+  "examplePreviewHeights": {
+    "choose-month": { "previewHeight": 460 },
+    "frosted/choose-month": { "previewHeight": 520 }
+  },
   "examples": {
     "choose-month": "Choose a month",
     "choose-week": "Choose a week"

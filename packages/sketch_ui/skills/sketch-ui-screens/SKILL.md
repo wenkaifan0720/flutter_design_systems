@@ -197,6 +197,8 @@ class _GardenPageState extends State<GardenPage> {
   `SketchScreen`: at the foot of a phone, at the end of the column on a wide window. There is no floating button.
 - Two to five main places: `SketchScaffold.branches` with a `SketchScreen` for each. It is a bar on a phone, a rail from
   600 and a side column from 1024.
+- On a computer buttons are 36 high and fields 40; on a phone and a tablet buttons are 44 high and fields 48. That comes by itself. Set `device: SketchDevice.mobile` on `SketchApp` only for a till
+  or a screen on a wall.
 - Another page: `Navigator.of(context).push(SketchPageRoute<void>(builder: (context) => const GardenPage()))`. Give its
   `SketchAppBar` an `onBack:`.
 - A form is checked when it is sent: `RawForm` stands round the page, `SketchTextField` takes a `validator:`, and the

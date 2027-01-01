@@ -1,5 +1,4 @@
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:stint_core/stint_core.dart' show shownDensity;
 
 import 'palettes.dart' as colors;
 import 'presets/minimal_presets.dart' as recipes;
@@ -53,8 +52,8 @@ MinimalThemeData _base(String? style, String? palette, Brightness brightness) {
       : colors.minimalPaletteTheme(palette!, brightness);
 }
 
-/// [siteTheme] with what the page round it has changed ([siteSettings]) and the
-/// density of the platform in force ([shownDensity]).
+/// [siteTheme] with what the page round it has changed ([siteSettings]), for
+/// the device at [context].
 MinimalThemeData siteThemeOn(
   BuildContext context,
   String? style,
@@ -70,15 +69,7 @@ MinimalThemeData siteThemeOn(
           )
         : siteTheme(style, palette, brightness),
   );
-  return theme.copyWith(
-    density: shownDensity(
-      context,
-      theme.density,
-      compact: MinimalDensity.compact,
-      standard: MinimalDensity.standard,
-      fixed: const {'console', 'control_room', 'merge'}.contains(style),
-    ),
-  );
+  return theme.copyWith(device: MinimalDevice.adaptive(context));
 }
 
 /// The theme of the app's sidebar and tab bar beside a page in [page].

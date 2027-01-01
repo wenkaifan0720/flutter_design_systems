@@ -69,6 +69,17 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox();
 }
 
+/// The app of [StudioDevice]'s example.
+class FilmsApp extends StatelessWidget {
+  const FilmsApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => StudioApp(
+    device: StudioDevice.adaptive(context),
+    home: const Text('Films'),
+  );
+}
+
 /// The home page the app examples open on.
 class Home extends StatelessWidget {
   /// A page.
@@ -1106,6 +1117,7 @@ final Map<String, DocExample> _examples = {
       body: StudioListTile(title: Text('Room tone')),
     ),
   ),
+  'StudioDevice': (context) => const FilmsApp(),
   'StudioScrollBehavior': (context) => const StudioApp(
     scrollBehavior: StudioScrollBehavior(),
     home: StudioScreen(body: SizedBox()),

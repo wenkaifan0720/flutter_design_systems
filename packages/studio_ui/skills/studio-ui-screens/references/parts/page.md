@@ -10,6 +10,7 @@ The app itself: the look in light and dark mode, page motion, toasts.
 - `StudioThemeData? darkTheme`: The theme in dark mode; null uses `StudioThemeData.dark`.
 - `Brightness? brightness`: Whether it is in light or dark mode; null follows the platform.
 - `StudioDensity? density`: The density for both themes; null keeps that of each.
+- `StudioDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `TransitionBuilder? builder`: Builds something round all pages, inside `StudioTheme`.
 - `String? title`: The title.
 - `Color? color`: The app's colour in the platform's app switcher; null uses the light theme's `StudioColors.indicator`.
@@ -66,3 +67,7 @@ The app's one act beside its places.
 - `required void Function(BuildContext) onPressed`: Called when pressed, with a context below the app's navigator.
 - `String? label`: Its name, for the tooltip and a screen reader; null says "New" in the user's language.
 - `bool accent = true`: Whether it looks as the main button does.
+
+## Its pieces
+
+`StudioDevice`: `desktop`, `mobile`

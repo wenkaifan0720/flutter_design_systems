@@ -23,6 +23,7 @@ The app itself: theme, dark theme, the case, toasts, page motion.
 - `KeycapThemeData? darkTheme`: The theme in dark mode; null uses `KeycapThemeData.dark`.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `KeycapDensity? density`: How much space the controls take in Keycap's own themes; null follows the platform.
+- `KeycapDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `Locale? locale`: The app's language; null follows the device.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: Your own localizations.
 - `LocaleListResolutionCallback? localeListResolutionCallback`: Picks the language from the languages of the device.
@@ -94,6 +95,8 @@ A hollow of your own in the case.
 - `bool page = false`: Whether it is a light card, for something to read or to write in.
 
 ## Its pieces
+
+`KeycapDevice`: `desktop`, `mobile`
 
 `RawDensity(…)`: How compact controls are, as Material's `VisualDensity`: `vertical` steps change their height and `horizontal` steps their padding.
 

@@ -10,6 +10,7 @@ export 'package:ui_core/ui_core.dart';
 export 'retro_desktop_ui.dart';
 export 'src/retro_desktop/component_themes.dart';
 export 'src/retro_desktop/controls.dart';
+export 'src/retro_desktop/device.dart';
 export 'src/retro_desktop/editing.dart';
 export 'src/retro_desktop/frames.dart';
 export 'src/retro_desktop/parts/actions.dart';

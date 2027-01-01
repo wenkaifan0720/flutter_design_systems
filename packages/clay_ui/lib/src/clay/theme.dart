@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'device.dart';
 import 'display.dart' show ClayTagTone;
 import 'fonts.dart';
 import 'merge.dart';
@@ -1324,7 +1325,8 @@ class ClayThemeData with Diagnosticable {
   ClayThemeData({
     ClayColors? colors,
     ClayTextTheme? textTheme,
-    ClayDensity? density,
+    this._density,
+    this.device,
     RawShapeScheme? shapeScheme,
     this.typeface = rubik,
     this.glyphs = lucide,
@@ -1446,36 +1448,48 @@ class ClayThemeData with Diagnosticable {
              secondaryColor: (colors ?? const ClayColors.light()).textSecondary,
              typeface: typeface,
            ),
-       density = density ?? ClayDensity.adaptivePlatformDensity,
        shapeScheme = shapeScheme ?? defaultShapeScheme;
 
   /// Claymorphism's theme for light mode, in [typeface] if you give one.
   factory ClayThemeData.light({
     ClayDensity? density,
+    ClayDevice? device,
     RawTypeface typeface = rubik,
-  }) => _of(const ClayColors.light(), density, typeface);
+  }) => _of(const ClayColors.light(), density, device, typeface);
 
   /// Claymorphism's theme for dark mode, in [typeface] if you give one.
   factory ClayThemeData.dark({
     ClayDensity? density,
+    ClayDevice? device,
     RawTypeface typeface = rubik,
-  }) => _of(const ClayColors.dark(), density, typeface);
+  }) => _of(const ClayColors.dark(), density, device, typeface);
 
   /// Claymorphism's theme for [brightness].
   factory ClayThemeData.clay(
     Brightness brightness, {
     ClayDensity? density,
+    ClayDevice? device,
     RawTypeface typeface = rubik,
   }) => brightness == Brightness.dark
-      ? ClayThemeData.dark(density: density, typeface: typeface)
-      : ClayThemeData.light(density: density, typeface: typeface);
+      ? ClayThemeData.dark(density: density, device: device, typeface: typeface)
+      : ClayThemeData.light(
+          density: density,
+          device: device,
+          typeface: typeface,
+        );
 
   // A preset's colours, set in [typeface].
   static ClayThemeData _of(
     ClayColors colors,
     ClayDensity? density,
+    ClayDevice? device,
     RawTypeface typeface,
-  ) => ClayThemeData(colors: colors, typeface: typeface, density: density);
+  ) => ClayThemeData(
+    colors: colors,
+    typeface: typeface,
+    density: density,
+    device: device,
+  );
 
   /// Claymorphism with your own [accent] colour, and with your own font if you
   /// give a [typeface]. The accent colour is used as given; the text on it is
@@ -1491,6 +1505,7 @@ class ClayThemeData with Diagnosticable {
     Brightness brightness = Brightness.light,
     RawTypeface typeface = rubik,
     ClayDensity? density,
+    ClayDevice? device,
   }) {
     final base = brightness == Brightness.dark
         ? const ClayColors.dark()
@@ -1512,7 +1527,12 @@ class ClayThemeData with Diagnosticable {
       focus: glow,
       paletteTint: _nearestTint(accent),
     );
-    return ClayThemeData(colors: colors, typeface: typeface, density: density);
+    return ClayThemeData(
+      colors: colors,
+      typeface: typeface,
+      density: density,
+      device: device,
+    );
   }
 
   // The pastel whose hue stands nearest [accent]'s, round the colour wheel:
@@ -1549,12 +1569,14 @@ class ClayThemeData with Diagnosticable {
     RawNamedPalette palette,
     Brightness brightness, {
     ClayDensity? density,
+    ClayDevice? device,
     RawTypeface typeface = rubik,
   }) {
     if (palette == defaultPalette) {
       return ClayThemeData.clay(
         brightness,
         density: density,
+        device: device,
         typeface: typeface,
       );
     }
@@ -1563,6 +1585,7 @@ class ClayThemeData with Diagnosticable {
       brightness: brightness,
       typeface: typeface,
       density: density,
+      device: device,
     );
   }
 
@@ -1574,7 +1597,13 @@ class ClayThemeData with Diagnosticable {
 
   /// How much space the controls take. By default they are smaller on a desktop
   /// than on a phone.
-  final ClayDensity density;
+  ClayDensity get density =>
+      _density ?? device?.density ?? ClayDensity.adaptivePlatformDensity;
+  final ClayDensity? _density;
+
+  /// The device that the components are made for: [ClayDevice.desktop] or
+  /// [ClayDevice.mobile]. When null, it is the one that the app runs on.
+  final ClayDevice? device;
 
   /// The corner radii of all components, and how far the surfaces are raised
   /// (`depth`); [defaultShapeScheme] by default. Each step is for a group of
@@ -2055,6 +2084,7 @@ class ClayThemeData with Diagnosticable {
     ClayColors? colors,
     ClayTextTheme? textTheme,
     ClayDensity? density,
+    ClayDevice? device,
     RawShapeScheme? shapeScheme,
     RawTypeface? typeface,
     RawGlyphs? glyphs,
@@ -2171,7 +2201,8 @@ class ClayThemeData with Diagnosticable {
   }) => ClayThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? _textIn(colors, typeface),
-    density: density ?? this.density,
+    density: density ?? _density,
+    device: device ?? this.device,
     shapeScheme: shapeScheme ?? this.shapeScheme,
     typeface: typeface ?? this.typeface,
     glyphs: glyphs ?? this.glyphs,
@@ -2501,7 +2532,10 @@ class ClayThemeData with Diagnosticable {
     return s.copyWith(
       colors: ClayColors.lerp(a.colors, b.colors, t),
       textTheme: ClayTextTheme.lerp(a.textTheme, b.textTheme, t),
-      density: ClayDensity.lerp(a.density, b.density, t),
+      density: a._density == null && b._density == null
+          ? null
+          : ClayDensity.lerp(a.density, b.density, t),
+      device: (t < 0.5 ? a : b).device,
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
       typeface: RawTypeface.lerp(a.typeface, b.typeface, t),
       glyphs: RawGlyphs.lerp(a.glyphs, b.glyphs, t),
@@ -2523,7 +2557,8 @@ class ClayThemeData with Diagnosticable {
       other is ClayThemeData &&
       other.colors == colors &&
       other.textTheme == textTheme &&
-      other.density == density &&
+      other._density == _density &&
+      other.device == device &&
       other.shapeScheme == shapeScheme &&
       other.typeface == typeface &&
       other.glyphs == glyphs &&
@@ -2543,7 +2578,8 @@ class ClayThemeData with Diagnosticable {
   int get hashCode => Object.hash(
     colors,
     textTheme,
-    density,
+    _density,
+    device,
     shapeScheme,
     typeface,
     glyphs,
@@ -2567,6 +2603,7 @@ class ClayThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<ClayColors>('colors', colors))
       ..add(DiagnosticsProperty<ClayTextTheme>('textTheme', textTheme))
       ..add(DiagnosticsProperty<ClayDensity>('density', density))
+      ..add(EnumProperty<ClayDevice>('device', device, defaultValue: null))
       ..add(DiagnosticsProperty<RawShapeScheme>('shapeScheme', shapeScheme))
       ..add(
         DiagnosticsProperty<RawTypeface>(
@@ -2682,7 +2719,10 @@ class ClayTheme extends StatelessWidget {
             // Clay keeps ui_core's 4 px grid.
             spacing: RawSpacing.fallback,
             child: RawTapTargetScope(
-              targets: data.tapTargets,
+              // What is made for a finger is as large to press with a mouse.
+              targets: data.device == ClayDevice.mobile
+                  ? data.tapTargets.copyWith(pointer: data.tapTargets.touch)
+                  : data.tapTargets,
               child: DefaultSelectionStyle(
                 cursorColor: colors.accentText,
                 selectionColor: colors.accent.withValues(alpha: 0.32),

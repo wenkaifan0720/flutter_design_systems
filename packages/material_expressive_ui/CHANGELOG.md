@@ -11,6 +11,8 @@
 - `ExpressiveTimeRangePicker` is a field to type a start and an end, such as opening hours, also over midnight. It shows the
   length beside them.
 - `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+- **`ExpressiveDataGrid` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with
+  totals, trees, pinned columns and rows that a server loads. It is as tight as the theme's density.
 
 ### Changed
 
@@ -20,6 +22,8 @@
 
 - On a Mac, VoiceOver reads the value of `ExpressivePageDots`, `ExpressiveSparkline`, `ExpressiveScrollField`, `ExpressiveMeter`
   and `ExpressiveNumberField` after the name, such as "Storage, 70%". It read the name alone. A check box that is mixed says so.
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
 
 ## 5.11.0
 
