@@ -154,6 +154,9 @@ class RawLocaleData {
 /// The English texts, for all English regions.
 const Map<String, String> _englishWords = <String, String>{
   'alertDialogLabel': 'Alert',
+  'amountTooHighLabel': 'Must be {amount} or less',
+  'amountTooLowLabel': 'Must be {amount} or more',
+  'amountUnreadableLabel': "Can't read the pasted amount",
   'anteMeridiemAbbreviation': 'AM',
   'attachFileButtonLabel': 'Attach a file',
   'backButtonTooltip': 'Back',
@@ -400,6 +403,9 @@ const Map<String, String> _englishWords = <String, String>{
 // Dialogue, Look up, End date, Start date, Pop-up menu), and Cancelled.
 const Map<String, String> _britishWords = <String, String>{
   'alertDialogLabel': 'Alert',
+  'amountTooHighLabel': 'Must be {amount} or less',
+  'amountTooLowLabel': 'Must be {amount} or more',
+  'amountUnreadableLabel': "Can't read the pasted amount",
   'anteMeridiemAbbreviation': 'AM',
   'attachFileButtonLabel': 'Attach a file',
   'backButtonTooltip': 'Back',
@@ -823,6 +829,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'arabic',
     words: <String, String>{
       'alertDialogLabel': 'تنبيه',
+      'amountTooHighLabel': 'يجب ألا يزيد عن {amount}',
+      'amountTooLowLabel': 'يجب ألا يقل عن {amount}',
+      'amountUnreadableLabel': 'تعذّرت قراءة المبلغ الملصق',
       'anteMeridiemAbbreviation': 'ص',
       'attachFileButtonLabel': 'إرفاق ملف',
       'backButtonTooltip': 'رجوع',
@@ -1281,6 +1290,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'zeroOne',
     words: <String, String>{
       'alertDialogLabel': 'সতর্কতা',
+      'amountTooHighLabel': '{amount} বা তার কম হতে হবে',
+      'amountTooLowLabel': '{amount} বা তার বেশি হতে হবে',
+      'amountUnreadableLabel': 'পেস্ট করা পরিমাণটি পড়া যাচ্ছে না',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'ফাইল অ্যাটাচ করুন',
       'backButtonTooltip': 'ফিরে যান',
@@ -1681,6 +1693,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'czech',
     words: <String, String>{
       'alertDialogLabel': 'Upozornění',
+      'amountTooHighLabel': 'Nejvýše {amount}',
+      'amountTooLowLabel': 'Nejméně {amount}',
+      'amountUnreadableLabel': 'Vloženou částku nelze přečíst',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'Připojit soubor',
       'backButtonTooltip': 'Zpět',
@@ -2092,6 +2107,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'one',
     words: <String, String>{
       'alertDialogLabel': 'Benachrichtigung',
+      'amountTooHighLabel': 'Höchstens {amount}',
+      'amountTooLowLabel': 'Mindestens {amount}',
+      'amountUnreadableLabel': 'Der eingefügte Betrag ist nicht lesbar',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'Datei anhängen',
       'backButtonTooltip': 'Zurück',
@@ -2487,6 +2505,10 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'one',
     words: <String, String>{
       'alertDialogLabel': 'Ειδοποίηση',
+      'amountTooHighLabel': 'Έως {amount}',
+      'amountTooLowLabel': 'Τουλάχιστον {amount}',
+      'amountUnreadableLabel':
+          'Δεν είναι δυνατή η ανάγνωση του ποσού που επικολλήθηκε',
       'anteMeridiemAbbreviation': 'π.μ.',
       'attachFileButtonLabel': 'Επισύναψη αρχείου',
       'backButtonTooltip': 'Πίσω',
@@ -2891,6 +2913,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'one',
     words: <String, String>{
       'alertDialogLabel': 'Alerta',
+      'amountTooHighLabel': 'Debe ser como máximo {amount}',
+      'amountTooLowLabel': 'Debe ser como mínimo {amount}',
+      'amountUnreadableLabel': 'No se puede leer el importe pegado',
       'anteMeridiemAbbreviation': 'a. m.',
       'attachFileButtonLabel': 'Adjuntar archivo',
       'backButtonTooltip': 'Atrás',
@@ -3298,6 +3323,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'zeroOne',
     words: <String, String>{
       'alertDialogLabel': 'هشدار',
+      'amountTooHighLabel': 'باید {amount} یا کمتر باشد',
+      'amountTooLowLabel': 'باید {amount} یا بیشتر باشد',
+      'amountUnreadableLabel': 'مبلغ چسبانده‌شده خوانده نشد',
       'anteMeridiemAbbreviation': 'ق.ظ.',
       'attachFileButtonLabel': 'پیوست کردن فایل',
       'backButtonTooltip': 'برگشتن',
@@ -3700,6 +3728,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'filipino',
     words: <String, String>{
       'alertDialogLabel': 'Alerto',
+      'amountTooHighLabel': 'Dapat {amount} o mas mababa',
+      'amountTooLowLabel': 'Dapat {amount} o mas mataas',
+      'amountUnreadableLabel': 'Hindi mabasa ang na-paste na halaga',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'Mag-attach ng file',
       'backButtonTooltip': 'Bumalik',
@@ -4111,6 +4142,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'zeroOne',
     words: <String, String>{
       'alertDialogLabel': 'Alerte',
+      'amountTooHighLabel': 'Ne doit pas dépasser {amount}',
+      'amountTooLowLabel': 'Doit atteindre au moins {amount}',
+      'amountUnreadableLabel': 'Impossible de lire le montant collé',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'Joindre un fichier',
       'backButtonTooltip': 'Retour',
@@ -4525,6 +4559,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'hebrew',
     words: <String, String>{
       'alertDialogLabel': 'התראה',
+      'amountTooHighLabel': 'חייב להיות {amount} או פחות',
+      'amountTooLowLabel': 'חייב להיות {amount} או יותר',
+      'amountUnreadableLabel': 'לא ניתן לקרוא את הסכום שהודבק',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'צירוף קובץ',
       'backButtonTooltip': 'הקודם',
@@ -4953,6 +4990,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'zeroOne',
     words: <String, String>{
       'alertDialogLabel': 'अलर्ट',
+      'amountTooHighLabel': '{amount} या उससे कम होना चाहिए',
+      'amountTooLowLabel': '{amount} या उससे ज़्यादा होना चाहिए',
+      'amountUnreadableLabel': 'पेस्ट की गई राशि पढ़ी नहीं जा सकी',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'फ़ाइल अटैच करें',
       'backButtonTooltip': 'वापस जाएं',
@@ -5367,6 +5407,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'none',
     words: <String, String>{
       'alertDialogLabel': 'Notifikasi',
+      'amountTooHighLabel': 'Harus {amount} atau kurang',
+      'amountTooLowLabel': 'Harus {amount} atau lebih',
+      'amountUnreadableLabel': 'Jumlah yang ditempel tidak dapat dibaca',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'Lampirkan file',
       'backButtonTooltip': 'Kembali',
@@ -5756,6 +5799,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'one',
     words: <String, String>{
       'alertDialogLabel': 'Avviso',
+      'amountTooHighLabel': 'Al massimo {amount}',
+      'amountTooLowLabel': 'Almeno {amount}',
+      'amountUnreadableLabel': 'Non è possibile leggere la somma incollata',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'Allega file',
       'backButtonTooltip': 'Indietro',
@@ -6160,6 +6206,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'none',
     words: <String, String>{
       'alertDialogLabel': '通知',
+      'amountTooHighLabel': '{amount}以下にしてください',
+      'amountTooLowLabel': '{amount}以上にしてください',
+      'amountUnreadableLabel': '貼り付けた金額を読み取れません',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'ファイルを添付',
       'backButtonTooltip': '戻る',
@@ -6523,6 +6572,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'none',
     words: <String, String>{
       'alertDialogLabel': '알림',
+      'amountTooHighLabel': '{amount} 이하여야 합니다',
+      'amountTooLowLabel': '{amount} 이상이어야 합니다',
+      'amountUnreadableLabel': '붙여넣은 금액을 읽을 수 없습니다',
       'anteMeridiemAbbreviation': '오전',
       'attachFileButtonLabel': '파일 첨부',
       'backButtonTooltip': '뒤로',
@@ -6888,6 +6940,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'none',
     words: <String, String>{
       'alertDialogLabel': 'Makluman',
+      'amountTooHighLabel': 'Mestilah {amount} atau kurang',
+      'amountTooLowLabel': 'Mestilah {amount} atau lebih',
+      'amountUnreadableLabel': 'Amaun yang ditampal tidak dapat dibaca',
       'anteMeridiemAbbreviation': 'PG',
       'attachFileButtonLabel': 'Lampirkan fail',
       'backButtonTooltip': 'Kembali',
@@ -7279,6 +7334,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'one',
     words: <String, String>{
       'alertDialogLabel': 'Melding',
+      'amountTooHighLabel': 'Hoogstens {amount}',
+      'amountTooLowLabel': 'Minstens {amount}',
+      'amountUnreadableLabel': 'Het geplakte bedrag is niet leesbaar',
       'anteMeridiemAbbreviation': 'am',
       'attachFileButtonLabel': 'Bestand toevoegen',
       'backButtonTooltip': 'Terug',
@@ -7672,6 +7730,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'polish',
     words: <String, String>{
       'alertDialogLabel': 'Alert',
+      'amountTooHighLabel': 'Najwyżej {amount}',
+      'amountTooLowLabel': 'Co najmniej {amount}',
+      'amountUnreadableLabel': 'Nie można odczytać wklejonej kwoty',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'Załącz plik',
       'backButtonTooltip': 'Wstecz',
@@ -8111,6 +8172,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'zeroOne',
     words: <String, String>{
       'alertDialogLabel': 'Alerta',
+      'amountTooHighLabel': 'Deve ser no máximo {amount}',
+      'amountTooLowLabel': 'Deve ser no mínimo {amount}',
+      'amountUnreadableLabel': 'Não foi possível ler o valor colado',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'Anexar arquivo',
       'backButtonTooltip': 'Voltar',
@@ -8523,6 +8587,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'romanian',
     words: <String, String>{
       'alertDialogLabel': 'Alertă',
+      'amountTooHighLabel': 'Cel mult {amount}',
+      'amountTooLowLabel': 'Cel puțin {amount}',
+      'amountUnreadableLabel': 'Suma lipită nu poate fi citită',
       'anteMeridiemAbbreviation': 'a.m.',
       'attachFileButtonLabel': 'Atașați un fișier',
       'backButtonTooltip': 'Înapoi',
@@ -8952,6 +9019,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'eastSlavic',
     words: <String, String>{
       'alertDialogLabel': 'Оповещение',
+      'amountTooHighLabel': 'Не больше {amount}',
+      'amountTooLowLabel': 'Не меньше {amount}',
+      'amountUnreadableLabel': 'Не удалось прочитать вставленную сумму',
       'anteMeridiemAbbreviation': 'АМ',
       'attachFileButtonLabel': 'Прикрепить файл',
       'backButtonTooltip': 'Назад',
@@ -9375,6 +9445,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'one',
     words: <String, String>{
       'alertDialogLabel': 'Varning',
+      'amountTooHighLabel': 'Högst {amount}',
+      'amountTooLowLabel': 'Minst {amount}',
+      'amountUnreadableLabel': 'Det inklistrade beloppet går inte att läsa',
       'anteMeridiemAbbreviation': 'FM',
       'attachFileButtonLabel': 'Bifoga fil',
       'backButtonTooltip': 'Tillbaka',
@@ -9784,6 +9857,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'none',
     words: <String, String>{
       'alertDialogLabel': 'การแจ้งเตือน',
+      'amountTooHighLabel': 'ต้องไม่เกิน {amount}',
+      'amountTooLowLabel': 'ต้องไม่น้อยกว่า {amount}',
+      'amountUnreadableLabel': 'อ่านจำนวนเงินที่วางไม่ได้',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'แนบไฟล์',
       'backButtonTooltip': 'กลับ',
@@ -10168,6 +10244,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'one',
     words: <String, String>{
       'alertDialogLabel': 'Uyarı',
+      'amountTooHighLabel': 'En fazla {amount} olmalı',
+      'amountTooLowLabel': 'En az {amount} olmalı',
+      'amountUnreadableLabel': 'Yapıştırılan tutar okunamadı',
       'anteMeridiemAbbreviation': 'ÖÖ',
       'attachFileButtonLabel': 'Dosya ekle',
       'backButtonTooltip': 'Geri',
@@ -10566,6 +10645,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'eastSlavic',
     words: <String, String>{
       'alertDialogLabel': 'Сповіщення',
+      'amountTooHighLabel': 'Не більше {amount}',
+      'amountTooLowLabel': 'Не менше {amount}',
+      'amountUnreadableLabel': 'Не вдалося прочитати вставлену суму',
       'anteMeridiemAbbreviation': 'дп',
       'attachFileButtonLabel': 'Прикріпити файл',
       'backButtonTooltip': 'Назад',
@@ -10991,6 +11073,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'one',
     words: <String, String>{
       'alertDialogLabel': 'الرٹ',
+      'amountTooHighLabel': '{amount} یا اس سے کم ہونا چاہیے',
+      'amountTooLowLabel': '{amount} یا اس سے زیادہ ہونا چاہیے',
+      'amountUnreadableLabel': 'چسپاں کی گئی رقم پڑھی نہیں جا سکی',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'فائل منسلک کریں',
       'backButtonTooltip': 'پیچھے',
@@ -11406,6 +11491,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'none',
     words: <String, String>{
       'alertDialogLabel': 'Thông báo',
+      'amountTooHighLabel': 'Phải từ {amount} trở xuống',
+      'amountTooLowLabel': 'Phải từ {amount} trở lên',
+      'amountUnreadableLabel': 'Không đọc được số tiền đã dán',
       'anteMeridiemAbbreviation': 'SÁNG',
       'attachFileButtonLabel': 'Đính kèm tệp',
       'backButtonTooltip': 'Quay lại',
@@ -11806,6 +11894,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'none',
     words: <String, String>{
       'alertDialogLabel': '提醒',
+      'amountTooHighLabel': '不能高于 {amount}',
+      'amountTooLowLabel': '不能低于 {amount}',
+      'amountUnreadableLabel': '无法读取粘贴的金额',
       'anteMeridiemAbbreviation': '上午',
       'attachFileButtonLabel': '添加附件',
       'backButtonTooltip': '返回',
@@ -12168,6 +12259,9 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
     plural: 'none',
     words: <String, String>{
       'alertDialogLabel': '警告',
+      'amountTooHighLabel': '不能高於 {amount}',
+      'amountTooLowLabel': '不能低於 {amount}',
+      'amountUnreadableLabel': '無法讀取貼上的金額',
       'anteMeridiemAbbreviation': '上午',
       'attachFileButtonLabel': '附加檔案',
       'backButtonTooltip': '返回',

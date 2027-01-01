@@ -1747,6 +1747,26 @@ final Map<String, DocExample> _examples = {
     onChanged: (time) {},
     segmentBuilder: (context, details) => Text(details.text),
   ),
+  'RawMoney': (context) {
+    const rate = RawMoney(8500, 'EUR'); // €85.00
+    const hours = 12;
+    final total = RawMoney(rate.minorUnits * hours, rate.currency);
+    return Text('$total');
+  },
+  'RawMoneyField': (context) => RawMoneyField(
+    value: const RawMoney(8500, 'EUR'),
+    currencies: const ['EUR'],
+    onChanged: (money) {},
+    fieldBuilder: (context, field) => EditableText(
+      controller: field.controller,
+      focusNode: field.focusNode,
+      keyboardType: field.keyboardType,
+      inputFormatters: field.inputFormatters,
+      style: const TextStyle(),
+      cursorColor: const Color(0xFF000000),
+      backgroundCursorColor: const Color(0xFF808080),
+    ),
+  ),
   'RawNumberField': (context) => RawNumberField(
     value: 2,
     onChanged: (value) {},

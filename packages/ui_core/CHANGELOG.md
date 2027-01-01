@@ -4,6 +4,10 @@
 
 - **`RawMoney` is an amount of money in whole cents**, or in the smallest coin of any other currency, so that adding amounts up loses none.
   `RawWidgetsLocalizations.formatMoney` writes it as people do in the app's language, such as "€85.00" or "85,00 €".
+- **`RawMoneyField` is a field for it.** It parts the thousands while one types, with the caret behind the digit it was behind, fills in the cents
+  as the focus leaves, and reads a pasted "€1.234,50" or "1 234,50". A full stop or a comma works as the decimal sign on any keyboard, so that
+  "1.5" typed in a German app is one and a half and not fifteen. With more than one currency your design system puts a list beside it, and
+  `min` and `max` bring their own error texts in all 30 languages.
 - `placement` of a `RawContextMenu` says where the menu opens from the point of the click, such as right at it with a `gap` of 0.
   A submenu, also one of a `RawMenuBar`, comes as near to the edges of the screen as its menu (`margin`).
 - `anchorPoint` of a `RawBottomSheetRoute` and a `RawBottomSheetPage` chooses the half of a folding screen in which the sheet stands, as it
