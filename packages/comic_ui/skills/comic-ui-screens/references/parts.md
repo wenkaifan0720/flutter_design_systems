@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `ComicApp`: The app itself: theme, dark theme, paper, toasts, the page's turn. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
+- `ComicApp`: The app itself: theme, dark theme, paper, toasts, the page's turn. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 23 more.
 - `ComicScaffold`: Every page: its bar, its scrolling body, its footer. Needs `body`. Takes `topBar`, `footer`, `scroll`, `fullBleed`, `maxWidth`, `scrollController`.
 - `ComicPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `fullscreenDialog`.
 - `ComicNavItem`: A place of the app in its shell. Needs `label`, `short`, `icon`. Takes `labelWidget`, `selectedIcon`, `onPressed`, `badge`, `badgeLabel`.

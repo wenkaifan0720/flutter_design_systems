@@ -201,6 +201,10 @@ final Map<String, DocExample> _examples = {
       body: Text('Stoner'),
     ),
   ),
+  'ComicDevice': (context) => ComicApp(
+    device: ComicDevice.adaptive(context),
+    home: const Text('Books'),
+  ),
   'ComicPageRoute': (context) {
     void example() {
       Navigator.of(context).push(

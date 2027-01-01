@@ -3071,9 +3071,9 @@ class ComicMenuRowBox extends StatelessWidget {
       child: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(
           (start ?? 12) + (lead ?? 0),
+          comicRowRoomIn(t),
           12,
-          12,
-          12,
+          comicRowRoomIn(t),
         ),
         child: IconTheme.merge(
           data: IconThemeData(color: ink),
