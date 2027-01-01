@@ -279,24 +279,18 @@ class _CirclePainter extends CustomPainter {
     }
     final mark = clampDouble((on - .35) / .65, 0, 1);
     if (mark == 0) return;
-    // The checkmark of a list's chosen row, half the circle wide, white; drawn the same way round in either reading direction.
-    final w = .5 * s,
-        box = Rect.fromCenter(
-          center: middle + Offset(0, s * .02),
-          width: w,
-          height: w * .8,
-        );
-    final t = .09 * s;
+    // The checkmark of a list's chosen row, white, measured on UIKit's and SwiftUI's (iOS 27.2); drawn the same way round in either reading
+    // direction.
     final path = Path()
-      ..moveTo(box.left, box.top + box.height * .55)
-      ..lineTo(box.left + box.width * .36, box.bottom)
-      ..lineTo(box.right, box.top);
+      ..moveTo(middle.dx - .202 * s, middle.dy + .037 * s)
+      ..lineTo(middle.dx - .055 * s, middle.dy + .212 * s)
+      ..lineTo(middle.dx + .197 * s, middle.dy - .182 * s);
     canvas.drawPath(
       path,
       Paint()
         ..color = const Color(0xFFFFFFFF).withValues(alpha: mark)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = t
+        ..strokeWidth = .068 * s
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
