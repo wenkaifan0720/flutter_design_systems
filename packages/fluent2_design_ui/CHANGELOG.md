@@ -1,3 +1,18 @@
+## 5.16.0
+
+### Added
+
+- `Fluent2Calendar.unit` and `Fluent2DatePicker.unit` take a whole week, a month, a quarter or a year and not only a
+  day. A `Fluent2DateRangePicker` does so with the `unit` of its controller. They need ui_core 3.29.0.
+- `Fluent2Calendar.multiple` is a calendar for several days: a press adds one or takes it away.
+- `showWeekNumbers` puts the number of each week beside it, `firstDayOfWeek` sets where a week begins, and `selectable`
+  says which days can be picked.
+
+### Changed
+
+- The name of the month over a calendar is now a button: it leads to the months of the year, and from there to other
+  years.
+
 ## 5.15.0
 
 ### Added
