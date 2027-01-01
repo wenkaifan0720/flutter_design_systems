@@ -4747,9 +4747,9 @@ class GlassTableRow {
 /// With [onLayoutChanged] people make columns wider and narrower and move them. With a Mac's sizes they drag the line after a title, or the
 /// title itself, and a double click on the line fits the column to its words. With a finger's sizes a grip stands after each title, and a
 /// title is held before it moves. On a title that has the keyboard, Option with the left or right arrow moves its column and Shift with them
-/// makes it 10 wider or narrower; a screen reader has the same as actions. Escape puts back what is held. The other columns keep their widths:
-/// where there is no room for all, the table scrolls sideways. The app hears once, when the pointer lets go, and gives the table what it
-/// heard as its [layout]:
+/// makes it 10 wider or narrower; a screen reader has the same as actions. The other columns keep their widths: where there is no room for
+/// all, the table scrolls sideways. The app hears once, when the pointer lets go, and gives the table what it heard as its [layout]. Escape
+/// puts back what is held, and the app hears nothing.
 ///
 /// ```dart
 /// GlassTable(
@@ -4817,8 +4817,8 @@ class GlassTable extends StatelessWidget {
   /// Whether several rows can be chosen.
   final bool multipleSelection;
 
-  /// The widths and the order people gave the columns, as [onLayoutChanged] told them; none at first. The cells of a row and [sortColumnIndex]
-  /// stay in the order of [columns].
+  /// The widths and the order people gave the columns, as [onLayoutChanged] told them; none at first. A new one that comes while a column is
+  /// held waits until it is let go. The cells of a row and [sortColumnIndex] stay in the order of [columns].
   final GlassTableLayout layout;
 
   /// Called with the new layout when someone has changed a column's width or place. Null: they can't. In a table whose rows open, the first
