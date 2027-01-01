@@ -277,4 +277,64 @@ void main() {
     await tester.pumpWidget(preview(device: .desktop));
     expect(find.text('desktop'), findsOneWidget);
   });
+
+  // As the documentation shows it.
+  on(
+    "a preview of an iPhone: its words have an iPhone's size, and what opens stays in it",
+    TargetPlatform.macOS,
+    (t) async {
+      t.view
+        ..physicalSize = const Size(1200, 1000)
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        GlassApp(
+          home: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 402,
+              height: 874,
+              child: RawPlatformScope(
+                platform: TargetPlatform.iOS,
+                child: Builder(
+                  builder: (context) => MediaQuery(
+                    data: MediaQuery.of(context)
+                        .copyWith(size: const Size(402, 874)),
+                    child: GlassHost(
+                      device: GlassDevice.mobile,
+                      child: Navigator(
+                        onGenerateRoute: (_) => GlassPageRoute<void>(
+                          builder: (context) => GlassButton(
+                            onPressed: () => showGlassSheet<void>(
+                              context,
+                              builder: (_) => const SizedBox(
+                                height: 200,
+                                child: Text('The order'),
+                              ),
+                            ),
+                            child: const Text('Order'),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(
+        DefaultTextStyle.of(t.element(find.byType(GlassButton))).style.fontSize,
+        17,
+      );
+      await t.tap(find.text('Order'));
+      await t.pumpAndSettle();
+      // 8 points from its sides, as on an iPhone; over the whole app it would be a card 580 wide.
+      final words = t.getRect(find.text('The order'));
+      expect((words.left, words.right), (8, 402 - 8));
+      expect(words.bottom, lessThan(874));
+    },
+  );
 }

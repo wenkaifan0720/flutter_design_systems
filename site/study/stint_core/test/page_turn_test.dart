@@ -37,6 +37,9 @@ class _Tasks extends StatelessWidget {
         transitionsBuilder: (_, animation, _, child) =>
             FadeTransition(opacity: animation, child: child),
       ),
+      listRoute: (builder) => PageRouteBuilder<void>(
+        pageBuilder: (context, _, _) => builder(context),
+      ),
       list: (_) => const Text('the board'),
       page: (_, id) => Text('task $id'),
     ),

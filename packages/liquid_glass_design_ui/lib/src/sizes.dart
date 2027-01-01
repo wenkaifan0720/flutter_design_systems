@@ -30,15 +30,25 @@ enum GlassDevice {
 /// GlassDeviceScope(device: GlassDevice.mobile, child: const OrderPreview())
 /// ```
 ///
-/// It chooses the design and nothing else: on a computer a mouse still marks what it passes. A preview of an iPhone there takes three lines,
-/// the last one where the app sets a device of its own:
+/// It chooses the design and nothing else: on a computer a mouse still marks what it passes, and a sheet opens over the whole app. A preview of
+/// an iPhone there also has the phone's platform and size, and a [GlassHost] and a navigator of its own, so that its words have an iPhone's size
+/// and its sheets and pages stay in it:
 ///
 /// ```dart
-/// RawPlatformScope(
-///   platform: TargetPlatform.iOS,
-///   child: MediaQuery(
-///     data: MediaQuery.of(context).copyWith(size: const Size(402, 874)),
-///     child: GlassDeviceScope(device: GlassDevice.mobile, child: const OrderPreview()),
+/// SizedBox(
+///   width: 402,
+///   height: 874,
+///   child: RawPlatformScope(
+///     platform: TargetPlatform.iOS,
+///     child: MediaQuery(
+///       data: MediaQuery.of(context).copyWith(size: const Size(402, 874)),
+///       child: GlassHost(
+///         device: GlassDevice.mobile,
+///         child: Navigator(
+///           onGenerateRoute: (_) => GlassPageRoute<void>(builder: (_) => const OrderPreview()),
+///         ),
+///       ),
+///     ),
 ///   ),
 /// )
 /// ```

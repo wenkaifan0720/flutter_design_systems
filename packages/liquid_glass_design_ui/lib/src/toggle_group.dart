@@ -17,6 +17,7 @@ import 'sizes.dart';
 import 'tones.dart';
 import 'unmarked.dart';
 import 'whole.dart';
+import 'window_active.dart' show calmAt, calmToggle;
 
 /// A few side by side, of which any number can be on, as a toolbar's bold, italic and underline: a press turns one on or off.
 ///
@@ -150,9 +151,10 @@ class _GlassToggleGroupState<T extends Object>
     required bool mac,
     required Color fill,
     required Color ink,
+    Color? onInk,
     required bool still,
   }) {
-    final onInk =
+    onInk ??=
         widget.color == null ||
             RawPalette.contrastRatio(_white, fill) >=
                 RawPalette.contrastRatio(_black, fill)
@@ -305,7 +307,12 @@ class _GlassToggleGroupState<T extends Object>
       brightness: widget.brightness,
       builder: (context, dark, strong) {
         final ink = (bar ? fullInk : pageInk(context)).at(dark, strong),
-            fill = widget.color ?? accentUnderWhite(context, dark, strong);
+            calm = widget.color == null && calmAt(context),
+            fill =
+                widget.color ??
+                (calm
+                    ? calmToggle.at(dark, strong)
+                    : accentUnderWhite(context, dark, strong));
         return DecoratedBox(
           decoration: ShapeDecoration(
             shape: const StadiumBorder(),
@@ -383,6 +390,7 @@ class _GlassToggleGroupState<T extends Object>
                   mac: mac,
                   fill: fill,
                   ink: ink,
+                  onInk: calm ? ink : null,
                   still: still,
                 ),
               ),

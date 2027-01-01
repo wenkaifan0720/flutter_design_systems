@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -71,6 +73,64 @@ Future<void> showApp(WidgetTester t, {Widget? more}) async {
     ),
   );
 }
+
+// The first frame of an app that has just been started. The tests of a file share its process and the shaders that have come there, so this
+// one is alone in its file: it starts without any.
+void firstFrameOn(TargetPlatform platform) {
+  // A tinted button has a shader of its own at rest, a small one. What draws its light when it is pressed comes after the first frame.
+  const save = Positioned(
+    left: 20,
+    top: 110,
+    child: GlassButton(
+      onPressed: _nothing,
+      tint: Color(0xFF0088FF),
+      child: Text('Save'),
+    ),
+  );
+  Set<GlassProgram> there() =>
+      GlassProgram.values.where(GlassPrograms.has).toSet();
+
+  testWidgets(
+    'the first frame waits for the shaders it is drawn with, and for no others',
+    (t) async {
+      final binding = RendererBinding.instance;
+      unawaited(loadGlass());
+      await showApp(t, more: save);
+      expect(binding.sendFramesToEngine, isFalse);
+      await t.pump();
+      expect(binding.sendFramesToEngine, isTrue);
+      expect(there(), {
+        GlassProgram.blur,
+        GlassProgram.bar,
+        GlassProgram.tinted,
+      });
+      await develop(t);
+      await t.pumpAndSettle();
+      expect(
+        there(),
+        hasLength(3),
+        reason: 'nor does a page at rest ask for more',
+      );
+      // Pressed before its light is there, the tinted button goes without and asks for nothing.
+      final finger = await t.startGesture(t.getCenter(find.text('Save')));
+      await t.pump(const Duration(milliseconds: 200));
+      await develop(t);
+      expect(there(), hasLength(3));
+      await finger.up();
+      await t.pumpAndSettle();
+      // The bar's shader draws the buttons too. That of plain glass, which takes over later, makes the same of them.
+      final before = await see(t);
+      await GlassPrograms.bring([GlassProgram.still]);
+      await t.pumpWidget(const SizedBox());
+      await showApp(t, more: save);
+      await t.pumpAndSettle();
+      expect((await see(t)).changed(before, by: 2), Rect.zero);
+    },
+    variant: TargetPlatformVariant.only(platform),
+  );
+}
+
+void _nothing() {}
 
 // What each of them needs is asked for as it begins, so that nothing looks other than it does later on.
 void sameOnFirstUse(String what, GlassProgram program) {

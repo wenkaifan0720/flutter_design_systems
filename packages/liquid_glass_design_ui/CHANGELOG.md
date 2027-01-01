@@ -1,3 +1,60 @@
+## 1.8.0
+
+- **With a Mac's design an app goes calm while another window is in use**, as a Mac's own do. Buttons in the accent or another colour are as plain
+  ones, where they aren't of glass (`GlassSettings.glass`); those of glass keep their colour. A switch, a slider, a progress bar, a chip, what is on
+  in a toggle group, marked words and a chosen row or place turn grey. A bar's title and signs go to half strength, and a name the app puts at the
+  bar's start with them. Links, words and icons in the accent, and the colours an app gives a switch or a slider, stay. It is so by itself on macOS;
+  Windows, Linux and the web don't change.
+- **New: `windowActive` on `GlassApp` and `GlassHost`** tells it yourself: for each window of an app with several, or for a web page that should do it too.
+- With a Mac's design a chosen row of a list without the keyboard is in a Mac's grey, a little stronger than before.
+- **With a Mac's design a mouse drags the scroll indicator**, and a click beside it goes on by a page, also in an app that presents itself as iOS's with
+  `RawPlatformScope`. It had an iPhone's indicator there, which nothing takes hold of.
+- **A knob of marked words goes under a bar with its line**, in a field and in a `GlassSelectionArea`, as on an iPhone. It lay on the bar as the page
+  scrolled.
+- **On a folding phone held like a book a `GlassSheet` stands in one half of the screen**, the one where reading starts, as Apple's does, also one that
+  `showGlassSheet` opens; `anchorPoint` chooses the other. It lay across the fold. Half open on a table it goes over the fold, as before, and keeps
+  to one half only where a hinge hides a strip of the screen. Flutter doesn't tell of an iPhone's fold yet, so this is for Android for now.
+- **A popover, a menu and a context menu stand in the half of what they point at**, and on a table over the fold or under it, as the menus of Apple's
+  Photos do. They lay across the fold.
+- **An alert stands in the trailing half of the book there**, as Apple's does. On a table it is in the upper one, as before.
+- **With a Mac's design a calendar is used as a Mac's.** A click on the month's name did open an iPhone's wheels; the name is words alone now, and
+  the month changes at once. An arrow turns on the press and goes on while it is held, by a year with Option and by ten with Command. In
+  `GlassCalendar.range` the mouse chooses days by a drag over them, and a click with Shift moves the end.
+- **With a Mac's design a `GlassSheet` stays where it is under the mouse and the trackpad**, as on a Mac. It could be pulled down and away, went along
+  with a drag over what lies on it, and grew a little under a press. A finger on a screen still pulls it.
+- **On Windows glass follows the system's "Transparency effects"**, as on an iPhone and a Mac it follows Reduce Transparency: with them off it
+  lets through only a hint of the page. A change is taken up when the app gets the keyboard back. `GlassScope.reduceTransparency` goes before it,
+  as everywhere.
+- **An app on Windows shows its first page sooner.** It waited for all of the shaders; now it waits for those the page is drawn with, as on an iPhone and
+  a Mac, and the others load one by one while nobody does anything.
+- **Tinted glass has a small shader of its own while nobody touches it.** The large one for touched glass drew it. A frame costs less, and a first page with a
+  tinted button doesn't wait for the large one. Nothing looks different.
+- **Alt by itself takes the keyboard to a `GlassMenuBar` and back on Windows and Linux**, where the bar is drawn in the window, as in other
+  apps there. F10 did already.
+- **The command palette writes its commands' keys as the system does**, "Ctrl Shift N" on Windows, Linux and Android, and a screen reader hears them so.
+  They were a Mac's signs, ⇧⌘N, everywhere.
+- **A list on a sheet, a wheel and a page that came out of a card run on when the finger rests for a moment before it leaves**, as on an iPhone and as
+  every other page did already. They stopped dead there, in a busy browser most of all.
+- **New: Back, held, opens a menu of the pages before**, as on an iPhone and an iPad, the nearest first, each by the title in its bar. With a Mac's design
+  a mouse that is held on it opens it, as Safari's, and a right click. One of them chosen, those over it go together, and a page that asks before it is
+  left (`PopScope`) still asks. A tap goes back as before. Give `GlassBarItem.back` `pagesBefore: false` where it does something other than go back to
+  the page before.
+- A menu whose row opens a page, or leaves the one it is on, folds back into its button while the pages slide, over both, as Apple's. It was gone in one
+  frame and left an empty capsule in the bar for a moment.
+- While a menu folds back the page can go: Android's back pressed then was lost.
+- **A press on a menu that is still opening chooses the row it is on.** The rows go a little past their place as it opens; a finger or a mouse that rested near
+  the edge of one chose the next, or nothing. On a slow phone, where a picture stands for longer, it happened more easily.
+- **A finger that rests on segments, a switch or a slider's knob for a moment keeps hold of it when it goes on down the page**, as on an iPhone. The
+  page scrolled and nothing was chosen.
+- **F3 and Shift+F3 go to the next and the previous match in a `GlassFindBar`** on Windows and Linux, beside Ctrl+G.
+- **Escape closes a field's menu alone**, with a keyboard at an iPad or a phone. In a `GlassSearchField` it took what had been typed away with it.
+- **A screen reader is told more.** The error that comes under a field is read at once; only a second one was. With a Mac's design the arrow keys in a menu
+  go from name to name, and were silent. The command palette says how many commands it found and which one the arrows mark. A sheet and a popover
+  are read by their name as they open. A search field keeps its name once something is typed, and the grabber of a row that can be moved says so as the keys
+  come to it.
+- A section's footer is read after the rows, and no longer as the name of all of them. The question over radio buttons names their group.
+- In an app on a Mac, Windows and Linux an item of a menu is a button to a screen reader, which can press it. It was plain text there.
+
 ## 1.7.0
 
 - **New: `GlassDevice.mobile` and `.desktop` choose whose design the parts have**, a phone's or a Mac's: `device:` of `GlassApp` and `GlassHost` for

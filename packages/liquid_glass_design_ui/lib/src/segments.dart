@@ -24,6 +24,7 @@ import 'tooltip.dart';
 import 'type.dart';
 import 'unmarked.dart';
 import 'whole.dart';
+import 'window_active.dart' show calmAt, calmSign;
 
 /// One of a few, side by side in a trough. The chosen one rises into a clear lens when it is touched, and can be pulled along; a touch on another
 /// one brings it there. On a desktop a click brings it there without the lens; in a bar with a Mac's sizes ([GlassDevice]) the lens comes as
@@ -286,7 +287,13 @@ class _GlassSegmentedControlState<T extends Object>
     Widget row = TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) {
-        final ink = (bar ? fullInk : pageInk(context)).at(dark, strong),
+        final ink =
+                (!bar
+                        ? pageInk(context)
+                        : calmAt(context)
+                        ? calmSign
+                        : fullInk)
+                    .at(dark, strong),
             mac = kind == _Look.mac,
             trough =
                 widget.trackColor ??
