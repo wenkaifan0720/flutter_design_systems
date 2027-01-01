@@ -76,6 +76,7 @@ class _GlassRowsState extends State<GlassRows>
   int? _pointer;
   Offset _from = Offset.zero, _at = Offset.zero;
   bool _marks = false;
+  _GlassRowState? _on; // the row it pressed, until it moves on
 
   @override
   void didChangeDependencies() {
@@ -130,8 +131,16 @@ class _GlassRowsState extends State<GlassRows>
     return null;
   }
 
+  // The row a press is on. As a menu opens its rows still move, and one that was pressed may go on under a finger that rests: it stays the one.
+  _GlassRowState? _under(Offset at) {
+    final on = _on;
+    return on != null && _rows.contains(on) && on.widget.onTap != null
+        ? on
+        : _rowAt(at);
+  }
+
   void _point(Offset at, double share) {
-    final row = _rowAt(at);
+    final row = _under(at);
     if (row == null) return _mark.hide();
     final box = row.context.findRenderObject()! as RenderBox;
     _mark.show(
@@ -163,7 +172,8 @@ class _GlassRowsState extends State<GlassRows>
   }
 
   void _choose(Offset at) {
-    final row = _rowAt(at);
+    final row = _under(at);
+    _on = null;
     row == null ? _mark.hide() : _mark.clear();
     row?.widget.onTap?.call();
   }
@@ -172,6 +182,7 @@ class _GlassRowsState extends State<GlassRows>
     if (_pointer != null || event.buttons != kPrimaryButton) return;
     _pointer = event.pointer;
     _from = _at = event.position;
+    _on = _rowAt(_at);
     _marks = event.kind == PointerDeviceKind.mouse && !presentsAsPhone(context);
     if (_marks) return _point(_at, 1);
     _wait = Timer(_rest, () {
@@ -184,7 +195,14 @@ class _GlassRowsState extends State<GlassRows>
   void _move(PointerMoveEvent event) {
     if (!mounted || event.pointer != _pointer) return;
     _at = event.position;
-    if (!_marks && (_at - _from).distance > _moved) {
+    final moved = (_at - _from).distance;
+    if (moved >
+        (event.kind == PointerDeviceKind.mouse
+            ? kPrecisePointerHitSlop
+            : _moved)) {
+      _on = null;
+    }
+    if (!_marks && moved > _moved) {
       // At the end of the rows no list takes the finger, and still it chooses none.
       if (_scrolls) return _leave();
       _marks = true;
@@ -209,7 +227,7 @@ class _GlassRowsState extends State<GlassRows>
   void _leave() {
     if (!mounted) return;
     _wait?.cancel();
-    _pointer = null;
+    _pointer = _on = null;
     _mark.hide();
   }
 

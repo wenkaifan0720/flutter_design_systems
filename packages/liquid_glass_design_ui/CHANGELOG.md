@@ -42,6 +42,8 @@
 - A menu whose row opens a page, or leaves the one it is on, folds back into its button while the pages slide, over both, as Apple's. It was gone in one
   frame and left an empty capsule in the bar for a moment.
 - While a menu folds back the page can go: Android's back pressed then was lost.
+- **A press on a menu that is still opening chooses the row it is on.** The rows go a little past their place as it opens; a finger or a mouse that rested near
+  the edge of one chose the next, or nothing. On a slow phone, where a picture stands for longer, it happened more easily.
 - **A finger that rests on segments, a switch or a slider's knob for a moment keeps hold of it when it goes on down the page**, as on an iPhone. The
   page scrolled and nothing was chosen.
 - **F3 and Shift+F3 go to the next and the previous match in a `GlassFindBar`** on Windows and Linux, beside Ctrl+G.
