@@ -1,0 +1,399 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
+
+import 'behaviour_harness.dart';
+
+final List<String> _ran = [];
+final Map<String, Set<WidgetState>> _states = {};
+
+List<RawMenuEntry> _menus({bool keys = false}) {
+  String? key(String letter) => keys ? letter : null;
+  return [
+    RawMenuEntry(
+      label: 'File',
+      accessKey: key('F'),
+      children: [
+        RawMenuEntry(
+          label: 'New',
+          accessKey: key('N'),
+          onPressed: () => _ran.add('New'),
+        ),
+        RawMenuEntry(label: 'Print', accessKey: key('P')),
+        RawMenuEntry(
+          label: 'Recent',
+          accessKey: key('R'),
+          children: [
+            RawMenuEntry(
+              label: 'Letter',
+              accessKey: key('L'),
+              onPressed: () => _ran.add('Letter'),
+            ),
+          ],
+        ),
+      ],
+    ),
+    RawMenuEntry(
+      label: 'Edit',
+      accessKey: key('E'),
+      children: [
+        RawMenuEntry(
+          label: 'Undo',
+          accessKey: key('U'),
+          onPressed: () => _ran.add('Undo'),
+        ),
+      ],
+    ),
+  ];
+}
+
+late FocusNode _field;
+
+Widget _page({
+  bool openOnPress = false,
+  bool keys = false,
+  bool? usesAccessKeys,
+  FocusOnKeyEventCallback? onKeyEvent,
+}) => harness(
+  Align(
+    alignment: Alignment.topLeft,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        RawMenuBar(
+          menus: _menus(keys: keys),
+          openOnPress: openOnPress,
+          usesAccessKeys: usesAccessKeys,
+          itemBuilder: (context, entry, level, states) {
+            _states[entry.label] = states;
+            return SizedBox(
+              width: level == RawMenuLevel.bar ? 60 : 160,
+              height: 30,
+              child: Text(entry.label),
+            );
+          },
+          surfaceBuilder: (context, info, items) => ColoredBox(
+            color: const Color(0xFFEEEEEE),
+            child: Column(mainAxisSize: MainAxisSize.min, children: items),
+          ),
+        ),
+        const SizedBox(height: 300),
+        Focus(
+          focusNode: _field,
+          onKeyEvent: onKeyEvent,
+          child: const SizedBox(width: 100, height: 30),
+        ),
+      ],
+    ),
+  ),
+);
+
+bool _has(String label, WidgetState state) =>
+    _states[label]?.contains(state) ?? false;
+
+Future<TestGesture> _press(WidgetTester tester, String label) async {
+  final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+  addTearDown(mouse.removePointer);
+  await mouse.addPointer(location: const Offset(500, 500));
+  await mouse.moveTo(tester.getCenter(find.text(label)));
+  await mouse.down(tester.getCenter(find.text(label)));
+  await tester.pumpAndSettle();
+  return mouse;
+}
+
+Future<void> _altAnd(WidgetTester tester, LogicalKeyboardKey key) async {
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+  await tester.sendKeyEvent(key);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _alt(WidgetTester tester) async {
+  await tester.sendKeyEvent(LogicalKeyboardKey.altLeft);
+  await tester.pumpAndSettle();
+}
+
+const _windows = TargetPlatformVariant({
+  TargetPlatform.windows,
+  TargetPlatform.linux,
+});
+
+void main() {
+  setUp(() {
+    _ran.clear();
+    _states.clear();
+    _field = FocusNode(debugLabel: 'field');
+    addTearDown(_field.dispose);
+  });
+
+  group('openOnPress', () {
+    testWidgets('a press opens the menu, a held mouse goes on to an item or to '
+        'another menu, and letting go chooses', (tester) async {
+      await tester.pumpWidget(_page(openOnPress: true));
+      final mouse = await _press(tester, 'File');
+      expect(find.text('New'), findsOneWidget);
+
+      await mouse.moveTo(tester.getCenter(find.text('New')));
+      await tester.pumpAndSettle();
+      expect(_has('New', WidgetState.hovered), isTrue);
+
+      await mouse.moveTo(tester.getCenter(find.text('Edit')));
+      await tester.pumpAndSettle();
+      expect(find.text('New'), findsNothing);
+
+      await mouse.moveTo(tester.getCenter(find.text('Undo')));
+      await tester.pumpAndSettle();
+      expect(_ran, isEmpty);
+      await mouse.up();
+      await tester.pumpAndSettle();
+      expect(_ran, ['Undo']);
+      expect(find.text('Undo'), findsNothing);
+    });
+
+    testWidgets('let go on the name, the menu stays open; the next click there '
+        'closes it', (tester) async {
+      await tester.pumpWidget(_page(openOnPress: true));
+      final mouse = await _press(tester, 'File');
+      await mouse.up();
+      await tester.pumpAndSettle();
+      expect(find.text('New'), findsOneWidget);
+
+      await mouse.down(tester.getCenter(find.text('File')));
+      await tester.pumpAndSettle();
+      expect(find.text('New'), findsOneWidget);
+      await mouse.up();
+      await tester.pumpAndSettle();
+      expect(find.text('New'), findsNothing);
+      expect(_ran, isEmpty);
+    });
+
+    testWidgets(
+      'let go beside the menu, it closes; over an item that is off or '
+      'has a submenu, it stays',
+      (tester) async {
+        await tester.pumpWidget(_page(openOnPress: true));
+        final mouse = await _press(tester, 'File');
+        await mouse.moveTo(const Offset(500, 500));
+        await mouse.up();
+        await tester.pumpAndSettle();
+        expect(find.text('New'), findsNothing);
+
+        await mouse.moveTo(tester.getCenter(find.text('File')));
+        await mouse.down(tester.getCenter(find.text('File')));
+        await tester.pumpAndSettle();
+        await mouse.moveTo(tester.getCenter(find.text('Print')));
+        await mouse.up();
+        await tester.pumpAndSettle();
+        expect(find.text('New'), findsOneWidget);
+
+        await mouse.down(tester.getCenter(find.text('File')));
+        await mouse.moveTo(tester.getCenter(find.text('Recent')));
+        await tester.pumpAndSettle();
+        await mouse.up();
+        await tester.pumpAndSettle();
+        expect(find.text('Letter'), findsOneWidget);
+        expect(_ran, isEmpty);
+      },
+    );
+
+    testWidgets('a held mouse chooses in a submenu', (tester) async {
+      await tester.pumpWidget(_page(openOnPress: true));
+      final mouse = await _press(tester, 'File');
+      await mouse.moveTo(tester.getCenter(find.text('Recent')));
+      await tester.pumpAndSettle();
+      await mouse.moveTo(tester.getCenter(find.text('Letter')));
+      await mouse.up();
+      await tester.pumpAndSettle();
+      expect(_ran, ['Letter']);
+    });
+
+    testWidgets('a command gives the focus back to where it was', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_page(openOnPress: true));
+      _field.requestFocus();
+      await tester.pump();
+      final mouse = await _press(tester, 'Edit');
+      expect(_field.hasFocus, isFalse);
+      await mouse.moveTo(tester.getCenter(find.text('Undo')));
+      await mouse.up();
+      await tester.pumpAndSettle();
+      expect(_ran, ['Undo']);
+      expect(_field.hasPrimaryFocus, isTrue);
+    });
+
+    testWidgets('a finger and the second button open nothing on their way '
+        'down', (tester) async {
+      await tester.pumpWidget(_page(openOnPress: true));
+      final finger = await tester.startGesture(
+        tester.getCenter(find.text('File')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('New'), findsNothing);
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(find.text('New'), findsOneWidget);
+      await tester.tap(find.text('File'));
+      await tester.pumpAndSettle();
+
+      final second = await tester.startGesture(
+        tester.getCenter(find.text('File')),
+        kind: PointerDeviceKind.mouse,
+        buttons: kSecondaryButton,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('New'), findsNothing);
+      await second.up();
+    });
+
+    testWidgets('without it a menu opens as the mouse is let go', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_page());
+      final mouse = await _press(tester, 'File');
+      expect(find.text('New'), findsNothing);
+      await mouse.up();
+      await tester.pumpAndSettle();
+      expect(find.text('New'), findsOneWidget);
+    });
+  });
+
+  group('accessKey', () {
+    testWidgets('Alt with its letter opens a menu, and a letter chooses there', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_page(keys: true));
+      _field.requestFocus();
+      await tester.pump();
+      await _altAnd(tester, LogicalKeyboardKey.keyF);
+      expect(_has('New', WidgetState.focused), isTrue);
+
+      // The one that is off isn't chosen, and the submenu has its own letters.
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyP);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyR);
+      await tester.pumpAndSettle();
+      expect(_has('Letter', WidgetState.focused), isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
+      await tester.pumpAndSettle();
+      expect(_ran, isEmpty);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyL);
+      await tester.pumpAndSettle();
+      expect(_ran, ['Letter']);
+      expect(find.text('New'), findsNothing);
+      expect(_field.hasPrimaryFocus, isTrue);
+    }, variant: _windows);
+
+    testWidgets('Alt alone or F10 goes to the bar, and back', (tester) async {
+      await tester.pumpWidget(_page(keys: true));
+      _field.requestFocus();
+      await tester.pump();
+      for (final key in [LogicalKeyboardKey.altLeft, LogicalKeyboardKey.f10]) {
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+        expect(_has('File', WidgetState.focused), isTrue);
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+        expect(_field.hasPrimaryFocus, isTrue);
+      }
+
+      await _alt(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyE);
+      await tester.pumpAndSettle();
+      expect(_has('Undo', WidgetState.focused), isTrue);
+      // The first Escape closes the menu, the second leaves the bar.
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(_has('Edit', WidgetState.focused), isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(_field.hasPrimaryFocus, isTrue);
+    }, variant: _windows);
+
+    testWidgets('Alt with a click or another key, and AltGr, go nowhere', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_page(keys: true));
+      _field.requestFocus();
+      await tester.pump();
+      await _altAnd(tester, LogicalKeyboardKey.f4);
+      expect(_field.hasPrimaryFocus, isTrue);
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await tester.tapAt(const Offset(500, 500));
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await tester.pumpAndSettle();
+      expect(_field.hasPrimaryFocus, isTrue);
+
+      // AltGr with F, as Windows sends it.
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altRight);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altRight);
+      await tester.pumpAndSettle();
+      expect(find.text('New'), findsNothing);
+      expect(_field.hasPrimaryFocus, isTrue);
+    }, variant: _windows);
+
+    testWidgets('a key that the page uses stays there', (tester) async {
+      var used = 0;
+      await tester.pumpWidget(
+        _page(
+          keys: true,
+          onKeyEvent: (node, event) {
+            if (event is! KeyDownEvent ||
+                event.logicalKey != LogicalKeyboardKey.keyF) {
+              return KeyEventResult.ignored;
+            }
+            used++;
+            return KeyEventResult.handled;
+          },
+        ),
+      );
+      _field.requestFocus();
+      await tester.pump();
+      await _altAnd(tester, LogicalKeyboardKey.keyF);
+      expect(used, 1);
+      expect(find.text('New'), findsNothing);
+      expect(_field.hasPrimaryFocus, isTrue);
+    }, variant: _windows);
+
+    testWidgets('a bar under a dialog hears nothing', (tester) async {
+      await tester.pumpWidget(_page(keys: true));
+      Navigator.of(tester.element(find.text('File'))).push(
+        PageRouteBuilder<void>(
+          opaque: false,
+          pageBuilder: (_, _, _) => const Text('Dialog'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _altAnd(tester, LogicalKeyboardKey.keyF);
+      await _alt(tester);
+      expect(find.text('New'), findsNothing);
+      expect(_has('File', WidgetState.focused), isFalse);
+    }, variant: _windows);
+
+    testWidgets('on a Mac only if the app says so', (tester) async {
+      await tester.pumpWidget(_page(keys: true));
+      await _altAnd(tester, LogicalKeyboardKey.keyF);
+      await _alt(tester);
+      expect(find.text('New'), findsNothing);
+      expect(_has('File', WidgetState.focused), isFalse);
+
+      await tester.pumpWidget(_page(keys: true, usesAccessKeys: true));
+      await _altAnd(tester, LogicalKeyboardKey.keyF);
+      expect(find.text('New'), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+    testWidgets('without a letter Alt does nothing', (tester) async {
+      await tester.pumpWidget(_page());
+      await _alt(tester);
+      await _altAnd(tester, LogicalKeyboardKey.keyF);
+      expect(find.text('New'), findsNothing);
+      expect(_has('File', WidgetState.focused), isFalse);
+    }, variant: _windows);
+  });
+}

@@ -4,6 +4,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -11,7 +12,36 @@ import '../anchored_overlay.dart';
 import '../menu_row.dart';
 import '../menubar.dart';
 import '../motion.dart' show RawMotion;
+import 'key_owner.dart';
 import 'surface_focus.dart';
+
+/// Whether an app has access keys by itself: on Windows and Linux, where Alt
+/// types nothing.
+bool get accessKeysByPlatform =>
+    defaultTargetPlatform == TargetPlatform.windows ||
+    defaultTargetPlatform == TargetPlatform.linux;
+
+/// Which of [entries] the letter of [event] chooses, or -1.
+int accessKeyIndex(List<RawMenuEntry> entries, KeyEvent event) {
+  final letter = event.logicalKey.keyLabel.toUpperCase();
+  return entries.indexWhere(
+    (entry) => entry.enabled && entry.accessKey?.toUpperCase() == letter,
+  );
+}
+
+/// A command as it lies on the screen, for a mouse that was pressed elsewhere
+/// and is let go over it.
+@immutable
+class RawMenuCommand {
+  /// The command that [choose] chooses, in a menu of [owner].
+  const RawMenuCommand(this.owner, this.choose);
+
+  /// The bar.
+  final Object owner;
+
+  /// Closes the menu and runs the command.
+  final VoidCallback choose;
+}
 
 /// The builders that draw a menu, passed on to its submenus.
 @immutable
@@ -26,7 +56,17 @@ class RawMenuPainters {
     this.mouseCursor,
     this.motion,
     this.closeMotion,
+    this.usesAccessKeys,
+    this.owner,
   });
+
+  /// Whether the letter of an item's [RawMenuEntry.accessKey] chooses it; null
+  /// asks [accessKeysByPlatform].
+  final bool? usesAccessKeys;
+
+  /// The bar whose pressed mouse can be let go over a command, which is then a
+  /// [RawMenuCommand]; null for a menu without.
+  final Object? owner;
 
   /// How a submenu opens and closes: as the menu it is in.
   final RawMotion? motion;
@@ -87,6 +127,8 @@ class RawMenuItems extends StatefulWidget {
 
 class _RawMenuItemsState extends State<RawMenuItems> {
   final List<FocusNode> _nodes = [];
+  // One for each entry, used by those with a submenu.
+  final List<MenuController> _submenus = [];
   // Where the surface's own keys go, while this panel holds them.
   ValueNotifier<FocusOnKeyEventCallback?>? _onKey;
 
@@ -118,16 +160,55 @@ class _RawMenuItemsState extends State<RawMenuItems> {
   void _sync() {
     while (_nodes.length < widget.entries.length) {
       _nodes.add(FocusNode(debugLabel: 'menu item ${_nodes.length}'));
+      _submenus.add(MenuController());
     }
     while (_nodes.length > widget.entries.length) {
       _nodes.removeLast().dispose();
+      _submenus.removeLast();
     }
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
     if (event is! KeyUpEvent) widget.painters.onKeyNavigation?.call();
-    return KeyEventResult.ignored;
+    final keys = HardwareKeyboard.instance;
+    if (event is! KeyDownEvent ||
+        !(widget.painters.usesAccessKeys ?? accessKeysByPlatform) ||
+        keys.isControlPressed ||
+        keys.isMetaPressed ||
+        isTextFocused ||
+        // The letters are the submenu's.
+        _submenus.any((menu) => menu.isOpen)) {
+      return KeyEventResult.ignored;
+    }
+    final at = accessKeyIndex(widget.entries, event);
+    if (at < 0) return KeyEventResult.ignored;
+    final entry = widget.entries[at];
+    if (entry.isSubmenu) {
+      _nodes[at].requestFocus();
+      // The focus moves in a microtask queued before this one.
+      scheduleMicrotask(() {
+        if (mounted && at < _submenus.length) _submenus[at].open();
+      });
+    } else {
+      _choose(entry);
+    }
+    return KeyEventResult.handled;
   }
+
+  void _choose(RawMenuEntry entry) {
+    (widget.closeRoot ?? widget.root.close)();
+    entry.onPressed?.call();
+  }
+
+  // The row of a command, which a mouse that is pressed elsewhere finds.
+  Widget _command(RawMenuEntry entry, Widget row) =>
+      switch (widget.painters.owner) {
+        final owner? when entry.enabled => MetaData(
+          metaData: RawMenuCommand(owner, () => _choose(entry)),
+          child: row,
+        ),
+        _ => row,
+      };
 
   List<Widget> _rows(BuildContext context) {
     final painters = widget.painters;
@@ -146,23 +227,22 @@ class _RawMenuItemsState extends State<RawMenuItems> {
             root: widget.root,
             closeRoot: widget.closeRoot,
             focusNode: _nodes[i],
+            controller: _submenus[i],
           )
         else
-          RawMenuRow(
-            focusNode: _nodes[i],
-            highlightFollowsPointer: painters.highlightFollowsPointer,
-            mouseCursor: painters.mouseCursor,
-            onPressed: e.enabled
-                ? () {
-                    (widget.closeRoot ?? widget.root.close)();
-                    e.onPressed?.call();
-                  }
-                : null,
-            checked: e.checked,
-            semanticLabel: e.label,
-            semanticHint: e.shortcut,
-            builder: (context, states) =>
-                painters.itemBuilder(context, e, RawMenuLevel.menu, states),
+          _command(
+            e,
+            RawMenuRow(
+              focusNode: _nodes[i],
+              highlightFollowsPointer: painters.highlightFollowsPointer,
+              mouseCursor: painters.mouseCursor,
+              onPressed: e.enabled ? () => _choose(e) : null,
+              checked: e.checked,
+              semanticLabel: e.label,
+              semanticHint: e.shortcut,
+              builder: (context, states) =>
+                  painters.itemBuilder(context, e, RawMenuLevel.menu, states),
+            ),
           ),
     ];
   }
@@ -195,6 +275,7 @@ class _Submenu extends StatefulWidget {
     required this.painters,
     required this.root,
     required this.focusNode,
+    required this.controller,
     this.closeRoot,
   });
 
@@ -206,12 +287,15 @@ class _Submenu extends StatefulWidget {
   // Its row's focus.
   final FocusNode focusNode;
 
+  // Opens it.
+  final MenuController controller;
+
   @override
   State<_Submenu> createState() => _SubmenuState();
 }
 
 class _SubmenuState extends State<_Submenu> {
-  final MenuController _menu = MenuController();
+  MenuController get _menu => widget.controller;
 
   FocusNode get _node => widget.focusNode;
 

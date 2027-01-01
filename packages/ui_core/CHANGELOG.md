@@ -9,6 +9,10 @@
 - `closeMotion` of a `RawTour` says how it ends, as on the other overlays.
 - `focusOnClick` of a `RawButton` and a `RawRadioButton` gives the control the focus when the mouse presses it, and shows it, as on
   Windows. `RawFocusShown.afterClick` does the second part for a control of your own. With a finger nothing changes.
+- `openOnPress` of a `RawMenuBar` opens a menu as the mouse is pressed. The pressed mouse goes on to an item or to another menu, and letting go
+  chooses the item.
+- `accessKey` of a `RawMenuEntry` is the letter that chooses it in its open menu. In a `RawMenuBar`, Alt with the letter opens the menu, and Alt
+  alone or F10 goes to the bar and back. On Windows and Linux, and with `usesAccessKeys` elsewhere, too.
 - `RawDevice.of` says whether an app runs on a phone, a tablet or a desktop, in a browser too, for a design of its own for each. It goes by
   the platform (`RawPlatformScope`) and the shorter side of the window, so a phone on its side stays a phone.
 
