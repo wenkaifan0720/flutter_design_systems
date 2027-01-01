@@ -3,10 +3,14 @@
 # have yet. Each goes out from its stage (tool/stage.sh): the archive pub builds, without the workspace lines, checked
 # to resolve and analyze on its own. A tag `<package>-v<version>` marks each.
 #
-#   tool/release.sh [--no-push] [<package>...]
+#   tool/release.sh [--no-push [--jobs <n>]] [--staged <dir>] [<package>...]
 #
-#   --no-push   every check, and every stage (each package beside the stages of the ones before it), on the current
-#               commit; nothing is published, tagged or pushed.
+#   --no-push   every check, and every stage (each package beside the stages of the ones before it, <n> at a time), on
+#               the current commit; nothing is published, tagged or pushed.
+#   --staged <dir>
+#               takes each stage from <dir>, where tool/stage.sh made it from the same code within the last day, and
+#               stages nothing anew. All are looked at before anything is published: one of other code, made with
+#               another Flutter, older, or changed since, stops the run.
 #   <package>   release only these (in the order above); by default, every published package of the workspace. One
 #               whose pubspec requires a newer Flutter than the one on PATH stops the run before anything is published.
 #
@@ -30,16 +34,27 @@ if [[ -n "${RELEASE_LOCK:-}" && -z "${RELEASE_LOCK_HELD:-}" ]]; then
 fi
 
 push=1
+jobs=1
+staged=""
 only=()
-for arg in "$@"; do
-  case "$arg" in
+while [[ $# -gt 0 ]]; do
+  case "$1" in
     --no-push) push=0 ;;
+    --jobs | --staged)
+      [[ -n "${2:-}" ]] || {
+        echo "release: $1 needs a value" >&2
+        exit 2
+      }
+      if [[ "$1" == --jobs ]]; then jobs="$2"; else staged="$2"; fi
+      shift
+      ;;
     -*)
-      echo "usage: tool/release.sh [--no-push] [<package>...]" >&2
+      echo "usage: tool/release.sh [--no-push [--jobs <n>]] [--staged <dir>] [<package>...]" >&2
       exit 2
       ;;
-    *) only+=("$arg") ;;
+    *) only+=("$1") ;;
   esac
+  shift
 done
 
 root="$(git rev-parse --show-toplevel)"
@@ -134,9 +149,13 @@ done
 }
 echo "== to release, in order: ${release[*]}"
 
-# 3. --no-push: stage each, beside the stages of the ones before it; publish nothing.
+# 3. The stages made before, all of them before anything is published. --no-push without them: stage each, beside the
+# stages of the ones before it; publish nothing.
+if [[ -n "$staged" ]]; then
+  bash "$root/tool/stage.sh" --made "$staged" --out "$out" "${release[@]}"
+fi
 if [[ $push == 0 ]]; then
-  bash "$root/tool/stage.sh" --coming --out "$out" "${release[@]}"
+  [[ -n "$staged" ]] || bash "$root/tool/stage.sh" --coming --jobs "$jobs" --out "$out" "${release[@]}"
   echo "== --no-push: would wait for ci.yaml on $sha, then publish and tag each, in that order"
   exit 0
 fi
@@ -158,28 +177,38 @@ done
 [[ -z "$waiting" ]] || fail "ci.yaml has not passed these within three hours:" $waiting
 echo "ci.yaml has passed all of them"
 
-# The packages this run has published that packages/$1's pubspec.yaml, or its example's, names.
-published_deps_of() {
+# The published packages of this repository that packages/$1's pubspec.yaml, or its example's, names: those that this run
+# has published, and with "all" as $2 the others too.
+deps_of() {
   local spec dep
   for spec in "$root/packages/$1/pubspec.yaml" "$root/packages/$1/example/pubspec.yaml"; do
     [[ -f "$spec" ]] || continue
     awk '/^[a-z_]+:/ { section = $1 } section ~ /^(dev_)?dependencies:$/ && /^  [a-z0-9_]+:/ { sub(/^  /, ""); sub(/:.*/, ""); print }' "$spec"
   done | sort -u | while read -r dep; do
-    if grep -qxF "$dep" <<<"$(printf '%s\n' "${published[@]+"${published[@]}"}")"; then echo "$dep"; fi
+    [[ "$dep" != "$1" ]] || continue
+    if grep -qxF "$dep" <<<"$(printf '%s\n' "${published[@]+"${published[@]}"}")" ||
+      { [[ "${2:-}" == all ]] && grep -qxF "$dep" <<<"$published_members"; }; then
+      echo "$dep"
+    fi
   done
 }
 
 # 5. Each in order: wait until pub resolves what it needs from this run, stage it, publish the stage, tag it.
 published=()
+resolved=""
 for package in "${release[@]}"; do
   needs=()
-  for dep in $(published_deps_of "$package"); do
+  for dep in $(deps_of "$package" ${staged:+all}); do
     needs+=("$dep" "$(sed -n 's/^version: *//p' "$root/packages/$dep/pubspec.yaml")")
   done
   if [[ ${#needs[@]} -gt 0 ]]; then
-    bash "$root/tool/pub_resolves.sh" --wait 900 --steady 3 "${needs[@]}" || fail "pub does not resolve what $package depends on yet"
+    # With stages made before, the packages after the first need the same as it did: one resolve more is enough for each.
+    steady=3
+    [[ -z "$staged" || "${needs[*]}" != "$resolved" ]] || steady=1
+    bash "$root/tool/pub_resolves.sh" --wait 900 --steady "$steady" "${needs[@]}" || fail "pub does not resolve what $package depends on yet"
+    resolved="${needs[*]}"
   fi
-  STAGE_LISTING_WAIT=900 bash "$root/tool/stage.sh" --out "$out" "$package"
+  [[ -n "$staged" ]] || STAGE_LISTING_WAIT=900 bash "$root/tool/stage.sh" --out "$out" "$package"
   version="$(sed -n 's/^version: *//p' "$root/packages/$package/pubspec.yaml")"
   echo "== publishing $package $version"
   dart pub publish --force --directory="$out/$package"
