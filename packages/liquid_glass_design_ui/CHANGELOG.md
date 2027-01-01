@@ -23,8 +23,9 @@
 - **A `GlassCalendar` is as wide as Apple's in every room**: 399 points at most, in the middle of a wider one, where it took all of it, as on an iPad; names of stretches
   stand beside it there. On an iPhone its weeks are as far apart as its days beside each other, so that it is some 20 points less high there. With a Mac's sizes nothing changes. There is
   nothing to set for a wider one, as Apple's has nothing: a calendar across the whole page is built from `ui_core`'s `RawCalendarDatePicker`.
-- **On an iPad a `GlassContextMenu` opens sooner**, as Apple's: a finger held for .34 s opens it, where that took .42 s as on an iPhone, and what is held lifts about
+- **On an iPad a `GlassContextMenu` opens sooner**, as Apple's: a finger held for .35 s opens it, where that took .42 s as on an iPhone, and what is held lifts about
   .15 s earlier. Let go between the two it was a tap.
+- **`GlassEditMenu` is 500 points wide at most on an iPad**, as Apple's; the rest is behind its chevron. It went on to the edges of the screen.
 - **A page goes back under a finger from where it is empty, too**: a page with little on it was heard only on its words and at the screen's edge. So does a
   `GlassPageRoute` with a `from` that isn't there, or under Reduce Motion.
 - **A place of a sidebar and a row of a middle column are chosen by a finger that goes along on them**, as a list's rows: lifted on the same row it counts, past its edge it
