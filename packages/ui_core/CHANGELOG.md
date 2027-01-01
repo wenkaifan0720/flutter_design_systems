@@ -207,12 +207,13 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - **`RawPasswordReveal.peek` shows a password only while its button is held**, as on Windows, and Alt+F8 does the same. The button, with a
   `RawPasswordPeek` round it, is there only for a password typed just now, so that nobody can look at one that is already in the field. A
   screen reader shows it until more is typed.
+- `contentsLabel` is "On this page" in all languages.
 - **`RawContents` shows the headings of a long page in a list**, marks the one that is read and goes to any of them, as "On this page" does
   beside an article. It finds each `RawContentsHeading` by itself. In a page that is built as it is read, `headings` of a `RawSliverList` names
   them by their row, and the list goes to row 4000 without building the rows before it. Where the page is too narrow for a list at its side,
   `topBuilder` draws a button or tabs above it. `RawContentsList` draws the entries, with a mark that slides, and takes the focus along with the
   keyboard or a screen reader. `RawContentsController` opens the page at a heading, such as for a link that ends with `#install`.
-- `contentsLabel` is "On this page" in all languages.
+  With `maxPageWidth` the page and its list stand together in the middle of a wide window, and a wheel beside them scrolls the page too.
 
 ### Changed
 

@@ -6,6 +6,7 @@ import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
+import 'contents.dart';
 
 const _places = [
   MinimalNavItem(Icon(LucideIcons.inbox), 'Inbox'),
@@ -24,6 +25,7 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
     kitSection('Pagination', children: [_LivePages()]),
     kitSection('Page dots', children: [_LiveDots()]),
     kitSection('Step progress', children: [_LiveSteps()]),
+    kitSection('Table of contents', children: [KitContentsDemo()]),
   ],
 );
 
