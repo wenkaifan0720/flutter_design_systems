@@ -29,8 +29,8 @@ void main() => checkPages(
     if (width < 600) 'a place in the bar': (10.3, const {500, 700}),
   },
   sizesUnless: const {
-    '"Search" is 38 high beside "Filters" of 40':
-        'it is 40 with its light rim, which is not read on the light page',
+    '"Search" is 30 high beside "Filters" of 32':
+        'it is 32 with its light rim, which is not read on the light page',
     '44 ("Undo")': 'the word on a notice has no face: the check reads its room',
   },
 );

@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'common.dart' show OnePart;
 import 'select.dart';
 import 'text_field.dart';
 
@@ -143,7 +144,10 @@ class OneCombobox<T extends Object> extends StatelessWidget {
         ),
       ),
       emptyBuilder: (context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 11),
+        padding: EdgeInsets.symmetric(
+          horizontal: 24,
+          vertical: OnePart(context, const [], const {}).room(11),
+        ),
         child: Text(
           RawWidgetsLocalizations.of(context).noResultsLabel,
           style: theme.textTheme.body.copyWith(color: theme.colors.inkMuted),

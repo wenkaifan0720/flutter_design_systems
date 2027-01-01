@@ -1080,18 +1080,22 @@ class _OneKit extends StudioKit {
     required String clear,
     required TextEditingController controller,
     required ValueChanged<String> onChanged,
-  }) => OneSearchField(
-    hintText: hint,
+  }) {
     // As high as the button beside it.
-    style: const OneStyle(
-      minimumSize: WidgetStatePropertyAll(Size(0, 40)),
-      padding: WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: 17, vertical: 8),
+    final height = OneTheme.of(context).density.height(40);
+    return OneSearchField(
+      hintText: hint,
+      style: OneStyle(
+        minimumSize: WidgetStatePropertyAll(Size(0, height)),
+        padding: WidgetStatePropertyAll(
+          // Round a line of 24.
+          EdgeInsets.symmetric(horizontal: 17, vertical: (height - 24) / 2),
+        ),
       ),
-    ),
-    controller: controller,
-    onChanged: onChanged,
-  );
+      controller: controller,
+      onChanged: onChanged,
+    );
+  }
 
   @override
   Widget panel(
