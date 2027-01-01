@@ -346,7 +346,7 @@ class Fluent2TitleBar extends StatelessWidget {
   }
 }
 
-/// A line at the foot, through which the bar can still be dragged.
+/// A line at the bottom, through which the bar can still be dragged.
 class _LinePainter extends CustomPainter {
   const _LinePainter(this.color);
 

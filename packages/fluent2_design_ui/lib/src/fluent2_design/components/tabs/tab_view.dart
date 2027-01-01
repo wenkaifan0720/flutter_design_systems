@@ -377,7 +377,7 @@ class _RowPainter extends CustomPainter {
   bool shouldRepaint(_RowPainter oldDelegate) => colors != oldDelegate.colors;
 }
 
-/// The selected tab: round at the top, and at its foot it runs out into the page.
+/// The selected tab: round at the top, and its bottom runs out into the page.
 class _SelectedPainter extends CustomPainter {
   const _SelectedPainter(this.colors);
 
