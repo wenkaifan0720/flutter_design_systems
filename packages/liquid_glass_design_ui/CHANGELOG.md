@@ -5,6 +5,7 @@
   then keeps some room at its foot. What an app, a screen reader or a mouse's wheel scrolls stays where it is put.
 - **A list that is given another `controller` while it is on the screen still knows the large title over it**, for how far it gives and where it
   comes to rest. It knew only the title over its first one.
+- **On an iPad the rows beside an index of letters end where the letters begin**, as in Apple's lists. They went on under the letters' strip.
 
 ## 1.4.0
 
