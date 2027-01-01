@@ -376,7 +376,7 @@ final Map<String, Widget Function()> everyPart = {
     labelText: 'Working hours',
     value: RawTimeRange(
       OneTimeOfDay(hour: 9, minute: 15),
-      OneTimeOfDay(hour: 17, minute: 30),
+      OneTimeOfDay(hour: 17, minute: 15),
     ),
     onChanged: _any,
   ),

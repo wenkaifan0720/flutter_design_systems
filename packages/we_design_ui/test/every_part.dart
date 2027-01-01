@@ -283,7 +283,7 @@ final Map<String, Widget Function()> everyPart = {
     onChanged: any,
   ),
   'time range picker': () => const WeTimeRangePicker(
-    labelText: 'Working hours',
+    labelText: 'Open',
     value: RawTimeRange(
       WeTimeOfDay(hour: 22, minute: 0),
       WeTimeOfDay(hour: 6, minute: 30),
