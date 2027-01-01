@@ -148,8 +148,10 @@ class _Elements implements MacElements {
 
   static bool _isField(_Id view) => _isOf(view, _isKind, _field);
 
+  // By its role: AppKit gives a field's cell in the place of the field.
   @override
-  bool isField(Object element) => _isField(element as _Id);
+  bool isField(Object element) =>
+      _read(_ask(element as _Id, 'accessibilityRole')) == 'AXTextField';
 
   static List<_Id> _editorsIn(_Id view) => [
     for (final field in _all(_ask(view, 'subviews')).where(_isField))
