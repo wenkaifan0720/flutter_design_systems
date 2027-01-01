@@ -91,9 +91,7 @@ class MinimalSheetFooter extends StatelessWidget {
       variant: a.isDefaultAction
           ? MinimalButtonVariant.primary
           : MinimalButtonVariant.secondary,
-      onPressed: a._dismisses
-          ? () => Navigator.of(context).maybePop()
-          : a.onPressed,
+      onPressed: a._dismisses ? () => rawCloseRoute(context) : a.onPressed,
       child: a.label,
     );
     return _footer(
@@ -487,7 +485,7 @@ class MinimalBottomSheet extends StatelessWidget {
                     const MinimalGlyph(RawGlyph.close),
                     semanticLabel: MinimalLocalizations.of(context).close,
                     variant: MinimalIconButtonVariant.ghost,
-                    onPressed: () => Navigator.of(context).maybePop(),
+                    onPressed: () => rawCloseRoute(context),
                   )
                 : null,
           ),

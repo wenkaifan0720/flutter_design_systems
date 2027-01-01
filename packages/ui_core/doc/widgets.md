@@ -22,6 +22,7 @@ value that is dragged or changed with the keyboard.
 | Disclosure and accordion | `RawDisclosure`, `RawAccordion` | `ExpansionTile`, `ExpansionPanelList` |
 | Checkbox group (a fieldset's checkboxes, a parent that checks them all) | `RawCheckboxGroup` | (none) |
 | Form field | `RawInputDecorator`, `RawForm`, `RawFormField` | `InputDecorator`, `Form` |
+| Wizard (a form in steps: each is checked on its own, one can be skipped or depend on an answer, Back goes a step back) | `RawWizard`, `RawWizardStep` | `Stepper` |
 | Text field | `RawTextField`, `RawTextFormField`, `RawTextFieldHint` | `TextField`, `TextFormField` |
 | A text field's selection handles, menu and magnifier | `RawTextSelectionControls`, `RawTextSelectionMenu`, `RawTextSelectionMenuBar`, `RawTextSelectionMenuControl`, `RawTextMagnifier` | `TextSelectionControls`, `AdaptiveTextSelectionToolbar`, `TextMagnifier` |
 | Escape clears a search field | `RawEscapeClears` | (none) |

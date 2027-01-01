@@ -69,6 +69,8 @@ Map<String, String> _said(RawWidgetsLocalizations words) => {
   'sortButtonLabel': words.sortButtonLabel,
   'notStartedLabel': words.notStartedLabel,
   'missedLabel': words.missedLabel,
+  'actionFailedMessage': words.actionFailedMessage,
+  'skippedLabel': words.skippedLabel,
   'priorityLabel': words.priorityLabel('1'),
 };
 
@@ -122,6 +124,8 @@ const _english = {
   'sortButtonLabel': 'Sort',
   'notStartedLabel': 'Not started',
   'missedLabel': 'Missed',
+  'actionFailedMessage': "That didn't work. Try again.",
+  'skippedLabel': 'Skipped',
   'priorityLabel': 'Priority: 1',
 };
 

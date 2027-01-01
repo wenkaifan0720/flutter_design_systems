@@ -1730,6 +1730,24 @@ final Map<String, DocExample> _examples = {
     cardBuilder: (context, tour) => Text(tour.stepLabel),
     child: const SizedBox(),
   ),
+  'RawWizard': (context) => RawWizard(
+    steps: const [
+      RawWizardStep(id: 'name', title: 'Name', child: SizedBox()),
+      RawWizardStep(id: 'review', title: 'Review', child: SizedBox()),
+    ],
+    onFinished: () {},
+    builder: (context, wizard) => Column(
+      children: [
+        Text('${wizard.stepLabel}, ${wizard.step.title}'),
+        wizard.body,
+        RawButton(
+          onPressed: wizard.onNext,
+          focusNode: wizard.nextFocusNode,
+          builder: (context, states, _) => const Text('Next'),
+        ),
+      ],
+    ),
+  ),
   'RawTourBarrier': (context) =>
       const RawTourBarrier(hole: Rect.fromLTWH(16, 80, 120, 40)),
   'RawDateTimeField': (context) => RawDateTimeField(
@@ -2546,6 +2564,10 @@ final Map<String, DocExample> _examples = {
   ),
   'RawCorners.horizontal': (context) =>
       const RawCorners.horizontal(start: RawCorner.full, end: RawCorner.none),
+  'rawCloseRoute': (context) => RawButton(
+    onPressed: () => rawCloseRoute(context),
+    builder: (context, states, _) => const Text('Close'),
+  ),
   'rawShadowExtent': (context) => rawShadowExtent(const [
     BoxShadow(color: Color(0x33000000), offset: Offset(0, 4), blurRadius: 8),
   ]),

@@ -112,6 +112,7 @@ export 'minimal/components/toolbar.dart';
 export 'minimal/components/tooltip.dart';
 export 'minimal/components/top_bar.dart';
 export 'minimal/components/tour.dart';
+export 'minimal/components/wizard.dart';
 export 'minimal/fonts.dart';
 export 'minimal/glyphs.dart';
 

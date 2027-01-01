@@ -75,7 +75,6 @@ class MinimalAppBar extends StatelessWidget {
   /// The button that leaves the page around [context]: back, or close in a
   /// sheet. Null on a first page. A [MinimalAppBar] adds it by itself.
   static Widget? autoLeading(BuildContext context, {Key? key}) {
-    void onPressed() => Navigator.of(context).maybePop();
     return switch (MinimalRouteChrome.of(context)) {
       MinimalRouteChrome.root => null,
       MinimalRouteChrome.pushed => MinimalIconButton(
@@ -83,14 +82,14 @@ class MinimalAppBar extends StatelessWidget {
         key: key,
         semanticLabel: MinimalLocalizations.of(context).back,
         variant: MinimalIconButtonVariant.outline,
-        onPressed: onPressed,
+        onPressed: () => Navigator.of(context).maybePop(),
       ),
       MinimalRouteChrome.sheet => MinimalIconButton(
         const MinimalGlyph(RawGlyph.close),
         key: key,
         semanticLabel: MinimalLocalizations.of(context).close,
         variant: MinimalIconButtonVariant.ghost,
-        onPressed: onPressed,
+        onPressed: () => rawCloseRoute(context),
       ),
     };
   }

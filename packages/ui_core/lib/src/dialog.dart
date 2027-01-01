@@ -246,14 +246,11 @@ class RawModalRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
 
   @override
   Widget buildModalBarrier() {
-    // Asking first, the barrier says what asked; else Flutter's own.
-    final barrier = asksBeforeClose
-        ? clippedModalBarrier(
-            this,
-            null,
-            onDismiss: () => requestClose(RawOpenChangeReason.outsidePress),
-          )
-        : super.buildModalBarrier();
+    final barrier = clippedModalBarrier(
+      this,
+      null,
+      onDismiss: () => requestClose(RawOpenChangeReason.outsidePress),
+    );
     final paint = barrierBuilder;
     return paint == null ? barrier : paintedBarrier(paint, animation!, barrier);
   }
