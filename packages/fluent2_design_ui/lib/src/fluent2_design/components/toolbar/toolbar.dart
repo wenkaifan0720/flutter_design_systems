@@ -460,15 +460,27 @@ class _Tool extends StatelessWidget {
       ),
       _ToolbarKind.menu => _MenuOpener(
         entries: item.entries,
-        builder: (context, isOpen, open) => Fluent2MenuButton(
-          icon: icon,
-          semanticLabel: label,
-          appearance: Fluent2ButtonAppearance.subtle,
-          size: _toolbarButtonSize,
-          style: _commandStyle(t, labelled: true, open: isOpen),
-          onPressed: open,
-          child: labelled ? words : null,
-        ),
+        builder: (context, isOpen, open) {
+          final style = _commandStyle(t, labelled: true, open: isOpen);
+          return labelled
+              ? Fluent2MenuButton(
+                  icon: icon,
+                  semanticLabel: label,
+                  appearance: Fluent2ButtonAppearance.subtle,
+                  size: _toolbarButtonSize,
+                  style: style,
+                  onPressed: open,
+                  child: words,
+                )
+              : Fluent2MenuButton.iconOnly(
+                  icon,
+                  semanticLabel: label,
+                  appearance: Fluent2ButtonAppearance.subtle,
+                  size: _toolbarButtonSize,
+                  style: style,
+                  onPressed: open,
+                );
+        },
       ),
       _ when labelled => Fluent2Button(
         icon: icon,
