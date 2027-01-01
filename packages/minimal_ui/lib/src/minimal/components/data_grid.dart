@@ -261,11 +261,16 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
   ) {
     final t = context.minimalTheme;
     final so = _styleAt(t, const {WidgetState.focused});
-    final error = editor.errorText;
+    final error = editor.errorText, rule = so.rule(t.rule);
     return Container(
       padding: _room(context, so),
-      decoration: BoxDecoration(
-        color: so.backgroundColor ?? minimalBackgroundColor(context),
+      // The lines of the cell, so that its words stay where they are.
+      decoration: _ground(
+        t,
+        editor.column.pinned,
+        const {},
+        fill: so.backgroundColor ?? minimalBackgroundColor(context),
+        rule: rule,
       ),
       foregroundDecoration: BoxDecoration(
         border: Border.all(
@@ -278,7 +283,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            constraints: BoxConstraints(minHeight: row),
+            constraints: BoxConstraints(minHeight: row - rule.width),
             padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s4),
             child: Align(
               heightFactor: 1,

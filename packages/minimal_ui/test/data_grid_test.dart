@@ -308,8 +308,8 @@ void main() {
         final at = field.localToGlobal(
           field.getBoxesForSelection(all).first.toRect().topLeft,
         );
-        expect(at.dx, closeTo(before.dx, 1.6), reason: text);
-        expect(at.dy, closeTo(before.dy, 1), reason: text);
+        expect(at.dx, closeTo(before.dx, .1), reason: text);
+        expect(at.dy, closeTo(before.dy, .1), reason: text);
         await t.sendKeyEvent(LogicalKeyboardKey.escape);
         await t.pump();
       }
