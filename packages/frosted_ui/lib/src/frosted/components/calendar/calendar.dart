@@ -533,6 +533,38 @@ class FrostedMonths extends StatelessWidget {
   /// The height of a row of months, quarters or years.
   final double periodRow;
 
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RawCalendarController>('controller', controller),
+      )
+      ..add(IntProperty('months', months, defaultValue: 1))
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawCalendarController>>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
+      ..add(FlagProperty('beside', value: beside, ifTrue: 'beside'))
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(DoubleProperty('periodRow', periodRow));
+  }
+
   // Whether the numbers of the weeks are beside them.
   bool get _hasNumbers => switch (controller.unit) {
     RawCalendarUnit.day => showWeekNumbers ?? false,
@@ -1098,6 +1130,21 @@ class FrostedMonthName extends StatelessWidget {
 
   /// The space on both sides of the name in the button.
   static const double inset = FrostedSpacing.s8;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('label', label))
+      ..add(ObjectFlagProperty<VoidCallback>.has('zoomOut', zoomOut))
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {

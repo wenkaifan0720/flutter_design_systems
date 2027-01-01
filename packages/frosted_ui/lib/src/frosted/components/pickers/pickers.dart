@@ -2195,7 +2195,6 @@ class FrostedTimeRangePicker extends StatelessWidget {
             value: range,
             onChanged: change,
             alwaysUse24HourFormat: alwaysUse24HourFormat,
-            semanticLabel: fw.labelPlainText,
             frameBuilder: (context, states, times) => _dateTimeGlass(
               context,
               states,
