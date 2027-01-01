@@ -607,9 +607,9 @@ void main() {
           t.platformDispatcher.platformBrightnessTestValue = bright;
           addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
           await t.pumpWidget(
-            GlassApp(
+            const GlassApp(
               home: Column(
-                children: const [
+                children: [
                   GlassSelectionArea(child: Text(first)),
                   GlassTextField(),
                 ],
