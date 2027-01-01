@@ -15,6 +15,7 @@ The app itself: theme, dark theme, ground, toasts, page motion.
 - `RawNamedPalette? palette`: The palette of the themes you don't give; null uses `ClayThemeData.defaultPalette`.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `ClayDensity? density`: How much space the controls take, in light and dark mode; null uses the themes'.
+- `ClayDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: Your own localizations.
 - `LocaleResolutionCallback? localeResolutionCallback`: Picks the language from the first language of the device.
 - `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app.
@@ -64,6 +65,8 @@ An icon on a small piece of coloured clay.
 - `double size = 36`: The width and height.
 
 ## Its pieces
+
+`ClayDevice`: `desktop`, `mobile`
 
 `ClayTint`: `peach`, `butter`, `mint`, `sky`, `lilac`, `rose`
 
