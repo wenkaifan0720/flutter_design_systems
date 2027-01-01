@@ -1,5 +1,8 @@
 ## 1.9.0
 
+- **New: `onPressed` on `GlassMenu` and `GlassBarItem.menu`**, for a button that does one thing when it is tapped and has a menu for the rest: a new note,
+  and held, a new list or a new folder. The finger that holds it goes on to a row and chooses it by letting go. A mouse opens the menu by resting on the
+  button or with its second button, the keyboard with the arrow down, and a screen reader has it among the button's actions.
 - **New: `mixed` on `GlassMenuItem`** for a row that stands for several that are not all the same, as Bold does for words of which some are. A short line
   stands in the place of the check, and a screen reader hears it mixed. It is in every menu, a Mac's too, but for the system's own menu bar there.
 - **The words of a `GlassSegmentedControl` with too many places can be read.** They got smaller until the longest one fitted, twelve months on a phone to
@@ -7,6 +10,8 @@
 - **A field of an app that looks like an iPhone's or an iPad's keeps its cursor in a browser** as it gets the keyboard back, from a page that was opened
   out of a search, say. All its words were marked, and the next letter replaced them.
 - **A screen reader in a browser hears whether a row of a `GlassContextMenu` is checked**, as in a menu out of a button. It heard a row like any other.
+- **With a Mac's design Back has its menu of the pages before beside another button too**, such as Forward in the same group. It had it only alone.
+- **A screen reader has the menu of Back among its actions**, as "Show menu". It was only on a long press, which VoiceOver doesn't have.
 - **An open menu folds back into its button under an alert that comes by itself**, as on an iPhone. It was gone in one frame.
 
 ## 1.8.0

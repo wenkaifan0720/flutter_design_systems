@@ -4,15 +4,12 @@ import 'dart:ui' as ui show Image, lerpDouble;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart'
-    show
-        GestureBinding,
-        PointerScrollEvent,
-        PointerSignalEvent,
-        kLongPressTimeout;
+    show GestureBinding, PointerScrollEvent, PointerSignalEvent;
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart' show HardwareKeyboard;
+import 'package:flutter/services.dart'
+    show LogicalKeyboardKey, HardwareKeyboard;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -219,15 +216,18 @@ class GlassBarItem {
   /// A button that opens a menu of [menu] out of its group's glass, as More does where a bar's buttons have gone into it: the whole group
   /// grows into the menu and goes back into it, as on iPadOS. A [GlassButtonGroup] holds one at most, and takes no tint with it. Where the
   /// group's other buttons don't fit, they go into this menu, before its rows; it stays itself.
+  ///
+  /// With [onPressed] a tap does that, and the menu opens when the button is held, as Back's does: a new note, and held, a new list or a new
+  /// folder. See [GlassMenu.onPressed]. [semanticLabel] says what the tap does.
   const GlassBarItem.menu({
     required Widget this.icon,
     required String this.semanticLabel,
     required List<GlassMenuItem> this.menu,
+    this.onPressed,
     this.focusNode,
     this.autofocus = false,
     this.tag,
   }) : label = null,
-       onPressed = null,
        selected = false,
        priority = GlassBarItemPriority.high,
        _pages = false,
@@ -878,7 +878,17 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
         (words is Text ? words.data : null) ??
         '';
     return menu != null
-        ? GlassMenuItem.submenu(label: label, icon: icon, items: menu)
+        ? GlassMenuItem.submenu(
+            label: label,
+            icon: icon,
+            items: [
+              if (item.onPressed case final act?) ...[
+                GlassMenuItem(label: label, onPressed: act),
+                const GlassMenuItem.divider(),
+              ],
+              ...menu,
+            ],
+          )
         : GlassMenuItem(
             label: label,
             icon: icon,
@@ -954,11 +964,8 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
           if (more != null && !apart && overflow.isNotEmpty) more,
         ],
         control = more != null && !apart && overflow.isEmpty,
-            // Back's own, where the group has no other.
-            before =
-            host == null &&
-                rows.isEmpty &&
-                (items.length == 1 || !macSizesAt(context))
+        // Back's own, where the group has no other.
+        before = host == null && rows.isEmpty
             ? _pagesBefore(context)
             : const <GlassMenuItem>[];
     final on = items.any(
@@ -1049,7 +1056,9 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
                         dyed: tint != null,
                         first: i == 0,
                         last: i == line.length - 1,
-                        late: item._pages && before.isNotEmpty,
+                        late: item.menu == null
+                            ? item._pages && before.isNotEmpty
+                            : item.onPressed != null && rows.isNotEmpty,
                       ),
                     ),
                 ],
@@ -1106,7 +1115,6 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
         semanticLabel: _menu!.$2,
         button: false,
         underAsker: true,
-        holds: before.isNotEmpty ? kLongPressTimeout : null,
         tint: dye,
         fade: fade,
         touches: !widget.carries,
@@ -1346,16 +1354,38 @@ class _ButtonState extends State<_Button>
     setState(() => _states = {...states});
   }
 
+  void _opens() => GlassUnfold.ask(context, keys: _press.keys);
+
+  // A button that does something else when it is pressed, and opens its group's menu when it is held. A screen reader has that among its
+  // actions, and the keyboard the arrow down, where the menu is the button's own.
+  Widget _holdable(Widget button) {
+    final showMenu = RawWidgetsLocalizations.of(context).showMenuTooltip;
+    void opens() => GlassUnfold.ask(context, keys: true);
+    final held = RawControlActions(
+      onLongPress: opens,
+      onLongPressHint: showMenu,
+      actions: {CustomSemanticsAction(label: showMenu): opens},
+      child: widget.item.menu == null
+          ? UnfoldHold.back(child: button)
+          : UnfoldHold.late(child: button),
+    );
+    return widget.item.menu == null
+        ? held
+        : CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.arrowDown): opens,
+            },
+            child: held,
+          );
+  }
+
   @override
   Widget build(BuildContext context) {
     final item = widget.item, keys = widget.keys, menu = item.menu;
     _bare = !isGlass(context);
     // A menu's button asks its group's glass to open it, on its first row when the keyboard pressed it.
     final act =
-        item.onPressed ??
-        (menu == null || menu.isEmpty
-            ? null
-            : () => GlassUnfold.ask(context, keys: _press.keys));
+        item.onPressed ?? (menu == null || menu.isEmpty ? null : _opens);
     final off = act == null;
     final night = widget.night, contrast = widget.strong;
     // Off, it lies 81 levels under light glass and 52 over dark glass (.32 and .23 of the ink).
@@ -1494,10 +1524,6 @@ class _ButtonState extends State<_Button>
     Widget button = _press.wrap(
       RawButton(
         onPressed: act,
-        // For a screen reader: a finger's hold opens it sooner.
-        onLongPress: widget.late
-            ? () => _press.keys ? GlassUnfold.ask(context, keys: true) : null
-            : null,
         reach: reach.fromEdge
             ? RawPressReach.beyondEdge(
                 reach.distance,
@@ -1576,16 +1602,8 @@ class _ButtonState extends State<_Button>
             child: button,
           )
         : widget.late
-        ? !desk
-              ? UnfoldHold.late(child: button)
-              // A Mac's menu hears by itself how long a mouse rests on its button.
-              : GestureDetector(
-                  excludeFromSemantics: true,
-                  onSecondaryTapDown: (_) =>
-                      GlassUnfold.ask(context, keys: false),
-                  child: button,
-                )
-        : menu == null
+        ? _holdable(button)
+        : menu == null || menu.isEmpty
         ? button
         // A mouse gets a desktop's menu there, from its press.
         : UnfoldHold(mouse: !desk, child: button);

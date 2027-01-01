@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart' show PointerDeviceKind, kPrimaryButton;
+import 'package:flutter/gestures.dart'
+    show PointerDeviceKind, kPrimaryButton, kSecondaryButton;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
@@ -25,7 +26,7 @@ import 'laws.dart';
 import 'line.dart';
 import 'menu_item.dart';
 import 'menu_panels.dart';
-import 'opened_by.dart' show clicked;
+import 'opened_by.dart' show clicked, openedByKeys;
 import 'over_all.dart';
 import 'resize.dart';
 import 'rows.dart';
@@ -66,6 +67,7 @@ class GlassMenu extends StatefulWidget {
   const GlassMenu({
     super.key,
     required this.items,
+    this.onPressed,
     this.kind = GlassKind.regular,
     this.shape = const GlassShape.capsule(),
     this.brightness,
@@ -122,7 +124,7 @@ class GlassMenu extends StatefulWidget {
     this.onHeld,
     this.touches = true,
     required this.child,
-  });
+  }) : onPressed = null;
 
   /// Whether the button's glass gives way under a finger.
   @internal
@@ -130,6 +132,29 @@ class GlassMenu extends StatefulWidget {
 
   /// The rows.
   final List<GlassMenuItem> items;
+
+  /// What a tap does, for a button that does one thing mostly and has a menu for the rest: a new note, and held, a new list or a new folder.
+  /// Null, as usual: a tap opens the menu.
+  ///
+  /// With it a finger or a mouse that rests on the button opens the menu, and can go on to a row and choose it by letting go; so does a
+  /// mouse's second button, and the arrow down with the keyboard on it. A screen reader says what a tap does, by [semanticLabel], and has
+  /// "Show menu" among its actions. Without [items] only the tap is left.
+  ///
+  /// Nothing on the button shows that it has a menu, as on an iPhone: what stands in it has a place elsewhere too, or the button is a
+  /// [GlassSplitButton], with an arrow for the rest.
+  ///
+  /// ```dart
+  /// GlassMenu(
+  ///   semanticLabel: 'New Note',
+  ///   onPressed: newNote,
+  ///   items: [
+  ///     GlassMenuItem(label: 'New List', onPressed: newList),
+  ///     GlassMenuItem(label: 'New Folder', onPressed: newFolder),
+  ///   ],
+  ///   child: const SizedBox.square(dimension: 48, child: Icon(Symbols.edit_square)),
+  /// )
+  /// ```
+  final VoidCallback? onPressed;
 
   /// Regular or clear glass for the button. The menu is regular glass, so that it can be read over any page.
   final GlassKind kind;
@@ -259,6 +284,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
   late List<GlassMenuItem> _items = widget.items; // as they were when it closed
   final _desk = MenuController();
   PointerDeviceKind? _kind; // what last pressed on it, until it asks to open
+  bool _lifted = false; // and whether that is over
   DeskAnchor? _deskAt;
   FocusNode? _before; // what had the keyboard as it opened
   bool _deskKeys = false;
@@ -303,7 +329,8 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
   }
 
   void _set(bool open) {
-    final kind = _kind;
+    // A press that did something else, or a neighbour's, has nothing to do with a key that comes after it.
+    final kind = _lifted && openedByKeys(context) ? null : _kind;
     _kind = null;
     // Open already, from the press of the click that asks.
     if (open && _deskAt != null) return;
@@ -386,16 +413,23 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
   // there chooses it; let go where it pressed, as a click, the menu stays.
   void _down(PointerDownEvent e) {
     _kind = e.kind;
-    final holds = widget.holds;
-    if (!widget.button && holds == null ||
+    _lifted = false;
+    final holds = widget.holds,
+        // Its button, or one on it, does something else on a click, and asks for the menu itself while it is held.
+        late = widget.button
+            ? widget.onPressed != null
+            : widget.underAsker;
+    if (!widget.button && holds == null && !late ||
         widget.items.isEmpty ||
         _deskAt != null ||
-        e.buttons != kPrimaryButton ||
+        e.buttons != kPrimaryButton &&
+            !(late && e.buttons == kSecondaryButton) ||
         !deskMenuFor(context, e.kind)) {
       return;
     }
     _heldAt = e.position;
     _heldMoved = false;
+    if (late) return;
     if (holds == null) return _openDesk(keys: false);
     _holding?.cancel();
     _holding = Timer(holds, () {
@@ -478,13 +512,20 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
         child: Listener(
           onPointerDown: _down,
           onPointerMove: (e) {
-            if (_heldAt case final at? when (e.position - at).distance > 4) {
+            final at = _heldAt;
+            if (at == null) return;
+            if (_deskAt == null && _holding == null) {
+              _heldAt = e.position; // not open yet
+            } else if ((e.position - at).distance > 4) {
               if (!_stillWaits()) _heldMoved = true;
             }
           },
           onPointerUp: (_) {
+            // What a tap does is done before this.
+            scheduleMicrotask(() => _lifted = true);
             if (_heldAt == null || _stillWaits()) return;
             _heldAt = null;
+            if (_deskAt == null) return;
             _held.lift(moved: _heldMoved);
           },
           onPointerCancel: (_) {
@@ -501,6 +542,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
     return GlassUnfold.internal(
       open: _open,
       onOpenChanged: widget.items.isEmpty ? null : _set,
+      acts: widget.onPressed,
       // What has to be read lies on regular glass, whatever the button is made of.
       kind: _open ? GlassKind.regular : widget.kind,
       shape: widget.shape,
