@@ -414,6 +414,13 @@ void main() {
     expect(t.getSize(find.byKey(bar)).height, 118);
     await t.pumpAndSettle();
     expect(t.getSize(find.byKey(bar)).height, 118);
+    // And it changes as it is covered, in one go: its clock stands still from then on.
+    await t.pumpWidget(pages(under: true, plays: false));
+    await t.pump(const Duration(seconds: 1));
+    await t.pumpWidget(pages(under: false, plays: false));
+    expect(find.byType(_Player), findsNothing);
+    expect(find.byType(GlassGroup), findsNothing);
+    expect(t.getSize(find.byKey(bar)).height, 62);
   });
 
   testWidgets('a tab that is held stays held', (t) async {

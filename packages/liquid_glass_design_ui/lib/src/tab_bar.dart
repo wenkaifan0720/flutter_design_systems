@@ -2104,9 +2104,13 @@ class _AlongState extends State<_Along> with TickerProviderStateMixin {
   // Search as the bar's last tab.
   bool get _inBar => _bar.search != null && !_bar.search!.opensField;
 
-  // Whether the bar was in sight when it was last built: a page under another one has no clock. What has changed meanwhile is so at once.
+  // Whether the bar was in sight when it was last built: a page under another one has no clock. What has changed meanwhile, or changes as it is
+  // covered, is so at once.
   bool _inSight = true;
-  bool get _still => !_inSight || Moves.of(context) == Moves.none;
+  bool get _still =>
+      !_inSight ||
+      !TickerMode.valuesOf(context).enabled ||
+      Moves.of(context) == Moves.none;
 
   // What shows of the accessory and of search, on their way out too.
   Widget? get _over => _bar.accessory ?? _overWas;
