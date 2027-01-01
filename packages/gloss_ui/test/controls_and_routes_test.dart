@@ -1,4 +1,6 @@
 // Interaction, layout and motion of Gloss controls and routes.
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
@@ -270,6 +272,67 @@ void main() {
       }
       await tester.pumpAndSettle();
       expect(mark, findsNothing);
+    });
+  }
+
+  // While it is dragged, and as it closes, the scrim follows the panel on two
+  // curves of its own.
+  for (final how in ['pulled down and let go', 'closed half way in']) {
+    testWidgets('the scrim of a sheet $how never gets darker again', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+      final scrim = GlossThemeData.jade(Brightness.light).colors.scrim;
+      double shown() => tester
+          .widgetList<ColoredBox>(find.byType(ColoredBox))
+          .where(
+            (box) =>
+                box.color.withValues(alpha: 1) == scrim.withValues(alpha: 1),
+          )
+          .fold(0, (most, box) => math.max(most, box.color.a / scrim.a));
+      await tester.pumpWidget(
+        _app(
+          _opener(
+            (context) => showGlossSheet<void>(
+              context: context,
+              builder: (context) =>
+                  const SizedBox(height: 300, child: Text('Two servings')),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pump();
+      final double before;
+      if (how == 'closed half way in') {
+        await tester.pump(const Duration(milliseconds: 90));
+        before = shown();
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      } else {
+        await tester.pumpAndSettle();
+        final text = find.text('Two servings');
+        final high = 844 - tester.getTopLeft(text).dy;
+        final finger = await tester.startGesture(
+          tester.getTopLeft(text) + const Offset(20, 8),
+        );
+        const step = Duration(milliseconds: 16);
+        for (var i = 1; i <= 10; i++) {
+          await finger.moveBy(Offset(0, high * .07), timeStamp: step * i);
+          await tester.pump(step);
+        }
+        before = shown();
+        await finger.up(timeStamp: step * 11);
+      }
+      expect(before, inExclusiveRange(0.02, 0.8));
+      var last = before;
+      for (var ms = 0; ms < 400; ms += 16) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(shown(), lessThanOrEqualTo(last + 0.01), reason: '$ms ms');
+        last = shown();
+      }
+      expect(last, lessThan(0.01));
     });
   }
 

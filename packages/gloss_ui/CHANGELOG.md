@@ -16,6 +16,10 @@
   dialog, and the value stayed where the pointer was.
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
+- A key that comes up or goes, such as one of a `GlossToggleGroup` or the page in a `GlossPagination`, no longer turns
+  dull grey on the way.
+- The page behind a sheet no longer turns dark again for a moment as a sheet that was pulled down is let go, or as one is
+  closed while it still opens.
 
 ## 5.11.0
 

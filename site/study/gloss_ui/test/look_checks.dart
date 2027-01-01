@@ -1,9 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_parts.dart' show GlossGroundScope;
 import 'package:gloss_ui/gloss_ui.dart'
-    show GlossBar, GlossButton, GlossColors, GlossTheme;
+    show GlossBar, GlossButton, GlossColors, GlossSurface, GlossTheme;
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_gloss/design/presets/grand_piano.dart' as piano;
 import 'package:stint_gloss/fonts.dart';
@@ -245,6 +247,50 @@ void main() {
       }
     }
   });
+
+  testWidgets(
+    "a key's sign can be read on every frame as another place opens",
+    (tester) async {
+      for (final theme in ['day', 'night']) {
+        for (final (width, page) in [(402.0, 'today'), (1440.0, 'time')]) {
+          await studio.open(tester, 'page=$page&theme=$theme', width: width);
+          // Each sign in a bar, and the face under it.
+          void read(String at) {
+            final signs = find
+                .descendant(
+                  of: find.byType(GlossBar),
+                  matching: find.byType(Icon),
+                )
+                .evaluate();
+            expect(signs.length, greaterThan(3));
+            for (final sign in signs) {
+              final face = sign
+                  .findAncestorWidgetOfExactType<GlossSurface>()
+                  ?.decoration
+                  .middle
+                  .computeLuminance();
+              if (face == null) continue;
+              final icon = sign.widget as Icon;
+              final ink = (icon.color ?? IconTheme.of(sign).color!)
+                  .computeLuminance();
+              expect(
+                (math.max(ink, face) + .05) / (math.min(ink, face) + .05),
+                greaterThan(2.5),
+                reason: '$icon $at, $theme, $width',
+              );
+            }
+          }
+
+          read('at rest');
+          tester.semantics.tap(control(starting(w.tasks)).first);
+          for (var ms = 0; ms < 400; ms += 16) {
+            await tester.pump(const Duration(milliseconds: 16));
+            read('after $ms ms');
+          }
+        }
+      }
+    },
+  );
 
   testWidgets('a task of the list slides out beside it', (tester) async {
     await studio.open(tester, 'page=tasks&layout=list', width: 1440);
