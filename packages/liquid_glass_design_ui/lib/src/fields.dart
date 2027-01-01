@@ -32,6 +32,7 @@ import 'menu_panels.dart' show wideMenus;
 import 'motion.dart';
 import 'over_all.dart' show navigatorOver;
 import 'plain_rows.dart';
+import 'reader.dart';
 import 'return_presses.dart';
 import 'ring.dart';
 import 'row_picture.dart';
@@ -1691,22 +1692,30 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                           spacing: desk ? 6 : 8,
                           children: [
                             Expanded(
-                              child: Semantics(
-                                container: true,
-                                customSemanticsActions: switch (widget
-                                    .controller) {
-                                  TokenText(:final tokens, :final remove)
-                                      when tokens.isNotEmpty =>
-                                    {
-                                      for (final token in tokens)
-                                        CustomSemanticsAction(
-                                          label:
-                                              '${RawWidgetsLocalizations.of(context).tagInputDeleteLabel} ${token.label}',
-                                        ): () =>
-                                            remove(token),
-                                    },
-                                  _ => null,
-                                },
+                              child: ListenableBuilder(
+                                listenable: widget.controller,
+                                builder: (context, field) => Semantics(
+                                  container: true,
+                                  // Its name goes with the hint as somebody types.
+                                  label: widget.controller.text.isEmpty
+                                      ? null
+                                      : hint,
+                                  customSemanticsActions: switch (widget
+                                      .controller) {
+                                    TokenText(:final tokens, :final remove)
+                                        when tokens.isNotEmpty =>
+                                      {
+                                        for (final token in tokens)
+                                          CustomSemanticsAction(
+                                            label:
+                                                '${RawWidgetsLocalizations.of(context).tagInputDeleteLabel} ${token.label}',
+                                          ): () =>
+                                              remove(token),
+                                      },
+                                    _ => null,
+                                  },
+                                  child: field,
+                                ),
                                 child: RawTextField(
                                   controller: widget.controller,
                                   focusNode: widget.focusNode,
@@ -3724,33 +3733,38 @@ class GlassRadioGroup<T> extends StatelessWidget {
         child: RawRadioGroupTraversal<T>(
           child: label == null
               ? buttons
-              : Wrap(
-                  spacing: mark.beside,
-                  children: [
-                    // As high as a button, and so on the first one's line.
-                    RawTapTargetPadding(
-                      minSize: Size(
-                        0,
-                        RawTapTargets.of(context).sizeOn().height,
-                      ),
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: (mark.step - mark.box) / 2,
+              // A node round both, which the question names.
+              : Semantics(
+                  container: true,
+                  child: Wrap(
+                    spacing: mark.beside,
+                    children: [
+                      // As high as a button, and so on the first one's line.
+                      RawTapTargetPadding(
+                        minSize: Size(
+                          0,
+                          RawTapTargets.of(context).sizeOn().height,
                         ),
-                        // Apple's: the question keeps its ink when the group is off.
-                        child: TonesChange(
-                          brightness: brightness,
-                          builder: (context, dark, strong) =>
-                              DefaultTextStyle.merge(
-                                style: _words(mark, _label.at(dark, strong)),
-                                child: label,
-                              ),
+                        alignment: AlignmentDirectional.centerStart,
+                        mergeSemantics: false,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            vertical: (mark.step - mark.box) / 2,
+                          ),
+                          // Apple's: the question keeps its ink when the group is off.
+                          child: TonesChange(
+                            brightness: brightness,
+                            builder: (context, dark, strong) =>
+                                DefaultTextStyle.merge(
+                                  style: _words(mark, _label.at(dark, strong)),
+                                  child: label,
+                                ),
+                          ),
                         ),
                       ),
-                    ),
-                    buttons,
-                  ],
+                      buttons,
+                    ],
+                  ),
                 ),
         ),
       ),
@@ -4437,9 +4451,17 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
     _keys.removeWhere((c, _) => !_shown.contains(c));
   }
 
+  // A screen reader hears how many there are as that changes, and the command that the arrows mark: the keyboard stays in the field.
   void _find() {
+    final before = _shown.length;
     setState(_refilter);
     if (_scroll.hasClients) _scroll.jumpTo(0);
+    final now = _shown.length;
+    if (now == before) return;
+    tellReader(
+      context,
+      RawWidgetsLocalizations.of(context).commandPaletteResultsMessage(now),
+    );
   }
 
   void _step(int by) {
@@ -4447,6 +4469,7 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
     final to = _from(_mark ?? (by > 0 ? -1 : _shown.length), by);
     if (to == null || to == _mark) return;
     setState(() => _mark = to);
+    tellReader(context, _shown[to].label);
     // The marked command stays in sight.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final row = _keys[_shown[to]]?.currentContext;
@@ -4680,6 +4703,8 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                   Expanded(
                     child: Semantics(
                       container: true,
+                      // Its name goes with the hint as somebody types.
+                      label: _text.text.isEmpty ? null : _hint,
                       child: RawTextField(
                         controller: _text,
                         focusNode: _focus,

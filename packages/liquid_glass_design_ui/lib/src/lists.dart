@@ -36,6 +36,7 @@ import 'nav.dart'
 import 'on_glass.dart';
 import 'pickers.dart' show GlassDatePicker;
 import 'press_reach.dart';
+import 'reader.dart';
 import 'ring.dart';
 import 'row_exit.dart';
 import 'run.dart';
@@ -1100,6 +1101,7 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
                     reorder.buildHandle(
                       (context, states, _) => _Grabber(
                         label: grabberLabel ?? BuiltInWords.of(context).reorder,
+                        item: labelOf(item),
                         focused: states.contains(WidgetState.focused),
                       ),
                     ),
@@ -1155,11 +1157,29 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
 }
 
 // The three lines at the end of a row that drag it: the tertiary grey, 18 points wide at the usual size of text, in a 44-point square.
-class _Grabber extends StatelessWidget {
-  const _Grabber({required this.label, required this.focused});
+class _Grabber extends StatefulWidget {
+  const _Grabber({
+    required this.label,
+    required this.item,
+    required this.focused,
+  });
 
-  final String label;
+  final String label, item;
   final bool focused;
+
+  @override
+  State<_Grabber> createState() => _GrabberState();
+}
+
+class _GrabberState extends State<_Grabber> {
+  // It is a part of its row's node, where a screen reader stays as the keys go on from the row to the grabber: it says so itself.
+  @override
+  void didUpdateWidget(_Grabber old) {
+    super.didUpdateWidget(old);
+    if (widget.focused && !old.focused) {
+      tellReader(context, '${widget.label}, ${widget.item}');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1175,11 +1195,11 @@ class _Grabber extends StatelessWidget {
         0,
       ),
       child: Semantics(
-        label: label,
+        label: widget.label,
         child: TonesChange(
           brightness: null,
           builder: (context, dark, strong) => Ring(
-            shown: focused,
+            shown: widget.focused,
             shape: const GlassShape.rounded(10),
             child: SizedBox(
               width: side,
@@ -1584,7 +1604,8 @@ class _Footer extends StatelessWidget {
             strong,
           ),
         ),
-        child: _Own(child),
+        // A node of its own: taken into the one round it, it would be the name of all the rows.
+        child: Semantics(container: true, child: _Own(child)),
       ),
     );
   }
