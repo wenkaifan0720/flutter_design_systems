@@ -205,9 +205,8 @@ void main() {
                       .evaluate()) {
                 final words = e.renderObject! as RenderParagraph;
                 if (words.text.toPlainText().trim() != word) continue;
-                // A line of these fonts has more room under the letters than they use.
-                if (words.size.height <
-                    .92 * words.getMaxIntrinsicHeight(double.infinity)) {
+                if (words.size.height + .01 <
+                    words.getMaxIntrinsicHeight(double.infinity)) {
                   wrong.add(
                     '$name: $word is cut, ${words.size.height} of '
                     '${words.getMaxIntrinsicHeight(double.infinity)}',
@@ -235,7 +234,7 @@ void main() {
             for (final word in words) {
               final now = await line(word);
               // Letters of another font have a line of another height, and lie a little lower in some parts.
-              if (((now ?? 0) - (english ?? 0)).abs() > 3 * text) {
+              if (((now ?? 0) - (english ?? 0)).abs() > 1.5 * text) {
                 wrong.add('$name: $word on $now, English on $english');
               }
             }

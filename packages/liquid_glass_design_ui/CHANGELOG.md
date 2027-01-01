@@ -41,6 +41,8 @@
   part of a page with sizes of its own it also took the other ones as long as it was carried.
 - **The command palette's keyboard begins with a capital**, as that of a `GlassSearchField` does and the searches of Apple's apps. Both have a
   `textCapitalization` now: `TextCapitalization.none` gives what was there.
+- **Arabic words are whole in a `GlassTabBar.strip` at large text sizes**, in an app with a font of its own: at twice the size the strip had 41 points
+  for a line of 44. In a `GlassSlideToConfirm` they stand in its middle; they were up to 6 points lower.
 
 ## 1.6.0
 

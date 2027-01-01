@@ -470,7 +470,9 @@ class _LitState extends State<_Lit> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final words = Text(widget.text, style: TextStyle(color: widget.color)),
+    final words = SystemLine.own(
+          child: Text(widget.text, style: TextStyle(color: widget.color)),
+        ),
         rtl = Directionality.of(context) == TextDirection.rtl;
     return RepaintBoundary(
       child: AnimatedBuilder(

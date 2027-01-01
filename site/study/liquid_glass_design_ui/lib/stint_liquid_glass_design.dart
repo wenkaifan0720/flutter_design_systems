@@ -166,10 +166,9 @@ class _AppState extends State<StintLiquidGlassDesign> {
                       settings: s,
                       child: CallbackShortcuts(
                         bindings: {
-                          for (final meta in [false, true]) ...{
-                            SingleActivator(LogicalKeyboardKey.keyK, meta: meta, control: !meta): () => workspace.currentState?.openSearch(),
-                            SingleActivator(LogicalKeyboardKey.keyS, meta: meta, control: !meta): () => workspace.currentState?.save(),
-                          },
+                          // On a Mac Control-K is the field's: it deletes to the end of the line.
+                          stintKey(LogicalKeyboardKey.keyK): () => workspace.currentState?.openSearch(),
+                          stintKey(LogicalKeyboardKey.keyS): () => workspace.currentState?.save(),
                         },
                         child: StudioScope(crew: c.crew, host: workspace, child: child!),
                       ),
