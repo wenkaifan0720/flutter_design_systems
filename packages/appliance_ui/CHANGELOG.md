@@ -22,6 +22,9 @@
 - The README's table names only components the package has. It also listed a floating action button.
 - With `dialogFrom: null`, a drag beside a sheet of `showApplianceSheet` or `showApplianceActionSheet` in a wide window
   doesn't move the sheet any more. It needs ui_core 3.26.0.
+- The light of the keyboard focus goes with a key that goes down: the one under it gives way to the one inside it. For a moment an orange
+  spot stood in the middle of the key. A text key and a key of an `ApplianceMenuBar` that come up again keep their small lamp, too. Light
+  showed through them for a moment.
 
 ## 5.12.0
 

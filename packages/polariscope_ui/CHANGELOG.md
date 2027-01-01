@@ -17,6 +17,8 @@
   jumped.
 - With `dialogFrom: null`, a press beside a sheet of `showPolariscopeBottomSheet` or `showPolariscopeActionSheet` in a
   wide window closes it. It did nothing, and a drag there moved the sheet. It needs ui_core 3.26.0.
+- On the web the rows of a `PolariscopeCombobox` or a `PolariscopeTagInput` keep their look to the end as the list closes. Their shaders were disposed
+  before. It needs ui_core 3.26.0.
 
 ## 5.11.0
 

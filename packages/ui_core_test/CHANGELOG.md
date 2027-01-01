@@ -4,8 +4,6 @@
 
 - `testClosing` has `typed` for a list that opens by typing, such as that of a mentions field: what to type after the
   tap, by the name of the part.
-- `testBesideSheet` in `sheet.dart` checks that a sheet at the bottom of a wide window ends at its sides: a press beside
-  it closes it, and a drag there doesn't move it. It needs ui_core 3.26.0.
 - `pull_mark.dart` with `testPullMark` checks that the mark of a pull to refresh keeps its shape in the little room it has
   as the pull begins.
 - `testBesideSheet` in `sheet.dart` checks that a sheet at the bottom is as large as it is drawn: in a wide window a

@@ -461,7 +461,14 @@ class _SheetLight extends StatelessWidget {
               child: const SizedBox.expand(),
             ),
           ),
-          child,
+          // Round them at the bottom of the window too, so that they keep their
+          // state as its width changes.
+          AnimatedBuilder(
+            animation: animation ?? kAlwaysCompleteAnimation,
+            builder: (context, child) =>
+                hologramOnceBuilt(animation?.value ?? 1, child!),
+            child: child,
+          ),
         ],
       ),
     );
@@ -1204,7 +1211,8 @@ class HologramTour extends StatelessWidget {
               maxWidth: 320,
             ),
             padding: const EdgeInsets.all(6),
-            radius: hologramCorner(theme, 12),
+            // Round a button it runs along its corners.
+            radius: hologramRounder(theme.controlRadius, 6, own: 10),
             targetInteractive: s.targetInteractive,
           ),
       ],

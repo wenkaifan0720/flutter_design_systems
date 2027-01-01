@@ -738,7 +738,7 @@ class RenderHyperSurface extends RenderProxyBox {
   void dispose() {
     _tilt.layer = null;
     _dropGlass();
-    _shader?.dispose();
+    if (_shader case final shader?) rawDisposeShader(shader);
     super.dispose();
   }
 
