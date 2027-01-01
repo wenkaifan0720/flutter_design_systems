@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:brutal_ui/brutal_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_brutal/stint_brutal.dart';
@@ -50,6 +52,34 @@ void main() {
         reason: '$width',
       );
       expect(figure.bottom, lessThanOrEqualTo(bar.top), reason: '$width');
+    }
+  });
+
+  testWidgets('the timer keeps off the words over it and under it', (
+    tester,
+  ) async {
+    for (final scale in [1, 2]) {
+      for (final width in [402.0, 700.0, 834.0, 880.0, 1440.0]) {
+        await studio.open(tester, 'page=today&scale=$scale', width: width);
+        final over = tester.getRect(find.text(w.runningTimer).first);
+        final figure = tester.getRect(
+          find.descendant(
+            of: find.byType(FittedBox),
+            matching: find.textContaining(RegExp(r'^\d\d:\d\d:\d\d$')),
+          ),
+        );
+        final under = [
+          for (final words in find.text('Proof the studio map').evaluate())
+            tester.getRect(find.byElementPredicate((e) => e == words)),
+        ].where((words) => words.left == over.left && words.top > over.bottom);
+        final at = '$width, text $scale';
+        expect(figure.top, greaterThanOrEqualTo(over.bottom), reason: at);
+        expect(
+          figure.bottom,
+          lessThanOrEqualTo(under.map((r) => r.top).reduce(math.min)),
+          reason: at,
+        );
+      }
     }
   });
 

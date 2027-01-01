@@ -98,9 +98,8 @@ class _Timer extends StatelessWidget {
         identifier: 'stint-elapsed',
         label: w.elapsedLabel(value),
         excludeSemantics: true,
-        // As wide as its cell.
+        // As wide as its cell, or as high as it may be.
         child: FittedBox(
-          fit: BoxFit.fitWidth,
           alignment: AlignmentDirectional.centerStart,
           child: Text(
             value,
