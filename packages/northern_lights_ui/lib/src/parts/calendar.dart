@@ -343,7 +343,7 @@ class AuroraMonths extends StatelessWidget {
     final figures = MediaQuery.textScalerOf(context)
         .clamp(maxScaleFactor: 1.3)
         .scale(15);
-    final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
+    final touch = auroraForFingers(context);
     return (touch ? 44.0 : 36.0) + math.max(0, figures - 17);
   }
 

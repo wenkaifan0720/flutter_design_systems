@@ -133,6 +133,7 @@ export 'ledger/components/tour/tour.dart';
 export 'ledger/components/week-strip/week_strip.dart';
 export 'ledger/book_marks.dart';
 export 'ledger/density.dart';
+export 'ledger/device.dart';
 export 'ledger/faces.dart';
 export 'ledger/fonts.dart' show ledgerLoadFonts;
 export 'ledger/format.dart';

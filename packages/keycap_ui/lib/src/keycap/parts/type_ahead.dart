@@ -25,6 +25,7 @@ class KeycapTypeAhead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawTypeToFind(
+    inMenu: true,
     labelOf: (row) {
       final i = nodes.indexOf(row);
       return i < 0 ? null : labels[i];

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawGradientHost, rawReduceMotionOf;
 import 'package:ui_core/ui_core.dart' show RawShapeScheme;
 
+import 'device.dart';
 import 'knobs.dart' show NeumorphicDensity;
 import 'overlays.dart' show NeumorphicToaster;
 import 'theme.dart';
@@ -31,6 +32,7 @@ class NeumorphicHost extends StatelessWidget {
     this.darkTheme,
     this.brightness,
     this.density,
+    this.device,
     this.shapeScheme,
     super.key,
   });
@@ -47,6 +49,13 @@ class NeumorphicHost extends StatelessWidget {
   /// How much space the controls take, in light and dark mode; null uses the themes'.
   final NeumorphicDensity? density;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `NeumorphicDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [NeumorphicTheme] around it.
+  final NeumorphicDevice? device;
+
   /// The corners, and how far surfaces are raised, in light and dark mode; null uses the themes'.
   final RawShapeScheme? shapeScheme;
 
@@ -60,9 +69,13 @@ class NeumorphicHost extends StatelessWidget {
         ? darkTheme ?? _own(Brightness.dark)
         : theme ?? _own(Brightness.light);
     // The host's knobs stand over the theme in force, whichever it is.
-    final data = density == null && shapeScheme == null
+    final data = density == null && device == null && shapeScheme == null
         ? chosen
-        : chosen.copyWith(density: density, shapeScheme: shapeScheme);
+        : chosen.copyWith(
+            density: density,
+            device: device,
+            shapeScheme: shapeScheme,
+          );
     // Light to dark, or one palette to another, eases over a route's travel;
     // a cut under Reduce Motion.
     return RawGradientHost(
@@ -119,6 +132,9 @@ class NeumorphicHost extends StatelessWidget {
       )
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      )
+      ..add(
+        EnumProperty<NeumorphicDevice>('device', device, defaultValue: null),
       )
       ..add(
         DiagnosticsProperty<NeumorphicDensity>(

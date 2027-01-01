@@ -105,20 +105,24 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       final page = Semantics(
         container: true,
         explicitChildNodes: true,
-        child: StintPane.body(
-          centred: true,
-          child: switch (c.place) {
-            Place.today => today(),
-            Place.tasks => TasksPlace(host: this),
-            Place.projects => roomsPlace(this, overview: overview),
-            // It is built like Today, and a page of its own.
-            Place.time => KeyedSubtree(
-              key: const ValueKey(Place.time),
-              child: time(),
-            ),
-            Place.settings => SettingsPage(told: told),
-            _ => chatsPlace(this),
-          },
+        // The housing goes on beside the page, under the notch of a phone held
+        // sideways.
+        child: ApplianceHousing(
+          child: StintPane.body(
+            centred: true,
+            child: switch (c.place) {
+              Place.today => today(),
+              Place.tasks => TasksPlace(host: this),
+              Place.projects => roomsPlace(this, overview: overview),
+              // It is built like Today, and a page of its own.
+              Place.time => KeyedSubtree(
+                key: const ValueKey(Place.time),
+                child: time(),
+              ),
+              Place.settings => SettingsPage(told: told),
+              _ => chatsPlace(this),
+            },
+          ),
         ),
       );
       final device = RawAdaptiveShell(

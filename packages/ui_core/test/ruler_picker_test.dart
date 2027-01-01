@@ -370,6 +370,39 @@ void main() {
       expect(values.last, 10);
     });
 
+    testWidgets('in more room than it takes, a press and a drag point where it '
+        'is drawn', (tester) async {
+      final values = <double>[];
+      await tester.pumpWidget(
+        harness(
+          Center(
+            child: SizedBox(
+              width: 400,
+              child: RawDialPicker(
+                value: 20,
+                min: 10,
+                max: 30,
+                onChanged: values.add,
+                builder: (context, dial) =>
+                    const SizedBox.square(key: Key('dial'), dimension: 200),
+              ),
+            ),
+          ),
+        ),
+      );
+      final c = tester.getCenter(find.byKey(const Key('dial')));
+      await tester.tapAt(c + const Offset(0, 80));
+      expect(values.last, anyOf(10, 30));
+      final gesture = await tester.startGesture(c + const Offset(-80, 0));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(values.last, 13);
+      await gesture.moveTo(c + const Offset(-57, -57));
+      await gesture.moveTo(c + const Offset(0, -80));
+      await gesture.up();
+      await tester.pump();
+      expect(values.last, 20);
+    });
+
     testWidgets('a drag turns it, a haptic a step', (tester) async {
       var clicks = 0;
       final values = <double>[];

@@ -230,6 +230,8 @@ class _SessionPageState extends State<SessionPage> {
   the `footer:` of `StudioScreen`.
 - Two to five main places: `StudioAppShell.branches` with a page for each. It is a bank of keys on a phone, a rail from 600
   and a panel down the side from 1024; its `action:` is a `StudioShellAction`.
+- On a computer controls and rows are 36 high; on a phone and a tablet they are 44 high. That comes by itself. Set `device: StudioDevice.mobile` on `StudioApp` only for a till
+  or a screen on a wall.
 - Another page: `Navigator.of(context).push(StudioPageRoute<void>(builder: (context) => const SessionPage()))`. The bar shows
   its way back by itself.
 - A form is checked when it is sent: `StudioForm` stands round the whole `StudioScreen`, `StudioTextFormField` takes a

@@ -24,9 +24,6 @@ import 'feedback.dart';
 
 const _clear = Color(0x00000000);
 
-bool _touch(BuildContext context) =>
-    RawTapTargets.of(context).inputOn() == RawInput.touch;
-
 /// A line across the middle of its box.
 class _Rule extends StatelessWidget {
   const _Rule({required this.color, required this.stroke, this.axis});
@@ -616,7 +613,7 @@ class TermDataTable<R> extends StatelessWidget {
     // needs more of.
     final before = detailBuilder == null
         ? 2
-        : _touch(context)
+        : termForFingers(context)
         ? 5
         : 3;
     List<Widget> laid(List<Widget> cells, {Widget? lead}) {
@@ -746,7 +743,9 @@ class TermDataTable<R> extends StatelessWidget {
         },
         headerRowBuilder: (context, cells) {
           final row = laid(cells);
-          final height = _touch(context) ? grid.lines(2) : grid.lineHeight;
+          final height = termForFingers(context)
+              ? grid.lines(2)
+              : grid.lineHeight;
           if (selectable) {
             final page = controller.pageSelection;
             // The page's box reaches over the cursor's column before it, so
@@ -872,7 +871,7 @@ class TermDataTable<R> extends StatelessWidget {
           return ColoredBox(
             color: ground,
             child: SizedBox(
-              height: _touch(context) ? grid.lines(2) : grid.lineHeight,
+              height: termForFingers(context) ? grid.lines(2) : grid.lineHeight,
               child: DefaultTextStyle.merge(
                 style: TextStyle(
                   color: focused
@@ -1484,13 +1483,13 @@ class TermReorderableList<T extends Object> extends StatelessWidget {
         constraints: BoxConstraints(
           minHeight: termControlSize(
             own,
-            Size(0, _touch(context) ? grid.lines(2) : grid.lineHeight),
+            Size(0, termForFingers(context) ? grid.lines(2) : grid.lineHeight),
           ).height,
         ),
         child: Row(
           // The grip stands on the row's first line; a finger's row is two
           // lines high, and it stands in their middle.
-          crossAxisAlignment: _touch(context)
+          crossAxisAlignment: termForFingers(context)
               ? CrossAxisAlignment.center
               : CrossAxisAlignment.start,
           children: [
@@ -1771,7 +1770,9 @@ class TermTree<T extends Object> extends StatelessWidget {
                 [style, theme.components.tree],
                 item.states,
                 SizedBox(
-                  height: _touch(context) ? grid.lines(2) : grid.lineHeight,
+                  height: termForFingers(context)
+                      ? grid.lines(2)
+                      : grid.lineHeight,
                   child: Row(
                     children: [
                       SizedBox(

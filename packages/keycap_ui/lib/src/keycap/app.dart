@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'device.dart';
 import 'overlays.dart';
 import 'page_transitions.dart';
 import 'theme.dart';
@@ -53,6 +54,7 @@ class KeycapApp extends StatefulWidget {
     this.darkTheme,
     this.brightness,
     this.density,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -89,6 +91,7 @@ class KeycapApp extends StatefulWidget {
     this.darkTheme,
     this.brightness,
     this.density,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -182,6 +185,13 @@ class KeycapApp extends StatefulWidget {
   /// How much space the controls take in Keycap's own themes; null follows the
   /// platform. A [theme] or [darkTheme] of yours keeps its own density.
   final KeycapDensity? density;
+
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `KeycapDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [KeycapTheme] around it.
+  final KeycapDevice? device;
 
   /// The app's language; null follows the device.
   final Locale? locale;
@@ -333,6 +343,7 @@ class KeycapApp extends StatefulWidget {
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
+      ..add(EnumProperty<KeycapDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<KeycapDensity>(
           'density',
@@ -454,6 +465,7 @@ class _KeycapAppState extends State<KeycapApp> {
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
       density: widget.density,
+      device: widget.device,
       child: FocusTraversalGroup(policy: _order, child: app),
     );
   }
@@ -542,6 +554,7 @@ class KeycapHost extends StatelessWidget {
     this.darkTheme,
     this.brightness,
     this.density,
+    this.device,
   });
 
   /// The app.
@@ -560,12 +573,20 @@ class KeycapHost extends StatelessWidget {
   /// platform. A [theme] or [darkTheme] of yours keeps its own density.
   final KeycapDensity? density;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `KeycapDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [KeycapTheme] around it.
+  final KeycapDevice? device;
+
   @override
   Widget build(BuildContext context) {
     final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
-    final data =
+    final given =
         (wanted == Brightness.dark ? darkTheme : theme) ??
         KeycapThemeData.of(wanted, density: density);
+    final data = device == null ? given : given.copyWith(device: device);
     return RawGradientHost(
       child: AnimatedKeycapTheme(
         data: data,
@@ -623,6 +644,7 @@ class KeycapHost extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(EnumProperty<KeycapDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<KeycapDensity>(
           'density',

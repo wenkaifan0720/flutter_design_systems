@@ -273,33 +273,62 @@ Future<T?> showSpectrumBottomSheet<T>({
   double? dialogFrom = 600,
   SpectrumStyle? style,
 }) {
+  return Navigator.of(context, rootNavigator: true).push<T>(
+    spectrumSheetRoute<T>(
+      context: context,
+      builder: builder,
+      title: title,
+      actions: actions,
+      semanticLabel: semanticLabel,
+      barrierDismissible: barrierDismissible,
+      showCloseButton: showCloseButton,
+      snapSizes: snapSizes,
+      maxWidth: maxWidth,
+      dialogFrom: dialogFrom,
+      style: style,
+    ),
+  );
+}
+
+/// The route of [showSpectrumBottomSheet]. Not exported.
+Route<T> spectrumSheetRoute<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  Widget? title,
+  List<Widget> actions = const [],
+  String? semanticLabel,
+  bool barrierDismissible = true,
+  bool showCloseButton = true,
+  List<double>? snapSizes,
+  double maxWidth = 560,
+  double? dialogFrom = 600,
+  SpectrumStyle? style,
+}) {
   final theme = SpectrumTheme.of(context);
   final dressed = spectrumRouteTheme(context);
-  return Navigator.of(context, rootNavigator: true).push<T>(
-    RawBottomSheetRoute<T>(
-      motion: _motion,
-      closeMotion: _closeMotion,
-      coversNavigationBar: true,
-      useSafeArea: true,
-      constraints: BoxConstraints(maxWidth: maxWidth),
-      dialogFrom: dialogFrom,
-      snapSizes: snapSizes,
-      barrierDismissible: barrierDismissible,
-      barrierColor: theme.colors.scrim,
-      semanticLabel: semanticLabel,
-      builder: (context, details) => dressed(
-        // Shorter than one of [snapSizes], it stays as high as its content.
-        Align(
-          alignment: Alignment.bottomCenter,
-          heightFactor: 1,
-          child: SpectrumSheet(
-            title: title,
-            actions: actions,
-            onClose: showCloseButton ? details.close : null,
-            scrollController: details.scrollController,
-            style: style,
-            child: Builder(builder: builder),
-          ),
+  return RawBottomSheetRoute<T>(
+    motion: _motion,
+    closeMotion: _closeMotion,
+    coversNavigationBar: true,
+    useSafeArea: true,
+    constraints: BoxConstraints(maxWidth: maxWidth),
+    dialogFrom: dialogFrom,
+    snapSizes: snapSizes,
+    barrierDismissible: barrierDismissible,
+    barrierColor: theme.colors.scrim,
+    semanticLabel: semanticLabel,
+    builder: (context, details) => dressed(
+      // Shorter than one of [snapSizes], it stays as high as its content.
+      Align(
+        alignment: Alignment.bottomCenter,
+        heightFactor: 1,
+        child: SpectrumSheet(
+          title: title,
+          actions: actions,
+          onClose: showCloseButton ? details.close : null,
+          scrollController: details.scrollController,
+          style: style,
+          child: Builder(builder: builder),
         ),
       ),
     ),

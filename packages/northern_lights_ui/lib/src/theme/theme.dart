@@ -19,6 +19,7 @@ import '../parts/slider.dart';
 import '../parts/tabs.dart';
 import '../parts/text_field.dart';
 import 'colors.dart';
+import 'device.dart';
 import 'effects.dart';
 import 'strong.dart';
 import 'style.dart';
@@ -48,6 +49,7 @@ class AuroraThemeData with Diagnosticable {
     required this.textTheme,
     this.lights = AuroraLights.boreal,
     this.effects = AuroraEffects.full,
+    this.device,
     RawGlyphs? glyphs,
     this.buttonStyle,
     this.iconButtonStyle,
@@ -126,6 +128,7 @@ class AuroraThemeData with Diagnosticable {
   factory AuroraThemeData.dark({
     AuroraLights lights = AuroraLights.boreal,
     AuroraEffects effects = AuroraEffects.full,
+    AuroraDevice? device,
     RawTypeface? typeface,
     RawGlyphs? glyphs,
     AuroraStyle? buttonStyle,
@@ -204,6 +207,7 @@ class AuroraThemeData with Diagnosticable {
     textTheme: AuroraTextTheme.from(AuroraColors.dark, typeface: typeface),
     lights: lights,
     effects: effects,
+    device: device,
     glyphs: glyphs,
     buttonStyle: buttonStyle,
     iconButtonStyle: iconButtonStyle,
@@ -282,6 +286,7 @@ class AuroraThemeData with Diagnosticable {
   factory AuroraThemeData.light({
     AuroraLights lights = AuroraLights.boreal,
     AuroraEffects effects = AuroraEffects.full,
+    AuroraDevice? device,
     RawTypeface? typeface,
     RawGlyphs? glyphs,
     AuroraStyle? buttonStyle,
@@ -360,6 +365,7 @@ class AuroraThemeData with Diagnosticable {
     textTheme: AuroraTextTheme.from(AuroraColors.light, typeface: typeface),
     lights: lights,
     effects: effects,
+    device: device,
     glyphs: glyphs,
     buttonStyle: buttonStyle,
     iconButtonStyle: iconButtonStyle,
@@ -446,6 +452,10 @@ class AuroraThemeData with Diagnosticable {
   /// The settings of the light. A value of null is that of
   /// [AuroraEffects.full].
   final AuroraEffects effects;
+
+  /// The device that the components are made for: [AuroraDevice.desktop] or
+  /// [AuroraDevice.mobile]. When null, it is the one that the app runs on.
+  final AuroraDevice? device;
 
   /// The icons that ui_core's widgets show.
   final RawGlyphs glyphs;
@@ -677,6 +687,7 @@ class AuroraThemeData with Diagnosticable {
     AuroraTextTheme? textTheme,
     AuroraLights? lights,
     AuroraEffects? effects,
+    AuroraDevice? device,
     RawGlyphs? glyphs,
     AuroraStyle? buttonStyle,
     AuroraStyle? iconButtonStyle,
@@ -758,6 +769,7 @@ class AuroraThemeData with Diagnosticable {
             : auroraRecolored(this.textTheme, this.colors, colors)),
     lights: lights ?? this.lights,
     effects: effects ?? this.effects,
+    device: device ?? this.device,
     glyphs: glyphs ?? this.glyphs,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     iconButtonStyle: iconButtonStyle ?? this.iconButtonStyle,
@@ -842,6 +854,7 @@ class AuroraThemeData with Diagnosticable {
       textTheme: AuroraTextTheme.lerp(a.textTheme, b.textTheme, t),
       lights: AuroraLights.lerp(a.lights, b.lights, t),
       effects: AuroraEffects.lerp(a.effects, b.effects, t),
+      device: t < 0.5 ? a.device : b.device,
       glyphs: t < 0.5 ? a.glyphs : b.glyphs,
       buttonStyle: s(a.buttonStyle, b.buttonStyle),
       iconButtonStyle: s(a.iconButtonStyle, b.iconButtonStyle),
@@ -928,6 +941,7 @@ class AuroraThemeData with Diagnosticable {
     textTheme,
     lights,
     effects,
+    device,
     glyphs,
     buttonStyle,
     iconButtonStyle,
@@ -1015,7 +1029,8 @@ class AuroraThemeData with Diagnosticable {
     properties
       ..add(DiagnosticsProperty<AuroraColors>('colors', colors))
       ..add(DiagnosticsProperty<AuroraLights>('lights', lights))
-      ..add(DiagnosticsProperty<AuroraEffects>('effects', effects));
+      ..add(DiagnosticsProperty<AuroraEffects>('effects', effects))
+      ..add(EnumProperty<AuroraDevice>('device', device, defaultValue: null));
   }
 }
 
@@ -1084,9 +1099,14 @@ class AuroraTheme extends StatelessWidget {
         ),
       ),
     );
-    return RawTapTargets.maybeOf(context) == null
-        ? RawTapTargetScope(targets: tapTargets, child: themed)
-        : themed;
+    final targets = RawTapTargets.maybeOf(context) ?? tapTargets;
+    return RawTapTargetScope(
+      // What is made for a finger is as large to press with a mouse.
+      targets: this.data.device == AuroraDevice.mobile
+          ? targets.copyWith(pointer: targets.touch)
+          : targets,
+      child: themed,
+    );
   }
 
   @override

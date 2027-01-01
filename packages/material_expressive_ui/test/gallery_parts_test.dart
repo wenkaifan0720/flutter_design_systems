@@ -179,6 +179,7 @@ void main() {
                 barrier ||
                 d.hasAction(SemanticsAction.increase) ||
                 d.hasAction(SemanticsAction.decrease) ||
+                d.role == SemanticsRole.cell ||
                 f.isButton ||
                 f.isLink ||
                 f.isTextField ||

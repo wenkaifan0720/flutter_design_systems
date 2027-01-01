@@ -62,6 +62,10 @@ In a card a button leaves the ornament to the card. To draw it as on the page, p
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:lacquer_ui/lacquer_parts.dart`.
 
+## On a computer, a tablet and a phone
+
+There is no setting for the device: controls are 44 high everywhere, as they are drawn. On a computer they are only a little narrower.
+
 ## Make a component of your own
 
 `RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `LacquerDecoBorder` is the shape with the stepped corners, for a `ShapeDecoration` in the theme's colours. For what else moves, `theme.motion` has Lacquer's springs; `RawMotion.durationOf` and `RawMotion.curveOf` make a duration and a curve of one.

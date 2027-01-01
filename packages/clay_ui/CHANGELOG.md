@@ -1,5 +1,12 @@
 ## 5.15.0
 
+### Added
+
+- `ClayDevice` says which device the components are made for. With `desktop` controls are 40 high. With `mobile`, for
+  a phone and a tablet, they are 48 high. Set `device` on `ClayApp`, on a `ClayHost` or in `ClayThemeData`. Without it
+  the device decides, as before. With `mobile` a mouse gets the room of a finger too, for a till or a screen on a
+  wall. A `density` still sets the sizes whatever the device is.
+
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `ClayMeter` after the name, such as "Storage, 70%". It read the name alone.

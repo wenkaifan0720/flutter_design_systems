@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `LedgerApp`: The app itself: currency, light and dark theme, toasts, page transitions. Needs `currency`. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers` and 22 more.
+- `LedgerApp`: The app itself: currency, light and dark theme, toasts, page transitions. Needs `currency`. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers` and 23 more.
 - `LedgerScreen`: Every page: its top bar, its scrolling body, its footer. Needs `body`. Takes `topBar`, `footer`, `scrollable`, `padding`, `backdrop`.
 - `LedgerPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `requestFocus`, `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `barrierDismissible`.
 - `LedgerShellAction`: The main action of an app, in its LedgerAppShell. Needs `icon`, `onPressed`. Takes `label`.
@@ -64,7 +64,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Range slider](parts/range-slider.md), `LedgerRangeSlider`: A range slider sets a lowest and a highest value on one track. Use it for a filter with two ends, such as a price range. Needs `label`, `values`, `onChanged`. Takes `onChangeEnd`, `min`, `max`, `divisions`, `minGap`, `format`, `unit`, `startLabel` and 1 more.
 - [Segmented control](parts/segmented-control.md), `LedgerSegmentedControl`: A segmented control is a row of short options, one of which is always on. Use it for two to five options that take effect at once, such as day, week or month. Needs `options`, `value`. Takes `onChanged`, `labelOf`.
 - [Chips](parts/chips.md), `LedgerChip`: Chips are small labels that each turn a filter on or off. Use them above a list, for a few filters people switch often. First `label`, without its name. Takes `selected`, `onTap`, `icon`, `count`.
-- No filter editor: only Ant Design, Fluent and Minimal have it so far; chips above a list turn a few filters on and off.
+- No filter editor: only Ant Design, Carbon, Fluent, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 - No rating: A ledger records what was paid, not what it was worth: stars are a review's vocabulary.
 - [File upload](parts/file-upload.md), `LedgerFileUpload`: A file upload takes a file from someone’s device. Use it for a document or a picture that goes with a form. Needs `onPick`. Takes `files`, `onRemove`, `labelText`, `hintText`, `note`, `errorText`, `dragging`.
 - No image cropper: only Minimal has it so far.
@@ -108,7 +108,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Accordion](parts/accordion.md), `LedgerAccordion`: An accordion is a stack of headings that each open their own text. Use it for questions and answers, or groups of settings. Needs `children`. Takes `expanded`, `initiallyExpanded`, `onExpansionChanged`, `multiple`, `collapsible`, `headingLevel`.
 - [Table](parts/table.md), `LedgerRegister`: A table sets the same facts of several items side by side. Use it for comparing a few items, such as the prices of three plans. Needs `children`. Takes `columns`, `heads`, `searchResults`, `showDay`.
 - [Data table](parts/data-table.md), `LedgerDataTable`: A data table is a table whose rows people can sort. Use it for records people work with, such as stock or invoices. Needs `controller`, `cellText`. Takes `detailBuilder`, `selectable`, `onActivate`.
-- No data grid: only Ant Design, Carbon, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
+- No data grid: only Ant Design, Carbon, Material Expressive, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
 - [Divider](parts/divider.md), `LedgerDivider`: A divider is a line between two parts of a page. Use it where space alone doesn’t keep them apart. Takes `label`, `strong`, `total`, `vertical`.
 - [Scroll area](parts/scroll-area.md), `LedgerScrollArea`: A scroll area keeps long content in a part of the page that scrolls by itself. Use it when what is around it has to stay in view. Needs `controller`, `child`. Takes `axis`.
 - No resizable panels: A ledger page keeps its measure: its columns are set, never dragged apart.

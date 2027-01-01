@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../device.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'host.dart';
@@ -52,6 +53,7 @@ class FrostedApp extends StatefulWidget {
     this.brightness,
     this.platform,
     this.density,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -88,6 +90,7 @@ class FrostedApp extends StatefulWidget {
     this.brightness,
     this.platform,
     this.density,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -189,6 +192,13 @@ class FrostedApp extends StatefulWidget {
 
   /// How close the controls are, as [FrostedHost.density].
   final FrostedDensity? density;
+
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `FrostedDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [FrostedTheme] around it.
+  final FrostedDevice? device;
 
   /// The language, as [WidgetsApp.locale]; null uses that of the device.
   final Locale? locale;
@@ -343,6 +353,7 @@ class FrostedApp extends StatefulWidget {
       ..add(
         EnumProperty<TargetPlatform>('platform', platform, defaultValue: null),
       )
+      ..add(EnumProperty<FrostedDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<FrostedDensity>(
           'density',
@@ -466,6 +477,7 @@ class _FrostedAppState extends State<FrostedApp> {
       brightness: widget.brightness,
       platform: widget.platform,
       density: widget.density,
+      device: widget.device,
       child: FocusTraversalGroup(policy: _order, child: app),
     );
   }

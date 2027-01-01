@@ -733,7 +733,7 @@ class _RawSelectList<T extends Object> extends StatefulWidget {
 
 class _RawSelectListState<T extends Object> extends State<_RawSelectList<T>> {
   final List<FocusNode> _nodes = [];
-  final RawTypedLetters _letters = RawTypedLetters();
+  final RawTypedLetters _letters = RawTypedLetters(inMenu: true);
   // The option that takes the focus as the list mounts: in a list the
   // pointer opened, none (its surface keeps the keys, no option lit) or, as
   // its open place, the chosen one (lit as the pointer's).

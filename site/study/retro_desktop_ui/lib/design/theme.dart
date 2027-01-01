@@ -1,5 +1,4 @@
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:stint_core/stint_core.dart' show shownDensity;
 
 import 'palettes.dart' as colors;
 import 'presets/presets.dart' as recipes;
@@ -40,8 +39,8 @@ RetroDesktopThemeData siteTheme(
   return p == null ? base : p.style(base);
 }
 
-/// [siteTheme] with what the page round it has changed ([siteSettings]) and the
-/// density of the platform in force ([shownDensity]).
+/// [siteTheme] with what the page round it has changed ([siteSettings]), for
+/// the device at [context].
 RetroDesktopThemeData siteThemeOn(
   BuildContext context,
   String? style,
@@ -49,15 +48,7 @@ RetroDesktopThemeData siteThemeOn(
   Brightness brightness,
 ) {
   final theme = siteSettings.on(context, siteTheme(style, palette, brightness));
-  return theme.copyWith(
-    density: shownDensity(
-      context,
-      theme.density,
-      compact: RetroDesktopDensity.compact,
-      standard: RetroDesktopDensity.standard,
-      fixed: style == 'teal-desk' || style == 'graphite',
-    ),
-  );
+  return theme.copyWith(device: RetroDesktopDevice.adaptive(context));
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

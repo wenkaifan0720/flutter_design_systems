@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'app_host.dart';
+import 'device.dart';
 import 'knobs.dart' show ComicDensity;
 import 'localizations.dart';
 import 'theme.dart';
@@ -43,6 +44,7 @@ class ComicApp extends StatefulWidget {
     this.palette,
     this.brightness,
     this.density,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -80,6 +82,7 @@ class ComicApp extends StatefulWidget {
     this.palette,
     this.brightness,
     this.density,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -177,6 +180,13 @@ class ComicApp extends StatefulWidget {
   /// The density in both modes; null keeps each theme's own.
   final ComicDensity? density;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `ComicDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [ComicTheme] around it.
+  final ComicDevice? device;
+
   /// {@macro flutter.widgets.widgetsApp.locale}
   final Locale? locale;
 
@@ -248,6 +258,7 @@ class ComicApp extends StatefulWidget {
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
+      ..add(EnumProperty<ComicDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<ComicDensity>(
           'density',
@@ -312,6 +323,7 @@ class _ComicAppState extends State<ComicApp> {
       palette: widget.palette,
       brightness: widget.brightness,
       density: widget.density,
+      device: widget.device,
       child: FocusTraversalGroup(
         policy: _order,
         child: own == null

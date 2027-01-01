@@ -20,10 +20,20 @@ export 'package:ui_core/ui_core.dart'
         RawDataGridRequest,
         RawDataGridResponse,
         RawDataGridSaved,
+        RawFilter,
+        RawFilterCondition,
+        RawFilterDate,
+        RawFilterField,
+        RawFilterGroup,
+        RawFilterKind,
+        RawFilterOperator,
+        RawFilterOption,
+        RawFilterWords,
         RawListController,
         RawMenuEntry,
         RawMoney,
         RawNamedDateRange,
+        RawOptionSearch,
         RawOtpController,
         RawOverlayAnchor,
         RawSheetEdge,
@@ -86,6 +96,7 @@ export 'src/parts/donut_chart.dart';
 export 'src/parts/drop_zone.dart';
 export 'src/parts/field.dart'
     show SpectrumField, SpectrumForm, SpectrumLabelPosition;
+export 'src/parts/filter_editor.dart';
 export 'src/parts/floating_action_button.dart';
 export 'src/parts/follow_end.dart';
 export 'src/parts/gauge.dart';
@@ -125,7 +136,7 @@ export 'src/parts/search_field.dart';
 export 'src/parts/section_header.dart';
 export 'src/parts/segmented_control.dart';
 export 'src/parts/select_boxes.dart';
-export 'src/parts/sheet.dart';
+export 'src/parts/sheet.dart' hide spectrumSheetRoute;
 export 'src/parts/skeleton.dart';
 export 'src/parts/slider.dart';
 export 'src/parts/sliver_app_bar.dart';

@@ -169,6 +169,7 @@ export 'package:ui_core/ui_core.dart' show RawSwipeAction;
 export 'package:ui_core/ui_core.dart' show RawTreeController;
 
 export 'comic/component_themes.dart' hide comicStates;
+export 'comic/device.dart';
 export 'comic/styled.dart'
     hide
         comicDisabledRowSide,

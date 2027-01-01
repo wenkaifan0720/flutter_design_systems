@@ -55,6 +55,7 @@ export 'clay/collections.dart';
 export 'clay/confirm.dart';
 export 'clay/counter.dart';
 export 'clay/date_time_picker.dart';
+export 'clay/device.dart';
 export 'clay/dial_picker.dart';
 export 'clay/display.dart';
 export 'clay/entry.dart';

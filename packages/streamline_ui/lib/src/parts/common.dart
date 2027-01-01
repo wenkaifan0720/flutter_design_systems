@@ -296,8 +296,15 @@ double airOf(StreamlineThemeData theme, [double air = fieldAir]) => math.max(
   air - (fieldHeight - theme.density.height(fieldHeight, least: 24)) / 2,
 );
 
-/// The height of a menu's row.
+/// The height of a menu's row, for a finger.
 const double menuRowHeight = 44;
+
+/// The height of a menu's row at [context]: [menuRowHeight], or that of the device that the theme names. [of] is the
+/// height of another row.
+double menuRowHeightOf(BuildContext context, [double of = menuRowHeight]) {
+  final theme = StreamlineTheme.of(context);
+  return theme.device == null ? of : theme.density.height(of, least: 24);
+}
 
 /// The height of the tallest of [labels] in [style] and [width], on one or two
 /// lines.

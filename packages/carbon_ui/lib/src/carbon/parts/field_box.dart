@@ -385,6 +385,7 @@ class CarbonEditable extends StatelessWidget {
     this.hintText,
     this.hint,
     this.enabled = true,
+    this.isError = false,
     this.keyboardType,
     this.inputFormatters,
     this.textAlign = TextAlign.start,
@@ -413,6 +414,9 @@ class CarbonEditable extends StatelessWidget {
 
   /// Whether it can be used.
   final bool enabled;
+
+  /// Whether the text is wrong, for a screen reader.
+  final bool isError;
 
   /// The keyboard to show.
   final TextInputType? keyboardType;
@@ -488,6 +492,7 @@ class CarbonEditable extends StatelessWidget {
         cursorColor: c.textPrimary,
         cursorWidth: 1,
         enabled: enabled,
+        isError: isError,
         mouseCursor: enabled ? null : SystemMouseCursors.forbidden,
         keyboardType: keyboardType,
         inputFormatters: inputFormatters,

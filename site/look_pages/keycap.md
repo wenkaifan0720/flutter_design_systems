@@ -68,6 +68,19 @@ To change more, copy a component's source into your app. What it is drawn with i
 
 Keys don't change under the mouse, as real ones don't. Only the cursor shows what can be pressed.
 
+## On a computer, a tablet and a phone
+
+On a computer keys and fields are 40 high and rows of a menu 36. On a phone and a tablet keys and fields are 48 high and rows of a menu 44. That comes by itself. `device` sets one of the two for the whole app, here the larger one for a till or a screen on a wall, where a mouse gets the larger sizes too:
+
+```dart
+KeycapApp(
+  device: KeycapDevice.mobile,
+  home: const HomePage(),
+)
+```
+
+For a part of a page, set `device` in a theme around it. A `density` in the theme, such as `RawDensity.comfortable`, sets the sizes whatever the device is. A phone's browser is a phone, and a narrow window on a computer is still a computer's. Whether the main pages are in a bar or at the side depends on the width of the window alone.
+
 ## Make a component of your own
 
 `RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `keycapKeyDecoration` says how a key looks in each state, and `AnimatedKeycapCap` draws it and lets it go down and come up. For what else moves, `theme.motion` has Keycap's springs; `RawMotion.durationOf` and `RawMotion.curveOf` make a duration and a curve of one.

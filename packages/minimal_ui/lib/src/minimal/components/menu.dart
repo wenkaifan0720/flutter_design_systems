@@ -889,7 +889,7 @@ class _MenuSurfaceState extends State<_MenuSurface> {
     for (final item in widget.items) FocusNode(debugLabel: item.label),
   ];
 
-  final RawTypedLetters _letters = RawTypedLetters();
+  final RawTypedLetters _letters = RawTypedLetters(inMenu: true);
 
   // The item with the keys, or null.
   int? _place;

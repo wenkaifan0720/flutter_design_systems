@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `AuroraApp`: The whole app, with light and dark mode, page transitions and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
+- `AuroraApp`: The whole app, with light and dark mode, page transitions and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
 - `AuroraPageRoute`: Opens a page with the `Navigator`. Needs `builder`. Takes `settings`, `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`.
 - `AuroraDestination`: A page of the app's navigation. Needs `icon`, `label`. Takes `badge`.
 
@@ -73,7 +73,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Range slider](parts/range-slider.md), `AuroraRangeSlider`: A range slider sets a lowest and a highest value on one track. Use it for a filter with two ends, such as a price range. Needs `values`, `onChanged`. Takes `min`, `max`, `divisions`, `minGap`, `startLabel`, `endLabel`, `semanticFormatterCallback`, `onChangeStart` and 1 more.
 - [Segmented control](parts/segmented-control.md), `AuroraSegmentedButton`: A segmented control is a row of short options, one of which is always on. Use it for two to five options that take effect at once, such as day, week or month. Needs `segments`, `value`, `onChanged`. Takes `expand`.
 - [Chips](parts/chips.md), `AuroraChip`: Chips are small labels that each turn a filter on or off. Use them above a list, for a few filters people switch often. Needs `label`. Takes `selected`, `onSelected`, `onPressed`, `onDeleted`, `deleteLabel`, `icon`, `enabled`, `statesController`.
-- No filter editor: only Ant Design, Fluent and Minimal have it so far; chips above a list turn a few filters on and off.
+- No filter editor: only Ant Design, Carbon, Fluent, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 - [Rating](parts/rating.md), `AuroraRating`: A rating gives a mark on a short scale, such as one to five stars. Use it for what people think of something, such as a guide or a stay. Needs `value`, `onChanged`. Takes `count`, `allowHalf`, `readOnly`, `size`.
 - [File upload](parts/file-upload.md), `AuroraFileUpload`: A file upload takes a file from someone’s device. Use it for a document or a picture that goes with a form. Needs `onPressed`, `buttonLabel`. Takes `files`, `onRemoved`, `labelText`, `message`, `helperText`, `errorText`, `required`, `dragging`.
 - No image cropper: only Minimal has it so far.
@@ -117,7 +117,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Accordion](parts/accordion.md), `AuroraAccordion`: An accordion is a stack of headings that each open their own text. Use it for questions and answers, or groups of settings. Needs `children`. Takes `expanded`, `initiallyExpanded`, `onExpansionChanged`, `multiple`, `collapsible`, `framed`.
 - [Table](parts/table.md), `AuroraTable`: A table sets the same facts of several items side by side. Use it for comparing a few items, such as the prices of three plans. Needs `columns`, `rows`. Takes `striped`.
 - [Data table](parts/data-table.md), `AuroraDataTable`: A data table is a table whose rows people can sort. Use it for records people work with, such as stock or invoices. Needs `controller`, `cellBuilder`. Takes `selectable`, `onActivate`, `detailBuilder`, `flexOf`, `selectAllLabel`.
-- No data grid: only Ant Design, Carbon, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
+- No data grid: only Ant Design, Carbon, Material Expressive, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
 - [Divider](parts/divider.md), `AuroraDivider`: A divider is a line between two parts of a page. Use it where space alone doesn’t keep them apart. Takes `indent`.
 - [Scroll area](parts/scroll-area.md), `AuroraScrollArea`: A scroll area keeps long content in a part of the page that scrolls by itself. Use it when what is around it has to stay in view. Needs `controller`, `child`. Takes `axis`, `alwaysShown`, `focusable`.
 - [Resizable panels](parts/resizable-panels.md), `AuroraSplitView`: Resizable panels are two panes with an edge between them that people can move. Use them on a wide window, for two views used together, such as a list and a message. Needs `first`, `second`. Takes `axis`, `fraction`, `initialFraction`, `onChanged`, `minFirst`, `minSecond`.

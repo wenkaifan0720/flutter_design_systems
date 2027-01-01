@@ -21,6 +21,7 @@ import 'glyphs.dart';
 import 'cursor.dart';
 import 'progress_glyphs.dart';
 import 'component_themes.dart';
+import 'device.dart';
 
 /// One of the sixteen colours of a [TermPalette], for the `accentSlot` of
 /// [TermThemeData.from].
@@ -132,6 +133,7 @@ class TermThemeData with Diagnosticable {
     Color? dimOnShade,
     Color? dimOnFill,
     this.tapTargets,
+    this.device,
     TermGrid grid = const TermGrid(),
     this.font = TermFont.jetBrainsMono,
     this.box = TermBoxSet.light,
@@ -345,6 +347,10 @@ class TermThemeData with Diagnosticable {
   /// lines for a finger and one for a mouse.
   final RawTapTargets? tapTargets;
 
+  /// The device that the components are made for: [TermDevice.desktop] or
+  /// [TermDevice.mobile]. When null, it is the one that the app runs on.
+  final TermDevice? device;
+
   /// Success.
   final Color success;
 
@@ -461,6 +467,7 @@ class TermThemeData with Diagnosticable {
     Color? dimOnShade,
     Color? dimOnFill,
     RawTapTargets? tapTargets,
+    TermDevice? device,
     TermGrid? grid,
     TermFont? font,
     TermBoxSet? box,
@@ -562,6 +569,7 @@ class TermThemeData with Diagnosticable {
     dimOnShade: dimOnShade ?? _dimOnShade,
     dimOnFill: dimOnFill ?? _dimOnFill,
     tapTargets: tapTargets ?? this.tapTargets,
+    device: device ?? this.device,
     grid: grid ?? _grid,
     font: font ?? this.font,
     box: box ?? this.box,
@@ -670,6 +678,7 @@ class TermThemeData with Diagnosticable {
       dimOnShade: c(a.dimOnShade, b.dimOnShade),
       dimOnFill: c(a.dimOnFill, b.dimOnFill),
       tapTargets: t < 0.5 ? a.tapTargets : b.tapTargets,
+      device: t < 0.5 ? a.device : b.device,
       grid: TermGrid.lerp(a._grid, b._grid, t),
       font: t < 0.5 ? a.font : b.font,
       box: t < 0.5 ? a.box : b.box,
@@ -705,6 +714,7 @@ class TermThemeData with Diagnosticable {
       other.dimOnShade == dimOnShade &&
       other.dimOnFill == dimOnFill &&
       other.tapTargets == tapTargets &&
+      other.device == device &&
       other._grid == _grid &&
       other.font == font &&
       other.box == box &&
@@ -737,6 +747,7 @@ class TermThemeData with Diagnosticable {
     dimOnShade,
     dimOnFill,
     tapTargets,
+    device,
     _grid,
     font,
     box,
@@ -771,6 +782,7 @@ class TermThemeData with Diagnosticable {
       ..add(ColorProperty('info', info))
       ..add(ColorProperty('dimOnShade', dimOnShade))
       ..add(ColorProperty('dimOnFill', dimOnFill))
+      ..add(EnumProperty<TermDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<RawTapTargets>(
           'tapTargets',
@@ -1012,15 +1024,19 @@ class TermTheme extends StatelessWidget {
     // everything below as one factor, so a word, its cell and its line
     // grow together and the lattice holds.
     final factor = scaler == null ? 1.0 : scaler.scale(base) / base;
+    final targets =
+        data.tapTargets ??
+        RawTapTargets(
+          touch: Size.square(data.grid.lines(2)),
+          pointer: Size.square(data.grid.lines(1)),
+        );
     Widget result = _TermScope(
       data: data,
       child: RawTapTargetScope(
-        targets:
-            data.tapTargets ??
-            RawTapTargets(
-              touch: Size.square(data.grid.lines(2)),
-              pointer: Size.square(data.grid.lines(1)),
-            ),
+        // What is made for a finger is as large to press with a mouse.
+        targets: data.device == TermDevice.mobile
+            ? targets.copyWith(pointer: targets.touch)
+            : targets,
         child: RawSpacingScope(
           spacing: const RawSpacing(grid: 3),
           child: DefaultTextStyle(

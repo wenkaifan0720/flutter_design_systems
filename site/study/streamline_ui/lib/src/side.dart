@@ -43,7 +43,9 @@ class _SearchKey extends StatelessWidget {
           states,
           radius: context.look.shapes.field,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 46),
+            constraints: BoxConstraints(
+              minHeight: context.look.density.height(46),
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(

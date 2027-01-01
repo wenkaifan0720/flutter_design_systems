@@ -446,7 +446,7 @@ double retroDesktopEntryHeight(BuildContext context) {
   final line =
       MediaQuery.textScalerOf(context).scale(style.fontSize ?? 14) *
       (style.height ?? 1.3);
-  return RetroDesktopReach.padsAcross(context)
+  return RetroDesktopReach.isTall(context)
       ? math.max(line + 12, RetroDesktopReach.least(context))
       : line + 12;
 }

@@ -44,6 +44,7 @@ export 'sketch/code_block.dart';
 export 'sketch/collections.dart';
 export 'sketch/confirm.dart';
 export 'sketch/counter.dart';
+export 'sketch/device.dart';
 export 'sketch/display.dart';
 export 'sketch/editing.dart';
 export 'sketch/effects.dart';

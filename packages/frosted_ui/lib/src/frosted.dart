@@ -113,6 +113,7 @@ export 'frosted/components/top_bar.dart';
 export 'frosted/components/week/week.dart';
 export 'frosted/components/wordmark/wordmark.dart';
 export 'frosted/components/work_mark/work_mark.dart';
+export 'frosted/device.dart';
 export 'frosted/editing.dart' hide frostedTouchEditing;
 export 'frosted/glyphs.dart';
 export 'frosted/localizations.dart';

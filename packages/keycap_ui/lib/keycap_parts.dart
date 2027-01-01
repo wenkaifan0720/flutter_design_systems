@@ -10,6 +10,7 @@ export 'package:ui_core/ui_core.dart';
 export 'keycap_ui.dart';
 export 'src/keycap/cap.dart';
 export 'src/keycap/choices.dart';
+export 'src/keycap/device.dart';
 export 'src/keycap/fonts.dart';
 export 'src/keycap/lists.dart';
 export 'src/keycap/overlays.dart';

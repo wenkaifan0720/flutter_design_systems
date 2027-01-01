@@ -2123,6 +2123,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     );
     surface = RawTypeToFind(
       enabled: widget.arrowKeyNavigation && widget.typeToFind && !_closing,
+      inMenu: true,
       child: surface,
     );
     // Closing, drawn through its spring: it takes no pointer, as a route

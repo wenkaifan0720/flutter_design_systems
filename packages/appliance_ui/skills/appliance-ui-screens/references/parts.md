@@ -6,10 +6,10 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `ApplianceApp`: The app itself: theme, dark theme, housing, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
+- `ApplianceApp`: The app itself: theme, dark theme, housing, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 23 more.
 - `ApplianceScreen`: Every page: its bar, its scrolling body, its footer with the main key. Needs `body`. Takes `topBar`, `footer`, `scroll`, `fullBleed`, `maxWidth`, `scrollController`.
 - `AppliancePageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `fullscreenDialog`.
-- `ApplianceHost`: Round every page of an app that stands on another app widget. Needs `child`. Takes `palette`, `light`, `dark`, `brightness`, `density`.
+- `ApplianceHost`: Round every page of an app that stands on another app widget. Needs `child`. Takes `palette`, `light`, `dark`, `brightness`, `density`, `device`.
 
 ## Forms
 
@@ -72,7 +72,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Range slider](parts/range-slider.md), `ApplianceRangeSlider`: A range slider sets a lowest and a highest value on one track. Use it for a filter with two ends, such as a price range. Needs `values`, `onChanged`. Takes `min`, `max`, `divisions`, `minGap`, `startLabel`, `endLabel`, `semanticFormatterCallback`, `onChangeStart` and 1 more.
 - [Segmented control](parts/segmented-control.md), `ApplianceSegmentedButton`: A segmented control is a row of short options, one of which is always on. Use it for two to five options that take effect at once, such as day, week or month. Needs `segments`, `value`, `onChanged`. Takes `expand`.
 - [Chips](parts/chips.md), `ApplianceChip`: Chips are small labels that each turn a filter on or off. Use them above a list, for a few filters people switch often. First `label`, without its name. Takes `selected`, `onSelected`, `onDeleted`, `deleteLabel`, `icon`.
-- No filter editor: only Ant Design, Fluent and Minimal have it so far; chips above a list turn a few filters on and off.
+- No filter editor: only Ant Design, Carbon, Fluent, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 - [Rating](parts/rating.md), `ApplianceRating`: A rating gives a mark on a short scale, such as one to five stars. Use it for what people think of something, such as a guide or a stay. Needs `value`. Takes `onChanged`, `count`, `size`.
 - [File upload](parts/file-upload.md), `ApplianceDropZone`: A file upload takes a file from someone’s device. Use it for a document or a picture that goes with a form. Needs `label`, `onPressed`. Takes `buttonLabel`, `hint`, `icon`, `active`, `errorText`.
 - No image cropper: only Minimal has it so far.
@@ -116,7 +116,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Accordion](parts/accordion.md), `ApplianceAccordion`: An accordion is a stack of headings that each open their own text. Use it for questions and answers, or groups of settings. Needs `children`. Takes `expanded`, `initiallyExpanded`, `onExpansionChanged`, `multiple`, `collapsible`.
 - [Table](parts/table.md), `ApplianceTable`: A table sets the same facts of several items side by side. Use it for comparing a few items, such as the prices of three plans. Needs `columns`, `rows`. Takes `cellBuilder`.
 - [Data table](parts/data-table.md), `ApplianceDataTable`: A data table is a table whose rows people can sort. Use it for records people work with, such as stock or invoices. Needs `controller`, `cellText`. Takes `cellBuilder`, `detailBuilder`, `selectable`, `onActivate`, `rowLabel`.
-- No data grid: only Ant Design, Carbon, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
+- No data grid: only Ant Design, Carbon, Material Expressive, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
 - [Divider](parts/divider.md), `ApplianceDivider`: A divider is a line between two parts of a page. Use it where space alone doesn’t keep them apart. Takes `indent`, `endIndent`, `vertical`.
 - [Scroll area](parts/scroll-area.md), `ApplianceScrollArea`: A scroll area keeps long content in a part of the page that scrolls by itself. Use it when what is around it has to stay in view. Needs `child`. Takes `controller`, `axis`.
 - [Resizable panels](parts/resizable-panels.md), `ApplianceSplitView`: Resizable panels are two panes with an edge between them that people can move. Use them on a wide window, for two views used together, such as a list and a message. Needs `first`, `second`. Takes `axis`, `fraction`, `initialFraction`, `onChanged`, `minFirst`, `minSecond`.

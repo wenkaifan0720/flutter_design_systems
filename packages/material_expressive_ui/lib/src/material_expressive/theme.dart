@@ -1238,8 +1238,8 @@ class ExpressiveThemeData with Diagnosticable {
   /// The style of a side sheet.
   final ExpressiveComponentThemeData sheetTheme;
 
-  /// The style of a data table: its rows, and the text of its headings. A
-  /// selected row and a sorted column are `WidgetState.selected`.
+  /// The style of a data table and a data grid: the rows, and the text of the
+  /// headings. A selected row and a sorted column are `WidgetState.selected`.
   final ExpressiveComponentThemeData dataTableTheme;
 
   /// The style of a file upload, which is `WidgetState.dragged` while a file is

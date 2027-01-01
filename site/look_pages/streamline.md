@@ -61,6 +61,24 @@ StreamlineButton.chrome(
 
 A button on the page has a ring of chrome. On a card it has none; to keep it there, put the button in a `StreamlineMergeScope` with `StreamlineMerge.separate`.
 
+## On a computer, a tablet and a phone
+
+Buttons are 48 high and fields 50 on every device. With `StreamlineDevice.adaptive(context)` a computer gets its own sizes, with buttons 40 high, fields 42 and rows of a menu 36:
+
+```dart
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => StreamlineApp(
+    device: StreamlineDevice.adaptive(context),
+    home: const HomePage(),
+  );
+}
+```
+
+`StreamlineDevice.desktop` and `StreamlineDevice.mobile` set one of the two everywhere. With `mobile` a mouse gets the larger sizes too, for a till or a screen on a wall. For a part of a page, set `device` in a theme around it. A `density` in the theme sets the sizes whatever the device is. A phone's browser is a phone, and a narrow window on a computer is still a computer's. Whether the main pages are in a bar or at the side depends on the width of the window alone.
+
 ## Make a component of your own
 
 `RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `StreamlineCard` draws the enamel in its chrome edge. The keyboard focus is a light round it, in the colour `lamp` of the theme.
