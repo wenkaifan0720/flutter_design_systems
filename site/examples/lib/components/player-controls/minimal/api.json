@@ -1,0 +1,29 @@
+{
+  "widget": "MinimalVideoControls",
+  "parameters": [
+    "playback",
+    "onPlay",
+    "onPause",
+    "onSeek",
+    "onSpeedChanged",
+    "onVolumeChanged",
+    "onFullScreenChanged",
+    "onSubtitleChanged",
+    "subtitle",
+    "subtitles",
+    "caption",
+    "chapters",
+    "previewBuilder",
+    "actions",
+    "errorText",
+    "onRetry",
+    "back",
+    "forward",
+    "hidesAfter",
+    "semanticLabel",
+    "MinimalAudioControls.onPrevious",
+    "MinimalAudioControls.onNext",
+    "MinimalAudioControls.back",
+    "MinimalAudioControls.forward"
+  ]
+}

@@ -10,6 +10,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import '../kit.dart';
+import 'player.dart';
 
 Widget kitChangesDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
@@ -22,6 +23,10 @@ Widget kitChangesDemo(Brightness brightness) => kitScreen(
     kitSection('Work under way', children: const [_WatchUpload()]),
     kitSection('Code with a change', children: const [_ReviewChange()]),
     kitSection('Sound bars', children: const [_PlayMessage()]),
+    kitSection(
+      'Player',
+      children: const [KitPlayerDemo(), KitPlayerDemo(isSound: true)],
+    ),
   ],
 );
 

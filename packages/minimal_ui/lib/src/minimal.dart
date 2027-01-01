@@ -76,6 +76,7 @@ export 'minimal/components/panes.dart';
 export 'minimal/components/phone_field.dart';
 export 'minimal/components/picker.dart';
 export 'minimal/components/hit_target.dart';
+export 'minimal/components/player.dart';
 export 'minimal/components/pressable.dart';
 export 'minimal/components/progress.dart';
 export 'minimal/components/property.dart';

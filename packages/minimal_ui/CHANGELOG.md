@@ -43,6 +43,12 @@
   you give: a ratio, a square, a circle or any. It is a page on a phone and a dialog in a wider window; `MinimalImageCropper` is the
   same in a page of your own. Your app gets a `RawImageCrop`, shows it with a `RawCroppedImage`, also in a `MinimalAvatar`, and can
   cut the image itself with `toImage`. It needs ui_core 3.28.0.
+- **`MinimalVideoControls` are the controls over a video**: play, a line with the chapters and what is loaded, ten seconds back and on,
+  speed, loudness, subtitles and the whole window. They go away while it plays and come back with the mouse, a tap or a key, and the
+  keys are those of players in a browser. With a mouse they are in one row, and for a finger the large buttons are in the middle. What
+  has no room goes into one menu.
+- **`MinimalAudioControls` are the same for a podcast or a song**, in one row or with the line above the buttons. Neither plays anything:
+  give them a `RawPlayback` of video_player, media_kit, just_audio or a player of your own. They need ui_core 3.28.0.
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
   which rows are in sight. They need ui_core 3.28.0.
 - **`MinimalDataGrid` is a table of thousands of rows**, whose cells people select with a mouse, a finger or the keyboard and copy into a

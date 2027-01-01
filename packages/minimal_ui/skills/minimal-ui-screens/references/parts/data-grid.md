@@ -31,7 +31,8 @@ A data grid is a table of thousands of rows whose cells people can select, copy 
 - `required int index`: The place of its line in the grid, from 0.
 - `required RawDataGridColumn<R> column`: The column.
 - `required String text`: What the cell says.
-- `required Set<WidgetState> states`: The states: `WidgetState.hovered` while a mouse is over the row, `WidgetState.focused` in the cell with the keyboard, `WidgetState.selected` in a selected row and in each of several selected cells, `WidgetState.dragged` while the column is moved, when the cell lies over others, and `WidgetState.scrolledUnder` in the pinned column that others scroll away under, for a line between them.
+- `required Set<WidgetState> states`: The states: `WidgetState.hovered` while a mouse is over the row, `WidgetState.focused` in the cell with the keyboard, `WidgetState.selected` in a selected row and in each of several selected cells, `WidgetState.dragged` while the column is moved, when the cell lies over others, `WidgetState.scrolledUnder` in the pinned column that others scroll away under, for a line between them, and `WidgetState.error` with an `errorText`.
+- `String? errorText`: Why what people typed last isn't saved; null if nothing is wrong.
 - `ValueChanged<Object?>? onChanged`: Puts another value into the cell, for a check box or a switch in it: a `bool` in a column with yes or no.
 - `int? depth`: How deep the row stands in a `RawDataGridController.tree`, with 0 at the top.
 - `bool isOpen = false`: Whether what the row holds is shown under it.
@@ -53,7 +54,7 @@ A data grid is a table of thousands of rows whose cells people can select, copy 
 
 `RawDataGridController<R>.tree(…)`: A grid of things that hold others, such as projects and their tasks: those at the top are `roots`, and `childrenOf` gives what is in one. Also takes `required List<R> roots`, `required Iterable<R> Function(R) childrenOf`. Without `rows`, `groupBy`.
 
-`RawDataGridController<R>.lazy(…)`: A grid of rows that a server or a database has: `load` is called for some of them, `rowsPerLoad` at a time, as people come to them. Also takes `required FutureOr<RawDataGridResponse<R>> Function(RawDataGridRequest<R>) load`, `int rowsPerLoad = 100`. Needs `rowKey`. Without `rows`, `filter`, `groupBy`.
+`RawDataGridController<R>.lazy(…)`: A grid of rows that a server or a database has: `load` is called for some of them, `rowsPerLoad` at a time, as people come to them, sort or search. Also takes `required FutureOr<RawDataGridResponse<R>> Function(RawDataGridRequest<R>) load`, `FutureOr<RawDataGridSaved<R>> Function(List<RawDataGridChange<R>>)? save`, `int rowsPerLoad = 100`. Needs `rowKey`. Without `rows`, `filter`, `groupBy`.
 
 `RawTableLayout(…)`: The widths and the order that people gave the columns of a table, and which of them they hid.
 
