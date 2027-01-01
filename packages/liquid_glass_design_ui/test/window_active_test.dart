@@ -211,6 +211,96 @@ void main() {
         },
       );
 
+      testWidgets('a chosen row is grey, its words the page\'s, $name', (
+        t,
+      ) async {
+        Color? of(String word) =>
+            DefaultTextStyle.of(t.element(find.text(word))).style.color;
+        Color? under(String word) {
+          for (final box in t.widgetList(
+            find.ancestor(
+              of: find.text(word),
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is DecoratedBox ||
+                    w is CustomPaint &&
+                        '${w.painter.runtimeType}' == '_HeldPainter' ||
+                    '${w.runtimeType}' == '_TableRow',
+              ),
+            ),
+          )) {
+            final dynamic it = box;
+            final color = switch (box) {
+              DecoratedBox(decoration: ShapeDecoration(:final color)) => color,
+              DecoratedBox() => null,
+              CustomPaint() => it.painter.chosen as Color?,
+              _ => it.tint as Color?,
+            };
+            if (color != null && color.a > 0) return color;
+          }
+          return null;
+        }
+
+        final rows = <(String, Widget, String, String)>[
+          (
+            'a list',
+            GlassListSection(
+              children: [
+                GlassListRow(
+                  title: const Text('Map'),
+                  selected: true,
+                  onTap: () {},
+                ),
+                GlassListRow(title: const Text('Route'), onTap: () {}),
+              ],
+            ),
+            'Map',
+            'Route',
+          ),
+          (
+            'a column',
+            SizedBox(
+              height: 200,
+              child: GlassColumnList<int>(
+                items: const [
+                  GlassColumnItem(value: 0, title: Text('Map')),
+                  GlassColumnItem(value: 1, title: Text('Route')),
+                ],
+                value: 0,
+                onChanged: (_) {},
+              ),
+            ),
+            'Map',
+            'Route',
+          ),
+          (
+            'a table',
+            const GlassTable(
+              columns: [GlassTableColumn(label: Text('Name'))],
+              rows: [
+                GlassTableRow(cells: [Text('Map')], selected: true),
+                GlassTableRow(cells: [Text('Route')]),
+              ],
+            ),
+            'Map',
+            'Route',
+          ),
+        ];
+        for (final (what, widget, chosen, other) in rows) {
+          await t.pumpWidget(page(widget, active: true));
+          await t.pumpAndSettle();
+          // In the dark both are white.
+          if (brightness == Brightness.light) {
+            expect(of(chosen), isNot(of(other)), reason: '$what in use');
+          }
+          expect(under(chosen), isNot(Color(words)), reason: '$what in use');
+          await t.pumpWidget(page(widget));
+          await t.pumpAndSettle();
+          expect(under(chosen), Color(words), reason: what);
+          expect(of(chosen), of(other), reason: what);
+        }
+      });
+
       testWidgets('marked words are grey, $name', (t) async {
         await t.pumpWidget(page(const GlassTextField(autofocus: true)));
         await t.pumpAndSettle();
