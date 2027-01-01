@@ -205,55 +205,60 @@ class _Strip extends StatelessWidget {
   }
 }
 
-/// The timer on glass of its own: over an iPad's page at its foot, in the middle of the bar beside the sidebar.
+/// The timer on glass of its own, over an iPad's page at its foot.
 class _Pill extends StatelessWidget {
-  const _Pill({super.key, required this.inBar, this.wide = 400});
-
-  final bool inBar;
-
-  final double wide;
+  const _Pill({super.key});
 
   static const _high = 48.0, _gap = 20.0;
 
   /// The room it takes at a page's foot.
   static const room = _high + _gap;
 
-  /// How wide it is in a bar with the room for it.
-  static double wideIn(BuildContext context) =>
-      GlassSizes.isDesktopOf(context) ? 300 : 320;
-
   @override
-  Widget build(BuildContext context) {
-    final desk = GlassSizes.isDesktopOf(context);
-    return SizedBox(
-      width: wide,
-      height: inBar ? (desk ? 36 : 44) : _high,
-      child: const Glass(shape: GlassShape.capsule(), child: _Playing()),
-    );
-  }
+  Widget build(BuildContext context) => const SizedBox(
+    width: 400,
+    height: _high,
+    child: Glass(shape: GlassShape.capsule(), child: _Playing()),
+  );
 }
 
-/// From one place of the timer to the next.
-class _PlaceTween extends Tween<({double start, double wide})> {
-  _PlaceTween({required super.end});
+/// The timer at the top of a wide window's page, on a card.
+class _TimerCard extends StatelessWidget {
+  const _TimerCard({super.key});
 
   @override
-  ({double start, double wide}) lerp(double t) => (
-    start: lerpDouble(begin!.start, end!.start, t)!,
-    wide: lerpDouble(begin!.wide, end!.wide, t)!,
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: GlassCard(
+      shadow: false,
+      padding: EdgeInsets.zero,
+      child: SizedBox(
+        height: GlassSizes.isDesktopOf(context) ? 44 : 56,
+        child: const _Playing(),
+      ),
+    ),
   );
 }
 
 /// A page and, on a Mac, what belongs to it in an inspector at the window's end, as a mail or a note has one. A key of the page's bar takes it
 /// away and brings it back.
 class _Sided extends StatefulWidget {
-  const _Sided({required this.side, required this.page});
+  const _Sided({
+    required this.side,
+    required this.title,
+    this.act,
+    required this.page,
+  });
 
   final Widget? side;
+
+  /// What the inspector is called, and what can be done with it: both stand in the line of the page's bar.
+  final String title;
+  final _SignKey? act;
   final Widget page;
 
-  /// How wide an inspector is.
-  static const wide = 280.0;
+  /// The room its sign takes at the window's end, and a gap before it.
+  static const sign = _barSide + _barSign + 12;
 
   /// Whether the page at [context] has an inspector.
   static bool of(BuildContext context) =>
@@ -273,25 +278,6 @@ class _SidedState extends State<_Sided> {
   /// What it showed last: a page whose other views say nothing of it keeps it.
   Widget? _last;
 
-  late final _host = context.workspace;
-
-  /// Says after this frame whether its inspector is open.
-  void _tell({required bool open}) =>
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!_host.mounted) return;
-        if (open && mounted) {
-          _host.inspected.value = this;
-        } else if (_host.inspected.value == this) {
-          _host.inspected.value = null;
-        }
-      });
-
-  @override
-  void dispose() {
-    _tell(open: false);
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
@@ -302,16 +288,47 @@ class _SidedState extends State<_Sided> {
         child: KeyedSubtree(key: _page, child: widget.page),
       );
       final open = _last != null && context.workspace.inspects;
-      _tell(open: open);
       if (context.isPhone) return page;
-      return GlassInspector(
-        open: open,
-        onOpenChanged: (_) => context.workspace.inspect(),
-        semanticLabel: context.words.details,
-        inspector: StintPane.side(
-          child: _Inspected(_last ?? const SizedBox.shrink()),
-        ),
-        child: page,
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          GlassInspector(
+            open: open,
+            onOpenChanged: (_) => context.workspace.inspect(),
+            semanticLabel: widget.title,
+            inspector: StintPane.side(
+              child: _Inspected(widget.title, _last ?? const SizedBox.shrink()),
+            ),
+            child: page,
+          ),
+          // In one place whether it is open or shut, as the sidebar's at the other end.
+          if (_last != null)
+            PositionedDirectional(
+              top: 0,
+              end: 0,
+              width: 180,
+              child: StintPane.side(
+                child: _InBar(
+                  child: GlassNavigationBar(
+                    scrollEdge: false,
+                    trailing: [
+                      GlassButtonGroup(
+                        items: [
+                          if (widget.act case final act? when open)
+                            act.item(context),
+                          _SignKey(
+                            CupertinoIcons.sidebar_right,
+                            label: widget.title,
+                            onPressed: context.workspace.inspect,
+                          ).item(context),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
       );
     },
   );
@@ -326,21 +343,59 @@ class _HasSide extends InheritedWidget {
   bool updateShouldNotify(_HasSide old) => has != old.has;
 }
 
-/// What lies in the inspector, under the bar that goes on over it.
+/// What lies in the inspector, under its name, which stands in the line of the page's bar.
 class _Inspected extends StatelessWidget {
-  const _Inspected(this.side);
+  const _Inspected(this.title, this.side);
 
+  final String title;
   final Widget side;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    padding: EdgeInsets.fromLTRB(
-      12,
-      GlassNavigationBar.topOf(context) + _Frame.side.barHigh + 8,
-      12,
-      24,
-    ),
-    child: _Width(sides: EdgeInsets.zero, child: side),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SizedBox(
+        // A project's facts bring a card's room over them.
+        height:
+            GlassNavigationBar.topOf(context) +
+            _barHigh -
+            (side is RoomFacts ? 16 : 0),
+        child: Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: 24,
+            end: _Sided.sign + _barSign,
+            top: GlassNavigationBar.topOf(context),
+          ),
+          child: OverflowBox(
+            alignment: AlignmentDirectional.topStart,
+            minHeight: _barHigh,
+            maxHeight: _barHigh,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    height: 22 / 17,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      Expanded(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+          child: _Width(sides: EdgeInsets.zero, child: side),
+        ),
+      ),
+    ],
   );
 }
 

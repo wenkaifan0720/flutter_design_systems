@@ -225,22 +225,37 @@ class _Toggle extends StatelessWidget implements _Bleeds {
 /// Several to choose from, all in sight: a row for each, the chosen ones checked. In a form each is a row of the form's card, which has a line
 /// under every row but its last.
 class _Choices<T extends Object> extends StatelessWidget implements _Bleeds, _HasRows {
-  const _Choices({required this.label, this.error, this.named = true, required this.chosen, required this.options, required this.onPressed});
+  const _Choices({required this.label, this.error, this.named = true, this.paired = false, required this.chosen, required this.options, required this.onPressed});
 
   final String label;
   final String? error;
 
   /// Whether its name stands over it.
   final bool named;
+
+  /// Whether two of them stand beside each other.
+  final bool paired;
   final Set<T> chosen;
   final List<(T, String)> options;
   final ValueChanged<T> onPressed;
 
+  _Choices<T> get inPairs => _Choices(label: label, error: error, named: named, paired: true, chosen: chosen, options: options, onPressed: onPressed);
+
+  Widget _row((T, String) option) => Semantics(
+    checked: chosen.contains(option.$1),
+    child: GlassListRow(
+      title: Text(option.$2),
+      accessory: chosen.contains(option.$1) ? GlassRowAccessory.checkmark : GlassRowAccessory.none,
+      onTap: () => onPressed(option.$1),
+    ),
+  );
+
   @override
   List<Widget> rowsIn(BuildContext context) {
     final text = context.kit.text(context), side = _inset(context).left;
+    final lines = [for (var i = 0; i < options.length; i += paired ? 2 : 1) options.sublist(i, math.min(i + (paired ? 2 : 1), options.length))];
     return [
-      for (final (i, (value, name)) in options.indexed)
+      for (final (i, line) in lines.indexed)
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -249,15 +264,12 @@ class _Choices<T extends Object> extends StatelessWidget implements _Bleeds, _Ha
                 padding: EdgeInsets.fromLTRB(side, 12, side, 2),
                 child: Semantics(header: true, child: Text(label, style: text.quiet)),
               ),
-            Semantics(
-              checked: chosen.contains(value),
-              child: GlassListRow(
-                title: Text(name),
-                accessory: chosen.contains(value) ? GlassRowAccessory.checkmark : GlassRowAccessory.none,
-                onTap: () => onPressed(value),
-              ),
-            ),
-            if (error case final error? when i == options.length - 1) Padding(padding: EdgeInsets.fromLTRB(side, 0, side, 10), child: _Wrong(error)),
+            if (paired)
+              // As far apart as the two cards over them.
+              Row(spacing: 16, children: [for (final option in line) Expanded(child: _row(option)), if (line.length == 1) const Spacer()])
+            else
+              _row(line.single),
+            if (error case final error? when i == lines.length - 1) Padding(padding: EdgeInsets.fromLTRB(side, 0, side, 10), child: _Wrong(error)),
           ],
         ),
     ];

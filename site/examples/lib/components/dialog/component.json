@@ -4,7 +4,13 @@
   "title": "Dialog",
   "opens": "click",
   "examples": {
-    "draft-details": "Read draft details"
+    "draft-details": "Read draft details",
+    "ask-once-more": "Stop asking"
+  },
+  "examplesIn": {
+    "ask-once-more": [
+      "liquid_glass"
+    ]
   },
   "parameters": {
     "context": "A context inside the app, below its navigator.",

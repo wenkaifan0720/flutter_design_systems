@@ -28,10 +28,10 @@ An app bar names the current page and holds its main actions.
 - `bool backOnScrollUp = true`: Whether a bar that `hidesOnScroll` comes back as soon as its page is scrolled up 16 points, as iOS's does; otherwise only at the top.
 - `bool scrollEdge = true`: Whether the content that scrolls under the bar is blurred, so that the bar stays easy to read, as on iOS.
 - `GlassScrollEdgeStyle? scrollEdgeStyle`: How what scrolls under the bar is veiled.
-- `Color? scrollEdgeColor`: The colour what scrolls under the bar fades to.
+- `Color? scrollEdgeColor`: The colour of the page under the bar. In a `GlassBarRoom` the bar finds it by itself; give it where a picture or a part of your own fills the page.
 - `bool shown = true`: Whether it is there.
-- `GlassToolbarSearch? search`: A search under the title, for a bar in a `GlassBarRoom`.
-- `bool searchStays = false`: Whether the `search` is there without a pull, and stays under the bar's buttons as the page is scrolled.
+- `GlassToolbarSearch? search`: A `GlassToolbarSearch` under the title, which comes as the page is pulled down.
+- `bool searchStays = false`: Whether the search is there without a pull, and stays while the page scrolls. The bar then keeps the colour of the page.
 - `bool searchInMiddle = false`: Whether on an iPad the `search` lies in the middle of the bar, in all the room between the title, which goes to the start, and the buttons at the end, as iOS's toolbar principal placement; the bar then needs no `GlassBarRoom` for it.
 - `Brightness? brightness`: Light or dark words; the platform's when null.
 
@@ -66,7 +66,7 @@ An app bar names the current page and holds its main actions.
 
 `GlassToolbarSearch.button(…)`: A round button with a lens, that the field comes out of and goes back into.
 
-Used with it: [`GlassBarItem`](bars.md), [`GlassButtonGroup`](button-group.md), [`GlassMenuItem`](over-the-page.md).
+Used with it: [`GlassBarItem`](bars.md), [`GlassBarRoom`](app-and-page.md), [`GlassButtonGroup`](button-group.md), [`GlassEmptyState`](empty-state.md), [`GlassList`](app-and-page.md), [`GlassListRow`](list-row.md), [`GlassListSection`](grouped-list.md), [`GlassMenuItem`](over-the-page.md), [`GlassSizes`](app-and-page.md).
 
 ## Save a note from the app bar
 
@@ -154,5 +154,83 @@ class _RenameNoteState extends State<RenameNote> {
       Text('Copies: $copies'),
     ],
   );
+}
+```
+
+## Keep a search in sight
+
+Scroll the list: the title goes small, the search stays under it, and the bar keeps the grey of the page. Type some letters to see the trees that have them.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class FindTree extends StatefulWidget {
+  const FindTree({super.key});
+
+  @override
+  State<FindTree> createState() => _FindTreeState();
+}
+
+class _FindTreeState extends State<FindTree> {
+  static const trees = [
+    'Alder',
+    'Ash',
+    'Beech',
+    'Birch',
+    'Cedar',
+    'Elm',
+    'Hazel',
+    'Larch',
+    'Lime',
+    'Maple',
+    'Oak',
+    'Pine',
+    'Rowan',
+    'Spruce',
+    'Willow',
+    'Yew',
+  ];
+  String words = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final found = [
+      for (final tree in trees)
+        if (tree.toLowerCase().contains(words.trim().toLowerCase())) tree,
+    ];
+    // As on a phone. With a Mac's sizes the search stands beside the title.
+    return GlassSizes.touch(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: SizedBox(
+          height: 380,
+          child: GlassBarRoom(
+            bar: GlassNavigationBar(
+              title: const Text('Trees'),
+              large: true,
+              search: GlassToolbarSearch(
+                onChanged: (next) => setState(() => words = next),
+              ),
+              searchStays: true,
+            ),
+            builder: (context, top) => GlassList(
+              padding: EdgeInsets.only(top: top, bottom: 20),
+              children: [
+                if (found.isEmpty)
+                  GlassEmptyState.search(text: words)
+                else
+                  GlassListSection(
+                    children: [
+                      for (final tree in found) GlassListRow(title: Text(tree)),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 ```

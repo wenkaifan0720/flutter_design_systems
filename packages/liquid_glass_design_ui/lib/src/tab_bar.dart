@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui show lerpDouble;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
@@ -25,10 +26,12 @@ import 'page_follow.dart';
 import 'group.dart';
 import 'fonts.dart';
 import 'glass.dart';
+import 'keyboard_gate.dart';
 import 'keyboard_ride.dart';
 import 'laws.dart';
 import 'lens.dart' show LensFeel, LensMotion, LensPane, LensPlaces, LensRoom;
 import 'motion.dart';
+import 'presence.dart';
 import 'ring.dart';
 import 'run.dart' show Eased, Moves;
 import 'sizes.dart';
@@ -408,6 +411,9 @@ class GlassTabBar extends StatelessWidget {
   /// bar. When the bar shrinks it comes down into the bar's row, between the chosen tab and search; [accessoryPlaceOf] tells it where it is, as
   /// it may show less there, and [accessoryInlineOf] how far it has come, to fade what it leaves out while it moves.
   ///
+  /// It can come and go while the bar is there, as where a player shows on some of the tabs only: it fades where it stands, and the bar's height
+  /// goes along. Until it has faded the widget you gave is still in the tree, so a [GlobalKey] of its own can't be used elsewhere at once.
+  ///
   /// A page or a sheet that names its key grows out of its glass and goes back into it: see [GlassPageRoute.from].
   final Widget? accessory;
 
@@ -742,32 +748,28 @@ class GlassTabBar extends StatelessWidget {
     final choose = onChanged;
     // Where clear glass is dark, so are the lens and the names on it.
     final shade = clearTurnsDark(context, kind);
-    final dark = shade ? Brightness.dark : brightness,
-        compact = !_strip && tabs.length <= 3;
+    final dark = shade ? Brightness.dark : brightness;
     if (_rail) return _buildRail(context, choose, dark);
-    if (!_strip && (shrinksOnScroll || accessory != null || search != null)) {
-      return _Shrinking(bar: this, dark: dark);
-    }
-    final glass = Glass(
-      kind: kind,
-      brightness: brightness,
-      tint: tint,
-      touch: const GlassTouch.bar(),
-      child: _body(context, index, choose, dark),
-    );
-    if (compact) {
-      return BarTabs(
-        child: Center(
-          heightFactor: 1,
-          child: SizedBox(width: _compactWidth(context), child: glass),
-        ),
-      );
-    }
+    if (!_strip) return _Along(bar: this, dark: dark);
     // The sidebar of tabs that comes over the page under 1,024 points grows out of a strip's glass, and goes back into it.
-    return _strip
-        ? StripMark(kind: kind, tint: tint, child: glass)
-        : BarTabs(child: glass);
+    return StripMark(
+      kind: kind,
+      tint: tint,
+      child: Glass(
+        kind: kind,
+        brightness: brightness,
+        tint: tint,
+        touch: const GlassTouch.bar(),
+        child: _body(context, index, choose, dark),
+      ),
+    );
   }
+
+  // Whether it has more than its tabs to show, now or as its page scrolls.
+  bool get _holds => shrinksOnScroll || accessory != null || search != null;
+
+  // Whether its tabs are so few that alone they don't take all its room.
+  bool get _few => tabs.length <= 3;
 
   // What lies on the glass of a bar along the bottom or a strip, the tab [at] on the mark.
   Widget _body(
@@ -1927,19 +1929,112 @@ class _Into extends CompoundAnimation<double> {
 
 enum _Piece { tabs, search, accessory }
 
-// A bar along the bottom that shrinks while its page scrolls, with an accessory over it and a search button at its end. One set of glass
-// through every state: only where the pieces lie changes, so nothing on them is built again and the page under them is not painted again.
-class _Shrinking extends StatefulWidget {
-  const _Shrinking({required this.bar, required this.dark});
+// Where the tabs lie along a whole bar: in all of its width but for a search beside them, or two or three alone in its middle.
+@immutable
+class _Span {
+  const _Span._(this._at, this._left, this._share, this._wide);
+
+  /// All but [less] at the end.
+  const _Span.all([double less = 0]) : this._(0, 0, 1, -less);
+
+  /// [wide] in the middle.
+  const _Span.middle(double wide) : this._(.5, -wide / 2, 0, wide);
+
+  // How much of the bar's width they begin at, and how far from there; and how much of it they take, and how much more.
+  final double _at, _left, _share, _wide;
+
+  /// Where they begin on a bar as wide as [width], and how wide they are.
+  (double, double) on(double width) =>
+      (_at * width + _left, _share * width + _wide);
+
+  _Span _toward(_Span to, double t) => _Span._(
+    ui.lerpDouble(_at, to._at, t)!,
+    ui.lerpDouble(_left, to._left, t)!,
+    ui.lerpDouble(_share, to._share, t)!,
+    ui.lerpDouble(_wide, to._wide, t)!,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Span &&
+      other._at == _at &&
+      other._left == _left &&
+      other._share == _share &&
+      other._wide == _wide;
+
+  @override
+  int get hashCode => Object.hash(_at, _left, _share, _wide);
+}
+
+// The tabs' way from one span to another, as what the bar holds beside them comes or goes.
+@immutable
+class _Turn {
+  const _Turn(this.time, this.from, this.to);
+
+  final Animation<double> time;
+  final _Span from, to;
+
+  _Span get now => from._toward(to, time.value);
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Turn &&
+      other.time == time &&
+      other.from == from &&
+      other.to == to;
+
+  @override
+  int get hashCode => Object.hash(time, from, to);
+}
+
+// A bar along the bottom. One that holds nothing but its tabs is a pane of glass with them on it. With an accessory over it, a search at its
+// end or a page to shrink for, it is one set of glass through every state: only where the pieces lie changes, so nothing on them is built again
+// and the page under them is not painted again. An app may give it any of these or take it away while it is there, often as another tab is
+// chosen: the tabs stay on the same glass, their mark on its way.
+class _Along extends StatefulWidget {
+  const _Along({required this.bar, required this.dark});
 
   final GlassTabBar bar;
   final Brightness? dark;
 
   @override
-  State<_Shrinking> createState() => _ShrinkingState();
+  State<_Along> createState() => _AlongState();
 }
 
-class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
+class _AlongState extends State<_Along> with TickerProviderStateMixin {
+  // The bar for its page, the glass of the tabs, and the tabs: they keep their state from a pane alone to a set of glass and back.
+  final _foot = GlobalKey(), _pane = GlobalKey(), _row = GlobalKey();
+
+  // Whether it has held more than its tabs. All that moves the rest is there from then on.
+  bool _begun = false;
+
+  // The accessory and the search apart from the tabs while they go. The accessory fades where it stands, as Apple's does, and its room over
+  // the tabs goes along; the search comes out of the bar's glass and goes back into it, as all glass of a group does.
+  Widget? _overWas;
+  GlassSearchTab? _besideWas;
+  late final _room = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 245),
+    reverseDuration: const Duration(milliseconds: 270),
+  );
+  late final _overSeen = CurvedAnimation(
+    parent: _room,
+    curve: const Interval(20 / 245, 1, curve: Curves.easeInOut),
+    reverseCurve: const FlippedCurve(
+      Interval(40 / 270, 1, curve: Curves.decelerate),
+    ),
+  );
+  late final _besideIs = GlassPresence(this, shown: false)..addListener(_left);
+
+  // The tabs' way where they get more room or less.
+  late final _turning = AnimationController(
+    vsync: this,
+    duration: _goes,
+    value: 1,
+  );
+  late final _roomed = CurvedAnimation(parent: _room, curve: Curves.easeInOut),
+      _turned = CurvedAnimation(parent: _turning, curve: Curves.easeInOut);
+  _Span _from = const _Span.all();
   // Apple's: 0.24 s to shrink, 0.18 to come back.
   static const _goes = Duration(milliseconds: 240),
       _comes = Duration(milliseconds: 180);
@@ -1957,7 +2052,6 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
     vsync: this,
     duration: _goes,
     reverseDuration: _comes,
-    value: _searching ? 1 : 0,
   );
   // The tabs fold and search opens in the first three quarters; the accessory comes down in the last two thirds, once the tabs have made
   // room, and goes back up first.
@@ -2010,17 +2104,62 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
   // Search as the bar's last tab.
   bool get _inBar => _bar.search != null && !_bar.search!.opensField;
 
+  // Whether the bar was in sight when it was last built: a page under another one has no clock. What has changed meanwhile, or changes as it is
+  // covered, is so at once.
+  bool _inSight = true;
+  bool get _still =>
+      !_inSight ||
+      !TickerMode.valuesOf(context).enabled ||
+      Moves.of(context) == Moves.none;
+
+  // What shows of the accessory and of search, on their way out too.
+  Widget? get _over => _bar.accessory ?? _overWas;
+  GlassSearchTab? get _beside => _bar.search ?? _besideWas;
+
+  // Whether nothing shows but the tabs.
+  bool get _bare =>
+      !_begun ||
+      !_bar._holds &&
+          _over == null &&
+          _beside == null &&
+          _whole &&
+          _open.isDismissed &&
+          _room.isDismissed &&
+          _turning.isCompleted;
+
+  _Span _spanOf(GlassTabBar bar) => !bar._holds && bar._few
+      ? _Span.middle(bar._compactWidth(context))
+      : bar.search?.opensField ?? false
+      ? const _Span.all(_Places.bar + _Places.gap)
+      : const _Span.all();
+
   @override
   void initState() {
     super.initState();
     if (_bar.index < _bar.tabs.length) _last = _bar.index;
-    _shrunk.addStatusListener(_settled);
-    _open.addStatusListener(_settled);
+    if (!_bar._holds) return;
+    _begin();
+    if (_bar.accessory != null) _room.value = 1;
+    if (_bar.search != null) _besideIs.go(shown: true, still: true);
+    if (_searching) _open.value = 1;
+    _page.follow(_bar._shrinksFor);
+  }
+
+  void _begin() {
+    _begun = true;
+    for (final c in [_shrunk, _open, _room, _turning]) {
+      c.addStatusListener(_settled);
+    }
     _into.addListener(_halfway);
     _page
       ..up = _bar.backOnScrollUp ? _up : null
-      ..paused = _searching
-      ..follow(_bar._shrinksFor);
+      ..paused = _searching;
+  }
+
+  // What has gone is let go of.
+  void _left() {
+    if (_besideWas == null || !_besideIs.gone) return;
+    setState(() => _besideWas = null);
   }
 
   @override
@@ -2031,8 +2170,7 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
 
   // Sends the open field over the keyboard, or back into the bar's row.
   void _aim() {
-    final search = _bar.search;
-    if (search == null || !search.opensField) return;
+    if (!_begun || !(_beside?.opensField ?? false)) return;
     _lift.go(
       open: _searching,
       keyboard: MediaQuery.viewInsetsOf(context).bottom,
@@ -2052,8 +2190,14 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
   }
 
   @override
-  void didUpdateWidget(_Shrinking old) {
+  void didUpdateWidget(_Along old) {
     super.didUpdateWidget(old);
+    if (_bar.index < _bar.tabs.length) _last = _bar.index;
+    if (!_begun) {
+      if (!_bar._holds) return;
+      _begin();
+    }
+    _hold(old.bar);
     _aim();
     _page
       ..up = _bar.backOnScrollUp ? _up : null
@@ -2061,27 +2205,65 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
     if (old.bar._shrinksFor != _bar._shrinksFor) {
       _page.follow(_bar._shrinksFor);
     }
-    if (old.bar.index != _bar.index) {
-      if (_bar.index < _bar.tabs.length) _last = _bar.index;
-      // Another tab has the bar whole; search that opens into a field opens from the bar as it is, the tabs' circle staying where it is.
-      if (!_searching) _grow();
-      _go(_open, forward: _searching);
+    // Another tab has the bar whole; search that opens into a field opens from the bar as it is, the tabs' circle staying where it is. So has
+    // it a page that it doesn't shrink for.
+    if (!_searching && (old.bar.index != _bar.index || !_bar.shrinksOnScroll)) {
+      _grow();
     }
+    if (old.bar.index != _bar.index) _go(_open, forward: _searching);
+  }
+
+  // Lets come what the bar holds now and [old] did not, and go what only [old] did.
+  void _hold(GlassTabBar old) {
+    if ((old.accessory == null) != (_bar.accessory == null)) {
+      final comes = _bar.accessory != null;
+      _overWas = comes ? null : old.accessory;
+      _go(_room, forward: comes);
+    }
+    if ((old.search == null) != (_bar.search == null)) {
+      final comes = _bar.search != null;
+      // The bar's last tab is a piece of glass by itself only where it stands apart.
+      final apart = !_whole || (old.search ?? _bar.search)!.opensField;
+      _besideWas = comes || !apart ? null : old.search;
+      _besideIs.go(
+        shown: comes,
+        still: !apart || _still,
+        steady: GlassSteady.of(context),
+      );
+    }
+    final was = _spanOf(old);
+    if (was == _spanOf(_bar)) return;
+    _from = _turning.isCompleted ? was : _from._toward(was, _turned.value);
+    _turning.value = 0;
+    _go(_turning, forward: true);
   }
 
   @override
   void dispose() {
-    _page.dispose();
-    _into.removeListener(_halfway);
-    for (final a in [_tabsSeen, _circleSeen, _crossSeen, _o, _fold]) {
-      a.dispose();
+    if (_begun) {
+      _page.dispose();
+      _into.removeListener(_halfway);
+      for (final a in [
+        _tabsSeen,
+        _circleSeen,
+        _crossSeen,
+        _o,
+        _fold,
+        _overSeen,
+        _roomed,
+        _turned,
+      ]) {
+        a.dispose();
+      }
+      for (final c in [_shrunk, _open, _room, _turning]) {
+        c.dispose();
+      }
+      _besideIs.dispose();
+      _lift.dispose();
     }
     for (final n in [_onTabs, _onCircle, _onSearch]) {
       n.dispose();
     }
-    _shrunk.dispose();
-    _open.dispose();
-    _lift.dispose();
     super.dispose();
   }
 
@@ -2103,7 +2285,9 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
         }
       });
     }
-    setState(() {});
+    setState(() {
+      if (_room.isDismissed) _overWas = null;
+    });
   }
 
   // The accessory is told it stands in the row once it is halfway there.
@@ -2113,7 +2297,7 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
   }
 
   void _go(AnimationController c, {required bool forward}) {
-    if (Moves.of(context) == Moves.none) {
+    if (_still) {
       c.value = forward ? 1 : 0;
     } else if (forward) {
       c.forward();
@@ -2139,19 +2323,37 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final bar = _bar,
-        choose = bar.onChanged,
-        rtl = Directionality.of(context) == TextDirection.rtl,
-        shown = bar.index < bar.tabs.length ? bar.index : _last;
+    _inSight = TickerMode.valuesOf(context).enabled;
+    final bar = _bar, choose = bar.onChanged;
+    if (_bare) {
+      final tabs = _glass(
+        KeyedSubtree(
+          key: _row,
+          child: bar._body(context, bar.index, choose, widget.dark),
+        ),
+      );
+      return BarTabs(
+        key: _foot,
+        child: bar._few
+            ? Center(
+                heightFactor: 1,
+                child: SizedBox(width: bar._compactWidth(context), child: tabs),
+              )
+            : tabs,
+      );
+    }
+    final rtl = Directionality.of(context) == TextDirection.rtl,
+        shown = bar.index < bar.tabs.length ? bar.index : _last,
+        over = _over,
+        beside = _beside,
+        turn = _Turn(_turned, _from, _spanOf(bar));
     final all = LayoutBuilder(
       builder: (context, constraints) {
-        final width =
-                constraints.maxWidth -
-                (bar.search == null || _inBar ? 0 : _Places.bar + _Places.gap),
-            n = bar.tabs.length + (_inBar ? 1 : 0),
+        final n = bar.tabs.length + (_inBar ? 1 : 0),
             place = rtl ? n - 1 - shown : shown;
         // One group: where pieces cross on their way, their glass runs together, as Apple's does.
         return BarTabs(
+          key: _foot,
           child: GlassGroup.melting(
             melt: 4,
             child: CustomMultiChildLayout(
@@ -2160,30 +2362,48 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
                 _open,
                 _into,
                 _lift,
-                accessory: bar.accessory != null,
-                search: bar.search != null,
-                inBar: _inBar,
+                _roomed,
+                turn,
+                accessory: over != null,
+                search: beside != null,
                 rtl: rtl,
               ),
               children: [
-                if (bar.accessory != null)
-                  LayoutId(id: _Piece.accessory, child: _accessory()),
+                if (over != null)
+                  LayoutId(
+                    key: const ValueKey(_Piece.accessory),
+                    id: _Piece.accessory,
+                    child: _accessory(over, there: bar.accessory != null),
+                  ),
                 LayoutId(
+                  key: const ValueKey(_Piece.tabs),
                   id: _Piece.tabs,
                   child: _tabs(
                     context,
                     shown,
                     choose,
-                    width,
-                    4 + (place + .5) * (width - 8) / n,
+                    _Folding(
+                      _fold,
+                      turn,
+                      constraints.maxWidth,
+                      (place + .5) / n,
+                    ),
                   ),
                 ),
-                if (bar.search != null)
+                if (beside != null)
                   LayoutId(
+                    key: const ValueKey(_Piece.search),
                     id: _Piece.search,
-                    child: _inBar
-                        ? _searchCircle(context, choose)
-                        : _search(context, choose),
+                    // On its way out nothing finds it any more.
+                    child: GlassLed(
+                      presence: _besideIs,
+                      child: KeyboardGate(
+                        open: bar.search != null,
+                        child: beside.opensField
+                            ? _search(context, beside, choose)
+                            : _searchCircle(context, beside, choose),
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -2191,29 +2411,35 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
         );
       },
     );
-    return bar.search?.opensField ?? false
+    return beside?.opensField ?? false
         ? _Overhang(lift: _lift, moved: _look, child: all)
         : all;
   }
+
+  // The glass of the tabs, which is the same one whether they are alone or not.
+  Widget _glass(Widget child) => KeyedSubtree(
+    key: _pane,
+    child: Glass(
+      kind: _bar.kind,
+      brightness: _bar.brightness,
+      tint: _bar.tint,
+      touch: const GlassTouch.bar(),
+      child: child,
+    ),
+  );
 
   Widget _tabs(
     BuildContext context,
     int shown,
     ValueChanged<int>? choose,
-    double width,
-    double centre,
+    _Folding folding,
   ) {
     final bar = _bar,
         whole = _whole && _open.isDismissed,
         tab = bar.tabs[shown],
-        icon = tab.icon,
-        folding = _Folding(_fold, width, centre);
-    return Glass(
-      kind: bar.kind,
-      brightness: bar.brightness,
-      tint: bar.tint,
-      touch: const GlassTouch.bar(),
-      child: Stack(
+        icon = tab.icon;
+    return _glass(
+      Stack(
         fit: StackFit.expand,
         clipBehavior: Clip.none,
         children: [
@@ -2231,18 +2457,21 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
                   delegate: folding,
                   child: LensKnown(
                     tell: (lens) => _lens = lens,
-                    child: _inBar
-                        ? bar._body(
-                            context,
-                            bar.index,
-                            choose,
-                            widget.dark,
-                            all: [
-                              ...bar.tabs,
-                              GlassTabBar._searchTab(context, bar.search!),
-                            ],
-                          )
-                        : bar._body(context, shown, choose, widget.dark),
+                    child: KeyedSubtree(
+                      key: _row,
+                      child: _inBar
+                          ? bar._body(
+                              context,
+                              bar.index,
+                              choose,
+                              widget.dark,
+                              all: [
+                                ...bar.tabs,
+                                GlassTabBar._searchTab(context, bar.search!),
+                              ],
+                            )
+                          : bar._body(context, shown, choose, widget.dark),
+                    ),
                   ),
                 ),
               ),
@@ -2302,10 +2531,12 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
         ),
       );
 
-  Widget _search(BuildContext context, ValueChanged<int>? choose) {
-    final bar = _bar,
-        search = bar.search!,
-        close = choose == null ? null : () => choose(_last);
+  Widget _search(
+    BuildContext context,
+    GlassSearchTab search,
+    ValueChanged<int>? choose,
+  ) {
+    final bar = _bar, close = choose == null ? null : () => choose(_last);
     // Opened, the button is the field: the field's own glass takes its place where it lies, with the keyboard, its round button out.
     if (_searching && _open.isCompleted) {
       return Focus(
@@ -2333,7 +2564,7 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(child: _searchButton(context, choose)),
+        Expanded(child: _searchButton(context, search, choose)),
         if (close != null && !_open.isDismissed)
           AnimatedBuilder(
             animation: _o,
@@ -2374,8 +2605,12 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
 
   // Search as the bar's last tab: shrunk, it stands apart as a circle at the bar's end, its lens in the chosen tab's colour while it is
   // chosen. Whole, the circle is the end of the bar, empty, and the bar's own search tab takes the touch.
-  Widget _searchCircle(BuildContext context, ValueChanged<int>? choose) {
-    final bar = _bar, tab = GlassTabBar._searchTab(context, bar.search!);
+  Widget _searchCircle(
+    BuildContext context,
+    GlassSearchTab search,
+    ValueChanged<int>? choose,
+  ) {
+    final bar = _bar, tab = GlassTabBar._searchTab(context, search);
     return _reached(
       _onSearch,
       when: !_whole,
@@ -2408,8 +2643,12 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
     );
   }
 
-  Widget _searchButton(BuildContext context, ValueChanged<int>? choose) {
-    final bar = _bar, search = bar.search!;
+  Widget _searchButton(
+    BuildContext context,
+    GlassSearchTab search,
+    ValueChanged<int>? choose,
+  ) {
+    final bar = _bar;
     return Glass(
       kind: bar.kind,
       brightness: bar.brightness,
@@ -2464,19 +2703,39 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
     );
   }
 
-  Widget _accessory() {
+  // On its way out, no longer [there], nothing finds it any more.
+  Widget _accessory(Widget accessory, {required bool there}) {
     final bar = _bar;
     final place = _inline
         ? GlassAccessoryPlace.inline
         : GlassAccessoryPlace.above;
-    return SourceUnder(
-      of: bar.accessory!.key,
-      child: Glass(
-        kind: bar.kind,
-        brightness: bar.brightness,
-        tint: bar.tint,
-        touch: const GlassTouch.bar(),
-        child: _Place(place: place, inline: _into, child: bar.accessory!),
+    return ListenableBuilder(
+      listenable: _overSeen,
+      builder: (context, child) {
+        final seen = _overSeen.value.clamp(0.0, 1.0);
+        return GlassShared(
+          share: seen == 1 ? null : (glass: seen, words: seen),
+          child: child!,
+        );
+      },
+      child: IgnorePointer(
+        ignoring: !there,
+        child: ExcludeSemantics(
+          excluding: !there,
+          child: KeyboardGate(
+            open: there,
+            child: SourceUnder(
+              of: accessory.key,
+              child: Glass(
+                kind: bar.kind,
+                brightness: bar.brightness,
+                tint: bar.tint,
+                touch: const GlassTouch.bar(),
+                child: _Place(place: place, inline: _into, child: accessory),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -2548,7 +2807,9 @@ class _RenderFoldClip extends RenderClipPath {
 
 class _Within extends CustomClipper<Path> {
   _Within(this._folding, this._lens)
-    : super(reclip: Listenable.merge([_folding.fold, _lens]));
+    : super(
+        reclip: Listenable.merge([_folding.fold, _folding.turn.time, _lens]),
+      );
 
   final _Folding _folding;
   final LensMotion? _lens;
@@ -2796,16 +3057,21 @@ class _Places extends MultiChildLayoutDelegate {
     this.shrunk,
     this.open,
     this.into,
-    this.lift, {
+    this.lift,
+    this.room,
+    this.turn, {
     required this.accessory,
     required this.search,
-    required this.inBar,
     required this.rtl,
-  }) : super(relayout: Listenable.merge([shrunk, open, lift]));
+  }) : super(relayout: Listenable.merge([shrunk, open, lift, room, turn.time]));
 
   final Animation<double> shrunk, open, into;
   final _Lift lift;
-  final bool accessory, search, inBar, rtl;
+
+  // How much of the accessory's room the bar takes over its tabs, and where the tabs lie.
+  final Animation<double> room;
+  final _Turn turn;
+  final bool accessory, search, rtl;
 
   static const bar = 62.0,
       gap = 8.0,
@@ -2816,21 +3082,17 @@ class _Places extends MultiChildLayoutDelegate {
   static const early = Interval(0, .75, curve: Curves.easeInOut),
       after = Interval(.35, 1, curve: Curves.easeInOut);
 
-  static double heightOf({required bool accessory}) =>
-      (accessory ? row + gap : 0) + bar;
+  double get _high => room.value * (row + gap) + bar;
 
   @override
-  Size getSize(BoxConstraints constraints) => Size(
-    constraints.maxWidth,
-    constraints.constrainHeight(heightOf(accessory: accessory) + lift.up),
-  );
+  Size getSize(BoxConstraints constraints) =>
+      Size(constraints.maxWidth, constraints.constrainHeight(_high + lift.up));
 
   @override
   void performLayout(Size size) {
     // It grows upwards by as much as the field lies over it.
     final w = size.width,
-        over = math.max(size.height - heightOf(accessory: accessory), 0.0),
-        top = over + (accessory ? row + gap : 0.0),
+        top = math.max(size.height, _high) - bar,
         t = shrunk.value,
         o = open.value,
         fold = early.transform(math.max(t, o)),
@@ -2842,13 +3104,9 @@ class _Places extends MultiChildLayoutDelegate {
       positionChild(piece, rtl ? Offset(w - r.right, r.top) : r.topLeft);
     }
 
+    final (left, across) = turn.now.on(w);
     final circle = Rect.fromLTWH(inset, top + inset, row, row),
-        tabs = Rect.fromLTWH(
-          0,
-          top,
-          w - (search && !inBar ? bar + gap : 0),
-          bar,
-        );
+        tabs = Rect.fromLTWH(left, top, across, bar);
     lay(_Piece.tabs, Rect.lerp(tabs, circle, fold)!);
     final rowEnd = search ? w - inset - row - apart : w - inset;
     if (search) {
@@ -2876,7 +3134,8 @@ class _Places extends MultiChildLayoutDelegate {
       );
     }
     if (accessory) {
-      final above = Rect.fromLTWH(0, over, w, row),
+      // It keeps its place over the tabs while its room comes or goes.
+      final above = Rect.fromLTWH(0, top - gap - row, w, row),
           inline = Rect.fromLTRB(
             circle.right + apart,
             top + inset,
@@ -2893,18 +3152,25 @@ class _Places extends MultiChildLayoutDelegate {
       old.open != open ||
       old.into != into ||
       old.lift != lift ||
+      old.room != room ||
+      old.turn != turn ||
       old.accessory != accessory ||
       old.search != search ||
-      old.inBar != inBar ||
       old.rtl != rtl;
 }
 
 // The tabs laid out as on the whole bar while their glass folds into the circle, the chosen one going to the circle's middle.
 class _Folding extends SingleChildLayoutDelegate {
-  _Folding(this.fold, this.width, this.centre) : super(relayout: fold);
+  _Folding(this.fold, this.turn, this.room, this.chosen)
+    : super(relayout: Listenable.merge([fold, turn.time]));
 
   final Animation<double> fold;
-  final double width, centre;
+  final _Turn turn;
+
+  // How wide the whole bar is, and how far along the tabs the chosen one's middle lies, 0 to 1.
+  final double room, chosen;
+
+  double get width => turn.now.on(room).$2;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
@@ -2915,13 +3181,16 @@ class _Folding extends SingleChildLayoutDelegate {
 
   // Where the tabs begin on a glass of [size].
   Offset at(Size size) => Offset(
-    (size.width / 2 - centre) * fold.value,
+    (size.width / 2 - 4 - chosen * (width - 8)) * fold.value,
     (size.height - _Places.bar) / 2,
   );
 
   @override
   bool shouldRelayout(_Folding old) =>
-      old.fold != fold || old.width != width || old.centre != centre;
+      old.fold != fold ||
+      old.turn != turn ||
+      old.room != room ||
+      old.chosen != chosen;
 }
 
 // A sign in the accent on a circle's own glass, which for someone who asks for more contrast is held against the page under it ([chosenHold]).

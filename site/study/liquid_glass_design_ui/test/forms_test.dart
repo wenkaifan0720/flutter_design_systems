@@ -109,7 +109,7 @@ void main() {
     // Whether a line runs at the foot of the row that says [name].
     bool ruled(String name) {
       final row = tester.getRect(find.ancestor(
-          of: find.descendant(of: find.byKey(FilterFields.columns), matching: find.text(name)),
+          of: find.descendant(of: find.byType(FilterFields), matching: find.text(name)),
           matching: find.byType(GlassListRow),
         ));
       Uint8List at(double y) {
@@ -129,7 +129,8 @@ void main() {
       for (final name in ['Maya Reed', 'Sam Okafor', 'Noor Haddad', 'Inez Park', 'Leo Silva', 'Quill', 'Tally', 'Pin']) name,
     ];
     expect({for (final name in [...projects, ...labels, ...people]) name: ruled(name)}, {
-      for (final name in [...projects, ...labels, ...people]) name: name != labels.last && name != people.last,
+      // Projects and labels stand beside each other, and the people under both in pairs.
+      for (final name in [...projects, ...labels, ...people]) name: ![projects.last, labels.last, ...people.skip(people.length - 2)].contains(name),
     });
   });
 

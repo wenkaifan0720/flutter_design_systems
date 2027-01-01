@@ -414,9 +414,10 @@ class _GlassChoiceState extends State<GlassChoice>
       ? _LensRow(badges: under ? null : _badges, child: child)
       : child;
 
+  // Also where the row goes on under something else that asks, as a tab bar does that gets an accessory.
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     context.getInheritedWidgetOfExactType<LensKnown>()?.tell(_motion);
   }
 
@@ -849,7 +850,7 @@ class LensKnown extends InheritedWidget {
   /// Calls [tell] for the choice below it.
   const LensKnown({super.key, required this.tell, required super.child});
 
-  /// Told once, as the choice is there first.
+  /// Told as the choice is there first, and when it comes from elsewhere.
   final ValueSetter<LensMotion> tell;
 
   @override

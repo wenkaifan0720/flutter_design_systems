@@ -76,6 +76,8 @@ The accent colour is for what is chosen, the line of a slider and the focus ring
 GlassApp(accent: GlassAccent.from(const Color(0xFF6155F5)), home: const Home())
 ```
 
+For your own components `GlassScope.accentOf(context)` is its colour, and `GlassScope.accentWordsOf(context)` the one for words: with a Mac's sizes the blue is a Mac's, and words on dark glass take a lighter one.
+
 Choose one that stands out against white and, in dark mode, against black. `tint` colours one component, the most important one on a page. Its text is white, so on a bright colour give it a dark `color`:
 
 ```dart

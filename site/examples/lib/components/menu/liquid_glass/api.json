@@ -39,6 +39,7 @@
       "parameters": [
         "data",
         "child",
+        "enabled",
         "feedback",
         "childWhenDragging",
         "axis",

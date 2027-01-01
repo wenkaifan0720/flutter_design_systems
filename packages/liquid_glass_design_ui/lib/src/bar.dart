@@ -1782,8 +1782,8 @@ class _RenderSpot extends RenderProxyBox {
   }
 }
 
-// Paints its child in the overlay, above what lies over the page (an inspector's glass), where its own place is; that place takes the
-// child's size once the child has been laid out.
+// Lays its child out where it stands, and has it drawn and found in the overlay, above what lies over the page (an inspector's glass): so the
+// bar places it by the size it has in the same picture.
 class _Lift extends StatefulWidget {
   const _Lift({required this.child});
 
@@ -1796,7 +1796,7 @@ class _Lift extends StatefulWidget {
 class _LiftState extends State<_Lift> {
   final _link = LayerLink();
   final _shown = OverlayPortalController();
-  Size _size = Size.zero;
+  final _place = GlobalKey();
 
   @override
   void initState() {
@@ -1804,122 +1804,96 @@ class _LiftState extends State<_Lift> {
     _shown.show();
   }
 
-  // The child lies on its place's top left corner, which does not hang on the place's size (a follower anchored to the place's end would
-  // keep the size it had when it was last painted). Until its place has its size it is not shown.
   @override
-  Widget build(BuildContext context) => OverlayPortal.overlayChildLayoutBuilder(
+  Widget build(BuildContext context) => OverlayPortal(
     controller: _shown,
-    overlayChildBuilder: (context, place) => Align(
-      alignment: Alignment.topLeft,
-      child: _Follows(
-        link: _link,
-        to: place.childPaintTransform,
-        child: Visibility.maintain(
-          visible: _size != Size.zero,
-          child: _Measured(
-            onSize: (size) =>
-                mounted && size != _size ? setState(() => _size = size) : null,
-            child: widget.child,
-          ),
-        ),
-      ),
-    ),
+    overlayChildBuilder: (context) => _LiftedOver(link: _link, place: _place),
     child: CompositedTransformTarget(
       link: _link,
-      child: SizedBox.fromSize(size: _size),
+      child: _Lifted(
+        key: _place,
+        child: RepaintBoundary(child: widget.child),
+      ),
     ),
   );
 }
 
-// Paints its child where [link] is, and not at all while that isn't painted, as a [CompositedTransformFollower] does. That one knows only
-// once it has been painted where its child lies, and a menu or a popover that opens out of the child must know it in the layout: here it is
-// said, by [to].
-class _Follows extends SingleChildRenderObjectWidget {
-  const _Follows({required this.link, required this.to, super.child});
+// The place of what [_LiftedOver] draws. Nothing is seen or touched here.
+class _Lifted extends SingleChildRenderObjectWidget {
+  const _Lifted({super.key, super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderLifted();
+}
+
+class _RenderLifted extends RenderProxyBox {
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) => false;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {}
+}
+
+// Draws what is laid out at [place] there, with the layer that [link] is on the page, and not at all while that isn't painted.
+class _LiftedOver extends LeafRenderObjectWidget {
+  const _LiftedOver({required this.link, required this.place});
 
   final LayerLink link;
-  final Matrix4 to;
+  final GlobalKey place;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderFollows(link, to);
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderFollows renderObject) =>
-      renderObject.to = to;
+      _RenderLiftedOver(link, place);
 }
 
-class _RenderFollows extends RenderProxyBox {
-  _RenderFollows(this.link, this._to);
+class _RenderLiftedOver extends RenderBox {
+  _RenderLiftedOver(this._link, this._place);
 
-  final LayerLink link;
+  final LayerLink _link;
+  final GlobalKey _place;
 
-  Matrix4 _to;
-  set to(Matrix4 value) {
-    if (value == _to) return;
-    _to = value;
-    // The layer goes with the place by itself.
-    markNeedsSemanticsUpdate();
-  }
+  RenderBox? get _lifted => switch (_place.currentContext?.findRenderObject()) {
+    final _RenderLifted place when place.attached && place.hasSize =>
+      place.child,
+    _ => null,
+  };
+
+  @override
+  bool get sizedByParent => true;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
 
   @override
   bool get alwaysNeedsCompositing => true;
 
-  @override
-  void applyPaintTransform(RenderBox child, Matrix4 transform) =>
-      transform.multiply(_to);
-
   // It lies elsewhere than its own box.
   @override
-  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
-      link.leader != null &&
-      result.addWithPaintTransform(
-        transform: _to,
-        position: position,
-        hitTest: (result, at) => super.hitTest(result, position: at),
-      );
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final lifted = _link.leader == null ? null : _lifted;
+    return lifted != null &&
+        result.addWithPaintTransform(
+          transform: lifted.getTransformTo(this),
+          position: position,
+          hitTest: (result, at) => lifted.hitTest(result, position: at),
+        );
+  }
 
   @override
-  void paint(PaintingContext context, Offset offset) => context.pushLayer(
-    layer ??= FollowerLayer(link: link, showWhenUnlinked: false),
-    super.paint,
-    Offset.zero,
-    // Where it ends up isn't known here.
-    childPaintBounds: Rect.largest,
-  );
+  void paint(PaintingContext context, Offset offset) {
+    final lifted = _lifted;
+    if (lifted == null) return layer = null;
+    context.pushLayer(
+      layer ??= FollowerLayer(link: _link, showWhenUnlinked: false),
+      (context, offset) => context.paintChild(lifted, offset),
+      Offset.zero,
+      // Where it ends up isn't known here.
+      childPaintBounds: Rect.largest,
+    );
+  }
 
   @override
   FollowerLayer? get layer => super.layer as FollowerLayer?;
-}
-
-class _Measured extends SingleChildRenderObjectWidget {
-  const _Measured({required this.onSize, super.child});
-
-  final ValueChanged<Size> onSize;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderMeasured(onSize);
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderMeasured renderObject) =>
-      renderObject.onSize = onSize;
-}
-
-class _RenderMeasured extends RenderProxyBox {
-  _RenderMeasured(this.onSize);
-
-  ValueChanged<Size> onSize;
-  Size? _told;
-
-  @override
-  void performLayout() {
-    super.performLayout();
-    if (size == _told) return;
-    _told = size;
-    final now = size;
-    SchedulerBinding.instance.addPostFrameCallback((_) => onSize(now));
-  }
 }
 
 /// The sidebar's symbol, drawn in the icon's colour: a window with a narrow pane at its start, the pane's three lines of words in it.
@@ -2455,13 +2429,15 @@ class GlassNavigationBar extends StatefulWidget {
   /// How what scrolls under the bar is veiled. Without one it is as an iPhone shows it by itself: [GlassScrollEdgeStyle.hard], an even veil
   /// down to the bar's foot, and [GlassScrollEdgeStyle.soft] with a [search] that stays under the title ([searchStays]) or is open. Take
   /// [GlassScrollEdgeStyle.soft] over a page of one colour or one picture that should run on unbroken up to the top: its veil is the page's own
-  /// colour, and it thins out past the bar's foot. This is hard where none was given.
+  /// colour, and it thins out past the bar's foot. With a Mac's sizes it is as a Mac shows it: an even veil by itself, the same
+  /// with [GlassScrollEdgeStyle.soft], and one that covers far more with [GlassScrollEdgeStyle.hard]: take that where words under the bar are
+  /// in the way. This is hard where none was given.
   GlassScrollEdgeStyle get scrollEdgeStyle =>
       _edgeStyle ?? GlassScrollEdgeStyle.hard;
   final GlassScrollEdgeStyle? _edgeStyle;
 
   /// The colour what scrolls under the bar fades to. When null, a hard edge's is white on a light page and near black on a dark one, as iOS's is
-  /// over a grouped list's grey too, and a soft edge's is the colour that fills the page of the [GlassBarRoom], such as a [GlassList]'s grey,
+  /// over a grouped list's grey too, and a soft edge's, and that of one you made hard with a Mac's sizes, is the colour that fills the page of the [GlassBarRoom], such as a [GlassList]'s grey,
   /// where the bar can tell it, and white or black where it can't. Give a page's own colour only where the page is painted in it.
   final Color? scrollEdgeColor;
 
@@ -3431,12 +3407,13 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                       // Under a field that stays the edge is soft, and keeps its place as it fades out while a search opens.
                       final stays = room?.under?.field.stays ?? false,
                           veiled = stays ? room!.under!.field.whole : more,
-                          edge =
+                              // With a Mac's sizes the one a bar has by itself is its soft one.
+                              edge =
                               bar._edgeStyle ??
-                              (stays
+                              (stays || desk
                                   ? GlassScrollEdgeStyle.soft
                                   : GlassScrollEdgeStyle.hard),
-                          soft = edge == GlassScrollEdgeStyle.soft;
+                          soft = !desk && edge == GlassScrollEdgeStyle.soft;
                       // The soft edge comes in over the first 6 points that go under the bar; where no list is known it is always there. Under a bar
                       // that hides on scroll only what has gone under it counts: the page follows the large title as it folds and the bar as it goes,
                       // as iOS's does, so neither has an edge on the way, and once the bar has gone there is none.
@@ -3510,6 +3487,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                 height: band,
                                 child: GlassScrollEdge.field(
                                   field: stays,
+                                  mac: desk,
                                   ground: room?.ground,
                                   dark: dark,
                                   shown: bar.scrollEdge ? under : 0,
