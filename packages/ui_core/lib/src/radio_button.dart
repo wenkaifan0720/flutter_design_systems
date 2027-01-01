@@ -5,9 +5,11 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
+import 'internal/focus_after_press.dart';
 
 /// Draws a [RawRadioButton] in its [states]. They are those of [radio], but
 /// [WidgetState.focused] is there only while the focus should show.
@@ -61,6 +63,7 @@ class RawRadioButton<T> extends StatefulWidget {
     this.mouseCursor = WidgetStateMouseCursor.clickable,
     this.focusNode,
     this.autofocus = false,
+    this.focusOnClick = false,
   }) : assert(
          !enabled || groupRegistry != null,
          'A radio button without a group is disabled.',
@@ -90,6 +93,9 @@ class RawRadioButton<T> extends StatefulWidget {
 
   /// {@macro flutter.widgets.Focus.autofocus}
   final bool autofocus;
+
+  /// {@macro design.focusOnClick}
+  final bool focusOnClick;
 
   @override
   State<RawRadioButton<T>> createState() => _RawRadioButtonState<T>();
@@ -144,6 +150,14 @@ class RawRadioButton<T> extends StatefulWidget {
           ifTrue: 'autofocus',
           defaultValue: false,
         ),
+      )
+      ..add(
+        FlagProperty(
+          'focusOnClick',
+          value: focusOnClick,
+          ifTrue: 'focus on click',
+          defaultValue: false,
+        ),
       );
   }
 }
@@ -160,7 +174,21 @@ class _RawRadioButtonState<T> extends State<RawRadioButton<T>> {
     super.initState();
     _focus = RawFocusShown((_) {
       if (mounted) setState(() {});
-    });
+    }, afterClick: widget.focusOnClick);
+  }
+
+  @override
+  void didUpdateWidget(RawRadioButton<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _focus.afterClick = widget.focusOnClick;
+  }
+
+  void _down(PointerDownEvent event) {
+    if (event.kind != PointerDeviceKind.mouse ||
+        event.buttons != kPrimaryMouseButton) {
+      return;
+    }
+    if (widget.focusNode ?? _own case final node?) focusAfterPress(node);
   }
 
   @override
@@ -171,13 +199,8 @@ class _RawRadioButtonState<T> extends State<RawRadioButton<T>> {
   }
 
   @override
-  Widget build(BuildContext context) => Focus(
-    // RawRadio has no onFocusChange, so this hears of it.
-    canRequestFocus: false,
-    skipTraversal: true,
-    includeSemantics: false,
-    onFocusChange: _focus.onFocusChange,
-    child: RawRadio<T>(
+  Widget build(BuildContext context) {
+    final radio = RawRadio<T>(
       value: widget.value,
       mouseCursor: widget.mouseCursor,
       toggleable: widget.toggleable,
@@ -189,6 +212,16 @@ class _RawRadioButtonState<T> extends State<RawRadioButton<T>> {
         ...radio.states.difference(const {WidgetState.focused}),
         if (_focus.value) WidgetState.focused,
       }),
-    ),
-  );
+    );
+    return Focus(
+      // RawRadio has no onFocusChange, so this hears of it.
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onFocusChange: _focus.onFocusChange,
+      child: widget.focusOnClick
+          ? Listener(onPointerDown: widget.enabled ? _down : null, child: radio)
+          : radio,
+    );
+  }
 }

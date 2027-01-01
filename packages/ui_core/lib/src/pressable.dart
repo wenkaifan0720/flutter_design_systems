@@ -26,6 +26,7 @@ import 'focus_shown.dart';
 import 'internal/anchor_open.dart';
 import 'internal/chat_semantics.dart';
 import 'internal/face_scope.dart';
+import 'internal/focus_after_press.dart';
 import 'internal/field_menu_keys.dart';
 import 'internal/focus_semantics.dart';
 import 'internal/line_target.dart';
@@ -93,7 +94,8 @@ enum RawButtonRole {
 /// and [onPressed] null it is busy: it keeps its focus, and a press does
 /// nothing.
 ///
-/// [WidgetState.focused] is set only after a key, not after a tap. The tap
+/// [WidgetState.focused] is set only after a key, not after a tap, unless
+/// [focusOnClick] is true. The tap
 /// target is only as large as what is drawn, or [minimumSize]; a
 /// `RawTapTargetPadding` makes it larger:
 ///
@@ -137,6 +139,7 @@ class RawButton extends StatefulWidget {
     this.statesController,
     this.focusNode,
     this.autofocus = false,
+    this.focusOnClick = false,
     this.mouseCursor,
     this.minimumSize = Size.zero,
     this.shortcuts,
@@ -239,6 +242,12 @@ class RawButton extends StatefulWidget {
   /// a page only.
   /// {@endtemplate}
   final bool autofocus;
+
+  /// {@template design.focusOnClick}
+  /// Whether a press of the mouse gives it the focus, which then shows, as on
+  /// Windows. With a finger nothing changes.
+  /// {@endtemplate}
+  final bool focusOnClick;
 
   /// The mouse cursor. Null: the click cursor where it can be pressed,
   /// otherwise the one below it. A [WidgetStateMouseCursor] can differ by
@@ -396,6 +405,14 @@ class RawButton extends StatefulWidget {
           'autofocus',
           value: autofocus,
           ifTrue: 'autofocus',
+          defaultValue: false,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'focusOnClick',
+          value: focusOnClick,
+          ifTrue: 'focus on click',
           defaultValue: false,
         ),
       )
@@ -668,7 +685,10 @@ class RawButtonState extends State<RawButton> {
   void initState() {
     super.initState();
     _tab = context.getInheritedWidgetOfExactType<NavigationTab>()?.details;
-    _focus = RawFocusShown((shown) => _set(WidgetState.focused, shown));
+    _focus = RawFocusShown(
+      (shown) => _set(WidgetState.focused, shown),
+      afterClick: widget.focusOnClick,
+    );
     _hearFocus();
     _controller.addListener(_changed);
     _sync();
@@ -715,6 +735,10 @@ class RawButtonState extends State<RawButton> {
   @override
   void didUpdateWidget(RawButton oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusOnClick != widget.focusOnClick) {
+      _focus.afterClick = widget.focusOnClick;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _focusMoved());
+    }
     if (oldWidget.focusNode != widget.focusNode) {
       (oldWidget.focusNode ?? _tab?.focusNode ?? _ownFocus)?.removeListener(
         _focusMoved,
@@ -799,6 +823,9 @@ class RawButtonState extends State<RawButton> {
     if (event.kind == PointerDeviceKind.mouse &&
         event.buttons != kPrimaryMouseButton) {
       return;
+    }
+    if (widget.focusOnClick && event.kind == PointerDeviceKind.mouse) {
+      focusAfterPress(_focusNode);
     }
     _pointer = event.pointer;
     _downAt = event.position;

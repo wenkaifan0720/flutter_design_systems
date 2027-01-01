@@ -277,7 +277,8 @@ return RawTapTargetPadding(
 - `RawTapTargetPadding` outermost: the area a tap reaches is the box a screen
   reader outlines, at least 40 by 40 for touch and 24 by 24 for a pointer.
 - `RawButton` gives the states: `pressed`, `hovered`, `focused` (only while
-  focus should show, as a browser's focus-visible), `disabled`, `selected`,
+  focus should show, as a browser's focus-visible; `focusOnClick: true` gives
+  and shows it after a click too), `disabled`, `selected`,
   `error`.
 - `RawStyleOf` reads the part's own `style:`, then the theme's slot, then
   the design's default, state by state; a design's own slot reads the same

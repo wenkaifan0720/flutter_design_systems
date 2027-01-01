@@ -60,10 +60,15 @@ import 'internal/focus_visible.dart';
 /// {@category Accessibility}
 class RawFocusShown {
   /// Calls [onChanged] until [dispose].
-  RawFocusShown(this.onChanged) : _hearing = RawFocusVisible.hold();
+  RawFocusShown(this.onChanged, {this.afterClick = false})
+    : _hearing = RawFocusVisible.hold();
 
   /// Called with whether the focus should show.
   final ValueChanged<bool> onChanged;
+
+  /// Whether the focus shows after a click of a mouse too, as on the desktops
+  /// where it always does. After a tap it doesn't.
+  bool afterClick;
 
   RawFocusHearing? _hearing;
 
@@ -83,12 +88,19 @@ class RawFocusShown {
           ? RawFocusVisible.addListener(_update)
           : RawFocusVisible.removeListener(_update);
     }
-    _value = on && RawFocusVisible.shown;
+    _value = on && _shows;
     onChanged(_value);
   }
 
+  // Flutter's highlight is traditional after a key and a mouse, but not after a
+  // finger.
+  bool get _shows =>
+      RawFocusVisible.shown ||
+      afterClick &&
+          FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+
   void _update() {
-    final value = _focused && RawFocusVisible.shown;
+    final value = _focused && _shows;
     if (value == _value) return;
     _value = value;
     onChanged(value);

@@ -7,6 +7,8 @@
   middle, and a press beside it closes it.
 - `RawToaster.gap` is the space between two toasts. It opens and closes with the toast that comes or goes.
 - `closeMotion` of a `RawTour` says how it ends, as on the other overlays.
+- `focusOnClick` of a `RawButton` and a `RawRadioButton` gives the control the focus when the mouse presses it, and shows it, as on
+  Windows. `RawFocusShown.afterClick` does the second part for a control of your own. With a finger nothing changes.
 
 ### Fixed
 
