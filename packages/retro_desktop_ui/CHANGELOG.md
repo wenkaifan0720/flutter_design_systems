@@ -4,6 +4,8 @@
 
 - On a Mac, VoiceOver reads the value of `RetroDesktopChart`, `RetroDesktopSparkline`, `RetroDesktopStepProgress` and
   `RetroDesktopAmount` after the name, such as "Payment, done". It read the name alone.
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
 
 ## 5.15.0
 

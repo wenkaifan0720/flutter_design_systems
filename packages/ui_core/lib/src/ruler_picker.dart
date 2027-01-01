@@ -966,8 +966,9 @@ class _RawDialPickerState extends State<RawDialPicker> {
     );
   }
 
-  void _point(Offset local) {
-    final box = context.findRenderObject()! as RenderBox;
+  // [dial] is round what is drawn, which can be smaller than the widget.
+  void _point(BuildContext dial, Offset local) {
+    final box = dial.findRenderObject()! as RenderBox;
     final v = _valueAt(local, box.size);
     if (v == _sent) return;
     _sent = v;
@@ -976,14 +977,14 @@ class _RawDialPickerState extends State<RawDialPicker> {
   }
 
   // A press, or a drag that starts without one or goes on from it.
-  void _hold(Offset local) {
+  void _hold(BuildContext dial, Offset local) {
     _tapGone = false;
     if (!_dragging) {
       _along = null;
       widget.onChangeStart?.call(widget.value.clamp(widget.min, widget.max));
       setState(() => _dragging = true);
     }
-    _point(local);
+    _point(dial, local);
   }
 
   void _letGo() {
@@ -1014,14 +1015,14 @@ class _RawDialPickerState extends State<RawDialPicker> {
 
   // A press points where it is, as on a slider. A drag round the ring is the
   // dial's; any other is the page's, where it scrolls.
-  Map<Type, GestureRecognizerFactory> _gestures(BuildContext context) {
-    final settings = MediaQuery.maybeGestureSettingsOf(context);
+  Map<Type, GestureRecognizerFactory> _gestures(BuildContext dial) {
+    final settings = MediaQuery.maybeGestureSettingsOf(dial);
     return {
       TapGestureRecognizer:
           GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
             () => TapGestureRecognizer(debugOwner: this),
             (tap) => tap
-              ..onTapDown = ((details) => _hold(details.localPosition))
+              ..onTapDown = ((details) => _hold(dial, details.localPosition))
               ..onTapUp = ((_) => _letGo())
               ..onTapCancel = _tapCancelled
               ..gestureSettings = settings,
@@ -1030,10 +1031,10 @@ class _RawDialPickerState extends State<RawDialPicker> {
           GestureRecognizerFactoryWithHandlers<RingPanRecognizer>(
             () => RingPanRecognizer(debugOwner: this),
             (drag) => drag
-              ..onDown = ((_) => drag.size =
-                  (this.context.findRenderObject()! as RenderBox).size)
-              ..onStart = ((details) => _hold(details.localPosition))
-              ..onUpdate = ((details) => _point(details.localPosition))
+              ..onDown = ((_) =>
+                  drag.size = (dial.findRenderObject()! as RenderBox).size)
+              ..onStart = ((details) => _hold(dial, details.localPosition))
+              ..onUpdate = ((details) => _point(dial, details.localPosition))
               ..onEnd = ((_) => _letGo())
               ..onCancel = _letGo
               ..gestureSettings = settings,
@@ -1088,22 +1089,24 @@ class _RawDialPickerState extends State<RawDialPicker> {
           child: RawDragEscape<double>(
             value: widget.value,
             onEscape: _enabled ? _undo : null,
-            child: RawGestureDetector(
-              behavior: HitTestBehavior.opaque,
-              excludeFromSemantics: true,
-              gestures: _enabled ? _gestures(context) : const {},
-              child: ExcludeSemantics(
-                child: widget.builder(
-                  context,
-                  RawDialDetails(
-                    value: value,
-                    min: widget.min,
-                    max: widget.max,
-                    startAngle: start,
-                    sweepAngle: sweep,
-                    ticks: ticks,
-                    label: write(value),
-                    states: states,
+            child: Builder(
+              builder: (dial) => RawGestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                gestures: _enabled ? _gestures(dial) : const {},
+                child: ExcludeSemantics(
+                  child: widget.builder(
+                    context,
+                    RawDialDetails(
+                      value: value,
+                      min: widget.min,
+                      max: widget.max,
+                      startAngle: start,
+                      sweepAngle: sweep,
+                      ticks: ticks,
+                      label: write(value),
+                      states: states,
+                    ),
                   ),
                 ),
               ),

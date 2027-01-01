@@ -4,6 +4,8 @@
 
 - On a Mac, VoiceOver reads the value of `FrostedSparkline`, `FrostedRadio` and `FrostedPageDots` after the name, such as
   "Revenue, 3 to 8". It read the name alone. A check box that is mixed says so.
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
 
 ## 5.16.0
 

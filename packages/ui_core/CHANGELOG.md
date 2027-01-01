@@ -25,23 +25,31 @@
   and a screen reader; `RawFilterRows.chips` is the same in one line. You only draw them.
 - **`RawValueSemantics` tells a screen reader what a chart, a ring or another widget of your own is called and what it shows**, such as
   "Storage, 70%". Use it where you would use a `Semantics` with a `value`: on a Mac, Flutter leaves out the value of what is no control.
+- `RawTypeToFind.inMenu` and `RawTypedLetters.inMenu` say that the rows of your own design are a menu's, for the letters on a Mac. `RawPopover` and
+  `RawSelect` do it by themselves.
 
 ### Changed
 
 - What a pinned cell of a `RawDataGrid` draws beside itself, such as a shadow, lies over the columns that scroll away under it.
 - The button and the list of a `RawContentsMenu` begin where the text of the page begins, also when a scaffold leaves the space beside the page.
+- **Lists and menus take the keyboard on a Mac as those of macOS do.** In a menu and a `RawSelect` a typed letter goes to the first item that starts with it, each time. In a
+  list the same letter goes on to the next row after a pause, as before, and not while it is typed quickly. In a `RawTree` the right arrow does
+  nothing on an open node; it went to its first row.
+- An item dragged to the end of a list on a Mac scrolls it as a Mac does: from 22 points before the end on, slowly at first and then faster.
 
 ### Fixed
 
 - While a mouse drags something, the widgets under it no longer light up, open tooltips or change the cursor. A wheel still scrolls them.
 - A `RawListRow` in another keeps its control in its own room, so that a row has one at each end.
-- A `RawDataGridController` that is to group or sort by a column it doesn't have says which one. It said "No element".
 - `selectedRows` of a table with very many rows comes at once. With 100,000 selected and some filtered out it took seconds.
 - On a Mac, VoiceOver reads the value of a progress bar, a meter, a rating, a statistic, a chart and the columns of a wheel picker, after
   the name. It read the name alone. The same goes for the place of a card on a board, and for a text field that is read only or disabled.
 - VoiceOver on a Mac says of a check box that it is mixed (`RawWidgetsLocalizations.mixedLabel`, in 30 languages). It said "unchecked" alone.
 - On macOS, Windows and Linux a read-only text field that opens something, such as a select, is a button for a screen reader. It was a text
   that can't be pressed.
+- A `RawDataGridController` that is to group or sort by a column it doesn't have says which one. It said "No element".
+- A `RawDialPicker` in more room than its drawing takes, such as a wide column, goes to the value under the pointer. It took the middle of
+  the room for that of the dial.
 
 ## 3.28.0
 

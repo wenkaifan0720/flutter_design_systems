@@ -19,6 +19,8 @@ import 'src/internal/opened.dart';
 
 /// Tests that a typed letter goes to the item that starts with it, in a menu opened with the keyboard.
 ///
+/// The same letter again goes on to the next such item, and on a Mac it stays on the first, as in the menus of macOS.
+///
 /// [app] puts a home page in the design system's app. [menu] builds the button with its menu, or a menu that is always
 /// there, with the items and the callback for a choice.
 void testTypedLetters({
@@ -26,11 +28,12 @@ void testTypedLetters({
   required Widget Function(List<String> items, ValueChanged<String> onChosen)
   menu,
 }) {
-  for (final (typed, choice) in const [
-    ('s', 'Size'),
-    ('dd', 'Day'),
-    ('day', 'Day'),
-    ('xs', 'Size'),
+  for (final (typed, choice, platform) in const [
+    ('s', 'Size', TargetPlatform.macOS),
+    ('dd', 'Date', TargetPlatform.macOS),
+    ('dd', 'Day', TargetPlatform.windows),
+    ('day', 'Day', TargetPlatform.macOS),
+    ('xs', 'Size', TargetPlatform.macOS),
   ]) {
     testWidgets('a menu opened with Return: typing "$typed" goes to $choice', (
       tester,
@@ -70,7 +73,7 @@ void testTypedLetters({
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await restOf(tester);
       expect(chosen, choice);
-    }, variant: const TargetPlatformVariant({TargetPlatform.macOS}));
+    }, variant: TargetPlatformVariant.only(platform));
   }
 }
 

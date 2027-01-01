@@ -21,7 +21,7 @@ class ScrollsAtEdges implements Drag {
     required VoidCallback onScrolled,
   }) : _edges = EdgeScroll(
          list,
-         pull: EdgePull.carries,
+         pull: EdgePull.carrying,
          held: held,
          onScrolled: onScrolled,
        );
