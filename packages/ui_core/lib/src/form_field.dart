@@ -356,8 +356,7 @@ class RawErrorBelow extends StatelessWidget {
   /// The error text. An empty one marks the control as wrong without a text.
   final String? errorText;
 
-  /// A widget in place of the text. Give its words in [errorText] too, for a
-  /// screen reader.
+  /// A widget in place of the text. Give [errorText] too, for a screen reader.
   final Widget? error;
 
   /// Builds the line under the control, with the space above it.

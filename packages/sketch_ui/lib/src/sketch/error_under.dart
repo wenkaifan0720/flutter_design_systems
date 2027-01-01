@@ -4,7 +4,7 @@ import 'package:ui_core/ui_core.dart';
 import 'icons.dart';
 import 'theme.dart';
 
-/// The text of an [error] under a control, with its glyph.
+/// The text of an [error] under a control, with its icon.
 Widget sketchErrorLine(BuildContext context, Widget error) {
   final theme = SketchTheme.of(context);
   final small = theme.textTheme.bodySmall;

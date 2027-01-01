@@ -470,11 +470,7 @@ void main() {
             [TargetPlatform.windows, TargetPlatform.macOS],
           ),
           // The keyboard stands on the name itself.
-          (
-            'words',
-            const Text('Ink, 12 bottles'),
-            desktops.values.toList(),
-          ),
+          ('words', const Text('Ink, 12 bottles'), desktops.values.toList()),
           (
             'a field',
             SizedBox(

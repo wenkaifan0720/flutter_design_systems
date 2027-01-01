@@ -3,7 +3,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// The text of an [error] under a control, with its glyph.
+/// The text of an [error] under a control, with its icon.
 Widget keycapErrorLine(BuildContext context, Widget error) {
   final theme = KeycapTheme.of(context);
   final secondary = theme.textTheme.secondary;

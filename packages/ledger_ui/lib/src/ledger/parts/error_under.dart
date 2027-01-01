@@ -4,7 +4,7 @@ import 'package:ui_core/ui_core.dart';
 import '../theme.dart';
 
 /// [child], a control that says [errorText] as its hint, with the text under it
-/// in the danger ink. A screen reader is told the error as it comes, and the
+/// in the danger colour. A screen reader is told the error as it comes, and the
 /// control keeps its focus.
 class LedgerErrorUnder extends StatefulWidget {
   /// [child] with [errorText] under it.

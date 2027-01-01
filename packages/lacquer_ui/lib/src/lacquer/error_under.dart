@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// The text of an [error] under a control, with its glyph.
+/// The text of an [error] under a control, with its icon.
 Widget lacquerErrorLine(
   BuildContext context,
   Widget error, {

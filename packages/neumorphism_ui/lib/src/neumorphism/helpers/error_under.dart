@@ -1,4 +1,4 @@
-// The error under a part that has no label of its own.
+// The error under a control that has no label of its own.
 import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -6,7 +6,7 @@ import 'package:ui_core/ui_core.dart';
 import 'eased_lines.dart';
 import 'error_line.dart';
 
-/// [child] with [errorText] under it, which the part says as its hint.
+/// [child] with [errorText] under it, which the control says as its hint.
 Widget neumorphicErrorUnder({
   required String? errorText,
   required bool enabled,
