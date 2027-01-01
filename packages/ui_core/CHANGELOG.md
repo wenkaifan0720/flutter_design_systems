@@ -4,7 +4,9 @@
 
 - `RawCalendarDatePicker.periodColumns` is how many months or years stand in a row, such as four.
 - `RawPeriodWords.dateLabel` is the text of a field for a day or for a whole week, month, quarter or year, and `rangeLabel`
-  that of a range of them, such as "October – November 2026". It was in Minimal before.
+  that of a range of them, such as "October – November 2026".
+- Charts with the same `RawChartRangeController` share the selected point: where people point in one, the others show the same place. `activeX`
+  holds its x value, and your app can set it, such as from the row of a table.
 
 ### Fixed
 
