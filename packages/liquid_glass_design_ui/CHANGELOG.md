@@ -2,6 +2,9 @@
 
 - **`GlassDevice.mobile` and `.desktop` choose whose design the parts have**, a phone's or a Mac's: `device:` of `GlassApp` and `GlassHost` for
   an app, `GlassDeviceScope` for a part of it, and `GlassDevice.of(context)` tells your own widgets. An app that sets none looks as before.
+- **New: `GlassCustomizableGroup`, a toolbar that each person arranges**, as in a Mac's apps. Command and a drag move a tool along the bar or out of
+  it, a right click takes it out or opens the palette of all tools, and the palette has them as a list too, for the keys and a screen reader. On an
+  iPad the ··· menu opens it. Your app saves the order from `onOrderChanged` and gives it back as `order`.
 - `GlassSizes` is deprecated and does what it did until 2.0.0. `dart fix --apply` writes `GlassDeviceScope` for it; for `GlassSizes.isDesktopOf(context)`
   write `GlassDevice.of(context) == GlassDevice.desktop`.
 - **`RawPlatformScope` comes with the package**, for a preview of an iPhone on a computer: round it with the phone's platform and a `MediaQuery` of

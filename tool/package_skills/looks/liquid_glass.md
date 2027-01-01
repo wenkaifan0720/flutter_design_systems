@@ -302,6 +302,7 @@ class _WalksPageState extends State<WalksPage> {
 | Two or more sections of one page | `GlassSegmentedControl` with `tabs: true` | a second `GlassTabBar` |
 | The app's 2 to 5 main places | `GlassTabBar` at a phone's foot, `GlassSidebar` in a wide window | `GlassSegmentedControl` |
 | Buttons of a bar | `GlassButtonGroup`: those that belong together share one glass | single buttons in a row |
+| Tools of a desktop app's bar that each person wants in another order | `GlassCustomizableGroup` with a `GlassCustomizableItem` for each tool. Save the list `onOrderChanged:` gives, and pass it back as `order:` at the next start. Put Customize Toolbar… in the app's own View menu too, with `GlassCustomizableGroup.customize(context)`; tools everybody needs stay in a `GlassButtonGroup` beside it | a settings page with a switch for each tool |
 | More than five main places on a phone | `GlassTabBar` with `more: GlassMoreTab(…)`: it shows four tabs and More, which opens a page of yours that lists the tabs from `GlassTabBar.shownOf` on | six tabs or more in the bar |
 | A sign or words to press inside the page | `GlassButton.plain`, without glass | a `GlassButton` in a row |
 | The one thing that matters most on a page | `tint:` on one `GlassButton` | `tint:` on several |
