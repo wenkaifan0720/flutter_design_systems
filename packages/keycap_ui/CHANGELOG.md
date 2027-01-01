@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- A `KeycapTabBar` in a window under 600 wide reaches from edge to edge also where a word is too long for an equal share
+  of it. It stopped short of the edge.
 - The list of a `KeycapMentions` opens and closes with a movement, as that of a `KeycapSelect` does. It was there and
   gone at once.
 - Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
