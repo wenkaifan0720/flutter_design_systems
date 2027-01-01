@@ -2,8 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawClipRRect, RawBoxDecoration;
+import 'package:ui_core/ui_core.dart'
+    show RawBoxDecoration, RawClipRRect, RawSortDirection, rawReduceMotionOf;
 
+import '../icons/icons.dart';
+import '../surface/surface.dart';
 import '../theme/metrics.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -254,8 +257,9 @@ class AntTableLook {
     );
   }
 
-  /// The background and the corners around the rows.
-  Widget frame({required Widget child}) {
+  /// The background and the corners around the rows. Where the last column of
+  /// [child] has a line after it too, they share one.
+  Widget frame({required Widget child, bool isDivided = false}) {
     final corners =
         part.look.borderRadius?.resolve(part.direction) ??
         (bordered
@@ -264,15 +268,17 @@ class AntTableLook {
     final edge = bordered || part.look.side != null
         ? part.rimOr(part.colors.borderSecondary)
         : BorderSide.none;
+    final isLeft = part.direction == TextDirection.ltr;
+    final end = bordered && isDivided ? 0.0 : edge.width;
     Widget ground = RawClipRRect(
       borderRadius: corners,
       child: ColoredBox(
         color: part.look.backgroundColor ?? part.colors.container,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
+            isLeft ? edge.width : end,
             edge.width,
-            edge.width,
-            edge.width,
+            isLeft ? end : edge.width,
             part.look.side == null ? 0 : edge.width,
           ),
           child: child,
@@ -341,4 +347,150 @@ class AntByContent extends IntrinsicColumnWidth {
   @override
   double? flex(Iterable<RenderBox> cells) =>
       math.max(1, maxIntrinsicWidth(cells, double.infinity));
+}
+
+/// The two small arrows of a heading: the one it is sorted by is blue.
+class AntCarets extends StatelessWidget {
+  /// The arrows of a heading that is sorted by [sort].
+  const AntCarets({
+    super.key,
+    required this.sort,
+    required this.on,
+    required this.off,
+  });
+
+  /// The direction; null when it isn't sorted.
+  final RawSortDirection? sort;
+
+  /// The colour of the arrow it is sorted by.
+  final Color on;
+
+  /// The colour of the others.
+  final Color off;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget caret(AntIconData icon, RawSortDirection way, double y) =>
+        Positioned(
+          top: y,
+          child: AntIcon(
+            icon,
+            size: 12,
+            applyTextScaling: false,
+            color: sort == way ? on : off,
+          ),
+        );
+    return SizedBox(
+      width: 12,
+      height: 20,
+      child: Stack(
+        children: [
+          caret(AntIcons.caretUpFilled, RawSortDirection.ascending, 0),
+          caret(AntIcons.caretDownFilled, RawSortDirection.descending, 8),
+        ],
+      ),
+    );
+  }
+}
+
+/// The plus in a box at a row's start, which turns into a minus. The row says
+/// whether it is open, and opens by the keyboard.
+class AntPlus extends StatefulWidget {
+  /// The sign of a row that [isOpen] or not.
+  const AntPlus({
+    super.key,
+    required this.isOpen,
+    required this.onTap,
+    this.padding,
+  });
+
+  /// Whether what is in the row is shown.
+  final bool isOpen;
+
+  /// Opens the row or closes it.
+  final VoidCallback onTap;
+
+  /// The space round the sign, which can be pressed too.
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  State<AntPlus> createState() => _AntPlusState();
+}
+
+class _AntPlusState extends State<AntPlus> {
+  bool _over = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = AntPart(context, const [], const {});
+    final c = part.colors;
+    return ExcludeSemantics(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _over = true),
+        onExit: (_) => setState(() => _over = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: Padding(
+            padding: widget.padding ?? EdgeInsets.all(part.isMobile ? 12 : 4),
+            child: TweenAnimationBuilder<double>(
+              duration: rawReduceMotionOf(context) ? Duration.zero : antSlow,
+              curve: Curves.easeOut,
+              tween: Tween(end: widget.isOpen ? 0 : 1),
+              builder: (context, t, _) => CustomPaint(
+                size: const Size.square(16),
+                painter: _PlusPainter(
+                  up: t,
+                  fill: c.container,
+                  line: _over ? c.link.hover : c.borderSecondary,
+                  ink: _over ? c.link.hover : c.text,
+                  radius: part.corners.sm,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PlusPainter extends CustomPainter {
+  const _PlusPainter({
+    required this.up,
+    required this.fill,
+    required this.line,
+    required this.ink,
+    required this.radius,
+  });
+
+  final double up, radius;
+  final Color fill, line, ink;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    );
+    final sign = Paint()..color = ink;
+    canvas
+      ..drawRRect(box, Paint()..color = line)
+      ..drawRRect(box.deflate(1), Paint()..color = fill)
+      ..translate(size.width / 2, size.height / 2);
+    final bar = Rect.fromCenter(center: Offset.zero, width: 9, height: 1);
+    canvas
+      ..drawRect(bar, sign)
+      ..rotate(math.pi / 2 * up)
+      ..drawRect(bar, sign);
+  }
+
+  @override
+  bool shouldRepaint(_PlusPainter old) =>
+      old.up != up ||
+      old.fill != fill ||
+      old.line != line ||
+      old.ink != ink ||
+      old.radius != radius;
 }
