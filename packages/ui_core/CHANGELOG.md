@@ -259,6 +259,10 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - A dialog without a button has the keyboard on its name there, where a screen reader begins. It was nowhere.
 - A tab and a `RawButton` with `RawButtonRole.menuItem` are buttons for a screen reader on a Mac, Windows and Linux, which know no such roles from
   Flutter. They were texts that nobody could press.
+- **VoiceOver on a Mac goes where the keyboard goes.** Tab, and the arrow keys in a menu or a list, said nothing. Now it reads what has the
+  keyboard and stands on it, and its own key presses that. In a dialog or a sheet that opens it reads the name first. An app that announces these
+  places itself has to leave that out.
+- **Text fields have their names for VoiceOver on a Mac.** Each was "edit text".
 - **VoiceOver on a Mac comes to the buttons in a field**: the one that shows a password, clears a search or opens a list. A Mac's text field
   passes on nothing that is in it, so there the text stands beside them, in a group without a name. Elsewhere all is as it was. A test that runs
   as a Mac and reads a field with `getSemantics` gets that group: look for the flag `isTextField`.

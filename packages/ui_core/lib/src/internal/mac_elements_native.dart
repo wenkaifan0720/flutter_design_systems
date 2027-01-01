@@ -1,6 +1,7 @@
 /// A Mac's elements, asked with AppKit's own public calls. Not exported.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
 
@@ -20,6 +21,8 @@ MacElements? macElements() =>
         const [
           'NSApp',
           'NSAccessibilitySecureTextFieldSubrole',
+          'NSAccessibilityPostNotification',
+          'NSAccessibilityFocusedUIElementChangedNotification',
         ].every(_app.providesSymbol) &&
         _app.lookup<_Id>('NSApp').value != nullptr
     ? const _Elements()
@@ -30,8 +33,20 @@ final DynamicLibrary _app = DynamicLibrary.process();
 class _Elements implements MacElements {
   const _Elements();
 
+  static Timer? _answers;
+
   @override
-  List<Object> get pages {
+  List<Object> get pages => _pagesIn(() => _all(_ask(_nsApp, 'windows')));
+
+  @override
+  List<Object> get frontPages => _pagesIn(
+    () => [
+      if (_ask(_nsApp, 'keyWindow') case final window when window != nullptr)
+        window,
+    ],
+  );
+
+  static List<_Id> _pagesIn(List<_Id> Function() windows) {
     // AppKit is the main thread's alone. Dart runs on it, unless an app turns
     // that off.
     if (!_isTrue(_class('NSThread'), _selector('isMainThread'))) {
@@ -40,7 +55,7 @@ class _Elements implements MacElements {
     final pages = <_Id>[];
     // Flutter's elements are no views, and lie in its view.
     void look(_Id view, int depth) {
-      for (final child in childrenOf(view)) {
+      for (final child in _all(_ask(view, 'accessibilityChildren'))) {
         if (!_isOf(child, _isKind, _view)) {
           pages.add(child);
         } else if (depth < 4) {
@@ -60,7 +75,7 @@ class _Elements implements MacElements {
       }
     }
 
-    for (final window in _all(_ask(_nsApp, 'windows'))) {
+    for (final window in windows()) {
       final content = _ask(window, 'contentView');
       if (content != nullptr) find(content, 0);
     }
@@ -96,6 +111,38 @@ class _Elements implements MacElements {
     final isProtected = _selector('setAccessibilityProtectedContent:');
     if (_knows(element, isProtected)) _setTrue(element, isProtected, isSecret);
   }
+
+  @override
+  void name(Object element, String name) => _give(
+    element as _Id,
+    'setAccessibilityLabel:',
+    _with(
+      name,
+      (text) => _make(_string, _selector('stringWithUTF8String:'), text),
+    ),
+  );
+
+  // VoiceOver hears the notification and then asks the app what has the
+  // keyboard. So the app answers with the element, for as long as that takes:
+  // later the answer would stand in the way of another window's.
+  @override
+  void goTo(Object element) {
+    _give(_nsApp, _focus, element as _Id);
+    _app.lookupFunction<Void Function(_Id, _Id), void Function(_Id, _Id)>(
+      'NSAccessibilityPostNotification',
+    )(
+      element,
+      _app
+          .lookup<_Id>('NSAccessibilityFocusedUIElementChangedNotification')
+          .value,
+    );
+    _answers?.cancel();
+    _answers = Timer(const Duration(milliseconds: 250), () {
+      _give(_nsApp, _focus, nullptr);
+    });
+  }
+
+  static const _focus = 'setAccessibilityApplicationFocusedUIElement:';
 }
 
 // Objective-C's public runtime, as far as it is needed here.
@@ -128,6 +175,11 @@ final _set = _app
     .lookupFunction<Void Function(_Id, _Id, _Id), void Function(_Id, _Id, _Id)>(
       'objc_msgSend',
     );
+final _make = _app
+    .lookupFunction<
+      _Id Function(_Id, _Id, _Text),
+      _Id Function(_Id, _Id, _Text)
+    >('objc_msgSend');
 final _setTrue = _app
     .lookupFunction<
       Void Function(_Id, _Id, Bool),

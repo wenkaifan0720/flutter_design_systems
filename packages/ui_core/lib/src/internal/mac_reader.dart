@@ -1,10 +1,17 @@
 /// Tells VoiceOver on a Mac what Flutter there keeps from it. Not exported.
-///
-/// In 3.47.0 and 3.50.3 a field's hidden text was read out as soon as the
-/// keyboard was in it: `FlutterTextInputPlugin.mm` holds the text as it was
-/// typed, and `FlutterTextInputSemanticsObject.mm` doesn't say that it is
-/// secret. Once it does, this can go; to say it twice does no harm.
 library;
+
+// What is missing in 3.47.0 and 3.50.3. Each can go by itself once it is there,
+// and does no harm until somebody takes it out:
+//
+// * A field's hidden text was read out as soon as the keyboard was in it.
+//   FlutterTextInputPlugin.mm holds the text as it was typed, and
+//   FlutterTextInputSemanticsObject.mm doesn't say that it is secret.
+// * A field was "edit text": its element has no accessibilityLabel. One that
+//   has a name keeps it.
+// * Tab, and an arrow key in a menu, were silent: AccessibilityBridgeMac.mm
+//   leaves the FOCUS_CHANGED of a node to somebody else. A place that is told
+//   twice is said once.
 
 import 'dart:async';
 
@@ -27,36 +34,67 @@ class MacReader {
 
   final SemanticsOwner _owner;
 
-  // The fields whose text is hidden, each with its place, and those the system
-  // has yet to be told of.
-  Map<SemanticsNode, String> _secret = const {};
+  // The text fields on the screen, each as it is now, and those the system has
+  // yet to be told of.
+  Map<SemanticsNode, ({String place, bool isSecret, String? name})> _fields =
+      const {};
   final Set<SemanticsNode> _untold = {};
+
+  // What was told of each.
+  final Expando<bool> _secret = Expando();
+  final Expando<String> _names = Expando();
+
+  // Where VoiceOver is still to go.
+  SemanticsNode? _goal;
+  void Function()? _otherwise;
 
   Timer? _timer;
 
   /// Ends it.
   void dispose() {
     _timer?.cancel();
-    _secret = const {};
+    _fields = const {};
     _untold.clear();
+    _goal = null;
   }
 
   /// What the text fields on the screen are now. To be called each time the
   /// semantics have changed.
+  ///
+  /// One whose name goes, as that of a field named by its hint does with the
+  /// first letter, keeps it.
   void fields(Iterable<SemanticsNode> fields) {
-    final before = _secret;
-    _secret = {
+    final before = _fields;
+    _fields = {
       for (final field in fields)
-        if (field.getSemanticsData().flagsCollection.isObscured)
-          field: _placeOf(field),
+        field: (
+          place: _placeOf(field),
+          isSecret: field.getSemanticsData().flagsCollection.isObscured,
+          name: _nameOf(field),
+        ),
     };
-    // One that came, one that is shown now, and one that moved: the system makes
-    // another element for that.
-    _untold.addAll({
-      for (final field in {...before.keys, ..._secret.keys})
-        if (before[field] != _secret[field]) field,
-    });
-    if (_untold.isNotEmpty || _secret.isNotEmpty) _begin();
+    // One that came or has changed, and one that moved: the system makes another
+    // element for that.
+    _untold.addAll(
+      _fields.keys.where((field) => before[field] != _fields[field]),
+    );
+    if (_fields.isNotEmpty) _begin();
+  }
+
+  /// VoiceOver is to go to [node], and to nothing it was to go to before. Where
+  /// that can't be, [otherwise] is called.
+  void goTo(SemanticsNode? node, {void Function()? otherwise}) {
+    _goal = node;
+    _otherwise = otherwise;
+    if (node != null) _begin();
+  }
+
+  // A name of several lines is read as one.
+  String? _nameOf(SemanticsNode field) {
+    final label = field.getSemanticsData().label.trim();
+    return label.isEmpty
+        ? _names[field]
+        : label.replaceAll(RegExp(r'\s*\n\s*'), ', ');
   }
 
   // The nodes it is in.
@@ -69,21 +107,28 @@ class MacReader {
   }
 
   // The system's elements follow the nodes a moment later, so it is tried until
-  // both are alike, for a quarter of a second at most. Once the page rests, what
-  // is hidden is told again, in case the first was the old element.
+  // both are alike, for a quarter of a second at most. Once the page rests, each
+  // field is told again, in case the first was the old element.
   void _begin() {
     _timer?.cancel();
-    if (_mac == null) return _untold.clear();
+    if (_mac == null) return _end();
     void after(int milliseconds) {
       _timer = Timer(Duration(milliseconds: milliseconds), () {
         final isLast = milliseconds == 128;
-        if (isLast) _untold.addAll(_secret.keys);
-        if (_untold.isNotEmpty) _tell();
-        isLast ? _untold.clear() : after(milliseconds * 2);
+        if (isLast) _untold.addAll(_fields.keys);
+        if (_untold.isNotEmpty || _goal != null) _tell();
+        isLast ? _end() : after(milliseconds * 2);
       });
     }
 
     after(1);
+  }
+
+  void _end() {
+    _untold.clear();
+    if (_goal == null) return;
+    _goal = null;
+    _otherwise?.call();
   }
 
   static MacElements? get _mac => elements ?? system.macElements();
@@ -92,18 +137,43 @@ class MacReader {
     final mac = _mac;
     final root = _owner.rootSemanticsNode;
     if (mac == null || root == null) return;
-    _untold.removeWhere((node) => _owner.getSemanticsNode(node.id) != node);
-    final ways = {for (final field in _untold) field: _wayTo(field, root)};
-    if (ways.isEmpty) return;
-    for (final page in mac.pages) {
-      // Another view's page isn't like this one's.
-      _untold.removeWhere((field) {
-        final element = _follow(mac, ways[field], page);
-        if (element == null) return false;
-        mac.keepSecret(element, isSecret: _secret.containsKey(field));
-        return true;
-      });
+    bool isGone(SemanticsNode node) => _owner.getSemanticsNode(node.id) != node;
+    _untold.removeWhere((field) => !_fields.containsKey(field));
+    if (_goal case final goal? when isGone(goal)) _goal = null;
+    final ways = {
+      for (final node in {?_goal, ..._untold}) node: _wayTo(node, root),
+    };
+    if (_untold.isNotEmpty) {
+      for (final page in mac.pages) {
+        // Another view's page isn't like this one's.
+        _untold.removeWhere((field) {
+          final element = _follow(mac, ways[field], page);
+          if (element == null) return false;
+          _tellOf(field, mac, element);
+          return true;
+        });
+      }
     }
+    if (ways[_goal] case final way?) {
+      for (final page in mac.frontPages) {
+        final element = _follow(mac, way, page);
+        if (element == null) continue;
+        _goal = null;
+        return mac.goTo(element);
+      }
+    }
+  }
+
+  void _tellOf(SemanticsNode field, MacElements mac, Object element) {
+    final (place: _, :isSecret, :name) = _fields[field]!;
+    if (isSecret || (_secret[field] ?? false)) {
+      mac.keepSecret(element, isSecret: isSecret);
+      _secret[field] = isSecret;
+    }
+    final before = mac.nameOf(element);
+    // One it has from Flutter, or from the app, stays.
+    if (name == null || before.isNotEmpty && before != _names[field]) return;
+    mac.name(element, _names[field] = name);
   }
 
   // What is in [node] for a screen reader, in the order in which it is read.

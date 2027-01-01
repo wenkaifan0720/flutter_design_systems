@@ -10,6 +10,9 @@ abstract interface class MacElements {
   /// The first element of each of Flutter's views, in every window of the app.
   List<Object> get pages;
 
+  /// Those of them in the window that has the keyboard.
+  List<Object> get frontPages;
+
   /// What is in [element].
   List<Object> childrenOf(Object element);
 
@@ -18,4 +21,10 @@ abstract interface class MacElements {
 
   /// Says of a text field that its text [isSecret], or no longer is.
   void keepSecret(Object element, {required bool isSecret});
+
+  /// Calls [element] so.
+  void name(Object element, String name);
+
+  /// Tells VoiceOver that the keyboard has come to [element].
+  void goTo(Object element);
 }
