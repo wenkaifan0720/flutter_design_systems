@@ -166,9 +166,10 @@ void main() {
       tester.getTopLeft(area) + from,
       kind: kind,
     );
-    for (var i = 1; i <= 4; i++) {
-      await gesture.moveTo(tester.getTopLeft(area) + from + by * (i / 4));
-      await tester.pump(const Duration(milliseconds: 20));
+    // A mouse sends several moves in a frame.
+    for (var i = 1; i <= 8; i++) {
+      await gesture.moveTo(tester.getTopLeft(area) + from + by * (i / 8));
+      if (i.isEven) await tester.pump(const Duration(milliseconds: 20));
     }
     await tester.pump(const Duration(milliseconds: 200));
     await gesture.up();
