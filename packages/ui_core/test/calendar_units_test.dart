@@ -389,6 +389,43 @@ void main() {
       expect(find.text('2026'), findsOneWidget);
     });
 
+    testWidgets('each header of several can turn either way', (t) async {
+      final c = calendar(RawCalendarUnit.day);
+      final headers = <int, RawCalendarHeaderDetails>{};
+      await t.pumpWidget(
+        harness(
+          RawCalendarDatePicker(
+            controller: c,
+            months: 2,
+            headerBuilder: (context, header) {
+              headers[header.index] = header;
+              return Text(header.label);
+            },
+            dayBuilder: (context, day, states) => Text(day.label),
+          ),
+        ),
+      );
+      expect(headers.keys, [0, 1]);
+      expect(headers[0]!.next, isNull);
+      expect(headers[1]!.previous, isNull);
+      headers[0]!.turnForward!();
+      await t.pump();
+      expect(c.month, DateTime(2026, 12));
+      headers[1]!.turnBack!();
+      await t.pump();
+      expect(c.month, DateTime(2026, 11));
+      // Also over the years, which aren't the controller's own pages.
+      headers[1]!.zoomOut!();
+      await t.pump();
+      headers[1]!.turnBack!();
+      await t.pump();
+      expect(
+        [for (final header in headers.values) header.label],
+        ['2025', '2026'],
+      );
+      expect(c.month, DateTime(2026, 11));
+    });
+
     testWidgets('a screen reader hears each with its year', (t) async {
       final handle = t.ensureSemantics();
       await show(t, calendar(RawCalendarUnit.month, selected: today));
@@ -667,6 +704,12 @@ void main() {
               words.dateLabel(date).toLowerCase(),
             'mine',
           ],
+          reason: '$locale',
+        );
+        // With a capital letter, also a Turkish one.
+        expect(
+          drawn(t)[2],
+          words.dateTitle(const RawFilterDate.lastMonth()),
           reason: '$locale',
         );
       }

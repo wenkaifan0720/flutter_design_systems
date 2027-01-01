@@ -199,9 +199,9 @@ class RawNamedDateRange {
   String _labelIn(BuildContext context) {
     if (label.isNotEmpty || _name.isEmpty) return label;
     final names = PeriodNames.of(context);
-    final name = _count > 0 ? names.counted(_name, _count) : names.text(_name);
-    final first = name.characters.first;
-    return first.toUpperCase() + name.substring(first.length);
+    return names.titleOf(
+      _count > 0 ? names.counted(_name, _count) : names.text(_name),
+    );
   }
 
   /// Returns the days, from today and the first day of the week
@@ -1257,6 +1257,9 @@ class RawCalendarHeaderDetails {
     required this.label,
     required this.previous,
     required this.next,
+    this.index = 0,
+    this.turnBack,
+    this.turnForward,
     this.previousLabel = '',
     this.nextLabel = '',
     this.zoomOut,
@@ -1276,6 +1279,16 @@ class RawCalendarHeaderDetails {
   /// Shows the month after. Null when there is none, and for all but the last
   /// of several months.
   final VoidCallback? next;
+
+  /// Its place among the months shown at once, from 0.
+  final int index;
+
+  /// As [previous], but for each of several months: for a header with both
+  /// buttons.
+  final VoidCallback? turnBack;
+
+  /// As [next], but for each of several months.
+  final VoidCallback? turnForward;
 
   /// The name of the button for [previous], such as "Previous month", or "Previous
   /// year" over months.
@@ -1823,6 +1836,8 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
     final names = RawPeriodWords.of(context);
     final showsYear =
         c.unit == RawCalendarUnit.month || c.unit == RawCalendarUnit.quarter;
+    final back = c.canGoBack ? () => c.turn(-1) : null;
+    final forward = c.canGoForward(widget.months) ? () => c.turn(1) : null;
     return RawCalendarHeaderDetails(
       month: page,
       label: c.unit._showsDays
@@ -1834,10 +1849,11 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
               words.formatYear(page),
               words.formatYear(DateTime(page.year + 11)),
             ),
-      previous: index == 0 && c.canGoBack ? () => c.turn(-1) : null,
-      next: index == widget.months - 1 && c.canGoForward(widget.months)
-          ? () => c.turn(1)
-          : null,
+      previous: index == 0 ? back : null,
+      next: index == widget.months - 1 ? forward : null,
+      index: index,
+      turnBack: back,
+      turnForward: forward,
       previousLabel: c.unit._showsDays
           ? words.previousMonthTooltip
           : showsYear
