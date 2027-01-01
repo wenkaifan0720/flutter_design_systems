@@ -1,3 +1,6 @@
+@Tags(['alone'])
+library;
+
 // Glass that comes and goes leaves nothing behind. Each kind is opened and closed ten times over a page of glass, and the pictures and
 // images alive afterwards must be those alive after the first time. The web keeps more of its own, out of sight of these counts.
 import 'dart:ui' as ui;

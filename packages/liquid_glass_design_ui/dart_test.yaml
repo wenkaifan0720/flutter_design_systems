@@ -1,0 +1,4 @@
+# A file tagged `alone` has to come first, as one that waits for a shader, or that reads whether a typeface or a shader
+# has been loaded: when a package's files are run in one program (tool/test_package.dart), it keeps one of its own.
+tags:
+  alone: {}

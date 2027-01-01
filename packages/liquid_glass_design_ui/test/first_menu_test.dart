@@ -1,3 +1,7 @@
+@Tags(['alone'])
+library;
+
+import 'package:flutter_test/flutter_test.dart' show Tags;
 import 'package:liquid_glass_design_ui/src/programs.dart';
 
 import 'first_use.dart';

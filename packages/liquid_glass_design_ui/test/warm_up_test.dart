@@ -1,3 +1,6 @@
+@Tags(['alone'])
+library;
+
 import 'dart:async';
 import 'dart:ui' as ui;
 
