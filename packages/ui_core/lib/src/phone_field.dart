@@ -108,8 +108,9 @@ class RawPhoneFieldDetails {
   /// The country the number is from, for a button before it: "GB +44".
   final RawPhoneCountry country;
 
-  /// All countries in the alphabetical order of the app's language, the user's
-  /// own first.
+  /// All countries: [country] first, so that Enter in a list that has just opened
+  /// keeps it, then the user's own, then the others in the alphabetical order of
+  /// the app's language.
   final List<RawPhoneCountry> countries;
 
   /// Changes the country, by its code, and puts the focus into the field; null if
@@ -427,6 +428,7 @@ class _RawPhoneFieldState extends State<RawPhoneField> with TypedField {
 
   @override
   Widget build(BuildContext context) {
+    final country = _countries.firstWhere((c) => c.code == _region.country);
     final errorText = _refused
         ? _words.phoneUnreadableLabel
         : _checked
@@ -442,8 +444,12 @@ class _RawPhoneFieldState extends State<RawPhoneField> with TypedField {
           keyboardType: TextInputType.phone,
           inputFormatters: [_formatter],
           autofillHints: const [AutofillHints.telephoneNumber],
-          country: _countries.firstWhere((c) => c.code == _region.country),
-          countries: _countries,
+          country: country,
+          countries: [
+            country,
+            for (final other in _countries)
+              if (other != country) other,
+          ],
           onCountryChanged: enabled ? _chooseCountry : null,
           errorText: errorText,
           noticeText:

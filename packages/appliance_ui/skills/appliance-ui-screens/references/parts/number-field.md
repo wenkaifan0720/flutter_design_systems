@@ -8,7 +8,6 @@ A number field takes a number, typed or changed in steps.
 
 - [`ApplianceSlider`](slider.md) when a rough value will do.
 - [`ApplianceRulerPicker`](ruler-picker.md) for a value people look for on a scale, such as a weight.
-- [`ApplianceTextField`](text-field.md) for digits that are not an amount, such as a phone number.
 
 ## How it is made
 

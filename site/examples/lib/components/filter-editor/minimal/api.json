@@ -1,0 +1,11 @@
+{
+  "widget": "MinimalFilterEditor",
+  "parameters": [
+    "fields",
+    "filter",
+    "onChanged",
+    "currentDate",
+    "words",
+    "semanticLabel"
+  ]
+}

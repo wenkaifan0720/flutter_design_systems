@@ -158,7 +158,8 @@ enum RawFilterKind {
   final List<RawFilterOperator> operators;
 }
 
-/// One choice of a [RawFilterField].
+/// One choice of a [RawFilterField]. Two are equal with the same [id] and
+/// [label], whatever their [leading].
 ///
 /// {@category Forms & fields}
 @immutable
@@ -177,13 +178,10 @@ class RawFilterOption {
 
   @override
   bool operator ==(Object other) =>
-      other is RawFilterOption &&
-      other.id == id &&
-      other.label == label &&
-      other.leading == leading;
+      other is RawFilterOption && other.id == id && other.label == label;
 
   @override
-  int get hashCode => Object.hash(id, label, leading);
+  int get hashCode => Object.hash(id, label);
 
   @override
   String toString() => 'RawFilterOption($id, $label)';
@@ -196,6 +194,13 @@ class RawFilterOption {
 /// whose server does the filtering leaves it out.
 ///
 /// ```dart
+/// class Task {
+///   const Task(this.title, this.due);
+///
+///   final String title;
+///   final DateTime due;
+/// }
+///
 /// final fields = <RawFilterField<Task>>[
 ///   RawFilterField.text(
 ///     'title',
@@ -722,7 +727,12 @@ sealed class RawFilter {
 /// {@category Forms & fields}
 final class RawFilterCondition extends RawFilter {
   /// Compares [field] with [value] by [operator].
-  const RawFilterCondition(this.field, this.operator, [this.value]);
+  const RawFilterCondition(this.field, this.operator, [this.value])
+    : assert(
+        value is! Function,
+        'The value is a function. Write RawFilterDate.today(), not '
+        'RawFilterDate.today.',
+      );
 
   /// The [RawFilterField.id] of the field.
   final String field;

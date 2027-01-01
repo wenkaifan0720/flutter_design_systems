@@ -8,6 +8,7 @@
 | A setting that takes effect at once | {switch} | {checkbox} |
 | A yes or no that is sent with a form | {checkbox} | {switch} |
 | A condition that narrows a list, on or off | {chips} | {tabs}, {button} |
+| Conditions that people put together, each a field, a comparison and a value | {filter-editor} | a {dialog} with a field for every fact |
 | Items of one kind, one under the other | {list-row} in a {grouped-list} | a {card} for each item |
 | One subject with its own content and acts | {card} | cards inside cards |
 | The facts of one record | {description-list} | {table} |

@@ -75,6 +75,42 @@ void main() {
     });
   }
 
+  testWidgets('Escape puts a held card back, and nothing else hears it', (
+    tester,
+  ) async {
+    final heard = <KeyEvent>[], moves = <RawBoardMove<String>>[];
+    await tester.pumpWidget(
+      page(
+        Focus(
+          autofocus: true,
+          onKeyEvent: (_, event) {
+            heard.add(event);
+            return KeyEventResult.ignored;
+          },
+          child: board(moves.add),
+        ),
+      ),
+    );
+    await tester.pump();
+    final pointer = await tester.startGesture(
+      tester.getCenter(find.text('Paper')),
+      kind: PointerDeviceKind.mouse,
+    );
+    await pointer.moveBy(const Offset(400, 0));
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.escape);
+    await pointer.up();
+    await tester.pumpAndSettle();
+    expect(moves, isEmpty);
+    expect(heard, isEmpty);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(heard, hasLength(2));
+  });
+
   testWidgets('a card flicked in one move and let go of before a frame', (
     tester,
   ) async {

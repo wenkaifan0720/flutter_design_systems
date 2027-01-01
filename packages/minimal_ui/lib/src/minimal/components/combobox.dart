@@ -363,10 +363,13 @@ class MinimalMultiSelect<T extends Object> extends StatefulWidget {
     required this.values,
     this.onChanged,
     this.options = const [],
+    this.search,
+    this.debounceDuration,
     this.displayStringForOption = _text,
     this.onCreate,
     this.maxTags,
     this.labelText,
+    this.semanticLabel,
     this.hintText,
     this.helperText,
     this.errorText,
@@ -385,6 +388,14 @@ class MinimalMultiSelect<T extends Object> extends StatefulWidget {
   /// The options it suggests, without those already selected.
   final Iterable<T> options;
 
+  /// Finds the options for the text, in place of [options]. It can take time
+  /// and fail.
+  final RawOptionSearch<T>? search;
+
+  /// How long to wait after the last letter before calling [search]; null
+  /// doesn't wait.
+  final Duration? debounceDuration;
+
   /// The text of a value.
   final String Function(T value) displayStringForOption;
 
@@ -397,6 +408,9 @@ class MinimalMultiSelect<T extends Object> extends StatefulWidget {
 
   /// The label above it.
   final String? labelText;
+
+  /// The name for a screen reader, when there is no [labelText].
+  final String? semanticLabel;
 
   /// Shown while it is empty.
   final String? hintText;
@@ -434,6 +448,14 @@ class MinimalMultiSelect<T extends Object> extends StatefulWidget {
         ObjectFlagProperty<ValueChanged<List<T>>>.has('onChanged', onChanged),
       )
       ..add(IterableProperty<T>('options', options))
+      ..add(ObjectFlagProperty<RawOptionSearch<T>>.has('search', search))
+      ..add(
+        DiagnosticsProperty<Duration>(
+          'debounceDuration',
+          debounceDuration,
+          defaultValue: null,
+        ),
+      )
       ..add(
         ObjectFlagProperty<String Function(T value)>.has(
           'displayStringForOption',
@@ -445,6 +467,7 @@ class MinimalMultiSelect<T extends Object> extends StatefulWidget {
       )
       ..add(IntProperty('maxTags', maxTags, defaultValue: null))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
@@ -496,6 +519,7 @@ class _MinimalMultiSelectState<T extends Object>
     final t = context.minimalTheme;
     final words = MinimalLocalizations.of(context);
     final label = widget.labelText;
+    final name = label ?? widget.semanticLabel;
     // The suggestions open on the box's edges (ui_core opens them from the
     // layout, which draws the box); their words start on the tags' words:
     // the box's rim and inset, a tag's hairline and its leading air.
@@ -561,7 +585,14 @@ class _MinimalMultiSelectState<T extends Object>
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(name, style: t.caption.medium.c(t.foreground)),
+              Flexible(
+                child: Text(
+                  name,
+                  style: t.caption.medium.c(t.foreground),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
               const SizedBox.square(dimension: MinimalSpacing.s2),
               // The remove key stands the tag's whole height, so the box's
               // air above and below the tag reaches it.
@@ -645,11 +676,13 @@ class _MinimalMultiSelectState<T extends Object>
       highlightFollowsPointer: true,
       focusedByKeysOnly: true,
       options: widget.options,
+      search: widget.search,
+      debounceDuration: widget.debounceDuration,
       displayStringForOption: widget.displayStringForOption,
       onCreate: widget.onCreate,
       maxTags: widget.maxTags,
       focusNode: _focus,
-      semanticLabel: label,
+      semanticLabel: name,
       deleteLabel: words.remove,
       fieldBuilder: (context, field) {
         Widget text = MinimalBareTextField(
@@ -678,7 +711,7 @@ class _MinimalMultiSelectState<T extends Object>
           child: text,
         );
         // The input says whether the suggestions are showing.
-        text = Semantics(label: label, expanded: field.isOpen, child: text);
+        text = Semantics(label: name, expanded: field.isOpen, child: text);
         return text;
       },
       optionBuilder: (context, option, states) => MinimalKitRow(
@@ -693,6 +726,13 @@ class _MinimalMultiSelectState<T extends Object>
       motion: _listMotion,
       surfaceBuilder: (context, list) =>
           _surface(context, list, widget.listStyle),
+      loadingBuilder: (context) => minimalSearching(context, start: start),
+      errorBuilder: (context, failed) => minimalSearchFailed(
+        context,
+        failed,
+        start: start,
+        style: widget.listStyle,
+      ),
       // The box round the tags and the entry: the suggestions open from it.
       // A tap in the box's air above or below the tags reaches the one
       // under it.
@@ -714,7 +754,7 @@ class _MinimalMultiSelectState<T extends Object>
                   // Alone, it is as wide as the box, for the hint to stand in.
                   constraints: widget.values.isEmpty
                       ? const BoxConstraints(minWidth: double.infinity)
-                      : const BoxConstraints(minWidth: 96, maxWidth: 240),
+                      : const BoxConstraints(minWidth: 72, maxWidth: 240),
                   child: IntrinsicWidth(child: field),
                 ),
               ),

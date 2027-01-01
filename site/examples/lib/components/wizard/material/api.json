@@ -1,0 +1,11 @@
+{
+  "widget": "Stepper",
+  "parameters": {
+    "steps": "The steps, as Step titles with content.",
+    "currentStep": "The index of the open step.",
+    "onStepContinue": "Called by the Continue button. Check the fields here.",
+    "onStepCancel": "Called by the Cancel button, such as to go a step back.",
+    "onStepTapped": "Called with the index of a tapped step.",
+    "controlsBuilder": "Builds the buttons under the open step."
+  }
+}

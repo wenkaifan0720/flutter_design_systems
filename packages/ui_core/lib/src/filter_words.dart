@@ -126,6 +126,9 @@ class RawFilterWords {
     };
   }
 
+  /// [dateLabel] with a capital letter, for a list of dates.
+  String dateTitle(RawFilterDate date) => _names.titleOf(dateLabel(date));
+
   /// What [filter] asks for, such as "Due date: before Friday". It is empty for
   /// a filter without conditions.
   ///
