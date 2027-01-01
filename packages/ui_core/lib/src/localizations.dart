@@ -836,6 +836,12 @@ abstract class RawWidgetsLocalizations {
   /// Says that something planned for a day wasn't done ("Missed").
   String get missedLabel => 'Missed';
 
+  /// Says that what a button started failed ("That didn't work. Try again.").
+  String get actionFailedMessage => "That didn't work. Try again.";
+
+  /// Says that a step was skipped ("Skipped").
+  String get skippedLabel => 'Skipped';
+
   /// The label of a button that plays something ("Play").
   String get playButtonLabel => 'Play';
 
@@ -1513,6 +1519,13 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get missedLabel => _translated?.missedLabel ?? 'Missed';
+
+  @override
+  String get actionFailedMessage =>
+      _translated?.actionFailedMessage ?? "That didn't work. Try again.";
+
+  @override
+  String get skippedLabel => _translated?.skippedLabel ?? 'Skipped';
 
   @override
   String get playButtonLabel => _translated?.playButtonLabel ?? 'Play';
@@ -3439,6 +3452,13 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String get missedLabel => _word('missedLabel', super.missedLabel);
+
+  @override
+  String get actionFailedMessage =>
+      _word('actionFailedMessage', super.actionFailedMessage);
+
+  @override
+  String get skippedLabel => _word('skippedLabel', super.skippedLabel);
 
   @override
   String get playButtonLabel => _word('playButtonLabel', super.playButtonLabel);

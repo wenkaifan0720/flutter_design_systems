@@ -18,6 +18,7 @@ class _Field extends StatefulWidget {
     this.name, {
     this.required = false,
     this.error,
+    this.check,
     this.onSaved,
     this.onSubmitted,
     this.maxLines = 1,
@@ -26,6 +27,7 @@ class _Field extends StatefulWidget {
   final String name;
   final bool required;
   final String? error;
+  final FormFieldValidator<String>? check;
   final ValueChanged<String>? onSaved;
   final ValueChanged<String>? onSubmitted;
   final int? maxLines;
@@ -49,8 +51,9 @@ class _FieldState extends State<_Field> {
   Widget build(BuildContext context) => RawFormField<String>(
     focusNode: _focus,
     forceErrorText: widget.error,
-    validator: (_) =>
-        widget.required && _text.text.isEmpty ? '${widget.name}?' : null,
+    validator: (_) => widget.required && _text.text.isEmpty
+        ? '${widget.name}?'
+        : widget.check?.call(_text.text),
     onSaved: (_) => widget.onSaved?.call(_text.text),
     builder: (field) => Column(
       mainAxisSize: MainAxisSize.min,
@@ -87,6 +90,7 @@ Widget _draw(BuildContext context, RawWizardDetails wizard) {
     children: [
       Text('${wizard.stepLabel}: ${wizard.step.title}'),
       wizard.body,
+      if (wizard.errorText case final error?) Text(error),
       Row(
         children: [
           if (!wizard.isFirst) button('Back', wizard.onBack),
@@ -124,6 +128,7 @@ Widget _plain({
   FutureOr<void> Function()? onFinished,
   String? step,
   ValueChanged<String>? onStepChanged,
+  String Function(Object error)? errorMessage,
   FutureOr<bool> Function()? confirmLeave,
   RawMotion? motion,
   Key? key,
@@ -133,6 +138,7 @@ Widget _plain({
   onFinished: onFinished ?? () {},
   step: step,
   onStepChanged: onStepChanged,
+  errorMessage: errorMessage,
   confirmLeave: confirmLeave,
   motion: motion,
   builder: _draw,
@@ -344,6 +350,143 @@ void main() {
     expect(_wizard.index, 1);
   });
 
+  testWidgets('a validator can say what the server found', (tester) async {
+    _atDesk();
+    final taken = <String>{};
+    await tester.pumpWidget(
+      _home(
+        _plain(
+          steps: [
+            RawWizardStep(
+              id: 'name',
+              title: 'Name',
+              child: _Field(
+                'Project',
+                check: (text) => taken.contains(text) ? 'Taken' : null,
+              ),
+              onNext: () async => !taken.add('Website'),
+            ),
+            _review,
+          ],
+        ),
+      ),
+    );
+    await _type(tester, 'Project', 'Website');
+    await _press(tester, 'Next');
+    expect(_wizard.index, 0);
+    expect(find.text('Taken'), findsOne);
+    expect(_focused, 'Project');
+    await _type(tester, 'Project', 'Web shop');
+    await _press(tester, 'Next');
+    expect(_wizard.index, 1);
+  });
+
+  testWidgets('says near the buttons what failed, and tries again', (
+    tester,
+  ) async {
+    _atDesk();
+    var online = false;
+    var saved = 0;
+    await tester.pumpWidget(
+      _home(
+        _plain(
+          steps: [
+            RawWizardStep(
+              id: 'name',
+              title: 'Name',
+              child: _name.child,
+              onNext: () =>
+                  online ? true : throw const FormatException('offline'),
+            ),
+            _review,
+          ],
+          errorMessage: (error) =>
+              'Not now: ${(error as FormatException).message}',
+          onFinished: () async {
+            await Future<void>.delayed(const Duration(seconds: 1));
+            if (!online) throw const FormatException('gone');
+            saved++;
+          },
+        ),
+      ),
+    );
+    await _type(tester, 'Project', 'Website');
+    await _press(tester, 'Next');
+    expect((_wizard.index, _wizard.isBusy), (0, false));
+    expect(find.text('Not now: offline'), findsOne);
+    online = true;
+    await _press(tester, 'Next');
+    expect(_wizard.index, 1);
+    expect(_wizard.errorText, isNull);
+
+    online = false;
+    _wizard.nextFocusNode.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    await tester.pump();
+    expect(_wizard.isBusy, isTrue);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(_wizard.isBusy, isFalse);
+    expect(find.text('Not now: gone'), findsOne);
+    expect(_focused, 'RawWizard next');
+    online = true;
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    await tester.pump();
+    expect(_wizard.errorText, isNull);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(saved, 1);
+  });
+
+  testWidgets('a failure the app says nothing about is said and reported', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _home(
+        _plain(
+          steps: const [_review],
+          onFinished: () => throw StateError('no'),
+        ),
+      ),
+    );
+    await _press(tester, 'Create');
+    expect(tester.takeException(), isStateError);
+    expect(_wizard.errorText, "That didn't work. Try again.");
+    expect(_wizard.isBusy, isFalse);
+  });
+
+  testWidgets('a step whose fields scroll starts at its top', (tester) async {
+    const tall = SizedBox(height: 900);
+    await tester.pumpWidget(
+      _home(
+        RawWizard(
+          steps: const [
+            RawWizardStep(id: 'a', title: 'A', child: tall),
+            RawWizardStep(id: 'b', title: 'B', child: tall),
+          ],
+          onFinished: () {},
+          builder: (context, wizard) {
+            _wizard = wizard;
+            return SizedBox(
+              height: 300,
+              child: SingleChildScrollView(child: wizard.body),
+            );
+          },
+        ),
+      ),
+    );
+    final scroll = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    scroll.jumpTo(500);
+    _wizard.onNext!();
+    await tester.pumpAndSettle();
+    expect((_wizard.index, scroll.pixels), (1, 0));
+  });
+
   testWidgets('the last button checks every step, and opens the first that is '
       'wrong', (tester) async {
     _atDesk();
@@ -505,8 +648,8 @@ void main() {
         ),
       ),
     ]) {
-      testWidgets('of $name: back is a step back; Escape and a press beside it '
-          'ask, and leave', (tester) async {
+      testWidgets('of $name: back is a step back; Escape, a press beside it '
+          'and its close button ask, and leave', (tester) async {
         await open(tester, () => route(wizard()));
         await _type(tester, 'Project', 'Website');
         await _press(tester, 'Next');
@@ -516,12 +659,15 @@ void main() {
         await tester.tapAt(const Offset(4, 4));
         await tester.pumpAndSettle();
         expect((asked, _wizard.index), (2, 1));
+        await rawCloseRoute(tester.element(find.byType(RawWizard)));
+        await tester.pumpAndSettle();
+        expect((asked, _wizard.index), (3, 1));
         await back(tester);
-        expect((asked, _wizard.index), (2, 0));
+        expect((asked, _wizard.index), (3, 0));
         sure = true;
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         await tester.pumpAndSettle();
-        expect(asked, 3);
+        expect(asked, 4);
         expect(find.byType(RawWizard), findsNothing);
       });
     }
@@ -645,6 +791,34 @@ void main() {
       await tester.pumpAndSettle();
       expect(_wizard.index, 1);
       expect(_focused, 'Client');
+    });
+
+    testWidgets('a look over the answers starts at its button', (tester) async {
+      _atDesk();
+      var saved = 0;
+      final review = RawWizardStep(
+        id: 'review',
+        title: 'Review',
+        child: RawButton(
+          onPressed: () => _wizard.steps.first.onPressed!(),
+          builder: (context, states, _) => const Text('Change the name'),
+        ),
+      );
+      await tester.pumpWidget(
+        _home(_plain(steps: [_name, review], onFinished: () => saved++)),
+      );
+      await _type(tester, 'Project', 'Website');
+      // Held down, Enter doesn't run through both steps.
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(_focused, 'RawWizard next');
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect((_wizard.index, saved), (1, 0));
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(saved, 1);
     });
 
     testWidgets('opens no keyboard after a finger, and Tab finds the field', (

@@ -153,6 +153,7 @@ class RawLocaleData {
 
 /// The English texts, for all English regions.
 const Map<String, String> _englishWords = <String, String>{
+  'actionFailedMessage': "That didn't work. Try again.",
   'alertDialogLabel': 'Alert',
   'anteMeridiemAbbreviation': 'AM',
   'attachFileButtonLabel': 'Attach a file',
@@ -341,6 +342,7 @@ const Map<String, String> _englishWords = <String, String>{
   'showPasswordLabel': 'Show password',
   'showSidebarTooltip': 'Show the side list',
   'sideSheetBarrierLabel': 'Close sheet',
+  'skippedLabel': 'Skipped',
   'sortButtonLabel': 'Sort',
   'sortedAscendingHint': 'sorted ascending',
   'sortedDescendingHint': 'sorted descending',
@@ -392,6 +394,7 @@ const Map<String, String> _englishWords = <String, String>{
 // spelt or cased as Material's British English has them (Bottom sheet,
 // Dialogue, Look up, End date, Start date, Pop-up menu), and Cancelled.
 const Map<String, String> _britishWords = <String, String>{
+  'actionFailedMessage': "That didn't work. Try again.",
   'alertDialogLabel': 'Alert',
   'anteMeridiemAbbreviation': 'AM',
   'attachFileButtonLabel': 'Attach a file',
@@ -580,6 +583,7 @@ const Map<String, String> _britishWords = <String, String>{
   'showPasswordLabel': 'Show password',
   'showSidebarTooltip': 'Show the side list',
   'sideSheetBarrierLabel': 'Close sheet',
+  'skippedLabel': 'Skipped',
   'sortButtonLabel': 'Sort',
   'sortedAscendingHint': 'sorted ascending',
   'sortedDescendingHint': 'sorted descending',
@@ -806,6 +810,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'ar': RawLocaleData(
     plural: 'arabic',
     words: <String, String>{
+      'actionFailedMessage': 'لم ينجح ذلك. حاول مرة أخرى.',
       'alertDialogLabel': 'تنبيه',
       'anteMeridiemAbbreviation': 'ص',
       'attachFileButtonLabel': 'إرفاق ملف',
@@ -994,6 +999,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'إظهار كلمة المرور',
       'showSidebarTooltip': 'إظهار الشريط الجانبي',
       'sideSheetBarrierLabel': 'إغلاق اللوحة',
+      'skippedLabel': 'تم التخطي',
       'sortButtonLabel': 'ترتيب',
       'sortedAscendingHint': 'مرتّب تصاعديًا',
       'sortedDescendingHint': 'مرتّب تنازليًا',
@@ -1257,6 +1263,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'bn': RawLocaleData(
     plural: 'zeroOne',
     words: <String, String>{
+      'actionFailedMessage': 'এটি কাজ করেনি। আবার চেষ্টা করুন।',
       'alertDialogLabel': 'সতর্কতা',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'ফাইল অ্যাটাচ করুন',
@@ -1444,6 +1451,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'পাসওয়ার্ড দেখান',
       'showSidebarTooltip': 'সাইডবার দেখান',
       'sideSheetBarrierLabel': 'শিট বন্ধ করুন',
+      'skippedLabel': 'এড়িয়ে যাওয়া হয়েছে',
       'sortButtonLabel': 'সাজান',
       'sortedAscendingHint': 'ঊর্ধ্বক্রমে সাজানো',
       'sortedDescendingHint': 'অধঃক্রমে সাজানো',
@@ -1650,6 +1658,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'cs': RawLocaleData(
     plural: 'czech',
     words: <String, String>{
+      'actionFailedMessage': 'Nepodařilo se to. Zkuste to znovu.',
       'alertDialogLabel': 'Upozornění',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'Připojit soubor',
@@ -1838,6 +1847,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'Zobrazit heslo',
       'showSidebarTooltip': 'Zobrazit postranní panel',
       'sideSheetBarrierLabel': 'Zavřít panel',
+      'skippedLabel': 'Přeskočeno',
       'sortButtonLabel': 'Seřadit',
       'sortedAscendingHint': 'seřazeno vzestupně',
       'sortedDescendingHint': 'seřazeno sestupně',
@@ -2054,6 +2064,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'de': RawLocaleData(
     plural: 'one',
     words: <String, String>{
+      'actionFailedMessage':
+          'Das hat nicht geklappt. Bitte noch einmal versuchen.',
       'alertDialogLabel': 'Benachrichtigung',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'Datei anhängen',
@@ -2242,6 +2254,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'Passwort anzeigen',
       'showSidebarTooltip': 'Seitenleiste anzeigen',
       'sideSheetBarrierLabel': 'Seitenleiste schließen',
+      'skippedLabel': 'Übersprungen',
       'sortButtonLabel': 'Sortieren',
       'sortedAscendingHint': 'aufsteigend sortiert',
       'sortedDescendingHint': 'absteigend sortiert',
@@ -2442,6 +2455,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'el': RawLocaleData(
     plural: 'one',
     words: <String, String>{
+      'actionFailedMessage': 'Αυτό δεν λειτούργησε. Δοκιμάστε ξανά.',
       'alertDialogLabel': 'Ειδοποίηση',
       'anteMeridiemAbbreviation': 'π.μ.',
       'attachFileButtonLabel': 'Επισύναψη αρχείου',
@@ -2630,6 +2644,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'Εμφάνιση κωδικού πρόσβασης',
       'showSidebarTooltip': 'Εμφάνιση πλαϊνής γραμμής',
       'sideSheetBarrierLabel': 'Κλείσιμο πλαισίου',
+      'skippedLabel': 'Παραλείφθηκε',
       'sortButtonLabel': 'Ταξινόμηση',
       'sortedAscendingHint': 'αύξουσα ταξινόμηση',
       'sortedDescendingHint': 'φθίνουσα ταξινόμηση',
@@ -2839,6 +2854,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'es': RawLocaleData(
     plural: 'one',
     words: <String, String>{
+      'actionFailedMessage': 'No se pudo completar. Inténtalo de nuevo.',
       'alertDialogLabel': 'Alerta',
       'anteMeridiemAbbreviation': 'a. m.',
       'attachFileButtonLabel': 'Adjuntar archivo',
@@ -3028,6 +3044,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'Mostrar contraseña',
       'showSidebarTooltip': 'Mostrar barra lateral',
       'sideSheetBarrierLabel': 'Cerrar panel',
+      'skippedLabel': 'Omitido',
       'sortButtonLabel': 'Ordenar',
       'sortedAscendingHint': 'orden ascendente',
       'sortedDescendingHint': 'orden descendente',
@@ -3239,6 +3256,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'fa': RawLocaleData(
     plural: 'zeroOne',
     words: <String, String>{
+      'actionFailedMessage': 'انجام نشد. دوباره امتحان کنید.',
       'alertDialogLabel': 'هشدار',
       'anteMeridiemAbbreviation': 'ق.ظ.',
       'attachFileButtonLabel': 'پیوست کردن فایل',
@@ -3428,6 +3446,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'نمایش گذرواژه',
       'showSidebarTooltip': 'نمایش نوار کناری',
       'sideSheetBarrierLabel': 'بستن برگه',
+      'skippedLabel': 'رد شد',
       'sortButtonLabel': 'مرتب‌سازی',
       'sortedAscendingHint': 'مرتب‌شده به ترتیب صعودی',
       'sortedDescendingHint': 'مرتب‌شده به ترتیب نزولی',
@@ -3634,6 +3653,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'fil': RawLocaleData(
     plural: 'filipino',
     words: <String, String>{
+      'actionFailedMessage': 'Hindi ito gumana. Subukan ulit.',
       'alertDialogLabel': 'Alerto',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'Mag-attach ng file',
@@ -3822,6 +3842,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'Ipakita ang password',
       'showSidebarTooltip': 'Ipakita ang sidebar',
       'sideSheetBarrierLabel': 'Isara ang sheet',
+      'skippedLabel': 'Nilaktawan',
       'sortButtonLabel': 'I-sort',
       'sortedAscendingHint': 'nakaayos nang pataas',
       'sortedDescendingHint': 'nakaayos nang pababa',
@@ -4036,6 +4057,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'fr': RawLocaleData(
     plural: 'zeroOne',
     words: <String, String>{
+      'actionFailedMessage': "Cela n'a pas fonctionné. Réessayez.",
       'alertDialogLabel': 'Alerte',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'Joindre un fichier',
@@ -4224,6 +4246,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'Afficher le mot de passe',
       'showSidebarTooltip': 'Afficher la barre latérale',
       'sideSheetBarrierLabel': 'Fermer le panneau',
+      'skippedLabel': 'Ignoré',
       'sortButtonLabel': 'Trier',
       'sortedAscendingHint': 'tri croissant',
       'sortedDescendingHint': 'tri décroissant',
@@ -4443,6 +4466,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'he': RawLocaleData(
     plural: 'hebrew',
     words: <String, String>{
+      'actionFailedMessage': 'הפעולה לא הצליחה. יש לנסות שוב.',
       'alertDialogLabel': 'התראה',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'צירוף קובץ',
@@ -4631,6 +4655,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'הצגת הסיסמה',
       'showSidebarTooltip': 'הצגת סרגל הצד',
       'sideSheetBarrierLabel': 'סגירת החלונית',
+      'skippedLabel': 'דולג',
       'sortButtonLabel': 'מיון',
       'sortedAscendingHint': 'ממוין בסדר עולה',
       'sortedDescendingHint': 'ממוין בסדר יורד',
@@ -4864,6 +4889,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'hi': RawLocaleData(
     plural: 'zeroOne',
     words: <String, String>{
+      'actionFailedMessage': 'यह नहीं हो सका. फिर से कोशिश करें.',
       'alertDialogLabel': 'अलर्ट',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'फ़ाइल अटैच करें',
@@ -5052,6 +5078,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'पासवर्ड दिखाएं',
       'showSidebarTooltip': 'साइडबार दिखाएं',
       'sideSheetBarrierLabel': 'शीट बंद करें',
+      'skippedLabel': 'छोड़ा गया',
       'sortButtonLabel': 'क्रम से लगाएं',
       'sortedAscendingHint': 'बढ़ते क्रम में लगाया गया',
       'sortedDescendingHint': 'घटते क्रम में लगाया गया',
@@ -5271,6 +5298,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'id': RawLocaleData(
     plural: 'none',
     words: <String, String>{
+      'actionFailedMessage': 'Tidak berhasil. Coba lagi.',
       'alertDialogLabel': 'Notifikasi',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'Lampirkan file',
@@ -5459,6 +5487,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'Tampilkan sandi',
       'showSidebarTooltip': 'Tampilkan bilah sisi',
       'sideSheetBarrierLabel': 'Tutup panel',
+      'skippedLabel': 'Dilewati',
       'sortButtonLabel': 'Urutkan',
       'sortedAscendingHint': 'diurutkan naik',
       'sortedDescendingHint': 'diurutkan turun',
@@ -5651,6 +5680,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'it': RawLocaleData(
     plural: 'one',
     words: <String, String>{
+      'actionFailedMessage': 'Non ha funzionato. Riprova.',
       'alertDialogLabel': 'Avviso',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'Allega file',
@@ -5839,6 +5869,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'Mostra password',
       'showSidebarTooltip': 'Mostra barra laterale',
       'sideSheetBarrierLabel': 'Chiudi pannello',
+      'skippedLabel': 'Saltato',
       'sortButtonLabel': 'Ordina',
       'sortedAscendingHint': 'ordine crescente',
       'sortedDescendingHint': 'ordine decrescente',
@@ -6048,6 +6079,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'ja': RawLocaleData(
     plural: 'none',
     words: <String, String>{
+      'actionFailedMessage': 'うまくいきませんでした。もう一度お試しください。',
       'alertDialogLabel': '通知',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'ファイルを添付',
@@ -6236,6 +6268,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'パスワードを表示',
       'showSidebarTooltip': 'サイドバーを表示',
       'sideSheetBarrierLabel': 'シートを閉じる',
+      'skippedLabel': 'スキップ済み',
       'sortButtonLabel': '並べ替え',
       'sortedAscendingHint': '昇順で並べ替え済み',
       'sortedDescendingHint': '降順で並べ替え済み',
@@ -6404,6 +6437,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'ko': RawLocaleData(
     plural: 'none',
     words: <String, String>{
+      'actionFailedMessage': '완료하지 못했습니다. 다시 시도하세요.',
       'alertDialogLabel': '알림',
       'anteMeridiemAbbreviation': '오전',
       'attachFileButtonLabel': '파일 첨부',
@@ -6592,6 +6626,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': '비밀번호 표시',
       'showSidebarTooltip': '사이드바 표시',
       'sideSheetBarrierLabel': '시트 닫기',
+      'skippedLabel': '건너뜀',
       'sortButtonLabel': '정렬',
       'sortedAscendingHint': '오름차순 정렬됨',
       'sortedDescendingHint': '내림차순 정렬됨',
@@ -6762,6 +6797,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'ms': RawLocaleData(
     plural: 'none',
     words: <String, String>{
+      'actionFailedMessage': 'Tidak berjaya. Cuba lagi.',
       'alertDialogLabel': 'Makluman',
       'anteMeridiemAbbreviation': 'PG',
       'attachFileButtonLabel': 'Lampirkan fail',
@@ -6950,6 +6986,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'Tunjukkan kata laluan',
       'showSidebarTooltip': 'Tunjukkan bar sisi',
       'sideSheetBarrierLabel': 'Tutup panel',
+      'skippedLabel': 'Dilangkau',
       'sortButtonLabel': 'Isih',
       'sortedAscendingHint': 'diisih menaik',
       'sortedDescendingHint': 'diisih menurun',
@@ -7144,6 +7181,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'nl': RawLocaleData(
     plural: 'one',
     words: <String, String>{
+      'actionFailedMessage': 'Dat is niet gelukt. Probeer het opnieuw.',
       'alertDialogLabel': 'Melding',
       'anteMeridiemAbbreviation': 'am',
       'attachFileButtonLabel': 'Bestand toevoegen',
@@ -7332,6 +7370,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'Wachtwoord tonen',
       'showSidebarTooltip': 'Zijbalk tonen',
       'sideSheetBarrierLabel': 'Paneel sluiten',
+      'skippedLabel': 'Overgeslagen',
       'sortButtonLabel': 'Sorteren',
       'sortedAscendingHint': 'oplopend gesorteerd',
       'sortedDescendingHint': 'aflopend gesorteerd',
@@ -7530,6 +7569,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'pl': RawLocaleData(
     plural: 'polish',
     words: <String, String>{
+      'actionFailedMessage': 'Nie udało się. Spróbuj ponownie.',
       'alertDialogLabel': 'Alert',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'Załącz plik',
@@ -7718,6 +7758,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'Pokaż hasło',
       'showSidebarTooltip': 'Pokaż pasek boczny',
       'sideSheetBarrierLabel': 'Zamknij panel',
+      'skippedLabel': 'Pominięto',
       'sortButtonLabel': 'Sortuj',
       'sortedAscendingHint': 'posortowano rosnąco',
       'sortedDescendingHint': 'posortowano malejąco',
@@ -7962,6 +8003,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'pt': RawLocaleData(
     plural: 'zeroOne',
     words: <String, String>{
+      'actionFailedMessage': 'Não funcionou. Tente novamente.',
       'alertDialogLabel': 'Alerta',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'Anexar arquivo',
@@ -8150,6 +8192,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'Mostrar senha',
       'showSidebarTooltip': 'Mostrar barra lateral',
       'sideSheetBarrierLabel': 'Fechar painel',
+      'skippedLabel': 'Pulado',
       'sortButtonLabel': 'Ordenar',
       'sortedAscendingHint': 'ordem crescente',
       'sortedDescendingHint': 'ordem decrescente',
@@ -8367,6 +8410,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'ro': RawLocaleData(
     plural: 'romanian',
     words: <String, String>{
+      'actionFailedMessage': 'Nu a funcționat. Încercați din nou.',
       'alertDialogLabel': 'Alertă',
       'anteMeridiemAbbreviation': 'a.m.',
       'attachFileButtonLabel': 'Atașați un fișier',
@@ -8555,6 +8599,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'Afișați parola',
       'showSidebarTooltip': 'Afișați bara laterală',
       'sideSheetBarrierLabel': 'Închideți panoul',
+      'skippedLabel': 'Omis',
       'sortButtonLabel': 'Sortați',
       'sortedAscendingHint': 'sortat crescător',
       'sortedDescendingHint': 'sortat descrescător',
@@ -8789,6 +8834,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'ru': RawLocaleData(
     plural: 'eastSlavic',
     words: <String, String>{
+      'actionFailedMessage': 'Не получилось. Повторите попытку.',
       'alertDialogLabel': 'Оповещение',
       'anteMeridiemAbbreviation': 'АМ',
       'attachFileButtonLabel': 'Прикрепить файл',
@@ -8977,6 +9023,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'Показать пароль',
       'showSidebarTooltip': 'Показать боковую панель',
       'sideSheetBarrierLabel': 'Закрыть панель',
+      'skippedLabel': 'Пропущено',
       'sortButtonLabel': 'Сортировать',
       'sortedAscendingHint': 'по возрастанию',
       'sortedDescendingHint': 'по убыванию',
@@ -9205,6 +9252,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'sv': RawLocaleData(
     plural: 'one',
     words: <String, String>{
+      'actionFailedMessage': 'Det gick inte. Försök igen.',
       'alertDialogLabel': 'Varning',
       'anteMeridiemAbbreviation': 'FM',
       'attachFileButtonLabel': 'Bifoga fil',
@@ -9393,6 +9441,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'Visa lösenord',
       'showSidebarTooltip': 'Visa sidofältet',
       'sideSheetBarrierLabel': 'Stäng panelen',
+      'skippedLabel': 'Överhoppat',
       'sortButtonLabel': 'Sortera',
       'sortedAscendingHint': 'sorterad stigande',
       'sortedDescendingHint': 'sorterad fallande',
@@ -9607,6 +9656,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'th': RawLocaleData(
     plural: 'none',
     words: <String, String>{
+      'actionFailedMessage': 'ดำเนินการไม่สำเร็จ ลองอีกครั้ง',
       'alertDialogLabel': 'การแจ้งเตือน',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'แนบไฟล์',
@@ -9795,6 +9845,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'แสดงรหัสผ่าน',
       'showSidebarTooltip': 'แสดงแถบด้านข้าง',
       'sideSheetBarrierLabel': 'ปิดแผง',
+      'skippedLabel': 'ข้ามแล้ว',
       'sortButtonLabel': 'จัดเรียง',
       'sortedAscendingHint': 'เรียงจากน้อยไปมาก',
       'sortedDescendingHint': 'เรียงจากมากไปน้อย',
@@ -9984,6 +10035,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'tr': RawLocaleData(
     plural: 'one',
     words: <String, String>{
+      'actionFailedMessage': 'İşlem tamamlanamadı. Tekrar deneyin.',
       'alertDialogLabel': 'Uyarı',
       'anteMeridiemAbbreviation': 'ÖÖ',
       'attachFileButtonLabel': 'Dosya ekle',
@@ -10172,6 +10224,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'Şifreyi göster',
       'showSidebarTooltip': 'Kenar çubuğunu göster',
       'sideSheetBarrierLabel': 'Paneli kapat',
+      'skippedLabel': 'Atlandı',
       'sortButtonLabel': 'Sırala',
       'sortedAscendingHint': 'artan düzende sıralı',
       'sortedDescendingHint': 'azalan düzende sıralı',
@@ -10373,6 +10426,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'uk': RawLocaleData(
     plural: 'eastSlavic',
     words: <String, String>{
+      'actionFailedMessage': 'Не вдалося. Спробуйте ще раз.',
       'alertDialogLabel': 'Сповіщення',
       'anteMeridiemAbbreviation': 'дп',
       'attachFileButtonLabel': 'Прикріпити файл',
@@ -10561,6 +10615,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'Показати пароль',
       'showSidebarTooltip': 'Показати бічну панель',
       'sideSheetBarrierLabel': 'Закрити панель',
+      'skippedLabel': 'Пропущено',
       'sortButtonLabel': 'Сортувати',
       'sortedAscendingHint': 'за зростанням',
       'sortedDescendingHint': 'за спаданням',
@@ -10791,6 +10846,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'ur': RawLocaleData(
     plural: 'one',
     words: <String, String>{
+      'actionFailedMessage': 'یہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔',
       'alertDialogLabel': 'الرٹ',
       'anteMeridiemAbbreviation': 'AM',
       'attachFileButtonLabel': 'فائل منسلک کریں',
@@ -10979,6 +11035,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'پاس ورڈ دکھائیں',
       'showSidebarTooltip': 'سائیڈ بار دکھائیں',
       'sideSheetBarrierLabel': 'شیٹ بند کریں',
+      'skippedLabel': 'نظر انداز کیا گیا',
       'sortButtonLabel': 'ترتیب دیں',
       'sortedAscendingHint': 'صعودی ترتیب میں',
       'sortedDescendingHint': 'نزولی ترتیب میں',
@@ -11199,6 +11256,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'vi': RawLocaleData(
     plural: 'none',
     words: <String, String>{
+      'actionFailedMessage': 'Không thực hiện được. Hãy thử lại.',
       'alertDialogLabel': 'Thông báo',
       'anteMeridiemAbbreviation': 'SÁNG',
       'attachFileButtonLabel': 'Đính kèm tệp',
@@ -11387,6 +11445,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': 'Hiện mật khẩu',
       'showSidebarTooltip': 'Hiển thị thanh bên',
       'sideSheetBarrierLabel': 'Đóng bảng',
+      'skippedLabel': 'Đã bỏ qua',
       'sortButtonLabel': 'Sắp xếp',
       'sortedAscendingHint': 'sắp xếp tăng dần',
       'sortedDescendingHint': 'sắp xếp giảm dần',
@@ -11592,6 +11651,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'zh': RawLocaleData(
     plural: 'none',
     words: <String, String>{
+      'actionFailedMessage': '操作失败，请重试。',
       'alertDialogLabel': '提醒',
       'anteMeridiemAbbreviation': '上午',
       'attachFileButtonLabel': '添加附件',
@@ -11779,6 +11839,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': '显示密码',
       'showSidebarTooltip': '显示侧边栏',
       'sideSheetBarrierLabel': '关闭面板',
+      'skippedLabel': '已跳过',
       'sortButtonLabel': '排序',
       'sortedAscendingHint': '已升序排列',
       'sortedDescendingHint': '已降序排列',
@@ -11947,6 +12008,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
   'zh_TW': RawLocaleData(
     plural: 'none',
     words: <String, String>{
+      'actionFailedMessage': '操作失敗，請再試一次。',
       'alertDialogLabel': '警告',
       'anteMeridiemAbbreviation': '上午',
       'attachFileButtonLabel': '附加檔案',
@@ -12134,6 +12196,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'showPasswordLabel': '顯示密碼',
       'showSidebarTooltip': '顯示側邊欄',
       'sideSheetBarrierLabel': '關閉面板',
+      'skippedLabel': '已略過',
       'sortButtonLabel': '排序',
       'sortedAscendingHint': '已遞增排序',
       'sortedDescendingHint': '已遞減排序',

@@ -49,7 +49,9 @@ class RawWizardStep {
   final bool isOptional;
 
   /// Called after the fields were checked, before the next step: return false
-  /// to stay. It may ask a server; the wizard is busy until it answers.
+  /// to stay. The fields are checked again then, so a validator can say what the
+  /// server found. The wizard is busy until it answers. If it throws, the wizard
+  /// stays and says so ([RawWizard.errorMessage]).
   final FutureOr<bool> Function()? onNext;
 
   /// Called when people skip the step, such as to clear its values.
@@ -123,6 +125,7 @@ class RawWizardDetails {
     required this.onNext,
     required this.onLeave,
     required this.isBusy,
+    required this.errorText,
     required this.nextFocusNode,
   });
 
@@ -155,6 +158,10 @@ class RawWizardDetails {
 
   /// Whether it waits for [RawWizardStep.onNext] or [RawWizard.onFinished].
   final bool isBusy;
+
+  /// Why it couldn't go on or finish, to show near the buttons; null when
+  /// nothing failed. A screen reader is told by itself.
+  final String? errorText;
 
   /// The focus node of the button that calls [onNext]: after a step back the
   /// focus is there.
@@ -250,6 +257,7 @@ class RawWizard extends StatefulWidget {
     required this.builder,
     this.step,
     this.onStepChanged,
+    this.errorMessage,
     this.confirmLeave,
     this.onLeave,
     this.motion,
@@ -261,7 +269,8 @@ class RawWizard extends StatefulWidget {
   final List<RawWizardStep> steps;
 
   /// Called by the last step's button when every step is right, such as to save
-  /// and close the page. The wizard is busy until it is done.
+  /// and close the page. The wizard is busy until it is done. If it throws, the
+  /// wizard stays and says so ([errorMessage]).
   final FutureOr<void> Function() onFinished;
 
   /// Draws the wizard.
@@ -277,6 +286,12 @@ class RawWizard extends StatefulWidget {
   /// Called with the id of the new step, such as to save a draft or to change
   /// the address of the page.
   final ValueChanged<String>? onStepChanged;
+
+  /// What to say when [onFinished] or a step's [RawWizardStep.onNext] throws,
+  /// such as "No connection. Your project isn't saved yet."
+  ///
+  /// Null says that it didn't work, and reports the error as Flutter does.
+  final String Function(Object error)? errorMessage;
 
   /// Asked before people leave, once something was changed; return false to
   /// stay. Null never asks.
@@ -336,6 +351,12 @@ class RawWizard extends StatefulWidget {
       )
       ..add(ObjectFlagProperty<VoidCallback>.has('onLeave', onLeave))
       ..add(
+        ObjectFlagProperty<String Function(Object error)>.has(
+          'errorMessage',
+          errorMessage,
+        ),
+      )
+      ..add(
         DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
       )
       ..add(
@@ -383,6 +404,9 @@ class RawWizardState extends State<RawWizard>
   bool _forward = true;
 
   bool _busy = false;
+  String? _error;
+  // Whether Next had the focus as it was pressed: busy, the button lets it go.
+  bool _pressed = false;
   // Next was pressed, and the steps that follow from the answers are not built
   // yet.
   bool _turning = false;
@@ -465,13 +489,13 @@ class RawWizardState extends State<RawWizard>
 
   /// Checks the fields of the step and goes on, or finishes on the last step.
   void next() {
-    if (_busy || _turning || !_pages[_id]!.form.currentState!.submit()) return;
-    final answer = widget.steps[_index].onNext?.call() ?? true;
-    if (answer is Future<bool>) {
-      unawaited(_waitFor(answer).then((right) => right ? _pass() : _stay()));
-    } else {
-      answer ? _pass() : _stay();
-    }
+    if (_busy || _turning) return;
+    if (_error != null) setState(() => _error = null);
+    _pressed = _next.hasFocus;
+    if (!_pages[_id]!.form.currentState!.submit()) return;
+    final onNext = widget.steps[_index].onNext;
+    if (onNext == null) return _pass();
+    _run(onNext, (right) => right ? _pass() : _stay());
   }
 
   /// Goes to the next step without a check, if this one can be skipped.
@@ -513,14 +537,54 @@ class RawWizardState extends State<RawWizard>
     navigator.canPop() ? navigator.pop() : unawaited(SystemNavigator.pop());
   }
 
-  // Busy until [answer] is there. A wizard that is gone by then goes nowhere.
-  Future<T> _waitFor<T>(Future<T> answer) async {
-    setState(() => _busy = true);
+  // Does [work], busy until it is done, and goes on with its answer. Where it
+  // fails, the wizard stays. One that is gone by then goes nowhere.
+  void _run<T>(FutureOr<T> Function() work, ValueChanged<T> then) {
+    final FutureOr<T> answer;
     try {
-      return await answer;
-    } finally {
+      answer = work();
+    } catch (error, stack) {
+      return _fail(error, stack);
+    }
+    if (answer is! Future<T>) return then(answer);
+    setState(() => _busy = true);
+    void end() {
       if (mounted) setState(() => _busy = false);
     }
+
+    unawaited(
+      answer.then(
+        (value) {
+          end();
+          then(value);
+        },
+        onError: (Object error, StackTrace stack) {
+          end();
+          _fail(error, stack);
+        },
+      ),
+    );
+  }
+
+  void _fail(Object error, StackTrace stack) {
+    final message = widget.errorMessage;
+    if (message == null) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'ui_core',
+          context: ErrorDescription('while a wizard went on or finished'),
+        ),
+      );
+    }
+    if (!mounted) return;
+    final text =
+        message?.call(error) ??
+        RawWidgetsLocalizations.of(context).actionFailedMessage;
+    setState(() => _error = text);
+    rawAnnounce(context, text);
+    _stay();
   }
 
   // The step is right. Its answers may change the steps that follow, so this
@@ -550,9 +614,11 @@ class RawWizardState extends State<RawWizard>
     if (!mounted) return;
     _afterFrame(() {
       final form = _pages[_id]!.form.currentState!;
-      // The button was busy, and may have let the focus go.
-      if (!form.focusFirstError() && FocusScope.of(context).hasPrimaryFocus) {
-        _next.requestFocus();
+      // Checked again: a validator may know by now what the server found.
+      if (form.validate()) {
+        if (_pressed) _next.requestFocus();
+      } else {
+        form.focusFirstError();
       }
     });
   }
@@ -577,16 +643,9 @@ class RawWizardState extends State<RawWizard>
     for (final RawWizardStep(:id) in widget.steps) {
       if (!_skipped.contains(id)) _pages[id]!.form.currentState!.submit();
     }
-    final done = widget.onFinished();
-    if (done is Future<void>) {
-      unawaited(_waitFor(done).then((_) => _finished()));
-    } else {
-      _finished();
-    }
-  }
-
-  void _finished() {
-    if (mounted) setState(() => _changed = false);
+    _run(widget.onFinished, (_) {
+      if (mounted) setState(() => _changed = false);
+    });
   }
 
   // Shows the step [id]. With [check] its errors are shown as well.
@@ -596,6 +655,7 @@ class RawWizardState extends State<RawWizard>
       setState(() {
         _id = id;
         _index = _indexOf(id);
+        _error = null;
         _pages[id] ??= _Page(widget.steps[_index].child);
         _turn(from);
       });
@@ -632,6 +692,13 @@ class RawWizardState extends State<RawWizard>
         ).ignore();
       }
       final page = _pages[id]!;
+      // Where its fields scroll by themselves, from their top.
+      if (page.area.context case final fields? when fields.mounted) {
+        Scrollable.ensureVisible(
+          fields,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        ).ignore();
+      }
       if (check && page.form.currentState!.focusFirstError()) return;
       RawQuietFocus.open(page.area, () => _focus(page, back: back));
       rawAnnounce(context, _stepName(context));
@@ -639,16 +706,29 @@ class RawWizardState extends State<RawWizard>
   }
 
   void _focus(_Page page, {required bool back}) {
-    if (back && (_next.context?.mounted ?? false) && _next.canRequestFocus) {
-      return _next.requestFocus();
-    }
     // After a finger no keyboard jumps up.
     final controls =
         FocusManager.instance.highlightMode == FocusHighlightMode.traditional
         ? ReadingOrderTraversalPolicy.sort(page.area.traversalDescendants)
         : const <FocusNode>[];
+    // A last step without fields is a look over the answers: what follows is
+    // its button, not the first answer.
+    final over =
+        controls.isNotEmpty &&
+        _index == widget.steps.length - 1 &&
+        !controls.any(_isField);
+    if ((back || over) &&
+        (_next.context?.mounted ?? false) &&
+        _next.canRequestFocus) {
+      return _next.requestFocus();
+    }
     (controls.firstOrNull ?? page.area).requestFocus();
   }
+
+  static bool _isField(FocusNode node) =>
+      node.context?.findAncestorStateOfType<FormFieldState<Object?>>() !=
+          null ||
+      node.context?.findAncestorStateOfType<EditableTextState>() != null;
 
   String _stepLabel(BuildContext context) =>
       RawWidgetsLocalizations.of(context)
@@ -834,6 +914,7 @@ class RawWizardState extends State<RawWizard>
                 ? leave
                 : null,
             isBusy: _busy,
+            errorText: _error,
             nextFocusNode: _next,
           ),
         ),

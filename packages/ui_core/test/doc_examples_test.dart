@@ -2564,6 +2564,10 @@ final Map<String, DocExample> _examples = {
   ),
   'RawCorners.horizontal': (context) =>
       const RawCorners.horizontal(start: RawCorner.full, end: RawCorner.none),
+  'rawCloseRoute': (context) => RawButton(
+    onPressed: () => rawCloseRoute(context),
+    builder: (context, states, _) => const Text('Close'),
+  ),
   'rawShadowExtent': (context) => rawShadowExtent(const [
     BoxShadow(color: Color(0x33000000), offset: Offset(0, 4), blurRadius: 8),
   ]),
