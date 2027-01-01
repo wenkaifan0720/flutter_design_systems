@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   chrome:
+    if: false
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -39,11 +40,6 @@ jobs:
         run: |
           git clone --quiet --depth 1 --branch 3.47.0 https://github.com/flutter/flutter "$env:RUNNER_TEMP\flutter"
           "$env:RUNNER_TEMP\flutter\bin" | Out-File $env:GITHUB_PATH -Append
-      - name: An empty app
-        shell: pwsh
-        run: |
-          flutter create --platforms=windows --project-name empty "$env:RUNNER_TEMP\empty"
-          Push-Location "$env:RUNNER_TEMP\empty"; flutter build windows --release; Pop-Location
       - name: Resolve the workspace
         run: flutter pub get
       - name: Build the gallery's page
@@ -51,9 +47,9 @@ jobs:
         working-directory: packages/liquid_glass_design_ui/example
         run: |
           flutter create --platforms=windows --project-name liquid_glass_design_ui_example .
-          # With PROOF_SKIA set it starts without Impeller.
+          # From a folder with "skia" in its name it starts without Impeller.
           $main = 'windows/runner/main.cpp'; $line = '  project.set_dart_entrypoint_arguments'
-          $with = "  if (::GetEnvironmentVariableW(L`"PROOF_SKIA`", nullptr, 0) > 0) {`n    project.set_impeller_switch(flutter::ImpellerSwitch::Disabled);`n  }`n" + $line
+          $with = "  if (::wcsstr(::GetCommandLineW(), L`"skia`") != nullptr) {`n    project.set_impeller_switch(flutter::ImpellerSwitch::Disabled);`n  }`n" + $line
           (Get-Content $main -Raw).Replace($line, $with) | Set-Content $main -NoNewline
           flutter build windows --release -t lib/proof.dart
       - name: A larger screen, where the machine allows it
@@ -70,6 +66,12 @@ jobs:
           name: pictures-windows
           path: pictures
           retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: liquid-glass-windows
+          path: try
+          retention-days: 14
 
   linux:
     if: false

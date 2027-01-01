@@ -13,10 +13,17 @@ import 'package:liquid_glass_design_ui/src/needs.dart';
 import 'package:liquid_glass_design_ui/src/programs.dart';
 import 'package:liquid_glass_design_ui/src/warm_up.dart';
 
-final _asked = (Platform.environment['PROOF'] ?? 'buttons,light,desktop').split(
-  ',',
-);
-final _out = Platform.environment['PROOF_LOG'];
+// Started by a double click it draws every shader once, then the page, and writes beside itself how long each took.
+final _alone = Platform.environment['PROOF'] == null,
+    _asked = (Platform.environment['PROOF'] ?? 'try,light,desktop').split(','),
+    _out =
+        Platform.environment['PROOF_LOG'] ??
+        (_alone
+            ? '${File(Platform.resolvedExecutable).parent.path}/log.txt'
+            : null),
+    _folder =
+        Platform.environment['PROOF_FOLDER'] ??
+        (Platform.resolvedExecutable.contains('mended') ? 'proof_new' : null);
 final _clock = Stopwatch()..start();
 
 void say(String what) {
@@ -49,13 +56,15 @@ Future<void> main() async {
       (_) => say('first frame drawn'),
     ),
   );
-  if (_asked[0] case 'plain' || 'programs') {
+  if (_folder case final folder?) GlassPrograms.folder = folder;
+  say('shaders from ${GlassPrograms.folder}');
+  if (_asked[0] case 'plain' || 'programs' || 'shaders' || 'try') {
     runApp(const _Plain());
-    if (_asked[0] == 'programs') {
-      await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
-      await _programs(int.parse(_asked[3]));
-    }
-    return;
+    if (_asked[0] == 'plain') return;
+    await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+    if (_asked[0] == 'shaders') return _shaders(int.parse(_asked[3]));
+    await _programs(_alone ? 0 : int.parse(_asked.elementAtOrNull(3) ?? '0'));
+    if (_asked[0] == 'programs') return;
   }
   await loadGlass();
   say('glass ready ${GlassPrograms.ready}, complete ${GlassPrograms.complete}');
@@ -89,6 +98,35 @@ Future<void> _programs(int from) async {
   say('READY');
 }
 
+// Each of PROOF_SHADERS drawn once, whatever it takes.
+Future<void> _shaders(int from) async {
+  final all = Platform.environment['PROOF_SHADERS']!.split(';'),
+      dot = ui.PictureRecorder();
+  ui.Canvas(dot).drawPaint(ui.Paint());
+  final image = await dot.endRecording().toImage(64, 64);
+  for (var i = from; i < all.length; i++) {
+    final shader = (await ui.FragmentProgram.fromAsset(all[i]))
+        .fragmentShader();
+    try {
+      for (var k = 0; k < 16; k++) {
+        shader.setImageSampler(k, image);
+      }
+    } catch (_) {
+      // That was the last one.
+    }
+    say('DRAW $i ${all[i]}');
+    final clock = Stopwatch()..start(), rec = ui.PictureRecorder();
+    ui.Canvas(rec).drawRect(
+      const ui.Rect.fromLTWH(0, 0, 64, 64),
+      ui.Paint()..shader = shader,
+    );
+    final picture = await rec.endRecording().toImage(64, 64);
+    await picture.toByteData();
+    say('DREW $i ${all[i]}: ${clock.elapsedMilliseconds} ms');
+  }
+  say('READY');
+}
+
 class _Plain extends StatelessWidget {
   const _Plain();
 
@@ -100,7 +138,12 @@ class _Plain extends StatelessWidget {
         Positioned.fill(
           child: Image.asset('assets/cliffs.jpg', fit: BoxFit.cover),
         ),
-        const Center(child: Text('No glass', style: TextStyle(fontSize: 40))),
+        Center(
+          child: Text(
+            _alone ? 'One moment' : 'No glass',
+            style: const TextStyle(fontSize: 40),
+          ),
+        ),
       ],
     ),
   );

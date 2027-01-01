@@ -1,4 +1,4 @@
-# Finds what keeps the window away: an empty app, this page without glass, each program alone, and the page with Skia.
+# How long each shader takes as it was and as it is written now, the page with the new ones, and where the old one crashes.
 $ErrorActionPreference = 'Continue'
 $out = "$env:GITHUB_WORKSPACE\pictures"; New-Item -ItemType Directory -Force $out | Out-Null
 $log = "$out\log.txt"; $env:PROOF_LOG = $log
@@ -63,38 +63,66 @@ function Watch($exe, $proof, $name, $at, $limit) {
   Get-Content "$out\stderr.txt" -ErrorAction SilentlyContinue | Select-Object -First 8 | ForEach-Object { Say "stderr $_" }
   Start-Sleep 2
 }
-Watch $empty '' 'empty' @(5, 15) 60
-Watch $gallery 'plain,light,desktop' 'plain' @(5, 15) 60
-
-# One program after the other; where the app ends or stands still, on with the next one.
+Say "== Direct3D's compiler: $((Get-Item C:\Windows\System32\d3dcompiler_47.dll).VersionInfo.FileVersion); beside the app: $(Get-ChildItem (Split-Path $gallery) -Filter *.dll | ForEach-Object Name)"
+$env:PROOF_SHADERS = 'packages/liquid_glass_design_ui/shaders/blur.frag;packages/liquid_glass_design_ui/shaders/words.frag;packages/liquid_glass_design_ui/shaders/ramp.frag;packages/liquid_glass_design_ui/shaders/still.frag;packages/liquid_glass_design_ui/shaders/bar.frag;packages/liquid_glass_design_ui/shaders/glass.frag;packages/liquid_glass_design_ui/shaders/tail.frag;packages/liquid_glass_design_ui/shaders/group.frag;packages/liquid_glass_design_ui/shaders/lens.frag;proof_new/blur.frag;proof_new/words.frag;proof_new/ramp.frag;proof_new/still.frag;proof_new/bar.frag;proof_new/glass.frag;proof_new/tail.frag;proof_new/group.frag;proof_new/lens.frag;proof_returns/group.frag;proof_loops/group.frag;proof_other/northern_lights.frag;proof_other/hologram.frag;proof_other/streamline.frag;proof_other/polariscope.frag;proof_other/gradient.frag;proof_other/bend.frag;proof_other/ink_sparkle.frag'
 $from = 0
-foreach ($try in 1..8) {
-  $env:PROOF = "programs,light,desktop,$from"; $ready = (Select-String -Path $log -CaseSensitive -Pattern 'READY' | Measure-Object).Count
-  Say "== programs from $from"; $p = Start-Process $gallery -PassThru -RedirectStandardError "$out\stderr.txt"; $null = $p.Handle
+foreach ($try in 1..12) {
+  $env:PROOF = "shaders,light,desktop,$from"; $ready = (Select-String -Path $log -CaseSensitive -Pattern 'READY' | Measure-Object).Count
+  Say "== shaders from $from"; $p = Start-Process $gallery -PassThru -RedirectStandardError "$out\stderr.txt"; $null = $p.Handle
   $lines = 0; $since = Get-Date; $done = $false
   while (!$p.HasExited) {
-    Start-Sleep -Milliseconds 300
+    Start-Sleep -Milliseconds 200
     $now = (Get-Content $log | Measure-Object).Count; if ($now -ne $lines) { $lines = $now; $since = Get-Date }
     if ((Select-String -Path $log -CaseSensitive -Pattern 'READY' | Measure-Object).Count -gt $ready) { $done = $true; break }
-    if (((Get-Date) - $since).TotalSeconds -gt 120) { Say '== nothing for 120 s'; break }
+    if (((Get-Date) - $since).TotalSeconds -gt 90) { Say '== nothing for 90 s'; break }
   }
   if ($p.HasExited) { Say "== ended with $('0x{0:X8}' -f $p.ExitCode)" } else { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
-  Start-Sleep 2
+  Start-Sleep 1
   if ($done) { break }
   $last = Select-String -Path $log -CaseSensitive -Pattern ' DRAW (\d+) ' | Select-Object -Last 1
   if (!$last) { break }
   $next = [int]$last.Matches[0].Groups[1].Value + 1; if ($next -le $from) { break }; $from = $next
 }
 
-Watch $gallery 'buttons,light,desktop' 'glass' @(5, 20, 60) 150
-$env:PROOF_SKIA = '1'; Watch $gallery 'buttons,light,desktop' 'skia' @(5, 20) 60; Watch $gallery 'plain,light,desktop' 'skia_plain' @(5) 60; Remove-Item Env:PROOF_SKIA
+# The page with the new ones.
+$env:PROOF_FOLDER = 'proof_new'
+Watch $gallery 'buttons,light,desktop' 'new_buttons_light' @(5, 20, 60) 90
+foreach ($s in 'menu,light', 'menu,dark', 'sheet,light', 'sheet,dark', 'context,dark', 'bar,light', 'buttons,dark', 'scroll,dark') { Watch $gallery "$s,desktop" "new_$($s.Replace(',', '_'))" @(12) 40 }
+Watch $gallery 'buttons,light,mobile' 'new_mobile_light' @(9) 40
+Effects 0; Setting 'off'; Watch $gallery 'buttons,light,desktop' 'new_off_light' @(9) 40; Watch $gallery 'menu,dark,desktop' 'new_off_menu_dark' @(9) 40; Effects 1; Setting 'on'
 
-Say '== what Windows wrote down'
-Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000 } -MaxEvents 12 -ErrorAction SilentlyContinue | ForEach-Object { Say (($_.Message -split "`n" | Where-Object { $_ -match 'module|code|offset|application name' }) -join ' | ') }
-$cdb = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe' -ErrorAction SilentlyContinue
-$engine = "$env:RUNNER_TEMP\flutter\bin\cache\artifacts\engine\windows-x64-release"
-foreach ($d in (Get-ChildItem $dumps -Filter *.dmp | Select-Object -First 3)) {
-  Say "== $($d.Name) $($d.Length)"
-  if ($cdb) { & $cdb.FullName -y "srv*$env:RUNNER_TEMP\sym*https://msdl.microsoft.com/download/symbols;$engine" -z $d.FullName -c '.ecxr; kn 45; lm; q' 2>&1 | Out-File "$out\stack_$($d.BaseName).txt" }
+Say '== off while the app is open'
+$env:PROOF = 'buttons,light,desktop'; $p = Start-Process $gallery -PassThru; Start-Sleep 12; Photograph 'new_live_0'; Effects 0; Start-Sleep 2
+$n = Start-Process notepad -PassThru; Start-Sleep 3; Say '== another app in front'
+Stop-Process -Id $n.Id -Force -ErrorAction SilentlyContinue; Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1
+Click 300 25; Start-Sleep 3; Say '== clicked again'; Photograph 'new_live_1'; Effects 1; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+
+Say '== Alt'
+$env:PROOF = 'keys,light,desktop'; $p = Start-Process $gallery -PassThru; Start-Sleep 12; Click 900 500; Start-Sleep 1
+Key 0x12; Photograph 'new_alt_1_bar'; Key 0x27; Key 0x28; Photograph 'new_alt_2_menu'; Key 0x1B; Key 0x12; Photograph 'new_alt_3_back'; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+
+Say "== contrast on: $([Proof]::Contrast($true))"; Start-Sleep 6; Watch $gallery 'buttons,light,desktop' 'new_contrast' @(9) 40
+Say "== contrast off: $([Proof]::Contrast($false))"; Start-Sleep 3
+Remove-Item Env:PROOF_FOLDER
+
+# The old one under a debugger, which tells where it crashes.
+$cdb = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe', 'C:\Program Files\Windows Kits\10\Debuggers\x64\cdb.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+Say "== debugger: $cdb"
+if ($cdb) {
+  $env:PROOF = 'shaders,light,desktop,0'; $env:PROOF_SHADERS = 'packages/liquid_glass_design_ui/shaders/group.frag'
+  $d = Start-Process $cdb.FullName -PassThru -WindowStyle Hidden -ArgumentList '-G', '-logo', "`"$out\crash.txt`"", '-y', "`"srv*$env:RUNNER_TEMP\sym*https://msdl.microsoft.com/download/symbols`"", '-c', '"g; .exr -1; .ecxr; kn 60; lm; q"', "`"$gallery`""
+  if (!$d.WaitForExit(150000)) { Say '== the debugger took too long'; Stop-Process -Id $d.Id -Force; Get-Process liquid_glass_design_ui_example -ErrorAction SilentlyContinue | Stop-Process -Force }
+}
+
+# What somebody can try by a double click.
+$give = "$env:GITHUB_WORKSPACE\try"; $from = Split-Path $gallery
+foreach ($name in '1 mended', '2 as released', '3 as released, skia') {
+  New-Item -ItemType Directory -Force "$give\$name" | Out-Null; Copy-Item "$from\*" "$give\$name" -Recurse
+  foreach ($l in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') { Copy-Item "C:\Windows\System32\$l" "$give\$name" -ErrorAction SilentlyContinue }
+}
+Remove-Item Env:PROOF, Env:PROOF_LOG, Env:PROOF_SHADERS -ErrorAction SilentlyContinue
+foreach ($name in '1 mended', '3 as released, skia') {
+  $p = Start-Process "$give\$name\liquid_glass_design_ui_example.exe" -PassThru; Start-Sleep 25; Photograph "try_$($name.Substring(0, 1))"; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+  Get-Content "$give\$name\log.txt" -ErrorAction SilentlyContinue | ForEach-Object { Say "try $name | $_" }; Remove-Item "$give\$name\log.txt" -ErrorAction SilentlyContinue
 }
 exit 0
