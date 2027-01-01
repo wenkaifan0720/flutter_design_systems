@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -69,6 +70,24 @@ void main() {
     );
     expect(name.left - bar.center.dx, greaterThan(4));
     expect(bar.right - count.right, greaterThan(4));
+  });
+
+  testWidgets('a row has the focus again once its task is closed', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=tasks&layout=list', width: 1440);
+    final row = drawn('Proof the studio map');
+    FocusNode focusOf(Element words) =>
+        Focus.of(words, createDependency: false);
+    focusOf(row.evaluate().first).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await settle(tester);
+    expect(words(tester), contains(w.taskDetail));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(tester);
+    expect(words(tester), isNot(contains(w.taskDetail)));
+    expect(focusOf(row.evaluate().single).hasPrimaryFocus, isTrue);
   });
 
   testWidgets('a card is a hollow until its question is answered', (
