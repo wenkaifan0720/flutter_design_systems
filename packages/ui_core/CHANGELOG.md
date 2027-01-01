@@ -109,6 +109,9 @@
 
 ### Fixed
 
+- **A submenu on a phone has its own width.** With too little room on both sides of its menu it was squeezed into what was left, down to a
+  few letters a line. Now it lies over the menu, from the edge of the screen. A `RawPopover` beside its anchor does the same with
+  `RawPopoverFit.whole`.
 - The numbers of a `RawPicker` stay whole when you pull it past its end on the web. A fade round the wheel cut them off.
 - On a Mac whose screen has one pixel for each logical one, the caret of a `RawTextField` stands after the last letter.
   It covered half of it.
