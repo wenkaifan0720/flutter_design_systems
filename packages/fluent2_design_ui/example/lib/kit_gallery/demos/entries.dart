@@ -1,7 +1,7 @@
 /// The entries past a plain field: a password with its reveal, a field with
 /// its fixed words on each side, a range of prices, files
-/// to attach, a stay picked on the month, a meeting's start time, a size on
-/// the wheel and a colour.
+/// to attach, a stay picked on the month, a meeting's start time, filters, a
+/// size on the wheel and a colour.
 library;
 
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -25,6 +25,7 @@ Widget kitEntriesDemo(Brightness brightness) => kitScreen(
       'From a time to a time',
       children: [kitSpecimenTimeRangePicker()],
     ),
+    kitSection('Filters', children: [kitSpecimenFilterEditor()]),
     kitSection('On the wheel', children: [kitSpecimenWheelPicker()]),
     kitSection('A colour', children: [kitSpecimenColorPicker()]),
   ],
@@ -134,6 +135,40 @@ Widget kitSpecimenTimePicker() {
           onChanged: (v) => set(() => start = v),
         ),
         const Fluent2TimePicker(semanticLabel: 'Ends', onChanged: null),
+      ],
+    ),
+  );
+}
+
+Widget kitSpecimenFilterEditor() {
+  var filter = const RawFilterGroup.all([
+    RawFilterCondition(
+      'due',
+      RawFilterOperator.before,
+      RawFilterDate.weekday(DateTime.friday),
+    ),
+    RawFilterCondition('hours', RawFilterOperator.greaterThan, 2),
+  ]);
+  const fields = <RawFilterField<Object?>>[
+    RawFilterField.date('due', label: 'Due date'),
+    RawFilterField.number('hours', label: 'Hours'),
+    RawFilterField.yesNo('done', label: 'Done'),
+  ];
+  return StatefulBuilder(
+    builder: (context, set) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Fluent2Spacing.l,
+      children: [
+        Fluent2FilterEditor(
+          fields: fields,
+          filter: filter,
+          onChanged: (next) => set(() => filter = next),
+        ),
+        Fluent2FilterEditor.panel(
+          fields: fields,
+          filter: filter,
+          onChanged: (next) => set(() => filter = next),
+        ),
       ],
     ),
   );

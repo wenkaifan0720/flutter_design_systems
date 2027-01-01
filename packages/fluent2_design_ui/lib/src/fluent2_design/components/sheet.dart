@@ -541,37 +541,7 @@ class Fluent2Sheet extends StatelessWidget {
       );
     }
     return navigator.push(
-      RawBottomSheetRoute<T>(
-        // Clear of a phone's status bar, and over its navigation bar.
-        useSafeArea: true,
-        coversNavigationBar: true,
-        motion: const RawMotion.spring(
-          dampingRatio: Fluent2Motion.springDamping,
-          stiffness: Fluent2Motion.springGentle,
-        ),
-        barrierLabel: RawWidgetsLocalizations.of(context)
-            .modalBarrierDismissLabel,
-        barrierColor: t.overlay,
-        // No title: ui_core's word for a sheet, in the app's language.
-        semanticLabel: title.isEmpty ? null : title,
-        // A tablet's sheet stands no wider than the desktop's dialog, as
-        // showFluent2BottomSheet's, centred over the window's foot.
-        constraints: const BoxConstraints(
-          maxWidth: Fluent2ChromeMetrics.dialogWidth,
-        ),
-        builder: (sheetContext, details) => themes.wrap(
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: double.infinity,
-              maxHeight: most,
-            ),
-            child: PrimaryScrollController(
-              controller: details.scrollController,
-              child: shell(sheetContext),
-            ),
-          ),
-        ),
-      ),
+      fluent2SheetRoute<T>(context, title: title, shell: shell),
     );
   }
 
@@ -672,6 +642,46 @@ class Fluent2Sheet extends StatelessWidget {
       ..add(fluent2WidgetProperty('title', title))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onClose', onClose));
   }
+}
+
+/// The route of a sheet at the bottom of a phone, as tall as its content. [shell]
+/// builds the [Fluent2SheetShell].
+Route<T> fluent2SheetRoute<T>(
+  BuildContext context, {
+  required String title,
+  required WidgetBuilder shell,
+}) {
+  final t = context.fluent2Theme;
+  final navigator = Fluent2Host.navigatorOf(context);
+  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  final most = Fluent2Sheet.maxHeight(context);
+  return RawBottomSheetRoute<T>(
+    // Clear of a phone's status bar, and over its navigation bar.
+    useSafeArea: true,
+    coversNavigationBar: true,
+    motion: const RawMotion.spring(
+      dampingRatio: Fluent2Motion.springDamping,
+      stiffness: Fluent2Motion.springGentle,
+    ),
+    barrierLabel: RawWidgetsLocalizations.of(context).modalBarrierDismissLabel,
+    barrierColor: t.overlay,
+    // No title: ui_core's word for a sheet, in the app's language.
+    semanticLabel: title.isEmpty ? null : title,
+    // A tablet's sheet stands no wider than the desktop's dialog, as
+    // showFluent2BottomSheet's, centred over the window's foot.
+    constraints: const BoxConstraints(
+      maxWidth: Fluent2ChromeMetrics.dialogWidth,
+    ),
+    builder: (sheetContext, details) => themes.wrap(
+      ConstrainedBox(
+        constraints: BoxConstraints(minWidth: double.infinity, maxHeight: most),
+        child: PrimaryScrollController(
+          controller: details.scrollController,
+          child: shell(sheetContext),
+        ),
+      ),
+    ),
+  );
 }
 
 /// The surface of a sheet page.
