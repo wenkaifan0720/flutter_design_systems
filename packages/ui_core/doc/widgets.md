@@ -21,6 +21,7 @@ value that is dragged or changed with the keyboard.
 | Data table | `RawDataTable`, `RawDataTableController` | `DataTable` |
 | Disclosure and accordion | `RawDisclosure`, `RawAccordion` | `ExpansionTile`, `ExpansionPanelList` |
 | Checkbox group (a fieldset's checkboxes, a parent that checks them all) | `RawCheckboxGroup` | (none) |
+| Filter: conditions people put together | `RawFilterEditor`, `RawFilter` | (none) |
 | Form field | `RawInputDecorator`, `RawForm`, `RawFormField` | `InputDecorator`, `Form` |
 | Text field | `RawTextField`, `RawTextFormField`, `RawTextFieldHint` | `TextField`, `TextFormField` |
 | A text field's selection handles, menu and magnifier | `RawTextSelectionControls`, `RawTextSelectionMenu`, `RawTextSelectionMenuBar`, `RawTextSelectionMenuControl`, `RawTextMagnifier` | `TextSelectionControls`, `AdaptiveTextSelectionToolbar`, `TextMagnifier` |

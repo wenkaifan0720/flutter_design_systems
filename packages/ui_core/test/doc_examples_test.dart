@@ -769,6 +769,13 @@ final Map<String, DocExample> _examples = {
     RawFilterOperator.before,
     RawFilterDate.weekday(DateTime.friday),
   ),
+  'RawFilterWords': (context) {
+    const fields = [RawFilterField<Task>.text('title', label: 'Title')];
+    final filter = RawFilterGroup.fromJson('["title","empty"]', fields);
+    return Text(RawFilterWords.of(context).describe(filter, fields));
+  },
+  'RawFilterWords, a text of your own': (context) =>
+      Text(TaskFilterWords.of(context).addFilterLabel),
   'RawFilterGroup': (context) => const RawFilterGroup.all([
     RawFilterCondition(
       'due',
@@ -2849,6 +2856,13 @@ final extensions = RawThemeExtensions(const [
 final glow = extensions.get<BrandGlow>()?.glow;
 
 /// [DefaultRawWidgetsLocalizations]'s example: an app with one text of its own.
+class TaskFilterWords extends RawFilterWords {
+  TaskFilterWords.of(super.context) : super.of();
+
+  @override
+  String get addFilterLabel => 'Narrow down';
+}
+
 class AppTexts extends DefaultRawWidgetsLocalizations {
   AppTexts(super.locale) : super.forLocale();
 

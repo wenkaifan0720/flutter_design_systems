@@ -6,12 +6,24 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show Widget;
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
+import 'anchored_overlay.dart';
 import 'calendar.dart';
 import 'combobox.dart' show RawOptionSearch;
+import 'internal/announce.dart';
 import 'internal/dates.dart';
+import 'internal/filter_texts.dart';
+import 'internal/key_owner.dart';
+import 'internal/templates.dart';
+import 'localizations.dart' show RawTranslations, RawWidgetsLocalizations;
 import 'money.dart';
+import 'motion.dart' show RawMotion;
+import 'roving_focus.dart';
+
+part 'filter_editor.dart';
+part 'filter_words.dart';
 
 /// How a [RawFilterCondition] compares a field with its value.
 ///
@@ -297,6 +309,18 @@ class RawFilterField<T> {
        optionOf = null,
        currency = null;
 
+  // [field] with the names of its choices from [optionOf].
+  RawFilterField._named(RawFilterField<Object?> field, this.optionOf)
+    : id = field.id,
+      label = field.label,
+      kind = field.kind,
+      isRequired = field.isRequired,
+      options = field.options,
+      search = field.search,
+      currency = field.currency,
+      _operators = field._operators,
+      _valueOf = null;
+
   /// What a condition keeps of it, such as the name of a column.
   final String id;
 
@@ -342,6 +366,20 @@ class RawFilterField<T> {
 
   bool _has(RawFilterOperator operator) =>
       !operator.takesValue || kind.operators.contains(operator);
+
+  // The choice with [id], a future while its name isn't known, and null when
+  // there is no such choice.
+  FutureOr<RawFilterOption?> _choice(String id) {
+    for (final option in options) {
+      if (option.id == id) return option;
+    }
+    final optionOf = this.optionOf;
+    if (optionOf != null) return optionOf(id);
+    return options.isEmpty || search != null ? _unknown : null;
+  }
+
+  static final Future<RawFilterOption?> _unknown =
+      Completer<RawFilterOption?>().future;
 
   // Whether a condition on it can have them.
   bool _fits(RawFilterOperator operator, Object? value) {
