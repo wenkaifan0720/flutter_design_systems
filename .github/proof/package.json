@@ -1,0 +1,9 @@
+{
+  "name": "voice",
+  "private": true,
+  "description": "What VoiceOver says of the package's parts. Only on GitHub's Mac.",
+  "dependencies": {
+    "@guidepup/guidepup": "0.41.1",
+    "@guidepup/setup": "0.30.0"
+  }
+}

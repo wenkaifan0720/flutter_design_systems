@@ -1,5 +1,6 @@
-// The pages a screen reader is read with on Windows. READER_PAGE names the page; where the file READER_ASK appears, the app's own
-// semantics go to the file named in it. Only on its own branch.
+// The pages a screen reader is read with on a Mac. READER_PAGE names the page; where the file READER_ASK appears, the answer to
+// its second line goes to the file named in the first: where a part is, that it was pressed, or else the app's own semantics. With READER_TRY
+// no screen reader is needed. Only on its own branch.
 import 'dart:async';
 import 'dart:io';
 
@@ -176,6 +177,9 @@ Future<void> main() async {
       _say('ERROR ${details.exceptionAsString()} ${details.context}');
   await loadGlass();
   final page = Platform.environment['READER_PAGE'] ?? 'buttons';
+  if (Platform.environment.containsKey('READER_TRY')) {
+    SemanticsBinding.instance.ensureSemantics();
+  }
   if (page == 'cost') return _cost();
   runApp(
     GlassApp(
@@ -209,9 +213,11 @@ Future<void> main() async {
   _say('READY');
   Timer.periodic(const Duration(milliseconds: 40), (_) {
     if (!_ask.existsSync()) return;
-    final to = _ask.readAsStringSync().trim();
+    final [to, ...question] = _ask.readAsStringSync().trim().split('\n');
     if (to.isEmpty) return;
-    File(to).writeAsStringSync(_tree());
+    File(
+      to,
+    ).writeAsStringSync(question.isEmpty ? _tree() : _answer(question.first));
     _ask.deleteSync();
   });
 }
@@ -346,6 +352,46 @@ Widget _rows() => SingleChildScrollView(
     ],
   ),
 );
+
+// Presses a part as a screen reader does, or says where it is, in logical pixels, and how high all is. The last one is the one on top, and one
+// that can be pressed goes before words of the same name.
+String _answer(String question) {
+  final [verb, ...words] = question.split(' ');
+  final name = words.join(' ');
+  (SemanticsNode, Matrix4)? found;
+  var presses = false;
+  final view = RendererBinding.instance.renderViews.first;
+  void look(SemanticsNode node, Matrix4 to) {
+    final at = node.transform == null ? to : to.multiplied(node.transform!);
+    final said = node.getSemanticsData();
+    final label = said.label.trim();
+    final can = said.hasAction(SemanticsAction.tap);
+    if (!node.isMergedIntoParent &&
+        (label == name || label.split('\n').first.trim() == name) &&
+        (can || !presses)) {
+      found = (node, at);
+      presses = can;
+    }
+    node.visitChildren((child) {
+      look(child, at);
+      return true;
+    });
+  }
+
+  final root = view.owner?.semanticsOwner?.rootSemanticsNode;
+  if (root == null) return 'NO SEMANTICS';
+  look(root, Matrix4.identity());
+  if (found == null) return 'NOT FOUND';
+  final (node, at) = found!;
+  if (verb == 'press') {
+    if (!presses) return 'CANNOT';
+    node.owner!.performAction(node.id, SemanticsAction.tap);
+    return 'pressed';
+  }
+  final dpr = view.flutterView.devicePixelRatio;
+  final middle = MatrixUtils.transformRect(at, node.rect).center / dpr;
+  return '${middle.dx} ${middle.dy} ${view.flutterView.physicalSize.height / dpr}';
+}
 
 // What Flutter hands to the system, one node a line.
 String _tree() {
