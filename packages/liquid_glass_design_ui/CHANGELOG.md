@@ -2,8 +2,10 @@
 
 - **A knob of marked words goes under a bar with its line**, in a field and in a `GlassSelectionArea`, as on an iPhone. It lay on the bar as the page
   scrolled.
-- **On a folding phone held like a book an alert stands in the trailing half of the screen**, as Apple's does. On a table it is in the upper one, as
-  before.
+- **On a folding phone held like a book a `GlassSheet` stands in one half of the screen**, the one where reading starts, as Apple's does, also one that
+  `showGlassSheet` opens; `anchorPoint` chooses the other. It lay across the fold. Half open on a table it goes over the fold, as before, and keeps
+  to one half only where a hinge hides a strip of the screen. Flutter doesn't tell of an iPhone's fold yet, so this is for Android for now.
+- **An alert stands in the trailing half of the book there**, as Apple's does. On a table it is in the upper one, as before.
 
 ## 1.7.0
 
