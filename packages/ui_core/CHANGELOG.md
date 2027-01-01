@@ -145,6 +145,8 @@
 
 ### Fixed
 
+- A `RawTagInput` and a `RawNumberField` keep the keyboard as a `RawInputDecorator` comes round them, for an error say. Their text field was built
+  anew and lost it.
 - A tag input whose design lays the tags in its text field keeps them apart for a screen reader while the field shows an error. They were read as a
   part of the field's name then, and couldn't be removed.
 - Better words in some languages: the Spanish for picking up a card is no longer one that is vulgar in Latin America, a date out of range no longer

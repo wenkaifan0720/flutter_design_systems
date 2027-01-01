@@ -869,9 +869,12 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
                 required: words?.required ?? false,
                 child: field,
               );
-              final entry = words == null
-                  ? node
-                  : RawFieldWordsCarried(child: node);
+              // Round it always: the text field would be built anew, without the
+              // keyboard, as a field comes round all this to say an error.
+              final entry = RawFieldWordsCarried(
+                isOn: words != null,
+                child: node,
+              );
               final tags = [
                 for (var i = 0; i < widget.values.length; i++) _tag(context, i),
               ];

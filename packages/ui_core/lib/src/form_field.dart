@@ -1087,7 +1087,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
       // A control of ui_core's marks its entry's node as the one that
       // carries the words, above or below the presses round it (a tag
       // input's entry, a number field's).
-      if (n is RenderFieldWordsCarried) carried = true;
+      if (n is RenderFieldWordsCarried && n.isOn) carried = true;
       final bounded = below || _bounds(n);
       if (_pressOnly(n) && holdsEntry(n)) {
         carried = carried || _carries(n);
@@ -1131,7 +1131,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
   // field's words.
   static bool _carries(RenderObject n) {
     if (n is RenderExcludeSemantics && n.excluding) return false;
-    if (n is RenderFieldWordsCarried) return true;
+    if (n is RenderFieldWordsCarried && n.isOn) return true;
     var found = false;
     n.visitChildrenForSemantics((c) => found = found || _carries(c));
     return found;

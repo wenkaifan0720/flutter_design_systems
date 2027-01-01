@@ -1064,6 +1064,40 @@ void main() {
     }
   });
 
+  testWidgets(
+    'the text field keeps the keyboard as a field comes round the tag '
+    'input',
+    (tester) async {
+      final input = GlobalKey();
+      Widget page(String? error) {
+        final tags = KeyedSubtree(
+          key: input,
+          child: const _Host(initial: ['red']),
+        );
+        return _page(
+          error == null
+              ? tags
+              : RawInputDecorator(
+                  errorText: error,
+                  builder: (context, parts) => parts.control,
+                  child: tags,
+                ),
+        );
+      }
+
+      await tester.pumpWidget(page(null));
+      await tester.tap(find.byType(EditableText));
+      await tester.pump();
+      final text = tester.state(find.byType(EditableText));
+      for (final error in ['Too many', null]) {
+        await tester.pumpWidget(page(error));
+        await tester.pump();
+        expect(tester.state(find.byType(EditableText)), text);
+        expect(tester.testTextInput.isVisible, isTrue);
+      }
+    },
+  );
+
   testWidgets('the field\'s node is its frame, not the words or tags beside '
       'it', (tester) async {
     final semantics = tester.ensureSemantics();
