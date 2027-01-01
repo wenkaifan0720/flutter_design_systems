@@ -365,7 +365,12 @@ class _CivicCalendarState extends State<CivicCalendar> {
           ),
         );
         // Where the page is as high as that of the days, it keeps its own height.
-        return isPeriod ? Center(heightFactor: 1, child: cell) : cell;
+        return isPeriod
+            ? Align(
+                heightFactor: 1,
+                child: SizedBox(width: double.infinity, child: cell),
+              )
+            : cell;
       },
     );
     return MediaQuery.withClampedTextScaling(

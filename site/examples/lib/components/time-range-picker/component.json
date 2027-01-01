@@ -3,7 +3,7 @@
   "group": "Inputs",
   "title": "Time range picker",
   "opens": "click",
-  "opensNotIn": ["carbon", "material_expressive", "spectrum"],
+  "opensNotIn": ["carbon", "civic", "material_expressive", "spectrum"],
   "scrollsIn": ["ant", "fluent2"],
   "opener": "hours",
   "previewHeight": 540,
