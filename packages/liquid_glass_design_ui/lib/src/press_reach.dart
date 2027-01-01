@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:ui_core/ui_core.dart' show RawPressReach;
 
 import 'scaled.dart' show MacScaled;
-import 'sizes.dart' show GlassSizes;
+import 'sizes.dart' show macSizesAt;
 
 // How far a press may slide off a part before it is let go (ui_core's RawPressReach), counted from the edge of the box that takes the
 // part's taps, which is the shape drawn for most of them and a larger box round a small control on a Mac.
@@ -13,7 +13,7 @@ import 'sizes.dart' show GlassSizes;
 /// (in a page that scrolls, SwiftUI's glass button on iPadOS 27.2 lets go 25 to 34 points past). All press again when the pointer comes
 /// back within.
 RawPressReach buttonReach(BuildContext context) =>
-    GlassSizes.isDesktopOf(context) || MacScaled.isOver(context)
+    macSizesAt(context) || MacScaled.isOver(context)
     ? const RawPressReach.beyondEdge(70)
     : const RawPressReach.beyondEdge(70, pointer: 25);
 

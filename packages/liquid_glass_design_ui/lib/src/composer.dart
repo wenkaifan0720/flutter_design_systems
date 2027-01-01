@@ -251,7 +251,7 @@ class _GlassComposerState extends State<GlassComposer> {
 
   @override
   Widget build(BuildContext context) {
-    final desk = GlassSizes.isDesktopOf(context),
+    final desk = macSizesAt(context),
         words = BuiltInWords.of(context),
         still = rawReduceMotionOf(context);
     // A phone's: 28 points from the sides of the screen, inside its corners, and while the keyboard is up as far as a page's cards, 16 on a
@@ -371,7 +371,7 @@ class _KeepWords extends ContextAction<EditableTextTapOutsideIntent> {
 // The height of the field's last line with the room above and below its words: 10.3 and lines 20 apart at 17 on a phone, 6 and 16 apart at
 // 13 on a Mac, so 40.7 and 28 at the usual size of text.
 double _lastLine(BuildContext context) {
-  final desk = GlassSizes.isDesktopOf(context),
+  final desk = macSizesAt(context),
       size = MediaQuery.textScalerOf(context).scale(Sizes.of(context).body);
   return desk ? 12 + size * 16 / 13 : 20.67 + size * 20 / 17;
 }
@@ -458,7 +458,7 @@ class _SendKeyState extends State<_SendKey>
 
   @override
   Widget build(BuildContext context) {
-    final desk = GlassSizes.isDesktopOf(context);
+    final desk = macSizesAt(context);
     final key = desk ? const Size(26, 20) : const Size(38, 28);
     // It stands in the middle of the field's last line, 40.7 high with the words at 17 (a Mac's 28 at 13), so 6.3 inside its foot (4), and
     // keeps its size at every size of text, as Messages' does (38 by 28 at the largest); what a finger or a pointer reaches grows away from

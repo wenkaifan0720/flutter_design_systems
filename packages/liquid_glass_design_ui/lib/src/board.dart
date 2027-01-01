@@ -94,7 +94,7 @@ const _card = Tones(
 ///
 /// A card is flat: grey, or white on a page that is grey itself ([GlassHost.pageColor]). A column has no ground of its own, only a bold heading,
 /// with a [RawBoardColumn.trailing] such as a button at its end; none of it is glass. On a phone a column takes most of the width, the next
-/// one peeks in, and the board comes to rest at a column; on an iPad and with a Mac's sizes ([GlassSizes]) columns of one width stand side
+/// one peeks in, and the board comes to rest at a column; on an iPad and with a Mac's sizes ([GlassDevice]) columns of one width stand side
 /// by side and scroll sideways where they don't all fit.
 ///
 /// A mouse drags a card at once, a finger after a short rest. The card comes off the page a little larger with a shadow under it, the others
@@ -180,7 +180,7 @@ class GlassBoard<T extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final desk = GlassSizes.isDesktopOf(context),
+    final desk = macSizesAt(context),
         size = desk
             ? _mac
             : MediaQuery.sizeOf(context).shortestSide < 600
@@ -195,7 +195,7 @@ class GlassBoard<T extends Object> extends StatelessWidget {
                 (onGreyPage(context) ? _cardOnGrey : _card).at(dark, strong),
             words = TextStyle(
               fontSize: Sizes.of(context).body,
-              height: GlassSizes.isDesktopOf(context)
+              height: macSizesAt(context)
                   ? macLineHeight
                   : size.line / Sizes.of(context).body,
               leadingDistribution: TextLeadingDistribution.even,

@@ -28,7 +28,8 @@ class _ChooseMessagesState extends State<ChooseMessages> {
 
   // As on a phone. A finger and the mouse both draw along the circles.
   @override
-  Widget build(BuildContext context) => GlassSizes.touch(
+  Widget build(BuildContext context) => GlassDeviceScope(
+    device: GlassDevice.mobile,
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 440),
       child: SizedBox(

@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/lists.dart' show FoldChevron;
-import 'package:ui_core/ui_core.dart';
 
 // Sections that fold under their heading, in a sidebar and in a list, beside Apple's (iOS and iPadOS 27.2, macOS 27.3).
 void main() {

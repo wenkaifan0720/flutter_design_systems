@@ -32,7 +32,7 @@ import 'hover.dart';
 import 'laws.dart' show GlassKind;
 import 'lifted.dart';
 import 'line.dart';
-import 'lists.dart' show RowGround, RowGroundPainter;
+import 'lists.dart' show MenuAsked, RowGround, RowGroundPainter;
 import 'menu.dart' show GlassMenu, MenuCheck, MenuPlaces, MenuWords;
 import 'nav.dart' show offWordsAt;
 import 'opened_by.dart' show openedByKeys;
@@ -249,7 +249,8 @@ class _GlassContextMenuState extends State<GlassContextMenu>
       _keys = false,
       _slides = false,
       _gone = false,
-      _desk = false;
+      _desk = false,
+      _rightClicked = false; // whether a right click opened the Mac's menu
   DeskAnchor? _deskAt;
   Color? _ground;
   FocusNode? _before; // what had the keyboard as a Mac's menu opened
@@ -490,6 +491,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     if (!_desk) _before = keyboardNow();
     setState(() {
       _desk = true;
+      _rightClicked = at != null;
       _keys = keys;
       _away = false;
       _deskAt = at != null
@@ -641,7 +643,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     child: CustomPaint(
       // Off its card, a row has the card's colour under it.
       painter: RowGroundPainter((_away || _grows) && !_gone ? _ground : null),
-      child: widget.child,
+      child: MenuAsked(asked: _desk && _rightClicked, child: widget.child),
     ),
   );
 
@@ -754,7 +756,9 @@ class _GlassContextMenuState extends State<GlassContextMenu>
 
   @override
   Widget build(BuildContext context) {
-    final enabled = _enabled, words = RawWidgetsLocalizations.of(context);
+    final enabled = _enabled,
+        words = RawWidgetsLocalizations.of(context),
+        click = MenuByClick._isRound(context);
     _ground = RowGround.of(context);
     return RawPopover(
       controller: _menu,
@@ -853,7 +857,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                   ..onUp = _clickUp
                   ..onLost = () => _slides = false,
               ),
-            if (enabled)
+            if (enabled && !click)
               _Hold: GestureRecognizerFactoryWithHandlers<_Hold>(
                 () => _Hold(duration: _holds),
                 (r) => r
@@ -902,6 +906,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
           },
           child: region,
         );
+        if (click) return region;
         region = Focus(
           canRequestFocus: false,
           skipTraversal: true,
@@ -962,22 +967,10 @@ class MenuToldOutside extends StatelessWidget {
   // The menu lies below what has the focus.
   static KeyEventResult _key(FocusNode _, KeyEvent event) {
     final focused = FocusManager.instance.primaryFocus?.context;
-    if (focused is! Element || !_asksForMenu(event)) {
-      return KeyEventResult.ignored;
-    }
-    _GlassContextMenuState? menu;
-    void find(Element e) {
-      if (menu != null) return;
-      if (e case StatefulElement(:final _GlassContextMenuState state)) {
-        menu = state;
-      } else {
-        e.visitChildElements(find);
-      }
-    }
-
-    find(focused);
-    if (menu == null || !menu!._enabled) return KeyEventResult.ignored;
-    menu!._openFromKeys();
+    if (focused == null || !_asksForMenu(event)) return KeyEventResult.ignored;
+    final menu = _menuIn(focused);
+    if (menu == null || !menu._enabled) return KeyEventResult.ignored;
+    menu._openFromKeys();
     return KeyEventResult.handled;
   }
 
@@ -993,6 +986,41 @@ class MenuToldOutside extends StatelessWidget {
       ),
     ),
   );
+}
+
+// The first [GlassContextMenu] in [context].
+_GlassContextMenuState? _menuIn(BuildContext context) {
+  _GlassContextMenuState? menu;
+  void find(Element e) {
+    if (menu != null) return;
+    if (e case StatefulElement(:final _GlassContextMenuState state)) {
+      menu = state;
+    } else {
+      e.visitChildElements(find);
+    }
+  }
+
+  find(context as Element);
+  return menu;
+}
+
+/// Round a [GlassContextMenu] that by itself only a click opens: a finger's hold does something else there, and for the keys and a screen
+/// reader somebody else asks for it, with [openMenuIn].
+class MenuByClick extends InheritedWidget {
+  /// Creates it.
+  const MenuByClick({super.key, required super.child});
+
+  static bool _isRound(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<MenuByClick>() != null;
+
+  @override
+  bool updateShouldNotify(MenuByClick old) => false;
+}
+
+/// Opens the first [GlassContextMenu] in [context], hanging from the foot of what is in it.
+void openMenuIn(BuildContext context) {
+  final menu = _menuIn(context);
+  menu?._openBelow(menu.context);
 }
 
 class _Told extends InheritedWidget {
@@ -2149,7 +2177,7 @@ class _GlassSplitButtonState extends State<GlassSplitButton> {
         words = RawWidgetsLocalizations.of(context),
         scaler = MediaQuery.textScalerOf(context),
         pad = size.padding.resolve(Directionality.of(context));
-    final line = GlassSizes.isDesktopOf(context) ? 16 / 13 : 20 / 17,
+    final line = macSizesAt(context) ? 16 / 13 : 20 / 17,
         high = scaler.scale(size.text * line) + pad.vertical;
     final menuWords = menuLabel ?? words.splitButtonMenuLabel;
     return GlassMenu.internal(

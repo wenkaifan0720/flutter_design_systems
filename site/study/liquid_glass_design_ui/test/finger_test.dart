@@ -49,6 +49,22 @@ void main() {
     }
   });
 
+  testWidgets("a tap beside a page's name takes what it scrolls to the top", (tester) async {
+    for (final link in ['page=time', 'page=tasks', 'page=detail', 'page=project']) {
+      await open(tester, link, phone);
+      final list = tester
+          .stateList<ScrollableState>(find.byType(Scrollable).hitTestable())
+          .firstWhere((list) => list.axisDirection == AxisDirection.down && list.position.maxScrollExtent > 100)
+          .position;
+      list.jumpTo(100);
+      await wait(tester, 400);
+      await tester.tapAt(const Offset(160, 24));
+      await wait(tester, 1200);
+      expect(list.pixels, 0, reason: link);
+      await close(tester);
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('a tap on the status bar leads to how a talk began', (tester) async {
     tester.view
       ..padding = const FakeViewPadding(top: 62, bottom: 34)

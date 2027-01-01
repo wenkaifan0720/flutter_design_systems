@@ -19,7 +19,8 @@ class JumpToLetter extends StatelessWidget {
 
   // The index is for a finger: with a Mac's sizes a list has none.
   @override
-  Widget build(BuildContext context) => GlassSizes.touch(
+  Widget build(BuildContext context) => GlassDeviceScope(
+    device: GlassDevice.mobile,
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 440),
       child: SizedBox(

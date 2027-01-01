@@ -88,6 +88,24 @@ void main() {
     expect(find.text('No place chosen'), findsOneWidget);
   }, variant: mac);
 
+  testWidgets('a screen reader hears which cards are chosen', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await show(tester, const ChoosePlaces(), 620);
+    for (final (place, chosen) in [('Market', true), ('Harbour', false)]) {
+      expect(
+        tester.getSemantics(find.text(place)),
+        isSemantics(
+          label: place,
+          isButton: true,
+          isSelected: chosen,
+          hasSelectedState: true,
+          hasTapAction: true,
+        ),
+      );
+    }
+    semantics.dispose();
+  }, variant: mac);
+
   testWidgets('a month stays under the bar', (tester) async {
     await show(tester, const KeepMonth(), 358);
     final bar = tester.getBottomLeft(find.text('First seen')).dy;

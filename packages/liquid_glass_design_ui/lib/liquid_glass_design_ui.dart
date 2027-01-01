@@ -35,6 +35,7 @@ export 'package:ui_core/ui_core.dart'
         RawOtpController,
         RawPageWindow,
         RawPasswordController,
+        RawPlatformScope,
         RawRangeValues,
         RawStatGroup,
         RawStatTrend,
@@ -108,6 +109,8 @@ export 'src/concentric.dart' show GlassConcentricClip, GlassContainerShape;
 export 'src/composer.dart' show GlassComposer, GlassComposerAttachment;
 export 'src/confirm.dart' show GlassHoldToConfirm, GlassSlideToConfirm;
 export 'src/counter.dart' show GlassCounter;
+export 'src/customizable.dart'
+    show GlassCustomizableGroup, GlassCustomizableItem;
 export 'src/description_list.dart' show GlassDescription, GlassDescriptionList;
 export 'src/edit_menu.dart' show GlassEditMenu, GlassEditMenuItem;
 export 'src/fab.dart' show GlassFab, GlassFabAction;
@@ -226,11 +229,12 @@ export 'src/ruler.dart' show GlassRulerPicker;
 export 'src/scroll_edge.dart' show GlassScrollEdgeStyle;
 export 'src/search_tokens.dart' show GlassSearchToken;
 export 'src/segments.dart';
+export 'src/selection_area.dart' show GlassSelectionArea;
 export 'src/selection_frame.dart' show GlassSelectionFrame;
 export 'src/sheet.dart' show GlassSheet;
 export 'src/show_menu.dart' show showGlassMenu;
 export 'src/show_sheet.dart' show showGlassSheet;
-export 'src/sizes.dart' show GlassSizes;
+export 'src/sizes.dart' show GlassDevice, GlassDeviceScope, GlassSizes;
 export 'src/sound_bars.dart' show GlassSoundBars;
 export 'src/source.dart' show GlassSource;
 export 'src/squircle.dart'

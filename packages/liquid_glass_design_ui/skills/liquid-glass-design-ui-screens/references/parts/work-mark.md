@@ -15,7 +15,7 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 `GlassWorkMark(…)`
 
 - `required RawWorkState state`: Where the work stands.
-- `double? size`: How wide it is at the usual size of text, with which it grows; when null 20, or 16 with a Mac's sizes (`GlassSizes`).
+- `double? size`: How wide it is at the usual size of text, with which it grows; when null 20, or 16 with a Mac's sizes (`GlassDevice`).
 - `String? semanticLabel`: What a screen reader hears; the state in words when null, and nothing when empty, for a mark beside words that say it.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 

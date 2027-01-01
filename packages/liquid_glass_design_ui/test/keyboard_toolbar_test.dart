@@ -3,7 +3,6 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 // A row over the keyboard, as iOS 27.2's .keyboard placement on an iPhone 17 Pro (402 by 874, safe area 62 and 34): with the keyboard up
 // from 546 the row is 498 to 546, its first button 21 in (its glass 16), 38 by 38 round a symbol of 20, the next 52 on; Done on a circle of

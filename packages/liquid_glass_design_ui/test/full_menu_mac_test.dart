@@ -7,7 +7,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/desk_menu.dart' show DeskMenu;
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 // Icons side by side, headings, and rows that leave the menu open, in a menu with a Mac's sizes. How high they are is AppKit's, of macOS 27.3;
 // how they look and what the keys do is ours.

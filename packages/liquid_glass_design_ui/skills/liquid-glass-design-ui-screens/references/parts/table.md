@@ -20,16 +20,18 @@ A table sets the same facts of several items side by side.
 - `Set<LocalKey>? selected`: The keys of the chosen rows; null where the rows say it themselves (`GlassTableRow.selected`).
 - `ValueChanged<Set<LocalKey>>? onSelectionChanged`: Called with the keys of the rows chosen by a click or a key.
 - `bool multipleSelection = false`: Whether several rows can be chosen.
-- `GlassTableLayout layout = const GlassTableLayout()`: The widths and the order people gave the columns, as `onLayoutChanged` told them; none at first.
-- `ValueChanged<GlassTableLayout>? onLayoutChanged`: Called with the new layout when someone has changed a column's width or place.
+- `GlassTableLayout layout = const GlassTableLayout()`: The widths and the order people gave the columns, and which they hid, as `onLayoutChanged` told them; none at first.
+- `ValueChanged<GlassTableLayout>? onLayoutChanged`: Called with the new layout when someone has changed a column's width or place, or has hidden or shown one.
 - `bool enabled = true`: Whether titles and rows take taps.
-- `bool? background`: Whether it paints its page under the rows, white or black, dark grey with a Mac's sizes (`GlassSizes`).
+- `bool? background`: Whether it paints its page under the rows, white or black, dark grey with a Mac's sizes (`GlassDevice`).
 - `ScrollController? controller`: Scrolls the rows from outside.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
 Has to be true: `sortColumnIndex == null || sortColumnIndex < columns.length`.
 
 ## Its pieces
+
+`GlassDevice`: `mobile`, `desktop`
 
 `GlassTableColumn(…)`: A column of a `GlassTable`: its title in the header and what a tap on the title does.
 
@@ -41,6 +43,8 @@ Has to be true: `sortColumnIndex == null || sortColumnIndex < columns.length`.
 - `double maxWidth = double.infinity`: See `minWidth`.
 - `bool resizable = true`: Whether people can change its width, in a table with `GlassTable.onLayoutChanged`.
 - `bool movable = true`: Whether people can move it, in a table with `GlassTable.onLayoutChanged`.
+- `bool hideable = true`: Whether people can hide it, in a table with `GlassTable.onLayoutChanged`.
+- `bool startsHidden = false`: Whether it is hidden until somebody shows it: people in the table's menu, or the app with the `withColumn` of the `GlassTable.layout`.
 
 Has to be true: `minWidth >= 0 && minWidth <= maxWidth`.
 
@@ -54,7 +58,7 @@ Has to be true: `minWidth >= 0 && minWidth <= maxWidth`.
 - `bool expanded = false`: Whether the row is open.
 - `ValueChanged<bool>? onExpansionChanged`: Called with the new state when the row's arrow is pressed, or the arrow key that opens or closes it, and in a row that can't be chosen when the row is; null when it doesn't open, and then it has no arrow.
 
-Used with it: [`GlassButton`](button.md), [`GlassSizes`](app-and-page.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Compare costs
 
@@ -101,7 +105,9 @@ class _CompareCostsState extends State<CompareCosts> {
     constraints: const BoxConstraints(maxWidth: 760),
     child: LayoutBuilder(
       builder: (context, box) {
-        final phone = box.maxWidth < 600 && !GlassSizes.isDesktopOf(context);
+        final phone =
+            box.maxWidth < 600 &&
+            GlassDevice.of(context) != GlassDevice.desktop;
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [

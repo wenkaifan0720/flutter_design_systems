@@ -13,6 +13,7 @@ import 'glass.dart';
 import 'ground.dart';
 import 'hand.dart';
 import 'moving_page.dart';
+import 'near_tap.dart' show NearTaps;
 import 'opened_by.dart' show MouseHeard;
 import 'over_all.dart' show HostLook;
 import 'over_keyboard.dart';
@@ -71,6 +72,7 @@ class GlassHost extends StatefulWidget {
     super.key,
     required this.child,
     this.brightness,
+    this.device,
     this.accent,
     this.style,
     this.tintAmount,
@@ -89,6 +91,9 @@ class GlassHost extends StatefulWidget {
   /// `Theme.of(context).brightness` to follow that.
   final Brightness? brightness;
 
+  /// Whose design the parts have, a phone's or a Mac's. When null, that of the device the app presents: see [GlassDevice].
+  final GlassDevice? device;
+
   /// The accent of the parts given no colour of their own, and of the keyboard's ring; [GlassAccent.blue] when null.
   final GlassAccent? accent;
 
@@ -105,7 +110,7 @@ class GlassHost extends StatefulWidget {
   /// here, `Color(0x00000000)`: the picture then shows through them.
   final Color? pageColor;
 
-  /// The words' style, over 17 points, or a Mac's 13 ([GlassSizes]), in the ink of the brightness.
+  /// The words' style, over 17 points, or a Mac's 13 ([GlassDevice]), in the ink of the brightness.
   ///
   /// Without a font of its own, the words on an iPhone, an iPad or a Mac are in the system's, spaced for their size as Apple spaces it; give a
   /// [TextStyle.letterSpacing] to space them otherwise.
@@ -193,14 +198,16 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
         // What repaints above the routes alone, such as the overlay putting in or taking out entries that draw nothing, then leaves the
         // ground's own picture as it was, so the glass on the page isn't captured again.
         child: RepaintBoundary(
-          child: _HostWords(
-            dark: dark,
-            style: widget.textStyle,
-            child: HostLook(
-              look: _look(widget),
-              child: widget.toasts
-                  ? GlassToaster(brightness: asked, child: child)
-                  : child,
+          child: NearTaps(
+            child: _HostWords(
+              dark: dark,
+              style: widget.textStyle,
+              child: HostLook(
+                look: _look(widget),
+                child: widget.toasts
+                    ? GlassToaster(brightness: asked, child: child)
+                    : child,
+              ),
             ),
           ),
         ),
@@ -209,35 +216,38 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
     // A phone draws its status bar's signs, and Android its navigation bar's, as the app says, not by what lies under them: they are told the
     // page's brightness, so that they can be read on a dark page of a phone in light mode too.
     final icons = dark ? Brightness.light : Brightness.dark;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: const Color(0x00000000),
-        statusBarIconBrightness: icons,
-        // iOS is told the page's.
-        statusBarBrightness: dark ? Brightness.dark : Brightness.light,
-        systemNavigationBarColor: told ?? plain,
-        systemNavigationBarIconBrightness: icons,
-      ),
-      child: TintDimScope(
-        notifier: _dim,
-        child: RawTapTargetScope(
-          targets: widget.tapTargets,
-          // In a builder of its own, so that a change of the screen (a keyboard coming up) builds no more than this.
-          child: Builder(
-            builder: (context) {
-              final media = MediaQuery.of(context),
-                  slop = media.gestureSettings.touchSlop;
-              return MediaQuery(
-                data: media.copyWith(
-                  platformBrightness: asked,
-                  // Flutter's own 18 stands where nobody told one.
-                  gestureSettings: slop == null || slop == kTouchSlop
-                      ? const DeviceGestureSettings(touchSlop: _slack)
-                      : null,
-                ),
-                child: page,
-              );
-            },
+    return GlassDeviceScope(
+      device: widget.device,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(
+          statusBarColor: const Color(0x00000000),
+          statusBarIconBrightness: icons,
+          // iOS is told the page's.
+          statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+          systemNavigationBarColor: told ?? plain,
+          systemNavigationBarIconBrightness: icons,
+        ),
+        child: TintDimScope(
+          notifier: _dim,
+          child: RawTapTargetScope(
+            targets: widget.tapTargets,
+            // In a builder of its own, so that a change of the screen (a keyboard coming up) builds no more than this.
+            child: Builder(
+              builder: (context) {
+                final media = MediaQuery.of(context),
+                    slop = media.gestureSettings.touchSlop;
+                return MediaQuery(
+                  data: media.copyWith(
+                    platformBrightness: asked,
+                    // Flutter's own 18 stands where nobody told one.
+                    gestureSettings: slop == null || slop == kTouchSlop
+                        ? const DeviceGestureSettings(touchSlop: _slack)
+                        : null,
+                  ),
+                  child: page,
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -305,10 +315,7 @@ class _HostWords extends StatelessWidget {
         ).merge(style),
       ),
       child: IconTheme(
-        data: IconThemeData(
-          color: ink,
-          size: GlassSizes.isDesktopOf(context) ? 17 : 22,
-        ),
+        data: IconThemeData(color: ink, size: macSizesAt(context) ? 17 : 22),
         child: child,
       ),
     );
@@ -364,6 +371,7 @@ class GlassApp extends StatefulWidget {
     this.title = '',
     this.onGenerateTitle,
     this.brightness,
+    this.device,
     this.accent,
     this.style,
     this.tintAmount,
@@ -401,6 +409,7 @@ class GlassApp extends StatefulWidget {
     this.title = '',
     this.onGenerateTitle,
     this.brightness,
+    this.device,
     this.accent,
     this.style,
     this.tintAmount,
@@ -484,6 +493,9 @@ class GlassApp extends StatefulWidget {
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
+  /// See [GlassHost.device].
+  final GlassDevice? device;
+
   /// See [GlassHost.accent].
   final GlassAccent? accent;
 
@@ -552,6 +564,7 @@ class _GlassAppState extends State<GlassApp> {
     final builder = widget.builder;
     return GlassHost(
       brightness: widget.brightness,
+      device: widget.device,
       accent: widget.accent,
       style: widget.style,
       tintAmount: widget.tintAmount,
@@ -1452,8 +1465,7 @@ class GlassPageRoute<T> extends PageRoute<T> {
   (Source, Rect)? _found() {
     final from = this.from, nav = navigator, under = _under;
     if (from == null || nav == null || !nav.mounted) return null;
-    if (Moves.of(nav.context) != Moves.all ||
-        GlassSizes.isDesktopOf(nav.context)) {
+    if (Moves.of(nav.context) != Moves.all || macSizesAt(nav.context)) {
       return null;
     }
     final page = under is ModalRoute<dynamic> ? under.subtreeContext : null,
@@ -1634,9 +1646,7 @@ class GlassPageRoute<T> extends PageRoute<T> {
     // from 208 and went from 248 on; on an iPad 834 wide it came back from 137 and went from 191 on. So 200 points, half of a phone. Pulled
     // by 100 points, on both it came back at 400 to 700 points a second and went at 850 and 1,000.
     // Two fingers on an iPad's trackpad throw it sooner: by 60 to 90 points it came back at 450 and went at 650 and more.
-    final thrown = _pad && !GlassSizes.isDesktopOf(navigator!.context)
-            ? 550
-            : 750,
+    final thrown = _pad && !macSizesAt(navigator!.context) ? 550 : 750,
         far = (1 - c.value) * width > math.min(width / 2, 200),
         go = !lost && (speed > thrown || (speed > -300 && far)),
         sim = SpringSimulation(_release, c.value, go ? 0 : 1, -speed / width);

@@ -468,28 +468,31 @@ class _FollowTrialState extends State<FollowTrial> {
             _following = following;
             if (following) _new = 0;
           }),
-          child: ListView.builder(
-            controller: _scroll,
-            primary: false,
-            itemCount: _talk.length,
-            // Room for the scroll bar beside the words.
-            padding: const EdgeInsetsDirectional.only(end: 10),
-            itemBuilder: (context, i) {
-              final (:mine, :text, :key) = _talk[i];
-              return Padding(
-                key: key,
-                padding: const EdgeInsets.only(bottom: 9),
-                child: Align(
-                  alignment: mine
-                      ? AlignmentDirectional.centerEnd
-                      : AlignmentDirectional.centerStart,
-                  child: GlassChatBubble(
-                    side: mine ? RawChatSide.outgoing : RawChatSide.incoming,
-                    text: text,
+          // Its words can be marked and copied.
+          child: GlassSelectionArea(
+            child: ListView.builder(
+              controller: _scroll,
+              primary: false,
+              itemCount: _talk.length,
+              // Room for the scroll bar beside the words.
+              padding: const EdgeInsetsDirectional.only(end: 10),
+              itemBuilder: (context, i) {
+                final (:mine, :text, :key) = _talk[i];
+                return Padding(
+                  key: key,
+                  padding: const EdgeInsets.only(bottom: 9),
+                  child: Align(
+                    alignment: mine
+                        ? AlignmentDirectional.centerEnd
+                        : AlignmentDirectional.centerStart,
+                    child: GlassChatBubble(
+                      side: mine ? RawChatSide.outgoing : RawChatSide.incoming,
+                      text: text,
+                    ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ),

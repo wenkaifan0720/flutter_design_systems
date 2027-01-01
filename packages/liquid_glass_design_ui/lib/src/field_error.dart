@@ -57,7 +57,7 @@ class _FieldWithErrorState extends State<FieldWithError> {
   // A plain field is a row of a card and has the row's room under its line already: the words come right after it and keep the same under
   // them, so that they don't touch the card's edge.
   EdgeInsetsDirectional _room(BuildContext context) {
-    final desk = GlassSizes.isDesktopOf(context);
+    final desk = macSizesAt(context);
     return switch (widget.style) {
       null => EdgeInsetsDirectional.only(top: 8, start: widget.start),
       GlassTextFieldStyle.bordered => EdgeInsetsDirectional.only(
@@ -144,9 +144,7 @@ class RowError extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = Text(text, textAlign: TextAlign.end);
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: GlassSizes.isDesktopOf(context) ? 8 : 15,
-      ),
+      padding: EdgeInsets.only(bottom: macSizesAt(context) ? 8 : 15),
       child: ErrorLook(
         brightness: brightness,
         // As ui_core does with a field's error: where it is announced as it comes, it isn't heard twice.
