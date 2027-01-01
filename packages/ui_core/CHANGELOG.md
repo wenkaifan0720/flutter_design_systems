@@ -111,6 +111,10 @@
   read in the app's language, so your app gets a `num`, a `RawMoney` or a `DateTime`; a `FormatException` from `withValue`
   keeps the cell open with its message. `onRowsChanged` gets all rows that changed at once, each as it was and as it is now,
   which is also all that an undo needs. A changed row keeps its place in a sorted grid until people go to another one.
+- **Groups, totals and trees in a `RawDataGrid`.** `groupBy` of its controller puts the rows that share a value under a line with its name, which
+  Enter closes. `hasTotal` of a column adds it up in each of these lines and in one that stays at the foot, amounts in several currencies
+  apart. `RawDataGridController.tree` shows things that hold others, such as projects and their parts, with the same keys, copying and editing.
+  `summaryBuilder` draws the lines of groups and totals. `expandedLabel` and `collapsedLabel` are the words for a screen reader, in all languages.
 - Words in all languages for it: `numberUnreadableLabel`, `dateUnreadableLabel`, `editButtonLabel` and `valuesLeftOutLabel`.
 
 ### Changed

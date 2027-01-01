@@ -801,6 +801,13 @@ abstract class RawWidgetsLocalizations {
   /// Opens a cell, to change what is in it ("Edit").
   String get editButtonLabel => 'Edit';
 
+  /// Says that the rows of a group, or those in a row of a tree, are shown
+  /// ("Expanded").
+  String get expandedLabel => 'Expanded';
+
+  /// Says that they aren't ("Collapsed").
+  String get collapsedLabel => 'Collapsed';
+
   /// The day that is [days] after today ("Today", "Tomorrow", "In 3 days"), or
   /// before it if [days] is negative ("Yesterday", "3 days ago").
   String relativeDayLabel(int days) => switch (days) {
@@ -1606,6 +1613,12 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get editButtonLabel => _translated?.editButtonLabel ?? 'Edit';
+
+  @override
+  String get expandedLabel => _translated?.expandedLabel ?? 'Expanded';
+
+  @override
+  String get collapsedLabel => _translated?.collapsedLabel ?? 'Collapsed';
 
   @override
   String relativeDayLabel(int days) =>
@@ -3646,6 +3659,12 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String get editButtonLabel => _word('editButtonLabel', super.editButtonLabel);
+
+  @override
+  String get expandedLabel => _word('expandedLabel', super.expandedLabel);
+
+  @override
+  String get collapsedLabel => _word('collapsedLabel', super.collapsedLabel);
 
   @override
   String relativeDayLabel(int days) => _countedValue(
