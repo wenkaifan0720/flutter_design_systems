@@ -14,6 +14,8 @@
 - `SpectrumTimeRangePicker` is a text field for a start and an end, such as opening hours, also over midnight. It shows the
   length beside them.
 - `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+- **`SpectrumDataGrid` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with
+  totals, trees, pinned columns and rows that a server loads. `density` and `quiet` are as in `SpectrumTable`.
 
 ### Changed
 
