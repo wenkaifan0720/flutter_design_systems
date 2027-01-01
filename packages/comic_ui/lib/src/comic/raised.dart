@@ -1136,7 +1136,7 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
   }
 
   /// The letters typed so far. They are forgotten after a short pause.
-  final RawTypedLetters _letters = RawTypedLetters();
+  final RawTypedLetters _letters = RawTypedLetters(inMenu: true);
 
   KeyEventResult _key(int index, KeyEvent event) {
     if (event is! KeyDownEvent || widget.onSelected == null) {

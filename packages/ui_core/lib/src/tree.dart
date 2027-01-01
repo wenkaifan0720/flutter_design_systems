@@ -884,7 +884,9 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
       if (!c.hasChildren(node)) return KeyEventResult.handled;
       if (!c.isExpanded(node)) {
         c.expand(node);
-      } else if (c.childrenOf(node).firstOrNull case final first?) {
+      } else if (c.childrenOf(node).firstOrNull case final first?
+          // A Mac's outline stays where it is.
+          when defaultTargetPlatform != TargetPlatform.macOS) {
         _focus(first);
       }
     } else if (key == out) {

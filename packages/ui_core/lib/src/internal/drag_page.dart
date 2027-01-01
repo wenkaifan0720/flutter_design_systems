@@ -317,7 +317,7 @@ class DragPage extends ChangeNotifier implements DropTarget {
         final edge? when identical(edge.list, list) => edge,
         _ => EdgeScroll(
           list,
-          pull: EdgePull.carries,
+          pull: EdgePull.carrying,
           held: () => dragging.follows,
           onScrolled: dragging.follow,
         ),
