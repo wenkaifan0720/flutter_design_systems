@@ -264,6 +264,7 @@ Read [references/form.md](references/form.md) before you write a page whose answ
 | A setting that takes effect at once | `CarbonSwitch` | `CarbonCheckbox` |
 | A yes or no that is sent with a form | `CarbonCheckbox` | `CarbonSwitch` |
 | A condition that narrows a list, on or off | `CarbonChip` | `CarbonTabBar`, `CarbonButton` |
+| Conditions that people put together, each a field, a comparison and a value | `CarbonFilterEditor` | a `CarbonDialog` with a field for every fact |
 | Items of one kind, one under the other | `CarbonListTile` in a `CarbonListGroup` | a `CarbonCard` for each item |
 | One subject with its own content and acts | `CarbonCard` | cards inside cards |
 | The facts of one record | `CarbonDescriptionList` | `CarbonTable` |

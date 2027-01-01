@@ -12,6 +12,12 @@
 - `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
 - **`CarbonDataGrid` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with
   totals, trees, pinned columns and rows that a server loads. `size` and `zebra` are as in Carbon's data table.
+- `CarbonFilterEditor` lets people put conditions together, such as "Due date: before Friday" or "Hours: more than 2", to
+  see only the rows they ask for. Each condition is a block that opens in a popover, or in a sheet on a phone.
+  `CarbonFilterEditor.panel` shows them open below each other, with groups of which all or any count. Your app gets a
+  `RawFilterGroup`, tests its rows with it or reads it for a query. It needs ui_core 3.29.0.
+- `CarbonTagInput` finds its options with `search`, such as on a server, and waits for a pause in the typing with
+  `debounceDuration`. `semanticLabel` names it for a screen reader where it has no label.
 
 ### Changed
 
