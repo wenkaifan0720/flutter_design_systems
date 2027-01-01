@@ -8,6 +8,11 @@
   theme.
 - The skill `studio-ui-screens` has a page on making a component of your own, with a whole example.
 
+### Fixed
+
+- The list of a `StudioMentions` opens and closes with a movement, as that of a `StudioSelect` does. It was there and
+  gone at once.
+
 ## 5.11.0
 
 ### Fixed

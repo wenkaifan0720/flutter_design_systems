@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'opening.dart';
 import 'option_views.dart';
 import 'row_face.dart';
 import 'select.dart';
@@ -72,6 +73,7 @@ class WeMentions extends StatelessWidget {
       gap: 10,
       pieceStyle: (mention) =>
           TextStyle(color: colorOf?.call(mention) ?? c.link),
+      motion: weOpeningMotion,
       surfaceBuilder: (context, list) => SizedBox(
         width: math.min(
           MediaQuery.textScalerOf(context).scale(_wide),

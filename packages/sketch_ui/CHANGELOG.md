@@ -8,6 +8,11 @@
   `motion` of the theme.
 - The skill `sketch-ui-screens` has a page on making a component of your own, with a whole example.
 
+### Fixed
+
+- The list of a `SketchMentions` opens and closes with a movement, as that of a `SketchSelect` does. It was there and
+  gone at once.
+
 ## 5.11.0
 
 ### Fixed

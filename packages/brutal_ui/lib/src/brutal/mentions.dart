@@ -74,42 +74,50 @@ class BrutalMentions extends StatelessWidget {
       pieceDecoration: (mention) => BoxDecoration(color: block(mention)),
       highlightFollowsPointer: true,
       focusedByKeysOnly: true,
+      motion: RawMotion.spring(
+        dampingRatio: theme.motion.overlaySpring.dampingRatio,
+        stiffness: theme.motion.overlaySpring.stiffness,
+      ),
       surfaceBuilder: (context, list) => SizedBox(
         width: math.min(
           MediaQuery.textScalerOf(context).scale(_width),
           MediaQuery.sizeOf(context).width - 2 * BrutalSpacing.regular,
         ),
-        child: Padding(
-          // The shadow's room, so that a list at the page's edge shows it.
-          padding: EdgeInsets.only(bottom: theme.shadowReach),
-          child: BrutalSurface(
-            decoration: panel.form(
-              BrutalSurfaceDecoration(
-                fill: panel.backgroundColor ?? c.surface,
-                border: rule,
-                foreground: c.foreground,
-                shadow: theme.shadowColor,
-                borderWidth: 0,
-              ),
-            ),
-            child: brutalShapedClip(
-              theme,
-              shape: panel.outlineIn(theme),
-              DecoratedBox(
-                position: DecorationPosition.foreground,
-                decoration: brutalFrame(
-                  theme,
-                  rule,
-                  theme.borderWidth,
-                  shape: panel.outlineIn(theme),
+        // It fades, as a select's list.
+        child: FadeTransition(
+          opacity: RawMentions.placeOf(context)!.animation,
+          child: Padding(
+            // The shadow's room, so that a list at the page's edge shows it.
+            padding: EdgeInsets.only(bottom: theme.shadowReach),
+            child: BrutalSurface(
+              decoration: panel.form(
+                BrutalSurfaceDecoration(
+                  fill: panel.backgroundColor ?? c.surface,
+                  border: rule,
+                  foreground: c.foreground,
+                  shadow: theme.shadowColor,
+                  borderWidth: 0,
                 ),
-                child: Padding(
-                  padding: EdgeInsets.all(theme.borderWidth),
-                  child: BrutalRowsIn(
-                    shape: panel.outlineIn(theme) ?? theme.shape,
-                    rule: theme.borderWidth,
-                    within: true,
-                    child: list,
+              ),
+              child: brutalShapedClip(
+                theme,
+                shape: panel.outlineIn(theme),
+                DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: brutalFrame(
+                    theme,
+                    rule,
+                    theme.borderWidth,
+                    shape: panel.outlineIn(theme),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(theme.borderWidth),
+                    child: BrutalRowsIn(
+                      shape: panel.outlineIn(theme) ?? theme.shape,
+                      rule: theme.borderWidth,
+                      within: true,
+                      child: list,
+                    ),
                   ),
                 ),
               ),

@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'opening.dart';
 import 'searching.dart';
 import 'select.dart';
 
@@ -73,6 +74,7 @@ class NothingMentions extends StatelessWidget {
         color: c.ink.withValues(alpha: c.isDark ? 0.16 : 0.11),
         borderRadius: BorderRadius.circular(math.min(round, 7)),
       ),
+      motion: nothingOpeningMotion,
       surfaceBuilder: (context, list) => SizedBox(
         width: math.min(
           MediaQuery.textScalerOf(context).scale(_wide),
@@ -81,7 +83,10 @@ class NothingMentions extends StatelessWidget {
         child: Builder(
           builder: (context) => NothingMenuPanel(
             animation: RawMentions.placeOf(context)?.animation,
-            alignment: AlignmentDirectional.topStart,
+            alignment:
+                RawMentions.placeOf(context)?.side == RawPopoverSide.above
+                ? AlignmentDirectional.bottomStart
+                : AlignmentDirectional.topStart,
             style: own,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),

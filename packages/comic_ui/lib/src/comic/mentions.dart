@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import 'balloons.dart';
 import 'component_themes.dart';
 import 'knobs.dart' show ComicSpace;
+import 'parts/pop.dart';
 import 'parts/content.dart';
 import 'parts/corners.dart';
 import 'parts/glyph.dart';
@@ -76,7 +77,10 @@ class ComicMentions extends StatelessWidget {
       ),
       highlightFollowsPointer: true,
       gap: 0,
-      surfaceBuilder: (context, list) => _Balloon(look: look, child: list),
+      motion: comicListMotion,
+      surfaceBuilder: (context, list) => ComicListPop(
+        child: _Balloon(look: look, child: list),
+      ),
       headerBuilder: (context, label) => Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(
           ComicSpace.near,

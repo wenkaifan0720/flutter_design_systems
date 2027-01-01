@@ -78,12 +78,14 @@ class PolariscopeMentions extends StatelessWidget {
       ),
       // The typeface's spaces are narrow: some of each stays clear.
       piecePadding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
       surfaceBuilder: (context, list) => SizedBox(
         width: math.min(
           MediaQuery.textScalerOf(context).scale(_wide),
           MediaQuery.sizeOf(context).width - 32,
         ),
         child: PolariscopeMenuSurface(
+          animation: RawMentions.placeOf(context)!.animation,
           style: style?.merge(theme.mentionsStyle) ?? theme.mentionsStyle,
           child: Padding(padding: const EdgeInsets.all(5), child: list),
         ),

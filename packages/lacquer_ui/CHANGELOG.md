@@ -8,6 +8,11 @@
   theme.
 - The skill `lacquer-ui-screens` has a page on making a component of your own, with a whole example.
 
+### Fixed
+
+- The list of a `LacquerMentions` opens and closes with a movement, as that of a `LacquerSelect` does. It was there and
+  gone at once.
+
 ## 5.13.0
 
 ### Fixed

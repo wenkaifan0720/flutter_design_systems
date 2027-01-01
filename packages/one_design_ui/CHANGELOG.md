@@ -9,6 +9,11 @@
   `OneMotion`.
 - The skill `one-design-ui-screens` has a page on making a component of your own, with a whole example.
 
+### Fixed
+
+- The list of a `OneMentions` opens and closes with a movement, as that of a `OneSelect` does. It was there and gone at
+  once.
+
 ## 1.3.0
 
 ### Added

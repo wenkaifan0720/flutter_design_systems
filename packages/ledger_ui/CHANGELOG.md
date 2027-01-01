@@ -7,6 +7,11 @@
 - `RawMotion` and `RawMotionMode` come with the package, to move a component of your own by `LedgerMotion`.
 - The skill `ledger-ui-screens` has a page on making a component of your own, with a whole example.
 
+### Fixed
+
+- The list of a `LedgerMentions` opens and closes with a movement, as that of a `LedgerSelect` does. It was there and
+  gone at once.
+
 ## 5.11.0
 
 ### Fixed

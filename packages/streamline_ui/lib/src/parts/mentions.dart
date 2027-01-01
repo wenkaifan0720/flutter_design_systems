@@ -9,6 +9,7 @@ import '../theme/fonts.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'field_rows.dart';
 import 'menus.dart';
 import 'rim_scroll.dart';
 import 'searching.dart';
@@ -82,6 +83,7 @@ class StreamlineMentions extends StatelessWidget {
             .withValues(alpha: theme.colors.isLight ? 0.13 : 0.2),
         borderRadius: BorderRadius.circular(Metal.of(context).corner(5)),
       ),
+      motion: fieldListMotion(context),
       surfaceBuilder: (context, list) => SizedBox(
         width: math.min(
           MediaQuery.textScalerOf(context).scale(_wide),

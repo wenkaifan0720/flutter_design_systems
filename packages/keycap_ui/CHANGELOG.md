@@ -8,6 +8,11 @@
   theme.
 - The skill `keycap-ui-screens` has a page on making a component of your own, with a whole example.
 
+### Fixed
+
+- The list of a `KeycapMentions` opens and closes with a movement, as that of a `KeycapSelect` does. It was there and
+  gone at once.
+
 ## 5.12.0
 
 ### Fixed

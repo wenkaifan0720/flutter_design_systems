@@ -78,12 +78,16 @@ class NeumorphicMentions extends StatelessWidget {
         borderRadius: BorderRadius.circular(t.shapes.least),
       ),
       piecePadding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+      // As a popover's.
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
       surfaceBuilder: (context, list) => SizedBox(
         width: math.min(
           MediaQuery.textScalerOf(context).scale(_width),
           MediaQuery.sizeOf(context).width - 32,
         ),
         child: NeumorphicPanel(
+          presence: RawMentions.placeOf(context)!.animation,
+          side: RawMentions.placeOf(context)!.side,
           padding: const EdgeInsets.all(neumorphicMenuInset),
           style: over,
           child: list,

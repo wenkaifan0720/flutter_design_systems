@@ -10,6 +10,8 @@
 
 - A press beside a sheet of `showNothingBottomSheet` or `showNothingActionSheet` in a wide window closes it. It did
   nothing, and a drag there moved the sheet. It needs ui_core 3.26.0.
+- The list of a `NothingMentions` opens and closes with a movement, as that of a `NothingSelect` does. It was there and
+  gone at once.
 
 ## 1.3.0
 

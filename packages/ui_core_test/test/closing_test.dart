@@ -1,7 +1,8 @@
-// testClosing on popovers and a dialog drawn here.
+// testClosing on popovers, a dialog and a list of mentions drawn here.
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/closing.dart';
 
@@ -64,5 +65,40 @@ void main() => testClosing(
         ),
       ),
     ),
+    // It lies over its own field.
+    'a list of mentions': () {
+      final comment = RawMentionsController();
+      addTearDown(comment.dispose);
+      return RawMentions(
+        motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
+        triggers: const [
+          RawMentionTrigger(
+            '@',
+            label: 'People',
+            options: [RawMentionOption('Ada Lovelace')],
+          ),
+        ],
+        optionBuilder: (context, option, states) =>
+            SizedBox(height: 40, child: Text(option.title)),
+        surfaceBuilder: (context, list) => SizedBox(
+          width: 160,
+          child: FadeTransition(
+            opacity: RawMentions.placeOf(context)!.animation,
+            child: ColoredBox(color: const Color(0xFF205070), child: list),
+          ),
+        ),
+        child: SizedBox(
+          height: 160,
+          child: RawTextField(
+            controller: comment,
+            maxLines: null,
+            expands: true,
+            style: const TextStyle(color: Color(0xFF101010), fontSize: 14),
+            cursorColor: const Color(0xFF101010),
+          ),
+        ),
+      );
+    },
   },
+  typed: const {'a list of mentions': '@'},
 );

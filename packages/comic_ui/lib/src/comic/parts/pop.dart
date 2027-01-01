@@ -55,14 +55,19 @@ class ComicListPop extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ScaleTransition(
-    scale: Tween<double>(
-      begin: .92,
-      end: 1,
-    ).animate(RawCombobox.animationOf(context)),
-    alignment: RawCombobox.sideOf(context) == RawPopoverSide.above
-        ? Alignment.bottomCenter
-        : Alignment.topCenter,
-    child: child,
-  );
+  Widget build(BuildContext context) {
+    // Of a list of mentions, else of a combobox or a tag input.
+    final place = RawMentions.placeOf(context);
+    final side = place?.side ?? RawCombobox.sideOf(context);
+    return ScaleTransition(
+      scale: Tween<double>(
+        begin: .92,
+        end: 1,
+      ).animate(place?.animation ?? RawCombobox.animationOf(context)),
+      alignment: side == RawPopoverSide.above
+          ? Alignment.bottomCenter
+          : Alignment.topCenter,
+      child: child,
+    );
+  }
 }

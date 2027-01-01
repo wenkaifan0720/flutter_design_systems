@@ -8,6 +8,11 @@
   theme.
 - The skill `brutal-ui-screens` has a page on making a component of your own, with a whole example.
 
+### Fixed
+
+- The list of a `BrutalMentions` opens and closes with a movement, as that of a `BrutalSelect` does. It was there and
+  gone at once.
+
 ## 5.11.0
 
 ### Fixed

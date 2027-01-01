@@ -8,6 +8,11 @@
   theme.
 - The skill `appliance-ui-screens` has a page on making a component of your own, with a whole example.
 
+### Fixed
+
+- The list of an `ApplianceMentions` opens and closes with a movement, as that of an `ApplianceSelect` does. It was
+  there and gone at once.
+
 ## 5.12.0
 
 ### Fixed

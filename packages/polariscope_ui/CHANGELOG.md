@@ -6,6 +6,11 @@
   It works with a finger, a mouse, the keyboard and a screen reader, and gives its builder the states to draw.
 - The skill `polariscope-ui-screens` has a page on making a component of your own, with a whole example.
 
+### Fixed
+
+- The list of a `PolariscopeMentions` opens and closes with a movement, as that of a `PolariscopeSelect` does. It was
+  there and gone at once.
+
 ## 5.11.0
 
 ### Added

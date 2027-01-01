@@ -85,15 +85,25 @@ class MinimalMentions extends StatelessWidget {
       ),
       pieceDecoration: (mention) =>
           minimalFrame(t.shapes.mark, fill: tint(mention)),
-      surfaceBuilder: (context, list) => MinimalKitPanel(
-        style: panel,
-        padding: const EdgeInsets.all(MinimalSpacing.s4),
-        width: math.min(
-          MediaQuery.textScalerOf(context).scale(_width),
-          MediaQuery.sizeOf(context).width - 2 * MinimalSpacing.s12,
-        ),
-        child: list,
-      ),
+      // As the list of a MinimalSelect.
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
+      surfaceBuilder: (context, list) {
+        final place = RawMentions.placeOf(context)!;
+        return minimalKitArrival(
+          context,
+          place.animation,
+          place.side,
+          MinimalKitPanel(
+            style: panel,
+            padding: const EdgeInsets.all(MinimalSpacing.s4),
+            width: math.min(
+              MediaQuery.textScalerOf(context).scale(_width),
+              MediaQuery.sizeOf(context).width - 2 * MinimalSpacing.s12,
+            ),
+            child: list,
+          ),
+        );
+      },
       headerBuilder: (context, label) => Padding(
         padding: const EdgeInsets.fromLTRB(
           MinimalSpacing.s8,

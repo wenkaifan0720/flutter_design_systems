@@ -4,6 +4,11 @@
 
 - The skill `minimal-ui-screens` has a page on making a component of your own, with a whole example.
 
+### Fixed
+
+- The list of a `MinimalMentions` opens and closes with a movement, as that of a `MinimalSelect` does. It was there and
+  gone at once.
+
 ## 5.11.0
 
 ### Fixed

@@ -100,13 +100,24 @@ class CarbonMentions extends StatelessWidget {
         color: plane(mention),
         borderRadius: BorderRadius.circular(4),
       ),
-      surfaceBuilder: (context, list) => SizedBox(
-        width: math.min(
-          carbonRem(context, _width),
-          MediaQuery.sizeOf(context).width - 2 * CarbonSpacing.spacing05,
-        ),
-        child: CarbonPanel(style: layered, child: list),
+      motion: RawMotion.spring(
+        dampingRatio: CarbonMotion.of(context).panelSpring.dampingRatio,
+        stiffness: CarbonMotion.of(context).panelSpring.stiffness,
       ),
+      surfaceBuilder: (context, list) {
+        final place = RawMentions.placeOf(context)!;
+        return SizedBox(
+          width: math.min(
+            carbonRem(context, _width),
+            MediaQuery.sizeOf(context).width - 2 * CarbonSpacing.spacing05,
+          ),
+          child: CarbonPanelReveal(
+            animation: place.animation,
+            below: place.side != RawPopoverSide.above,
+            child: CarbonPanel(style: layered, child: list),
+          ),
+        );
+      },
       headerBuilder: (context, label) => Padding(
         padding: const EdgeInsets.fromLTRB(
           CarbonSpacing.spacing05,

@@ -13,6 +13,8 @@
 
 - A press beside a sheet of `showHyperBottomSheet` in a wide window closes it. It did nothing, and a drag there moved
   the sheet. The same goes for `showHyperActionSheet` with `dialogFrom: null`. It needs ui_core 3.26.0.
+- The list of a `HyperMentions` opens and closes with a movement, as that of a `HyperSelect` does. It was there and gone
+  at once.
 
 ## 1.3.0
 

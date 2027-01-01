@@ -89,7 +89,12 @@ class ClayMentions extends StatelessWidget {
           ),
         ],
       ),
+      motion: RawMotion.spring(
+        dampingRatio: theme.motion.panelSpring.dampingRatio,
+        stiffness: theme.motion.panelSpring.stiffness,
+      ),
       surfaceBuilder: (context, list) {
+        final place = RawMentions.placeOf(context)!;
         final own = clayMenuDecoration(theme);
         final fill = layered.backgroundColor;
         return SizedBox(
@@ -97,18 +102,22 @@ class ClayMentions extends StatelessWidget {
             MediaQuery.textScalerOf(context).scale(_width),
             MediaQuery.sizeOf(context).width - 2 * ClaySpacing.regular,
           ),
-          child: ClaySurface(
-            decoration: clayStyledDecoration(
-              fill == null ? own : own.tinted(c, fill),
-              theme,
-              layered,
-              RawCorner.large,
-            ),
-            child: Padding(
-              padding:
-                  layered.padding(Directionality.of(context)) ??
-                  const EdgeInsets.all(clayMenuInset),
-              child: list,
+          child: clayGrownList(
+            place.animation,
+            place.side,
+            ClaySurface(
+              decoration: clayStyledDecoration(
+                fill == null ? own : own.tinted(c, fill),
+                theme,
+                layered,
+                RawCorner.large,
+              ),
+              child: Padding(
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.all(clayMenuInset),
+                child: list,
+              ),
             ),
           ),
         );

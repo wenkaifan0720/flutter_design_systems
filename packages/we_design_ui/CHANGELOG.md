@@ -6,6 +6,11 @@
   It works with a finger, a mouse, the keyboard and a screen reader, and gives its builder the states to draw.
 - The skill `we-design-ui-screens` has a page on making a component of your own, with a whole example.
 
+### Fixed
+
+- The list of a `WeMentions` opens and closes with a movement, as that of a `WeSelect` does. It was there and gone at
+  once.
+
 ## 1.3.0
 
 ### Fixed

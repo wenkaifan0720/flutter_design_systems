@@ -8,6 +8,11 @@
   theme.
 - The skill `hologram-ui-screens` has a page on making a component of your own, with a whole example.
 
+### Fixed
+
+- The list of a `HologramMentions` opens and closes with a movement, as that of a `HologramSelect` does. It was there
+  and gone at once.
+
 ## 5.11.0
 
 ### Deprecated
