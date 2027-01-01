@@ -283,7 +283,10 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Project 0'));
     await tester.pump();
-    expect([for (final option in host.options) option.label], ['Project 1', 'Project 0']);
+    expect(
+      [for (final option in host.options) option.label],
+      ['Project 1', 'Project 0'],
+    );
     await tester.tap(find.text('[Project 1]'));
     expect([for (final option in host.options) option.label], ['Project 0']);
     for (final (field, isInPanel) in [
