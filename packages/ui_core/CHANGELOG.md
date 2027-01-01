@@ -6,6 +6,9 @@
   tap adds a row or takes it away, and a finger drawn along the rows' `RawListSelectionItemDetails.handle`s does so with each row it comes to;
   near the ends of the list the list scrolls. With `onEditingChanged` two fingers on the rows begin it. `RawListSelectionItem.maybeOf` gives a
   design system's own row what it needs to draw the circle.
+- **`RawListSelection.frameBuilder`: a mouse draws a frame round cards to choose them**, as on the desktop of a Mac. Each card is chosen as the
+  frame touches it and let go as it leaves it, with Shift or Cmd (Ctrl) it turns cards over, and near an edge the page scrolls.
+- `RawListSelection.grid` is for cards side by side: Up and Down go to the card above and below, Left and Right along the row.
 - **A `RawReorderableList` scrolls while the pointer is near the end of what its page's bars leave free**, faster the nearer it is, as a list on
   iOS. It did only once the item was past the list's edge, so under a bar. The item stays in sight meanwhile.
 - When the number of items changes while one is dragged, the drag ends. Lifting the finger then threw an exception in a debug build.

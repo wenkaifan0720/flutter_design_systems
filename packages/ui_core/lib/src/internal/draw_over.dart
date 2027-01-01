@@ -14,17 +14,28 @@ import 'package:flutter/widgets.dart';
 class DrawnChoice<K> {
   /// A drag that begins with [before] chosen. With [adds] it chooses what it
   /// covers, else it takes it out.
-  const DrawnChoice(this.before, {required this.adds});
+  const DrawnChoice(this.before, {required bool this.adds});
+
+  /// A drag that turns over each thing it covers: what was chosen [before] it
+  /// takes out, and the rest it chooses.
+  const DrawnChoice.turning(this.before) : adds = null;
 
   /// What was chosen as the drag began.
   final Set<K> before;
 
-  /// Whether it chooses what it covers.
-  final bool adds;
+  /// Whether it chooses what it covers or takes it out; null when it turns each
+  /// thing over.
+  final bool? adds;
 
   /// What is chosen while the drag covers [covered].
-  Set<K> over(Iterable<K> covered) =>
-      adds ? {...before, ...covered} : before.difference({...covered});
+  Set<K> over(Iterable<K> covered) => switch (adds) {
+    true => {...before, ...covered},
+    false => before.difference({...covered}),
+    null => {
+      ...before.difference({...covered}),
+      ...covered.where((thing) => !before.contains(thing)),
+    },
+  };
 }
 
 /// All of [order] from [a] to [b], whichever comes first; null when one of them
