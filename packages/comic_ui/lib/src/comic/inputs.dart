@@ -18,6 +18,7 @@ import 'parts/field_icon.dart';
 import 'parts/in_field.dart';
 import 'parts/lamp_line.dart';
 import 'parts/list_open.dart';
+import 'parts/month_name.dart';
 import 'parts/lettering.dart' show comicCalendarScaleMost, comicDisplayFor;
 import 'parts/named_ranges.dart';
 import 'parts/option_row.dart';
@@ -38,7 +39,7 @@ import 'knobs.dart' show ComicSpace;
 import 'parts/corners.dart';
 import 'parts/glyph.dart';
 
-export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
+export 'package:ui_core/ui_core.dart' show RawCalendarUnit, RawNamedDateRange;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The text field's parts, shared by the rows that hold an editor inside a frame of their own.
@@ -1628,7 +1629,8 @@ class _RailInk extends CustomPainter {
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-/// A calendar to choose a day, a range of days or several days.
+/// A calendar to choose a day, a range of days or several days, or with a
+/// [RawCalendarUnit] whole weeks, months, quarters or years.
 ///
 /// The [controller] sets which of these it is, and has what was chosen.
 ///
@@ -1644,6 +1646,7 @@ class ComicCalendar extends StatelessWidget {
     this.onChanged,
     this.months = 1,
     this.firstWeekday,
+    this.showWeekNumbers,
     this.autofocus = false,
   });
 
@@ -1660,22 +1663,20 @@ class ComicCalendar extends StatelessWidget {
   final ValueChanged<DateTime>? onChanged;
 
   /// How many months it shows side by side. In a narrow place they are one
-  /// below the other.
+  /// below the other. Where the [controller] chooses months, quarters or years
+  /// they are pages of them.
   final int months;
 
   /// The first day of the week, [DateTime.monday] to [DateTime.sunday]; that of
   /// the app's language when null.
   final int? firstWeekday;
 
+  /// Whether the number of each week is beside it. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
+
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
-
-  // Whether [month] is the one [after] the first that shows.
-  bool _sameMonth(DateTime month, int after) {
-    final first = controller.month;
-    final at = DateTime(first.year, first.month + after);
-    return month.year == at.year && month.month == at.month;
-  }
 
   // An arrow that another month has keeps its space alone: no press, no focus and no word for a screen reader.
   Widget _monthArrow(Widget arrow, {required bool shown}) => shown
@@ -1702,6 +1703,8 @@ class ComicCalendar extends StatelessWidget {
       onChanged: onChanged,
       months: months,
       firstWeekday: firstDay,
+      showWeekNumbers:
+          showWeekNumbers ?? controller.unit == RawCalendarUnit.week,
       autofocus: autofocus,
       showOutsideDays: false,
       weekdayLabel: (weekday) => words.weekdaysShort[(weekday - 1) % 7],
@@ -1710,43 +1713,30 @@ class ComicCalendar extends StatelessWidget {
       headerBuilder: (context, header) => Row(
         children: [
           _monthArrow(
-            shown: _sameMonth(header.month, 0),
+            shown: header.index == 0,
             ComicIconButton(
               const ComicGlyph(RawGlyph.chevronStart),
-              semanticLabel: RawWidgetsLocalizations.of(context)
-                  .previousMonthTooltip,
+              semanticLabel: header.previousLabel,
               // The arrows stand on the header's keylines, their targets growing inward.
               targetAlignment: AlignmentDirectional.centerStart,
               onPressed: header.previous,
             ),
           ),
-          // The month's name grows at most twice, as Material's calendar header: larger, it broke mid-word.
           Expanded(
-            child: Semantics(
-              header: true,
-              liveRegion: true,
-              child: MediaQuery.withClampedTextScaling(
-                maxScaleFactor: comicCalendarScaleMost,
-                // Clear of the arrows beside it and their print.
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ComicSpace.tight,
-                  ),
-                  child: Text(
-                    header.label,
-                    style: comicTextStyle(t.type.title, look),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
+            child: Center(
+              heightFactor: 1,
+              child: ComicMonthName(
+                header.label,
+                look: look,
+                onPressed: header.zoomOut,
               ),
             ),
           ),
           _monthArrow(
-            shown: _sameMonth(header.month, months - 1),
+            shown: header.index == months - 1,
             ComicIconButton(
               const ComicGlyph(RawGlyph.chevronEnd),
-              semanticLabel: RawWidgetsLocalizations.of(context)
-                  .nextMonthTooltip,
+              semanticLabel: header.nextLabel,
               targetAlignment: AlignmentDirectional.centerEnd,
               onPressed: header.next,
             ),
@@ -1795,15 +1785,54 @@ class ComicCalendar extends StatelessWidget {
                   ),
               ],
             ),
-      // A day's number grows at most twice, as Material's calendar on a phone: larger, it filled its cell to the rules.
-      dayBuilder: (context, day, states) => MediaQuery.withClampedTextScaling(
-        maxScaleFactor: comicCalendarScaleMost,
+      weekNumberBuilder: (context, number, label) => Center(
+        heightFactor: 1,
+        child: Text(
+          label,
+          maxLines: 1,
+          textScaler: MediaQuery.textScalerOf(context)
+              .clamp(maxScaleFactor: comicCalendarScaleMost),
+          style: comicTextStyle(
+            t.type.small,
+            look,
+          ).tabular.copyWith(color: t.colors.textSecondary),
+        ),
+      ),
+      weekBuilder: (context, week, states, days) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: ComicSpace.fine),
         child: _CalendarDay(
-          day: day,
+          day: week,
           states: states,
           firstWeekday: firstDay,
           look: look,
+          days: days,
         ),
+      ),
+      // A day's number grows at most twice, as Material's calendar on a phone: larger, it filled its cell to the rules.
+      dayBuilder: (context, day, states) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: comicCalendarScaleMost,
+        child: switch (day.unit) {
+          RawCalendarUnit.day => _CalendarDay(
+            day: day,
+            states: states,
+            firstWeekday: firstDay,
+            look: look,
+          ),
+          RawCalendarUnit.week => SizedBox(
+            height: ComicDatePicker.dayWidth - 2 * ComicSpace.fine,
+            child: Center(child: _DayNumber(day)),
+          ),
+          // The panels of a page, with a gutter between them.
+          _ => Padding(
+            padding: const EdgeInsets.all(ComicSpace.fine),
+            child: _CalendarDay(
+              day: day,
+              states: states,
+              firstWeekday: firstDay,
+              look: look,
+            ),
+          ),
+        },
       ),
     );
     return comicSized(
@@ -1849,6 +1878,7 @@ class _CalendarDay extends StatelessWidget {
     required this.states,
     required this.firstWeekday,
     required this.look,
+    this.days,
   });
 
   /// The style of the calendar.
@@ -1863,10 +1893,14 @@ class _CalendarDay extends StatelessWidget {
   /// The first day of the week, which decides the column of the day.
   final int firstWeekday;
 
+  /// The days of a week.
+  final Widget? days;
+
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
-    final end = day.selected || day.isRangeStart || day.isRangeEnd;
+    final end = _isLit(day);
+    final isDay = day.unit == RawCalendarUnit.day;
     final between = !end && (day.inRange || day.inPreview);
     // A lit day's contour is the ink on its lamp: the dark line's cream all but vanished on the yellow. In dark mode
     // the dark line is laid over its outer edge, where the ink was lost on the page (comicLampDarkModeLine).
@@ -1878,32 +1912,25 @@ class _CalendarDay extends StatelessWidget {
     // on one rule. Each drew its whole outline, two rules deep where days met.
     final last = DateTime(day.date.year, day.date.month + 1, 0).day;
     final column = (day.date.weekday - firstWeekday) % 7;
-    final rules = end || !day.inMonth
+    //
+    // A week, a month, a quarter or a year is a panel with an outline of its own.
+    final rules = end || (isDay && !day.inMonth)
         ? null
         : _DayRule(
             shape: shape,
             // In error the month's rules take the danger tone, as a field's
             // rim does.
             color: comicFieldInError(context) ? c.tones.danger : c.divider,
-            after: column < 6 && day.date.day < last,
-            below: day.date.day + 7 <= last,
+            after: isDay && column < 6 && day.date.day < last,
+            below: isDay && day.date.day + 7 <= last,
             direction: Directionality.of(context),
           );
     // Every day keeps the room its old outline took, so the numbers stand where they stood.
     final reserve = end
         ? 2.5
-        : day.inMonth
+        : day.inMonth || !isDay
         ? 1.0
         : 0.0;
-    // A day the calendar doesn't offer is a tint of the words' ink, as far from the days that can be chosen as
-    // Material's disabled day: the screen alone left it too close to them.
-    final ink = end
-        ? c.onCaption
-        : !day.enabled
-        ? comicUnofferedDayColor(c)
-        : day.inMonth
-        ? c.text
-        : c.textSecondary;
     return ComicScreened(
       on: !day.enabled,
       child: ComicHighlight(
@@ -1929,51 +1956,85 @@ class _CalendarDay extends StatelessWidget {
                 ),
               ),
               child: Container(
-                constraints: const BoxConstraints(
-                  minHeight: ComicDatePicker.dayWidth,
+                constraints: BoxConstraints(
+                  minHeight: isDay
+                      ? ComicDatePicker.dayWidth
+                      : math.max(
+                          ComicDatePicker.dayWidth - 2 * ComicSpace.fine,
+                          ComicPeriodHeight.of(context),
+                        ),
                 ),
                 alignment: Alignment.center,
-                padding: EdgeInsets.all(2.5 - reserve + 4),
+                padding: days == null
+                    ? EdgeInsets.all(2.5 - reserve + 4)
+                    : EdgeInsets.zero,
                 // The number alone sets the cell, its capitals on the middle, so today (and its dot, laid over the
                 // cell under the number) stands as tall as every day beside it (ui_core's DesignRowCheck).
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.center,
-                  children: [
-                    // A number never breaks: large text that outgrows the cell shrinks it whole.
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: ComicCapLabel(
-                        display: false,
-                        child: Text(
-                          day.label,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: t.type.body.copyWith(
-                            color: ink,
-                            fontWeight: end ? FontWeight.w800 : null,
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (day.isToday)
-                      Positioned(
-                        bottom: -3,
-                        child: DecoratedBox(
-                          decoration: ShapeDecoration(
-                            color: ink,
-                            shape: t.shapes.full,
-                          ),
-                          child: const SizedBox(width: 4, height: 4),
-                        ),
-                      ),
-                  ],
-                ),
+                child: days ?? _DayNumber(day),
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+// Whether [day] is on the lamp: it is chosen, or the first or the last of a
+// range.
+bool _isLit(RawCalendarDayDetails day) =>
+    day.selected || day.isRangeStart || day.isRangeEnd;
+
+/// The number of a day, or the name of a month, a quarter or a year. Today has a
+/// dot under it.
+class _DayNumber extends StatelessWidget {
+  const _DayNumber(this.day);
+
+  /// The date, and whether it is chosen, in the range, disabled or today.
+  final RawCalendarDayDetails day;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = ComicTheme.of(context), c = t.colors;
+    final end = _isLit(day);
+    // A day the calendar doesn't offer is a tint of the words' ink, as far from the days that can be chosen as
+    // Material's disabled day: the screen alone left it too close to them.
+    final ink = end
+        ? c.onCaption
+        : !day.enabled
+        ? comicUnofferedDayColor(c)
+        : day.inMonth
+        ? c.text
+        : c.textSecondary;
+    return Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.center,
+      children: [
+        // A number never breaks: large text that outgrows the cell shrinks it whole.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: ComicCapLabel(
+            display: false,
+            child: Text(
+              day.label,
+              maxLines: 1,
+              softWrap: false,
+              style: t.type.body.copyWith(
+                color: ink,
+                fontWeight: end ? FontWeight.w800 : null,
+              ),
+            ),
+          ),
+        ),
+        if (day.isToday)
+          Positioned(
+            bottom: -3,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(color: ink, shape: t.shapes.full),
+              child: const SizedBox(width: 4, height: 4),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -2029,7 +2090,8 @@ class _DayRule extends CustomPainter {
       oldDelegate.direction != direction;
 }
 
-/// A calendar for a range of days, with the range as a text above it.
+/// A calendar for a range of days, or with [unit] of whole weeks, months,
+/// quarters or years, with the range as a text above it.
 ///
 /// ```dart
 /// ComicDateRangePicker(firstDate: DateTime(2026), lastDate: DateTime(2030), value: stay, onChanged: (next) => setState(() => stay = next))
@@ -2046,8 +2108,10 @@ class ComicDateRangePicker extends StatefulWidget {
     this.errorText,
     this.months = 1,
     this.namedRanges = const [],
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.firstWeekday,
+    this.showWeekNumbers,
   });
 
   /// Its style, over [ComicComponentThemes.datePickerStyle], as in
@@ -2072,11 +2136,15 @@ class ComicDateRangePicker extends StatefulWidget {
   /// In a [ComicFormField], give the error to that instead.
   final String? errorText;
 
-  /// How many months it shows side by side.
+  /// How many months it shows side by side. With months, quarters or years as
+  /// [unit] they are pages of them.
   final int months;
 
   /// Ranges to choose by name, such as "Last 7 days".
   final List<RawNamedDateRange> namedRanges;
+
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
 
   /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
@@ -2084,6 +2152,10 @@ class ComicDateRangePicker extends StatefulWidget {
   /// The first day of the week, [DateTime.monday] to [DateTime.sunday]; that of
   /// the app's language when null.
   final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
 
   @override
   State<ComicDateRangePicker> createState() => _ComicDateRangePickerState();
@@ -2118,7 +2190,21 @@ class ComicDateRangePicker extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null));
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -2129,6 +2215,7 @@ class _ComicDateRangePickerState extends State<ComicDateRangePicker> {
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
     mode: RawCalendarMode.range,
+    unit: widget.unit,
     selectedRange: widget.value,
     initialMonth: widget.value?.start,
     currentDate: widget.currentDate,
@@ -2137,7 +2224,8 @@ class _ComicDateRangePickerState extends State<ComicDateRangePicker> {
   @override
   void didUpdateWidget(ComicDateRangePicker old) {
     super.didUpdateWidget(old);
-    if (widget.firstDate != old.firstDate ||
+    if (widget.unit != old.unit ||
+        widget.firstDate != old.firstDate ||
         widget.lastDate != old.lastDate ||
         (widget.value != old.value &&
             widget.value != _calendar.selectedRange)) {
@@ -2168,6 +2256,14 @@ class _ComicDateRangePickerState extends State<ComicDateRangePicker> {
     final year = (widget.currentDate ?? DateTime.now()).year;
     final words = span == null
         ? '${dates.dateRangeStartLabel} – ${dates.dateRangeEndLabel}'
+        : widget.unit != RawCalendarUnit.day
+        ? RawPeriodWords.of(context).rangeLabel(
+                span,
+                unit: widget.unit,
+                firstWeekday: widget.firstWeekday,
+                numbersWeeks: widget.showWeekNumbers ?? true,
+              ) +
+              (end == null ? ' – …' : '')
         : '${(end == null || end.year == span.start.year ? dates.formatShortMonthDay : dates.formatMediumDate)(span.start)} – '
               '${end == null ? '…' : (end.year == span.start.year && end.year == year ? dates.formatShortMonthDay : dates.formatMediumDate)(end)}';
     final heading = Text(
@@ -2183,6 +2279,7 @@ class _ComicDateRangePickerState extends State<ComicDateRangePicker> {
       controller: _calendar,
       months: widget.months,
       firstWeekday: widget.firstWeekday,
+      showWeekNumbers: widget.showWeekNumbers,
       onChanged: widget.onChanged == null
           ? null
           : (_) => _changed(_calendar.selectedRange),
@@ -2246,6 +2343,9 @@ Future<RawDateRange?> showComicDateRangePicker(
   RawDateRange? value,
   DateTime? currentDate,
   List<RawNamedDateRange> namedRanges = const [],
+  RawCalendarUnit unit = RawCalendarUnit.day,
+  int? firstWeekday,
+  bool? showWeekNumbers,
   String? title,
   String? confirmText,
   String? cancelText,
@@ -2271,6 +2371,9 @@ Future<RawDateRange?> showComicDateRangePicker(
                 currentDate: currentDate,
                 months: months,
                 namedRanges: namedRanges,
+                unit: unit,
+                firstWeekday: firstWeekday,
+                showWeekNumbers: showWeekNumbers,
                 onChanged: (span) => setState(() => picked = span),
               ),
             ),

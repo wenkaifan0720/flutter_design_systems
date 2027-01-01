@@ -1,4 +1,4 @@
-/// The field for a day and a time.
+/// The field for a day and a time, and the one for a range of times.
 library;
 
 import 'dart:math' as math;
@@ -11,6 +11,7 @@ import 'controls.dart';
 import 'knobs.dart' show ComicSpace;
 import 'localizations.dart';
 import 'parts/corners.dart';
+import 'parts/field_error.dart';
 import 'parts/glyph.dart';
 import 'parts/style_guard.dart';
 import 'parts/track.dart' show comicFieldTextStartAt;
@@ -18,6 +19,7 @@ import 'pickers.dart'
     show
         ComicDatePicker,
         ComicTime,
+        ComicTimePicker,
         comicMonthDialogStyleOf,
         comicMonthDialogWidthOf,
         comicMonthWidthOf;
@@ -26,6 +28,8 @@ import 'raised.dart';
 import 'rows.dart' show ComicFormField;
 import 'styled.dart';
 import 'theme.dart';
+
+export 'package:ui_core/ui_core.dart' show RawTimeOfDay, RawTimeRange;
 
 /// A day and a time in one field. Both can be typed, or chosen in a dialog that
 /// opens from the button at the end and takes effect with Choose.
@@ -245,6 +249,267 @@ class ComicDateTimePicker extends StatelessWidget {
           ifFalse: '12-hour',
         ),
       );
+  }
+}
+
+/// A field to type a start and an end into, such as opening hours, with a button
+/// that opens a dialog with lists for both. It shows how long the range is.
+///
+/// An end before the start is on the next day, as of a night shift, and the field
+/// says so.
+///
+/// ```dart
+/// ComicTimeRangePicker(labelText: 'Doors', value: hours, onChanged: (next) => setState(() => hours = next))
+/// ```
+class ComicTimeRangePicker extends StatelessWidget {
+  /// A field with [value].
+  const ComicTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.semanticLabel,
+    this.minuteStep = 5,
+    this.alwaysUse24HourFormat,
+    this.required = false,
+  }) : assert(minuteStep > 0 && 60 % minuteStep == 0);
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label above it.
+  final String? labelText;
+
+  /// The help text under it.
+  final String? helperText;
+
+  /// The error text under it.
+  final String? errorText;
+
+  /// The name for a screen reader, where there is no [labelText].
+  final String? semanticLabel;
+
+  /// The step between minutes on the lists.
+  final int minuteStep;
+
+  /// Whether times have 24 hours; null follows the device.
+  final bool? alwaysUse24HourFormat;
+
+  /// Whether it must be filled in. The label then has a mark.
+  final bool required;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final t = ComicTheme.of(context);
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final enabled = change != null;
+    final isWrong = range != null && range.isEmpty;
+    final errorText =
+        this.errorText ?? (isWrong ? periods.sameTimesLabel : null);
+    final field = RawTimeRangeField(
+      value: range,
+      onChanged: change,
+      alwaysUse24HourFormat: alwaysUse24HourFormat,
+      semanticLabel: labelText == null ? semanticLabel : null,
+      frameBuilder: (context, states, times) => _frame(
+        context,
+        {...states, if (errorText != null) WidgetState.error},
+        // On one line, or under one another where that is too long.
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: ComicSpace.near,
+          children: [
+            times,
+            if (range != null && !isWrong)
+              // A screen reader hears it with the range.
+              ExcludeSemantics(
+                child: Padding(
+                  // Where the figures begin, on a line of its own.
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 3,
+                    vertical: ComicSpace.tight,
+                  ),
+                  child: Text(
+                    [
+                      periods.durationLabel(range.duration),
+                      if (range.endsNextDay) periods.nextDayLabel,
+                    ].join(' · '),
+                    style: t.type.small.copyWith(
+                      color: enabled
+                          ? t.colors.textSecondary
+                          : t.colors.inactive,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        end: ComicIconButton(
+          const ComicGlyph(RawGlyph.clock),
+          semanticLabel: words.timePickerDialHelpText,
+          size: _button,
+          onPressed: change == null
+              ? null
+              : () => showComicDialog<void>(
+                  context,
+                  builder: (context) => _TimesDialog(
+                    title:
+                        labelText ?? ComicLocalizations.of(context).chooseTime,
+                    value: range,
+                    minuteStep: minuteStep,
+                    alwaysUse24HourFormat: alwaysUse24HourFormat,
+                    onCommit: change,
+                  ),
+                ),
+        ),
+      ),
+      separatorBuilder: (context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: ComicSpace.tight),
+        child: _literal(context, '–'),
+      ),
+      literalBuilder: _literal,
+      segmentBuilder: _segment,
+    );
+    final label = labelText;
+    if (label == null) {
+      return comicErrorField(
+        errorText: errorText,
+        enabled: enabled,
+        mergeSemantics: false,
+        child: field,
+      );
+    }
+    return ComicFormField(
+      Text(label),
+      group: true,
+      helperText: helperText,
+      errorText: errorText,
+      required: required,
+      enabled: enabled,
+      child: field,
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RawTimeRange>('value', value, defaultValue: null),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(FlagProperty('required', value: required, ifTrue: 'required'))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(IntProperty('minuteStep', minuteStep, defaultValue: 5));
+  }
+}
+
+// Lists for the start and the end. They change a draft until it is chosen.
+class _TimesDialog extends StatefulWidget {
+  const _TimesDialog({
+    required this.title,
+    required this.value,
+    required this.minuteStep,
+    required this.alwaysUse24HourFormat,
+    required this.onCommit,
+  });
+
+  final String title;
+  final RawTimeRange? value;
+  final int minuteStep;
+  final bool? alwaysUse24HourFormat;
+  final ValueChanged<RawTimeRange> onCommit;
+
+  @override
+  State<_TimesDialog> createState() => _TimesDialogState();
+}
+
+class _TimesDialogState extends State<_TimesDialog> {
+  late RawTimeRange _draft;
+
+  @override
+  void initState() {
+    super.initState();
+    // Without a range the hour that comes.
+    final next = DateTime.now().hour + 1;
+    _draft =
+        widget.value ??
+        RawTimeRange(
+          RawTimeOfDay(hour: next % 24, minute: 0),
+          RawTimeOfDay(hour: (next + 1) % 24, minute: 0),
+        );
+  }
+
+  Widget _picker(
+    String name,
+    RawTimeOfDay time,
+    ValueChanged<RawTimeOfDay> onChanged, {
+    String? errorText,
+  }) => ComicFormField(
+    Text(name),
+    group: true,
+    errorText: errorText,
+    child: ComicTimePicker(
+      value: ComicTime(time.hour, time.minute),
+      minuteStep: widget.minuteStep,
+      use24hFormat: widget.alwaysUse24HourFormat,
+      onChanged: (time) => setState(
+        () => onChanged(RawTimeOfDay(hour: time.hour, minute: time.minute)),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    return ComicDialog(
+      title: Text(widget.title),
+      content: [
+        _picker(
+          periods.startTimeLabel,
+          _draft.start,
+          (time) => _draft = RawTimeRange(time, _draft.end),
+        ),
+        _picker(
+          periods.endTimeLabel,
+          _draft.end,
+          (time) => _draft = RawTimeRange(_draft.start, time),
+          errorText: _draft.isEmpty ? periods.sameTimesLabel : null,
+        ),
+      ],
+      actions: [
+        ComicButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(words.cancelButtonLabel),
+        ),
+        ComicButton.filled(
+          size: ComicButtonSize.small,
+          onPressed: _draft.isEmpty
+              ? null
+              : () {
+                  Navigator.of(context).pop();
+                  widget.onCommit(_draft);
+                },
+          child: Text(ComicLocalizations.of(context).choose),
+        ),
+      ],
+    );
   }
 }
 

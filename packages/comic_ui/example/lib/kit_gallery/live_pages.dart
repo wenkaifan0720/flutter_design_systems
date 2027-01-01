@@ -197,6 +197,8 @@ final List<LivePage> livePages = [
       kitSection('A date in a form', children: [kitSpecimenDateField()]),
       kitSection('A time', children: [kitSpecimenTime()]),
       kitSection('A day and a time', children: [kitSpecimenDateTime()]),
+      kitSection('The month of an issue', children: [kitSpecimenMonth()]),
+      kitSection('Two times', children: [kitSpecimenTimeRange()]),
       kitSection('Autocomplete', children: [kitSpecimenAutocomplete()]),
       kitSection('Several at once', children: [kitSpecimenMultiSelect()]),
       kitSection('A month', children: [kitSpecimenCalendar()]),
