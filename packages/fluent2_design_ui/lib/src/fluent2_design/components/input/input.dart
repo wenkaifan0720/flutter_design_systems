@@ -373,27 +373,13 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
       if (_hasReveal && reveal.hasButton)
         RawPasswordPeek(
           password: reveal,
-          child: Fluent2IconButton(
+          child: fluent2FieldButton(
+            t,
             Fluent2Icon(
               peeks || reveal.obscured ? Fluent2Icons.eye : Fluent2Icons.eyeOff,
             ),
             semanticLabel: reveal.toggleLabel,
-            appearance: peeks
-                ? Fluent2ButtonAppearance.subtle
-                : Fluent2ButtonAppearance.transparent,
-            // `TextControlButtonForeground*`.
-            style: peeks
-                ? Fluent2Style(
-                    foregroundColor: WidgetStateProperty.resolveWith(
-                      (states) => states.contains(WidgetState.pressed)
-                          ? Fluent2WinColors.of(t).textFillColorTertiary
-                          : Fluent2WinColors.of(t).textFillColorSecondary,
-                    ),
-                  )
-                : null,
-            size: widget.size == Fluent2InputSize.large
-                ? Fluent2ButtonSize.medium
-                : Fluent2ButtonSize.small,
+            size: widget.size,
             onPressed: !enabled
                 ? null
                 : peeks

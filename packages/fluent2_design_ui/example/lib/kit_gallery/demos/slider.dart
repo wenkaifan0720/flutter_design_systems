@@ -199,6 +199,17 @@ Widget kitSpecimenSpinButton() => kitRow([
       onChanged: set,
     ),
   ),
+  _Live<num?>(
+    null,
+    (v, set) => Fluent2SpinButton(
+      semanticLabel: 'Most guests',
+      hintText: 'No limit',
+      value: v,
+      min: 1,
+      onChanged: set,
+      onClear: () => set(null),
+    ),
+  ),
 ]);
 
 Widget kitSpecimenSpinBounds() => kitRow([

@@ -23,6 +23,8 @@
   presses Enter or leaves the field.
 - `Fluent2SearchBox.suggestions` shows a list under the field while the user types: at once, or from a server. Enter
   searches for the text, or takes the suggestion that an arrow key has gone to.
+- A `Fluent2SpinButton` can be empty: with a null `value` it shows its `hintText`, and `onClear` is called when the user
+  deletes the number. On Windows a button in the field deletes it too.
 
 ### Changed
 
