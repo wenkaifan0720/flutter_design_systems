@@ -54,6 +54,7 @@ export 'material_expressive/components/choice.dart';
 export 'material_expressive/components/color_picker.dart';
 export 'material_expressive/components/content.dart';
 export 'material_expressive/components/contents.dart';
+export 'material_expressive/components/data_grid.dart';
 export 'material_expressive/components/data_table.dart';
 export 'material_expressive/components/display.dart';
 export 'material_expressive/components/fab.dart';
@@ -70,7 +71,11 @@ export 'material_expressive/components/loading.dart';
 export 'material_expressive/components/media.dart';
 export 'material_expressive/components/mentions.dart';
 export 'material_expressive/components/menus.dart'
-    hide showExpressivePickerPopover;
+    hide
+        expressiveMenuLine,
+        expressiveMenuPane,
+        expressiveMenuRow,
+        showExpressivePickerPopover;
 export 'material_expressive/components/nav.dart';
 export 'material_expressive/components/overlays.dart' hide expressiveSettleTime;
 export 'material_expressive/components/page.dart';

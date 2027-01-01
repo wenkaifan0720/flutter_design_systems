@@ -873,6 +873,33 @@ final _parts = <String, _Part>{
     pressable: false,
     disables: false,
   ),
+  'ExpressiveDataGrid': _Part(
+    (hit) => SizedBox(
+      height: 360,
+      child: ExpressiveOwned(
+        create: () => RawDataGridController<String>(
+          rows: const ['Ink', 'Pen'],
+          rowKey: (name) => name,
+          columns: [
+            RawDataGridColumn.text(
+              id: 'name',
+              label: 'Name',
+              valueOf: (name) => name,
+              withValue: (_, name) => name,
+            ),
+          ],
+        ),
+        builder: (context, supplies) => ExpressiveDataGrid<String>(
+          controller: supplies,
+          semanticLabel: 'Supplies',
+          onRowsChanged: _on(hit),
+        ),
+      ),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
   'ExpressiveMeter': _Part(
     (hit) => ExpressiveMeter.parts(
       const [RawMeterPart('Photos', 84), RawMeterPart('Videos', 61)],
