@@ -915,6 +915,7 @@ class GlassUnfold extends StatefulWidget {
     required this.child,
   }) : _asPopover = false,
        button = true,
+       near = true,
        pressed = false,
        pane = false,
        bare = false,
@@ -967,6 +968,7 @@ class GlassUnfold extends StatefulWidget {
   }) : openShape = openShape ?? const GlassShape.rounded(34),
        _asPopover = openShape == null,
        button = false,
+       near = false,
        pressed = false,
        pane = true,
        bare = false,
@@ -1000,6 +1002,7 @@ class GlassUnfold extends StatefulWidget {
     this.margin = 14,
     this.semanticLabel,
     this.button = true,
+    this.near = false,
     this.pressed = false,
     this.pane = false,
     this.bare = false,
@@ -1096,6 +1099,10 @@ class GlassUnfold extends StatefulWidget {
   /// focus, and a screen reader's button. Off, it is only glass under [child], whose own buttons act, and [GlassUnfold.ask] opens it.
   @internal
   final bool button;
+
+  /// Whether a finger beside the [button] opens it too, as a [GlassButton] answers. A menu doesn't, as on an iPhone.
+  @internal
+  final bool near;
 
   /// Whether a mouse opens it as it presses the [button], not only as it lets go.
   @internal
@@ -1929,12 +1936,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
 
   @override
   Widget build(BuildContext context) => NearTap(
-    // A picker's value answers in its own place.
-    on:
-        widget.button &&
-        !widget.open &&
-        widget.onOpenChanged != null &&
-        widget.select == null,
+    on: widget.near && !widget.open && widget.onOpenChanged != null,
     child: _built(context),
   );
 

@@ -35,7 +35,6 @@ import 'line.dart';
 import 'lists.dart' show RowGround, RowGroundPainter;
 import 'menu.dart' show GlassMenu, MenuCheck, MenuPlaces, MenuWords;
 import 'nav.dart' show offWordsAt;
-import 'near_tap.dart' show NearTap;
 import 'opened_by.dart' show openedByKeys;
 import 'over_all.dart';
 import 'resize.dart';
@@ -2309,10 +2308,7 @@ class _GlassSplitButtonState extends State<GlassSplitButton> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  NearTap(
-                    on: onPressed != null,
-                    child: UnfoldHold.second(mouse: !desk, child: action),
-                  ),
+                  UnfoldHold.second(mouse: !desk, child: action),
                   Center(
                     child: SizedBox(
                       width: 1,
@@ -2320,10 +2316,7 @@ class _GlassSplitButtonState extends State<GlassSplitButton> {
                       child: ColoredBox(color: ink.withValues(alpha: .18)),
                     ),
                   ),
-                  NearTap(
-                    on: items.isNotEmpty,
-                    child: UnfoldHold(mouse: !desk, child: arrow),
-                  ),
+                  UnfoldHold(mouse: !desk, child: arrow),
                 ],
               ),
             ),

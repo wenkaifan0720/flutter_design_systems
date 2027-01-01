@@ -25,7 +25,6 @@ import 'laws.dart';
 import 'line.dart';
 import 'menu_item.dart';
 import 'menu_panels.dart';
-import 'near_tap.dart' show NearTap;
 import 'opened_by.dart' show clicked;
 import 'over_all.dart';
 import 'resize.dart';
@@ -415,20 +414,9 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) => NearTap(
-    // A picker's value answers in its own place.
-    on:
-        widget.button &&
-        !_open &&
-        _deskAt == null &&
-        widget.items.isNotEmpty &&
-        widget.over == null,
-    child: _built(context),
-  );
-
   // A pointer's press is told before the button asks to open: a mouse or a trackpad on a desktop gets a desktop's menu.
-  Widget _built(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final wide = wideMenus(context);
     return RawPopover(
       controller: _desk,
