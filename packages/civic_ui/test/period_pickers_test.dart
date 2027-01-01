@@ -1,7 +1,5 @@
 // Weeks, months, quarters and years in the date pickers, and a range of times.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/period_pickers.dart';
 
 void main() {
