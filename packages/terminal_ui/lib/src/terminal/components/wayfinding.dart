@@ -274,6 +274,7 @@ class TermPagination extends StatelessWidget {
                     )
                   else
                     TermTapTarget(
+                      key: ValueKey(p),
                       size: rest.tapTargetSize,
                       child: RawButton(
                         onPressed: go == null

@@ -156,6 +156,7 @@ class CivicPagination extends StatelessWidget {
               )
             else
               _PageNumber(
+                key: ValueKey(page),
                 number: page + 1,
                 semanticLabel: words.positionLabel(page + 1, pageCount),
                 selected: page == selectedIndex,
@@ -194,6 +195,7 @@ class CivicPagination extends StatelessWidget {
 /// The number of a page.
 class _PageNumber extends StatelessWidget {
   const _PageNumber({
+    super.key,
     required this.number,
     required this.semanticLabel,
     required this.selected,
@@ -237,24 +239,11 @@ class _PageNumber extends StatelessWidget {
         ),
       ),
     );
-    if (selected) {
-      // The page shown is where the reader is, not a way to go.
-      final so = RawStyleOf(styles, const {WidgetState.selected});
-      return Semantics(
-        label: semanticLabel,
-        selected: true,
-        excludeSemantics: true,
-        child: square(
-          fill: so.backgroundColor ?? t.action,
-          child: Text(
-            RawWidgetsLocalizations.of(context).formatDecimal(number),
-            style: text.label.copyWith(color: so.foregroundColor ?? t.onAction),
-          ),
-        ),
-      );
-    }
     final address = url;
-    final pressed = onPressed;
+    // The page shown goes nowhere when pressed, and keeps the focus of the key
+    // that opened it.
+    final pressed = selected && onPressed != null ? () {} : onPressed;
+    final shown = RawStyleOf(styles, const {WidgetState.selected});
     Widget face(VoidCallback? onPressed, {required bool link}) =>
         RawTapTargetPadding(
           minSize: civicTapTarget(context, RawStyleOf(styles, const {})),
@@ -267,16 +256,21 @@ class _PageNumber extends StatelessWidget {
                 ? RawButtonRole.button
                 : RawButtonRole.none,
             semanticLabel: semanticLabel,
+            semanticSelected: selected ? true : null,
             excludeSemantics: true,
-            mouseCursor: onPressed == null
+            mouseCursor: onPressed == null || selected
                 ? SystemMouseCursors.basic
                 : SystemMouseCursors.click,
             builder: (context, states, _) {
               final disabled = states.contains(WidgetState.disabled);
               // A page's number is a link: a pointer over it thickens its
               // line and deepens its colour, a press takes it to the ink.
-              final held = states.contains(WidgetState.pressed) ? 1.0 : 0.0;
-              final touched = held == 1 || states.contains(WidgetState.hovered);
+              final held = !selected && states.contains(WidgetState.pressed)
+                  ? 1.0
+                  : 0.0;
+              final touched =
+                  held == 1 ||
+                  !selected && states.contains(WidgetState.hovered);
               return CivicSpringValue(
                 value: touched ? 1 : 0,
                 role: CivicMotionRole.press,
@@ -291,12 +285,20 @@ class _PageNumber extends StatelessWidget {
                       t.textPrimary,
                       0.45 * press.clamp(0.0, 1.0) + 0.55 * held,
                     )!;
-                    final ink = disabled
+                    final ink = selected
+                        ? Color.lerp(
+                            shown.foregroundColor ?? t.onAction,
+                            t.onFocus,
+                            focus,
+                          )!
+                        : disabled
                         ? so.foregroundColor ?? t.textDisabled
                         : Color.lerp(deep, t.onFocus, focus)!;
                     return CustomPaint(
                       painter: CivicSurfacePainter(
-                        fill: t.focus.withValues(alpha: 0),
+                        fill: selected
+                            ? shown.backgroundColor ?? t.action
+                            : t.focus.withValues(alpha: 0),
                         edgeColor: t.onFocus,
                         edgeHeight: 0,
                         press: 0,
@@ -311,7 +313,7 @@ class _PageNumber extends StatelessWidget {
                               .formatDecimal(number),
                           style: text.label.copyWith(
                             color: ink,
-                            decoration: disabled
+                            decoration: disabled || selected
                                 ? TextDecoration.none
                                 : TextDecoration.underline,
                             // Under the focus the ink bar is the one line:
@@ -336,7 +338,7 @@ class _PageNumber extends StatelessWidget {
             },
           ),
         );
-    if (address == null || pressed == null) {
+    if (address == null || pressed == null || selected) {
       return face(pressed, link: false);
     }
     return CivicLinkTarget(

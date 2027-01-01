@@ -3,6 +3,8 @@
 ### Fixed
 
 - A row that is lifted out of a `GlossReorderableList` leaves the line above it in the list. It took the line along.
+- The page of `GlossPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
+  showed another number.
 
 ## 5.12.0
 

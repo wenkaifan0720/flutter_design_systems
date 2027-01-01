@@ -4,6 +4,11 @@
 
 - `CyberdeckRangeSlider.valueText`: what a screen reader says for a value, such as a price with its currency.
 
+### Fixed
+
+- The page of `CyberdeckPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which
+  then showed another number.
+
 ## 5.15.0
 
 ### Added

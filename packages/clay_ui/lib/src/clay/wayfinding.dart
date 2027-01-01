@@ -264,6 +264,7 @@ class ClayPagination extends StatelessWidget {
                                       ),
                                     )
                                   : _PageKey(
+                                      key: ValueKey(p),
                                       label: Text(words.formatDecimal(p)),
                                       current: p == page,
                                       side: side,
@@ -310,6 +311,7 @@ class ClayPagination extends StatelessWidget {
 
 class _PageKey extends StatelessWidget {
   const _PageKey({
+    super.key,
     required this.label,
     required this.current,
     required this.side,

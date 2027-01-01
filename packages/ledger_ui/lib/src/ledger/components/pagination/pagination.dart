@@ -140,6 +140,7 @@ class LedgerPagination extends StatelessWidget {
                     )
                   else
                     _Figure(
+                      key: ValueKey(p),
                       style: style,
                       page: p,
                       count: pageCount,
@@ -181,6 +182,7 @@ class LedgerPagination extends StatelessWidget {
 
 class _Figure extends StatelessWidget {
   const _Figure({
+    super.key,
     required this.count,
     required this.page,
     required this.shown,

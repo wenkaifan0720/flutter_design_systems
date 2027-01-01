@@ -167,6 +167,7 @@ class MinimalPagination extends StatelessWidget {
                   )
                 else
                   _PageCell(
+                    key: ValueKey(p),
                     number: p + 1,
                     current: p == current,
                     label: l.pageOf(p + 1, pageCount),
@@ -205,6 +206,7 @@ class MinimalPagination extends StatelessWidget {
 
 class _PageCell extends StatelessWidget {
   const _PageCell({
+    super.key,
     required this.number,
     required this.current,
     required this.label,
@@ -228,11 +230,11 @@ class _PageCell extends StatelessWidget {
     final shape = so.outlineOr(t, RawCorner.small, t.shapes.small);
     final size = t.density.height(MinimalChromeMetrics.control);
     final edge = so.sideColor;
-    // The current page is no control (pressing it would go nowhere), so the
-    // pressable hands back its bare face; its own node still says which page
-    // this is and that it is the current one.
+    // The current page goes nowhere when pressed, and keeps the focus of the key
+    // that opened it.
     final cell = MinimalPressable(
-      onPressed: current ? null : onPressed,
+      onPressed: current && onPressed != null ? () {} : onPressed,
+      hovers: !current,
       selected: current,
       shape: shape,
       style: so.press,
@@ -274,7 +276,7 @@ class _PageCell extends StatelessWidget {
         ),
       ),
     );
-    if (!current) return cell;
+    if (!current || onPressed != null) return cell;
     return Semantics(
       container: true,
       button: true,

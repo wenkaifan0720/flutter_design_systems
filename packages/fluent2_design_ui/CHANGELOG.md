@@ -28,6 +28,11 @@
   `dart fix --apply` renames them. `adaptivePlatformFlavor` is now `Fluent2Device.adaptive(context)`, which also knows
   phones; change it by hand. The old names go in 6.0.
 
+### Fixed
+
+- The page of `Fluent2Pagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
+  showed another number.
+
 ## 5.13.0
 
 ### Added

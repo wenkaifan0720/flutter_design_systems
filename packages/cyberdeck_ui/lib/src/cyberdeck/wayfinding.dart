@@ -225,6 +225,7 @@ class CyberdeckPagination extends StatelessWidget {
         ),
         for (final p in pages)
           RawButton(
+            key: ValueKey(p),
             mouseCursor: cyberdeckCursor([style, theme.paginationStyle]),
             selected: p == page,
             semanticSelected: p == page,

@@ -4,6 +4,8 @@
 
 - A screen reader reads a toggle button, such as Bold in a toolbar, as a button that is on or off. It read it as a
   switch.
+- The page of `LedgerPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
+  showed another number.
 
 ## 5.12.0
 

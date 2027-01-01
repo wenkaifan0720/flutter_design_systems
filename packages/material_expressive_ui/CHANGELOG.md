@@ -1,5 +1,10 @@
 ## 5.11.0
 
+### Fixed
+
+- The page of `ExpressivePagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which
+  then showed another number.
+
 ## 5.10.0
 
 ### Added

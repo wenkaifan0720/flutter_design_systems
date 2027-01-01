@@ -3,6 +3,8 @@
 ### Fixed
 
 - A row that is lifted out of a `LacquerReorderableList` leaves the line above it in the list. It took the line along.
+- The page of `LacquerPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
+  showed another number.
 
 ## 5.14.0
 

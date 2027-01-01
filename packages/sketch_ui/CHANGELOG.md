@@ -8,6 +8,8 @@
   switch.
 - The needle of a `SketchGauge` and of a `SketchDialPicker` stops for the reading near the ends of the scale. It ran
   through the words.
+- The page of `SketchPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
+  showed another number.
 
 ## 5.12.0
 
