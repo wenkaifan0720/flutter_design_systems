@@ -84,6 +84,8 @@ class _SaveOptionsState extends State<SaveOptions> {
 
 ## Turn a list on and off
 
+Press the button to turn the list on or off. Open the menu beside it and choose Tasks: the list is on, and the button keeps the kind you chose.
+
 ```dart
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 

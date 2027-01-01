@@ -6,15 +6,24 @@
   `AntHost` or in `AntThemeData`. `AntDevice.adaptive(context)` asks the device, so that a narrow window on a computer
   keeps the computer's components and a phone held sideways the phone's. Without it nothing changes: under 600 wide they
   are the phone's.
+- **`AntDataGrid` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with totals, trees, pinned
+  columns with Ant Design's shadow and rows that a server loads. `size` and `bordered` are as in Ant Design's Table.
 - `AntDevice.tablet` has Ant Design's components in its large size, for a finger: controls 40 high, and words of 16 in
   fields and buttons. On a computer that is used with a finger, such as a till, `tablet` and `mobile` give a mouse the
   same room to press.
-- **`AntDataGrid` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with totals, trees, pinned
-  columns with Ant Design's shadow and rows that a server loads. `size` and `bordered` are as in Ant Design's Table.
+- `AntAnchor` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a phone a button above the page
+  opens the list.
+- `AntDatePicker`, `AntDateRangePicker` and `AntCalendar` take whole weeks, months, quarters or years with `unit`, such as
+  the month of an invoice or the week of a timesheet. On a phone a month, a quarter or a year is chosen on wheels.
+  `firstWeekday` sets the first day of the week, and `showWeekNumbers` shows the number of each week.
+- `AntTimeRangePicker` takes a start and an end, such as opening hours, also over midnight. People type the times or choose
+  them in columns, where OK goes from the start to the end.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
 
 ### Changed
 
 - `AntFormFactor`, `formFactor` and `AntThemeData.at` are deprecated for `AntDevice` and `device`. They go in 2.0.
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
 ### Fixed
 

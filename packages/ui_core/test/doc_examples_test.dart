@@ -2358,6 +2358,51 @@ final Map<String, DocExample> _examples = {
       ),
     ),
   ),
+  'RawContentsMenu': (context) => RawContents(
+    topBuilder: (context, contents) => RawContentsMenu(
+      contents: contents,
+      pagePadding: 16,
+      buttonBuilder: (context, anchor, margin) => RawButton(
+        onPressed: anchor.toggle,
+        expanded: anchor.isOpen,
+        builder: (context, states, _) => Padding(
+          padding: EdgeInsets.symmetric(horizontal: margin, vertical: 12),
+          child: Text(contents.current.label),
+        ),
+      ),
+      overlayBuilder: (context, info) => ColoredBox(
+        color: const Color(0xFFFFFFFF),
+        child: RawContentsList(
+          contents: contents,
+          onShown: (_) => info.close(),
+          entryBuilder: (context, entry, states) => Text(entry.label),
+        ),
+      ),
+    ),
+    child: const SingleChildScrollView(
+      child: Column(
+        children: [
+          RawContentsHeading(label: 'Install', child: Text('Install')),
+          RawContentsHeading(label: 'Configure', child: Text('Configure')),
+        ],
+      ),
+    ),
+  ),
+  'RawContentsTitle': (context) => RawContents(
+    topBuilder: (context, contents) => RawContentsTitle(
+      contents: contents,
+      style: const TextStyle(color: Color(0xFF666666)),
+      sectionStyle: const TextStyle(fontWeight: FontWeight.w600),
+    ),
+    child: const SingleChildScrollView(
+      child: Column(
+        children: [
+          RawContentsHeading(label: 'Install', child: Text('Install')),
+          RawContentsHeading(label: 'Configure', child: Text('Configure')),
+        ],
+      ),
+    ),
+  ),
   'RawPlayerControls': (context) => RawPlayerControls(
     playback: playback,
     onPlay: () {},
@@ -2434,6 +2479,18 @@ final Map<String, DocExample> _examples = {
     final length = night.duration; // 8 hours
     return Text('${length.inHours}');
   },
+  'RawTimeRangeDraft': (context) => RawTimeRangeDraft(
+    value: const RawTimeRange(
+      RawTimeOfDay(hour: 9, minute: 0),
+      RawTimeOfDay(hour: 17, minute: 30),
+    ),
+    onChanged: (range) {},
+    builder: (context, range, onChanged) => RawTimeRangeField(
+      value: range,
+      onChanged: onChanged,
+      segmentBuilder: (context, segment) => Text(segment.text),
+    ),
+  ),
   'RawTimeRangeField': (context) => RawTimeRangeField(
     value: const RawTimeRange(
       RawTimeOfDay(hour: 9, minute: 0),

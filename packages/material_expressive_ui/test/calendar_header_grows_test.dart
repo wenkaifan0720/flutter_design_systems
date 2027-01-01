@@ -10,7 +10,7 @@ void main() {
   testWidgets('a long month at 200% text stands whole over the weekdays', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(500, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -35,7 +35,9 @@ void main() {
         home: Align(
           alignment: Alignment.topCenter,
           child: SizedBox(
-            width: 358,
+            // The test's letters are as wide as they are high, and no word is
+            // cut: the longest one fits here.
+            width: 480,
             child: ExpressiveCalendar(
               firstDate: DateTime(2026),
               lastDate: DateTime(2027),

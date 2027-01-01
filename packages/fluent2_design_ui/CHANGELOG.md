@@ -9,6 +9,8 @@
   says which days can be picked.
 - `Fluent2TimeRangePicker` takes a range of times, such as 9:00 to 17:30. The list of the end says how long each choice
   is, and an end before the start is on the next day.
+- `Fluent2Contents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a phone a button above the
+  page opens the list.
 
 ### Changed
 

@@ -33,6 +33,7 @@ export 'fluent2_design/components/code_block/code_block.dart';
 export 'fluent2_design/components/collections.dart';
 export 'fluent2_design/components/composer/composer.dart';
 export 'fluent2_design/components/confirm/confirm.dart';
+export 'fluent2_design/components/contents.dart';
 export 'fluent2_design/components/date/date_picker.dart';
 export 'fluent2_design/components/date/date_time_picker.dart';
 export 'fluent2_design/components/dial/dial_picker.dart';

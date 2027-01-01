@@ -225,7 +225,10 @@ class MinimalFieldGroup extends StatelessWidget {
       hold(const SizedBox.square(dimension: MinimalSpacing.s8));
     }
     final grow = cells.length;
-    cells.add(Center(child: MinimalFieldTarget(child: field)));
+    cells.add(
+      // The entry is the field's own element, which has the name and the help.
+      Center(child: MinimalFieldTarget(node: false, child: field)),
+    );
     if (end != null) {
       hold(const SizedBox.square(dimension: MinimalSpacing.s4));
       hold(

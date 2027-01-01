@@ -1004,9 +1004,10 @@ class _AntDataGridState<R extends Object> extends State<AntDataGrid<R>> {
     final target = RawTapTargets.of(context).sizeOn().height;
     _finger = target >= 40;
     _inset = math.max(0, (target - (part.isMobile ? 22 : 16)) / 2);
-    final TextStyle(:fontSize, height: lineHeight) = _look.words;
+    final words = _look.words;
     final line =
-        MediaQuery.textScalerOf(context).scale(fontSize!) * (lineHeight ?? 1);
+        MediaQuery.textScalerOf(context).scale(words.fontSize!) *
+        (words.height ?? 1);
     _row = math.max((line + _look.cell.vertical + 1).roundToDouble(), target);
     final c = part.colors;
     final grid = RawDataGrid<R>(

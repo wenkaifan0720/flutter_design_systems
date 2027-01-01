@@ -40,6 +40,7 @@ class _Work {
 }
 
 void main() {
+  const white = Color(0xFFFFFFFF), red = Color(0xFFFF0000);
   late RawDataGridController<_Work> controller;
   late List<List<RawDataGridChange<_Work>>> calls;
   late List<int> leftOut;
@@ -159,6 +160,8 @@ void main() {
     double width = 600,
     double height = 200,
     TextDirection way = TextDirection.ltr,
+    // White cells, and a red line above the totals.
+    bool isPainted = false,
   }) => t.pumpWidget(
     Localizations(
       locale: const Locale('en'),
@@ -195,7 +198,9 @@ void main() {
                           softWrap: false,
                           key: ValueKey('${cell.row.id} ${cell.column.id}'),
                         );
-                        return cell.onToggle == null
+                        return isPainted
+                            ? ColoredBox(color: white, child: text)
+                            : cell.onToggle == null
                             ? text
                             : Row(
                                 children: [
@@ -217,10 +222,22 @@ void main() {
                           onTap: summary.onToggle,
                           excludeFromSemantics: true,
                           behavior: HitTestBehavior.opaque,
-                          child: Text(
-                            summary.label ?? summary.text,
-                            softWrap: false,
-                            key: ValueKey('sum $name'),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: isPainted ? white : null,
+                              boxShadow: [
+                                if (isPainted)
+                                  const BoxShadow(
+                                    color: red,
+                                    offset: Offset(0, -1),
+                                  ),
+                              ],
+                            ),
+                            child: Text(
+                              summary.label ?? summary.text,
+                              softWrap: false,
+                              key: ValueKey('sum $name'),
+                            ),
                           ),
                         );
                       },
@@ -559,6 +576,27 @@ void main() {
       expect(where(), '40 hours');
       expect(t.getRect(find.byKey(const ValueKey('frame'))).top, 180);
       expect(total().top, 180);
+    });
+
+    testWidgets('draw a line above them over the last row', (t) async {
+      grouped(many(), by: const [], pinned: true);
+      t.view
+        ..physicalSize = const Size(800, 600)
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      // The last row is cut off.
+      await show(t, height: 190, isPainted: true);
+      final image = (await t.runAsync(
+        () => captureImage(t.element(find.byType(RawDataGrid<_Work>))),
+      ))!;
+      addTearDown(image.dispose);
+      final pixels = (await t.runAsync(image.toByteData))!;
+      int at(int x, int y) => pixels.getUint32((y * image.width + x) * 4);
+      // In the pinned column, in the next one and over a total.
+      for (final x in [90, 190, 390]) {
+        expect(at(x, 169), 0xFF0000FF, reason: 'The line at $x');
+        expect(at(x, 168), 0xFFFFFFFF, reason: 'The row at $x');
+      }
     });
 
     testWidgets('stand under the rows where there is room', (t) async {
