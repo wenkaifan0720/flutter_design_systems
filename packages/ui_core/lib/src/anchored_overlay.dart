@@ -23,6 +23,7 @@ import 'internal/kept_clear.dart';
 import 'internal/menu_scope.dart';
 import 'internal/open_surfaces.dart';
 import 'internal/overlay_order.dart';
+import 'internal/page_in_use.dart';
 import 'internal/page_node.dart';
 import 'internal/placement.dart';
 import 'internal/flutter_portal.dart';
@@ -931,7 +932,8 @@ class RawPopoverTapRegion extends StatelessWidget {
 }
 
 class _RawAnchoredOverlayState extends State<RawPopover>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin
+    implements SurfaceOverPage {
   MenuController? _own;
   late final AnimationController _presence = AnimationController.unbounded(
     vsync: this,
@@ -1290,8 +1292,28 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   @override
   void initState() {
     super.initState();
+    SurfaceOverPage.all.add(this);
     _syncIntent();
     _syncScope();
+  }
+
+  @override
+  bool get holdsPage => _hidesPage;
+
+  @override
+  bool shows(BuildContext context) {
+    var surface = context.getElementForInheritedWidgetOfExactType<_InSurface>();
+    while (surface != null) {
+      if (identical((surface.widget as _InSurface).owner, this)) return true;
+      // The one that this one was opened from.
+      InheritedElement? outer;
+      surface.visitAncestorElements((above) {
+        outer = above.getElementForInheritedWidgetOfExactType<_InSurface>();
+        return false;
+      });
+      surface = outer;
+    }
+    return false;
   }
 
   void _syncScope() => _scope.traversalEdgeBehavior = widget.loopsFocus
@@ -1418,6 +1440,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
 
   @override
   void dispose() {
+    SurfaceOverPage.all.remove(this);
     _standIn
       ?..remove()
       ..dispose();

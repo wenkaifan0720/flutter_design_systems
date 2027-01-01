@@ -290,6 +290,10 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - **A tap in a popover stays in it where its surface is see-through or drawn by yourself.** On something in a `MouseRegion` with `opaque: false`, as
   some tooltips have one, it also reached the page under the popover and counted as a tap outside. So it did on the options of a `RawSelect` with
   `RawSelectOpenPlace.chosen`, and with `consumeOutsideTaps` a finger could choose none of them.
+- **A tap on the status bar of an iPad scrolls the page to its top**, also beside a list, a rail or a sidebar, and under a header. It did so
+  only for a page in the window's top left corner. With several pages beside each other the one under the middle of the window's top edge
+  scrolls, or else the one on its left: `RawStatusBarScrollToTop` says how to choose another.
+- A tap on the status bar leaves the page under an open menu, popover or sheet where it is. In a sheet the list of the sheet scrolls.
 
 ## 3.27.0
 
