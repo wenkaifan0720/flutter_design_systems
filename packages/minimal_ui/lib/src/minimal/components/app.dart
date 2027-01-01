@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show RawReadingOrderTraversalPolicy, RawWidgetsLocalizations;
 
+import '../device.dart';
 import '../knobs.dart' show MinimalDensity;
 import '../theme.dart';
 import 'host.dart';
@@ -39,6 +40,7 @@ class MinimalApp extends StatefulWidget {
     this.dark,
     this.brightness,
     this.density,
+    this.device,
     this.customize,
     this.locale,
     this.localizationsDelegates,
@@ -80,6 +82,7 @@ class MinimalApp extends StatefulWidget {
     this.dark,
     this.brightness,
     this.density,
+    this.device,
     this.customize,
     this.locale,
     this.localizationsDelegates,
@@ -175,6 +178,13 @@ class MinimalApp extends StatefulWidget {
 
   /// The density in both modes; null keeps each theme's own.
   final MinimalDensity? density;
+
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `MinimalDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [MinimalTheme] around it.
+  final MinimalDevice? device;
 
   /// Changes both themes: your own corners or typefaces, as
   /// [MinimalHost.customize].
@@ -321,6 +331,7 @@ class MinimalApp extends StatefulWidget {
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
+      ..add(EnumProperty<MinimalDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<MinimalDensity>(
           'density',
@@ -453,6 +464,7 @@ class _MinimalAppState extends State<MinimalApp> {
       dark: widget.dark,
       brightness: widget.brightness,
       density: widget.density,
+      device: widget.device,
       customize: widget.customize,
       child: FocusTraversalGroup(policy: _order, child: app),
     );

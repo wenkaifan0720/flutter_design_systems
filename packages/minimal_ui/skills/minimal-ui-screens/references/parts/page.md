@@ -23,6 +23,7 @@ The app itself: Minimal in light and dark mode, page transitions, toasts.
 - `MinimalThemeData? dark`: The theme in dark mode; `MinimalThemeData.standard` when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `MinimalDensity? density`: The density in both modes; null keeps each theme's own.
+- `MinimalDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `MinimalThemeData Function(MinimalThemeData)? customize`: Changes both themes: your own corners or typefaces, as `MinimalHost.customize`.
 - `Locale? locale`: The language; null follows the device.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: Your app's own texts.
@@ -165,6 +166,8 @@ The widths the layout changes at, and how wide a page's content gets.
 
 - `double horizontal = 0`: The steps for padding at the sides.
 - `double vertical = 0`: The steps for height.
+
+`MinimalDevice`: `desktop`, `mobile`
 
 `RawDrag<T>(…)`: What is dragged, as a `RawDragTarget` and `RawDragPlaces` hear of it.
 
