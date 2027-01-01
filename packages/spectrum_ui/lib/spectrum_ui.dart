@@ -10,13 +10,26 @@ export 'package:ui_core/ui_core.dart'
         RawButton,
         RawButtonRole,
         RawCalendarUnit,
+        RawDataGridCell,
+        RawDataGridChange,
+        RawDataGridColumn,
+        RawDataGridController,
+        RawDataGridGroup,
+        RawDataGridPin,
+        RawDataGridRange,
+        RawDataGridRequest,
+        RawDataGridResponse,
+        RawDataGridSaved,
         RawListController,
         RawMenuEntry,
+        RawMoney,
         RawNamedDateRange,
         RawOtpController,
         RawOverlayAnchor,
         RawSheetEdge,
         RawSliverList,
+        RawSortDirection,
+        RawTableLayout,
         RawTapTargetScope,
         RawTapTargets,
         RawTimeRange,
@@ -63,6 +76,7 @@ export 'src/parts/confirm.dart';
 export 'src/parts/contents.dart';
 export 'src/parts/contextual_help.dart';
 export 'src/parts/counter.dart';
+export 'src/parts/data_grid.dart';
 export 'src/parts/data_table.dart';
 export 'src/parts/date_field.dart';
 export 'src/parts/dialog.dart';
