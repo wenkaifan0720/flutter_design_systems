@@ -147,7 +147,8 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - **`RawListController` scrolls a `RawSliverList` to a row by its index**, at once or in some time, and builds none of the rows in between:
   `rows.show(560)`. `initialIndex` opens the list there in its first frame, such as a chat at the first unread message. `alignment` puts the row
   at the top, in the middle or at the bottom, below the bars of the page; a row that is already in sight isn't moved without one.
-  `firstVisible` and `lastVisible` are the rows in sight, for a button such as "3 new messages".
+  `firstVisible` and `lastVisible` are the rows in sight, for a button such as "3 new messages". In a `NestedScrollView` the head folds
+  on the way.
 - `RawSliverList.builder` is a list by its number of rows, as `SliverList.builder` is. A `RawSliverList` can be reversed now, and run sideways.
 - **Rows from a server or a database in a `RawDataGrid`.** With `RawDataGridController.lazy` your app writes one function that answers a
   `RawDataGridRequest`: which rows, sorted and searched by what. The grid is as long as the first answer says, asks for the rows that
@@ -168,6 +169,8 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 
 ### Fixed
 
+- **A `RawSliverList` in a tab comes back at the rows that were read**, if its scroll view has a `PageStorageKey`. With rows of different
+  heights it came back some rows further on.
 - Better words in some languages: the Spanish for picking up a card is no longer one that is vulgar in Latin America, a date out of range no longer
   says in Romanian and Turkish that the phone has no coverage, and the start of a range of dates no longer says "date of payment" in Hindi.
   In German a section opens and closes ("Aufklappen") where it was maximized, and "last quarter" is no longer the final one in Arabic and Hindi.

@@ -707,6 +707,176 @@ void main() {
     expect(rows.firstVisible, inInclusiveRange(1940, 1998));
   }, variant: phones);
 
+  testWidgets('inside a NestedScrollView, under a head that folds', (t) async {
+    size(t);
+    final outside = ScrollController();
+    addTearDown(outside.dispose);
+    await t.pumpWidget(
+      app(
+        NestedScrollView(
+          controller: outside,
+          headerSliverBuilder: (context, _) => [
+            SliverOverlapAbsorber(
+              handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+              sliver: const SliverPersistentHeader(
+                pinned: true,
+                delegate: _Bar(300, 60),
+              ),
+            ),
+          ],
+          body: Builder(
+            builder: (context) => CustomScrollView(
+              slivers: [
+                SliverOverlapInjector(
+                  handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                    context,
+                  ),
+                ),
+                RawSliverList.builder(
+                  controller: rows,
+                  itemCount: 3000,
+                  itemBuilder: (context, i) => row('$i', heights[i]),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    Future<void> go(int to, double? alignment, {int ms = 0}) async {
+      unawaited(
+        rows.show(
+          to,
+          alignment: alignment,
+          duration: Duration(milliseconds: ms),
+        ),
+      );
+      await t.pump();
+      if (ms > 0) await t.pumpAndSettle();
+    }
+
+    expect(rectOf(t, 0).top, near(300));
+    expect(rows.firstVisible, 0);
+    // In sight: the head stays as it is.
+    await go(2, null);
+    expect(outside.offset, 0);
+    for (final ms in [0, 300]) {
+      for (final to in [1700, 1705, 30, 0]) {
+        await go(to, 0, ms: ms);
+        expect(rectOf(t, to).top, near(60), reason: '$to in $ms ms');
+        expect(outside.offset, near(240), reason: 'the head is folded');
+        expect(rows.firstVisible, to);
+      }
+      await go(1700, 1, ms: ms);
+      expect(rectOf(t, 1700).bottom, near(800), reason: 'in $ms ms');
+      await go(2999, null, ms: ms);
+      expect(rectOf(t, 2999).bottom, near(800), reason: 'in $ms ms');
+    }
+    // A finger opens the head again, and a short way folds it bit by bit.
+    for (final (to, alignment) in [(9, 0.0), (11, 1.0)]) {
+      await go(0, 0);
+      await t.drag(find.byType(NestedScrollView), const Offset(0, 500));
+      await t.pumpAndSettle();
+      expect(outside.offset, 0);
+      await go(to, alignment, ms: 300);
+      expect(outside.offset, near(240));
+      final at = rectOf(t, to);
+      expect(alignment == 0 ? at.top : at.bottom, near(60 + alignment * 740));
+      expect(t.binding.hasScheduledFrame, isFalse);
+    }
+    unawaited(rows.show(0, alignment: 0));
+    await t.drag(find.byType(NestedScrollView), const Offset(0, 500));
+    await t.pumpAndSettle();
+    unawaited(
+      rows.show(9, alignment: 0, duration: const Duration(milliseconds: 300)),
+    );
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 100));
+    expect(outside.offset, inExclusiveRange(20, 220));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('a tab that comes back is where it was read', (t) async {
+    size(t);
+    final bucket = PageStorageBucket();
+    var names = [for (var i = 0; i < 2000; i++) ('m$i', heights[i])];
+    Widget tab(String name, {bool keyed = true}) => app(
+      PageStorage(
+        bucket: bucket,
+        child: CustomScrollView(
+          key: PageStorageKey(name),
+          controller: name == 'one' ? scroll : null,
+          slivers: [
+            const SliverToBoxAdapter(child: SizedBox(height: 90)),
+            RawSliverList.builder(
+              itemCount: 5,
+              itemBuilder: (context, i) => row('$name before $i', 50),
+            ),
+            RawSliverList.builder(
+              controller: name == 'one' ? rows : null,
+              itemCount: names.length,
+              findChildIndexCallback: keyed
+                  ? (key) {
+                      final at = names.indexWhere(
+                        (n) => n.$1 == (key as ValueKey<String>).value,
+                      );
+                      return at < 0 ? null : at;
+                    }
+                  : null,
+              itemBuilder: (context, i) => row(
+                '$name ${names[i].$1}',
+                names[i].$2,
+                key: keyed ? ValueKey(names[i].$1) : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    Future<void> leave() async {
+      await t.pumpWidget(tab('two'));
+      await t.pumpWidget(const SizedBox());
+    }
+
+    double top(String name) => t.getRect(find.text('one $name')).top;
+
+    await t.pumpWidget(tab('one'));
+    for (final keyed in [true, false]) {
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(tab('one', keyed: keyed));
+      for (final to in [1400, 3, 300]) {
+        unawaited(rows.show(to, alignment: 0));
+        await t.pump();
+        await t.drag(find.byType(CustomScrollView), const Offset(0, -45));
+        await t.pumpAndSettle();
+        final read = names[rows.firstVisible! + 1].$1, was = top(read);
+        await leave();
+        await t.pumpWidget(tab('one', keyed: keyed));
+        expect(top(read), near(was), reason: '$to, keyed: $keyed');
+        await t.pump();
+        expect(top(read), near(was), reason: '$to, keyed: $keyed');
+      }
+    }
+    // Rows came in above in the meantime.
+    await t.pumpWidget(tab('one'));
+    final read = names[rows.firstVisible! + 1].$1, was = top(read);
+    await leave();
+    names = [for (var i = 0; i < 40; i++) ('new $i', 70), ...names];
+    await t.pumpWidget(tab('one'));
+    expect(top(read), near(was));
+    // At the beginning, and in the other list.
+    for (final at in [0.0, 120.0]) {
+      scroll.jumpTo(at);
+      await t.pump();
+      final was = top('before 2');
+      await leave();
+      await t.pumpWidget(tab('one'));
+      expect(scroll.offset, at);
+      expect(top('before 2'), near(was));
+    }
+  });
+
   testWidgets('a controller is taken to another list, and out of one', (
     t,
   ) async {
