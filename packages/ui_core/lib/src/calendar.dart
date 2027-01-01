@@ -20,6 +20,7 @@ import 'internal/key_owner.dart';
 import 'internal/month_turn.dart';
 import 'internal/period_cells.dart';
 import 'internal/period_names.dart';
+import 'internal/semantics_proxy.dart';
 import 'localizations.dart';
 import 'period_words.dart';
 import 'pressable.dart';
@@ -1911,6 +1912,9 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
   // The keyboard's day as last built, in its own month.
   BuildContext? _focusedCell;
 
+  // What the header of each month says, as last built.
+  final List<String> _names = [];
+
   // Scrolls each scroll view round the grid (a popup's, the page's) the
   // least that shows the keyboard's day whole.
   void _reveal() {
@@ -1923,6 +1927,7 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
     final c = _shown;
     final month = c._pagesOn(c.month, index);
     final header = _headerOf(index, month);
+    _names.add(header.label);
     final weekdays = [
       for (var i = 0; i < 7; i++) (_firstWeekday - 1 + i) % 7 + 1,
     ];
@@ -2148,6 +2153,7 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
   @override
   Widget build(BuildContext context) {
     _focusedCell = null;
+    _names.clear();
     widget.controller._firstWeekday = _firstWeekday;
     final months = [
       for (var i = 0; i < widget.months; i++) _monthGrid(context, i),
@@ -2176,20 +2182,80 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
                 ? cell.findRenderObject()
                 : null;
           },
-          child: Focus(
-            focusNode: _node,
-            autofocus: widget.autofocus,
-            onKeyEvent: _key,
-            onFocusChange: _focus.onFocusChange,
-            child: MouseRegion(
-              onExit: (_) => widget.controller._hover(null),
-              child: body,
+          child: _GridNode(
+            name: _names.join('\n'),
+            direction: Directionality.of(context),
+            child: Focus(
+              focusNode: _node,
+              autofocus: widget.autofocus,
+              onKeyEvent: _key,
+              onFocusChange: _focus.onFocusChange,
+              child: MouseRegion(
+                onExit: (_) => widget.controller._hover(null),
+                child: body,
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+// The node of the days, which takes the focus. Its name is its header's words,
+// or the [name] of its months where the header has none outside its buttons.
+class _GridNode extends SingleChildRenderObjectWidget {
+  const _GridNode({
+    required this.name,
+    required this.direction,
+    required super.child,
+  });
+
+  final String name;
+  final TextDirection direction;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderGridNode(name, direction);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderGridNode renderObject) =>
+      renderObject.call(name, direction);
+}
+
+class _RenderGridNode extends RenderSemanticsProxy {
+  _RenderGridNode(this._name, this._direction);
+
+  String _name;
+  TextDirection _direction;
+
+  void call(String name, TextDirection direction) {
+    if (name == _name && direction == _direction) return;
+    _name = name;
+    _direction = direction;
+    markNeedsSemanticsUpdate();
+  }
+
+  @override
+  void describeSemanticsConfiguration(SemanticsConfiguration config) {
+    super.describeSemanticsConfiguration(config);
+    config.isSemanticBoundary = true;
+  }
+
+  @override
+  void assembleSemanticsNode(
+    SemanticsNode node,
+    SemanticsConfiguration config,
+    Iterable<SemanticsNode> children,
+  ) => super.assembleSemanticsNode(
+    node,
+    config.label.isNotEmpty
+        ? config
+        : (config.copy()
+            ..label = _name
+            ..textDirection = _direction),
+    children,
+  );
 }
 
 /// Makes [child] at least [width] wide, and centres it when that is more than

@@ -18,6 +18,7 @@ import 'internal/browser_menu.dart';
 import 'internal/caret_fade.dart';
 import 'internal/caret_past_edge.dart';
 import 'internal/field_menu_keys.dart';
+import 'internal/hint_name.dart';
 import 'internal/key_owner.dart';
 import 'internal/list_open.dart';
 import 'internal/mentions_scope.dart';
@@ -2333,9 +2334,6 @@ class _RawTextFieldState extends State<RawTextField>
           // Whether the list of a combobox or a tag input round it is open. Asked
           // from in here: a frame from the builder may say it already.
           expanded: _isEnabled ? ListOpen.unsaid(context) : null,
-          // Said as the field's name while the field is empty, as a
-          // TextField's hint is.
-          label: controller.value.text.isEmpty ? widget.hintText : null,
           hint: switch (_suggested) {
             null => null,
             final words => RawWidgetsLocalizations.of(
@@ -2405,7 +2403,12 @@ class _RawTextFieldState extends State<RawTextField>
                   }
                 }
               : null,
-          child: child,
+          // Said as the field's name while the field is empty, as a
+          // TextField's hint is.
+          child: HintName(
+            hint: controller.value.text.isEmpty ? widget.hintText : null,
+            child: child,
+          ),
         ),
         child: child,
       ),

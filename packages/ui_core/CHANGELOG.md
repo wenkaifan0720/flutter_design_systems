@@ -171,6 +171,8 @@
 - A dialog without a button has the keyboard on its name there, where a screen reader begins. It was nowhere.
 - A tab and a `RawButton` with `RawButtonRole.menuItem` are buttons for a screen reader on a Mac, Windows and Linux, which know no such roles from
   Flutter. They were texts that nobody could press.
+- The hint of a `RawTextField` that is the field's name as well is read once, and not as "Email, Email".
+- The days of a calendar have the name of their month for a screen reader, also where the header with the month is a button.
 
 ## 3.27.0
 

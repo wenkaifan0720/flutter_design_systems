@@ -230,4 +230,68 @@ void main() {
     }
     tester.takeException();
   }, variant: TargetPlatformVariant.all());
+
+  testWidgets('a field whose hint is its name is called so once', (
+    tester,
+  ) async {
+    Widget field(String name) => harness(
+      Semantics(
+        key: ValueKey(name),
+        container: true,
+        label: name,
+        child: const RawTextField(hintText: 'Email'),
+      ),
+    );
+    await tester.pumpWidget(field('Email'));
+    SemanticsData data() =>
+        tester.getSemantics(find.byType(EditableText)).getSemanticsData();
+    expect(data().label, 'Email');
+    await tester.pumpWidget(field('Your address'));
+    expect(data().label, 'Your address\nEmail');
+    await tester.enterText(find.byType(EditableText), 'a');
+    await tester.pump();
+    expect(data().label, 'Your address');
+  });
+
+  testWidgets('the days are named by their month, whatever its header is', (
+    tester,
+  ) async {
+    final days = RawCalendarController(
+      firstDate: DateTime(2025),
+      lastDate: DateTime(2027),
+      initialMonth: DateTime(2026, 11),
+      currentDate: DateTime(2026, 11, 3),
+    );
+    addTearDown(days.dispose);
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    for (final isButton in [false, true]) {
+      await tester.pumpWidget(
+        harness(
+          RawCalendarDatePicker(
+            controller: days,
+            focusNode: focus,
+            dayBuilder: (context, day, states) => Text(day.label),
+            headerBuilder: (context, header) => isButton
+                ? RawButton(
+                    onPressed: () {},
+                    builder: (context, states, _) => Text(header.label),
+                  )
+                : Text(header.label),
+          ),
+        ),
+      );
+      focus.requestFocus();
+      await tester.pump();
+      final named = find.semantics
+          .byPredicate(
+            (node) =>
+                node.getSemanticsData().flagsCollection.isFocused ==
+                Tristate.isTrue,
+          )
+          .evaluate()
+          .single;
+      expect(named.label, 'November 2026');
+    }
+  });
 }
