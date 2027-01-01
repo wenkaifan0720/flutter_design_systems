@@ -731,9 +731,12 @@ class _RawWheelPickerState extends State<RawPicker> {
       if (_dragged[c]) _put(() => _dragged[c] = false);
       _heading[c] = null;
       _springs[c] = null;
-      // The end is told inside the scroll's own frame work: settle after.
+      // The end is told inside the scroll's own frame work: settle after. Not
+      // when it turns to another row by then: a tap stops a wheel and chooses
+      // one in the same frame.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && c < _controllers.length) _settle(c);
+        if (!mounted || c >= _controllers.length || _heading[c] != null) return;
+        _settle(c);
       });
     }
     return false;
