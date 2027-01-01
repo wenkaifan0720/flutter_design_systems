@@ -33,13 +33,19 @@ import 'src/internal/opened.dart';
 /// `RawPopover(motion: RawMotion.none)`. With Reduce Motion it may open and close at once.
 ///
 /// [app] puts a home page in the design system's app. [parts] are what to test, such as a menu, a select, a popover and
-/// a dialog with their names. In each, a tap on a control opens it. With [moves] each of them has to open with a
-/// movement, as the lists of a design system do whose menus move.
+/// a dialog with their names. In each, a tap on a control opens it. [typed] has, by the name of a part, what is typed
+/// after the tap, for a list that opens by typing, such as that of a mentions field. With [moves] each of them has to
+/// open with a movement, as the lists of a design system do whose menus move.
 void testClosing({
   required Widget Function(Widget home) app,
   required Map<String, ValueGetter<Widget>> parts,
+  Map<String, String> typed = const {},
   bool moves = false,
 }) {
+  assert(
+    typed.keys.every(parts.containsKey),
+    'typed names a part not in parts.',
+  );
   for (final MapEntry(key: name, value: part) in parts.entries) {
     // Where the part opens, by platform, as each has one window.
     final openers = <TargetPlatform, _Opener>{};
@@ -58,7 +64,13 @@ void testClosing({
           tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
         );
         EditableText.debugDeterministicCursor = true;
-        final film = _Film(tester, () => app(_page(part())), platform, openers);
+        final film = _Film(
+          tester,
+          () => app(_page(part())),
+          platform,
+          openers,
+          typed: typed[name],
+        );
         try {
           for (final MapEntry(key: way, value: close) in ways.entries) {
             final opened = await film.open();
@@ -202,11 +214,14 @@ class _Reel {
 
 /// The pictures of what a control opens, in the place where it opens.
 class _Film {
-  _Film(this.tester, this.app, this.platform, this._openers);
+  _Film(this.tester, this.app, this.platform, this._openers, {this.typed});
 
   final WidgetTester tester;
   final Widget Function() app;
   final TargetPlatform platform;
+
+  /// What is typed after the tap; null where the tap alone opens it.
+  final String? typed;
 
   final Map<TargetPlatform, _Opener> _openers;
   late _Opener _opener;
@@ -219,13 +234,14 @@ class _Film {
   Future<Uint8List> open() async {
     _opener = _openers[platform] ??= await _find();
     await _show();
+    await _focus(_opener.control);
     if (opening != null) {
-      await _press(_opener.control);
+      await _start(_opener.control);
       await restOf(tester);
       return _picture();
     }
     final before = await _picture();
-    await _press(_opener.control);
+    await _start(_opener.control);
     return (opening = await shoot(before)).last;
   }
 
@@ -241,8 +257,9 @@ class _Film {
   Future<_Opener> _firstOpener() async {
     await _show();
     for (final control in controlsOn(tester)) {
+      await _focus(control.center);
       final said = saidOn(tester);
-      await _press(control.center);
+      await _start(control.center);
       await restOf(tester);
       final fresh = saidOn(tester)
         ..removeWhere((words, _) => said.containsKey(words));
@@ -254,7 +271,9 @@ class _Film {
         control: control.center,
         place: _clearOf(
           fresh.values.reduce((a, b) => a.expandToInclude(b)),
-          control.inflate(12),
+          // A list at the caret may lie over its own field, whose colours have
+          // changed before anything is typed.
+          typed == null ? control.inflate(12) : Rect.zero,
         ),
       );
     }
@@ -285,6 +304,22 @@ class _Film {
     await restOf(tester);
     await tester.pumpWidget(app());
     await restOf(tester);
+  }
+
+  /// Gives the focus to the field in which something is [typed], before that.
+  Future<void> _focus(Offset control) async {
+    if (typed == null) return;
+    await _press(control);
+    await restOf(tester);
+  }
+
+  /// Does what opens it: a press on [control], or typing into it.
+  Future<void> _start(Offset control) async {
+    final typed = this.typed;
+    if (typed == null) return _press(control);
+    if (tester.testTextInput.hasAnyClients) {
+      tester.testTextInput.enterText(typed);
+    }
   }
 
   Future<void> _press(Offset at) async {
