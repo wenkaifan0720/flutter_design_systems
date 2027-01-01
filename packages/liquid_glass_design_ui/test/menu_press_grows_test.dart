@@ -14,8 +14,10 @@ void main() {
       find.ancestor(of: find.text(label), matching: find.byType(GlassRow));
 
   // Opens it and stops as soon as a row can be pressed, well before it is at rest.
-  Future<void> opening(WidgetTester t) async {
+  Future<void> opening(WidgetTester t, {double text = 1}) async {
     await ready(t, size: const Size(420, 760));
+    t.platformDispatcher.textScaleFactorTestValue = text;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     await t.pumpWidget(
       GlassApp(
         device: GlassDevice.mobile,
@@ -83,7 +85,8 @@ void main() {
     ]) {
       testWidgets('a ${kind.name} that rests chooses $label, which it pressed, '
           'though ${then ?? 'nothing'} is there by then', (t) async {
-        await (early ? opening(t) : past(t));
+        // By the time a row can be pressed, rows of the usual size have only to settle upwards. Very large ones still come down.
+        await (early ? opening(t, text: 3.1) : past(t));
         final was = t.getRect(row(label)),
             at = Offset(was.center.dx, early ? was.top + 3 : was.bottom - 3),
             gesture = await press(t, kind, at);
