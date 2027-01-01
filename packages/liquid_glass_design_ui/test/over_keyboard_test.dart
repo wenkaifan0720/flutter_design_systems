@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 // it. An app that leaves that room itself, in whatever way, doesn't get it twice.
 void main() {
   const size = Size(402, 874), keyboard = 328.0, line = 546.0, rows = 20;
-  final phones = TargetPlatformVariant({
+  const phones = TargetPlatformVariant({
     TargetPlatform.iOS,
     TargetPlatform.android,
   });

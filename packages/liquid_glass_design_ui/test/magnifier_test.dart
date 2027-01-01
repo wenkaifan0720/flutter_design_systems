@@ -4,13 +4,12 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/magnifier.dart';
 import 'package:liquid_glass_design_ui/src/needs.dart';
 import 'package:liquid_glass_design_ui/src/programs.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'pixels.dart';
 
 // The drop of glass over the words while a finger holds the caret or pulls a handle.
 void main() {
-  final phones = TargetPlatformVariant({
+  const phones = TargetPlatformVariant({
     TargetPlatform.iOS,
     TargetPlatform.android,
   });

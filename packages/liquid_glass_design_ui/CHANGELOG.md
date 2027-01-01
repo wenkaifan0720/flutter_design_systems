@@ -40,7 +40,7 @@
   by itself counts, so nothing is left twice, and you can take yours out. A page that doesn't scroll stays as it is.
 - **A `GlassTextField` for plain words begins each sentence with a capital**, as an iPhone's fields do. One for mail and web addresses, numbers, a
   password or the name of an account doesn't, as its `keyboardType`, `obscureText` and `autofillHints` say. Your own `textCapitalization`
-  goes: `TextCapitalization.none` gives what was there. Its type is `TextCapitalization?` now.
+  goes: `TextCapitalization.none` gives what was there.
 - **On an iPhone and an iPad a field of one line has the keyboard's grey Return**, where it was a blue Done. It ends typing as before. Your own
   `textInputAction` goes.
 - **The magnifier over a field's words is a drop of clear glass**, on a phone and a tablet: it comes out of the line as a finger holds the caret or
