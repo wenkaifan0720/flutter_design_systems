@@ -4,8 +4,6 @@
 
 - `ExpressiveContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a phone a button above
   the page opens the list.
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `ExpressiveDockedDatePicker`, `ExpressiveDatePicker`, `ExpressiveDateRangePicker`, their dialogs and `ExpressiveCalendar` take
   whole weeks, months, quarters or years with `unit`, such as the month of an invoice or the week of a timesheet.
   `showWeekNumbers` of the first and the last shows the number of each week.
@@ -16,8 +14,18 @@
 
 ### Changed
 
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 - A press on the month's name over an `ExpressiveCalendar` leads to the months, and one on the year to the years.
+
+## 5.11.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 
