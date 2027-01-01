@@ -297,16 +297,20 @@ class _HologramSurfaceState extends State<HologramSurface>
           // own on the first open.
           child: build == null || child == null
               ? child
-              : ClipRect(
-                  clipper: b >= 0.97 ? null : const _Unbuilt(),
-                  clipBehavior: b >= 0.97 ? Clip.none : Clip.hardEdge,
-                  child: child,
-                ),
+              : hologramOnceBuilt(b, child),
         );
       },
     );
   }
 }
+
+/// Shows [child] once the surface that it is on is there as far as [built], 0
+/// to 1, says: all but whole. Not exported.
+Widget hologramOnceBuilt(double built, Widget child) => ClipRect(
+  clipper: built >= 0.97 ? null : const _Unbuilt(),
+  clipBehavior: built >= 0.97 ? Clip.none : Clip.hardEdge,
+  child: child,
+);
 
 class _Unbuilt extends CustomClipper<Rect> {
   const _Unbuilt();

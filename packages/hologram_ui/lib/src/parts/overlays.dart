@@ -461,7 +461,14 @@ class _SheetLight extends StatelessWidget {
               child: const SizedBox.expand(),
             ),
           ),
-          child,
+          // Round them at the bottom of the window too, so that they keep their
+          // state as its width changes.
+          AnimatedBuilder(
+            animation: animation ?? kAlwaysCompleteAnimation,
+            builder: (context, child) =>
+                hologramOnceBuilt(animation?.value ?? 1, child!),
+            child: child,
+          ),
         ],
       ),
     );
