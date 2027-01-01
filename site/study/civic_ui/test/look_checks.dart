@@ -43,6 +43,15 @@ void main() {
     }
   });
 
+  testWidgets('the way to the talk goes under who asks before a name is cut', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=today&scale=2', width: 402, height: 2000);
+    final link = tester.getRect(find.text(w.openTheTalk));
+    final asks = find.textContaining(RegExp(r'^Pin · Field\sguide'));
+    expect(link.top, greaterThan(tester.getRect(asks).bottom));
+  });
+
   testWidgets('the tasks to switch to stand under their own name', (
     tester,
   ) async {
