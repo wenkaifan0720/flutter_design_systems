@@ -7,12 +7,12 @@ import 'package:ui_core_test/values_heard.dart';
 
 import 'looks.dart';
 
-/// Flutter's own libraries, and Liquid Glass, whose next version has it.
-const _later = {'material', 'cupertino', 'liquid_glass'};
+/// Flutter's own libraries.
+const _flutter = {'material', 'cupertino'};
 
 void main() {
   for (final MapEntry(key: id, value: look) in allExamples.entries) {
-    if (!looks.contains(id) || _later.contains(id)) continue;
+    if (!looks.contains(id) || _flutter.contains(id)) continue;
     testWidgets('$id: every value is heard', (tester) async {
       final report = FlutterError.onError;
       final lost = <String>[];

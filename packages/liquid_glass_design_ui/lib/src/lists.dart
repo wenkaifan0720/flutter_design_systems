@@ -7081,12 +7081,12 @@ class GlassBadge extends StatelessWidget {
     final heard = shows ? semanticLabel ?? words : null;
     // On a phone or a tablet, round the icon of a bar's button, it stands on the corner of the button's place on the glass.
     if (!grows && !desk) {
-      return Semantics(
+      return RawValueSemantics(
         value: heard,
         child: _OnPlace(rtl: rtl, children: [child, ?pill]),
       );
     }
-    return Semantics(
+    return RawValueSemantics(
       value: heard,
       child: Stack(
         clipBehavior: Clip.none,

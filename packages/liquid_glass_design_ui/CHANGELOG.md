@@ -34,6 +34,8 @@
 - **A double click on the edge of a Mac's sidebar makes it as wide as its longest row**, as a Mac's does, between the least and the largest width. It
   gave back the width the app had set; a sidebar that is no `GlassSidebar` still gets that one.
 - **Page Up and Page Down take a slider with a Mac's sizes to its ends**, as AppKit's. They went by a tenth.
+- **VoiceOver on a Mac reads how far a `GlassProgressBar` and a `GlassGauge` are, where one is in `GlassStepProgress` and `GlassPageDots`, and the number
+  of a `GlassBadge`**, after the name: "Copying, 40%". It read the name alone. A `GlassCheckbox` that is mixed says so.
 
 ## 1.9.0
 
