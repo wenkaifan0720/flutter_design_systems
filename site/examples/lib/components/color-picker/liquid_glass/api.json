@@ -1,5 +1,6 @@
 {
   "widget": "GlassColorPicker",
+  "keyboardNote": "A screen reader hears the plain name of a colour before its code, such as “Light blue, #87CEEB”.",
   "parameters": [
     "value",
     "onChanged",

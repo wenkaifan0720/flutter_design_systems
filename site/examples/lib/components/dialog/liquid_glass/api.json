@@ -8,13 +8,25 @@
       "message": "A text below the title."
     },
     {
+      "content": "What lies under the message, such as a field to type a name in."
+    },
+    {
+      "onDontAskAgainChanged": "Puts a “Don’t ask again” checkbox above the answers, and is called with whether it is ticked each time that changes."
+    },
+    {
+      "dontAskAgainLabel": "Other words for that checkbox. By default they are in the app’s language."
+    },
+    {
+      "onHelp": "With a Mac’s sizes, puts a round question mark in the corner of the alert, and is called when it is pressed. The alert stays open."
+    },
+    {
       "actions": "The buttons. Each closes the alert and then does what it does."
     },
     {
       "GlassAlertAction": "An answer: its label, what it does, and whether it destroys something."
     },
     {
-      "GlassConfirmationDialog": "A question with a few answers beside the button that asks it."
+      "GlassConfirmationDialog": "A question with a few answers beside the button that asks it. With a Mac’s sizes it is an alert in the middle of the window, with a Cancel."
     }
   ]
 }

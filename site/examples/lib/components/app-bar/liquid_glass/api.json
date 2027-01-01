@@ -17,6 +17,16 @@
     {
       "scrollEdge": "Whether the content that scrolls under the bar is blurred, so that the bar stays easy to read, as on iOS."
     },
+    "scrollEdgeStyle",
+    {
+      "scrollEdgeColor": "The colour of the page under the bar. In a `GlassBarRoom` the bar finds it by itself; give it where a picture or a part of your own fills the page."
+    },
+    {
+      "search": "A `GlassToolbarSearch` under the title, which comes as the page is pulled down."
+    },
+    {
+      "searchStays": "Whether the search is there without a pull, and stays while the page scrolls. The bar then keeps the colour of the page."
+    },
     "titleMenu",
     "rename"
   ],
@@ -26,6 +36,13 @@
       "parameters": [
         "name",
         "onRenamed"
+      ]
+    },
+    {
+      "widget": "GlassBarRoom",
+      "parameters": [
+        "bar",
+        "builder"
       ]
     }
   ]
