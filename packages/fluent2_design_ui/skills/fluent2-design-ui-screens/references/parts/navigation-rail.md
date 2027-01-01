@@ -27,7 +27,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 - `Widget icon`: The icon.
 - `String label`: The label, also the name for a screen reader.
-- `Widget? selectedIcon`: The icon while selected; when null, `icon` is drawn filled.
+- `Widget? selectedIcon`: The icon while selected; when null, `icon` is drawn filled, or on Windows as it is.
 - `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
 
 ## Navigate along a rail

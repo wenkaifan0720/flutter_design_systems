@@ -1,0 +1,24 @@
+// 5.14.0: Fluent2Flavor is Fluent2Device and flavor is device; dart fix renames them (device.dart.expect).
+import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+const Fluent2Device windows = Fluent2Device.windows;
+
+Widget app(RouterConfig<Object> router) => Fluent2App(
+  device: Fluent2Device.windows,
+  home: Fluent2App.router(device: windows, routerConfig: router),
+);
+
+Widget host(Widget child) =>
+    Fluent2Host(device: Fluent2Device.web, child: child);
+
+Fluent2ThemeData theme() => Fluent2ThemeData.from(
+  brand: const Color(0xFF107C10),
+  device: Fluent2Device.web,
+).copyWith(device: Fluent2Device.windows);
+
+bool onWindows(Fluent2ThemeData theme) => theme.device == Fluent2Device.windows;
+
+List<Fluent2Device?> read(Fluent2App app, Fluent2Host host) => [
+  app.device,
+  host.device,
+];

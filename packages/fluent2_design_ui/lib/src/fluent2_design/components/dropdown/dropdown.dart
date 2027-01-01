@@ -13,6 +13,7 @@ import '../../parts/cap_label.dart';
 import '../../parts/keys_shown.dart';
 import '../../parts/list_keys.dart';
 import '../../parts/measure.dart';
+import '../../parts/mobile.dart';
 import '../../parts/search_states.dart';
 import '../../theme.dart';
 import '../input/field_core.dart';
@@ -76,7 +77,12 @@ class _Picked<T> {
 const double _optionGlyph = 20;
 
 /// The icon that shows the field opens, its size and the space before it.
-(IconData, double, double) _chevron(Fluent2InputSize size) => switch (size) {
+(IconData, double, double) _chevron(
+  Fluent2InputSize size,
+  Fluent2ThemeData t,
+) => switch (size) {
+  // The kits' icon at the end of a text field, 8 after the words.
+  _ when fluent2OnMobile(t) => (Fluent2Icons.chevronDown, 24, Fluent2Spacing.s),
   Fluent2InputSize.small => (
     Fluent2Icons.chevronDown16,
     16,
@@ -374,8 +380,8 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
     final t = context.fluent2Theme;
     final c = t.colors;
     final live = widget.onChanged != null;
-    final m = Fluent2FieldMetrics.of(widget.size);
-    final (glyph, ownGlyph, glyphGap) = _chevron(widget.size);
+    final m = Fluent2FieldMetrics.of(widget.size, t, widget.appearance);
+    final (glyph, ownGlyph, glyphGap) = _chevron(widget.size, t);
     final look = Fluent2StyleOf([widget.style, t.textFieldTheme], const {});
     final glyphSize = look.iconSize ?? ownGlyph;
     final chosen = widget.options.where((o) => o.value == widget.value);
@@ -727,8 +733,8 @@ class _Fluent2ComboboxState<T> extends State<Fluent2Combobox<T>> {
     final c = t.colors;
     final scope = Fluent2FieldScope.maybeOf(context);
     final live = widget.onChanged != null;
-    final m = Fluent2FieldMetrics.of(widget.size);
-    final (glyph, ownGlyph, glyphGap) = _chevron(widget.size);
+    final m = Fluent2FieldMetrics.of(widget.size, t, widget.appearance);
+    final (glyph, ownGlyph, glyphGap) = _chevron(widget.size, t);
     final look = Fluent2StyleOf([widget.style, t.textFieldTheme], const {});
     final glyphSize = look.iconSize ?? ownGlyph;
     final type = Fluent2FieldMetrics.typeOf(

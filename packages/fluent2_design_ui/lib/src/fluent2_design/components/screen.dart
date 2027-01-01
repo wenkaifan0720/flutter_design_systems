@@ -9,6 +9,7 @@ import '../parts/field_text.dart';
 import '../parts/footer_band.dart';
 import '../parts/layer.dart';
 import '../parts/measure.dart';
+import '../parts/mobile.dart';
 import '../parts/report_height.dart';
 import '../parts/side_inset.dart';
 import '../theme.dart';
@@ -157,7 +158,13 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
     final roomEnd = ltr ? room.right : room.left;
     final pinned = !wide && bar != null;
     final barRoom = pinned
-        ? (_bar ?? top + Fluent2ChromeMetrics.barHeight + 1)
+        ? (_bar ??
+              top +
+                  Fluent2Mobile.topBar(
+                    t,
+                    first: register == RawRoutePresentation.root,
+                  ) +
+                  1)
         : top;
     final ground = Fluent2Layer.backgroundOf(context);
     // On the desktop the bar spans the layer over the column: its ends on

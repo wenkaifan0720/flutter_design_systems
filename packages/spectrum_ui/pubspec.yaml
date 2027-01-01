@@ -2,7 +2,7 @@ name: spectrum_ui
 description: >-
   A design system for Flutter based on Adobe's Spectrum 2: a grey frame round white panels, black headings and rounded
   buttons. Not affiliated with or endorsed by Adobe.
-version: 1.6.0
+version: 1.5.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/spectrum/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/spectrum_ui
@@ -33,14 +33,14 @@ screenshots:
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.27.0
+  ui_core: ^3.26.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^2.17.0
+  ui_core_test: ^2.16.0
 
 flutter:
   fonts:

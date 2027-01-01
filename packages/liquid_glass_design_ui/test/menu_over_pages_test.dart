@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -213,10 +215,12 @@ void main() {
   ) async {
     await start(t);
     await more(t);
-    showGlassAlert(
-      t.element(find.text('This is page 1')),
-      title: 'By itself',
-      actions: [GlassAlertAction(label: 'OK', onPressed: () {})],
+    unawaited(
+      showGlassAlert(
+        t.element(find.text('This is page 1')),
+        title: 'By itself',
+        actions: [GlassAlertAction(label: 'OK', onPressed: () {})],
+      ),
     );
     final there = <bool>[];
     for (var i = 0; i < 40; i++) {
@@ -247,5 +251,82 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('This is page 2'), findsOne);
     expect(find.text('Leave'), findsNothing);
+  });
+
+  // Whether what has the keyboard lies in the page or the alert with these [words].
+  bool keysIn(WidgetTester t, String words) =>
+      FocusScope.of(t.element(find.text(words))).hasFocus;
+
+  testWidgets('the keyboard goes along to the page that comes, to an alert, '
+      'and back with the page that goes', (t) async {
+    await start(t);
+    await more(t);
+    await choose(t, 'Open');
+    await t.pumpAndSettle();
+    expect(keysIn(t, 'This is page 2'), isTrue);
+    await more(t);
+    await choose(t, 'Ask');
+    await t.pumpAndSettle();
+    expect(keysIn(t, 'Sure?'), isTrue);
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+    await more(t);
+    await choose(t, 'Leave');
+    await t.pumpAndSettle();
+    expect(keysIn(t, 'This is page 1'), isTrue);
+  });
+
+  Future<void> reopens(WidgetTester t, Offset beside, int after) async {
+    await more(t);
+    await t.tapAt(beside);
+    for (var ms = 0; ms < after; ms += 16) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    await more(t);
+    expect(find.text('Ask').hitTestable(), findsOne, reason: '$after ms');
+    await t.tapAt(beside);
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('closed, its button opens it again whenever it is pressed, on a '
+      'page that a menu has opened', (t) async {
+    await start(t);
+    await more(t);
+    await choose(t, 'Open');
+    await t.pumpAndSettle();
+    for (final after in [100, 300, 500, 700, 900, 1100]) {
+      await reopens(t, const Offset(20, 700), after);
+    }
+  });
+
+  testWidgets('and beside a field of another navigator that has the keyboard', (
+    t,
+  ) async {
+    await ready(t, size: const Size(800, 800));
+    Widget pages(Widget page) => Navigator(
+      onGenerateRoute: (_) => GlassPageRoute<void>(builder: (_) => page),
+    );
+    await t.pumpWidget(
+      GlassApp(
+        home: Row(
+          children: [
+            Expanded(
+              child: pages(
+                const Center(child: GlassTextField(autofocus: true)),
+              ),
+            ),
+            Expanded(child: pages(page(0))),
+          ],
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    for (final after in [100, 300, 500, 700, 900, 1100]) {
+      await reopens(t, const Offset(500, 700), after);
+    }
+    expect(
+      t.state<EditableTextState>(find.byType(EditableText)).widget.focusNode,
+      FocusManager.instance.primaryFocus,
+    );
   });
 }

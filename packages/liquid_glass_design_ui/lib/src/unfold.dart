@@ -1336,12 +1336,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
         stage is! SourceBox) {
       return;
     }
-    Route<Object?>? top;
-    route.navigator!.popUntil((route) {
-      top = route;
-      return true;
-    });
-    if (top is! PageRoute) return;
+    if (_onTop(route) is! PageRoute) return;
     final over = Overlay.of(_here),
         at = boxIn(stage, over.context.findRenderObject()!);
     stage.lent = true;
@@ -1357,6 +1352,25 @@ class _GlassUnfoldState extends State<GlassUnfold>
         ),
       ),
     );
+  }
+
+  static Route<Object?>? _onTop(ModalRoute<Object?> route) {
+    Route<Object?>? top;
+    route.navigator?.popUntil((route) {
+      top = route;
+      return true;
+    });
+    return top;
+  }
+
+  // What was chosen has opened a page or an alert, or left the page: the keyboard was on the rows, and goes to what is on top now.
+  void _handOver() {
+    if (!(_inside.enclosingScope?.hasFocus ?? false)) return;
+    final route = ModalRoute.of(context),
+        top = route == null ? null : _onTop(route);
+    if (top is! ModalRoute || top.subtreeContext == null) return;
+    FocusScope.of(top.subtreeContext!).requestFocus();
+    FocusManager.instance.applyFocusChangesIfNeeded();
   }
 
   void _sink() {
@@ -1552,7 +1566,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
       SchedulerBinding.instance.addPostFrameCallback((_) {
         if (!mounted || widget.open || !_menu.isOpen) return;
         // Another page has it now.
-        if (!(ModalRoute.isCurrentOf(context) ?? true)) return;
+        if (!(ModalRoute.isCurrentOf(context) ?? true)) return _handOver();
         // The page beside a pane has it, where someone has gone on there.
         if (widget.pane && !_inside.hasFocus) return;
         final before = _before is FocusScopeNode ? null : _before,
