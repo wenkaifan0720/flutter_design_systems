@@ -7,7 +7,6 @@ import 'package:flutter/gestures.dart'
     show
         LongPressGestureRecognizer,
         PointerDeviceKind,
-        TapGestureRecognizer,
         computeHitSlop,
         kPressTimeout,
         kPrimaryMouseButton,
@@ -32,6 +31,7 @@ import 'internal/focus_semantics.dart';
 import 'internal/line_target.dart';
 import 'internal/navigation_tab.dart';
 import 'internal/opener_focus.dart';
+import 'internal/reach_tap.dart';
 import 'internal/row_actions.dart';
 import 'internal/semantics_proxy.dart';
 import 'menu_semantics.dart';
@@ -911,7 +911,7 @@ class RawButtonState extends State<RawButton> {
     }
     // Past the reach the press is let go, and back within it, it is pressed
     // again, as UIKit's controls are (touchDragExit, touchDragEnter).
-    final out = !_within(event.position);
+    final out = !isWithinReach(context, event.position, _reachBy);
     if (out == _out) return;
     _out = out;
     if (out) {
@@ -921,15 +921,6 @@ class RawButtonState extends State<RawButton> {
     } else {
       _show();
     }
-  }
-
-  // Whether [position] lies within the reach of the box that takes its taps.
-  bool _within(Offset position) {
-    final box = context.findRenderObject();
-    if (box is! RenderBox || !box.hasSize || !box.attached) return true;
-    return (Offset.zero & box.size)
-        .inflate(_reachBy)
-        .contains(box.globalToLocal(position));
   }
 
   void _up(PointerUpEvent event) {
@@ -1016,8 +1007,8 @@ class RawButtonState extends State<RawButton> {
       excludeFromSemantics: true,
       gestures: <Type, GestureRecognizerFactory>{
         if (taps)
-          _ReachTap: GestureRecognizerFactoryWithHandlers<_ReachTap>(
-            () => _ReachTap(debugOwner: this),
+          ReachTap: GestureRecognizerFactoryWithHandlers<ReachTap>(
+            () => ReachTap(debugOwner: this),
             (r) => r
               ..slop = reach.fromEdge ? null : reach.distance
               ..onTap = _tap
@@ -1390,29 +1381,5 @@ class _RenderFaceSemantics extends RenderSemanticsProxy {
       );
     }
     return result.build();
-  }
-}
-
-// Flutter's tap with a slop that can be none, which tells when something else
-// takes the pointer from it.
-class _ReachTap extends TapGestureRecognizer {
-  _ReachTap({super.debugOwner});
-
-  // How far the pointer may go from where it came down; null: as far as it
-  // likes.
-  double? slop;
-
-  VoidCallback? onLost;
-
-  @override
-  double? get preAcceptSlopTolerance => slop;
-
-  @override
-  double? get postAcceptSlopTolerance => slop;
-
-  @override
-  void rejectGesture(int pointer) {
-    super.rejectGesture(pointer);
-    onLost?.call();
   }
 }

@@ -12,6 +12,7 @@ import 'behaviour_contract.dart';
 import 'behaviour_harness.dart';
 
 const _fieldKey = Key('number');
+const _plusKey = Key('plus');
 RawNumberFieldDetails? _details;
 final Map<bool, RawNumberFieldButtonDetails> _buttons = {};
 
@@ -39,6 +40,7 @@ Widget _field(BuildContext context, RawNumberFieldDetails d) {
 Widget _button(BuildContext context, RawNumberFieldButtonDetails d) {
   _buttons[d.isIncrement] = d;
   return SizedBox(
+    key: d.isIncrement ? _plusKey : null,
     width: 44,
     height: 44,
     child: Center(child: Text(d.isIncrement ? '+' : '−')),
@@ -58,6 +60,7 @@ class _Host extends StatefulWidget {
     this.fractionDigits,
     this.locale,
     this.say,
+    this.repeatSteps,
   });
 
   final double? value;
@@ -68,6 +71,7 @@ class _Host extends StatefulWidget {
   final int? fractionDigits;
   final Locale? locale;
   final String Function(double)? say;
+  final int Function(Duration held)? repeatSteps;
 
   @override
   State<_Host> createState() => _HostState();
@@ -92,6 +96,7 @@ class _HostState extends State<_Host> {
         step: widget.step,
         fractionDigits: widget.fractionDigits,
         semanticFormatterCallback: widget.say,
+        repeatSteps: widget.repeatSteps,
         onChanged: widget.enabled
             ? (next) => setState(() {
                 sent.add(next);
@@ -456,6 +461,130 @@ void main() {
       await tester.pump();
       expect(_buttons[true]!.states, isNot(contains(WidgetState.hovered)));
       await mouse.removePointer();
+    });
+
+    testWidgets('a hold under a reach from the edge stops outside it and goes '
+        'on when the pointer comes back', (tester) async {
+      for (final (kind, past) in const [
+        (PointerDeviceKind.mouse, 1.0),
+        (PointerDeviceKind.touch, 21.0),
+      ]) {
+        await tester.pumpWidget(
+          harness(
+            RawPressReachScope(
+              reach: const RawPressReach.beyondEdge(20),
+              child: _Host(key: ValueKey(kind), value: 1),
+            ),
+          ),
+        );
+        Future<void> wait(int steps) async {
+          for (var i = 0; i < steps; i++) {
+            await tester.pump(const Duration(milliseconds: 80));
+          }
+        }
+
+        final plus = tester.getRect(find.byKey(_plusKey));
+        final hold = await tester.startGesture(plus.center, kind: kind);
+        await tester.pump(const Duration(milliseconds: 400));
+        await wait(2);
+        expect(_host.value, 4);
+        await hold.moveTo(plus.centerRight + Offset(past - 2, 0));
+        await wait(2);
+        expect(_host.value, 6, reason: '$kind: within the reach');
+        await hold.moveTo(plus.centerRight + Offset(past, 0));
+        await wait(5);
+        expect(_host.value, 6, reason: '$kind: outside');
+        expect(_buttons[true]!.states, isNot(contains(WidgetState.pressed)));
+        await hold.moveTo(plus.center);
+        await wait(2);
+        expect(_host.value, 8, reason: '$kind: back');
+        expect(_buttons[true]!.states, contains(WidgetState.pressed));
+        await hold.moveTo(tester.getCenter(find.text('−')));
+        await wait(2);
+        expect(_buttons[false]!.states, isNot(contains(WidgetState.pressed)));
+        await hold.up();
+        await hold.removePointer();
+        await wait(8);
+        expect(_host.value, 8, reason: '$kind: let go');
+      }
+    });
+
+    testWidgets('a long hold takes several steps at once, and begins with one '
+        'again when the pointer comes back', (tester) async {
+      await tester.pumpWidget(
+        harness(
+          RawPressReachScope(
+            reach: const RawPressReach.beyondEdge(0),
+            child: _Host(
+              value: 1,
+              max: 31,
+              repeatSteps: (held) => held < const Duration(seconds: 1) ? 1 : 5,
+            ),
+          ),
+        ),
+      );
+      Future<void> wait(int repeats) async {
+        for (var i = 0; i < repeats; i++) {
+          await tester.pump(const Duration(milliseconds: 80));
+        }
+      }
+
+      final plus = tester.getCenter(find.text('+'));
+      final hold = await tester.startGesture(plus);
+      await tester.pump(const Duration(milliseconds: 400));
+      // Held for 400 and seven times 80 milliseconds.
+      await wait(7);
+      expect(_host.value, 9);
+      await wait(1);
+      expect(_host.value, 10, reason: 'the next multiple of five');
+      await wait(2);
+      expect(_host.value, 20);
+      await hold.moveBy(const Offset(200, 0));
+      await hold.moveTo(plus);
+      await wait(1);
+      expect(_host.value, 21);
+      await wait(11);
+      expect(_host.value, 31, reason: 'not past the limit');
+      await hold.up();
+    });
+
+    testWidgets('a button at its limit takes its taps', (tester) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        harness(
+          GestureDetector(
+            onTap: () => taps++,
+            child: const _Host(value: 6, max: 6),
+          ),
+        ),
+      );
+      await tester.tap(find.text('+'));
+      expect((taps, _host.value), (0, 6));
+    });
+
+    testWidgets('a scroll ends a hold under a reach from the edge', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        harness(
+          RawPressReachScope(
+            reach: const RawPressReach.beyondEdge(200),
+            child: SizedBox(
+              height: 200,
+              child: ListView(
+                children: const [_Host(value: 1), SizedBox(height: 900)],
+              ),
+            ),
+          ),
+        ),
+      );
+      final hold = await tester.startGesture(tester.getCenter(find.text('+')));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(_host.value, 2);
+      await hold.moveBy(const Offset(0, -30));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(_host.value, 2);
+      await hold.up();
     });
 
     testWidgets('they are no tab stops', (tester) async {

@@ -1396,12 +1396,9 @@ class RawDataGridHeading<R extends Object> {
 ///
 /// Give it a height. A press on a heading sorts, and people change the columns
 /// as in [RawTableColumns]. The arrow keys go from cell to cell, Shift or a
-/// dragging mouse selects several, and Ctrl+C copies them
-/// ([RawDataGridController.copy]). For a menu, put it in a `RawContextMenu`: the
-/// cell under it is selected first.
-///
-/// With [onRowsChanged] people change the columns that have `withValue`, by
-/// typing and by pasting from a spreadsheet.
+/// dragging mouse selects several, and Ctrl+C copies them. With [onRowsChanged]
+/// people type over them and paste. For a menu, put the grid in a
+/// `RawContextMenu`: the cell under it is selected first.
 ///
 /// The controller puts the rows into groups ([RawDataGridController.groupBy]), or
 /// shows a tree of things that hold others ([RawDataGridController.tree]). Enter
@@ -1516,20 +1513,14 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
   /// a finger selects one cell at a time.
   final WidgetBuilder? handleBuilder;
 
-  /// Called with the rows that people have changed: one for a word they typed,
-  /// hundreds for what they pasted or emptied at once. Keep each `after` in the
+  /// Called with the rows that people have changed in columns with a `withValue`:
+  /// one after they typed, hundreds after they pasted. Put each `after` in the
   /// place of its `before` and give the controller the new rows
   /// ([RawDataGridController.rows]), which needs a `rowKey` for it.
   ///
-  /// To take a call back, put each `before` there again. An action for
+  /// To undo a call, put each `before` there again. An action for
   /// [UndoTextIntent] in an [Actions] around the grid is called for Ctrl+Z, while
-  /// no cell is edited.
-  ///
-  /// People change the columns with `withValue`. A letter writes over a cell, and
-  /// Enter, F2, a double click or a second tap opens it with what is in it. Enter
-  /// puts it there and goes down, Tab goes to the next cell that can be changed,
-  /// and Escape leaves it as it was. Command+Enter, or Ctrl+Enter, puts it into
-  /// all selected cells. Null: the grid is only to read.
+  /// no cell is edited. Null: the grid is only to read.
   final ValueChanged<List<RawDataGridChange<R>>>? onRowsChanged;
 
   /// Called with how many values didn't fit in what people pasted: words in a

@@ -36,6 +36,7 @@ export 'package:ui_core/ui_core.dart'
         RawScheduleHours,
         RawScheduleResource,
         RawScheduleSlot,
+        RawScheduleText,
         RawScheduleView,
         RawScheduleZone,
         RawTimeOfDay;
@@ -483,10 +484,9 @@ class MinimalScheduleEvent extends StatelessWidget {
                   end: 0,
                   top: 0,
                   bottom: 0,
-                  child: OverflowBox(
-                    alignment: AlignmentDirectional.topStart,
-                    minHeight: 0,
-                    maxHeight: double.infinity,
+                  // The name stays to the last as the hours scroll on.
+                  child: RawScheduleText(
+                    extent: math.max(0, pad - 3) + line,
                     child: Padding(
                       padding: EdgeInsets.only(top: math.max(0, pad - 3)),
                       child: LayoutBuilder(
@@ -850,7 +850,7 @@ class _Header extends StatelessWidget {
     final t = context.minimalTheme;
     final words = MinimalLocalizations.of(context);
     final shared = RawWidgetsLocalizations.of(context);
-    final isMonth = view.kind == RawScheduleViewKind.month;
+    final isMonth = view.kind == RawScheduleViewKind.month && !header.isFolded;
     final isNarrow = width < MinimalLayout.compact;
     final isLarge = MediaQuery.textScalerOf(context).scale(1) > 1.3;
 

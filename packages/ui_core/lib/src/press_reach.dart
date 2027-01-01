@@ -2,8 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind, kTouchSlop;
 import 'package:flutter/widgets.dart';
 
-/// How far a pointer may slide away from a `RawButton` before the press is
-/// dropped, and whether the press comes back with the pointer.
+/// How far a pointer may slide away from a `RawButton`, or a button of a
+/// `RawNumberField`, before the press is dropped, and whether the press comes
+/// back with the pointer.
 ///
 /// The default, [fallback], drops it [kTouchSlop] from where it began, as
 /// Flutter does. Use [RawPressReach.beyondEdge] with a [RawPressReachScope]

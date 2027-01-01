@@ -48,7 +48,8 @@ class RawScheduleView {
     : this._(RawScheduleViewKind.week, null, weekdays: weekdays);
 
   /// A month. Where the days are narrow, as on a phone, they have marks, and the
-  /// events of the chosen day are listed under them.
+  /// events of the chosen day are listed under them. The month folds to one week
+  /// as that list is scrolled.
   const RawScheduleView.month() : this._(RawScheduleViewKind.month, null);
 
   /// A list of the events by days, without the days that have none.
@@ -319,6 +320,7 @@ class RawScheduleEventDetails<T> {
   final String timeLabel;
 
   /// When it begins, where [timeLabel] has no room: "11:00", "All day", "5 Jan".
+  /// Among the hours of the next day it is when it ends: "– 6:00".
   final String startLabel;
 
   /// Its place in time.
@@ -498,6 +500,7 @@ class RawScheduleHeaderDetails {
     required this.next,
     required this.showToday,
     required this.isLoading,
+    this.isFolded = false,
   });
 
   /// What is in sight: "January 2027", or the date of the day of several people.
@@ -512,4 +515,8 @@ class RawScheduleHeaderDetails {
   /// Whether events are still on their way, as said by
   /// `RawSchedule.onDaysChanged`.
   final bool isLoading;
+
+  /// Whether a narrow month is folded to one week, over the list of its day.
+  /// [previous] and [next] turn by weeks then.
+  final bool isFolded;
 }

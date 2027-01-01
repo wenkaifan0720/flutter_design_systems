@@ -153,6 +153,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Accordion](parts/accordion.md), `GlassDisclosure`: An accordion is a stack of headings that each open their own text. Use it for questions and answers, or groups of settings. Needs `title`, `children`. Takes `initiallyExpanded`, `onExpansionChanged`, `controller`, `enabled`, `brightness`.
 - [Table](parts/table.md), `GlassTable`: A table sets the same facts of several items side by side. Use it for comparing a few items, such as the prices of three plans. Needs `columns`, `rows`. Takes `sortColumnIndex`, `sortAscending`, `selected`, `onSelectionChanged`, `multipleSelection`, `layout`, `onLayoutChanged`, `enabled` and 3 more.
 - [Data table](parts/data-table.md), `GlassTable`: A data table is a table whose rows people can sort. Use it for records people work with, such as stock or invoices. Needs `columns`, `rows`. Takes `sortColumnIndex`, `sortAscending`, `selected`, `onSelectionChanged`, `multipleSelection`, `layout`, `onLayoutChanged`, `enabled` and 3 more.
+- No data grid: It comes with a later version.
 - No divider: Liquid Glass draws the lines between rows itself, inset as iOS insets them; it has no divider to place by hand.
 - No scroll area: Liquid Glass scrolls with the platform’s own bars and bounce, set once by GlassApp; there is no separate scroll area.
 - No resizable panels: On a desktop the edge of the sidebar in Liquid Glass’s split view can be dragged (see Navigation drawer). Its other columns keep the system’s widths.

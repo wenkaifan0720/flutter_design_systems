@@ -762,49 +762,102 @@ void main() {
 
   group('ranges by name', () {
     testWidgets('say the words of a filter when the app gives none', (t) async {
-      for (final locale in RawWidgetsLocalizations.supportedLocales) {
-        final words = RawFilterWords.forLocale(locale);
-        final c = calendar(RawCalendarUnit.day, mode: RawCalendarMode.range);
+      const dates = [
+        RawFilterDate.today(),
+        RawFilterDate.lastDays(7),
+        RawFilterDate.lastWeek(),
+        RawFilterDate.thisWeek(),
+        RawFilterDate.lastMonth(),
+        RawFilterDate.thisMonth(),
+        RawFilterDate.lastQuarter(),
+        RawFilterDate.thisQuarter(),
+        RawFilterDate.lastYear(),
+        RawFilterDate.thisYear(),
+      ];
+      Future<List<String>> names(Locale locale) async {
         await show(
           t,
-          c,
+          calendar(RawCalendarUnit.day, mode: RawCalendarMode.range),
           locale: locale,
-          width: 3000,
+          width: 5000,
           ranges: [
             const RawNamedDateRange.today(),
             RawNamedDateRange.lastDays(7),
+            const RawNamedDateRange.lastWeek(),
+            const RawNamedDateRange.thisWeek(),
             const RawNamedDateRange.lastMonth(),
+            const RawNamedDateRange.thisMonth(),
+            const RawNamedDateRange.lastQuarter(),
             const RawNamedDateRange.thisQuarter(),
+            const RawNamedDateRange.lastYear(),
+            const RawNamedDateRange.thisYear(),
             const RawNamedDateRange.thisWeek('Mine'),
           ],
         );
-        expect(
-          [for (final text in drawn(t).take(5)) text.toLowerCase()],
-          [
-            for (final date in const [
-              RawFilterDate.today(),
-              RawFilterDate.lastDays(7),
-              RawFilterDate.lastMonth(),
-              RawFilterDate.thisQuarter(),
-            ])
-              words.dateLabel(date).toLowerCase(),
-            'mine',
-          ],
-          reason: '$locale',
-        );
-        // With a capital letter, also a Turkish one.
-        expect(
-          drawn(t)[2],
-          words.dateTitle(const RawFilterDate.lastMonth()),
-          reason: '$locale',
-        );
+        final texts = drawn(t).take(dates.length + 1).toList();
+        expect(texts.removeLast(), 'Mine');
+        return texts;
       }
-      await show(
-        t,
-        calendar(RawCalendarUnit.day, mode: RawCalendarMode.range),
-        ranges: [RawNamedDateRange.lastDays(7)],
+
+      // A filter says them in a sentence, in which some languages have another form.
+      const cased = {'de', 'el', 'fil', 'he', 'pl', 'ru', 'uk'};
+      for (final locale in RawWidgetsLocalizations.supportedLocales) {
+        if (cased.contains(locale.languageCode)) continue;
+        final words = RawFilterWords.forLocale(locale);
+        // With a capital letter, also a Turkish one.
+        expect(await names(locale), [
+          for (final date in dates) words.dateTitle(date),
+        ], reason: '$locale');
+      }
+      expect((await names(const Locale('en')))[1], 'Last 7 days');
+      expect((await names(const Locale('he')))[4], 'החודש שעבר');
+      expect(await names(const Locale('de')), [
+        'Heute',
+        'Letzte 7 Tage',
+        'Letzte Woche',
+        'Diese Woche',
+        'Letzter Monat',
+        'Dieser Monat',
+        'Letztes Quartal',
+        'Dieses Quartal',
+        'Letztes Jahr',
+        'Dieses Jahr',
+      ]);
+      expect((await names(const Locale('pl'))).skip(2), [
+        'Zeszły tydzień',
+        'Ten tydzień',
+        'Zeszły miesiąc',
+        'Ten miesiąc',
+        'Zeszły kwartał',
+        'Ten kwartał',
+        'Zeszły rok',
+        'Ten rok',
+      ]);
+      expect((await names(const Locale('ru'))).skip(2), [
+        'Прошлая неделя',
+        'Эта неделя',
+        'Прошлый месяц',
+        'Этот месяц',
+        'Прошлый квартал',
+        'Текущий квартал',
+        'Прошлый год',
+        'Этот год',
+      ]);
+      expect((await names(const Locale('uk'))).skip(2), [
+        'Минулий тиждень',
+        'Цей тиждень',
+        'Минулий місяць',
+        'Цей місяць',
+        'Минулий квартал',
+        'Цей квартал',
+        'Минулий рік',
+        'Цей рік',
+      ]);
+      expect(
+        RawFilterWords.forLocale(const Locale('de'))
+            .dateLabel(const RawFilterDate.thisMonth()),
+        'diesen Monat',
       );
-      expect(drawn(t).first, 'Last 7 days');
     });
 
     testWidgets('over months only those of whole months can be pressed', (

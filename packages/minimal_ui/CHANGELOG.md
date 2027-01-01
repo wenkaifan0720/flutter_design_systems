@@ -21,11 +21,6 @@
   cards of a `MinimalBoard` go into the folders of a `MinimalTreeView` (`onAccept`, `onWillAccept`), the selected ones together, and a
   small card with their number goes along. `feedbackBuilder` draws another one.
 - `dragWithMouse` of a `MinimalReorderableListView` lets a mouse drag a row from anywhere on it, and not only by its grip.
-- **`MinimalSchedule` shows events by days and hours**, as a calendar app does: a day, a week, a month, an agenda, or people beside each
-  other. They are of any type of your app. On a phone three days stand in place of the week, and a month has dots with
-  the events of a day below. It turns by a swipe, the arrows or Page Up and Page Down. With `onCreate` people draw a new event
-  over free time, and with `onMove` they drag one to another time or make it longer by its edge, by mouse, finger or keyboard.
-  `MinimalScheduleEvent` draws one in a tone or a colour of your own. It needs ui_core 3.28.0.
 - **`MinimalDatePicker` also takes a month, a quarter, a year or a week** (`MinimalDatePickerMode`). The value is its first day. A week reads
   "Dec 28, 2026 – Jan 3, 2027", or "Week 53 of 2026" where weeks are numbered.
 - **`MinimalTimeRangePicker` takes a range of times**, such as 9:00 to 17:30. Start and end are chosen side by side, in a sheet on a phone, and the
@@ -39,6 +34,11 @@
   spreadsheet. Its columns sort, stay in view, and can be made wider, moved and hidden. With `onRowsChanged` people type into the cells
   and paste from a spreadsheet; what can't be read says so in its cell, and a message counts what didn't fit. Rows stand in groups with
   their totals (`groupBy` of its controller), and `RawDataGridController.tree` shows things that hold others, such as projects and their parts.
+- **`MinimalSchedule` shows events by days and hours**, as a calendar app does: a day, a week, a month, an agenda, or people beside each
+  other. They are of any type of your app. On a phone three days stand in place of the week, and a month has dots with
+  the events of a day below. It folds to one week as people scroll that list. The schedule turns by a swipe, the arrows or Page Up and
+  Page Down. With `onCreate` people draw a new event over free time, and with `onMove` they drag one to another time or make it longer
+  by its edge, by mouse, finger or keyboard. `MinimalScheduleEvent` draws one in a tone or a colour of your own. It needs ui_core 3.28.0.
 
 ### Changed
 

@@ -5,6 +5,6 @@
   "examples": {
     "plan-week": "Plan a week"
   },
-  "previewHeight": 520,
-  "phonePreviewHeight": 520
+  "previewHeight": 640,
+  "phonePreviewHeight": 640
 }

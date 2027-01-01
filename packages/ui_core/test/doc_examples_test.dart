@@ -6,6 +6,7 @@
 //
 // An example may name `controller` or `focusNode`: the caller's own, which
 // its entry makes first, as the docs say the caller does.
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
@@ -258,6 +259,35 @@ final Map<String, DocExample> _examples = {
     ),
     onMove: (move) {},
   ),
+  'RawDockLayout': (context) {
+    const layout = RawDockLayout(
+      RawDockSplit(
+        children: [
+          RawDockGroup(['files'], extent: 240),
+          RawDockGroup(['readme'], id: 'middle'),
+        ],
+      ),
+    );
+    final opened = layout.put('licence', near: 'middle');
+    final saved = jsonEncode(opened);
+    return Text(saved, textDirection: TextDirection.ltr);
+  },
+  'RawDockView': (context) {
+    var layout = const RawDockLayout(RawDockGroup(['readme', 'licence']));
+    void setState(VoidCallback change) => change();
+    return RawDockView(
+      layout: layout,
+      onChanged: (next) => setState(() => layout = next),
+      panelOf: (id) => RawDockPanel(
+        label: id,
+        closable: true,
+        builder: (context) => Center(child: Text(id)),
+      ),
+      tabBuilder: (context, panel, details) => Text(panel.label),
+      dividerBuilder: (context, states, axis) =>
+          const ColoredBox(color: Color(0xFFDDDDDD)),
+    );
+  },
   'RawDragArea': (context) => RawDragArea(
     child: Column(
       children: [
@@ -1361,7 +1391,7 @@ final Map<String, DocExample> _examples = {
     first: const SizedBox(),
     second: const SizedBox(),
     dividerBuilder: (context, states, axis) =>
-        const ColoredBox(color: Color(0xFFDDDDDD)),
+        const ColoredBox(color: Color(0xFFDDDDDD), child: SizedBox.expand()),
   ),
   'RawSwipeActionsSemantics': (context) => RawSwipeActions(
     endActions: [RawSwipeAction(label: 'Delete', onPressed: () {})],
@@ -1989,6 +2019,10 @@ final Map<String, DocExample> _examples = {
     );
     return Text('${review.duration}, ${holiday.lastDay}');
   },
+  'RawScheduleText': (context) => const RawScheduleText(
+    extent: 16,
+    child: Text('Review', style: TextStyle(fontSize: 12, height: 16 / 12)),
+  ),
   'RawWizard': (context) => RawWizard(
     steps: const [
       RawWizardStep(id: 'name', title: 'Name', child: SizedBox()),

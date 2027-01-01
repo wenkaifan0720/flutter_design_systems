@@ -33,12 +33,6 @@
 - **`RawFilterEditor` lets people put such conditions together**, as a bar with a chip for each, or as a panel with groups
   (`RawFilterEditor.panel`). A chip opens in a popover, or in a sheet on a phone. The keyboard and a screen reader reach all of it, and your app
   only gets conditions that are whole. `RawFilterWords` says a condition in 30 languages, each in its own order, and names a saved filter.
-- **`RawSchedule` shows an app's events by days and hours**, as in a calendar app: a day or several, a week, a month, a list, or people and rooms
-  beside each other (`RawScheduleView`). The events are of any type and in any number; only those in sight are built. Those at the same time stand
-  beside each other, each as wide as it can be, and what has no room is together as "12 more". Whole days and events of 24 hours or more stand above
-  the hours. A swipe turns to the next days, two fingers or Control and the wheel change the height of the hours, and a line goes with the time. The
-  arrow keys go from event to event and through the free time between them, which a screen reader reads too. It knows days of 23 and 25 hours, and
-  shows the hours of other time zones beside (`RawScheduleZone`).
 - **`RawTree.onMove`: people put the nodes of a tree in another order and into one another**, by mouse, by a finger that holds a row, and with
   Alt+Enter (Option+Return on a Mac) and the arrow keys. `canMove` refuses a place, `lineBuilder` draws the line between two rows,
   `RawTreeItem.isTarget` marks the folder that a node goes into, and `feedbackBuilder` draws what goes along under the pointer.
@@ -77,7 +71,6 @@
   start is on the next day, as for a night shift, and a start that passes the end takes it along.
 - `showDay: false` makes a `RawDateField` a field for a month, such as the 11/2029 of a bank card.
 - `RawPeriodWords` names a quarter, a week and a length of time in 30 languages, such as "Q4 2026", "Week 53 of 2026" and "8 hr 30 min".
-- `RawNamedDateRange.lastMonth()` and the others have their name in the app's language when you give none. It is the one that `RawFilterWords` has.
 - **Things are dragged from any place of a page to another**, such as a card from a list into a folder of a tree. Put a `RawDragArea` round both, a
   `RawDraggable` round each card and a `RawDragTarget` round each folder. A mouse takes a card as it moves, a finger after it has held it, and with the
   keyboard Space takes it, the arrow keys go to the targets, Enter puts it there and Escape puts it back. A screen reader has "Pick up" as an
@@ -116,6 +109,21 @@
   apart. `RawDataGridController.tree` shows things that hold others, such as projects and their parts, with the same keys, copying and editing.
   `summaryBuilder` draws the lines of groups and totals. `expandedLabel` and `collapsedLabel` are the words for a screen reader, in all languages.
 - Words in all languages for it: `numberUnreadableLabel`, `dateUnreadableLabel`, `editButtonLabel` and `valuesLeftOutLabel`.
+- `RawNamedDateRange.lastMonth()` and the others have their name in the app's language when you give none, such as "Letzter Monat" in German.
+  A filter says it in a sentence, "Fällig: letzten Monat".
+- **`RawDockView` shows panels side by side, in groups with tabs, as an editor does.** People make the groups wider, close one at a side to its tabs,
+  and close panels. `RawDockLayout` says where each panel is: `put` opens or moves one, as a tab, beside a group or at the edge, and `toJson`
+  saves it all. A panel keeps what it has wherever it goes: words half typed, how far it is scrolled, a video or a web page in it. Behind another
+  tab it isn't built again or laid out, and `TickerMode` tells it. In a narrow window all panels are tabs of one group, and with room again they are
+  where they were. F6 goes from group to group.
+- **`RawSchedule` shows an app's events by days and hours**, as in a calendar app: a day or several, a week, a month, a list, or people and rooms
+  beside each other (`RawScheduleView`). The events are of any type and in any number; only those in sight are built. Those at the same time stand
+  beside each other, each as wide as it can be, and what has no room is together as "12 more". Whole days and events of 24 hours or more stand above
+  the hours. A swipe turns to the next days, two fingers or Control and the wheel change the height of the hours, and a line goes with the time. The
+  arrow keys go from event to event and through the free time between them, which a screen reader reads too. It knows days of 23 and 25 hours, and
+  shows the hours of other time zones beside (`RawScheduleZone`). On a phone a month stands over the list of its chosen day, and folds to one week
+  as people scroll that list. Put `RawScheduleText` round what you write in an event, and its name stays in sight while the hours scroll on.
+- `repeatSteps` of a `RawNumberField` lets a button that is held take several steps at once, such as five after two seconds.
 
 ### Changed
 
@@ -154,6 +162,14 @@
 - A screen reader in a browser reads a toast once. It read it out again as the toast went away.
 - In a browser with a screen reader on, a text field that keeps the focus also keeps the keyboard when you click beside it, such as
   on a row of an open list. What you typed after that was lost.
+- The divider of a `RawSplitView` in a browser goes on with the mouse over an iframe or a video. They took the mouse, and the divider stood still.
+- **In Arabic and Hebrew, Left and Right in a `RawTextField` go the way they point**, with Shift too, by words, and to the end of a line. Flutter's
+  field goes back for Left, which is to the right there, and in a browser Left did nothing at the start of a text. Through a number or a
+  Latin word in an Arabic text the caret goes on to the same side, as in a Mac's own fields. A mail address in an Arabic field is gone through as before.
+- Under a `RawPressReach.beyondEdge` a held button of a `RawNumberField` stops as the pointer leaves it, and goes on when it comes back, as a
+  `RawButton` does. It went on up to 18 pixels outside, and then stopped for good.
+- In an app on Windows, a `RawDateField`, a `RawTimeField` and a `RawDateTimeField` no longer throw a `PlatformException` as the keyboard
+  focus comes to them. It left them without a connection to the touch keyboard.
 
 ## 3.27.0
 
