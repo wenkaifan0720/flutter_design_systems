@@ -145,6 +145,8 @@
 
 ### Fixed
 
+- A tag input whose design lays the tags in its text field keeps them apart for a screen reader while the field shows an error. They were read as a
+  part of the field's name then, and couldn't be removed.
 - Better words in some languages: the Spanish for picking up a card is no longer one that is vulgar in Latin America, a date out of range no longer
   says in Romanian and Turkish that the phone has no coverage, and the start of a range of dates no longer says "date of payment" in Hindi.
 - The numbers of a `RawPicker` stay whole when you pull it past its end on the web. A fade round the wheel cut them off.

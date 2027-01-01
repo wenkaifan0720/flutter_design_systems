@@ -442,7 +442,8 @@ class RenderFieldWordsEntry extends RenderProxyBox implements RawPaintsNothing {
     void visit(RenderObject n) {
       if (found || (n is RenderExcludeSemantics && n.excluding)) return;
       if (n is RenderEditable) return;
-      if (_acts(n) && !holdsEntry(n)) {
+      // A design may lay the tags in the entry, before its words.
+      if (n is _RenderTag || _acts(n) && !holdsEntry(n)) {
         found = true;
         return;
       }
