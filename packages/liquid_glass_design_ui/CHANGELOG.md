@@ -1,3 +1,8 @@
+## 1.5.0
+
+- **On an iPad a place of a `GlassSidebar` goes faint while it is pressed**, at once, as in Apple's sidebars. Only the sidebar of a tab bar did so, and
+  a little late.
+
 ## 1.4.0
 
 - **New: `GlassNavigationBar.titleMenu` and `rename`.** The title opens a menu with what can be done with the document or the project it names, and
