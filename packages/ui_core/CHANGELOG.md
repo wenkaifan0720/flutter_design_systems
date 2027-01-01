@@ -102,6 +102,8 @@
 
 ### Changed
 
+- **A calendar of several months for a range shows today's month last** where more days can be selected before today than after it, as for a report.
+  It showed the next month beside it, mostly without a day to choose. A range for a stay opens as before, and so does a calendar with `initialMonth`.
 - What drags an item of a `RawReorderableList` is `reorder.handle`. If your app put Flutter's own `ReorderableDragStartListener` into an item, put
   `reorder.handle` there: Flutter's does nothing in this list any more.
 - `rawShortcutLabel` and `rawShortcutKeys` write a shortcut in the order of the system: "Ctrl+Alt+N" and "Ctrl+Shift+N" on Windows,

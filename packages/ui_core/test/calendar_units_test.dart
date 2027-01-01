@@ -389,6 +389,90 @@ void main() {
       expect(find.text('2026'), findsOneWidget);
     });
 
+    testWidgets('a range opens where there is more to choose', (t) async {
+      // Today is in November 2026.
+      Future<DateTime> opened(
+        RawCalendarUnit unit, {
+        required DateTime first,
+        required DateTime last,
+        int months = 2,
+        RawCalendarMode mode = RawCalendarMode.range,
+        DateTime? initialMonth,
+        RawDateRange? range,
+      }) async {
+        final c = RawCalendarController(
+          firstDate: first,
+          lastDate: last,
+          currentDate: today,
+          unit: unit,
+          mode: mode,
+          initialMonth: initialMonth,
+          selectedRange: range,
+        );
+        addTearDown(c.dispose);
+        await show(t, c, months: months, width: 1200);
+        final month = c.month;
+        // With room for one month only it shows today's.
+        if (initialMonth == null && range == null) {
+          await show(t, c, width: 400);
+          expect(
+            c.month,
+            unit == RawCalendarUnit.day ? DateTime(2026, 11) : DateTime(2026),
+          );
+        }
+        await t.pumpWidget(const SizedBox());
+        return month;
+      }
+
+      const day = RawCalendarUnit.day, month = RawCalendarUnit.month;
+      final report = (first: DateTime(2024), last: DateTime(2027, 12, 31));
+      final stay = (first: DateTime(2026, 11), last: DateTime(2027, 12, 31));
+      expect(
+        await opened(day, first: report.first, last: report.last),
+        DateTime(2026, 10),
+      );
+      expect(
+        await opened(month, first: report.first, last: report.last),
+        DateTime(2025),
+      );
+      expect(
+        await opened(day, first: report.first, last: report.last, months: 3),
+        DateTime(2026, 9),
+      );
+      expect(
+        await opened(day, first: stay.first, last: stay.last),
+        DateTime(2026, 11),
+      );
+      // Days of one's own are shown as they are, and a single day isn't a range.
+      expect(
+        await opened(
+          day,
+          first: report.first,
+          last: report.last,
+          initialMonth: DateTime(2026, 11),
+        ),
+        DateTime(2026, 11),
+      );
+      expect(
+        await opened(
+          day,
+          first: report.first,
+          last: report.last,
+          range: RawDateRange(DateTime(2026, 11, 2), DateTime(2026, 11, 8)),
+        ),
+        DateTime(2026, 11),
+      );
+      expect(
+        await opened(
+          day,
+          first: report.first,
+          last: report.last,
+          mode: RawCalendarMode.single,
+        ),
+        DateTime(2026, 11),
+      );
+    });
+
     testWidgets('each header of several can turn either way', (t) async {
       final c = calendar(RawCalendarUnit.day);
       final headers = <int, RawCalendarHeaderDetails>{};

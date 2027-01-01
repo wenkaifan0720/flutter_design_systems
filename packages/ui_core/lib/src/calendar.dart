@@ -826,6 +826,10 @@ enum RawCalendarUnit {
 class RawCalendarController extends ChangeNotifier {
   /// A calendar from [firstDate] to [lastDate]. It opens on `initialMonth`, or
   /// else on the month of the selection or of [currentDate].
+  ///
+  /// With [RawCalendarMode.range] and several months, where nothing is selected, the
+  /// month of [currentDate] is the last one when more days can be selected before
+  /// it than after it, as for a report. Otherwise it is the first one.
   RawCalendarController({
     required DateTime firstDate,
     required DateTime lastDate,
@@ -852,6 +856,11 @@ class RawCalendarController extends ChangeNotifier {
         this.currentDate;
     _focused = _clamp(dateOnly(start));
     _month = unit._pageOf(_focused);
+    if (mode == RawCalendarMode.range &&
+        initialMonth == null &&
+        _range == null) {
+      _opening = _month;
+    }
   }
 
   /// The first day that can be selected. A month can be selected when one of its
@@ -875,6 +884,8 @@ class RawCalendarController extends ChangeNotifier {
   final DateTime currentDate;
 
   late DateTime _month;
+  // The month it opened on by itself for a range, until the user turns to another.
+  DateTime? _opening;
   late DateTime _focused;
   DateTime? _selected;
   RawDateRange? _range;
@@ -950,12 +961,23 @@ class RawCalendarController extends ChangeNotifier {
       _addMonths(date, count * unit._pageMonths);
 
   // Opens [months] at once on ones with days to choose: none stands after the
-  // last day's month while an earlier one could be shown.
+  // last day's month while an earlier one could be shown. For a range, today's
+  // month is the last of them where there is more to choose before today.
   void _open(int months) {
-    final latest = _pagesOn(unit._pageOf(lastDate), 1 - months);
-    if (!_month.isAfter(latest)) return;
+    final opens = _month == _opening && _range == null;
+    if (opens) {
+      final looksBack =
+          lastDate.difference(currentDate) < currentDate.difference(firstDate);
+      _month = _pagesOn(
+        unit._pageOf(_clamp(currentDate)),
+        looksBack ? 1 - months : 0,
+      );
+    }
     final earliest = unit._pageOf(firstDate);
-    _month = latest.isBefore(earliest) ? earliest : latest;
+    final latest = _pagesOn(unit._pageOf(lastDate), 1 - months);
+    if (_month.isAfter(latest)) _month = latest;
+    if (_month.isBefore(earliest)) _month = earliest;
+    if (opens) _opening = _month;
   }
 
   /// Moves on by [delta] months, or back when it is negative. Does nothing past
