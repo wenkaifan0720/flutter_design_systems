@@ -113,6 +113,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Dial picker](parts/dial-picker.md), `NeumorphicKnob`: A dial picker sets a number by turning a knob, as on a thermostat. Use it where people know the value from a real dial, such as the temperature of a room. Needs `value`. Takes `onChanged`, `divisions`, `semanticFormatter`, `onChangeStart`, `onChangeEnd`.
 - [Colour picker](parts/color-picker.md), `NeumorphicColorPicker`: A colour picker takes a colour and shows its hex code. Use it for a colour people mix or match themselves, such as the colour of a label. Takes `controller`, `initialColor`, `onChanged`, `showAlpha`, `label`, `labelText`.
 - [Form field](parts/form-field.md), `NeumorphicFormField`: A form field puts a label, a hint and an error message around one input. Use it around each input in a form. Needs `child`. Takes `label`, `labelText`, `helper`, `helperText`, `error`, `errorText`, `required`, `enabled` and 1 more.
+- No wizard: only Minimal has one so far. Put step progress above a form of your own.
 
 ## Navigation
 
@@ -145,6 +146,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Carousel](parts/carousel.md), `NeumorphicCarouselView`: A carousel shows a short series of items that people move through sideways. Use it for a few things worth a look each, such as the rooms of a house. Needs `children`. Takes `height`, `initialPage`, `controller`, `onChanged`, `stepsBesideDots`.
 - [Reorderable list](parts/reorderable-list.md), `NeumorphicReorderableListView`: A reorderable list lets people put its rows in their own order. Use it when the order is theirs to choose, such as the stops of a trip. Needs `items`, `onReorder`, `labelOf`, `itemBuilder`. Takes `shrinkWrap`.
 - [Board](parts/board.md), `NeumorphicBoard`: A board shows cards in columns, and people drag a card to another place or another column. Use it for work that goes through a few steps, such as tasks that are waiting, started or finished. Needs `columns`, `labelOf`, `itemBuilder`. Takes `onMove`, `canMove`, `keyOf`, `onActivate`, `columnWidth`, `padding`, `controller`.
+- No schedule: only Minimal has one so far. Put a list under a calendar.
 - [Animated rows](parts/animated-rows.md), `NeumorphicAnimatedRows`: Animated rows show what changed in a list: a row that comes opens its own room, one that goes gives it back, and the others move over. Use them for a list that changes while people look at it, such as a basket or a to-do list. Needs `items`, `itemBuilder`. Takes `keyOf`, `spacing`.
 - [Swipe actions](parts/swipe-actions.md), `NeumorphicSwipeActions`: Swipe actions are commands that appear when a row is pulled aside. Use them on a phone, for one or two quick commands, such as archiving a message. Needs `child`. Takes `startActions`, `endActions`, `initiallyOpen`.
 - No pull to refresh: its spinner sat over the list's first row, and a pull to refresh that opens a gap at the top of the list isn't built yet

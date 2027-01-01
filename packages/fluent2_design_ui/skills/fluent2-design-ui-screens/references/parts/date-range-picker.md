@@ -26,6 +26,7 @@ A date range picker takes a first and a last day.
 
 - `required DateTime firstDate`: The first day that can be selected.
 - `required DateTime lastDate`: The last day that can be selected.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: Whether a press selects a day, or a whole week, month, quarter or year.
 - `RawCalendarMode mode = RawCalendarMode.single`: What the user can select.
 - `DateTime? initialMonth`: The month that is shown at first.
 - `DateTime? selectedDate`: The selected day, with `RawCalendarMode.single`; null for none.
