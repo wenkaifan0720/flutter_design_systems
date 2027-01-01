@@ -682,6 +682,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
                                 child: SystemLine(
                                   child: RawTextFieldHint(
                                     field: details,
+                                    fadeDuration: Duration.zero,
                                     // As wide as the words' room, so that it stands where they will: left to right that ends by the caret and 1
                                     // before the field's right edge, right to left at the edge.
                                     hint: Container(
@@ -4522,6 +4523,7 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           child: RawTextFieldHint(
                             field: details,
+                            fadeDuration: Duration.zero,
                             hint: DefaultGlassTextTone(
                               tone: GlassTextTone.secondary,
                               child: Text(_hint),
