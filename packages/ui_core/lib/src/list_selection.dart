@@ -139,8 +139,8 @@ class RawListSelection<T extends Object> extends StatefulWidget {
   /// Shift, or Cmd, on Windows and Linux Ctrl, what was chosen stays and the
   /// frame turns each card over. Near an edge the page scrolls.
   ///
-  /// The frame lies behind [child], so give the page its colour outside of this
-  /// list. A finger scrolls as ever.
+  /// Colour the page outside of this list: the frame lies behind [child]. None is
+  /// drawn where [ScrollBehavior.dragDevices] lets a mouse scroll the page.
   ///
   /// ```dart
   /// RawListSelection<int>(

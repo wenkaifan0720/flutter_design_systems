@@ -541,6 +541,29 @@ void main() {
     }
   });
 
+  testWidgets('where a mouse drags the page, it scrolls and draws no frame', (
+    t,
+  ) async {
+    await grid(
+      t,
+      around: (list) => ScrollConfiguration(
+        behavior: const ScrollBehavior().copyWith(
+          dragDevices: PointerDeviceKind.values.toSet(),
+        ),
+        child: list,
+      ),
+    );
+    final mouse = await press(t, gap(1, 2));
+    await mouse.moveBy(const Offset(0, -20));
+    await mouse.moveBy(const Offset(100, -100));
+    await t.pump();
+    expect(find.byKey(frame), findsNothing);
+    expect(chosen, isEmpty);
+    expect(scroll.offset, greaterThan(90));
+    await mouse.up();
+    await t.pumpAndSettle();
+  });
+
   group('the arrow keys', () {
     Future<void> go(
       WidgetTester t,
