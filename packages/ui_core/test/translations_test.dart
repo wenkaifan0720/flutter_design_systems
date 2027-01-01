@@ -198,6 +198,9 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
   'chooseFilesButtonLabel': (l) => l.chooseFilesButtonLabel,
   'increaseButtonLabel': (l) => l.increaseButtonLabel,
   'decreaseButtonLabel': (l) => l.decreaseButtonLabel,
+  'amountTooLowLabel': (l) => l.amountTooLowLabel('10'),
+  'amountTooHighLabel': (l) => l.amountTooHighLabel('10'),
+  'amountUnreadableLabel': (l) => l.amountUnreadableLabel,
   'increaseForLabel': (l) => l.increaseForLabel('Milk'),
   'decreaseForLabel': (l) => l.decreaseForLabel('Milk'),
   'removeForLabel': (l) => l.removeForLabel('Milk'),
@@ -296,6 +299,7 @@ const Map<String, Set<String>> _latinInRtl = {
 const _filled = {
   'column': 'Done',
   'text': 'for you',
+  'amount': '10',
   'key': 'Enter',
   'position': 2,
   'count': 5,

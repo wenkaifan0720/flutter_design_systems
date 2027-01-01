@@ -16,6 +16,28 @@ import 'money.dart';
 import 'platform.dart' show RawPlatformScope;
 import 'work_mark.dart' show RawWorkState;
 
+/// The digits and separators of [words], for the other parts of ui_core.
+decimal.DecimalSymbols decimalSymbolsOf(RawWidgetsLocalizations words) =>
+    _defaultsOf(words)._symbols;
+
+/// The sign of [currency] in the language of [words], and whether it comes before
+/// the number, for the other parts of ui_core.
+({String sign, bool first}) currencySignOf(
+  RawWidgetsLocalizations words,
+  String currency,
+) {
+  final format = _defaultsOf(words)._moneyFormat;
+  return (
+    sign: format.signs[currency] ?? currency,
+    first: format.sign.indexOf('¤') < format.sign.indexOf('0'),
+  );
+}
+
+DefaultRawWidgetsLocalizations _defaultsOf(RawWidgetsLocalizations words) =>
+    words is DefaultRawWidgetsLocalizations
+    ? words
+    : const DefaultRawWidgetsLocalizations();
+
 // iOS and macOS, where Material's text field takes its menu's words from
 // CupertinoLocalizations (AdaptiveTextSelectionToolbar.getButtonLabel).
 bool _isApple(TargetPlatform platform) => switch (platform) {
@@ -928,6 +950,18 @@ abstract class RawWidgetsLocalizations {
   /// The label of a button that lowers a number ("Decrease").
   String get decreaseButtonLabel => 'Decrease';
 
+  /// Says that an amount of money is too low, with the lowest one, which is
+  /// already formatted ("Must be €10.00 or more").
+  String amountTooLowLabel(String least) => 'Must be $least or more';
+
+  /// Says that an amount of money is too high, with the highest one, which is
+  /// already formatted ("Must be €100.00 or less").
+  String amountTooHighLabel(String most) => 'Must be $most or less';
+
+  /// Says that a text that was pasted into a field for money isn't an amount, or
+  /// is one in another currency ("Can't read the pasted amount").
+  String get amountUnreadableLabel => "Can't read the pasted amount";
+
   /// The label of a button that raises the number called [name] ("Increase
   /// Guests").
   String increaseForLabel(String name) => 'Increase $name';
@@ -1642,6 +1676,18 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
       _translated?.decreaseButtonLabel ?? 'Decrease';
 
   @override
+  String amountTooLowLabel(String least) =>
+      _translated?.amountTooLowLabel(least) ?? 'Must be $least or more';
+
+  @override
+  String amountTooHighLabel(String most) =>
+      _translated?.amountTooHighLabel(most) ?? 'Must be $most or less';
+
+  @override
+  String get amountUnreadableLabel =>
+      _translated?.amountUnreadableLabel ?? "Can't read the pasted amount";
+
+  @override
   String increaseForLabel(String name) =>
       _translated?.increaseForLabel(name) ?? 'Increase $name';
 
@@ -2100,12 +2146,15 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
       decimal.formatPercent(fraction, _symbols, fractionDigits: fractionDigits);
 
   @override
-  String formatMoney(RawMoney money) {
+  String formatMoney(RawMoney money) =>
+      writeMoney(money, _moneyFormat, _symbols);
+
+  MoneyFormat get _moneyFormat {
     final data = _valueData;
     final language = rawLocaleData.entries
         .firstWhere((entry) => identical(entry.value, data))
         .key;
-    return writeMoney(money, moneyFormats[language]!, _symbols);
+    return moneyFormats[language]!;
   }
 
   @override
@@ -3624,6 +3673,24 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String get decreaseButtonLabel =>
       _word('decreaseButtonLabel', super.decreaseButtonLabel);
+
+  @override
+  String amountTooLowLabel(String least) => _message(
+    'amountTooLowLabel',
+    super.amountTooLowLabel(least),
+    {'amount': least},
+  );
+
+  @override
+  String amountTooHighLabel(String most) => _message(
+    'amountTooHighLabel',
+    super.amountTooHighLabel(most),
+    {'amount': most},
+  );
+
+  @override
+  String get amountUnreadableLabel =>
+      _word('amountUnreadableLabel', super.amountUnreadableLabel);
 
   @override
   String increaseForLabel(String name) => _message(

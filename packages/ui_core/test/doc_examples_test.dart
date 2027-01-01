@@ -816,6 +816,25 @@ final Map<String, DocExample> _examples = {
         Column(children: [?parts.label, parts.control]),
     child: const Text('field'),
   ),
+  'RawFieldFormat': (context) => Text('${const IbanFormat().asTyped('DE89')}'),
+  'RawFieldFormat.formatter': (context) => RawTextField(
+    inputFormatters: [const RawMaskFormat('## ##').formatter],
+    builder: (context, field) => field.editableText,
+  ),
+  'RawFormattedField': (context) => RawFormattedField<String>(
+    format: const RawMaskFormat('#### #### #### ####'),
+    value: '4111111111111111',
+    onChanged: (digits) {},
+    fieldBuilder: (context, field) => EditableText(
+      controller: field.controller,
+      focusNode: field.focusNode,
+      keyboardType: field.keyboardType,
+      inputFormatters: field.inputFormatters,
+      style: const TextStyle(),
+      cursorColor: const Color(0xFF000000),
+      backgroundCursorColor: const Color(0xFF808080),
+    ),
+  ),
   'RawForm': (context) => RawForm(onSubmitted: () {}, child: const SizedBox()),
   'RawFormField': (context) => RawFormField<String>(
     validator: (value) => (value ?? '').isEmpty ? 'Required' : null,
@@ -1780,6 +1799,26 @@ final Map<String, DocExample> _examples = {
     value: const RawTimeOfDay(hour: 9, minute: 30),
     onChanged: (time) {},
     segmentBuilder: (context, details) => Text(details.text),
+  ),
+  'RawMoney': (context) {
+    const rate = RawMoney(8500, 'EUR'); // €85.00
+    const hours = 12;
+    final total = RawMoney(rate.minorUnits * hours, rate.currency);
+    return Text('$total');
+  },
+  'RawMoneyField': (context) => RawMoneyField(
+    value: const RawMoney(8500, 'EUR'),
+    currencies: const ['EUR'],
+    onChanged: (money) {},
+    fieldBuilder: (context, field) => EditableText(
+      controller: field.controller,
+      focusNode: field.focusNode,
+      keyboardType: field.keyboardType,
+      inputFormatters: field.inputFormatters,
+      style: const TextStyle(),
+      cursorColor: const Color(0xFF000000),
+      backgroundCursorColor: const Color(0xFF808080),
+    ),
   ),
   'RawNumberField': (context) => RawNumberField(
     value: 2,
@@ -2903,6 +2942,28 @@ void main() {
     examples: _examples,
     wrap: harness,
   );
+}
+
+/// The format of [RawFieldFormat]'s example.
+class IbanFormat extends RawFieldFormat<String> {
+  const IbanFormat();
+
+  @override
+  bool keeps(String character) => RegExp('[A-Za-z0-9]').hasMatch(character);
+
+  @override
+  String? asTyped(String kept) => kept.length > 34
+      ? null
+      : kept.toUpperCase().replaceAllMapped(
+          RegExp('.{4}(?=.)'),
+          (four) => '${four[0]} ',
+        );
+
+  @override
+  String? read(String kept) => kept.length < 15 ? null : kept.toUpperCase();
+
+  @override
+  String write(String value) => value;
 }
 
 /// A look's tooltip, for the examples: [RawTooltip] saying [message].
