@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'device.dart';
 import 'material.dart' show ApplianceSurface, ApplianceSurfaceDecoration;
 import 'overlays.dart';
 import 'page_transitions.dart';
@@ -31,6 +32,7 @@ class ApplianceHost extends StatelessWidget {
     this.dark,
     this.brightness,
     this.density,
+    this.device,
   });
 
   /// The app.
@@ -55,6 +57,13 @@ class ApplianceHost extends StatelessWidget {
   /// ```
   final RawDensity? density;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `ApplianceDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [ApplianceTheme] around it.
+  final ApplianceDevice? device;
+
   @override
   Widget build(BuildContext context) {
     final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
@@ -65,7 +74,9 @@ class ApplianceHost extends StatelessWidget {
           wanted,
         );
     final density = this.density;
-    final data = density == null ? built : built.copyWith(density: density);
+    final data = density == null && device == null
+        ? built
+        : built.copyWith(density: density, device: device);
     return RawGradientHost(
       child: AnimatedApplianceTheme(
         data: data,
@@ -102,6 +113,7 @@ class ApplianceHost extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(EnumProperty<ApplianceDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<RawDensity>('density', density, defaultValue: null),
       );
@@ -151,6 +163,7 @@ class ApplianceApp extends StatefulWidget {
     this.palette,
     this.brightness,
     this.density,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -187,6 +200,7 @@ class ApplianceApp extends StatefulWidget {
     this.palette,
     this.brightness,
     this.density,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -284,6 +298,13 @@ class ApplianceApp extends StatefulWidget {
   /// How close the controls are, in both modes; null keeps that of the theme.
   final RawDensity? density;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `ApplianceDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [ApplianceTheme] around it.
+  final ApplianceDevice? device;
+
   /// {@macro flutter.widgets.widgetsApp.locale}
   final Locale? locale;
 
@@ -355,6 +376,7 @@ class ApplianceApp extends StatefulWidget {
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
+      ..add(EnumProperty<ApplianceDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<RawDensity>('density', density, defaultValue: null),
       );
@@ -408,6 +430,7 @@ class _ApplianceAppState extends State<ApplianceApp> {
       palette: widget.palette,
       brightness: widget.brightness,
       density: widget.density,
+      device: widget.device,
       child: FocusTraversalGroup(
         policy: _order,
         child: own == null
