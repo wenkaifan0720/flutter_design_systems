@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/src/page_turn.dart' show PlaceOfPage;
 import 'package:stint_core/stint_core.dart';
-import 'package:stint_core/studio.dart' show Writing;
+import 'package:stint_core/studio.dart' show TaskRow, Writing;
 import 'package:ui_core/ui_core.dart' show RawListSelection;
 
 import 'screen.dart';
@@ -222,6 +222,29 @@ void checkLandings(StudioTester studio) {
     expect(words(tester), contains('Add up November'));
     expect(focus(), node, reason: at());
     expect(row(), node);
+  }, variant: deviceAt(1440));
+
+  testWidgets('a task goes from the list of all to the list of its day', (
+    tester,
+  ) async {
+    await mouseOn(tester, 1440);
+    await studio.open(
+      tester,
+      'page=tasks&layout=list',
+      width: 1440,
+      height: 2400,
+    );
+    final rows = find.byType(TaskRow);
+    final c = tester.widget<TaskRow>(rows.first).host.c;
+    for (final sort in [TaskSort.title, TaskSort.due]) {
+      c.filter((filters) => filters.sort = sort);
+      await settle(tester);
+      expect(
+        [for (final row in tester.widgetList<TaskRow>(rows)) row.task.id],
+        unorderedEquals([for (final task in c.visible) task.id]),
+        reason: sort.name,
+      );
+    }
   }, variant: deviceAt(1440));
 
   testWidgets('a new chat keeps the keyboard, and the tour gives it to Today', (
