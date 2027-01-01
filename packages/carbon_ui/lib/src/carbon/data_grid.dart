@@ -23,7 +23,7 @@ import 'popovers.dart';
 import 'theme.dart';
 
 /// A table of thousands of rows that scrolls down under its headings and
-/// sideways. For some dozens of rows use an [CarbonDataTable].
+/// sideways. For some dozens of rows use a [CarbonDataTable].
 ///
 /// Give it a height. A press on a heading sorts, and with [onLayoutChanged] people
 /// arrange the columns. They select cells and copy them for a spreadsheet. With
@@ -261,27 +261,12 @@ class _CarbonDataGridState<R extends Object> extends State<CarbonDataGrid<R>> {
             (states.contains(WidgetState.hovered) ||
                 states.contains(WidgetState.pressed));
     final canSize = widget.onLayoutChanged != null && column.resizable;
-    final label = Flexible(
-      child:
-          column.labelWidget ??
-          Text(column.label, maxLines: 1, overflow: TextOverflow.ellipsis),
-    );
-    // It keeps its room while it doesn't show, so that the words stay.
     final arrow = switch (sort) {
-      _ when !column.sortable => null,
+      _ when !column.sortable || sort == null && !over => null,
       RawSortDirection.ascending => CarbonIcons.arrowUp,
       RawSortDirection.descending => CarbonIcons.arrowDown,
       null => CarbonIcons.arrowsVertical,
     };
-    final sign = arrow == null
-        ? null
-        : CarbonIcon(
-            arrow,
-            size: 16,
-            color: sort != null || over
-                ? c.iconPrimary
-                : c.iconPrimary.withValues(alpha: 0),
-          );
     return _ground(
       fill: sort != null || over && column.sortable
           ? c.layerSelectedHoverAt(_level)
@@ -293,17 +278,33 @@ class _CarbonDataGridState<R extends Object> extends State<CarbonDataGrid<R>> {
       end: over && canSize && !_finger
           ? BorderSide(color: c.borderStrongAt(_level), width: 2)
           : BorderSide.none,
-      padding: column.selectsRows ? null : _sides,
       child: column.selectsRows
           ? _selectAll(heading)
           : DefaultTextStyle(
               style: _strong,
-              child: Row(
-                mainAxisAlignment: column.numeric
-                    ? MainAxisAlignment.end
-                    : MainAxisAlignment.spaceBetween,
-                spacing: CarbonSpacing.spacing03,
-                children: column.numeric ? [?sign, label] : [label, ?sign],
+              child: CustomMultiChildLayout(
+                delegate: _HeadingLayout(
+                  sides: _sides,
+                  isLeft: _isLeft != column.numeric,
+                  isBeside: column.numeric,
+                ),
+                children: [
+                  LayoutId(
+                    id: _HeadingPart.label,
+                    child:
+                        column.labelWidget ??
+                        Text(
+                          column.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                  ),
+                  if (arrow != null)
+                    LayoutId(
+                      id: _HeadingPart.arrow,
+                      child: CarbonIcon(arrow, size: 16, color: c.iconPrimary),
+                    ),
+                ],
               ),
             ),
     );
@@ -1135,4 +1136,67 @@ class _CarbonDataGridState<R extends Object> extends State<CarbonDataGrid<R>> {
       ),
     );
   }
+}
+
+enum _HeadingPart { label, arrow }
+
+// The words of a heading and its arrow. The words stand where they do in the
+// cells, and keep the whole width while there is no arrow. In a narrow column the
+// arrow goes into the space beside them, so that they stay whole for longer.
+class _HeadingLayout extends MultiChildLayoutDelegate {
+  _HeadingLayout({
+    required this.sides,
+    required this.isLeft,
+    required this.isBeside,
+  });
+
+  final EdgeInsets sides;
+
+  // Whether the words are at the left, and the arrow right of them.
+  final bool isLeft;
+
+  // Whether the arrow is beside the words, and not at the other side.
+  final bool isBeside;
+
+  static const double _gap = CarbonSpacing.spacing03;
+  static const double _least = CarbonSpacing.spacing02;
+
+  @override
+  void performLayout(Size size) {
+    final (near, far) = isLeft
+        ? (sides.left, sides.right)
+        : (sides.right, sides.left);
+    final arrow = hasChild(_HeadingPart.arrow)
+        ? layoutChild(_HeadingPart.arrow, BoxConstraints.loose(size))
+        : null;
+    final room = arrow == null
+        ? far
+        : arrow.width + _gap + math.min(far, _least);
+    final label = layoutChild(
+      _HeadingPart.label,
+      BoxConstraints(
+        maxWidth: math.max(0, size.width - near - room),
+        maxHeight: size.height,
+      ),
+    );
+    void place(_HeadingPart part, Size child, double at) => positionChild(
+      part,
+      Offset(
+        isLeft ? at : size.width - at - child.width,
+        (size.height - child.height) / 2,
+      ),
+    );
+    place(_HeadingPart.label, label, near);
+    if (arrow == null) return;
+    final beside = near + label.width + _gap;
+    place(
+      _HeadingPart.arrow,
+      arrow,
+      isBeside ? beside : math.max(beside, size.width - far - arrow.width),
+    );
+  }
+
+  @override
+  bool shouldRelayout(_HeadingLayout old) =>
+      sides != old.sides || isLeft != old.isLeft || isBeside != old.isBeside;
 }

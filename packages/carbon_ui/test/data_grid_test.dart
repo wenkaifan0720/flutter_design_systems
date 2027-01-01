@@ -1,5 +1,6 @@
 import 'package:carbon_ui/carbon_ui.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/data_grid.dart';
 
@@ -215,6 +216,53 @@ void main() {
     );
   }
 
+  for (final direction in TextDirection.values) {
+    testWidgets(
+      'the arrow of a narrow heading leaves its words whole, ${direction.name}',
+      (tester) async {
+        final work = _list(width: 130);
+        await show(tester, work, direction: direction);
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: Offset.zero);
+        for (final (label, isNumeric) in [('Billed', false), ('Hours', true)]) {
+          final words = find.text(label);
+          bool isCut() =>
+              tester.renderObject<RenderParagraph>(words).didExceedMaxLines;
+          expect(isCut(), isFalse, reason: '$label at rest');
+          final there = tester.getRect(words);
+          await mouse.moveTo(there.center);
+          await tester.pumpAndSettle();
+          expect(isCut(), isFalse, reason: '$label under the mouse');
+          expect(tester.getRect(words), there);
+          final arrow = tester.getRect(find.byType(CarbonIcon).first);
+          final isRight = isNumeric == (direction == TextDirection.rtl);
+          expect(
+            isRight ? arrow.left - there.right : there.left - arrow.right,
+            greaterThanOrEqualTo(8),
+          );
+          expect(
+            isRight
+                ? there.left + 130 - 16 - arrow.right
+                : arrow.left - (there.right + 16 - 130),
+            greaterThanOrEqualTo(4),
+          );
+        }
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    );
+  }
+
+  testWidgets(
+    'the arrow of a wide heading is as far from its end as the words',
+    (tester) async {
+      await show(tester, _list(width: 160)..sortBy('billed'));
+      final arrow = tester.getRect(find.byType(CarbonIcon).first);
+      final words = tester.getRect(find.text('Billed'));
+      expect(arrow.right, words.left - 16 + 160 - 16);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
+
   testWidgets('without rows it says so under the headings', (tester) async {
     await show(tester, _list(count: 0));
     final words = tester.getRect(find.text('No data'));
@@ -222,38 +270,41 @@ void main() {
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 }
 
-RawDataGridController<_Work> _list({int count = 40, bool withBoxes = true}) =>
-    RawDataGridController(
-      rows: [
-        for (var i = 0; i < count; i++)
-          (name: 'Task $i', hours: i + .5, isBilled: i.isEven),
-      ],
-      rowKey: (work) => work.name,
-      columns: [
-        if (withBoxes) const RawDataGridColumn.selection(),
-        RawDataGridColumn.text(
-          id: 'name',
-          label: 'Name',
-          width: 120,
-          pinned: RawDataGridPin.start,
-          valueOf: (work) => work.name,
-        ),
-        RawDataGridColumn.yesNo(
-          id: 'billed',
-          label: 'Billed',
-          width: 120,
-          valueOf: (work) => work.isBilled,
-          withValue: (work, isBilled) =>
-              (name: work.name, hours: work.hours, isBilled: isBilled),
-        ),
-        RawDataGridColumn.number(
-          id: 'hours',
-          label: 'Hours',
-          width: 120,
-          hasTotal: true,
-          valueOf: (work) => work.hours,
-        ),
-      ],
-    );
+RawDataGridController<_Work> _list({
+  int count = 40,
+  bool withBoxes = true,
+  double width = 120,
+}) => RawDataGridController(
+  rows: [
+    for (var i = 0; i < count; i++)
+      (name: 'Task $i', hours: i + .5, isBilled: i.isEven),
+  ],
+  rowKey: (work) => work.name,
+  columns: [
+    if (withBoxes) const RawDataGridColumn.selection(),
+    RawDataGridColumn.text(
+      id: 'name',
+      label: 'Name',
+      width: 120,
+      pinned: RawDataGridPin.start,
+      valueOf: (work) => work.name,
+    ),
+    RawDataGridColumn.yesNo(
+      id: 'billed',
+      label: 'Billed',
+      width: width,
+      valueOf: (work) => work.isBilled,
+      withValue: (work, isBilled) =>
+          (name: work.name, hours: work.hours, isBilled: isBilled),
+    ),
+    RawDataGridColumn.number(
+      id: 'hours',
+      label: 'Hours',
+      width: width,
+      hasTotal: true,
+      valueOf: (work) => work.hours,
+    ),
+  ],
+);
 
 typedef _Work = ({String name, double hours, bool isBilled});
