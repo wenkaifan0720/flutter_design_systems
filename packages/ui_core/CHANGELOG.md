@@ -2,6 +2,18 @@
 
 ### Added
 
+- `placement` of a `RawContextMenu` says where the menu opens from the point of the click, such as right at it with a `gap` of 0.
+  A submenu, also one of a `RawMenuBar`, comes as near to the edges of the screen as its menu (`margin`).
+
+### Fixed
+
+- A press on the row of a submenu that is open leaves it open, as on Windows and on a Mac. The mouse opens a submenu as it
+  comes over the row, and the press that followed closed it again. Another row or a press outside the menu closes it.
+
+## 3.26.0
+
+### Added
+
 - `constraints` of a `RawBottomSheetRoute` and a `RawBottomSheetPage`, such as `BoxConstraints(maxWidth: 560)`, are the
   smallest and the largest size of the sheet, as in Flutter's `showModalBottomSheet`. In a wide window it stands in the
   middle, and a press beside it closes it.
@@ -34,8 +46,6 @@
 - `rawDisposeShader(shader)` is for a render object that paints with a `FragmentShader` of its own: call it in `dispose` in place of
   `shader.dispose()`. The list of a `RawCombobox` or a `RawTagInput` and a column of a `RawBoard` close as their last picture, and on
   the web that picture reads the shader's numbers as long as it is shown. With the shader gone it was drawn in a wrong place.
-- `placement` of a `RawContextMenu` says where the menu opens from the point of the click, such as right at it with a `gap` of 0.
-  A submenu, also one of a `RawMenuBar`, comes as near to the edges of the screen as its menu (`margin`).
 
 ### Fixed
 
@@ -70,8 +80,6 @@
 - A button in a `RawOpener`, or one that opens a popover, drawn as selected while that is open says only that it is
   open or closed. A screen reader heard both, as "collapsed, not selected" on the calendar button of a date and time
   field.
-- A press on the row of a submenu that is open leaves it open, as on Windows and on a Mac. The mouse opens a submenu as it
-  comes over the row, and the press that followed closed it again. Another row or a press outside the menu closes it.
 
 ## 3.25.0
 
