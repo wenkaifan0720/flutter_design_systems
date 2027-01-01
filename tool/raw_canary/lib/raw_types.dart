@@ -432,6 +432,7 @@ const List<Type> rawTypes = [
   RawScheduleEventBuilder,
   RawScheduleEventDetails,
   RawScheduleEventForm,
+  RawScheduleFreeDetails,
   RawScheduleHeaderDetails,
   RawScheduleHours,
   RawScheduleMoreDetails,

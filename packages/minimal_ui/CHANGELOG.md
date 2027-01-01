@@ -15,16 +15,17 @@
   it for a query, and can write it as JSON.
 - `search` of a `MinimalMultiSelect` finds its options as people type, and can take time and fail. `semanticLabel` names one without a label.
 - `axis` of a `MinimalEdgeFade`, for a list that scrolls up and down.
-- **`MinimalSchedule` shows events by days and hours**, as a calendar app does: a day, a week, a month, an agenda, or people beside each
-  other. They are of any type of your app. On a phone three days stand in place of the week, and a month has dots with
-  the events of a day below. It turns by a swipe, the arrows or Page Up and Page Down, and `onCreate` makes an event from
-  free time. `MinimalScheduleEvent` draws one in a tone or a colour of your own. It needs ui_core 3.28.0.
 - **The items of a `MinimalTreeView` can be dragged to another place** (`onMove`, `canMove`), with a mouse, a finger or the keyboard. A closed
   folder opens as something rests on it, and a line shows where it goes between two others.
 - **Things go from one part of a page to another**: put a `RawDragArea` round both. The rows of a `MinimalReorderableListView` and the
   cards of a `MinimalBoard` go into the folders of a `MinimalTreeView` (`onAccept`, `onWillAccept`), the selected ones together, and a
   small card with their number goes along. `feedbackBuilder` draws another one.
 - `dragWithMouse` of a `MinimalReorderableListView` lets a mouse drag a row from anywhere on it, and not only by its grip.
+- **`MinimalSchedule` shows events by days and hours**, as a calendar app does: a day, a week, a month, an agenda, or people beside each
+  other. They are of any type of your app. On a phone three days stand in place of the week, and a month has dots with
+  the events of a day below. It turns by a swipe, the arrows or Page Up and Page Down. With `onCreate` people draw a new event
+  over free time, and with `onMove` they drag one to another time or make it longer by its edge, by mouse, finger or keyboard.
+  `MinimalScheduleEvent` draws one in a tone or a colour of your own. It needs ui_core 3.28.0.
 
 ### Changed
 

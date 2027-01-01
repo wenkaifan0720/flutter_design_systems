@@ -2,6 +2,7 @@
 // what has no room, and how an event is drawn.
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -38,6 +39,8 @@ MinimalSchedule<_Booking> _schedule({
   List<RawScheduleView>? views,
   ValueChanged<RawScheduleView>? onViewChanged,
   ValueChanged<_Booking>? onEventPressed,
+  ValueChanged<RawScheduleSlot>? onCreate,
+  void Function(_Booking event, RawScheduleSlot slot)? onMove,
   FutureOr<void> Function(RawDateRange)? onDaysChanged,
 }) => MinimalSchedule<_Booking>(
   events: events ?? _bookings,
@@ -51,8 +54,12 @@ MinimalSchedule<_Booking> _schedule({
   eventBuilder: (context, event) =>
       MinimalScheduleEvent(event, tone: event.data.tone),
   onEventPressed: onEventPressed ?? (_) {},
-  onCreate: (_) {},
+  onCreate: onCreate ?? (_) {},
+  onMove: onMove,
 );
+
+// With a mouse the hours are lower than for a finger.
+const _mac = TargetPlatformVariant({TargetPlatform.macOS});
 
 const _window = Size(1100, 760), _phone = Size(390, 760);
 
@@ -274,6 +281,103 @@ void main() {
     expect(controller.date, isNot(_at(5)));
     expect(FocusManager.instance.primaryFocus, focus);
   });
+
+  testWidgets('an event that is moved is faint, and is seen where it goes', (
+    tester,
+  ) async {
+    final moved = <(String, RawScheduleSlot)>[];
+    await _pump(
+      tester,
+      (c) => _schedule(
+        controller: c,
+        onMove: (b, slot) => moved.add((b.title, slot)),
+      ),
+    );
+    final pointer = await tester.startGesture(
+      tester.getCenter(find.text('Lunch').first),
+      kind: PointerDeviceKind.mouse,
+    );
+    await pointer.moveBy(const Offset(0, 20));
+    await pointer.moveBy(const Offset(0, 28));
+    await tester.pumpAndSettle();
+    final drawn = tester.widgetList<MinimalScheduleEvent>(
+      find.byWidgetPredicate(
+        (w) => w is MinimalScheduleEvent && w.event.label == 'Lunch',
+      ),
+    );
+    expect(drawn.map((it) => it.event.isPreview), [false, true]);
+    expect(
+      tester
+          .widget<Opacity>(
+            find
+                .ancestor(
+                  of: find.text('Lunch').first,
+                  matching: find.byType(Opacity),
+                )
+                .first,
+          )
+          .opacity,
+      lessThan(1),
+    );
+    await pointer.up();
+    await tester.pumpAndSettle();
+    expect(moved, [('Lunch', RawScheduleSlot(_at(8, 13), _at(8, 14)))]);
+  }, variant: _mac);
+
+  testWidgets('a finger that held an event gets handles of the size of a '
+      'finger', (tester) async {
+    final moved = <RawScheduleSlot>[];
+    await _pump(
+      tester,
+      (c) => _schedule(
+        controller: c,
+        events: [_booking('Lunch', _at(5, 12), _at(5, 12, 15))],
+        onMove: (b, slot) => moved.add(slot),
+      ),
+      size: _phone,
+    );
+    await tester.longPress(find.text('Lunch'));
+    await tester.pumpAndSettle();
+    expect(moved, isEmpty);
+    final event = tester.widget<MinimalScheduleEvent>(
+      find.byType(MinimalScheduleEvent),
+    );
+    expect(event.event.handles, RawDragEdge.values.toSet());
+    final box = tester.getRect(find.byType(MinimalScheduleEvent));
+    final pointer = await tester.startGesture(
+      box.bottomCenter + const Offset(0, 12),
+    );
+    await pointer.moveBy(const Offset(0, 30));
+    await pointer.moveBy(const Offset(0, 15));
+    await tester.pump();
+    await pointer.up();
+    await tester.pumpAndSettle();
+    expect(moved, [RawScheduleSlot(_at(5, 12), _at(5, 13))]);
+  });
+
+  testWidgets('a new event shows its time while it is drawn', (tester) async {
+    final made = <RawScheduleSlot>[];
+    await _pump(tester, (c) => _schedule(controller: c, onCreate: made.add));
+    final lunch = tester.getTopLeft(find.text('Lunch').first);
+    final pointer = await tester.startGesture(
+      lunch + const Offset(20, 2 * 48),
+      kind: PointerDeviceKind.mouse,
+    );
+    await pointer.moveBy(const Offset(0, 20));
+    await pointer.moveBy(const Offset(0, 20));
+    await tester.pumpAndSettle();
+    final shown = find.byWidgetPredicate(
+      (w) =>
+          w is Text &&
+          (w.data ?? '').replaceAll(String.fromCharCode(0x202F), ' ') ==
+              '2:00 PM – 3:00 PM',
+    );
+    expect(shown, findsOne);
+    await pointer.up();
+    await tester.pumpAndSettle();
+    expect(made, [RawScheduleSlot(_at(8, 14), _at(8, 15))]);
+    expect(shown, findsNothing);
+  }, variant: _mac);
 
   testWidgets('a ring turns while events are on their way', (tester) async {
     final answer = Completer<void>();

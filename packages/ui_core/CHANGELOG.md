@@ -100,6 +100,9 @@
   `moreCountLabel` and `dayCountLabel`; and `formatMonthRange`, which writes the months of a week ("Dec 2026 – Jan 2027").
 - `alwaysShowsOverflow` of a `RawToolbarOverflow` keeps its button there when every child fits, for a menu that always
   has some commands in it.
+- **`RawSchedule.onMove`: people move events to another time, day or person, and make them longer by an edge**, in steps of 15 minutes (`step`). A
+  mouse drags them, a finger holds one first and has handles at its edges then, and the keyboard takes one with Space and moves it with the arrow
+  keys. At the side it turns to the next days. `canMove` refuses a time. `onCreate` draws a new event over free time in the same way.
 
 ### Changed
 

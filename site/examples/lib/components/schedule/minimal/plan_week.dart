@@ -59,6 +59,13 @@ class _PlanWeekState extends State<PlanWeek> {
           tone: MinimalTone.primary,
         )),
       ),
+      onMove: (booking, slot) => setState(
+        () => bookings[bookings.indexOf(booking)] = (
+          title: booking.title,
+          slot: slot,
+          tone: booking.tone,
+        ),
+      ),
       workingHours: (day, person) => day.weekday > DateTime.friday
           ? null
           : const RawScheduleHours(
