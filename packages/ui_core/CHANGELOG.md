@@ -235,7 +235,8 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   switch, so everything moved. `rawReduceMotionOf`, `RawMotionScope.of` and `RawMotionPolicy.of` know it now. Flutter's own widgets don't.
 - Ctrl+Y in a `RawTextField` does again what was undone, in apps on Windows and Linux. Only Ctrl+Shift+Z did.
 - **On a folding phone a popover stands in the half that its button is in**, held like a book and half open on a table, and so do menus, context
-  menus, hover cards, tooltips, the list of a `RawSelect` and the card of a `RawTour`. They lay across the fold.
+  menus, hover cards, tooltips, the list of a `RawSelect` and the card of a `RawTour`. They lay across the fold. One that you place yourself, with a
+  `positionDelegate`, still has the whole screen.
 - A `RawDateTimeField` shows a value that your app sets before anybody typed in it. It kept the one it began with.
 - **A submenu on a phone has its own width.** With too little room on both sides of its menu it was squeezed into what was left, down to a
   few letters a line. Now it lies over the menu, from the edge of the screen. A `RawPopover` beside its anchor does the same with
