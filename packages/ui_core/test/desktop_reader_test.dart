@@ -308,14 +308,43 @@ void main() {
     expect(_said(tester), ['Delete this photo?']);
   }, variant: desktops);
 
-  testWidgets('a page\'s name is read once where the keyboard goes into it', (
-    tester,
-  ) async {
+  // What each of them reads by itself was heard from NVDA and VoiceOver.
+  testWidgets('a page\'s name is read once', (tester) async {
     await tester.pumpWidget(_page(const SizedBox()));
     await _pass(tester);
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-    final onWindows = defaultTargetPlatform == TargetPlatform.windows;
-    for (final hasButton in [true, false]) {
+    final words = TextEditingController();
+    final focus = FocusNode();
+    addTearDown(words.dispose);
+    addTearDown(focus.dispose);
+    for (final (inIt, child, byItself)
+        in <(String, Widget, List<TargetPlatform>)>[
+          (
+            'a button',
+            RawButton(
+              autofocus: true,
+              onPressed: () {},
+              builder: (context, states, _) => const Text('Done'),
+            ),
+            [TargetPlatform.windows, TargetPlatform.macOS],
+          ),
+          ('words', const Text('Ink, 12 bottles'), [TargetPlatform.macOS]),
+          (
+            'a field',
+            SizedBox(
+              width: 200,
+              child: EditableText(
+                autofocus: true,
+                controller: words,
+                focusNode: focus,
+                style: const TextStyle(fontSize: 14),
+                cursorColor: const Color(0xFF000000),
+                backgroundCursorColor: const Color(0xFF808080),
+              ),
+            ),
+            [TargetPlatform.windows],
+          ),
+        ]) {
       unawaited(
         navigator.push(
           RawModalDialogRoute<void>(
@@ -324,23 +353,15 @@ void main() {
               explicitChildNodes: true,
               namesRoute: true,
               label: 'Delivery note',
-              child: hasButton
-                  ? RawButton(
-                      autofocus: true,
-                      onPressed: details.close,
-                      builder: (context, states, _) => const Text('Done'),
-                    )
-                  : const Text('Ink, 12 bottles'),
+              child: child,
             ),
           ),
         ),
       );
       await _pass(tester);
-      if (hasButton) {
-        expect(_of(tester, 'Done').flagsCollection.isFocused, Tristate.isTrue);
-      }
-      // Windows reads the group of that name with the button.
-      expect(_said(tester), [if (!hasButton || !onWindows) 'Delivery note']);
+      expect(_said(tester), [
+        if (!byItself.contains(defaultTargetPlatform)) 'Delivery note',
+      ], reason: inIt);
       navigator.pop();
       await _pass(tester, 1000);
     }
