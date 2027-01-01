@@ -24,6 +24,7 @@ import 'package:ui_core/ui_core.dart'
 
 import 'bar.dart' show GlassNavigationBar;
 import 'beside_open.dart' show LeaveTold;
+import 'built_in_words.dart';
 import 'change.dart';
 import 'concentric.dart';
 import 'dim.dart';
@@ -2591,8 +2592,8 @@ final _still = Matrix4.identity().storage;
 
 // A sheet's grabber (iOS 27.2): a bar 60 by 4 points, 6 below the sheet's top, in a place to press 100 wide around it. A button that
 // takes the sheet to its next height, from the highest back to the lowest, and closes one of a single height, as Apple's does; Up and
-// Down, and a screen reader's increase and decrease, take it a height up or down. Its words are ui_core's for a drag handle, and its value
-// the share of the room the sheet takes, as ui_core's handle says it.
+// Down, and a screen reader's increase and decrease, take it a height up or down. Its words are ui_core's for a drag handle. Its value is
+// how much of the room the sheet takes: "Half screen" as Apple's, "Full screen", and of any other height the share, as ui_core's handle says it.
 class _Grabber extends StatelessWidget {
   const _Grabber({
     required this.motion,
@@ -2626,9 +2627,16 @@ class _Grabber extends StatelessWidget {
         final n = motion.places, at = motion.resting;
         final larger = at > 0 ? at - 1 : null,
             smaller = at < n - 1 ? at + 1 : null;
-        String? share(int? at) => at == null || n < 2 || at >= shares.length
-            ? null
-            : words.formatPercent(shares[at].clamp(0.0, 1.0));
+        String? share(int? at) {
+          if (at == null || n < 2 || at >= shares.length) return null;
+          final own = BuiltInWords.of(context), share = shares[at];
+          return share > .95
+              ? own.fullScreen
+              : (share - .5).abs() < .05
+              ? own.halfScreen
+              : words.formatPercent(math.max(share, 0));
+        }
+
         void to(int? at) {
           if (at == null) return;
           final was = motion.height;

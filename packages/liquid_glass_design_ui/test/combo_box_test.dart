@@ -4,7 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:liquid_glass_design_ui/src/tones.dart' show AccentTones;
+import 'package:liquid_glass_design_ui/src/tones.dart'
+    show AccentTones, macBlue;
 
 import 'scene.dart';
 
@@ -158,7 +159,7 @@ void main() {
                 .color!;
         final ink = t.widget<Text>(words('Lagos')).style!.color!;
         expect(ink, const Color(0xFFFFFFFF));
-        final lit = GlassAccent.blue.chosenRow;
+        final lit = macBlue.chosenRow;
         expect(fill, brightness == Brightness.dark ? lit.dark : lit.light);
       }
     },

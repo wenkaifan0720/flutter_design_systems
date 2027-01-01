@@ -132,7 +132,7 @@ class _GlassLinkState extends State<GlassLink> {
             final colour = on
                 ? onPane(
                     context,
-                    accentTone(context, dark, strong),
+                    linkTone(context, dark, strong),
                     dark,
                   ).withValues(alpha: 1 - .45 * press)
                 : _second.at(dark, strong);

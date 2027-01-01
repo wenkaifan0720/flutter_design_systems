@@ -152,7 +152,6 @@ const double _off = .25, _strongShortcut = .60;
 const _fades = Duration(milliseconds: 200),
     _blinks = Duration(milliseconds: 60),
     _chosenFor = Duration(milliseconds: 100);
-const _accent = Color(0xFF3478F6), _strongAccent = Color(0xFF226CF5);
 const _ink = Tones(
   Color(0xFF000000),
   Color(0xFFFFFFFF),
@@ -1290,9 +1289,10 @@ Decoration _markOf(
   return ShapeDecoration(
     color: !marked
         ? (on ? rowMark(ink) : null)
-        : accent == GlassAccent.blue
-        ? (strong ? _strongAccent : _accent)
-        : accent.chosenRow.at(ink.r, strong ? 1 : 0),
+        : (systemBlue(context) ? macBlue.underWhite : accent.chosenRow).at(
+            ink.r,
+            strong ? 1 : 0,
+          ),
     shape: GlassRoundedSuperellipseBorder(
       borderRadius: BorderRadius.circular(6),
     ),

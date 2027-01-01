@@ -10,6 +10,9 @@ Asks a question in the middle of the screen.
 - `required String title`: A screen reader hears an alert called by `title`.
 - `String? message`: The text below the title.
 - `Widget? content`: `content` lies under the message, such as a field to type a name in.
+- `ValueChanged<bool>? onDontAskAgainChanged`
+- `String? dontAskAgainLabel`
+- `VoidCallback? onHelp`
 - `required List<GlassAlertAction> actions`: The actions.
 - `Brightness? brightness`: `brightness` is light or dark glass; the platform's when null.
 
@@ -152,6 +155,7 @@ A thing a finger holds and carries off, by itself or out of its GlassContextMenu
 - `Offset feedbackOffset = Offset.zero`: Where a target finds it, from the finger, as `Draggable.feedbackOffset`.
 - `ShapeBorder shape`: The outline of the shadow under `child` on its way.
 - `DragAnchorStrategy dragAnchorStrategy = childDragAnchorStrategy`: Where the finger has it, as `Draggable.dragAnchorStrategy`.
+- `bool enabled = true`: Whether it can be carried off now: not while a list is edited, for one.
 - `VoidCallback? onDragStarted`: Called as it comes off the page.
 - `DragUpdateCallback? onDragUpdate`: Called as it moves.
 - `DragEndCallback? onDragEnd`: Called as it is let go.

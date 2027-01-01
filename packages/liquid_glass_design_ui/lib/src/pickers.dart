@@ -25,6 +25,7 @@ import 'grip.dart';
 import 'on_glass.dart' show OnSheet;
 import 'over_all.dart' show placeOver;
 import 'page.dart';
+import 'plain_colour.dart';
 import 'programs.dart' show GlassProgram;
 import 'popover.dart';
 import 'segments.dart';
@@ -2732,6 +2733,10 @@ class _DeskWellPainter extends CustomPainter {
       old.colour != colour || old.rim != rim || old.dark != dark;
 }
 
+// A colour as a screen reader says it where it is the value of something: its name and then its code, 'Red #FF4015'.
+String _told(BuildContext context, Color c) =>
+    '${PlainColour.of(c).called(context)} #${_hexOf(c)}';
+
 // The code of a colour without its opacity, as in 'FF4015'.
 String _hexOf(Color c) =>
     (c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase();
@@ -3103,7 +3108,8 @@ class _ColourGridState extends State<_ColourGrid> {
       },
       selected: _chosen(c),
       semanticSelected: _chosen(c),
-      semanticLabel: '#${_hexOf(c)}',
+      semanticLabel: PlainColour.of(c).called(context),
+      semanticValue: '#${_hexOf(c)}',
       builder: (context, _, _) => DecoratedBox(
         decoration: BoxDecoration(
           color: c,
@@ -4077,7 +4083,8 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                       for (final c in _kept)
                         RawButton(
                           onPressed: on ? () => _pick(c) : null,
-                          semanticLabel: '#${_hexOf(c)}',
+                          semanticLabel: PlainColour.of(c).called(context),
+                          semanticValue: '#${_hexOf(c)}',
                           builder: (context, states, _) => Ring(
                             shown: states.contains(WidgetState.focused),
                             shape: const GlassShape.capsule(),
@@ -4459,7 +4466,7 @@ class _GlassColorWellState extends State<GlassColorWell> {
           : () => setState(() => _open = true),
       expanded: _open,
       semanticLabel: widget.semanticLabel,
-      semanticValue: '#${_hexOf(c)}',
+      semanticValue: _told(context, c),
       builder: (context, states, _) => Ring(
         shown: states.contains(WidgetState.focused),
         shape: const GlassShape.capsule(),
@@ -4788,10 +4795,7 @@ class _LoupeState extends State<_Loupe> {
   void _read() => SchedulerBinding.instance.addPostFrameCallback((_) async {
     final c = await _colour(fresh: false);
     if (mounted && c != null) {
-      setState(
-        () => _hex =
-            '#${c.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
-      );
+      setState(() => _hex = _told(context, c));
     }
   });
 

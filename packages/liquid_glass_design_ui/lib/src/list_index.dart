@@ -60,7 +60,7 @@ class GlassListIndex extends StatelessWidget {
   // touch reaches 15 from the side, and further for longer words. On an iPad the same letters stand 24 from one to the next, and the touch
   // reaches 30.
   static const _letter = 13.75, _dot = 12.0, _wide = 15.0, _beside = 2.0;
-  static const _padLetter = 24.0, _padWide = 30.0;
+  static const _padLetter = 24.0, _padDot = 22.0, _padWide = 30.0;
   // A line of 11 points as high as this has its letters on a whole point, 10 under its top, and them in its middle.
   static const _words = SystemTextStyle(
     fontSize: 11,
@@ -72,16 +72,17 @@ class GlassListIndex extends StatelessWidget {
   Widget build(BuildContext context) {
     final way = Directionality.of(context);
     final bars = (padding ?? MediaQuery.paddingOf(context)).resolve(way);
-    final bar = UnderBar.of(context)?.reaches,
+    final desk = GlassSizes.isDesktopOf(context),
+        bar = UnderBar.of(context)?.reaches,
         pad = MediaQuery.sizeOf(context).shortestSide >= 600;
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
         final ink = accentTone(context, dark, strong);
         return RawListIndex(
-          enabled: !GlassSizes.isDesktopOf(context),
+          enabled: !desk,
           markExtent: pad ? _padLetter : _letter,
-          dotExtent: pad ? _padLetter - _letter + _dot : _dot,
+          dotExtent: pad ? _padDot : _dot,
           minWidth: pad ? _padWide : _wide,
           padding: bars,
           // Under a large title the list has more room at first than the bar takes once it is scrolled.
@@ -109,9 +110,39 @@ class GlassListIndex extends StatelessWidget {
               child: const SizedBox.square(dimension: 6),
             ),
           },
-          child: child,
+          child: BesideIndex(
+            room: desk
+                ? 0
+                : pad
+                ? _padWide
+                : _wide,
+            child: child,
+          ),
         );
       },
     );
   }
+}
+
+/// The room an index of letters takes at the end of the list in [child], which the rows leave free: on an iPad they end where it begins. A
+/// phone's stand further in anyway. Not exported.
+class BesideIndex extends InheritedWidget {
+  /// Tells the rows in [child] of an index [room] wide.
+  const BesideIndex({super.key, required this.room, required super.child});
+
+  /// How wide it is, from the list's side.
+  final double room;
+
+  /// [margin], and at the end at least the room of the index beside the rows at [context].
+  static EdgeInsetsGeometry keepOff(
+    BuildContext context,
+    EdgeInsetsDirectional margin,
+  ) {
+    final room =
+        context.dependOnInheritedWidgetOfExactType<BesideIndex>()?.room ?? 0;
+    return margin.end < room ? margin.copyWith(end: room) : margin;
+  }
+
+  @override
+  bool updateShouldNotify(BesideIndex old) => room != old.room;
 }

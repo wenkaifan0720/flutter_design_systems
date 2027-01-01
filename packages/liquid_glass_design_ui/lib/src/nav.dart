@@ -75,6 +75,7 @@ import 'lists.dart'
     show FoldChevron, GlassList, GlassListRow, GlassListSection, RowHeld;
 import 'on_glass.dart';
 import 'menu_item.dart';
+import 'menu_panels.dart' show wideMenus;
 import 'ring.dart';
 import 'row_exit.dart';
 import 'row_picture.dart';
@@ -3471,7 +3472,8 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
         chosen = widget.chosen,
         on = widget.onChosen != null,
         desk = GlassSizes.isDesktopOf(context),
-        fades = on && widget.tabs && !desk,
+        fades = on && !desk && (widget.tabs || wideMenus(context)),
+        faint = _held && fades,
         tint = controlTone(context, widget.dark, widget.strong);
     final fillTint = desk && systemBlue(context)
         ? greyed(context, _macPlace.at(widget.dark, widget.strong))
@@ -3484,6 +3486,7 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
     final vibrant =
         lit &&
         !desk &&
+        !faint &&
         widget.strong == 0 &&
         !GlassScope.reduceTransparencyOf(context) &&
         systemBlue(context) &&
@@ -3581,7 +3584,9 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
                   shape: GlassShape.rounded(round),
                   child: _Capsule(
                     vibrant: vibrant ? _vibrant(widget.dark) : null,
-                    fill: fill,
+                    fill: faint
+                        ? fill?.withValues(alpha: fill.a * _Fading.held)
+                        : fill,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(round),
                     ),
@@ -3596,7 +3601,7 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
                         alignment: AlignmentDirectional.centerStart,
                         heightFactor: 1,
                         child: _Fading(
-                          held: _held && fades,
+                          faint: faint,
                           child: Row(
                             crossAxisAlignment: wraps
                                 ? CrossAxisAlignment.start
@@ -3705,17 +3710,20 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
   }
 }
 
-// What is on a place of a tab view's sidebar on an iPad: faint while a finger is on it.
+// What is on a place of an iPad's sidebar: faint while a finger or a button is down on it, at once.
 class _Fading extends StatelessWidget {
-  const _Fading({required this.held, required this.child});
+  const _Fading({required this.faint, required this.child});
 
-  final bool held;
+  // How much of a held place shows.
+  static const held = .3;
+
+  final bool faint;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => Eased(
-    to: held ? .3 : 1,
-    seconds: Moves.of(context) == Moves.none ? 0 : (held ? .1 : .25),
+    to: faint ? held : 1,
+    seconds: faint || Moves.of(context) == Moves.none ? 0 : .25,
     curve: Curves.easeOut,
     builder: (context, share, child) => Strength(strength: share, child: child),
     child: child,

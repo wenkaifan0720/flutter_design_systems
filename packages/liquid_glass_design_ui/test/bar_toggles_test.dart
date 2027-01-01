@@ -181,6 +181,7 @@ void main() {
             // On an iPhone a little of the glass's light lies on it in the dark.
             (true, false) when !mac => const Color(0xFF13A4FF),
             (true, true) when !mac => const Color(0xFF6FCBFF),
+            (_, false) when mac => const Color(0xFF007AFF),
             (true, false) => GlassAccent.blue.dark,
             (false, false) => GlassAccent.blue.light,
             // White words with more contrast want light mode's, on a Mac in the dark too.
