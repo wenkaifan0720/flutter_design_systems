@@ -491,9 +491,27 @@ const LAYER = {
 };
 
 // Chromium with the computer's own graphics, which its small headless build doesn't use.
-const browser = args.browser === 'chromium'
-  ? await chromium.launch({channel: 'chromium', args: ['--ignore-gpu-blocklist', '--enable-gpu']})
-  : await webkit.launch();
+const launch = () => args.browser === 'chromium'
+  ? chromium.launch({channel: 'chromium', args: ['--ignore-gpu-blocklist', '--enable-gpu']})
+  : webkit.launch();
+let browser = await launch();
+// What [check] gives. Playwright's WebKit now and then ends as a whole while it closes a page, by a fault of its own. The check
+// is then made once more in a new one, and said; what the browser said stands in the log with DEBUG=pw:browser. One that ends
+// both times has to do with the check.
+async function whole(check) {
+  for (let once = true; ; once = false) {
+    // A call to a browser that has ended may never come back.
+    const ended = new Promise(end => browser.once('disconnected', end));
+    const told = await Promise.race([check().then(got => ({got}), wrong => ({wrong})), ended]);
+    if (browser.isConnected()) {
+      if (told.wrong) throw told.wrong;
+      return told.got;
+    }
+    browser = await launch();
+    if (!once) throw new Error('the browser ended twice in the same check');
+    console.log('… the browser ended by itself: once more in a new one');
+  }
+}
 // Drawn in software Chromium has no way to make programs beside the page, so there is nothing to check.
 if (args.browser === 'chromium') {
   const page = await browser.newPage(), drawn = await page.evaluate(() => {
@@ -515,7 +533,8 @@ const tell = (name, wrong) => {
   console.log(wrong ? `✗ ${name}\n  ${wrong}` : `✓ ${name}`);
 };
 // What [act] gives in a page of its own, in a browser that says [as] of itself.
-async function run(act, withLayer, as = {}) {
+const run = (...how) => whole(() => runOnce(...how));
+async function runOnce(act, withLayer, as = {}) {
   const context = await browser.newContext(as), page = await context.newPage();
   try {
     await page.goto(`http://127.0.0.1:${server.address().port}`);
@@ -551,10 +570,10 @@ for (const [name, {act, says}] of Object.entries(SAME)) {
 // What [openOnce] gives. A browser on a busy machine now and then closes a page by itself, which says nothing of the app: that is
 // tried once more, and said.
 async function open(how) {
-  const told = await openOnce(how);
+  const told = await whole(() => openOnce(how));
   if (!/has been closed/.test(told.errors.at(-1))) return told;
   console.log(`… the browser closed the app ${how}: once more`);
-  return openOnce(how);
+  return whole(() => openOnce(how));
 }
 // The app at [args.app], as [how] lets it start, once all is made ahead and it rests: its picture, and what became of the layer.
 async function openOnce(how) {
@@ -615,7 +634,8 @@ async function openOnce(how) {
   }
 }
 // By how much two pictures differ at most, of 255.
-async function apart(one, other) {
+const apart = (...pictures) => whole(() => apartOnce(...pictures));
+async function apartOnce(one, other) {
   const page = await browser.newPage();
   try {
     return await page.evaluate(async pictures => {
