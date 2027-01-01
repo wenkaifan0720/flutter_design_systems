@@ -1,3 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+
 import '../../stint_core/test/support/pages.dart';
 import 'support/stint.dart';
 
@@ -11,6 +13,10 @@ void main() => checkPages(
   columnsUnless: const {
     'the filters': 'a popover points with its tail at the middle of its key',
     'the dots of a chat': 'a Mac\'s menu opens in line with the start of its key',
+  },
+  // A project's tasks have the key for a new one in the bar, which its other views have not: the glass there grows round it.
+  switchesUnless: {
+    for (final (sign, what) in [(CupertinoIcons.plus, 'is gone'), (CupertinoIcons.search, 'moves')]) '"${String.fromCharCode(sign.codePoint)}" $what': 'the key for a new task comes and goes',
   },
   sizesUnless: const {
     '("Send") and 41 ("Cancel")': 'Messages\' own: the key beside the field is as high as the field, the send key lies in it',
