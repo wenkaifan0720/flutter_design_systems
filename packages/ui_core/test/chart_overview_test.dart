@@ -63,9 +63,10 @@ Future<void> _drag(
   PointerDeviceKind kind = PointerDeviceKind.touch,
 }) async {
   final hand = await tester.startGesture(Offset(from, 20), kind: kind);
-  for (var i = 1; i <= 4; i++) {
-    await hand.moveTo(Offset(from + (to - from) * i / 4, 20));
-    await tester.pump();
+  // A mouse sends several moves in a frame.
+  for (var i = 1; i <= 8; i++) {
+    await hand.moveTo(Offset(from + (to - from) * i / 8, 20));
+    if (i.isEven) await tester.pump();
   }
   await hand.up();
   await tester.pumpAndSettle();

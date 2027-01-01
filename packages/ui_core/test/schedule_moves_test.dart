@@ -170,10 +170,10 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 Future<void> _by(WidgetTester tester, TestGesture pointer, Offset by) async {
-  // In steps, as a hand goes.
-  for (var i = 0; i < 4; i++) {
-    await pointer.moveBy(by / 4);
-    await tester.pump(const Duration(milliseconds: 16));
+  // In steps, as a hand goes. A mouse sends several in a frame.
+  for (var i = 0; i < 8; i++) {
+    await pointer.moveBy(by / 8);
+    if (i.isOdd) await tester.pump(const Duration(milliseconds: 16));
   }
   await _settle(tester);
 }
