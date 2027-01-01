@@ -417,6 +417,23 @@ void main() {
       expect(find.text('shown'), findsOne);
     });
 
+    testWidgets(
+      'are those of a mouse on a computer, until a finger touches it',
+      (tester) async {
+        await tester.pumpWidget(_page());
+        expect(_details.hasMouse, isTrue);
+        await tester.tapAt(const Offset(240, 80));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump();
+        expect(_details.hasMouse, isFalse);
+        await _mouse(tester, const Offset(600, 500));
+        await tester.pump();
+        await tester.pump();
+        expect(_details.hasMouse, isTrue);
+      },
+      variant: TargetPlatformVariant.desktop(),
+    );
+
     testWidgets('a finger that lifts in a browser doesn\'t bring them', (
       tester,
     ) async {
@@ -718,6 +735,16 @@ void main() {
       expect(_calls(), ['volume 1.0']);
       expect(node.hasFocus, isTrue);
       await tester.pump(const Duration(seconds: 3));
+    });
+
+    testWidgets('work after a click on a button of a sound', (tester) async {
+      await tester.pumpWidget(_page(app: _App(key: _app, picture: null)));
+      await _mouse(tester, const Offset(1, 1));
+      await tester.tap(find.text('Mute'), kind: PointerDeviceKind.mouse);
+      await tester.pump();
+      expect(_calls(), ['volume 0.0']);
+      await _key(tester, LogicalKeyboardKey.keyK);
+      expect(_calls(), ['pause']);
     });
 
     testWidgets('a field on the page gets its letters', (tester) async {

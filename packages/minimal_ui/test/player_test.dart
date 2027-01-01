@@ -563,6 +563,29 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('two taps at a side say so in place of the large buttons', (
+    tester,
+  ) async {
+    await _show(tester, width: 390, hasMouse: false);
+    final at =
+        tester.getTopRight(find.byType(_Picture)) + const Offset(-20, 60);
+    for (var i = 0; i < 2; i++) {
+      await tester.tapAt(at);
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pump(const Duration(milliseconds: 300));
+    final play = find.byWidgetPredicate(
+      (widget) => widget is MinimalGlyph && widget.role == MinimalGlyphs.play,
+    );
+    expect(_now.playback.position, _s(40));
+    expect(find.text('10 seconds'), findsOne);
+    expect(_opacityOf(tester, play), 0);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('10 seconds'), findsNothing);
+    expect(_opacityOf(tester, play), 1);
+  });
+
   testWidgets('a key says what it did', (tester) async {
     await _show(tester);
     await _press(tester, _named('Play').first);
