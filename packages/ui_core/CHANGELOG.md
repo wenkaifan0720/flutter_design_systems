@@ -14,6 +14,11 @@
   down it scrolls the page as before, and near the top and the end the page scrolls under it. The cards need no `handle`. Meanwhile the page is
   swiped back from its edge alone.
 
+### Fixed
+
+- **A tap on the status bar takes a list in a `RawFollowEnd` to its top while more comes in**, such as an answer that is being written. The list went
+  on to its end. It is the same for any other scroll of your app's own, such as `animateTo`.
+
 ## 3.26.0
 
 ### Added
