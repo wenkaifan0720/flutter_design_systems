@@ -32,6 +32,9 @@ class PeriodNames {
   String text(String name) =>
       _texts.text(name, rawPeriodTexts['en']![name] ?? '');
 
+  /// The name called [name] as it stands on a button, with a capital letter.
+  String titled(String name) => titleOf(_texts.text('$name.name', text(name)));
+
   /// The name called [name] with [values] in its places.
   String filled(String name, Map<String, String> values) =>
       fillTemplate(text(name), (place) => values[place]);

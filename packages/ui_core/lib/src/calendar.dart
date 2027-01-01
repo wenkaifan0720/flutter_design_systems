@@ -199,9 +199,9 @@ class RawNamedDateRange {
   String _labelIn(BuildContext context) {
     if (label.isNotEmpty || _name.isEmpty) return label;
     final names = PeriodNames.of(context);
-    return names.titleOf(
-      _count > 0 ? names.counted(_name, _count) : names.text(_name),
-    );
+    return _count > 0
+        ? names.titleOf(names.counted(_name, _count))
+        : names.titled(_name);
   }
 
   /// Returns the days, from today and the first day of the week
