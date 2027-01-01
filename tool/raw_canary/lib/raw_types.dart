@@ -451,6 +451,7 @@ const List<Type> rawTypes = [
   RawScheduleResource,
   RawScheduleSizes,
   RawScheduleSlot,
+  RawScheduleText,
   RawScheduleView,
   RawScheduleViewKind,
   RawScheduleZone,

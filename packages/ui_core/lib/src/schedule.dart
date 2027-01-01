@@ -17,6 +17,7 @@ import 'internal/announce.dart';
 import 'internal/dates.dart';
 import 'internal/drags.dart';
 import 'internal/key_owner.dart';
+import 'internal/month_fold.dart';
 import 'internal/month_turn.dart';
 import 'internal/pinch.dart';
 import 'internal/schedule_clock.dart';
@@ -476,6 +477,7 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
   List<DateTime>? _listed;
 
   late final MonthTurn _turn;
+  late final MonthFold _fold = MonthFold(_folded);
   late final WheelDrag _wheel;
   late final _HoursScroll _hours;
   final ScrollController _side = ScrollController(),
@@ -592,6 +594,7 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
       .._shown = null;
     _own?.dispose();
     _turn.dispose();
+    _fold.dispose();
     _wheel.dispose();
     _hours.dispose();
     _side.dispose();
@@ -673,7 +676,13 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
         // By a button or a key: it is there at once.
         _turn.rest();
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) rawAnnounce(context, _title);
+          if (!mounted) return;
+          // From week to week the title stays, and a day with the focus is read.
+          if (!_fold.isFolded) {
+            rawAnnounce(context, _title);
+          } else if (!_root.hasFocus) {
+            rawAnnounce(context, _words.formatFullDate(_controller.date));
+          }
         });
       }
     }
@@ -683,6 +692,10 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
   // The first day of what is shown with [date].
   DateTime _pageOf(DateTime date) => switch (_kind) {
     RawScheduleViewKind.week => daysOfWeek(date, _firstWeekday).first,
+    RawScheduleViewKind.month when _fold.isFolded => daysOfWeek(
+      date,
+      _firstWeekday,
+    ).first,
     RawScheduleViewKind.month ||
     RawScheduleViewKind.agenda => DateTime.utc(date.year, date.month),
     _ => date,
@@ -700,6 +713,11 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
       date.month,
       date.day + way * 7,
     ),
+    RawScheduleViewKind.month when _fold.isFolded => DateTime(
+      date.year,
+      date.month,
+      date.day + way * 7,
+    ),
     RawScheduleViewKind.resources => DateTime(
       date.year,
       date.month,
@@ -713,6 +731,17 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
     ),
   };
 
+  // A page keeps what is on it, such as the focus, as its month folds to a week.
+  Map<DateTime, Key> _pageKeys = {};
+
+  // A month that is one week now turns by weeks, and by months again.
+  void _folded() {
+    final key = _pageKeys.values.firstOrNull;
+    _pageKeys = {_pageOf(_date): ?key};
+    _turn.rest();
+    setState(() {});
+  }
+
   // A swipe turns, unless it scrolls people sideways.
   bool get _canPull => !_scrollsAside && _kind != RawScheduleViewKind.agenda;
   bool _scrollsAside = false;
@@ -722,30 +751,35 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
 
   Widget _pulled(
     Widget Function(DateTime date, {required bool isShown}) pageOf,
-  ) => Listener(
-    behavior: HitTestBehavior.translucent,
-    onPointerSignal: _signal,
-    child: PulledWeeks(
-      turn: _turn,
-      enabled: true,
-      trackpad: true,
-      children: [
-        for (final way in [0, if (_turn.beside != 0) _turn.beside])
-          if (wallDay(
-                way == 0 ? _controller.date : after(_controller.date, way),
-              )
-              case final date)
-            MonthLayer(
-              key: ValueKey(_pageOf(date)),
-              isMoving: _turn.beside != 0,
-              child: ExcludeSemantics(
-                excluding: way != 0,
-                child: pageOf(date, isShown: way == 0),
+  ) {
+    final keys = _pageKeys;
+    _pageKeys = {};
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerSignal: _signal,
+      child: PulledWeeks(
+        turn: _turn,
+        enabled: true,
+        trackpad: true,
+        children: [
+          for (final way in [0, if (_turn.beside != 0) _turn.beside])
+            if (wallDay(
+                  way == 0 ? _controller.date : after(_controller.date, way),
+                )
+                case final date)
+              MonthLayer(
+                key: _pageKeys[_pageOf(date)] =
+                    keys[_pageOf(date)] ?? UniqueKey(),
+                isMoving: _turn.beside != 0,
+                child: ExcludeSemantics(
+                  excluding: way != 0,
+                  child: pageOf(date, isShown: way == 0),
+                ),
               ),
-            ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 
   // Zoom.
 
@@ -988,7 +1022,9 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
     data: item.data,
     label: widget.labelOf(item.data),
     timeLabel: _when(item),
-    startLabel: _from(item),
+    startLabel: startsBefore && form == RawScheduleEventForm.block
+        ? '– ${_time(_clock.wallOf(item.slot.end))}'
+        : _from(item),
     slot: item.slot,
     form: form,
     height: height,
@@ -2678,6 +2714,7 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
             2 * line >
         constraints.maxHeight;
     _rows = [];
+    if (!isNarrow || isTall) _fold.unfold();
 
     double rowOf(double height, int weeks) {
       final least = head + line * (isNarrow ? 1 : 2);
@@ -2687,7 +2724,7 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
     Widget pages(double height) => _pulled((date, {required isShown}) {
       final weeks = weeksOfMonth(date, _firstWeekday);
       final row = rowOf(height, weeks.length);
-      return Column(
+      final page = Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final week in weeks)
@@ -2705,6 +2742,13 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
               ),
             ),
         ],
+      );
+      if (!isNarrow || isTall) return page;
+      return FoldedWeeks(
+        fold: _fold,
+        index: weeks.indexWhere((week) => week.contains(date)),
+        row: row,
+        child: page,
       );
     });
 
@@ -2767,16 +2811,21 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
               ),
             ),
           )
-        else if (isNarrow) ...[
-          grid(0),
+        else if (isNarrow)
           Expanded(
-            child: ListView(
-              key: ValueKey(_date),
-              padding: _below(context),
-              children: [_section(_date, isReached: (_) => true)],
+            child: MonthOverList(
+              fold: _fold,
+              row: rowOf(0, 1),
+              weeks: weeksOfMonth(_date, _firstWeekday).length,
+              day: _date,
+              month: grid(0),
+              list: Padding(
+                padding: _below(context),
+                child: _section(_date, isReached: (_) => true),
+              ),
             ),
-          ),
-        ] else
+          )
+        else
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) =>
@@ -3420,10 +3469,14 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
         title: _title,
         previous: _controller.previous,
         next: _controller.next,
-        showToday: range.contains(today) && _kind != RawScheduleViewKind.agenda
+        showToday:
+            range.contains(today) &&
+                _kind != RawScheduleViewKind.agenda &&
+                (!_fold.isFolded || _pageOf(_today) == _pageOf(_date))
             ? null
             : _controller.showToday,
         isLoading: _isLoading,
+        isFolded: _fold.isFolded,
       ),
     );
     Widget view = Focus(

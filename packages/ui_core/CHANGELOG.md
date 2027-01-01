@@ -38,7 +38,8 @@
   beside each other, each as wide as it can be, and what has no room is together as "12 more". Whole days and events of 24 hours or more stand above
   the hours. A swipe turns to the next days, two fingers or Control and the wheel change the height of the hours, and a line goes with the time. The
   arrow keys go from event to event and through the free time between them, which a screen reader reads too. It knows days of 23 and 25 hours, and
-  shows the hours of other time zones beside (`RawScheduleZone`).
+  shows the hours of other time zones beside (`RawScheduleZone`). On a phone a month stands over the list of its chosen day, and folds to one week
+  as people scroll that list. Put `RawScheduleText` round what you write in an event, and its name stays in sight while the hours scroll on.
 - **`RawTree.onMove`: people put the nodes of a tree in another order and into one another**, by mouse, by a finger that holds a row, and with
   Alt+Enter (Option+Return on a Mac) and the arrow keys. `canMove` refuses a place, `lineBuilder` draws the line between two rows,
   `RawTreeItem.isTarget` marks the folder that a node goes into, and `feedbackBuilder` draws what goes along under the pointer.

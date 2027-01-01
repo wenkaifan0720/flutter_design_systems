@@ -2019,6 +2019,10 @@ final Map<String, DocExample> _examples = {
     );
     return Text('${review.duration}, ${holiday.lastDay}');
   },
+  'RawScheduleText': (context) => const RawScheduleText(
+    extent: 16,
+    child: Text('Review', style: TextStyle(fontSize: 12, height: 16 / 12)),
+  ),
   'RawWizard': (context) => RawWizard(
     steps: const [
       RawWizardStep(id: 'name', title: 'Name', child: SizedBox()),
