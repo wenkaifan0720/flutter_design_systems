@@ -537,12 +537,9 @@ class _LeaveArrows extends Action<DirectionalFocusIntent> {
 ///
 /// For a menu, set [arrowKeyNavigation]; for a hover card,
 /// [RawPopoverTrigger.hover]. Escape, a tap outside and Android's back button
-/// close it. The focus returns to where it was, or after Escape to the anchor.
-/// It stays inside the screen and clear of the on-screen keyboard, and on a
-/// folding phone in the half that its anchor is in.
-///
-/// Call `controller.open(position: offset)` to open it at a point of the
-/// anchor, as a context menu does.
+/// close it, and the focus returns. It stays clear of the on-screen keyboard,
+/// and on a folding phone in the half that its anchor is in.
+/// `controller.open(position: offset)` opens it at a point of the anchor.
 ///
 /// ```dart
 /// RawPopover(
