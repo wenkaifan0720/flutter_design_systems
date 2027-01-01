@@ -15,7 +15,9 @@ import 'internal/decimal.dart' as decimal;
 import 'internal/field_words.dart';
 import 'internal/focus_leaving.dart';
 import 'internal/key_owner.dart';
+import 'internal/reach_tap.dart';
 import 'localizations.dart';
+import 'press_reach.dart';
 import 'tap_target.dart' show RawTapTargetPadding;
 
 /// What [RawNumberField.fieldBuilder] gets to build the text field. Give it all
@@ -823,6 +825,11 @@ class _StepButtonState extends State<_StepButton> {
   Timer? _timer;
   bool _pressed = false;
   bool _hovered = false;
+  RawPressReach _reach = RawPressReach.fallback;
+  // The pointer that came down on it, and whether it is past a reach from the
+  // edge: nothing steps then, until it comes back.
+  int? _pointer;
+  bool _out = false;
 
   @override
   void didUpdateWidget(_StepButton oldWidget) {
@@ -838,10 +845,14 @@ class _StepButtonState extends State<_StepButton> {
 
   void _press() {
     if (!widget.enabled) return;
-    setState(() => _pressed = true);
+    setState(() {
+      _pressed = true;
+      _out = false;
+    });
     if (!widget.onStep()) return _release();
     _timer = Timer(widget.repeatDelay, () {
       _timer = Timer.periodic(widget.repeatInterval, (_) {
+        if (_out) return;
         if (!mounted || !widget.onStep()) _release();
       });
     });
@@ -853,39 +864,68 @@ class _StepButtonState extends State<_StepButton> {
     if (_pressed && mounted) setState(() => _pressed = false);
   }
 
+  void _move(PointerMoveEvent event) {
+    if (!_pressed || !_reach.fromEdge || event.pointer != _pointer) return;
+    final reach = _reach.distanceFor(event.kind);
+    final out = !isWithinReach(context, event.position, reach);
+    if (out != _out) setState(() => _out = out);
+  }
+
+  void _lift(PointerEvent event) {
+    if (event.pointer == _pointer) _pointer = null;
+  }
+
   Set<WidgetState> get _states => {
     if (!widget.enabled) WidgetState.disabled,
-    if (widget.enabled && _pressed) WidgetState.pressed,
+    if (widget.enabled && _pressed && !_out) WidgetState.pressed,
     if (widget.enabled && _hovered) WidgetState.hovered,
   };
 
   @override
-  Widget build(BuildContext context) => _ButtonBox(
-    child: ExcludeSemantics(
-      child: MouseRegion(
-        // As a RawButton's.
-        cursor: WidgetStateProperty.resolveAs<MouseCursor>(
-          widget.cursor ??
-              (widget.enabled ? SystemMouseCursors.click : MouseCursor.defer),
-          _states,
-        ),
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTapDown: widget.enabled ? (_) => _press() : null,
-          onTapUp: widget.enabled ? (_) => _release() : null,
-          onTapCancel: _release,
-          child: widget.builder(
-            context,
-            RawNumberFieldButtonDetails(
-              isIncrement: widget.isIncrement,
-              states: _states,
+  Widget build(BuildContext context) {
+    _reach = RawPressReach.of(context);
+    final settings = MediaQuery.maybeGestureSettingsOf(context);
+    return _ButtonBox(
+      child: ExcludeSemantics(
+        child: MouseRegion(
+          // As a RawButton's.
+          cursor: WidgetStateProperty.resolveAs<MouseCursor>(
+            widget.cursor ??
+                (widget.enabled ? SystemMouseCursors.click : MouseCursor.defer),
+            _states,
+          ),
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: Listener(
+            onPointerDown: (event) => _pointer ??= event.pointer,
+            onPointerMove: _move,
+            onPointerUp: _lift,
+            onPointerCancel: _lift,
+            child: RawGestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              gestures: {
+                ReachTap: GestureRecognizerFactoryWithHandlers<ReachTap>(
+                  () => ReachTap(debugOwner: this),
+                  (r) => r
+                    ..slop = _reach.fromEdge ? null : _reach.distance
+                    ..onTapDown = ((_) => _press())
+                    ..onTapUp = ((_) => _release())
+                    ..onTapCancel = _release
+                    ..gestureSettings = settings,
+                ),
+              },
+              child: widget.builder(
+                context,
+                RawNumberFieldButtonDetails(
+                  isIncrement: widget.isIncrement,
+                  states: _states,
+                ),
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

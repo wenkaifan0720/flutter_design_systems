@@ -157,6 +157,8 @@
 - In a browser with a screen reader on, a text field that keeps the focus also keeps the keyboard when you click beside it, such as
   on a row of an open list. What you typed after that was lost.
 - The divider of a `RawSplitView` in a browser goes on with the mouse over an iframe or a video. They took the mouse, and the divider stood still.
+- Under a `RawPressReach.beyondEdge` a held button of a `RawNumberField` stops as the pointer leaves it, and goes on when it comes back, as a
+  `RawButton` does. It went on up to 18 pixels outside, and then stopped for good.
 
 ## 3.27.0
 
