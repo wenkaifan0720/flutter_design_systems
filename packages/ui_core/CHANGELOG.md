@@ -35,6 +35,7 @@
 
 - While a mouse drags something, the widgets under it no longer light up, open tooltips or change the cursor. A wheel still scrolls them.
 - A `RawListRow` in another keeps its control in its own room, so that a row has one at each end.
+- A `RawDataGridController` that is to group or sort by a column it doesn't have says which one. It said "No element".
 - `selectedRows` of a table with very many rows comes at once. With 100,000 selected and some filtered out it took seconds.
 - On a Mac, VoiceOver reads the value of a progress bar, a meter, a rating, a statistic, a chart and the columns of a wheel picker, after
   the name. It read the name alone. The same goes for the place of a card on a board, and for a text field that is read only or disabled.
