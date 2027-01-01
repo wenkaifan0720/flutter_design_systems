@@ -269,7 +269,7 @@ class _OneSurfaceState extends State<OneSurface>
           ..from = _n.color
           ..fill = face.fill
           ..mix.land(0)
-          ..mix.aim(1, effect(OneMotion.colour), _now);
+          ..mix.aim(1, effect(OneMotion.color), _now);
       }
     }
     _ink = _inkNow;

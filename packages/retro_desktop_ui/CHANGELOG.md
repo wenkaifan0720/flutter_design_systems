@@ -1,5 +1,10 @@
 ## 5.14.0
 
+### Added
+
+- `RetroDesktopPressable` comes with the main library: it makes any widget a button, with Retro Desktop's focus ring and
+  room for a finger.
+
 ## 5.13.0
 
 ### Fixed

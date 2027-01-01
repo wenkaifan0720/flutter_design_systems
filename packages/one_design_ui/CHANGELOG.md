@@ -1,5 +1,13 @@
 ## 1.4.0
 
+### Added
+
+- `RawButton` comes with the package, and `RawButtonRole`: a press area that draws nothing, for a control of your own.
+  It works with a finger, a mouse, the keyboard and a screen reader, and gives its builder the states to draw.
+- `OneMotion` has the springs, curves and durations of One UI's own parts, for a component of your own.
+- `RawMotion`, `RawMotionMode` and `RawMotionScope` come with the package, to move a component of your own by
+  `OneMotion`.
+
 ## 1.3.0
 
 ### Added

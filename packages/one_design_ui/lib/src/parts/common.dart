@@ -518,7 +518,7 @@ class _OneWordsState extends State<OneWords> {
     _colors = colors;
     final maxLines = widget.maxLines;
     final time = oneTimed(
-      OneMotion.colour,
+      OneMotion.color,
       RawMotionScope.of(context),
       effects: true,
     );

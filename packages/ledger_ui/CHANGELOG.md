@@ -1,5 +1,11 @@
 ## 5.12.0
 
+### Added
+
+- `LedgerSurface` and `LedgerSurfaceStyle` come with the main library: a control of your own fades from one style to the
+  next, as Ledger's own do.
+- `RawMotion` and `RawMotionMode` come with the package, to move a component of your own by `LedgerMotion`.
+
 ## 5.11.0
 
 ### Fixed

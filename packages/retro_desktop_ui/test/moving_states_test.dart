@@ -5,8 +5,6 @@
 // state lands on. None of the ten screens swipes (the look has no carousel), so there is no swipe to hold.
 // ignore_for_file: avoid_relative_lib_imports — the example app's pages are what this test checks; example/ is not a dependency of the package.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:retro_desktop_ui/retro_desktop_parts.dart'
-    show RetroDesktopPressable;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 

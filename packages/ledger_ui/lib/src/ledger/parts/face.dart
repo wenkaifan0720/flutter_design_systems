@@ -5,7 +5,8 @@ import 'package:ui_core/ui_core.dart' show RawBoxDecoration;
 
 import '../theme.dart';
 
-/// How a control looks in a state: its background, border, shadow and colours.
+/// How a control looks in a state, for a [LedgerSurface]: its background,
+/// border, shadow and colours.
 @immutable
 class LedgerSurfaceStyle {
   /// A style with [foregroundColor] on [decoration].
@@ -69,7 +70,26 @@ class LedgerSurfaceStyle {
   int get hashCode => Object.hash(decoration, foregroundColor, quiet, rule);
 }
 
-/// Animates a control from one [LedgerSurfaceStyle] to the next.
+/// Fades a control from one [LedgerSurfaceStyle] to the next, for a control of
+/// your own.
+///
+/// It draws nothing itself: [builder] gets the style of the moment, and uses
+/// its decoration and its colours.
+///
+/// ```dart
+/// LedgerSurface(
+///   style: LedgerSurfaceStyle(
+///     decoration: BoxDecoration(
+///       color: chosen ? theme.textPrimary : theme.surface,
+///     ),
+///     foregroundColor: chosen ? theme.surface : theme.textPrimary,
+///   ),
+///   builder: (context, style, _) => DecoratedBox(
+///     decoration: style.decoration,
+///     child: Text('Q3', style: TextStyle(color: style.foregroundColor)),
+///   ),
+/// )
+/// ```
 class LedgerSurface extends StatelessWidget {
   /// A control that [builder] draws in [style].
   const LedgerSurface({

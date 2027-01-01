@@ -1,6 +1,4 @@
 import 'package:flutter/scheduler.dart' show timeDilation;
-import 'package:retro_desktop_ui/retro_desktop_parts.dart'
-    show RawWidgetsLocalizations, RetroDesktopPressable;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'kit_gallery/demos/charts.dart';

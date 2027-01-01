@@ -186,7 +186,7 @@ class OneDonutChart extends StatelessWidget {
         // The others step back while one is picked.
         OneSprung(
           value: shown == null ? 0 : 1,
-          motion: OneMotion.colour,
+          motion: OneMotion.color,
           effects: true,
           builder: (context, away, _) => CustomPaint(
             size: d.size,

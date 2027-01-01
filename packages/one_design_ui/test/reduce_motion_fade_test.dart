@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:one_design_ui/one_design_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 const _panel = ValueKey<String>('in the panel');
 

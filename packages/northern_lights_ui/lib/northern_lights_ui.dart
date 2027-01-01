@@ -8,6 +8,7 @@ export 'package:ui_core/ui_core.dart'
     show
         DefaultRawWidgetsLocalizations,
         RawButton,
+        RawButtonRole,
         RawNamedDateRange,
         RawOtpController,
         RawOverlayAnchor,

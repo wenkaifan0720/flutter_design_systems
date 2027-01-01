@@ -285,7 +285,7 @@ class _PartsMeter extends StatelessWidget {
                   bottom: 0,
                   child: HyperSprung(
                     value: active == null || active == i ? 1 : 0.28,
-                    motion: HyperMotion.colour,
+                    motion: HyperMotion.color,
                     effects: true,
                     builder: (context, share, _) => ColoredBox(
                       color: _colour(

@@ -3,7 +3,6 @@
 import 'package:ant_design_ui/ant_design_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/small_parts.dart';
 
 import 'support.dart';

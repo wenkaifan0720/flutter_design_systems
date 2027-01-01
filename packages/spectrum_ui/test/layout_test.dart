@@ -1,7 +1,6 @@
 // Where things stand as the room, the text or the content changes.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectrum_ui/spectrum_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawButton;
 
 import 'support.dart';
 

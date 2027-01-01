@@ -545,7 +545,7 @@ class HyperHoldToConfirm extends StatelessWidget {
                 clipper: _HeldPart(details.progress, part.direction),
                 child: HyperSprung(
                   value: state == RawWorkState.waiting ? 1 : 0,
-                  motion: HyperMotion.colour,
+                  motion: HyperMotion.color,
                   effects: true,
                   builder: (context, held, child) =>
                       Opacity(opacity: held.clamp(0, 1), child: child),

@@ -14,6 +14,8 @@ export 'package:ui_core/ui_core.dart'
         RawForm,
         RawGlyph,
         RawGlyphs,
+        RawMotion,
+        RawMotionMode,
         RawMotionScope,
         RawNamedPalette,
         RawOtpController,
@@ -134,6 +136,7 @@ export 'ledger/fonts.dart' show ledgerLoadFonts;
 export 'ledger/format.dart';
 export 'ledger/localizations.dart';
 export 'ledger/page_motion.dart';
+export 'ledger/parts/face.dart' show LedgerSurface, LedgerSurfaceStyle;
 export 'ledger/style.dart';
 export 'ledger/theme.dart';
 

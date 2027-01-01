@@ -1365,8 +1365,23 @@ class _PipPainter extends CustomPainter {
       old.isError != isError;
 }
 
-/// A box with cut corners: what all components are drawn on. Its colours fade
-/// to new ones.
+/// A box with cut corners: what all components are drawn on, for one of your
+/// own. Its colours fade to new ones.
+///
+/// ```dart
+/// CyberdeckSurface(
+///   border: const CyberdeckCutBorder(
+///     borderRadius: BorderRadius.all(Radius.circular(10)),
+///   ),
+///   fill: colors.surface,
+///   edge: colors.edge,
+///   foreground: colors.text,
+///   builder: (context, color) => Padding(
+///     padding: const EdgeInsets.all(16),
+///     child: Text('Sector 7', style: TextStyle(color: color)),
+///   ),
+/// )
+/// ```
 ///
 /// From [style] it takes `shadows`, `depth`, `backgroundBuilder` and
 /// `foregroundBuilder`.

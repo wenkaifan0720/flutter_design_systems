@@ -7,6 +7,8 @@ export 'package:flutter/widgets.dart';
 export 'package:ui_core/ui_core.dart'
     show
         DefaultRawWidgetsLocalizations,
+        RawButton,
+        RawButtonRole,
         RawMenuEntry,
         RawNamedDateRange,
         RawOtpController,

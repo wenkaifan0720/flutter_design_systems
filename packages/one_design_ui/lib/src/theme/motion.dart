@@ -1,9 +1,21 @@
 import 'package:flutter/animation.dart';
 import 'package:ui_core/ui_core.dart';
 
-// How One UI's parts move. Not exported.
-
-/// The curves and durations of One UI.
+/// How the parts of One UI move: their springs, curves and durations, for a
+/// component of your own.
+///
+/// ```dart
+/// AnimatedSize(
+///   duration: RawMotion.durationOf(
+///     OneMotion.fold,
+///     mode: RawMotionScope.of(context),
+///   ),
+///   curve: RawMotion.curveOf(OneMotion.fold),
+///   child: details,
+/// )
+/// ```
+///
+/// {@category Theme}
 abstract final class OneMotion {
   /// The curve of everything that moves.
   static const Curve curve = Cubic(0.22, 0.25, 0, 1);
@@ -25,7 +37,7 @@ abstract final class OneMotion {
   static const grow = RawMotion.spring(dampingRatio: 1, stiffness: 900);
 
   /// A colour that changes with a state.
-  static const colour = RawMotion.spring(dampingRatio: 1, stiffness: 2200);
+  static const color = RawMotion.spring(dampingRatio: 1, stiffness: 2200);
 
   /// The start of a press.
   static const pressIn = RawMotion.spring(dampingRatio: 1, stiffness: 2600);

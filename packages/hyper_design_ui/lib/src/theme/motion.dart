@@ -3,9 +3,21 @@ import 'dart:math' as math;
 import 'package:flutter/animation.dart';
 import 'package:ui_core/ui_core.dart';
 
-// How Hyper's parts move. Not exported.
-
-/// The springs and durations of HyperOS.
+/// How the parts of HyperOS move: their springs and durations, for a component
+/// of your own.
+///
+/// ```dart
+/// AnimatedSize(
+///   duration: RawMotion.durationOf(
+///     HyperMotion.fold,
+///     mode: RawMotionScope.of(context),
+///   ),
+///   curve: RawMotion.curveOf(HyperMotion.fold),
+///   child: details,
+/// )
+/// ```
+///
+/// {@category Theme}
 abstract final class HyperMotion {
   /// The knob of a switch that moves.
   static const knob = RawMotion.spring(dampingRatio: 0.6, stiffness: 330);
@@ -14,7 +26,7 @@ abstract final class HyperMotion {
   static const grow = RawMotion.spring(dampingRatio: 0.6, stiffness: 987);
 
   /// A colour that changes with a state.
-  static const colour = RawMotion.spring(dampingRatio: 0.99, stiffness: 438.6);
+  static const color = RawMotion.spring(dampingRatio: 0.99, stiffness: 438.6);
 
   /// The start of a press.
   static const pressIn = RawMotion.spring(dampingRatio: 0.99, stiffness: 1755);
@@ -86,12 +98,6 @@ abstract final class HyperMotion {
     duration: Duration(milliseconds: 300),
     reverseDuration: Duration(milliseconds: 150),
     curve: Cubic(0.4, 0, 0.2, 1),
-  );
-
-  /// A page that is released during a swipe back.
-  static final SpringDescription back = rawSpring(
-    dampingRatio: 1,
-    stiffness: 146,
   );
 }
 

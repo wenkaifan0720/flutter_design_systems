@@ -652,7 +652,7 @@ class _OneFieldLineState extends State<OneFieldLine> {
     }
     final field = OneSprung(
       value: part.isError || part.isFocused ? 2 : 1,
-      motion: OneMotion.colour,
+      motion: OneMotion.color,
       effects: true,
       builder: (context, width, child) => DecoratedBox(
         decoration: BoxDecoration(

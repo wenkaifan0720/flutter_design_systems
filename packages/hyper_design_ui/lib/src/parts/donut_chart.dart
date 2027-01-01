@@ -193,7 +193,7 @@ class HyperDonutChart extends StatelessWidget {
           // The others step back while one is picked.
           HyperSprung(
             value: shown == null ? 0 : 1,
-            motion: HyperMotion.colour,
+            motion: HyperMotion.color,
             effects: true,
             builder: (context, away, _) => CustomPaint(
               size: d.size,

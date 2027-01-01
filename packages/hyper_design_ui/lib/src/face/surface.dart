@@ -331,7 +331,7 @@ class _HyperSurfaceState extends State<HyperSurface>
           ..from = _n.color
           ..fill = face.fill
           ..mix.land(0)
-          ..mix.aim(1, effect(HyperMotion.colour), _now);
+          ..mix.aim(1, effect(HyperMotion.color), _now);
       }
     }
     _ink = _inkNow;

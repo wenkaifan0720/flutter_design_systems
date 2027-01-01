@@ -281,7 +281,7 @@ class _Layout extends StatelessWidget {
         excluding: !details.showsControls,
         child: HyperSprung(
           value: details.showsControls ? 1 : 0,
-          motion: HyperMotion.colour,
+          motion: HyperMotion.color,
           effects: true,
           builder: (context, t, child) =>
               Opacity(opacity: t.clamp(0, 1), child: child),
@@ -518,7 +518,7 @@ class _BackdropState extends State<_Backdrop> {
     opacity: widget.details.presence,
     child: HyperSprung(
       value: _bare ? 1 : 0,
-      motion: HyperMotion.colour,
+      motion: HyperMotion.color,
       effects: true,
       builder: (context, t, _) => ColoredBox(
         color: Color.lerp(

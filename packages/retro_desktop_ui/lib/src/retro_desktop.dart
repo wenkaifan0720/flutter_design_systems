@@ -23,6 +23,7 @@ export 'retro_desktop/pixels.dart'
 export 'retro_desktop/merge.dart';
 export 'retro_desktop/parts/face.dart'
     show RetroDesktopInnerOutline, RetroDesktopRowPlace;
+export 'retro_desktop/press.dart' show RetroDesktopPressable;
 export 'retro_desktop/row_ground.dart';
 export 'retro_desktop/rows.dart';
 export 'retro_desktop/signatures/charts.dart';

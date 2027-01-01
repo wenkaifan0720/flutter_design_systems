@@ -1,5 +1,13 @@
 ## 1.4.0
 
+### Added
+
+- `RawButtonRole` comes with the package, so that a `RawButton` of your own can be a checkbox or a link for a screen
+  reader.
+- `HyperMotion` has the springs and durations of HyperOS's own parts, for a component of your own.
+- `RawMotion`, `RawMotionMode` and `RawMotionScope` come with the package, to move a component of your own by
+  `HyperMotion`.
+
 ## 1.3.0
 
 ### Fixed

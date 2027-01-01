@@ -1,5 +1,10 @@
 ## 1.4.0
 
+### Added
+
+- `RawButtonRole` comes with the package, so that a `RawButton` of your own can be a checkbox or a link for a screen
+  reader.
+
 ## 1.3.0
 
 ### Fixed
