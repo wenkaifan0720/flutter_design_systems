@@ -14,6 +14,7 @@
 - `testNavigationKeys` also tests a rail and a sidebar with nine destinations on a phone held sideways, in normal and
   in large text: nothing may run over or lie under the notch, and the last destination has to be reached with a
   finger, with the keyboard and with a screen reader.
+- `testSelectKeys` also checks that a finger takes an option of a select, and that the page under the open list hears nothing of it.
 
 ### Fixed
 

@@ -49,6 +49,8 @@
   `RawContextMenu` had such rows already.
 - `isRadio` of a `RawMenuEntry` and a `RawMenuRow` is for a choice of one in a menu, such as the way a list is sorted. A screen reader
   says so, and the design can draw a dot in place of the check mark.
+- `consumeOutsideTaps` of a `RawMenuBar`: the tap that closes its menu does nothing else, as on a Mac. Another menu of the bar still opens with
+  one tap. A `RawPopover`, a `RawContextMenu` and a `RawSelect` have it already.
 - `RawMenuBar.showsAccessKeysOf(context)` says when to show the letters that open the menus: while Alt is held, and as long
   as the keyboard is in the bar after it. Ask it in your `itemBuilder` and underline the letter.
 - `RawTooltipContent` keeps what a tooltip shows as it was while the tooltip goes away. Put it round what the
@@ -219,6 +221,9 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - Better words in some languages: the Spanish for picking up a card is no longer one that is vulgar in Latin America, a date out of range no longer
   says in Romanian and Turkish that the phone has no coverage, and the start of a range of dates no longer says "date of payment" in Hindi.
   In German a section opens and closes ("Aufklappen") where it was maximized, and "last quarter" is no longer the final one in Arabic and Hindi.
+- **A tap in a popover stays in it where its surface is see-through or drawn by yourself.** On something in a `MouseRegion` with `opaque: false`, as
+  some tooltips have one, it also reached the page under the popover and counted as a tap outside. So it did on the options of a `RawSelect` with
+  `RawSelectOpenPlace.chosen`, and with `consumeOutsideTaps` a finger could choose none of them.
 - The numbers of a `RawPicker` stay whole when you pull it past its end on the web. A fade round the wheel cut them off.
 - On a Mac whose screen has one pixel for each logical one, the caret of a `RawTextField` stands after the last letter.
   It covered half of it.
