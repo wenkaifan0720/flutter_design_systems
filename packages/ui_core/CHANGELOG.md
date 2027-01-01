@@ -55,6 +55,9 @@
   the cells on the screen, so 10,000 rows scroll as easily as 100. Columns can stay at either side
   (`RawDataGridColumn.pinned`), and people make them wider, move them and hide them as in `RawTableColumns`, with the
   same `RawTableLayout`. `RawDataGridColumn.number`, `.money` and `.date` write their values in the app's language.
+  The keyboard goes from cell to cell, and Shift, a mouse or a finger selects several (`RawDataGridController.range`),
+  which Ctrl+C copies for a spreadsheet. A screen reader hears where people go. A right click on a heading, or a finger
+  that holds it, asks for your menu of columns.
 - **`RawSchedule` shows an app's events by days and hours**, as in a calendar app: a day or several, a week, a month, a list, or people and rooms
   beside each other (`RawScheduleView`). The events are of any type and in any number; only those in sight are built. Those at the same time stand
   beside each other, each as wide as it can be, and what has no room is together as "12 more". Whole days and events of 24 hours or more stand above
@@ -73,8 +76,6 @@
 - **`RawDragPlaces` has many places in one widget, such as the times of a schedule.** A place is a value of your app: you say which one is at a point,
   which one comes next and where it is. The arrow keys and a screen reader go from one to the next and say each one, the schedule scrolls near its
   edges, and `onTurnPage` turns to the next week while something rests there. `onWillAccept` refuses what doesn't belong there.
-  The keyboard goes from cell to cell, and Shift, a mouse or a finger selects several (`RawDataGridController.range`),
-  which Ctrl+C copies for a spreadsheet. A screen reader hears where people go.
 - `submenuDelay` of a `RawMenuBar`, a `RawContextMenu` and a `RawSubmenuRow` is how long the pointer rests on an item before its submenu
   opens, and on another one before it closes, such as 400 milliseconds on Windows.
 - `listPadding` of a `RawCommandPalette` is the space around its results, which scrolls with them, and `onReset` of a `RawFormField` is

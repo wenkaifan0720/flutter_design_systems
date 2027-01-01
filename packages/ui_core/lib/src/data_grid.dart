@@ -569,9 +569,10 @@ class RawDataGridCell<R extends Object> {
 
   /// The states: [WidgetState.hovered] while a mouse is over the row,
   /// [WidgetState.focused] in the cell with the keyboard, [WidgetState.selected]
-  /// in a selected row and in each of several selected cells, and
+  /// in a selected row and in each of several selected cells,
   /// [WidgetState.dragged] while the column is moved, when the cell lies over
-  /// others.
+  /// others, and [WidgetState.scrolledUnder] in the pinned column that others
+  /// scroll away under, for a line between them.
   final Set<WidgetState> states;
 
   /// The value, for a cell that doesn't show its [text].
@@ -597,7 +598,8 @@ class RawDataGridHeading<R extends Object> {
   final RawSortDirection? sort;
 
   /// The states; [WidgetState.dragged] while the column is moved, when the
-  /// heading lies over others.
+  /// heading lies over others, and [WidgetState.scrolledUnder] as in its cells
+  /// ([RawDataGridCell.states]).
   final Set<WidgetState> states;
 }
 
@@ -668,8 +670,9 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
 
   /// Opens your menu that hides and shows columns, at the heading of a column,
   /// with what [RawTableColumns.choicesOf] gives for the heading's context.
-  /// Shift+F10 and the menu key ask for it on a heading that has the keyboard,
-  /// and a screen reader has it as an action. Null: there is none.
+  /// A right click on a heading asks for it, as does a finger that holds one
+  /// without moving it, Shift+F10 or the menu key on the heading with the
+  /// keyboard, and a screen reader. Null: there is none.
   final void Function(BuildContext heading, String id)? onChooseColumns;
 
   /// Whether a mouse has to hold a heading too before it moves, as a finger
@@ -841,6 +844,9 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   bool get moveAfterHold => widget.moveAfterHold;
 
   @override
+  bool get pointersAsk => true;
+
+  @override
   RawMotion get motion => widget.motion;
 
   @override
@@ -851,6 +857,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     super.initState();
     _listen(widget.controller);
     _down.addListener(_hover);
+    _along.addListener(_slid);
     model.orders.addListener(_ordered);
   }
 
@@ -881,6 +888,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     super.dispose();
     _delegate.dispose();
     _hovered.dispose();
+    _under.dispose();
     _chosen.dispose();
     _keyboard.dispose();
     _byFinger.dispose();
@@ -889,6 +897,30 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   }
 
   void _changed() => setState(() {});
+
+  // Whether columns have scrolled away under the pinned ones at either side.
+  final _under = ValueNotifier((start: false, end: false));
+
+  void _slid() {
+    if (!_along.hasClients) return;
+    final ScrollPosition(:pixels, :maxScrollExtent) = _along.position;
+    final pins = _grid?.pins ?? false;
+    _under.value = (
+      start: pins && pixels > .5,
+      end: pins && pixels < maxScrollExtent - .5,
+    );
+  }
+
+  // Whether the column [i] is the one that others scroll away under.
+  bool _isOver(int i) => switch (model.zoneOf(i)) {
+    < 0 =>
+      _under.value.start &&
+          i == model.order.lastWhere((i) => model.zoneOf(i) < 0),
+    > 0 =>
+      _under.value.end &&
+          i == model.order.firstWhere((i) => model.zoneOf(i) > 0),
+    _ => false,
+  };
 
   // The selected cells, with the places of their columns.
   final _chosen = ValueNotifier<GridRange?>(null);
@@ -1373,23 +1405,29 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
                 _mouse = null;
                 _hover();
               },
-              child: _gestures(
-                GridScrollView(
-                  viewportKey: _view,
-                  verticalDetails: ScrollableDetails.vertical(
-                    controller: _down,
+              child: NotificationListener<ScrollMetricsNotification>(
+                onNotification: (_) {
+                  _slid();
+                  return false;
+                },
+                child: _gestures(
+                  GridScrollView(
+                    viewportKey: _view,
+                    verticalDetails: ScrollableDetails.vertical(
+                      controller: _down,
+                    ),
+                    horizontalDetails: ScrollableDetails.horizontal(
+                      controller: _along,
+                      reverse: rtl,
+                    ),
+                    columns: model,
+                    rowCount: controller.rowCount,
+                    rowExtent: widget.rowExtent,
+                    headingExtent: widget.headingExtent,
+                    semanticLabel: widget.semanticLabel,
+                    range: _chosen,
+                    delegate: _delegate..refresh(),
                   ),
-                  horizontalDetails: ScrollableDetails.horizontal(
-                    controller: _along,
-                    reverse: rtl,
-                  ),
-                  columns: model,
-                  rowCount: controller.rowCount,
-                  rowExtent: widget.rowExtent,
-                  headingExtent: widget.headingExtent,
-                  semanticLabel: widget.semanticLabel,
-                  range: _chosen,
-                  delegate: _delegate..refresh(),
                 ),
               ),
             ),
@@ -1464,14 +1502,18 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     final node = _headingOf(column.id)
       ..skipTraversal = controller.rowCount > 0 || i != model.order.first;
     Widget heading(BuildContext context, Set<WidgetState> states) =>
-        ValueListenableBuilder(
-          valueListenable: movingId,
-          builder: (context, moving, _) => widget.headingBuilder(
+        ListenableBuilder(
+          listenable: Listenable.merge([movingId, _under, model.orders]),
+          builder: (context, _) => widget.headingBuilder(
             context,
             RawDataGridHeading(
               column: column,
               sort: sort,
-              states: {...states, if (moving == column.id) WidgetState.dragged},
+              states: {
+                ...states,
+                if (movingId.value == column.id) WidgetState.dragged,
+                if (_isOver(i)) WidgetState.scrolledUnder,
+              },
             ),
           ),
         );
@@ -1567,6 +1609,7 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
     return {
       if (grid._hovered.value == widget.index) WidgetState.hovered,
       if (grid.movingId.value == _column.id) WidgetState.dragged,
+      if (grid._isOver(widget.column)) WidgetState.scrolledUnder,
       if (grid._keyboard.value && _isCurrent) WidgetState.focused,
       if (grid.widget.controller.isSelected(widget.row) ||
           range != null &&
@@ -1586,6 +1629,8 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
   late final _watched = Listenable.merge([
     widget.grid._hovered,
     widget.grid.movingId,
+    widget.grid._under,
+    widget.grid.model.orders,
     widget.grid._keyboard,
     widget.grid._chosen,
   ]);
