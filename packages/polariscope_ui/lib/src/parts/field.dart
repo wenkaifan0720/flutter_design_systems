@@ -17,6 +17,7 @@ import '../theme/style.dart';
 import 'common.dart';
 import 'editing.dart';
 import 'field_rows.dart';
+import 'turned_light.dart';
 
 /// The space before the text of a field, with and without an error.
 const double kFieldNotchRoom = 14;
@@ -886,10 +887,9 @@ class PolariscopeMenuSurface extends StatelessWidget {
     if (a != null) {
       // It drops from its anchor rather than growing: text under a changing
       // scale is drawn at a new size every frame.
-      plate = SlideTransition(
-        position: a.drive(
-          Tween(begin: const Offset(0, -0.03), end: Offset.zero),
-        ),
+      plate = OpeningPane(
+        animation: a,
+        from: const Offset(0, -0.03),
         child: plate,
       );
     }

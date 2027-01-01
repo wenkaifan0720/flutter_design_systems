@@ -17,6 +17,7 @@ import 'button.dart';
 import 'common.dart';
 import 'field_room.dart';
 import 'route_theme.dart';
+import 'turned_light.dart';
 
 export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
 
@@ -66,10 +67,9 @@ class _Plate extends StatelessWidget {
     );
     final a = animation;
     if (a != null) {
-      plate = SlideTransition(
-        position: a.drive(
-          Tween(begin: Offset(0, above ? 0.03 : -0.03), end: Offset.zero),
-        ),
+      plate = OpeningPane(
+        animation: a,
+        from: Offset(0, above ? 0.03 : -0.03),
         child: plate,
       );
     }

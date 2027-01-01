@@ -1,5 +1,10 @@
 ## 5.13.0
 
+### Changed
+
+- Menus, lists, popovers, tooltips, dialogs, the command palette and toasts come on and go out like the light between
+  two filters that turn. They were there and gone at once.
+
 ### Fixed
 
 - In a `PolariscopeNavigationBar`, a `PolariscopeNavigationRail` and a `PolariscopeSegmentedButton` a name becomes light
