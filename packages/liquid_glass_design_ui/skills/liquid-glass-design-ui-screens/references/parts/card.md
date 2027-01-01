@@ -148,19 +148,25 @@ class _ChoosePlacesState extends State<ChoosePlaces> {
               for (final place in places)
                 RawListSelectionItem<String>(
                   value: place,
-                  builder: (context, card) => GlassCard(
-                    focusNode: card.focusNode,
-                    onPressed: card.press,
-                    child: Row(
-                      children: [
-                        Expanded(child: Text(place)),
-                        if (card.selected)
-                          Icon(
-                            CupertinoIcons.check_mark_circled_solid,
-                            size: 20,
-                            color: GlassScope.accentOf(context),
-                          ),
-                      ],
+                  // A screen reader hears which are chosen.
+                  builder: (context, card) => MergeSemantics(
+                    child: Semantics(
+                      selected: card.selected,
+                      child: GlassCard(
+                        focusNode: card.focusNode,
+                        onPressed: card.press,
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(place)),
+                            if (card.selected)
+                              Icon(
+                                CupertinoIcons.check_mark_circled_solid,
+                                size: 20,
+                                color: GlassScope.accentOf(context),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
