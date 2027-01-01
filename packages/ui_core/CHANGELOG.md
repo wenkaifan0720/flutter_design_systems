@@ -45,20 +45,9 @@
   the hours. A swipe turns to the next days, two fingers or Control and the wheel change the height of the hours, and a line goes with the time. The
   arrow keys go from event to event and through the free time between them, which a screen reader reads too. It knows days of 23 and 25 hours, and
   shows the hours of other time zones beside (`RawScheduleZone`).
-- Seven texts in all languages: `allDayLabel`, `freeTimeLabel`, `weekLabel`, `agendaLabel`, `eventCountLabel`, `moreCountLabel` and
-  `dayCountLabel`.
-- **Things are dragged from any place of a page to another**, such as a card from a list into a folder of a tree. Put a `RawDragArea` round both, a
-  `RawDraggable` round each card and a `RawDragTarget` round each folder. A mouse takes a card as it moves, a finger after it has held it, and with the
-  keyboard Space takes it, the arrow keys go to the targets, Enter puts it there and Escape puts it back. A screen reader has "Pick up" as an
-  action and says each place. What is `selected` goes along, a closed folder opens as a card rests on it, and the page scrolls near its edges.
-  `RawDragArea.of(context).startDrag` begins a drag of your own, such as of files from another app.
-- In a `RawDragArea` the cards of a `RawBoard` go into the other targets of the page too, such as a bin or a folder, and the `selected` cards go
-  together. `onMove` is called once for each. A board alone works as before.
 - **`RawTree.onMove`: people put the nodes of a tree in another order and into one another**, by mouse, by a finger that holds a row, and with
   Alt+Enter (Option+Return on a Mac) and the arrow keys. `canMove` refuses a place, `lineBuilder` draws the line between two rows,
   `RawTreeItem.isTarget` marks the folder that a node goes into, and `feedbackBuilder` draws what goes along under the pointer.
-- The items of a `RawReorderableList` go to the other targets of a `RawDragArea` too, and the `selected` ones together. With the keyboard Alt+Enter
-  takes an item, or Space on its handle, and a screen reader has "Pick up". A list alone is used as before.
 - **`RawDragPlaces` has many places in one widget, such as the times of a schedule.** A place is a value of your app: you say which one is at a point,
   which one comes next and where it is. The arrow keys and a screen reader go from one to the next and say each one, the schedule scrolls near its
   edges, and `onTurnPage` turns to the next week while something rests there. `onWillAccept` refuses what doesn't belong there.
@@ -66,20 +55,6 @@
   its end. With the keyboard Shift with an arrow key does that, and a screen reader has "Move the start" and "Move the end" (`RawDraggable.edges`).
   `startDrag` with an `edge` draws a new event.
 - `boardPickUpLabel`, `dragStartLabel` and `dragEndLabel` of `RawWidgetsLocalizations` are the words for it, in all languages.
-- **A calendar selects whole weeks, months, quarters or years too**: `RawCalendarController(unit: RawCalendarUnit.month)`, one, several or a range of
-  them. A month is the `DateTime` of its first day, and a range runs to the last day of its last month. A year stands on one page, as many months
-  in a row as their names have room for, and the keyboard, a screen reader and `selectable` work as they do for days.
-- **The name of the month leads to the other months and years**, so that a date of birth is a few presses away. `RawCalendarHeaderDetails.zoomOut`
-  is the press for it, and `previousLabel` and `nextLabel` name the two arrows there. A `headerBuilder` of your own works as before without them.
-- A header of several months can have both arrows (`turnBack` and `turnForward` of `RawCalendarHeaderDetails`), and knows its place (`index`). It and each day say
-  what they stand for (`unit`): a day, a month or a year.
-- `showWeekNumbers` of a `RawCalendarDatePicker` puts the number of each week beside it. `rawWeekOf` counts them, as in ISO 8601 where weeks begin
-  on Monday. `weekBuilder` draws round a week that is selected as a whole.
-- **`RawTimeRange` is a range of times, such as 9:00 to 17:30**, and `RawTimeRangeField` a field in which people type or paste one. An end before the
-  start is on the next day, as for a night shift, and a start that passes the end takes it along.
-- `showDay: false` makes a `RawDateField` a field for a month, such as the 11/2029 of a bank card.
-- `RawPeriodWords` names a quarter, a week and a length of time in 30 languages, such as "Q4 2026", "Week 53 of 2026" and "8 hr 30 min".
-- `RawNamedDateRange.lastMonth()` and the others have their name in the app's language when you give none. It is the one that `RawFilterWords` has.
 - `submenuDelay` of a `RawMenuBar`, a `RawContextMenu` and a `RawSubmenuRow` is how long the pointer rests on an item before its submenu
   opens, and on another one before it closes, such as 400 milliseconds on Windows.
 - `RawSubmenuRow` is a row that opens a menu beside it, for a menu of your own with `RawMenuRow`s. A `RawMenuBar` and a
@@ -94,11 +69,43 @@
   stands in the middle of a wide window (`dialogFrom`), in place of the fade from a little below.
 - `listPadding` of a `RawCommandPalette` is the space around its results, which scrolls with them, and `onReset` of a `RawFormField` is
   that of Flutter's `FormField`.
+- **`RawSystemSettings` tells what the user has set on the device and Flutter doesn't pass on.** `reduceTransparency` is the wish for solid
+  surfaces, on iOS, macOS, Windows and in a browser, and `highContrast` the one for stronger contrast on a Mac and in a browser. `of` rebuilds
+  a widget when one changes.
+- **A calendar selects whole weeks, months, quarters or years too**: `RawCalendarController(unit: RawCalendarUnit.month)`, one, several or a range of
+  them. A month is the `DateTime` of its first day, and a range runs to the last day of its last month. A year stands on one page, as many months
+  in a row as their names have room for, and the keyboard, a screen reader and `selectable` work as they do for days.
+- **The name of the month leads to the other months and years**, so that a date of birth is a few presses away. `RawCalendarHeaderDetails.zoomOut`
+  is the press for it, and `previousLabel` and `nextLabel` name the two arrows there. A `headerBuilder` of your own works as before without them.
+- A header of several months can have both arrows (`turnBack` and `turnForward` of `RawCalendarHeaderDetails`), and knows its place (`index`). It and each day say
+  what they stand for (`unit`): a day, a month or a year.
+- `showWeekNumbers` of a `RawCalendarDatePicker` puts the number of each week beside it. `rawWeekOf` counts them, as in ISO 8601 where weeks begin
+  on Monday. `weekBuilder` draws round a week that is selected as a whole.
+- **`RawTimeRange` is a range of times, such as 9:00 to 17:30**, and `RawTimeRangeField` a field in which people type or paste one. An end before the
+  start is on the next day, as for a night shift, and a start that passes the end takes it along.
+- `showDay: false` makes a `RawDateField` a field for a month, such as the 11/2029 of a bank card.
+- `RawPeriodWords` names a quarter, a week and a length of time in 30 languages, such as "Q4 2026", "Week 53 of 2026" and "8 hr 30 min".
+- `RawNamedDateRange.lastMonth()` and the others have their name in the app's language when you give none. It is the one that `RawFilterWords` has.
+- **Things are dragged from any place of a page to another**, such as a card from a list into a folder of a tree. Put a `RawDragArea` round both, a
+  `RawDraggable` round each card and a `RawDragTarget` round each folder. A mouse takes a card as it moves, a finger after it has held it, and with the
+  keyboard Space takes it, the arrow keys go to the targets, Enter puts it there and Escape puts it back. A screen reader has "Pick up" as an
+  action and says each place. What is `selected` goes along, a closed folder opens as a card rests on it, and the page scrolls near its edges.
+  What goes along stands beside a mouse and above a finger, so that the name of the folder there can be read. `RawDragArea.of(context).startDrag`
+  begins a drag of your own, such as of files from another app.
+- In a `RawDragArea` the cards of a `RawBoard` go into the other targets of the page too, such as a bin or a folder, and the `selected` cards go
+  together. `onMove` is called once for each. A board alone works as before, and `feedbackBuilder` draws what goes along under the pointer.
+- The items of a `RawReorderableList` go to the other targets of a `RawDragArea` too, and the `selected` ones together. With the keyboard Alt+Enter
+  takes an item, or Space on its handle, and a screen reader has "Pick up". A list alone is used as before. What drags an item is `reorder.handle`:
+  Flutter's own `ReorderableDragStartListener` in an item does nothing any more. `feedbackBuilder` draws what goes along under the pointer.
+- Eight texts in all languages: `allDayLabel`, `freeTimeLabel`, `weekLabel`, `agendaLabel`, `scheduleViewLabel`, `eventCountLabel`,
+  `moreCountLabel` and `dayCountLabel`; and `formatMonthRange`, which writes the months of a week ("Dec 2026 – Jan 2027").
 
 ### Changed
 
 - What drags an item of a `RawReorderableList` is `reorder.handle`. If your app put Flutter's own `ReorderableDragStartListener` into an item, put
   `reorder.handle` there: Flutter's does nothing in this list any more.
+- `rawShortcutLabel` and `rawShortcutKeys` write a shortcut in the order of the system: "Ctrl+Alt+N" and "Ctrl+Shift+N" on Windows,
+  "Shift+Ctrl+Alt+N" on Linux, as GNOME does. It was "Alt+Ctrl+N" on both. macOS and iOS stay as they were.
 
 ### Fixed
 
@@ -109,12 +116,17 @@
   type. It lost it at the first letter that changed the list.
 - **An open submenu closes when the pointer goes on to another command of its menu.** It stayed open beside that command until the whole menu
   closed. The pointer has a moment to go across other commands into the submenu.
-- A `RawDateTimeField` shows a value that your app sets before anybody typed in it. It kept the one it began with.
 - The row of a submenu has the `mouseCursor` of its menu. It had the hand in every design.
 - A card of a `RawBoard` that the mouse flicks into another column goes there, also if the button is up before the next frame. It went back.
 - Escape that puts back a held card of a `RawBoard` goes no further: a dialog round the board stays open.
 - The items of a `RawReorderableList` keep their state as they go to another place, and they take it at once where the app moves them. The item you
   let go of is where you held it, also after the list has scrolled far. Under Reduce Motion the others make room at once.
+- **With "Animation effects" off in Windows, motion is reduced**, as with an iPhone's Reduce Motion. Flutter doesn't tell an app of that
+  switch, so everything moved. `rawReduceMotionOf`, `RawMotionScope.of` and `RawMotionPolicy.of` know it now. Flutter's own widgets don't.
+- Ctrl+Y in a `RawTextField` does again what was undone, in apps on Windows and Linux. Only Ctrl+Shift+Z did.
+- **On a folding phone a popover stands in the half that its button is in**, held like a book and half open on a table, and so do menus, context
+  menus, hover cards, tooltips, the list of a `RawSelect` and the card of a `RawTour`. They lay across the fold.
+- A `RawDateTimeField` shows a value that your app sets before anybody typed in it. It kept the one it began with.
 
 ## 3.27.0
 

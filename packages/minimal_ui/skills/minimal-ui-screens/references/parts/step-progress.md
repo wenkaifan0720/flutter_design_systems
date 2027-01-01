@@ -7,7 +7,7 @@ Step progress shows the steps of a task and which one people are at.
 **Use instead:**
 
 - [`MinimalLinearProgressIndicator`](linear-progress.md) for work the app does by itself.
-- [`MinimalPageDots`](page-dots.md) for pages without names.
+- [`MinimalWizard`](wizard.md) for a form in steps.
 - [`MinimalTimeline`](timeline.md) for what has already happened.
 
 ## How it is made

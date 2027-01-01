@@ -52,6 +52,7 @@ const _others = {
 const _notes = {
   'arriving text': 'text that streams in',
   'followed list': 'stays at its end',
+  'schedule': 'events by days and hours',
   'swap': 'one thing changes into another',
   'wizard': 'a form in steps',
   'work mark': 'the state of a task',

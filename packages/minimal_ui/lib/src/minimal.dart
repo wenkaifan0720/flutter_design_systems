@@ -82,6 +82,7 @@ export 'minimal/components/rating.dart';
 export 'minimal/components/reveal.dart';
 export 'minimal/components/route_chrome.dart';
 export 'minimal/components/routes.dart';
+export 'minimal/components/schedule.dart';
 export 'minimal/components/screen.dart';
 export 'minimal/components/search.dart';
 export 'minimal/components/section.dart';

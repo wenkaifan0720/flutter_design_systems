@@ -12,7 +12,7 @@ class PeriodColumns {
   int count = 1;
 }
 
-/// Cells of one width in rows: as many in a row as their words have room for.
+/// Cells of one width in rows: as many in a row as their labels have room for.
 class PeriodCells extends MultiChildRenderObjectWidget {
   /// Rows with one of [counts] cells each, the first that fits.
   const PeriodCells({

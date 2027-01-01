@@ -1010,20 +1010,12 @@ class _Dates extends StatelessWidget {
         null => null,
       },
     );
-    // Single days first, then the longer ones.
     bool isDay(RawFilterDate date) {
       final days = date.rangeOn(today);
       return days.start == days.end;
     }
 
-    final single = [
-      for (final date in details.dates)
-        if (isDay(date)) date,
-    ];
-    final longer = [
-      for (final date in details.dates)
-        if (!isDay(date)) date,
-    ];
+    final dates = details.dates;
     VoidCallback? choose(RawFilterDate date) => switch (details.onChanged) {
       final onChanged? => () => onChanged(date),
       null => null,
@@ -1034,7 +1026,8 @@ class _Dates extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: MinimalSpacing.s8,
         children: [
-          for (final dates in [single, longer])
+          // The single days, and below them the longer times.
+          for (final single in [true, false])
             MinimalEdgeFade(
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -1042,14 +1035,15 @@ class _Dates extends StatelessWidget {
                   spacing: MinimalSpacing.s8,
                   children: [
                     for (final date in dates)
-                      _ShownWhenChosen(
-                        isChosen: date == chosen,
-                        child: MinimalChip(
-                          Text(details.words.dateTitle(date)),
-                          selected: date == chosen,
-                          onPressed: choose(date),
+                      if (isDay(date) == single)
+                        _ShownWhenChosen(
+                          isChosen: date == chosen,
+                          child: MinimalChip(
+                            Text(details.words.dateTitle(date)),
+                            selected: date == chosen,
+                            onPressed: choose(date),
+                          ),
                         ),
-                      ),
                   ],
                 ),
               ),
@@ -1088,11 +1082,13 @@ class _Dates extends StatelessWidget {
                 child: _Rows(
                   semanticLabel: details.field.label,
                   rows: [
-                    for (final date in [...single, ...longer])
+                    for (final (i, date) in dates.indexed)
                       _Row(
                         label: details.words.dateTitle(date),
                         isChosen: date == chosen,
-                        startsGroup: longer.isNotEmpty && date == longer.first,
+                        // A line between single days and longer times.
+                        startsGroup:
+                            i > 0 && isDay(date) != isDay(dates[i - 1]),
                         onPressed: choose(date),
                       ),
                   ],

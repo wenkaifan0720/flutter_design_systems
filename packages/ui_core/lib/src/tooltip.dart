@@ -18,6 +18,7 @@ import 'internal/flutter_portal.dart';
 import 'internal/focus_visible.dart';
 import 'internal/page_in_use.dart';
 import 'internal/placement.dart';
+import 'internal/screen_part.dart';
 
 /// Makes a [RawTooltip] also show while the control has the keyboard focus,
 /// which Flutter's doesn't do (flutter/flutter#196554).
@@ -569,6 +570,12 @@ class _RawTooltipPlacementState extends State<RawTooltipPlacement> {
       view: _view?.removeViewInsets(removeBottom: true),
       padding: _padding,
       margin: placement.margin,
+      half: screenHalfOf(
+        anchor,
+        overlay: Overlay.maybeOf(context)?.context.findRenderObject(),
+        view: _view,
+        textDirection: _direction,
+      ),
     );
     final side = rawResolveSide(anchor, bounds, placement, _direction);
     final layout = RawOverlayLayout(

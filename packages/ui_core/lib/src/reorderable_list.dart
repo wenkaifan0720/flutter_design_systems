@@ -117,6 +117,7 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
     required this.labelOf,
     this.keyOf,
     this.proxyDecorator,
+    this.feedbackBuilder,
     this.longPressToDrag = true,
     this.dragWithMouse = false,
     this.shrinkWrap = false,
@@ -155,6 +156,15 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
   /// as it is.
   final Widget Function(Widget child, int index, Animation<double> animation)?
   proxyDecorator;
+
+  /// Builds what goes along as an item is moved, at most as large as the item, such
+  /// as a small card with its name. Null shows the item itself in its
+  /// [proxyDecorator].
+  ///
+  /// Outside the list, in a [RawDragArea], it stands beside a mouse and above a
+  /// finger, so that a folder there can be read. The item itself is no wider than
+  /// 240 then.
+  final Widget Function(BuildContext context, RawDrag<T> drag)? feedbackBuilder;
 
   /// Whether a long press anywhere on an item drags it. When false, only its
   /// handle does.
@@ -216,6 +226,7 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
           Widget Function(Widget child, int index, Animation<double> animation)
         >.has('proxyDecorator', proxyDecorator),
       )
+      ..add(ObjectFlagProperty.has('feedbackBuilder', feedbackBuilder))
       ..add(
         FlagProperty(
           'longPressToDrag',
@@ -519,28 +530,39 @@ class _HeldItem<T extends Object> extends DraggedThing implements NearSpot {
   double? _left;
 
   @override
+  bool get isInside => list._isOver;
+
+  @override
+  HeldFit get fit =>
+      list.widget.feedbackBuilder == null ? HeldFit.narrows : HeldFit.small;
+
+  @override
+  BoxConstraints get heights => constraints;
+
+  @override
   RenderBox? get home => list._rows[key]?.box;
 
   @override
   Widget build(BuildContext context, Animation<double> lift) {
-    final item = MediaQuery.removePadding(
-      context: context,
-      removeTop: true,
-      child: _HeldByHandle(
-        isHovered: isHovered,
-        child: OverflowBox(
-          minWidth: constraints.minWidth,
-          maxWidth: constraints.maxWidth,
-          minHeight: constraints.minHeight,
-          maxHeight: constraints.maxHeight,
-          alignment: Alignment.topCenter,
-          child: Builder(
-            builder: (context) => list._lifted(context, this, lift),
-          ),
-        ),
-      ),
-    );
-    return themes?.wrap(item) ?? item;
+    final feedback = list.widget.feedbackBuilder;
+    final shown = feedback == null
+        ? MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: _HeldByHandle(
+              isHovered: isHovered,
+              child: Builder(
+                builder: (context) => list._lifted(context, this, lift),
+              ),
+            ),
+          )
+        : Builder(
+            builder: (context) => feedback(
+              context,
+              RawDrag(taken: item, items: [...items.whereType<T>()]),
+            ),
+          );
+    return themes?.wrap(shown) ?? shown;
   }
 
   @override
@@ -975,16 +997,12 @@ class _RawReorderableListState<T extends Object>
       setState(() => held.to = held.index);
       return;
     }
-    // A place in the list itself would move away from under the pointer.
-    final isWithin = switch (_page?.spot?.context) {
-      final there? when there.mounted => identical(
-        there.findAncestorStateOfType<_RawReorderableListState<T>>(),
-        this,
-      ),
-      _ => false,
-    };
-    if (!isWithin) _goTo(held, null);
+    if (!_isOver) _goTo(held, null);
   }
+
+  // Whether the held item is over the list, or a place in the list itself: that
+  // would move away from under the pointer if the items closed up.
+  bool get _isOver => _page?.isOver(this) ?? true;
 
   int? _stepFrom(_HeldItem<T> held, DragStep step) {
     final to = switch (step) {

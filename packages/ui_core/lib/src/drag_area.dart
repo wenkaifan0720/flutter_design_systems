@@ -260,6 +260,7 @@ class _Taken extends _Edged {
     required this.label,
     required this.edges,
     required this.feedback,
+    required this.fit,
     required super.byKeys,
     this.edgeCursor,
   });
@@ -292,6 +293,16 @@ class _Taken extends _Edged {
   RawMotion get motion => switch (page.state) {
     RawDragAreaState(:final widget) => widget.motion,
     _ => RawMotion.none,
+  };
+
+  @override
+  final HeldFit fit;
+
+  // From places it is over its widget while it is in them, else over the thing.
+  @override
+  bool get isInside => switch (places) {
+    final places? => page.isOver(places),
+    null => rectInView(home)?.contains(pointer) ?? false,
   };
 
   @override
@@ -398,9 +409,12 @@ class RawDraggable<T extends Object> extends StatefulWidget {
   /// is dragged, and not only an edge of it, and those of a [RawButton].
   final Widget Function(BuildContext context, Set<WidgetState> states) builder;
 
-  /// Builds what goes along under the pointer, at most as large as the thing, such
-  /// as a smaller card with the number of [RawDrag.items]. Null shows the thing
-  /// itself.
+  /// Builds what goes along, at most as large as the thing, such as a smaller card
+  /// with the number of [RawDrag.items]. Null shows the thing itself.
+  ///
+  /// Away from its place it stands beside a mouse and above a finger, so that a
+  /// folder there can be read. The thing itself is no wider than 240 then. Over the
+  /// [RawDragPlaces] it comes from it stays in the hand.
   final Widget Function(BuildContext context, RawDrag<T> drag)? feedbackBuilder;
 
   /// The edges that can be moved by themselves in a [RawDragPlaces]. A pointer
@@ -575,18 +589,16 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
       edge,
       label: widget.label,
       edges: widget.edges,
+      fit: build == null ? HeldFit.narrows : HeldFit.small,
       byKeys: byKeys,
       edgeCursor: cursor,
       feedback: (context) => themes.wrap(
         build == null
             ? Builder(builder: (context) => face(context, const {}))
-            : HeldWhere(
-                page: page,
-                child: Builder(
-                  builder: (context) => build(
-                    context,
-                    RawDrag(taken: widget.data, items: _typed(items)),
-                  ),
+            : Builder(
+                builder: (context) => build(
+                  context,
+                  RawDrag(taken: widget.data, items: _typed(items)),
                 ),
               ),
       ),

@@ -14,6 +14,13 @@
 - A `PolariscopeTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin",
   it showed the new ones.
 
+## 5.12.1
+
+### Fixed
+
+- On Windows an app stood still for up to 25 seconds before the plastic came, while Direct3D, through which Flutter draws
+  there, compiled its shader. The shader is written anew for it. The plastic looks the same as before, pixel for pixel.
+
 ## 5.12.0
 
 ### Added

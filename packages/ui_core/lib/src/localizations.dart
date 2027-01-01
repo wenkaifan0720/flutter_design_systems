@@ -589,6 +589,14 @@ abstract class RawWidgetsLocalizations {
   /// Writes the month and the day of a date ("Nov 16").
   String formatShortMonthDay(DateTime date);
 
+  /// Writes the months from [start] to [end], such as those of a week
+  /// ("Jan – Feb 2027" or "Dec 2026 – Jan 2027"). Of two dates in one month it
+  /// is [formatMonthYear].
+  String formatMonthRange(DateTime start, DateTime end) =>
+      _isOneMonth(start, end)
+      ? formatMonthYear(start)
+      : '${formatMonthYear(start)} – ${formatMonthYear(end)}';
+
   /// Writes a time: "3:05 PM", or "15:05" in languages with a 24-hour clock.
   String formatTimeOfDay(
     RawTimeOfDay time, {
@@ -927,6 +935,9 @@ abstract class RawWidgetsLocalizations {
 
   /// The view of a schedule that lists its events by days ("Agenda").
   String get agendaLabel => 'Agenda';
+
+  /// What a schedule calls the choice between a day, a week and a month ("View").
+  String get scheduleViewLabel => 'View';
 
   /// The view of a schedule with a week ("Week").
   String get weekLabel => 'Week';
@@ -1717,6 +1728,9 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   String get agendaLabel => _translated?.agendaLabel ?? 'Agenda';
 
   @override
+  String get scheduleViewLabel => _translated?.scheduleViewLabel ?? 'View';
+
+  @override
   String get weekLabel => _translated?.weekLabel ?? 'Week';
 
   @override
@@ -2299,6 +2313,11 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   @override
   String formatShortMonthDay(DateTime date) =>
       _pattern(_valueData.monthDay, date);
+
+  @override
+  String formatMonthRange(DateTime start, DateTime end) =>
+      _translated?.formatMonthRange(start, end) ??
+      _monthRange(start, end, _valueData.monthYear, _pattern);
 
   @override
   String formatTimeOfDay(
@@ -2991,6 +3010,10 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String formatMonthYear(DateTime date) => _formatDate(_data.monthYear, date);
+
+  @override
+  String formatMonthRange(DateTime start, DateTime end) =>
+      _monthRange(start, end, _data.monthYear, _formatDate);
 
   @override
   String formatMediumDate(DateTime date) => _formatDate(_data.mediumDate, date);
@@ -3742,6 +3765,10 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   String get agendaLabel => _word('agendaLabel', super.agendaLabel);
 
   @override
+  String get scheduleViewLabel =>
+      _word('scheduleViewLabel', super.scheduleViewLabel);
+
+  @override
   String get weekLabel => _word('weekLabel', super.weekLabel);
 
   @override
@@ -3980,4 +4007,33 @@ class _DefaultDesignLocalizationsDelegate
 
   @override
   String toString() => 'DefaultRawWidgetsLocalizations.delegate(en)';
+}
+
+bool _isOneMonth(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month;
+
+// Two months in the order of [pattern], the one of a month and its year, with
+// short names. Two months of one year have the year once: after the second, or
+// before the first where the year comes first.
+String _monthRange(
+  DateTime start,
+  DateTime end,
+  String pattern,
+  String Function(String pattern, DateTime date) write,
+) {
+  if (_isOneMonth(start, end)) return write(pattern, start);
+  final short = pattern.replaceAllMapped(
+    RegExp('M{4}|L{4}'),
+    (name) => name[0]!.substring(1),
+  );
+  var first = short, last = short;
+  if (start.year == end.year) {
+    final month = RegExp('[ML]+').firstMatch(short)!;
+    if (short.indexOf('y') > month.start) {
+      first = short.substring(0, month.end);
+    } else {
+      last = short.substring(month.start);
+    }
+  }
+  return '${write(first, start)} – ${write(last, end)}';
 }

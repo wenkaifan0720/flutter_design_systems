@@ -24,6 +24,10 @@
 - A `RawNamedDateRange` needs no label any more: `RawNamedDateRange.lastDays(7)` reads "Last 7 days" in the app's language.
 - `search` of a `MinimalMultiSelect` finds its options as people type, and can take time and fail. `semanticLabel` names one without a label.
 - `axis` of a `MinimalEdgeFade`, for a list that scrolls up and down.
+- **`MinimalSchedule` shows events by days and hours**, as a calendar app does: a day, a week, a month, an agenda, or people beside each
+  other. They are of any type of your app. On a phone three days stand in place of the week, and a month has dots with
+  the events of a day below. It turns by a swipe, the arrows or Page Up and Page Down, and `onCreate` makes an event from
+  free time. `MinimalScheduleEvent` draws one in a tone or a colour of your own. It needs ui_core 3.28.0.
 
 ### Changed
 

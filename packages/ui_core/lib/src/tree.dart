@@ -362,9 +362,11 @@ class RawTree<T extends Object> extends StatefulWidget {
   /// of that `depth` begins. Needed with [onMove].
   final Widget Function(BuildContext context, int depth)? lineBuilder;
 
-  /// Builds what goes along under the pointer as a node is moved, at most as large
-  /// as its row: give it a background, as it lies over other rows. Null shows the
-  /// row itself.
+  /// Builds what goes along as a node is moved, at most as large as its row: give it
+  /// a background, as it lies over other rows. Null shows the row itself.
+  ///
+  /// Away from its row it stands beside a mouse and above a finger, so that the
+  /// folder there can be read. The row itself is no wider than 240 then.
   final Widget Function(BuildContext context, RawDrag<T> drag)? feedbackBuilder;
 
   /// What a screen reader hears about the place of a row; null uses
@@ -477,6 +479,14 @@ class _HeldNodes<T extends Object> extends DraggedThing implements NearSpot {
 
   @override
   RawMotion get motion => dragGoesBack;
+
+  // The places for it are in the tree, so only over its own row.
+  @override
+  bool get isInside => rectInView(home)?.contains(pointer) ?? false;
+
+  @override
+  HeldFit get fit =>
+      tree.widget.feedbackBuilder == null ? HeldFit.narrows : HeldFit.small;
 
   @override
   RenderBox? get home => tree._rows[node]?.box;
@@ -821,12 +831,9 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
       face: (context) => themes.wrap(
         feedback == null
             ? Builder(builder: (context) => build(context, item))
-            : HeldWhere(
-                page: page,
-                child: Builder(
-                  builder: (context) =>
-                      feedback(context, RawDrag(taken: node, items: items)),
-                ),
+            : Builder(
+                builder: (context) =>
+                    feedback(context, RawDrag(taken: node, items: items)),
               ),
       ),
     );
@@ -982,7 +989,8 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
     return low >= _built.length ? (_built.length - 1, 2) : (low, -1);
   }
 
-  // Below the last row, in what scrolls the tree.
+  // Below the last row, in what scrolls the tree. What is beside that, as in a page
+  // that scrolls as a whole, isn't meant.
   bool _isBelow(Offset at) {
     if (!mounted) return false;
     final tree = context.findRenderObject(),
@@ -990,9 +998,11 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
             .findAncestorStateOfType<ScrollableState>()
             ?.context
             .findRenderObject();
-    return tree is RenderBox &&
-        list is RenderBox &&
-        tree.globalToLocal(at).dy >= tree.size.height &&
+    if (tree is! RenderBox || list is! RenderBox) return false;
+    final Offset(:dx, :dy) = tree.globalToLocal(at);
+    return dx >= 0 &&
+        dx < tree.size.width &&
+        dy >= tree.size.height &&
         list.size.contains(list.globalToLocal(at));
   }
 

@@ -7,7 +7,6 @@ Step progress shows the steps of a task and which one people are at.
 **Use instead:**
 
 - [`OneProgressBar`](linear-progress.md) for work the app does by itself.
-- [`OnePageDots`](page-dots.md) for pages without names.
 - [`OneTimeline`](timeline.md) for what has already happened.
 
 ## How it is made

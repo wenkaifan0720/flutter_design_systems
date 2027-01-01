@@ -99,6 +99,7 @@ export 'src/period_words.dart';
 export 'src/platform.dart';
 export 'src/scrolling_body.dart';
 export 'src/status_bar.dart' show RawStatusBarScrollToTop;
+export 'src/system_settings.dart' show RawSystemSettings;
 export 'src/steady_align.dart';
 export 'src/submenu_row.dart';
 export 'src/press_action.dart';

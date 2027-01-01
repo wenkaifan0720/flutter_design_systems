@@ -7,7 +7,6 @@ Step progress shows the steps of a task and which one people are at.
 **Use instead:**
 
 - [`AntProgress`](linear-progress.md) for work the app does by itself.
-- [`AntPageIndicator`](page-dots.md) for pages without names.
 - [`AntTimeline`](timeline.md) for what has already happened.
 
 ## How it is made

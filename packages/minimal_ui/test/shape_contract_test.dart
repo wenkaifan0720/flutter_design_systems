@@ -648,6 +648,8 @@ const Map<String, String> _frameless = {
   'MinimalWizard': 'lays out a form in steps',
   'MinimalFilterEditor':
       'chips and fields, each with its own shape; its popover is shapes.medium',
+  'MinimalSchedule': 'lays out events by days; they are shapes.mark',
+  'MinimalScheduleEvent': 'shapes.mark; cut off where it goes on',
   'MinimalHoverCard': 'an overlay: its card is shapes.medium',
   'MinimalScrollArea': 'a scroll region; its focus ring is shapes.small',
   'MinimalResizable': 'two panes and a divider; its grip is shapes.mark',

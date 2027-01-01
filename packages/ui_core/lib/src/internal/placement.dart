@@ -11,7 +11,8 @@ import 'package:flutter/widgets.dart';
 import '../anchored_overlay.dart';
 
 /// The area a surface can use in an overlay of [overlaySize]: without the safe
-/// area, the on-screen keyboard, [padding] and [margin].
+/// area, the on-screen keyboard, [padding] and [margin], and inside [half] on a
+/// screen that folds (`screenHalfOf`).
 ///
 /// [view] must be the media query of the overlay, not of the anchor.
 Rect rawOverlayBounds({
@@ -19,6 +20,7 @@ Rect rawOverlayBounds({
   required MediaQueryData? view,
   required EdgeInsets padding,
   required double margin,
+  Rect? half,
 }) {
   final safe = view?.padding ?? EdgeInsets.zero;
   final insets = view?.viewInsets ?? EdgeInsets.zero;
@@ -26,12 +28,15 @@ Rect rawOverlayBounds({
   final top = math.max(safe.top, insets.top) + padding.top + margin;
   final right = math.max(safe.right, insets.right) + padding.right + margin;
   final bottom = math.max(safe.bottom, insets.bottom) + padding.bottom + margin;
-  return Rect.fromLTRB(
+  final bounds = Rect.fromLTRB(
     left,
     top,
     math.max(left, overlaySize.width - right),
     math.max(top, overlaySize.height - bottom),
   );
+  final inHalf = half?.deflate(margin).intersect(bounds);
+  // The on-screen keyboard can fill a half.
+  return inHalf == null || inHalf.isEmpty ? bounds : inHalf;
 }
 
 /// The side for a surface: the one [placement] asks for, or the opposite side
