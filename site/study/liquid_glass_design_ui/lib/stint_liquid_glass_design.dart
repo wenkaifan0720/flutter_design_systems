@@ -15,6 +15,7 @@ import 'package:ui_core/ui_core.dart'
         RawBesideOrUnder,
         RawButton,
         RawCarousel,
+        RawChipGroup,
         RawListSelection,
         RawListSelectionItem,
         RawListSelectionItemDetails,

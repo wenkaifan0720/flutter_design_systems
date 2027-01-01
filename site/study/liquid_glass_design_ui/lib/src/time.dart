@@ -7,21 +7,18 @@ extension _Time on _WorkspaceState {
     return _Page(
       title: w.time,
       acts: [_SignKey(StudioSign.add, label: w.addEntry, onPressed: addTime), ?searchAct],
+      switches: StudioViews(
+        label: w.time,
+        names: [for (final view in TimeView.values) w.timeView(view)],
+        open: view.index,
+        onChanged: (i) => c.showTime(TimeView.values[i]),
+      ),
       body: WhenReady(
         this,
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            kit.views(
-              context,
-              StudioViews(
-                label: w.time,
-                names: [for (final view in TimeView.values) w.timeView(view)],
-                open: view.index,
-                onChanged: (i) => c.showTime(TimeView.values[i]),
-              ),
-              wide: context.isPhone,
-            ),
+            if (beside) const _TimerCard(),
             const SizedBox(height: 6),
             const _WeekLine(),
             if (view == TimeView.report) WeekReport(c.week, wide: !context.isPhone) else const _Columns(first: _WeekTotal(), second: _EntryDays()),

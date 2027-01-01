@@ -383,16 +383,17 @@ class _Fold extends StatelessWidget {
   }
 }
 
-/// The views of a page: one control, as wide as a phone's page and as its words elsewhere, plain on the page and glass over it.
+/// The views of a page: one control, as wide as a phone's page and as its words elsewhere, plain on the page, glass over it, and a pane of its bar.
 class _Views extends StatelessWidget {
-  const _Views(this.views, {required this.wide, this.floats = false});
+  const _Views(this.views, {required this.wide, this.floats = false, this.inBar = false});
 
   final StudioViews views;
-  final bool wide, floats;
+  final bool wide, floats, inBar;
 
   @override
   Widget build(BuildContext context) {
-    final w = context.words, views = this.views;
+    final views = this.views;
+    if (inBar) return _control(context, counted: views.counts != null);
     return LayoutBuilder(
       builder: (context, box) {
         // How much is in each stands where all of them have room.
@@ -403,7 +404,17 @@ class _Views extends StatelessWidget {
             [
               for (final (i, name) in views.names.indexed) widthOfAll(context, [TextSpan(text: '$name ${counts[i]}')], style),
             ].every((wide) => wide + 14 <= box.maxWidth / views.names.length);
-        final control = GlassSegmentedControl<int>(
+        final control = _control(context, counted: counted);
+        final line = wide ? SizedBox(width: double.infinity, child: control) : control;
+        final over = floats ? Glass(child: Padding(padding: const EdgeInsets.all(2), child: line)) : line;
+        return wide ? over : Center(heightFactor: 1, child: over);
+      },
+    );
+  }
+
+  Widget _control(BuildContext context, {required bool counted}) {
+    final w = context.words, counts = views.counts;
+    return GlassSegmentedControl<int>(
           value: views.open,
           semanticLabel: views.label,
           tabs: true,
@@ -430,7 +441,7 @@ class _Views extends StatelessWidget {
                     text: name,
                     children: [
                       TextSpan(
-                        text: ' ${counts[i]}',
+                        text: ' ${counts![i]}',
                         style: TextStyle(color: _Ink.secondary.at(context), fontWeight: FontWeight.w400),
                       ),
                     ],
@@ -441,10 +452,25 @@ class _Views extends StatelessWidget {
               },
           },
         );
-        final line = wide ? SizedBox(width: double.infinity, child: control) : control;
-        final over = floats ? Glass(child: Padding(padding: const EdgeInsets.all(2), child: line)) : line;
-        return wide ? over : Center(heightFactor: 1, child: over);
-      },
+  }
+}
+
+/// The tasks on a board or in a list, in the middle of a Mac's bar.
+class _BoardOrList extends StatelessWidget {
+  const _BoardOrList();
+
+  @override
+  Widget build(BuildContext context) {
+    final host = context.workspace, w = context.words;
+    context.crew;
+    return KeyedSubtree(
+      key: host.taskViews,
+      child: GlassSegmentedControl<Arrangement>(
+        semanticLabel: w.view,
+        value: host.c.arrangement,
+        onChanged: host.arrange,
+        children: {for (final one in Arrangement.values) one: Text(w.arrangementName(one))},
+      ),
     );
   }
 }

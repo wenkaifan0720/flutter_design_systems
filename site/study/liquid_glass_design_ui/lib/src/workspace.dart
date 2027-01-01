@@ -48,19 +48,9 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   bool sidebarShown = true;
   void showSidebar(bool shown) => setState(() => sidebarShown = shown);
 
-  /// How wide the list of tasks is beside the open one.
-  static const _listWide = 478.0;
-
-  /// Whether the list of tasks stands beside the open one in a page [width] wide.
-  bool splitsAt(double width) =>
-      openTask != null && c.place == Place.tasks && c.arrangement == Arrangement.list && PaneNotices.sideBySideAt(width);
-
   /// Whether a Mac's window shows what belongs to its page.
   bool inspects = true;
   void inspect() => setState(() => inspects = !inspects);
-
-  /// The page whose inspector is open, if one is.
-  final inspected = ValueNotifier<Object?>(null);
 
   _Frame frameOf(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
@@ -107,6 +97,19 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   /// The place a phone's open task was opened from, where that isn't Tasks, or its settings: they lie over it, and closed, it is there again.
   Place? _from;
   final _over = GlobalKey<NavigatorState>();
+
+  /// Whether the timer is there: with the day's work and with the hours, and nowhere else.
+  bool get plays => shown == Place.today || shown == Place.time;
+
+  /// Shows the tasks on a board or in a list. The board has no room for one open beside it, which is left first.
+  Future<void> arrange(Arrangement to) async {
+    if (c.draft != null) {
+      if (!await mayLeave() || !mounted) return;
+      c.openTask(null);
+    }
+    if (c.selecting) c.toggleSelection();
+    c.arrange(to);
+  }
 
   /// What lies under a phone's open task, and the key of that page. Where the task is left for another page, that one is there at once: the one
   /// under the task would be seen between the two.
@@ -233,7 +236,6 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   @override
   void dispose() {
     c.removeListener(_follow);
-    inspected.dispose();
     super.dispose();
   }
 
@@ -269,7 +271,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     if (!opened) {
       return switch (frameOf(context)) {
         _Frame.foot => _Foot.roomOf(context) - MediaQuery.paddingOf(context).bottom + 8,
-        _Frame.strip => _Pill.room + 8,
+        _Frame.strip => (plays ? _Pill.room : 0) + 8,
         _Frame.side => 24,
       };
     }
@@ -278,7 +280,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     return c.place == Place.settings ? 24 : (desk ? 94 : 110);
   }
 
-  /// The page shown, and over it what stays as pages change: the places along the top, the timer.
+  /// The page shown, and over it on an iPad what stays as pages change: the places along the top, and the timer.
   Widget _pages(BuildContext context) {
     final frame = frameOf(context), top = GlassNavigationBar.topOf(context), still = rawReduceMotionOf(context);
     final under = context.isPhone ? _underKey() : null;
@@ -304,9 +306,9 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         ),
       ),
     );
-    if (frame == _Frame.foot) return page;
+    if (frame != _Frame.strip) return page;
     // An opened page hides the places and the timer along with them.
-    final shows = frame == _Frame.side || !opened || c.place == Place.settings;
+    final shows = !opened || c.place == Place.settings;
     Widget stays(Widget child) => IgnorePointer(
       ignoring: !shows,
       child: ExcludeSemantics(
@@ -321,41 +323,8 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       fit: StackFit.expand,
       children: [
         page,
-        if (frame == _Frame.strip) Positioned(top: top + 10, left: 0, right: 0, child: Center(child: stays(const _Strip()))),
-        if (frame == _Frame.strip)
-          Positioned(left: 0, right: 0, bottom: _Pill._gap, child: Center(child: stays(_Pill(key: timerSpot, inBar: false))))
-        else
-          // In the middle of the bar; over the open task where the list stands beside it.
-          Positioned.fill(
-            top: top + (GlassSizes.isDesktopOf(context) ? 14 : 10),
-            child: LayoutBuilder(
-              builder: (context, box) => ValueListenableBuilder(
-                valueListenable: inspected,
-                builder: (context, side, child) {
-                  // Over what one reads: beside an inspector the rest of the page is that.
-                  final wide = _Pill.wideIn(context), splits = splitsAt(box.maxWidth);
-                  return TweenAnimationBuilder(
-                    tween: _PlaceTween(
-                      end: splits
-                          ? (start: _listWide + 16, wide: math.min(wide, math.max(160.0, box.maxWidth - _listWide - 142)))
-                          : (start: (box.maxWidth - (side == null ? 0 : _Sided.wide) - wide) / 2, wide: wide),
-                    ),
-                    duration: still ? Duration.zero : const Duration(milliseconds: 280),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, place, _) => Stack(
-                      children: [
-                        PositionedDirectional(
-                          start: place.start,
-                          top: 0,
-                          child: _Pill(key: timerSpot, inBar: true, wide: place.wide),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
+        Positioned(top: top + 10, left: 0, right: 0, child: Center(child: stays(const _Strip()))),
+        if (plays) Positioned(left: 0, right: 0, bottom: _Pill._gap, child: Center(child: stays(_Pill(key: timerSpot)))),
       ],
     );
   }

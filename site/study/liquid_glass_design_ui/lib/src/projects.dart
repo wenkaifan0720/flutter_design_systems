@@ -8,29 +8,20 @@ extension _Projects on _WorkspaceState {
       title: w.projects,
       most: table ? 1200 : 760,
       acts: [_SignKey(StudioSign.add, label: w.newProject, onPressed: newProject), ?searchAct],
+      switches: StudioViews(
+        label: w.projects,
+        names: [w.projects, w.team],
+        open: c.projectView.index,
+        onChanged: (i) => c.showProjects(ProjectView.values[i]),
+      ),
       body: WhenReady(
         this,
-        builder: (context) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            kit.views(
-              context,
-              StudioViews(
-                label: w.projects,
-                names: [w.projects, w.team],
-                open: c.projectView.index,
-                onChanged: (i) => c.showProjects(ProjectView.values[i]),
-              ),
-              wide: context.isPhone,
-            ),
-            switch ((team, table)) {
-              (true, true) => const _TeamTable(),
-              (true, false) => const TeamList(),
-              (false, true) => const _ProjectTable(),
-              (false, false) => const _ProjectList(),
-            },
-          ],
-        ),
+        builder: (context) => switch ((team, table)) {
+          (true, true) => const _TeamTable(),
+          (true, false) => const TeamList(),
+          (false, true) => const _ProjectTable(),
+          (false, false) => const _ProjectList(),
+        },
       ),
     );
   }
