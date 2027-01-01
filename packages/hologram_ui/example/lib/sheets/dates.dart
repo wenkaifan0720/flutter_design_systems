@@ -26,6 +26,11 @@ class _DatesSheetState extends State<DatesSheet> {
   DateTime? _due = DateTime(2026, 12, 18);
   HologramDateRange? _away;
   HologramTime? _remind = const HologramTime(hour: 9, minute: 30);
+  DateTime? _report = DateTime(2026, 11);
+  RawTimeRange? _quiet = const RawTimeRange(
+    HologramTime(hour: 22, minute: 0),
+    HologramTime(hour: 7, minute: 0),
+  );
   DateTime? _starts = DateTime(2026, 12, 10, 14, 0);
 
   @override
@@ -87,6 +92,20 @@ class _DatesSheetState extends State<DatesSheet> {
               currentDate: _today,
               clearable: true,
               onChanged: (r) => setState(() => _away = r),
+            ),
+            HologramDatePicker(
+              labelText: w('Report for', 'تقرير عن'),
+              unit: RawCalendarUnit.month,
+              value: _report,
+              firstDate: _first,
+              lastDate: _last,
+              currentDate: _today,
+              onChanged: (d) => setState(() => _report = d),
+            ),
+            HologramTimeRangePicker(
+              labelText: w('Quiet hours', 'ساعات الهدوء'),
+              value: _quiet,
+              onChanged: (r) => setState(() => _quiet = r),
             ),
             HologramTimeField(
               labelText: w('Remind me at', 'ذكّرني في'),
