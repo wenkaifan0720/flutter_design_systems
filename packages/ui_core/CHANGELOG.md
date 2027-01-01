@@ -32,6 +32,8 @@
 - **A `RawReorderableList` scrolls while the pointer is near the end of what its page's bars leave free**, faster the nearer it is, as a list on
   iOS. It did only once the item was past the list's edge, so under a bar. The item stays in sight meanwhile.
 - When the number of items changes while one is dragged, the drag ends. Lifting the finger then threw an exception in a debug build.
+- On macOS and iOS Command with Up or Down scrolls a page to its top or its end, as in Safari and in a Mac's own pages of text. It scrolled by
+  one line while a control had the focus, and not at all before that.
 
 ## 3.25.0
 

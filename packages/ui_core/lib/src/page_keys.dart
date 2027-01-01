@@ -13,7 +13,8 @@ import 'motion.dart';
 
 /// Lets Page Up, Page Down, Home and End scroll the page when nothing with the
 /// focus uses them. In a browser Space and the arrow keys do too, and on iOS
-/// the arrow keys while nothing has the focus.
+/// the arrow keys while nothing has the focus. On macOS and iOS Command with Up
+/// or Down goes to the top or the end, as in Safari.
 ///
 /// They scroll the list that the user pressed, scrolled or focused last, else
 /// the largest one, and nothing under a dialog, a sheet or a menu.
@@ -112,7 +113,9 @@ class _PageScroll extends ScrollAction {
     if (_isFlutters(intent)) {
       super.invoke(intent, context);
     } else if (_Keys.target(intent.direction) case final list?) {
-      _Keys.step(list, intent);
+      _Keys.isToEnds
+          ? _Keys._toEnd(list, intent.direction)
+          : _Keys.step(list, intent);
     }
   }
 }
@@ -169,6 +172,18 @@ abstract final class _Keys {
     return focus is FocusScopeNode ? null : focus?.context;
   }
 
+  // Whether Command alone is held, with which an arrow goes to the top or the
+  // end on macOS and iOS. Flutter's shortcut for it there is a step.
+  static bool get isToEnds {
+    final keys = HardwareKeyboard.instance;
+    return (defaultTargetPlatform == TargetPlatform.macOS ||
+            defaultTargetPlatform == TargetPlatform.iOS) &&
+        keys.isMetaPressed &&
+        !keys.isControlPressed &&
+        !keys.isAltPressed &&
+        !keys.isShiftPressed;
+  }
+
   // The key whose repeats are the page's too.
   static LogicalKeyboardKey? _held;
 
@@ -208,8 +223,8 @@ abstract final class _Keys {
     }
     // A key held since it pressed a button scrolls nothing.
     if (event is KeyRepeatEvent && key != _held) return KeyEventResult.ignored;
-    if (isShortcutHeld || isTextFocused) return KeyEventResult.ignored;
-    final move = _moveOf(key);
+    if (isTextFocused) return KeyEventResult.ignored;
+    final move = isShortcutHeld ? _moveWithCommand(key) : _moveOf(key);
     if (move == null) return KeyEventResult.ignored;
     final list = target(move.way);
     if (list == null) return KeyEventResult.ignored;
@@ -227,6 +242,20 @@ abstract final class _Keys {
           );
     return KeyEventResult.handled;
   }
+
+  static _Move? _moveWithCommand(LogicalKeyboardKey key) => switch (key) {
+    LogicalKeyboardKey.arrowDown when isToEnds => (
+      way: AxisDirection.down,
+      page: false,
+      toEnd: true,
+    ),
+    LogicalKeyboardKey.arrowUp when isToEnds => (
+      way: AxisDirection.up,
+      page: false,
+      toEnd: true,
+    ),
+    _ => null,
+  };
 
   static _Move? _moveOf(LogicalKeyboardKey key) {
     final web = RawPageKeys.onWeb;
