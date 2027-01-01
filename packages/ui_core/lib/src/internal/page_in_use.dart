@@ -47,6 +47,32 @@ bool isInFront(BuildContext context) {
   return true;
 }
 
+/// A popover or a menu that can hold the page under it out of reach until it
+/// closes.
+abstract interface class SurfaceOverPage {
+  /// Each one in the tree, open or not.
+  static final Set<SurfaceOverPage> all = {};
+
+  /// Whether it is open and holds the page out of reach.
+  bool get holdsPage;
+
+  /// What opens it.
+  BuildContext get context;
+
+  /// Whether [context] is in what it shows.
+  bool shows(BuildContext context);
+}
+
+/// Whether an open popover or menu holds the page of [context] out of reach.
+/// Call it after a frame; it doesn't rebuild [context].
+bool isUnderSurface(BuildContext context) => SurfaceOverPage.all.any(
+  (surface) =>
+      surface.holdsPage &&
+      !surface.shows(context) &&
+      // A dialog opened over it is over it.
+      isInFront(surface.context),
+);
+
 // Whether [context], somewhere in [navigator], is on the page of [route].
 bool _holds(
   Route<dynamic> route,
