@@ -98,6 +98,7 @@ void componentText(
           codeBlock(exampleSource(id, slug, example).code),
         ],
       ],
+      ...words.without(component),
       for (final (i, part) in apiParts(entry).indexed) ...[
         i == 0 ? '## Parameters' : '## Parameters of ${part['widget']}',
         [
