@@ -812,13 +812,13 @@ void generateRoutes([String build = 'all', Set<String>? some]) {
           "import 'package:$package/$package.dart' deferred as $id;",
       '',
       '/// The looks whose phone is an Android one: "phone" in looks.json.',
-      'const android = {${[for (final id in studyPackages.keys)
-        if (looks[id]!['phone'] == 'android') "'$id'"].join(', ')}};',
+      'const android = <String>{${[for (final id in studyPackages.keys)
+        if (built(id) && looks[id]!['phone'] == 'android') "'$id'"].join(', ')}};',
       '',
       '/// The old names of styles that have a new one, by look: "renamedStyles" in',
       '/// looks.json.',
       'const renamedStyles = <String, Map<String, String>>{',
-      for (final id in studyPackages.keys)
+      for (final id in studyPackages.keys.where(built))
         if (looks[id]!['renamedStyles'] case final Json renamed)
           "  '$id': {${[for (final e in renamed.entries) "'${e.key}': '${e.value}'"].join(', ')}},",
       '};',

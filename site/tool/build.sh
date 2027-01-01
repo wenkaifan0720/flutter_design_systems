@@ -192,15 +192,16 @@ if $pages_only; then
   write_pages
   for app in "${apps[@]}"; do cp -R "$dest/$app" "$stage/docs/$app"; done
 else
-  # The pages take two minutes, and neither they nor the apps wait for the other. The routes are the apps': in a whole build
-  # the first has every look.
+  # The pages and the apps don't wait for each other. Each app's routes are written before it, with its looks alone.
   some_routes=true
   write_pages --pages >"$stage/pages.log" 2>&1 &
   pages=$!
   for app in "${builds[@]}"; do
-    routes=$app
-    if [[ -z "$looks" && "$app" == examples ]]; then routes=all; fi
-    dart "$generator" --routes "$routes" ${looks:+--looks "$looks"}
+    if [[ -n "$looks" ]]; then
+      dart "$generator" --routes "$app" --looks "$looks"
+    else
+      dart "$generator" --routes "$app"
+    fi
     build_app "$app"
   done
   written=0
