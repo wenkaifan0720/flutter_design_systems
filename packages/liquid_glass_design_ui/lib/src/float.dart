@@ -58,7 +58,7 @@ import 'squircle.dart';
 // Measured on Apple's context menus: where the menu comes, at the accessibility sizes, and beside the middle.
 /// Lifts [child] out of the page under a finger that rests on it, and shows a menu of [items] with it, as iOS shows a context menu.
 ///
-/// Under the finger [child] grows a little, with a shadow round it. Held for .42 s it opens, also when the finger goes after that: the page
+/// Under the finger [child] grows a little, with a shadow round it. Held for .42 s, on an iPad for .34 s, it opens, also when the finger goes after that: the page
 /// dims as it does under an alert, [child] lifts to 1.14 times its size with a soft shadow under it, and the menu comes out from behind it,
 /// 20 below it where [child] is in the upper half of the screen, 20 above it in the lower half. The finger can go on into the rows and choose
 /// one by letting go there; a tap beside them, Escape or the system's back put it all away. Where lifted [child] and the menu don't fit
@@ -160,7 +160,13 @@ class GlassContextMenu extends StatefulWidget {
 // to its own size in about .18 s, a point short of it and back by .37 s, and the dim is gone in about .28 s.
 const _holds = Duration(milliseconds: 420),
     _opens = Duration(milliseconds: 360),
+    _growth = Duration(milliseconds: 650),
     _press = 1.075;
+
+// On an iPad (iPadOS 27.2, four holds) all of that comes sooner: gone at .31 s it was no hold, gone at .355 s the menu comes, and it takes the
+// finger about .15 s earlier than on an iPhone (.79 to .81 s after it came down, where that is .94 to .99).
+double _pace(BuildContext context) =>
+    MediaQuery.sizeOf(context).shortestSide >= 600 ? .8 : 1;
 
 // The hold's growth: nothing for the first .16 s of the .65, then 1 - (1 - x)^1.3 of the rest, within half a point of Apple's.
 class _Grow extends Curve {
@@ -174,7 +180,13 @@ class _Grow extends Curve {
 // A long press that also tells that it has lost its finger to something else: Flutter's tells it only of a finger that went past its own 18
 // points, and a list takes one before that.
 class _Hold extends LongPressGestureRecognizer {
-  _Hold({super.duration});
+  _Hold();
+
+  // How long a finger is held until it counts.
+  Duration rest = _holds;
+
+  @override
+  Duration? get deadline => rest;
 
   // The finger was lost after the hold, which Flutter's doesn't tell either.
   VoidCallback? onLost;
@@ -221,10 +233,8 @@ const _touch = {
 // It lies in an overlay, not a route: a route that comes cancels the finger that opened it, which goes on into the rows.
 class _GlassContextMenuState extends State<GlassContextMenu>
     with TickerProviderStateMixin, ClosesOnResize {
-  late final _hold = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 650),
-  )..addListener(_rise);
+  late final _hold = AnimationController(vsync: this, duration: _growth)
+    ..addListener(_rise);
   late final _grown = _hold.drive(CurveTween(curve: const _Grow()));
   late final _shown = AnimationController.unbounded(vsync: this)
     ..addStatusListener(_settled)
@@ -319,7 +329,9 @@ class _GlassContextMenuState extends State<GlassContextMenu>
   void _down(LongPressDownDetails details) {
     if (_enabled && !_menu.isOpen && !_ends && Moves.of(context) == Moves.all) {
       _gone = false;
-      _hold.forward();
+      _hold
+        ..duration = _growth * _pace(context)
+        ..forward();
     }
   }
 
@@ -343,7 +355,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
   void _heldLong(LongPressStartDetails details) {
     if (!_enabled) return;
     _soon?.cancel();
-    _soon = Timer(_opens, () {
+    _soon = Timer(_opens * _pace(context), () {
       if (!mounted || !_enabled) return _cancel();
       RawHaptics.of(context).longPress?.call();
       _open();
@@ -860,8 +872,9 @@ class _GlassContextMenuState extends State<GlassContextMenu>
               ),
             if (enabled && !click)
               _Hold: GestureRecognizerFactoryWithHandlers<_Hold>(
-                () => _Hold(duration: _holds),
+                _Hold.new,
                 (r) => r
+                  ..rest = _holds * _pace(context)
                   ..supportedDevices = {
                     ..._touch,
                     // A long click of an iPad's mouse or trackpad is a hold.
