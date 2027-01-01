@@ -166,8 +166,10 @@ void main() {
     final height = tester.getSize(find.byType(RawTextField)).height;
     expect(height, greaterThan(10));
     expect(_entry(tester).rect.height, height - 10);
-    scroll.jumpTo(0);
-    await tester.pump();
-    expect(_entry(tester).rect.height, height);
+    for (final by in [20.0, 10.0, 0.0]) {
+      scroll.jumpTo(by);
+      await tester.pump();
+      expect(_entry(tester).rect.height, height - by);
+    }
   }, variant: TargetPlatformVariant.desktop());
 }
