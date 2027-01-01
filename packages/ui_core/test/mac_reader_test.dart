@@ -195,6 +195,9 @@ class _Mac implements MacElements {
   }
 
   @override
+  Object? get typedIn => _all[client];
+
+  @override
   String get secureField => 'secure text field';
 }
 
@@ -938,6 +941,43 @@ void main() {
     await tab(tester);
     await _rest(tester);
     expect(mac.wentTo, 'City');
+  });
+
+  test('the field typed in before has the name of the next one until VoiceOver '
+      'was told of that', (tester) async {
+    await tester.pumpWidget(
+      page([
+        _field('Title'),
+        _field('City'),
+        _field('Password', isHidden: true),
+        _field('From elsewhere'),
+      ]),
+    );
+    await _rest(tester);
+    mac.follow();
+    Future<List<String>> lent(String field) async {
+      final names = <String>{};
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      for (var frame = 0; frame < 30; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        names.add(mac.elementOf(field).name);
+      }
+      return names.toList();
+    }
+
+    await tab(tester);
+    await tester.enterText(find.byType(EditableText).first, 'fig');
+    await _rest(tester);
+    mac.follow();
+    expect(mac.client, mac.nodeOf('Title'));
+    expect(await lent('Title'), ['City', 'Title']);
+    // A password is a text field first, which hasn't the keyboard.
+    expect(await lent('Title'), ['Title', 'Password']);
+    expect(mac.elementOf('Title').name, 'Title');
+
+    // A name from elsewhere stays.
+    mac.name(mac.elementOf('Title'), 'From Flutter');
+    expect(await lent('Title'), ['From Flutter']);
   });
 
   Future<NavigatorState> opener(WidgetTester tester) async {

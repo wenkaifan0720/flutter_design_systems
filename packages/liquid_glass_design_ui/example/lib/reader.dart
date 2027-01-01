@@ -247,6 +247,7 @@ Future<void> main(List<String> words) async {
   if (Platform.environment.containsKey('READER_TRY')) {
     SemanticsBinding.instance.ensureSemantics();
   }
+  MacReader.lendsNone = Platform.environment['READER_FOLLOW'] == 'none';
   if (page == 'cost') return _cost();
   runApp(
     GlassApp(
