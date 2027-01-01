@@ -8,6 +8,9 @@
   goes: `TextCapitalization.none` gives what was there. Its type is `TextCapitalization?` now.
 - **On an iPhone and an iPad a field of one line has the keyboard's grey Return**, where it was a blue Done. It ends typing as before. Your own
   `textInputAction` goes.
+- **The magnifier over a field's words is a drop of clear glass**, on a phone and a tablet: it comes out of the line as a finger holds the caret or
+  pulls a handle, stands over the finger and shows the words there a quarter larger, and sinks back as the finger lets go. It was a small one
+  with a blue ring that made nothing larger. With Reduce Transparency it is a plain one, and with Reduce Motion it fades in its place.
 
 ## 1.5.1
 

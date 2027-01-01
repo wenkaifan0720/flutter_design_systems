@@ -27,6 +27,7 @@ import 'hover.dart' show presentsAsDesktop;
 import 'laws.dart';
 import 'line.dart';
 import 'mac_bezel.dart';
+import 'magnifier.dart';
 import 'menu_panels.dart' show wideMenus;
 import 'motion.dart';
 import 'over_all.dart' show navigatorOver;
@@ -634,6 +635,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
           cursorColor: accent,
           selectionControls: _knobs(context, accent),
           contextMenuBuilder: _editMenu(widget.brightness),
+          magnifierConfiguration: glassMagnifier(widget.brightness),
           cursorWidth: _caret,
           cursorRadius: const Radius.circular(1),
           selectionColor: accent.withValues(alpha: .25),
@@ -1717,6 +1719,9 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                   contextMenuBuilder: _editMenu(
                                     widget.brightness,
                                   ),
+                                  magnifierConfiguration: glassMagnifier(
+                                    widget.brightness,
+                                  ),
                                   cursorWidth: 2,
                                   cursorRadius: const Radius.circular(1),
                                   selectionColor: accent.withValues(alpha: .25),
@@ -2021,6 +2026,9 @@ class BarNameFieldState extends State<BarNameField> {
                           cursorColor: accent,
                           selectionControls: _knobs(context, accent),
                           contextMenuBuilder: _editMenu(widget.brightness),
+                          magnifierConfiguration: glassMagnifier(
+                            widget.brightness,
+                          ),
                           cursorWidth: 2,
                           cursorRadius: const Radius.circular(1),
                           selectionColor: accent.withValues(alpha: .25),
@@ -4522,6 +4530,9 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                         cursorColor: accent,
                         selectionControls: _knobs(context, accent),
                         contextMenuBuilder: _editMenu(widget.brightness),
+                        magnifierConfiguration: glassMagnifier(
+                          widget.brightness,
+                        ),
                         cursorWidth: 2,
                         cursorRadius: const Radius.circular(1),
                         selectionColor: accent.withValues(alpha: .25),
