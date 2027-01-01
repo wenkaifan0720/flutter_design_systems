@@ -77,14 +77,24 @@ class RawPeriodWords {
 
   /// [range] as a field shows it, such as "Nov 16 – Nov 22, 2026", or with another
   /// [unit] "October – November 2026". A year that both share is written once, and
-  /// so is a single month.
+  /// so is a single month. Weeks are their days, or with [numbersWeeks] their
+  /// numbers, as in [dateLabel].
   String rangeLabel(
     RawDateRange range, {
     RawCalendarUnit unit = RawCalendarUnit.day,
+    int? firstWeekday,
+    bool numbersWeeks = false,
   }) {
     final words = _names.words;
     final start = range.start;
     final end = range.end ?? start;
+    if (unit == RawCalendarUnit.week && numbersWeeks) {
+      final weeks = {
+        for (final day in [start, end])
+          weekYearLabel(day, firstWeekday: firstWeekday),
+      };
+      return weeks.join(' – ');
+    }
     final ofDays = unit == RawCalendarUnit.day || unit == RawCalendarUnit.week;
     final (short, full) = switch (unit) {
       RawCalendarUnit.day || RawCalendarUnit.week => (

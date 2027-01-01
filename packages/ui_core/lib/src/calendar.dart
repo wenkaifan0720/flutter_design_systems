@@ -1098,6 +1098,18 @@ class RawCalendarController extends ChangeNotifier {
     return RawDateRange(start, _endOf(h));
   }
 
+  /// Whether [date] is selected, or is in the week, month, quarter or year that is.
+  /// Of a range, also what is between its ends is.
+  bool isSelected(DateTime date) => switch (mode) {
+    RawCalendarMode.single => _isSame(date, _selected),
+    RawCalendarMode.multiple => _days.any((other) => _isSame(date, other)),
+    RawCalendarMode.range => switch (selectedRange) {
+      null => false,
+      final r =>
+        r.isComplete ? r.contains(dateOnly(date)) : _isSame(date, r.start),
+    },
+  };
+
   // What is selected where [day] is: of weeks, each is a range by itself.
   RawDateRange? _selectedAt(DateTime day) {
     if (mode == RawCalendarMode.range) {

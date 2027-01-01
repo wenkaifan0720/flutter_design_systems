@@ -343,6 +343,39 @@ void main() {
     }
   });
 
+  testWidgets('a draft shows the same time twice, and gives the app null', (
+    t,
+  ) async {
+    final sent = <String>[];
+    Future<void> show(String? value) => t.pumpWidget(
+      harness(
+        RawTimeRangeDraft(
+          value: value == null ? null : _range(value),
+          onChanged: (range) => sent.add(_text(range)),
+          builder: (context, range, onChanged) => GestureDetector(
+            onTap: () => onChanged!(_range('9:00 9:00')),
+            onLongPress: () => onChanged!(_range('9:00 10:00')),
+            child: Text('now ${_text(range)}'),
+          ),
+        ),
+      ),
+    );
+    await show('9:00 17:30');
+    await t.tap(find.text('now 09:00 17:30'));
+    await t.pump();
+    expect(find.text('now 09:00 09:00'), findsOneWidget);
+    expect(sent, ['']);
+    // The app keeps what it was given, and both times stay to be seen.
+    await show(null);
+    expect(find.text('now 09:00 09:00'), findsOneWidget);
+    await t.longPress(find.text('now 09:00 09:00'));
+    await t.pump();
+    expect(sent, ['', '09:00 10:00']);
+    // Another range from the app is shown.
+    await show('22:00 6:00');
+    expect(find.text('now 22:00 06:00'), findsOneWidget);
+  });
+
   testWidgets('diagnostics name what the field was given', (t) async {
     await t.pumpWidget(harness(const _Host(value: '9:00 17:30')));
     final properties = DiagnosticPropertiesBuilder();

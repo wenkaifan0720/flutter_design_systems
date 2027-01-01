@@ -655,6 +655,20 @@ void main() {
       );
     });
 
+    test('a date of the app is found in the week that is selected', () {
+      final c = calendar(RawCalendarUnit.week, selected: today);
+      expect(c.isSelected(today), isTrue);
+      expect(c.isSelected(DateTime(2026, 11, 9)), isTrue);
+      expect(c.isSelected(DateTime(2026, 11, 16)), isFalse);
+      final range = calendar(RawCalendarUnit.month, mode: RawCalendarMode.range)
+        ..select(DateTime(2026, 2));
+      expect(range.isSelected(DateTime(2026, 2, 9)), isTrue);
+      expect(range.isSelected(DateTime(2026, 3)), isFalse);
+      range.select(DateTime(2026, 4));
+      expect(range.isSelected(DateTime(2026, 3, 9)), isTrue);
+      expect(range.isSelected(DateTime(2026, 5)), isFalse);
+    });
+
     testWidgets('a range of weeks over the end of a year', (t) async {
       final c = calendar(RawCalendarUnit.week, mode: RawCalendarMode.range);
       await show(t, c, firstWeekday: DateTime.monday);

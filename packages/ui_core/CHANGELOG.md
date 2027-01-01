@@ -4,6 +4,9 @@
 
 - `RawCalendarDayDetails.isChosen` and `inBand` say how to draw a day of a range, or of a whole week. `isRowStart` and
   `isRowEnd` say where its row begins and ends, for a band with round ends.
+- `RawCalendarController.isSelected` tells whether a date is in what is selected, such as in the week or the month.
+- `RawTimeRangeDraft` keeps a range of times while the user is choosing it: with the same time twice the app gets null, and
+  both times stay to be seen.
 - `RawTimeRangeField.timeBuilder` builds what is round each of the two times, such as a line below the one that people
   type in.
 - `RawCalendarDatePicker.periodColumns` is how many months or years stand in a row, such as four.

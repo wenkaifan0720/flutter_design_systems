@@ -85,6 +85,98 @@ class RawTimeRange {
   String toString() => 'RawTimeRange($start, $end)';
 }
 
+/// Keeps a range of times while the user is choosing it, for a picker of your own.
+///
+/// With the same time twice it is no range yet: [onChanged] gets null, and
+/// [builder] still gets both times to show, with [RawTimeRange.isEmpty]. Say what is
+/// wrong there ([RawPeriodWords.sameTimesLabel]).
+///
+/// ```dart
+/// RawTimeRangeDraft(
+///   value: const RawTimeRange(
+///     RawTimeOfDay(hour: 9, minute: 0),
+///     RawTimeOfDay(hour: 17, minute: 30),
+///   ),
+///   onChanged: (range) {},
+///   builder: (context, range, onChanged) => RawTimeRangeField(
+///     value: range,
+///     onChanged: onChanged,
+///     segmentBuilder: (context, segment) => Text(segment.text),
+///   ),
+/// )
+/// ```
+///
+/// {@category Forms & fields}
+class RawTimeRangeDraft extends StatefulWidget {
+  /// A draft that begins with [value].
+  const RawTimeRangeDraft({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.builder,
+  });
+
+  /// The range that the app has; null for none.
+  final RawTimeRange? value;
+
+  /// Called with the range when it is another one, or null when it is none.
+  ///
+  /// {@macro design.nullDisables}
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// Builds the picker for the range to show. Call its `onChanged` with what the user
+  /// chooses; it is null when the picker is disabled.
+  final Widget Function(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? onChanged,
+  )
+  builder;
+
+  @override
+  State<RawTimeRangeDraft> createState() => _RawTimeRangeDraftState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<RawTimeRange>('value', value))
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawTimeRange?>>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(ObjectFlagProperty.has('builder', builder));
+  }
+}
+
+class _RawTimeRangeDraftState extends State<RawTimeRangeDraft> {
+  // What the user sees, and what the app has.
+  late RawTimeRange? _shown = widget.value, _given = widget.value;
+
+  @override
+  void didUpdateWidget(RawTimeRangeDraft oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.value != _given) _shown = _given = widget.value;
+  }
+
+  void _choose(RawTimeRange? range) {
+    setState(() => _shown = range);
+    final next = range == null || range.isEmpty ? null : range;
+    if (next == _given) return;
+    _given = next;
+    widget.onChanged?.call(next);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(
+    context,
+    _shown,
+    widget.onChanged == null ? null : _choose,
+  );
+}
+
 /// A field for a range of times that the user types: two [RawTimeField]s in one.
 ///
 /// [onChanged] gets the range when both times are complete, and null when a segment
