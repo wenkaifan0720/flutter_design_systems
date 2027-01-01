@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -637,19 +638,30 @@ void main() {
       });
     }
 
-    testWidgets('an entry with a clear key is not merged: the key keeps its '
-        'node and its action, the words stay on the text field', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      await pumpField(tester, const ['Red'], clearKey: true);
-      expect(walk(), [
-        ...tagged('Red'),
-        'Colours | hint: Pick a few | text field',
-        'Clear | button',
-      ]);
-      semantics.dispose();
-    });
+    testWidgets(
+      'an entry with a clear key is not merged: the key keeps its '
+      'node and its action, the words stay on the text field',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await pumpField(tester, const ['Red'], clearKey: true);
+        expect(walk(), [
+          ...tagged('Red'),
+          'Colours | hint: Pick a few | text field',
+          'Clear | button',
+        ]);
+        // A Mac's text field passes on nothing that is in it.
+        final key = tester.getSemantics(find.bySemanticsLabel('Clear'));
+        expect(
+          key.parent!.flagsCollection.isTextField,
+          defaultTargetPlatform != TargetPlatform.macOS,
+        );
+        semantics.dispose();
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.macOS,
+      }),
+    );
 
     testWidgets('an entry that is a field of its own with nothing to say '
         'and holds a clear key reads as one that is not: the words on the '

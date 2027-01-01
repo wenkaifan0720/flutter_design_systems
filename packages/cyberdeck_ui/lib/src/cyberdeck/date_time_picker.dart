@@ -194,8 +194,9 @@ class CyberdeckDateTimePicker extends StatelessWidget {
         ),
       ),
     );
+    final errorWords = errorText ?? cyberdeckSemanticLabelOf(error);
     return RawInputDecorator(
-      errorText: errorText,
+      errorText: errorWords,
       isError: isError,
       enabled: enabled,
       mergeSemantics: false,
@@ -214,8 +215,9 @@ class CyberdeckDateTimePicker extends StatelessWidget {
             ),
           parts.control,
           if (isError || helperText != null)
-            // The field says its error; the drawn line is silent.
+            // The field says its words; an error without any is read itself.
             ExcludeSemantics(
+              excluding: error == null || errorWords != null,
               child: CyberdeckFieldMessage(
                 helperText: helperText,
                 errorText: parts.errorText,

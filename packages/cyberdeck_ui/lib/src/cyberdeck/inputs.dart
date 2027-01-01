@@ -2184,9 +2184,8 @@ class CyberdeckFormField extends StatelessWidget {
   Widget build(BuildContext context) => RawInputDecorator(
     labelText: labelText ?? cyberdeckSemanticLabelOf(label),
     helperText: helperText ?? cyberdeckSemanticLabelOf(helper),
-    errorText:
-        errorText ??
-        (error == null ? null : cyberdeckSemanticLabelOf(error) ?? ''),
+    errorText: errorText ?? cyberdeckSemanticLabelOf(error),
+    isError: error != null,
     required: required,
     enabled: enabled,
     builder: (context, parts) => Column(
@@ -2218,8 +2217,12 @@ class CyberdeckFormField extends StatelessWidget {
             ),
           ),
         parts.control,
-        if (parts.errorText != null || parts.helperText != null)
+        if (error != null ||
+            parts.errorText != null ||
+            parts.helperText != null)
+          // The field says its words; an error without any is read itself.
           ExcludeSemantics(
+            excluding: error == null || parts.errorText != null,
             child: CyberdeckFieldMessage(
               errorText: error == null ? parts.errorText : null,
               helperText: helper == null ? parts.helperText : null,

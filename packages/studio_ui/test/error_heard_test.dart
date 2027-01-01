@@ -92,4 +92,77 @@ void main() => testErrorHeard(
     'a text field': (error) =>
         StudioTextField(labelText: 'City', errorText: error, onChanged: (_) {}),
   },
+  errorWidgets: {
+    'a form field': (error) => StudioFormField(
+      labelText: 'City',
+      error: error,
+      child: RawButton(
+        onPressed: () {},
+        builder: (context, states, child) => const Text('Lima'),
+      ),
+    ),
+    'a radio group': (error) => StudioRadioGroup<String>(
+      options: const ['Lima', 'Oslo'],
+      value: null,
+      labelOf: (o) => o,
+      onChanged: (_) {},
+      error: error,
+    ),
+    'a password field': (error) =>
+        StudioPasswordField(labelText: 'City', error: error, onChanged: (_) {}),
+    'an input group': (error) =>
+        StudioInputGroup(labelText: 'City', error: error, onChanged: (_) {}),
+    'a one-time code': (error) =>
+        StudioCodeField(onChanged: (_) {}, labelText: 'City', error: error),
+    'a number field': (error) =>
+        StudioStepper(value: 2, onChanged: (_) {}, error: error),
+    'a combobox': (error) => StudioCombobox<String>(
+      labelOf: (o) => o,
+      onSelected: (_) {},
+      labelText: 'City',
+      error: error,
+    ),
+    'a tag input': (error) => StudioTagInput<String>(
+      values: const ['Lima', 'Oslo'],
+      onChanged: (_) {},
+      labelOf: (o) => o,
+      labelText: 'City',
+      error: error,
+    ),
+    'a date picker': (error) => StudioDatePicker(
+      value: null,
+      onChanged: (_) {},
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2030),
+      labelText: 'City',
+      error: error,
+    ),
+    'a date range picker': (error) => StudioDateRangePicker(
+      value: null,
+      onChanged: (_) {},
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2030),
+      labelText: 'City',
+      error: error,
+    ),
+    'a time picker': (error) => StudioTimePicker(
+      value: const StudioTime(hour: 9, minute: 30),
+      onChanged: (_) {},
+      error: error,
+    ),
+    'a file upload': (error) =>
+        StudioFileDrop(onChoose: null, labelText: 'City', error: error),
+    'a select': (error) => StudioSelect<String>(
+      items: const [
+        StudioSelectItem(value: 'Lima', label: 'Lima'),
+        StudioSelectItem(value: 'Oslo', label: 'Oslo'),
+      ],
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      error: error,
+    ),
+    'a text field': (error) =>
+        StudioTextField(labelText: 'City', error: error, onChanged: (_) {}),
+  },
 );

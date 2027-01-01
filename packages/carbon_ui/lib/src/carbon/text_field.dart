@@ -159,7 +159,12 @@ class CarbonField extends StatelessWidget {
               padding: const EdgeInsets.only(top: CarbonSpacing.spacing02),
               child: DefaultTextStyle(
                 style: small.copyWith(color: c.textError),
-                child: shownError,
+                // The field says its words; an error without any is read
+                // itself.
+                child: ExcludeSemantics(
+                  excluding: parts.errorText != null,
+                  child: shownError,
+                ),
               ),
             )
           else if (shownHelper != null && !parts.isError)

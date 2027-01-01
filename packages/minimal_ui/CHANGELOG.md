@@ -94,6 +94,8 @@
 - On a phone held sideways the side of a `MinimalAppShell` keeps clear of the notch. It lay over the icons.
 - **The first page with a `MinimalTabBar` opens faster in a browser.** It stood still for up to a quarter of a second. Tabs that fit
   are no longer drawn in a layer of their own for a fade that doesn't show, and the line under the chosen tab is drawn ahead.
+- A screen reader reads an `error` of your own that isn't a `Text` on a field without an `errorText`. It said nothing of it.
+- Pointing along a line of more than 200 values is up to twice as fast.
 
 ## 5.12.0
 

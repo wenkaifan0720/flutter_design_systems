@@ -1722,10 +1722,12 @@ class GlossFormField extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
+    final errorWords = glossErrorWords(error, errorText);
     return RawInputDecorator(
       labelText: label == null ? labelText : glossLabelText(label),
       helperText: helper == null ? helperText : glossLabelText(helper),
-      errorText: error == null ? errorText : glossLabelText(error),
+      errorText: errorWords,
+      isError: error != null,
       required: isRequired,
       enabled: enabled,
       focusNode: focusNode,
@@ -1764,7 +1766,14 @@ class GlossFormField extends StatelessWidget {
               padding: const EdgeInsets.only(top: GlossSpacing.tight + 2),
               child: DefaultTextStyle.merge(
                 style: theme.textTheme.secondary.copyWith(color: c.danger),
-                child: error ?? parts.error!,
+                // The field says its words; an error without any is read
+                // itself.
+                child: error == null
+                    ? parts.error!
+                    : ExcludeSemantics(
+                        excluding: errorWords != null,
+                        child: error,
+                      ),
               ),
             )
           else if (helper != null || parts.helper != null)
