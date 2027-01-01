@@ -3,7 +3,6 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 // On a Mac a click on a button, or on what opens a menu, leaves the keyboard with the list that has it: its chosen row stays blue, and the
 // arrows go on from there.
