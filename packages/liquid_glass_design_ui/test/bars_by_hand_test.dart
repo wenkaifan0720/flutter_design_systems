@@ -269,6 +269,8 @@ void main() {
     await key(LogicalKeyboardKey.home);
     await key(LogicalKeyboardKey.arrowRight);
     got['Tab, Home and Right'] = tab;
+    await key(LogicalKeyboardKey.enter);
+    got['and Return there'] = said();
     await key(LogicalKeyboardKey.digit1, LogicalKeyboardKey.metaLeft);
     got['Command-1'] = tab;
     return got;
@@ -304,6 +306,7 @@ void main() {
       'and on it again': ['again'],
       'pressed on one and let go on the next': 2,
       'Tab, Home and Right': 1,
+      'and Return there': ['again'],
       'Command-1': 1,
     }),
   );
@@ -339,6 +342,7 @@ void main() {
       'and on it again': ['again'],
       'pressed on one and let go on the next': 2,
       'Tab, Home and Right': 1,
+      'and Return there': ['again'],
       'Command-1': 1,
     }),
   );

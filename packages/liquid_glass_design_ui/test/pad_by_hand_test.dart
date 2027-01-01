@@ -12,11 +12,12 @@ import 'scene.dart';
 // An iPad with a pointer and a keyboard, and an iPhone with the same: a button, a popover, a menu, a search, a sheet that leaves the page in use and
 // an alert.
 void main() {
+  SceneBinding.instance;
   Future<Map<String, Object?>> tried(WidgetTester t, Size size) async {
     await ready(t, size: size);
     final told = <String>[], scroll = ScrollController();
     addTearDown(scroll.dispose);
-    var about = false, sheet = false, grid = false;
+    var about = false, sheet = false, grid = false, count = 4.0;
     final words = TextEditingController();
     addTearDown(words.dispose);
     late StateSetter change;
@@ -83,6 +84,23 @@ void main() {
                     ),
                   ),
                   GlassSearchField(controller: words),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: GlassStepper(
+                      value: count,
+                      semanticLabel: 'Count',
+                      onChanged: (to) => set(() => count = to),
+                    ),
+                  ),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: GlassCalendar(
+                      value: DateTime(2027, 3, 10),
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime(2030),
+                      onChanged: (day) => told.add('${day.day}'),
+                    ),
+                  ),
                   Builder(
                     builder: (context) {
                       page = context;
@@ -155,6 +173,10 @@ void main() {
         '${there('Three walks')}, ${said()}';
 
     await click(at('View'));
+    final rest = await see(t);
+    await to(at('Rename'));
+    await t.pumpAndSettle();
+    got['a pointer on a row of a menu changes'] = (await see(t)).changed(rest);
     await click(at('Grid'));
     got['a click on the row that stays'] = '$grid, ${there('Rename')}';
     await key(LogicalKeyboardKey.escape);
@@ -166,6 +188,15 @@ void main() {
     await click(Offset(size.width - 8, size.height - 8));
     got['a click away from the search'] =
         '${words.text}, ${t.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus}';
+
+    final stepper = t.getRect(find.byType(GlassStepper));
+    await click(stepper.centerRight - const Offset(12, 0));
+    got['a click on the plus'] = count;
+    await click(at('12'));
+    got['one on a day'] = said();
+    await click(at('March 2027'));
+    got['one on the month brings the wheels for the days'] =
+        there('April') && find.text('12').hitTestable().evaluate().isEmpty;
 
     // A sheet under which the page stays in use.
     change(() => sheet = true);
@@ -234,9 +265,14 @@ void main() {
         'a click opens the popover': true,
         'one on its button': false,
         'one on another button closes it alone': 'false, []',
+        // An iPad's has a grey capsule there.
+        'a pointer on a row of a menu changes': Rect.zero,
         'a click on the row that stays': 'true, true',
         'Escape': false,
         'a click away from the search': 'oak, false',
+        'a click on the plus': 5.0,
+        'one on a day': ['12'],
+        'one on the month brings the wheels for the days': true,
         'a click on the page under the sheet': 'true, [Send]',
         'a wheel there': 90.0,
         'Command-Period closes it': true,
