@@ -20,10 +20,16 @@ import 'internal/period_names.dart';
 import 'internal/templates.dart';
 import 'localizations.dart' show RawTranslations, RawWidgetsLocalizations;
 import 'money.dart';
+import 'money_field.dart';
 import 'motion.dart' show RawMotion;
+import 'number_field.dart';
+import 'pressable.dart';
 import 'roving_focus.dart';
+import 'tap_target.dart';
+import 'type_to_find.dart';
 
 part 'filter_editor.dart';
+part 'filter_value.dart';
 part 'filter_words.dart';
 
 /// How a [RawFilterCondition] compares a field with its value.
@@ -564,6 +570,15 @@ final class RawFilterDate {
       _ => null,
     };
   }
+
+  /// Whether it is a single day, as "today" and "Friday" are and "this week"
+  /// isn't.
+  bool get isSingleDay => switch (_period) {
+    _Period.days || _Period.weekday => true,
+    _Period.last || _Period.next => _count == 1,
+    _Period.fixed => _from == _to,
+    _ => false,
+  };
 
   final _Period _period;
   // How many days, which weekday, or how many periods after this one.

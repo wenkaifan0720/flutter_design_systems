@@ -22,6 +22,26 @@ const List<Widget> _tasks = [
   AntListItem(title: Text('Archive'), enabled: false, onPressed: none),
 ];
 
+const List<RawFilterField<Object?>> _facts = [
+  RawFilterField.text('title', label: 'Title'),
+  RawFilterField.date('due', label: 'Due date'),
+  RawFilterField.number('hours', label: 'Hours'),
+  RawFilterField.yesNo('done', label: 'Done'),
+];
+
+const _filter = RawFilterGroup.all([
+  RawFilterCondition('title', RawFilterOperator.contains, 'map'),
+  RawFilterGroup.any([
+    RawFilterCondition('hours', RawFilterOperator.atLeast, 2),
+    RawFilterCondition(
+      'due',
+      RawFilterOperator.before,
+      RawFilterDate.weekday(DateTime.friday),
+    ),
+    RawFilterCondition('done', RawFilterOperator.equalTo, true),
+  ]),
+]);
+
 const List<AntMenuItem<String>> _places = [
   AntMenuItem(
     value: 'today',
@@ -508,6 +528,13 @@ final Map<String, Widget Function()> everyPart = {
     labelText: 'Labels',
     values: ['Design', 'Research'],
     options: ['Design', 'Research', 'Writing'],
+    onChanged: any,
+  ),
+  'filter editor': () =>
+      const AntFilterEditor(fields: _facts, filter: _filter, onChanged: any),
+  'filter panel': () => const AntFilterEditor.panel(
+    fields: _facts,
+    filter: _filter,
     onChanged: any,
   ),
   'checkbox group': () => AntCheckboxGroup<String>(
