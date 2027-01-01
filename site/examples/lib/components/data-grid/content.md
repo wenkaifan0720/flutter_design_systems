@@ -70,7 +70,7 @@ load: (request) async {
 
 ## A database on the device
 
-It is loaded from in the same way. Answers that take a few milliseconds show no grey bars, not even while people drag the scroll bar over a million rows. Give the columns that people sort by an index, so that the answers stay quick. This is `load` with a [drift](https://pub.dev/packages/drift) database.
+It is loaded from in the same way. Answers that take a few milliseconds show no bars, not even while people drag the scroll bar over a million rows. Give the columns that people sort by an index, so that the answers stay quick. This is `load` with a [drift](https://pub.dev/packages/drift) database.
 
 ```dart
 load: (request) async {
