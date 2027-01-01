@@ -394,7 +394,8 @@ class MinimalScheduleEvent extends StatelessWidget {
   ) {
     final scaler = MediaQuery.textScalerOf(context);
     final height = event.height ?? 0;
-    final line = scaler.scale(t.caption.fontSize!) * t.caption.height!;
+    final letter = scaler.scale(t.caption.fontSize!);
+    final line = letter * t.caption.height!;
     // A short event has less room above and below its one line.
     final pad = ((height - 2 - line) / 2).clamp(0.0, 4.0);
     final lines = math.max(1, ((height - 2 - 2 * pad) / line).floor());
@@ -414,12 +415,20 @@ class MinimalScheduleEvent extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.all(3),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: Stack(
+              fit: StackFit.expand,
               children: [
-                _bar(bar),
-                const SizedBox(width: 5),
-                Expanded(
+                PositionedDirectional(
+                  start: 0,
+                  top: 0,
+                  bottom: 0,
+                  child: _bar(bar),
+                ),
+                PositionedDirectional(
+                  start: 8,
+                  end: 0,
+                  top: 0,
+                  bottom: 0,
                   child: OverflowBox(
                     alignment: AlignmentDirectional.topStart,
                     minHeight: 0,
@@ -431,6 +440,8 @@ class MinimalScheduleEvent extends StatelessWidget {
                           final name = t.caption.medium.c(t.foreground);
                           final time = t.caption.c(quiet);
                           final room = box.maxWidth;
+                          // Too narrow for a letter, it is only its colour.
+                          if (room < letter) return const SizedBox.shrink();
                           final times = [event.timeLabel, event.startLabel];
                           if (lines == 1) {
                             return _oneLine(
