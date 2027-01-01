@@ -12,24 +12,30 @@ void main() {
   SceneBinding.instance;
   const size = Size(800, 600);
 
-  Widget page(Widget alert, {required bool desk, bool dark = false}) =>
-      MediaQuery(
-        data: MediaQueryData(
-          size: size,
-          platformBrightness: dark ? Brightness.dark : Brightness.light,
-        ),
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: GlassScope(
-            child: ColoredBox(
-              color: dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
-              child: Overlay.wrap(
-                child: desk ? GlassSizes.desktop(child: alert) : alert,
-              ),
-            ),
+  Widget page(
+    Widget alert, {
+    required bool desk,
+    bool dark = false,
+    bool contrast = false,
+    int? colour,
+  }) => MediaQuery(
+    data: MediaQueryData(
+      size: size,
+      highContrast: contrast,
+      platformBrightness: dark ? Brightness.dark : Brightness.light,
+    ),
+    child: Directionality(
+      textDirection: TextDirection.ltr,
+      child: GlassScope(
+        child: ColoredBox(
+          color: Color(colour ?? (dark ? 0xFF000000 : 0xFFFFFFFF)),
+          child: Overlay.wrap(
+            child: desk ? GlassSizes.desktop(child: alert) : alert,
           ),
         ),
-      );
+      ),
+    ),
+  );
 
   GlassAlert ask({
     String title = 'Delete?',
@@ -83,6 +89,43 @@ void main() {
             contrast(seen.colour(letter), seen.colour(beside)),
             greaterThan(desk ? 7 : 4.5),
           );
+        },
+      );
+    }
+  }
+
+  for (final desk in [false, true]) {
+    for (final dark in [false, true]) {
+      testWidgets(
+        "with more contrast the red of an answer that destroys reads on ${dark ? 'dark' : 'light'} glass over any page${desk ? ", with a Mac's sizes" : ''}",
+        (t) async {
+          await ready(t, size: size);
+          // In the dark an alert dims a white page to the first of these.
+          for (final colour
+              in dark
+                  ? [0xFF828282, 0xFF404040, 0xFF000000]
+                  : [0xFFFFFFFF, 0xFF808080, 0xFF000000]) {
+            await t.pumpWidget(
+              page(
+                ask(),
+                desk: desk,
+                dark: dark,
+                contrast: true,
+                colour: colour,
+              ),
+            );
+            await t.pumpAndSettle();
+            final seen = await see(t),
+                word = t.getRect(find.text('Go')).centerLeft,
+                ink = seen.colour(word + const Offset(5, 0));
+            expect(
+              contrast(ink, seen.colour(word - const Offset(8, 0))),
+              greaterThanOrEqualTo(4.5),
+              reason: 'over ${colour.toRadixString(16)}',
+            );
+            expect(ink[0] - ink[1], greaterThan(60), reason: 'still red: $ink');
+            await t.pumpWidget(const SizedBox());
+          }
         },
       );
     }

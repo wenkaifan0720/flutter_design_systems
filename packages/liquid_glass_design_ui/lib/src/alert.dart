@@ -315,6 +315,7 @@ class _Answer extends StatelessWidget {
                   child: action.isDestructiveAction && !filled
                       ? ColourOnGlass(
                           colour: _red,
+                          reads: true,
                           opacity: off ? .3 : 1,
                           // At rest, its fill is at its strongest: on a style's pane the step comes to this share.
                           over: fill.withValues(

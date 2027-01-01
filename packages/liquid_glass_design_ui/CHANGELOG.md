@@ -17,6 +17,8 @@
   and more, where it was about 3 to 1; a `GlassConfirmationDialog`'s too. With a Mac's sizes it is in the same ink as the title, as a Mac's.
 - **With a Mac's sizes an alert looks more like a Mac's**: a title and a message that take a line each stand in the middle, and an answer that destroys
   something lies on a red wash.
+- **With Increase Contrast the red words of an answer that destroys something can be read**, in an alert and in a `GlassConfirmationDialog`: deeper in
+  light mode, paler in dark mode, 4.5 to 1 on the answer's fill and more, where they had 2 to 5.
 
 ## 1.4.0
 
