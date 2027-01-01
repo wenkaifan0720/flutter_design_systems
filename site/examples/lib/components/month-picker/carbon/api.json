@@ -1,3 +1,12 @@
 {
-  "gap": "only Minimal has it so far; a select takes a month from a list."
+  "widget": "CarbonDatePicker",
+  "parameters": [
+    "unit",
+    "value",
+    "firstDate",
+    "lastDate",
+    "firstWeekday",
+    "showWeekNumbers",
+    "onChanged"
+  ]
 }
