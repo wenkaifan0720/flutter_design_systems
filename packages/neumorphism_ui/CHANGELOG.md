@@ -15,6 +15,8 @@
   over its end.
 - A `NeumorphicCombobox` and a `NeumorphicMultiSelect` show the focus again as soon as their list closes. They waited
   until it had faded.
+- A screen reader hears which page of a `NeumorphicPagination` is the current one. It heard of each page that it is not
+  chosen.
 
 ## 5.13.0
 
