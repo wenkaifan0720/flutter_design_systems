@@ -191,7 +191,11 @@ class _Look extends InheritedWidget {
     (true, true) => const Color(0xB3EBEBF5),
   };
   Color get page => dark ? const Color(0xFF000000) : const Color(0xFFF2F2F7);
-  Color get card => dark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF);
+  Color get card => switch (dark) {
+    true when desk => const Color(0xFF252525),
+    true => const Color(0xFF1C1C1E),
+    false => const Color(0xFFFFFFFF),
+  };
 
   // How large a note under a title is.
   double get note => desk ? 11 : 15;
