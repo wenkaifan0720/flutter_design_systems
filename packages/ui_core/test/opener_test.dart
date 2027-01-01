@@ -62,6 +62,36 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a button that is selected while it is open says it once', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    for (final (selected, isOpen, said) in [
+      (false, false, Tristate.none),
+      (true, true, Tristate.none),
+      // A filter that is on, for example.
+      (true, false, Tristate.isTrue),
+      (false, true, Tristate.isFalse),
+    ]) {
+      final data = await heard(
+        tester,
+        RawOpener(
+          isOpen: isOpen,
+          child: RawButton(
+            onPressed: () {},
+            selected: selected,
+            semanticSelected: selected,
+            builder: (context, states, _) => const Text('More'),
+          ),
+        ),
+      );
+      final reason = 'selected: $selected, open: $isOpen';
+      expect(data.flagsCollection.isSelected, said, reason: reason);
+      expect(data.flagsCollection.isExpanded.toBoolOrNull(), isOpen);
+    }
+    semantics.dispose();
+  });
+
   testWidgets('a popover tells the button that opens it, and no other', (
     tester,
   ) async {

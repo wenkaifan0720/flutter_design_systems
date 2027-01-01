@@ -11,6 +11,8 @@
 - Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
   dialog, and the value stayed where the pointer was.
 - The mark of a `MinimalRefreshIndicator` grows with the pull and keeps its shape. As the pull began it was pressed flat.
+- A screen reader hears of the button that opens a `MinimalDateTimePicker` only that it is open or closed. It said that
+  it was not selected as well.
 
 ## 5.11.0
 

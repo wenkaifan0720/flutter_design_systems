@@ -9,6 +9,10 @@
 - `pull_mark.dart` with `testPullMark` checks that the mark of a pull to refresh keeps its shape in the little room it has
   as the pull begins.
 
+### Changed
+
+- `testOpenAndClosed` also checks that a button doesn't say that it is open and that it is selected too.
+
 ## 2.15.0
 
 ### Added
