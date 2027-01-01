@@ -1017,6 +1017,33 @@ final Map<String, DocExample> _examples = {
       onPageChanged: select,
     );
   },
+  'ComicContents': (context) => const ComicContents(
+    child: SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ComicSectionHeader(Text('Install')),
+          Text('Add the package.'),
+          ComicSectionHeader(Text('Configure')),
+          Text('Choose a theme.'),
+        ],
+      ),
+    ),
+  ),
+  'ComicContents 2': (context) => ComicContents(
+    child: CustomScrollView(
+      slivers: [
+        RawSliverList.builder(
+          headings: const {
+            0: RawContentsEntry('Install'),
+            40: RawContentsEntry('Configure'),
+          },
+          itemCount: 90,
+          itemBuilder: (context, index) => Text('Paragraph $index'),
+        ),
+      ],
+    ),
+  ),
   'ComicStepProgress': (context) => const ComicStepProgress(
     count: 3,
     currentStep: 1,

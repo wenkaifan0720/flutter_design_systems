@@ -19,7 +19,7 @@ const _places = [
 Widget kitNavigationDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Navigation',
-  sections: const [_Navigation(), _Wayfinding()],
+  sections: const [_Navigation(), _Wayfinding(), _Contents()],
 );
 
 class _Navigation extends StatefulWidget {
@@ -547,3 +547,59 @@ Widget kitSpecimenAppShell() => kitState<int>(
     ),
   ),
 );
+
+const _guide = [
+  (
+    'Tickets',
+    'Show the code at the door, on paper or on a phone. One code lets one person in.',
+  ),
+  (
+    'Doors',
+    'They open an hour before the first act. After the second act there is no entry.',
+  ),
+  (
+    'Bags',
+    'Nothing larger than a sheet of paper. There are lockers at the station.',
+  ),
+  (
+    'Money back',
+    'If a night is called off, the money is back within five days. You need do nothing.',
+  ),
+];
+
+/// The headings of a long page, and which of them is read.
+class _Contents extends StatelessWidget {
+  const _Contents();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = BrutalTheme.of(context).textTheme;
+    return KitSection(
+      title: 'On this page',
+      children: [
+        SizedBox(
+          height: 300,
+          child: BrutalContents(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  for (final (title, text) in _guide) ...[
+                    RawContentsHeading(
+                      label: title,
+                      child: Text(title, style: t.title),
+                    ),
+                    Text(text, style: t.body),
+                    const SizedBox(height: 40),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

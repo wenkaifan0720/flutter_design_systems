@@ -9,6 +9,7 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
   title: 'Navigation',
   sections: [
     const _Bars(),
+    const _Contents(),
     ...kitSpecimens(const [
       'Breadcrumb',
       'Pagination',
@@ -120,4 +121,61 @@ class _BarsState extends State<_Bars> {
       ),
     ],
   );
+}
+
+const _guide = [
+  (
+    'Write',
+    'Start anywhere; a note needs no title. It is saved while you type.',
+  ),
+  (
+    'Find it again',
+    'Search looks at every word of every note, and at the folders too.',
+  ),
+  (
+    'Folders',
+    'A note can lie in one folder only. Use a tag for what belongs to several.',
+  ),
+  (
+    'Keys',
+    'Every command has a shortcut. Hold the command key to see them all.',
+  ),
+];
+
+/// The headings of a long page, and which of them is read.
+class _Contents extends StatelessWidget {
+  const _Contents();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = KeycapTheme.of(context).textTheme;
+    return KitSection(
+      title: 'On this page',
+      well: false,
+      children: [
+        SizedBox(
+          height: 300,
+          child: KeycapContents(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  for (final (title, text) in _guide) ...[
+                    RawContentsHeading(
+                      label: title,
+                      child: Text(title, style: t.heading),
+                    ),
+                    Text(text, style: t.body),
+                    const SizedBox(height: 40),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

@@ -39,7 +39,7 @@ class BrutalSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final layered = RawStyleOf([style, theme.sectionHeaderStyle], const {});
-    return Padding(
+    final header = Padding(
       padding:
           layered.padding(Directionality.of(context)) ??
           const EdgeInsets.only(bottom: BrutalSpacing.small),
@@ -70,6 +70,15 @@ class BrutalSectionHeader extends StatelessWidget {
         ),
       ),
     );
+    // For the contents of a page.
+    final name = brutalTextOf(label);
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 
   @override

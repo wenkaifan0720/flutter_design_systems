@@ -72,6 +72,7 @@ export 'ledger/components/divider/divider.dart';
 export 'ledger/components/engravings/engravings.dart';
 export 'ledger/components/file-upload/file_upload.dart';
 export 'ledger/components/gauge/gauge.dart';
+export 'ledger/components/contents.dart';
 export 'ledger/components/host.dart';
 export 'ledger/components/icon-button/icon_button.dart';
 export 'ledger/components/image-viewer/image_viewer.dart';

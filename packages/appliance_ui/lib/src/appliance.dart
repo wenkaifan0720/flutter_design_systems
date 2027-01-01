@@ -56,6 +56,7 @@ export 'appliance/choices.dart';
 export 'appliance/code_block.dart';
 export 'appliance/confirm.dart';
 export 'appliance/containers.dart';
+export 'appliance/contents.dart';
 export 'appliance/counter.dart';
 export 'appliance/date_time_picker.dart';
 export 'appliance/dates.dart';

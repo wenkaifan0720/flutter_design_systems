@@ -94,6 +94,19 @@ const _arabic = <String, String>{
   'A menu bar': 'شريط قوائم',
   'A command palette': 'لوحة الأوامر',
   'Page dots': 'نقاط الصفحات',
+  'On this page': 'في هذه الصفحة',
+  'The city': 'المدينة',
+  'It has nine bridges and one of them is not on any map. This is where it starts.':
+      'فيها تسعة جسور، أحدها غير موجود على أي خريطة. من هنا تبدأ الحكاية.',
+  'The courier': 'ساعية البريد',
+  'She is never late. Today she is, and nobody knows why.':
+      'لا تتأخر أبدًا. اليوم تأخرت، ولا أحد يعرف السبب.',
+  'The letter': 'الرسالة',
+  'It is addressed to somebody who will be born next year.':
+      'موجّهة إلى شخص سيولد في العام القادم.',
+  'The ninth bridge': 'الجسر التاسع',
+  'Four pages without a word. Look at the water.':
+      'أربع صفحات بلا كلمة. انظر إلى الماء.',
   'Step progress': 'تقدّم الخطوات',
   'The way back': 'الرجوع',
   'More of a list': 'المزيد من القائمة',

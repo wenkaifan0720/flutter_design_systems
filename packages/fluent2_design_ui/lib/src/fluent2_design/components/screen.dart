@@ -66,6 +66,10 @@ class Fluent2Scaffold extends StatefulWidget {
   final bool scroll;
 
   /// The space around the content; [insetsOf] when null.
+  ///
+  /// Use [EdgeInsets.zero] for a [body] that scrolls by itself, and put the
+  /// space inside the scroll view: its scroll bar is then at the edge of the
+  /// window, not beside the text. The bar and the footer keep their space.
   final EdgeInsetsGeometry? padding;
 
   /// The default space around a page's content.
@@ -149,13 +153,14 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
     final bodyInset = footer == null ? mq.padding.bottom : 0.0;
     final reserve = math.max(bodyInset, shellAllowance);
     final direction = Directionality.of(context);
-    final room = (widget.padding ?? Fluent2Scaffold.insetsOf(context)).resolve(
-      direction,
-    );
-    // The room on the reading start and end sides.
+    final usual = Fluent2Scaffold.insetsOf(context);
+    final room = (widget.padding ?? usual).resolve(direction);
+    // The room of the bar and the footer, on the reading start and end sides:
+    // the body's, but for a body that goes to the edges of the window.
+    final edges = room.horizontal == 0 ? usual : room;
     final ltr = direction == TextDirection.ltr;
-    final roomStart = ltr ? room.left : room.right;
-    final roomEnd = ltr ? room.right : room.left;
+    final roomStart = ltr ? edges.left : edges.right;
+    final roomEnd = ltr ? edges.right : edges.left;
     final pinned = !wide && bar != null;
     final barRoom = pinned
         ? (_bar ??
@@ -184,7 +189,8 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
         padding: EdgeInsetsDirectional.only(start: side),
         child: content,
       );
-      if (!wide) return inner;
+      // A body that goes to the edges of the window has them on a wide one too.
+      if (!wide || (!widget.scroll && room.horizontal == 0)) return inner;
       final cap = Fluent2ChromeMetrics.pageMaxWidth + room.left + room.right;
       final gutter = Fluent2Layout.gutter(context);
       return LayoutBuilder(

@@ -50,7 +50,7 @@ Every page: its bar, its scrolling body, its footer with the main act.
 - `Widget? topBar`: The bar at the top, usually a `FrostedAppBar`; null uses the one that the route needs.
 - `Widget? footer`: What stays at the bottom, usually the main button of the page.
 - `bool scroll = true`: Whether the page scrolls.
-- `EdgeInsetsGeometry? padding`: The padding of the content, when the page scrolls; null uses the default.
+- `EdgeInsetsGeometry? padding`: The space around the content; null uses the default.
 - `bool lights = true`: Whether the theme's backdrop is behind the page; false uses its plain background.
 - `double? maxWidth`: The greatest width of the content, with its padding, also for the bar and the footer; null uses the whole width.
 
