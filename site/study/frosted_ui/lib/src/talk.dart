@@ -70,7 +70,8 @@ class _TalkHead extends StatelessWidget {
               spacing: 12,
               children: [
                 ?back,
-                if (!phone) mark,
+                // In large type a low window has the room of it for the tabs.
+                if (!phone && !(context.isLow && largeText(context))) mark,
                 Expanded(child: words),
                 if (!phone) tabs,
                 // On a phone the title keeps the middle.

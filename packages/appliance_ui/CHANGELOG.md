@@ -21,6 +21,9 @@
 - A screen reader hears the name of an `ApplianceSideSheet` and of an `ApplianceSheetPage` as it opens, and on a
   computer the keyboard focus goes into it. It needs ui_core 3.28.0.
 - On Android a screen reader no longer hears the error of an `ApplianceDropZone` twice. It needs ui_core 3.28.0.
+- **An `ApplianceSideNavigation` scrolls in a low window, such as that of a phone held sideways.** The last
+  destinations ran out of it, where nobody could reach them.
+- On a phone held sideways it and an `ApplianceNavigationRail` keep clear of the notch. It lay over the icons.
 
 ## 5.13.0
 

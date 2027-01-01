@@ -33,7 +33,7 @@ value that is dragged or changed with the keyboard.
 | Menu bar | `RawMenuBar` | `MenuBar` |
 | One-time code | `RawOtpField` | |
 | Pagination (page buttons, back and next, gaps) | `RawPagination`, `RawPageWindow` | (none) |
-| Password reveal | `RawPasswordReveal` | |
+| Password reveal | `RawPasswordReveal` (`peek` for a button that is held), `RawPasswordPeek` | |
 | Progress and meter | `RawProgress`, `RawProgressSemantics`, `RawMeter` | `LinearProgressIndicator`, `CircularProgressIndicator` |
 | Gauge (a meter on an arc, its angles and ticks) | `RawGauge` | (none) |
 | Stat (a number, its change as text, good or bad news; its units and footnote, a row aligned on the numbers, all in one size) | `RawStat`, `RawStatValue`, `RawStatGroup` | (none) |
@@ -98,7 +98,7 @@ value that is dragged or changed with the keyboard.
 | Tab goes through a page to its end before its footer | `RawReadingOrderTraversalPolicy` | `ReadingOrderTraversalPolicy` |
 | Tab to a control the page has been scrolled away from | `rawFocusInView`, a policy's `requestFocusCallback` | `FocusTraversalPolicy.defaultTraversalRequestFocusCallback` |
 | Adaptive shell (a bar, a rail, a sidebar or a header) | `RawAdaptiveShell`, `RawWindowSizeClass`, `RawNavigationMode` | `NavigationBar`, `NavigationRail`, `NavigationDrawer` |
-| The same keys and tabs for a bar, a rail or a sidebar without the shell | `RawNavigationGroup`, `RawNavigationItem`, `RawNavigationItemDetails` | |
+| The same keys and tabs for a bar, a rail or a sidebar without the shell | `RawNavigationGroup`, `RawNavigationItem`, `RawNavigationItemDetails`, `RawNavigationSafeArea` | |
 | List and detail | `RawListDetail` | |
 | Wheel picker | `RawPicker`, `RawPickerColumn` | `CupertinoPicker` |
 | Dialog and sheet actions | `RawActionBar` | `OverflowBar` |

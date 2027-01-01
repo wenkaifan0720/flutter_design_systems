@@ -917,30 +917,32 @@ Widget _railFrame(
     container: true,
     explicitChildNodes: true,
     child: SizedBox(
-      width: railWidth + media.padding.left,
+      width: railWidth + RawNavigationSafeArea.widthOf(context),
       child: ApplianceHousing(
         seam: AxisDirection.right,
-        child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            ApplianceSpacing.medium,
-            media.padding.top + ApplianceSpacing.medium,
-            ApplianceSpacing.medium + 2,
-            ApplianceSpacing.medium,
-          ),
-          child: SingleChildScrollView(
-            primary: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (leading != null) ...[
-                  Center(child: leading),
-                  const SizedBox(height: ApplianceSpacing.large),
+        child: RawNavigationSafeArea(
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              ApplianceSpacing.medium,
+              media.padding.top + ApplianceSpacing.medium,
+              ApplianceSpacing.medium + 2,
+              ApplianceSpacing.medium,
+            ),
+            child: SingleChildScrollView(
+              primary: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (leading != null) ...[
+                    Center(child: leading),
+                    const SizedBox(height: ApplianceSpacing.large),
+                  ],
+                  for (final (i, k) in keys.indexed) ...[
+                    if (i > 0) const SizedBox(height: ApplianceSpacing.small),
+                    k,
+                  ],
                 ],
-                for (final (i, k) in keys.indexed) ...[
-                  if (i > 0) const SizedBox(height: ApplianceSpacing.small),
-                  k,
-                ],
-              ],
+              ),
             ),
           ),
         ),
@@ -965,66 +967,83 @@ Widget _sideFrame(
     container: true,
     explicitChildNodes: true,
     child: SizedBox(
-      width: ApplianceSideNavigation.width + media.padding.left,
+      width:
+          ApplianceSideNavigation.width +
+          RawNavigationSafeArea.widthOf(context),
       child: ApplianceHousing(
         seam: AxisDirection.right,
-        child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            ApplianceSpacing.regular,
-            media.padding.top + (header == null ? ApplianceSpacing.large : 0),
-            ApplianceSpacing.regular + 2,
-            ApplianceSpacing.regular,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (header != null) ...[
-                // The brand on the top bar's title line: a band of the
-                // bar's height, a one-line brand's capitals on its middle.
-                ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: ApplianceAppBar.height,
-                  ),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: RawCapCenter(
-                      capHeightFactor: theme.capHeightFactor,
-                      child: header,
+        // In a low window the keys scroll between the header and the footer.
+        child: RawNavigationSafeArea(
+          child: PrimaryScrollController.none(
+            child: RawScrollingBody(
+              expand: true,
+              minChildHeight: 96,
+              padding: EdgeInsetsDirectional.fromSTEB(
+                ApplianceSpacing.regular,
+                media.padding.top +
+                    (header == null ? ApplianceSpacing.large : 0),
+                ApplianceSpacing.regular + 2,
+                ApplianceSpacing.regular,
+              ),
+              top: header == null && act == null && legend == null
+                  ? null
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (header != null) ...[
+                          // The brand on the top bar's title line: a band of the
+                          // bar's height, a one-line brand's capitals on its middle.
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minHeight: ApplianceAppBar.height,
+                            ),
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: RawCapCenter(
+                                capHeightFactor: theme.capHeightFactor,
+                                child: header,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: ApplianceSpacing.medium),
+                        ],
+                        if (act != null) ...[
+                          act,
+                          const SizedBox(height: ApplianceSpacing.large),
+                        ],
+                        if (legend != null)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              start: ApplianceSpacing.tight,
+                              bottom: ApplianceSpacing.small,
+                            ),
+                            child: Semantics(
+                              header: true,
+                              label: legend,
+                              excludeSemantics: true,
+                              child: Text(
+                                upperCaseFor(
+                                  legend,
+                                  Localizations.maybeLocaleOf(context),
+                                ),
+                                style: theme.textTheme.legend,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                  ),
-                ),
-                const SizedBox(height: ApplianceSpacing.medium),
-              ],
-              if (act != null) ...[
-                act,
-                const SizedBox(height: ApplianceSpacing.large),
-              ],
-              if (legend != null)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: ApplianceSpacing.tight,
-                    bottom: ApplianceSpacing.small,
-                  ),
-                  child: Semantics(
-                    header: true,
-                    label: legend,
-                    excludeSemantics: true,
-                    child: Text(
-                      upperCaseFor(
-                        legend,
-                        Localizations.maybeLocaleOf(context),
-                      ),
-                      style: theme.textTheme.legend,
-                    ),
-                  ),
-                ),
-              for (final (i, k) in keys.indexed) ...[
-                if (i > 0) const SizedBox(height: ApplianceSpacing.small),
-                k,
-              ],
-              const Spacer(),
-              ?footer,
-            ],
+              bottom: footer,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, k) in keys.indexed) ...[
+                    if (i > 0) const SizedBox(height: ApplianceSpacing.small),
+                    k,
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
       ),

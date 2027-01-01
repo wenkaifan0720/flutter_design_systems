@@ -81,19 +81,26 @@ class _PlaceKeys extends StatelessWidget {
   @override
   Widget build(BuildContext context) => rail
       ? SizedBox(
-          width: railWidth,
+          width: railWidth + RawNavigationSafeArea.widthOf(context),
           child: ApplianceHousing(
             seam: AxisDirection.right,
-            child: SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(14, 20, 14, 20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: ApplianceSpacing.small,
-                  children: [
-                    for (final key in keys)
-                      SizedBox(height: 60, width: double.infinity, child: key),
-                  ],
+            child: RawNavigationSafeArea(
+              child: SafeArea(
+                child: SingleChildScrollView(
+                  primary: false,
+                  padding: const EdgeInsets.fromLTRB(14, 20, 14, 20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: ApplianceSpacing.small,
+                    children: [
+                      for (final key in keys)
+                        SizedBox(
+                          height: 60,
+                          width: double.infinity,
+                          child: key,
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

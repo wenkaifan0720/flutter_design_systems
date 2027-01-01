@@ -19,6 +19,8 @@
   as it comes, and stays in the field meanwhile. It needs ui_core 3.28.0.
 - A screen reader hears the name of a dialog, a drawer and a `ComicBottomSheet` as it opens, and on a computer the
   keyboard focus goes into it. It needs ui_core 3.28.0.
+- On a phone held sideways a `ComicNavigationRail`, a `ComicNavigationDrawer` and the side of a `ComicAppShell` keep
+  clear of the notch. It lay over the icons.
 
 ## 5.15.0
 

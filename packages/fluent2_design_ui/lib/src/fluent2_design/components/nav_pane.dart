@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart'
         RawButtonRole,
         RawNavigationGroup,
         RawNavigationMode,
+        RawNavigationSafeArea,
         RawWidgetsLocalizations;
 
 import '../chrome_metrics.dart';
@@ -207,32 +208,30 @@ class Fluent2NavigationDrawer extends StatelessWidget {
     final side = collapsed && Fluent2Layout.padded(context)
         ? 0.0
         : Fluent2ChromeMetrics.paneInset;
-    // The pane stands at the window's start: it keeps clear of a notch or
-    // a system bar on that side (the left, or the right in a right-to-left
-    // app), and the page beside it keeps the end.
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return RawNavigationGroup(
       mode: collapsed ? RawNavigationMode.rail : RawNavigationMode.sidebar,
       selectedIndex: selected,
       count: fluent2Destinations([...items, ...footer]).length,
       child: SizedBox(
-        width: widthOf(collapsed: collapsed, device: t.device),
+        width:
+            widthOf(collapsed: collapsed, device: t.device) +
+            RawNavigationSafeArea.widthOf(context),
         child: ColoredBox(
           color: solid ? t.colors.neutralBackground2 : t.background,
-          child: SafeArea(
-            left: !rtl,
-            right: rtl,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                side,
-                Fluent2ChromeMetrics.paneInset,
-                side,
-                t.spacing.s,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: t.spacing.xxs,
-                children: children,
+          child: RawNavigationSafeArea(
+            child: SafeArea(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  side,
+                  Fluent2ChromeMetrics.paneInset,
+                  side,
+                  t.spacing.s,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: t.spacing.xxs,
+                  children: children,
+                ),
               ),
             ),
           ),

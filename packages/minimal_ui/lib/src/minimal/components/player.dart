@@ -702,7 +702,11 @@ class _OverPicture extends StatelessWidget {
         if (controls.errorText == null)
           Positioned.fill(
             bottom: _liftOf(context, details, box.maxHeight),
-            child: Center(
+            // What a key or two taps did is shown in their place for a moment.
+            child: AnimatedOpacity(
+              opacity: details.notice == null ? 1 : 0,
+              duration: MinimalMotion.of(context).fast,
+              alwaysIncludeSemantics: true,
               child: _row([
                 const Spacer(),
                 if (details.skipBack case final skip?) ...[

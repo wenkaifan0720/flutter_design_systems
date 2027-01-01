@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 
 import 'arrow_key_control.dart';
 import 'backdrop_blur.dart';
+import 'internal/scroll_least.dart';
 import 'internal/toolbar_scope.dart';
 import 'roving_focus.dart' show RawRovingFocusGroup;
 import 'roving_focus_intent.dart';
@@ -254,13 +255,7 @@ class _RawToolbarState extends State<RawToolbar> {
     }
     if (to != null && to != at) {
       all[to].requestFocus();
-      // The least way: each policy moves only when its own edge is out.
-      for (final policy in const [
-        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-      ]) {
-        Scrollable.ensureVisible(all[to].context!, alignmentPolicy: policy);
-      }
+      scrollLeast(all[to].context!);
     }
     return true;
   }

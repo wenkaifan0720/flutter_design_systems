@@ -35,6 +35,9 @@
 - Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 - On Windows a `Fluent2Tree` has the sizes of Windows 11: 16 further in for each level, and a line at the start of the
   selected item in place of bold text. In the phone's design its rows are 48 tall.
+- On Windows a password shows while you hold the button of a `Fluent2PasswordField`, or Alt+F8, and hides again as you let
+  go. The button is there only for a password typed just now. One press showed it until the next. This is so for a
+  `Fluent2TextField` with `password` too, and needs ui_core 3.28.0.
 
 ### Fixed
 
@@ -52,6 +55,9 @@
   screen reader hears which item is selected.
 - A screen reader hears the name of a `Fluent2Dialog`, a `Fluent2Sheet`, a `Fluent2ActionSheet` and a `Fluent2Flyout` as
   it opens, and on a computer the keyboard focus goes into it. It needs ui_core 3.28.0.
+- On a phone held sideways a `Fluent2NavigationRail`, a `Fluent2NavigationDrawer` and the side of a `Fluent2AppShell`
+  keep clear of the notch. It lay over the icons.
+- A button in a field or its label is pressed however long you hold it. After half a second the press went to the text.
 
 ## 5.14.0
 

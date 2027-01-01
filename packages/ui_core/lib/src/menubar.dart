@@ -126,8 +126,8 @@ enum RawMenuLevel {
 }
 
 /// Builds an item for its [states]: [WidgetState.focused] while the keyboard is
-/// on it, [WidgetState.hovered] while the pointer is, and
-/// [WidgetState.selected] for an item in the bar whose menu is open.
+/// on it, [WidgetState.hovered] while the pointer is on it or in its submenu,
+/// and [WidgetState.selected] while its menu is open.
 ///
 /// {@category Overlays & routes}
 typedef RawMenuItemBuilder = Widget Function(
@@ -185,13 +185,19 @@ class RawMenuBar extends StatefulWidget {
     this.openOnPress = false,
     this.usesAccessKeys,
     this.submenuDelay,
+    this.consumeOutsideTaps = false,
   });
+
+  /// Whether a tap that closes the open menu does nothing else, as on a Mac. A
+  /// tap on another menu of the bar opens that one in any case.
+  final bool consumeOutsideTaps;
 
   /// How long the pointer rests on an item before its submenu opens, and on
   /// another item before it closes again, such as 400 milliseconds on Windows.
   ///
-  /// Null opens it at once and closes it after 300 milliseconds. A press and the
-  /// keys open and close it at once in any case.
+  /// Null opens it at once and closes it after 300 milliseconds, and the pointer
+  /// may cross other items on its way into an open one. A press and a key
+  /// open and close it at once in any case.
   final Duration? submenuDelay;
 
   /// Whether the menu bar around an item shows the letters of its
@@ -313,6 +319,13 @@ class RawMenuBar extends StatefulWidget {
           'openOnPress',
           value: openOnPress,
           ifTrue: 'opens on press',
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'consumeOutsideTaps',
+          value: consumeOutsideTaps,
+          ifTrue: 'consumes outside taps',
         ),
       )
       ..add(
@@ -694,6 +707,7 @@ class _RawMenuBarState extends State<RawMenuBar> {
         placement: widget.placement,
         motion: widget.motion,
         closeMotion: widget.closeMotion,
+        consumeOutsideTaps: widget.consumeOutsideTaps,
         controller: _menus[i],
         trigger: RawPopoverTrigger.manual,
         arrowKeyNavigation: true,

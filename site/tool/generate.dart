@@ -295,19 +295,21 @@ extension on String {
 
 /// [lookWords] as the page shows them: a section for each heading, their Dart
 /// in the colours of the other samples.
-String lookWordsHtml(String id) {
+String lookWordsHtml(String id) => [
+  for (final section in (lookWords(id) ?? '').split(
+    RegExp(r'^(?=## )', multiLine: true),
+  ))
+    if (section.isNotEmpty) wordsSection(section),
+].join('\n');
+
+/// A section of a page with words and Dart only: Markdown with its heading.
+String wordsSection(String section) {
   final dart = RegExp(r'^```dart\n(.*?)^```$', multiLine: true, dotAll: true);
-  return [
-    for (final section in (lookWords(id) ?? '').split(
-      RegExp(r'^(?=## )', multiLine: true),
-    ))
-      if (section.isNotEmpty)
-        '<section class="look-facts look-words">${section.splitMapJoin(
-          dart,
-          onMatch: (match) => '<pre tabindex="0"><code>${highlight.parse(match[1]!.trimRight(), language: 'dart').toHtml()}</code></pre>',
-          onNonMatch: html,
-        )}</section>',
-  ].join('\n');
+  return '<section class="look-facts look-words">${section.splitMapJoin(
+    dart,
+    onMatch: (match) => '<pre tabindex="0" aria-label="Dart source"><code>${highlight.parse(match[1]!.trimRight(), language: 'dart').toHtml()}</code></pre>',
+    onNonMatch: html,
+  )}</section>';
 }
 
 String titleCase(String slug) =>
@@ -596,6 +598,15 @@ class PageWords {
   final String use;
   final List<Instead> instead;
   final Map<String, String> sections;
+
+  /// The sections that show no example of [component], in Markdown, each with its
+  /// heading. They stand after the examples.
+  Iterable<String> without(Component component) => [
+    for (final MapEntry(key: heading, value: text) in sections.entries)
+      if (heading != 'Shared behaviour' &&
+          !component.examples.containsValue(heading))
+        '## $heading\n\n$text',
+  ];
 }
 
 final _pageWords = <String, PageWords>{};
@@ -1094,12 +1105,8 @@ String gapText(String id, String reason) =>
 String gapWords(String id, String reason) =>
     isReference(id) ? reason : 'Not in ${looks[id]!['name']}: $reason';
 
-String bodyFor(
-  String id,
-  String slug,
-  Component component,
-  Map<String, String> prose,
-) {
+String bodyFor(String id, String slug, Component component, PageWords words) {
+  final prose = words.sections;
   final look = looks[id]!;
   final entry = component.api[id]!;
   if (entry['gap'] case final String reason) return gapText(id, reason);
@@ -1148,6 +1155,7 @@ String bodyFor(
 </section>
 ''');
   }
+  words.without(component).map(wordsSection).forEach(result.write);
   for (final (i, part) in apiParts(entry).indexed) {
     final params = parametersOf(id, component, part);
     final widget = part['widget'] as String;
@@ -1195,8 +1203,7 @@ void renderComponent(String slug, String root, String relativeFile) {
   final words = pageWords(slug);
   final defaultLook = looks.keys.first;
   final bodies = {
-    for (final id in looks.keys)
-      id: bodyFor(id, slug, component, words.sections),
+    for (final id in looks.keys) id: bodyFor(id, slug, component, words),
   };
   for (final entry in bodies.entries) {
     write(

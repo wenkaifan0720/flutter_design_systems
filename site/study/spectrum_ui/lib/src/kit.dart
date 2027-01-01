@@ -167,6 +167,8 @@ class _SpectrumKit extends StudioKit {
     required Widget body,
   }) {
     final tabs = views.names.length > 1 ? this.views(context, views) : null;
+    // A low window has them on one line.
+    final low = context.isLow && !largeText(context);
     return _Page(
       bar: _barOf(
         context,
@@ -177,18 +179,25 @@ class _SpectrumKit extends StudioKit {
       ),
       head: context.isPhone
           ? tabs
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 12,
+          : Flex(
+              direction: low ? Axis.horizontal : Axis.vertical,
+              mainAxisSize: low ? MainAxisSize.max : MainAxisSize.min,
+              crossAxisAlignment: low
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.stretch,
+              spacing: low ? 24 : 12,
               children: [
-                _Head(
-                  mark: mark,
-                  title: title,
-                  facts: facts.join(context.words.dot),
-                  back: back,
-                  acts: [?act],
-                ),
-                ?tabs,
+                for (final part in [
+                  _Head(
+                    mark: mark,
+                    title: title,
+                    facts: facts.join(context.words.dot),
+                    back: back,
+                    acts: [?act],
+                  ),
+                  ?tabs,
+                ])
+                  low ? Expanded(child: part) : part,
               ],
             ),
       headStays: true,
@@ -1119,7 +1128,7 @@ class _SpectrumKit extends StudioKit {
       focusNode: focusNode,
       hintText: hint,
       sendLabel: w.send,
-      isCompact: !heard,
+      isCompact: !heard || context.isLow,
       leading: heard
           ? ExcludeSemantics(child: SpectrumPixelLoader(isPlaying: works))
           : null,

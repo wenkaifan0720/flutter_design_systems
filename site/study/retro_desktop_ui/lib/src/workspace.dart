@@ -351,25 +351,28 @@ class _DeskIcons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final host = context.host, c = context.crew.c, w = c.words;
-    return SizedBox(
-      width: 104,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(vertical: _Desk.edge),
-        child: Column(
-          spacing: 8,
-          children: [
-            for (final place in [...Place.tabs, Place.settings])
-              RetroDesktopDeskIcon(
-                [
-                  w.nameOf(place),
-                  if (host.waitingIn(place) case final n when n > 0)
-                    w.number(n),
-                ].join('\u{a0}'),
-                art: _Tile(_signs[signOfPlace(place)]!, size: 40),
-                selected: c.place == place,
-                onPressed: () => host.go(place),
-              ),
-          ],
+    return RawNavigationSafeArea(
+      child: SizedBox(
+        width: 104,
+        child: SingleChildScrollView(
+          primary: false,
+          padding: const EdgeInsets.symmetric(vertical: _Desk.edge),
+          child: Column(
+            spacing: 8,
+            children: [
+              for (final place in [...Place.tabs, Place.settings])
+                RetroDesktopDeskIcon(
+                  [
+                    w.nameOf(place),
+                    if (host.waitingIn(place) case final n when n > 0)
+                      w.number(n),
+                  ].join('\u{a0}'),
+                  art: _Tile(_signs[signOfPlace(place)]!, size: 40),
+                  selected: c.place == place,
+                  onPressed: () => host.go(place),
+                ),
+            ],
+          ),
         ),
       ),
     );

@@ -289,6 +289,62 @@ void main() {
     expect(_heard(tester).names, ['Two of two']);
   });
 
+  testWidgets('a page built again is not read again', (tester) async {
+    final step = ValueNotifier(0);
+    addTearDown(step.dispose);
+    final child = _Read(child: _title('Delivery'));
+    await tester.pumpWidget(
+      harness(
+        ValueListenableBuilder(
+          valueListenable: step,
+          builder: (context, step, _) => RawPageSemantics(child: child),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(_heard(tester).names, ['Delivery']);
+    final read = tester.renderObject<_RenderRead>(find.byType(_Read));
+    // Flutter's own checks read it in each frame.
+    Future<int> readsOfAFrame() async {
+      final before = read.reads;
+      tester.binding.scheduleFrame();
+      await tester.pump();
+      return read.reads - before;
+    }
+
+    final idle = await readsOfAFrame();
+    step.value++;
+    expect(await readsOfAFrame(), idle);
+  });
+
+  testWidgets('a name follows a heading in a part of its own', (tester) async {
+    final step = ValueNotifier('One of two');
+    addTearDown(step.dispose);
+    await open(
+      tester,
+      RawBottomSheetRoute(
+        builder: (context, details) => SizedBox(
+          height: 300,
+          child: ListView(
+            children: [
+              ValueListenableBuilder(
+                valueListenable: step,
+                builder: (context, words, _) => Semantics(
+                  container: true,
+                  child: SizedBox(height: 40, child: _title(words)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(_heard(tester).names, ['One of two']);
+    step.value = 'Two of two';
+    await tester.pumpAndSettle();
+    expect(_heard(tester).names, ['Two of two']);
+  });
+
   group('a popover', () {
     Future<void> openPopover(
       WidgetTester tester,
@@ -355,4 +411,22 @@ class _RenderHolds extends RenderProxyBox {
   @override
   void visitChildrenForSemantics(RenderObjectVisitor visitor) =>
       visitor(child!);
+}
+
+// Counts how often it is asked what it has for a screen reader.
+class _Read extends SingleChildRenderObjectWidget {
+  const _Read({super.child});
+
+  @override
+  _RenderRead createRenderObject(BuildContext context) => _RenderRead();
+}
+
+class _RenderRead extends RenderProxyBox {
+  int reads = 0;
+
+  @override
+  void visitChildrenForSemantics(RenderObjectVisitor visitor) {
+    reads++;
+    super.visitChildrenForSemantics(visitor);
+  }
 }

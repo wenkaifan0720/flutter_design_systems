@@ -20,6 +20,7 @@
   stays in the field meanwhile. It needs ui_core 3.28.0.
 - A screen reader hears the name of a dialog as it opens, and on a computer the keyboard focus goes into it. It needs
   ui_core 3.28.0.
+- On a phone held sideways a `TermNavigationRail` and a `TermSideBar` keep clear of the notch. It lay over the icons.
 
 ## 5.15.0
 

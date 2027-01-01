@@ -17,7 +17,7 @@ class TimerRow extends StatelessWidget {
     final kit = context.kit, host = context.host;
     final c = context.crew.c, w = c.words, phone = context.isPhone;
     // Large letters need all of a phone's width: the button stands under them.
-    final under = phone && largeText(context);
+    final under = largeText(context) && (phone || context.isLow);
     return kit.rows<({Task task, DateTime start})>(
       [
         if ((c.data.timer, host.timer.task) case (final timer?, final task?))
@@ -56,9 +56,11 @@ class TimerRow extends StatelessWidget {
                       ),
                       title: w.text(run.task.title),
                       // Beside the button a phone has no room for the time.
-                      facts: phone ? [elapsed, project].join(w.dot) : project,
+                      facts: phone || under
+                          ? [elapsed, project].join(w.dot)
+                          : project,
                       factLines: under ? 3 : null,
-                      trailing: phone
+                      trailing: phone || under
                           ? null
                           : KitText(
                               elapsed,

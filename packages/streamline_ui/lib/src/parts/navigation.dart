@@ -602,66 +602,69 @@ class _Side extends StatelessWidget {
             sides + 2,
           ).clamp(96.0, 168.0);
     return SizedBox(
-      width: width,
+      width: width + RawNavigationSafeArea.widthOf(context),
       child: StreamlinePaint(
         painter: _SidePainter(m, rtl),
         child: StreamlineSeat(
-          child: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              wide ? 20 : 10,
-              // A name at the head starts where an app bar's band does.
-              (wide ? (header == null ? 32 : 14) : 20) + pad.top,
-              wide ? 26 : 16,
-              20 + pad.bottom,
-            ),
-            child: _NameScale.fit(
-              context,
-              names: wide ? const [] : names,
-              room: width - sides,
-              child: Column(
-                crossAxisAlignment: wide
-                    ? CrossAxisAlignment.stretch
-                    : CrossAxisAlignment.center,
-                children: [
-                  if (header case final h?) ...[
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 6),
-                      // The app's name in a band as tall as an app bar's, on
-                      // its middle as the bar's title is: it reads on one
-                      // line with the page's title beside it.
-                      child: SizedBox(
-                        height: _barHeight,
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: legendOf(
-                            context,
-                            h,
-                            theme.textTheme.display,
-                            caps: theme.textTheme.capitals,
+          child: RawNavigationSafeArea(
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                wide ? 20 : 10,
+                // A name at the head starts where an app bar's band does.
+                (wide ? (header == null ? 32 : 14) : 20) + pad.top,
+                wide ? 26 : 16,
+                20 + pad.bottom,
+              ),
+              child: _NameScale.fit(
+                context,
+                names: wide ? const [] : names,
+                room: width - sides,
+                child: Column(
+                  crossAxisAlignment: wide
+                      ? CrossAxisAlignment.stretch
+                      : CrossAxisAlignment.center,
+                  children: [
+                    if (header case final h?) ...[
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 6),
+                        // The app's name in a band as tall as an app bar's, on
+                        // its middle as the bar's title is: it reads on one
+                        // line with the page's title beside it.
+                        child: SizedBox(
+                          height: _barHeight,
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: legendOf(
+                              context,
+                              h,
+                              theme.textTheme.display,
+                              caps: theme.textTheme.capitals,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const Gap(24),
-                  ],
-                  if (action case final a?) ...[
-                    AppContent(child: a),
-                    const Gap(20),
-                  ],
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: wide
-                            ? CrossAxisAlignment.stretch
-                            : CrossAxisAlignment.center,
-                        children: [
-                          for (final p in places) ...[p, Gap(wide ? 4 : 8)],
-                        ],
+                      const Gap(24),
+                    ],
+                    if (action case final a?) ...[
+                      AppContent(child: a),
+                      const Gap(20),
+                    ],
+                    Expanded(
+                      child: SingleChildScrollView(
+                        primary: false,
+                        child: Column(
+                          crossAxisAlignment: wide
+                              ? CrossAxisAlignment.stretch
+                              : CrossAxisAlignment.center,
+                          children: [
+                            for (final p in places) ...[p, Gap(wide ? 4 : 8)],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  if (footer case final f?) AppContent(child: f),
-                ],
+                    if (footer case final f?) AppContent(child: f),
+                  ],
+                ),
               ),
             ),
           ),

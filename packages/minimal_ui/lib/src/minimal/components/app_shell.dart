@@ -280,16 +280,18 @@ class MinimalAppShell extends StatelessWidget {
         border: rtl ? Border(left: rule) : Border(right: rule),
         boxShadow: so.lift(t, null),
       ),
-      // Under Reduce Motion, or in a theme without motion, it folds at once.
-      child: MinimalMotion.of(context).slow == Duration.zero
-          ? side
-          : AnimatedSize(
-              duration: MinimalMotion.of(context).slow,
-              curve: MinimalMotion.of(context).curve,
-              alignment: AlignmentDirectional.topStart,
-              clipBehavior: Clip.hardEdge,
-              child: side,
-            ),
+      child: RawNavigationSafeArea(
+        // Under Reduce Motion, or in a theme without motion, it folds at once.
+        child: MinimalMotion.of(context).slow == Duration.zero
+            ? side
+            : AnimatedSize(
+                duration: MinimalMotion.of(context).slow,
+                curve: MinimalMotion.of(context).curve,
+                alignment: AlignmentDirectional.topStart,
+                clipBehavior: Clip.hardEdge,
+                child: side,
+              ),
+      ),
     );
   }
 
@@ -411,6 +413,7 @@ class MinimalAppShell extends StatelessWidget {
                   child: ClipRect(
                     clipper: const MinimalFocusRingClipper(),
                     child: SingleChildScrollView(
+                      primary: false,
                       clipBehavior: Clip.none,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -512,6 +515,7 @@ class MinimalAppShell extends StatelessWidget {
                 ),
               Expanded(
                 child: SingleChildScrollView(
+                  primary: false,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [

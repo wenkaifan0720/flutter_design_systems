@@ -18,6 +18,7 @@
   ui_core 3.28.0.
 - A screen reader hears the name of an `ExpressiveDialog`, a bottom sheet, a navigation drawer and the popover of an
   `ExpressiveMenu` as it opens, and on a computer the keyboard focus goes into it. It needs ui_core 3.28.0.
+- An item of an `ExpressiveMenuBar` whose submenu opens has no check mark any more, and the menu stays as wide as it is.
 
 ## 5.10.0
 

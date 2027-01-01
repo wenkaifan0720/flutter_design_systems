@@ -379,23 +379,28 @@ class _Rail extends StatelessWidget {
         right: false,
         child: SizedBox(
           width: grid.cols(6),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: EdgeInsets.only(bottom: grid.lineHeight),
-                child: Builder(
-                  builder: (anchor) => Center(
-                    child: _SignKey(
-                      _signs[StudioSign.add]!,
-                      label: host.w.startNew,
-                      onPressed: () => host.startNew(anchor),
+          height: double.infinity,
+          // On a phone held sideways the places scroll.
+          child: SingleChildScrollView(
+            primary: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(bottom: grid.lineHeight),
+                  child: Builder(
+                    builder: (anchor) => Center(
+                      child: _SignKey(
+                        _signs[StudioSign.add]!,
+                        label: host.w.startNew,
+                        onPressed: () => host.startNew(anchor),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              ...destinations,
-            ],
+                ...destinations,
+              ],
+            ),
           ),
         ),
       ),

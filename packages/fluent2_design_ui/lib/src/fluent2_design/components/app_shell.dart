@@ -316,12 +316,13 @@ class _Fluent2AppShellState extends State<Fluent2AppShell> {
 
   Widget _rail(BuildContext context) {
     final t = context.fluent2Theme;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final act = widget.action;
     // Under a finger an item spans the rail (48, past the floor's 40).
     final touch = Fluent2Layout.padded(context);
     return Container(
-      width: Fluent2ChromeMetrics.paneRail,
+      width:
+          Fluent2ChromeMetrics.paneRail +
+          RawNavigationSafeArea.widthOf(context),
       decoration: BoxDecoration(color: t.background),
       // On Windows the pane stands on the ground with no edge of its own:
       // the content layer's hairline parts them.
@@ -332,24 +333,26 @@ class _Fluent2AppShellState extends State<Fluent2AppShell> {
                 end: BorderSide(color: t.colors.neutralStroke2),
               ),
             ),
-      child: SafeArea(
-        left: !rtl,
-        right: rtl,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: touch ? 0 : t.spacing.xs,
-            vertical: t.spacing.xs,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (act != null)
-                Padding(
-                  padding: EdgeInsets.only(bottom: t.spacing.s),
-                  child: Center(child: _ActButton(action: act, compact: true)),
-                ),
-              Expanded(child: _navigationRows(collapsed: true)),
-            ],
+      child: RawNavigationSafeArea(
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: touch ? 0 : t.spacing.xs,
+              vertical: t.spacing.xs,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (act != null)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: t.spacing.s),
+                    child: Center(
+                      child: _ActButton(action: act, compact: true),
+                    ),
+                  ),
+                Expanded(child: _navigationRows(collapsed: true)),
+              ],
+            ),
           ),
         ),
       ),
@@ -358,13 +361,16 @@ class _Fluent2AppShellState extends State<Fluent2AppShell> {
 
   Widget _pane(BuildContext context) {
     final t = context.fluent2Theme;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final act = widget.action;
     final head = widget.header;
     return Container(
       width:
-          widget._sidebarWidth ??
-          Fluent2NavigationDrawer.widthOf(collapsed: false, device: t.device),
+          (widget._sidebarWidth ??
+              Fluent2NavigationDrawer.widthOf(
+                collapsed: false,
+                device: t.device,
+              )) +
+          RawNavigationSafeArea.widthOf(context),
       decoration: BoxDecoration(color: t.background),
       // On Windows the pane stands on the ground with no edge of its own:
       // the content layer's hairline parts them.
@@ -375,45 +381,45 @@ class _Fluent2AppShellState extends State<Fluent2AppShell> {
                 end: BorderSide(color: t.colors.neutralStroke2),
               ),
             ),
-      child: SafeArea(
-        left: !rtl,
-        right: rtl,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            Fluent2ChromeMetrics.paneInset,
-            Fluent2ChromeMetrics.paneInset,
-            Fluent2ChromeMetrics.paneInset,
-            t.spacing.s,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // The head stands a bar tall, so it lines up with the bar of
-              // the page beside it.
-              if (head != null)
-                SizedBox(
-                  height: Fluent2ChromeMetrics.paneHead,
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.only(start: t.spacing.s),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: DefaultTextStyle.merge(
-                        style: t.subtitle2,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        child: head,
+      child: RawNavigationSafeArea(
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              Fluent2ChromeMetrics.paneInset,
+              Fluent2ChromeMetrics.paneInset,
+              Fluent2ChromeMetrics.paneInset,
+              t.spacing.s,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // The head stands a bar tall, so it lines up with the bar of
+                // the page beside it.
+                if (head != null)
+                  SizedBox(
+                    height: Fluent2ChromeMetrics.paneHead,
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.only(start: t.spacing.s),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: DefaultTextStyle.merge(
+                          style: t.subtitle2,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          child: head,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              if (act != null)
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: t.spacing.s),
-                  child: _ActButton(action: act, compact: false),
-                ),
-              SizedBox(height: t.spacing.xs),
-              Expanded(child: _navigationRows(collapsed: false)),
-            ],
+                if (act != null)
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: t.spacing.s),
+                    child: _ActButton(action: act, compact: false),
+                  ),
+                SizedBox(height: t.spacing.xs),
+                Expanded(child: _navigationRows(collapsed: false)),
+              ],
+            ),
           ),
         ),
       ),

@@ -874,19 +874,28 @@ class ClayNavigationRail extends StatelessWidget {
       child: _clamped(
         ColoredBox(
           color: c.background,
-          child: SizedBox(
-            width: width,
-            child: Padding(
-              padding: EdgeInsets.only(top: top) + pad,
-              child: Column(
-                children: [
-                  if (leading != null) ...[
-                    leading!,
-                    const SizedBox(height: ClaySpacing.large),
-                  ],
-                  for (final place in places)
-                    SizedBox(height: 76, child: place),
-                ],
+          child: RawNavigationSafeArea(
+            child: SizedBox(
+              width: width,
+              // In a low window, as a phone held sideways, the places scroll.
+              child: PrimaryScrollController.none(
+                child: RawScrollingBody(
+                  expand: true,
+                  minChildHeight: 76,
+                  child: Padding(
+                    padding: EdgeInsets.only(top: top) + pad,
+                    child: Column(
+                      children: [
+                        if (leading != null) ...[
+                          leading!,
+                          const SizedBox(height: ClaySpacing.large),
+                        ],
+                        for (final place in places)
+                          SizedBox(height: 76, child: place),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -995,42 +1004,52 @@ class ClaySidebar extends StatelessWidget {
       count: destinations.length,
       child: ColoredBox(
         color: c.background,
-        child: SizedBox(
-          width: _widthFor(context),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              ClaySpacing.regular,
-              // The first place stands on the top bar's line, level with the
-              // page's title and its back ball.
-              top +
-                  ((ClayTopBar.height - theme.density.height(44, least: 16)) /
-                          2)
-                      .clamp(0.0, ClaySpacing.roomy),
-              ClaySpacing.regular,
-              ClaySpacing.regular,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (header != null)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: ClaySpacing.medium,
-                      bottom: ClaySpacing.large,
-                    ),
-                    child: DefaultTextStyle(
-                      style: theme.textTheme.title.copyWith(color: c.text),
-                      child: header!,
-                    ),
-                  ),
-                for (final place in places)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: ClaySpacing.tight),
-                    child: place,
-                  ),
-                const Spacer(),
-                ?footer,
-              ],
+        child: RawNavigationSafeArea(
+          child: SizedBox(
+            width: _widthFor(context),
+            // In a low window the places scroll between the header and the footer.
+            child: PrimaryScrollController.none(
+              child: RawScrollingBody(
+                expand: true,
+                minChildHeight: 96,
+                padding: EdgeInsets.fromLTRB(
+                  ClaySpacing.regular,
+                  // The first place stands on the top bar's line, level with the
+                  // page's title and its back ball.
+                  top +
+                      ((ClayTopBar.height -
+                                  theme.density.height(44, least: 16)) /
+                              2)
+                          .clamp(0.0, ClaySpacing.roomy),
+                  ClaySpacing.regular,
+                  ClaySpacing.regular,
+                ),
+                top: header == null
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: ClaySpacing.medium,
+                          bottom: ClaySpacing.large,
+                        ),
+                        child: DefaultTextStyle(
+                          style: theme.textTheme.title.copyWith(color: c.text),
+                          child: header!,
+                        ),
+                      ),
+                bottom: footer,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final place in places)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: ClaySpacing.tight,
+                        ),
+                        child: place,
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

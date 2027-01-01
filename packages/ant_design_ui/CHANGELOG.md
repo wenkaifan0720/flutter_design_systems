@@ -15,6 +15,8 @@
   showed the new ones.
 - A submenu of an `AntDropdown` has its own width in a narrow window too, and lies over its menu where there is no room
   beside it. It was squeezed into what was left there. It needs ui_core 3.28.0.
+- On a phone held sideways an `AntSider` keeps its places clear of the notch, which lay over them, and grows by as
+  much. The page beside it no longer leaves room for the notch a second time.
 
 ## 1.6.0
 

@@ -1050,42 +1050,44 @@ class TermNavigationRail extends StatelessWidget {
           ),
         ),
       ),
-      child: SizedBox(
-        // The rail's width: seven cells, or its items' size.
-        width: termControlSize(rest, Size(grid.cols(7), 0)).width,
-        child: RawNavigationGroup(
-          mode: RawNavigationMode.rail,
-          selectedIndex: selectedIndex,
-          count: destinations.length,
-          // Each item the rail's width: its fill and its reach.
-          child: _RailColumn(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < destinations.length; i++)
-                if (shell != null)
-                  TermShellDestinationBuilder(
-                    builder: (context, states) => face(i, states),
-                    child: shell[i],
-                  )
-                else
-                  RawNavigationItem(
-                    index: i,
-                    child: RawButton(
-                      onPressed: onDestinationSelected == null
-                          ? null
-                          : () => onDestinationSelected!(i),
-                      selected: i == selectedIndex,
-                      semanticSelected: i == selectedIndex,
-                      semanticLabel: destinations[i].labelText,
-                      excludeSemantics: true,
-                      mouseCursor: termMouseCursor([
-                        style,
-                        TermTheme.of(context).components.sideBar,
-                      ], enabled: onDestinationSelected != null),
-                      builder: (context, states, _) => face(i, states),
+      child: RawNavigationSafeArea(
+        child: SizedBox(
+          // The rail's width: seven cells, or its items' size.
+          width: termControlSize(rest, Size(grid.cols(7), 0)).width,
+          child: RawNavigationGroup(
+            mode: RawNavigationMode.rail,
+            selectedIndex: selectedIndex,
+            count: destinations.length,
+            // Each item the rail's width: its fill and its reach.
+            child: _RailColumn(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < destinations.length; i++)
+                  if (shell != null)
+                    TermShellDestinationBuilder(
+                      builder: (context, states) => face(i, states),
+                      child: shell[i],
+                    )
+                  else
+                    RawNavigationItem(
+                      index: i,
+                      child: RawButton(
+                        onPressed: onDestinationSelected == null
+                            ? null
+                            : () => onDestinationSelected!(i),
+                        selected: i == selectedIndex,
+                        semanticSelected: i == selectedIndex,
+                        semanticLabel: destinations[i].labelText,
+                        excludeSemantics: true,
+                        mouseCursor: termMouseCursor([
+                          style,
+                          TermTheme.of(context).components.sideBar,
+                        ], enabled: onDestinationSelected != null),
+                        builder: (context, states, _) => face(i, states),
+                      ),
                     ),
-                  ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -1115,7 +1117,7 @@ class _RailColumn extends StatelessWidget {
         children: children,
       );
       if (!box.hasBoundedHeight) return column;
-      return SingleChildScrollView(child: column);
+      return SingleChildScrollView(primary: false, child: column);
     },
   );
 }
@@ -1313,13 +1315,15 @@ class TermScaffold extends StatelessWidget {
               selectedIndex: selectedIndex,
               onDestinationSelected: onDestinationSelected,
             ),
-            RawNavigationMode.sidebar => SizedBox(
-              width: grid.cols(26),
-              child: TermSideBar(
-                title: title,
-                destinations: destinations,
-                selectedIndex: selectedIndex,
-                onDestinationSelected: onDestinationSelected,
+            RawNavigationMode.sidebar => RawNavigationSafeArea(
+              child: SizedBox(
+                width: grid.cols(26),
+                child: TermSideBar(
+                  title: title,
+                  destinations: destinations,
+                  selectedIndex: selectedIndex,
+                  onDestinationSelected: onDestinationSelected,
+                ),
               ),
             ),
           },

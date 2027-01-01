@@ -1,4 +1,4 @@
-/// A test for the keyboard in a design system's select ([testSelectKeys]).
+/// A test for the keyboard and a finger in a design system's select ([testSelectKeys]).
 ///
 /// ```dart
 /// testSelectKeys(
@@ -23,6 +23,8 @@ import 'src/internal/opened.dart';
 /// On the closed select it tests that Down, Up and Alt with Down open the list, and that a letter opens it at the option
 /// that starts with it and chooses nothing yet. Alt with Up takes the option and closes the list.
 ///
+/// With a finger it tests that a tap on an option takes it, and that the page under the open list hears nothing of it.
+///
 /// [app] puts a home page in the design system's app. [select] builds the select with the options, the value and the
 /// callback for a choice.
 void testSelectKeys({
@@ -35,6 +37,7 @@ void testSelectKeys({
   select,
 }) {
   _testClosed(app, select);
+  _testFinger(app, select);
   for (final MapEntry(key: way, value: opening) in _ways.entries) {
     for (final (value, key, press, choice) in const [
       ('Pears', LogicalKeyboardKey.arrowDown, 'Down', 'Plums'),
@@ -165,6 +168,62 @@ void _testClosed(
     expect(chosen, 'Plums');
     expect(open, findsNothing, reason: 'The list is still open.');
   }, variant: variant);
+}
+
+// A list that lets a press through closes as if it was beside it, and presses what is under it.
+void _testFinger(
+  Widget Function(Widget home) app,
+  Widget Function(
+    List<String> options,
+    String value,
+    ValueChanged<String?> onChanged,
+  )
+  select,
+) {
+  testWidgets(
+    "a finger takes an option of a select's list, and the page under it hears nothing",
+    (tester) async {
+      const page = Key('page');
+      String? chosen;
+      await tester.pumpWidget(
+        app(
+          Listener(
+            key: page,
+            behavior: HitTestBehavior.opaque,
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: SizedBox(
+                  width: 320,
+                  child: select(_options, 'Pears', (to) => chosen = to),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await restOf(tester);
+      await tester.tap(find.text('Pears').hitTestable().first);
+      await restOf(tester);
+      final last = find.text(_options.last).hitTestable();
+      expect(last, findsOneWidget, reason: 'The list is open.');
+      final under = tester.renderObject(find.byKey(page));
+      final from = tester.getCenter(find.text(_options.first).hitTestable());
+      final to = tester.getCenter(last);
+      for (var at = from; at.dy <= to.dy; at += const Offset(0, 4)) {
+        expect(
+          tester.hitTestOnBinding(at).path.map((entry) => entry.target),
+          isNot(contains(under)),
+          reason: 'A press at $at in the list goes through to the page.',
+        );
+      }
+      await tester.tap(last);
+      await restOf(tester);
+      expect(chosen, _options.last);
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.android}),
+  );
 }
 
 const _letters = {

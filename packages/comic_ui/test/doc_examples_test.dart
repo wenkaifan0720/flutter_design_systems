@@ -1809,7 +1809,7 @@ final Map<String, DocExample> _examples = {
       min: 30,
       max: 200,
       semanticLabel: 'Weight',
-      format: (v, l) => '${l.formatDecimal(v)} kg',
+      format: (v, l) => '${l.formatFigure(v)} kg',
       onChanged: (v) => setState(() => kg = v),
     );
   },
@@ -1840,7 +1840,7 @@ final Map<String, DocExample> _examples = {
       max: 30,
       step: 0.5,
       label: 'Living room',
-      format: (v, l) => '${l.formatDecimal(v)} °C',
+      format: (v, l) => '${l.formatFigure(v)} °C',
       onChanged: (v) => setState(() => degrees = v),
     );
   },

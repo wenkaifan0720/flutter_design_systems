@@ -1329,8 +1329,12 @@ class _AntKit extends StudioKit {
                 if (!message.arrived && !message.stopped) crew.stop(message);
               }
             },
+      // On one line in a low window, which has no room for a line of keys.
+      leading: onVoice != null && context.isLow
+          ? _Tool(AntIcons.audioOutlined, label: w.speak, onPressed: onVoice)
+          : null,
       actions: [
-        if (onVoice != null)
+        if (onVoice != null && !context.isLow)
           // It begins where the words over it do.
           StintEdgeSign(
             sign: 10,

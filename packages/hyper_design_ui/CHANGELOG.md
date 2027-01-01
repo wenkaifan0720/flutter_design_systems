@@ -13,6 +13,8 @@
 
 - A `HyperTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
+- On a phone held sideways a `HyperNavigationRail` and the floating bar of a `HyperScaffold` keep clear of the notch.
+  It lay over the icons.
 
 ## 1.4.0
 

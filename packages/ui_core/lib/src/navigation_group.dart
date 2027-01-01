@@ -193,6 +193,51 @@ class _RawNavigationItemState extends State<RawNavigationItem> {
   }
 }
 
+/// Keeps a rail or a sidebar clear of the notch of a phone held sideways.
+///
+/// Put it inside the background, which then goes on under the notch, and round the
+/// fixed width. It makes room at the side of the window that the navigation stands
+/// at: the left, or the right in a language that is read from there. A background
+/// that has the fixed width itself grows by [widthOf].
+///
+/// ```dart
+/// const ColoredBox(
+///   color: Color(0xFFEEEEEE),
+///   child: RawNavigationSafeArea(
+///     child: SizedBox(width: 80, child: Text('Today')),
+///   ),
+/// )
+/// ```
+///
+/// {@category Navigation & shell}
+class RawNavigationSafeArea extends StatelessWidget {
+  /// Keeps [child] clear of the notch.
+  const RawNavigationSafeArea({super.key, required this.child});
+
+  /// The navigation, without its background.
+  final Widget child;
+
+  /// The width it takes at the side of the window: 0 without a notch there.
+  static double widthOf(BuildContext context) {
+    final room = MediaQuery.paddingOf(context);
+    return Directionality.of(context) == TextDirection.ltr
+        ? room.left
+        : room.right;
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsetsDirectional.only(start: widthOf(context)),
+    // At its other side is the page.
+    child: MediaQuery.removePadding(
+      context: context,
+      removeLeft: true,
+      removeRight: true,
+      child: child,
+    ),
+  );
+}
+
 /// What a [RawNavigationItem] tells the control in it.
 ///
 /// {@category Navigation & shell}

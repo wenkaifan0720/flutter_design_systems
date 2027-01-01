@@ -94,9 +94,12 @@ class ComicNavigationDrawer extends StatelessWidget {
         semanticLabel:
             semanticLabel ?? ComicLocalizations.of(context).mainNavigation,
         child: LimitedBox(
-          maxWidth: math.min(width, most),
+          maxWidth:
+              math.min(width, most) + RawNavigationSafeArea.widthOf(context),
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: most),
+            constraints: BoxConstraints(
+              maxWidth: most + RawNavigationSafeArea.widthOf(context),
+            ),
             child: ComicStateDecoration(
               decoration: comicBarDecoration(
                 look,
@@ -114,53 +117,58 @@ class ComicNavigationDrawer extends StatelessWidget {
                   ),
                 ),
               ),
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding:
-                      look.padding(Directionality.of(context)) ??
-                      const EdgeInsets.all(ComicSpace.near),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (header != null) ...[
-                        header!,
-                        const SizedBox(height: ComicSpace.gap),
-                      ],
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          // Rows stand apart by more than a print's depth, so the print of the row the keyboard pops
-                          // never reaches the next row.
-                          for (var i = 0; i < destinations.length; i++) ...[
-                            if (i > 0)
-                              SizedBox(height: t.focus.gap + t.focus.width),
-                            RawNavigationItem(
-                              index: i,
-                              child: ComicPressable(
-                                look: look,
-                                key: destinations[i].key,
-                                semanticLabel: destinations[i].label,
-                                selected: i == selectedIndex,
-                                onPressed: onDestinationSelected == null
-                                    ? destinations[i].onPressed
-                                    : () => onDestinationSelected!(i),
-                                outline: WidgetStatePropertyAll(t.shapes.small),
-                                child: comicDrawerItem(
-                                  context,
-                                  destinations[i],
-                                  on: i == selectedIndex,
+              child: RawNavigationSafeArea(
+                child: SingleChildScrollView(
+                  primary: false,
+                  child: Padding(
+                    padding:
+                        look.padding(Directionality.of(context)) ??
+                        const EdgeInsets.all(ComicSpace.near),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (header != null) ...[
+                          header!,
+                          const SizedBox(height: ComicSpace.gap),
+                        ],
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Rows stand apart by more than a print's depth, so the print of the row the keyboard pops
+                            // never reaches the next row.
+                            for (var i = 0; i < destinations.length; i++) ...[
+                              if (i > 0)
+                                SizedBox(height: t.focus.gap + t.focus.width),
+                              RawNavigationItem(
+                                index: i,
+                                child: ComicPressable(
+                                  look: look,
+                                  key: destinations[i].key,
+                                  semanticLabel: destinations[i].label,
+                                  selected: i == selectedIndex,
+                                  onPressed: onDestinationSelected == null
+                                      ? destinations[i].onPressed
+                                      : () => onDestinationSelected!(i),
+                                  outline: WidgetStatePropertyAll(
+                                    t.shapes.small,
+                                  ),
+                                  child: comicDrawerItem(
+                                    context,
+                                    destinations[i],
+                                    on: i == selectedIndex,
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           ],
+                        ),
+                        if (footer != null) ...[
+                          const SizedBox(height: ComicSpace.gap),
+                          footer!,
                         ],
-                      ),
-                      if (footer != null) ...[
-                        const SizedBox(height: ComicSpace.gap),
-                        footer!,
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -998,25 +1006,29 @@ class ComicNavigationRail extends StatelessWidget {
               ),
             ),
           ),
-          child: SizedBox(
-            width: 88,
-            child: SingleChildScrollView(
-              padding:
-                  look.padding(Directionality.of(context)) ??
-                  const EdgeInsets.symmetric(vertical: ComicSpace.near),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (leading != null) ...[
-                    leading!,
-                    const SizedBox(height: ComicSpace.gap),
+          child: RawNavigationSafeArea(
+            child: SizedBox(
+              width: 88,
+              child: SingleChildScrollView(
+                primary: false,
+                padding:
+                    look.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(vertical: ComicSpace.near),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (leading != null) ...[
+                      leading!,
+                      const SizedBox(height: ComicSpace.gap),
+                    ],
+                    for (var i = 0; i < destinations.length; i++)
+                      destination(i),
+                    if (trailing != null) ...[
+                      const SizedBox(height: ComicSpace.gap),
+                      trailing!,
+                    ],
                   ],
-                  for (var i = 0; i < destinations.length; i++) destination(i),
-                  if (trailing != null) ...[
-                    const SizedBox(height: ComicSpace.gap),
-                    trailing!,
-                  ],
-                ],
+                ),
               ),
             ),
           ),

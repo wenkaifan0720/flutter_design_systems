@@ -77,6 +77,9 @@ class _PageNodeState extends State<PageNode> {
     super.dispose();
   }
 
+  // The same one in each build, as another one would have the node told anew.
+  void _dismiss() => widget.onDismiss?.call();
+
   void _statusChanged(AnimationStatus status) {
     if (_hasOpened || !status.isCompleted) return;
     // After this frame, which may be the first with the heading.
@@ -94,7 +97,7 @@ class _PageNodeState extends State<PageNode> {
       fallbackLabel: widget.fallbackLabel,
       label: widget.label,
       role: widget.role,
-      onDismiss: widget.onDismiss,
+      onDismiss: widget.onDismiss == null ? null : _dismiss,
       textDirection: Directionality.of(context),
       child: page,
     );
@@ -141,10 +144,20 @@ class _PageSemantics extends Semantics {
     BuildContext context,
     covariant _RenderPage renderObject,
   ) {
-    // First, as the setters of the others read the node anew at once.
-    renderObject.page = this;
+    if (_says(renderObject._page)) return;
+    renderObject._page = this;
     super.updateRenderObject(context, renderObject);
   }
+
+  // Whether [other] says the same.
+  bool _says(_PageSemantics other) =>
+      hasFocus == other.hasFocus &&
+      hasOpened == other.hasOpened &&
+      fallbackLabel == other.fallbackLabel &&
+      properties.label == other.properties.label &&
+      properties.role == other.properties.role &&
+      properties.onDismiss == other.properties.onDismiss &&
+      properties.textDirection == other.properties.textDirection;
 }
 
 class _RenderPage extends RenderSemanticsAnnotations {
@@ -157,64 +170,99 @@ class _RenderPage extends RenderSemanticsAnnotations {
       );
 
   _PageSemantics _page;
-  set page(_PageSemantics value) {
-    final isSame =
-        value.hasFocus == _page.hasFocus &&
-        value.hasOpened == _page.hasOpened &&
-        value.fallbackLabel == _page.fallbackLabel;
-    _page = value;
-    if (!isSame) markNeedsSemanticsUpdate();
-  }
 
-  // Not in describeSemanticsConfiguration: Flutter calls that while the page is
-  // built too, when what is under it may be without a child that it always has,
-  // such as one that goes back to another page. Here all of it is laid out.
+  // What gave the node its [_name], and the owner that tells of its changes.
+  RenderObject? _heading;
+  String? _name;
+  SemanticsOwner? _owner;
+
+  // Here, as what is on the page has its size by now. The other methods that
+  // describe a node are also called while a page is built.
   @override
   void assembleSemanticsNode(
     SemanticsNode node,
     SemanticsConfiguration config,
     Iterable<SemanticsNode> children,
   ) {
-    final name = _page.properties.label ?? _nameIn(this) ?? '';
-    config
-      ..namesRoute = name.isNotEmpty
-      ..label = name;
-    if (name.isNotEmpty && _page.hasFocus) config.isFocused = true;
+    _heading = null;
+    _name = _page.properties.label ?? _findName();
+    _follow(_heading == null ? null : owner?.semanticsOwner);
+    if (_name case final name? when name.isNotEmpty) {
+      config = config.copy()
+        ..namesRoute = true
+        ..label = name;
+      if (_page.hasFocus &&
+          config.accessibilityFocusBlockType ==
+              AccessibilityFocusBlockType.none) {
+        config.isFocused = true;
+      }
+    }
     super.assembleSemanticsNode(node, config, children);
   }
 
-  // What the first title or heading under [page] says, or null where that
-  // names the page itself.
-  String? _nameIn(RenderObject page) {
+  // A heading with a node of its own, such as in a list, changes without this
+  // one being assembled again.
+  void _follow(SemanticsOwner? owner) {
+    if (owner == _owner) return;
+    _owner?.removeListener(_changed);
+    _owner = owner?..addListener(_changed);
+  }
+
+  void _changed() {
+    final heading = _heading;
+    if (heading == null || heading.attached && _nameOf(heading) == _name) {
+      return;
+    }
+    _heading = null;
+    // Nothing may change while the nodes are sent.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (attached) markNeedsSemanticsUpdate();
+    });
+  }
+
+  @override
+  void detach() {
+    _follow(null);
+    super.detach();
+  }
+
+  // What the first title or heading on the page says, or null where that names
+  // the page itself.
+  String? _findName() {
     String? name;
     var namesItself = false;
     void visit(RenderObject child) {
       if (namesItself || name != null) return;
-      if (child is RenderPageName) {
-        name = child.name;
-      } else if (child is RenderSemanticsAnnotations) {
-        final it = child.properties;
-        final isTitle = it.namesRoute ?? false;
-        if (isTitle && it.label != null) {
-          name = it.label;
-        } else if ((it.header ?? false) ||
-            (isTitle && !(it.scopesRoute ?? false))) {
-          final words = _wordsOf(child);
-          if (words.isNotEmpty) name = words;
-        }
-        // Where the keyboard stands on the page, that says the name too.
-        if (name != null &&
-            (child is _RenderPageTitle || isTitle && !_page.hasFocus)) {
-          namesItself = true;
-          return;
-        }
-      }
-      if (name == null) _visit(child, visit);
+      name = _nameOf(child);
+      if (name == null) return _visit(child, visit);
+      _heading = child;
+      // Where the keyboard stands on the page, that says the name too.
+      namesItself =
+          child is _RenderPageTitle ||
+          child is RenderSemanticsAnnotations &&
+              (child.properties.namesRoute ?? false) &&
+              !_page.hasFocus;
     }
 
-    _visit(page, visit);
-    if (namesItself) return null;
+    _visit(this, visit);
+    if (namesItself) {
+      _heading = null;
+      return null;
+    }
     return name ?? (_page.hasOpened ? _page.fallbackLabel : null);
+  }
+
+  // The name that [it] gives a page; null for what is no title or heading.
+  static String? _nameOf(RenderObject it) {
+    if (it is RenderPageName) return it.name;
+    if (it is! RenderSemanticsAnnotations) return null;
+    final SemanticsProperties(:header, :label, :namesRoute, :scopesRoute) =
+        it.properties;
+    final isTitle = namesRoute ?? false;
+    if (isTitle && label != null) return label;
+    if (!(header ?? false) && (!isTitle || (scopesRoute ?? false))) return null;
+    final words = _wordsOf(it);
+    return words.isEmpty ? null : words;
   }
 
   // The words a screen reader reads of [heading].

@@ -1317,38 +1317,44 @@ class TermSideBar extends StatelessWidget {
       mode: RawNavigationMode.sidebar,
       selectedIndex: selectedIndex,
       count: destinations.length,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: grid.cols(cells)),
-        child: TermPane(
-          title: title,
-          padding: EdgeInsets.zero,
-          // The frame: the bar's line, outline and shadows.
-          style: TermStyle(
-            sideColor: layered.sideColor,
-            side: layered.side,
-            shape: layered.shape,
-            borderRadius: layered.borderRadius,
-            corners: layered.corners,
-            shadows: layered.shadows,
-          ),
-          // Places past the bottom of a short window scroll; the frame stays.
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < destinations.length; i++)
-                  if (shell != null)
-                    TermShellDestinationBuilder(
-                      builder: (context, states) => TermPressableStates(
-                        states: states,
-                        child: row(i, pressable: false),
+      child: RawNavigationSafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: grid.cols(cells)),
+          child: TermPane(
+            title: title,
+            padding: EdgeInsets.zero,
+            // The frame: the bar's line, outline and shadows.
+            style: TermStyle(
+              sideColor: layered.sideColor,
+              side: layered.side,
+              shape: layered.shape,
+              borderRadius: layered.borderRadius,
+              corners: layered.corners,
+              shadows: layered.shadows,
+            ),
+            // Places past the bottom of a short window scroll; the frame stays.
+            child: SingleChildScrollView(
+              primary: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < destinations.length; i++)
+                    if (shell != null)
+                      TermShellDestinationBuilder(
+                        builder: (context, states) => TermPressableStates(
+                          states: states,
+                          child: row(i, pressable: false),
+                        ),
+                        child: shell[i],
+                      )
+                    else
+                      RawNavigationItem(
+                        index: i,
+                        child: row(i, pressable: true),
                       ),
-                      child: shell[i],
-                    )
-                  else
-                    RawNavigationItem(index: i, child: row(i, pressable: true)),
-                ...children,
-              ],
+                  ...children,
+                ],
+              ),
             ),
           ),
         ),

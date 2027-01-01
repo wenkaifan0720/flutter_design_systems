@@ -278,34 +278,35 @@ class AuroraScaffold extends StatelessWidget {
   }) {
     final top = header;
     final foot = footer;
-    return SafeArea(
-      right: false,
-      left: false,
-      child: SizedBox(
-        width: wide ? 232 : 88,
-        child: Padding(
-          padding: wide
-              ? const EdgeInsetsDirectional.fromSTEB(18, 26, 14, 22)
-              : const EdgeInsetsDirectional.fromSTEB(12, 26, 8, 22),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (wide && top != null) ...[top, const SizedBox(height: 26)],
-              Expanded(
-                child: SingleChildScrollView(
-                  child: details.group(
-                    _railPlaces(
-                      context,
-                      layers,
-                      details.destinations,
-                      selectedIndex,
-                      wide: wide,
+    return RawNavigationSafeArea(
+      child: SafeArea(
+        child: SizedBox(
+          width: wide ? 232 : 88,
+          child: Padding(
+            padding: wide
+                ? const EdgeInsetsDirectional.fromSTEB(18, 26, 14, 22)
+                : const EdgeInsetsDirectional.fromSTEB(12, 26, 8, 22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (wide && top != null) ...[top, const SizedBox(height: 26)],
+                Expanded(
+                  child: SingleChildScrollView(
+                    primary: false,
+                    child: details.group(
+                      _railPlaces(
+                        context,
+                        layers,
+                        details.destinations,
+                        selectedIndex,
+                        wide: wide,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              if (wide && foot != null) foot,
-            ],
+                if (wide && foot != null) foot,
+              ],
+            ),
           ),
         ),
       ),
@@ -534,31 +535,34 @@ class AuroraNavigationRail extends StatelessWidget {
       mode: extended ? RawNavigationMode.sidebar : RawNavigationMode.rail,
       selectedIndex: selectedIndex,
       count: destinations.length,
-      child: SizedBox(
-        width: extended ? null : 68,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (header case final top?) ...[top, const SizedBox(height: 18)],
-            Expanded(
-              child: SingleChildScrollView(
-                child: _railPlaces(
-                  context,
-                  layers,
-                  _places(
+      child: RawNavigationSafeArea(
+        child: SizedBox(
+          width: extended ? null : 68,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (header case final top?) ...[top, const SizedBox(height: 18)],
+              Expanded(
+                child: SingleChildScrollView(
+                  primary: false,
+                  child: _railPlaces(
+                    context,
                     layers,
-                    destinations,
+                    _places(
+                      layers,
+                      destinations,
+                      selectedIndex,
+                      onDestinationSelected,
+                      wide: extended,
+                    ),
                     selectedIndex,
-                    onDestinationSelected,
                     wide: extended,
                   ),
-                  selectedIndex,
-                  wide: extended,
                 ),
               ),
-            ),
-            ?footer,
-          ],
+              ?footer,
+            ],
+          ),
         ),
       ),
     );

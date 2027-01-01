@@ -18,6 +18,8 @@
   field meanwhile. It needs ui_core 3.28.0.
 - A screen reader hears the name of a `NeumorphicDialog`, a `NeumorphicSheet` and a `NeumorphicBottomSheet` as it opens,
   and on a computer the keyboard focus goes into it. It needs ui_core 3.28.0.
+- On a phone held sideways a `NeumorphicNavigationRail`, a `NeumorphicNavigationDrawer`, a `NeumorphicNavigationBar`
+  and the side of a `NeumorphicAppShell` keep clear of the notch. It lay over the icons.
 
 ## 5.14.0
 

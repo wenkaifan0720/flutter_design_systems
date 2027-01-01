@@ -958,48 +958,48 @@ class _ShellSide extends StatelessWidget {
           end: BorderSide(color: c.darkModeLine, width: t.borderWidth(3)),
         ),
       ),
-      child: SizedBox(
-        width: width,
-        // The window's start edge: its notch or rounded corner stays clear; the page beside keeps the end's.
-        child: SafeArea(
-          left: Directionality.of(context) == TextDirection.ltr,
-          right: Directionality.of(context) == TextDirection.rtl,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: rail ? 0 : ComicSpace.near,
-              vertical: ComicSpace.near,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: rail
-                  ? CrossAxisAlignment.center
-                  : CrossAxisAlignment.stretch,
-              children: [
-                if (name.isNotEmpty) ...[
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Semantics(header: true, child: ComicLogo(name)),
+      child: RawNavigationSafeArea(
+        child: SizedBox(
+          width: width,
+          child: SafeArea(
+            child: SingleChildScrollView(
+              primary: false,
+              padding: EdgeInsets.symmetric(
+                horizontal: rail ? 0 : ComicSpace.near,
+                vertical: ComicSpace.near,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: rail
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.stretch,
+                children: [
+                  if (name.isNotEmpty) ...[
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Semantics(header: true, child: ComicLogo(name)),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: ComicSpace.gap),
+                    const SizedBox(height: ComicSpace.gap),
+                  ],
+                  if (act != null) ...[
+                    Align(
+                      alignment: rail
+                          ? Alignment.center
+                          : AlignmentDirectional.centerStart,
+                      child: _ShellAct(action: act),
+                    ),
+                    const SizedBox(height: ComicSpace.gap),
+                  ],
+                  for (final (i, place) in details.destinations.indexed) ...[
+                    if (i > 0 && !rail)
+                      SizedBox(height: t.focus.gap + t.focus.width),
+                    place,
+                  ],
                 ],
-                if (act != null) ...[
-                  Align(
-                    alignment: rail
-                        ? Alignment.center
-                        : AlignmentDirectional.centerStart,
-                    child: _ShellAct(action: act),
-                  ),
-                  const SizedBox(height: ComicSpace.gap),
-                ],
-                for (final (i, place) in details.destinations.indexed) ...[
-                  if (i > 0 && !rail)
-                    SizedBox(height: t.focus.gap + t.focus.width),
-                  place,
-                ],
-              ],
+              ),
             ),
           ),
         ),

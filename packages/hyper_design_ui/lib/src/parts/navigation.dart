@@ -510,7 +510,11 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                       child: Transform.scale(
                         scale: 1 - 0.2 * t,
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          // Between the notches of a phone held sideways.
+                          padding:
+                              const EdgeInsets.symmetric(horizontal: 12) +
+                              MediaQuery.paddingOf(context)
+                                  .copyWith(top: 0, bottom: 0),
                           child: Center(
                             child: _floats(
                               (context) => _small(context, layers),
@@ -698,6 +702,7 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                   const SizedBox(height: 6),
                   Expanded(
                     child: SingleChildScrollView(
+                      primary: false,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -1275,51 +1280,54 @@ class HyperNavigationRail extends StatelessWidget {
       selectedIndex: selectedIndex,
       count: destinations.length,
       semanticLabel: semanticLabel,
-      child: SizedBox(
-        width: extended ? null : 76,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (header case final top?) ...[top, const SizedBox(height: 12)],
-            Expanded(
-              child: SingleChildScrollView(
-                child: HyperPillRow(
-                  index: selectedIndex,
-                  direction: Axis.vertical,
-                  gap: extended ? 2 : 8,
-                  pill: (context, held) => _pill(part, layers, held: held),
-                  children: [
-                    for (final (index, destination) in destinations.indexed)
-                      RawNavigationItem(
-                        index: index,
-                        child: RawButton(
-                          onPressed: choose == null
-                              ? null
-                              : () => choose(index),
-                          selected: index == selectedIndex,
-                          semanticSelected: index == selectedIndex,
-                          semanticLabel: destination._spoken,
-                          excludeSemantics: true,
-                          mouseCursor: HyperPart.cursor(
-                            layers,
-                            enabled: choose != null,
-                          ),
-                          builder: (context, states, _) => _Place(
-                            destination: destination,
-                            open: index == selectedIndex,
-                            wide: extended,
-                            least: 60,
-                            states: states,
-                            layers: layers,
+      child: RawNavigationSafeArea(
+        child: SizedBox(
+          width: extended ? null : 76,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (header case final top?) ...[top, const SizedBox(height: 12)],
+              Expanded(
+                child: SingleChildScrollView(
+                  primary: false,
+                  child: HyperPillRow(
+                    index: selectedIndex,
+                    direction: Axis.vertical,
+                    gap: extended ? 2 : 8,
+                    pill: (context, held) => _pill(part, layers, held: held),
+                    children: [
+                      for (final (index, destination) in destinations.indexed)
+                        RawNavigationItem(
+                          index: index,
+                          child: RawButton(
+                            onPressed: choose == null
+                                ? null
+                                : () => choose(index),
+                            selected: index == selectedIndex,
+                            semanticSelected: index == selectedIndex,
+                            semanticLabel: destination._spoken,
+                            excludeSemantics: true,
+                            mouseCursor: HyperPart.cursor(
+                              layers,
+                              enabled: choose != null,
+                            ),
+                            builder: (context, states, _) => _Place(
+                              destination: destination,
+                              open: index == selectedIndex,
+                              wide: extended,
+                              least: 60,
+                              states: states,
+                              layers: layers,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            ?footer,
-          ],
+              ?footer,
+            ],
+          ),
         ),
       ),
     );

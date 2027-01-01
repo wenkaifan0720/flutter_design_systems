@@ -19,6 +19,10 @@
   the date and time pickers once as it comes, and stays in the field meanwhile. It needs ui_core 3.28.0.
 - A screen reader hears the name of a `RetroDesktopDialog`, a `RetroDesktopBottomSheet` and a `RetroDesktopActionSheet`
   as it opens, and on a computer the keyboard focus goes into it. It needs ui_core 3.28.0.
+- **The side of a `RetroDesktopAppShell` scrolls in a low window, such as that of a phone held sideways.** The last
+  destinations ran out of it, where nobody could reach them.
+- On a phone held sideways it, a `RetroDesktopNavigationRail` and a `RetroDesktopNavigationDrawer` keep clear of the
+  notch. It lay over the icons.
 
 ## 5.14.0
 

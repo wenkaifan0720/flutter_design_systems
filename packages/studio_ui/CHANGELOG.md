@@ -17,6 +17,9 @@
   stays in the field meanwhile. It needs ui_core 3.28.0.
 - A screen reader hears the name of a `StudioDialog` and of a `StudioSheet` as it opens, and on a computer the keyboard
   focus goes into it. It needs ui_core 3.28.0.
+- **A `StudioNavigationRail` and a `StudioSideNavigation` scroll in a low window, such as that of a phone held
+  sideways.** The last destinations ran out of it, where nobody could reach them.
+- On a phone held sideways they keep clear of the notch. It lay over the icons.
 
 ## 5.12.0
 

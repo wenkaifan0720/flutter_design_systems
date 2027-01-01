@@ -19,6 +19,8 @@
 - A screen reader hears the name of a `BrutalDialog` and of a `BrutalSheet` as it opens, and on a computer the keyboard
   focus goes into it. It needs ui_core 3.28.0.
 - On Android a screen reader no longer hears the error of a field twice. It needs ui_core 3.28.0.
+- On a phone held sideways a `BrutalNavigationRail` and a `BrutalSideNavigation` keep clear of the notch. It lay over
+  the icons.
 
 ## 5.12.0
 

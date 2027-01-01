@@ -19,6 +19,9 @@
 - The first arrow key in the list of a `CarbonCombobox` or a `CarbonTagInput` is heard by a screen reader. After a text
   was typed it goes to the next row at once, and Enter takes the marked row.
 - A `CarbonTextField` with something at its end stays the same field for a screen reader as a warning comes.
+- **A `CarbonNavigationRail` scrolls in a low window, such as that of a phone held sideways.** The last destinations
+  ran out of it, where nobody could reach them.
+- On a phone held sideways it and a `CarbonSideNavigation` keep clear of the notch. It lay over the icons.
 
 ## 5.13.0
 

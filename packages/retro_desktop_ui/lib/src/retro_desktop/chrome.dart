@@ -1151,7 +1151,7 @@ class _ShellColumn extends StatelessWidget {
     final c = t.colors;
     final act = action;
     return SizedBox(
-      width: width,
+      width: width + RawNavigationSafeArea.widthOf(context),
       child: retroDesktopSurface(
         states: const {},
         component: t.navigationBarTheme.over(
@@ -1166,28 +1166,35 @@ class _ShellColumn extends StatelessWidget {
           8,
           8,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (act != null) ...[
-              Center(
-                child: RetroDesktopIconButton(
-                  act.icon,
-                  semanticLabel: act.label,
-                  key: act.key,
-                  onPressed: act.onPressed,
+        child: RawNavigationSafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (act != null) ...[
+                Center(
+                  child: RetroDesktopIconButton(
+                    act.icon,
+                    semanticLabel: act.label,
+                    key: act.key,
+                    onPressed: act.onPressed,
+                  ),
+                ),
+                const SizedBox(height: RetroDesktopSpacing.s12),
+              ],
+              Expanded(
+                child: SingleChildScrollView(
+                  primary: false,
+                  child: details.group(
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: RetroDesktopSpacing.s6,
+                      children: details.destinations,
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: RetroDesktopSpacing.s12),
             ],
-            details.group(
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: RetroDesktopSpacing.s6,
-                children: details.destinations,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

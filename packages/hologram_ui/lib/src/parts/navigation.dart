@@ -652,76 +652,79 @@ class HologramNavigationRail extends StatelessWidget {
         kind: HologramSurfaceKind.rail,
         color: look.sideColor,
         effects: look.effects,
-        child: SizedBox(
-          // The rail widens with the reader's text; the sidebar never past
-          // the screen less a strip of the page to press on.
-          width: extended
-              ? math.min(
-                  248 * math.min(scale, 1.5),
-                  math.max(0, MediaQuery.widthOf(context) - 56),
-                )
-              : 88 * math.min(scale, 1.6),
-          child: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              extended ? 12 : 8,
-              // A name at the head starts where an app bar's band does.
-              (extended && header != null ? 6 : 14) + media.top,
-              extended ? 14 : 10,
-              14 + media.bottom,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (extended && header != null) ...[
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 12),
-                    // The app's name in a band as tall as an app bar's, on
-                    // its middle as the bar's title is: it reads on one line
-                    // with the page's title beside it. A name in larger text
-                    // makes it taller.
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: theme.density.height(
-                          theme.controlHeight + 4,
+        child: RawNavigationSafeArea(
+          child: SizedBox(
+            // The rail widens with the reader's text; the sidebar never past
+            // the screen less a strip of the page to press on.
+            width: extended
+                ? math.min(
+                    248 * math.min(scale, 1.5),
+                    math.max(0, MediaQuery.widthOf(context) - 56),
+                  )
+                : 88 * math.min(scale, 1.6),
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                extended ? 12 : 8,
+                // A name at the head starts where an app bar's band does.
+                (extended && header != null ? 6 : 14) + media.top,
+                extended ? 14 : 10,
+                14 + media.bottom,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (extended && header != null) ...[
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 12),
+                      // The app's name in a band as tall as an app bar's, on
+                      // its middle as the bar's title is: it reads on one line
+                      // with the page's title beside it. A name in larger text
+                      // makes it taller.
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: theme.density.height(
+                            theme.controlHeight + 4,
+                          ),
                         ),
-                      ),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: DefaultTextStyle(
-                          style: theme.textTheme.title.copyWith(color: c.ink),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          child: header!,
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: DefaultTextStyle(
+                            style: theme.textTheme.title.copyWith(color: c.ink),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            child: header!,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                if (action != null) ...[
-                  Align(
-                    alignment: extended
-                        ? AlignmentDirectional.centerStart
-                        : Alignment.center,
-                    child: action,
-                  ),
-                  const SizedBox(height: 14),
-                ],
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final (i, item) in items.indexed) ...[
-                          if (i > 0) const SizedBox(height: 4),
-                          item,
+                    const SizedBox(height: 12),
+                  ],
+                  if (action != null) ...[
+                    Align(
+                      alignment: extended
+                          ? AlignmentDirectional.centerStart
+                          : Alignment.center,
+                      child: action,
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+                  Expanded(
+                    child: SingleChildScrollView(
+                      primary: false,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final (i, item) in items.indexed) ...[
+                            if (i > 0) const SizedBox(height: 4),
+                            item,
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
-                ),
-                if (footer != null) ...[const SizedBox(height: 10), footer!],
-              ],
+                  if (footer != null) ...[const SizedBox(height: 10), footer!],
+                ],
+              ),
             ),
           ),
         ),

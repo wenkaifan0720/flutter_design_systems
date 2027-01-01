@@ -364,6 +364,7 @@ class _Column extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(name.fontSize!) * name.height!;
     final places = LayoutBuilder(
       builder: (context, box) => SingleChildScrollView(
+        primary: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: box.hasBoundedHeight ? box.maxHeight : 0,
@@ -408,7 +409,9 @@ class _Column extends StatelessWidget {
     );
     return ColoredBox(
       color: part.look.backgroundColor ?? part.colors.layer1,
-      child: safe ? SafeArea(right: false, child: column) : column,
+      child: RawNavigationSafeArea(
+        child: safe ? SafeArea(child: column) : column,
+      ),
     );
   }
 }

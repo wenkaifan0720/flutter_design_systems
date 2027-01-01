@@ -302,54 +302,59 @@ class _Rail extends StatelessWidget {
       right: false,
       child: SizedBox(
         width: 64,
-        child: Column(
-          children: [
-            const SizedBox(height: 16),
-            Builder(
-              builder: (anchor) => _IconAct(
-                icon: LucideIcons.plus,
-                label: w.startNew,
-                act: () => host.startNew(anchor),
+        height: double.infinity,
+        // On a phone held sideways the places scroll.
+        child: SingleChildScrollView(
+          primary: false,
+          child: Column(
+            children: [
+              const SizedBox(height: 16),
+              Builder(
+                builder: (anchor) => _IconAct(
+                  icon: LucideIcons.plus,
+                  label: w.startNew,
+                  act: () => host.startNew(anchor),
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            for (final place in [...Place.tabs, Place.settings])
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: SketchTooltip(
-                  message: w.nameOf(place),
-                  child: _Press(
-                    selected: c.place == place,
-                    label: [
-                      w.nameOf(place),
-                      if (host.waitingIn(place) > 0) host.waitingWords(place),
-                    ].join(w.listSeparator),
-                    onPressed: () => host.go(place),
-                    child: SizedBox.square(
-                      dimension: 44,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          host.kit.sign(
-                            signOfPlace(place),
-                            size: 22,
-                            color: c.place == place
-                                ? colors.text
-                                : colors.textMuted,
-                          ),
-                          if (host.waitingIn(place) > 0)
-                            const PositionedDirectional(
-                              top: 8,
-                              end: 6,
-                              child: _Spot(),
+              const SizedBox(height: 12),
+              for (final place in [...Place.tabs, Place.settings])
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: SketchTooltip(
+                    message: w.nameOf(place),
+                    child: _Press(
+                      selected: c.place == place,
+                      label: [
+                        w.nameOf(place),
+                        if (host.waitingIn(place) > 0) host.waitingWords(place),
+                      ].join(w.listSeparator),
+                      onPressed: () => host.go(place),
+                      child: SizedBox.square(
+                        dimension: 44,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            host.kit.sign(
+                              signOfPlace(place),
+                              size: 22,
+                              color: c.place == place
+                                  ? colors.text
+                                  : colors.textMuted,
                             ),
-                        ],
+                            if (host.waitingIn(place) > 0)
+                              const PositionedDirectional(
+                                top: 8,
+                                end: 6,
+                                child: _Spot(),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

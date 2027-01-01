@@ -16,7 +16,7 @@ A bar chart compares amounts by the length of their bars.
 
 - `List<double> values`: The values.
 - `List<String>? labels`: A short label for each bar.
-- `RawChartRangeController? range`: Which part is in view, for a chart that people can zoom in; null always shows everything.
+- `RawChartRangeController? range`: What is in view, for a chart that people can zoom in; null always shows everything.
 - `double? height`: The height of the bars, without the labels; null uses the style's size, or 120.
 - `int? highlight`: The index of the bar in the text colour; null is the highest.
 - `ValueChanged<int>? onBarPressed`: Called with the index of the bar that is pressed; null for a chart that can't be pressed.

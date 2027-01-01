@@ -50,8 +50,8 @@ import 'slider.dart';
 /// )
 /// ```
 ///
-/// From an `AudioPlayer` of just_audio, built again by its `playerStateStream`
-/// and its `positionStream`:
+/// From an `AudioPlayer` of just_audio, built again by its `playerStateStream`,
+/// its `durationStream` and its `positionStream`:
 ///
 /// ```text
 /// RawPlayback(
@@ -962,7 +962,8 @@ class _RawPlayerControlsState extends State<RawPlayerControls> {
   Timer? _sleep;
   final _surfaces = <Object>{};
   bool _isOverControl = false, _hasReader = false;
-  bool _hasMouse = false;
+  late bool _hasMouse;
+  bool _isTouched = false;
   Offset? _pointer;
 
   bool _waits = false;
@@ -1025,9 +1026,8 @@ class _RawPlayerControlsState extends State<RawPlayerControls> {
   void initState() {
     super.initState();
     _chapter = _chapterAt(_now.position);
-    final mouse = RendererBinding.instance.mouseTracker
-      ..addListener(_mouseChanged);
-    _hasMouse = mouse.mouseIsConnected;
+    RendererBinding.instance.mouseTracker.addListener(_mouseChanged);
+    _hasMouse = _seesMouse;
     SemanticsBinding.instance.addSemanticsEnabledListener(_readerChanged);
     _waitChanged();
   }
@@ -1122,12 +1122,25 @@ class _RawPlayerControlsState extends State<RawPlayerControls> {
     if (mounted && _reads != _hasReader) _change(() => _hasReader = _reads);
   }
 
+  // A mouse isn't known before it moves. A computer has one, until a finger
+  // touches its screen.
+  bool get _seesMouse =>
+      RendererBinding.instance.mouseTracker.mouseIsConnected ||
+      !_isTouched &&
+          switch (defaultTargetPlatform) {
+            TargetPlatform.macOS ||
+            TargetPlatform.windows ||
+            TargetPlatform.linux => true,
+            _ => false,
+          };
+
   void _mouseChanged() {
-    final has = RendererBinding.instance.mouseTracker.mouseIsConnected;
-    if (has == _hasMouse) return;
+    if (_seesMouse == _hasMouse) return;
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
-        if (mounted && has != _hasMouse) _change(() => _hasMouse = has);
+        if (mounted && _seesMouse != _hasMouse) {
+          _change(() => _hasMouse = _seesMouse);
+        }
       })
       ..ensureVisualUpdate();
   }
@@ -1403,6 +1416,10 @@ class _RawPlayerControlsState extends State<RawPlayerControls> {
   // A click on a button gives the player its keys too, as in a browser, unless
   // somebody is writing.
   void _pressed(PointerDownEvent event) {
+    if (event.kind == PointerDeviceKind.touch && !_isTouched) {
+      _isTouched = true;
+      _mouseChanged();
+    }
     if (event.kind == PointerDeviceKind.mouse &&
         !_node.hasFocus &&
         !isTextFocused) {
@@ -1785,7 +1802,12 @@ class _RawPlayerControlsState extends State<RawPlayerControls> {
         includeSemantics: false,
         onKeyEvent: _key,
         onFocusChange: _focusChanged,
-        child: Listener(onPointerDown: _pressed, child: controls),
+        child: Listener(
+          // Without a picture nothing behind the controls counts as hit.
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: _pressed,
+          child: controls,
+        ),
       ),
     );
   }

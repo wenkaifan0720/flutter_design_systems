@@ -81,21 +81,28 @@ class _PlaceKeys extends StatelessWidget {
     final line = BorderSide(color: t.colors.metal.withValues(alpha: .5));
     return rail
         ? Container(
-            width: railWidth,
+            width: railWidth + RawNavigationSafeArea.widthOf(context),
             decoration: BoxDecoration(
               color: t.placesGround,
               border: BorderDirectional(end: line),
             ),
-            child: SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(vertical: 20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 4,
-                  children: [
-                    for (final key in keys)
-                      SizedBox(height: 52, width: double.infinity, child: key),
-                  ],
+            child: RawNavigationSafeArea(
+              child: SafeArea(
+                child: SingleChildScrollView(
+                  primary: false,
+                  padding: const EdgeInsets.symmetric(vertical: 20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 4,
+                    children: [
+                      for (final key in keys)
+                        SizedBox(
+                          height: 52,
+                          width: double.infinity,
+                          child: key,
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

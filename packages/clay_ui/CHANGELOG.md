@@ -18,6 +18,9 @@
 - A `ClayTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
 - On Android a screen reader no longer hears the error of a `ClayFileDrop` twice. It needs ui_core 3.28.0.
+- **A `ClayNavigationRail` and a `ClaySidebar` scroll in a low window, such as that of a phone held sideways.** The
+  last destinations ran out of it, where nobody could reach them.
+- On a phone held sideways they keep clear of the notch. It lay over the icons.
 
 ## 5.13.0
 

@@ -1,5 +1,6 @@
 // What ui_core tells a screen reader where the platform takes no announcement
 // from an app, as Android: the words stand in a live region for a moment.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -73,6 +74,23 @@ void main() {
     rawAnnounce(here, 'Saved again');
     await tester.pump();
     expect(_live(), ['Saved again']);
+  });
+
+  testWidgets('so does one that is gone before they came', (tester) async {
+    await tester.pumpWidget(page());
+    final left = <Object>{};
+    void follow(ObjectEvent event) {
+      if (event.object is! OverlayEntry) return;
+      if (event is ObjectCreated) left.add(event.object);
+      if (event is ObjectDisposed) left.remove(event.object);
+    }
+
+    FlutterMemoryAllocations.instance.addListener(follow);
+    addTearDown(() => FlutterMemoryAllocations.instance.removeListener(follow));
+    rawAnnounce(here, 'Milk, 2 of 3');
+    expect(left, hasLength(1));
+    await tester.pumpWidget(const SizedBox());
+    expect(left, isEmpty);
   });
 
   testWidgets('a part with a live region of its own says it there', (

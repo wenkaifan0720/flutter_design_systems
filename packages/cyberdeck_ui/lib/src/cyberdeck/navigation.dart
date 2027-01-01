@@ -853,32 +853,42 @@ class CyberdeckScaffold extends StatelessWidget {
               crownLength: 48,
               showCrowns: fx.frameBrackets,
             ),
-            child: SizedBox(
-              width: 88,
-              child: Padding(
-                padding: EdgeInsets.only(
-                  top: media.padding.top + CyberdeckSpacing.regular,
-                ),
-                child: Column(
-                  children: [
-                    if (action != null) ...[
-                      action!,
-                      const SizedBox(height: CyberdeckSpacing.large),
-                    ],
-                    details.group(
-                      Column(
+            child: RawNavigationSafeArea(
+              child: SizedBox(
+                width: 88,
+                // In a low window, as a phone held sideways, the places scroll.
+                child: PrimaryScrollController.none(
+                  child: RawScrollingBody(
+                    expand: true,
+                    minChildHeight: 64,
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        top: media.padding.top + CyberdeckSpacing.regular,
+                        bottom: media.padding.bottom,
+                      ),
+                      child: Column(
                         children: [
-                          for (final d in details.destinations)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: CyberdeckSpacing.small,
-                              ),
-                              child: d,
+                          if (action != null) ...[
+                            action!,
+                            const SizedBox(height: CyberdeckSpacing.large),
+                          ],
+                          details.group(
+                            Column(
+                              children: [
+                                for (final d in details.destinations)
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      bottom: CyberdeckSpacing.small,
+                                    ),
+                                    child: d,
+                                  ),
+                              ],
                             ),
+                          ),
                         ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -905,59 +915,80 @@ class CyberdeckScaffold extends StatelessWidget {
               showTicks: fx.rulerTicks,
               showBrackets: fx.frameBrackets,
             ),
-            child: SizedBox(
-              width: 256,
-              child: Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  CyberdeckSpacing.regular,
-                  // A name at the head starts where an app bar's row does.
-                  media.padding.top +
-                      (header != null ? _barTopWide : CyberdeckSpacing.large),
-                  0,
-                  CyberdeckSpacing.regular + media.padding.bottom,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (header != null) ...[
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          end: CyberdeckSpacing.regular,
-                        ),
-                        // The app's name in the title style, in capitals as
-                        // the app bar sets its title: a plain Text will do.
-                        // It stands in a band as tall as an app bar's row, on
-                        // its middle as the bar's title is: it reads on one
-                        // line with the page's title beside it.
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minHeight: _barRowWithKeys,
+            child: RawNavigationSafeArea(
+              child: SizedBox(
+                width: 256,
+                // In a low window the places scroll between what is above and below.
+                child: PrimaryScrollController.none(
+                  child: RawScrollingBody(
+                    expand: true,
+                    minChildHeight: 96,
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      CyberdeckSpacing.regular,
+                      // A name at the head starts where an app bar's row does.
+                      media.padding.top +
+                          (header != null
+                              ? _barTopWide
+                              : CyberdeckSpacing.large),
+                      0,
+                      CyberdeckSpacing.regular + media.padding.bottom,
+                    ),
+                    top: header == null && action == null
+                        ? null
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (header != null) ...[
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    end: CyberdeckSpacing.regular,
+                                  ),
+                                  // The app's name in the title style, in capitals as
+                                  // the app bar sets its title: a plain Text will do.
+                                  // It stands in a band as tall as an app bar's row, on
+                                  // its middle as the bar's title is: it reads on one
+                                  // line with the page's title beside it.
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      minHeight: _barRowWithKeys,
+                                    ),
+                                    child: Align(
+                                      alignment:
+                                          AlignmentDirectional.centerStart,
+                                      widthFactor: 1,
+                                      child: DefaultTextStyle(
+                                        style: cyberdeckLabelStyle(
+                                          context,
+                                          theme.textTheme.title,
+                                        ),
+                                        child: cyberdeckCaps(context, header!),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: CyberdeckSpacing.large),
+                              ],
+                              if (action != null) ...[
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    end: CyberdeckSpacing.regular,
+                                  ),
+                                  child: action!,
+                                ),
+                                const SizedBox(height: CyberdeckSpacing.large),
+                              ],
+                            ],
                           ),
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            widthFactor: 1,
-                            child: DefaultTextStyle(
-                              style: cyberdeckLabelStyle(
-                                context,
-                                theme.textTheme.title,
-                              ),
-                              child: cyberdeckCaps(context, header!),
+                    bottom: sideFooter == null
+                        ? null
+                        : Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              end: CyberdeckSpacing.regular,
                             ),
+                            child: sideFooter!,
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: CyberdeckSpacing.large),
-                    ],
-                    if (action != null) ...[
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          end: CyberdeckSpacing.regular,
-                        ),
-                        child: action!,
-                      ),
-                      const SizedBox(height: CyberdeckSpacing.large),
-                    ],
-                    details.group(
+                    child: details.group(
                       DecoratedBox(
                         decoration: fx.connectors
                             ? BoxDecoration(
@@ -980,15 +1011,7 @@ class CyberdeckScaffold extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const Spacer(),
-                    if (sideFooter != null)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          end: CyberdeckSpacing.regular,
-                        ),
-                        child: sideFooter!,
-                      ),
-                  ],
+                  ),
                 ),
               ),
             ),

@@ -64,6 +64,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         child: Semantics(
           container: true,
           child: StintPane.body(
+            notch: StintNotch.atBoth,
             centred: true,
             child: switch (c.place) {
               Place.today => today(),

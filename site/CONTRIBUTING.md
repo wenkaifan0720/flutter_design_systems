@@ -49,7 +49,7 @@ Keep the entire contribution in `site/examples/lib/components/<component>/`. The
    - [Menu](../menu/) for a list of commands.
    ```
 
-   Give each example a `##` heading that matches its manifest title exactly and explain what to try. End with `## Shared behaviour`. Describe the keyboard, focus, screen reader, RTL and text scaling behaviour readers can observe. Check shared claims against the examples.
+   Give each example a `##` heading that matches its manifest title exactly and explain what to try. A `##` section with another heading has words and Dart only, such as how to load rows from a database, and stands after the examples in every look that has the part. End with `## Shared behaviour`. Describe the keyboard, focus, screen reader, RTL and text scaling behaviour readers can observe. Check shared claims against the examples.
 4. For each look ID in `site/looks.json`, add a subfolder named for that ID. Check the published look’s public widget API. A present component gets an `api.json` and one Dart file per example. For `save-draft`, the path is `<look>/save_draft.dart` and the file exports a widget with a const zero-argument constructor, `SaveDraft`. The site displays and copies the exact file it compiles.
 
    ```json

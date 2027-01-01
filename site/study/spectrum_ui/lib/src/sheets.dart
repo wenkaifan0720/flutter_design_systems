@@ -97,8 +97,11 @@ class _Page extends StatelessWidget {
                 );
                 final stays = headStays || !scroll;
                 // A phone's views stand as far under the bar on every page.
+                final low = context.isLow;
                 final over = !phone
-                    ? 32.0
+                    ? low
+                          ? 16.0
+                          : 32.0
                     : whole
                     ? 8.0
                     : 16.0;
@@ -121,7 +124,7 @@ class _Page extends StatelessWidget {
                               padding: margins.copyWith(
                                 top: head == null
                                     ? over
-                                    : phone
+                                    : phone || low
                                     ? 16
                                     : 24,
                               ),
@@ -391,6 +394,7 @@ class _TalkFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final side = _Page.sideOf(context), phone = context.isPhone;
+    final low = context.isLow;
     final ground = context.colors.base;
     return Stack(
       clipBehavior: Clip.none,
@@ -431,9 +435,10 @@ class _TalkFrame extends StatelessWidget {
               Padding(
                 padding: EdgeInsets.fromLTRB(
                   side,
-                  phone ? 8 : 12,
+                  phone || low ? 8 : 12,
                   side,
-                  (phone ? 12 : 24) + MediaQuery.paddingOf(context).bottom,
+                  (phone || low ? 12 : 24) +
+                      MediaQuery.paddingOf(context).bottom,
                 ),
                 child: field,
               ),

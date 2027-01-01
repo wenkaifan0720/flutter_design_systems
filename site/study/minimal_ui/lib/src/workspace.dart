@@ -456,37 +456,42 @@ class _Rail extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.minimalTheme, host = context.host;
     return Container(
-      width: 64,
+      width: 64 + RawNavigationSafeArea.widthOf(context),
       padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
         color: t.background,
         border: BorderDirectional(end: _edge(t.components.navigationRail, t)),
       ),
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: MinimalSpacing.s4,
-          children: [
-            if (barred)
-              const SizedBox(height: MinimalSpacing.s4)
-            else
-              Padding(
-                padding: const EdgeInsets.only(bottom: MinimalSpacing.s8),
-                child: StintSideName(
-                  middle: MinimalChromeMetrics.barHeight / 2,
-                  child: Builder(
-                    builder: (anchor) => Center(
-                      child: _IconAct(
-                        icon: LucideIcons.plus,
-                        label: host.w.startNew,
-                        act: () => host.startNew(anchor),
+      child: RawNavigationSafeArea(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            primary: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: MinimalSpacing.s4,
+              children: [
+                if (barred)
+                  const SizedBox(height: MinimalSpacing.s4)
+                else
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: MinimalSpacing.s8),
+                    child: StintSideName(
+                      middle: MinimalChromeMetrics.barHeight / 2,
+                      child: Builder(
+                        builder: (anchor) => Center(
+                          child: _IconAct(
+                            icon: LucideIcons.plus,
+                            label: host.w.startNew,
+                            act: () => host.startNew(anchor),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-            ...destinations,
-          ],
+                ...destinations,
+              ],
+            ),
+          ),
         ),
       ),
     );

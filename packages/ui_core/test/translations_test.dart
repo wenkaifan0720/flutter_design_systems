@@ -249,6 +249,7 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
   'totalLabel': (l) => l.totalLabel,
   'profileAndSettingsLabel': (l) => l.profileAndSettingsLabel,
   'sectionIndexLabel': (l) => l.sectionIndexLabel,
+  'contentsLabel': (l) => l.contentsLabel,
   'pullToRefreshLabel': (l) => l.pullToRefreshLabel,
   'releaseToRefreshLabel': (l) => l.releaseToRefreshLabel,
   'dictateButtonLabel': (l) => l.dictateButtonLabel,

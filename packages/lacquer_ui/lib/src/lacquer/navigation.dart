@@ -525,21 +525,24 @@ Widget _placesFrame(
           color: ground,
           border: BorderDirectional(end: line),
         ),
-        child: Padding(
-          padding: EdgeInsets.only(
-            top: media.padding.top + LacquerSpacing.large,
-            bottom: media.padding.bottom,
-          ),
-          // A short window at large text may not hold every place: the
-          // rail scrolls to the last one rather than cut it off.
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                for (final k in keys) ...[
-                  k,
-                  const SizedBox(height: LacquerSpacing.tight),
+        child: RawNavigationSafeArea(
+          child: Padding(
+            padding: EdgeInsets.only(
+              top: media.padding.top + LacquerSpacing.large,
+              bottom: media.padding.bottom,
+            ),
+            // A short window at large text may not hold every place: the
+            // rail scrolls to the last one rather than cut it off.
+            child: SingleChildScrollView(
+              primary: false,
+              child: Column(
+                children: [
+                  for (final k in keys) ...[
+                    k,
+                    const SizedBox(height: LacquerSpacing.tight),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -550,49 +553,57 @@ Widget _placesFrame(
           color: ground,
           border: BorderDirectional(end: line),
         ),
-        child: SizedBox(
-          width: 256,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              LacquerSpacing.regular,
-              media.padding.top + (header == null ? LacquerSpacing.large : 0),
-              LacquerSpacing.regular,
-              media.padding.bottom + LacquerSpacing.regular,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (header != null)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: 14,
-                      bottom: LacquerSpacing.large,
-                    ),
-                    // The app's name in the title's face, its baseline on
-                    // the app bar title's: a plain Text reads as the
-                    // column's name beside the page's.
-                    child: DefaultTextStyle.merge(
-                      style: theme.textTheme.title.copyWith(
-                        color: c.text,
-                        letterSpacing: lacquerTracking(
-                          context,
-                          theme.textTheme.title.letterSpacing ?? 0,
+        child: RawNavigationSafeArea(
+          child: SizedBox(
+            width: 256,
+            // In a low window the places scroll between the header and the footer.
+            child: PrimaryScrollController.none(
+              child: RawScrollingBody(
+                expand: true,
+                minChildHeight: 96,
+                padding: EdgeInsets.fromLTRB(
+                  LacquerSpacing.regular,
+                  media.padding.top +
+                      (header == null ? LacquerSpacing.large : 0),
+                  LacquerSpacing.regular,
+                  media.padding.bottom + LacquerSpacing.regular,
+                ),
+                top: header == null
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: 14,
+                          bottom: LacquerSpacing.large,
+                        ),
+                        // The app's name in the title's face, its baseline on
+                        // the app bar title's: a plain Text reads as the
+                        // column's name beside the page's.
+                        child: DefaultTextStyle.merge(
+                          style: theme.textTheme.title.copyWith(
+                            color: c.text,
+                            letterSpacing: lacquerTracking(
+                              context,
+                              theme.textTheme.title.letterSpacing ?? 0,
+                            ),
+                          ),
+                          child: Baseline(
+                            baseline: _barTitleBaseline(context),
+                            baselineType: TextBaseline.alphabetic,
+                            child: header,
+                          ),
                         ),
                       ),
-                      child: Baseline(
-                        baseline: _barTitleBaseline(context),
-                        baselineType: TextBaseline.alphabetic,
-                        child: header,
-                      ),
-                    ),
-                  ),
-                for (final (i, k) in keys.indexed) ...[
-                  if (i > 0) const SizedBox(height: LacquerSpacing.tight),
-                  k,
-                ],
-                const Spacer(),
-                ?footer,
-              ],
+                bottom: footer,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, k) in keys.indexed) ...[
+                      if (i > 0) const SizedBox(height: LacquerSpacing.tight),
+                      k,
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
         ),

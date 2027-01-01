@@ -16,6 +16,7 @@
   showed the new ones.
 - The button that shows the text of a password keeps its place and the keyboard focus as an error comes. The error's
   sign doesn't take its place any more.
+- On a phone held sideways a `HologramNavigationRail` keeps clear of the notch. It lay over the icons.
 
 ## 5.12.0
 

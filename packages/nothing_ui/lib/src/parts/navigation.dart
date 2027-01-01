@@ -288,34 +288,34 @@ class NothingScaffold extends StatelessWidget {
       0,
       1,
     );
-    return SafeArea(
-      right: false,
-      left: false,
-      child: SizedBox(
-        width: wide ? 272 + 72.0 * larger : 95,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 12, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (wide && top != null) ...[top, const SizedBox(height: 13)],
-              Expanded(
-                child: _overFoot(
-                  details.group(
-                    wide
-                        ? _names(context, layers, details.destinations)
-                        : _discs(
-                            context,
-                            layers,
-                            details.destinations,
-                            selectedIndex,
-                            direction: Axis.vertical,
-                          ),
+    return RawNavigationSafeArea(
+      child: SafeArea(
+        child: SizedBox(
+          width: wide ? 272 + 72.0 * larger : 95,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 12, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (wide && top != null) ...[top, const SizedBox(height: 13)],
+                Expanded(
+                  child: _overFoot(
+                    details.group(
+                      wide
+                          ? _names(context, layers, details.destinations)
+                          : _discs(
+                              context,
+                              layers,
+                              details.destinations,
+                              selectedIndex,
+                              direction: Axis.vertical,
+                            ),
+                    ),
+                    wide ? footer : null,
                   ),
-                  wide ? footer : null,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -474,9 +474,10 @@ class _Shade extends StatelessWidget {
 // The places with [foot] at the column's end; it scrolls with them where there
 // is no room for both.
 Widget _overFoot(Widget places, Widget? foot) => foot == null
-    ? SingleChildScrollView(child: places)
+    ? SingleChildScrollView(primary: false, child: places)
     : LayoutBuilder(
         builder: (context, box) => SingleChildScrollView(
+          primary: false,
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: box.maxHeight),
             child: Column(
@@ -735,27 +736,29 @@ class NothingNavigationRail extends StatelessWidget {
       mode: extended ? RawNavigationMode.sidebar : RawNavigationMode.rail,
       selectedIndex: selectedIndex,
       count: destinations.length,
-      child: SizedBox(
-        width: extended ? null : _barHeight,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (header case final top?) ...[top, const SizedBox(height: 13)],
-            Expanded(
-              child: _overFoot(
-                extended
-                    ? _names(context, layers, _buttons(layers))
-                    : _discs(
-                        context,
-                        layers,
-                        _buttons(layers),
-                        selectedIndex,
-                        direction: Axis.vertical,
-                      ),
-                footer,
+      child: RawNavigationSafeArea(
+        child: SizedBox(
+          width: extended ? null : _barHeight,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (header case final top?) ...[top, const SizedBox(height: 13)],
+              Expanded(
+                child: _overFoot(
+                  extended
+                      ? _names(context, layers, _buttons(layers))
+                      : _discs(
+                          context,
+                          layers,
+                          _buttons(layers),
+                          selectedIndex,
+                          direction: Axis.vertical,
+                        ),
+                  footer,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

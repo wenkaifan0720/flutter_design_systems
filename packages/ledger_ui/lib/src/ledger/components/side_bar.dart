@@ -161,11 +161,16 @@ class LedgerSideBar extends StatelessWidget {
     final name = brand;
     // Its own width, the side bar's or the rail's: in a Row of the app's
     // own it stands at it, never across the row.
+    final own = LedgerStyleOf(
+      [style, context.ledgerTheme.components.navBar],
+      const {},
+    ).sized(BoxConstraints.tightFor(width: extended ? width : railWidth));
+    final notch = RawNavigationSafeArea.widthOf(context);
     final Widget bar = ConstrainedBox(
-      constraints: LedgerStyleOf(
-        [style, context.ledgerTheme.components.navBar],
-        const {},
-      ).sized(BoxConstraints.tightFor(width: extended ? width : railWidth)),
+      constraints: own.copyWith(
+        minWidth: own.minWidth + notch,
+        maxWidth: own.maxWidth + notch,
+      ),
       child: extended
           ? _side(context, account, green, disc, current, name, dest)
           : _rail(context, account, act, disc, current, name, dest),
@@ -230,60 +235,84 @@ class LedgerSideBar extends StatelessWidget {
         ),
         boxShadow: so.lift(null),
       ),
-      padding:
-          so.padding(Directionality.of(context)) ??
-          const EdgeInsets.fromLTRB(
-            LedgerChromeMetrics.sidePad,
-            LedgerChromeMetrics.sideTop,
-            LedgerChromeMetrics.sidePad,
-            LedgerChromeMetrics.sidePad,
-          ),
-      // A region for the keyline check: faces on the column, the mark, the
-      // glyphs, the avatar and the profile's chevron on the inner keyline.
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: LedgerChromeMetrics.sideGap,
-        children: [
-          if (name != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: LedgerChromeMetrics.sideBrandInset,
-              ),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: LedgerWordmark(
-                  name,
-                  size: LedgerWordmarkSize.large,
-                  onTap: items.isEmpty ? null : () => onDestinationSelected(0),
+      // In a low window the places scroll between what is above and below.
+      child: RawNavigationSafeArea(
+        child: PrimaryScrollController.none(
+          child: RawScrollingBody(
+            expand: true,
+            minChildHeight: 96,
+            padding:
+                so.padding(Directionality.of(context)) ??
+                const EdgeInsets.fromLTRB(
+                  LedgerChromeMetrics.sidePad,
+                  LedgerChromeMetrics.sideTop,
+                  LedgerChromeMetrics.sidePad,
+                  LedgerChromeMetrics.sidePad,
                 ),
+            // A region for the keyline check: faces on the column, the mark, the
+            // glyphs, the avatar and the profile's chevron on the inner keyline.
+            top: name == null && green == null
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(
+                      bottom: LedgerChromeMetrics.sideGap,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: LedgerChromeMetrics.sideGap,
+                      children: [
+                        if (name != null)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: LedgerChromeMetrics.sideBrandInset,
+                            ),
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: LedgerWordmark(
+                                name,
+                                size: LedgerWordmarkSize.large,
+                                onTap: items.isEmpty
+                                    ? null
+                                    : () => onDestinationSelected(0),
+                              ),
+                            ),
+                          ),
+                        ?green,
+                      ],
+                    ),
+                  ),
+            bottom: account == null
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(
+                      top: LedgerChromeMetrics.sideGap,
+                    ),
+                    child: _Foot(account: account, current: profileSelected),
+                  ),
+            child: Semantics(
+              container: true,
+              explicitChildNodes: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: LedgerChromeMetrics.navGap,
+                children: [
+                  for (final (i, item) in items.indexed)
+                    if (i != disc)
+                      dest(
+                        i,
+                        _Link(
+                          style: style,
+                          item: item,
+                          current: i == current,
+                          onTap: () => onDestinationSelected(i),
+                        ),
+                      ),
+                ],
               ),
             ),
-          ?green,
-          Semantics(
-            container: true,
-            explicitChildNodes: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: LedgerChromeMetrics.navGap,
-              children: [
-                for (final (i, item) in items.indexed)
-                  if (i != disc)
-                    dest(
-                      i,
-                      _Link(
-                        style: style,
-                        item: item,
-                        current: i == current,
-                        onTap: () => onDestinationSelected(i),
-                      ),
-                    ),
-              ],
-            ),
           ),
-          const Spacer(),
-          if (account != null)
-            _Foot(account: account, current: profileSelected),
-        ],
+        ),
       ),
     );
   }
@@ -300,7 +329,6 @@ class LedgerSideBar extends StatelessWidget {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.navBar], const {});
     return Container(
-      width: railWidth,
       decoration: RawBoxDecoration(
         color: so.backgroundColor ?? t.sideBarFill,
         border: BorderDirectional(
@@ -308,75 +336,105 @@ class LedgerSideBar extends StatelessWidget {
         ),
         boxShadow: so.lift(null),
       ),
-      padding: const EdgeInsets.symmetric(
-        vertical: LedgerChromeMetrics.sideTop,
-      ),
-      child: Column(
-        spacing: LedgerChromeMetrics.sideGap,
-        children: [
-          if (name != null)
-            Semantics(
-              label: ledgerTextOf(name),
-              child: LedgerPressable(
-                onTap: items.isEmpty ? null : () => onDestinationSelected(0),
-                semanticLabel: ledgerTextOf(name),
-                child: const LedgerBrandMark(size: 30),
-              ),
+      // In a low window, as a phone held sideways, the places scroll over the
+      // avatar.
+      child: RawNavigationSafeArea(
+        child: PrimaryScrollController.none(
+          child: RawScrollingBody(
+            expand: true,
+            minChildHeight: 96,
+            padding: const EdgeInsets.symmetric(
+              vertical: LedgerChromeMetrics.sideTop,
             ),
-          if (act != null)
-            _RailMark(
-              key: act.key,
-              icon: act.icon,
-              label: act.label ?? '',
-              on: false,
-              green: true,
-              onTap: () => act.onPressed(context),
-            )
-          else if (disc != null)
-            dest(
-              disc,
-              _RailMark(
-                key: items[disc].key,
-                icon: items[disc].icon,
-                label: items[disc].actionLabel ?? items[disc].label,
-                on: current == disc,
-                green: true,
-                onTap: () => onDestinationSelected(disc),
-              ),
-            ),
-          Semantics(
-            container: true,
-            explicitChildNodes: true,
-            child: Column(
-              spacing: LedgerChromeMetrics.navGap,
-              children: [
-                for (final (i, item) in items.indexed)
-                  if (i != disc)
-                    dest(
-                      i,
-                      _RailMark(
-                        key: item.key,
-                        icon: i == current
-                            ? (item.selectedIcon ?? item.icon)
-                            : item.icon,
-                        label: item.label,
-                        on: i == current,
-                        onTap: () => onDestinationSelected(i),
+            top: name == null && act == null && disc == null
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(
+                      bottom: LedgerChromeMetrics.sideGap,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: LedgerChromeMetrics.sideGap,
+                      children: [
+                        if (name != null)
+                          Semantics(
+                            label: ledgerTextOf(name),
+                            child: LedgerPressable(
+                              onTap: items.isEmpty
+                                  ? null
+                                  : () => onDestinationSelected(0),
+                              semanticLabel: ledgerTextOf(name),
+                              child: const LedgerBrandMark(size: 30),
+                            ),
+                          ),
+                        if (act != null)
+                          _RailMark(
+                            key: act.key,
+                            icon: act.icon,
+                            label: act.label ?? '',
+                            on: false,
+                            green: true,
+                            onTap: () => act.onPressed(context),
+                          )
+                        else if (disc != null)
+                          dest(
+                            disc,
+                            _RailMark(
+                              key: items[disc].key,
+                              icon: items[disc].icon,
+                              label:
+                                  items[disc].actionLabel ?? items[disc].label,
+                              on: current == disc,
+                              green: true,
+                              onTap: () => onDestinationSelected(disc),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+            bottom: account == null
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(
+                      top: LedgerChromeMetrics.sideGap,
+                    ),
+                    child: Center(
+                      heightFactor: 1,
+                      child: LedgerAvatar(
+                        initials: account.initials,
+                        semanticLabel: LedgerLocalizations.of(context)
+                            .profileAndSettings,
+                        onTap: account.onProfilePressed == null
+                            ? null
+                            : () => account.onProfilePressed!(context),
                       ),
                     ),
-              ],
+                  ),
+            child: Semantics(
+              container: true,
+              explicitChildNodes: true,
+              child: Column(
+                spacing: LedgerChromeMetrics.navGap,
+                children: [
+                  for (final (i, item) in items.indexed)
+                    if (i != disc)
+                      dest(
+                        i,
+                        _RailMark(
+                          key: item.key,
+                          icon: i == current
+                              ? (item.selectedIcon ?? item.icon)
+                              : item.icon,
+                          label: item.label,
+                          on: i == current,
+                          onTap: () => onDestinationSelected(i),
+                        ),
+                      ),
+                ],
+              ),
             ),
           ),
-          const Spacer(),
-          if (account != null)
-            LedgerAvatar(
-              initials: account.initials,
-              semanticLabel: LedgerLocalizations.of(context).profileAndSettings,
-              onTap: account.onProfilePressed == null
-                  ? null
-                  : () => account.onProfilePressed!(context),
-            ),
-        ],
+        ),
       ),
     );
   }

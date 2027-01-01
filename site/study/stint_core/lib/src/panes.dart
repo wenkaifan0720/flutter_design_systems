@@ -73,6 +73,47 @@ enum StintPaneKind {
   side,
 }
 
+/// Where a page ends beside the notch of a phone held sideways. Flutter tells of the
+/// same room at both sides.
+enum StintNotch {
+  /// At the window's end; at its start stand the places, which keep clear of it.
+  atEnd,
+
+  /// At both sides: the places stand over or under the page.
+  atBoth,
+
+  /// Nowhere: it goes on under the notch, and keeps what one reads and presses clear
+  /// of it itself.
+  under,
+}
+
+class _BesideNotch extends StatelessWidget {
+  const _BesideNotch({required this.notch, required this.child});
+
+  final StintNotch notch;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (notch == StintNotch.under) return child;
+    final room = MediaQuery.paddingOf(context);
+    final both = notch == StintNotch.atBoth;
+    final ltr = Directionality.of(context) == TextDirection.ltr;
+    return Padding(
+      padding: EdgeInsets.only(
+        left: both || !ltr ? room.left : 0,
+        right: both || ltr ? room.right : 0,
+      ),
+      child: MediaQuery.removePadding(
+        context: context,
+        removeLeft: true,
+        removeRight: true,
+        child: child,
+      ),
+    );
+  }
+}
+
 /// [child] as one pane of the page, which Tab walks whole.
 ///
 /// Read in one reading order, a page of panes side by side zigzags by
@@ -88,6 +129,7 @@ class StintPane extends StatelessWidget {
     super.key,
     this.policy,
     this.centred = false,
+    this.notch = StintNotch.atEnd,
     this.place,
     required this.child,
   }) : kind = StintPaneKind.body,
@@ -96,6 +138,7 @@ class StintPane extends StatelessWidget {
   /// A list beside its detail.
   const StintPane.list({super.key, this.side, required this.child})
     : kind = StintPaneKind.list,
+      notch = StintNotch.under,
       place = null,
       centred = false,
       policy = null;
@@ -103,6 +146,7 @@ class StintPane extends StatelessWidget {
   /// The open item beside its list.
   const StintPane.detail({super.key, required this.child})
     : kind = StintPaneKind.detail,
+      notch = StintNotch.under,
       place = null,
       centred = false,
       side = null,
@@ -111,6 +155,7 @@ class StintPane extends StatelessWidget {
   /// What belongs to a page, in a pane that keeps to the window's end.
   const StintPane.side({super.key, required this.child})
     : kind = StintPaneKind.side,
+      notch = StintNotch.under,
       place = null,
       centred = false,
       side = null,
@@ -127,6 +172,9 @@ class StintPane extends StatelessWidget {
   /// what the window leaves beside them ([WideWindow.beside]) is then none of
   /// theirs.
   final bool centred;
+
+  /// Where its page ends beside the notch of a phone held sideways.
+  final StintNotch notch;
 
   /// The place of a page that isn't the one the app is at ([PageTurn.place]).
   final Place? place;
@@ -155,8 +203,11 @@ class StintPane extends StatelessWidget {
       StintPaneKind.body => WideWindow._(
         side: centred ? 0 : WideWindow.sideOf(context),
         // Page Down scrolls the page, also where the look has no shell round it.
-        child: RawPageKeys(
-          child: PageTurn(place: place, child: child),
+        child: _BesideNotch(
+          notch: notch,
+          child: RawPageKeys(
+            child: PageTurn(place: place, child: child),
+          ),
         ),
       ),
       // A list on its own, as a table is, is the page.

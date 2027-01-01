@@ -197,6 +197,22 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - **A `RawCombobox` takes a text that is no option** with `onCreate`, which makes an option of it or refuses it. With `onSubmitted` it is a search
   field with suggestions. In both, Enter is for what was typed until an arrow key goes to an option. In a `RawEscapeClears` Escape
   closes the list first.
+- `RawNavigationSafeArea` keeps a rail or a sidebar clear of the notch of a phone held sideways. Put it inside the background, which goes
+  on under the notch.
+- **The pointer reaches a submenu in a straight line.** The rows it crosses on the way neither light up nor open their own submenus, until it
+  rests on one of them or turns elsewhere. So it is in every menu with submenus, unless `submenuDelay` is set.
+- `consumeOutsideTaps` of a `RawMenuBar`: the tap that closes its menu does nothing else, as on a Mac. Another menu of the bar still opens with
+  one tap. A `RawPopover`, a `RawContextMenu` and a `RawSelect` have it already.
+- The row of an open submenu stays `WidgetState.hovered` while the pointer or the keyboard is in that submenu, so that one sees where it belongs.
+- **`RawPasswordReveal.peek` shows a password only while its button is held**, as on Windows, and Alt+F8 does the same. The button, with a
+  `RawPasswordPeek` round it, is there only for a password typed just now, so that nobody can look at one that is already in the field. A
+  screen reader shows it until more is typed.
+- **`RawContents` shows the headings of a long page in a list**, marks the one that is read and goes to any of them, as "On this page" does
+  beside an article. It finds each `RawContentsHeading` by itself. In a page that is built as it is read, `headings` of a `RawSliverList` names
+  them by their row, and the list goes to row 4000 without building the rows before it. Where the page is too narrow for a list at its side,
+  `topBuilder` draws a button or tabs above it. `RawContentsList` draws the entries, with a mark that slides, and takes the focus along with the
+  keyboard or a screen reader. `RawContentsController` opens the page at a heading, such as for a link that ends with `#install`.
+- `contentsLabel` is "On this page" in all languages.
 
 ### Changed
 
@@ -230,8 +246,6 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - **With "Animation effects" off in Windows, motion is reduced**, as with an iPhone's Reduce Motion. Flutter doesn't tell an app of that
   switch, so everything moved. `rawReduceMotionOf`, `RawMotionScope.of` and `RawMotionPolicy.of` know it now. Flutter's own widgets don't.
 - Ctrl+Y in a `RawTextField` does again what was undone, in apps on Windows and Linux. Only Ctrl+Shift+Z did.
-- **On a folding phone a popover stands in the half that its button is in**, held like a book and half open on a table, and so do menus, context
-  menus, hover cards, tooltips, the list of a `RawSelect` and the card of a `RawTour`. They lay across the fold.
 - A `RawDateTimeField` shows a value that your app sets before anybody typed in it. It kept the one it began with.
 - **A submenu on a phone has its own width.** With too little room on both sides of its menu it was squeezed into what was left, down to a
   few letters a line. Now it lies over the menu, from the edge of the screen. A `RawPopover` beside its anchor does the same with
@@ -279,6 +293,18 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   `RawCommandPalette`, and the one that the arrow key opens the list at.
 - A `RawInputDecorator` tells its error on Android as on the other systems, and its control stays the same one for a
   screen reader as the error comes and goes.
+- **The arrow keys scroll to the control that they go to**, in a `RawNavigationGroup`, a `RawAdaptiveShell` and a `RawRovingFocusGroup`.
+  In a rail that scrolls the focus went out of sight.
+- **A tap in a popover stays in it where its surface is see-through or drawn by yourself.** On something in a `MouseRegion` with `opaque: false`, as
+  some tooltips have one, it also reached the page under the popover and counted as a tap outside. So it did on the options of a `RawSelect` with
+  `RawSelectOpenPlace.chosen`, and with `consumeOutsideTaps` a finger could choose none of them.
+- **A tap on the status bar of an iPad scrolls the page to its top**, also beside a list, a rail or a sidebar, and under a header. It did so
+  only for a page in the window's top left corner. With several pages beside each other the one under the middle of the window's top edge
+  scrolls, or else the one on its left: `RawStatusBarScrollToTop` says how to choose another.
+- A tap on the status bar leaves the page under an open menu, popover or sheet where it is. In a sheet the list of the sheet scrolls.
+- **On a folding phone a popover stands in the half that its button is in**, held like a book and half open on a table, and so do menus, context
+  menus, hover cards, tooltips, the list of a `RawSelect` and the card of a `RawTour`. They lay across the fold. One that you place yourself, with a
+  `positionDelegate`, still has the whole screen.
 
 ## 3.27.0
 

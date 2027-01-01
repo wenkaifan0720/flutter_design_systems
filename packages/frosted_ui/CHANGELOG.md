@@ -19,6 +19,10 @@
   comes, and stays in the field meanwhile. It needs ui_core 3.28.0.
 - A screen reader hears the name of a `FrostedDialog`, a `FrostedActionSheet` and the list of a picker as it opens, and
   on a computer the keyboard focus goes into it. It needs ui_core 3.28.0.
+- **A `FrostedNavigationDrawer` and the sidebar of a `FrostedAppShell` scroll in a low window, such as that of a phone
+  held sideways.** The last destinations ran out of it, where nobody could reach them.
+- On a phone held sideways they, a `FrostedNavigationRail` and the floating bar keep clear of the notch. It lay over
+  the icons.
 
 ## 5.15.0
 

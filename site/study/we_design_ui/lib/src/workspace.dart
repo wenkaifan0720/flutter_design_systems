@@ -45,7 +45,10 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     );
   }
 
-  bool get _hasRoom => MediaQuery.sizeOf(context).width >= 800;
+  bool get _hasRoom =>
+      MediaQuery.sizeOf(context).width >= 800 &&
+      // On a phone held sideways large text needs all of it.
+      !(context.isLow && largeText(context));
 
   /// The chats stand beside the one that is open.
   @override

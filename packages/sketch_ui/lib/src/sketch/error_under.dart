@@ -5,6 +5,8 @@ import 'icons.dart';
 import 'theme.dart';
 
 /// The text of an [error] under a control, with its icon.
+///
+/// {@category Forms}
 Widget sketchErrorLine(BuildContext context, Widget error) {
   final theme = SketchTheme.of(context);
   final small = theme.textTheme.bodySmall;
