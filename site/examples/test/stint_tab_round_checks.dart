@@ -2,13 +2,13 @@
 // is in view. In Neumorphism it stayed on the board's first card for good, in
 // Brutalism it went to a plan at the page's top and the page didn't follow.
 
-import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 import 'looks.dart';
+import 'open_plain.dart';
 
 // All of them, for whoever looks for a fault in one.
 final pages = {
@@ -45,9 +45,7 @@ void main() {
           ..physicalSize = const Size(1440, 900)
           ..devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        final app = await tester.runAsync(
-          () => studies.openStudy(look, launch),
-        );
+        final app = await tester.runAsync(() => openPlain(look, launch));
         await tester.pumpWidget(app!);
         for (var i = 0; i < 6; i++) {
           await tester.pump(const Duration(milliseconds: 400));

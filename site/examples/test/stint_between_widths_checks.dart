@@ -2,13 +2,13 @@
 // at, in every language: Pixel measured its timer in Latin digits, and in Arabic,
 // from 1300 to 1384 px, the strip at its foot ran out of the window.
 
-import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
 import 'looks.dart';
+import 'open_plain.dart';
 
 void main() {
   setUpAll(loadRoboto);
@@ -21,7 +21,7 @@ void main() {
       for (final language in StintLanguage.values) {
         tester.view.physicalSize = const Size(900, 1000);
         final app = await tester.runAsync(
-          () => studies.openStudy(
+          () => openPlain(
             look,
             StintLaunch(place: Place.today, language: language),
           ),
