@@ -58,7 +58,7 @@ DateTime _dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
 /// ```dart
 /// StreamlineCalendar(
 ///   firstDate: DateTime(2026),
-///   lastDate: DateTime(2027, 12, 31),
+///   lastDate: DateTime(2030),
 ///   selectedDate: departure,
 ///   onDateChanged: (d) => setState(() => departure = d),
 /// )

@@ -910,7 +910,7 @@ Future<DateTime?> showNeumorphicDatePicker(
 /// keeps the old value.
 ///
 /// ```dart
-/// NeumorphicDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// NeumorphicDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (next) => setState(() => callAt = next))
 /// ```
 class NeumorphicDateTimePicker extends StatelessWidget {
   /// A field with [value].

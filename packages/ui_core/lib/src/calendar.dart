@@ -673,7 +673,7 @@ enum RawCalendarMode {
 /// dispose it.
 ///
 /// ```dart
-/// RawCalendarController(firstDate: DateTime(2026), lastDate: DateTime(2027))
+/// RawCalendarController(firstDate: DateTime(2026), lastDate: DateTime(2030))
 /// ```
 ///
 /// {@category Forms & fields}

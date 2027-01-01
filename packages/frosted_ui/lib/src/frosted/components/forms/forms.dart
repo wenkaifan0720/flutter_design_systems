@@ -2970,7 +2970,7 @@ class FrostedDateField extends StatelessWidget {
 /// a button with the label and the range.
 ///
 /// ```dart
-/// FrostedDateRangeField(labelText: 'Trip', value: trip, firstDate: DateTime(2026), lastDate: DateTime(2027, 12, 31), onChanged: (span) => setState(() => trip = span))
+/// FrostedDateRangeField(labelText: 'Trip', value: trip, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (span) => setState(() => trip = span))
 /// ```
 class FrostedDateRangeField extends StatelessWidget {
   /// A field for a range of days.

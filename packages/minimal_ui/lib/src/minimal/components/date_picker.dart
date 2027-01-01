@@ -1365,7 +1365,7 @@ class _TimeColumnState extends State<_TimeColumn> {
 /// [MinimalDatePicker].
 ///
 /// ```dart
-/// MinimalDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// MinimalDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (next) => setState(() => callAt = next))
 /// ```
 class MinimalDateTimePicker extends StatefulWidget {
   /// A field labelled [labelText], at [value].

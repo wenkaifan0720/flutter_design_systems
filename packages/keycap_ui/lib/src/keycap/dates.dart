@@ -360,7 +360,7 @@ class _WellPainter extends CustomPainter {
 /// between the days, and Page Up and Page Down between the months.
 ///
 /// ```dart
-/// KeycapCalendar(controller: RawCalendarController(firstDate: DateTime(2026), lastDate: DateTime(2027)))
+/// KeycapCalendar(controller: RawCalendarController(firstDate: DateTime(2026), lastDate: DateTime(2030)))
 /// ```
 class KeycapCalendar extends StatelessWidget {
   /// A calendar with [controller].
@@ -769,7 +769,7 @@ class _CalendarPanelState extends State<_CalendarPanel> {
 /// text fields, set [well], or use a [KeycapDateField].
 ///
 /// ```dart
-/// KeycapDatePicker(labelText: 'Remind me on', value: day, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (d) => setState(() => day = d))
+/// KeycapDatePicker(labelText: 'Remind me on', value: day, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (d) => setState(() => day = d))
 /// ```
 class KeycapDatePicker extends StatelessWidget {
   /// A date picker with [value].
@@ -878,7 +878,7 @@ class KeycapDatePicker extends StatelessWidget {
 /// A field that shows a date and opens a calendar to choose it.
 ///
 /// ```dart
-/// KeycapDateField(labelText: 'Due date', value: due, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (d) => setState(() => due = d))
+/// KeycapDateField(labelText: 'Due date', value: due, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (d) => setState(() => due = d))
 /// ```
 class KeycapDateField extends StatelessWidget {
   /// A field with [value].
@@ -1057,7 +1057,7 @@ Widget _dayField(
 /// There OK sets both, and Cancel or Escape keeps the old value.
 ///
 /// ```dart
-/// KeycapDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// KeycapDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (next) => setState(() => callAt = next))
 /// ```
 class KeycapDateTimePicker extends StatefulWidget {
   /// A field with [value].
@@ -1478,7 +1478,7 @@ _segmentWell(
 /// the first day, then the last one. In a form with text fields, set [well].
 ///
 /// ```dart
-/// KeycapDateRangePicker(labelText: 'Show notes from', value: range, firstDate: DateTime(2025), lastDate: DateTime(2027), onChanged: (r) => setState(() => range = r))
+/// KeycapDateRangePicker(labelText: 'Show notes from', value: range, firstDate: DateTime(2025), lastDate: DateTime(2030), onChanged: (r) => setState(() => range = r))
 /// ```
 class KeycapDateRangePicker extends StatelessWidget {
   /// A date range picker with [value].

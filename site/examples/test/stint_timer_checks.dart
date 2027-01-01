@@ -37,6 +37,8 @@ bool _tells() => find.semantics
     .evaluate()
     .isNotEmpty;
 
+Rect _rectOf(RenderBox box) => box.localToGlobal(Offset.zero) & box.size;
+
 Rect _boxOf(SemanticsNode node) {
   var box = node.rect;
   for (SemanticsNode? at = node; at != null; at = at.parent) {
@@ -45,6 +47,26 @@ Rect _boxOf(SemanticsNode node) {
     }
   }
   return box;
+}
+
+/// Opens [look] in a window of [size], and gives the app's state.
+Future<StudioHost> _open(
+  WidgetTester tester,
+  String look,
+  Size size, [
+  StintLaunch launch = const StintLaunch(),
+]) async {
+  tester.view
+    ..physicalSize = size
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final app = await tester.runAsync(() => studies.openStudy(look, launch));
+  await tester.pumpWidget(app!);
+  await _rest(tester);
+  return tester
+      .widget<StudioScope>(find.byType(StudioScope).first)
+      .host
+      .currentState!;
 }
 
 Future<void> _rest(WidgetTester tester) async {
@@ -66,19 +88,7 @@ void main() {
         tester,
       ) async {
         final semantics = tester.ensureSemantics();
-        tester.view
-          ..physicalSize = size
-          ..devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final app = await tester.runAsync(
-          () => studies.openStudy(look, const StintLaunch()),
-        );
-        await tester.pumpWidget(app!);
-        await _rest(tester);
-        final host = tester
-            .widget<StudioScope>(find.byType(StudioScope).first)
-            .host
-            .currentState!;
+        final host = await _open(tester, look, size);
         for (final place in [
           Place.tasks,
           Place.projects,
@@ -123,5 +133,38 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
       });
     }
+
+    testWidgets('$look, letters 2x: the button stands under the timer', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _open(
+        tester,
+        look,
+        const Size(402, 874),
+        const StintLaunch(place: Place.time, scale: 2),
+      );
+      final stop = _boxOf(_stops().single);
+      final words = find
+          .descendant(
+            of: find.byType(TimerRow),
+            matching: find.byType(RichText),
+          )
+          .evaluate()
+          .map((e) => e.renderObject)
+          .whereType<RenderParagraph>()
+          .where((words) => words.text.toPlainText().contains(RegExp('[a-z]')))
+          .where((words) => !stop.contains(_rectOf(words).center));
+      for (final words in words) {
+        expect(
+          _rectOf(words).bottom,
+          lessThanOrEqualTo(stop.top + .5),
+          reason: words.text.toPlainText(),
+        );
+      }
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    });
   }
 }

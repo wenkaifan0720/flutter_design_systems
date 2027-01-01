@@ -16,6 +16,8 @@ class TimerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final kit = context.kit, host = context.host;
     final c = context.crew.c, w = c.words, phone = context.isPhone;
+    // Large letters need all of a phone's width: the button stands under them.
+    final under = phone && largeText(context);
     return kit.rows<({Task task, DateTime start})>(
       [
         if ((c.data.timer, host.timer.task) case (final timer?, final task?))
@@ -30,42 +32,52 @@ class TimerRow extends StatelessWidget {
           builder: (context, now) {
             final elapsed = w.elapsed(now.data!.difference(run.start));
             final project = c.projectName(run.task.project);
-            return kit.list(
+            final stop = kit.button(
               context,
-              rows: [
-                kit.row(
+              w.stopTimer,
+              () => _stop(c),
+              act: StudioAct.main,
+              small: !under,
+              wide: under,
+            );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: kit.between(8),
+              children: [
+                kit.list(
                   context,
-                  leading: kit.projectMark(
-                    context,
-                    run.task.project,
-                    small: true,
-                  ),
-                  title: w.text(run.task.title),
-                  // Beside the button a phone has no room for the time.
-                  facts: phone ? [elapsed, project].join(w.dot) : project,
-                  trailing: phone
-                      ? null
-                      : KitText(
-                          elapsed,
-                          style: kit
-                              .text(context)
-                              .row
-                              .copyWith(
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                          semanticsLabel: w.elapsedLabel(elapsed),
-                        ),
-                  act: kit.button(
-                    context,
-                    w.stopTimer,
-                    () => _stop(c),
-                    act: StudioAct.main,
-                    small: true,
-                  ),
-                  onPressed: () => host.open(run.task),
+                  rows: [
+                    kit.row(
+                      context,
+                      leading: kit.projectMark(
+                        context,
+                        run.task.project,
+                        small: true,
+                      ),
+                      title: w.text(run.task.title),
+                      // Beside the button a phone has no room for the time.
+                      facts: phone ? [elapsed, project].join(w.dot) : project,
+                      factLines: under ? 3 : null,
+                      trailing: phone
+                          ? null
+                          : KitText(
+                              elapsed,
+                              style: kit
+                                  .text(context)
+                                  .row
+                                  .copyWith(
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                              semanticsLabel: w.elapsedLabel(elapsed),
+                            ),
+                      act: under ? null : stop,
+                      onPressed: () => host.open(run.task),
+                    ),
+                  ],
                 ),
+                if (under) stop,
               ],
             );
           },

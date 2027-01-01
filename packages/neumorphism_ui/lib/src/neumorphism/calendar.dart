@@ -361,7 +361,7 @@ Widget _figure(
 /// ```
 ///
 /// ```dart
-/// NeumorphicCalendar(firstDate: DateTime(2026), lastDate: DateTime(2026, 12, 31), onChanged: (day) {})
+/// NeumorphicCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (day) {})
 /// ```
 class NeumorphicCalendar extends StatefulWidget {
   /// A calendar with [controller], or for one day between [firstDate] and [lastDate].
@@ -620,7 +620,7 @@ class _NeumorphicCalendarState extends State<NeumorphicCalendar>
 /// ```
 ///
 /// ```dart
-/// NeumorphicDateRangePicker(firstDate: DateTime(2026), lastDate: DateTime(2026, 12, 31), onChanged: (range) {})
+/// NeumorphicDateRangePicker(firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (range) {})
 /// ```
 class NeumorphicDateRangePicker extends StatefulWidget {
   /// A calendar with [controller], which must be for a range, or for a range between [firstDate] and [lastDate].

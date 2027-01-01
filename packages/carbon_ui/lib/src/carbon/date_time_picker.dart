@@ -21,7 +21,7 @@ import 'theme.dart';
 /// What is chosen in the calendar counts once OK is pressed.
 ///
 /// ```dart
-/// CarbonDateTimePicker(labelText: 'Call starts', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2026, 12, 31), onChanged: (when) {})
+/// CarbonDateTimePicker(labelText: 'Call starts', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2030), onChanged: (when) {})
 /// ```
 ///
 /// {@category Forms}

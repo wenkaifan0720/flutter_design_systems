@@ -2025,7 +2025,7 @@ class _DayRule extends CustomPainter {
 /// A calendar for a range of days, with the range as a text above it.
 ///
 /// ```dart
-/// ComicDateRangePicker(firstDate: DateTime(2026), lastDate: DateTime(2027), value: stay, onChanged: (next) => setState(() => stay = next))
+/// ComicDateRangePicker(firstDate: DateTime(2026), lastDate: DateTime(2030), value: stay, onChanged: (next) => setState(() => stay = next))
 /// ```
 class ComicDateRangePicker extends StatefulWidget {
   /// A calendar for a range from [firstDate] to [lastDate].
@@ -2230,7 +2230,7 @@ class _ComicDateRangePickerState extends State<ComicDateRangePicker> {
 /// [namedRanges] are ranges to choose by name, such as "Last 7 days".
 ///
 /// ```dart
-/// final stay = await showComicDateRangePicker(context, firstDate: DateTime(2026), lastDate: DateTime(2027));
+/// final stay = await showComicDateRangePicker(context, firstDate: DateTime(2026), lastDate: DateTime(2030));
 /// ```
 Future<RawDateRange?> showComicDateRangePicker(
   BuildContext context, {

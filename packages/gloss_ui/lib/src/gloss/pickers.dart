@@ -108,7 +108,7 @@ class GlossTime {
 /// marked.
 ///
 /// ```dart
-/// GlossCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: DateTime(2026, 11, 16), onDateChanged: (day) {})
+/// GlossCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), selectedDate: DateTime(2026, 11, 16), onDateChanged: (day) {})
 /// ```
 class GlossCalendar extends StatefulWidget {
   /// A [GlossStyle] from plain values.
@@ -803,7 +803,7 @@ class _SheetMonth extends InheritedWidget {
 /// 600 wide.
 ///
 /// ```dart
-/// GlossDatePicker(labelText: 'Cook on', value: DateTime(2026, 11, 18), firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (day) {})
+/// GlossDatePicker(labelText: 'Cook on', value: DateTime(2026, 11, 18), firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (day) {})
 /// ```
 class GlossDatePicker extends StatelessWidget {
   /// A [GlossStyle] from plain values.
@@ -966,7 +966,7 @@ class GlossDatePicker extends StatelessWidget {
 /// and calls [onChanged].
 ///
 /// ```dart
-/// GlossDateRangePicker(labelText: 'Plan', value: null, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (range) {})
+/// GlossDateRangePicker(labelText: 'Plan', value: null, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (range) {})
 /// ```
 class GlossDateRangePicker extends StatelessWidget {
   /// A [GlossStyle] from plain values.

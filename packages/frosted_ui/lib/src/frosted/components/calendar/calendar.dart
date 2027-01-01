@@ -36,7 +36,7 @@ export 'package:ui_core/ui_core.dart' show RawDateRange, RawNamedDateRange;
 /// [selectableDayPredicate], can't be selected.
 ///
 /// ```dart
-/// FrostedCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027, 12, 31), value: due, onChanged: (d) => setState(() => due = d))
+/// FrostedCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), value: due, onChanged: (d) => setState(() => due = d))
 /// ```
 class FrostedCalendar extends StatefulWidget {
   /// A calendar from [firstDate] to [lastDate], with [value] selected.
@@ -172,7 +172,7 @@ class _FrostedCalendarState extends State<FrostedCalendar> {
 /// months, or above them where there is less space.
 ///
 /// ```dart
-/// FrostedDateRangePicker(firstDate: DateTime(2026), lastDate: DateTime(2027, 12, 31), value: trip, onChanged: (r) => setState(() => trip = r))
+/// FrostedDateRangePicker(firstDate: DateTime(2026), lastDate: DateTime(2030), value: trip, onChanged: (r) => setState(() => trip = r))
 /// ```
 ///
 /// ```dart
