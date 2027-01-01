@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/magnifier.dart';
 import 'package:ui_core/ui_core.dart' show RawChatSide, RawTextField;
 
 // Words on a page that can be marked: by a finger with the knobs, the magnifier and the menu of a field, by a mouse across several texts. What the
@@ -244,6 +245,40 @@ void main() {
       await t.pumpAndSettle();
       expect(now(), contains('moor in August'));
       expect(now(), endsWith('Six miles'));
+    }, variant: touch);
+
+    testWidgets('has the magnifier as it pulls on, and only then', (t) async {
+      await show(t);
+      final lens = find.byType(MagnifierDrop, skipOffstage: false),
+          finger = await t.startGesture(at(t, first, 'moor'));
+      await t.pump(const Duration(milliseconds: 600));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(now(), 'moor');
+      expect(lens, findsNothing);
+      await finger.moveBy(const Offset(40, 0));
+      await t.pump();
+      await finger.moveBy(const Offset(4, 0));
+      await t.pump(const Duration(milliseconds: 400));
+      expect(lens, findsOneWidget);
+      // Over the line it shows, and over the end that goes with the finger.
+      final box = t.widget<MagnifierDrop>(lens).box;
+      expect(
+        box.center.dy,
+        moreOrLessEquals(
+          at(t, first, 'moor').dy - MagnifierMotion.above,
+          epsilon: 4,
+        ),
+      );
+      expect(box.left, lessThan(at(t, first, 'moor').dx + 44));
+      expect(box.right, greaterThan(at(t, first, 'moor').dx + 44));
+      await finger.up();
+      await t.pumpAndSettle();
+      expect(lens, findsNothing);
+      // A finger that scrolls, taps or taps twice has none.
+      await t.drag(find.text(second), const Offset(0, -60));
+      await t.pump(const Duration(milliseconds: 100));
+      expect(lens, findsNothing);
+      await t.pumpAndSettle();
     }, variant: touch);
 
     testWidgets('scrolls the page, and marks nothing', (t) async {

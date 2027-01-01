@@ -2,7 +2,7 @@ import 'dart:async' show unawaited;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart' show kTouchSlop;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kTouchSlop;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter/widgets.dart';
@@ -90,9 +90,70 @@ class _GlassSelectionAreaState extends State<GlassSelectionArea> {
 
   @override
   void dispose() {
+    _magnifier.hide();
+    _seen.dispose();
     _words.dispose();
     _focus.dispose();
     super.dispose();
+  }
+
+  // Flutter shows the magnifier only while a knob is pulled. Apple's is there as well while a finger that was held on a word pulls on from it.
+  final _magnifier = MagnifierController();
+  final _seen = ValueNotifier(MagnifierInfo.empty);
+  // The finger on the words, and whether it has marked some.
+  PointerDownEvent? _finger;
+  bool _held = false;
+
+  void _came(PointerDownEvent down) {
+    if (_finger != null || down.kind != PointerDeviceKind.touch) return;
+    _finger = down;
+    _held = false;
+  }
+
+  void _pulled(PointerMoveEvent move) {
+    final down = _finger;
+    if (!_held || move.pointer != down?.pointer) return;
+    // The end that goes with the finger.
+    final end = _words.value.endSelectionPoint;
+    if (end == null) return;
+    final to = _words.getTransformTo(null),
+        foot = MatrixUtils.transformPoint(to, end.localPosition),
+        room = MatrixUtils.transformRect(
+          to,
+          Offset.zero & _words.containerSize,
+        );
+    _seen.value = MagnifierInfo(
+      globalGesturePosition: move.position,
+      caretRect: Rect.fromLTWH(
+        foot.dx,
+        foot.dy - end.lineHeight,
+        0,
+        end.lineHeight,
+      ),
+      fieldBounds: room,
+      currentLineBoundaries: room,
+    );
+    // A finger at rest trembles.
+    if (_magnifier.overlayEntry != null ||
+        (move.position - down!.position).distance < 2) {
+      return;
+    }
+    final lens = glassMagnifier(widget.brightness)
+        .magnifierBuilder(context, _magnifier, _seen);
+    if (lens == null) return;
+    unawaited(_magnifier.show(context: context, builder: (_) => lens));
+  }
+
+  void _left(PointerEvent event) {
+    if (event.pointer != _finger?.pointer) return;
+    _finger = null;
+    _held = false;
+    _magnifier.hide();
+  }
+
+  void _changed(SelectedContent? now) {
+    if (_finger != null && now != null) _held = true;
+    widget.onSelectionChanged?.call(now);
   }
 
   // Where a finger came down beside the words.
@@ -152,31 +213,37 @@ class _GlassSelectionAreaState extends State<GlassSelectionArea> {
       groupId: SelectableRegion,
       onTapOutside: touch ? (down) => _beside = down : null,
       onTapUpOutside: touch ? _lifted : null,
-      child: DefaultSelectionStyle.merge(
-        selectionColor: markedWash(
-          context,
-          accent,
-          MediaQuery.platformBrightnessOf(context) == Brightness.dark ? 1 : 0,
-        ),
-        child: SelectableRegion(
-          key: _region,
-          focusNode: widget.focusNode ?? _focus,
-          onSelectionChanged: widget.onSelectionChanged,
-          selectionControls: fieldKnobs(context, accent),
-          magnifierConfiguration: glassMagnifier(widget.brightness),
-          contextMenuBuilder: (context, region) => GlassEditMenu.region(
-            region: region,
-            anchors: region.contextMenuAnchors,
-            items: [
-              for (final b in [
-                ...region.contextMenuButtonItems,
-                ..._ofSystem(region),
-              ])
-                GlassEditMenuItem.button(b),
-            ],
-            brightness: widget.brightness,
+      child: Listener(
+        onPointerDown: _came,
+        onPointerMove: _pulled,
+        onPointerUp: _left,
+        onPointerCancel: _left,
+        child: DefaultSelectionStyle.merge(
+          selectionColor: markedWash(
+            context,
+            accent,
+            MediaQuery.platformBrightnessOf(context) == Brightness.dark ? 1 : 0,
           ),
-          child: SelectionContainer(delegate: _words, child: widget.child),
+          child: SelectableRegion(
+            key: _region,
+            focusNode: widget.focusNode ?? _focus,
+            onSelectionChanged: _changed,
+            selectionControls: fieldKnobs(context, accent),
+            magnifierConfiguration: glassMagnifier(widget.brightness),
+            contextMenuBuilder: (context, region) => GlassEditMenu.region(
+              region: region,
+              anchors: region.contextMenuAnchors,
+              items: [
+                for (final b in [
+                  ...region.contextMenuButtonItems,
+                  ..._ofSystem(region),
+                ])
+                  GlassEditMenuItem.button(b),
+              ],
+              brightness: widget.brightness,
+            ),
+            child: SelectionContainer(delegate: _words, child: widget.child),
+          ),
         ),
       ),
     );
