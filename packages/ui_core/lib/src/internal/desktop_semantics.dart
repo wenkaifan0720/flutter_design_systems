@@ -162,9 +162,13 @@ class _Heard {
 
   // The [name] of [page], or all that an alert says: these systems read the
   // question after its title. Where the keyboard stands on the name, it has
-  // been heard.
+  // been heard; on Windows also where it stands in the group of that name, which
+  // is read with what has the keyboard (heard from NVDA; a Mac's VoiceOver and
+  // Linux's Orca weren't asked).
   String _wordsOf(SemanticsNode page, SemanticsNode name) {
-    final heard = name.flagsCollection.isFocused == Tristate.isTrue;
+    final heard = defaultTargetPlatform == TargetPlatform.windows
+        ? _holdsFocus(name)
+        : _hasFocus(name);
     if (page.role != SemanticsRole.alertDialog) return heard ? '' : name.label;
     final words = {name.label};
     void visit(SemanticsNode node) {
@@ -181,6 +185,16 @@ class _Heard {
     visit(page);
     if (heard) words.remove(name.label);
     return words.join('\n');
+  }
+
+  static bool _hasFocus(SemanticsNode node) =>
+      node.flagsCollection.isFocused == Tristate.isTrue;
+
+  static bool _holdsFocus(SemanticsNode node) {
+    if (_hasFocus(node)) return true;
+    var holds = false;
+    node.visitChildren((child) => !(holds = _holdsFocus(child)));
+    return holds;
   }
 
   void _say(SemanticsNode node, String words) {
