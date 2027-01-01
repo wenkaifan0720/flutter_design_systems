@@ -396,18 +396,13 @@ func searchPart() {
 /// SwiftUI's questions: an action's list, alerts one after the other and over a sheet.
 func asks() {
   func close() { win.tell("tidy"); wait(0.7); fresh() }
-  func see() { places { $0.role == "AXSheet" || $0.role == "AXPopover" || ($0.role == "AXButton" && !$0.words.isEmpty) }; who() }
-  for (word, k, f) in [("Escape", CGKeyCode(53), CGEventFlags()), ("Command-Period", 47, .maskCommand), ("Return", 36, [])] { say("ask: \(word)"); open("ask", 0.9); if word == "Escape" { see() }; key(k, f); wait(0.7); close() }
-  say("ask: the arrows, Tab and Space"); open("ask", 0.9); key(125); wait(0.2); who(); key(48); wait(0.2); who(); key(49); wait(0.7); close()
-  say("ask: a click beside it"); open("ask", 0.9); jump(quiet); wait(0.2); tap(); wait(0.7); close()
-  say("ask many"); open("ask many", 1); see(); key(53); wait(0.6); close()
-  for (word, k) in [("Escape", CGKeyCode(53)), ("Return", 36)] { say("one answer: \(word)"); open("one answer", 0.9); key(k); wait(0.7); close() }
-  say("the second from the first's answer"); open("two alerts", 0.9); key(36); wait(1.4); see(); key(36); wait(0.8); close()
-  say("two at once, AppKit's"); win.tell("two"); wait(1.5); see(); key(36); wait(1.4); see(); key(36); wait(0.8)
-  say("long words"); open("long words", 1); see(); key(36); wait(0.6); close()
-  say("pressed on one answer, let go on the other"); open("two alerts", 0.9); fresh(); if let a = find("Go on"), let b = find("Stop") { jump(spot(a)); wait(0.2); down(); wait(0.3); glide(spot(b), 0.3); wait(0.2); up(); wait(0.7) }; close()
+  func see() { places { $0.role == "AXSheet" || $0.role == "AXPopover" || ($0.role == "AXButton" && $0.r.width > 200) }; who() }
   say("an alert over a sheet: Escape, then Escape again"); open("sheet", 1); fresh(); open("alert here", 1); see(); key(53); wait(0.8); who(); key(53); wait(0.8); see(); close()
   say("another window comes while it asks"); open("ask", 0.9); win.tell("second"); wait(0.8); known = things(); see(); win.tell("main"); wait(0.8); see(); key(53); wait(0.6); close()
+  say("ask: the arrows, then Return"); open("ask", 0.9); key(125); wait(0.2); key(125); wait(0.2); key(36); wait(0.7); close()
+  say("ask: Tab, Tab, Space"); open("ask", 0.9); key(48); wait(0.2); key(48); wait(0.2); key(49); wait(0.7); close()
+  say("ask: pressed on one answer, let go on the next"); open("ask", 0.9); fresh(); if let a = find("Archive"), let b = find("Delete") { jump(spot(a)); wait(0.2); down(); wait(0.3); glide(spot(b), 0.3); wait(0.2); up(); wait(0.7) }; close()
+  say("ask: a right click on an answer"); open("ask", 0.9); fresh(); if let a = find("Archive") { jump(spot(a)); wait(0.2); rightDown(); wait(0.1); rightUp(); wait(0.5) }; close()
 }
 
 /// SwiftUI's list under a mouse and two fingers.
@@ -417,11 +412,16 @@ func rowsPart() {
   func at(_ n: String) { if let r = find(n) { jump(spot(r)); wait(0.3) } }
   say("pressed on a row, let go on another"); at("Apples"); down(); wait(0.3); if let b = find("Dates") { glide(spot(b), 0.4) }; wait(0.2); up(); wait(0.5)
   say("a click on a row"); at("Bananas"); tap(); wait(0.5); who(); say("Delete"); key(51); wait(0.4)
-  say("two fingers to the left, 70"); at("Berries"); fingers(-70, 0, 0.3); wait(0.8); see(); say("a click on another row"); at("Figs"); tap(); wait(0.8); see()
-  say("once more, then two fingers on another row"); at("Berries"); fingers(-70, 0, 0.3); wait(0.6); at("Dates"); fingers(-70, 0, 0.3); wait(0.8); see(); say("the list scrolled"); fingers(0, -80, 0.3); wait(0.8); see(); fingers(0, 200, 0.3); wait(0.6)
-  say("to the left, 500"); fresh(); at("Berries"); fingers(-500, 0, 0.5); wait(1); see(); say("to the right, 70"); fresh(); at("Grapes"); fingers(70, 0, 0.3); wait(0.8); see(); say("Escape"); key(53); wait(0.6); see()
+  for way in [-1.0, 1.0] {
+    let n = way < 0 ? "the one way" : "the other way"
+    for far in [30.0, 60, 90, 130, 180] { say("two fingers \(n), \(Int(far))"); fresh(); at("Berries"); fingers(way * far, 0, 0.35); wait(0.9); see(); at("Figs"); tap(); wait(0.7) }
+    say("\(n), 130, then a click on another row"); at("Berries"); fingers(way * 130, 0, 0.35); wait(0.8); at("Figs"); tap(); wait(0.8); see(); who()
+    say("\(n), 130, then another row by two fingers"); at("Berries"); fingers(way * 130, 0, 0.35); wait(0.8); at("Dates"); fingers(way * 130, 0, 0.35); wait(0.9); see(); say("the list scrolled"); fingers(0, -80, 0.3); wait(0.8); see(); fingers(0, 200, 0.3); wait(0.6)
+    say("\(n), 130, then Escape"); fresh(); at("Berries"); fingers(way * 130, 0, 0.35); wait(0.8); key(53); wait(0.6); see(); at("Figs"); tap(); wait(0.6)
+    say("\(n), 800"); fresh(); at("Berries"); fingers(way * 800, 0, 0.6); wait(1); see(); at("Figs"); tap(); wait(0.6)
+  }
   say("pulled past the top by two fingers"); fingers(0, 160, 0.5); wait(1); say("a wheel past the top"); wheel(60); wait(0.8); say("thrown down"); fingers(0, -200, 0.2, thrown: true); wait(1.2); say("thrown to the top"); fingers(0, 600, 0.2, thrown: true); wait(1.2)
-  say("a row dragged to the foot and held there"); fresh(); at("Apples"); down(); wait(0.3); glide(CGPoint(x: win.frame.minX + 200, y: win.frame.maxY - 8), 0.5); wait(2.5); say("held 30 above it"); glide(CGPoint(x: win.frame.minX + 200, y: win.frame.maxY - 30), 0.1); wait(1.5); key(53); wait(0.4); up(); wait(0.6)
+  for high in [30.0, 18] { say("a row dragged and held \(Int(high)) above the foot"); fresh(); at("Apples"); down(); wait(0.3); glide(CGPoint(x: win.frame.minX + 200, y: win.frame.maxY - high), 0.5); wait(1); key(53); wait(0.4); up(); wait(0.5); fingers(0, 900, 0.3); wait(0.8) }
 }
 
 /// SwiftUI's pages, a tip, a switch's words, a link, a calendar under two fingers.
@@ -432,7 +432,7 @@ func pagesPart() {
   say("a switch's words"); click("A switch's words", 0.2); say("a box's words"); click("A box's words", 0.6); say("a section's words"); click("A section", 0.6)
   say("a link, rested on, clicked"); fresh(); if let r = known.first(where: { $0.role == "AXLink" })?.r ?? find("our page") { jump(spot(r)); wait(2); tap(); wait(0.6) }; places { $0.role == "AXLink" }
   say("two fingers to the side over a calendar"); known = things(); if let d = known.first(where: { $0.role == "AXDateTimeArea" || $0.sub == "AXCalendar" || $0.role == "AXDateField" })?.r { jump(spot(d)); wait(0.3); places { $0.r.minY >= d.minY && $0.role == "AXStaticText" }; fingers(-200, 0, 0.3); wait(1); places { $0.r.minY >= d.minY && $0.role == "AXStaticText" }; tap(); wait(0.5); for k in [124, 125, 116] as [CGKeyCode] { key(k); wait(0.4) } } else { places { _ in true } }
-  say("the colour"); click("Colour", 0.9); wait(1); places { $0.role == "AXWindow" || $0.role == "AXButton" && $0.r.width < 60 }; win.tell("tidy"); wait(0.5); fresh()
+  say("the colour"); fresh(); if let r = find("Colour") { jump(CGPoint(x: r.maxX + 24, y: r.midY)); wait(0.3); tap(); wait(1.5) }; places { $0.role == "AXWindow" || $0.role == "AXButton" && $0.r.width < 60 }; win.tell("tidy"); wait(0.5); fresh()
   say("a page"); click("Open One"); wait(0.6); fresh(); say("a page further"); click("Deeper"); wait(0.6); fresh(); see(["Back", "Page"]); say("three quick clicks on Back"); if let b = known.first(where: { $0.role == "AXButton" && $0.words.contains("Back") })?.r { jump(spot(b)); wait(0.3); for _ in 0..<3 { tap(); wait(0.05) }; wait(1) } else { places { $0.role == "AXButton" } }
   win.tell("tidy"); wait(0.6); fresh(); say("a page, and a click while it still comes"); if let r = find("Open Two") { jump(spot(r)); wait(0.3); tap(); wait(0.05); tap(); wait(1) }; say("two fingers to the right"); jump(CGPoint(x: win.frame.midX, y: win.frame.midY)); fingers(300, 0, 0.3, thrown: true); wait(1.2)
 }

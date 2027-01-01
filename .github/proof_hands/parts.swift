@@ -142,7 +142,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
     let screen = NSScreen.screens[0].visibleFrame
     window = Win(contentRect: NSRect(x: screen.minX + 30, y: screen.maxY - 90 - 600, width: 900, height: 600), styleMask: [.titled, .closable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
     window.title = "Parts of ours"; window.appearance = NSAppearance(named: .aqua); window.isMovable = false; window.isReleasedWhenClosed = false
-    let host = NSHostingController(rootView: All()); host.sceneBridgingOptions = [.toolbars, .title]; window.contentViewController = host; window.setContentSize(NSSize(width: 900, height: 600))
+    let host = NSHostingController(rootView: All()); host.sceneBridgingOptions = [.toolbars, .title]; host.sizingOptions = []; window.contentViewController = host; window.setContentSize(NSSize(width: 900, height: 600))
     if behind { window.level = NSWindow.Level(rawValue: -1); window.orderBack(nil) } else { window.level = .floating; window.orderFrontRegardless(); window.makeKey(); NSApp.activate() }
     NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil, queue: nil) { n in act("in front: \((n.object as? NSWindow)?.title ?? "")") }
     DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [self] in
