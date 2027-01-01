@@ -1296,6 +1296,8 @@ class _GlassSheetState extends State<GlassSheet>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // With a Mac's sizes its glass doesn't answer a mouse.
+    _touched.watch(context);
     _under = context.getInheritedWidgetOfExactType<_Beneath>()?.motion;
     if (_under != null) {
       _motion.resized = () => _sinkUnder(still: true);
@@ -1643,9 +1645,19 @@ class _GlassSheetState extends State<GlassSheet>
   // on it that scrolls up and down, a ListView or a SingleChildScrollView.
   VerticalDragGestureRecognizer? _drag;
   bool _overList = false;
+
+  // A Mac's sheet stays under the mouse and under two fingers on the trackpad, and so it does under them on a list on it; a finger on a screen
+  // moves it there too.
+  static const _fingers = {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.invertedStylus,
+  };
+  bool _byFinger = true;
   final _content = GlobalKey();
 
   void _down(PointerDownEvent e) {
+    _byFinger = _fingers.contains(e.kind);
     _hand._drawn = _motion.drawn;
     final hits = HitTestResult();
     WidgetsBinding.instance.hitTestInView(hits, e.position, e.viewId);
@@ -1674,6 +1686,7 @@ class _GlassSheetState extends State<GlassSheet>
         GestureRecognizerFactoryWithHandlers<VerticalDragGestureRecognizer>(
           VerticalDragGestureRecognizer.new,
           (r) => (_drag = r)
+            ..supportedDevices = macSizesAt(context) ? _fingers : null
             ..onlyAcceptDragOnThreshold =
                 true // also when nothing else listens
             ..gestureSettings = DeviceGestureSettings(
@@ -2253,6 +2266,8 @@ class _GlassSheetState extends State<GlassSheet>
                                                 },
                                                 child: Listener(
                                                   onPointerDown: _down,
+                                                  onPointerPanZoomStart: (_) =>
+                                                      _byFinger = false,
                                                   child: Focus(
                                                     focusNode: _inside,
                                                     includeSemantics: false,
@@ -2411,7 +2426,10 @@ class _Hand extends ListHand {
   double get down => _sheet._motion.below / _drawn;
 
   @override
-  bool get free => _sheet._pulls && _sheet.widget.open;
+  bool get free =>
+      _sheet._pulls &&
+      _sheet.widget.open &&
+      (_sheet._byFinger || !macSizesAt(_sheet.context));
 
   @override
   bool get onSheet => true;

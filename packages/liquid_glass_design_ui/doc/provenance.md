@@ -1329,6 +1329,7 @@ Interface Guidelines. The glass itself, its colours and its motion are the same 
 | `GlassAlert`, `GlassConfirmationDialog` | 260 wide, answers 28 high, 16 from the sides and 6 apart | AppKit; the corners and the room over the title ours |
 | `GlassTour` | answers of 28, words 13 on 16; the rest three quarters of a phone's | AppKit's alert; ours |
 | `GlassCalendar`, `GlassDateWheel`, `GlassPicker`, `GlassColorPicker` and their popovers | a phone's, drawn at 13 / 17 | ours: AppKit's calendar is 139 by 148, its days smaller than the 24 a click needs here |
+| `GlassSheet` under a mouse and a trackpad | stays where it is and as large as it is; a finger on a screen pulls it | ours, after AppKit's alert, which keeps still under a press (the Mac recording of 22 December); the finger ours |
 | `GlassCalendar`, what it does | the month's name is no button; an arrow turns on the press, in one frame, again after .5 s and then every .1 s, and stops off it; with Option by 12 months, with Command by 120; a drag over the days chooses them all, or takes a single day along; Shift and a click moves the end, or before the start the start | AppKit's `NSDatePicker`, clockAndCalendar, in a window of our own behind all others, macOS 27.3, 1 January 2027. Ours: no dot back to the chosen month, no days of the months beside it, the keys (AppKit's took none there), and no further than the last month |
 | `GlassDatePicker` | 26 high in a box, 24 in a capsule when asked | AppKit's field |
 | `GlassPopover`, `GlassHoverCard` | corners of 20 | ours |
