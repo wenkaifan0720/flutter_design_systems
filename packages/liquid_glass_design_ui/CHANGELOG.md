@@ -1,3 +1,8 @@
+## 1.8.0
+
+- **With a Mac's design a mouse drags the scroll indicator**, and a click beside it goes on by a page, also in an app that presents itself as iOS's with
+  `RawPlatformScope`. It had an iPhone's indicator there, which nothing takes hold of.
+
 ## 1.7.0
 
 - **New: `GlassDevice.mobile` and `.desktop` choose whose design the parts have**, a phone's or a Mac's: `device:` of `GlassApp` and `GlassHost` for

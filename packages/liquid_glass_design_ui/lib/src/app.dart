@@ -704,12 +704,15 @@ class GlassScrollBehavior extends ScrollBehavior {
     ScrollableDetails details,
   ) {
     final platform = getPlatform(context);
-    final desktop = switch (platform) {
-      TargetPlatform.linux ||
-      TargetPlatform.macOS ||
-      TargetPlatform.windows => true,
-      _ => false,
-    };
+    // A Mac's design has a Mac's bar, also in an app that presents itself as iOS's.
+    final desktop =
+        macSizesAt(context) ||
+        switch (platform) {
+          TargetPlatform.linux ||
+          TargetPlatform.macOS ||
+          TargetPlatform.windows => true,
+          _ => false,
+        };
     if (axisDirectionToAxis(details.direction) != Axis.vertical &&
         !(desktop && SidewaysBar._over(context))) {
       return child;
@@ -718,7 +721,7 @@ class GlassScrollBehavior extends ScrollBehavior {
     // An iPhone's indicator while a list moves, under a finger or a wheel (iOS 27.2): 3 points wide, 3 from the side and 3 inside the room
     // the bars leave (MediaQuery's padding), black at 35 % on a light page and white at 49 % on a dark one; it stays a second after the list
     // stops and fades in about a sixth of one. A finger can't take it.
-    if (platform == TargetPlatform.iOS) {
+    if (platform == TargetPlatform.iOS && !desktop) {
       return RawScrollbar(
         controller: details.controller,
         thickness: 3,
