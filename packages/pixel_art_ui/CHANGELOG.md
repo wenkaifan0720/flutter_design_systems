@@ -8,6 +8,7 @@
   and the last one late.
 - In the dark the thumb of a switch and of a slider keeps its light colours while it is held or under the mouse. It
   turned navy.
+- A screen reader says the hint of an empty `PixelTextField` once. It said it twice.
 
 ## 5.11.0
 

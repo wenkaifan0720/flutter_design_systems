@@ -1,5 +1,9 @@
 ## 5.13.0
 
+### Fixed
+
+- A screen reader says the hint of an empty `HologramTextField` once. It said it twice.
+
 ## 5.12.0
 
 ### Added
