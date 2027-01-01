@@ -22,7 +22,7 @@ Has to be true: `icon != null || label != null`.
 
 `GlassBarItem.sidebar(…)`: The button that shows a hidden sidebar: a window with a narrow pane at its start. Without `icon`, `label`, `selected`, `tag`, `priority`.
 
-`GlassBarItem.menu(…)`: A button that opens a menu of `menu` out of its group's glass, as More does where a bar's buttons have gone into it: the whole group grows into the menu and goes back into it, as on iPadOS. Also takes `required List<GlassMenuItem> menu`. Needs `icon`, `semanticLabel`. Without `label`, `onPressed`, `selected`, `priority`.
+`GlassBarItem.menu(…)`: A button that opens a menu of `menu` out of its group's glass, as More does where a bar's buttons have gone into it: the whole group grows into the menu and goes back into it, as on iPadOS. Also takes `required List<GlassMenuItem> menu`. Needs `icon`, `semanticLabel`. Without `label`, `selected`, `priority`.
 
 ## `GlassToolbar`
 

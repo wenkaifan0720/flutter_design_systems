@@ -1,8 +1,12 @@
+import 'dart:ui' show CheckedState;
+
 // What the pages say to try with Liquid Glass's own examples does what they
 // say.
 import 'package:design_system_examples/components/card/liquid_glass/choose_places.dart';
 import 'package:design_system_examples/components/list-row/liquid_glass/choose_messages.dart';
 import 'package:design_system_examples/components/menu/liquid_glass/copy_path.dart';
+import 'package:design_system_examples/components/menu/liquid_glass/new_note.dart';
+import 'package:design_system_examples/components/menu/liquid_glass/print_photos.dart';
 import 'package:design_system_examples/components/section-header/liquid_glass/keep_month.dart';
 import 'package:design_system_examples/components/segmented-control/liquid_glass/order_files.dart';
 import 'package:design_system_examples/components/slider/liquid_glass/set_tone.dart';
@@ -160,6 +164,59 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Last action: Copied the path'), findsOneWidget);
   }, variant: mac);
+
+  for (final (kind, variant, width) in [
+    (PointerDeviceKind.touch, phone, 358.0),
+    (PointerDeviceKind.mouse, mac, 620.0),
+  ]) {
+    testWidgets('a tap adds a note, a hold offers more, ${kind.name}', (
+      tester,
+    ) async {
+      await show(tester, const NewNote(), width);
+      final button = find.text('New note').last;
+      await tester.tap(button, kind: kind);
+      await tester.pumpAndSettle();
+      expect(find.text('Added: a note'), findsOneWidget);
+      expect(find.text('New Folder').hitTestable(), findsNothing);
+      final press = await tester.startGesture(
+        tester.getCenter(button),
+        kind: kind,
+        pointer: 7,
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+      await press.up();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('New Folder').hitTestable(), kind: kind);
+      await tester.pumpAndSettle();
+      expect(find.text('Added: a folder'), findsOneWidget);
+    }, variant: variant);
+
+    testWidgets('some photos chosen are a line, all a check, ${kind.name}', (
+      tester,
+    ) async {
+      final heard = tester.ensureSemantics();
+      await show(tester, const PrintPhotos(), width);
+      await tester.tap(find.text('Photos to print').last, kind: kind);
+      await tester.pumpAndSettle();
+      CheckedState all() => tester
+          .getSemantics(find.text('All Photos').last)
+          .getSemanticsData()
+          .flagsCollection
+          .isChecked;
+      expect(all(), CheckedState.mixed);
+      for (final (row, state, count) in [
+        ('All Photos', CheckedState.isTrue, '3 of 3 photos'),
+        ('Moor', CheckedState.mixed, '2 of 3 photos'),
+      ]) {
+        await tester.tap(find.text(row).hitTestable(), kind: kind);
+        await tester.pumpAndSettle();
+        expect(all(), state);
+        expect(find.text(count), findsOneWidget);
+      }
+      heard.dispose();
+    }, variant: variant);
+  }
 
   testWidgets('up is louder', (tester) async {
     await show(tester, const SetTone(), 358);

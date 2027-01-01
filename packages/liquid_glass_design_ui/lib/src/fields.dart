@@ -609,6 +609,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
           enabled: widget.enabled,
           readOnly: widget.readOnly,
           obscureText: widget.obscureText,
+          selectAllOnFocus: presentsAsDesktop(context) ? null : false,
           autofocus: widget.autofocus,
           keyboardType: widget.keyboardType,
           textInputAction: widget._returnKey,
@@ -1720,7 +1721,11 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                   controller: widget.controller,
                                   focusNode: widget.focusNode,
                                   // The cursor stays where it was when the focus comes back from a menu.
-                                  selectAllOnFocus: widget.finds ? false : null,
+                                  selectAllOnFocus:
+                                      widget.finds ||
+                                          !presentsAsDesktop(context)
+                                      ? false
+                                      : null,
                                   hintText: hint,
                                   enabled: widget.enabled,
                                   autofocus: widget.autofocus,

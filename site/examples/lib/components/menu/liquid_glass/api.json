@@ -5,6 +5,7 @@
   },
   "parameters": [
     "items",
+    "onPressed",
     "fixedOrder",
     "child",
     "semanticLabel",
@@ -23,6 +24,7 @@
           "GlassMenuItem.heading": "Makes a small grey heading over the rows after it."
         },
         "checked",
+        "mixed",
         "closeOnActivate",
         "shortcut",
         "alternate"
