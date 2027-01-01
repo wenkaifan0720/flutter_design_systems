@@ -46,6 +46,7 @@ class TasksPlace extends StatelessWidget {
                     host.c.openedProject == from,
           close: host.leaveTask,
           route: host.kit.route,
+          listRoute: host.kit.listRoute,
           list: (_) => _Panes(
             host: host,
             open: open,

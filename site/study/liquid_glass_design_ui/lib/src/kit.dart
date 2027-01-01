@@ -184,6 +184,10 @@ class _GlassKit extends StudioKit {
   @override
   Route<void> route(WidgetBuilder builder) => GlassPageRoute<void>(builder: builder);
 
+  // Under the page that comes it goes along, and its bar's buttons become that page's.
+  @override
+  Route<void> listRoute(WidgetBuilder builder) => GlassPageRoute<void>(builder: builder);
+
   @override
   EdgeInsets margins(BuildContext context) => _sides(context);
 

@@ -522,6 +522,13 @@ abstract class StudioKit {
   /// How a page comes in over another.
   Route<void> route(WidgetBuilder builder);
 
+  /// A place's list, which those pages come in over. It stands there by itself, and stays where it is under them.
+  Route<void> listRoute(WidgetBuilder builder) => PageRouteBuilder<void>(
+    transitionDuration: Duration.zero,
+    reverseTransitionDuration: Duration.zero,
+    pageBuilder: (context, _, _) => builder(context),
+  );
+
   /// What a page leaves free at its sides on a phone.
   EdgeInsets margins(BuildContext context);
 
