@@ -120,7 +120,7 @@
   button is under it. The mouse, a finger and the keyboard move a tab, also out of the row to another one or to any target in the same
   `RawDragArea`, and `onWillAccept` refuses what doesn't belong in a row. Ctrl+Tab, Ctrl+W and Ctrl+T work from anywhere on the page.
   `trailing` is the place for a button after the tabs.
-- Seven texts in all languages for the places of a panel, such as `dockLeftOfLabel` ("Left of Files") and `dockBottomEdgeLabel`.
+- Four texts in all languages for the places of a panel, such as `dockLeftOfLabel` ("Left of Files").
 - **Groups, totals and trees in a `RawDataGrid`.** `groupBy` of its controller puts the rows that share a value under a line with its name, which
   Enter closes. `hasTotal` of a column adds it up in each of these lines and in one that stays at the foot, amounts in several currencies
   apart. `RawDataGridController.tree` shows things that hold others, such as projects and their parts, with the same keys, copying and editing.
