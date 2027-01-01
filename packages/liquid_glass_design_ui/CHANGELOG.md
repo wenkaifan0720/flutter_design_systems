@@ -9,6 +9,9 @@
 - **A `GlassToolbarSearch` at the end of a Mac's bar gives way in a narrow window**, as on a Mac: to the title, which keeps 160 points, and to the other
   buttons, down to 160 points. Where there is less it is a round button, and a click opens it to a field; empty, a click elsewhere or Escape closes
   that. It kept its width, and the title was cut short. Put it last in `trailing`.
+- **Changed: two fingers pull a list only a little past its end with a Mac's sizes**, as on a Mac: 7 points for 160, where that were 78 as on an iPhone. A
+  `GlassRefreshControl` can't be pulled there any more; give the page a button or a menu row with Command-R too. A finger pulls an iPhone's and an iPad's
+  lists as before.
 - **Two quick clicks on Back go back two pages with a Mac's sizes**, as on a Mac. The second one was lost while the page was still on its way.
 
 ## 1.10.0

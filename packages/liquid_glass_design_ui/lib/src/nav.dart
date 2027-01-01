@@ -1747,6 +1747,9 @@ const _trail = [.365, .318, .282, .231, .188, .149, .118, .059];
 /// )
 /// ```
 ///
+/// With a Mac's sizes two fingers pull a list past its top only a little, as on a Mac, and start nothing: give the page a button or a menu row
+/// with Command-R there too.
+///
 /// A screen reader gets a "Refresh" action on the list and hears when a refresh starts and ends. [GlassRefreshControlState.refresh] starts
 /// one from anywhere else.
 class GlassRefreshControl extends StatefulWidget {

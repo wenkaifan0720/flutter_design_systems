@@ -824,8 +824,8 @@ double iosPull(double finger, double length) =>
 ///
 ///     37.8 (1 - e^(-f / 46.4)) + .626 d (1 - e^(-f / (1.185 d)))
 ///
-/// points past it: at first it keeps up with the finger and a little more, and then it gives less and less, up to .626 d + 37.8. Going
-/// back, it retraces the same way, and a step that reaches the edge goes one to one up to it. Letting go, and flinging, are
+/// points past it: at first it keeps up with the finger and a little more, and then it gives less and less, up to .626 d + 37.8. With a Mac's
+/// sizes it lies a twentieth of the two fingers' way past it. Going back, it retraces the same way, and a step that reaches the edge goes one to one up to it. Letting go, and flinging, are
 /// [BouncingScrollPhysics]'s; under a finger that rests and goes on, it goes on at once, where those wait for 3.5 points. Which list lies
 /// under a large title it learns through [GlassScrollBehavior], which a [GlassApp] gives, so a list given these physics of its own learns
 /// it too; under a large title the app draws itself, set [largeTitle].
@@ -869,6 +869,13 @@ class GlassBouncingScrollPhysics extends ScrollPhysics implements GoesFurther {
   static const _quick = 37.8, _quickFinger = 46.4;
   // A deep part that grows with the list: how far it goes at most, and the finger's scale for it, as shares of the list's length.
   static const _deep = .626, _deepFinger = 1.185, _phone = 956.0;
+
+  // Past the edge of a Mac's list two fingers have a twentieth of their way: 7 points for 160, and 20 for 400 (SwiftUI's, macOS 26).
+  static const _mac = .05;
+  bool get _onMac => switch (_list) {
+    final list? when list.mounted => macSizesAt(list),
+    _ => false,
+  };
 
   // The length on screen of [position]'s list.
   static double _length(ScrollMetrics position) {
@@ -975,7 +982,12 @@ class GlassBouncingScrollPhysics extends ScrollPhysics implements GoesFurther {
         step = offset.abs(),
         sign = offset.sign,
         d = _length(position);
-    final large = largeTitle || _markOn(_largeTitles, _list) != null;
+    final large = largeTitle || _markOn(_largeTitles, _list) != null,
+        mac = _onMac;
+    double pastBy(double finger) =>
+        mac ? _mac * finger : _past(finger, d, large);
+    double fingerAt(double past) =>
+        mac ? past / _mac : _fingerFor(past, d, large);
     // Until its large title is gone a page moves one to one, however short it is.
     final end = math.max(
       position.maxScrollExtent + furtherOf(_list),
@@ -989,19 +1001,16 @@ class GlassBouncingScrollPhysics extends ScrollPhysics implements GoesFurther {
         : position.minScrollExtent - position.pixels;
     if (behind > 0) {
       // Back from past the other edge: along the same curve, and one to one once there.
-      final finger = _fingerFor(behind, d, large);
+      final finger = fingerAt(behind);
       return sign *
           (step <= finger
-              ? behind - _past(finger - step, d, large)
+              ? behind - pastBy(finger - step)
               : behind + step - finger);
     }
     final room = math.max(-ahead, 0.0);
     if (step <= room) return offset;
     final past = math.max(ahead, 0.0);
-    return sign *
-        (room +
-            _past(_fingerFor(past, d, large) + step - room, d, large) -
-            past);
+    return sign * (room + pastBy(fingerAt(past) + step - room) - past);
   }
 }
 
