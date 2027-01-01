@@ -40,7 +40,8 @@ class RawFilterEntryDetails {
   final VoidCallback? onEditingComplete;
 
   /// The sign of an amount's currency, such as "€", to show beside the text;
-  /// null for anything else.
+  /// null for anything else. Put it in an [ExcludeSemantics]: a screen reader
+  /// says the currency's name.
   final String? sign;
 
   /// Whether [sign] stands at the start of the line, or at the end.
@@ -251,7 +252,7 @@ class RawFilterValue extends StatelessWidget {
       null => null,
     },
     fieldBuilder: (context, field) => Semantics(
-      label: '$label, ${field.currency}',
+      label: '$label, ${field.currencyName}',
       child: entryBuilder(
         context,
         RawFilterEntryDetails(

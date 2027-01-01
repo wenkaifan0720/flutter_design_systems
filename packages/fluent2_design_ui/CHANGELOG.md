@@ -11,6 +11,10 @@
   is, and an end before the start is on the next day.
 - `Fluent2Contents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a phone a button above the
   page opens the list.
+- `Fluent2FilterEditor` lets people put conditions together, such as "Due date: before Friday" or "Hours: more than 2",
+  to see only the rows they ask for. Each condition is a tag that opens in a popover, or in a sheet on a phone.
+  `Fluent2FilterEditor.panel` shows them open below each other, with groups of which all or any count. Your app gets a
+  `RawFilterGroup`, tests its rows with it or reads it for a query. It needs ui_core 3.29.0.
 
 ### Changed
 

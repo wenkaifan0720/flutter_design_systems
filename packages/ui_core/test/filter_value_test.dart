@@ -147,7 +147,7 @@ class _HostState extends State<_Host> {
   }
 
   Widget? _sign(RawFilterEntryDetails entry) =>
-      entry.sign == null ? null : Text(entry.sign!);
+      entry.sign == null ? null : ExcludeSemantics(child: Text(entry.sign!));
 }
 
 Future<_HostState> _pump(
@@ -251,6 +251,24 @@ void main() {
     expect(host.entry!.signFirst, isTrue);
     await tester.enterText(find.byType(EditableText), '85');
     expect(host.value, const RawMoney(8500, 'EUR'));
+  });
+
+  testWidgets("an amount's currency is heard by its name", (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(
+      tester,
+      (key) =>
+          _Host(key: key, field: _fee, operator: RawFilterOperator.atLeast),
+    );
+    final labels = [
+      for (final node
+          in find.semantics
+              .byPredicate((node) => node.label.startsWith('Fee'))
+              .evaluate())
+        node.label,
+    ];
+    expect(labels, ['Fee, Euro']);
+    semantics.dispose();
   });
 
   testWidgets('out of use, a field is read only', (tester) async {
