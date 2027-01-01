@@ -375,7 +375,7 @@ class RawDataGridHeading<R extends Object> {
 /// its headings and sideways.
 ///
 /// It builds only the cells on the screen. For some dozens of rows, each as high
-/// as its words, there is [RawDataTable].
+/// as its text, there is [RawDataTable].
 ///
 /// A press on a heading sorts. People make the columns wider, move them and hide
 /// them as in [RawTableColumns], with [layout] and [onLayoutChanged]. It is as
