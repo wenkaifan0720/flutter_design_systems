@@ -34,6 +34,7 @@
 ### Fixed
 
 - While a mouse drags something, the widgets under it no longer light up, open tooltips or change the cursor. A wheel still scrolls them.
+- A `RawListRow` in another keeps its control in its own room, so that a row has one at each end.
 - `selectedRows` of a table with very many rows comes at once. With 100,000 selected and some filtered out it took seconds.
 - On a Mac, VoiceOver reads the value of a progress bar, a meter, a rating, a statistic, a chart and the columns of a wheel picker, after
   the name. It read the name alone. The same goes for the place of a card on a board, and for a text field that is read only or disabled.
@@ -191,7 +192,6 @@ languages.
   a `findChildIndexCallback`. In a tab the list comes back at the rows that were read.
 - A card of a `RawBoard` that is flicked into another column goes there, and Escape that puts a card back leaves a dialog round it open.
 - The items of a `RawReorderableList` keep their state as they move.
-- A `RawListRow` in another keeps its control in its own room, so that a row has one at each end.
 - A finger drags something that has a tooltip, where the tooltip opened. A drag goes on over an iframe or a video in a browser.
 - A tap on the status bar of an iPad scrolls the page to its top, also where it stands beside a list or a rail.
 - On an iPad a frame drawn with Shift adds to the selected cards.
