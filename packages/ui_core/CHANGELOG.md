@@ -88,6 +88,8 @@
   It covered half of it.
 - In a browser with a screen reader on, the field of a `RawCombobox` or a `RawTagInput` keeps the keyboard while you
   type. It lost it at the first letter that changed the list.
+- In a browser with a screen reader on, a text field that keeps the focus also keeps the keyboard when you click beside it, such as
+  on a row of an open list. What you typed after that was lost.
 - **An open submenu closes when the pointer goes on to another command of its menu.** It stayed open beside that command until the whole menu
   closed. The pointer has a moment to go across other commands into the submenu.
 - The row of a submenu has the `mouseCursor` of its menu. It had the hand in every design.

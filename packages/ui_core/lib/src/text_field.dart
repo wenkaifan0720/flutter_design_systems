@@ -10,11 +10,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'anchored_overlay.dart' show RawPopoverTapRegion;
-import 'backdrop_blur.dart';
 import 'form_field.dart';
 import 'internal/announce.dart';
+import 'internal/browser_focus.dart';
 import 'internal/browser_menu.dart';
 import 'internal/caret_fade.dart';
+import 'internal/caret_past_edge.dart';
 import 'internal/field_menu_keys.dart';
 import 'internal/key_owner.dart';
 import 'internal/list_open.dart';
@@ -369,80 +370,6 @@ class _RenderHintLayout extends RenderBox
           _text.hitTest(result, position: transformed),
     );
   }
-}
-
-// [EditableText] keeps the caret's width and a pixel free at its right edge.
-// Left to right that is past the end of a full line. Right to left it is where
-// the words begin: they stood that far in from a hint and a label, and the caret
-// of an empty field stood in the hint's first letter. The editable is [room]
-// wider than the box then, so that its words begin at the box's edge, and the
-// caret before the first of them stands past it.
-class _CaretPastEdge extends SingleChildRenderObjectWidget {
-  const _CaretPastEdge({required this.room, required super.child});
-
-  final double room;
-
-  @override
-  _RenderCaretPastEdge createRenderObject(BuildContext context) =>
-      _RenderCaretPastEdge(room);
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderCaretPastEdge renderObject,
-  ) => renderObject.room = room;
-}
-
-class _RenderCaretPastEdge extends RenderProxyBox implements RawPaintsNothing {
-  _RenderCaretPastEdge(this._room);
-
-  double _room;
-  set room(double value) {
-    if (value == _room) return;
-    _room = value;
-    markNeedsLayout();
-  }
-
-  BoxConstraints _wider(BoxConstraints constraints) => constraints.copyWith(
-    minWidth: constraints.minWidth + _room,
-    maxWidth: constraints.maxWidth + _room,
-  );
-
-  Size _narrower(Size editable) =>
-      Size(math.max(0, editable.width - _room), editable.height);
-
-  @override
-  void performLayout() {
-    child!.layout(_wider(constraints), parentUsesSize: true);
-    size = constraints.constrain(_narrower(child!.size));
-  }
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) => constraints.constrain(
-    _narrower(child!.getDryLayout(_wider(constraints))),
-  );
-
-  @override
-  double? computeDryBaseline(
-    BoxConstraints constraints,
-    TextBaseline baseline,
-  ) => child!.getDryBaseline(_wider(constraints), baseline);
-
-  @override
-  double computeMinIntrinsicWidth(double height) =>
-      math.max(0, super.computeMinIntrinsicWidth(height) - _room);
-
-  @override
-  double computeMaxIntrinsicWidth(double height) =>
-      math.max(0, super.computeMaxIntrinsicWidth(height) - _room);
-
-  @override
-  double computeMinIntrinsicHeight(double width) =>
-      super.computeMinIntrinsicHeight(width + _room);
-
-  @override
-  double computeMaxIntrinsicHeight(double width) =>
-      super.computeMaxIntrinsicHeight(width + _room);
 }
 
 /// Lays out a [RawTextField] round [RawTextFieldDetails.editableText]: its
@@ -2265,7 +2192,7 @@ class _RawTextFieldState extends State<RawTextField>
           cursorColor: baseCursorColor,
           selectionColor: selectionColor,
           child: withKeys(
-            _CaretPastEdge(
+            CaretPastEdge(
               room:
                   (widget.textDirection ?? Directionality.of(context)) ==
                       TextDirection.rtl
@@ -2384,88 +2311,92 @@ class _RawTextFieldState extends State<RawTextField>
     // editable's, inside the frame the builder lays out, so a frame that names
     // the field (a [RawInputDecorator] round the editable) names this node
     // rather than making a second one round it.
-    Widget announced(Widget child) => AnimatedBuilder(
-      // Changes the current length, and whether the hint shows.
-      animation: controller,
-      builder: (context, child) => Semantics(
-        enabled: _isEnabled,
-        // Whether the list of a combobox or a tag input round it is open. Asked
-        // from in here: a frame from the builder may say it already.
-        expanded: _isEnabled ? ListOpen.unsaid(context) : null,
-        // Said as the field's name while the field is empty, as a
-        // TextField's hint is.
-        label: controller.value.text.isEmpty ? widget.hintText : null,
-        hint: switch (_suggested) {
-          null => null,
-          final words => RawWidgetsLocalizations.of(
-            context,
-          ).suggestionLabel(words.trim()),
-        },
-        customSemanticsActions: _suggested == null
-            ? null
-            : {
-                CustomSemanticsAction(
-                  label: RawWidgetsLocalizations.of(context).useSuggestionLabel,
-                ): _takeSuggestion,
-              },
-        maxValueLength: semanticsMaxValueLength,
-        currentValueLength: _currentLength,
-        // A field in error says so on its own node, which on the web is
-        // the input: aria-invalid.
-        validationResult: _hasError
-            ? SemanticsValidationResult.invalid
-            : SemanticsValidationResult.none,
-        // A read-only field that reports its taps (a select's value, a
-        // date's, which opens a list) takes a screen reader's tap as one on
-        // it: it takes the focus and reports the tap.
-        onTap: widget.readOnly
-            ? (widget.onTap == null || !_isEnabled ? null : _readOnlyTap)
-            : () {
-                if (!_effectiveController.selection.isValid) {
-                  _effectiveController.selection = TextSelection.collapsed(
-                    offset: _effectiveController.text.length,
-                  );
-                }
-                _requestKeyboard();
-              },
-        onDidGainAccessibilityFocus: handleDidGainAccessibilityFocus,
-        onDidLoseAccessibilityFocus: handleDidLoseAccessibilityFocus,
-        onFocus: _isEnabled
-            ? () {
-                assert(
-                  _effectiveFocusNode.canRequestFocus,
-                  'Received SemanticsAction.focus from the engine. '
-                  'However, the FocusNode of this text field cannot '
-                  'gain focus. This likely indicates a bug. If this '
-                  'text field cannot be focused (e.g. because it is '
-                  'not enabled), then its corresponding semantics node '
-                  'must be configured such that the assistive '
-                  'technology cannot request focus on it.',
-                );
-                if (_effectiveFocusNode.canRequestFocus &&
-                    !_effectiveFocusNode.hasFocus) {
-                  _effectiveFocusNode.requestFocus();
-                } else if (!widget.readOnly) {
-                  // If the platform requested focus, that means that
-                  // previously the platform believed that the text
-                  // field did not have focus (even though Flutter's
-                  // widget system believed otherwise). This likely
-                  // means that the on-screen keyboard is hidden, or
-                  // more generally, there is no current editing
-                  // session in this field. To correct that, keyboard
-                  // must be requested.
-                  //
-                  // A concrete scenario where this can happen is when
-                  // the user dismisses the keyboard on the web. The
-                  // editing session is closed by the engine, but the
-                  // text field widget stays focused in the framework.
+    Widget announced(Widget child) => KeepsBrowserFocus(
+      focusNode: _effectiveFocusNode,
+      child: AnimatedBuilder(
+        // Changes the current length, and whether the hint shows.
+        animation: controller,
+        builder: (context, child) => Semantics(
+          enabled: _isEnabled,
+          // Whether the list of a combobox or a tag input round it is open. Asked
+          // from in here: a frame from the builder may say it already.
+          expanded: _isEnabled ? ListOpen.unsaid(context) : null,
+          // Said as the field's name while the field is empty, as a
+          // TextField's hint is.
+          label: controller.value.text.isEmpty ? widget.hintText : null,
+          hint: switch (_suggested) {
+            null => null,
+            final words => RawWidgetsLocalizations.of(
+              context,
+            ).suggestionLabel(words.trim()),
+          },
+          customSemanticsActions: _suggested == null
+              ? null
+              : {
+                  CustomSemanticsAction(
+                    label: RawWidgetsLocalizations.of(context)
+                        .useSuggestionLabel,
+                  ): _takeSuggestion,
+                },
+          maxValueLength: semanticsMaxValueLength,
+          currentValueLength: _currentLength,
+          // A field in error says so on its own node, which on the web is
+          // the input: aria-invalid.
+          validationResult: _hasError
+              ? SemanticsValidationResult.invalid
+              : SemanticsValidationResult.none,
+          // A read-only field that reports its taps (a select's value, a
+          // date's, which opens a list) takes a screen reader's tap as one on
+          // it: it takes the focus and reports the tap.
+          onTap: widget.readOnly
+              ? (widget.onTap == null || !_isEnabled ? null : _readOnlyTap)
+              : () {
+                  if (!_effectiveController.selection.isValid) {
+                    _effectiveController.selection = TextSelection.collapsed(
+                      offset: _effectiveController.text.length,
+                    );
+                  }
                   _requestKeyboard();
+                },
+          onDidGainAccessibilityFocus: handleDidGainAccessibilityFocus,
+          onDidLoseAccessibilityFocus: handleDidLoseAccessibilityFocus,
+          onFocus: _isEnabled
+              ? () {
+                  assert(
+                    _effectiveFocusNode.canRequestFocus,
+                    'Received SemanticsAction.focus from the engine. '
+                    'However, the FocusNode of this text field cannot '
+                    'gain focus. This likely indicates a bug. If this '
+                    'text field cannot be focused (e.g. because it is '
+                    'not enabled), then its corresponding semantics node '
+                    'must be configured such that the assistive '
+                    'technology cannot request focus on it.',
+                  );
+                  if (_effectiveFocusNode.canRequestFocus &&
+                      !_effectiveFocusNode.hasFocus) {
+                    _effectiveFocusNode.requestFocus();
+                  } else if (!widget.readOnly) {
+                    // If the platform requested focus, that means that
+                    // previously the platform believed that the text
+                    // field did not have focus (even though Flutter's
+                    // widget system believed otherwise). This likely
+                    // means that the on-screen keyboard is hidden, or
+                    // more generally, there is no current editing
+                    // session in this field. To correct that, keyboard
+                    // must be requested.
+                    //
+                    // A concrete scenario where this can happen is when
+                    // the user dismisses the keyboard on the web. The
+                    // editing session is closed by the engine, but the
+                    // text field widget stays focused in the framework.
+                    _requestKeyboard();
+                  }
                 }
-              }
-            : null,
+              : null,
+          child: child,
+        ),
         child: child,
       ),
-      child: child,
     );
 
     // In a one-line field the button keeps to the field, however long the
