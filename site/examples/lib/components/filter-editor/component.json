@@ -4,7 +4,7 @@
   "title": "Filter editor",
   "opens": "click",
   "opener": "due date",
-  "scrollsIn": ["minimal"],
+  "scrollsIn": ["ant", "carbon", "fluent2", "minimal", "spectrum"],
   "previewHeight": 460,
   "phonePreviewHeight": 640,
   "examples": {

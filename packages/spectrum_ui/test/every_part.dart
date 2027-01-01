@@ -54,6 +54,28 @@ const List<SpectrumDestination> places = [
   ),
 ];
 
+const _facts = <RawFilterField<Object?>>[
+  RawFilterField.number('hours', label: 'Hours'),
+  RawFilterField.date('due', label: 'Due date'),
+  RawFilterField.choice(
+    'project',
+    label: 'Project',
+    options: [RawFilterOption('guide', 'Field guide')],
+  ),
+  RawFilterField.yesNo('done', label: 'Done'),
+];
+
+const _filter = RawFilterGroup.all([
+  RawFilterCondition('hours', RawFilterOperator.greaterThan, 2),
+  RawFilterCondition(
+    'due',
+    RawFilterOperator.before,
+    RawFilterDate.weekday(DateTime.friday),
+  ),
+  RawFilterCondition('project', RawFilterOperator.anyOf, {'guide'}),
+  RawFilterCondition('done', RawFilterOperator.equalTo, true),
+]);
+
 /// Each part by its name, as an app writes it.
 final Map<String, Widget Function()> everyPart = {
   'buttons': () => const Wrap(
@@ -501,6 +523,16 @@ final Map<String, Widget Function()> everyPart = {
       SpectrumTimeOfDay(hour: 22, minute: 0),
       SpectrumTimeOfDay(hour: 6, minute: 0),
     ),
+    onChanged: any,
+  ),
+  'filter editor': () => const SpectrumFilterEditor(
+    fields: _facts,
+    filter: _filter,
+    onChanged: any,
+  ),
+  'filter panel': () => const SpectrumFilterEditor.panel(
+    fields: _facts,
+    filter: _filter,
     onChanged: any,
   ),
   'date range picker': () => SpectrumDateRangePicker(
@@ -1128,6 +1160,36 @@ final Map<String, Widget Function()> everyPart = {
       controller: stock,
       cellBuilder: (context, item, column) => Text(item),
       detailBuilder: (context, item) => Text('$item is on its way.'),
+    ),
+  ),
+  'data grid': () => Owned<RawDataGridController<String>>(
+    create: () => RawDataGridController(
+      rows: const ['Ink', 'Pen'],
+      rowKey: (item) => item,
+      groupBy: const ['length'],
+      columns: [
+        const RawDataGridColumn.selection(),
+        RawDataGridColumn.text(
+          id: 'item',
+          label: 'Item',
+          valueOf: (item) => item,
+          withValue: (_, item) => item,
+        ),
+        RawDataGridColumn.number(
+          id: 'length',
+          label: 'Length',
+          hasTotal: true,
+          valueOf: (item) => item.length,
+        ),
+      ],
+    ),
+    builder: (stock) => SizedBox(
+      height: 360,
+      child: SpectrumDataGrid(
+        controller: stock,
+        semanticLabel: 'Stock',
+        onRowsChanged: any,
+      ),
     ),
   ),
   'meter of parts': () => const SpectrumMeter.parts(

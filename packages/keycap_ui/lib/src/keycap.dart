@@ -71,6 +71,7 @@ export 'keycap/confirm.dart';
 export 'keycap/containers.dart';
 export 'keycap/counter.dart';
 export 'keycap/dates.dart';
+export 'keycap/device.dart';
 export 'keycap/display.dart';
 export 'keycap/editing.dart';
 export 'keycap/feedback.dart';

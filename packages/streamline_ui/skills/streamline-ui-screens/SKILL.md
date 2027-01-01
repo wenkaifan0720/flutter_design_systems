@@ -258,6 +258,8 @@ class _KitchenPageState extends State<KitchenPage> {
   its Save under the last field.
 - Two to five main places: `StreamlineScaffold` with the chosen page as `body:`. It is a bar on a phone, a rail from 600 and
   a sidebar from 1024.
+- `device: StreamlineDevice.adaptive(context)` on `StreamlineApp` makes buttons 40 high and fields 42 on a computer; without it
+  they are 48 and 50 high on every device. `StreamlineDevice.mobile` is for a till or a screen on a wall.
 - Another page: `Navigator.of(context).push(StreamlinePageRoute<void>(builder: (context) => const KitchenPage()))`.
 - A form is checked when it is sent, not while someone types: the button looks at the answers and gives
   `StreamlineTextField` its `errorText:`; the next edit takes it away.

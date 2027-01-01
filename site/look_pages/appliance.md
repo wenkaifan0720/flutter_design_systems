@@ -46,7 +46,7 @@ For any other colour change `ApplianceColors.light` or `ApplianceColors.dark` wi
 | `typeface` | Your own typeface. |
 | `motion` | The animations. `ApplianceMotion.off` turns them off. |
 
-`density` on `ApplianceApp` makes controls lower. A component's `style` changes only that component. In the theme, a style changes all components of its kind:
+A component's `style` changes only that component. In the theme, a style changes all components of its kind:
 
 ```dart
 ApplianceButton(
@@ -57,6 +57,19 @@ ApplianceButton(
 ```
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:appliance_ui/appliance_parts.dart`.
+
+## On a computer, a tablet and a phone
+
+On a computer controls are 40 high and rows of a menu 36. On a phone and a tablet controls are 48 high and rows of a menu 44. That comes by itself. `device` sets one of the two for the whole app, here the larger one for a till or a screen on a wall, where a mouse gets the larger sizes too:
+
+```dart
+ApplianceApp(
+  device: ApplianceDevice.mobile,
+  home: const HomePage(),
+)
+```
+
+For a part of a page, set `device` in a theme around it. A `density` in the theme, such as `RawDensity.comfortable`, sets the sizes whatever the device is. A phone's browser is a phone, and a narrow window on a computer is still a computer's. Whether the main pages are in a bar or at the side depends on the width of the window alone.
 
 ## Make a component of your own
 

@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'device.dart';
 import 'finish.dart';
 export 'finish.dart';
 import 'fonts.dart';
@@ -891,7 +892,8 @@ class GlossThemeData with Diagnosticable {
   GlossThemeData({
     required this.colors,
     GlossTextTheme? textTheme,
-    GlossDensity? density,
+    this._density,
+    this.device,
     RawShapeScheme? shapeScheme,
     this.glaze = GlossGlaze.glossy,
     this.wellDepth = 1,
@@ -1025,22 +1027,32 @@ class GlossThemeData with Diagnosticable {
     this.engravedLineStyle,
   }) : textTheme = textTheme ?? GlossTextTheme.from(colors, typeface: typeface),
        extensions = RawThemeExtensions(extensions),
-       density = density ?? GlossDensity.adaptivePlatformDensity,
        shapeScheme = shapeScheme ?? defaultShapeScheme;
 
   /// Gloss's own theme, jade, in light mode.
-  factory GlossThemeData.light({GlossDensity? density}) =>
-      GlossThemeData(colors: const GlossColors.light(), density: density);
+  factory GlossThemeData.light({GlossDensity? density, GlossDevice? device}) =>
+      GlossThemeData(
+        colors: const GlossColors.light(),
+        density: density,
+        device: device,
+      );
 
   /// Gloss's own theme, jade, in dark mode.
-  factory GlossThemeData.dark({GlossDensity? density}) =>
-      GlossThemeData(colors: const GlossColors.dark(), density: density);
+  factory GlossThemeData.dark({GlossDensity? density, GlossDevice? device}) =>
+      GlossThemeData(
+        colors: const GlossColors.dark(),
+        density: density,
+        device: device,
+      );
 
   /// Gloss's own theme, jade, in [brightness].
-  factory GlossThemeData.jade(Brightness brightness, {GlossDensity? density}) =>
-      brightness == Brightness.dark
-      ? GlossThemeData.dark(density: density)
-      : GlossThemeData.light(density: density);
+  factory GlossThemeData.jade(
+    Brightness brightness, {
+    GlossDensity? density,
+    GlossDevice? device,
+  }) => brightness == Brightness.dark
+      ? GlossThemeData.dark(density: density, device: device)
+      : GlossThemeData.light(density: density, device: device);
 
   /// A theme from your own colour: [gel] is the accent colour, and [finish]
   /// tints the page and panels. [bodyTone] makes them lighter or darker, in
@@ -1056,6 +1068,7 @@ class GlossThemeData with Diagnosticable {
     RawTypeface? typeface,
     Brightness brightness = Brightness.light,
     GlossDensity? density,
+    GlossDevice? device,
   }) => GlossThemeData(
     colors: _moulded(
       gel: gel,
@@ -1071,6 +1084,7 @@ class GlossThemeData with Diagnosticable {
           capHeight: glossCapHeightFactor,
         ),
     density: density,
+    device: device,
   );
 
   static GlossColors _moulded({
@@ -1129,7 +1143,13 @@ class GlossThemeData with Diagnosticable {
   final GlossTextTheme textTheme;
 
   /// How tall the controls are.
-  final GlossDensity density;
+  GlossDensity get density =>
+      _density ?? device?.density ?? GlossDensity.adaptivePlatformDensity;
+  final GlossDensity? _density;
+
+  /// The device that the components are made for: [GlossDevice.desktop] or
+  /// [GlossDevice.mobile]. When null, it is the one that the app runs on.
+  final GlossDevice? device;
 
   /// The corners, in steps: each component uses the one for its size. A
   /// component's style can set its own.
@@ -1558,6 +1578,7 @@ class GlossThemeData with Diagnosticable {
     GlossColors? colors,
     GlossTextTheme? textTheme,
     GlossDensity? density,
+    GlossDevice? device,
     RawShapeScheme? shapeScheme,
     GlossGlaze? glaze,
     double? wellDepth,
@@ -1694,7 +1715,8 @@ class GlossThemeData with Diagnosticable {
             : colors == null
             ? this.textTheme
             : this.textTheme._recoloured(this.colors, colors)),
-    density: density ?? this.density,
+    density: density ?? _density,
+    device: device ?? this.device,
     shapeScheme: shapeScheme ?? this.shapeScheme,
     glaze: glaze ?? this.glaze,
     wellDepth: wellDepth ?? this.wellDepth,
@@ -2070,7 +2092,10 @@ class GlossThemeData with Diagnosticable {
     return GlossThemeData(
       colors: GlossColors.lerp(a.colors, b.colors, t),
       textTheme: GlossTextTheme.lerp(a.textTheme, b.textTheme, t),
-      density: GlossDensity.lerp(a.density, b.density, t),
+      density: a._density == null && b._density == null
+          ? null
+          : GlossDensity.lerp(a.density, b.density, t),
+      device: (t < 0.5 ? a : b).device,
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
       glaze: GlossGlaze.lerp(a.glaze, b.glaze, t),
       wellDepth: a.wellDepth + (b.wellDepth - a.wellDepth) * t,
@@ -2336,7 +2361,8 @@ class GlossThemeData with Diagnosticable {
       other is GlossThemeData &&
       other.colors == colors &&
       other.textTheme == textTheme &&
-      other.density == density &&
+      other._density == _density &&
+      other.device == device &&
       other.glaze == glaze &&
       other.wellDepth == wellDepth &&
       other.pageTexture == pageTexture &&
@@ -2353,7 +2379,8 @@ class GlossThemeData with Diagnosticable {
   int get hashCode => Object.hash(
     colors,
     textTheme,
-    density,
+    _density,
+    device,
     shapeScheme,
     Object.hashAll([
       glaze,
@@ -2376,6 +2403,7 @@ class GlossThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<GlossColors>('colors', colors))
       ..add(DiagnosticsProperty<GlossTextTheme>('textTheme', textTheme))
       ..add(DiagnosticsProperty<GlossDensity>('density', density))
+      ..add(EnumProperty<GlossDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<RawShapeScheme>(
           'shapeScheme',
@@ -2434,7 +2462,10 @@ class GlossTheme extends StatelessWidget {
         // Gloss keeps ui_core's 4 px grid.
         spacing: RawSpacing.fallback,
         child: RawTapTargetScope(
-          targets: data.tapTargets,
+          // What is made for a finger is as large to press with a mouse.
+          targets: data.device == GlossDevice.mobile
+              ? data.tapTargets.copyWith(pointer: data.tapTargets.touch)
+              : data.tapTargets,
           child: DefaultSelectionStyle(
             cursorColor: colors.jadeText,
             selectionColor: colors.jadeTop.withValues(alpha: 0.32),

@@ -1,9 +1,19 @@
 ## 5.16.0
 
+### Added
+
+- `RetroDesktopDevice` says which device the components are made for. With `desktop` fields are 34 high. With
+  `mobile`, for a phone and a tablet, they are 40 high. Set `device` on `RetroDesktopApp` or in
+  `RetroDesktopThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the room of a finger
+  too, for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
+  With `desktop` the rows of a menu are 40 high. Without a device they are 42 everywhere.
+
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `RetroDesktopChart`, `RetroDesktopSparkline`, `RetroDesktopStepProgress` and
   `RetroDesktopAmount` after the name, such as "Payment, done". It read the name alone.
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
 
 ## 5.15.0
 

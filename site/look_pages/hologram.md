@@ -61,6 +61,10 @@ HologramButton(
 
 `HologramDensity.compact` as the theme's `density` makes controls lower.
 
+## On a computer, a tablet and a phone
+
+There is no setting for the device: controls are 40 high everywhere, which suits a mouse and a finger.
+
 ## On the web
 
 The light is a shader, and `HologramApp` prepares it before the first frame. For a build with WebAssembly in Safari too, allow it in `web/flutter_bootstrap.js`:

@@ -124,8 +124,14 @@ class _Mac implements MacElements {
       _Element(like.node, like.isField ? 'Another' : like.label)
         ..children = [for (final part in like.children) _others(part)];
 
+  Object? _view = 'The first';
+  set view(Object? value) => _view = value;
+
   @override
-  Object? view = 'The first';
+  Object? get view {
+    looks++;
+    return _view;
+  }
 
   @override
   List<Object> pagesIn(Object view) {
@@ -159,7 +165,7 @@ class _Mac implements MacElements {
 
   @override
   void answer(Object? element) {
-    if (view == null && element != null) throw StateError('Not ours to say');
+    if (_view == null && element != null) throw StateError('Not ours to say');
     said = element as _Element?;
     hasAnswered = true;
     if (element == null) left++;
@@ -167,6 +173,9 @@ class _Mac implements MacElements {
 
   /// How often that was left to the system.
   int left = 0;
+
+  /// How often it was asked what has the keyboard.
+  int looks = 0;
 
   @override
   bool hasAnswered = false;
@@ -1411,6 +1420,47 @@ void main() {
       mac.hasVoiceOver = false;
       await tab(tester);
       expect(mac.answered, 'Send');
+    });
+
+    test('and looks for that only while the app is in front, and once a second '
+        'when VoiceOver has ended', (tester) async {
+      await tester.pumpWidget(page([_button('Save'), _button('Send')]));
+      await _rest(tester);
+      await tab(tester);
+      Future<int> looks() async {
+        mac.looks = 0;
+        await _rest(tester, 10000);
+        return mac.looks;
+      }
+
+      expect(await looks(), greaterThan(400));
+      void become(AppLifecycleState state) =>
+          tester.binding.handleAppLifecycleStateChanged(state);
+      // As the system has it: no window has the keyboard then.
+      mac.view = null;
+      become(AppLifecycleState.inactive);
+      expect(mac.said, isNull);
+      await _rest(tester);
+      expect(await looks(), 0);
+      mac.view = 'The first';
+      become(AppLifecycleState.resumed);
+      await _rest(tester);
+      expect(mac.answered, 'Save');
+
+      mac.hasVoiceOver = false;
+      await _rest(tester);
+      expect(await looks(), inInclusiveRange(9, 11));
+      // A panel has it, and then the page again.
+      mac.view = null;
+      await _rest(tester, 1100);
+      expect(mac.said, isNull);
+      mac.view = 'The first';
+      await _rest(tester, 1400);
+      expect(mac.answered, 'Save');
+      // And as often as before, once VoiceOver is back.
+      mac.hasVoiceOver = true;
+      await _rest(tester, 1100);
+      expect(await looks(), greaterThan(400));
     });
 
     test('and says nothing that the system knows, without VoiceOver', (

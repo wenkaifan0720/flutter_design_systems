@@ -1,9 +1,18 @@
 ## 5.17.0
 
+### Added
+
+- `FrostedDevice` says which device the components are made for. With `desktop` controls are 36 high. With `mobile`,
+  for a phone and a tablet, they are 44 high. Set `device` on `FrostedApp`, on a `FrostedHost` or in
+  `FrostedThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the room of a finger too,
+  for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
+
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `FrostedSparkline`, `FrostedRadio` and `FrostedPageDots` after the name, such as
   "Revenue, 3 to 8". It read the name alone. A check box that is mixed says so.
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
 
 ## 5.16.0
 

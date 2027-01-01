@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../cursor.dart';
+import '../device.dart';
 import '../grid.dart';
 import 'face_align.dart';
 import '../theme.dart';
@@ -20,6 +21,15 @@ Color termTagGround(Color ink, Color ground) =>
 /// The background of a tag without a meaning.
 Color termNeutralTagGround(Color rule, Color ground) =>
     Color.alphaBlend(rule.withValues(alpha: 0.45), ground);
+
+/// Whether the components at [context] have the sizes for a finger: by the
+/// [TermThemeData.device] of the theme, or else by what the page is used with.
+bool termForFingers(BuildContext context) =>
+    switch (TermTheme.of(context).device) {
+      TermDevice.mobile => true,
+      TermDevice.desktop => false,
+      null => RawTapTargets.of(context).inputOn() == RawInput.touch,
+    };
 
 /// The least size that can be pressed at [context], in whole cells and lines.
 ///

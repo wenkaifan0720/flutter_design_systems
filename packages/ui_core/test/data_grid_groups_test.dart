@@ -314,6 +314,24 @@ void main() {
   String where() =>
       '${controller.range.value!.row} ${controller.range.value!.column}';
 
+  test('a group by a column that is not there says which one', () {
+    controller = RawDataGridController(
+      rows: const [_Work(1, 'Almeida')],
+      columns: columns(),
+      groupBy: const ['customer'],
+    );
+    expect(
+      () => controller.rowCount,
+      throwsA(
+        isA<ArgumentError>().having(
+          (error) => '$error',
+          'what it says',
+          contains('no column "customer"'),
+        ),
+      ),
+    );
+  });
+
   group('groups', () {
     testWidgets('have their name and the totals of their rows, and the last '
         'line those of all', (t) async {

@@ -1,5 +1,4 @@
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:stint_core/stint_core.dart' show shownDensity;
 
 import 'palettes.dart' as colors;
 import 'presets/appliance_presets.dart' as recipes;
@@ -61,8 +60,8 @@ ApplianceThemeData siteTheme(
   return p == null ? base : p.style(base.colors);
 }
 
-/// [siteTheme] with what the page round it has changed ([siteSettings]) and the
-/// density of the platform in force ([shownDensity]).
+/// [siteTheme] with what the page round it has changed ([siteSettings]), for
+/// the device at [context].
 ApplianceThemeData siteThemeOn(
   BuildContext context,
   String? style,
@@ -70,15 +69,7 @@ ApplianceThemeData siteThemeOn(
   Brightness brightness,
 ) {
   final theme = siteSettings.on(context, siteTheme(style, palette, brightness));
-  return theme.copyWith(
-    density: shownDensity(
-      context,
-      theme.density,
-      compact: ApplianceDensity.compact,
-      standard: ApplianceDensity.standard,
-      fixed: style == 'lab' || style == 'desk',
-    ),
-  );
+  return theme.copyWith(device: ApplianceDevice.adaptive(context));
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

@@ -1,9 +1,19 @@
 ## 5.16.0
 
+### Added
+
+- `NeumorphicDevice` says which device the components are made for. With `desktop` controls are 40 high. With
+  `mobile`, for a phone and a tablet, they are 48 high. Set `device` on `NeumorphicApp`, on a `NeumorphicHost` or in
+  `NeumorphicThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the room of a finger
+  too, for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
+  With a device the rows of a menu are as high as the controls. Without one they are 48 everywhere.
+
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `NeumorphicSparkline`, `NeumorphicPageDots`, `NeumorphicStepProgress`,
   `NeumorphicTimeline` and `NeumorphicMeter` after the name, such as "Storage, 70%". It read the name alone.
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
 
 ## 5.15.0
 

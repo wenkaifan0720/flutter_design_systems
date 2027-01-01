@@ -5,7 +5,8 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show IterableProperty, listEquals;
+import 'package:flutter/foundation.dart'
+    show IterableProperty, TargetPlatform, defaultTargetPlatform, listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -208,8 +209,9 @@ class _Fluent2ListKeysState extends State<Fluent2ListKeys> {
     _pause?.cancel();
     _pause = Timer(_typingPause, () => _typed = '');
     var to = _spelled(at, fresh: !going);
-    // Letters that spell nothing start over from this one.
-    if (to == null && going) {
+    // Letters that spell nothing start over from this one; on a Mac the same one
+    // again stays.
+    if (to == null && going && !(_onMac && _same)) {
       _typed = char.toLowerCase();
       to = _spelled(at, fresh: true);
     }
@@ -217,14 +219,19 @@ class _Fluent2ListKeysState extends State<Fluent2ListKeys> {
     return KeyEventResult.handled;
   }
 
+  static bool get _onMac => defaultTargetPlatform == TargetPlatform.macOS;
+
+  // Whether one letter was typed, once or again.
+  bool get _same => _typed.split('').every((c) => c == _typed[0]);
+
   // The option that the typed letters go to. The same letter again steps
-  // through the options starting with it; more letters keep the option they
-  // still spell.
+  // through the options starting with it, and on a Mac, as in its menus, stays
+  // on the first; more letters keep the option they still spell.
   int? _spelled(int at, {required bool fresh}) {
-    final one = _typed.split('').every((c) => c == _typed[0]);
+    final one = _same && !_onMac;
     final prefix = one ? _typed[0] : _typed;
     final n = widget.nodes.length;
-    final from = at < 0 ? 0 : (one || fresh ? at + 1 : at);
+    final from = at < 0 || (_onMac && fresh) ? 0 : (one || fresh ? at + 1 : at);
     for (var k = 0; k < n; k++) {
       final i = (from + k) % n;
       if (_usable(i) &&

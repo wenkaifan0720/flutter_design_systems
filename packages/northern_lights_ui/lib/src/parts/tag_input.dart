@@ -157,7 +157,7 @@ class _AuroraTagInputState<T extends Object> extends State<AuroraTagInput<T>> {
     final theme = AuroraTheme.of(context);
     final layers = [widget.style, theme.textFieldStyle];
     final enabled = widget.enabled;
-    final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
+    final touch = auroraForFingers(context);
     // Under a finger the line that is typed takes a press as high as the field,
     // and the tags keep their distance from the edge by themselves.
     final room = touch ? 1.0 : 6.0;

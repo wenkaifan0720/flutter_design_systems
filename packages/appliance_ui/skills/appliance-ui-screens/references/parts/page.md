@@ -15,6 +15,7 @@ The app itself: theme, dark theme, housing, toasts, page motion.
 - `RawNamedPalette? palette`: The colours of the app, for both modes, where `theme` or `darkTheme` is null; null uses `ApplianceThemeData.defaultPalette`.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `RawDensity? density`: How close the controls are, in both modes; null keeps that of the theme.
+- `ApplianceDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own delegates.
 - `LocaleResolutionCallback? localeResolutionCallback`: Picks the app's language from the first one of the device, as `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app.
@@ -62,8 +63,11 @@ Round every page of an app that stands on another app widget.
 - `ApplianceThemeData? dark`: The theme in dark mode; null makes it from `palette`.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `RawDensity? density`: How close the controls are, in both modes; null keeps that of the theme, which follows the platform.
+- `ApplianceDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 
 ## Its pieces
+
+`ApplianceDevice`: `desktop`, `mobile`
 
 `RawDensity(…)`: How compact controls are, as Material's `VisualDensity`: `vertical` steps change their height and `horizontal` steps their padding.
 

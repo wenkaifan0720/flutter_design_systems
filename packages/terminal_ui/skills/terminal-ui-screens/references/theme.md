@@ -16,6 +16,7 @@
 - `dimOnShade`: Secondary text on a row that is selected; `dim` if you give none.
 - `dimOnFill`: The label of a disabled filled button; `dim` if you give none.
 - `tapTargets`: The least size of what can be pressed; null takes Terminal's, which is two lines for a finger and one for a mouse.
+- `device`: The device that the components are made for: `TermDevice.desktop` or `TermDevice.mobile`.
 - `success`: Success.
 - `danger`: An error, or an action that deletes something.
 - `warning`: A warning, or something that is going on.

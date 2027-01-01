@@ -59,6 +59,19 @@ class Fluent2FormColumn extends InheritedWidget {
   bool updateShouldNotify(Fluent2FormColumn oldWidget) => false;
 }
 
+/// Marks fields side by side, where a field with tags is as high as the others.
+class Fluent2FieldRow extends InheritedWidget {
+  /// Marks [child] as a row of fields.
+  const Fluent2FieldRow({super.key, required super.child});
+
+  /// Whether [context] is in a row of fields.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<Fluent2FieldRow>() != null;
+
+  @override
+  bool updateShouldNotify(Fluent2FieldRow oldWidget) => false;
+}
+
 /// The width of a select, a combobox or a date field: the column's in a form,
 /// elsewhere as in [fluent2KeepsOwnWidth].
 Widget fluent2FieldWidth(

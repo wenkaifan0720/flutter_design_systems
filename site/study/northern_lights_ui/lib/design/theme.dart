@@ -51,13 +51,16 @@ AuroraThemeData siteTheme(
       : AuroraThemeData.light(lights: lights, effects: effects);
 }
 
-/// [siteTheme] with what the page round it has changed ([siteSettings]).
+/// [siteTheme] with what the page round it has changed ([siteSettings]), for
+/// the device at [context].
 AuroraThemeData siteThemeOn(
   BuildContext context,
   String? style,
   String? palette,
   Brightness brightness,
-) => siteSettings.on(context, siteTheme(style, palette, brightness));
+) => siteSettings
+    .on(context, siteTheme(style, palette, brightness))
+    .copyWith(device: AuroraDevice.adaptive(context));
 
 /// The colours a Style or Palette chip draws for [style] on [palette].
 List<Color> siteSwatches(

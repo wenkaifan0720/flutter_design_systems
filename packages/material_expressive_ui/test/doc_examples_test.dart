@@ -493,6 +493,27 @@ final Map<String, DocExample> _examples = {
       cellBuilder: (context, order, column) => Text(order),
     );
   },
+  'ExpressiveDataGrid': (context) {
+    final entries = _own(
+      RawDataGridController<({String task, double hours})>(
+        rows: [(task: 'Prune', hours: 1.5), (task: 'Repot', hours: 2)],
+        columns: [
+          RawDataGridColumn.text(
+            id: 'task',
+            label: 'Task',
+            valueOf: (entry) => entry.task,
+          ),
+        ],
+      ),
+    );
+    return SizedBox(
+      height: 300,
+      child: ExpressiveDataGrid<({String task, double hours})>(
+        controller: entries,
+        semanticLabel: 'Time entries',
+      ),
+    );
+  },
   'ExpressiveTimeline': (context) => const ExpressiveTimeline(
     currentStep: 1,
     entries: [

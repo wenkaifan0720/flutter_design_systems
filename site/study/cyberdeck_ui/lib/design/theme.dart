@@ -1,5 +1,4 @@
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:stint_core/stint_core.dart' show shownDensity;
 
 import 'palettes.dart' as colors;
 import 'presets/cyberdeck_presets.dart' as recipes;
@@ -32,8 +31,8 @@ CyberdeckThemeData siteTheme(
   return p == null ? base : p.style(base.colors);
 }
 
-/// [siteTheme] with what the page round it has changed ([siteSettings]) and the
-/// density of the platform in force ([shownDensity]).
+/// [siteTheme] with what the page round it has changed ([siteSettings]), for
+/// the device at [context].
 CyberdeckThemeData siteThemeOn(
   BuildContext context,
   String? style,
@@ -41,14 +40,7 @@ CyberdeckThemeData siteThemeOn(
   Brightness brightness,
 ) {
   final theme = siteSettings.on(context, siteTheme(style, palette, brightness));
-  return theme.copyWith(
-    density: shownDensity(
-      context,
-      theme.density,
-      compact: CyberdeckDensity.compact,
-      standard: CyberdeckDensity.standard,
-    ),
-  );
+  return theme.copyWith(device: CyberdeckDevice.adaptive(context));
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

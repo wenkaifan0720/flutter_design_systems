@@ -734,7 +734,7 @@ class _Labelled extends StatelessWidget {
     final t = retroDesktopThemeHere(context);
     // Under a pointer the box is drawn one line tall and its reach stands
     // around it, as a text field's does, so stacked fields keep one rhythm.
-    final child = RetroDesktopReach.padsAcross(context)
+    final child = RetroDesktopReach.isTall(context)
         ? this.child
         : RetroDesktopReach(keepsPoint: true, child: this.child);
     return RawErrorAnnouncer(

@@ -353,6 +353,25 @@ void main() {
       expect(_host.selection[0], 4);
     });
 
+    // The finger stops a wheel that is still coming to rest, and has chosen
+    // another row before the frame is over.
+    testWidgets('a quick tap on a wheel that comes to rest keeps its row', (
+      tester,
+    ) async {
+      for (final gap in const [100, 300, 450, 600, 800, 1000]) {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(harness(const _Host()));
+        await tester.pump();
+        await tester.tap(find.text('April'));
+        for (var ms = 0; ms < gap; ms += 10) {
+          await tester.pump(const Duration(milliseconds: 10));
+        }
+        expect(_host.selection[0], 3, reason: 'after $gap ms');
+        await tester.tap(find.text('March'));
+        await tester.pumpAndSettle();
+        expect(_host.selection[0], 2, reason: 'after $gap ms');
+      }
+    });
     testWidgets('a tap beside the words of a row turns to it', (tester) async {
       await tester.pumpWidget(harness(const _Host()));
       await tester.pumpAndSettle();

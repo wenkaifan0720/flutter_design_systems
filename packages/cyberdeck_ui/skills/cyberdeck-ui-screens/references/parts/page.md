@@ -23,6 +23,7 @@ The whole app, with light and dark mode and toasts.
 - `CyberdeckThemeData? darkTheme`: The dark theme; null takes that of the `palette`.
 - `RawNamedPalette? palette`: The palette of both themes; null takes `CyberdeckThemeData.defaultPalette`.
 - `Brightness? brightness`: Whether the app is light or dark; null follows the device.
+- `CyberdeckDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `CyberdeckEffects effects = CyberdeckEffects.full`: The decorations of the themes that are made from the `palette`.
 - `Locale? locale`: The language; null takes the device's, if it is one of `supportedLocales`.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's texts.
@@ -85,6 +86,8 @@ Warning stripes above something dangerous.
 - `Color? color`: The colour of the stripes; null takes that of the style, then that of the theme's stripes, then the main colour.
 
 ## Its pieces
+
+`CyberdeckDevice`: `desktop`, `mobile`
 
 `CyberdeckEffects(…)`: The decorations of Cyberpunk: all of them with `full`, fewer with `quiet`, and none with `plain`.
 

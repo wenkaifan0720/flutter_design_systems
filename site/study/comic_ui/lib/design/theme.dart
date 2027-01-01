@@ -28,13 +28,16 @@ ComicThemeData siteTheme(
   return p == null ? base : p.style(base);
 }
 
-/// [siteTheme] with what the page round it has changed ([siteSettings]).
+/// [siteTheme] with what the page round it has changed ([siteSettings]), for
+/// the device at [context].
 ComicThemeData siteThemeOn(
   BuildContext context,
   String? style,
   String? palette,
   Brightness brightness,
-) => siteSettings.on(context, siteTheme(style, palette, brightness));
+) => siteSettings
+    .on(context, siteTheme(style, palette, brightness))
+    .copyWith(device: ComicDevice.adaptive(context));
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the
 /// roles each palette's own swatches show, in their order.

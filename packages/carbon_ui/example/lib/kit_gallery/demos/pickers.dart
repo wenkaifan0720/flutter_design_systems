@@ -2,12 +2,19 @@ import 'package:carbon_ui/carbon_ui.dart';
 
 import '../kit.dart';
 
-/// The date picker, the time field, the date-time picker, the ruler, the
-/// dial and the rating.
+/// The date picker, the time field, the date-time picker, the filters, the
+/// ruler, the dial and the rating.
 Widget kitPickersDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Date, time and rating',
-  sections: const [_When(), _DateTime(), _Ruler(), _Dial(), _Rating()],
+  sections: const [
+    _When(),
+    _DateTime(),
+    _Filters(),
+    _Ruler(),
+    _Dial(),
+    _Rating(),
+  ],
 );
 
 class _When extends StatefulWidget {
@@ -56,6 +63,46 @@ class _WhenState extends State<_When> {
         labelText: 'Opening hours',
         value: _hours,
         onChanged: (v) => setState(() => _hours = v),
+      ),
+    ],
+  );
+}
+
+class _Filters extends StatefulWidget {
+  const _Filters();
+
+  @override
+  State<_Filters> createState() => _FiltersState();
+}
+
+class _FiltersState extends State<_Filters> {
+  static const _fields = <RawFilterField<Object?>>[
+    RawFilterField.date('due', label: 'Due date'),
+    RawFilterField.number('hours', label: 'Hours'),
+    RawFilterField.yesNo('done', label: 'Done'),
+  ];
+
+  RawFilterGroup _filter = const RawFilterGroup.all([
+    RawFilterCondition(
+      'due',
+      RawFilterOperator.before,
+      RawFilterDate.weekday(DateTime.friday),
+    ),
+    RawFilterCondition('hours', RawFilterOperator.greaterThan, 2),
+  ]);
+
+  void _change(RawFilterGroup next) => setState(() => _filter = next);
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Filters',
+    note: 'The same conditions as blocks that open, and open in a panel.',
+    children: [
+      CarbonFilterEditor(fields: _fields, filter: _filter, onChanged: _change),
+      CarbonFilterEditor.panel(
+        fields: _fields,
+        filter: _filter,
+        onChanged: _change,
       ),
     ],
   );

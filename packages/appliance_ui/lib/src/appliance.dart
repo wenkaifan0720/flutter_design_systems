@@ -59,6 +59,7 @@ export 'appliance/containers.dart';
 export 'appliance/counter.dart';
 export 'appliance/date_time_picker.dart';
 export 'appliance/dates.dart';
+export 'appliance/device.dart';
 export 'appliance/dial_picker.dart';
 export 'appliance/display.dart';
 export 'appliance/feedback.dart';

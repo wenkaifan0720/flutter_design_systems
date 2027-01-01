@@ -41,6 +41,7 @@ SketchApp(
 | `shadow` | A drawn shadow under cards and dialogs. There is none at first. |
 | `shapes` | How round the corners are. They are square at first. |
 | `metrics` | The sizes of buttons, fields, checkboxes and switches. |
+| `device` | Whether controls have the sizes for a computer or the larger ones for a phone and a tablet. |
 | `density` | How tall controls and rows are. |
 
 `typeface` and `handTypeface` on `SketchThemeData.from` set your own typefaces. A component's `style` changes only that component. In the theme, a style changes all components of its kind.
@@ -50,6 +51,19 @@ To change more, copy a component's source into your app. What it is drawn with i
 ## Icons
 
 A component that shows an icon takes its `IconData` and draws it in pencil. `SketchIcons` has about a hundred. Icons from another package, such as lucide_icons_flutter, work too and are drawn as they are.
+
+## On a computer, a tablet and a phone
+
+On a computer buttons are 36 high and fields 40. On a phone and a tablet buttons are 44 high and fields 48. That comes by itself. `device` sets one of the two for the whole app, here the larger one for a till or a screen on a wall, where a mouse gets the larger sizes too:
+
+```dart
+SketchApp(
+  device: SketchDevice.mobile,
+  home: const HomePage(),
+)
+```
+
+For a part of a page, set `device` in a theme around it. A `density` in the theme, such as `RawDensity.comfortable`, sets the sizes whatever the device is. A phone's browser is a phone, and a narrow window on a computer is still a computer's. Whether the main pages are in a bar or at the side depends on the width of the window alone.
 
 ## Make a component of your own
 

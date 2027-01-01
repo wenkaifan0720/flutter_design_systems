@@ -90,34 +90,70 @@ class SpectrumTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (onRemoved == null) return _tag(context, null);
-    return IntrinsicWidth(
-      child: RawListRow(
-        control: spectrumTagCross(
-          semanticLabel:
-              removeLabel ??
-              [
-                RawWidgetsLocalizations.of(context).deleteButtonTooltip,
-                ?switch (label) {
-                  Text(:final data?) => data,
-                  Text(:final textSpan?) => textSpan.toPlainText(),
-                  _ => null,
-                },
-              ].join(' '),
-          onPressed: enabled ? onRemoved : null,
-          size: _size(context),
-          style: selected && enabled
-              ? SpectrumStyle(
-                  iconColor: WidgetStatePropertyAll(
-                    _ink(SpectrumPart(context, _layers(context), _still)),
-                  ),
-                )
-              : null,
+    if (onRemoved == null) return _tag(context);
+    final cross = _cross(context);
+    if (onSelected == null && onPressed == null) {
+      return IntrinsicWidth(
+        child: RawListRow(
+          control: cross,
+          builder: (context, room) => _tag(context, room: room),
         ),
-        builder: _tag,
+      );
+    }
+    final width = SpectrumPart(
+      context,
+      _layers(context),
+      const {},
+      size: _size(context),
+    ).height;
+    // The press of the tag ends where the cross begins.
+    return _Hovered(
+      builder: (context, over) => Stack(
+        children: [
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: width),
+            child: _tag(context, isOver: over, crossWidth: width),
+          ),
+          PositionedDirectional(
+            end: 0,
+            top: 0,
+            bottom: 0,
+            width: width,
+            // What the tag opens isn't the cross's.
+            child: RawOpener(
+              isOpen: null,
+              child: ExcludeFocus(
+                excluding: SpectrumOneStop.of(context),
+                child: Center(child: cross),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
+
+  Widget _cross(BuildContext context) => spectrumTagCross(
+    semanticLabel:
+        removeLabel ??
+        [
+          RawWidgetsLocalizations.of(context).deleteButtonTooltip,
+          ?switch (label) {
+            Text(:final data?) => data,
+            Text(:final textSpan?) => textSpan.toPlainText(),
+            _ => null,
+          },
+        ].join(' '),
+    onPressed: enabled ? onRemoved : null,
+    size: _size(context),
+    style: selected && enabled
+        ? SpectrumStyle(
+            iconColor: WidgetStatePropertyAll(
+              _ink(SpectrumPart(context, _layers(context), _still)),
+            ),
+          )
+        : null,
+  );
 
   Set<WidgetState> get _still => {if (selected) WidgetState.selected};
 
@@ -139,8 +175,14 @@ class SpectrumTag extends StatelessWidget {
         : part.inkOwn,
   );
 
-  // [room]: the place of the cross.
-  Widget _tag(BuildContext context, Widget? room) {
+  // [room] is the place of the cross in the tag, and [crossWidth] the width of
+  // one beside it, where the tag's surface goes on.
+  Widget _tag(
+    BuildContext context, {
+    Widget? room,
+    bool isOver = false,
+    double crossWidth = 0,
+  }) {
     final change = onSelected;
     final press =
         onPressed ?? (change == null ? null : () => change(!selected));
@@ -151,7 +193,7 @@ class SpectrumTag extends StatelessWidget {
             ..._still,
             if (!enabled) WidgetState.disabled,
             if (over && enabled) WidgetState.hovered,
-          }, room),
+          }, room: room),
         ),
       );
     }
@@ -162,12 +204,21 @@ class SpectrumTag extends StatelessWidget {
       focusNode: focusNode,
       statesController: statesController,
       mouseCursor: SpectrumPart.cursor(_layers(context), enabled: enabled),
-      builder: (context, states, _) =>
-          SpectrumPressable(child: _face(context, states, room)),
+      builder: (context, states, _) => SpectrumPressable(
+        child: _face(context, {
+          ...SpectrumOpener.statesOf(context, states),
+          if (isOver && enabled) WidgetState.hovered,
+        }, crossWidth: crossWidth),
+      ),
     );
   }
 
-  Widget _face(BuildContext context, Set<WidgetState> states, Widget? room) {
+  Widget _face(
+    BuildContext context,
+    Set<WidgetState> states, {
+    Widget? room,
+    double crossWidth = 0,
+  }) {
     final part = SpectrumPart(
       context,
       _layers(context),
@@ -182,47 +233,63 @@ class SpectrumTag extends StatelessWidget {
         : emphasized
         ? c.strongFill(c.accent)
         : (c.body, c.heading);
-    return part.surface(
-      SpectrumFace(
-        fill: part.isDisabled
-            ? c.disabledFill
-            : part.isActive
-            ? active
-            : rest,
-        radius: part.radius,
+    final face = SpectrumFace(
+      fill: part.isDisabled
+          ? c.disabledFill
+          : part.isActive
+          ? active
+          : rest,
+      radius: part.radius,
+    );
+    final content = ConstrainedBox(
+      constraints: BoxConstraints(
+        minWidth: part.look.minimumSize?.width ?? part.height,
+        minHeight: part.look.minimumSize?.height ?? part.heightOf(context),
       ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minWidth: part.look.minimumSize?.width ?? part.height,
-          minHeight: part.look.minimumSize?.height ?? part.heightOf(context),
-        ),
-        child: Padding(
-          padding: part.padding(
-            EdgeInsetsDirectional.only(
-              start: sign == null ? part.edge : part.edge - part.iconInset,
-              end: room == null ? part.edge : 0,
-            ),
-          ),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: SpectrumWords(
-              style: part.text(part.words, ink),
-              icon: part.iconInk(ink),
-              iconSize: part.look.iconSize ?? part.line,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: part.gap,
-                children: [
-                  ?sign,
-                  Flexible(child: label),
-                  ?room,
-                ],
-              ),
-            ),
+      child: Padding(
+        padding: part.padding(
+          EdgeInsetsDirectional.only(
+            start: sign == null ? part.edge : part.edge - part.iconInset,
+            end: crossWidth > 0
+                ? part.gap
+                : room == null
+                ? part.edge
+                : 0,
           ),
         ),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: SpectrumWords(
+            style: part.text(part.words, ink),
+            icon: part.iconInk(ink),
+            iconSize: part.look.iconSize ?? part.line,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: part.gap,
+              children: [
+                ?sign,
+                Flexible(child: label),
+                ?room,
+              ],
+            ),
+          ),
+        ),
       ),
+    );
+    if (crossWidth == 0) return part.surface(face, child: content);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        PositionedDirectional(
+          start: 0,
+          end: -crossWidth,
+          top: 0,
+          bottom: 0,
+          child: part.surface(face, child: const SizedBox.expand()),
+        ),
+        content,
+      ],
     );
   }
 

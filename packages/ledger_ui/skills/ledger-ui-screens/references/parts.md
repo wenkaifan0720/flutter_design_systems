@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `LedgerApp`: The app itself: currency, light and dark theme, toasts, page transitions. Needs `currency`. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers` and 22 more.
+- `LedgerApp`: The app itself: currency, light and dark theme, toasts, page transitions. Needs `currency`. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers` and 23 more.
 - `LedgerScreen`: Every page: its top bar, its scrolling body, its footer. Needs `body`. Takes `topBar`, `footer`, `scrollable`, `padding`, `backdrop`.
 - `LedgerPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `requestFocus`, `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `barrierDismissible`.
 - `LedgerShellAction`: The main action of an app, in its LedgerAppShell. Needs `icon`, `onPressed`. Takes `label`.

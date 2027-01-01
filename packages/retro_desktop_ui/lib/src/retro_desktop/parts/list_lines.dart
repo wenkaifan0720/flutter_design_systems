@@ -4,13 +4,21 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../device.dart';
 import '../theme.dart';
 import 'caps.dart';
 import 'common.dart';
 
 /// The space around an option in a field's list.
-EdgeInsetsGeometry retroDesktopOptionPadding(RetroDesktopThemeData t) =>
-    EdgeInsetsDirectional.fromSTEB(8 * t.density.horizontal, 10, 12, 10);
+EdgeInsetsGeometry retroDesktopOptionPadding(RetroDesktopThemeData t) {
+  final high = t.device == RetroDesktopDevice.desktop ? 6.0 : 10.0;
+  return EdgeInsetsDirectional.fromSTEB(
+    8 * t.density.horizontal,
+    high,
+    12,
+    high,
+  );
+}
 
 /// Says that no option fits.
 Widget retroDesktopNoMatches(BuildContext context) {

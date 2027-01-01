@@ -10,6 +10,7 @@ import '../../icons.dart';
 import '../../localizations.dart';
 import '../../parts/cap_label.dart';
 import '../../parts/keys_shown.dart';
+import '../../parts/measure.dart';
 import '../../parts/mobile.dart';
 import '../../parts/search_states.dart';
 import '../../parts/well.dart';
@@ -255,10 +256,15 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
             0.0,
             (Fluent2Layout.minTapTargetOf(context).height - tagLine) / 2,
           );
-    final vertical = math.max(
-      0.0,
-      (large ? t.spacing.s : t.spacing.sNudge) - past,
-    );
+    final vertical = Fluent2FieldRow.of(context)
+        ? math.max(
+            t.spacing.xxs,
+            (m.height -
+                    2 * t.strokes.thin -
+                    Fluent2Layout.controlExtent(context, tagLine + 2 * past)) /
+                2,
+          )
+        : math.max(0.0, (large ? t.spacing.s : t.spacing.sNudge) - past);
     final gap = large ? t.spacing.sNudge : t.spacing.xs;
     final name = widget.semanticLabel ?? scope?.label;
     final words = Fluent2Localizations.of(context);

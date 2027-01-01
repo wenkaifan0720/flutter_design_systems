@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `ClayApp`: The app itself: theme, dark theme, ground, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
+- `ClayApp`: The app itself: theme, dark theme, ground, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 23 more.
 - `ClayScreen`: Every page: its bar, its scrolling body, its footer with the coral key. Needs `body`. Takes `topBar`, `footer`, `scroll`, `fullBleed`, `scrollController`, `maxWidth`.
 - `ClayPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `fullscreenDialog`.
 - `ClayIconTile`: An icon on a small piece of coloured clay. Needs `child`. Takes `tint`, `color`, `size`.

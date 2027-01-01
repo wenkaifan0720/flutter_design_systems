@@ -16,6 +16,7 @@ The whole app, with light and dark mode, the desktop and toasts.
 - `Brightness? brightness`: Whether the app is light or dark; null follows the device.
 - `TargetPlatform? platform`: The platform the components behave like; null takes the device's.
 - `RetroDesktopDensity? density`: How much space there is in the themes you don't give; null follows the device.
+- `RetroDesktopDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `Duration duration = Duration.zero`: How long the change to another theme takes; it is immediate by default.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The texts of the app and of other packages.
 - `LocaleResolutionCallback? localeResolutionCallback`: As `WidgetsApp.localeResolutionCallback`; `localeListResolutionCallback` is asked first.
@@ -176,6 +177,8 @@ Small facts at the bottom of a desktop.
 `RetroDesktopDensity(share)`: How much space there is in and between the components.
 
 - `double share`: What the usual space is multiplied by.
+
+`RetroDesktopDevice`: `desktop`, `mobile`
 
 `RetroDesktopStripItem(text, …)`: A fact in a `RetroDesktopDeskStrip`.
 

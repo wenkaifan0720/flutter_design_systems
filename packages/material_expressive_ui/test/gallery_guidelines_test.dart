@@ -39,13 +39,19 @@ void main() {
 final _floor = _LaidOutTapTargetGuideline(size: RawTapTargets.fallback.touch);
 
 /// The guideline, except that a node drawn smaller than it is laid out (under a transform that scales it down)
-/// is held to the size in its own coordinates.
+/// is held to the size in its own coordinates, and that a cell of a data grid may be half scrolled away.
 class _LaidOutTapTargetGuideline extends DesignTapTargetGuideline {
   const _LaidOutTapTargetGuideline({required super.size});
 
   @override
   bool shouldSkipNode(SemanticsNode node) {
     if (super.shouldSkipNode(node)) return true;
+    final clip = node.parentPaintClipRect;
+    if (clip != null &&
+        node.role == SemanticsRole.cell &&
+        (node.rect.top <= clip.top || node.rect.bottom >= clip.bottom)) {
+      return true;
+    }
     for (SemanticsNode? n = node; n != null; n = n.parent) {
       if (_planeScale(n.transform) < 1 - precisionErrorTolerance) {
         final own = node.rect.size;

@@ -185,6 +185,8 @@ class _PlantsPageState extends State<PlantsPage> {
   no `Expanded` round it. A page that is one form takes `maxWidth: ClayMetrics.readingWidth` on its `ClayScreen`. For a long
   list set `scroll: false` on it and give it a `ListView.builder`.
 - A page with an act of its own (Save) has it as `footer:` of its `ClayScreen`, and `ClayScaffold` has no `action:` then.
+- On a computer controls are 40 high; on a phone and a tablet they are 48 high. That comes by itself. Set `device: ClayDevice.mobile` on `ClayApp` only for a till
+  or a screen on a wall.
 - Another page: `Navigator.of(context).push(ClayPageRoute<void>(builder: (context) => const PlantsPage()))`. Its
   `ClayTopBar` takes `onBack: () => Navigator.of(context).pop()`.
 

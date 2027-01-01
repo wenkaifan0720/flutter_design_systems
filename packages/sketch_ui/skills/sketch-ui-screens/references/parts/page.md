@@ -9,6 +9,7 @@ The app itself: Sketch in light and dark mode, page motion, toasts.
 - `SketchThemeData? theme`: The theme in light mode; null uses `SketchThemeData.light`.
 - `SketchThemeData? darkTheme`: The theme in dark mode; null uses `SketchThemeData.dark`.
 - `Brightness? brightness`: Light or dark; null follows the platform.
+- `SketchDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `SketchEffects? effects`: The effects in place of those of the themes, such as `SketchEffects.quiet`; null keeps the themes'.
 - `TransitionBuilder? builder`: Builds a widget round all pages, inside `SketchTheme`.
 - `String? title`: The title.
@@ -80,6 +81,8 @@ The sheet a page is drawn on: plain, ruled, squared, dotted or a picture.
 `SketchPaper.image(…)`: An `image` over the `color`. Also takes `DecorationImage image`. Without `gap`, `margin`, `lineWidth`, `lineColor`, `marginColor`.
 
 ## Its pieces
+
+`SketchDevice`: `desktop`, `mobile`
 
 `SketchEffects(…)`: How strongly Sketch looks drawn by hand: how much its lines wobble, how it fills surfaces with lines, and some of its movements.
 

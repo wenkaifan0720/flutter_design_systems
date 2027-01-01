@@ -1,5 +1,4 @@
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:stint_core/stint_core.dart' show shownDensity;
 
 import 'palettes.dart' as colors;
 import 'presets/ledger_presets.dart' as recipes;
@@ -55,8 +54,8 @@ LedgerThemeData siteTheme(
   return p == null ? base : p.style(base);
 }
 
-/// [siteTheme] with what the page round it has changed ([siteSettings]) and the
-/// density of the platform in force ([shownDensity]).
+/// [siteTheme] with what the page round it has changed ([siteSettings]), for
+/// the device at [context].
 LedgerThemeData siteThemeOn(
   BuildContext context,
   String? style,
@@ -64,15 +63,7 @@ LedgerThemeData siteThemeOn(
   Brightness brightness,
 ) {
   final theme = siteSettings.on(context, siteTheme(style, palette, brightness));
-  return theme.copyWith(
-    density: shownDensity(
-      context,
-      theme.density,
-      compact: LedgerDensity.compact,
-      standard: LedgerDensity.standard,
-      fixed: style == 'till',
-    ),
-  );
+  return theme.copyWith(device: LedgerDevice.adaptive(context));
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

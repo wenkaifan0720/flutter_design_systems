@@ -848,35 +848,53 @@ Future<T?> _showSheet<T>({
   required double? dialogFrom,
   bool barrierDismissible = true,
   String? semanticLabel,
+}) => Navigator.of(context, rootNavigator: true).push<T>(
+  carbonSheetRoute<T>(
+    context: context,
+    builder: builder,
+    dialogFrom: dialogFrom,
+    barrierDismissible: barrierDismissible,
+    semanticLabel: semanticLabel,
+  ),
+);
+
+/// The route of a bottom sheet with what [builder] returns, for the app's root
+/// navigator.
+///
+/// {@category Overlays}
+RawBottomSheetRoute<T> carbonSheetRoute<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  double? dialogFrom,
+  bool barrierDismissible = true,
+  String? semanticLabel,
 }) {
   final theme = CarbonTheme.of(context);
   final spring =
       carbonSpring(RawStyleOf([theme.sheetStyle], const {})) ??
       CarbonMotion.of(context).sheetSpring;
   final dressed = carbonRouteTheme(context);
-  return Navigator.of(context, rootNavigator: true).push<T>(
-    RawBottomSheetRoute<T>(
-      // Clear of a phone's status bar, and over its navigation bar.
-      useSafeArea: true,
-      coversNavigationBar: true,
-      // No wider than what it shows: a press beside it is one on the page.
-      constraints: const BoxConstraints(),
-      dialogFrom: dialogFrom,
-      motion: RawMotion.spring(
-        dampingRatio: spring.dampingRatio,
-        stiffness: spring.stiffness,
-      ),
-      barrierColor: theme.colors.overlay,
-      barrierDismissible: barrierDismissible,
-      semanticLabel: semanticLabel,
-      builder: (context, details) => dressed(
-        _SheetScroll(
-          controller: details.scrollController,
-          // A press between its parts is none beside it.
-          child: Listener(
-            behavior: HitTestBehavior.opaque,
-            child: Builder(builder: builder),
-          ),
+  return RawBottomSheetRoute<T>(
+    // Clear of a phone's status bar, and over its navigation bar.
+    useSafeArea: true,
+    coversNavigationBar: true,
+    // No wider than what it shows: a press beside it is one on the page.
+    constraints: const BoxConstraints(),
+    dialogFrom: dialogFrom,
+    motion: RawMotion.spring(
+      dampingRatio: spring.dampingRatio,
+      stiffness: spring.stiffness,
+    ),
+    barrierColor: theme.colors.overlay,
+    barrierDismissible: barrierDismissible,
+    semanticLabel: semanticLabel,
+    builder: (context, details) => dressed(
+      _SheetScroll(
+        controller: details.scrollController,
+        // A press between its parts is none beside it.
+        child: Listener(
+          behavior: HitTestBehavior.opaque,
+          child: Builder(builder: builder),
         ),
       ),
     ),
@@ -1292,6 +1310,8 @@ class CarbonToaster extends StatelessWidget {
 }
 
 /// How a [CarbonToaster] draws a [RawToast] that has this as its [RawToast.data].
+///
+/// {@category Feedback}
 class CarbonToastLook {
   /// A toast in the colours of [tone], with a [caption] under its text.
   const CarbonToastLook(this.tone, this.caption, this.lowContrast);

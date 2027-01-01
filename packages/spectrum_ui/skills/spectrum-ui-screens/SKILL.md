@@ -207,10 +207,11 @@ class _ClipsPageState extends State<ClipsPage> {
 | A setting that takes effect at once | `SpectrumSwitch` | `SpectrumCheckbox` |
 | A yes or no that is sent with a form | `SpectrumCheckbox` | `SpectrumSwitch` |
 | A condition that narrows a list, on or off | `SpectrumTag` | `SpectrumTabs`, `SpectrumButton` |
+| Conditions that people put together, each a field, a comparison and a value | `SpectrumFilterEditor` | a `showSpectrumDialog` with a field for every fact |
 | Items of one kind, one under the other | `SpectrumListTile` in a `SpectrumList` | a `SpectrumCard` for each item |
 | One subject with its own content and acts | `SpectrumCard` | cards inside cards |
 | The facts of one record | `SpectrumLabeledValue` | `SpectrumTable` |
-| The same facts of several records | `SpectrumTable`; `SpectrumDataTable` to sort, choose or page | rows spaced into columns by hand |
+| The same facts of several records | `SpectrumDataTable` with its `SpectrumDataTableController`; on a phone a `SpectrumList` | a `SpectrumCard` for each record |
 | A figure that changes while it is read | `SpectrumCounter` | a text that jumps |
 | A headline figure | `SpectrumStat` | large text in a `SpectrumCard` |
 | Commands on one thing | `SpectrumMenu` from its button; `showSpectrumActionSheet` on a phone | `SpectrumPicker`, or a row of buttons on every item |
@@ -242,6 +243,7 @@ class _ClipsPageState extends State<ClipsPage> {
 | What decides something (save, share, next) | `SpectrumButton`, the pill | `SpectrumActionButton` |
 | A tool that works on what is on the page | `SpectrumActionButton`, the box; `quiet: true` in a bar of many | `SpectrumButton` |
 | Something to do with rows that are chosen | `SpectrumActionBar` round the list, with `isSelected:` on each `SpectrumListTile` | a menu on each row |
+| Thousands of rows, or cells that people select, copy and type in as in a spreadsheet | `SpectrumDataGrid` | `SpectrumDataTable` with a field in every cell |
 | How a thing stands | `SpectrumStatusLight` in a list; `SpectrumBadge` once on a card | a coloured row |
 | A question that must be answered | `showSpectrumAlert` with a `SpectrumAlertDialog` | `showSpectrumDialog` |
 | Fields of a form | `SpectrumForm` round `SpectrumTextField`; names at the side in a wide window with `labelPosition:` | a `Text` over a control |

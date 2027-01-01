@@ -4,7 +4,8 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show clampDouble;
+import 'package:flutter/foundation.dart'
+    show clampDouble, defaultTargetPlatform;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -14,11 +15,16 @@ import '../scroll_padding.dart';
 /// What a drag does near the end of a list, which says where the list begins to
 /// scroll and how fast it goes.
 ///
-/// Both as read of the lists of iOS 27.2, and for a frame and for words of the
-/// grids and the text views of macOS 27.3.
+/// Both as read of the lists of iOS 27.2, for a frame and for words of the grids
+/// and the text views of macOS 27.3, and for a row on a Mac of SwiftUI's list
+/// there.
 enum EdgePull {
   /// It carries a row to another place.
   carries(49.3),
+
+  /// The same on a Mac, where the list begins later, goes more slowly and then
+  /// gets faster.
+  carriesOnMac(22.5),
 
   /// It chooses the rows it goes over.
   chooses(56),
@@ -35,10 +41,18 @@ enum EdgePull {
   /// begins to scroll.
   final double reach;
 
+  /// What carries a row here.
+  static EdgePull get carrying =>
+      defaultTargetPlatform == TargetPlatform.macOS ? carriesOnMac : carries;
+
   /// How fast the list goes, in pixels a second, once the pointer is [way]
-  /// pixels past where it begins.
-  double speed(double way) => switch (this) {
+  /// pixels past where it begins, and the list has gone for so many [seconds].
+  double speed(double way, [double seconds = 0]) => switch (this) {
     carries => clampDouble(way * 19.3, 0, _most),
+    // 4.5 in by 75 all the time; 14.5 in by 240, and by 440 after 1.7 seconds.
+    carriesOnMac =>
+      clampDouble(way, 0, reach) * 16.5 +
+          clampDouble(way - 4.5, 0, reach) * 11.8 * math.min(seconds, 1.7),
     chooses => _most * math.pow(clampDouble(way / 62, 0, 1), 1.4),
     // Past the edge a Mac's begins again at 20, so for a moment it goes slower
     // the farther the mouse is. Here it keeps its pace until it has caught up.
@@ -123,7 +137,10 @@ class EdgeScroll {
           pull.reach,
           (end - start) / 4,
         ),
-        speed = pull.speed(at - end + reach) - pull.speed(start - at + reach);
+        seconds = _then.inMicroseconds / Duration.microsecondsPerSecond,
+        speed =
+            pull.speed(at - end + reach, seconds) -
+            pull.speed(start - at + reach, seconds);
     return _left(speed) > 0 ? speed : 0;
   }
 

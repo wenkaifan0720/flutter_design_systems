@@ -43,6 +43,7 @@ ComicApp(
 | `shapeScheme` | How round the corners, how thick the lines and how deep the shadows are. |
 | `typeface` | `ComicTypeface`, one for titles and one for text. |
 | `density` | How tall controls are: `ComicDensity.standard`, `comfortable` or `compact`. |
+| `device` | The sizes of a computer or of a phone and a tablet, `ComicDevice.desktop` or `mobile` (see below). |
 | `motion` | The animations. `ComicMotion.none` turns them off. |
 | `glyphs` | Your own icons. |
 
@@ -59,6 +60,24 @@ ComicStyle(
 ```
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:comic_ui/comic_parts.dart`.
+
+## On a computer, a tablet and a phone
+
+Controls are 48 high on every device. With `ComicDevice.adaptive(context)` a computer gets its own sizes, with controls and rows of a menu 40 high:
+
+```dart
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => ComicApp(
+    device: ComicDevice.adaptive(context),
+    home: const HomePage(),
+  );
+}
+```
+
+`ComicDevice.desktop` and `ComicDevice.mobile` set one of the two everywhere. With `mobile` a mouse gets the larger sizes too, for a till or a screen on a wall. For a part of a page, set `device` in a theme around it. A `density` in the theme sets the sizes whatever the device is. A phone's browser is a phone, and a narrow window on a computer is still a computer's. Whether the main pages are in a bar or at the side depends on the width of the window alone.
 
 ## Make a component of your own
 

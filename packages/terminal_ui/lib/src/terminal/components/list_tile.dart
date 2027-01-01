@@ -139,7 +139,7 @@ class TermListTile extends StatelessWidget {
     final grid = context.termGrid;
     final cw = grid.cellWidth;
     final lh = grid.lineHeight;
-    final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
+    final touch = termForFingers(context);
     final interactive = onTap != null && enabled;
     // Chosen in a pane without the keyboard: a faint shade, not the bright
     // bar the active pane's row has.

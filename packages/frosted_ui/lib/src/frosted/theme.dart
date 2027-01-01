@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'baked_tokens.dart';
 import 'component_themes.dart';
+import 'device.dart';
 import 'fonts.dart';
 import 'glyphs.dart';
 
@@ -1770,6 +1771,7 @@ class FrostedThemeData with Diagnosticable {
     required this.charts,
     required this.sheens,
     this._density,
+    this.device,
     this.typeface = defaultTypeface,
     this.displayTypeface = defaultDisplayTypeface,
     required this.components,
@@ -1920,6 +1922,7 @@ class FrostedThemeData with Diagnosticable {
     required TextStyle monogram,
     required TextStyle wordmark,
     FrostedDensity? density,
+    FrostedDevice? device,
     FrostedComponentThemes components = const FrostedComponentThemes(),
     FrostedBackdrop backdrop = const FrostedBackdrop.dawn(),
     bool opaqueMaterials = false,
@@ -2065,6 +2068,7 @@ class FrostedThemeData with Diagnosticable {
     charts: charts,
     sheens: sheens,
     density: density,
+    device: device,
     components: components,
     backdrop: backdrop,
     opaqueMaterials: opaqueMaterials,
@@ -2608,6 +2612,7 @@ class FrostedThemeData with Diagnosticable {
     FrostedChartColors? charts,
     FrostedSheens? sheens,
     FrostedDensity? density,
+    FrostedDevice? device,
     RawTypeface? typeface,
     RawTypeface? displayTypeface,
     FrostedComponentThemes? components,
@@ -2637,6 +2642,7 @@ class FrostedThemeData with Diagnosticable {
     charts: charts,
     sheens: sheens,
     density: density,
+    device: device,
     typeface: typeface,
     displayTypeface: displayTypeface,
     components: components,
@@ -2757,6 +2763,7 @@ class FrostedThemeData with Diagnosticable {
     if (isDark) return this;
     return _twins[this] ??= _preset(id, Brightness.dark).copyWith(
       density: _density,
+      device: device,
       typeface: typeface,
       displayTypeface: displayTypeface,
       components: components,
@@ -2787,6 +2794,7 @@ class FrostedThemeData with Diagnosticable {
     if (!isDark) return this;
     return _lightTwins[this] ??= _preset(id, Brightness.light).copyWith(
       density: _density,
+      device: device,
       typeface: typeface,
       displayTypeface: displayTypeface,
       components: components,
@@ -3264,9 +3272,13 @@ class FrostedThemeData with Diagnosticable {
   /// default it is compact on macOS, Windows and Linux, and standard elsewhere
   /// ([FrostedDensity.adaptivePlatformDensity]).
   FrostedDensity get density =>
-      _density ?? FrostedDensity.adaptivePlatformDensity;
+      _density ?? device?.density ?? FrostedDensity.adaptivePlatformDensity;
 
   final FrostedDensity? _density;
+
+  /// The device that the components are made for: [FrostedDevice.desktop] or
+  /// [FrostedDevice.mobile]. When null, it is the one that the app runs on.
+  final FrostedDevice? device;
 
   /// The font of all text but titles and numbers, with the height of its
   /// capitals, by which labels are centred. Change it with [copyWith], which
@@ -3695,6 +3707,7 @@ class FrostedThemeData with Diagnosticable {
     FrostedChartColors? charts,
     FrostedSheens? sheens,
     FrostedDensity? density,
+    FrostedDevice? device,
     RawTypeface? typeface,
     RawTypeface? displayTypeface,
     FrostedComponentThemes? components,
@@ -3749,6 +3762,7 @@ class FrostedThemeData with Diagnosticable {
       charts: charts ?? this.charts,
       sheens: sheens ?? this.sheens,
       density: density ?? _density,
+      device: device ?? this.device,
       typeface: toText,
       displayTypeface: toDisplay,
       components: components ?? this.components,
@@ -3809,6 +3823,7 @@ class FrostedThemeData with Diagnosticable {
       density: a._density == null && b._density == null
           ? null
           : FrostedDensity.lerp(a.density, b.density, t),
+      device: t < .5 ? a.device : b.device,
       typeface: RawTypeface.lerp(a.typeface, b.typeface, t),
       displayTypeface: RawTypeface.lerp(
         a.displayTypeface,
@@ -3853,6 +3868,7 @@ class FrostedThemeData with Diagnosticable {
     charts,
     sheens,
     _density,
+    device,
     typeface,
     displayTypeface,
     components,
@@ -3921,6 +3937,7 @@ class FrostedThemeData with Diagnosticable {
         ),
       )
       ..add(DiagnosticsProperty<FrostedDensity>('density', density))
+      ..add(EnumProperty<FrostedDevice>('device', device, defaultValue: null))
       ..add(DiagnosticsProperty<RawTypeface>('typeface', typeface))
       ..add(
         DiagnosticsProperty<RawTypeface>('displayTypeface', displayTypeface),
@@ -5934,9 +5951,13 @@ class _FrostedInstall extends StatelessWidget {
   Widget build(BuildContext context) {
     var under = child;
     // Frosted's floors, unless the app declared its own.
-    if (RawTapTargets.maybeOf(context) == null) {
+    // What is made for a finger is as large to press with a mouse.
+    final targets = RawTapTargets.maybeOf(context);
+    final tall = data.device == FrostedDevice.mobile;
+    if (targets == null || tall) {
+      final own = targets ?? data.tapTargetsAtDensity;
       under = RawTapTargetScope(
-        targets: data.tapTargetsAtDensity,
+        targets: tall ? own.copyWith(pointer: own.touch) : own,
         child: under,
       );
     }

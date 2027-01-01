@@ -24,6 +24,7 @@ The app itself: currency, light and dark theme, toasts, page transitions.
 - `Brightness? brightness`: Whether the app is light or dark; null follows the device.
 - `TargetPlatform? platform`: The platform the app behaves like; null takes the device's.
 - `LedgerDensity? density`: How high buttons, fields and rows are, in both themes; null takes each theme's own.
+- `LedgerDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `Locale? locale`: The language; null follows the device.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The texts of the app and of other packages.
 - `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app; the first is used when the device's isn't among them.
@@ -112,6 +113,8 @@ A day as a small calendar page, before a row.
 ## Its pieces
 
 `LedgerAmountSize`: `row`, `total`, `small`, `today`
+
+`LedgerDevice`: `desktop`, `mobile`
 
 `LedgerFigureSize`: `page`, `hero`, `receipt`, `card`, `entry`, `section`, `small`
 

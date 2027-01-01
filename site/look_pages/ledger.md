@@ -44,7 +44,8 @@ LedgerApp(
 | Value | What it changes |
 | --- | --- |
 | `marks` | What makes the page an account book: its lines, dots and margins. |
-| `density` | How tall buttons and rows are: `RawDensity.standard`, `comfortable` or `compact`, the default on a desktop. |
+| `device` | Whether controls have the sizes for a computer or the larger ones for a phone and a tablet. |
+| `density` | How tall buttons and rows are: `RawDensity.standard`, `comfortable` or `compact`. |
 | `typeface` | `LedgerTypeface(sans:, serif:, mono:)`, your own typefaces. |
 | `shapeScheme` | How round the corners are. |
 | `glyphs` | Your own icons. |
@@ -66,6 +67,20 @@ LedgerButton(
 ```
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:ledger_ui/ledger_parts.dart`.
+
+## On a computer, a tablet and a phone
+
+On a computer controls are 40 high and round buttons 32. On a phone and a tablet controls are 48 high and round buttons 40. That comes by itself. `device` sets one of the two for the whole app, here the larger one for a till or a screen on a wall, where a mouse gets the larger sizes too:
+
+```dart
+LedgerApp(
+  device: LedgerDevice.mobile,
+  currency: 'EUR',
+  home: const HomePage(),
+)
+```
+
+For a part of a page, set `device` in a theme around it. A `density` in the theme, such as `RawDensity.comfortable`, sets the sizes whatever the device is. A phone's browser is a phone, and a narrow window on a computer is still a computer's. Whether the main pages are in a bar or at the side depends on the width of the window alone.
 
 ## Make a component of your own
 

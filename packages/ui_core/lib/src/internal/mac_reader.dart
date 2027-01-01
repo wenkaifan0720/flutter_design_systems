@@ -43,7 +43,8 @@ class MacReader {
   @visibleForTesting
   static set elements(MacElements? elements) {
     _watch?.cancel();
-    _watch = null;
+    _life?.dispose();
+    _life = null;
     _view = _last = null;
     _isSaid = false;
     _elements = elements;
@@ -259,6 +260,14 @@ class MacReader {
   static bool _isSaid = false;
   static Timer? _watch;
 
+  // Nobody asks an app that isn't in front.
+  static AppLifecycleListener? _life;
+  static bool get _isInFront =>
+      switch (WidgetsBinding.instance.lifecycleState) {
+        null || AppLifecycleState.resumed => true,
+        _ => false,
+      };
+
   // VoiceOver asks the app what has the keyboard, as it hears of it or some
   // seconds later, and other programs ask at any time. There is one answer for
   // the whole app: what the system would say by itself while anything but Flutter
@@ -266,20 +275,34 @@ class MacReader {
   //
   // Nothing tells Flutter of an open panel or of a menu, so this looks. The
   // system's own notices would need a function of Dart's that it calls, and that
-  // isn't there any more after a hot restart.
+  // isn't there any more after a hot restart. Once VoiceOver has ended a look a
+  // second will do. It can't end: what the system would say is only true for a
+  // moment.
   static void _keepUp() {
-    if (!(system?.hasAnswered ?? false)) return;
-    _watch ??= Timer.periodic(const Duration(milliseconds: 16), (_) {
-      final mac = system;
-      if (mac == null) return;
-      final view = mac.view;
-      if (view != _view) {
-        _view = view;
-        _isSaid = false;
-        if (view != null) _last?._return();
-      }
-      if (!_isSaid) mac.answer(null);
-    });
+    _watch?.cancel();
+    final mac = system;
+    if (mac == null || !mac.hasAnswered) return;
+    _life ??= AppLifecycleListener(onStateChange: (_) => _look());
+    if (!_isInFront) return;
+    _watch = Timer(
+      mac.hasVoiceOver
+          ? const Duration(milliseconds: 16)
+          : const Duration(seconds: 1),
+      _look,
+    );
+  }
+
+  static void _look() {
+    final mac = system;
+    if (mac == null) return;
+    final view = mac.view;
+    if (view != _view) {
+      _view = view;
+      _isSaid = false;
+      if (view != null) _last?._return();
+    }
+    if (!_isSaid) mac.answer(null);
+    _keepUp();
   }
 
   static void _rest() {

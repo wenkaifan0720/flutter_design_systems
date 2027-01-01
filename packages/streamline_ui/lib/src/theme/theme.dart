@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
 import 'colors.dart';
+import 'device.dart';
 import 'effects.dart';
 import 'fonts.dart';
 import 'merge.dart';
@@ -320,7 +321,8 @@ class StreamlineThemeData with Diagnosticable {
     this.effects = StreamlineEffects.standard,
     RawGlyphs? glyphs,
     this.merges = const StreamlineMerges(),
-    this.density = StreamlineDensity.standard,
+    this._density,
+    this.device,
     this.motion = const StreamlineMotion(),
     this.buttonStyle,
     this.primaryButtonStyle,
@@ -507,7 +509,13 @@ class StreamlineThemeData with Diagnosticable {
 
   /// How compact the controls are: each step takes 4 from the height and 2 from the padding at either end. A
   /// `minimumSize` or `padding` in a style is used as given, and tap targets stay as large.
-  final StreamlineDensity density;
+  StreamlineDensity get density =>
+      _density ?? device?.density ?? StreamlineDensity.standard;
+  final StreamlineDensity? _density;
+
+  /// The device that the components are made for: [StreamlineDevice.desktop] or
+  /// [StreamlineDevice.mobile]. When null, they have the sizes of [StreamlineDevice.mobile] everywhere.
+  final StreamlineDevice? device;
 
   /// How fast buttons go down and come back.
   final StreamlineMotion motion;
@@ -832,6 +840,7 @@ class StreamlineThemeData with Diagnosticable {
     RawGlyphs? glyphs,
     StreamlineMerges? merges,
     StreamlineDensity? density,
+    StreamlineDevice? device,
     StreamlineMotion? motion,
     StreamlineStyle? buttonStyle,
     StreamlineStyle? primaryButtonStyle,
@@ -945,7 +954,8 @@ class StreamlineThemeData with Diagnosticable {
     effects: effects ?? this.effects,
     glyphs: glyphs ?? this.glyphs,
     merges: merges ?? this.merges,
-    density: density ?? this.density,
+    density: density ?? _density,
+    device: device ?? this.device,
     motion: motion ?? this.motion,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     primaryButtonStyle: primaryButtonStyle ?? this.primaryButtonStyle,
@@ -1059,7 +1069,8 @@ class StreamlineThemeData with Diagnosticable {
       other.effects == effects &&
       other.glyphs == glyphs &&
       other.merges == merges &&
-      other.density == density &&
+      other._density == _density &&
+      other.device == device &&
       other.motion == motion &&
       other.buttonStyle == buttonStyle &&
       other.primaryButtonStyle == primaryButtonStyle &&
@@ -1171,7 +1182,8 @@ class StreamlineThemeData with Diagnosticable {
     effects,
     glyphs,
     merges,
-    density,
+    _density,
+    device,
     motion,
     buttonStyle,
     primaryButtonStyle,
@@ -1288,6 +1300,9 @@ class StreamlineThemeData with Diagnosticable {
           merges,
           defaultValue: const StreamlineMerges(),
         ),
+      )
+      ..add(
+        EnumProperty<StreamlineDevice>('device', device, defaultValue: null),
       )
       ..add(
         DiagnosticsProperty<StreamlineDensity>(

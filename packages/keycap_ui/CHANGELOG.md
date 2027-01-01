@@ -1,9 +1,19 @@
 ## 5.15.0
 
+### Added
+
+- `KeycapDevice` says which device the components are made for. With `desktop` keys and fields are 40 high and rows of
+  a menu 36. With `mobile`, for a phone and a tablet, keys and fields are 48 high and rows of a menu 44. Set `device`
+  on `KeycapApp`, on a `KeycapHost` or in `KeycapThemeData`. Without it the device decides, as before. With `mobile` a
+  mouse gets the room of a finger too, for a till or a screen on a wall. A `density` still sets the sizes whatever the
+  device is.
+
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `KeycapMeter` and `KeycapStepProgress` after the name, such as "Storage, 70%". It read
   the name alone.
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
 
 ## 5.14.0
 

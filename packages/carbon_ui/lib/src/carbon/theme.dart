@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'device.dart';
 import 'icons.dart' show CarbonGlyph;
 import 'parts/fonts.dart';
 
@@ -1189,6 +1190,7 @@ class CarbonThemeData with Diagnosticable {
     CarbonTextTheme? textTheme,
     CarbonTextTheme? touchTextTheme,
     this._density,
+    this.device,
     this.shapes = CarbonShapes.scheme,
     this.metrics = CarbonMetrics.standard,
     this.motion = CarbonMotion.standard,
@@ -1288,34 +1290,53 @@ class CarbonThemeData with Diagnosticable {
            touchTextTheme ?? (textTheme ?? CarbonTextTheme.from(colors)).touch;
 
   /// Carbon's White theme, the default in light mode.
-  factory CarbonThemeData.white({RawDensity? density}) =>
-      CarbonThemeData(colors: CarbonColors.white, density: density);
+  factory CarbonThemeData.white({RawDensity? density, CarbonDevice? device}) =>
+      CarbonThemeData(
+        colors: CarbonColors.white,
+        density: density,
+        device: device,
+      );
 
   /// Carbon's Gray 10 theme, light with a grey page.
-  factory CarbonThemeData.g10({RawDensity? density}) =>
-      CarbonThemeData(colors: CarbonColors.g10, density: density);
+  factory CarbonThemeData.g10({RawDensity? density, CarbonDevice? device}) =>
+      CarbonThemeData(
+        colors: CarbonColors.g10,
+        density: density,
+        device: device,
+      );
 
   /// Carbon's Gray 90 theme, dark grey.
-  factory CarbonThemeData.g90({RawDensity? density}) =>
-      CarbonThemeData(colors: CarbonColors.g90, density: density);
+  factory CarbonThemeData.g90({RawDensity? density, CarbonDevice? device}) =>
+      CarbonThemeData(
+        colors: CarbonColors.g90,
+        density: density,
+        device: device,
+      );
 
   /// Carbon's Gray 100 theme, the default in dark mode.
-  factory CarbonThemeData.g100({RawDensity? density}) =>
-      CarbonThemeData(colors: CarbonColors.g100, density: density);
+  factory CarbonThemeData.g100({RawDensity? density, CarbonDevice? device}) =>
+      CarbonThemeData(
+        colors: CarbonColors.g100,
+        density: density,
+        device: device,
+      );
 
   /// The default in light mode, [CarbonThemeData.white].
-  factory CarbonThemeData.light({RawDensity? density}) =>
-      CarbonThemeData.white(density: density);
+  factory CarbonThemeData.light({RawDensity? density, CarbonDevice? device}) =>
+      CarbonThemeData.white(density: density, device: device);
 
   /// The default in dark mode, [CarbonThemeData.g100].
-  factory CarbonThemeData.dark({RawDensity? density}) =>
-      CarbonThemeData.g100(density: density);
+  factory CarbonThemeData.dark({RawDensity? density, CarbonDevice? device}) =>
+      CarbonThemeData.g100(density: density, device: device);
 
   /// The default theme for [brightness].
-  factory CarbonThemeData.of(Brightness brightness, {RawDensity? density}) =>
-      brightness == Brightness.light
-      ? CarbonThemeData.white(density: density)
-      : CarbonThemeData.g100(density: density);
+  factory CarbonThemeData.of(
+    Brightness brightness, {
+    RawDensity? density,
+    CarbonDevice? device,
+  }) => brightness == Brightness.light
+      ? CarbonThemeData.white(density: density, device: device)
+      : CarbonThemeData.g100(density: density, device: device);
 
   /// Carbon's own colours for a palette picker, White in light mode and Gray
   /// 100 in dark mode. [CarbonThemeData.fromPalette] makes its theme.
@@ -1343,9 +1364,10 @@ class CarbonThemeData with Diagnosticable {
     RawNamedPalette palette,
     Brightness brightness, {
     RawDensity? density,
+    CarbonDevice? device,
   }) {
     if (palette == defaultPalette) {
-      return CarbonThemeData.of(brightness, density: density);
+      return CarbonThemeData.of(brightness, density: density, device: device);
     }
     final inks = palette.swatchesFor(brightness);
     final day = brightness == Brightness.light;
@@ -1362,6 +1384,7 @@ class CarbonThemeData with Diagnosticable {
           ? base
           : CarbonColors.from(base: base, primary: inks.first),
       density: density,
+      device: device,
     );
   }
 
@@ -1383,6 +1406,7 @@ class CarbonThemeData with Diagnosticable {
     RawTypeface? monoTypeface,
     List<String>? fontFamilyFallback,
     RawDensity? density,
+    CarbonDevice? device,
   }) {
     final start = base ?? CarbonColors.of(brightness);
     final colors = primary == null
@@ -1409,6 +1433,7 @@ class CarbonThemeData with Diagnosticable {
               fontFamilyFallback: fontFamilyFallback ?? const [],
             ),
       density: density,
+      device: device,
     );
   }
 
@@ -1427,10 +1452,16 @@ class CarbonThemeData with Diagnosticable {
 
   /// How much room controls take. When it isn't set, a [CarbonTheme] chooses;
   /// see [CarbonDensity].
-  RawDensity get density => _density ?? RawDensity.adaptivePlatformDensity;
+  RawDensity get density =>
+      _density ?? device?.density ?? RawDensity.adaptivePlatformDensity;
 
   /// Whether [density] was set by the app.
   bool get hasDensity => _density != null;
+
+  /// The device that the components are made for: [CarbonDevice.desktop] or
+  /// [CarbonDevice.mobile]. When null, a [CarbonTheme] goes by the
+  /// device and by the width of the window.
+  final CarbonDevice? device;
 
   /// The corners and the width of lines.
   final RawShapeScheme shapes;
@@ -1766,6 +1797,7 @@ class CarbonThemeData with Diagnosticable {
     CarbonTextTheme? textTheme,
     CarbonTextTheme? touchTextTheme,
     RawDensity? density,
+    CarbonDevice? device,
     RawShapeScheme? shapes,
     CarbonMetrics? metrics,
     CarbonMotion? motion,
@@ -1874,7 +1906,15 @@ class CarbonThemeData with Diagnosticable {
             : colors == null
             ? this.touchTextTheme
             : this.touchTextTheme._recoloured(this.colors, colors)),
-    density: density ?? _density,
+    // A device names other sizes than those that [CarbonTheme.resolve] chose.
+    density:
+        density ??
+        (device != null &&
+                (identical(_density, CarbonTheme._tall) ||
+                    identical(_density, CarbonTheme._low))
+            ? null
+            : _density),
+    device: device ?? this.device,
     shapes: shapes ?? this.shapes,
     metrics: metrics ?? this.metrics,
     motion: motion ?? this.motion,
@@ -1988,6 +2028,7 @@ class CarbonThemeData with Diagnosticable {
       density: a._density == null && b._density == null
           ? null
           : RawDensity.lerp(a.density, b.density, t),
+      device: t < 0.5 ? a.device : b.device,
       shapes: RawShapeScheme.lerp(a.shapes, b.shapes, t),
       metrics: CarbonMetrics.lerp(a.metrics, b.metrics, t),
       extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
@@ -1999,6 +2040,7 @@ class CarbonThemeData with Diagnosticable {
     textTheme,
     touchTextTheme,
     _density,
+    device,
     shapes,
     metrics,
     motion,
@@ -2145,8 +2187,8 @@ class CarbonTheme extends StatelessWidget {
   /// What gets the theme.
   final Widget child;
 
-  /// Carbon's minimum tap targets: none, a control is as large as it looks. For
-  /// larger ones put a [RawTapTargetScope] below the theme:
+  /// Carbon's minimum tap targets: none, a control is as large as it looks. With
+  /// [CarbonDevice.mobile] they are 44 by 44. For other ones put a [RawTapTargetScope] below the theme:
   ///
   /// ```dart
   /// RawTapTargetScope(
@@ -2157,6 +2199,24 @@ class CarbonTheme extends StatelessWidget {
   static const RawTapTargets tapTargets = RawTapTargets(
     touch: Size.zero,
     pointer: Size.zero,
+  );
+
+  static const RawTapTargets _forFingers = RawTapTargets(
+    touch: Size.square(44),
+    pointer: Size.square(44),
+  );
+
+  // [RawDensity.standard] and [RawDensity.compact] as chosen here and not by the
+  // app: equal to them and not identical, by which copyWith knows them.
+  // ignore: prefer_const_constructors
+  static final RawDensity _tall = RawDensity(
+    horizontal: RawDensity.standard.horizontal,
+    vertical: RawDensity.standard.vertical,
+  );
+  // ignore: prefer_const_constructors
+  static final RawDensity _low = RawDensity(
+    horizontal: RawDensity.compact.horizontal,
+    vertical: RawDensity.compact.vertical,
   );
 
   static final CarbonThemeData _fallback = CarbonThemeData.light();
@@ -2171,10 +2231,11 @@ class CarbonTheme extends StatelessWidget {
 
   /// [data] with the density and text styles for this device: a phone's on a
   /// touch platform or in a window narrower than 600, a desktop's otherwise. A
-  /// density that the app set stays, and sets the text styles too.
+  /// density or a [CarbonThemeData.device] that the app set stays, and sets the
+  /// text styles too.
   static CarbonThemeData resolve(CarbonThemeData data, BuildContext context) {
-    final bool touch;
-    if (data.hasDensity) {
+    final bool touch, chosen = data.hasDensity || data.device != null;
+    if (chosen) {
       touch = data.density.vertical >= 0;
     } else {
       final width = MediaQuery.maybeSizeOf(context)?.width;
@@ -2186,11 +2247,11 @@ class CarbonTheme extends StatelessWidget {
         ? CarbonMetrics.pointer
         : data.metrics;
     return data.copyWith(
-      density: data.hasDensity
+      density: chosen
           ? null
           : touch
-          ? RawDensity.standard
-          : RawDensity.compact,
+          ? _tall
+          : _low,
       textTheme: touch ? data.touchTextTheme : data.textTheme,
       touchTextTheme: data.touchTextTheme,
       metrics: metrics,
@@ -2207,7 +2268,10 @@ class CarbonTheme extends StatelessWidget {
       child: RawSpacingScope(
         spacing: RawSpacing.fallback,
         child: RawTapTargetScope(
-          targets: tapTargets,
+          // With a phone's components nothing is too small for a finger.
+          targets: data.device == CarbonDevice.mobile
+              ? _forFingers
+              : tapTargets,
           child: DefaultSelectionStyle(
             cursorColor: colors.interactive,
             selectionColor: colors.interactive.withValues(alpha: 0.26),
