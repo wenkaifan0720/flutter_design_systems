@@ -40,14 +40,13 @@ jobs:
         run: |
           flutter create --platforms=macos --project-name liquid_glass_design_ui_example .
           /usr/libexec/PlistBuddy -c "Set :com.apple.security.app-sandbox false" macos/Runner/Release.entitlements
-          sed -i '' 's/let windowFrame = self.frame/let windowFrame = NSRect(x: 40, y: 60, width: 1280, height: 748)/' macos/Runner/MainFlutterWindow.swift
-          grep -n "windowFrame" macos/Runner/MainFlutterWindow.swift
+          cp ../../../.github/proof/MainFlutterWindow.swift macos/Runner/MainFlutterWindow.swift
           flutter build macos --release -t lib/reader.dart
       - name: What VoiceOver says
         timeout-minutes: 15
         run: |
           app=$(find packages/liquid_glass_design_ui/example/build/macos/Build/Products/Release -maxdepth 1 -name '*.app')
-          node .github/proof/voice.mjs "$app/Contents/MacOS/$(basename "$app" .app)" read secret,secret+editor,secret+unseen,secret+keys,worded+unseen,ready+editor,shown+editor,filled,code
+          node .github/proof/voice.mjs "$app/Contents/MacOS/$(basename "$app" .app)" read buttons,toggles,menus,sheet,alert,palette,lists,fields,toasts,panel,window,second
       - name: Should the app have crashed
         if: always()
         run: cp ~/Library/Logs/DiagnosticReports/liquid_glass*.ips read/ 2> /dev/null || true

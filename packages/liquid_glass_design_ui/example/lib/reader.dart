@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:ui_core/src/internal/mac_elements.dart';
@@ -176,6 +177,9 @@ const _pages = <String, List<(Widget, double, double)>>{
   'secret': [(_Secret(), 420, 420)],
   'shown': [(_Secret(), 420, 420)],
   'ready': [(_Ready(), 420, 420)],
+  'panel': [(_Opens('panel'), 420, 420)],
+  'window': [(_Opens('window'), 420, 420)],
+  'second': [(_Opens('second'), 420, 420)],
   'worded': [(_Worded(), 420, 420)],
   'filled': [(_Filled(), 420, 420)],
   'code': [
@@ -187,8 +191,27 @@ void _say(String what) =>
     File('${_ask.path}.log')
         .writeAsStringSync('$what\n', mode: FileMode.append, flush: true);
 
-Future<void> main() async {
+Future<void> main(List<String> words) async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (words.contains('second')) {
+    await loadGlass();
+    return runApp(
+      GlassApp(
+        title: 'Second',
+        brightness: Brightness.light,
+        debugShowCheckedModeBanner: false,
+        home: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 20,
+          children: [
+            const GlassTextField(semanticLabel: 'City'),
+            for (final name in const ['Oslo', 'Lima'])
+              GlassButton(onPressed: () {}, child: Text(name)),
+          ],
+        ),
+      ),
+    );
+  }
   FlutterError.onError = (details) =>
       _say('ERROR ${details.exceptionAsString()} ${details.context}');
   await loadGlass();
@@ -596,6 +619,28 @@ class _Secret extends StatelessWidget {
   );
 }
 
+// Opens another window, of the system's or of Flutter's. It closes after 14 seconds.
+class _Opens extends StatelessWidget {
+  const _Opens(this.what);
+
+  final String what;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 20,
+    children: [
+      GlassButton(
+        onPressed: () => const MethodChannel('proof').invokeMethod<void>(what),
+        child: const Text('Open'),
+      ),
+      for (final name in const ['Save', 'Done'])
+        GlassButton(onPressed: () {}, child: Text(name)),
+    ],
+  );
+}
+
 // A password is in it already, and it has the keyboard at once.
 class _Ready extends StatefulWidget {
   const _Ready();
@@ -691,6 +736,15 @@ class _Untold implements MacElements {
 
   @override
   String nameOf(Object element) => '';
+
+  @override
+  List<Object> get frontPages => const [];
+
+  @override
+  void name(Object element, String name) {}
+
+  @override
+  void goTo(Object element) {}
 
   @override
   void keepSecret(Object element, {required bool isSecret}) {}
