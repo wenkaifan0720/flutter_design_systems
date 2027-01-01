@@ -8,6 +8,8 @@
 // its entry makes first, as the docs say the caller does.
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, rootBundle;
@@ -35,6 +37,11 @@ class _FadeIn extends RawArrivalPainter {
 }
 
 typedef _Message = ({List<double> levels, Duration length});
+
+// An image of one clear pixel.
+final _pixel = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+);
 
 class Task {
   const Task(this.title, this.due);
@@ -297,6 +304,25 @@ final Map<String, DocExample> _examples = {
       targetBuilder: (context) => const ColoredBox(color: Color(0x332266FF)),
     );
   },
+  'RawDockView.onChanged': (context) {
+    var layout = const RawDockLayout(RawDockGroup(['readme', 'license']));
+    const unsaved = {'readme'};
+    Future<bool> askToSave(Set<String> closed) async => false;
+    void setState(VoidCallback change) => change();
+    return RawDockView(
+      layout: layout,
+      onChanged: (next) async {
+        final closed = layout.panels.difference(next.panels);
+        if (closed.any(unsaved.contains) && !await askToSave(closed)) return;
+        setState(() => layout = next);
+      },
+      panelOf: (id) => RawDockPanel(label: id, builder: (context) => Text(id)),
+      tabBuilder: (context, panel, details) => Text(panel.label),
+      dividerBuilder: (context, states, axis) =>
+          const ColoredBox(color: Color(0xFFDDDDDD)),
+      targetBuilder: (context) => const ColoredBox(color: Color(0x332266FF)),
+    );
+  },
   'RawDragArea': (context) => RawDragArea(
     child: Column(
       children: [
@@ -402,6 +428,48 @@ final Map<String, DocExample> _examples = {
         semanticLabel: 'Record',
         onPressed: toggleRecording,
         builder: face,
+      ),
+    );
+  },
+  'RawImageCrop': (context) =>
+      const RawImageCrop(rect: Rect.fromLTWH(400, 0, 3000, 3000)),
+  'RawCroppedImage': (context) {
+    final photo = MemoryImage(_pixel);
+    const crop = RawImageCrop(rect: Rect.fromLTWH(0, 0, 1, 1));
+    return RawCroppedImage(photo, crop, width: 256);
+  },
+  'RawImageCropper': (context) {
+    RawImageCrop? crop;
+    void setState(VoidCallback change) => change();
+    return RawImageCropper(
+      image: const NetworkImage('https://example.com/bison.jpg'),
+      value: crop,
+      onChanged: (value) => setState(() => crop = value),
+      shapes: const [
+        RawImageCropShape.ratio(16, 9),
+        RawImageCropShape.square(),
+      ],
+      padding: const EdgeInsets.all(24),
+      frameBuilder: (context, details) => Stack(
+        children: [
+          Positioned.fromRect(
+            rect: details.frame,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.all(color: const Color(0xFFFFFFFF), width: 2),
+              ),
+            ),
+          ),
+        ],
+      ),
+      layoutBuilder: (context, details, image) => Column(
+        children: [
+          Expanded(child: image),
+          GestureDetector(
+            onTap: details.turnRight,
+            child: const Text('Turn right'),
+          ),
+        ],
       ),
     );
   },
@@ -3261,6 +3329,14 @@ class AppTexts extends DefaultRawWidgetsLocalizations {
   String get searchFieldLabel => 'Find';
 }
 
+/// [RawImageCrop.toImage]'s example: a photo to upload.
+Future<ByteData?> _cutToPng(RawImageCrop crop, ImageProvider photo) async {
+  final cut = await crop.toImage(photo, width: 512);
+  final png = await cut.toByteData(format: ui.ImageByteFormat.png);
+  cut.dispose();
+  return png;
+}
+
 /// [RawTypeface.fromAsset]'s example: an app that bundles its own face.
 Future<RawTypeface> _fromAsset() async {
   final face = await RawTypeface.fromAsset(
@@ -3289,6 +3365,10 @@ void main() {
 
   test("the font reader's example compiles", () {
     expect(_capHeightFactorOf, isNotNull);
+  });
+
+  test("the cut image's example compiles", () {
+    expect(_cutToPng, isNotNull);
   });
 
   tearDown(() {

@@ -10,11 +10,11 @@ import 'package:ui_core/ui_core.dart';
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
 import '../glyphs.dart';
+import '../helpers/image_failed.dart';
 import '../helpers/kit_paint.dart';
 import '../helpers/styled.dart';
 import '../shapes.dart';
 import '../theme.dart';
-import 'button.dart';
 import 'feedback.dart';
 import 'icon_button.dart';
 
@@ -184,7 +184,8 @@ Future<int?> showMinimalImageViewer(
       paddingOf: (context, size) => _paddingOf(context, size, t),
       loadingBuilder: (context, progress) =>
           dressed(MinimalCircularProgressIndicator(value: progress, size: 24)),
-      errorBuilder: (context, retry) => dressed(_Failed(retry: retry)),
+      errorBuilder: (context, retry) =>
+          dressed(MinimalImageFailed(retry: retry)),
       layoutBuilder: (context, details, pictures) => dressed(
         _Layout(
           details: details,
@@ -559,30 +560,3 @@ class _StripState extends State<_Strip> {
 }
 
 // What stands in the place of a picture that did not load.
-class _Failed extends StatelessWidget {
-  const _Failed({required this.retry});
-
-  final VoidCallback retry;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.minimalTheme;
-    final words = RawWidgetsLocalizations.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          words.imageErrorLabel,
-          textAlign: TextAlign.center,
-          style: t.bodySmall.c(t.mutedForeground),
-        ),
-        const SizedBox.square(dimension: MinimalSpacing.s12),
-        MinimalButton(
-          onPressed: retry,
-          variant: MinimalButtonVariant.secondary,
-          child: Text(words.retryButtonLabel),
-        ),
-      ],
-    );
-  }
-}

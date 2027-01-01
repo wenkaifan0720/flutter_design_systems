@@ -277,6 +277,55 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a tab says whether it can be dragged now', (tester) async {
+    final can = <String, bool>{};
+    Widget view({bool takes = true}) => RawDockView(
+      layout: _layout,
+      onChanged: takes ? (_) {} : null,
+      panelOf: (id) => RawDockPanel(
+        label: id,
+        movable: id != 'tasks',
+        builder: (context) => const SizedBox.expand(),
+      ),
+      tabBuilder: (context, panel, details) {
+        can[panel.label] = details.canMove;
+        return SizedBox(
+          width: details.axis == Axis.horizontal ? 60 : 20,
+          height: details.axis == Axis.horizontal ? 20 : 60,
+        );
+      },
+      dividerBuilder: (context, states, axis) => const SizedBox.expand(),
+      targetBuilder: (context) => const SizedBox.expand(),
+    );
+    Future<void> open(Widget home, double width) async {
+      tester.view
+        ..physicalSize = Size(width, 600)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      can.clear();
+      await tester.pumpWidget(
+        WidgetsApp(
+          color: const Color(0xFFFFFFFF),
+          pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+            settings: settings,
+            pageBuilder: (context, _, _) => builder(context),
+          ),
+          home: home,
+        ),
+      );
+      await tester.pump();
+    }
+
+    await open(view(), 1000);
+    expect(can['tasks'], isFalse, reason: 'it stays where it is');
+    expect(can['one'], isTrue);
+    expect(can['time'], isTrue, reason: 'also while its side is closed');
+    await open(view(), 300);
+    expect(can['one'], isFalse, reason: 'a narrow window moves nothing');
+    await open(view(takes: false), 1000);
+    expect(can['one'], isFalse);
+  });
+
   testWidgets('a panel behind another tab is there, and does nothing', (
     tester,
   ) async {

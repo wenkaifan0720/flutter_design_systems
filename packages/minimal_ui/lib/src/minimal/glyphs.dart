@@ -14,6 +14,12 @@ import 'theme.dart';
 /// MinimalThemeData.standard().copyWith(glyphs: MinimalGlyphs.lucide.merge(RawGlyphs({RawGlyph.close: (context) => const Text('×')})))
 /// ```
 abstract final class MinimalGlyphs {
+  /// Turns an image left, in a `MinimalImageCropper`.
+  static const RawGlyph turnLeft = RawGlyph('minimal.turnLeft');
+
+  /// Mirrors an image left to right, in a `MinimalImageCropper`.
+  static const RawGlyph mirror = RawGlyph('minimal.mirror');
+
   /// Lucide's icons, the default.
   static const RawGlyphs lucide = RawGlyphs({
     RawGlyph.back: _back,
@@ -46,6 +52,8 @@ abstract final class MinimalGlyphs {
     RawGlyph.success: _success,
     RawGlyph.warning: _warning,
     RawGlyph.error: _error,
+    turnLeft: _turnLeft,
+    mirror: _mirror,
   });
 }
 
@@ -95,6 +103,11 @@ Widget _warning(BuildContext context) =>
     _lucide(context, LucideIcons.triangleAlert);
 Widget _error(BuildContext context) =>
     _lucide(context, LucideIcons.circleAlert);
+
+Widget _turnLeft(BuildContext context) =>
+    _lucide(context, LucideIcons.rotateCcwSquare);
+Widget _mirror(BuildContext context) =>
+    _lucide(context, LucideIcons.flipVertical2);
 
 // A Lucide glyph in the ambient icon size and ink, drawn as MinimalIcon
 // draws it: on the cut nearest the theme's stroke.

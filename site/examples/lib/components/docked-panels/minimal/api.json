@@ -1,0 +1,11 @@
+{
+  "widget": "MinimalDockView",
+  "parameters": [
+    "layout",
+    "onChanged",
+    "panelOf",
+    "trailingBuilder",
+    "actionsBuilder",
+    "emptyBuilder"
+  ]
+}

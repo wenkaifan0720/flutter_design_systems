@@ -5,7 +5,6 @@
 library;
 
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -18,7 +17,7 @@ import 'internal/browser_menu.dart';
 import 'internal/cards.dart';
 import 'internal/control_click.dart';
 import 'internal/double_click.dart';
-import 'internal/drags.dart' show controlDragDevices, swipeBackEdge;
+import 'internal/drags.dart' show controlDragDevices, swipesBack;
 import 'internal/draw_over.dart';
 import 'internal/edge_scroll.dart';
 import 'internal/extend_range.dart';
@@ -140,10 +139,9 @@ class RawListSelection<T extends Object> extends StatefulWidget {
   /// Builds the frame that a mouse draws round cards to choose them, as on the
   /// desktop of a Mac; null when it draws none. Needs [multiple].
   ///
-  /// It begins on the background between the cards. A press there lets go of what
-  /// was chosen, and each card that the frame touches is chosen at once. With
-  /// Shift, or Cmd, on Windows and Linux Ctrl, what was chosen stays and the
-  /// frame turns each card over. Near an edge the page scrolls.
+  /// It begins between the cards, and each card that it touches is chosen at
+  /// once. With Shift, Cmd or Ctrl what was chosen stays, and the frame turns each
+  /// card over; on an iPad it adds them with Shift.
   ///
   /// Colour the page outside of this list: the frame lies behind [child]. None is
   /// drawn where [ScrollBehavior.dragDevices] lets a mouse scroll the page.
@@ -397,7 +395,7 @@ class _RawListSelectionState<T extends Object>
 
   void _cardsDown(PointerDownEvent down) {
     if (!widget.grid || !widget.editing || widget.onChanged == null) return;
-    if (!_isOnCards(down) || _swipesBack(down.position)) return;
+    if (!_isOnCards(down) || swipesBack(context, down.position)) return;
     _across
       ..page = _scrolls()?.position.axis ?? Axis.vertical
       ..addPointer(down);
@@ -407,21 +405,6 @@ class _RawListSelectionState<T extends Object>
   // something else there.
   bool _isOnCards(PointerDownEvent down) =>
       down.pointer == _rowPointer || _isOnBackground(down);
-
-  // Whether a finger at [at] is where the page is swiped back.
-  bool _swipesBack(Offset at) {
-    final route = ModalRoute.of(context);
-    if (route == null || !route.popGestureEnabled) return false;
-    final inPage = route.subtreeContext, page = inPage?.findRenderObject();
-    if (inPage == null || page is! RenderBox || !page.hasSize) return false;
-    final x = page.globalToLocal(at).dx,
-        room = MediaQuery.maybePaddingOf(inPage) ?? EdgeInsets.zero;
-    return switch (Directionality.of(context)) {
-      TextDirection.ltr => x < math.max(room.left, swipeBackEdge),
-      TextDirection.rtl =>
-        page.size.width - x < math.max(room.right, swipeBackEdge),
-    };
-  }
 
   void _comeTo(Offset at) {
     final card = _cardAt(at);
@@ -541,15 +524,16 @@ class _RawListSelectionState<T extends Object>
     }
     _clicks.cancel();
     _dropFrame();
-    final turns =
-        widget.editing ||
-        _commandPressed ||
-        HardwareKeyboard.instance.isShiftPressed;
+    final shift = HardwareKeyboard.instance.isShiftPressed,
+            // As UIKit's; an NSCollectionView turns them over with Shift too.
+            adds =
+            shift && defaultTargetPlatform == TargetPlatform.iOS,
+        turns = widget.editing || _commandPressed || shift && !adds;
     final list = _scrolls();
     final framing = _framing = _Framing(
       turns
           ? DrawnChoice.turning({...widget.selected})
-          : DrawnChoice(const {}, adds: true),
+          : DrawnChoice(adds ? {...widget.selected} : const {}, adds: true),
       told: widget.selected,
       frame: CardFrame(background, list: list, from: down.position),
       position: list?.position,

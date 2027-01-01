@@ -47,8 +47,12 @@ void main() {
         final found = <String>[];
         void look(SemanticsNode node) {
           final data = node.getSemanticsData();
+          // A tab and an item of a menu are buttons as well on a desktop.
           final kind = data.flagsCollection.isTextField
               ? 'field'
+              : data.role == SemanticsRole.tab ||
+                    data.role == SemanticsRole.menuItem
+              ? 'row'
               : data.flagsCollection.isButton
               ? 'button'
               : data.hasAction(SemanticsAction.tap)

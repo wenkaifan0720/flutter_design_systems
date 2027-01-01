@@ -1,8 +1,9 @@
 // Drags that know when they are the control's and not the page's.
 import 'dart:async';
-import 'dart:ui' show Size;
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/widgets.dart';
 
 /// What drags a control: a finger, a pen or a mouse. Two fingers on a trackpad
 /// scroll the page, and a control they pass over keeps its value.
@@ -17,6 +18,22 @@ const Set<PointerDeviceKind> controlDragDevices = {
 /// How wide the strip at a page's leading edge is from which a finger swipes
 /// back, as on iOS.
 const double swipeBackEdge = 20;
+
+/// Whether a finger at [at], in the whole window, is where it swipes the page of
+/// [context] back.
+bool swipesBack(BuildContext context, Offset at) {
+  final route = ModalRoute.of(context);
+  if (route == null || !route.popGestureEnabled) return false;
+  final inPage = route.subtreeContext, page = inPage?.findRenderObject();
+  if (inPage == null || page is! RenderBox || !page.hasSize) return false;
+  final x = page.globalToLocal(at).dx,
+      room = MediaQuery.maybePaddingOf(inPage) ?? EdgeInsets.zero;
+  return switch (Directionality.of(context)) {
+    TextDirection.ltr => x < math.max(room.left, swipeBackEdge),
+    TextDirection.rtl =>
+      page.size.width - x < math.max(room.right, swipeBackEdge),
+  };
+}
 
 /// A drag in any direction that starts at once, also in a page that scrolls.
 class PressPanRecognizer extends PanGestureRecognizer {

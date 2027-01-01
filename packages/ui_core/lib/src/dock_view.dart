@@ -77,6 +77,7 @@ class RawDockTabDetails {
     required this.states,
     required this.axis,
     this.isFeedback = false,
+    this.canMove = false,
     this.canClose = false,
     this._close,
   });
@@ -92,6 +93,10 @@ class RawDockTabDetails {
   /// Whether this is what goes along with the pointer while the tab is dragged,
   /// such as to give it a shadow.
   final bool isFeedback;
+
+  /// Whether people can drag it now, which a grip or the cursor can show. In a
+  /// narrow window they can't.
+  final bool canMove;
 
   /// Whether it needs a close button. At a closed side it has none, and keys and a
   /// screen reader do without one everywhere.
@@ -183,8 +188,14 @@ class RawDockView extends StatefulWidget {
   /// Called with the next layout when people select, close, move or resize
   /// something, once at the end of a drag. Null disables all of it.
   ///
-  /// To ask something before a panel closes, such as whether to save it, compare
-  /// the [RawDockLayout.panels] of both, and use the new one after the answer.
+  /// The [RawDockLayout.panels] of both say which panels people close. To ask
+  /// first whether to save one, use the next layout only after the answer:
+  ///
+  /// ```dart
+  /// final closed = layout.panels.difference(next.panels);
+  /// if (closed.any(unsaved.contains) && !await askToSave(closed)) return;
+  /// setState(() => layout = next);
+  /// ```
   final ValueChanged<RawDockLayout>? onChanged;
 
   /// Gives the panel for an id in [layout]. Null is one that is gone: it isn't
@@ -996,6 +1007,7 @@ class _RawDockViewState extends State<RawDockView> implements DockPlaces {
           states: details.states,
           axis: Axis.horizontal,
           isFeedback: details.isFeedback,
+          canMove: _canMove(tab.id),
           canClose: details.canClose,
           close: (builder, child) => details.buildClose(builder, child: child),
         ),
@@ -1027,6 +1039,7 @@ class _RawDockViewState extends State<RawDockView> implements DockPlaces {
           states: states,
           axis: Axis.vertical,
           isFeedback: isFeedback,
+          canMove: _canMove(id),
         ),
       ),
     );

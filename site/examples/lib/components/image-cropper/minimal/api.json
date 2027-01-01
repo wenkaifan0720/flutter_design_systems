@@ -1,0 +1,10 @@
+{
+  "widget": "MinimalImageCropper",
+  "parameters": [
+    "image",
+    "value",
+    "onChanged",
+    "shapes",
+    "semanticLabel"
+  ]
+}
