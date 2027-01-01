@@ -53,6 +53,8 @@ A data grid is a table of thousands of rows whose cells people can select, copy 
 
 `RawDataGridController<R>.tree(…)`: A grid of things that hold others, such as projects and their tasks: those at the top are `roots`, and `childrenOf` gives what is in one. Also takes `required List<R> roots`, `required Iterable<R> Function(R) childrenOf`. Without `rows`, `groupBy`.
 
+`RawDataGridController<R>.lazy(…)`: A grid of rows that a server or a database has: `load` is called for some of them, `rowsPerLoad` at a time, as people come to them. Also takes `required FutureOr<RawDataGridResponse<R>> Function(RawDataGridRequest<R>) load`, `int rowsPerLoad = 100`. Needs `rowKey`. Without `rows`, `filter`, `groupBy`.
+
 `RawTableLayout(…)`: The widths and the order that people gave the columns of a table, and which of them they hid.
 
 - `List<String> order = const []`: The ids of the columns in the order they show.
