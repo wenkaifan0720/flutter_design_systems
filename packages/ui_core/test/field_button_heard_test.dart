@@ -134,4 +134,40 @@ void main() {
       TargetPlatform.windows,
     }),
   );
+
+  testWidgets('a test finds the entry by its name, as on other systems, and '
+      'by its widget', (tester) async {
+    await tester.pumpWidget(harness(const _Field(always: true)));
+    final entry = _entry(tester);
+    expect(find.bySemanticsLabel('Title'), findsOne);
+    expect(tester.getSemantics(find.bySemanticsLabel('Title')), entry);
+    expect(tester.getSemantics(find.byType(EditableText)), entry);
+  }, variant: TargetPlatformVariant.desktop());
+
+  testWidgets('its outline ends where the list it is in cuts it', (
+    tester,
+  ) async {
+    final scroll = ScrollController(initialScrollOffset: 10);
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      harness(
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            height: 200,
+            child: ListView(
+              controller: scroll,
+              children: const [_Field(always: true), SizedBox(height: 400)],
+            ),
+          ),
+        ),
+      ),
+    );
+    final height = tester.getSize(find.byType(RawTextField)).height;
+    expect(height, greaterThan(10));
+    expect(_entry(tester).rect.height, height - 10);
+    scroll.jumpTo(0);
+    await tester.pump();
+    expect(_entry(tester).rect.height, height);
+  }, variant: TargetPlatformVariant.desktop());
 }
