@@ -44,6 +44,9 @@ void main() {
   late RawDataGridController<_Entry> controller;
   late List<(int, String)> waiting;
   late List<Object> errors;
+  late List<RawDataGridFetch> fetches;
+  late List<RawDataGridFetchResult> results;
+  late List<List<RawDataGridChange<_Entry>>> changes;
 
   List<(int, int)> asked() => [
     for (final call in calls) (call.request.first, call.request.count),
@@ -75,6 +78,7 @@ void main() {
           label: 'Name',
           width: 160,
           valueOf: (entry) => entry.toString(),
+          withValue: (entry, text) => _Entry(entry.id, text),
         ),
       ],
     );
@@ -91,6 +95,11 @@ void main() {
       controller: controller,
       semanticLabel: 'Entries',
       rowExtent: 30,
+      onRowsChanged: changes.add,
+      onFetch: (fetch) {
+        fetches.add(fetch);
+        fetch.result.then(results.add);
+      },
       headingBuilder: (context, heading) => Text(heading.column.label),
       cellBuilder: (context, cell) => Text(cell.text),
       placeholderBuilder: (context, placeholder) {
@@ -141,6 +150,9 @@ void main() {
     calls = [];
     waiting = [];
     errors = [];
+    fetches = [];
+    results = [];
+    changes = [];
     controller = lazy();
   });
 
@@ -646,6 +658,323 @@ void main() {
       await t.pump(_soon);
       expect(t.takeException(), isStateError);
       expect(find.text('Failed'), findsOneWidget);
+    });
+  });
+
+  group('rows that are not there', () {
+    late List<String> copied;
+    late String? inClipboard;
+    // What a browser says that no longer lets the page copy.
+    late bool isLate;
+
+    setUp(() {
+      copied = [];
+      inClipboard = null;
+      isLate = false;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+            switch (call.method) {
+              case 'Clipboard.setData':
+                if (isLate) throw PlatformException(code: 'copy_fail');
+                copied.add((call.arguments as Map)['text'] as String);
+              case 'Clipboard.getData':
+                return {'text': inClipboard};
+            }
+            return null;
+          });
+    });
+
+    Future<void> begin(WidgetTester t, {int? total = 100000}) async {
+      await show(t);
+      calls.single.all(total: total);
+      await t.pump(const Duration(milliseconds: 50));
+      await t.pump(const Duration(milliseconds: 150));
+      for (final call in calls.skip(1)) {
+        call.all(total: total);
+      }
+      await t.pump(_soon);
+      calls.clear();
+    }
+
+    void select(int first, int last, [String column = 'id']) => controller
+      ..selectCell(first, column)
+      ..selectCell(last, column, extend: true);
+
+    testWidgets('are fetched before they are copied, all of them', (t) async {
+      await begin(t);
+      select(50, 2549);
+      unawaited(controller.copy());
+      await t.pump(_soon);
+      expect(asked(), [(100, 1000), (1100, 1000)]);
+      await t.pump(const Duration(milliseconds: 100));
+      expect(fetches.single.rowCount, 2500);
+      expect(fetches.single.copies, isTrue);
+      expect(fetches.single.isLoading, isTrue);
+      calls[1].all();
+      await t.pump(_soon);
+      expect(asked().skip(2), [(2100, 500)]);
+      calls[2].all();
+      await t.pump(_soon);
+      expect(copied, isEmpty);
+      expect(results, isEmpty);
+      calls[0].all();
+      await t.pump(_soon);
+      expect(copied.single.replaceAll(',', '').split('\n'), [
+        for (var i = 50; i < 2550; i++) '$i',
+      ]);
+      expect(results, [RawDataGridFetchResult.done]);
+      // By now they are there.
+      unawaited(controller.copy());
+      await t.pump(_soon);
+      expect(copied, hasLength(2));
+      expect(calls, hasLength(3));
+      await t.pump(const Duration(milliseconds: 100));
+    });
+
+    testWidgets('are nothing to speak of where they come soon', (t) async {
+      await begin(t);
+      select(90, 250);
+      unawaited(controller.copy());
+      await t.pump(const Duration(milliseconds: 90));
+      calls.single.all();
+      await t.pump(const Duration(milliseconds: 200));
+      expect(copied.single.split('\n'), hasLength(161));
+      expect(fetches, isEmpty);
+    });
+
+    testWidgets('are asked for again where a server gives fewer', (t) async {
+      await begin(t);
+      select(100, 399);
+      unawaited(controller.copy());
+      await t.pump(_soon);
+      expect(asked(), [(100, 300)]);
+      calls.single.give([
+        for (var i = 100; i < 200; i++) _Entry(i),
+      ], total: 100000);
+      await t.pump(_soon);
+      expect(asked().last, (200, 200));
+      expect(copied, isEmpty);
+      calls.last.all();
+      await t.pump(_soon);
+      expect(copied.single.split('\n'), hasLength(300));
+      await t.pump(const Duration(milliseconds: 100));
+    });
+
+    testWidgets('may come too late for the browser, and then a press copies '
+        'them at once', (t) async {
+      await begin(t);
+      select(0, 199);
+      isLate = true;
+      unawaited(controller.copy());
+      await t.pump(_soon);
+      calls.single.all();
+      await t.pump(_soon);
+      expect(results, [RawDataGridFetchResult.late]);
+      expect(copied, isEmpty);
+      isLate = false;
+      // Wherever people are by then.
+      controller.selectCell(0, 'name');
+      fetches.single.again();
+      await t.pump(_soon);
+      expect(copied.single.split('\n'), hasLength(200));
+      expect(copied.single, startsWith('0\n1\n'));
+      expect(calls, hasLength(1));
+      await t.pump(const Duration(milliseconds: 100));
+    });
+
+    testWidgets('may not come: then nothing is copied', (t) async {
+      await begin(t);
+      select(0, 2999);
+      unawaited(controller.copy());
+      await t.pump(_soon);
+      calls[0].all();
+      calls[1].answer.completeError(Exception('down'));
+      await t.pump(_soon);
+      await t.pump(_soon);
+      expect(results, [RawDataGridFetchResult.failed]);
+      expect(copied, isEmpty);
+      // Only what is missing is asked for again.
+      calls.removeWhere((call) => call.answer.isCompleted);
+      for (final call in calls) {
+        call.all();
+      }
+      await t.pump(_soon);
+      calls.clear();
+      fetches.single.again();
+      await t.pump(_soon);
+      expect(asked(), [(1100, 1000), (2100, 900)]);
+      for (final call in calls) {
+        call.all();
+      }
+      await t.pump(_soon);
+      expect(copied.single.split('\n'), hasLength(3000));
+      await t.pump(const Duration(milliseconds: 100));
+    });
+
+    testWidgets('are not fetched if there are more than 10,000', (t) async {
+      await begin(t);
+      select(0, 10099);
+      unawaited(controller.copy());
+      await t.pump(_soon);
+      expect(asked(), [(100, 1000), (1100, 1000)]);
+      controller.sort('id');
+      await t.pump(_soon);
+      calls.clear();
+      await t.pump(_soon);
+      select(0, 20000);
+      unawaited(controller.copy());
+      await t.pump(_soon);
+      expect(calls, isEmpty);
+      expect(copied, isEmpty);
+      expect(results.last, RawDataGridFetchResult.tooMany);
+      expect(fetches.last.isLoading, isFalse);
+      await t.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('do not matter any more once people sort, or copy something '
+        'else', (t) async {
+      await begin(t);
+      select(0, 999);
+      unawaited(controller.copy());
+      await t.pump(const Duration(milliseconds: 110));
+      select(3, 4);
+      unawaited(controller.copy());
+      await t.pump(_soon);
+      expect(copied, ['3\n4']);
+      calls.single.all();
+      await t.pump(_soon);
+      expect(copied, ['3\n4']);
+      expect(results, [RawDataGridFetchResult.cancelled]);
+      select(0, 1999);
+      unawaited(controller.copy());
+      await t.pump(const Duration(milliseconds: 110));
+      controller.sort('id');
+      await t.pump(_soon);
+      expect(results.last, RawDataGridFetchResult.cancelled);
+      for (final call in calls) {
+        if (!call.answer.isCompleted) call.all();
+      }
+      await t.pump(const Duration(seconds: 1));
+      expect(copied, hasLength(1));
+    });
+
+    testWidgets('are all to the end, where nobody knows how many there are', (
+      t,
+    ) async {
+      await begin(t, total: null);
+      select(0, controller.rowCount - 1);
+      calls.clear();
+      unawaited(controller.copy());
+      for (var i = 0; i < 20 && copied.isEmpty; i++) {
+        await t.pump(const Duration(milliseconds: 20));
+        for (final call in calls) {
+          if (call.answer.isCompleted) continue;
+          expect(call.request.count, lessThanOrEqualTo(100));
+          call.give([
+            for (
+              var i = call.request.first;
+              i < call.request.first + call.request.count && i < 740;
+              i++
+            )
+              _Entry(i),
+          ]);
+        }
+      }
+      expect(copied.single.split('\n'), [for (var i = 0; i < 740; i++) '$i']);
+      expect(fetches.single.rowCount, isNull);
+      await t.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('are the same ones where somebody adds a row meanwhile', (
+      t,
+    ) async {
+      await begin(t);
+      select(20, 299);
+      unawaited(controller.copy());
+      await t.pump(_soon);
+      controller.reload();
+      await t.pump(_soon);
+      for (var i = 0; i < 10 && copied.isEmpty; i++) {
+        for (final call in calls) {
+          if (call.answer.isCompleted) continue;
+          call.give([
+            for (
+              var i = call.request.first;
+              i < call.request.first + call.request.count;
+              i++
+            )
+              // The new one is at the top.
+              _Entry(i == 0 ? -1 : i - 1),
+          ], total: 100001);
+        }
+        await t.pump(const Duration(milliseconds: 20));
+      }
+      expect(copied.single.split('\n'), [for (var i = 20; i < 300; i++) '$i']);
+      await t.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('are fetched before they are cut, and stay if they are not '
+        'copied', (t) async {
+      await begin(t);
+      select(0, 299, 'name');
+      isLate = true;
+      unawaited(controller.cut());
+      await t.pump(_soon);
+      calls.single.all();
+      await t.pump(_soon);
+      expect(results, [RawDataGridFetchResult.late]);
+      expect(changes, isEmpty);
+      isLate = false;
+      fetches.single.again();
+      await t.pump(_soon);
+      expect(copied.single.split('\n'), hasLength(300));
+      expect(changes.single, hasLength(300));
+      expect(changes.single.last.before.id, 299);
+      expect(changes.single.last.after.name, '');
+      await t.pump(const Duration(milliseconds: 200));
+    });
+
+    testWidgets('are fetched before they are emptied or pasted over', (
+      t,
+    ) async {
+      await begin(t);
+      select(50, 149, 'name');
+      controller.clear();
+      await t.pump(_soon);
+      expect(changes, isEmpty);
+      calls.single.all();
+      await t.pump(_soon);
+      expect(changes.single, hasLength(100));
+      changes.clear();
+
+      controller.selectCell(150, 'name');
+      inClipboard = [for (var i = 0; i < 120; i++) 'New $i'].join('\n');
+      unawaited(controller.paste());
+      await t.pump(_soon);
+      expect(asked().last, (200, 100));
+      // Who goes on is left alone.
+      controller.selectCell(3, 'name');
+      calls.last.all();
+      await t.pump(_soon);
+      expect(changes.single, hasLength(120));
+      expect(changes.single.last.before.id, 269);
+      expect(changes.single.last.after.name, 'New 119');
+      expect(controller.range.value!.firstRow, 3);
+      changes.clear();
+
+      // One value into all that are selected.
+      select(290, 320, 'name');
+      inClipboard = 'Same';
+      unawaited(controller.paste());
+      await t.pump(_soon);
+      calls.last.all();
+      await t.pump(_soon);
+      expect(changes.single, hasLength(31));
+      expect(
+        changes.single.every((change) => change.after.name == 'Same'),
+        isTrue,
+      );
+      await t.pump(const Duration(milliseconds: 200));
     });
   });
 

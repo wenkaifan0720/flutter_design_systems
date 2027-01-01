@@ -228,6 +228,7 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
   'decreaseForLabel': (l) => l.decreaseForLabel('Milk'),
   'removeForLabel': (l) => l.removeForLabel('Milk'),
   'backToLabel': (l) => l.backToLabel('Milk'),
+  'rowLimitLabel': (l) => l.rowLimitLabel(10000),
   'pageNumberLabel': (l) => l.pageNumberLabel(4),
   'rateLabel': (l) => l.rateLabel(3, 5),
   'selectRowLabel': (l) => l.selectRowLabel,
@@ -483,10 +484,14 @@ void main() {
         _words.keys.toSet(),
         reason: '$locale: a table word no member says, or the reverse',
       );
+      final rows = _ascii(
+        l.rowCountLabel(10000),
+        data.zeroDigit,
+      ).replaceAll(_marks, '');
       for (final MapEntry(:key, :value) in _words.entries) {
         expect(
           _ascii(value(l), data.zeroDigit).replaceAll(_marks, ''),
-          _fill(data.words[key]!, _filled),
+          _fill(data.words[key]!, {..._filled, 'rows': rows}),
           reason: '$locale $key',
         );
       }
@@ -580,7 +585,11 @@ void main() {
     const en = DefaultRawWidgetsLocalizations();
     final data = rawLocaleData['en']!;
     for (final MapEntry(:key, :value) in _words.entries) {
-      expect(value(en), _fill(data.words[key]!, _filled), reason: key);
+      expect(
+        value(en),
+        _fill(data.words[key]!, {..._filled, 'rows': '10,000 rows'}),
+        reason: key,
+      );
     }
     for (final MapEntry(:key, :value) in _counted.entries) {
       final forms = data.plurals[key]!;

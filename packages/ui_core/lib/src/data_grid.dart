@@ -1181,7 +1181,7 @@ class RawDataGridController<R extends Object>
 
   /// Copies the selected cells and empties those that can be changed, as Ctrl+X
   /// does.
-  Future<void> cut() async => _grid?._cut();
+  Future<void> cut() async => _grid?._copy(cuts: true);
 
   /// Puts what was copied in a spreadsheet or in a grid into the cells, from the
   /// first one that is selected, as Ctrl+V does. A single value goes into all
@@ -1720,6 +1720,7 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
     this.handleBuilder,
     this.onRowsChanged,
     this.onLeftOut,
+    this.onFetch,
     this.editorBuilder,
     this.focusNode,
     this.autofocus = false,
@@ -1825,6 +1826,16 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
   /// column with numbers, or more rows than there are. Tell them, such as in a
   /// toast. Null: the grid tells only a screen reader.
   final ValueChanged<int>? onLeftOut;
+
+  /// Called when people copy, empty or paste over cells whose rows aren't loaded
+  /// yet ([RawDataGridController.lazy]), if it takes longer than a tenth of a second
+  /// or doesn't work. The grid loads all of them first, up to 10,000: what is copied
+  /// is never less than what was selected.
+  ///
+  /// Tell people, such as in a toast that a screen reader reads: who goes to a
+  /// spreadsheet too early pastes what they had copied before. Null: only a screen
+  /// reader hears it.
+  final ValueChanged<RawDataGridFetch>? onFetch;
 
   /// Draws the cell while people change it, as large as the cell or higher. Null
   /// shows only the text.
@@ -1942,6 +1953,12 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
       )
       ..add(ObjectFlagProperty<ValueChanged<int>?>.has('onLeftOut', onLeftOut))
       ..add(
+        ObjectFlagProperty<ValueChanged<RawDataGridFetch>?>.has(
+          'onFetch',
+          onFetch,
+        ),
+      )
+      ..add(
         ObjectFlagProperty<
           Widget Function(BuildContext context, RawDataGridEditor<R> editor)?
         >.has('editorBuilder', editorBuilder),
@@ -2053,6 +2070,9 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   void dispose() {
     _unlisten(widget.controller);
     _speech?.cancel();
+    for (final timer in _fetches) {
+      timer.cancel();
+    }
     _hold?.cancel();
     _stopDrawing();
     model.orders.removeListener(_ordered);
@@ -2128,10 +2148,13 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
           ),
         );
       }
-      rawAnnounce(
-        context,
-        RawWidgetsLocalizations.of(context).searchFailedMessage,
-      );
+      // What is loaded for a copy says it in its own way.
+      if (_fetches.isEmpty) {
+        rawAnnounce(
+          context,
+          RawWidgetsLocalizations.of(context).searchFailedMessage,
+        );
+      }
     }
     _error = error;
     if (controller.range.value case final range?
@@ -2418,7 +2441,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
       case LogicalKeyboardKey.tab when _passing && !command:
         return _next(shift ? -1 : 1) ? KeyEventResult.handled : null;
       case LogicalKeyboardKey.keyX when command && !shift:
-        if (isDown) unawaited(_cut());
+        if (isDown) unawaited(_copy(cuts: true));
       case LogicalKeyboardKey.keyV when command:
         if (!isDown) return KeyEventResult.handled;
         if (kIsWeb) {
@@ -2704,15 +2727,125 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     _sayAgain();
   }
 
-  void _clear() {
+  void _clear([RawDataGridRange? range]) {
     if (_edit.value != null) return;
-    _changeAll((row, column, _, _) => column._put(row, '', context));
+    _changeAll(
+      (row, column, _, _) => column._put(row, '', context),
+      range: range,
+    );
     _sayAgain();
   }
 
-  Future<void> _cut() async {
-    await _copy();
-    if (mounted) _clear();
+  // How many are still waiting for rows, and what would tell people so.
+  final _fetches = <Timer>{};
+
+  // Calls [act] once all rows from [first] to [last] are there, with their places
+  // by then, and at once if they are there now. [again] does the same once more.
+  // Who selects up to the end means all there are, also where nobody knows how
+  // many: then it [goesOn]. A screen reader [says] that it is done.
+  Future<void> _withRows(
+    int first,
+    int last,
+    FutureOr<RawDataGridFetchResult> Function(int first, int last) act, {
+    required VoidCallback again,
+    bool goesOn = true,
+    bool copies = false,
+    String? says,
+  }) async {
+    final loads = widget.controller._loads;
+    final isOpen =
+        loads != null && goesOn && !loads.isCounted && last >= loads.length - 1;
+    if (loads != null && loads.isCounted) {
+      last = math.min(last, loads.length - 1);
+    }
+    final end = isOpen ? first + RawDataGridFetch.rowLimit : last;
+    if (loads == null || loads.missing(first, end) == 0) {
+      final went = await act(
+        first,
+        loads == null ? last : math.min(last, loads.length - 1),
+      );
+      if (mounted && says != null && went == RawDataGridFetchResult.done) {
+        rawAnnounce(context, says);
+      }
+      return;
+    }
+    final result = Completer<RawDataGridFetchResult>();
+    final words = RawWidgetsLocalizations.of(context);
+    var isTold = false;
+    // The app shows it, and that is heard too. Without one the grid [says] it.
+    void tell(String? says, {bool isLoading = false}) {
+      if (widget.onFetch case final onFetch?) {
+        if (isTold) return;
+        isTold = true;
+        onFetch(
+          RawDataGridFetch(
+            rowCount: isOpen ? null : last - first + 1,
+            copies: copies,
+            isLoading: isLoading,
+            result: result.future,
+            again: again,
+          ),
+        );
+      } else if (says != null) {
+        rawAnnounce(context, says);
+      }
+    }
+
+    final waits = Timer(
+      const Duration(milliseconds: 100),
+      () => tell(words.loadingLabel, isLoading: true),
+    );
+    _fetches.add(waits);
+    final went = await _fetch(loads, first, end, isOpen, act);
+    waits.cancel();
+    _fetches.remove(waits);
+    if (mounted) {
+      switch (went) {
+        case RawDataGridFetchResult.done:
+          if (!isTold && says != null) rawAnnounce(context, says);
+        case RawDataGridFetchResult.cancelled:
+          break;
+        case RawDataGridFetchResult.late:
+          tell(null);
+        case RawDataGridFetchResult.failed:
+          tell(words.searchFailedMessage);
+        case RawDataGridFetchResult.tooMany:
+          tell(words.rowLimitLabel(RawDataGridFetch.rowLimit));
+      }
+    }
+    result.complete(went);
+  }
+
+  Future<RawDataGridFetchResult> _fetch(
+    GridLoads<R> loads,
+    int first,
+    int last,
+    bool isOpen,
+    FutureOr<RawDataGridFetchResult> Function(int first, int last) act,
+  ) async {
+    if (!isOpen && loads.missing(first, last) > RawDataGridFetch.rowLimit) {
+      return RawDataGridFetchResult.tooMany;
+    }
+    // Rows that are loaded anew meanwhile may stand elsewhere: then these cells do
+    // too. One of them tells by how much.
+    int? at;
+    for (var i = first; i <= last && at == null; i++) {
+      if (loads.rowAt(i) != null) at = i;
+    }
+    final key = at == null ? null : widget.controller._keyOf(loads.rowAt(at)!);
+    var by = 0;
+    while (true) {
+      final there = await loads.fetch(first + by, last + by);
+      if (!mounted || there == null || loads != widget.controller._loads) {
+        return RawDataGridFetchResult.cancelled;
+      }
+      if (!there) return RawDataGridFetchResult.failed;
+      final now = at == null ? 0 : (loads.placeOf(key) ?? at + by) - at;
+      if (now == by) break;
+      by = now;
+    }
+    if (isOpen && !loads.isCounted) return RawDataGridFetchResult.tooMany;
+    return act(first + by, math.min(last + by, loads.length - 1));
   }
 
   Future<void> _pasteCopied() async {
@@ -2721,8 +2854,9 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     if (copied?.text case final text? when text.isNotEmpty) _paste(text);
   }
 
-  void _paste(String text) {
-    final controller = widget.controller, range = controller.range.value;
+  void _paste(String text, [RawDataGridRange? into]) {
+    final controller = widget.controller,
+        range = into ?? controller.range.value;
     if (range == null || widget.onRowsChanged == null) return;
     final cells = readCells(text);
     if (_copied case (text: final copied, :final summaries)
@@ -2733,61 +2867,109 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
       }
     }
     if (cells case [[final only]]) {
-      _changeAll((row, column, _, _) => column._put(row, only, context));
-    } else {
-      final ids = controller._ids,
-          start = ids.indexOf(range.columns.first),
-          wide = cells.fold(0, (most, line) => math.max(most, line.length)),
-          columns = math.min(wide, ids.length - start);
-      // They go from row to row, past the lines of groups.
-      final lines = <int>[];
-      for (
-        var i = range.firstRow;
-        i < controller.rowCount && lines.length < cells.length;
-        i++
-      ) {
-        if (controller.rowAt(i) != null) lines.add(i);
-      }
-      if (lines.isEmpty) return;
-      final rows = lines.length, first = (row: lines.first, column: ids[start]);
+      _changeAll(
+        (row, column, _, _) => column._put(row, only, context),
+        range: range,
+      );
+      return _sayAgain();
+    }
+    unawaited(
+      _withRows(
+        range.firstRow,
+        range.firstRow + cells.length - 1,
+        (first, _) {
+          _pasteCells(cells, range, first);
+          return RawDataGridFetchResult.done;
+        },
+        goesOn: false,
+        again: () => _paste(text, range),
+      ),
+    );
+  }
+
+  // From the row [top] on, and from the first column of [range].
+  void _pasteCells(List<List<String>> cells, RawDataGridRange range, int top) {
+    final controller = widget.controller,
+        ids = controller._ids,
+        start = math.max(0, ids.indexOf(range.columns.first)),
+        wide = cells.fold(0, (most, line) => math.max(most, line.length)),
+        columns = math.min(wide, ids.length - start);
+    // They go from row to row, past the lines of groups.
+    final lines = <int>[];
+    for (
+      var i = top;
+      i < controller.rowCount && lines.length < cells.length;
+      i++
+    ) {
+      if (controller.rowAt(i) != null) lines.add(i);
+    }
+    if (lines.isEmpty) return;
+    final rows = lines.length, first = (row: lines.first, column: ids[start]);
+    // Who has gone on while rows were loaded isn't called back.
+    if (controller.range.value == range) {
       controller._select(
         at: first,
         from: first,
         to: (row: lines.last, column: ids[start + columns - 1]),
       );
-      _changeAll(
-        (row, column, y, x) =>
-            x < cells[y].length ? column._put(row, cells[y][x], context) : row,
-        beyond: [
-          for (final (y, line) in cells.indexed)
-            for (final (x, cell) in line.indexed)
-              if (cell.isNotEmpty && (y >= rows || x >= columns)) cell,
-        ].length,
-      );
     }
+    _change(
+      (row, column, y, x) =>
+          x < cells[y].length ? column._put(row, cells[y][x], context) : row,
+      first: lines.first,
+      last: lines.last,
+      columns: ids.sublist(start, start + columns),
+      beyond: [
+        for (final (y, line) in cells.indexed)
+          for (final (x, cell) in line.indexed)
+            if (cell.isNotEmpty && (y >= rows || x >= columns)) cell,
+      ].length,
+    );
     _sayAgain();
   }
 
-  // Changes the selected cells at once: [change] gets each row, as the cells
-  // before have left it, and the place among the rows and columns. It tells how many values
-  // couldn't be put, with those that were [beyond] the last row or column.
+  // Changes all cells in [range], or all that are selected.
   void _changeAll(
     R Function(R row, RawDataGridColumn<R> column, int y, int x) change, {
+    RawDataGridRange? range,
+  }) {
+    final cells = range ?? widget.controller.range.value;
+    if (cells == null ||
+        !cells.columns.any(
+          (id) => _canChange(widget.controller.columns[_placeOf(id)]),
+        )) {
+      return;
+    }
+    unawaited(
+      _withRows(cells.firstRow, cells.lastRow, (first, last) {
+        _change(change, first: first, last: last, columns: cells.columns);
+        return RawDataGridFetchResult.done;
+      }, again: () => _changeAll(change, range: cells)),
+    );
+  }
+
+  // Changes cells at once: [change] gets each row, as the cells before have left
+  // it, and the place among the rows and columns. It tells how many values couldn't be
+  // put, with those that were [beyond] the last row or column.
+  void _change(
+    R Function(R row, RawDataGridColumn<R> column, int y, int x) change, {
+    required int first,
+    required int last,
+    required List<String> columns,
     int beyond = 0,
   }) {
-    final controller = widget.controller, range = controller.range.value;
-    if (range == null) return;
-    final columns = [
-      for (final id in range.columns) controller.columns[_placeOf(id)],
+    final controller = widget.controller;
+    final changed = [
+      for (final id in columns) controller.columns[_placeOf(id)],
     ];
     final changes = <RawDataGridChange<R>>[];
     var left = beyond, y = -1;
-    for (var i = range.firstRow; i <= range.lastRow; i++) {
+    for (var i = first; i <= last; i++) {
       final before = controller.rowAt(i);
       if (before == null) continue;
       y++;
       var after = before;
-      for (final (x, column) in columns.indexed) {
+      for (final (x, column) in changed.indexed) {
         if (!_canChange(column)) continue;
         try {
           after = change(after, column, y, x);
@@ -3081,17 +3263,53 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     return text.isEmpty ? words.emptyValueLabel : text;
   }
 
-  Future<void> _copy() async {
-    final controller = widget.controller, range = controller.range.value;
-    if (range == null) return;
-    final columns = [
-      for (final id in range.columns) controller.columns[_placeOf(id)],
-    ];
+  // The copy that counts: one that still waits for rows would write over what
+  // people have copied since.
+  Object? _copying;
+
+  Future<void> _copy({RawDataGridRange? range, bool cuts = false}) async {
+    final cells = range ?? widget.controller.range.value;
+    if (cells == null) return;
+    final mine = _copying = Object();
+    final loads = widget.controller._loads;
+    final waits =
+        loads != null && loads.missing(cells.firstRow, cells.lastRow) > 0;
+    await _withRows(
+      cells.firstRow,
+      cells.lastRow,
+      (first, last) async {
+        if (_copying != mine) return RawDataGridFetchResult.cancelled;
+        final text = _textOf(cells.columns, first, last);
+        try {
+          await Clipboard.setData(ClipboardData(text: text));
+        } on PlatformException {
+          if (!waits) rethrow;
+          return RawDataGridFetchResult.late;
+        }
+        if (cuts && mounted) {
+          _change(
+            (row, column, _, _) => column._put(row, '', context),
+            first: first,
+            last: last,
+            columns: cells.columns,
+          );
+          _sayAgain();
+        }
+        return RawDataGridFetchResult.done;
+      },
+      copies: true,
+      says: RawWidgetsLocalizations.of(context).copiedLabel,
+      again: () => unawaited(_copy(range: cells, cuts: cuts)),
+    );
+  }
+
+  // The cells of [ids] for a spreadsheet, in the rows from [first] to [last].
+  String _textOf(List<String> ids, int first, int last) {
+    final controller = widget.controller;
+    final columns = [for (final id in ids) controller.columns[_placeOf(id)]];
     final summaries = <int>[], lines = <String>[];
-    for (var i = range.firstRow; i <= range.lastRow; i++) {
+    for (var i = first; i <= last; i++) {
       final line = controller._lines[i], row = line.row;
-      // Never less than people selected.
-      if (line.waits) return;
       if (row == null) summaries.add(lines.length);
       lines.add(
         [
@@ -3113,9 +3331,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     }
     final text = lines.join('\n');
     _copied = (text: text, summaries: summaries);
-    await Clipboard.setData(ClipboardData(text: text));
-    if (!mounted) return;
-    rawAnnounce(context, RawWidgetsLocalizations.of(context).copiedLabel);
+    return text;
   }
 
   // The cell that a screen reader has heard of last, and what waits until a key

@@ -791,6 +791,10 @@ abstract class RawWidgetsLocalizations {
     _ => '${formatDecimal(count)} rows',
   };
 
+  /// Says that people have selected more rows than can be copied or changed at
+  /// once, which is [count] ("At most 10,000 rows at once").
+  String rowLimitLabel(int count) => 'At most ${rowCountLabel(count)} at once';
+
   /// Says how many values that were pasted have no place in the cells, such as
   /// words in a column with numbers ("3 values didn't fit").
   String valuesLeftOutLabel(int count) => switch (count) {
@@ -1675,6 +1679,11 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
         1 => '${formatDecimal(count)} row',
         _ => '${formatDecimal(count)} rows',
       };
+
+  @override
+  String rowLimitLabel(int count) =>
+      _translated?.rowLimitLabel(count) ??
+      'At most ${rowCountLabel(count)} at once';
 
   @override
   String valuesLeftOutLabel(int count) =>
@@ -3799,6 +3808,13 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String rowCountLabel(int count) =>
       _countedValue('rowCountLabel', count, super.rowCountLabel(count));
+
+  @override
+  String rowLimitLabel(int count) => _message(
+    'rowLimitLabel',
+    super.rowLimitLabel(count),
+    {'rows': rowCountLabel(count)},
+  );
 
   @override
   String valuesLeftOutLabel(int count) => _countedValue(

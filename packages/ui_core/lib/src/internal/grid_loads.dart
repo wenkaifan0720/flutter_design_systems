@@ -42,17 +42,24 @@ class GridLoads<R extends Object> {
   static const _lingering = Duration(milliseconds: 300),
       _typing = Duration(milliseconds: 200);
   static const _atOnce = 2;
+  // How many rows are asked for at once where people want many.
+  static const _many = 1000;
 
   // By the place of the part. The old ones are shown where no new one has come.
   final _parts = <int, List<R>>{}, _old = <int, List<R>>{};
   final _failed = <int, Object>{};
+  // Several parts of one request have the same timers.
   final _running = <int, List<Timer>>{};
+  int get _requests => _running.values.toSet().length;
   // Since when the parts are wanted that haven't been asked for.
   final _since = <int, Timer>{};
   final _places = <Object, int>{};
   Timer? _linger, _pause;
   // What is asked in one round isn't an answer in the next.
   int _round = 0;
+  // How often there were others, or in another order.
+  int _order = 0;
+  Completer<void>? _news;
   int _first = 0, _last = 0;
   int? _total;
   bool _isQuick = false;
@@ -158,22 +165,24 @@ class GridLoads<R extends Object> {
     now = now || _isQuick || _parts.isEmpty;
     for (final part in wanted) {
       final since = _since[part] ??= Timer(_patience, _plan);
-      if ((now || !since.isActive) && _running.length < _atOnce) _ask(part);
+      if ((now || !since.isActive) && _requests < _atOnce) _ask(part);
     }
   }
 
-  void _ask(int part) {
+  void _ask(int part, {int parts = 1}) {
     if (!_lacks(part)) return;
-    _since.remove(part)?.cancel();
+    for (var i = part; i < part + parts; i++) {
+      _since.remove(i)?.cancel();
+    }
     final first = part * perPart + (_parts[part]?.length ?? 0),
-        count = (part + 1) * perPart - first,
+        count = (part + parts) * perPart - first,
         round = _round;
     try {
       final answer = _load(first, count, rowAt(first - 1));
       if (answer is! Future<({List<R> rows, int? total})>) {
         _isQuick = true;
         _isSlow = false;
-        return _put(part, first, count, answer);
+        return _put(first, count, answer);
       }
       final quick = Timer(_quick, () {
             if (!_isQuick) return;
@@ -185,61 +194,67 @@ class GridLoads<R extends Object> {
             _isSlow = true;
             _changed();
           });
-      _running[part] = [quick, noticed];
+      final timers = [quick, noticed];
+      for (var i = part; i < part + parts; i++) {
+        _running[i] = timers;
+      }
       answer.then(
         (answer) {
           if (round != _round) return;
           if (quick.isActive) _isQuick = true;
           if (noticed.isActive) _isSlow = false;
           _stop(part);
-          _put(part, first, count, answer);
+          _put(first, count, answer);
         },
         onError: (Object error, StackTrace stack) {
           if (round != _round) return;
           _stop(part);
-          _fail(part, error, stack);
+          _fail(first, count, error, stack);
         },
       );
     } catch (error, stack) {
-      _fail(part, error, stack);
+      _fail(first, count, error, stack);
     }
   }
 
   void _stop(int part) {
-    for (final timer in _running.remove(part)!) {
+    // With the other parts of its request it may have stopped already.
+    final timers = _running[part] ?? const [];
+    _running.removeWhere((_, others) => others == timers);
+    for (final timer in timers) {
       timer.cancel();
     }
   }
 
-  void _put(
-    int part,
-    int first,
-    int count,
-    ({List<R> rows, int? total}) answer,
-  ) {
+  void _put(int first, int count, ({List<R> rows, int? total}) answer) {
     final rows = answer.rows.take(count).toList(), end = first + rows.length;
     final total = answer.total ?? (rows.length < count ? end : null);
     if (rows.isEmpty && first < (total ?? 0)) {
       final error = StateError(
         'An answer says that there are $total rows, and has none from $first on.',
       );
-      return _fail(part, error, StackTrace.current);
+      return _fail(first, count, error, StackTrace.current);
     }
     _letGo();
-    (_parts[part] ??= []).addAll(rows);
+    _parts[first ~/ perPart] ??= [];
     for (final (i, row) in rows.indexed) {
+      (_parts[(first + i) ~/ perPart] ??= []).add(row);
       _places[_keyOf(row)] = first + i;
     }
     _total = total ?? ((_total ?? 0) > end ? _total : null);
     _measure();
     _plan();
+    _tell();
     _changed();
   }
 
-  void _fail(int part, Object error, StackTrace stack) {
+  void _fail(int first, int count, Object error, StackTrace stack) {
     _letGo();
-    _failed[part] = error;
+    for (var i = first ~/ perPart; i * perPart < first + count; i++) {
+      _failed[i] = error;
+    }
     _plan();
+    _tell();
     _changed();
     // A fault in the code of the app, and not in the connection.
     if (error is Error) {
@@ -254,6 +269,67 @@ class GridLoads<R extends Object> {
         ),
       );
     }
+  }
+
+  void _tell() {
+    _news?.complete();
+    _news = null;
+  }
+
+  /// How many of the rows from [first] to [last] aren't there.
+  int missing(int first, int last) {
+    var count = 0;
+    for (var i = first; i <= last && (_total == null || i < _total!); i++) {
+      if (rowAt(i) == null) count++;
+    }
+    return count;
+  }
+
+  /// Loads those of the rows from [first] to [last] that aren't there, and is true
+  /// once all are. False: they couldn't be loaded. Null: by now there are others,
+  /// or in another order.
+  Future<bool?> fetch(int first, int last) async {
+    final order = _order, from = first ~/ perPart;
+    _failed.removeWhere((part, _) => part >= from && part <= last ~/ perPart);
+    while (order == _order) {
+      final end = math.min(last, (_total ?? last + 1) - 1);
+      final lacking = [
+        for (var i = from; i * perPart <= end; i++)
+          if (rowAt(math.min(end, (i + 1) * perPart - 1)) == null) i,
+      ];
+      if (lacking.isEmpty) return true;
+      if (lacking.any(_failed.containsKey)) {
+        // Only people who see these rows are asked to try again there.
+        final around = _around.toSet();
+        _failed.removeWhere((part, _) => !around.contains(part));
+        return false;
+      }
+      final there = _parts[lacking.first]?.length;
+      for (var i = 0; i < lacking.length && _requests < _atOnce;) {
+        final part = lacking[i];
+        var parts = 1;
+        // Where nobody knows how many there are, fewer than asked for would be
+        // the last ones: then no more are asked for than always.
+        while (isCounted &&
+            (parts + 1) * perPart <= _many &&
+            i + parts < lacking.length &&
+            lacking[i + parts] == part + parts &&
+            !_running.containsKey(part + parts) &&
+            (_parts[part + parts]?.isEmpty ?? true)) {
+          parts++;
+        }
+        _ask(part, parts: parts);
+        i += parts;
+      }
+      if (_running.isNotEmpty) {
+        await (_news ??= Completer()).future;
+      } else if (_parts[lacking.first]?.length == there &&
+          !_failed.containsKey(lacking.first)) {
+        // Nobody knows the row before it, which others are asked for by.
+        return false;
+      }
+    }
+    return null;
   }
 
   void _measure() {
@@ -272,6 +348,7 @@ class GridLoads<R extends Object> {
   /// Asks for all rows anew. With [fromTop] they are others, or in another order,
   /// and people see the first ones. [waits] while people type.
   void again({bool fromTop = false, bool waits = false}) {
+    if (fromTop) _order++;
     _stopAll();
     _old.addAll(_parts);
     _parts.clear();
@@ -319,8 +396,12 @@ class GridLoads<R extends Object> {
     _pause = null;
     _linger?.cancel();
     _linger = null;
+    _tell();
   }
 
   /// Answers that are still on their way don't count any more.
-  void dispose() => _stopAll();
+  void dispose() {
+    _order++;
+    _stopAll();
+  }
 }

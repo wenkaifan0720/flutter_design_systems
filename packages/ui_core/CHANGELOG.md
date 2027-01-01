@@ -130,6 +130,8 @@
   people stop at and a screen further on, and uses no answer that comes after another search. A database on the device may answer in a
   few milliseconds: then nothing flickers, not even while people drag the scroll bar over a million rows. `placeholderBuilder` draws a
   row that isn't there yet, and `failureBuilder` that loading failed, with a way to try again. `reload()` asks for all rows anew.
+  Copying, emptying and pasting over rows that aren't there loads them first, up to 10,000, so that a copy is never less than what was
+  selected. `onFetch` tells your app to show it, and how it went. `rowLimitLabel` says in all languages that there are too many.
 - **`RawDockView` shows panels side by side, in groups with tabs, as an editor does.** People drag a tab to another group, to a side of a panel,
   which splits it, or to an edge of the window, with a mouse or with a finger that holds it. With the keyboard Alt+Enter (Option+Return on a Mac)
   takes it and the arrow keys go from place to place, and a screen reader has actions for it. They also make the groups wider, close a side to its
