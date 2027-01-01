@@ -10,6 +10,10 @@
   a press gives, the way from the days to the years, the keyboard, and the room on a phone with large text. Its
   `testTimeRangePicker` does the same for a picker of a range of times. Both need ui_core 3.29.0.
 
+### Fixed
+
+- `DesignTapTargetGuideline` takes the two times of a `RawTimeRangeField` as one field, as it does a day with its time.
+
 ## 2.17.0
 
 ### Added
