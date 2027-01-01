@@ -2,7 +2,8 @@
 # Stint's checks: run them before building or reviewing a change to Stint.
 #
 #   bash site/tool/stint_gate.sh                          everything
-#   bash site/tool/stint_gate.sh edition_dir ...          the analysis and all that is asked of these editions
+#   bash site/tool/stint_gate.sh edition_dir ...          these editions alone: their analysis, with stint_core's and that of
+#                                                         the site examples, and all that is asked of them
 #   bash site/tool/stint_gate.sh --part I/N [edition ...]  the I-th of N shares of that, as CI runs them side by side
 #   bash site/tool/stint_gate.sh --part GROUP:I/N         the same of a group: examples (the analysis and the
 #                                                         documentation's examples), liquid_glass, editions (the others)
@@ -143,12 +144,16 @@ fi
 flutter pub get
 dart tool/generate.dart --routes all
 
-# Strict analysis, and whether the site shows every design system and Flutter's Material and Cupertino.
+# Strict analysis, of all editions or of those named, which no other one reads, and whether the site shows every design system
+# and Flutter's Material and Cupertino.
 analyse() {
-  flutter analyze --fatal-infos --no-pub study examples &&
+  flutter analyze --fatal-infos --no-pub $analysed examples &&
     dart run tool/check_material_imports.dart &&
     dart tool/check_site_looks.dart
 }
+
+analysed=study
+if [[ $# -gt 0 && " $* " != *" stint_core "* ]]; then analysed="study/stint_core $(printf 'study/%s ' "$@")"; fi
 
 # The tests of a folder, or a piece of them: 2:3 is the second of three.
 run() {
@@ -202,7 +207,7 @@ folder_of_suites() {
   for name in $1; do suite "$name"; done
 }
 export -f analyse run suite folder_of_suites
-export docs looks
+export docs looks analysed
 if [[ -n "$looks" ]]; then suites=(asked ${suites[@]+"${suites[@]}"}); fi
 failed=()
 if [[ ${#suites[@]} -gt 0 ]]; then
