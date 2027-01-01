@@ -21,9 +21,9 @@
   free time. `MinimalScheduleEvent` draws one in a tone or a colour of your own. It needs ui_core 3.28.0.
 - **The items of a `MinimalTreeView` can be dragged to another place** (`onMove`, `canMove`), with a mouse, a finger or the keyboard. A closed
   folder opens as something rests on it, and a line shows where it goes between two others.
-- **Things go from one part of a page to another**: put a `RawDragArea` round both. The rows of a `MinimalReorderableListView` go into the folders
-  of a `MinimalTreeView` (`onAccept`, `onWillAccept`), the selected ones together, and a small card with their number goes along.
-  `feedbackBuilder` draws another one.
+- **Things go from one part of a page to another**: put a `RawDragArea` round both. The rows of a `MinimalReorderableListView` and the
+  cards of a `MinimalBoard` go into the folders of a `MinimalTreeView` (`onAccept`, `onWillAccept`), the selected ones together, and a
+  small card with their number goes along. `feedbackBuilder` draws another one.
 - `dragWithMouse` of a `MinimalReorderableListView` lets a mouse drag a row from anywhere on it, and not only by its grip.
 
 ### Changed

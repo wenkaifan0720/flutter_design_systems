@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
+import '../helpers/carried.dart';
 import '../helpers/dash_paint.dart';
 import '../helpers/kit_paint.dart';
 import '../helpers/face.dart';
@@ -13,7 +14,7 @@ import '../helpers/styled.dart';
 import '../theme.dart';
 
 export 'package:ui_core/ui_core.dart'
-    show RawBoardColumn, RawBoardMove, RawBoardPlace;
+    show RawBoardColumn, RawBoardMove, RawBoardPlace, RawDrag, RawDragArea;
 
 /// A board: columns with cards that can be moved, such as the steps of a job.
 /// Give it a height, with an [Expanded] or a [SizedBox].
@@ -21,6 +22,9 @@ export 'package:ui_core/ui_core.dart'
 /// Your app keeps the lists: [onMove] says where a card was put, and [columns]
 /// has to follow. With the keyboard, Space picks up a card and puts it down,
 /// and the arrow keys move it.
+///
+/// In a [RawDragArea] the cards go to other places of the page too, such as into a
+/// folder of a tree, and the selected ones together.
 ///
 /// ```dart
 /// SizedBox(height: 400, child: MinimalBoard<String>(columns: const [RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']), RawBoardColumn(id: 'done', label: 'Done', items: [])], labelOf: (item) => item, itemBuilder: (context, item) => Text(item), onMove: (move) {}))
@@ -35,6 +39,7 @@ class MinimalBoard<T extends Object> extends StatelessWidget {
     this.onMove,
     this.canMove,
     this.keyOf,
+    this.feedbackBuilder,
     this.onActivate,
     this.columnWidth = 256,
     this.padding = EdgeInsets.zero,
@@ -61,6 +66,11 @@ class MinimalBoard<T extends Object> extends StatelessWidget {
   /// What tells the cards of the board apart, such as an id; null uses the item
   /// itself.
   final Object Function(T item)? keyOf;
+
+  /// Builds what goes along as a card is dragged, at most as large as the card. Null
+  /// is the card itself, and for several a small one with their number.
+  final Widget? Function(BuildContext context, RawDrag<T> drag)?
+  feedbackBuilder;
 
   /// Called when a card is pressed; null for cards that can't be pressed.
   final ValueChanged<T>? onActivate;
@@ -96,6 +106,14 @@ class MinimalBoard<T extends Object> extends StatelessWidget {
       onMove: onMove,
       canMove: canMove,
       keyOf: keyOf,
+      feedbackBuilder:
+          feedbackBuilder ??
+          (context, drag) => drag.items.length == 1
+              ? null
+              : MinimalCarried(
+                  label: labelOf(drag.taken),
+                  count: drag.items.length,
+                ),
       onActivate: onActivate,
       columnWidth: columnWidth,
       columnSpacing: MinimalSpacing.s12,
@@ -226,6 +244,7 @@ class MinimalBoard<T extends Object> extends StatelessWidget {
         ),
       )
       ..add(ObjectFlagProperty<Object Function(T item)>.has('keyOf', keyOf))
+      ..add(ObjectFlagProperty.has('feedbackBuilder', feedbackBuilder))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onActivate', onActivate))
       ..add(DoubleProperty('columnWidth', columnWidth, defaultValue: 256.0))
       ..add(

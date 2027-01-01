@@ -1,5 +1,5 @@
-// Dragging with MinimalTreeView and MinimalReorderableListView: an item of the tree
-// to another place, and rows of the list into the tree.
+// Dragging with MinimalTreeView, MinimalReorderableListView and MinimalBoard: an item
+// of the tree to another place, and rows and cards into the tree.
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,6 +80,75 @@ class _PageState extends State<_Page> {
         ? RawDragArea(selected: widget.chosen, child: page)
         : page;
   }
+}
+
+// A board beside a tree.
+class _Cards extends StatefulWidget {
+  const _Cards({this.chosen = const {}, this.card});
+
+  final Set<String> chosen;
+  final String? card;
+
+  @override
+  State<_Cards> createState() => _CardsState();
+}
+
+class _CardsState extends State<_Cards> {
+  final columns = {
+    'Open': ['Map', 'Signs', 'Prints'],
+    'Done': ['Route'],
+  };
+  final filed = <String, List<Object>>{};
+
+  @override
+  Widget build(BuildContext context) => RawDragArea(
+    selected: widget.chosen,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 200,
+          child: MinimalTreeView<String>(
+            roots: const ['Home', 'Bin'],
+            childrenOf: (node) => const [],
+            labelOf: (node) => node,
+            onAccept: (node, drag) => setState(() {
+              filed[node] = drag.items;
+              for (final cards in columns.values) {
+                cards.removeWhere(drag.items.contains);
+              }
+            }),
+          ),
+        ),
+        Expanded(
+          child: SizedBox(
+            height: 400,
+            child: MinimalBoard<String>(
+              columns: [
+                for (final MapEntry(:key, :value) in columns.entries)
+                  RawBoardColumn(id: key, label: key, items: value),
+              ],
+              labelOf: (card) => 'Card $card',
+              itemBuilder: (context, card) => Text(card),
+              feedbackBuilder: switch (widget.card) {
+                final card? => (context, drag) => Text(card),
+                null => null,
+              },
+              onMove: (move) => setState(() {
+                columns[move.from.column]!.remove(move.item);
+                columns[move.to.column]!.insert(move.to.index, move.item);
+              }),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+Future<_CardsState> _openCards(WidgetTester tester, _Cards page) async {
+  await tester.pumpWidget(pageApp(page, width: 900));
+  return tester.state(find.byType(_Cards));
 }
 
 Future<_PageState> _open(WidgetTester tester, _Page page) async {
@@ -265,5 +334,55 @@ void main() {
     expect(find.text('Task 1'), findsNothing);
     await pointer.up();
     await tester.pumpAndSettle();
+  });
+
+  group('a board', () {
+    testWidgets('gives a card to a folder, and the card itself goes along', (
+      tester,
+    ) async {
+      final page = await _openCards(tester, const _Cards());
+      final pointer = await _take(tester, 'Signs');
+      await _to(tester, pointer, tester.getCenter(find.text('Bin')));
+      expect(find.text('Card Signs'), findsNothing);
+      expect(_fill(tester, 'Bin'), lit);
+      await pointer.up();
+      await tester.pumpAndSettle();
+      expect(page.filed, {
+        'Bin': ['Signs'],
+      });
+      expect(page.columns['Open'], ['Map', 'Prints']);
+    });
+
+    testWidgets('gives the selected cards together, with their number', (
+      tester,
+    ) async {
+      final page = await _openCards(
+        tester,
+        const _Cards(chosen: {'Map', 'Route'}),
+      );
+      final pointer = await _take(tester, 'Map');
+      await _to(tester, pointer, tester.getCenter(find.text('Bin')));
+      expect(find.text('Card Map'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(MinimalBadge),
+          matching: find.text('2'),
+        ),
+        findsOneWidget,
+      );
+      await pointer.up();
+      await tester.pumpAndSettle();
+      expect(page.filed['Bin'], unorderedEquals(['Map', 'Route']));
+      expect(find.text('Card Map'), findsNothing);
+    });
+
+    testWidgets('shows what the app builds', (tester) async {
+      await _openCards(tester, const _Cards(card: 'My card'));
+      final pointer = await _take(tester, 'Map');
+      await _to(tester, pointer, tester.getCenter(find.text('Bin')));
+      expect(find.text('My card'), findsOneWidget);
+      await pointer.up();
+      await tester.pumpAndSettle();
+    });
   });
 }

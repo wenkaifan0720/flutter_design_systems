@@ -19,8 +19,19 @@ A reorderable list lets people put its rows in their own order.
 - `required String Function(T) labelOf`: The name of an item for a screen reader.
 - `required Widget Function(BuildContext, T) itemBuilder`: Builds a row, after its grip.
 - `Object Function(T)? keyOf`: What tells the items apart, such as an id; null uses the item itself.
+- `Widget? Function(BuildContext, RawDrag<T>)? feedbackBuilder`: Builds what goes along as a row is dragged, at most as large as the row.
+- `bool dragWithMouse = false`: Whether a mouse drags a row from anywhere on it, and not only by its grip.
 - `bool shrinkWrap = true`: Whether it is as tall as its rows, for a page that scrolls.
 - `ScrollController? controller`: The scroll controller, when it scrolls itself.
+
+## Its pieces
+
+`RawDrag<T>(…)`: What is dragged, as a `RawDragTarget` and `RawDragPlaces` hear of it.
+
+- `required T taken`: The thing that was taken.
+- `required List<T> items`: The things that are dragged: `taken`, or all in `RawDragArea.selected` if it is one of them, in their order there.
+- `RawDragEdge? edge`: The edge that is dragged; null if the thing itself is.
+- `Offset grab = Offset.zero`: From the top start corner of `taken` to where the pointer holds it, or from its bottom end corner if its end is dragged.
 
 Used with it: [`MinimalListTile`](list-row.md).
 

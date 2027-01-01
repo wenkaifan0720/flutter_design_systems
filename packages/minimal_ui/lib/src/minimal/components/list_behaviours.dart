@@ -10,13 +10,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../component_themes.dart';
 import '../glyphs.dart';
+import '../helpers/carried.dart';
 import '../helpers/controls.dart';
 import '../helpers/kit_paint.dart';
 import '../helpers/slots.dart';
 import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../theme.dart';
-import 'badge.dart';
 import 'feedback.dart';
 import 'tag.dart';
 
@@ -65,7 +65,8 @@ class MinimalReorderableListView<T extends Object> extends StatelessWidget {
 
   /// Builds what goes along as a row is dragged, at most as large as the row. Null
   /// is the row itself, and in a [RawDragArea] a card with its [labelOf].
-  final Widget Function(BuildContext context, RawDrag<T> drag)? feedbackBuilder;
+  final Widget? Function(BuildContext context, RawDrag<T> drag)?
+  feedbackBuilder;
 
   /// Whether a mouse drags a row from anywhere on it, and not only by its grip.
   final bool dragWithMouse;
@@ -94,7 +95,7 @@ class MinimalReorderableListView<T extends Object> extends StatelessWidget {
           feedbackBuilder ??
           (RawDragArea.maybeOf(context) == null
               ? null
-              : (context, drag) => _Carried(
+              : (context, drag) => MinimalCarried(
                   label: labelOf(drag.taken),
                   count: drag.items.length,
                 )),
@@ -181,77 +182,6 @@ class MinimalReorderableListView<T extends Object> extends StatelessWidget {
           defaultValue: null,
         ),
       );
-  }
-}
-
-// What goes along under the pointer: the name of what was taken, and how many
-// there are.
-class _Carried extends StatelessWidget {
-  const _Carried({required this.label, this.icon, required this.count});
-
-  final String label;
-  final Widget? icon;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.minimalTheme;
-    Widget paper({Widget? child}) => DecoratedBox(
-      decoration: minimalFrame(
-        t.shapes.small,
-        fill: t.card,
-        side: minimalLineSide(t.borderStrong, t.borderWidth),
-        shadows: t.shadowMd,
-      ),
-      child: child,
-    );
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 240),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // The others lie under it.
-          if (count > 1)
-            PositionedDirectional(
-              start: MinimalSpacing.s4,
-              end: -MinimalSpacing.s4,
-              top: MinimalSpacing.s4,
-              bottom: -MinimalSpacing.s4,
-              child: paper(),
-            ),
-          paper(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: MinimalSpacing.s12,
-                vertical: MinimalSpacing.s8,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: MinimalSpacing.s8,
-                children: [
-                  if (icon case final icon?)
-                    minimalGlyph(
-                      icon,
-                      size: MinimalIconSize.i16,
-                      color: t.foreground,
-                    ),
-                  Flexible(
-                    child: Text(
-                      label,
-                      style: t.bodySmall.medium.c(t.foreground),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (count > 1)
-                    MinimalBadge(count: count, tone: MinimalTone.primary),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 
@@ -490,7 +420,8 @@ class MinimalTreeView<T extends Object> extends StatefulWidget {
 
   /// Builds what goes along as an item is dragged, at most as large as its row. Null
   /// is a card with its icon and its label.
-  final Widget Function(BuildContext context, RawDrag<T> drag)? feedbackBuilder;
+  final Widget? Function(BuildContext context, RawDrag<T> drag)?
+  feedbackBuilder;
 
   /// The name for a screen reader.
   final String? semanticLabel;
@@ -604,7 +535,7 @@ class _MinimalTreeViewState<T extends Object>
       lineBuilder: (context, depth) => _TreeLine(depth),
       feedbackBuilder:
           widget.feedbackBuilder ??
-          (context, drag) => _Carried(
+          (context, drag) => MinimalCarried(
             label: widget.labelOf(drag.taken),
             icon: widget.iconBuilder?.call(context, drag.taken, false),
             count: drag.items.length,

@@ -22,7 +22,29 @@ A tree view shows items within items, which open and close in place.
 - `T? selected`: The selected item, for an app that selects one itself.
 - `ValueChanged<T>? onSelected`: Called with the item that is selected.
 - `ValueChanged<T>? onActivate`: Called with an item on Enter, or when one with nothing inside is pressed.
+- `ValueChanged<RawTreeMove<T>>? onMove`: Called when an item is put in another place; null for items that stay.
+- `bool Function(RawTreeMove<T>)? canMove`: Whether an item can go to a place, such as into a folder but not into a file; null for everywhere.
+- `void Function(T, RawDrag<Object>)? onAccept`: Called when something from elsewhere in the `RawDragArea` round the tree is put on an item, such as tasks on a folder.
+- `bool Function(T, RawDrag<Object>)? onWillAccept`: Whether an item takes what is dragged there; null for everything.
+- `Widget? Function(BuildContext, RawDrag<T>)? feedbackBuilder`: Builds what goes along as an item is dragged, at most as large as its row.
 - `String? semanticLabel`: The name for a screen reader.
+
+## Its pieces
+
+`RawDrag<T>(…)`: What is dragged, as a `RawDragTarget` and `RawDragPlaces` hear of it.
+
+- `required T taken`: The thing that was taken.
+- `required List<T> items`: The things that are dragged: `taken`, or all in `RawDragArea.selected` if it is one of them, in their order there.
+- `RawDragEdge? edge`: The edge that is dragged; null if the thing itself is.
+- `Offset grab = Offset.zero`: From the top start corner of `taken` to where the pointer holds it, or from its bottom end corner if its end is dragged.
+
+`RawTreeMove<T>(…)`: A node that the user puts in another place of a `RawTree`.
+
+- `required T node`: The node that is moved, with everything under it.
+- `required T? fromParent`: The parent it has; null at the top.
+- `required int fromIndex`: Its place among the children of `fromParent`, from 0.
+- `required T? parent`: The parent it gets; null at the top.
+- `required int index`: Its place among the children of `parent`, from 0, counted without the node itself.
 
 ## Browse folders
 
