@@ -489,6 +489,7 @@ class KeycapSplitButton extends StatelessWidget {
     final walls = keycapWalls(theme, h, strength);
     final rowHeight = theme.controlHeight - KeycapSpacing.tight;
     return RawSplitButton(
+      closeMotion: keycapListCloses(context),
       label: semanticLabel ?? keycapTextOf(label) ?? '',
       onPressed: onPressed,
       actions: actions,
