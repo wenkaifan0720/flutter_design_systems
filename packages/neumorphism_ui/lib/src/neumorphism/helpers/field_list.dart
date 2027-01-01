@@ -3,6 +3,7 @@
 // a smudge where the two met).
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawCombobox;
 
 /// The space between a field and its open list.
 const double neumorphicFieldListGap = 8;
@@ -90,16 +91,34 @@ class _Surface extends StatefulWidget {
 
 class _SurfaceState extends State<_Surface> {
   late final void Function(int by) _count = widget.count;
+  Animation<double>? _presence;
+  var _open = false;
+
+  // A list on its way out is closed: the keys are in the field again.
+  void _follow([AnimationStatus? _]) =>
+      _tell(_presence!.status.isForwardOrCompleted);
+
+  void _tell(bool open) {
+    if (open == _open) return;
+    _open = open;
+    _count(open ? 1 : -1);
+  }
 
   @override
-  void initState() {
-    super.initState();
-    _count(1);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final presence = RawCombobox.animationOf(context);
+    if (presence != _presence) {
+      _presence?.removeStatusListener(_follow);
+      _presence = presence..addStatusListener(_follow);
+    }
+    _follow();
   }
 
   @override
   void dispose() {
-    _count(-1);
+    _presence?.removeStatusListener(_follow);
+    _tell(false);
     super.dispose();
   }
 

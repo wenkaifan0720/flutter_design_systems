@@ -13,6 +13,8 @@
 - The first toast makes room for the second with a movement. It jumped.
 - With the keyboard focus on the menu of a `NeumorphicSplitButton` no light falls on its first button. A white bar lay
   over its end.
+- A `NeumorphicCombobox` and a `NeumorphicMultiSelect` show the focus again as soon as their list closes. They waited
+  until it had faded.
 
 ## 5.13.0
 
