@@ -64,7 +64,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Range slider](parts/range-slider.md), `LedgerRangeSlider`: A range slider sets a lowest and a highest value on one track. Use it for a filter with two ends, such as a price range. Needs `label`, `values`, `onChanged`. Takes `onChangeEnd`, `min`, `max`, `divisions`, `minGap`, `format`, `unit`, `startLabel` and 1 more.
 - [Segmented control](parts/segmented-control.md), `LedgerSegmentedControl`: A segmented control is a row of short options, one of which is always on. Use it for two to five options that take effect at once, such as day, week or month. Needs `options`, `value`. Takes `onChanged`, `labelOf`.
 - [Chips](parts/chips.md), `LedgerChip`: Chips are small labels that each turn a filter on or off. Use them above a list, for a few filters people switch often. First `label`, without its name. Takes `selected`, `onTap`, `icon`, `count`.
-- No filter editor: only Minimal has it so far; chips above a list turn a few filters on and off.
+- No filter editor: only Ant Design and Minimal have it so far; chips above a list turn a few filters on and off.
 - No rating: A ledger records what was paid, not what it was worth: stars are a review's vocabulary.
 - [File upload](parts/file-upload.md), `LedgerFileUpload`: A file upload takes a file from someone’s device. Use it for a document or a picture that goes with a form. Needs `onPick`. Takes `files`, `onRemove`, `labelText`, `hintText`, `note`, `errorText`, `dragging`.
 - No image cropper: only Minimal has it so far.
@@ -91,7 +91,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Tabs](parts/tabs.md), `LedgerTabs`: Tabs switch between the sections of one page. Use them for sections people look at one at a time, each with content of its own. Needs `tabs`, `selectedIndex`. Takes `onSelected`, `counts`, `children`, `padding`.
 - [Breadcrumbs](parts/breadcrumbs.md), `LedgerBreadcrumb`: Breadcrumbs show where a page lies and lead back to the levels above it. Use them for a page several levels deep, such as a folder within folders. First `crumbs`, without its name.
 - [Pagination](parts/pagination.md), `LedgerPagination`: Pagination divides a long list into numbered pages. Use it for results people go through in order, or come back to. Needs `page`, `pageCount`, `onChanged`.
-- No table of contents: only Minimal has it so far. RawContents of ui_core finds the headings and goes to them; draw the list with your design system's text and colours.
+- [Table of contents](parts/table-of-contents.md), `LedgerContents`: A table of contents lists the headings of a long page, marks the one that is read and goes to any of them. In a wide window the list stands at the side of the page, and in a narrow one a button above it opens the list. Use it for a guide, an article or a page of settings that is several screens long. Needs `child`. Takes `controller`, `onChanged`, `maxPageWidth`.
 - [Step progress](parts/step-progress.md), `LedgerStepProgress`: Step progress shows the steps of a task and which one people are at. Use it for a task of three to six steps in a fixed order, such as a checkout. Needs `steps`, `currentStep`.
 - [Page indicator dots](parts/page-dots.md), `LedgerPageDots`: Page dots show how many pages a short series has, and which is in view. Use them below a few pages people swipe through. Needs `pageCount`, `page`. Takes `onChanged`.
 - No menu bar: The side bar goes between pages and the green act acts on one; a desktop menu bar is the platform's own, above the window.
@@ -108,7 +108,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Accordion](parts/accordion.md), `LedgerAccordion`: An accordion is a stack of headings that each open their own text. Use it for questions and answers, or groups of settings. Needs `children`. Takes `expanded`, `initiallyExpanded`, `onExpansionChanged`, `multiple`, `collapsible`, `headingLevel`.
 - [Table](parts/table.md), `LedgerRegister`: A table sets the same facts of several items side by side. Use it for comparing a few items, such as the prices of three plans. Needs `children`. Takes `columns`, `heads`, `searchResults`, `showDay`.
 - [Data table](parts/data-table.md), `LedgerDataTable`: A data table is a table whose rows people can sort. Use it for records people work with, such as stock or invoices. Needs `controller`, `cellText`. Takes `detailBuilder`, `selectable`, `onActivate`.
-- No data grid: only Ant Design and Minimal have one so far. A data table sorts and selects some dozens of rows.
+- No data grid: only Ant Design, Carbon, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
 - [Divider](parts/divider.md), `LedgerDivider`: A divider is a line between two parts of a page. Use it where space alone doesn’t keep them apart. Takes `label`, `strong`, `total`, `vertical`.
 - [Scroll area](parts/scroll-area.md), `LedgerScrollArea`: A scroll area keeps long content in a part of the page that scrolls by itself. Use it when what is around it has to stay in view. Needs `controller`, `child`. Takes `axis`.
 - No resizable panels: A ledger page keeps its measure: its columns are set, never dragged apart.

@@ -202,7 +202,7 @@ class LedgerHead extends StatelessWidget {
           ),
         };
     final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
-    return Container(
+    final header = Container(
       constraints: so.sized(const BoxConstraints()),
       decoration: RawBoxDecoration(
         color: so.backgroundColor,
@@ -262,6 +262,15 @@ class LedgerHead extends StatelessWidget {
               ),
             ),
     );
+    // For the contents of a page.
+    final name = ledgerTextOf(label);
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 
   /// Whether the link also takes the space below the heading, so that it is easy to press.
