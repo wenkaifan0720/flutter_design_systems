@@ -194,6 +194,13 @@ class RawFilterOption {
 /// whose server does the filtering leaves it out.
 ///
 /// ```dart
+/// class Task {
+///   const Task(this.title, this.due);
+///
+///   final String title;
+///   final DateTime due;
+/// }
+///
 /// final fields = <RawFilterField<Task>>[
 ///   RawFilterField.text(
 ///     'title',

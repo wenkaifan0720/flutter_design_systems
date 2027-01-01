@@ -35,7 +35,17 @@ class _FadeIn extends RawArrivalPainter {
 
 typedef _Message = ({List<double> levels, Duration length});
 
-typedef Task = ({String title, DateTime due});
+class Task {
+  const Task(this.title, this.due);
+
+  final String title;
+  final DateTime due;
+}
+
+final fields = <RawFilterField<Task>>[
+  RawFilterField.text('title', label: 'Title', valueOf: (task) => task.title),
+  RawFilterField.date('due', label: 'Due date', valueOf: (task) => task.due),
+];
 
 final List<Uri> servers = [Uri.parse('http://localhost:8080')];
 
@@ -830,21 +840,7 @@ final Map<String, DocExample> _examples = {
   ),
   'RawCommandShortcut': (context) =>
       RawCommandShortcut(onOpen: () {}, child: const SizedBox()),
-  'RawFilterField': (context) {
-    final fields = <RawFilterField<Task>>[
-      RawFilterField.text(
-        'title',
-        label: 'Title',
-        valueOf: (task) => task.title,
-      ),
-      RawFilterField.date(
-        'due',
-        label: 'Due date',
-        valueOf: (task) => task.due,
-      ),
-    ];
-    return fields;
-  },
+  'RawFilterField': (context) => fields,
   'RawFilterDate': (context) => const RawFilterCondition(
     'due',
     RawFilterOperator.before,
