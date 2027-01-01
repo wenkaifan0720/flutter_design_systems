@@ -785,7 +785,10 @@ void main() {
       await act(SemanticsAction.decrease);
       heard.add(value());
     }
-    expect(heard, containsAllInOrder(['Shelf', 'Bin', 'Steps, Step 3', 'Step 0']));
+    expect(
+      heard,
+      containsAllInOrder(['Shelf', 'Bin', 'Steps, Step 3', 'Step 0']),
+    );
     semantics.dispose();
   });
 
