@@ -28,6 +28,12 @@ void main() => testErrorHeard(
       labelText: 'City',
       errorText: error,
     ),
+    'a time range picker': (error) => KeycapTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a date and time picker': (error) => KeycapDateTimePicker(
       value: null,
       onChanged: (_) {},

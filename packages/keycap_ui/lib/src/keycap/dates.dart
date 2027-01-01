@@ -21,12 +21,16 @@ import 'sliders.dart';
 import 'fields.dart' show KeycapField;
 import 'theme.dart';
 
-export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
-
 // The ui_core types these parts' APIs take, through the look's barrel.
 export 'package:ui_core/ui_core.dart'
-    show RawCalendarController, RawCalendarMode, RawDateRange;
-export 'package:ui_core/ui_core.dart' show RawTimeOfDay;
+    show
+        RawCalendarController,
+        RawCalendarMode,
+        RawCalendarUnit,
+        RawDateRange,
+        RawNamedDateRange,
+        RawTimeOfDay,
+        RawTimeRange;
 
 /// [date] as a picker shows it: short, with the year, and in the order of the
 /// user's language.
@@ -93,10 +97,9 @@ double _dayHeightOf(BuildContext context) {
 Widget _header(
   BuildContext context,
   RawCalendarHeaderDetails header, {
-  required int place,
   required int months,
 }) {
-  final theme = KeycapTheme.of(context);
+  final place = header.index;
   return Padding(
     padding: const EdgeInsets.only(bottom: KeycapSpacing.small),
     child: Row(
@@ -112,20 +115,13 @@ Widget _header(
             maintainSize: true,
             child: KeycapSmallKey(
               icon: keycapGlyph(context, RawGlyph.chevronStart),
-              semanticLabel: RawWidgetsLocalizations.of(context)
-                  .previousMonthTooltip,
+              semanticLabel: header.previousLabel,
               onPressed: header.previous,
               side: 36,
             ),
           ),
         ),
-        Expanded(
-          child: Text(
-            header.label,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.label.copyWith(color: theme.colors.text),
-          ),
-        ),
+        Expanded(child: Center(heightFactor: 1, child: _monthName(header))),
         IgnoreBaseline(
           child: Visibility(
             visible: place == months - 1,
@@ -134,8 +130,7 @@ Widget _header(
             maintainSize: true,
             child: KeycapSmallKey(
               icon: keycapGlyph(context, RawGlyph.chevronEnd),
-              semanticLabel: RawWidgetsLocalizations.of(context)
-                  .nextMonthTooltip,
+              semanticLabel: header.nextLabel,
               onPressed: header.next,
               side: 36,
             ),
@@ -144,6 +139,55 @@ Widget _header(
       ],
     ),
   );
+}
+
+/// The name over the days. A press shows the months of the year, and another the
+/// years.
+Widget _monthName(RawCalendarHeaderDetails header) => Builder(
+  builder: (context) {
+    final theme = KeycapTheme.of(context);
+    final c = theme.colors;
+    final name = Text(
+      header.label,
+      textAlign: TextAlign.center,
+      style: theme.textTheme.label.copyWith(color: c.text),
+    );
+    final zoomOut = header.zoomOut;
+    if (zoomOut == null) return name;
+    return RawButton(
+      onPressed: zoomOut,
+      mouseCursor: SystemMouseCursors.click,
+      builder: (context, states, _) => DecoratedBox(
+        decoration: KeycapLitFloor(
+          color: _floorOf(c, states),
+          light: keycapFocusLight(c)
+              .withValues(alpha: states.contains(WidgetState.focused) ? 1 : 0),
+          borderRadius: BorderRadius.circular(
+            theme.radius(RawCorner.extraSmall),
+          ),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 36),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: KeycapSpacing.small,
+            ),
+            child: Center(widthFactor: 1, heightFactor: 1, child: name),
+          ),
+        ),
+      ),
+    );
+  },
+);
+
+// The small well that opens under a press. In dark mode a well is lighter than
+// the case (the plastic's wall shade): a darker one vanished into it.
+Color _floorOf(KeycapColors c, Set<WidgetState> states) {
+  final down = c.brightness == Brightness.dark ? c.alpha.wall : c.wellPressed;
+  return states.contains(WidgetState.pressed) &&
+          !states.contains(WidgetState.disabled)
+      ? down
+      : down.withValues(alpha: 0);
 }
 
 /// The name of a weekday above its column.
@@ -161,24 +205,157 @@ Widget _weekday(BuildContext context, int weekday, String label) {
   );
 }
 
-/// A day of a calendar.
-Widget _day(
+/// The number of a week beside it.
+Widget _weekNumber(BuildContext context, int number, String label) {
+  final theme = KeycapTheme.of(context);
+  return Center(
+    heightFactor: 1,
+    child: Text(
+      label,
+      maxLines: 1,
+      softWrap: false,
+      style: theme.textTheme.legend.copyWith(
+        color: theme.colors.textMuted,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    ),
+  );
+}
+
+// The number of [day], or the name of a month, a quarter or a year.
+//
+// At a large text size the figures shrink to keep 6 px inside their cell:
+// where a month is narrow a day's touch target overhangs its seventh, and
+// the figures still keep apart, so a row's days never run together.
+Widget _figure(
+  BuildContext context,
+  RawCalendarDayDetails day,
+  RawStyleOf layered,
+  Color color,
+) => Padding(
+  padding:
+      layered.padding(Directionality.of(context)) ??
+      const EdgeInsets.symmetric(horizontal: 6),
+  child: FittedBox(
+    fit: BoxFit.scaleDown,
+    child: RawCapCenter(
+      child: Text(
+        // The reader's digits: Arabic-Indic in Arabic, as the month is named.
+        day.label,
+        maxLines: 1,
+        softWrap: false,
+        style: KeycapTheme.of(context).textTheme.body
+            .merge(layered.textStyle)
+            .copyWith(
+              color: color,
+              fontWeight: day.isToday || day.isChosen
+                  ? FontWeight.w600
+                  : layered.textStyle?.fontWeight ?? FontWeight.w400,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+      ),
+    ),
+  ),
+);
+
+// The colour of the figures of [day] in the case.
+Color _inkOf(
+  KeycapColors c,
+  RawCalendarDayDetails day,
+  RawStyleOf layered, {
+  bool isPressed = false,
+}) => !day.enabled
+    ? c.textDisabled
+    // A neighbouring month's day takes a tap: its figure stands in a quiet
+    // tone of its own ([KeycapColors.textOutsideMonth]).
+    : !day.inMonth
+    ? c.textOutsideMonth
+    : isPressed
+    ? c.textMuted
+    : layered.foregroundColor ?? c.text;
+
+// [child] with a line under it where [day] is today.
+Widget _marked(BuildContext context, RawCalendarDayDetails day, Widget child) =>
+    Stack(
+      alignment: Alignment.center,
+      children: [
+        child,
+        if (day.isToday && day.inMonth)
+          Positioned(
+            bottom: 5,
+            child: SizedBox(
+              width: 14,
+              height: 2,
+              child: ColoredBox(
+                color: KeycapTheme.of(context).colors.accentText,
+              ),
+            ),
+          ),
+      ],
+    );
+
+// The legend of the key that a chosen week is, for its days.
+class _WeekLegend extends InheritedWidget {
+  const _WeekLegend({required this.color, required super.child});
+
+  final Color color;
+
+  @override
+  bool updateShouldNotify(_WeekLegend old) => color != old.color;
+}
+
+/// A day of a week that is one button.
+Widget _dayOfWeek(
   BuildContext context,
   RawCalendarDayDetails day,
   Set<WidgetState> states, [
   KeycapStyle? style,
 ]) {
   final theme = KeycapTheme.of(context);
-  final c = theme.colors;
   final layered = RawStyleOf([style, theme.calendarStyle], states);
+  final legend = context
+      .dependOnInheritedWidgetOfExactType<_WeekLegend>()
+      ?.color;
+  return SizedBox(
+    height: _dayHeightOf(context) - 2,
+    child: legend != null
+        ? Center(child: _figure(context, day, layered, legend))
+        : _marked(
+            context,
+            day,
+            _figure(context, day, layered, _inkOf(theme.colors, day, layered)),
+          ),
+  );
+}
+
+/// A day of a calendar, or a week with its [days], or a month, a quarter or a
+/// year, which is as wide as its place. A chosen one is a key.
+Widget _day(
+  BuildContext context,
+  RawCalendarDayDetails day,
+  Set<WidgetState> states, [
+  KeycapStyle? style,
+  Widget? days,
+]) {
+  final theme = KeycapTheme.of(context);
+  final c = theme.colors;
+  final isDay = day.unit == RawCalendarUnit.day;
+  final end = day.isChosen;
+  final shown = {
+    ...states.difference(const {WidgetState.selected}),
+    if (end || isDay && states.contains(WidgetState.selected))
+      WidgetState.selected,
+  };
+  final layered = RawStyleOf([style, theme.calendarStyle], shown);
   final pressed = states.contains(WidgetState.pressed);
   final focused = states.contains(WidgetState.focused);
   final previewEnd = day.inPreview && day.isPreviewEnd;
-  final end = day.selected || day.isRangeStart || day.isRangeEnd || previewEnd;
   final band = day.inMonth && (day.inRange || day.inPreview);
   final own = _dayHeightOf(context);
   // A day's mark at the style's size; the row grows to hold a larger one.
-  final cap = keycapControlSize(layered, Size.square(own - 2));
+  final cap = isDay
+      ? keycapControlSize(layered, Size.square(own - 2))
+      : Size(double.infinity, days == null ? own + 2 : own - 2);
   final height = math.max(own, cap.height + 2);
   final side = cap.height;
   // The style's outline (its edge, depth and shadows on a chosen day's
@@ -186,52 +363,19 @@ Widget _day(
   final outline = keycapStyledOutline(theme, layered, RawCorner.extraSmall);
   final direction = Directionality.of(context);
   final rtl = direction == TextDirection.rtl;
-  final endCap = day.isRangeEnd || previewEnd;
+  // The well of a range of months ends with each row, as they are wide.
+  final startCap =
+      day.isRangeStart || !isDay && (days != null || day.isRowStart);
+  final endCap =
+      day.isRangeEnd || previewEnd || !isDay && (days != null || day.isRowEnd);
   final radius = outline == null
       ? theme.radius(RawCorner.extraSmall)
       : keycapRadii(outline, direction).topLeft.x;
-  final ink = !day.enabled
-      ? c.textDisabled
-      // A neighbouring month's day takes a tap: its figure stands in a quiet
-      // tone of its own ([KeycapColors.textOutsideMonth]).
-      : !day.inMonth
-      ? c.textOutsideMonth
-      : pressed
-      ? c.textMuted
-      : layered.foregroundColor ?? c.text;
-  // At a large text size the figures shrink to keep 6 px inside their cell:
-  // where a month is narrow a day's touch target overhangs its seventh, and
-  // the figures still keep apart, so a row's days never run together.
-  Widget figure(Color color) => Padding(
-    padding:
-        layered.padding(Directionality.of(context)) ??
-        const EdgeInsets.symmetric(horizontal: 6),
-    child: FittedBox(
-      fit: BoxFit.scaleDown,
-      child: RawCapCenter(
-        child: Text(
-          // The reader's digits: Arabic-Indic in Arabic, as the month is named.
-          day.label,
-          maxLines: 1,
-          softWrap: false,
-          style: theme.textTheme.body
-              .merge(layered.textStyle)
-              .copyWith(
-                color: color,
-                fontWeight: day.isToday || end
-                    ? FontWeight.w600
-                    : layered.textStyle?.fontWeight ?? FontWeight.w400,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-        ),
-      ),
-    ),
-  );
-  final Widget mark;
+  Widget mark;
   if (end && day.enabled) {
     var face = keycapKeyDecoration(
       theme,
-      previewEnd && !day.selected ? KeycapKind.alpha : KeycapKind.accent,
+      previewEnd && !day.isRangeStart ? KeycapKind.alpha : KeycapKind.accent,
       states,
       radius: radius,
     );
@@ -243,52 +387,48 @@ Widget _day(
     }
     if (layered.depth case final deep?) face = face.copyWith(depth: deep);
     if (layered.shadows case final cast?) face = face.copyWith(shadows: cast);
-    mark = SizedBox(
-      width: cap.width,
-      height: side,
-      child: AnimatedKeycapCap(
-        motion: layered.motion,
-        decoration: face,
-        walls: keycapWalls(theme, side),
-        seated: false,
-        child: Center(child: figure(face.legend)),
-      ),
+    final walls = keycapWalls(theme, side);
+    mark = AnimatedKeycapCap(
+      motion: layered.motion,
+      decoration: face,
+      walls: walls,
+      seated: false,
+      child: days == null
+          ? Center(child: _figure(context, day, layered, face.legend))
+          // The figures printed on the key stay under the names of their days.
+          : LayoutBuilder(
+              builder: (context, top) => OverflowBox(
+                maxWidth: top.maxWidth + 2 * walls.side,
+                child: _WeekLegend(color: face.legend, child: days),
+              ),
+            ),
     );
   } else {
     // Held, the day is a small well pressed into the case, as a row's
-    // background darkens under the finger. In dark mode a well is lighter than
-    // the case (the plastic's wall shade): a darker one vanished into it.
-    final down = c.brightness == Brightness.dark ? c.alpha.wall : c.wellPressed;
-    final floor = pressed && day.enabled ? down : down.withValues(alpha: 0);
-    mark = SizedBox(
-      width: cap.width,
-      height: side,
-      child: DecoratedBox(
-        // The keyboard's focus: the floor lit under the day.
-        decoration: KeycapLitFloor(
-          color: floor,
-          light: keycapFocusLight(c).withValues(alpha: focused ? 1 : 0),
-          borderRadius: BorderRadius.circular(radius),
-          shape: outline,
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            figure(ink),
-            if (day.isToday && day.inMonth)
-              Positioned(
-                bottom: 5,
-                child: SizedBox(
-                  width: 14,
-                  height: 2,
-                  child: ColoredBox(color: c.accentText),
-                ),
-              ),
-          ],
-        ),
+    // background darkens under the finger.
+    mark = DecoratedBox(
+      // The keyboard's focus: the floor lit under the day.
+      decoration: KeycapLitFloor(
+        color: _floorOf(c, states),
+        light: keycapFocusLight(c).withValues(alpha: focused ? 1 : 0),
+        borderRadius: BorderRadius.circular(radius),
+        shape: outline,
       ),
+      child:
+          days ??
+          _marked(
+            context,
+            day,
+            _figure(
+              context,
+              day,
+              layered,
+              _inkOf(c, day, layered, isPressed: pressed),
+            ),
+          ),
     );
   }
+  mark = SizedBox(width: cap.width, height: side, child: mark);
   return MouseRegion(
     cursor: day.enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
     child: SizedBox(
@@ -304,12 +444,18 @@ Widget _day(
                 painter: _WellPainter(
                   color: day.inRange ? c.well : c.well.withValues(alpha: 0.6),
                   radius: radius,
-                  left: rtl ? endCap : day.isRangeStart,
-                  right: rtl ? day.isRangeStart : endCap,
+                  left: rtl ? endCap : startCap,
+                  right: rtl ? startCap : endCap,
                 ),
               ),
             ),
-          mark,
+          if (isDay)
+            mark
+          else
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: days == null ? 1 : 0),
+              child: mark,
+            ),
         ],
       ),
     ),
@@ -356,7 +502,8 @@ class _WellPainter extends CustomPainter {
       old.right != right;
 }
 
-/// A calendar to choose days in, as the [controller] says. The arrow keys move
+/// A calendar to choose days in, or with a [RawCalendarUnit] whole weeks, months,
+/// quarters or years, as the [controller] says. The arrow keys move
 /// between the days, and Page Up and Page Down between the months.
 ///
 /// ```dart
@@ -369,6 +516,8 @@ class KeycapCalendar extends StatelessWidget {
     required this.controller,
     this.onChanged,
     this.months = 1,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.focusNode,
     this.autofocus = false,
@@ -387,8 +536,17 @@ class KeycapCalendar extends StatelessWidget {
   /// Called with the day that the user chose.
   final ValueChanged<DateTime>? onChanged;
 
-  /// How many months show side by side.
+  /// How many months show side by side. Where the [controller] chooses months,
+  /// quarters or years they are pages of them.
   final int months;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges to choose by name, such as "Last 7 days", beside the months or in a
   /// row above them. They need a [controller] that chooses a range.
@@ -413,17 +571,13 @@ class KeycapCalendar extends StatelessWidget {
           ranges: namedRanges,
           months: months,
           width:
-              months * 7 * _dayExtent(context) +
+              months *
+                  _columnsOf(controller.unit, showWeekNumbers) *
+                  _dayExtent(context) +
               (months - 1) * KeycapSpacing.large,
           onChanged: (range) => onChanged?.call(range.end!),
           calendar: _months(context),
         );
-
-  // The place of [month] among those that show.
-  int _placeOf(DateTime month) {
-    final first = controller.month;
-    return (month.year - first.year) * 12 + month.month - first.month;
-  }
 
   Widget _months(BuildContext context) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: maxTextScale ?? double.infinity,
@@ -435,14 +589,24 @@ class KeycapCalendar extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         minDayWidth: _dayExtent(context),
-        headerBuilder: (context, header) => _header(
-          context,
-          header,
-          place: _placeOf(header.month),
-          months: months,
-        ),
+        headerBuilder: (context, header) =>
+            _header(context, header, months: months),
         weekdayBuilder: _weekday,
-        dayBuilder: (context, day, states) => _day(context, day, states, style),
+        firstWeekday: firstWeekday,
+        showWeekNumbers: _columnsOf(controller.unit, showWeekNumbers) == 8,
+        weekNumberBuilder: _weekNumber,
+        weekBuilder: (context, week, states, days) =>
+            _day(context, week, states, style, days),
+        dayBuilder: (context, day, states) => switch (day.unit) {
+          RawCalendarUnit.day => _day(context, day, states, style),
+          RawCalendarUnit.week => _dayOfWeek(context, day, states, style),
+          // Where the page is as high as that of the days, it keeps its own
+          // height.
+          _ => Center(
+            heightFactor: 1,
+            child: _day(context, day, states, style),
+          ),
+        },
         monthsBuilder: (context, grids) => Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -461,6 +625,14 @@ class KeycapCalendar extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('months', months, defaultValue: 1))
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(
         IterableProperty<String>('namedRanges', [
           for (final range in namedRanges) range.label,
@@ -468,6 +640,13 @@ class KeycapCalendar extends StatelessWidget {
       );
   }
 }
+
+// How many columns a month has: one more with the numbers of the weeks.
+int _columnsOf(RawCalendarUnit unit, bool? showWeekNumbers) => switch (unit) {
+  RawCalendarUnit.day => showWeekNumbers ?? false ? 8 : 7,
+  RawCalendarUnit.week => showWeekNumbers ?? true ? 8 : 7,
+  _ => 7,
+};
 
 /// The button of a date or a time picker, which opens its panel.
 class _PickerKey extends StatefulWidget {
@@ -723,10 +902,14 @@ class _CalendarPanel extends StatefulWidget {
   const _CalendarPanel({
     required this.make,
     this.namedRanges = const [],
+    required this.firstWeekday,
+    required this.showWeekNumbers,
     required this.onChanged,
   });
 
   final List<RawNamedDateRange> namedRanges;
+  final int? firstWeekday;
+  final bool? showWeekNumbers;
 
   final RawCalendarController Function() make;
   final void Function(RawCalendarController controller) onChanged;
@@ -749,6 +932,8 @@ class _CalendarPanelState extends State<_CalendarPanel> {
     final calendar = KeycapCalendar(
       controller: _controller,
       namedRanges: widget.namedRanges,
+      firstWeekday: widget.firstWeekday,
+      showWeekNumbers: widget.showWeekNumbers,
       autofocus: true,
       onChanged: (_) => widget.onChanged(_controller),
     );
@@ -758,7 +943,8 @@ class _CalendarPanelState extends State<_CalendarPanel> {
         ? calendar
         : SizedBox(
             width:
-                7 * _dayExtent(context) +
+                _columnsOf(_controller.unit, widget.showWeekNumbers) *
+                    _dayExtent(context) +
                 (widget.namedRanges.isEmpty ? 0 : KeycapNamedRanges.room),
             child: calendar,
           );
@@ -788,7 +974,10 @@ class KeycapDatePicker extends StatelessWidget {
     this.errorText,
     this.semanticLabel,
     this.selectable,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.well = false,
     this.style,
   });
@@ -829,11 +1018,23 @@ class KeycapDatePicker extends StatelessWidget {
   /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// Whether a day can be chosen; null allows all.
+  /// Whether a day can be chosen; null allows all. It gets the first day of a
+  /// week, a month, a quarter or a year.
   final bool Function(DateTime day)? selectable;
+
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
 
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the
+  /// numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Whether it looks like a text field and not like a button, for a form with
   /// text fields.
@@ -861,7 +1062,10 @@ class KeycapDatePicker extends StatelessWidget {
     errorText: errorText,
     semanticLabel: semanticLabel,
     selectable: selectable,
+    unit: unit,
     currentDate: currentDate,
+    firstWeekday: firstWeekday,
+    showWeekNumbers: showWeekNumbers,
     style: style,
     well: well,
   );
@@ -870,6 +1074,21 @@ class KeycapDatePicker extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null));
   }
@@ -897,7 +1116,10 @@ class KeycapDateField extends StatelessWidget {
     this.errorText,
     this.semanticLabel,
     this.selectable,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.style,
   });
 
@@ -937,11 +1159,23 @@ class KeycapDateField extends StatelessWidget {
   /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// Whether a day can be chosen; null allows all.
+  /// Whether a day can be chosen; null allows all. It gets the first day of a
+  /// week, a month, a quarter or a year.
   final bool Function(DateTime day)? selectable;
+
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
 
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the
+  /// numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// The style; it overrides [KeycapThemeData.textFieldStyle]. It is for the
   /// field.
@@ -966,7 +1200,10 @@ class KeycapDateField extends StatelessWidget {
     errorText: errorText,
     semanticLabel: semanticLabel,
     selectable: selectable,
+    unit: unit,
     currentDate: currentDate,
+    firstWeekday: firstWeekday,
+    showWeekNumbers: showWeekNumbers,
     style: style,
     well: true,
   );
@@ -975,6 +1212,21 @@ class KeycapDateField extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
       ..add(
@@ -1004,13 +1256,25 @@ Widget _dayField(
   required String? errorText,
   required String? semanticLabel,
   required bool Function(DateTime day)? selectable,
+  required RawCalendarUnit unit,
   required DateTime? currentDate,
+  required int? firstWeekday,
+  required bool? showWeekNumbers,
   required KeycapStyle? style,
   required bool well,
 }) {
   final enabled = onChanged != null;
   final chosen = value;
   final words = RawWidgetsLocalizations.of(context);
+  // The name of a week, a month, a quarter or a year.
+  final period = chosen == null || unit == RawCalendarUnit.day
+      ? null
+      : RawPeriodWords.of(context).dateLabel(
+          chosen,
+          unit: unit,
+          firstWeekday: firstWeekday,
+          numbersWeeks: showWeekNumbers ?? true,
+        );
   return KeycapField(
     labelText: labelText,
     helperText: helperText,
@@ -1022,8 +1286,10 @@ Widget _dayField(
     child: _PickerKey(
       text: chosen == null
           ? hintText ??
-                (_english(context) ? 'Choose a day' : words.datePickerHelpText)
-          : _dateLabel(words, chosen),
+                (_english(context) && unit == RawCalendarUnit.day
+                    ? 'Choose a day'
+                    : words.datePickerHelpText)
+          : period ?? _dateLabel(words, chosen),
       empty: chosen == null,
       enabled: enabled,
       error: errorText != null || RawInputDecorator.isErrorOf(context),
@@ -1031,11 +1297,16 @@ Widget _dayField(
       icon: RawGlyph.calendar,
       semanticLabel: semanticLabel,
       title: semanticLabel ?? labelText ?? keycapTextOf(label),
-      semanticValue: chosen == null ? null : words.formatFullDate(chosen),
+      semanticValue: chosen == null
+          ? null
+          : period ?? words.formatFullDate(chosen),
       style: style,
       well: well,
       panel: (context, close) => _CalendarPanel(
+        firstWeekday: firstWeekday,
+        showWeekNumbers: showWeekNumbers,
         make: () => RawCalendarController(
+          unit: unit,
           firstDate: firstDate,
           lastDate: lastDate,
           selectedDate: chosen,
@@ -1059,7 +1330,7 @@ Widget _dayField(
 /// ```dart
 /// KeycapDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (next) => setState(() => callAt = next))
 /// ```
-class KeycapDateTimePicker extends StatefulWidget {
+class KeycapDateTimePicker extends StatelessWidget {
   /// A field with [value].
   const KeycapDateTimePicker({
     super.key,
@@ -1125,8 +1396,132 @@ class KeycapDateTimePicker extends StatefulWidget {
   /// `corners` and `textStyle`.
   final KeycapStyle? style;
 
+  String? get _title => labelText ?? semanticLabel;
+
+  // The month, the time and Cancel and OK: one draft, set at once.
+  Widget _panel(
+    BuildContext context,
+    VoidCallback close, {
+    required bool isInSheet,
+  }) {
+    final words = RawWidgetsLocalizations.of(context);
+    final c = KeycapTheme.of(context).colors;
+    return RawDateTimePicker(
+      initialValue: value,
+      initialTime: initialTime,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      currentDate: currentDate,
+      selectable: selectable,
+      onCancel: close,
+      onCommit: (when) {
+        close();
+        onChanged?.call(when);
+      },
+      builder: (context, picker) {
+        final time = _segmentWell(
+          context,
+          style: style,
+          enabled: true,
+          error: false,
+          trailing: keycapGlyph(
+            context,
+            RawGlyph.clock,
+            size: 18,
+            color: c.textMuted,
+          ),
+        );
+        final column = Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            KeycapCalendar(controller: picker.calendar, autofocus: true),
+            const SizedBox(height: KeycapSpacing.small),
+            RawTimeField(
+              value: picker.time,
+              onChanged: picker.onTimeChanged,
+              onEditingComplete: picker.commit,
+              alwaysUse24HourFormat: alwaysUse24HourFormat,
+              semanticLabel: words.timePickerInputHelpText,
+              frameBuilder: time.frame,
+              literalBuilder: time.literal,
+              segmentBuilder: time.segment,
+            ),
+            const SizedBox(height: KeycapSpacing.medium),
+            _actions(
+              KeycapButton(
+                onPressed: picker.cancel,
+                child: Text(words.cancelButtonLabel),
+              ),
+              KeycapButton.accent(
+                onPressed: picker.commit,
+                child: Text(words.okButtonLabel),
+              ),
+            ),
+          ],
+        );
+        // A popover's month is seven days at the floor; a phone's sheet gives
+        // it the sheet's width.
+        return isInSheet
+            ? column
+            : SizedBox(width: 7 * _dayExtent(context) + 40, child: column);
+      },
+    );
+  }
+
   @override
-  State<KeycapDateTimePicker> createState() => _KeycapDateTimePickerState();
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final enabled = onChanged != null;
+    final height = KeycapTheme.of(context).controlHeight;
+    Widget field(VoidCallback? toggle, bool open) {
+      final well = _segmentWell(
+        context,
+        style: style,
+        enabled: enabled,
+        error: errorText != null,
+        trailingSide: (height - 32) / 2,
+        trailing: RawOpener(
+          isOpen: open,
+          child: KeycapSmallKey(
+            icon: keycapGlyph(context, RawGlyph.calendar, size: 18),
+            semanticLabel: words.datePickerHelpText,
+            toggled: toggle == null ? null : open,
+            onPressed: toggle,
+          ),
+        ),
+      );
+      return RawDateTimeField(
+        value: value,
+        onChanged: onChanged,
+        firstDate: firstDate,
+        lastDate: lastDate,
+        alwaysUse24HourFormat: alwaysUse24HourFormat,
+        semanticLabel: _title,
+        autofocus: autofocus,
+        frameBuilder: well.frame,
+        literalBuilder: well.literal,
+        segmentBuilder: well.segment,
+        // The time's line under the day's, where both do not fit.
+        runSpacing: KeycapSpacing.tight,
+        separatorBuilder: (context) =>
+            const SizedBox(width: KeycapSpacing.small),
+      );
+    }
+
+    return KeycapField(
+      labelText: labelText,
+      helperText: helperText,
+      errorText: errorText,
+      enabled: enabled,
+      child: _Opener(
+        title: _title,
+        isEnabled: enabled,
+        field: field,
+        panel: _panel,
+      ),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -1177,186 +1572,89 @@ class KeycapDateTimePicker extends StatefulWidget {
   }
 }
 
-class _KeycapDateTimePickerState extends State<KeycapDateTimePicker> {
-  bool _sheetOpen = false;
+// What opens a panel from a field: beside it, or in a sheet in a window under
+// 600 wide, as Keycap's date picker does.
+class _Opener extends StatefulWidget {
+  const _Opener({
+    required this.title,
+    required this.isEnabled,
+    required this.field,
+    required this.panel,
+  });
 
-  String? get _title => widget.labelText ?? widget.semanticLabel;
-
-  // The month, the time and Cancel and OK: one draft, set at once.
-  Widget _panel(
+  final String? title;
+  final bool isEnabled;
+  final Widget Function(VoidCallback? toggle, bool isOpen) field;
+  final Widget Function(
     BuildContext context,
     VoidCallback close, {
-    required bool sheet,
-  }) {
-    final words = RawWidgetsLocalizations.of(context);
-    final c = KeycapTheme.of(context).colors;
-    return RawDateTimePicker(
-      initialValue: widget.value,
-      initialTime: widget.initialTime,
-      firstDate: widget.firstDate,
-      lastDate: widget.lastDate,
-      currentDate: widget.currentDate,
-      selectable: widget.selectable,
-      onCancel: close,
-      onCommit: (when) {
-        close();
-        widget.onChanged?.call(when);
-      },
-      builder: (context, picker) {
-        final time = _segmentWell(
-          context,
-          style: widget.style,
-          enabled: true,
-          error: false,
-          trailing: keycapGlyph(
-            context,
-            RawGlyph.clock,
-            size: 18,
-            color: c.textMuted,
-          ),
-        );
-        final column = Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            KeycapCalendar(controller: picker.calendar, autofocus: true),
-            const SizedBox(height: KeycapSpacing.small),
-            RawTimeField(
-              value: picker.time,
-              onChanged: picker.onTimeChanged,
-              onEditingComplete: picker.commit,
-              alwaysUse24HourFormat: widget.alwaysUse24HourFormat,
-              semanticLabel: words.timePickerInputHelpText,
-              frameBuilder: time.frame,
-              literalBuilder: time.literal,
-              segmentBuilder: time.segment,
-            ),
-            const SizedBox(height: KeycapSpacing.medium),
-            _actions(
-              KeycapButton(
-                onPressed: picker.cancel,
-                child: Text(words.cancelButtonLabel),
-              ),
-              KeycapButton.accent(
-                onPressed: picker.commit,
-                child: Text(words.okButtonLabel),
-              ),
-            ),
-          ],
-        );
-        // A popover's month is seven days at the floor; a phone's sheet gives
-        // it the sheet's width.
-        return sheet
-            ? column
-            : SizedBox(width: 7 * _dayExtent(context) + 40, child: column);
-      },
-    );
-  }
+    required bool isInSheet,
+  })
+  panel;
 
-  // Below 600 wide the month rises in a sheet, as Keycap's date picker does.
+  @override
+  State<_Opener> createState() => _OpenerState();
+}
+
+class _OpenerState extends State<_Opener> {
+  bool _isSheetOpen = false;
+
   Future<void> _openSheet() async {
-    setState(() => _sheetOpen = true);
+    setState(() => _isSheetOpen = true);
     await showKeycapSheet<void>(
       context: context,
-      semanticLabel: _title,
+      semanticLabel: widget.title,
       builder: (context) {
         void close() => Navigator.of(context).pop();
         return KeycapSheet(
-          title: _title == null ? null : Text(_title!),
+          title: widget.title == null ? null : Text(widget.title!),
           onClose: close,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: _sheetMonthWidth),
-              child: _panel(context, close, sheet: true),
+              child: widget.panel(context, close, isInSheet: true),
             ),
           ),
         );
       },
     );
-    if (mounted) setState(() => _sheetOpen = false);
+    if (mounted) setState(() => _isSheetOpen = false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final words = RawWidgetsLocalizations.of(context);
-    final enabled = widget.onChanged != null;
-    final height = KeycapTheme.of(context).controlHeight;
-    Widget field({VoidCallback? toggle, bool open = false}) {
-      final well = _segmentWell(
-        context,
-        style: widget.style,
-        enabled: enabled,
-        error: widget.errorText != null,
-        trailingSide: (height - 32) / 2,
-        trailing: RawOpener(
-          isOpen: open,
-          child: KeycapSmallKey(
-            icon: keycapGlyph(context, RawGlyph.calendar, size: 18),
-            semanticLabel: words.datePickerHelpText,
-            toggled: toggle == null ? null : open,
-            onPressed: toggle,
+    if (!widget.isEnabled) return widget.field(null, false);
+    if (MediaQuery.widthOf(context) < 600) {
+      return widget.field(_openSheet, _isSheetOpen);
+    }
+    final spring = KeycapTheme.of(context).motion.panelSpring;
+    return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
+      closeMotion: keycapListCloses(context),
+      semanticLabel: widget.title,
+      placement: const RawPopoverPlacement(
+        gap: KeycapSpacing.tight + 2,
+        margin: KeycapSpacing.small,
+        fit: RawPopoverFit.whole,
+        matchAnchorWidth: false,
+        maxWidth: 360,
+      ),
+      anchorBuilder: (context, anchor) =>
+          widget.field(anchor.toggle, anchor.isOpen),
+      overlayBuilder: (context, info) => KeycapMenuReveal(
+        animation: info.animation,
+        below: info.side != RawPopoverSide.above,
+        child: KeycapMenuPanel(
+          maxHeight: info.maxSize.height,
+          child: Padding(
+            padding: const EdgeInsets.all(KeycapSpacing.small),
+            child: widget.panel(context, info.close, isInSheet: false),
           ),
         ),
-      );
-      return RawDateTimeField(
-        value: widget.value,
-        onChanged: widget.onChanged,
-        firstDate: widget.firstDate,
-        lastDate: widget.lastDate,
-        alwaysUse24HourFormat: widget.alwaysUse24HourFormat,
-        semanticLabel: _title,
-        autofocus: widget.autofocus,
-        frameBuilder: well.frame,
-        literalBuilder: well.literal,
-        segmentBuilder: well.segment,
-        // The time's line under the day's, where both do not fit.
-        runSpacing: KeycapSpacing.tight,
-        separatorBuilder: (context) =>
-            const SizedBox(width: KeycapSpacing.small),
-      );
-    }
-
-    final Widget box = !enabled
-        ? field()
-        : MediaQuery.widthOf(context) < 600
-        ? field(toggle: _openSheet, open: _sheetOpen)
-        : RawPopover(
-            motion: RawMotion.spring(
-              dampingRatio: KeycapTheme.of(context)
-                  .motion
-                  .panelSpring
-                  .dampingRatio,
-              stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
-            ),
-            closeMotion: keycapListCloses(context),
-            semanticLabel: _title,
-            placement: const RawPopoverPlacement(
-              gap: KeycapSpacing.tight + 2,
-              margin: KeycapSpacing.small,
-              fit: RawPopoverFit.whole,
-              matchAnchorWidth: false,
-              maxWidth: 360,
-            ),
-            anchorBuilder: (context, anchor) =>
-                field(toggle: anchor.toggle, open: anchor.isOpen),
-            overlayBuilder: (context, info) => KeycapMenuReveal(
-              animation: info.animation,
-              below: info.side != RawPopoverSide.above,
-              child: KeycapMenuPanel(
-                maxHeight: info.maxSize.height,
-                child: Padding(
-                  padding: const EdgeInsets.all(KeycapSpacing.small),
-                  child: _panel(context, info.close, sheet: false),
-                ),
-              ),
-            ),
-          );
-    return KeycapField(
-      labelText: widget.labelText,
-      helperText: widget.helperText,
-      errorText: widget.errorText,
-      enabled: enabled,
-      child: box,
+      ),
     );
   }
 }
@@ -1496,7 +1794,10 @@ class KeycapDateRangePicker extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.semanticLabel,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.well = false,
     this.style,
@@ -1538,8 +1839,19 @@ class KeycapDateRangePicker extends StatelessWidget {
   /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the
+  /// numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges to choose by name, such as "Last 7 days", beside the calendar or in
   /// a row above it.
@@ -1571,6 +1883,15 @@ class KeycapDateRangePicker extends StatelessWidget {
           : rangeWords(context, start, _dateLabel(words, last));
     }
 
+    // The names of the weeks, months, quarters or years.
+    final periods = range == null || unit == RawCalendarUnit.day
+        ? null
+        : RawPeriodWords.of(context).rangeLabel(
+            range,
+            unit: unit,
+            firstWeekday: firstWeekday,
+            numbersWeeks: showWeekNumbers ?? true,
+          );
     return KeycapField(
       labelText: labelText,
       helperText: helperText,
@@ -1589,7 +1910,7 @@ class KeycapDateRangePicker extends StatelessWidget {
                               RawWidgetsLocalizations,
                             )?.dateRangePickerHelpText ??
                             'Choose the days')
-            : rangeText(range),
+            : periods ?? rangeText(range),
         lines: 4,
         empty: range == null,
         enabled: enabled,
@@ -1600,17 +1921,21 @@ class KeycapDateRangePicker extends StatelessWidget {
         title: semanticLabel ?? labelText ?? keycapTextOf(label),
         semanticValue: range == null
             ? null
-            : end == null
-            ? words.formatFullDate(range.start)
-            : words.chartRangeLabel(
-                words.formatFullDate(range.start),
-                words.formatFullDate(end),
-              ),
+            : periods ??
+                  (end == null
+                      ? words.formatFullDate(range.start)
+                      : words.chartRangeLabel(
+                          words.formatFullDate(range.start),
+                          words.formatFullDate(end),
+                        )),
         style: style,
         well: well,
         panel: (context, close) => _CalendarPanel(
           namedRanges: namedRanges,
+          firstWeekday: firstWeekday,
+          showWeekNumbers: showWeekNumbers,
           make: () => RawCalendarController(
+            unit: unit,
             firstDate: firstDate,
             lastDate: lastDate,
             mode: RawCalendarMode.range,
@@ -1632,6 +1957,21 @@ class KeycapDateRangePicker extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(
         IterableProperty<String>('namedRanges', [
@@ -1808,15 +2148,59 @@ class _TimePanel extends StatefulWidget {
 }
 
 class _TimePanelState extends State<_TimePanel> {
-  late int _hour = widget.initial.hour;
-  late int _minute =
-      (widget.initial.minute ~/ widget.minuteStep) % (60 ~/ widget.minuteStep);
+  late RawTimeOfDay _time = RawTimeOfDay(
+    hour: widget.initial.hour,
+    minute: widget.initial.minute ~/ widget.minuteStep * widget.minuteStep,
+  );
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    // A popover's wheels stand at their own width; a phone's sheet gives
+    // them the sheet's width, as it gives the month.
+    width: MediaQuery.widthOf(context) < 600 ? null : (widget.h24 ? 200 : 240),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: KeycapSpacing.small,
+      children: [
+        _TimeWheels(
+          value: _time,
+          minuteStep: widget.minuteStep,
+          h24: widget.h24,
+          onChanged: (time) => setState(() => _time = time),
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: keycapSocketReach(context)),
+          child: KeycapButton.accent(
+            onPressed: () => widget.onSet(_time),
+            child: Text(RawWidgetsLocalizations.of(context).doneButtonLabel),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+// Hours and minutes turn on wheels; the half of the day is a pair of keys, one
+// held down, as a keyboard's lock keys are.
+class _TimeWheels extends StatelessWidget {
+  const _TimeWheels({
+    super.key,
+    required this.value,
+    required this.minuteStep,
+    required this.h24,
+    required this.onChanged,
+  });
+
+  final RawTimeOfDay value;
+  final int minuteStep;
+  final bool h24;
+  final ValueChanged<RawTimeOfDay> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
-    final step = widget.minuteStep;
-    final h24 = widget.h24;
+    final step = minuteStep;
     final columns = <RawPickerColumn>[
       RawPickerColumn(
         itemCount: h24 ? 24 : 12,
@@ -1834,68 +2218,361 @@ class _TimePanelState extends State<_TimePanel> {
         looping: true,
       ),
     ];
-    final selection = [if (h24) _hour else _hour % 12, _minute];
-    final reach = keycapSocketReach(context);
-    final done = KeycapButton.accent(
-      onPressed: () =>
-          widget.onSet(RawTimeOfDay(hour: _hour, minute: _minute * step)),
-      child: Text(words.doneButtonLabel),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: KeycapSpacing.small,
+      children: [
+        // Hours stand before minutes, left to right, in either direction,
+        // as Material's time picker keeps them and as the key above reads
+        // them ("٩:٠٥"); the half day's keys keep the reading side.
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: KeycapWheelPicker(
+            columns: (_) => columns,
+            selection: [
+              if (h24) value.hour else value.hour % 12,
+              value.minute ~/ step,
+            ],
+            separator: const Text(':'),
+            onChanged: (s) => onChanged(
+              RawTimeOfDay(
+                hour: h24 ? s[0] : s[0] + (value.isPm ? 12 : 0),
+                minute: s[1] * step,
+              ),
+            ),
+          ),
+        ),
+        // The half day's two keys share the row equally, as the done key
+        // takes the row under them. Their sockets end where the wheels' well
+        // does.
+        if (!h24)
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: keycapSocketReach(context),
+            ),
+            child: KeycapSegmentedButton<bool>(
+              semanticLabel: words.timeFieldDayPeriodLabel,
+              expand: true,
+              segments: [
+                KeycapSegment(
+                  value: false,
+                  label: Text(words.anteMeridiemAbbreviation),
+                ),
+                KeycapSegment(
+                  value: true,
+                  label: Text(words.postMeridiemAbbreviation),
+                ),
+              ],
+              selected: {value.isPm},
+              onSelectionChanged: (s) => onChanged(
+                RawTimeOfDay(
+                  hour: value.hour % 12 + (s.first ? 12 : 0),
+                  minute: value.minute,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
-    // Hours and minutes turn on wheels; the half of the day is a pair of
-    // keys, one held down, as a keyboard's lock keys are.
-    // A popover's wheels stand at their own width; a phone's sheet gives
-    // them the sheet's width, as it gives the month.
-    return SizedBox(
-      width: MediaQuery.widthOf(context) < 600 ? null : (h24 ? 200 : 240),
+  }
+}
+
+/// A field to type a start and an end into, such as opening hours, with a button
+/// that opens wheels for both. It shows how long the range is.
+///
+/// An end before the start is on the next day, as of a night shift, and the field
+/// says so.
+///
+/// ```dart
+/// KeycapTimeRangePicker(labelText: 'Doors', value: hours, onChanged: (next) => setState(() => hours = next))
+/// ```
+class KeycapTimeRangePicker extends StatelessWidget {
+  /// A field with [value].
+  const KeycapTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.label,
+    this.helper,
+    this.error,
+    this.minuteStep = 5,
+    this.alwaysUse24HourFormat,
+    this.style,
+  }) : assert(minuteStep > 0 && 60 % minuteStep == 0);
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label above it.
+  final String? labelText;
+
+  /// The help text under it.
+  final String? helperText;
+
+  /// The error text under it.
+  final String? errorText;
+
+  /// A label of your own, instead of [labelText].
+  final Widget? label;
+
+  /// A help text of your own, instead of [helperText].
+  final Widget? helper;
+
+  /// An error of your own, instead of [errorText].
+  final Widget? error;
+
+  /// The step between minutes on the wheels.
+  final int minuteStep;
+
+  /// Whether times have 24 hours; null follows the device.
+  final bool? alwaysUse24HourFormat;
+
+  /// The style; it overrides [KeycapThemeData.textFieldStyle]. It is for the field. See [KeycapDateTimePicker.style].
+  final KeycapStyle? style;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final theme = KeycapTheme.of(context);
+    final c = theme.colors;
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final enabled = change != null;
+    final isWrong = range != null && range.isEmpty;
+    final errorText =
+        this.errorText ?? (isWrong ? periods.sameTimesLabel : null);
+    Widget field(VoidCallback? toggle, bool isOpen) {
+      final well = _segmentWell(
+        context,
+        style: style,
+        enabled: enabled,
+        error: errorText != null || error != null,
+        trailingSide: (theme.controlHeight - 32) / 2,
+        trailing: RawOpener(
+          isOpen: isOpen,
+          child: KeycapSmallKey(
+            icon: keycapGlyph(context, RawGlyph.clock, size: 18),
+            semanticLabel: words.timePickerDialHelpText,
+            toggled: toggle == null ? null : isOpen,
+            onPressed: toggle,
+          ),
+        ),
+      );
+      return RawTimeRangeField(
+        value: range,
+        onChanged: change,
+        alwaysUse24HourFormat: alwaysUse24HourFormat,
+        semanticLabel: labelText ?? keycapTextOf(label),
+        frameBuilder: (context, states, times) => well.frame(
+          context,
+          states,
+          // On one line, or under one another where that is too long.
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: KeycapSpacing.small,
+            children: [
+              times,
+              if (range != null && !isWrong)
+                // A screen reader hears it with the range.
+                ExcludeSemantics(
+                  child: Padding(
+                    // Where the figures begin, on a line of its own.
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: KeycapSpacing.tight,
+                      vertical: KeycapSpacing.small,
+                    ),
+                    child: Text(
+                      [
+                        periods.durationLabel(range.duration),
+                        if (range.endsNextDay) periods.nextDayLabel,
+                      ].join(' · '),
+                      style: theme.textTheme.secondary.copyWith(
+                        color: enabled ? c.textMuted : c.textDisabled,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        separatorBuilder: (context) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: KeycapSpacing.tight),
+          child: well.literal(context, '–'),
+        ),
+        literalBuilder: well.literal,
+        segmentBuilder: well.segment,
+      );
+    }
+
+    return KeycapField(
+      labelText: labelText,
+      label: label,
+      helperText: helperText,
+      helper: helper,
+      errorText: errorText,
+      error: error,
+      enabled: enabled,
+      child: _Opener(
+        title: labelText ?? keycapTextOf(label),
+        isEnabled: enabled,
+        field: field,
+        panel: (context, close, {required isInSheet}) {
+          final wheels = _TimeRangeWheels(
+            value: range,
+            h24:
+                alwaysUse24HourFormat ??
+                MediaQuery.alwaysUse24HourFormatOf(context),
+            minuteStep: minuteStep,
+            onCancel: close,
+            onCommit: (next) {
+              close();
+              change?.call(next);
+            },
+          );
+          return isInSheet ? wheels : SizedBox(width: 300, child: wheels);
+        },
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RawTimeRange>('value', value, defaultValue: null),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(IntProperty('minuteStep', minuteStep, defaultValue: 5))
+      ..add(
+        DiagnosticsProperty<KeycapStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// What a time range picker opens: one set of wheels for the start and the end.
+// They change a draft until OK.
+class _TimeRangeWheels extends StatefulWidget {
+  const _TimeRangeWheels({
+    required this.value,
+    required this.h24,
+    required this.minuteStep,
+    required this.onCancel,
+    required this.onCommit,
+  });
+
+  final RawTimeRange? value;
+  final bool h24;
+  final int minuteStep;
+  final VoidCallback onCancel;
+  final ValueChanged<RawTimeRange> onCommit;
+
+  @override
+  State<_TimeRangeWheels> createState() => _TimeRangeWheelsState();
+}
+
+class _TimeRangeWheelsState extends State<_TimeRangeWheels> {
+  late RawTimeRange _draft;
+  bool _isEnd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Without a range the hour that comes.
+    final next = DateTime.now().hour + 1;
+    _draft =
+        widget.value ??
+        RawTimeRange(
+          RawTimeOfDay(hour: next % 24, minute: 0),
+          RawTimeOfDay(hour: (next + 1) % 24, minute: 0),
+        );
+  }
+
+  void _setTime(RawTimeOfDay time) => setState(
+    () => _draft = _isEnd
+        ? RawTimeRange(_draft.start, time)
+        : RawTimeRange(time, _draft.end),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    String named(String name, RawTimeOfDay time) =>
+        '$name ${words.formatTimeOfDay(time, alwaysUse24HourFormat: widget.h24)}';
+    final commit = _draft.isEmpty ? null : () => widget.onCommit(_draft);
+    return CallbackShortcuts(
+      bindings: {
+        if (commit != null) ...{
+          // Not as it repeats: Enter may still be down from opening the wheels.
+          const SingleActivator(
+            LogicalKeyboardKey.enter,
+            includeRepeats: false,
+          ): commit,
+          const SingleActivator(
+            LogicalKeyboardKey.numpadEnter,
+            includeRepeats: false,
+          ): commit,
+        },
+      },
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: KeycapSpacing.small,
         children: [
-          // Hours stand before minutes, left to right, in either direction,
-          // as Material's time picker keeps them and as the key above reads
-          // them ("٩:٠٥"); the half day's keys keep the reading side.
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: KeycapWheelPicker(
-              columns: (_) => columns,
-              selection: selection,
-              separator: const Text(':'),
-              onChanged: (s) => setState(() {
-                _minute = s[1];
-                _hour = h24 ? s[0] : s[0] + (_hour < 12 ? 0 : 12);
-              }),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: keycapSocketReach(context),
+            ),
+            child: KeycapSegmentedButton<bool>(
+              expand: true,
+              segments: [
+                KeycapSegment(
+                  value: false,
+                  label: Text(named(periods.startTimeLabel, _draft.start)),
+                ),
+                KeycapSegment(
+                  value: true,
+                  label: Text(named(periods.endTimeLabel, _draft.end)),
+                ),
+              ],
+              selected: {_isEnd},
+              onSelectionChanged: (isEnd) =>
+                  setState(() => _isEnd = isEnd.single),
             ),
           ),
-          const SizedBox(height: KeycapSpacing.small),
-          // The half day's two keys share the row equally, as the done key
-          // takes the row under them. Their sockets end where the wheels' well
-          // does.
-          if (!h24) ...[
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: reach),
-              child: KeycapSegmentedButton<bool>(
-                semanticLabel: words.timeFieldDayPeriodLabel,
-                expand: true,
-                segments: [
-                  KeycapSegment(
-                    value: false,
-                    label: Text(words.anteMeridiemAbbreviation),
-                  ),
-                  KeycapSegment(
-                    value: true,
-                    label: Text(words.postMeridiemAbbreviation),
-                  ),
-                ],
-                selected: {_hour >= 12},
-                onSelectionChanged: (s) =>
-                    setState(() => _hour = _hour % 12 + (s.first ? 12 : 0)),
-              ),
+          _TimeWheels(
+            key: ValueKey(_isEnd),
+            value: _isEnd ? _draft.end : _draft.start,
+            minuteStep: widget.minuteStep,
+            h24: widget.h24,
+            onChanged: _setTime,
+          ),
+          _actions(
+            KeycapButton(
+              onPressed: widget.onCancel,
+              child: Text(words.cancelButtonLabel),
             ),
-            const SizedBox(height: KeycapSpacing.small),
-          ],
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: reach),
-            child: done,
+            KeycapButton.accent(
+              onPressed: commit,
+              child: Text(words.okButtonLabel),
+            ),
           ),
         ],
       ),
