@@ -34,7 +34,8 @@ class RawTableColumn {
   final String id;
 
   /// What a screen reader calls it when a key or an action has moved it. Null:
-  /// it says nothing.
+  /// it says nothing. With an empty one, such as of a column of check boxes, a
+  /// menu of the columns leaves it out.
   final String? label;
 
   /// The width it has at first. The columns without one share what the others
@@ -330,9 +331,7 @@ class RawTableColumns extends StatefulWidget {
     final table = ColumnScope.of(context);
     return [
       for (final i in table.model.all)
-        // One with nothing to read, such as that of check boxes, can only stay.
-        if (table.model.columns[i] case final column
-            when column.label != null || column.hideable)
+        if (table.model.columns[i].label != '')
           RawTableColumnChoice._(
             table.model.columns[i],
             shown: !table.model.hidden.value.contains(i),

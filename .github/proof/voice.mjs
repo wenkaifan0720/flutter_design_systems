@@ -279,104 +279,99 @@ const runs = async () => {
 // Guidepup quits the program and leaves the setting on; the user's own switch takes it back.
 const switchedOff = () => run('/usr/bin/defaults', ['write', 'com.apple.universalaccess', 'voiceOverOnOffKey', '-bool', 'false']).then(() => 'set to off', (fault) => `NOT SET ${fault.message}`);
 
-// A password while the reader is off and another program has the semantics on, as a window manager does; then the reader begins, with the
-// keyboard in it; and [over] the other way round: the reader ends. No letter of it may be heard.
-async function turned(app, folder, over) {
+// The reader begins while the keyboard is in a password with a text: no letter of it may be heard, and none be lost. With [isAsked] another
+// program has the semantics on already, as a window manager does.
+async function begins(app, folder, isAsked) {
   const lines = [];
   const began = Date.now();
   const say = (line) => lines.push(`${String(Date.now() - began).padStart(6)}  ${line}`);
-  const ask = path.join(folder, `ask_${over ? 'ends' : 'begins'}.txt`);
+  const name = isAsked ? 'begins_asked' : 'begins';
+  const ask = path.join(folder, `ask_${name}.txt`);
   const program = spawn(app, [], { env: { ...process.env, READER_PAGE: 'stands', READER_ASK: ask }, stdio: 'ignore' });
   const one = `(first process whose unix id is ${program.pid})`;
   const log = () => (fs.existsSync(ask + '.log') ? fs.readFileSync(ask + '.log', 'utf8') : '');
-  const given = async (when) => say(`${when}: isVoiceOverEnabled ${await runs()}\n    ${(await fieldsOf(program.pid, FIELD, ['AXText', 'AXStaticText'], 'window 1 of app_', 60000)).trim().replaceAll('\n', '\n    ')}`);
-  const type = async (letters) => { for (const letter of letters) await events(`keystroke "${letter}"`), await pause(350); };
+  const front = () => events('get name of first process whose frontmost is true');
+  const given = async (when) => {
+    const all = (await fieldsOf(program.pid, FIELD, ['AXText', 'AXStaticText'], 'window 1 of app_', 60000)).trim();
+    say(`${when}: isVoiceOverEnabled ${await runs()}; in front ${await front()}\n    ${all.replaceAll('\n', '\n    ')}`);
+    return all;
+  };
+  const key = async (code, held = '') => { await events(`key code ${KEYS[code]}${held}`); await pause(700); };
+  const type = async (letters) => { for (const letter of letters) await events(`keystroke "${letter}"`), await pause(350); await pause(600); };
   try {
     for (const until = Date.now() + 40000; !/READY/.test(log()) && Date.now() < until; ) await pause(200);
     for (const until = Date.now() + 20000; (await events(`count of windows of ${one}`).catch(() => '0')) === '0' && Date.now() < until; ) await pause(300);
     await events(`set frontmost of ${one} to true`);
     await pause(1500);
-    if (!over) {
-      await given('nobody asked yet');
-      say(`another program asks ${await events(`set value of attribute "AXEnhancedUserInterface" of ${one} to true`).catch((fault) => fault.message)}`);
+    if (isAsked) {
+      await events(`set value of attribute "AXEnhancedUserInterface" of ${one} to true`);
       await pause(1500);
     }
+    await key('tab');
     await type('fig');
-    await events(`key code ${KEYS.tab}`);
-    await pause(800);
+    await key('tab');
     await type('plum');
-    await events(`key code ${KEYS.left}`);
-    await pause(800);
-    await given(over ? 'the reader runs' : 'the semantics alone');
-    await picture(path.join(folder, `${over ? 'ends' : 'begins'}_1.jpg`));
-    const from = heard.length;
+    await key('left');
+    const before = await given('before');
+    if (isAsked && !/Password, AXValue ••••,/.test(before)) say('NOT ASKED: the password has no text');
+    await picture(path.join(folder, `${name}_1.jpg`));
     say('NOW');
-    if (over) {
-      asking.kill();
-      await voiceOver.stop();
-      say(`ended: ${await runs()}; ${await switchedOff()}`);
-    } else {
-      await voiceOver.start({ capture: false, restoreUserScreenReader: false });
-      say(`started: ${await runs()}`);
-      listen();
-    }
-    await pause(over ? 2500 : 9000);
+    await voiceOver.start({ capture: false, restoreUserScreenReader: false });
+    listen();
+    say(`started; in front ${await front()}`);
+    await pause(8000);
+    say(`in front ${await front()}`);
+    await events(`set frontmost of ${one} to true`);
+    await pause(4000);
+    say('TYPES s');
     await type('s');
-    await pause(2500);
-    for (const words of heard.slice(from)) lines.push(`${String(words.at - began).padStart(6)}  (( ${words.words.replaceAll(/[\r\n]+/g, ' / ')}`);
-    await given(over ? 'the reader is gone' : 'the reader runs');
-    await events(`keystroke "a" using {command down}`);
-    await pause(800);
-    await events(`key code ${KEYS.tab} using {shift down}`);
+    await given('with s');
+    say('TYPES t');
+    await key('right');
+    await type('t');
     await pause(1500);
+    await given('with t');
+    say('BACK');
+    await key('tab', ' using {shift down}');
+    await pause(2000);
     await given('back on Name');
+    for (const words of heard) lines.push(`${String(words.at - began).padStart(6)}  (( ${words.words.replaceAll(/[\r\n]+/g, ' / ')}`);
+    say(`LETTERS OF IT: ${heard.map((words) => words.words).filter((words) => /\b(p|l|u|m|s|t|pl|plu|plum|plusm|plusmt)\b/.test(words)).join(' | ') || 'none'}`);
   } catch (fault) {
     say(`FAULT ${fault.stack}`);
   } finally {
-    await picture(path.join(folder, `${over ? 'ends' : 'begins'}_2.jpg`));
+    await picture(path.join(folder, `${name}_2.jpg`));
     // The app's own lines have the clock's time.
-    fs.writeFileSync(path.join(folder, `said_${over ? 'ends' : 'begins'}.txt`), lines.join('\n') + `\n----- log\n${log().replaceAll(/\b1\d{12}\b/g, (at) => String(Number(at) - began).padStart(6))}`);
+    fs.writeFileSync(path.join(folder, `said_${name}.txt`), lines.join('\n') + `\n----- log\n${log().replaceAll(/\b1\d{12}\b/g, (at) => String(Number(at) - began).padStart(6))}`);
     program.kill('SIGKILL');
     await pause(600);
+    asking?.kill();
+    await voiceOver.stop().catch(() => {});
+    console.log(name, 'ended,', await switchedOff());
   }
 }
 
-// Others than the app, by name: read after/plain, and its program after them as after=<program>.
-const [app, folder, names, ...others] = process.argv.slice(2);
-const programs = new Map(others.map((one) => one.split('=')));
-if (app) {
+const [app, folder, names] = process.argv.slice(2);
+if (names === 'begins') {
   fs.mkdirSync(folder, { recursive: true });
-  await turned(path.resolve(app), path.resolve(folder), false);
-} else {
-  await voiceOver.start({ capture: false, restoreUserScreenReader: false });
-  listen();
+  await begins(path.resolve(app), path.resolve(folder), true);
+  heard.length = 0;
+  await begins(path.resolve(app), path.resolve(folder), false);
+  process.exit(0);
 }
+await voiceOver.start({ capture: false, restoreUserScreenReader: false });
+listen();
 hear();
-if (!app) {
-  // Only whether it can be steered here.
-  await pause(3000);
-  await events('key code 124 using {control down, option down}');
-  await pause(3000);
-  console.log(heard.map((one) => one.words).join('\n') || 'NOTHING HEARD');
-  asking.kill();
-  watching = false;
-  console.log('sound:', sounds.length, (await run('/usr/bin/pmset', ['-g', 'assertions'])).stdout);
-  await voiceOver.stop();
-  process.exit(heard.length ? 0 : 1);
-}
 fs.mkdirSync(folder, { recursive: true });
 try {
   let pages = 0;
   for (const name of names.split(',')) {
     const clock = Date.now();
     const before = heard.length;
-    const [which, part] = name.includes('/') ? name.split('/') : ['', name];
-    fs.mkdirSync(path.join(folder, which), { recursive: true });
-    await page(path.resolve(which ? programs.get(which) : app), part, path.resolve(folder, which));
+    await page(path.resolve(app), name, path.resolve(folder));
     console.log(name, heard.length - before, 'phrases,', Math.round((Date.now() - clock) / 1000), 's');
     if (++pages === 2 && heard.length === 0) throw new Error('VoiceOver said nothing on two pages');
   }
-  await turned(path.resolve(app), path.resolve(folder), true);
 } finally {
   asking.kill();
   await voiceOver.stop().catch(() => {});

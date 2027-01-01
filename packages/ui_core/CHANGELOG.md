@@ -24,6 +24,8 @@
   both times stay to be seen.
 - `RawTimeRangeField.timeBuilder` builds what is round each of the two times, such as a line below the one that people
   type in.
+- **`RawValueSemantics` tells a screen reader what a chart, a ring or another widget of your own is called and what it shows**, such as
+  "Storage, 70%". Use it where you would use a `Semantics` with a `value`: on a Mac, Flutter leaves out the value of what is no control.
 
 ### Changed
 
@@ -32,6 +34,11 @@
 
 ### Fixed
 
+- On a Mac, VoiceOver reads the value of a progress bar, a meter, a rating, a statistic, a chart and the columns of a wheel picker, after
+  the name. It read the name alone. The same goes for the place of a card on a board, and for a text field that is read only or disabled.
+- VoiceOver on a Mac says of a check box that it is mixed (`RawWidgetsLocalizations.mixedLabel`, in 30 languages). It said "unchecked" alone.
+- On macOS, Windows and Linux a read-only text field that opens something, such as a select, is a button for a screen reader. It was a text
+  that can't be pressed.
 - With VoiceOver on a Mac, a button that changes the text of a field, such as "Clear", keeps the keyboard. The field took it, and no key reached
   the app any more.
 - VoiceOver on a Mac no longer reads a password out: a field with `obscureText` is heard by its name, as a secure text field, and by its length.

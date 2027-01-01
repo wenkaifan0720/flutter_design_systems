@@ -23,6 +23,7 @@ import 'internal/hidden_text.dart';
 import 'internal/hint_name.dart';
 import 'internal/key_owner.dart';
 import 'internal/list_open.dart';
+import 'internal/lost_values.dart';
 import 'internal/mentions_scope.dart';
 import 'internal/one_line_keys.dart';
 import 'internal/page_scrolls.dart';
@@ -2345,6 +2346,22 @@ class _RawTextFieldState extends State<RawTextField>
         // Changes the current length, and whether the hint shows.
         animation: controller,
         builder: (context, child) => Semantics(
+          // To a computer a field that can't be typed in is a text, which can't be
+          // pressed: one that opens something is a button too.
+          button:
+              widget.readOnly &&
+                  widget.onTap != null &&
+                  RawDesktopSemantics.isHere
+              ? true
+              : null,
+          // And a Mac leaves out what such a text holds, unless it is in the name.
+          label:
+              losesValues &&
+                  (!_isEnabled || widget.readOnly && widget.onTap == null) &&
+                  !widget.obscureText &&
+                  controller.text.isNotEmpty
+              ? controller.text
+              : null,
           enabled: _isEnabled,
           // Whether the list of a combobox or a tag input round it is open. Asked
           // from in here: a frame from the builder may say it already.
