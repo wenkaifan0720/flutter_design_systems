@@ -119,6 +119,10 @@ final behaviourParts = <String, LawPart>{
       child: const Text('Anyone'),
     ),
   ),
+  'Fluent2TitleBar': LawPart(
+    (hit) => Fluent2TitleBar(title: const Text('Mail'), onBack: hit),
+    disables: false,
+  ),
   'Fluent2BreadcrumbItem': LawPart(
     (hit) => Fluent2Breadcrumb(
       items: [

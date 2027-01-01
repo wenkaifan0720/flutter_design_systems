@@ -6,6 +6,9 @@
   heading or a line above it, and a badge. `Fluent2NavigationDrawer`, `Fluent2NavigationRail`, `Fluent2NavigationBar`
   and `Fluent2AppShell` take it in the same list as `Fluent2NavItem`. The arrow keys go through open groups, Right
   opens one and Left closes it. Indexes count the places and not the groups.
+- `Fluent2TitleBar` is the title bar of a window on Windows that draws its own: the app's icon and name, a back and a
+  menu button, a search field or other controls, and the window's buttons. A plugin such as `window_manager` moves and
+  closes the window; give its functions to the bar.
 - `Fluent2NavigationDrawer` and `Fluent2AppShell` have a `footer`, for places that stay at the foot while the others
   scroll, and the drawer a `search` field at its head.
 

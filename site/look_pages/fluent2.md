@@ -38,6 +38,29 @@ Fluent2App(
 )
 ```
 
+An app that draws its own title bar has [`Fluent2TitleBar`](../../app-bar/fluent2/#window-title-bar) for it. Flutter can't
+move or close a window, so take a plugin such as [`window_manager`](https://pub.dev/packages/window_manager) for that:
+
+```dart
+Fluent2App(
+  flavor: Fluent2Flavor.windows,
+  builder: (context, pages) => Overlay.wrap(
+    child: Column(
+      children: [
+        Fluent2TitleBar(
+          title: const Text('Northwind Mail'),
+          onMove: windowManager.startDragging,
+          onMinimize: windowManager.minimize,
+          onClose: windowManager.close,
+        ),
+        Expanded(child: pages!),
+      ],
+    ),
+  ),
+  home: const HomePage(),
+)
+```
+
 ## Change the rest
 
 `customize` changes the light and the dark theme at once:
