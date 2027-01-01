@@ -344,7 +344,7 @@ class PrintedItem extends StatefulWidget {
   /// [SelectionSlide].
   final bool selected;
 
-  /// Draws the face, on the background of a selected item or not.
+  /// Draws the item, on the background of a selected one or not.
   // ignore: avoid_positional_boolean_parameters
   final Widget Function(BuildContext context, bool printed) builder;
 

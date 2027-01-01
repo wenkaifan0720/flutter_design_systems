@@ -602,24 +602,13 @@ class RawDataGridHeading<R extends Object> {
 }
 
 /// A table of thousands of rows, each [rowExtent] high, that scrolls down under
-/// its headings and sideways.
+/// its headings and sideways. For some dozens of rows there is [RawDataTable].
 ///
-/// It builds only the cells on the screen. For some dozens of rows, each as high
-/// as its text, there is [RawDataTable].
-///
-/// A press on a heading sorts. People make the columns wider, move them and hide
-/// them as in [RawTableColumns], with [layout] and [onLayoutChanged]. It is as
-/// large as it may be, so give it a height.
-///
-/// Tab reaches the grid once. The arrows, Home, End, Page Up and Page Down go
-/// from cell to cell, with Ctrl (Command on a Mac) as far as the grid goes, and
-/// Up from the first row goes to the headings. With Shift they select several
-/// cells, as a mouse does that is dragged over them. Shift+Space selects the
-/// row, Ctrl+Space the column and Ctrl+A everything, and Ctrl+C copies
-/// ([RawDataGridController.copy]).
-///
-/// For a menu that opens with a right click or a long press, put the grid in a
-/// `RawContextMenu`. The cell under it is selected first.
+/// Give it a height. A press on a heading sorts, and people change the columns
+/// as in [RawTableColumns]. The arrow keys go from cell to cell, Shift or a
+/// dragging mouse selects several, and Ctrl+C copies them
+/// ([RawDataGridController.copy]). For a menu, put it in a `RawContextMenu`: the
+/// cell under it is selected first.
 ///
 /// ```dart
 /// RawDataGrid<Uri>(
