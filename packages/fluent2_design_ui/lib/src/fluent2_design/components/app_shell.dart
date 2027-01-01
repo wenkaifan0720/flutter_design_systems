@@ -21,15 +21,11 @@ import '../parts/words.dart';
 /// navigation is a tab bar on a phone, a rail of icons from 640 wide and a pane
 /// with labels from 1024.
 ///
-/// [Fluent2AppShell.branches] gives each destination its own navigator, so its
-/// pages stay open while another is shown; selecting the current destination
-/// again goes back to its first page. The plain constructor shows your own
-/// [body].
+/// [Fluent2AppShell.branches] keeps the pages of each destination open. The plain
+/// constructor shows your own [body].
 ///
-/// [action] is the app's main action: a floating button on a phone, otherwise a
-/// button above the destinations. For headings, badges and groups, give a
-/// [Fluent2NavDestination]: a shell with groups has a page for each destination
-/// in them, and none for a group.
+/// [action] is the app's main action, a floating button on a phone. For headings,
+/// badges and groups, give a [Fluent2NavDestination]; a group has no page.
 ///
 /// ```dart
 /// Fluent2AppShell.branches(destinations: const [Fluent2NavItem(Fluent2Icon(Fluent2Icons.home), 'Home'), Fluent2NavItem(Fluent2Icon(Fluent2Icons.settings), 'Settings')], selectedIndex: place, onDestinationSelected: (index) => setState(() => place = index), branches: [(context) => const HomePage(), (context) => const SettingsPage()])

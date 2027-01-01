@@ -352,8 +352,8 @@ class _WindowFocusState extends State<_WindowFocus> {
 
 enum _Slot { start, title, subtitle, content, end }
 
-/// The parts of the bar side by side, the content in the middle of the window
-/// or as near to it as the others let it.
+/// Lays out the bar: the content in the middle of the window, or as near to it
+/// as what stands beside it allows.
 class _BarLayout extends MultiChildLayoutDelegate {
   _BarLayout(this.direction);
 
