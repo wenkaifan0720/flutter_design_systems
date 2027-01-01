@@ -527,23 +527,12 @@ class _SourceList extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
-              children: [
-                // Today has the large one.
-                if (c.place != Place.today) const _RunningTask(small: true),
-                _Source(
-                  c.personName('maya'),
-                  spoken: [
-                    w.settings,
-                    c.personName('maya'),
-                  ].join(w.listSeparator),
-                  sign: LucideIcons.slidersHorizontal,
-                  selected: c.place == Place.settings,
-                  onPressed: () => host.go(Place.settings),
-                ),
-              ],
+            child: _Source(
+              c.personName('maya'),
+              spoken: [w.settings, c.personName('maya')].join(w.listSeparator),
+              sign: LucideIcons.slidersHorizontal,
+              selected: c.place == Place.settings,
+              onPressed: () => host.go(Place.settings),
             ),
           ),
         ],
