@@ -116,13 +116,21 @@ abstract final class GlassPrograms {
   static const _soonest = Duration(seconds: 1), _latest = Duration(seconds: 30);
   static var _wait = _soonest;
 
-  /// Whether glass stays a plain fill: in a web build without WebAssembly, unless the app asks for glass there too. Each capture of the page
-  /// is drawn on the browser's main thread in that build, and a page with glass comes to a few frames a second.
-  static bool get plain => withoutWasm && !_anyway;
+  /// Whether glass stays a plain fill: where its shaders [cannotCompile], and in a web build without WebAssembly, unless the app asks for glass
+  /// there too. Each capture of the page is drawn on the browser's main thread in that build, and a page with glass comes to a few frames a
+  /// second.
+  static bool get plain => cannotCompile || withoutWasm && !_anyway;
   static var _anyway = false, _told = false, _warmed = false;
 
   /// Whether this is a web build without WebAssembly. A test may say so.
   static var withoutWasm = kIsWeb && !kIsWasm;
+
+  /// Whether the shaders must not be compiled here: Impeller on Windows ends the app over the one of panes that flow together, and each of the
+  /// others holds its window still for seconds (Flutter 3.47). None of them is loaded then. A test may say so.
+  static var cannotCompile =
+      !kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.windows &&
+      ui.ImageFilter.isShaderFilterSupported;
 
   // Those every page with glass is drawn with, where the others are better loaded one by one.
   static Iterable<GlassProgram> get _first => switch (defaultTargetPlatform) {
@@ -137,7 +145,9 @@ abstract final class GlassPrograms {
       if (kDebugMode && !_told) {
         _told = true;
         debugPrint(
-          'liquid_glass_design_ui: this web build has no WebAssembly, so glass is a plain fill. To see glass: flutter run -d chrome --wasm',
+          cannotCompile
+              ? 'liquid_glass_design_ui: glass is a plain fill, as Impeller on Windows cannot compile its shaders. To see glass, put this line after the one that makes project in windows/runner/main.cpp: project.set_impeller_switch(flutter::ImpellerSwitch::Disabled);'
+              : 'liquid_glass_design_ui: this web build has no WebAssembly, so glass is a plain fill. To see glass: flutter run -d chrome --wasm',
         );
       }
       // Its gradients and an app's are drawn there as well, as Flutter's own until it is there.

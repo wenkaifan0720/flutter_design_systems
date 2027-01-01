@@ -45,6 +45,14 @@ flutter pub add liquid_glass_design_ui
 In a browser it needs WebAssembly: add `--wasm` to `flutter run` and to `flutter build web`. Without it the glass is a
 plain colour.
 
+On Windows the glass is a plain colour too: Impeller, which Flutter draws an app with there, can't compile its shaders yet.
+To see the glass, switch Impeller off in `windows/runner/main.cpp`:
+
+```cpp
+flutter::DartProject project(L"data");
+project.set_impeller_switch(flutter::ImpellerSwitch::Disabled);  // add this line
+```
+
 For a coding agent there is a [skill](https://pub.dev/packages/skills), instructions that it reads:
 `dart run skills@ get --skill liquid-glass-design-ui-screens`
 
@@ -109,7 +117,7 @@ of another. It has no icons.
 - [API reference](https://pub.dev/documentation/liquid_glass_design_ui/latest/)
 
 It needs Flutter 3.47.0 or later and runs on Android, iOS, macOS and the web. It is untested
-on Windows and Linux.
+on Linux, and hardly tested on Windows.
 
 ## Licence
 

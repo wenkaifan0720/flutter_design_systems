@@ -1,3 +1,11 @@
+## 1.6.1
+
+- **An app for Windows no longer ends by itself.** Flutter 3.47 draws it with Impeller, its new renderer, and compiling the shaders of the glass
+  there ended the app soon after its start, or held its window still for seconds. Until that is mended the package loads none of them there: all
+  glass is a plain colour, as with Reduce Transparency, and everything else is as it was. To see the glass, have Flutter draw the app with Skia, as
+  it did before: in `windows/runner/main.cpp`, after the line that makes `project`, add
+  `project.set_impeller_switch(flutter::ImpellerSwitch::Disabled);`. Nothing changes on other systems or on the web.
+
 ## 1.6.0
 
 - **Several rows are chosen by drawing a finger along their circles**, as in Mail on an iPhone. Put the list in a `RawListSelection` with
