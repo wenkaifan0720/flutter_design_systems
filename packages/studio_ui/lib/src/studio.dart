@@ -51,6 +51,7 @@ export 'studio/arriving_text.dart';
 export 'studio/board.dart';
 export 'studio/button.dart' hide studioHasFace;
 export 'studio/charts.dart';
+export 'studio/contents.dart';
 export 'studio/counter.dart';
 export 'studio/data_views.dart';
 export 'studio/stat_message.dart';

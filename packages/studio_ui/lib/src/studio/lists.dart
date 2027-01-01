@@ -48,7 +48,7 @@ class StudioSectionHeader extends StatelessWidget {
       style,
       theme.components.sectionHeader,
     ], const {});
-    return Semantics(
+    final header = Semantics(
       header: true,
       child: Padding(
         padding:
@@ -97,6 +97,15 @@ class StudioSectionHeader extends StatelessWidget {
         ),
       ),
     );
+    // For the contents of a page.
+    final name = studioPlainText(text);
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 }
 

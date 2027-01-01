@@ -6,6 +6,8 @@
   `mobile`, for a phone and a tablet, they are 44 high. Set `device` on `StudioApp`, on a `StudioHost` or in
   `StudioThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the room of a finger too,
   for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
+- `StudioContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On
+  a phone a button above the page opens the list.
 
 ### Fixed
 
