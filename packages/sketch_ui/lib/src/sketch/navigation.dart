@@ -733,24 +733,34 @@ class SketchNavigationRail extends StatelessWidget {
         seed: 0x7261,
         child: ColoredBox(
           color: layered.backgroundColor ?? theme.colors.paper,
-          child: SizedBox(
-            width: wide,
-            child: Padding(
-              padding: room.copyWith(
-                top: media.padding.top + room.top,
-                bottom: media.padding.bottom + room.bottom,
-              ),
-              child: Column(
-                children: [
-                  if (action != null) ...[
-                    action!,
-                    const SizedBox(height: SketchSpacing.large),
-                  ],
-                  for (final (i, k) in items.indexed) ...[
-                    if (i > 0) const SizedBox(height: SketchSpacing.tight),
-                    SizedBox(width: wide - 12, child: k),
-                  ],
-                ],
+          child: RawNavigationSafeArea(
+            child: SizedBox(
+              width: wide,
+              // In a low window, as a phone held sideways, the places scroll.
+              child: PrimaryScrollController.none(
+                child: RawScrollingBody(
+                  expand: true,
+                  minChildHeight: itemHeight,
+                  child: Padding(
+                    padding: room.copyWith(
+                      top: media.padding.top + room.top,
+                      bottom: media.padding.bottom + room.bottom,
+                    ),
+                    child: Column(
+                      children: [
+                        if (action != null) ...[
+                          action!,
+                          const SizedBox(height: SketchSpacing.large),
+                        ],
+                        for (final (i, k) in items.indexed) ...[
+                          if (i > 0)
+                            const SizedBox(height: SketchSpacing.tight),
+                          SizedBox(width: wide - 12, child: k),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -851,112 +861,114 @@ class SketchSideNavigation extends StatelessWidget {
         seed: 0x7369,
         child: ColoredBox(
           color: layered.backgroundColor ?? theme.colors.paper,
-          child: SizedBox(
-            width: sketchControlSize(
-              layered,
-              const Size(width, 0),
-              least: false,
-            ).width,
-            // A column too short for its places (twice the text, a short
-            // window) scrolls; a tall one keeps its footer at the foot. The
-            // foot takes the room the places leave, read from the scroll view
-            // with no intrinsic sizes, so a footer may lay out on a
-            // LayoutBuilder (a list row does).
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final places = Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    SketchSpacing.medium,
-                    media.padding.top +
-                        (header == null ? SketchSpacing.large : 0),
-                    SketchSpacing.medium,
-                    0,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (header != null)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            start: SketchSpacing.medium,
-                            bottom: SketchSpacing.regular,
-                          ),
-                          // The app's name in the bar title's face, in a band
-                          // as tall as a desk's app bar with its capitals on
-                          // the band's middle, as the title's are: its
-                          // baseline is the page title's beside it.
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              minHeight: _deskBarHeight,
+          child: RawNavigationSafeArea(
+            child: SizedBox(
+              width: sketchControlSize(
+                layered,
+                const Size(width, 0),
+                least: false,
+              ).width,
+              // A column too short for its places (twice the text, a short
+              // window) scrolls; a tall one keeps its footer at the foot. The
+              // foot takes the room the places leave, read from the scroll view
+              // with no intrinsic sizes, so a footer may lay out on a
+              // LayoutBuilder (a list row does).
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final places = Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      SketchSpacing.medium,
+                      media.padding.top +
+                          (header == null ? SketchSpacing.large : 0),
+                      SketchSpacing.medium,
+                      0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (header != null)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              start: SketchSpacing.medium,
+                              bottom: SketchSpacing.regular,
                             ),
-                            child: Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: DefaultTextStyle(
-                                style: theme.textTheme.headline,
-                                child: Padding(
-                                  padding: _titleRoom,
-                                  child: RawCapCenter(
-                                    capHeightFactor:
-                                        theme.textTheme.handCapHeightFactor,
-                                    child: header!,
+                            // The app's name in the bar title's face, in a band
+                            // as tall as a desk's app bar with its capitals on
+                            // the band's middle, as the title's are: its
+                            // baseline is the page title's beside it.
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                minHeight: _deskBarHeight,
+                              ),
+                              child: Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: DefaultTextStyle(
+                                  style: theme.textTheme.headline,
+                                  child: Padding(
+                                    padding: _titleRoom,
+                                    child: RawCapCenter(
+                                      capHeightFactor:
+                                          theme.textTheme.handCapHeightFactor,
+                                      child: header!,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      if (action != null) ...[
-                        action!,
-                        const SizedBox(height: SketchSpacing.large),
+                        if (action != null) ...[
+                          action!,
+                          const SizedBox(height: SketchSpacing.large),
+                        ],
+                        for (final (i, k) in items.indexed) ...[
+                          if (i > 0)
+                            const SizedBox(height: SketchSpacing.tight + 2),
+                          k,
+                        ],
                       ],
-                      for (final (i, k) in items.indexed) ...[
-                        if (i > 0)
-                          const SizedBox(height: SketchSpacing.tight + 2),
-                        k,
-                      ],
-                    ],
-                  ),
-                );
-                final foot = Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    SketchSpacing.medium,
-                    0,
-                    SketchSpacing.medium,
-                    media.padding.bottom + SketchSpacing.regular,
-                  ),
-                  child: footer,
-                );
-                if (!box.hasBoundedHeight) {
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [places, foot],
+                    ),
                   );
-                }
-                return CustomScrollView(
-                  slivers: [
-                    SliverToBoxAdapter(child: places),
-                    SliverLayoutBuilder(
-                      builder: (context, rest) => SliverToBoxAdapter(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: math.max(
-                              0,
-                              rest.viewportMainAxisExtent -
-                                  rest.precedingScrollExtent,
+                  final foot = Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      SketchSpacing.medium,
+                      0,
+                      SketchSpacing.medium,
+                      media.padding.bottom + SketchSpacing.regular,
+                    ),
+                    child: footer,
+                  );
+                  if (!box.hasBoundedHeight) {
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [places, foot],
+                    );
+                  }
+                  return CustomScrollView(
+                    slivers: [
+                      SliverToBoxAdapter(child: places),
+                      SliverLayoutBuilder(
+                        builder: (context, rest) => SliverToBoxAdapter(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: math.max(
+                                0,
+                                rest.viewportMainAxisExtent -
+                                    rest.precedingScrollExtent,
+                              ),
                             ),
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [foot],
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [foot],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),

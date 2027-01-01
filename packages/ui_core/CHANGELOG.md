@@ -197,6 +197,8 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - **A `RawCombobox` takes a text that is no option** with `onCreate`, which makes an option of it or refuses it. With `onSubmitted` it is a search
   field with suggestions. In both, Enter is for what was typed until an arrow key goes to an option. In a `RawEscapeClears` Escape
   closes the list first.
+- `RawNavigationSafeArea` keeps a rail or a sidebar clear of the notch of a phone held sideways. Put it inside the background, which goes
+  on under the notch.
 
 ### Changed
 
@@ -279,6 +281,8 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   `RawCommandPalette`, and the one that the arrow key opens the list at.
 - A `RawInputDecorator` tells its error on Android as on the other systems, and its control stays the same one for a
   screen reader as the error comes and goes.
+- **The arrow keys scroll to the control that they go to**, in a `RawNavigationGroup`, a `RawAdaptiveShell` and a `RawRovingFocusGroup`.
+  In a rail that scrolls the focus went out of sight.
 
 ## 3.27.0
 

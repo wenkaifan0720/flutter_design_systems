@@ -46,12 +46,15 @@ class _PlaceBank extends StatelessWidget {
     );
     return rail
         ? SizedBox(
-            width: railWidth,
+            width: railWidth + RawNavigationSafeArea.widthOf(context),
             child: StudioSurface(
               decoration: metal,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(12),
-                child: bank,
+              child: RawNavigationSafeArea(
+                child: SingleChildScrollView(
+                  primary: false,
+                  padding: const EdgeInsets.all(12),
+                  child: bank,
+                ),
               ),
             ),
           )

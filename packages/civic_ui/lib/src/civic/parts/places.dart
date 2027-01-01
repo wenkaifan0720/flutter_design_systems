@@ -197,31 +197,34 @@ class CivicPlacesRail extends StatelessWidget {
           color: RawStyleOf(styles, const {}).backgroundColor ?? t.background,
           border: BorderDirectional(end: BorderSide(color: t.rule)),
         ),
-        child: SizedBox(
-          width: width,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.only(
-              top: CivicSpacing.s12,
-              bottom: CivicSpacing.s12 + MediaQuery.paddingOf(context).bottom,
-            ),
-            child: Column(
-              children: [
-                if (first != null)
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      top: CivicSpacing.s4,
-                      bottom: CivicSpacing.s16,
+        child: RawNavigationSafeArea(
+          child: SizedBox(
+            width: width,
+            child: SingleChildScrollView(
+              primary: false,
+              padding: EdgeInsets.only(
+                top: CivicSpacing.s12,
+                bottom: CivicSpacing.s12 + MediaQuery.paddingOf(context).bottom,
+              ),
+              child: Column(
+                children: [
+                  if (first != null)
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        top: CivicSpacing.s4,
+                        bottom: CivicSpacing.s16,
+                      ),
+                      child: first,
                     ),
-                    child: first,
-                  ),
-                for (final place in places)
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: CivicChromeMetrics.railPlace,
+                  for (final place in places)
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: CivicChromeMetrics.railPlace,
+                      ),
+                      child: place,
                     ),
-                    child: place,
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -269,39 +272,42 @@ class CivicPlacesSide extends StatelessWidget {
         color:
             RawStyleOf(styles, const {}).backgroundColor ??
             t.scaffoldBackground,
-        child: _WordsWide(
-          least: CivicChromeMetrics.sideNavigation,
-          most: MediaQuery.sizeOf(context).width / 3,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.only(
-              top: headerInset,
-              bottom: CivicSpacing.s24,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (head != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      CivicSpacing.s20,
-                      0,
-                      CivicSpacing.s20,
-                      CivicSpacing.s16,
+        child: RawNavigationSafeArea(
+          child: _WordsWide(
+            least: CivicChromeMetrics.sideNavigation,
+            most: MediaQuery.sizeOf(context).width / 3,
+            child: SingleChildScrollView(
+              primary: false,
+              padding: EdgeInsets.only(
+                top: headerInset,
+                bottom: CivicSpacing.s24,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (head != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        CivicSpacing.s20,
+                        0,
+                        CivicSpacing.s20,
+                        CivicSpacing.s16,
+                      ),
+                      child: head,
                     ),
-                    child: head,
-                  ),
-                ...places,
-                if (foot != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      CivicSpacing.s20,
-                      CivicSpacing.s16,
-                      CivicSpacing.s20,
-                      0,
+                  ...places,
+                  if (foot != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        CivicSpacing.s20,
+                        CivicSpacing.s16,
+                        CivicSpacing.s20,
+                        0,
+                      ),
+                      child: _WholeLine(child: foot),
                     ),
-                    child: _WholeLine(child: foot),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

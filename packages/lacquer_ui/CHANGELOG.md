@@ -19,6 +19,9 @@
   showed the new ones.
 - A screen reader hears the error of a `LacquerRadioGroup`, a `LacquerNumberField` and a `LacquerTimePicker` once as it
   comes, and stays in the field meanwhile. It needs ui_core 3.28.0.
+- **A `LacquerNavigationDrawer` scrolls in a low window, such as that of a phone held sideways.** The last
+  destinations ran out of it, where nobody could reach them.
+- On a phone held sideways it and a `LacquerNavigationRail` keep clear of the notch. It lay over the icons.
 
 ## 5.14.0
 

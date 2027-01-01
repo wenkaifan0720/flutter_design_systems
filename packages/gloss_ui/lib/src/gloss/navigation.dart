@@ -890,18 +890,31 @@ Widget _railFrame(BuildContext context, List<Widget> places, Widget? leading) {
   return _clamped(
     GlossBar(
       edge: AxisDirection.right,
-      child: SizedBox(
-        width: GlossNavigationRail.width,
-        child: Padding(
-          padding: EdgeInsets.only(top: top + GlossSpacing.medium),
-          child: Column(
-            children: [
-              if (leading != null) ...[
-                leading,
-                const SizedBox(height: GlossSpacing.large),
-              ],
-              for (final place in places) SizedBox(height: 72, child: place),
-            ],
+      child: RawNavigationSafeArea(
+        child: SizedBox(
+          width: GlossNavigationRail.width,
+          // In a low window, as a phone held sideways, the places scroll.
+          child: PrimaryScrollController.none(
+            child: RawScrollingBody(
+              expand: true,
+              minChildHeight: 72,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  top: top + GlossSpacing.medium,
+                  bottom: MediaQuery.paddingOf(context).bottom,
+                ),
+                child: Column(
+                  children: [
+                    if (leading != null) ...[
+                      leading,
+                      const SizedBox(height: GlossSpacing.large),
+                    ],
+                    for (final place in places)
+                      SizedBox(height: 72, child: place),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -920,50 +933,57 @@ Widget _sideFrame(
   final top = MediaQuery.paddingOf(context).top;
   return GlossBar(
     edge: AxisDirection.right,
-    child: SizedBox(
-      width: GlossSidebar.width,
-      child: Padding(
-        // A head starts in the top bar's band (GlossTopBar.height); without
-        // one the places start a margin down.
-        padding: EdgeInsets.fromLTRB(
-          GlossSpacing.medium,
-          top + (header == null ? GlossSpacing.regular : 0),
-          GlossSpacing.medium,
-          GlossSpacing.regular,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (header != null)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  start: GlossSpacing.medium,
-                  bottom: GlossSpacing.large,
-                ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: GlossTopBar.height,
-                  ),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: DefaultTextStyle(
-                      style: glossLetterpress(
-                        theme.textTheme.title,
-                        theme.colors,
+    child: RawNavigationSafeArea(
+      child: SizedBox(
+        width: GlossSidebar.width,
+        // In a low window the places scroll between the header and the footer.
+        child: PrimaryScrollController.none(
+          child: RawScrollingBody(
+            expand: true,
+            minChildHeight: 96,
+            // A head starts in the top bar's band (GlossTopBar.height); without
+            // one the places start a margin down.
+            padding: EdgeInsets.fromLTRB(
+              GlossSpacing.medium,
+              top + (header == null ? GlossSpacing.regular : 0),
+              GlossSpacing.medium,
+              GlossSpacing.regular,
+            ),
+            top: header == null
+                ? null
+                : Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: GlossSpacing.medium,
+                      bottom: GlossSpacing.large,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: GlossTopBar.height,
                       ),
-                      child: header,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: DefaultTextStyle(
+                          style: glossLetterpress(
+                            theme.textTheme.title,
+                            theme.colors,
+                          ),
+                          child: header,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-            for (final place in places)
-              Padding(
-                padding: const EdgeInsets.only(bottom: GlossSpacing.tight),
-                child: place,
-              ),
-            const Spacer(),
-            ?footer,
-          ],
+            bottom: footer,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final place in places)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: GlossSpacing.tight),
+                    child: place,
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     ),

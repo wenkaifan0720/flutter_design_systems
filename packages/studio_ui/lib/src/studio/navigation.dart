@@ -587,42 +587,50 @@ class StudioNavigationRail extends StatelessWidget {
             ),
         ];
     return SizedBox(
-      width: width,
+      width: width + RawNavigationSafeArea.widthOf(context),
       child: _Faceplate(
-        child: SafeArea(
-          right: false,
-          child: Padding(
-            padding: const EdgeInsets.all(StudioSpacing.medium),
-            child: Column(
-              children: [
-                if (leading != null) ...[
-                  leading!,
-                  const SizedBox(height: StudioSpacing.large),
-                ],
-                RawNavigationGroup(
-                  mode: RawNavigationMode.rail,
-                  selectedIndex: selectedIndex,
-                  count: destinations.length,
-                  child: StudioSurface(
-                    decoration: theme.colors.recessDecoration.copyWith(
-                      radius: StudioTheme.of(context).radiusBank,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(inset),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final (i, place) in places.indexed) ...[
-                            if (i > 0) const SizedBox(height: inset),
-                            SizedBox(height: key, child: place),
-                          ],
-                        ],
+        child: RawNavigationSafeArea(
+          child: SafeArea(
+            // In a low window, as a phone held sideways, the keys scroll.
+            child: PrimaryScrollController.none(
+              child: RawScrollingBody(
+                expand: true,
+                minChildHeight: key,
+                child: Padding(
+                  padding: const EdgeInsets.all(StudioSpacing.medium),
+                  child: Column(
+                    children: [
+                      if (leading != null) ...[
+                        leading!,
+                        const SizedBox(height: StudioSpacing.large),
+                      ],
+                      RawNavigationGroup(
+                        mode: RawNavigationMode.rail,
+                        selectedIndex: selectedIndex,
+                        count: destinations.length,
+                        child: StudioSurface(
+                          decoration: theme.colors.recessDecoration.copyWith(
+                            radius: StudioTheme.of(context).radiusBank,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(inset),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (final (i, place) in places.indexed) ...[
+                                  if (i > 0) const SizedBox(height: inset),
+                                  SizedBox(height: key, child: place),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -727,43 +735,52 @@ class StudioSideNavigation extends StatelessWidget {
             ),
         ];
     return SizedBox(
-      width: width,
+      width: width + RawNavigationSafeArea.widthOf(context),
       child: _Faceplate(
-        child: SafeArea(
-          right: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              StudioSpacing.medium,
-              header == null ? StudioSpacing.large : 0,
-              StudioSpacing.medium,
-              StudioSpacing.medium,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+        child: RawNavigationSafeArea(
+          child: SafeArea(
+            // In a low window the keys scroll between the header and the footer.
+            child: PrimaryScrollController.none(
+              child: RawScrollingBody(
+                expand: true,
+                minChildHeight: 96,
+                padding: EdgeInsets.fromLTRB(
+                  StudioSpacing.medium,
+                  header == null ? StudioSpacing.large : 0,
+                  StudioSpacing.medium,
+                  StudioSpacing.medium,
+                ),
                 // The header stands in a band as tall as an app bar, so the
                 // app's name sits on the line of the page title beside it.
-                if (header != null)
-                  ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: _barHeight(theme)),
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: StudioSpacing.medium,
-                      ),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        widthFactor: 1,
-                        child: DefaultTextStyle.merge(
-                          style: theme.textTheme.title.copyWith(
-                            color: c.legend,
+                top: header == null
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: StudioSpacing.small,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: _barHeight(theme),
                           ),
-                          child: header!,
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              start: StudioSpacing.medium,
+                            ),
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              widthFactor: 1,
+                              child: DefaultTextStyle.merge(
+                                style: theme.textTheme.title.copyWith(
+                                  color: c.legend,
+                                ),
+                                child: header!,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                if (header != null) const SizedBox(height: StudioSpacing.small),
-                RawNavigationGroup(
+                bottom: footer,
+                child: RawNavigationGroup(
                   mode: RawNavigationMode.sidebar,
                   selectedIndex: selectedIndex,
                   count: destinations.length,
@@ -790,9 +807,7 @@ class StudioSideNavigation extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Spacer(),
-                ?footer,
-              ],
+              ),
             ),
           ),
         ),

@@ -8,11 +8,13 @@ class _MenuBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final host = context.host, w = context.words, t = context.desk;
+    // Its ends keep clear of the notch of a phone held sideways.
+    final notch = MediaQuery.paddingOf(context).left;
     return RetroDesktopMenuBar(
       semanticLabel: 'Stint',
-      leading: const Padding(
-        padding: EdgeInsetsDirectional.only(start: 8),
-        child: ExcludeSemantics(child: RetroDesktopSystemMark(size: 18)),
+      leading: Padding(
+        padding: EdgeInsetsDirectional.only(start: 8 + notch),
+        child: const ExcludeSemantics(child: RetroDesktopSystemMark(size: 18)),
       ),
       menus: [
         RawMenuEntry(
@@ -51,7 +53,7 @@ class _MenuBar extends StatelessWidget {
               key: context.retro.commandSpot,
               child: const _SearchKey(),
             ),
-            const SizedBox(width: 4),
+            SizedBox(width: 4 + notch),
           ],
         ),
       ),

@@ -294,6 +294,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         explicitChildNodes: true,
         child: StintPane.body(
           policy: GlassTraversalPolicy(),
+          notch: StintNotch.under,
           centred: true,
           child: !context.isPhone
               ? _place(_isNew ? shown : c.place)

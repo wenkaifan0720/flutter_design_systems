@@ -334,14 +334,14 @@ class _Side extends StatelessWidget {
       color: WeTheme.of(context).colors.bar,
       child: Stack(
         children: [
-          SafeArea(
-            left: false,
-            right: false,
-            // The line at its end is within its width, so that the page beside
-            // it begins on a whole pixel.
-            child: SizedBox(
-              width: extended ? 240 + 80 * larger : 60 + 30 * larger,
-              child: content,
+          RawNavigationSafeArea(
+            child: SafeArea(
+              // The line at its end is within its width, so that the page beside
+              // it begins on a whole pixel.
+              child: SizedBox(
+                width: extended ? 240 + 80 * larger : 60 + 30 * larger,
+                child: content,
+              ),
             ),
           ),
           const PositionedDirectional(
@@ -359,9 +359,10 @@ class _Side extends StatelessWidget {
 // The places with [foot] at the column's end; it scrolls with them where there
 // is no room for both.
 Widget _overFoot(Widget places, Widget? foot) => foot == null
-    ? SingleChildScrollView(child: places)
+    ? SingleChildScrollView(primary: false, child: places)
     : LayoutBuilder(
         builder: (context, box) => SingleChildScrollView(
+          primary: false,
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: box.maxHeight),
             child: Column(

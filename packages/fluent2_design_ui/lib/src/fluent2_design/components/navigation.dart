@@ -79,7 +79,7 @@ class Fluent2NavigationRail extends StatelessWidget {
       count: fluent2Destinations(items).length,
       semanticLabel: semanticLabel,
       child: Container(
-        width: 48,
+        width: 48 + RawNavigationSafeArea.widthOf(context),
         padding: EdgeInsets.symmetric(vertical: t.spacing.xs),
         decoration: BoxDecoration(color: t.colors.neutralBackground1),
         foregroundDecoration: BoxDecoration(
@@ -87,24 +87,26 @@ class Fluent2NavigationRail extends StatelessWidget {
             end: BorderSide(color: t.colors.neutralStroke2),
           ),
         ),
-        child: Column(
-          children: [
-            ?header,
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: touch ? 0 : t.spacing.xs,
-                ),
-                child: Fluent2NavRows(
-                  items: items,
-                  selectedIndex: selectedIndex,
-                  onSelected: onDestinationSelected,
-                  collapsed: true,
+        child: RawNavigationSafeArea(
+          child: Column(
+            children: [
+              ?header,
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: touch ? 0 : t.spacing.xs,
+                  ),
+                  child: Fluent2NavRows(
+                    items: items,
+                    selectedIndex: selectedIndex,
+                    onSelected: onDestinationSelected,
+                    collapsed: true,
+                  ),
                 ),
               ),
-            ),
-            ?footer,
-          ],
+              ?footer,
+            ],
+          ),
         ),
       ),
     );

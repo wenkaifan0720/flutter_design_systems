@@ -735,6 +735,8 @@ class PixelNavigationRail extends StatelessWidget {
                 ),
         );
     final media = MediaQuery.paddingOf(context);
+    // Whole pixels of the picture, so that what is beside the notch stays on them.
+    final notch = grid.ceilExtent(RawNavigationSafeArea.widthOf(context));
     final Widget rail = PixelPaint(
       painter: (canvas) => canvas
         ..rect(0, 0, canvas.width, canvas.height, face)
@@ -746,10 +748,10 @@ class PixelNavigationRail extends StatelessWidget {
           look.outline(c.edge),
         ),
       child: SizedBox(
-        width: grid.art(width),
+        width: grid.art(width) + notch,
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
-            grid.art(3),
+            grid.art(3) + notch,
             // A name at the head starts where an app bar's band does.
             grid.art(extended && header != null ? 3 : 4) +
                 grid.ceilExtent(media.top),
@@ -799,6 +801,7 @@ class PixelNavigationRail extends StatelessWidget {
               ],
               Expanded(
                 child: SingleChildScrollView(
+                  primary: false,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [

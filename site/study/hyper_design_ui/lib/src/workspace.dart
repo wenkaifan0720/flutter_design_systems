@@ -143,7 +143,11 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         key: _page,
         child: Semantics(
           container: true,
-          child: StintPane.body(centred: true, child: _place()),
+          child: StintPane.body(
+            notch: StintNotch.atBoth,
+            centred: true,
+            child: _place(),
+          ),
         ),
       );
       // Among the projects and chats at the side the open one is marked itself.

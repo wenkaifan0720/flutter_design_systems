@@ -145,6 +145,7 @@ class MinimalNavigationRail extends StatelessWidget {
                 child: ClipRect(
                   clipper: const MinimalFocusRingClipper(),
                   child: SingleChildScrollView(
+                    primary: false,
                     clipBehavior: Clip.none,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -379,6 +380,7 @@ class MinimalNavigationDrawer extends StatelessWidget {
               ),
             Expanded(
               child: SingleChildScrollView(
+                primary: false,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: rows,

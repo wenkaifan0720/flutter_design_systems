@@ -279,39 +279,46 @@ class _Rail extends StatelessWidget {
         t.reliefDepth,
         rtl: Directionality.of(context) == TextDirection.rtl,
       ),
-      child: LayoutBuilder(
-        // The pilaster scrolls up and down, so it cuts only there: at its sides a focused or hovered place's lift
-        // falls over the page's wall, as the pilaster's own shadow does (cut at its edge 20 pt out, it stopped flat).
-        builder: (context, box) => ScrollConfiguration(
-          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-          child: ClipRect(
-            clipper: const NeumorphicOneAxisClipper(Axis.vertical),
-            child: SingleChildScrollView(
-              clipBehavior: Clip.none,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: box.hasBoundedHeight ? box.maxHeight : 0,
-                ),
-                child: Padding(
-                  padding:
-                      room ??
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
-                  child: NeumorphicColumn(
-                    gap: 28,
-                    children: [
-                      if (head != null)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          child: head,
+      child: RawNavigationSafeArea(
+        child: LayoutBuilder(
+          // The pilaster scrolls up and down, so it cuts only there: at its sides a focused or hovered place's lift
+          // falls over the page's wall, as the pilaster's own shadow does (cut at its edge 20 pt out, it stopped flat).
+          builder: (context, box) => ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: false),
+            child: ClipRect(
+              clipper: const NeumorphicOneAxisClipper(Axis.vertical),
+              child: SingleChildScrollView(
+                primary: false,
+                clipBehavior: Clip.none,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: box.hasBoundedHeight ? box.maxHeight : 0,
+                  ),
+                  child: Padding(
+                    padding:
+                        room ??
+                        const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 32,
                         ),
-                      ?action,
-                      if (places.isNotEmpty)
-                        NeumorphicColumn(gap: 6, children: places),
-                      ...rail,
-                      // The foot stands at the bottom of the wall.
-                      const NeumorphicGrow(child: SizedBox.shrink()),
-                      ...foot,
-                    ],
+                    child: NeumorphicColumn(
+                      gap: 28,
+                      children: [
+                        if (head != null)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            child: head,
+                          ),
+                        ?action,
+                        if (places.isNotEmpty)
+                          NeumorphicColumn(gap: 6, children: places),
+                        ...rail,
+                        // The foot stands at the bottom of the wall.
+                        const NeumorphicGrow(child: SizedBox.shrink()),
+                        ...foot,
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -659,7 +666,9 @@ class NeumorphicNavigationDrawer extends StatelessWidget {
       semanticLabel:
           semanticLabel ?? NeumorphicLocalizations.of(context).mainNavigation,
       child: SizedBox(
-        width: math.min(width, math.max(0, MediaQuery.widthOf(context) - 56)),
+        width:
+            math.min(width, math.max(0, MediaQuery.widthOf(context) - 56)) +
+            RawNavigationSafeArea.widthOf(context),
         child: CustomPaint(
           painter: _RailPainter(
             t.colors,
@@ -668,30 +677,39 @@ class NeumorphicNavigationDrawer extends StatelessWidget {
             t.reliefDepth,
             rtl: Directionality.of(context) == TextDirection.rtl,
           ),
-          child: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final head = header == null
-                    ? const SizedBox.shrink()
-                    : Padding(padding: const EdgeInsets.all(20), child: header);
-                final foot = footer == null
-                    ? const SizedBox.shrink()
-                    : Padding(padding: const EdgeInsets.all(20), child: footer);
-                return SingleChildScrollView(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: box.hasBoundedHeight ? box.maxHeight : 0,
+          child: RawNavigationSafeArea(
+            child: SafeArea(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final head = header == null
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: header,
+                        );
+                  final foot = footer == null
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: footer,
+                        );
+                  return SingleChildScrollView(
+                    primary: false,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: box.hasBoundedHeight ? box.maxHeight : 0,
+                      ),
+                      child: NeumorphicColumn(
+                        children: [
+                          head,
+                          rows,
+                          NeumorphicGrow(child: foot),
+                        ],
+                      ),
                     ),
-                    child: NeumorphicColumn(
-                      children: [
-                        head,
-                        rows,
-                        NeumorphicGrow(child: foot),
-                      ],
-                    ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -809,7 +827,9 @@ class NeumorphicNavigationRail extends StatelessWidget {
       semanticLabel:
           semanticLabel ?? NeumorphicLocalizations.of(context).mainNavigation,
       child: SizedBox(
-        width: math.max(width, _roomForWords(context)),
+        width:
+            math.max(width, _roomForWords(context)) +
+            RawNavigationSafeArea.widthOf(context),
         child: CustomPaint(
           painter: _RailPainter(
             t.colors,
@@ -818,51 +838,53 @@ class NeumorphicNavigationRail extends StatelessWidget {
             t.reliefDepth,
             rtl: Directionality.of(context) == TextDirection.rtl,
           ),
-          child: SafeArea(
-            right: false,
-            child: LayoutBuilder(
-              builder: (context, box) => SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: box.hasBoundedHeight ? box.maxHeight : 0,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: _side,
-                      vertical: 16,
+          child: RawNavigationSafeArea(
+            child: SafeArea(
+              child: LayoutBuilder(
+                builder: (context, box) => SingleChildScrollView(
+                  primary: false,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: box.hasBoundedHeight ? box.maxHeight : 0,
                     ),
-                    child: NeumorphicColumn(
-                      gap: 0,
-                      children: [
-                        if (leading != null) ...[
-                          Center(child: leading),
-                          const SizedBox(height: 16),
-                        ],
-                        for (var i = 0; i < items.length; i++) ...[
-                          if (i > 0) const SizedBox(height: 8),
-                          RawNavigationItem(
-                            index: i,
-                            child: _Tab(
-                              style: style,
-                              item: items[i],
-                              on: i == selectedIndex,
-                              onPressed: onDestinationSelected == null
-                                  ? null
-                                  : () => onDestinationSelected!(i),
-                            ),
-                          ),
-                        ],
-                        if (trailing != null)
-                          NeumorphicGrow(
-                            child: Align(
-                              alignment: Alignment.bottomCenter,
-                              child: Padding(
-                                padding: const EdgeInsets.only(top: 16),
-                                child: trailing,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: _side,
+                        vertical: 16,
+                      ),
+                      child: NeumorphicColumn(
+                        gap: 0,
+                        children: [
+                          if (leading != null) ...[
+                            Center(child: leading),
+                            const SizedBox(height: 16),
+                          ],
+                          for (var i = 0; i < items.length; i++) ...[
+                            if (i > 0) const SizedBox(height: 8),
+                            RawNavigationItem(
+                              index: i,
+                              child: _Tab(
+                                style: style,
+                                item: items[i],
+                                on: i == selectedIndex,
+                                onPressed: onDestinationSelected == null
+                                    ? null
+                                    : () => onDestinationSelected!(i),
                               ),
                             ),
-                          ),
-                      ],
+                          ],
+                          if (trailing != null)
+                            NeumorphicGrow(
+                              child: Align(
+                                alignment: Alignment.bottomCenter,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(top: 16),
+                                  child: trailing,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -944,7 +966,7 @@ class NeumorphicNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
-    final bottom = MediaQuery.paddingOf(context).bottom;
+    final safe = MediaQuery.paddingOf(context);
     // The chosen plate stands one inset in from the bar's shoulders, the same at the top and the ends, and rounds by the
     // shoulders' corner less that inset: concentric in the bar, as a face moved in from its holder is. At 16 in from the
     // ends under 12 from the top, a control's 12 corner sat inside the shoulders' 20 out of round with them.
@@ -955,10 +977,10 @@ class NeumorphicNavigationBar extends StatelessWidget {
       count: items.length,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
+          inset + safe.left,
           inset,
-          inset,
-          inset,
-          bottom > 26 ? bottom : 26,
+          inset + safe.right,
+          math.max(safe.bottom, 26),
         ),
         child: _BarRow(
           labels: [for (final item in items) item.short ?? item.label],
@@ -1874,7 +1896,9 @@ class NeumorphicScaffold extends StatelessWidget {
             ? Stack(
                 children: [
                   Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 272),
+                    padding: EdgeInsetsDirectional.only(
+                      start: 272 + RawNavigationSafeArea.widthOf(context),
+                    ),
                     child: FocusTraversalGroup(
                       policy: RawReadingOrderTraversalPolicy(
                         requestFocusCallback: FocusTraversalGroup.maybeOf(
@@ -1889,7 +1913,7 @@ class NeumorphicScaffold extends StatelessWidget {
                     start: 0,
                     top: 0,
                     bottom: 0,
-                    width: 272,
+                    width: 272 + RawNavigationSafeArea.widthOf(context),
                     child: FocusTraversalGroup(
                       policy: RawReadingOrderTraversalPolicy(
                         requestFocusCallback: FocusTraversalGroup.maybeOf(
@@ -2992,7 +3016,9 @@ class _NeumorphicAppShellState extends State<NeumorphicAppShell> {
                 room: look.padding(Directionality.of(context)),
               )
             : SizedBox(
-                width: neumorphicMostWidth(look, widget.sidebarWidth),
+                width:
+                    neumorphicMostWidth(look, widget.sidebarWidth) +
+                    RawNavigationSafeArea.widthOf(context),
                 child: _Rail(
                   head: widget.header,
                   places: details.destinations,
@@ -3039,7 +3065,7 @@ class _ShellBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
-    final bottom = MediaQuery.paddingOf(context).bottom;
+    final safe = MediaQuery.paddingOf(context);
     const inset = NeumorphicNavigationBar._plateInset;
     return CustomPaint(
       painter: _TabBarPainter(
@@ -3051,7 +3077,12 @@ class _ShellBar extends StatelessWidget {
       child: Padding(
         padding:
             room ??
-            EdgeInsets.fromLTRB(inset, inset, inset, math.max(bottom, 26)),
+            EdgeInsets.fromLTRB(
+              inset + safe.left,
+              inset,
+              inset + safe.right,
+              math.max(safe.bottom, 26),
+            ),
         child: details.group(
           _BarRow(labels: labels, style: style, places: details.destinations),
         ),

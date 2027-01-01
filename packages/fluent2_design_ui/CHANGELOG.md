@@ -52,6 +52,8 @@
   screen reader hears which item is selected.
 - A screen reader hears the name of a `Fluent2Dialog`, a `Fluent2Sheet`, a `Fluent2ActionSheet` and a `Fluent2Flyout` as
   it opens, and on a computer the keyboard focus goes into it. It needs ui_core 3.28.0.
+- On a phone held sideways a `Fluent2NavigationRail`, a `Fluent2NavigationDrawer` and the side of a `Fluent2AppShell`
+  keep clear of the notch. It lay over the icons.
 
 ## 5.14.0
 

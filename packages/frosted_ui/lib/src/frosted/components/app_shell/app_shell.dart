@@ -243,15 +243,14 @@ class _Bar extends StatelessWidget {
         ),
       ),
     );
+    // Between the notches of a phone held sideways.
+    final safe = MediaQuery.paddingOf(context);
     final box = Padding(
       padding: EdgeInsets.fromLTRB(
-        FrostedChromeMetrics.tabBarSide,
+        FrostedChromeMetrics.tabBarSide + safe.left,
         FrostedSpacing.s8,
-        FrostedChromeMetrics.tabBarSide,
-        math.max(
-          FrostedChromeMetrics.tabBarBottom,
-          MediaQuery.paddingOf(context).bottom,
-        ),
+        FrostedChromeMetrics.tabBarSide + safe.right,
+        math.max(FrostedChromeMetrics.tabBarBottom, safe.bottom),
       ),
       child: slab,
     );
@@ -265,6 +264,7 @@ class _Bar extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth:
+                      safe.horizontal +
                       2 * FrostedChromeMetrics.tabBarSide +
                       count * FrostedChromeMetrics.tabBarTabMedium,
                 ),
@@ -361,7 +361,7 @@ class _Sidebar extends StatelessWidget {
     final t = context.frostedTheme;
     final padding = MediaQuery.paddingOf(context);
     return SizedBox(
-      width: width,
+      width: width + RawNavigationSafeArea.widthOf(context),
       child: _OnLight(
         child: FrostedGlass(
           material: FrostedMaterial.bar,
@@ -374,26 +374,40 @@ class _Sidebar extends StatelessWidget {
                 end: BorderSide(color: t.glass.sidebarEdge),
               ),
             ),
-            child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                FrostedChromeMetrics.sideStart,
-                FrostedChromeMetrics.sideTop + padding.top,
-                FrostedChromeMetrics.sideEnd + FrostedChromeMetrics.outline,
-                FrostedChromeMetrics.sideBottom + padding.bottom,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: FrostedChromeMetrics.sideGap,
-                children: [
-                  ?header,
-                  Column(
+            // In a low window the places scroll between what is above and below.
+            child: RawNavigationSafeArea(
+              child: PrimaryScrollController.none(
+                child: RawScrollingBody(
+                  expand: true,
+                  minChildHeight: 96,
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    FrostedChromeMetrics.sideStart,
+                    FrostedChromeMetrics.sideTop + padding.top,
+                    FrostedChromeMetrics.sideEnd + FrostedChromeMetrics.outline,
+                    FrostedChromeMetrics.sideBottom + padding.bottom,
+                  ),
+                  top: header == null
+                      ? null
+                      : Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: FrostedChromeMetrics.sideGap,
+                          ),
+                          child: header,
+                        ),
+                  bottom: footer == null
+                      ? null
+                      : Padding(
+                          padding: const EdgeInsets.only(
+                            top: FrostedChromeMetrics.sideGap,
+                          ),
+                          child: footer,
+                        ),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: FrostedChromeMetrics.navGap,
                     children: details.destinations,
                   ),
-                  const Spacer(),
-                  ?footer,
-                ],
+                ),
               ),
             ),
           ),

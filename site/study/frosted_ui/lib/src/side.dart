@@ -333,18 +333,14 @@ class _SideGlass extends StatelessWidget {
           BoxDecoration(image: _?) => true,
           _ => false,
         };
+    final inside = RawNavigationSafeArea(
+      child: Padding(padding: padding, child: child),
+    );
     return SizedBox(
-      width: width,
+      width: width + RawNavigationSafeArea.widthOf(context),
       child: picture
-          ? FrostedSurface(
-              material: FrostedMaterial.bar,
-              padding: padding,
-              child: child,
-            )
-          : ColoredBox(
-              color: t.glass.sidebar,
-              child: Padding(padding: padding, child: child),
-            ),
+          ? FrostedSurface(material: FrostedMaterial.bar, child: inside)
+          : ColoredBox(color: t.glass.sidebar, child: inside),
     );
   }
 }

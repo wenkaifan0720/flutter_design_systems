@@ -230,7 +230,15 @@ class AntLayout extends StatelessWidget {
                   edge: RawKeepClearEdge.start,
                   child: beside,
                 ),
-                Expanded(child: RawAboveKeyboard(child: column)),
+                // The side keeps clear of the notch on its side of the window.
+                Expanded(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeLeft: part.direction == TextDirection.ltr,
+                    removeRight: part.direction == TextDirection.rtl,
+                    child: RawAboveKeyboard(child: column),
+                  ),
+                ),
               ],
             ),
     );
@@ -511,78 +519,85 @@ class AntSider extends StatelessWidget {
     return AnimatedContainer(
       duration: rawReduceMotionOf(context) ? Duration.zero : antMid,
       curve: Curves.ease,
-      width: collapsed ? collapsedWidth : width,
+      width:
+          (collapsed ? collapsedWidth : width) +
+          RawNavigationSafeArea.widthOf(context),
       decoration: BoxDecoration(
         color: fill,
         border: dark
             ? null
             : BorderDirectional(end: BorderSide(color: c.split)),
       ),
-      child: ClipRect(
-        child: OverflowBox(
-          alignment: AlignmentDirectional.centerStart,
-          minWidth: inside,
-          maxWidth: inside,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ?top,
-              Expanded(
-                child: AntSideScope(
-                  ground: fill,
-                  dark: dark,
-                  collapsed: collapsed,
-                  child: SingleChildScrollView(child: child),
+      child: RawNavigationSafeArea(
+        child: ClipRect(
+          child: OverflowBox(
+            alignment: AlignmentDirectional.centerStart,
+            minWidth: inside,
+            maxWidth: inside,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ?top,
+                Expanded(
+                  child: AntSideScope(
+                    ground: fill,
+                    dark: dark,
+                    collapsed: collapsed,
+                    child: SingleChildScrollView(primary: false, child: child),
+                  ),
                 ),
-              ),
-              ?foot,
-              if (change != null)
-                RawButton(
-                  onPressed: () => change(!collapsed),
-                  expanded: !collapsed,
-                  semanticLabel:
-                      semanticLabel ??
-                      (collapsed
-                          ? RawWidgetsLocalizations.of(context)
-                                .showSidebarTooltip
-                          : RawWidgetsLocalizations.of(context)
-                                .hideSidebarTooltip),
-                  mouseCursor: SystemMouseCursors.click,
-                  builder: (context, states, _) {
-                    final part = AntPart(context, layers, states);
-                    final ltr = part.direction == TextDirection.ltr;
-                    return AntSurface(
-                      face: AntFace(
-                        fill: Color.alphaBlend(
-                          part.isHovered || part.isPressed
-                              ? c.fillQuaternary
-                              : c.fillQuaternary.withValues(alpha: 0),
-                          !dark
-                              ? fill
-                              : fill == const Color(0xFF001529)
-                              ? const Color(0xFF002140)
-                              : Color.alphaBlend(const Color(0x14FFFFFF), fill),
+                ?foot,
+                if (change != null)
+                  RawButton(
+                    onPressed: () => change(!collapsed),
+                    expanded: !collapsed,
+                    semanticLabel:
+                        semanticLabel ??
+                        (collapsed
+                            ? RawWidgetsLocalizations.of(context)
+                                  .showSidebarTooltip
+                            : RawWidgetsLocalizations.of(context)
+                                  .hideSidebarTooltip),
+                    mouseCursor: SystemMouseCursors.click,
+                    builder: (context, states, _) {
+                      final part = AntPart(context, layers, states);
+                      final ltr = part.direction == TextDirection.ltr;
+                      return AntSurface(
+                        face: AntFace(
+                          fill: Color.alphaBlend(
+                            part.isHovered || part.isPressed
+                                ? c.fillQuaternary
+                                : c.fillQuaternary.withValues(alpha: 0),
+                            !dark
+                                ? fill
+                                : fill == const Color(0xFF001529)
+                                ? const Color(0xFF002140)
+                                : Color.alphaBlend(
+                                    const Color(0x14FFFFFF),
+                                    fill,
+                                  ),
+                          ),
+                          radius: 0,
+                          focus: part.isFocused,
+                          focusGap: -4,
                         ),
-                        radius: 0,
-                        focus: part.isFocused,
-                        focusGap: -4,
-                      ),
-                      child: SizedBox(
-                        height: 48,
-                        child: Center(
-                          child: AntIcon(
-                            collapsed == ltr
-                                ? AntIcons.rightOutlined
-                                : AntIcons.leftOutlined,
-                            size: 14,
-                            color: ink,
+                        child: SizedBox(
+                          height: 48,
+                          child: Center(
+                            child: AntIcon(
+                              collapsed == ltr
+                                  ? AntIcons.rightOutlined
+                                  : AntIcons.leftOutlined,
+                              size: 14,
+                              color: ink,
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  },
-                ),
-            ],
+                      );
+                    },
+                  ),
+              ],
+            ),
           ),
         ),
       ),

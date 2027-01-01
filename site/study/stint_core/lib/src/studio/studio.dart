@@ -37,6 +37,10 @@ extension StudioContext on BuildContext {
   StudioKit get kit => host.kit;
   bool get isPhone => MediaQuery.sizeOf(this).width < 600;
 
+  /// Whether the window is as low as a phone held sideways: what stands still
+  /// round a page's content leaves it little of the height.
+  bool get isLow => MediaQuery.sizeOf(this).height < 480;
+
   /// The place the page belongs to: what a page is drawn by that differs from
   /// place to place. On its way out it is still of its own, where
   /// [StintController.place] is the next one's.

@@ -309,70 +309,73 @@ class _OneScaffoldState extends State<OneScaffold> {
     builder: (context, t, _) {
       final names = t.clamp(0.0, 1.0);
       final side = 12.0 + 8 * names;
-      return SafeArea(
-        child: SizedBox(
-          width: lerpDouble(_narrow + _larger(context), _wide, names),
-          child: OneSideScope(
-            names: names,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    6 + 8 * names,
-                    14,
-                    6 + 8 * names,
-                    8,
-                  ),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 64 - 14 * names,
-                        child: Center(
-                          child: OneIconButton.plain(
-                            icon: const OneIcon(OneIcons.menu),
-                            semanticLabel: RawWidgetsLocalizations.of(context)
-                                .showMenuTooltip,
-                            onPressed: () => setState(() => _named = !named),
-                          ),
-                        ),
-                      ),
-                      if (names > 0.6) ...[
-                        const Spacer(),
-                        ...widget.sideActions,
-                      ],
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
+      return RawNavigationSafeArea(
+        child: SafeArea(
+          child: SizedBox(
+            width: lerpDouble(_narrow + _larger(context), _wide, names),
+            child: OneSideScope(
+              names: names,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
                     padding: EdgeInsetsDirectional.fromSTEB(
-                      side,
-                      0,
-                      12 + 4 * names,
-                      16,
+                      6 + 8 * names,
+                      14,
+                      6 + 8 * names,
+                      8,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                    child: Row(
                       children: [
-                        details.group(
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: details.destinations,
+                        SizedBox(
+                          width: 64 - 14 * names,
+                          child: Center(
+                            child: OneIconButton.plain(
+                              icon: const OneIcon(OneIcons.menu),
+                              semanticLabel: RawWidgetsLocalizations.of(context)
+                                  .showMenuTooltip,
+                              onPressed: () => setState(() => _named = !named),
+                            ),
                           ),
                         ),
-                        if (widget.sideChildren.isNotEmpty) ...[
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: OneDivider.dotted(indent: 6 + 10 * names),
-                          ),
-                          ...widget.sideChildren,
+                        if (names > 0.6) ...[
+                          const Spacer(),
+                          ...widget.sideActions,
                         ],
                       ],
                     ),
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: SingleChildScrollView(
+                      primary: false,
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        side,
+                        0,
+                        12 + 4 * names,
+                        16,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          details.group(
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: details.destinations,
+                            ),
+                          ),
+                          if (widget.sideChildren.isNotEmpty) ...[
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: OneDivider.dotted(indent: 6 + 10 * names),
+                            ),
+                            ...widget.sideChildren,
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -676,50 +679,53 @@ class OneNavigationRail extends StatelessWidget {
       selectedIndex: selectedIndex,
       count: destinations.length,
       semanticLabel: semanticLabel,
-      child: SizedBox(
-        width: extended ? null : 76 + _larger(context),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (header case final top?) ...[top, const SizedBox(height: 12)],
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: extended ? 0 : 8,
-                  children: [
-                    for (final (index, destination) in destinations.indexed)
-                      RawNavigationItem(
-                        index: index,
-                        child: RawButton(
-                          onPressed: choose == null
-                              ? null
-                              : () => choose(index),
-                          selected: index == selectedIndex,
-                          semanticSelected: index == selectedIndex,
-                          semanticLabel: destination._spoken,
-                          excludeSemantics: true,
-                          mouseCursor: OnePart.cursor(
-                            layers,
-                            enabled: choose != null,
-                          ),
-                          builder: (context, states, _) => _Place(
-                            destination: destination,
-                            names: destinations.map((d) => d.label),
-                            open: index == selectedIndex,
-                            wide: extended,
-                            fills: true,
-                            states: states,
-                            layers: layers,
+      child: RawNavigationSafeArea(
+        child: SizedBox(
+          width: extended ? null : 76 + _larger(context),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (header case final top?) ...[top, const SizedBox(height: 12)],
+              Expanded(
+                child: SingleChildScrollView(
+                  primary: false,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: extended ? 0 : 8,
+                    children: [
+                      for (final (index, destination) in destinations.indexed)
+                        RawNavigationItem(
+                          index: index,
+                          child: RawButton(
+                            onPressed: choose == null
+                                ? null
+                                : () => choose(index),
+                            selected: index == selectedIndex,
+                            semanticSelected: index == selectedIndex,
+                            semanticLabel: destination._spoken,
+                            excludeSemantics: true,
+                            mouseCursor: OnePart.cursor(
+                              layers,
+                              enabled: choose != null,
+                            ),
+                            builder: (context, states, _) => _Place(
+                              destination: destination,
+                              names: destinations.map((d) => d.label),
+                              open: index == selectedIndex,
+                              wide: extended,
+                              fills: true,
+                              states: states,
+                              layers: layers,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            ?footer,
-          ],
+              ?footer,
+            ],
+          ),
         ),
       ),
     );

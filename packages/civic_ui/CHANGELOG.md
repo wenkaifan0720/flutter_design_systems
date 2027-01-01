@@ -16,6 +16,7 @@
 - A `CivicTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
 - On Android a screen reader no longer hears the error of a field twice. It needs ui_core 3.28.0.
+- On a phone held sideways the rail and the side of a `CivicAppShell` keep clear of the notch. It lay over the icons.
 
 ## 5.13.0
 

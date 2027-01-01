@@ -392,26 +392,33 @@ class _MailAppState extends State<_MailApp> {
         decoration: const BoxDecoration(
           border: Border.fromBorderSide(BorderSide(color: _line)),
         ),
-        child: SafeArea(
-          child: switch (details.mode) {
-            RawNavigationMode.bar || RawNavigationMode.top => Row(
+        child: switch (details.mode) {
+          RawNavigationMode.bar || RawNavigationMode.top => SafeArea(
+            child: Row(
               children: [
                 for (final d in details.destinations) Expanded(child: d),
               ],
             ),
-            RawNavigationMode.rail => SizedBox(
-              width: 88,
-              child: Column(children: details.destinations),
-            ),
-            RawNavigationMode.sidebar => SizedBox(
-              width: 240,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: details.destinations,
+          ),
+          // On a phone held sideways it scrolls, clear of the notch.
+          RawNavigationMode.rail ||
+          RawNavigationMode.sidebar => RawNavigationSafeArea(
+            child: SizedBox(
+              width: details.mode == RawNavigationMode.rail ? 88 : 240,
+              child: SafeArea(
+                child: SingleChildScrollView(
+                  primary: false,
+                  child: Column(
+                    crossAxisAlignment: details.mode == RawNavigationMode.rail
+                        ? CrossAxisAlignment.center
+                        : CrossAxisAlignment.stretch,
+                    children: details.destinations,
+                  ),
+                ),
               ),
             ),
-          },
-        ),
+          ),
+        },
       ),
       branches: [
         (context) => RawListDetail<String>(

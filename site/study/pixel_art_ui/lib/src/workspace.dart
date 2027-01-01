@@ -130,7 +130,8 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                     ],
                   ),
                 ),
-                const _Status(),
+                // A low window has its height for the page.
+                if (!context.isLow) const _Status(),
               ],
             );
       return PixelTour(

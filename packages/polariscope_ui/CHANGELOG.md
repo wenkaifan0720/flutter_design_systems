@@ -19,6 +19,7 @@
 - The line round a `PolariscopeSwitch` fades as you turn it. It was gone in the first picture and back in the last.
 - A `PolariscopeTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin",
   it showed the new ones.
+- On a phone held sideways a `PolariscopeNavigationRail` keeps clear of the notch. It lay over the icons.
 
 ## 5.12.1
 

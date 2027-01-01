@@ -11,6 +11,8 @@ counts: a popup over the page (a menu, a select's list, a date picker, a dialog,
 page's footer where they are. Toasts keep clear of the bar, and centre on the page beside a rail or a sidebar.
 Navigation that floats over the page (a glass bar) takes `extendBody`: the page runs under the bar, header, rail or
 sidebar, and its padding on that side is the navigation's extent, so a list scrolls under it with its ends clear.
+A phone held sideways is wide enough for a rail and only 400 high: put the destinations in a scroll view, which the
+arrow keys scroll too, and in a `RawNavigationSafeArea`, which keeps them clear of the notch.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -68,9 +70,18 @@ class _InkAppShellState extends State<InkAppShell> {
             ],
           ),
         ),
-        RawNavigationMode.rail || RawNavigationMode.sidebar => SizedBox(
-          width: details.mode == RawNavigationMode.rail ? 80 : 240,
-          child: SafeArea(child: Column(children: details.destinations)),
+        // On a phone held sideways it scrolls, clear of the notch.
+        RawNavigationMode.rail ||
+        RawNavigationMode.sidebar => RawNavigationSafeArea(
+          child: SizedBox(
+            width: details.mode == RawNavigationMode.rail ? 80 : 240,
+            child: SafeArea(
+              child: SingleChildScrollView(
+                primary: false,
+                child: Column(children: details.destinations),
+              ),
+            ),
+          ),
         ),
       },
     );

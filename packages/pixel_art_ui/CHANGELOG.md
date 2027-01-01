@@ -26,6 +26,7 @@
   ui_core 3.28.0.
 - The button at the end of a `PixelTextField` keeps its place and the keyboard focus as an error comes. The error's sign
   doesn't take its place any more.
+- On a phone held sideways a `PixelNavigationRail` keeps clear of the notch. It lay over the icons.
 
 ## 5.11.0
 

@@ -55,8 +55,14 @@ void main() {
         matching: find.byType(Stack),
       );
       final stackRect = tester.getRect(stackFinder.first);
+      // The page's, not that of the places beside it.
       final scrollRect = tester.getRect(
-        find.byType(SingleChildScrollView).first,
+        find
+            .descendant(
+              of: stackFinder.first,
+              matching: find.byType(SingleChildScrollView),
+            )
+            .first,
       );
       expect(
         scrollRect.top - stackRect.top,
