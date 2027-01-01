@@ -2,7 +2,12 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart'
-    show clampDouble, describeIdentity, mapEquals, precisionErrorTolerance;
+    show
+        clampDouble,
+        describeIdentity,
+        listEquals,
+        mapEquals,
+        precisionErrorTolerance;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -32,6 +37,9 @@ import 'scroll_padding.dart' show RawScrollPadding;
 /// What is read stays where it is when a row above it gets higher, and also when
 /// rows come or go there, if they have keys and the delegate has a
 /// `findChildIndexCallback`. The delegate has to know how many rows there are.
+///
+/// In tabs give the scroll view a [PageStorageKey]: a tab that comes back then
+/// shows the rows that were read.
 ///
 /// {@category Data display}
 class RawSliverList extends SliverMultiBoxAdaptorWidget {
@@ -259,6 +267,21 @@ class _Landing {
   bool isAtEnd = false;
 }
 
+// The page storage's name for what a scroll view keeps of its lists.
+@immutable
+class _StorageKey {
+  const _StorageKey(this.keys);
+
+  final List<PageStorageKey<Object?>> keys;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _StorageKey && listEquals(other.keys, keys);
+
+  @override
+  int get hashCode => Object.hashAll(keys);
+}
+
 /// The render object of a [RawSliverList], for a list that draws something of
 /// its own round the rows.
 ///
@@ -326,10 +349,99 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
 
   @override
   void detach() {
+    _keepForLater();
     _index?.remove(this);
     _leave();
     _kept = const [];
+    _isNew = true;
     super.detach();
+  }
+
+  // Whether it wasn't laid out yet since it came in.
+  bool _isNew = true;
+
+  // Where the page storage has what this scroll view keeps, if it has a
+  // PageStorageKey.
+  (PageStorageBucket, _StorageKey)? _storage;
+
+  (PageStorageBucket, _StorageKey)? _findStorage() {
+    final keys = <PageStorageKey<Object?>>[];
+    PageStorageBucket? bucket;
+    _context.visitAncestorElements((element) {
+      final widget = element.widget;
+      if (widget.key case final PageStorageKey<Object?> key) keys.add(key);
+      if (widget is PageStorage) bucket = widget.bucket;
+      return bucket == null;
+    });
+    return bucket == null || keys.isEmpty ? null : (bucket!, _StorageKey(keys));
+  }
+
+  // Keeps the row that is read, for when the scroll view comes back, such as
+  // with its tab. Its scroll offset alone would name another one then, as the
+  // rows above are guessed anew.
+  void _keepForLater() {
+    final storage = _storage;
+    _storage = null;
+    if (storage == null || !_isLaidOut) return;
+    final (bucket, key) = storage;
+    final at = _all().indexOf(this),
+        edge = constraints.scrollOffset + math.max(0, constraints.overlap);
+    var row = constraints.scrollOffset > 0 ? firstChild : null;
+    while (row != null &&
+        childScrollOffset(row)! + paintExtentOf(row) <= edge) {
+      row = childAfter(row);
+    }
+    if (row != null) {
+      final index = indexOf(row);
+      Key? name;
+      (childManager as SliverMultiBoxAdaptorElement).visitChildren((element) {
+        if (element.slot == index) name = element.widget.key;
+      });
+      bucket.writeState(_context, (
+        list: at,
+        index: index,
+        key: name,
+        place:
+            constraints.precedingScrollExtent +
+            childScrollOffset(row)! -
+            _position!.pixels,
+      ), identifier: key);
+    } else if (bucket.readState(_context, identifier: key)
+        case (list: final int list, index: _, key: _, place: _)
+        when list == at) {
+      bucket.writeState(_context, null, identifier: key);
+    }
+  }
+
+  // Goes back to that row.
+  void _reopen() {
+    final (bucket, key) = _storage ?? (null, null);
+    final position =
+        (RenderAbstractViewport.of(this) as RenderViewportBase).offset;
+    if (bucket == null ||
+        firstChild != null ||
+        position is! ScrollPosition ||
+        !position.keepScrollOffset ||
+        position.pixels == 0) {
+      return;
+    }
+    if (bucket.readState(_context, identifier: key)
+        case (
+          list: final int list,
+          index: final int index,
+          key: final Key? name,
+          place: final double place,
+        )
+        when list == _all().indexOf(this)) {
+      final delegate =
+          ((childManager as SliverMultiBoxAdaptorElement).widget
+                  as SliverMultiBoxAdaptorWidget)
+              .delegate;
+      _flyTo(
+        name == null ? index : delegate.findIndexByKey(name) ?? index,
+        (_, _) => place,
+      );
+    }
   }
 
   // The height it last had or was guessed to have, and for how many rows.
@@ -439,10 +551,10 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
 
   _Lead _leadFor(double alignment, {bool laidOut = true}) {
     final (near, far) = _barsOver(laidOut: laidOut);
-    final part = _isReversed ? 1 - alignment : alignment,
-        screen = constraints.viewportMainAxisExtent;
+    final part = _isReversed ? 1 - alignment : alignment;
     return (extent, pinned) {
-      final from = math.max(near, pinned);
+      final from = math.max(near, pinned),
+          screen = constraints.viewportMainAxisExtent;
       return from + part * (screen - from - far - extent);
     };
   }
@@ -524,6 +636,13 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
       duration: duration,
       curve: curve,
     );
+    if (position is! ScrollPositionWithSingleContext) {
+      // In a NestedScrollView this folds the head on the way, as a jump does.
+      // Flutter takes the list to be at its beginning while the head is open.
+      unawaited(
+        position.animateTo(position.pixels, duration: duration, curve: curve),
+      );
+    }
     position.beginActivity(going);
     return going.done;
   }
@@ -714,7 +833,10 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
       up.visitChildren((child) {
         if (identical(child, here)) isBefore = false;
         if (isBefore && child is RenderSliver) {
-          pinned += child.geometry?.maxScrollObstructionExtent ?? 0;
+          // In a NestedScrollView the bar is in the scroll view outside.
+          pinned += child is RenderSliverOverlapInjector
+              ? child.handle.layoutExtent ?? 0
+              : child.geometry?.maxScrollObstructionExtent ?? 0;
         }
       });
       if (up is RenderAbstractViewport) break;
@@ -759,14 +881,19 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
     _controller!._wish = null;
     final offset =
         (RenderAbstractViewport.of(this) as RenderViewportBase).offset;
-    if (offset is! ScrollPosition || wish.isFirst && offset.pixels != 0) return;
+    if (offset is! ScrollPosition) return;
+    if (wish.isFirst && offset.pixels != 0) return _reopen();
+    _flyTo(wish.index, _leadFor(wish.alignment, laidOut: false));
+  }
+
+  void _flyTo(int index, _Lead lead) {
     final all = _all();
     _fly(
       all,
       _Landing(
         this,
-        wish.index,
-        _leadFor(wish.alignment, laidOut: false),
+        index,
+        lead,
         last: all.lastWhere(
           (list) => list.childManager.childCount > 0,
           orElse: () => this,
@@ -805,7 +932,16 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
     }
     _extent = extent;
     _count = count;
-    if (_controller?._wish case final wish?) _open(wish);
+    final isNew = _isNew;
+    if (isNew) {
+      _isNew = false;
+      _storage = _findStorage();
+    }
+    if (_controller?._wish case final wish?) {
+      _open(wish);
+    } else if (isNew) {
+      _reopen();
+    }
     if (_anew) {
       _anew = false;
       collectGarbage(childCount, 0);
@@ -1023,6 +1159,13 @@ class _Going extends ScrollActivity {
       _position.maxScrollExtent,
     );
     delegate.setPixels(_position.pixels + (to - _position.pixels) * part);
+    if (_time.isCompleted && _position is! ScrollPositionWithSingleContext) {
+      // The head of a NestedScrollView has just folded, and the list is higher
+      // than it was for this step.
+      scheduleMicrotask(() {
+        if (_list._isLaidOut) _list._jump(_index, _lead);
+      });
+    }
   }
 
   @override
