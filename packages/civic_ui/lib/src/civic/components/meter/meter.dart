@@ -146,7 +146,7 @@ class CivicMeter extends StatelessWidget {
         valueLabel ??
         (value == value.roundToDouble() && max == max.roundToDouble()
             ? l.positionLabel(value.round(), max.round())
-            : '${l.formatDecimal(value)} / ${l.formatDecimal(max)}');
+            : '${l.formatFigure(value)} / ${l.formatFigure(max)}');
     final warning = over ? highLabel : null;
     // An app's size asks the gauge's height and the meter's width.
     final gauge = civicAsksSize(so)

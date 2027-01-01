@@ -19,7 +19,7 @@ export 'package:ui_core/ui_core.dart' show RawDialDetails;
 /// When people need an exact number, use a [CivicNumberField].
 ///
 /// ```dart
-/// CivicDialPicker(value: degrees, min: 10, max: 30, step: 0.5, label: 'Living room', format: (v, l) => '${l.formatDecimal(v)} °C', onChanged: (v) => setState(() => degrees = v))
+/// CivicDialPicker(value: degrees, min: 10, max: 30, step: 0.5, label: 'Living room', format: (v, l) => '${l.formatFigure(v)} °C', onChanged: (v) => setState(() => degrees = v))
 /// ```
 ///
 /// {@category Forms}
@@ -92,7 +92,7 @@ class CivicDialPicker extends StatelessWidget {
     final t = context.civicTheme;
     final text = context.civicText;
     final l = RawWidgetsLocalizations.of(context);
-    String written(double v) => format?.call(v, l) ?? l.formatDecimal(v);
+    String written(double v) => format?.call(v, l) ?? l.formatFigure(v);
     const figures = [FontFeature.tabularFigures()];
     return RawDialPicker(
       value: value,

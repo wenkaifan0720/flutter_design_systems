@@ -1,5 +1,9 @@
 ## 5.14.0
 
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
 ### Fixed
 
 - A row that is lifted out of a `ClayReorderableList` leaves the line above it in the list. It took the line along.

@@ -443,7 +443,7 @@ class _Plot extends StatelessWidget {
     ];
     final inks = _markInks(colours, ground, c.text);
     final levels = pixelPartLevels([for (final ramp in colours) ramp.face]);
-    String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
+    String written(double v) => valueFormat?.format(v, l) ?? l.formatFigure(v);
 
     if (series.every((s) => s.points.every((p) => p.y == null))) {
       final words = emptyLabel ?? l.noResultsLabel;
@@ -472,7 +472,7 @@ class _Plot extends StatelessWidget {
     final lineArt = grid.ceil(
       _measure(
         context,
-        RawWidgetsLocalizations.of(context).formatDecimal(0),
+        RawWidgetsLocalizations.of(context).formatFigure(0),
         axis,
       ).height,
     );
@@ -865,7 +865,7 @@ class _Plot extends StatelessWidget {
             lines = [
               (
                 [
-                  formatX?.call(p.x) ?? l.formatDecimal(p.x),
+                  formatX?.call(p.x) ?? l.formatFigure(p.x),
                   written(p.y ?? 0),
                 ].join(l.listSeparator),
                 inks[active.series],
@@ -1526,7 +1526,7 @@ class PixelDonutChart extends StatelessWidget {
       0,
       (sum, s) => sum + math.max(0, s.value),
     );
-    String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
+    String written(double v) => valueFormat?.format(v, l) ?? l.formatFigure(v);
     final defaults = pixelSeriesRamps(c);
     final faces = [
       for (final (i, s) in slices.indexed)
@@ -1950,7 +1950,7 @@ class PixelHeatmap extends StatelessWidget {
     final lineArt = grid.ceil(
       _measure(
         context,
-        RawWidgetsLocalizations.of(context).formatDecimal(0),
+        RawWidgetsLocalizations.of(context).formatFigure(0),
         axis,
       ).height,
     );
@@ -1967,7 +1967,7 @@ class PixelHeatmap extends StatelessWidget {
     );
     final track = Color.lerp(c.background, c.textMuted, 0.25)!;
     final ink = _markInk(ramp ?? c.fill, track, c.text);
-    String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
+    String written(double v) => valueFormat?.format(v, l) ?? l.formatFigure(v);
     // The scale's two ends, for the key; none without a value.
     final known = [for (final row in values) ...row.nonNulls];
     final least = min ?? (known.isEmpty ? null : known.reduce(math.min));

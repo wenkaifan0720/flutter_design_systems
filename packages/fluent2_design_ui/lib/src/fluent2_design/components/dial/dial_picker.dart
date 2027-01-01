@@ -86,8 +86,7 @@ class Fluent2DialPicker extends StatelessWidget {
     final c = t.colors;
     final danger = t.sharedColors.paletteRedForeground1;
     final words = RawWidgetsLocalizations.of(context);
-    String written(double v) =>
-        format?.call(v, words) ?? words.formatDecimal(v);
+    String written(double v) => format?.call(v, words) ?? words.formatFigure(v);
     // The dial stands where its column starts, as a slider does, never
     // centred in it.
     return Align(

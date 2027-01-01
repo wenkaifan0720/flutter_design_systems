@@ -14,6 +14,7 @@
 
 ### Changed
 
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 - On Windows a menu has the sizes of Windows 11: it is 96 to 456 wide, its words stand in columns after the mark and the
   icon, and a submenu covers the edge of its menu. An entry that is on has only its mark, a dot for one of several. It
   was filled, with a blue bar at its start.

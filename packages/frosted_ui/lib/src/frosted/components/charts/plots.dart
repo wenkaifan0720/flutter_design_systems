@@ -40,7 +40,7 @@ class FrostedChartSeries {
 /// A value as on the axis: 950, 1.2k or 3.4M.
 String _short(RawWidgetsLocalizations digits, double v) {
   // A tenth where it has one, under a hundred.
-  String trim(double x) => digits.formatDecimal(
+  String trim(double x) => digits.formatFigure(
     x.abs() >= 100 ? x.roundToDouble() : (x * 10).roundToDouble() / 10,
   );
 
@@ -461,7 +461,7 @@ class _XYChart extends StatelessWidget {
       final i = x.round();
       return i >= 0 && i < labels.length
           ? labels[i]
-          : digits.formatDecimal(i + 1);
+          : digits.formatFigure(i + 1);
     }
 
     final names = [for (var i = 0; i < n; i++) name(i.toDouble())];

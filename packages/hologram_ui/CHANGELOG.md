@@ -1,5 +1,9 @@
 ## 5.13.0
 
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
 ### Fixed
 
 - A screen reader says the hint of an empty `HologramTextField` once. It said it twice.

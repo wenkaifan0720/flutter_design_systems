@@ -26,7 +26,7 @@ double _grown(BuildContext context) =>
 double _lineOf(BuildContext context, TextStyle style) {
   final line = TextPainter(
     text: TextSpan(
-      text: RawWidgetsLocalizations.of(context).formatDecimal(0),
+      text: RawWidgetsLocalizations.of(context).formatFigure(0),
       style: style,
     ),
     textDirection: TextDirection.ltr,
@@ -597,8 +597,7 @@ class HologramRulerPicker extends StatelessWidget {
     final figures = _lineOf(context, caption);
     final scaleHeight = 6 + 18 + 4 + figures + 6;
     final words = RawWidgetsLocalizations.of(context);
-    String written(double v) =>
-        format?.call(v, words) ?? words.formatDecimal(v);
+    String written(double v) => format?.call(v, words) ?? words.formatFigure(v);
     const spacing = 10.0;
     double wide(String number) {
       final line = TextPainter(

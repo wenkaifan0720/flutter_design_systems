@@ -1649,7 +1649,7 @@ String _share(BuildContext context, double share, {required bool sign}) {
   final words = RawWidgetsLocalizations.of(context);
   return sign
       ? words.formatPercent(share)
-      : words.formatDecimal((share * 100).round());
+      : words.formatFigure((share * 100).round());
 }
 
 /// The weather of the next hours: a picture with a line and a bar for each hour. The first one is now.
@@ -2067,7 +2067,7 @@ class RetroDesktopRangeShape extends StatelessWidget
     final range = math.max(1.0, top - bottom);
     final m = math.max(1, (52 / range).round());
     String label(double v) {
-      final round = RawWidgetsLocalizations.of(context).formatDecimal(v);
+      final round = RawWidgetsLocalizations.of(context).formatFigure(v);
       return '${round.replaceFirst('-', '−')}${retroDesktopPlainText(unit) ?? ''}';
     }
 
@@ -2581,7 +2581,7 @@ class RetroDesktopHatchBars extends StatelessWidget
         else if (i < labels.length && labels[i].isNotEmpty)
           labels[i]
         else
-          words.formatDecimal(i + 1),
+          words.formatFigure(i + 1),
     ];
     final data = [
       RawChartSeries(
@@ -3111,13 +3111,13 @@ class RetroDesktopDayBars extends StatelessWidget {
     // bars, washes the picked one's column and makes its figure strong.
     final words = RawWidgetsLocalizations.of(context);
     String show(double v) =>
-        RawWidgetsLocalizations.of(context).formatDecimal(v);
+        RawWidgetsLocalizations.of(context).formatFigure(v);
     // A label's lines read as one ("Thu 5").
     final categories = [
       for (var i = 0; i < values.length; i++)
         i < labels.length
             ? labels[i].replaceAll('\n', ' ')
-            : words.formatDecimal(i + 1),
+            : words.formatFigure(i + 1),
     ];
     final data = [
       RawChartSeries(
@@ -3193,7 +3193,7 @@ class RetroDesktopDayBars extends StatelessWidget {
     final scale = top <= 0 ? 1.0 : top;
     final room = height - head - 1;
     String show(double v) =>
-        RawWidgetsLocalizations.of(context).formatDecimal(v);
+        RawWidgetsLocalizations.of(context).formatFigure(v);
     final figure = t.textTheme.mono(
       12,
       16,

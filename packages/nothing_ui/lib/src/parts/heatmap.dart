@@ -221,7 +221,7 @@ class NothingHeatmap extends StatelessWidget {
               NothingReadoutRow(
                 value: value == null
                     ? '–'
-                    : valueFormat?.format(value, l) ?? l.formatDecimal(value),
+                    : valueFormat?.format(value, l) ?? l.formatFigure(value),
               ),
             ],
           ),

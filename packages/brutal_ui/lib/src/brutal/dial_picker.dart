@@ -24,7 +24,7 @@ export 'package:ui_core/ui_core.dart' show RawDialDetails;
 /// as [format] writes it.
 ///
 /// ```dart
-/// BrutalDialPicker(value: degrees, min: 10, max: 30, step: 0.5, label: 'Living room', format: (v, l) => '${l.formatDecimal(v)} °C', onChanged: (v) => setState(() => degrees = v))
+/// BrutalDialPicker(value: degrees, min: 10, max: 30, step: 0.5, label: 'Living room', format: (v, l) => '${l.formatFigure(v)} °C', onChanged: (v) => setState(() => degrees = v))
 /// ```
 ///
 /// {@category Inputs}
@@ -98,7 +98,7 @@ class BrutalDialPicker extends StatelessWidget {
     final type = theme.textTheme;
     final l = RawWidgetsLocalizations.of(context);
     final direction = Directionality.of(context);
-    String written(double v) => format?.call(v, l) ?? l.formatDecimal(v);
+    String written(double v) => format?.call(v, l) ?? l.formatFigure(v);
     const figures = [FontFeature.tabularFigures()];
     return RawDialPicker(
       value: value,

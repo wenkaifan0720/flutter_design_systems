@@ -1,5 +1,9 @@
 ## 5.13.0
 
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
 ### Fixed
 
 - A `SketchBadge` with one figure is round in large text. It was higher than wide.

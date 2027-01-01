@@ -19,7 +19,7 @@ import '../localizations.dart';
 import 'containers.dart' show TermDisclosure, TermTable;
 
 /// A number in the app's language, with one decimal below ten.
-String _num(RawWidgetsLocalizations l, double v) => l.formatDecimal(
+String _num(RawWidgetsLocalizations l, double v) => l.formatFigure(
   v,
   fractionDigits: v == v.roundToDouble() || v.abs() >= 10 ? 0 : 1,
 );
@@ -594,7 +594,7 @@ class TermLineChart extends StatelessWidget {
               ],
             ),
         ],
-        formatX: (x) => l.formatDecimal(x.round() + 1),
+        formatX: (x) => l.formatFigure(x.round() + 1),
         formatY: (y) => _num(l, y),
         xHeader: labelHeader ?? '',
         semanticLabel: semanticLabel,
@@ -657,7 +657,7 @@ class TermLineChart extends StatelessWidget {
                     semanticLabel ?? series.map((s) => s.label).join(', '),
                 yIncludesZero: fill,
                 // The points by their place, from 1.
-                formatX: (x) => l.formatDecimal(x.round() + 1),
+                formatX: (x) => l.formatFigure(x.round() + 1),
                 formatY: (y) => _num(l, y),
                 // ui_core's x runs between the first and last dot columns'
                 // middles, a quarter cell in from the plot's sides.

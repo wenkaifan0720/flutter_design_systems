@@ -71,7 +71,7 @@ String _xWords(
       final i = x.round();
       return categories != null && i >= 0 && i < categories.length
           ? categories[i]
-          : l.formatDecimal(i + 1.0);
+          : l.formatFigure(i + 1.0);
     case RawChartXAxis.time:
       return l.formatFullDate(DateTime.fromMillisecondsSinceEpoch(x.round()));
     case RawChartXAxis.linear:
@@ -83,7 +83,7 @@ String _xWords(
             ? categories[i]
             : '';
       }
-      return l.formatDecimal(x);
+      return l.formatFigure(x);
   }
 }
 
@@ -926,7 +926,7 @@ class _Cartesian extends StatelessWidget {
                                 palette[i % palette.length],
                                 s.label,
                                 formatY?.call(s.points[a.index].y!) ??
-                                    l.formatDecimal(s.points[a.index].y!),
+                                    l.formatFigure(s.points[a.index].y!),
                               ),
                         ],
                       ),
@@ -1824,7 +1824,7 @@ class SketchSparkline extends StatelessWidget {
     final c = theme.colors;
     final l = RawWidgetsLocalizations.of(context);
     final rest = RawStyleOf([style, theme.chartStyle], const {});
-    String say(double v) => formatValue?.call(v) ?? l.formatDecimal(v);
+    String say(double v) => formatValue?.call(v) ?? l.formatFigure(v);
     Widget line = sketchSized(
       rest,
       LimitedBox(

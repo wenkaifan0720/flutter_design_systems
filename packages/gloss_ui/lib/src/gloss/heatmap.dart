@@ -110,7 +110,7 @@ class GlossHeatmap extends StatelessWidget {
       color: c.textSecondary,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
+    String written(double v) => valueFormat?.format(v, l) ?? l.formatFigure(v);
     final scaler = MediaQuery.textScalerOf(context);
     double widest(Iterable<String> words) => words.fold(0.0, (w, s) {
       final p = _label(s, labels, direction, scaler);
@@ -118,7 +118,7 @@ class GlossHeatmap extends StatelessWidget {
       p.dispose();
       return math.max(w, width);
     });
-    final lineHeight = _label(l.formatDecimal(0), labels, direction, scaler);
+    final lineHeight = _label(l.formatFigure(0), labels, direction, scaler);
     final line = lineHeight.height;
     lineHeight.dispose();
     final given = [for (final row in values) ...row.nonNulls];

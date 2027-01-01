@@ -4,6 +4,10 @@
 
 - `CyberdeckRangeSlider.valueText`: what a screen reader says for a value, such as a price with its currency.
 
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
 ### Fixed
 
 - The page of `CyberdeckPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which

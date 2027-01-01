@@ -158,7 +158,7 @@ class AntGauge extends StatelessWidget {
                                 min + (max - min) * i / _steps,
                                 l,
                               ) ??
-                              l.formatDecimal(i * 100 / _steps),
+                              l.formatFigure(i * 100 / _steps),
                       ],
                     ),
                   ),

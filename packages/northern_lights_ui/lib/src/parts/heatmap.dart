@@ -135,7 +135,7 @@ class AuroraHeatmap extends StatelessWidget {
     final known = [for (final row in values) ...row.nonNulls];
     final least = min ?? (known.isEmpty ? null : known.reduce(math.min));
     final most = max ?? (known.isEmpty ? null : known.reduce(math.max));
-    String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
+    String written(double v) => valueFormat?.format(v, l) ?? l.formatFigure(v);
     final chart = SizedBox(
       height: values.length * row + line + 8,
       child: LayoutBuilder(
@@ -272,7 +272,7 @@ class AuroraHeatmap extends StatelessWidget {
               AuroraReadoutRow(
                 value: value == null
                     ? '–'
-                    : valueFormat?.format(value, l) ?? l.formatDecimal(value),
+                    : valueFormat?.format(value, l) ?? l.formatFigure(value),
               ),
             ],
           ),

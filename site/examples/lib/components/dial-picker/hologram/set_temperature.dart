@@ -21,7 +21,7 @@ class _SetTemperatureState extends State<SetTemperature> {
         max: 30,
         step: 0.5,
         semanticLabel: 'Living room',
-        format: (degrees, words) => '${words.formatDecimal(degrees)} °C',
+        format: (degrees, words) => '${words.formatFigure(degrees)} °C',
         onChanged: (degrees) => setState(() => _degrees = degrees),
       ),
       const Text('Living room'),

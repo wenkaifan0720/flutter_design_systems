@@ -206,7 +206,7 @@ class ComicBar extends StatelessWidget {
     );
     if (label != null) {
       final count =
-          figure ?? RawWidgetsLocalizations.of(context).formatDecimal(value);
+          figure ?? RawWidgetsLocalizations.of(context).formatFigure(value);
       return LimitedBox(
         maxWidth: 240,
         child: RawChartBounds(
@@ -406,7 +406,7 @@ class ComicBarList extends StatelessWidget {
         text: TextSpan(
           text:
               e.figure ??
-              RawWidgetsLocalizations.of(context).formatDecimal(e.value),
+              RawWidgetsLocalizations.of(context).formatFigure(e.value),
           style: figureStyle,
         ),
         textDirection: direction,
@@ -489,7 +489,7 @@ class ComicBarList extends StatelessWidget {
                     child: Text(
                       e.figure ??
                           RawWidgetsLocalizations.of(context)
-                              .formatDecimal(e.value),
+                              .formatFigure(e.value),
                       textAlign: TextAlign.end,
                       maxLines: 1,
                       style: comicTextStyle(t.type.data, look),
@@ -783,15 +783,13 @@ class _Option extends StatelessWidget {
                     maxWidth: 48,
                     maxHeight: 42,
                     child: ComicPop(
-                      RawWidgetsLocalizations.of(context)
-                          .formatDecimal(o.count),
+                      RawWidgetsLocalizations.of(context).formatFigure(o.count),
                       seed: 2,
                     ),
                   )
                 : Center(
                     child: Text(
-                      RawWidgetsLocalizations.of(context)
-                          .formatDecimal(o.count),
+                      RawWidgetsLocalizations.of(context).formatFigure(o.count),
                       style: t.type.letter(
                         24,
                         lineHeight: 1,
@@ -1020,7 +1018,7 @@ class ComicFlow extends StatelessWidget {
                     textHeight(
                       f.figure ??
                           RawWidgetsLocalizations.of(context)
-                              .formatDecimal(f.amount),
+                              .formatFigure(f.amount),
                       t.type.data,
                     ),
               ),
@@ -1077,7 +1075,7 @@ class ComicFlow extends StatelessWidget {
                             Text(
                               from[i].figure ??
                                   RawWidgetsLocalizations.of(context)
-                                      .formatDecimal(from[i].amount),
+                                      .formatFigure(from[i].amount),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: comicTextStyle(
@@ -1475,7 +1473,7 @@ class ComicShares extends StatelessWidget {
       }
     }
     return formatValue?.call(v) ??
-        RawWidgetsLocalizations.of(context).formatDecimal(v);
+        RawWidgetsLocalizations.of(context).formatFigure(v);
   }
 
   @override
@@ -1892,8 +1890,7 @@ class ComicUnits extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    RawWidgetsLocalizations.of(context)
-                        .formatDecimal(col.count),
+                    RawWidgetsLocalizations.of(context).formatFigure(col.count),
                     textAlign: TextAlign.center,
                     style: comicTextStyle(t.type.data, look),
                   ),
@@ -2110,7 +2107,7 @@ class ComicPieChart extends StatelessWidget {
           for (final s in slices) {
             if (s.amount.toDouble() == v && s.figure != null) return s.figure!;
           }
-          return RawWidgetsLocalizations.of(context).formatDecimal(v);
+          return RawWidgetsLocalizations.of(context).formatFigure(v);
         }
       : null;
 
@@ -2160,7 +2157,7 @@ class ComicPieChart extends StatelessWidget {
               ? centre
               : picked.figure ??
                     RawWidgetsLocalizations.of(context)
-                        .formatDecimal(picked.amount);
+                        .formatFigure(picked.amount);
           final under = picked == null ? unit : picked.label;
           return Stack(
             alignment: Alignment.center,
@@ -2284,7 +2281,7 @@ class ComicPieChart extends StatelessWidget {
             textWidth(
               slice.figure ??
                   RawWidgetsLocalizations.of(context)
-                      .formatDecimal(slice.amount),
+                      .formatFigure(slice.amount),
               t.type.data,
             ) +
             (slice.share == null ? 0 : 5 + shareWidth),
@@ -2332,7 +2329,7 @@ class ComicPieChart extends StatelessWidget {
                       Text(
                         slices[i].figure ??
                             RawWidgetsLocalizations.of(context)
-                                .formatDecimal(slices[i].amount),
+                                .formatFigure(slices[i].amount),
                         style: comicTextStyle(t.type.data, look),
                       ),
                       if (slices[i].share != null)
@@ -2449,7 +2446,7 @@ class ComicSegments extends StatelessWidget {
   String _label(BuildContext context, int i) =>
       labels != null && i < labels!.length
       ? labels![i]
-      : RawWidgetsLocalizations.of(context).formatDecimal(i + 1);
+      : RawWidgetsLocalizations.of(context).formatFigure(i + 1);
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -2527,7 +2524,7 @@ class ComicSegments extends StatelessWidget {
                 if (!fits[i]) i,
             ];
             String amount(num a) =>
-                RawWidgetsLocalizations.of(context).formatDecimal(a);
+                RawWidgetsLocalizations.of(context).formatFigure(a);
             return ComicColumn(
               children: [
                 Container(

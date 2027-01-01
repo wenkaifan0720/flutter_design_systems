@@ -16,7 +16,7 @@ export 'package:ui_core/ui_core.dart' show RawDialDetails;
 /// moves from one [step] to the next.
 ///
 /// ```dart
-/// ClayDialPicker(value: 21, min: 10, max: 30, step: 0.5, label: 'Living room', onChanged: (degrees) {}, format: (v, l) => '${l.formatDecimal(v)} °C')
+/// ClayDialPicker(value: 21, min: 10, max: 30, step: 0.5, label: 'Living room', onChanged: (degrees) {}, format: (v, l) => '${l.formatFigure(v)} °C')
 /// ```
 class ClayDialPicker extends StatelessWidget {
   /// A dial from [min] to [max], at [value].
@@ -116,7 +116,7 @@ class ClayDialPicker extends StatelessWidget {
         final centre = Offset(size / 2, size / 2);
         final knob = centre + RawGaugeDetails.offsetOf(d.valueAngle, radius);
         final l = RawWidgetsLocalizations.of(context);
-        String written(double v) => format?.call(v, l) ?? l.formatDecimal(v);
+        String written(double v) => format?.call(v, l) ?? l.formatFigure(v);
         final quiet = type.caption.copyWith(
           color: enabled ? c.textSecondary : c.textDisabled,
           fontFeatures: const [FontFeature.tabularFigures()],

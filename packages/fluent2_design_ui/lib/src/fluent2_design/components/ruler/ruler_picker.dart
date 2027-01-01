@@ -82,8 +82,7 @@ class Fluent2RulerPicker extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     final appearance = fluent2BoxAppearance(t);
     final words = RawWidgetsLocalizations.of(context);
-    String written(double v) =>
-        format?.call(v, words) ?? words.formatDecimal(v);
+    String written(double v) => format?.call(v, words) ?? words.formatFigure(v);
     // The scale's numbers at both ends, so the line holds their script.
     final sample = '${written(min)} ${written(max)}';
     // The numbers the scale starts with and its last, the widest among them.

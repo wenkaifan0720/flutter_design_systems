@@ -239,7 +239,7 @@ class _Xaxis extends StatelessWidget {
     // As tall as its words at the reader's size: held at 16, twice the text hung its words over the key below.
     final painter = TextPainter(
       text: TextSpan(
-        text: RawWidgetsLocalizations.of(context).formatDecimal(0),
+        text: RawWidgetsLocalizations.of(context).formatFigure(0),
         style: nowStyle,
       ),
       textDirection: TextDirection.ltr,
@@ -548,7 +548,7 @@ class NeumorphicTwoWayBars extends StatelessWidget {
         if (names case final names? when h < names.length)
           names[h]
         else
-          labels[h] ?? words.formatDecimal(h),
+          labels[h] ?? words.formatFigure(h),
     ];
     final data = [
       RawChartSeries(
@@ -1081,7 +1081,7 @@ class NeumorphicColumnBars extends StatelessWidget {
     String said(double v) => format?.call(v) ?? plain.format(v, raw);
     final categories = [
       for (var i = 0; i < values.length; i++)
-        i < labels.length ? labels[i] : raw.formatDecimal(i + 1),
+        i < labels.length ? labels[i] : raw.formatFigure(i + 1),
     ];
     final data = [
       RawChartSeries(

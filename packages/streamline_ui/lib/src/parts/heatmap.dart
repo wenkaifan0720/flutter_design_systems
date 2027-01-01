@@ -111,7 +111,7 @@ class StreamlineHeatmap extends StatelessWidget {
     final line = labels.fontSize! * 1.2;
     final known = [for (final row in values) ...row.nonNulls];
     final columns = values.fold(0, (n, row) => math.max(n, row.length));
-    String written(double v) => formatValue?.call(v) ?? l.formatDecimal(v);
+    String written(double v) => formatValue?.call(v) ?? l.formatFigure(v);
     var start = 0.0;
     for (final label in rowLabels) {
       final p = setWords(label, labels, direction);

@@ -1,5 +1,9 @@
 ## 5.13.0
 
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
 ### Fixed
 
 - A screen reader reads a toggle button, such as Bold in a toolbar, as a button that is on or off. It read it as a

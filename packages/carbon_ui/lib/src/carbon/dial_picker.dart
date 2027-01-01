@@ -16,7 +16,7 @@ export 'package:ui_core/ui_core.dart' show RawDialDetails;
 /// The arrow keys move it by [step], Page Up and Page Down by [pageStep].
 ///
 /// ```dart
-/// CarbonDialPicker(value: 21, min: 10, max: 30, step: 0.5, label: 'Living room', onChanged: (degrees) {}, format: (v, l) => '${l.formatDecimal(v)} °C')
+/// CarbonDialPicker(value: 21, min: 10, max: 30, step: 0.5, label: 'Living room', onChanged: (degrees) {}, format: (v, l) => '${l.formatFigure(v)} °C')
 /// ```
 ///
 /// {@category Forms}
@@ -89,7 +89,7 @@ class CarbonDialPicker extends StatelessWidget {
     final c = theme.colors;
     final type = theme.textTheme;
     final l = RawWidgetsLocalizations.of(context);
-    String written(double v) => format?.call(v, l) ?? l.formatDecimal(v);
+    String written(double v) => format?.call(v, l) ?? l.formatFigure(v);
     return RawDialPicker(
       value: value,
       onChanged: onChanged,
