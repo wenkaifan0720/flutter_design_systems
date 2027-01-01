@@ -269,9 +269,11 @@ void main() {
     testWidgets('months has whole months', (t) async {
       await show(t, rangePicker(RawCalendarUnit.month));
       await press(t, 'Choose');
-      await t.tap(find.text('Jan').first);
+      // The year before and this one: a period has been.
+      expect(find.text('2025'), findsOneWidget);
+      await t.tap(find.text('Jan').last);
       await t.pumpAndSettle();
-      await t.tap(find.text('Mar').first);
+      await t.tap(find.text('Mar').last);
       await t.pumpAndSettle();
       expect(ranges, [RawDateRange(DateTime(2026), DateTime(2026, 3, 31))]);
       expect(field(t, MinimalDateRangePicker), 'January – March 2026');

@@ -34,6 +34,9 @@
 - With a large text size, `MinimalStepProgress` names only the current step sooner, before the names are cut off.
 - While a button in a `MinimalInputGroup` or a `MinimalPasswordField` has the focus, only the button has a ring. The field around it had
   one too.
+- A `MinimalDateRangePicker` begins with its dates and ends in a calendar, in the same face as a `MinimalDatePicker`, so that the fields of a form are
+  alike. It began with a calendar and ended in two arrows.
+- Its two months are last month and this one where there is more to choose before today than after it, as for a report. They were this month and the next.
 - The calendar of a `MinimalDatePicker` uses the `calendar` style of the `MinimalComponentThemes`, as a `MinimalCalendar` does, and its arrows stop at
   `firstDate` and `lastDate`. They led on to months without a day to choose.
 - What scrolls in a sheet without buttons runs down to its edge. It was cut off a little above it.

@@ -41,6 +41,7 @@ const Set<String> _capped = {
   'MinimalDatePicker',
   'MinimalDateRangePicker',
   'MinimalTimePicker',
+  'MinimalTimeRangePicker',
   'MinimalCombobox',
 };
 

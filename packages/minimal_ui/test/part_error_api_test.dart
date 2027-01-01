@@ -123,6 +123,16 @@ final Map<String, _Case Function()> _cases = {
     message: 'Choose your nights',
     ring: null,
   ),
+  'time range picker, errorText': () => (
+    part: MinimalTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      errorText: 'Outside our opening hours',
+    ),
+    control: find.byType(MinimalPressable),
+    message: 'Outside our opening hours',
+    ring: null,
+  ),
   'number field, errorText': () => (
     part: MinimalNumberField(
       labelText: 'Guests',

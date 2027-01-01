@@ -32,8 +32,8 @@ class MinimalRangeBox extends StatelessWidget {
     required this.onPressed,
   });
 
-  /// The icon at its start.
-  final IconData icon;
+  /// The icon at its end, which says what it opens.
+  final RawGlyph icon;
 
   /// The range, or what stands there while there is none.
   final String text;
@@ -71,10 +71,8 @@ class MinimalRangeBox extends StatelessWidget {
       minimalStates(enabled: enabled, focused: isOpen, error: isWrong),
     );
     final shape = so.outlineOr(t, RawCorner.small, t.shapes.small);
-    // The times and dates are figures, in mono; the prompt is words, in every
-    // field's placeholder face.
     final style = so.text(
-      isUnset ? t.body : t.monoValue,
+      t.body,
       so.foregroundColor ?? (isUnset ? t.mutedForeground : t.foreground),
     );
     Widget words = Text(
@@ -132,7 +130,11 @@ class MinimalRangeBox extends StatelessWidget {
               .height,
           padding:
               so.paddingIn(context) ??
-              const EdgeInsets.symmetric(horizontal: MinimalFieldMetrics.inset),
+              t.density.padding(
+                const EdgeInsets.symmetric(
+                  horizontal: MinimalFieldMetrics.inset,
+                ),
+              ),
           decoration: minimalFrame(
             shape,
             fill: so.backgroundColor ?? (enabled ? t.card : t.sunken),
@@ -150,17 +152,12 @@ class MinimalRangeBox extends StatelessWidget {
           ),
           child: Row(
             children: [
-              MinimalIcon(
+              Expanded(child: ExcludeSemantics(child: words)),
+              const SizedBox.square(dimension: MinimalSpacing.s8),
+              MinimalGlyph(
                 icon,
                 size: so.iconSize ?? MinimalIconSize.i16,
-                color: so.iconColor ?? t.textTertiary,
-              ),
-              const SizedBox.square(dimension: MinimalSpacing.s8),
-              Expanded(child: ExcludeSemantics(child: words)),
-              MinimalGlyph(
-                RawGlyph.dropdown,
-                size: so.iconSize ?? MinimalIconSize.i16,
-                color: so.iconColor ?? t.textTertiary,
+                color: so.iconColor ?? t.mutedForeground,
               ),
             ],
           ),

@@ -4,7 +4,6 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../component_themes.dart';
 import '../helpers/field.dart';
@@ -398,7 +397,7 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
         }
       },
       anchorBuilder: (context, anchor) => MinimalRangeBox(
-        icon: LucideIcons.calendarRange,
+        icon: RawGlyph.calendar,
         text: text,
         isUnset: value == null,
         semanticLabel: label == null ? text : '$label, $text',

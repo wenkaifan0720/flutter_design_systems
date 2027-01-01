@@ -3,7 +3,6 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
@@ -218,7 +217,7 @@ class _MinimalTimeRangePickerState extends State<MinimalTimeRangePicker> {
       enabled: widget.onChanged != null,
       box: MinimalRangeBox(
         key: _box,
-        icon: LucideIcons.clock,
+        icon: RawGlyph.clock,
         text: text,
         note: length?.join(' · '),
         isUnset: value == null,
