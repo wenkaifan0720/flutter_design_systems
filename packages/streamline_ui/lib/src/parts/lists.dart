@@ -357,7 +357,7 @@ class StreamlineReorderableList<T extends Object> extends StatelessWidget {
       // the lamp behind it lit: no lift, no shadow.
       proxyDecorator: (child, index, animation) => StreamlinePaint(
         painter: _HeldRowPainter(m, theme.shapes.row),
-        child: child,
+        child: _HeldRow(child: child),
       ),
       itemBuilder: (context, item, reorder) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -390,8 +390,7 @@ class StreamlineReorderableList<T extends Object> extends StatelessWidget {
                 ),
               ),
             ),
-            if (reorder.index < reorder.count - 1)
-              const StreamlineDivider(indent: 8, endIndent: 8),
+            if (reorder.index < reorder.count - 1) const _RowLine(),
           ],
         ),
       ),
@@ -464,6 +463,25 @@ class _Handle extends StatelessWidget {
       ),
     );
   }
+}
+
+// The row that is taken up.
+class _HeldRow extends InheritedWidget {
+  const _HeldRow({required super.child});
+
+  @override
+  bool updateShouldNotify(_HeldRow old) => false;
+}
+
+// The line under a row. It stays behind as the row is taken up.
+class _RowLine extends StatelessWidget {
+  const _RowLine();
+
+  @override
+  Widget build(BuildContext context) => Visibility.maintain(
+    visible: context.dependOnInheritedWidgetOfExactType<_HeldRow>() == null,
+    child: const StreamlineDivider(indent: 8, endIndent: 8),
+  );
 }
 
 class _HeldRowPainter extends CustomPainter {

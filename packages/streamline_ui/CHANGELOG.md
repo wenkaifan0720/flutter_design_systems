@@ -19,6 +19,8 @@
   leave, as a dialog does. They stood there whole until the end and were gone in one frame, the command palette over a
   page that was bright again.
 - A row taken up in a `StreamlineReorderableList` hides the rows it passes over. Their words were read through its own.
+- A row taken up in a `StreamlineReorderableList` leaves the line under it in the list. It went along on the row's lower
+  edge.
 
 ## 5.11.0
 
