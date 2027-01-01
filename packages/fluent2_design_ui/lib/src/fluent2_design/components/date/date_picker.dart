@@ -375,7 +375,7 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
                 weekdayLabel: words.formatNarrowWeekday,
                 headerBuilder: (context, header) =>
                     Fluent2CalendarHeading(header),
-                weekBuilder: (context, states, days) =>
+                weekBuilder: (context, week, states, days) =>
                     Fluent2CalendarWeek(states, height: disc, days: days),
                 weekNumberBuilder: (context, week, label) =>
                     Fluent2WeekNumber(label, height: row),
