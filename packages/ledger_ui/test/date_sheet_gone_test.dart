@@ -47,6 +47,11 @@ void main() {
     ),
   ]) {
     testWidgets('the sheet of $name goes with the app', (tester) async {
+      // A phone's window: in a larger one a field has no sheet.
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         LedgerApp(
           currency: 'USD',

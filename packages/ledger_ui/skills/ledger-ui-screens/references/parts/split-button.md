@@ -7,7 +7,7 @@ A split button joins an action with a menu of its variants.
 **Use instead:**
 
 - [`LedgerButton`](button.md) for an action without variants.
-- [`LedgerMenu`](menu.md) when no variant is wanted more than the others.
+- [`LedgerMenuAnchor`](menu.md) when no variant is wanted more than the others.
 
 ## How it is made
 

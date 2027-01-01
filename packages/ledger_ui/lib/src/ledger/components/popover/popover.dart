@@ -29,6 +29,7 @@ class LedgerPopover extends StatelessWidget {
     this.title,
     this.width = 320,
     this.alignEnd = false,
+    this.onOpenChanged,
     this.style,
     super.key,
   }) : assert(width > 0);
@@ -51,6 +52,9 @@ class LedgerPopover extends StatelessWidget {
   /// Whether it is aligned with the end of the button instead of the start.
   final bool alignEnd;
 
+  /// Called with whether it is open, as it opens and as it begins to close.
+  final ValueChanged<bool>? onOpenChanged;
+
   /// Its style, over [LedgerComponentThemes.popover].
   ///
   /// Doesn't use `iconSize`.
@@ -64,7 +68,13 @@ class LedgerPopover extends StatelessWidget {
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(DoubleProperty('width', width))
       ..add(FlagProperty('alignEnd', value: alignEnd, ifTrue: 'align end'))
-      ..add(ObjectFlagProperty<Object>.has('anchor', anchor));
+      ..add(ObjectFlagProperty<Object>.has('anchor', anchor))
+      ..add(
+        ObjectFlagProperty<ValueChanged<bool>>.has(
+          'onOpenChanged',
+          onOpenChanged,
+        ),
+      );
     properties.add(
       DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
     );
@@ -81,6 +91,7 @@ class LedgerPopover extends StatelessWidget {
         stiffness: reduced ? 1e6 : 1400,
       ),
       semanticLabel: semanticLabel,
+      onOpenChanged: onOpenChanged,
       placement: RawPopoverPlacement(
         align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
         gap: LedgerSpacing.s6,

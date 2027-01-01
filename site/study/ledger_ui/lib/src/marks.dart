@@ -901,16 +901,17 @@ class _Pick<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final name = options.firstWhere((o) => o.$1 == value).$2;
-    return _MenuOver<T>(
-      label: label,
+    return LedgerMenuAnchor<T>(
+      semanticLabel: label,
+      alignEnd: true,
       value: value,
       items: [
         for (final (option, name) in options)
           LedgerMenuItem(value: option, label: name),
       ],
-      onChosen: onChanged,
+      onChanged: onChanged,
       // Its fill reaches past the line's end, where its arrow stands.
-      anchorBuilder: (context, anchor) => Transform.translate(
+      anchor: (context, anchor) => Transform.translate(
         offset: Offset(
           Directionality.of(context) == TextDirection.rtl ? -10 : 10,
           0,
@@ -946,65 +947,6 @@ class _Pick<T> extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Ledger's menu, opened from [anchorBuilder].
-class _MenuOver<T> extends StatelessWidget {
-  const _MenuOver({
-    required this.label,
-    this.alignEnd = true,
-    this.value,
-    required this.items,
-    required this.onChosen,
-    required this.anchorBuilder,
-  });
-
-  final String label;
-  final T? value;
-  final List<LedgerMenuItem<T>> items;
-  final ValueChanged<T> onChosen;
-  final RawOverlayAnchorBuilder anchorBuilder;
-
-  /// Whether it ends where its key does, as a key at the end of a line needs.
-  final bool alignEnd;
-
-  @override
-  Widget build(BuildContext context) => RawPopover(
-    semanticLabel: label,
-    arrowKeyNavigation: true,
-    placement: RawPopoverPlacement(
-      align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
-      gap: 6,
-      matchAnchorWidth: false,
-    ),
-    motion: RawMotion.spring(
-      dampingRatio: 1,
-      stiffness: LedgerMotion.isReduced(context) ? 1e6 : 1400,
-    ),
-    anchorBuilder: anchorBuilder,
-    overlayBuilder: (context, info) => FadeTransition(
-      opacity: info.animation,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: info.maxSize.width,
-          maxHeight: info.maxSize.height,
-        ),
-        child: SingleChildScrollView(
-          child: Builder(
-            builder: (context) => LedgerMenu<T>(
-              semanticLabel: label,
-              items: items,
-              value: value,
-              onChanged: (chosen) {
-                info.close();
-                onChosen(chosen);
-              },
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 /// A field that starts with [value].
