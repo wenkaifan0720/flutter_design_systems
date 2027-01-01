@@ -8,7 +8,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawFocusShown;
+import 'package:ui_core/ui_core.dart' show RawFocusShown, RawValueSemantics;
 
 import '../parts/corners.dart';
 import '../parts/focus_ring.dart';
@@ -2710,7 +2710,7 @@ class ExpressivePageDots extends StatelessWidget {
     final label = semanticLabel;
     final value = ExpressiveLocalizations.of(context)
         .carouselPage(page + 1, pageCount);
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: label,
       value: value,

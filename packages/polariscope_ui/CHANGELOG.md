@@ -1,7 +1,5 @@
 ## 5.14.0
 
-## 5.13.0
-
 ### Added
 
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
@@ -22,6 +20,8 @@
 - A `PolariscopeTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin",
   it showed the new ones.
 - On a phone held sideways a `PolariscopeNavigationRail` keeps clear of the notch. It lay over the icons.
+- On a Mac, VoiceOver reads the value of `PolariscopeStepProgress` after the name, such as "Payment, done". It read the name
+  alone.
 
 ## 5.12.1
 

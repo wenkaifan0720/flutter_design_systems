@@ -4,21 +4,13 @@
 
 - `LedgerMenuAnchor` opens a `LedgerMenu` from a button, right under it. Build the button in `anchor`.
 - `onOpenChanged` of `LedgerPopover` says that it opens or closes.
-
-### Changed
-
-- On a tablet and a computer the calendar of a `LedgerDateField` and a `LedgerDateRangeField` opens under the field, and
-  a press on a day takes it. It opened in a dialog with a button for it. On a phone it still opens in a sheet.
-
-## 5.13.0
-
-### Added
-
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
   which rows are in sight. They need ui_core 3.28.0.
 
 ### Changed
 
+- On a tablet and a computer the calendar of a `LedgerDateField` and a `LedgerDateRangeField` opens under the field, and
+  a press on a day takes it. It opened in a dialog with a button for it. On a phone it still opens in a sheet.
 - Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
@@ -36,6 +28,8 @@
 - **A `LedgerSideBar` scrolls in a low window, such as that of a phone held sideways.** The last destinations ran out
   of it, where nobody could reach them.
 - On a phone held sideways it keeps clear of the notch. It lay over the icons.
+- On a Mac, VoiceOver reads the value of `LedgerBreadcrumb`, `LedgerSettingRow`, `LedgerStepper`, `LedgerSparkline` and
+  `LedgerWeekStrip` after the name, such as "Guests, 2". It read the name alone.
 
 ## 5.12.0
 

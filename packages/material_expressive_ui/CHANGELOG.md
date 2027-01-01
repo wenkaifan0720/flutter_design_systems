@@ -11,20 +11,12 @@
 - `ExpressiveTimeRangePicker` is a field to type a start and an end, such as opening hours, also over midnight. It shows the
   length beside them.
 - `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
-
-### Changed
-
-- A press on the month's name over an `ExpressiveCalendar` leads to the months, and one on the year to the years.
-
-## 5.11.0
-
-### Added
-
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
   which rows are in sight. They need ui_core 3.28.0.
 
 ### Changed
 
+- A press on the month's name over an `ExpressiveCalendar` leads to the months, and one on the year to the years.
 - Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
@@ -37,6 +29,8 @@
 - A screen reader hears the name of an `ExpressiveDialog`, a bottom sheet, a navigation drawer and the popover of an
   `ExpressiveMenu` as it opens, and on a computer the keyboard focus goes into it. It needs ui_core 3.28.0.
 - An item of an `ExpressiveMenuBar` whose submenu opens has no check mark any more, and the menu stays as wide as it is.
+- On a Mac, VoiceOver reads the value of `ExpressivePageDots`, `ExpressiveSparkline`, `ExpressiveScrollField`, `ExpressiveMeter`
+  and `ExpressiveNumberField` after the name, such as "Storage, 70%". It read the name alone. A check box that is mixed says so.
 
 ## 5.10.0
 

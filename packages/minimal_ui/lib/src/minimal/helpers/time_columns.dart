@@ -265,7 +265,7 @@ class _TimeColumnState extends State<_TimeColumn> {
         ),
         // The column is one control: a tap picks the row under it, the
         // arrow keys step it, and a screen reader adjusts it.
-        Semantics(
+        RawValueSemantics(
           label: widget.label,
           container: true,
           enabled: onChanged != null,

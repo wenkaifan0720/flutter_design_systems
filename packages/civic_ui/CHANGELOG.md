@@ -5,11 +5,6 @@
 - `CivicInPageNavigation` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a phone a button above
   the page opens the list.
 - `CivicLinkText` has `isCurrent` for the link to the place where one is.
-
-## 5.14.0
-
-### Added
-
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
   which rows are in sight. They need ui_core 3.28.0.
 
@@ -26,6 +21,7 @@
 - On Android a screen reader no longer hears the error of a field twice. It needs ui_core 3.28.0.
 - On a phone held sideways the rail and the side of a `CivicAppShell` keep clear of the notch. It lay over the icons.
 - A screen reader reads an `error` of your own that isn't a `Text` on a field without an `errorText`. It said nothing of it.
+- On a Mac, VoiceOver reads the value of `CivicMeter` after the name, such as "Storage, 70%". It read the name alone.
 
 ## 5.13.0
 

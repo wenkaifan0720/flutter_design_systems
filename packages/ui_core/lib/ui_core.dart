@@ -172,6 +172,7 @@ export 'src/type_to_find.dart';
 export 'src/typeface.dart';
 export 'src/upper_case.dart';
 export 'src/value_handle.dart';
+export 'src/value_semantics.dart';
 export 'src/web_semantics_actions.dart';
 export 'src/wheel_picker.dart';
 export 'src/whole_in_view.dart';

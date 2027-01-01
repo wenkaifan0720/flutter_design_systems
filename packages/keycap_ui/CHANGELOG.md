@@ -1,7 +1,5 @@
 ## 5.15.0
 
-## 5.14.0
-
 ### Added
 
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
@@ -25,6 +23,8 @@
   sideways.** The last destinations ran out of it, where nobody could reach them.
 - On a phone held sideways they keep clear of the notch. It lay over the icons.
 - A screen reader finds the words of an `error` widget once, with its field. It read them a second time under it.
+- On a Mac, VoiceOver reads the value of `KeycapMeter` and `KeycapStepProgress` after the name, such as "Storage, 70%". It read
+  the name alone.
 
 ## 5.13.0
 

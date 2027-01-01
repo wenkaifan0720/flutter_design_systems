@@ -249,7 +249,7 @@ class StudioPagination extends StatelessWidget {
                 : null,
           ),
           const SizedBox(width: StudioSpacing.small),
-          Semantics(
+          RawValueSemantics(
             label:
                 semanticLabel ??
                 StudioLocalizations.of(context).paginationLabel,

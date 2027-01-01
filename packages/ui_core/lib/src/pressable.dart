@@ -31,11 +31,13 @@ import 'internal/focus_after_press.dart';
 import 'internal/field_menu_keys.dart';
 import 'internal/focus_semantics.dart';
 import 'internal/line_target.dart';
+import 'internal/lost_values.dart';
 import 'internal/navigation_tab.dart';
 import 'internal/opener_focus.dart';
 import 'internal/reach_tap.dart';
 import 'internal/row_actions.dart';
 import 'internal/semantics_proxy.dart';
+import 'localizations.dart';
 import 'menu_semantics.dart';
 import 'navigation_group.dart' show RawNavigationItemDetails;
 import 'press_action.dart';
@@ -1062,15 +1064,29 @@ class RawButtonState extends State<RawButton> {
     }
     final tab = _tab;
     final place = tab?.label(context);
+    // What a Mac leaves out is in the name there, after what the face says: that
+    // a box is mixed, and the value of what is no button or link.
+    final unsaid = [
+      if (losesValues)
+        if (_role
+            case RawButtonRole.none ||
+                RawButtonRole.checkbox ||
+                RawButtonRole.radio ||
+                RawButtonRole.toggleSwitch) ...[
+          ?widget.semanticValue,
+          if (widget.mixed) RawWidgetsLocalizations.of(context).mixedLabel,
+        ],
+    ];
     if (widget.excludeSemantics) {
       face = ExcludeSemantics(child: face);
     } else if (widget.semanticLabel != null ||
         widget.semanticValue != null ||
+        unsaid.isNotEmpty ||
         place != null) {
       face = _FaceSemantics(
         label: widget.semanticLabel,
         value: widget.semanticValue,
-        after: place,
+        after: unsaid.isEmpty ? place : unsaid.join('\n'),
         child: widget.mergeSemantics ? FaceScope(child: face) : face,
       );
     }
@@ -1201,10 +1217,10 @@ class RawButtonState extends State<RawButton> {
       // of its own inside it would be a second one, merged in, that never
       // takes the hidden flag of a button scrolled out of a list.
       container: !merges,
-      label: place != null && widget.excludeSemantics
-          ? [?widget.semanticLabel, place].join('\n')
+      label: widget.excludeSemantics && (place != null || unsaid.isNotEmpty)
+          ? [?widget.semanticLabel, ...unsaid, ?place].join('\n')
           : widget.semanticLabel,
-      value: widget.semanticValue,
+      value: unsaid.isEmpty ? widget.semanticValue : null,
       hint: widget.semanticHint,
       button:
           item == null &&

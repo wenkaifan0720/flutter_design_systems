@@ -143,7 +143,7 @@ class OneTimeline extends StatelessWidget {
           ),
           OneTimelineStatus.error => words.workStateLabel(RawWorkState.failed),
         };
-    return Semantics(
+    return RawValueSemantics(
       value: said == '' ? null : said,
       child: _EntryLayout(
         rule: isLast ? null : c.rule,

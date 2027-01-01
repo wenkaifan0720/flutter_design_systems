@@ -726,7 +726,7 @@ class _AdjustablePageDotsState extends State<_AdjustablePageDots> {
     return Align(
       widthFactor: 1,
       heightFactor: 1,
-      child: Semantics(
+      child: RawValueSemantics(
         container: true,
         label: dots.semanticLabel,
         value: words.pageOf(dots.selectedIndex + 1, dots.count),
@@ -841,7 +841,7 @@ class NeumorphicStepProgress extends StatelessWidget {
       currentStep == count ? count : currentStep + 1,
       count,
     );
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: neumorphicStringOf(name),
       value: [position, ?neumorphicStringOf(phase)].join(', '),

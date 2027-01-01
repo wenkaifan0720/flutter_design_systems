@@ -5,18 +5,6 @@
 - `NothingDevice` says which device the components are made for: `desktop`, or `mobile` for a phone and a tablet. Set
   `device` on `NothingApp`, on a `NothingHost` or in `NothingThemeData`. `NothingDevice.adaptive(context)` asks the
   device. A `density` still sets the sizes whatever the device is.
-
-### Fixed
-
-- On a computer the controls no longer change their size as the window gets wider than 900. They have the sizes for a
-  computer in a narrow window too. For the larger ones set `device: NothingDevice.mobile`.
-- On a computer the words of an empty `NothingTagInput` and of the options under a `NothingCombobox` begin where those
-  of a `NothingTextField` do, and all fields are as high as it with large text too.
-
-## 1.5.0
-
-### Added
-
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
   which rows are in sight. They need ui_core 3.28.0.
 
@@ -26,10 +14,16 @@
 
 ### Fixed
 
+- On a computer the controls no longer change their size as the window gets wider than 900. They have the sizes for a
+  computer in a narrow window too. For the larger ones set `device: NothingDevice.mobile`.
+- On a computer the words of an empty `NothingTagInput` and of the options under a `NothingCombobox` begin where those
+  of a `NothingTextField` do, and all fields are as high as it with large text too.
 - A `NothingTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
 - On a phone held sideways a `NothingNavigationRail` and the side of a `NothingScaffold` keep clear of the notch. It
   lay over the icons.
+- On a Mac, VoiceOver reads the value of `NothingStepProgress` and `NothingTimeline` after the name, such as "Payment, done". It
+  read the name alone.
 
 ## 1.4.0
 

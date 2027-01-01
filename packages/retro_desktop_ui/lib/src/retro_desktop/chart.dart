@@ -804,7 +804,7 @@ class _ChartState extends State<RetroDesktopChart> {
     // Quiet, the chart says its state alone; with data, the plot's own node
     // says it (the scale, the names and the legend are drawn words only).
     if (quiet) {
-      return Semantics(
+      return RawValueSemantics(
         container: true,
         label: widget.semanticLabel,
         value: read,
@@ -868,7 +868,7 @@ class RetroDesktopSparkline extends StatelessWidget {
       for (final v in values)
         if (v != null && v.isFinite) format?.call(v) ?? words.formatNumber(v),
     ];
-    return Semantics(
+    return RawValueSemantics(
       label: semanticLabel,
       value: shown.isEmpty ? words.noData : shown.join(', '),
       excludeSemantics: true,

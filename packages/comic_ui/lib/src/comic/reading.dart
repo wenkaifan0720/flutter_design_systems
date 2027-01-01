@@ -241,7 +241,7 @@ class ComicTimeline extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Semantics(
+                            RawValueSemantics(
                               value: entry.mark != null
                                   ? null
                                   : switch (entry.step) {

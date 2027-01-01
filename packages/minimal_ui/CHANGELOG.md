@@ -6,18 +6,6 @@
   screen reader. The selected ones go together. The page "Drag and drop" shows it, and how files from another app get there.
 - `editor` of a `MinimalMentions`, for mentions and commands in any text editor, such as one for formatted text. It needs ui_core 3.29.0.
 - A `MinimalDataGrid` has check boxes that select rows, with a `RawDataGridColumn.selection()`.
-
-### Fixed
-
-- A screen reader hears the name of a `MinimalDataGrid` where it opens the menu of its cells.
-- The button of `MinimalContents` no longer cuts "On this page" when there is room for it.
-- A screen reader hears the name, the help and the error of a `MinimalInputGroup`, `MinimalMoneyField` or `MinimalPhoneField` with a
-  button in it on the field itself.
-
-## 5.13.0
-
-### Added
-
 - **`MinimalWizard` is a form in steps**, for a page or a sheet. Next checks the fields of a step; a step can be skipped or depend on
   an answer. The last button checks all steps again, is busy while your app saves, and says above it what failed.
 - **`MinimalPhoneField` takes a phone number of any country.** It writes the number as its country does while you type, and
@@ -102,6 +90,10 @@
 
 ### Fixed
 
+- A screen reader hears the name of a `MinimalDataGrid` where it opens the menu of its cells.
+- The button of `MinimalContents` no longer cuts "On this page" when there is room for it.
+- A screen reader hears the name, the help and the error of a `MinimalInputGroup`, `MinimalMoneyField` or `MinimalPhoneField` with a
+  button in it on the field itself.
 - The circles of a `MinimalStepProgress` with `onStepPressed` stay where they are when a step is done. On a phone they moved apart.
 - The page of `MinimalPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
@@ -116,6 +108,8 @@
   are no longer drawn in a layer of their own for a fade that doesn't show, and the line under the chosen tab is drawn ahead.
 - A screen reader reads an `error` of your own that isn't a `Text` on a field without an `errorText`. It said nothing of it.
 - Pointing along a line of more than 200 values is up to twice as fast.
+- On a Mac, VoiceOver reads the value of `MinimalMeter`, `MinimalSegmentBar`, `MinimalPieChart` and `MinimalTimeRangePicker` after
+  the name, such as "Storage, 70%". It read the name alone. A check box that is mixed says so.
 
 ## 5.12.0
 

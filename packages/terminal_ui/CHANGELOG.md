@@ -1,7 +1,5 @@
 ## 5.17.0
 
-## 5.16.0
-
 ### Added
 
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
@@ -23,6 +21,8 @@
 - A screen reader hears the name of a dialog as it opens, and on a computer the keyboard focus goes into it. It needs
   ui_core 3.28.0.
 - On a phone held sideways a `TermNavigationRail` and a `TermSideBar` keep clear of the notch. It lay over the icons.
+- On a Mac, VoiceOver reads the value of `TermNumberField` and `TermMeter` after the name, such as "Storage, 70%". It read the
+  name alone.
 
 ## 5.15.0
 

@@ -1,7 +1,5 @@
 ## 5.14.0
 
-## 5.13.0
-
 ### Added
 
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
@@ -17,6 +15,8 @@
   it showed the new ones.
 - On a phone held sideways a `StreamlineNavigationRail` and the side of a `StreamlineScaffold` keep clear of the
   notch. It lay over the icons.
+- On a Mac, VoiceOver reads the value of `StreamlineStepProgress` and `StreamlineTimeline` after the name, such as "Payment,
+  done". It read the name alone.
 
 ## 5.12.0
 
