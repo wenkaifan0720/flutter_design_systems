@@ -36,6 +36,15 @@ Widget kitListBehavioursDemo(Brightness brightness) => kitScreen(
       ],
     ),
     kitSection(
+      'Into a folder',
+      children: [
+        const _PutAway(),
+        kitNote(
+          'Drag a file to a folder. Press several first, and they go together.',
+        ),
+      ],
+    ),
+    kitSection(
       'From one to the other',
       children: [
         const _Filing(),
@@ -184,6 +193,58 @@ class _Files extends StatelessWidget {
       initiallyExpanded: [_tree.first],
       iconBuilder: _iconOf,
       onActivate: (n) => showMinimalSnackBar(context, n.name),
+    ),
+  );
+}
+
+class _PutAway extends StatefulWidget {
+  const _PutAway();
+
+  @override
+  State<_PutAway> createState() => _PutAwayState();
+}
+
+class _PutAwayState extends State<_PutAway> {
+  final Map<String, int> _folders = {'Bills': 2, 'Travel': 0};
+  final List<String> _files = ['Invoice 31.pdf', 'Invoice 32.pdf', 'Tickets'];
+  final Set<String> _selected = {};
+
+  @override
+  Widget build(BuildContext context) => RawDragArea(
+    selected: _selected,
+    child: MinimalCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          for (final MapEntry(key: folder, value: count) in _folders.entries)
+            MinimalDragTarget<String>(
+              label: folder,
+              onAccept: (drag) => setState(() {
+                _files.removeWhere(drag.items.contains);
+                _selected.removeAll(drag.items);
+                _folders[folder] = count + drag.items.length;
+              }),
+              child: MinimalListTile(
+                icon: const Icon(LucideIcons.folder),
+                title: Text(folder),
+                meta: Text('$count'),
+              ),
+            ),
+          for (final file in _files)
+            MinimalDraggable<String>(
+              data: file,
+              label: file,
+              icon: const Icon(LucideIcons.file),
+              onPressed: () =>
+                  setState(() => _selected.remove(file) || _selected.add(file)),
+              child: MinimalListTile(
+                icon: const Icon(LucideIcons.file),
+                title: Text(file),
+                selected: _selected.contains(file),
+              ),
+            ),
+        ],
+      ),
     ),
   );
 }

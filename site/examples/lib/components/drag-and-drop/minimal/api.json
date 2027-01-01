@@ -1,0 +1,29 @@
+{
+  "widget": "MinimalDraggable",
+  "parameters": [
+    "data",
+    "label",
+    "icon",
+    "onPressed",
+    "shape"
+  ],
+  "also": [
+    {
+      "widget": "MinimalDragTarget",
+      "parameters": [
+        "label",
+        "onAccept",
+        "onWillAccept",
+        "onOpen",
+        "shape"
+      ]
+    },
+    {
+      "widget": "RawDragArea",
+      "parameters": [
+        "selected",
+        "useRootOverlay"
+      ]
+    }
+  ]
+}

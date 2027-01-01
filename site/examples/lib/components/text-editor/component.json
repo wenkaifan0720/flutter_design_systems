@@ -1,0 +1,11 @@
+{
+  "order": 13.5,
+  "group": "Inputs",
+  "title": "Text editor",
+  "previewHeight": 400,
+  "phonePreviewHeight": 400,
+  "examples": {
+    "write-note": "Write a note"
+  },
+  "apart": true
+}

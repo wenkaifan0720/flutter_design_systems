@@ -1,0 +1,3 @@
+{
+  "gap": "only Minimal has the two widgets so far. RawDraggable and RawDragTarget of ui_core do the dragging; draw the focus, the mark and what goes along with your design system's colours."
+}

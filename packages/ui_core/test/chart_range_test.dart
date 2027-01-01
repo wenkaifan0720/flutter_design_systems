@@ -571,6 +571,132 @@ void main() {
     });
   });
 
+  group('the selected point', () {
+    testWidgets('is the same in all charts with the range', (tester) async {
+      final a = _Seen(), b = _Seen(), c = _Seen(), range = _range();
+      await tester.pumpWidget(
+        _app(
+          Column(
+            children: [
+              _chart(a, range),
+              // Every second day, to day 50.
+              _chart(
+                b,
+                range,
+                series: [
+                  RawChartSeries(
+                    label: 'Sign-ups',
+                    points: [
+                      for (var i = 0; i <= 50; i += 2)
+                        RawChartPoint(i.toDouble(), i == 20 ? null : 1),
+                    ],
+                  ),
+                ],
+              ),
+              _chart(c, _range()),
+            ],
+          ),
+        ),
+      );
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: const Offset(700, 500));
+      addTearDown(mouse.removePointer);
+      // Day 30.
+      await mouse.moveTo(const Offset(90, 50));
+      await tester.pump();
+      expect(range.activeX.value, 30);
+      expect(a.now.active, const RawChartPointRef(0, 30));
+      expect(a.now.activeBy, PointerDeviceKind.mouse);
+      expect(b.now.active, const RawChartPointRef(0, 15));
+      expect(b.now.activeBy, isNull);
+      expect(b.now.activePosition!.dx, closeTo(b.now.x.map(30), 0.01));
+      expect(c.now.active, isNull);
+      // Where the other has no value, and past its end.
+      await mouse.moveTo(const Offset(60, 50));
+      await tester.pump();
+      expect([range.activeX.value, b.now.active], [20, null]);
+      await mouse.moveTo(const Offset(270, 50));
+      await tester.pump();
+      expect([range.activeX.value, b.now.active], [90, null]);
+      // In the other chart now, which is 50 days wide.
+      await mouse.moveTo(const Offset(60, 170));
+      await tester.pump();
+      expect(range.activeX.value, 10);
+      expect(a.now.active, const RawChartPointRef(0, 10));
+      await mouse.moveTo(const Offset(700, 500));
+      await tester.pump();
+      expect(
+        [range.activeX.value, a.now.active, b.now.active],
+        [null, null, null],
+      );
+    });
+
+    testWidgets('is the one from elsewhere, where it is in view', (
+      tester,
+    ) async {
+      final seen = _Seen(), range = _range(const RawChartRange(20, 40));
+      await tester.pumpWidget(_app(_chart(seen, range)));
+      range.activeX.value = 30;
+      await tester.pump();
+      expect(seen.now.active, const RawChartPointRef(0, 30));
+      range.activeX.value = 50;
+      await tester.pump();
+      expect(seen.now.active, isNull);
+    });
+
+    testWidgets('of the keys stays while a mouse is in another chart', (
+      tester,
+    ) async {
+      final a = _Seen(), b = _Seen(), range = _range(), focus = FocusNode();
+      addTearDown(focus.dispose);
+      await tester.pumpWidget(
+        _app(
+          Column(
+            children: [
+              _chart(a, range, focusNode: focus),
+              _chart(b, range),
+            ],
+          ),
+        ),
+      );
+      focus.requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.home);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect([range.activeX.value, b.now.active?.index], [1, 1]);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: const Offset(90, 170));
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(const Offset(91, 170));
+      await tester.pump();
+      expect([a.now.active?.index, b.now.active?.index], [1, 30]);
+      await mouse.moveTo(const Offset(700, 500));
+      await tester.pump();
+      expect(a.now.active?.index, 1);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect([range.activeX.value, b.now.active?.index], [2, 2]);
+    });
+
+    testWidgets('goes with its chart', (tester) async {
+      final a = _Seen(), b = _Seen(), range = _range();
+      Widget page({required bool both}) => _app(
+        Column(children: [_chart(b, range), if (both) _chart(a, range)]),
+      );
+      await tester.pumpWidget(page(both: true));
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: const Offset(700, 500));
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(const Offset(90, 170));
+      await tester.pump();
+      expect(b.now.active?.index, 30);
+      await tester.pumpWidget(page(both: false));
+      await tester.pump();
+      expect([range.activeX.value, b.now.active], [null, null]);
+    });
+  });
+
   testWidgets('the heights grow under a hand and get smaller when it lets go', (
     tester,
   ) async {

@@ -1357,6 +1357,7 @@ class RawCalendarDatePicker extends StatefulWidget {
     this.weekNumberBuilder,
     this.monthsBuilder,
     this.months = 1,
+    this.periodColumns = 3,
     this.firstWeekday,
     this.onChanged,
     this.focusNode,
@@ -1369,6 +1370,7 @@ class RawCalendarDatePicker extends StatefulWidget {
     this.mouseCursor,
     this.swipeToTurn = true,
   }) : assert(months > 0),
+       assert(periodColumns > 0 && 12 % periodColumns == 0, 'divides 12'),
        assert(
          firstWeekday == null || (firstWeekday >= 1 && firstWeekday <= 7),
          'firstWeekday is DateTime.monday … DateTime.sunday',
@@ -1399,11 +1401,13 @@ class RawCalendarDatePicker extends StatefulWidget {
   final Widget Function(BuildContext context, int weekday, String label)?
   weekdayBuilder;
 
-  /// Draws round the seven days of a week, with [RawCalendarUnit.week]. Its states
-  /// are the whole week's: hovered, pressed, focused, selected or disabled. Each
-  /// day is drawn as in a range. Null shows only the days.
+  /// Draws round the seven days of a week, with [RawCalendarUnit.week]. `week` is
+  /// its first day, and the states are the whole week's: hovered, pressed, focused,
+  /// selected or disabled. Each day is drawn as in a range. Null shows only the
+  /// days.
   final Widget Function(
     BuildContext context,
+    RawCalendarDayDetails week,
     Set<WidgetState> states,
     Widget days,
   )?
@@ -1425,6 +1429,10 @@ class RawCalendarDatePicker extends StatefulWidget {
   /// How many months show at once, such as two for a range on a wide screen. Where
   /// the calendar shows a year, how many years.
   final int months;
+
+  /// How many months or years stand in a row, such as 4; it divides 12. Fewer do
+  /// where their names don't fit. Quarters have a row of their own.
+  final int periodColumns;
 
   /// The first day of the week, from [DateTime.monday] to [DateTime.sunday];
   /// null uses [RawWidgetsLocalizations.firstDayOfWeek].
@@ -1501,6 +1509,7 @@ class RawCalendarDatePicker extends StatefulWidget {
         >.has('monthsBuilder', monthsBuilder),
       )
       ..add(IntProperty('months', months, defaultValue: 1))
+      ..add(IntProperty('periodColumns', periodColumns, defaultValue: 3))
       ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
       ..add(
         ObjectFlagProperty<ValueChanged<DateTime>>.has('onChanged', onChanged),
@@ -1551,6 +1560,7 @@ class RawCalendarDatePicker extends StatefulWidget {
         ObjectFlagProperty<
           Widget Function(
             BuildContext context,
+            RawCalendarDayDetails week,
             Set<WidgetState> states,
             Widget days,
           )
@@ -2050,7 +2060,8 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
           ]);
           return numbered(
             week.first,
-            widget.weekBuilder?.call(context, states, seven) ?? seven,
+            widget.weekBuilder?.call(context, days.first, states, seven) ??
+                seven,
           );
         },
       );
@@ -2072,7 +2083,10 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
         : PeriodCells(
             counts: c.unit == RawCalendarUnit.quarter
                 ? const [4, 2, 1]
-                : const [3, 2, 1],
+                : [
+                    for (var i = widget.periodColumns; i > 0; i--)
+                      if (12 % i == 0) i,
+                  ],
             columns: _columns,
             minHeight: _wider == null ? 0 : _height,
             children: [for (final d in c._cellsOf(month)) cell(d, month)],

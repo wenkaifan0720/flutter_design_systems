@@ -92,6 +92,16 @@ class RawChartRangeController extends ValueNotifier<RawChartRange?> {
   /// Shows [value] first; null is everything.
   RawChartRangeController([super.value]);
 
+  /// The x value of the selected point, or null for none. Where people point in
+  /// one chart, the others with this controller mark the same place.
+  ///
+  /// Set it to select from elsewhere, such as from the row of a table. In a chart
+  /// of bands it is the place of the band.
+  final ValueNotifier<double?> activeX = ValueNotifier(null);
+
+  // The chart that people point in.
+  _Ranging? _activeIn;
+
   final List<_Ranging> _charts = [];
 
   // Whether a hand is moving it. The charts follow it at once then, and glide
@@ -114,10 +124,22 @@ class RawChartRangeController extends ValueNotifier<RawChartRange?> {
     if (!_isDisposed) _held.value = false;
   });
 
+  void _activate(double? x, _Ranging chart) {
+    if (x == null && _activeIn != chart) return;
+    _activeIn = x == null ? null : chart;
+    activeX.value = x;
+  }
+
+  // The selected point of [chart] goes as the app builds.
+  void _deactivateLater(_Ranging chart) => scheduleMicrotask(() {
+    if (!_isDisposed) _activate(null, chart);
+  });
+
   @override
   void dispose() {
     _isDisposed = true;
     _held.dispose();
+    activeX.dispose();
     super.dispose();
   }
 }
@@ -373,9 +395,39 @@ mixin _Ranging
     return x >= from - near && x <= to + near;
   }
 
+  // The point to draw as selected: this chart's own, or the one where people
+  // point in another chart with the same controller.
+  RawChartPointRef? get _activeShown {
+    if (_active case final own?) return _isInSight(own) ? own : null;
+    final x = widget.range?.activeX.value;
+    if (x == null) return null;
+    final gap = _points.gap;
+    final reach = gap.isFinite ? gap / 2 : 0;
+    for (final (i, s) in widget.series.indexed) {
+      final (first, last) = _inView(s.points, (x - reach, x + reach));
+      int? nearest;
+      for (var j = first; j <= last; j++) {
+        if (s.points[j].y == null) continue;
+        if (nearest == null ||
+            (s.points[j].x - x).abs() < (s.points[nearest].x - x).abs()) {
+          nearest = j;
+        }
+      }
+      if (nearest == null) continue;
+      final ref = RawChartPointRef(i, nearest);
+      return _isInSight(ref) ? ref : null;
+    }
+    return null;
+  }
+
+  void _activeXMoved() {
+    if (widget.range!._activeIn != this) setState(() {});
+  }
+
   void _listen() {
     final range = widget.range;
     if (range == null) return;
+    range.activeX.addListener(_activeXMoved);
     range._charts.add(this);
     range.addListener(_look);
     range._held.addListener(_fit);
@@ -411,6 +463,8 @@ mixin _Ranging
     _wheelRests?.cancel();
     if (range == null) return;
     _wheel.dispose();
+    range.activeX.removeListener(_activeXMoved);
+    if (range._activeIn == this) range._deactivateLater(this);
     range._charts.remove(this);
     range.removeListener(_look);
     range._held.removeListener(_fit);

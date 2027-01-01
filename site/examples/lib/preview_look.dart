@@ -36,3 +36,27 @@ class PreviewLook {
   /// "styleFonts" in looks.json.
   final StyleFonts? styleFonts;
 }
+
+/// An example that is loaded once it is shown: "apart" in its component.json.
+class LoadedExample extends StatefulWidget {
+  const LoadedExample(this.load, this.builder, {super.key});
+
+  final Future<void> Function() load;
+  final WidgetBuilder builder;
+
+  @override
+  State<LoadedExample> createState() => _LoadedExampleState();
+}
+
+class _LoadedExampleState extends State<LoadedExample> {
+  late final Future<void> _loaded = widget.load();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+    future: _loaded,
+    builder: (context, loaded) =>
+        loaded.connectionState == ConnectionState.done && !loaded.hasError
+        ? widget.builder(context)
+        : const SizedBox.shrink(),
+  );
+}
