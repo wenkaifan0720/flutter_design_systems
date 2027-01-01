@@ -2,7 +2,7 @@
 import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, PointerScrollEvent;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -438,6 +438,19 @@ void main() {
       }
     }, variant: deviceAt(width));
   }
+
+  testWidgets('with a Mac\'s sizes nothing shows through a page\'s title as the page scrolls', (tester) async {
+    for (final page in ['tasks&layout=list', 'today', 'time', 'project&id=guide']) {
+      await studio.open(tester, 'page=$page', width: 1440, height: 500);
+      await tester.sendEventToBinding(const PointerScrollEvent(position: Offset(800, 300), scrollDelta: Offset(0, 147)));
+      await settle(tester);
+      // Over the second line, and well clear of the switch, which has a shadow of its own.
+      final (name, _, _) = barOf(tester);
+      final beside = Rect.fromLTRB(name.right + 4, 4, name.right + 124, name.bottom - 1);
+      final colors = colorsIn(await pictured(tester), beside).toSet();
+      expect(colors, hasLength(1), reason: page);
+    }
+  }, variant: deviceAt(1440));
 
   for (final (width, lang) in [
     for (final width in [1024.0, 1100.0, 1210.0, 1440.0])

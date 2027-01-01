@@ -300,8 +300,9 @@ class _PageState extends State<_Page> {
           children: [
             if (photograph) Positioned.fill(child: _Photograph(under: frame != _Frame.foot)),
             Positioned.fill(child: body),
-            // Under a talk's bar and its views, and under its field, what scrolls melts into the page.
-            if (!photograph && (page.fills || page.views != null && !taken)) Positioned(top: 0, left: 0, right: 0, height: top, child: _Veil(_ground.at(context), shut: desk ? (bar - 12) / top : 0)),
+            // Under a talk's bar and its views, and under its field, what scrolls melts into the page. With a Mac's sizes it does so on every
+            // page: the title stands there without glass, and a Mac's own edge would let the words under it through.
+            if (!photograph && (page.fills || page.views != null && !taken || desk && page.scroll)) Positioned(top: 0, left: 0, right: 0, height: top, child: _Veil(_ground.at(context), shut: desk ? (bar - 12) / top : 0)),
             if (page.footer case final footer?)
               Positioned(
                 left: sides.left,
@@ -404,7 +405,7 @@ class _PageState extends State<_Page> {
         large: large,
         titleInRow: large,
         controller: page.scroll ? _scroll : null,
-        scrollEdge: page.scroll && page.views == null,
+        scrollEdge: page.scroll && page.views == null && (page.overPhotograph(context) || !GlassSizes.isDesktopOf(context)),
         leading: [
           if (page.back ?? cross?.onPressed case final back?)
             GlassButtonGroup(
