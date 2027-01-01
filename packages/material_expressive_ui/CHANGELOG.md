@@ -11,29 +11,20 @@
 - `ExpressiveTimeRangePicker` is a field to type a start and an end, such as opening hours, also over midnight. It shows the
   length beside them.
 - `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+- **`ExpressiveDataGrid` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with
+  totals, trees, pinned columns and rows that a server loads. It is as tight as the theme's density.
 
 ### Changed
 
 - A press on the month's name over an `ExpressiveCalendar` leads to the months, and one on the year to the years.
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `ExpressivePageDots`, `ExpressiveSparkline`, `ExpressiveScrollField`, `ExpressiveMeter`
   and `ExpressiveNumberField` after the name, such as "Storage, 70%". It read the name alone. A check box that is mixed says so.
-
-## 5.11.0
-
-### Added
-
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
-
-### Changed
-
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
-
-### Fixed
-
 - The page of `ExpressivePagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which
   then showed another number.
 - A screen reader hears the error of an `ExpressiveFileUpload`, an `ExpressiveRadioGroup`, an `ExpressiveNumberField`,

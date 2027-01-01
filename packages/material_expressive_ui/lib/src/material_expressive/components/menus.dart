@@ -3548,6 +3548,7 @@ Widget _optionFace(
   bool resolved = false,
   bool loss = false,
   bool checked = true,
+  bool keepsCheckRoom = false,
 }) {
   final shown = resolved
       ? states
@@ -3609,7 +3610,10 @@ Widget _optionFace(
               if (glyph != null) ...<Widget>[
                 Icon(glyph, size: ExpressiveSpacing.s20, color: colors.leading),
                 const SizedBox(width: ExpressiveSpacing.s12),
-              ],
+              ] else if (keepsCheckRoom)
+                const SizedBox(
+                  width: ExpressiveSpacing.s20 + ExpressiveSpacing.s12,
+                ),
               Expanded(
                 child: supporting == null
                     ? text
@@ -3644,6 +3648,86 @@ Widget _optionFace(
     ),
   );
 }
+
+/// A row of a menu that the keyboard and a pointer share, such as that of an
+/// [ExpressiveMenuBar] or of the cells in a data grid.
+///
+/// Set [hasChecks] for a list of things that are on or off, most of them on, such
+/// as the columns of a table. Only the check mark says so then, and all labels
+/// stand in a line.
+Widget expressiveMenuRow(
+  BuildContext context,
+  RawMenuEntry entry,
+  Set<WidgetState> states, {
+  bool hasChecks = false,
+}) {
+  final shortcut = entry.shortcut;
+  return _optionFace(
+    context,
+    // A check item's check is its own glyph; an open submenu wears
+    // the selected item's container, without a check mark.
+    states: <WidgetState>{
+      ...states,
+      if (!hasChecks && (entry.checked ?? false)) WidgetState.selected,
+    },
+    resolved: true,
+    loss: entry.isDestructiveAction,
+    label: entry.label,
+    selectable: entry.checked != null || entry.isSubmenu,
+    checked: !entry.isSubmenu,
+    keepsCheckRoom: hasChecks,
+    icon: entry.checked ?? false ? ExpressiveSymbols.check : null,
+    trailing: entry.isSubmenu
+        ? const ExpressiveGlyph(
+            RawGlyph.chevronEnd,
+            size: ExpressiveSpacing.s20,
+          )
+        : shortcut == null
+        ? null
+        : expressiveCapLabel(
+            // Its keys on the row's middle, by their capitals, in the
+            // order they are pressed in either direction: right to
+            // left, "⌘ N" would otherwise read "N ⌘".
+            expressiveTextChild(
+              Text(shortcut),
+              style: context.expressiveTheme.type.labelMedium,
+              textDirection: TextDirection.ltr,
+            ),
+          ),
+  );
+}
+
+/// The line between the rows of such a menu.
+Widget expressiveMenuLine(BuildContext context) => const _MenuDivider();
+
+/// The surface of such a menu round its [items], which scroll when they don't
+/// fit.
+Widget expressiveMenuPane(
+  BuildContext context,
+  RawPopoverInfo info,
+  List<Widget> items,
+) => expressiveEntering(
+  info.animation,
+  ConstrainedBox(
+    constraints: BoxConstraints(
+      minWidth: ExpressiveMenuBehavior.itemMinWidth,
+      maxWidth: ExpressiveMenuBehavior.itemMaxWidth,
+      maxHeight: info.maxSize.height,
+    ),
+    child: _panel(
+      SingleChildScrollView(
+        primary: false,
+        child: IntrinsicWidth(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: items,
+          ),
+        ),
+      ),
+    ),
+  ),
+);
 
 /// The surface of a list around [child].
 Widget _panel(Widget child) => ExpressivePopoverSurface(
@@ -4191,32 +4275,11 @@ class ExpressiveMenuBar extends StatelessWidget {
           children: items,
         ),
       ),
-      dividerBuilder: (context) => const _MenuDivider(),
+      dividerBuilder: expressiveMenuLine,
       // One lit row per menu, ui_core's (highlightFollowsPointer): a menu
       // the pointer opened lights none until a key or the pointer moves, a
       // key-opened one its first row.
-      surfaceBuilder: (context, info, items) => expressiveEntering(
-        info.animation,
-        ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: ExpressiveMenuBehavior.itemMinWidth,
-            maxWidth: ExpressiveMenuBehavior.itemMaxWidth,
-            maxHeight: info.maxSize.height,
-          ),
-          child: _panel(
-            SingleChildScrollView(
-              primary: false,
-              child: IntrinsicWidth(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: items,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+      surfaceBuilder: expressiveMenuPane,
       itemBuilder: (context, entry, level, states) {
         if (level == RawMenuLevel.bar) {
           final open = states.contains(WidgetState.selected);
@@ -4258,43 +4321,7 @@ class ExpressiveMenuBar extends StatelessWidget {
             ),
           );
         }
-        final shortcut = entry.shortcut;
-        return _optionFace(
-          context,
-          // A check item's check is its own glyph; an open submenu wears
-          // the selected item's container, without a check mark.
-          states: <WidgetState>{
-            ...states,
-            if (entry.checked ?? false) WidgetState.selected,
-          },
-          resolved: true,
-          loss: entry.isDestructiveAction,
-          label: entry.label,
-          selectable: entry.checked != null || entry.isSubmenu,
-          checked: !entry.isSubmenu,
-          icon: entry.checked == null
-              ? null
-              : entry.checked!
-              ? ExpressiveSymbols.check
-              : null,
-          trailing: entry.isSubmenu
-              ? const ExpressiveGlyph(
-                  RawGlyph.chevronEnd,
-                  size: ExpressiveSpacing.s20,
-                )
-              : shortcut == null
-              ? null
-              : expressiveCapLabel(
-                  // Its keys on the row's middle, by their capitals, in the
-                  // order they are pressed in either direction: right to
-                  // left, "⌘ N" would otherwise read "N ⌘".
-                  expressiveTextChild(
-                    Text(shortcut),
-                    style: t.type.labelMedium,
-                    textDirection: TextDirection.ltr,
-                  ),
-                ),
-        );
+        return expressiveMenuRow(context, entry, states);
       },
     );
   }

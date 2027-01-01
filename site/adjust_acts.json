@@ -1751,6 +1751,7 @@
   "color-picker": {"of":"a687c8a8","seen":{"variant":"rrrr","contrast":"rrrr"}},
   "combobox": {"of":"0f1a9b26","seen":{"variant":"rrrr","contrast":"rrrr","motion":"pppp"}},
   "counter": {"of":"6b5b26ec","seen":{"variant":"rrrr","contrast":"rrrr"}},
+  "data-grid": {"of":"6eb33ec9","seen":{"variant":"rrrr","contrast":"rrrr"}},
   "data-table": {"of":"2257dba2","seen":{"variant":"rrrr","contrast":"rrrr"}},
   "date-picker": {"of":"c6c4d38f","seen":{"variant":"rrrr","contrast":"rrrr","motion":"pppp"}},
   "date-range-picker": {"of":"c5ca6c52","seen":{"variant":"rrrr","contrast":"rrrr","motion":"pppp"}},
