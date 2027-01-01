@@ -644,6 +644,39 @@ class _Line<R extends Object> {
 // The key of the line with all totals.
 enum _Foot { foot }
 
+// The lines of a grid, by their places.
+abstract class _Lines<R extends Object> {
+  int get length;
+
+  _Line<R> operator [](int index);
+
+  // Where the line with [key] is; null if it isn't there.
+  int? placeOf(Object? key);
+
+  // Whether the last line has the totals.
+  bool get hasFoot;
+}
+
+// Those of rows that are all there.
+class _ListedLines<R extends Object> extends _Lines<R> {
+  _ListedLines(this._lines);
+
+  final List<_Line<R>> _lines;
+  late final _places = {for (final (i, line) in _lines.indexed) line.key: i};
+
+  @override
+  int get length => _lines.length;
+
+  @override
+  _Line<R> operator [](int index) => _lines[index];
+
+  @override
+  int? placeOf(Object? key) => _places[key];
+
+  @override
+  bool get hasFoot => _lines.lastOrNull?.key == _Foot.foot;
+}
+
 /// Holds the rows of a [RawDataGrid], and how they are filtered, sorted, grouped
 /// and selected. You create it and dispose it.
 ///
@@ -787,10 +820,10 @@ class RawDataGridController<R extends Object>
 
   // All lines and those that are seen, from the rows in [_arranged].
   List<_Line<R>> _all = const [];
-  List<_Line<R>>? _open;
+  _Lines<R>? _open;
   List<R>? _arranged, _ordered;
 
-  List<_Line<R>> get _lines {
+  _Lines<R> get _lines {
     _arrange();
     if (_open case final open?) return open;
     final lines = <_Line<R>>[];
@@ -800,7 +833,7 @@ class RawDataGridController<R extends Object>
       closed = line.holds && !_isOpen(line) ? line.depth : null;
       lines.add(line);
     }
-    return _open = lines;
+    return _open = _ListedLines(lines);
   }
 
   void _arrange() {
@@ -993,7 +1026,7 @@ class RawDataGridController<R extends Object>
   _Place _from = (row: 0, column: ''), _to = (row: 0, column: '');
   // The lines that the range is in, and the keys of the one with the keyboard
   // and of those at the corners.
-  List<_Line<R>>? _seen;
+  _Lines<R>? _seen;
   List<Object> _keys = const [];
   // The columns as the grid shows them.
   late List<String> _ids = [for (final column in columns) column.id];
@@ -1002,7 +1035,7 @@ class RawDataGridController<R extends Object>
   /// Selects the cell of [column] in the line at [row]. With [extend], as with
   /// Shift, it selects all from the one with the keyboard to this one.
   void selectCell(int row, String column, {bool extend = false}) {
-    RangeError.checkValidIndex(row, _lines, 'row');
+    RangeError.checkValidIndex(row, null, 'row', rowCount);
     assert(_ids.contains(column), 'The grid shows no column "$column".');
     final to = (row: row, column: column);
     extend && _range.value != null
@@ -1143,7 +1176,7 @@ class RawDataGridController<R extends Object>
     final before = _seen, lines = _lines;
     if (range == null || identical(lines, before)) return;
     _seen = lines;
-    if (lines.isEmpty) {
+    if (lines.length == 0) {
       _range.value = null;
       return;
     }
@@ -1155,13 +1188,12 @@ class RawDataGridController<R extends Object>
       return;
     }
     // Or with the one that it is in, which was closed.
-    final places = {for (final (i, line) in lines.indexed) line.key: i};
     _Line<R>? line = before?[range.row];
-    while (line != null && !places.containsKey(line.key)) {
+    while (line != null && lines.placeOf(line.key) == null) {
       line = line.parent;
     }
     selectCell(
-      places[line?.key] ?? math.min(range.row, lines.length - 1),
+      lines.placeOf(line?.key) ?? math.min(range.row, lines.length - 1),
       range.column,
     );
   }
@@ -2941,8 +2973,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
                       range: _chosen,
                       summaries: (
                         has: (row) => controller.rowAt(row) == null,
-                        hasFoot:
-                            controller._lines.lastOrNull?.key == _Foot.foot,
+                        hasFoot: controller._lines.hasFoot,
                         columns: {
                           for (final (i, column) in controller.columns.indexed)
                             if (column.hasTotal) i,
