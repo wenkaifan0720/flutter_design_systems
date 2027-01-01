@@ -900,6 +900,7 @@ class StintController extends ChangeNotifier {
 
   void filter(void Function(TaskFilters) change) {
     change(filters);
+    _unmark();
     notifyListeners();
   }
 
@@ -937,9 +938,25 @@ class StintController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Chooses [ids] without rows to pick from: the list only marks them, as a
+  /// desktop's does by Shift and a click.
+  void mark(Set<String> ids) {
+    selecting = false;
+    _selected
+      ..clear()
+      ..addAll(ids);
+    notifyListeners();
+  }
+
+  // Tasks that are only marked would be so unseen once the list shows others.
+  void _unmark() {
+    if (!selecting) _selected.clear();
+  }
+
   /// Shows Tasks as a board or a list.
   void arrange(Arrangement value) {
     arrangement = value;
+    _unmark();
     notifyListeners();
   }
 

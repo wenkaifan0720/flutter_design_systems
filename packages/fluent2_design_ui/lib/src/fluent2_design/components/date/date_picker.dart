@@ -6,7 +6,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../parts/corners.dart';
-import '../../parts/mobile.dart';
 import '../../parts/sizes.dart';
 import '../../icons.dart';
 import '../../localizations.dart';
@@ -218,28 +217,14 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
         // sit on whole pixels in it rather than straddling one.
         double even(double v) => (v / 2).floorToDouble() * 2;
         final growth = _dayGrowth(context);
-        final phone = fluent2OnMobile(t);
-        final own = phone
-            ? even((room / 7).clamp(32.0, 48.0))
-            : wide
-            ? 32.0
-            : even((room / 7).clamp(32.0, 44.0));
+        final own = wide ? 32.0 : even((room / 7).clamp(32.0, 44.0));
         final usualCell = touch
             ? math.min(math.max(own, target), even(room / 7))
             : own;
         final cell = even(math.min(room / 7, usualCell + growth));
         final disc = math.max(
           0.0,
-          math.min(
-            cell - 4,
-            // CalendarViewDayCell.swift: 5 round the disc in a row of 48.
-            (phone
-                    ? Fluent2Mobile.pick(t, 38.0, 36.0)
-                    : wide && !touch
-                    ? 28.0
-                    : 40.0) +
-                growth,
-          ),
+          math.min(cell - 4, (wide && !touch ? 28.0 : 40.0) + growth),
         );
         return FocusTraversalGroup(
           policy: OrderedTraversalPolicy(
@@ -352,26 +337,9 @@ class _Day extends StatelessWidget {
     final press = shows ? Fluent2Press.rest : states.press;
     final off = !live;
     final tinted = fluent2OnTintedBackground(t);
-    final phone = fluent2OnMobile(t);
     final Color fill;
     final Color ink;
-    if (phone && chosen && !off) {
-      // A phone's chosen day is the brand's disc, and today is named by the
-      // colour of its number.
-      fill = press.pick(
-        c.brandBackground,
-        c.brandBackgroundHover,
-        c.brandBackgroundPressed,
-      );
-      ink = c.neutralForegroundOnBrand;
-    } else if (phone && isToday && !off) {
-      fill = press.pick(
-        c.transparentBackground,
-        fluent2SubtleStep(t, c.subtleBackgroundHover),
-        fluent2SubtleStep(t, c.subtleBackgroundPressed),
-      );
-      ink = c.compoundBrandForeground1;
-    } else if (isToday && !off) {
+    if (isToday && !off) {
       fill = press.pick(
         c.brandBackground,
         c.brandBackgroundHover,
@@ -417,17 +385,14 @@ class _Day extends StatelessWidget {
           ? c.neutralForeground3
           : c.neutralForeground1;
     }
-    final type = isToday || (chosen && !phone) ? t.body1Strong : t.body1;
+    final type = (isToday || chosen) ? t.body1Strong : t.body1;
     final corner = fluent2RoundEnd(t.shapeScheme.corners, disc);
     final round = corner >= disc / 2;
     // As tall as the look's tap floor where the month is narrower than
     // seven of it.
     return SizedBox(
       width: cell,
-      height: math.max(
-        phone ? Fluent2Mobile.pick(t, 48.0, cell) : cell,
-        RawTapTargets.of(context).sizeOn().height,
-      ),
+      height: math.max(cell, RawTapTargets.of(context).sizeOn().height),
       child: Center(
         child: Container(
           width: disc,
@@ -436,7 +401,7 @@ class _Day extends StatelessWidget {
             color: fill,
             shape: round ? BoxShape.circle : BoxShape.rectangle,
             borderRadius: round ? null : BorderRadius.circular(corner),
-            border: chosen && isToday && !phone
+            border: chosen && isToday
                 ? Border.all(color: c.neutralForegroundOnBrand)
                 : null,
           ),
@@ -457,7 +422,7 @@ class _Day extends StatelessWidget {
                     height: 4,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: (phone ? chosen : isToday)
+                      color: isToday
                           ? c.neutralForegroundOnBrand
                           : off
                           ? c.neutralForegroundDisabled
@@ -679,7 +644,7 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
     final t = context.fluent2Theme;
     final c = t.colors;
     final live = widget.onChanged != null;
-    final m = Fluent2FieldMetrics.of(widget.size, t, widget.appearance);
+    final m = Fluent2FieldMetrics.of(widget.size);
     final value = widget.value;
     final words = value == null
         ? null

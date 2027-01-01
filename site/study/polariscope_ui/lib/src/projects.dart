@@ -238,13 +238,10 @@ class _ProjectPanel extends StatelessWidget {
 }
 
 /// Who works on [project].
-TeamFaces _handsOf(BuildContext context, String project) {
-  final size = 28 * context.kit.faceGrowth(context);
-  return TeamFaces(
-    ['maya', ...context.crew.roomOf(project).members],
-    size: size,
-    gap: 6,
-    face: (who) => _Face(who, size: size),
-    more: (count) => _Face.more(count, size: size),
-  );
-}
+TeamFaces _handsOf(BuildContext context, String project) => TeamFaces(
+  ['maya', ...context.crew.roomOf(project).members],
+  size: 28,
+  gap: 6,
+  face: (who) => _Face(who, size: 28),
+  more: (count) => _Face.more(count, size: 28),
+);

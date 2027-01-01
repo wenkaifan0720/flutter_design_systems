@@ -8,7 +8,7 @@ A number field takes a number, typed or changed in steps.
 
 - [`MinimalSlider`](slider.md) when a rough value will do.
 - [`MinimalRulerPicker`](ruler-picker.md) for a value people look for on a scale, such as a weight.
-- [`MinimalMoneyField`](money-field.md) for an amount in a currency.
+- [`MinimalTextField`](text-field.md) for digits that are not an amount, such as a phone number.
 
 ## How it is made
 

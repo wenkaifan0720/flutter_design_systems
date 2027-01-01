@@ -22,10 +22,6 @@ Press the title to open its menu and choose Rename. Type a name and press Enter 
 
 Scroll the list: the title goes small, the search stays under it, and the bar keeps the grey of the page. Type some letters to see the trees that have them.
 
-## Draw a window's title bar
-
-For an app on Windows that draws its own title bar. Drag the bar, double-click it or press its buttons: the line below says what the window is asked to do. In an app, a plugin such as `window_manager` does it. Put the bar over the app's pages, in the app's `builder`, so that the window can be closed while a dialog is open.
-
 ## Shared behaviour
 
 - **Keyboard and focus.** The bar takes no focus of its own. Its actions are Tab stops, in reading order.

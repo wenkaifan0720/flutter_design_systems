@@ -45,30 +45,6 @@ void main() {
     expect(edges, hasLength(1));
   });
 
-  testWidgets('a submenu has its own columns', (tester) async {
-    await _open(tester, [
-      RawMenuEntry(
-        label: 'Rename',
-        leading: const Fluent2Icon(Fluent2Icons.edit),
-        onPressed: () {},
-      ),
-      RawMenuEntry(
-        label: 'Move to',
-        children: [RawMenuEntry(label: 'Inbox', onPressed: () {})],
-      ),
-    ]);
-    await tester.tap(find.text('Move to'), kind: PointerDeviceKind.mouse);
-    await tester.pumpAndSettle();
-    Fluent2MenuRowSurface row(String label) => tester.widget(
-      find.ancestor(
-        of: find.text(label),
-        matching: find.byType(Fluent2MenuRowSurface),
-      ),
-    );
-    expect(row('Move to').icons, isTrue);
-    expect(row('Inbox').icons, isFalse);
-  });
-
   testWidgets('a menu without choices', (tester) async {
     final rows = await _open(tester, [
       RawMenuEntry(label: 'Copy', onPressed: () {}),

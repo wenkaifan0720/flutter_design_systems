@@ -18,10 +18,6 @@ Open Sort files and choose Date. The order is shown below the button. Open the m
 
 Open Photo options and choose Dates: the menu stays open for the next choice. Copy and Share, side by side at the top, close it.
 
-## Open a menu in a menu
-
-Open View and go to Sort by: its menu opens beside it. Choose Date, and both menus close. Open them again: Date has the mark of the one chosen. Details goes on and off by itself.
-
 ## Hold Option for another action
 
 Open File options and hold Option, on other systems than a Mac Alt: Open becomes Open in New Window, and Copy becomes Copy Path. Let go, and they are back.

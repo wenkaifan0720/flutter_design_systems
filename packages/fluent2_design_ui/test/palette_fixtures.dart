@@ -35,19 +35,19 @@ final List<RawNamedPalette> testPalettes = [
     ),
 ];
 
-final Map<(String, Brightness, Fluent2Device), Fluent2ThemeData> _made = {};
+final Map<(String, Brightness, Fluent2Flavor), Fluent2ThemeData> _made = {};
 
-/// [id]'s theme in [brightness], drawing [device]'s Fluent 2; the same
+/// [id]'s theme in [brightness], drawing [flavor]'s Fluent 2; the same
 /// arguments give the same instance.
 Fluent2ThemeData testTheme(
   String id, [
   Brightness brightness = Brightness.light,
-  Fluent2Device device = Fluent2Device.web,
-]) => _made[(id, brightness, device)] ??= id == 'lapis'
-    ? Fluent2ThemeData.lapis(brightness, device)
+  Fluent2Flavor flavor = Fluent2Flavor.web,
+]) => _made[(id, brightness, flavor)] ??= id == 'lapis'
+    ? Fluent2ThemeData.lapis(brightness, flavor)
     : Fluent2ThemeData.from(
         brand: _palettes[id]?.$2 ?? (throw ArgumentError.value(id, 'id')),
         brightness: brightness,
         id: id,
-        device: device,
+        flavor: flavor,
       );

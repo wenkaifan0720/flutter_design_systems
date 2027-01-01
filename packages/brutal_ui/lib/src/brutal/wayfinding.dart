@@ -150,7 +150,6 @@ class BrutalBreadcrumb extends StatelessWidget {
 /// A button in a strip of a [BrutalPagination].
 class _StripCell extends StatelessWidget {
   const _StripCell({
-    super.key,
     required this.onPressed,
     required this.semanticLabel,
     required this.child,
@@ -421,14 +420,13 @@ class BrutalPagination extends StatelessWidget {
                     ),
                   ),
                 _StripCell(
-                  key: ValueKey(p),
                   onPressed: onPageChanged == null
                       ? null
                       : () => onPageChanged!(p),
                   chosen: p == page,
                   layers: layers,
                   semanticLabel: words.positionLabel(p, pageCount),
-                  child: ExcludeSemantics(child: Text(words.formatDecimal(p))),
+                  child: Text(words.formatDecimal(p)),
                 ),
               ],
             _StripCell(

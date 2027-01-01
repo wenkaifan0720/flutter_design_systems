@@ -8,20 +8,6 @@ import 'behaviour_harness.dart';
 
 final List<String> _ran = [];
 final Map<String, Set<WidgetState>> _states = {};
-final Map<String, bool> _letters = {};
-bool? _asked;
-
-// What an item draws with a `context` of its own, which a new build of the bar
-// doesn't build again.
-class _Asks extends StatelessWidget {
-  const _Asks();
-
-  @override
-  Widget build(BuildContext context) {
-    _asked = RawMenuBar.showsAccessKeysOf(context);
-    return const SizedBox.shrink();
-  }
-}
 
 List<RawMenuEntry> _menus({bool keys = false}) {
   String? key(String letter) => keys ? letter : null;
@@ -83,11 +69,10 @@ Widget _page({
           usesAccessKeys: usesAccessKeys,
           itemBuilder: (context, entry, level, states) {
             _states[entry.label] = states;
-            _letters[entry.label] = RawMenuBar.showsAccessKeysOf(context);
             return SizedBox(
               width: level == RawMenuLevel.bar ? 60 : 160,
               height: 30,
-              child: Row(children: [Text(entry.label), const _Asks()]),
+              child: Text(entry.label),
             );
           },
           surfaceBuilder: (context, info, items) => ColoredBox(
@@ -140,7 +125,6 @@ void main() {
   setUp(() {
     _ran.clear();
     _states.clear();
-    _letters.clear();
     _field = FocusNode(debugLabel: 'field');
     addTearDown(_field.dispose);
   });
@@ -431,113 +415,6 @@ void main() {
       expect(_field.hasPrimaryFocus, isTrue);
     }, variant: _windows);
 
-    testWidgets('the letters are shown while Alt is held, and after it while '
-        'the focus is in the bar', (tester) async {
-      await tester.pumpWidget(_page(keys: true));
-      _field.requestFocus();
-      await tester.pumpAndSettle();
-      expect(_letters, {'File': false, 'Edit': false});
-      Future<void> down(LogicalKeyboardKey key) async {
-        await tester.sendKeyDownEvent(key);
-        await tester.pumpAndSettle();
-      }
-
-      Future<void> up(LogicalKeyboardKey key) async {
-        await tester.sendKeyUpEvent(key);
-        await tester.pumpAndSettle();
-      }
-
-      const alt = LogicalKeyboardKey.altLeft;
-      await down(alt);
-      expect(_letters, {'File': true, 'Edit': true});
-      expect(_asked, isTrue);
-      // Alt alone goes to the bar: the letters stay, in the menus too.
-      await up(alt);
-      expect(_letters['Edit'], isTrue);
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
-      await tester.pumpAndSettle();
-      expect(_letters['New'], isTrue);
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyR);
-      await tester.pumpAndSettle();
-      expect(_letters['Letter'], isTrue);
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyL);
-      await tester.pumpAndSettle();
-      expect(_field.hasPrimaryFocus, isTrue);
-      expect(_letters['File'], isFalse);
-
-      // A second Alt leaves the bar.
-      await _alt(tester);
-      expect(_letters['File'], isTrue);
-      await _alt(tester);
-      expect(_letters['File'], isFalse);
-
-      // Alt with another key goes nowhere.
-      await down(alt);
-      await tester.sendKeyEvent(LogicalKeyboardKey.f4);
-      await tester.pumpAndSettle();
-      await up(alt);
-      expect(_letters['File'], isFalse);
-
-      await tester.sendKeyEvent(LogicalKeyboardKey.f10);
-      await tester.pumpAndSettle();
-      expect(_letters['File'], isTrue);
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await tester.pumpAndSettle();
-      expect(_letters['File'], isFalse);
-    }, variant: _windows);
-
-    testWidgets('outside of a menu bar there are none', (tester) async {
-      await tester.pumpWidget(harness(const _Asks()));
-      expect(_asked, isFalse);
-    });
-
-    testWidgets('a press, another window and a page over it hide the letters', (
-      tester,
-    ) async {
-      const alt = LogicalKeyboardKey.altLeft;
-      await tester.pumpWidget(_page(keys: true));
-      _field.requestFocus();
-      await tester.pumpAndSettle();
-      await tester.sendKeyDownEvent(alt);
-      await tester.pumpAndSettle();
-      await tester.tapAt(const Offset(500, 500));
-      await tester.pumpAndSettle();
-      expect(_letters['File'], isFalse);
-      await tester.sendKeyUpEvent(alt);
-
-      await tester.sendKeyDownEvent(alt);
-      await tester.pumpAndSettle();
-      expect(_letters['File'], isTrue);
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-      await tester.pumpAndSettle();
-      expect(_letters['File'], isFalse);
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await tester.sendKeyUpEvent(alt);
-      await tester.pumpAndSettle();
-      _field.requestFocus();
-      await tester.pumpAndSettle();
-
-      // AltGr types.
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.altRight);
-      await tester.pumpAndSettle();
-      expect(_letters['File'], isFalse);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.altRight);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-
-      Navigator.of(tester.element(find.text('File'))).push(
-        PageRouteBuilder<void>(
-          opaque: false,
-          pageBuilder: (_, _, _) => const Text('Dialog'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.sendKeyDownEvent(alt);
-      await tester.pumpAndSettle();
-      expect(_letters['File'], isFalse);
-      await tester.sendKeyUpEvent(alt);
-    }, variant: _windows);
-
     testWidgets('a key that the page uses stays there', (tester) async {
       var used = 0;
       await tester.pumpWidget(
@@ -582,10 +459,6 @@ void main() {
       await _alt(tester);
       expect(find.text('New'), findsNothing);
       expect(_has('File', WidgetState.focused), isFalse);
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
-      await tester.pumpAndSettle();
-      expect(_letters['File'], isFalse);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
 
       await tester.pumpWidget(_page(keys: true, usesAccessKeys: true));
       await _altAnd(tester, LogicalKeyboardKey.keyF);

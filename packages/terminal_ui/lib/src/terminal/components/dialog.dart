@@ -819,8 +819,6 @@ class _TermSheetRoute<T> extends RawBottomSheetRoute<T> {
          useSafeArea: true,
          coversNavigationBar: true,
          enableDrag: false,
-         // In a wide window too it stands in its place while it fades.
-         transitionBuilder: (context, _, _, child) => child,
          motion: RawMotion.spring(
            dampingRatio: motion.surface.dampingRatio,
            stiffness: motion.surface.stiffness,

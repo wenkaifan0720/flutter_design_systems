@@ -155,16 +155,6 @@ final Map<String, Widget Function(FocusNode node, bool autofocus)> _stops = {
     focusNode: node,
     autofocus: autofocus,
   ),
-  'RawDataGrid': (node, autofocus) => _GridHost(
-    builder: (controller) => RawDataGrid<int>(
-      controller: controller,
-      rowExtent: 20,
-      headingBuilder: (context, heading) => Text(heading.column.label),
-      cellBuilder: (context, cell) => Text(cell.text),
-      focusNode: node,
-      autofocus: autofocus,
-    ),
-  ),
   'RawPieChart': (node, autofocus) => SizedBox(
     width: 100,
     height: 100,
@@ -189,34 +179,6 @@ class _ScrollHost extends StatefulWidget {
 
 class _ScrollHostState extends State<_ScrollHost> {
   final _controller = ScrollController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      SizedBox(height: 300, child: widget.builder(_controller));
-}
-
-class _GridHost extends StatefulWidget {
-  const _GridHost({required this.builder});
-
-  final Widget Function(RawDataGridController<int> controller) builder;
-
-  @override
-  State<_GridHost> createState() => _GridHostState();
-}
-
-class _GridHostState extends State<_GridHost> {
-  final _controller = RawDataGridController<int>(
-    rows: const [1, 2],
-    columns: [
-      RawDataGridColumn.number(id: 'n', label: 'Number', valueOf: (row) => row),
-    ],
-  );
 
   @override
   void dispose() {

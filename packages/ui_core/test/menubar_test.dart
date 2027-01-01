@@ -314,39 +314,6 @@ void main() {
     expect(_lit('Edit'), isTrue);
   });
 
-  testWidgets('a submenu closes once the pointer is on another command, and '
-      'not on its way across it', (tester) async {
-    await tester.pumpWidget(_bar());
-    await tester.tap(find.text('File'));
-    await tester.pumpAndSettle();
-    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    addTearDown(mouse.removePointer);
-    await mouse.addPointer(location: tester.getCenter(find.text('File')));
-    Future<void> over(String item, int wait) async {
-      await mouse.moveTo(tester.getCenter(find.text(item)));
-      await tester.pump(Duration(milliseconds: wait));
-      await tester.pumpAndSettle();
-    }
-
-    await over('Open recent', 400);
-    expect(find.text('a.txt'), findsOneWidget);
-    await mouse.moveTo(tester.getCenter(find.text('Quit')));
-    await tester.pump(const Duration(milliseconds: 200));
-    await over('b.txt', 400);
-    expect(find.text('a.txt'), findsOneWidget);
-    await over('Quit', 400);
-    expect(find.text('a.txt'), findsNothing);
-    expect(find.text('Quit'), findsOneWidget);
-
-    // The keys go on from the pointer's place.
-    await over('Open recent', 400);
-    await mouse.moveTo(tester.getCenter(find.text('New')));
-    await tester.pump(const Duration(milliseconds: 100));
-    await _key(tester, LogicalKeyboardKey.arrowDown);
-    await _key(tester, LogicalKeyboardKey.arrowRight);
-    expect(_lit('a.txt'), isTrue);
-  });
-
   testWidgets('with a menu open, a pointer over another top item opens it; '
       'a tap outside closes it', (tester) async {
     await tester.pumpWidget(_bar());

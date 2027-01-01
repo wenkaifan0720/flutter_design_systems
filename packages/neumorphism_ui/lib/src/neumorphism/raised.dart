@@ -2022,15 +2022,12 @@ class NeumorphicTooltip extends StatelessWidget {
         // The tip fades on its own spring (_NeumorphicTipFade), from the way this animation runs; the tip stays in
         // the overlay until the spring has faded it out.
         animationStyle: _NeumorphicTipFade.life,
-        tooltipBuilder: (context, animation) => RawTooltipContent(
-          animation: animation,
-          child: ExcludeSemantics(
-            child: _NeumorphicTipFade(
-              showing: animation,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 280),
-                child: NeumorphicTooltipSurface(message: message, style: style),
-              ),
+        tooltipBuilder: (context, animation) => ExcludeSemantics(
+          child: _NeumorphicTipFade(
+            showing: animation,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 280),
+              child: NeumorphicTooltipSurface(message: message, style: style),
             ),
           ),
         ),

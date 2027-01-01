@@ -309,7 +309,6 @@ class RetroDesktopPagination extends StatelessWidget {
                     )
                   else
                     RetroDesktopPressable(
-                      key: ValueKey(i),
                       label: words.pageOf(i + 1, count),
                       selected: i == page,
                       onPressed: live ? () => onChanged!(i) : null,

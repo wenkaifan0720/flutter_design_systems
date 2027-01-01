@@ -36,23 +36,6 @@ void main() {
     }
   });
 
-  testWidgets('a badge of one figure is round in large text', (tester) async {
-    for (final scale in [1.0, 2.0, 3.0]) {
-      await tester.pumpWidget(
-        AuroraApp(
-          home: MediaQuery.withClampedTextScaling(
-            minScaleFactor: scale,
-            maxScaleFactor: scale,
-            child: const Center(child: AuroraBadge(label: '3')),
-          ),
-        ),
-      );
-      final size = tester.getSize(find.byType(AuroraBadge));
-      expect(size.width, closeTo(size.height, .5), reason: '$scale: $size');
-    }
-    await tester.pumpWidget(const SizedBox());
-  });
-
   for (final platform in [TargetPlatform.macOS, TargetPlatform.iOS]) {
     testWidgets('an hour begins where a field\'s words do on '
         '${platform.name}', (tester) async {

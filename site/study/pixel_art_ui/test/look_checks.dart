@@ -39,58 +39,6 @@ void main() {
     expect(page.pixels, 0);
   });
 
-  // A screen's pixels are finer than a test's: the field lays its words out in them.
-  for (final platform in [TargetPlatform.macOS, TargetPlatform.iOS]) {
-    testWidgets("the key beside a message stands on its field's middle", (
-      tester,
-    ) async {
-      for (final width in [402.0, 1440.0]) {
-        for (final ratio in [1.0, 2.0, 3.0]) {
-          await studio.open(tester, 'page=chat&id=quill', width: width);
-          tester.view
-            ..devicePixelRatio = ratio
-            ..physicalSize = Size(width, 874) * ratio;
-          await settle(tester);
-          final field = tester.getRect(find.byType(PixelTextField).last);
-          final key = tester.getRect(
-            find
-                .descendant(
-                  of: find.byType(FieldAndButton),
-                  matching: find.byType(PixelIconButton),
-                )
-                .last,
-          );
-          expect(
-            key.center.dy,
-            closeTo(field.center.dy, 2),
-            reason: '$width at $ratio: $field, $key',
-          );
-        }
-      }
-    }, variant: TargetPlatformVariant.only(platform));
-  }
-
-  testWidgets("a companion's mark is no larger beside the face in large text", (
-    tester,
-  ) async {
-    await studio.open(tester, 'page=today&scale=2', width: 1440);
-    // Without room for the names, each mark is on its face's corner.
-    final marks = find.descendant(
-      of: find.byType(PositionedDirectional),
-      matching: find.byType(PixelWorkMark),
-    );
-    expect(marks, findsWidgets);
-    for (final mark in marks.evaluate()) {
-      final faces = find
-          .ancestor(
-            of: find.byWidget(mark.widget),
-            matching: find.byType(Stack),
-          )
-          .first;
-      expect(mark.size!.width, lessThan(tester.getSize(faces).width / 2));
-    }
-  });
-
   testWidgets('the count beside Comments is whole in letters twice as large', (
     tester,
   ) async {

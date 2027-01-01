@@ -218,27 +218,22 @@ class RenderNestedBox extends RenderProxyBox {
   }
 }
 
-/// Moves the background of a selected item from one place to the next, behind
-/// [child].
+/// Moves the background of a selected item from one place to the next.
 class SelectionSlide extends StatefulWidget {
   /// Moves to [rect] in the time [duration]. With Reduce Motion on it is there
   /// at once.
   const SelectionSlide({
     super.key,
     required this.rect,
-    required this.print,
-    required this.child,
+    required this.builder,
     this.duration = const Duration(milliseconds: 220),
   });
 
   /// Where the selected item is; null for none.
   final Rect? rect;
 
-  /// The background.
-  final Widget print;
-
-  /// The items, each in a [PrintPlace].
-  final Widget child;
+  /// Builds the background for the current place.
+  final Widget Function(BuildContext context, Rect? rect) builder;
 
   /// How long it moves.
   final Duration duration;
@@ -295,97 +290,8 @@ class _SelectionSlideState extends State<SelectionSlide>
   }
 
   @override
-  Widget build(BuildContext context) => _SlideScope(
-    slide: this,
-    child: Stack(
-      children: [
-        AnimatedBuilder(
-          animation: _t,
-          builder: (context, print) => switch (_current) {
-            final rect? => Positioned.fromRect(rect: rect, child: print!),
-            null => const SizedBox.shrink(),
-          },
-          child: widget.print,
-        ),
-        widget.child,
-      ],
-    ),
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _t,
+    builder: (context, _) => widget.builder(context, _current),
   );
-}
-
-class _SlideScope extends InheritedWidget {
-  const _SlideScope({required this.slide, required super.child});
-
-  final _SelectionSlideState slide;
-
-  @override
-  bool updateShouldNotify(_SlideScope old) => old.slide != slide;
-}
-
-/// Where an item of a [SelectionSlide] is.
-class PrintPlace extends InheritedWidget {
-  /// The item [child] in [rect].
-  const PrintPlace({super.key, required this.rect, required super.child});
-
-  /// Its place in the [SelectionSlide].
-  final Rect rect;
-
-  @override
-  bool updateShouldNotify(PrintPlace old) => old.rect != rect;
-}
-
-/// The content of an item of a [SelectionSlide]. It takes the colours of the
-/// selected item once the background is under its middle, as a tab does.
-class PrintedItem extends StatefulWidget {
-  /// An item that [builder] draws.
-  const PrintedItem({super.key, required this.selected, required this.builder});
-
-  /// Whether the item is the selected one, for when it isn't in a
-  /// [SelectionSlide].
-  final bool selected;
-
-  /// Draws the item, on the background of a selected one or not.
-  // ignore: avoid_positional_boolean_parameters
-  final Widget Function(BuildContext context, bool printed) builder;
-
-  @override
-  State<PrintedItem> createState() => _PrintedItemState();
-}
-
-class _PrintedItemState extends State<PrintedItem> {
-  _SelectionSlideState? _slide;
-  Rect? _place;
-  bool _shown = false;
-
-  bool get _printed => switch ((_slide, _place)) {
-    (final slide?, final place?) =>
-      slide._current?.contains(place.center) ?? false,
-    _ => widget.selected,
-  };
-
-  void _moved() {
-    if (_printed != _shown) setState(() {});
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _place = context.dependOnInheritedWidgetOfExactType<PrintPlace>()?.rect;
-    final slide = context
-        .dependOnInheritedWidgetOfExactType<_SlideScope>()
-        ?.slide;
-    if (slide == _slide) return;
-    _slide?._t.removeListener(_moved);
-    _slide = slide?.._t.addListener(_moved);
-  }
-
-  @override
-  void dispose() {
-    _slide?._t.removeListener(_moved);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      widget.builder(context, _shown = _printed);
 }

@@ -742,7 +742,6 @@ class CyberdeckRangeSlider extends StatelessWidget {
     this.divisions,
     this.startLabel,
     this.endLabel,
-    this.valueText,
     this.style,
   });
 
@@ -766,9 +765,6 @@ class CyberdeckRangeSlider extends StatelessWidget {
 
   /// The name of the second handle for a screen reader.
   final String? endLabel;
-
-  /// Writes a value for a screen reader, such as "$20"; null reads how far along the line it is.
-  final String Function(double value)? valueText;
 
   /// Its style, over [CyberdeckThemeData.sliderStyle]: `backgroundColor` is for the handles and the line between them,
   /// `sideColor` or `side` for the rest of the line. The height of `minimumSize` is 44 by default. Uses only
@@ -801,7 +797,6 @@ class CyberdeckRangeSlider extends StatelessWidget {
           divisions: divisions,
           startLabel: startLabel,
           endLabel: endLabel,
-          semanticFormatterCallback: valueText,
           trackBuilder: (context, track) => CustomPaint(
             painter: _RangeTrackPainter(
               start: track.start,

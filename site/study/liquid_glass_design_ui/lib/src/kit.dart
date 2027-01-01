@@ -287,6 +287,7 @@ class _GlassKit extends StudioKit {
     required bool picking,
     required ValueChanged<bool> onPicking,
     required ValueChanged<Set<String>> onPicked,
+    required ValueChanged<Set<String>> onMarked,
     String? open,
     ValueChanged<String>? onOpen,
     required String Function(String id) nameOf,
@@ -297,6 +298,7 @@ class _GlassKit extends StudioKit {
     picking: picking,
     onPicking: onPicking,
     onPicked: onPicked,
+    onMarked: onMarked,
     open: open,
     onOpen: onOpen,
     nameOf: nameOf,
@@ -305,6 +307,29 @@ class _GlassKit extends StudioKit {
 
   @override
   bool get rowsShowPicked => true;
+
+  @override
+  Widget besideMarked(BuildContext context, {required int marked, required Widget task}) {
+    final said = marked > 1 && GlassDevice.of(context) == GlassDevice.desktop;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // Unseen it keeps what was written in it.
+        Visibility(visible: !said, maintainState: true, maintainAnimation: true, maintainSize: true, child: task),
+        if (said)
+          Center(
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                context.words.tasksSelected(marked),
+                textAlign: TextAlign.center,
+                style: text(context).title.copyWith(color: text(context).faint),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 
   @override
   Widget listedRow(BuildContext context, String id, Widget row) => context.dependOnInheritedWidgetOfExactType<_Listed>() == null

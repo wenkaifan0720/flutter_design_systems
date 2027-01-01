@@ -1,10 +1,5 @@
 ## 1.7.0
 
-### Fixed
-
-- An `AntTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
-  showed the new ones.
-
 ## 1.6.0
 
 ### Added

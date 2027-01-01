@@ -25,6 +25,7 @@ import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
 import 'tones.dart';
+import 'window_active.dart' show calmAt, calmProgress;
 
 // Apple's secondary words: #3C3C43 and, in the dark, #EBEBF5 at 60 %; 80 % and 70 % with more contrast ('Loading' and '60 %': 133, 141,
 // 96 and 164 on the page).
@@ -212,7 +213,9 @@ class _GlassProgressBarState extends State<GlassProgressBar>
                   painter: _BarPainter(
                     _shown,
                     _thin.at(dark, strong),
-                    controlTone(context, dark, strong),
+                    calmAt(context)
+                        ? calmProgress
+                        : controlTone(context, dark, strong),
                     Directionality.of(context),
                   ),
                 ),

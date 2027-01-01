@@ -842,16 +842,16 @@ void main() {
       final lines = find.descendant(
         of: find.byType(MinimalStepProgress),
         matching: find.byWidgetPredicate(
-          (w) => w is PositionedDirectional && w.height == 1,
+          (w) => w is Container && w.constraints?.maxHeight == 1,
         ),
       );
       expect(lines, findsNWidgets(2));
       final origin = tester.getTopLeft(find.byType(MinimalStepProgress)).dy;
       for (final line in lines.evaluate()) {
         final box = line.renderObject! as RenderBox;
-        // From the part's top.
-        final ink = box.localToGlobal(Offset.zero).dy - origin;
-        expect(box.size.height, 1);
+        // The coloured pixel row under the margin, from the part's top.
+        final ink =
+            box.localToGlobal(Offset.zero).dy + box.size.height - 1 - origin;
         expect(ink, ink.roundToDouble());
       }
     });

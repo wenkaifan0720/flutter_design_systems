@@ -420,23 +420,20 @@ class _HologramTextFieldState extends State<HologramTextField> {
             if (details.isEmpty && details.suggested == null && hint != null)
               Positioned.fill(
                 child: IgnorePointer(
-                  // The field reads it itself.
-                  child: ExcludeSemantics(
-                    child: Align(
-                      alignment: widget.maxLines == 1
-                          ? AlignmentDirectional.centerStart
-                          : AlignmentDirectional.topStart,
-                      child: Text(
-                        hint,
-                        style: text.copyWith(color: c.inkFaint),
-                        // As many lines as the text may take, as Material's
-                        // hintMaxLines: an ellipsis with no limit would cut
-                        // the hint to one line in a field with room for more.
-                        maxLines: widget.maxLines,
-                        overflow: widget.maxLines == null
-                            ? TextOverflow.clip
-                            : TextOverflow.ellipsis,
-                      ),
+                  child: Align(
+                    alignment: widget.maxLines == 1
+                        ? AlignmentDirectional.centerStart
+                        : AlignmentDirectional.topStart,
+                    child: Text(
+                      hint,
+                      style: text.copyWith(color: c.inkFaint),
+                      // As many lines as the text may take, as Material's
+                      // hintMaxLines: an ellipsis with no limit would cut
+                      // the hint to one line in a field with room for more.
+                      maxLines: widget.maxLines,
+                      overflow: widget.maxLines == null
+                          ? TextOverflow.clip
+                          : TextOverflow.ellipsis,
                     ),
                   ),
                 ),

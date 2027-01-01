@@ -772,16 +772,13 @@ class GlossTooltip extends StatelessWidget {
         ignorePointer: richMessage == null,
         // The capsule settles toward the side it took: above, until it has
         // been laid out once.
-        tooltipBuilder: (context, animation) => RawTooltipContent(
-          animation: animation,
-          child: ExcludeSemantics(
-            child: glossArrival(
-              animation,
-              RawTooltipPlacement.sideOf(context) ?? RawPopoverSide.above,
-              _Smoke(
-                message: richMessage ?? TextSpan(text: message),
-                style: style,
-              ),
+        tooltipBuilder: (context, animation) => ExcludeSemantics(
+          child: glossArrival(
+            animation,
+            RawTooltipPlacement.sideOf(context) ?? RawPopoverSide.above,
+            _Smoke(
+              message: richMessage ?? TextSpan(text: message),
+              style: style,
             ),
           ),
         ),

@@ -316,7 +316,6 @@ class FrostedPagination extends StatelessWidget {
               )
             else
               FrostedPressable(
-                key: ValueKey(page),
                 onPressed: onChanged == null ? null : () => go(page),
                 semanticLabel: words.page(page + 1, pageCount),
                 selected: page == selectedIndex,

@@ -137,7 +137,7 @@ class _SideList extends StatelessWidget {
             child: _SideRow(
               c.personName('maya'),
               spoken: '${w.settings}, ${c.personName('maya')}',
-              mark: kit.quietFace(context, 'maya', size: 28),
+              mark: const ExcludeSemantics(child: _Face('maya', size: 28)),
               open: c.place == Place.settings,
               end: kit.sign(
                 StudioSign.settings,
@@ -260,10 +260,9 @@ class _SideRow extends StatelessWidget {
               BorderRadius.circular(context.polar.shapes.field + 2),
             ),
           ),
-          // Every sign and face begins under the app's name. In large text a
-          // sign grows to this square and stays in the middle of the row.
-          leading: SizedBox.square(
-            dimension: 28 * context.kit.faceGrowth(context),
+          // Every sign and face begins under the app's name.
+          leading: SizedBox(
+            width: 28,
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: mark,

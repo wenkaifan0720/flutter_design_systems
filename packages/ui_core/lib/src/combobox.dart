@@ -14,7 +14,6 @@ import 'internal/list_open.dart';
 import 'internal/list_side.dart';
 import 'internal/menu_scope.dart';
 import 'internal/option_list.dart';
-import 'internal/overlay_order.dart';
 import 'internal/flutter_portal.dart';
 import 'localizations.dart' show RawWidgetsLocalizations;
 import 'motion.dart' show RawMotion;
@@ -744,9 +743,7 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
   Widget _onItsSide(WidgetBuilder list) {
     final view = RawListPlace(child: Builder(builder: list));
     final onSide = _side;
-    if (onSide == null) {
-      return OverlayOrder(child: RawPopoverTapRegion(child: view));
-    }
+    if (onSide == null) return RawPopoverTapRegion(child: view);
     final side = RawListSide(
       field: context,
       asked: widget.optionsViewOpenDirection,
@@ -758,7 +755,7 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
       },
       child: RawListSideScope(side: onSide, child: view),
     );
-    return OverlayOrder(child: RawPopoverTapRegion(child: side));
+    return RawPopoverTapRegion(child: side);
   }
 
   // A search's states, as the list shows them.

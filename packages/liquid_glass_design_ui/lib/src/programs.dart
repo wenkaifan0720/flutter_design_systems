@@ -46,9 +46,9 @@ enum GlassProgram {
 
 /// Loads the shader programs and keeps them.
 ///
-/// Metal compiles a shader as it loads, and no frame is drawn meanwhile: a twentieth of a second to a quarter for each. So on iOS and macOS
-/// the first page loads only those it is drawn with, and the others follow one at a time, while nobody does anything. One that is needed before
-/// its turn is asked for at once.
+/// Metal compiles a shader as it loads, and no frame is drawn meanwhile: a twentieth of a second to a quarter for each, and more on Windows. So
+/// there the first page loads only those it is drawn with, and the others follow one at a time, while nobody does anything. One that is needed
+/// before its turn is asked for at once.
 abstract final class GlassPrograms {
   static final _there = <GlassProgram, ui.FragmentProgram>{};
   static final _coming = <GlassProgram, Future<void>>{};
@@ -77,6 +77,7 @@ abstract final class GlassPrograms {
   /// Asks for [program] if it isn't there; [news] tells once it has come. What a touch brings up asks as the finger comes down, and has it
   /// by the next frame.
   static void want(GlassProgram program) {
+    asked?.call(program);
     if (plain || has(program)) return;
     _missed.add(program);
     if (!_lost.contains(program)) unawaited(bring([program]));
@@ -125,8 +126,13 @@ abstract final class GlassPrograms {
   static var withoutWasm = kIsWeb && !kIsWasm;
 
   // Those every page with glass is drawn with, where the others are better loaded one by one.
-  static Iterable<GlassProgram> get _first => switch (defaultTargetPlatform) {
-    TargetPlatform.iOS || TargetPlatform.macOS when !kIsWeb => const [.blur],
+  static Iterable<GlassProgram>? first; // of the measuring alone
+  static void Function(GlassProgram)? asked;
+  static Iterable<GlassProgram> get _first => first ?? _firsts;
+  static Iterable<GlassProgram> get _firsts => switch (defaultTargetPlatform) {
+    TargetPlatform.iOS ||
+    TargetPlatform.macOS ||
+    TargetPlatform.windows when !kIsWeb => const [.blur],
     _ => GlassProgram.values,
   };
 

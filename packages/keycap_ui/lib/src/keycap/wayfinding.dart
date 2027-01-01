@@ -336,7 +336,6 @@ class KeycapPagination extends StatelessWidget {
             )
           else
             Padding(
-              key: ValueKey(p),
               padding: const EdgeInsets.symmetric(
                 horizontal: KeycapMetrics.keyGap / 2,
               ),

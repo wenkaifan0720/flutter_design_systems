@@ -21,7 +21,6 @@ import 'internal/focus_visible.dart';
 import 'internal/held_key.dart';
 import 'internal/kept_clear.dart';
 import 'internal/menu_scope.dart';
-import 'internal/overlay_order.dart';
 import 'internal/placement.dart';
 import 'internal/flutter_portal.dart';
 import 'internal/quiet_focus.dart';
@@ -2115,15 +2114,13 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     // The page behind it hidden from a screen reader: the surface is painted
     // after the page in the overlay, so blocking what was painted before it
     // hides the page and every surface opened before this one.
-    return OverlayOrder(
-      child: _PageBlock(
-        blocking: _hidesPage,
-        overlay: Overlay.maybeOf(
-          context,
-          rootOverlay: widget.useRootOverlay,
-        )?.context.findRenderObject(),
-        child: placed,
-      ),
+    return _PageBlock(
+      blocking: _hidesPage,
+      overlay: Overlay.maybeOf(
+        context,
+        rootOverlay: widget.useRootOverlay,
+      )?.context.findRenderObject(),
+      child: placed,
     );
   }
 

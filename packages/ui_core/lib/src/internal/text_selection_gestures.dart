@@ -10,22 +10,18 @@
 // field presents (RawPlatformScope), so an iPhone drawn on a Mac taps, drags
 // and shows its lens as an iPhone does, as TextField follows
 // ThemeData.platform for its own parts. Changes from the original: the
-// names, the platform, a Control-click on a Mac, a mouse that rests past the
-// field's edge, and the comments' links.
+// names, the platform, a Control-click on a Mac, and the comments' links.
 library;
 
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show clampDouble;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../platform.dart' show RawPlatformScope;
-import '../scroll_padding.dart' show RawScrollPadding;
 import 'control_click.dart' show ControlClickGestureRecognizer;
-import 'edge_scroll.dart';
 
 /// Builds a [SelectionGestureDetector] round an [EditableText], with the
 /// taps, long presses and drags of [platform]: Flutter's
@@ -607,7 +603,9 @@ class SelectionGestureBuilder {
   ///  * [SelectionGestureDetector.onSingleTapCancel], which triggers
   ///    this callback.
   @protected
-  void onSingleTapCancel() => _stopScrolling();
+  void onSingleTapCancel() {
+    /* Subclass should override this method if needed. */
+  }
 
   /// Handler for [SelectionGestureDetector.onSingleLongTapStart].
   ///
@@ -1108,79 +1106,7 @@ class SelectionGestureBuilder {
     if (!delegate.selectionEnabled) {
       return;
     }
-    switch (details.kind) {
-      case PointerDeviceKind.mouse:
-      case PointerDeviceKind.trackpad:
-        _marks = details;
-        final list = _ownScroll;
-        if (_scrolls?.list != list) {
-          _scrolls?.stop();
-          _scrolls = EdgeScroll(
-            list,
-            pull: EdgePull.marks,
-            held: () => _marks != null && _isEditableTextMounted,
-            onScrolled: _markOn,
-          );
-        }
-        _scrolls!.follow(details.globalPosition);
-        _markOn();
-      case PointerDeviceKind.touch:
-      case PointerDeviceKind.stylus:
-      case PointerDeviceKind.invertedStylus:
-      case PointerDeviceKind.unknown:
-      case null:
-        _dragTo(details);
-    }
-  }
 
-  // A mouse that marks words, where it was last, and what scrolls the field on
-  // while it rests past its edge.
-  TapDragUpdateDetails? _marks;
-  EdgeScroll? _scrolls;
-
-  // The press is over, or taken from the field.
-  void _stopScrolling() {
-    _marks = null;
-    _scrolls?.stop();
-    _scrolls = null;
-  }
-
-  // What scrolls in the field itself.
-  ScrollableState get _ownScroll =>
-      (renderEditable.offset as ScrollPosition).context as ScrollableState;
-
-  // Marks up to the mouse. While the field scrolls on, no further than what
-  // shows whole: to show more, the field would leap to it.
-  void _markOn() {
-    final details = _marks;
-    if (details == null || !_isEditableTextMounted) return;
-    final at = details.globalPosition;
-    var to = at;
-    if (_scrolls?.goes ?? false) {
-      final shows = RawScrollPadding.freeOf(_ownScroll.context),
-          line = renderEditable.preferredLineHeight;
-      double within(double at, double start, double end) =>
-          clampDouble(at, start + line, math.max(start + line, end - line));
-      to = renderEditable.maxLines == 1
-          ? Offset(within(at.dx, shows.left, shows.right), at.dy)
-          : Offset(at.dx, within(at.dy, shows.top, shows.bottom));
-    }
-    _dragTo(
-      to == at
-          ? details
-          : TapDragUpdateDetails(
-              globalPosition: to,
-              localPosition: details.localPosition + (to - at),
-              delta: details.delta,
-              kind: details.kind,
-              offsetFromOrigin: details.offsetFromOrigin + (to - at),
-              localOffsetFromOrigin: details.localOffsetFromOrigin + (to - at),
-              consecutiveTapCount: details.consecutiveTapCount,
-            ),
-    );
-  }
-
-  void _dragTo(TapDragUpdateDetails details) {
     if (!_isShiftPressed) {
       // Adjust the drag start offset for possible viewport offset changes.
       final editableOffset = renderEditable.maxLines == 1
@@ -1395,7 +1321,6 @@ class SelectionGestureBuilder {
   ///    callback.
   @protected
   void onDragSelectionEnd(TapDragEndDetails details) {
-    _stopScrolling();
     if (_shouldShowSelectionToolbar &&
         _SelectionGestureDetectorState._getEffectiveConsecutiveTapCount(
               platform,

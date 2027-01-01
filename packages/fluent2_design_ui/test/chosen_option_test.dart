@@ -216,7 +216,7 @@ void main() {
     await t.pumpWidget(
       Fluent2App(
         debugShowCheckedModeBanner: false,
-        device: Fluent2Device.windows,
+        flavor: Fluent2Flavor.windows,
         brightness: Brightness.light,
         home: Align(
           alignment: Alignment.topLeft,

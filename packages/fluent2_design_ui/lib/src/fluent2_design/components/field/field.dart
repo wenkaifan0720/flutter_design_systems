@@ -10,12 +10,9 @@ import '../date/date_picker.dart' show Fluent2DatePicker;
 import '../dropdown/dropdown.dart' show Fluent2Select;
 import '../input/editor_reach.dart';
 import '../input/field_core.dart';
-import '../input/input.dart';
 import '../pressable/pressable.dart';
-import '../spin_button/spin_button.dart';
 
 import '../../parts/message_reveal.dart';
-import '../../parts/mobile.dart';
 import '../../styled.dart';
 import '../../parts/words.dart';
 
@@ -67,22 +64,10 @@ class Fluent2Label extends StatelessWidget {
     this.enabled = true,
     this.style,
     super.key,
-  }) : _ink = null;
-
-  // A form field's label on a phone, in the smallest text and [_ink].
-  const Fluent2Label._small(
-    this.text, {
-    required this.required,
-    required this.enabled,
-    required this._ink,
-  }) : size = Fluent2InputSize.small,
-       weight = Fluent2LabelWeight.regular,
-       style = null;
+  });
 
   /// The text.
   final Widget text;
-
-  final Color? _ink;
 
   /// Whether a red asterisk shows that the field is required.
   final bool required;
@@ -108,7 +93,6 @@ class Fluent2Label extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     var style = switch (size) {
-      _ when _ink != null => t.caption2,
       Fluent2InputSize.small => t.caption1,
       Fluent2InputSize.medium => t.body1,
       Fluent2InputSize.large => t.subtitle2,
@@ -137,7 +121,7 @@ class Fluent2Label extends StatelessWidget {
         ),
         style: style.c(
           enabled
-              ? _ink ?? t.colors.neutralForeground1
+              ? t.colors.neutralForeground1
               : t.colors.neutralForegroundDisabled,
         ),
       ),
@@ -186,8 +170,7 @@ class Fluent2InfoLabel extends StatefulWidget {
     this.enabled = true,
     this.style,
     super.key,
-  }) : _ink = null,
-       _says = true;
+  }) : _says = true;
 
   // A form field's label: the field's own node says the words, so only the
   // info button is read here.
@@ -196,7 +179,6 @@ class Fluent2InfoLabel extends StatefulWidget {
     required this.info,
     required this.required,
     required this.size,
-    this._ink,
   }) : style = null,
        enabled = true,
        _says = false;
@@ -205,7 +187,6 @@ class Fluent2InfoLabel extends StatefulWidget {
   final Widget text;
 
   final bool _says;
-  final Color? _ink;
 
   /// The content of the popover.
   final Widget info;
@@ -353,19 +334,12 @@ class _Fluent2InfoLabelState extends State<Fluent2InfoLabel> {
         Flexible(
           child: ExcludeSemantics(
             excluding: !widget._says,
-            child: widget._ink == null
-                ? Fluent2Label(
-                    widget.text,
-                    required: widget.required,
-                    size: widget.size,
-                    enabled: widget.enabled,
-                  )
-                : Fluent2Label._small(
-                    widget.text,
-                    required: widget.required,
-                    enabled: widget.enabled,
-                    ink: widget._ink!,
-                  ),
+            child: Fluent2Label(
+              widget.text,
+              required: widget.required,
+              size: widget.size,
+              enabled: widget.enabled,
+            ),
           ),
         ),
         button,
@@ -373,10 +347,6 @@ class _Fluent2InfoLabelState extends State<Fluent2InfoLabel> {
     );
   }
 }
-
-// The text under a field: the kits' `caption2` on a phone.
-TextStyle _under(Fluent2ThemeData t) =>
-    fluent2OnMobile(t) ? t.caption2 : t.caption1;
 
 /// The message under a field.
 class _Validation extends StatelessWidget {
@@ -410,9 +380,7 @@ class _Validation extends StatelessWidget {
     return Semantics(
       liveRegion: state == Fluent2ValidationState.error,
       child: Padding(
-        padding: EdgeInsets.only(
-          top: fluent2OnMobile(t) ? t.spacing.xs : t.spacing.xxs,
-        ),
+        padding: EdgeInsets.only(top: t.spacing.xxs),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -424,7 +392,7 @@ class _Validation extends StatelessWidget {
                 ),
                 child: Icon(glyph, size: 12, color: ink),
               ),
-            Expanded(child: fluent2Text(message, style: _under(t).c(words))),
+            Expanded(child: fluent2Text(message, style: t.caption1.c(words))),
           ],
         ),
       ),
@@ -548,30 +516,8 @@ class Fluent2FormField extends StatelessWidget {
             : Fluent2ValidationState.none);
     final words = _labelWords;
     final shown = label ?? (labelText == null ? null : Text(labelText!));
-    final phone = fluent2OnMobile(t);
-    final error = state == Fluent2ValidationState.error;
     final Widget? head = shown == null
         ? null
-        : phone
-        ? _PhoneHead(
-            error: error,
-            builder: (context, ink) => info != null
-                ? Fluent2InfoLabel._inField(
-                    shown,
-                    info: info!,
-                    required: required,
-                    size: size,
-                    ink: ink,
-                  )
-                : ExcludeSemantics(
-                    child: Fluent2Label._small(
-                      shown,
-                      required: required,
-                      enabled: true,
-                      ink: ink,
-                    ),
-                  ),
-          )
         : info != null
         ? Fluent2InfoLabel._inField(
             shown,
@@ -589,6 +535,7 @@ class Fluent2FormField extends StatelessWidget {
     final helperWords = _helperWords;
     final shownHelper =
         helper ?? (helperText == null ? null : Text(helperText!));
+    final error = state == Fluent2ValidationState.error;
     // The lines under the control are drawn for the eye; a screen reader
     // hears them as the control's hint (ui_core's RawInputDecorator).
     final under = [
@@ -597,10 +544,10 @@ class Fluent2FormField extends StatelessWidget {
       if (shownHelper != null)
         ExcludeSemantics(
           child: Padding(
-            padding: EdgeInsets.only(top: phone ? t.spacing.xs : t.spacing.xxs),
+            padding: EdgeInsets.only(top: t.spacing.xxs),
             child: fluent2Text(
               shownHelper,
-              style: _under(t).c(t.colors.neutralForeground3),
+              style: t.caption1.c(t.colors.neutralForeground3),
             ),
           ),
         ),
@@ -608,7 +555,7 @@ class Fluent2FormField extends StatelessWidget {
     // A warning or a success is said as help; only an error marks the
     // control invalid.
     final help = [if (message != null && !error) message, ?helperWords];
-    final field = RawInputDecorator(
+    return RawInputDecorator(
       mergeSemantics: mergeSemantics,
       labelText: _labelSaid ? null : words,
       helperText: help.isEmpty ? null : help.join(' '),
@@ -626,20 +573,7 @@ class Fluent2FormField extends StatelessWidget {
       builder: (context, parts) =>
           _layout(context, head: head, control: parts.control, under: under),
     );
-    return phone ? _FocusWithin(child: field) : field;
   }
-
-  // Whether the control is a line on a phone, which has room over its text.
-  bool _isLine(Fluent2ThemeData t) => switch (child) {
-    Fluent2TextField(:final appearance) ||
-    Fluent2TextArea(:final appearance) ||
-    Fluent2Select(:final appearance) ||
-    Fluent2DatePicker(:final appearance) ||
-    Fluent2SpinButton(
-      :final appearance,
-    ) => fluent2OnMobile(t) && fluent2FieldIsLine(t, appearance),
-    _ => false,
-  };
 
   Widget _layout(
     BuildContext context, {
@@ -647,7 +581,6 @@ class Fluent2FormField extends StatelessWidget {
     required Widget control,
     required List<Widget> under,
   }) {
-    final line = _isLine(context.fluent2Theme);
     // The label and the lines under the control are the field's: a tap or a
     // long press on them reaches a text editor in the control (its caret where
     // the press is nearest its words), as on Flutter's text field's
@@ -679,9 +612,7 @@ class Fluent2FormField extends StatelessWidget {
             Padding(
               // Fluent: 2 over and under the label and 2 after it (large: 1
               // and 4).
-              padding: line
-                  ? EdgeInsets.zero
-                  : size == Fluent2InputSize.large
+              padding: size == Fluent2InputSize.large
                   ? const EdgeInsets.only(
                       top: Fluent2Stroke.thin,
                       bottom: Fluent2Stroke.thin + Fluent2Spacing.xs,
@@ -814,65 +745,6 @@ class Fluent2FormField extends StatelessWidget {
           defaultValue: Fluent2InputSize.medium,
         ),
       );
-  }
-}
-
-// Tells a form field's label on a phone whether its control has the focus.
-class _FocusWithin extends StatefulWidget {
-  const _FocusWithin({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_FocusWithin> createState() => _FocusWithinState();
-}
-
-class _FocusWithinState extends State<_FocusWithin> {
-  bool _within = false;
-
-  @override
-  Widget build(BuildContext context) => Focus(
-    canRequestFocus: false,
-    skipTraversal: true,
-    includeSemantics: false,
-    onFocusChange: (within) => setState(() => _within = within),
-    child: _FocusWithinScope(within: _within, child: widget.child),
-  );
-}
-
-class _FocusWithinScope extends InheritedWidget {
-  const _FocusWithinScope({required this.within, required super.child});
-
-  final bool within;
-
-  @override
-  bool updateShouldNotify(_FocusWithinScope old) => old.within != within;
-}
-
-// A form field's label on a phone: in the brand colour while its control has
-// the focus and red in error (TextFieldTokenSet.swift, TextFieldTokens.kt).
-class _PhoneHead extends StatelessWidget {
-  const _PhoneHead({required this.error, required this.builder});
-
-  final bool error;
-  final Widget Function(BuildContext context, Color ink) builder;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.fluent2Theme;
-    final within =
-        context
-            .dependOnInheritedWidgetOfExactType<_FocusWithinScope>()
-            ?.within ??
-        false;
-    return builder(
-      context,
-      error
-          ? t.sharedColors.paletteRedForeground1
-          : within
-          ? t.colors.compoundBrandForeground1
-          : t.colors.neutralForeground2,
-    );
   }
 }
 

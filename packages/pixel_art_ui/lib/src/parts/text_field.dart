@@ -399,18 +399,15 @@ class _PixelTextFieldState extends State<PixelTextField> {
           children: [
             if (details.isEmpty && widget.hintText != null)
               Positioned.fill(
-                // The field reads it itself.
-                child: ExcludeSemantics(
-                  child: PixelDeviceBox(
-                    style: style,
-                    child: Text(
-                      widget.hintText!,
-                      style: style.copyWith(
-                        color: disabled ? c.textFaint : c.textMuted,
-                      ),
-                      maxLines: widget.maxLines == 1 ? 1 : null,
-                      overflow: TextOverflow.ellipsis,
+                child: PixelDeviceBox(
+                  style: style,
+                  child: Text(
+                    widget.hintText!,
+                    style: style.copyWith(
+                      color: disabled ? c.textFaint : c.textMuted,
                     ),
+                    maxLines: widget.maxLines == 1 ? 1 : null,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),

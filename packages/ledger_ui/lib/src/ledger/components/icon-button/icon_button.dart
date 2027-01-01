@@ -234,7 +234,7 @@ class LedgerIconButton extends StatelessWidget {
       child: LedgerPressable(
         onTap: onPressed,
         semanticLabel: semanticLabel,
-        selected: selected,
+        toggled: selected,
         borderRadius: ledgerOwnRadius(
           t,
           rest,

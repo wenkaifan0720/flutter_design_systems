@@ -10,12 +10,8 @@ import '../behaviour_harness.dart';
 EditableText _editable(WidgetTester tester) =>
     tester.widget<EditableText>(find.byType(EditableText));
 
-Future<void> _pump(
-  WidgetTester tester,
-  Widget field, {
-  double devicePixelRatio = 3,
-}) async {
-  tester.view.devicePixelRatio = devicePixelRatio;
+Future<void> _pump(WidgetTester tester, Widget field) async {
+  tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     harness(Center(child: SizedBox(width: 300, child: field))),
@@ -34,19 +30,6 @@ void main() {
       apple ? const Offset(-2 / 3, 0) : null,
     );
   }, variant: TargetPlatformVariant.all());
-
-  testWidgets(
-    'a pixel as large as a logical one: the caret stays off the last '
-    'letter',
-    (tester) async {
-      await _pump(tester, const RawTextField(), devicePixelRatio: 1);
-      expect(_editable(tester).cursorOffset, const Offset(-1, 0));
-    },
-    variant: const TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.macOS,
-    }),
-  );
 
   testWidgets('given, it places the caret on every platform', (tester) async {
     await _pump(tester, const RawTextField(cursorOffset: Offset.zero));

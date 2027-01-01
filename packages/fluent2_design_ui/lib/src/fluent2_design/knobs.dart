@@ -5,67 +5,33 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawDevice, RawPlatformScope;
+import 'package:flutter/painting.dart';
 
 import 'fonts.dart';
-import 'parts/mobile_type.dart';
 
-/// Which of Fluent's designs a theme shows: the one for the web, the default,
-/// the one for Windows 11 or the one for phones.
+/// Which Fluent 2 a theme shows: the one for the web, the default, or the one
+/// for Windows 11.
 ///
 /// It sets the background, borders, corners, font and sizes. What you set
-/// yourself still wins. A window's width still chooses between a bar and a
-/// sidebar, and a finger or a mouse how a component answers.
+/// yourself still wins.
 ///
 /// ```dart
-/// Fluent2App(device: Fluent2Device.windows, home: const Text('Inbox'))
+/// final theme = Fluent2ThemeData.lapis(
+///   Brightness.light,
+///   Fluent2Flavor.adaptivePlatformFlavor,
+/// );
 /// ```
-enum Fluent2Device {
+enum Fluent2Flavor {
   /// Fluent 2 for the web, as in Fluent UI React.
   web,
 
   /// Fluent 2 for Windows 11, as in WinUI 3.
-  windows,
+  windows;
 
-  /// Fluent 2 for phones and tablets, as in Fluent UI Apple and Fluent UI
-  /// Android: larger text and controls, in the phone's own font. iOS and
-  /// Android have their own sizes; the platform at the theme picks them
-  /// ([RawPlatformScope.of]), iOS's on a Mac.
-  mobile;
-
-  /// The design for the device at [context]: [mobile] on a phone or a tablet,
-  /// also in its browser, [windows] in an app on Windows, and [web] elsewhere.
-  ///
-  /// [context] is rebuilt when the answer changes.
-  ///
-  /// ```dart
-  /// class InboxApp extends StatelessWidget {
-  ///   const InboxApp({super.key});
-  ///
-  ///   @override
-  ///   Widget build(BuildContext context) => Fluent2App(
-  ///     device: Fluent2Device.adaptive(context),
-  ///     home: const Text('Inbox'),
-  ///   );
-  /// }
-  /// ```
-  static Fluent2Device adaptive(BuildContext context) {
-    if (RawDevice.of(context) != RawDevice.desktop) return mobile;
-    return !kIsWeb && RawPlatformScope.of(context) == TargetPlatform.windows
-        ? windows
-        : web;
-  }
-
-  /// [windows] on Windows, also in a browser, else [web].
-  @Deprecated('Use Fluent2Device.adaptive(context). It goes in 6.0.')
-  static Fluent2Device get adaptivePlatformFlavor =>
+  /// [windows] on Windows, else [web].
+  static Fluent2Flavor get adaptivePlatformFlavor =>
       defaultTargetPlatform == TargetPlatform.windows ? windows : web;
 }
-
-/// The old name of [Fluent2Device].
-@Deprecated('Use Fluent2Device. It goes in 6.0.')
-typedef Fluent2Flavor = Fluent2Device;
 
 /// How compact the controls are, like Material's `VisualDensity`. Each step of
 /// [vertical] changes a control's height by 4, and each step of [horizontal]
@@ -198,15 +164,8 @@ class Fluent2Typeface with Diagnosticable {
 
   /// Segoe UI Variable, the Windows 11 font, which comes with the system and
   /// isn't bundled. Where it is missing, Segoe UI is used, then Fluent2 Text.
-  /// The default with [Fluent2Device.windows].
+  /// The default with [Fluent2Flavor.windows].
   static const Fluent2Typeface windows = _Fluent2WindowsTypeface();
-
-  /// The phone's own font, which isn't bundled: San Francisco on iOS and
-  /// macOS, Roboto elsewhere. Where it is missing, Fluent2 Text is used. The
-  /// default with [Fluent2Device.mobile], whose theme follows a
-  /// [RawPlatformScope] too.
-  static Fluent2Typeface get mobile =>
-      fluent2MobileTypeface(apple: fluent2IsApple(defaultTargetPlatform));
 
   /// The font family.
   final String family;

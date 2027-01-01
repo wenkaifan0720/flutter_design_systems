@@ -840,7 +840,7 @@ class _RawWheelPickerState extends State<RawPicker> {
     }
 
     final behavior = ScrollConfiguration.of(context);
-    Widget wheel = NotificationListener<ScrollNotification>(
+    final wheel = NotificationListener<ScrollNotification>(
       onNotification: (n) => _onScroll(c, n),
       child: SizedBox(
         height: widget.itemExtent * widget.visibleItemCount,
@@ -876,7 +876,6 @@ class _RawWheelPickerState extends State<RawPicker> {
         ),
       ),
     );
-    if (kIsWeb) wheel = CustomPaint(painter: const _WholeWheel(), child: wheel);
     final framed =
         widget.columnBuilder?.call(
           context,
@@ -952,23 +951,4 @@ class _RawWheelPickerState extends State<RawPicker> {
           Row(children: [for (final c in columns) Expanded(child: c)]),
     );
   }
-}
-
-// Marks the whole box of a wheel without changing a pixel. In a browser,
-// Flutter measures a row that is turned away too narrow, and a fade round the
-// wheel then cuts off its numbers when it is pulled past its end.
-class _WholeWheel extends CustomPainter {
-  const _WholeWheel();
-
-  @override
-  void paint(Canvas canvas, Size size) => canvas.drawRect(
-    Offset.zero & size,
-    Paint()
-      ..color = const Color(0x00000000)
-      // A clear colour over the page would be left out altogether.
-      ..blendMode = BlendMode.xor,
-  );
-
-  @override
-  bool shouldRepaint(_WholeWheel old) => false;
 }

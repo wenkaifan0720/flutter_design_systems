@@ -1140,7 +1140,7 @@ class ClayReorderableList<T extends Object> extends StatelessWidget {
                     color: layered.backgroundColor,
                     radius: theme.shapeScheme.corners.medium,
                   ),
-                  child: _LiftedRow(child: child),
+                  child: child,
                 ),
               ),
             ),
@@ -1148,9 +1148,7 @@ class ClayReorderableList<T extends Object> extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (reorder.index > 0)
-                  const _RowLine(
-                    child: ClayGroove(indent: 48, endIndent: ClaySpacing.roomy),
-                  ),
+                  const ClayGroove(indent: 48, endIndent: ClaySpacing.roomy),
                 DefaultTextStyle.merge(
                   style: theme.textTheme.body
                       .merge(layered.textStyle)
@@ -1220,28 +1218,6 @@ class ClayReorderableList<T extends Object> extends StatelessWidget {
     super.debugFillProperties(properties);
     properties.add(IntProperty('items', items.length));
   }
-}
-
-// The row that is lifted out of a [ClayReorderableList].
-class _LiftedRow extends InheritedWidget {
-  const _LiftedRow({required super.child});
-
-  @override
-  bool updateShouldNotify(_LiftedRow oldWidget) => false;
-}
-
-// The line above a row of a [ClayReorderableList]. It stays in the list as the row is
-// lifted.
-class _RowLine extends StatelessWidget {
-  const _RowLine({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Visibility.maintain(
-    visible: context.dependOnInheritedWidgetOfExactType<_LiftedRow>() == null,
-    child: child,
-  );
 }
 
 /// An action behind a [ClaySwipeRow].

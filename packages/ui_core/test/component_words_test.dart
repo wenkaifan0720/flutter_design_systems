@@ -40,15 +40,6 @@ Map<String, String> _said(RawWidgetsLocalizations words) => {
   'chooseFilesButtonLabel': words.chooseFilesButtonLabel,
   'increaseButtonLabel': words.increaseButtonLabel,
   'decreaseButtonLabel': words.decreaseButtonLabel,
-  'amountTooLowLabel': words.amountTooLowLabel('10'),
-  'amountTooHighLabel': words.amountTooHighLabel('10'),
-  'amountUnreadableLabel': words.amountUnreadableLabel,
-  'phoneTooShortLabel': words.phoneTooShortLabel,
-  'phoneTooLongLabel': words.phoneTooLongLabel,
-  'phoneUnknownLabel': words.phoneUnknownLabel,
-  'phoneUnreadableLabel': words.phoneUnreadableLabel,
-  'countryLabel': words.countryLabel,
-  'currencyLabel': words.currencyLabel,
   'increaseForLabel': words.increaseForLabel('Milk'),
   'decreaseForLabel': words.decreaseForLabel('Milk'),
   'removeForLabel': words.removeForLabel('Milk'),
@@ -78,12 +69,6 @@ Map<String, String> _said(RawWidgetsLocalizations words) => {
   'sortButtonLabel': words.sortButtonLabel,
   'notStartedLabel': words.notStartedLabel,
   'missedLabel': words.missedLabel,
-  'agendaLabel': words.agendaLabel,
-  'weekLabel': words.weekLabel,
-  'freeTimeLabel': words.freeTimeLabel,
-  'allDayLabel': words.allDayLabel,
-  'actionFailedMessage': words.actionFailedMessage,
-  'skippedLabel': words.skippedLabel,
   'priorityLabel': words.priorityLabel('1'),
 };
 
@@ -108,15 +93,6 @@ const _english = {
   'chooseFilesButtonLabel': 'Choose files',
   'increaseButtonLabel': 'Increase',
   'decreaseButtonLabel': 'Decrease',
-  'amountTooLowLabel': 'Must be 10 or more',
-  'amountTooHighLabel': 'Must be 10 or less',
-  'amountUnreadableLabel': "Can't read this amount",
-  'phoneTooShortLabel': 'This phone number is too short',
-  'phoneTooLongLabel': 'This phone number is too long',
-  'phoneUnknownLabel': 'Check this phone number',
-  'phoneUnreadableLabel': "Can't read the pasted phone number",
-  'countryLabel': 'Country',
-  'currencyLabel': 'Currency',
   'increaseForLabel': 'Increase Milk',
   'decreaseForLabel': 'Decrease Milk',
   'removeForLabel': 'Remove Milk',
@@ -146,21 +122,14 @@ const _english = {
   'sortButtonLabel': 'Sort',
   'notStartedLabel': 'Not started',
   'missedLabel': 'Missed',
-  'agendaLabel': 'Agenda',
-  'weekLabel': 'Week',
-  'freeTimeLabel': 'Free',
-  'allDayLabel': 'All day',
-  'actionFailedMessage': "That didn't work. Try again.",
-  'skippedLabel': 'Skipped',
   'priorityLabel': 'Priority: 1',
 };
 
 // The English word is the language's own word too.
 const _alike = {
-  'cs': {'agendaLabel'},
   'de': {'tabBarLabel', 'informationLabel'},
-  'es': {'totalLabel', 'agendaLabel'},
-  'fil': {'breadcrumbLabel', 'iconLabel', 'agendaLabel'},
+  'es': {'totalLabel'},
+  'fil': {'breadcrumbLabel', 'iconLabel'},
   'fr': {
     'paginationLabel',
     'pauseButtonLabel',
@@ -168,13 +137,11 @@ const _alike = {
     'informationLabel',
     'totalLabel',
   },
-  'id': {'totalLabel', 'agendaLabel'},
-  'it': {'agendaLabel'},
-  'ms': {'agendaLabel'},
-  'nl': {'filtersButtonLabel', 'weekLabel', 'agendaLabel'},
-  'pt': {'totalLabel', 'agendaLabel'},
+  'id': {'totalLabel'},
+  'nl': {'filtersButtonLabel'},
+  'pt': {'totalLabel'},
   'ro': {'totalLabel'},
-  'sv': {'informationLabel', 'agendaLabel'},
+  'sv': {'informationLabel'},
 };
 
 void main() {
@@ -269,14 +236,6 @@ void main() {
       'خلال يومين',
       'خلال ٤ أيام',
     ]);
-    expect([0, 1, 4].map(words('ru').eventCountLabel), [
-      'Нет событий',
-      '1 событие',
-      '4 события',
-    ]);
-    expect([1, 3].map(words('he').moreCountLabel), ['עוד אחד', 'עוד 3']);
-    expect([1, 3].map(words('de').dayCountLabel), ['1 Tag', '3 Tage']);
-    expect(const _Counting().eventCountLabel(0), 'No events');
     expect(const _Counting().nightCountLabel(1), '1 night');
     expect(const _Counting().relativeDayLabel(-4), '4 days ago');
   });

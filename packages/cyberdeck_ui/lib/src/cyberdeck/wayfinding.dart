@@ -225,7 +225,6 @@ class CyberdeckPagination extends StatelessWidget {
         ),
         for (final p in pages)
           RawButton(
-            key: ValueKey(p),
             mouseCursor: cyberdeckCursor([style, theme.paginationStyle]),
             selected: p == page,
             semanticSelected: p == page,
@@ -289,18 +288,16 @@ class CyberdeckPagination extends StatelessWidget {
                         width: size.width,
                         height: size.height,
                         child: Center(
-                          child: ExcludeSemantics(
-                            child: Text(
-                              words
-                                  .formatDecimal(p)
-                                  .padLeft(2, words.formatDecimal(0)),
-                              style: cyberdeckTextOf(
-                                theme.textTheme.mono.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: fg,
-                                ),
-                                layered.textStyle,
+                          child: Text(
+                            words
+                                .formatDecimal(p)
+                                .padLeft(2, words.formatDecimal(0)),
+                            style: cyberdeckTextOf(
+                              theme.textTheme.mono.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: fg,
                               ),
+                              layered.textStyle,
                             ),
                           ),
                         ),

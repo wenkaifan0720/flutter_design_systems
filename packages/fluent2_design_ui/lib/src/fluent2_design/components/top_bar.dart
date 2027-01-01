@@ -8,7 +8,6 @@ import '../chrome_metrics.dart';
 import '../icons.dart';
 import '../localizations.dart';
 import '../parts/measure.dart';
-import '../parts/mobile.dart';
 import '../theme.dart';
 import 'account.dart';
 import 'avatar/avatar.dart';
@@ -393,7 +392,7 @@ class Fluent2AppBar extends StatelessWidget {
             child: whole(
               context,
               title ?? const Text(''),
-              Fluent2Mobile.topBarTitle(t, first: root),
+              t.subtitle1,
               box.maxWidth,
             ),
           ),
@@ -409,9 +408,7 @@ class Fluent2AppBar extends StatelessWidget {
         // it to a second line.
         Expanded(
           child: Padding(
-            padding: EdgeInsets.symmetric(
-              vertical: fluent2OnMobile(t) ? t.spacing.xs : t.spacing.s,
-            ),
+            padding: EdgeInsets.symmetric(vertical: t.spacing.s),
             child: words,
           ),
         ),
@@ -435,8 +432,8 @@ class Fluent2AppBar extends StatelessWidget {
     return _BackLabel(
       label: backLabel,
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: Fluent2Mobile.topBar(t, first: root),
+        constraints: const BoxConstraints(
+          minHeight: Fluent2ChromeMetrics.barHeight,
         ),
         child: row,
       ),
@@ -482,11 +479,7 @@ List<Widget> _folded(
       2 * Fluent2ChromeMetrics.gutter -
       parts * target -
       (parts - 1) * t.spacing.m;
-  final type = Fluent2Mobile.topBarTitle(
-    t,
-    first: RawRoutePresentation.of(context) == RawRoutePresentation.root,
-  );
-  if (fluent2TextWidth(context, [words], type) <= room) {
+  if (fluent2TextWidth(context, [words], t.subtitle1) <= room) {
     return bar.actions;
   }
   return [

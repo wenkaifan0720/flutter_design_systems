@@ -57,21 +57,6 @@ final Map<String, _Part> _parts = {
     errorText: error ? 'Required' : null,
     style: style,
   ),
-  'phone field': (style, {required error}) => MinimalPhoneField(
-    labelText: 'Phone',
-    value: null,
-    onChanged: (_) {},
-    errorText: error ? 'Required' : null,
-    style: style,
-  ),
-  'money field': (style, {required error}) => MinimalMoneyField(
-    labelText: 'Price',
-    value: null,
-    currencies: const ['EUR'],
-    onChanged: (_) {},
-    errorText: error ? 'Required' : null,
-    style: style,
-  ),
   'combobox': (style, {required error}) => MinimalCombobox<String>(
     labelText: 'City',
     options: const ['Lisbon', 'Porto'],

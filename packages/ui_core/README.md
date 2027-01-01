@@ -80,7 +80,7 @@ void main() => runApp(
 | Actions | button, split button, toggle group, toolbar, slide or hold to confirm |
 | Inputs | text field, number field, password field, one-time code, combobox, select, tag input, mentions, checkbox group, radio group, slider, range slider, rating, colour picker, calendar, date and time fields, wheel, ruler and dial pickers, form |
 | Navigation | adaptive shell, tabs, pagination, command palette, menu bar, tour |
-| Containers | list row, disclosure, accordion, data table, tree, carousel, reorderable list, board, dragging between places, split view, swipe actions, pull to refresh, scroll area, chat message, code block |
+| Containers | list row, disclosure, accordion, data table, tree, carousel, reorderable list, board, split view, swipe actions, pull to refresh, scroll area, chat message, code block |
 | Overlays | popover, menu, context menu, tooltip, dialog, bottom sheet, side sheet, toast, image viewer |
 | Feedback | progress, meter, gauge, counter, work mark (the state of a task), sound bars |
 | Charts | line, bar, area, scatter and pie chart, heatmap, stat |

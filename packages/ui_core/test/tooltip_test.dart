@@ -351,65 +351,6 @@ void main() {
 
   // Two controls one under the other. The tip of the upper one opens below it,
   // over the lower one.
-  group('RawTooltipContent', () {
-    Widget app(String words) => harness(
-      Center(
-        child: RawTooltip(
-          semanticsTooltip: words,
-          triggerMode: TooltipTriggerMode.tap,
-          animationStyle: const AnimationStyle(
-            duration: Duration(milliseconds: 100),
-            reverseDuration: Duration(milliseconds: 100),
-          ),
-          tooltipBuilder: (context, animation) => RawTooltipContent(
-            animation: animation,
-            child: Text(words, key: _tip),
-          ),
-          child: const SizedBox(width: 80, height: 40, child: Text('Key')),
-        ),
-      ),
-    );
-
-    testWidgets('keeps the words it had while it goes', (tester) async {
-      await tester.pumpWidget(app('Pin'));
-      await tester.tap(find.text('Key'));
-      await tester.pumpAndSettle();
-      expect(find.text('Pin'), findsOneWidget);
-      // While it stands it says what the control says.
-      await tester.pumpWidget(app('Pinned'));
-      expect(find.text('Pinned'), findsOneWidget);
-
-      RawTooltip.dismissAllToolTips();
-      await tester.pump();
-      await tester.pumpWidget(app('Unpin'));
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(find.text('Pinned'), findsOneWidget);
-      expect(find.text('Unpin'), findsNothing);
-      await tester.pumpAndSettle();
-      expect(find.byKey(_tip), findsNothing);
-    });
-
-    testWidgets('has the new words when it comes back half way', (
-      tester,
-    ) async {
-      await tester.pumpWidget(app('Pin'));
-      await tester.tap(find.text('Key'));
-      await tester.pumpAndSettle();
-      RawTooltip.dismissAllToolTips();
-      await tester.pump();
-      await tester.pumpWidget(app('Unpin'));
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(find.text('Pin'), findsOneWidget);
-      tester
-          .state<RawTooltipState>(find.byType(RawTooltip))
-          .ensureTooltipVisible();
-      await tester.pump();
-      expect(find.text('Unpin'), findsOneWidget);
-      RawTooltip.dismissAllToolTips();
-      await tester.pumpAndSettle();
-    });
-  });
-
   group('A tip with ignorePointer', () {
     late List<String> pressed;
     late double scrolled;

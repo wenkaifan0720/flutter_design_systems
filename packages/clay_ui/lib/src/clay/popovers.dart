@@ -536,18 +536,15 @@ class ClayTooltip extends StatelessWidget {
         tooltipBuilder: (context, shown) => ExcludeSemantics(
           child: _Opened.isOpen(context)
               ? const SizedBox.shrink()
-              : RawTooltipContent(
-                  animation: shown,
-                  child: _TipPresence(
-                    shown: shown,
-                    builder: (context, presence) => _TipReveal(
-                      presence: presence,
-                      above:
-                          (RawTooltipPlacement.sideOf(context) ??
-                              RawPopoverSide.above) ==
-                          RawPopoverSide.above,
-                      child: _Tip(message: message, style: style),
-                    ),
+              : _TipPresence(
+                  shown: shown,
+                  builder: (context, presence) => _TipReveal(
+                    presence: presence,
+                    above:
+                        (RawTooltipPlacement.sideOf(context) ??
+                            RawPopoverSide.above) ==
+                        RawPopoverSide.above,
+                    child: _Tip(message: message, style: style),
                   ),
                 ),
         ),

@@ -25,10 +25,6 @@ List<Fluent2MenuItem<String>> get _fileCommands => [
     'move',
     kitW('Move to'),
     icon: Fluent2Icon(Fluent2Icons.folder),
-    children: [
-      Fluent2MenuItem('reports', kitW('Reports')),
-      Fluent2MenuItem('archive', kitW('Archive')),
-    ],
   ),
   Fluent2MenuItem(
     'delete',
@@ -53,8 +49,7 @@ const Map<String, String> _said = {
   'open': 'Open',
   'rename': 'Rename',
   'copy': 'Copy link',
-  'reports': 'Reports',
-  'archive': 'Archive',
+  'move': 'Move to',
   'delete': 'Delete',
   'name': 'Name',
   'modified': 'Modified',
@@ -68,7 +63,6 @@ Widget kitMenuDemo(Brightness brightness) => kitScreen(
     kitSection('Opened from a control', children: [const _Open()]),
     kitSection('In place', children: [kitSpecimenMenuFile()]),
     kitSection('Checkable, under a header', children: [kitSpecimenMenuSort()]),
-    kitSection('Menu bar', children: [const _Bar()]),
   ],
 );
 
@@ -129,77 +123,6 @@ class _OpenState extends State<_Open> {
       ],
     );
   }
-}
-
-/// The menus of an app: a menu in a menu, shortcuts, one of several and a
-/// command that is on.
-class _Bar extends StatefulWidget {
-  const _Bar();
-
-  @override
-  State<_Bar> createState() => _BarState();
-}
-
-class _BarState extends State<_Bar> {
-  String _sort = 'modified';
-  bool _preview = true;
-
-  @override
-  Widget build(BuildContext context) => Fluent2MenuBar(
-    menus: [
-      RawMenuEntry(
-        label: kitW('File'),
-        accessKey: 'F',
-        children: [
-          RawMenuEntry(
-            label: kitW('Rename'),
-            shortcut: 'F2',
-            leading: Fluent2Icon(Fluent2Icons.edit),
-            onPressed: () {},
-          ),
-          RawMenuEntry(
-            label: kitW('Move to'),
-            leading: Fluent2Icon(Fluent2Icons.folder),
-            children: [
-              for (final folder in ['Reports', 'Archive'])
-                RawMenuEntry(label: kitW(folder), onPressed: () {}),
-            ],
-          ),
-          const RawMenuEntry.divider(),
-          RawMenuEntry(
-            label: kitW('Delete'),
-            leading: Fluent2Icon(Fluent2Icons.delete),
-            isDestructiveAction: true,
-            onPressed: () {},
-          ),
-        ],
-      ),
-      RawMenuEntry(
-        label: kitW('View'),
-        accessKey: 'V',
-        children: [
-          RawMenuEntry(
-            label: kitW('Sort by'),
-            children: [
-              for (final item in _sortBy(_sort))
-                RawMenuEntry(
-                  label: item.label,
-                  checked: item.checked,
-                  isRadio: true,
-                  onPressed: () => setState(() => _sort = item.value),
-                ),
-            ],
-          ),
-          const RawMenuEntry.divider(),
-          RawMenuEntry(
-            label: kitW('Preview'),
-            checked: _preview,
-            onPressed: () => setState(() => _preview = !_preview),
-          ),
-        ],
-      ),
-    ],
-  );
 }
 
 // --- Specimens --------------------------------------------------------------

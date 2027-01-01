@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 
 import '../grid/device_box.dart';
 import '../grid/grid.dart';
-import '../grid/motion.dart';
 import '../theme/materials.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -19,14 +18,6 @@ PixelKeyState pixelKeyState(Set<WidgetState> states, {bool latched = false}) {
   if (states.contains(WidgetState.hovered)) return PixelKeyState.hover;
   return PixelKeyState.rest;
 }
-
-/// How much of a menu or a window shows while [travel] opens it from 0 to 1, in
-/// [count] steps.
-///
-/// The travel slows down toward its end. The last step doesn't wait for that: it
-/// comes as soon after the one before it as that one did.
-double pixelOpening(int count, double travel) =>
-    travel >= .9 ? 1 : PixelSteps(count).transform(travel.clamp(0.0, 1.0));
 
 /// The mouse cursor for something that can be pressed: a hand, or an arrow when
 /// it is disabled, unless one of [layers] sets another.

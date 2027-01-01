@@ -506,7 +506,6 @@ class _SketchKit extends StudioKit {
   Widget run(List<Widget> buttons) => RawChipGroup(
     spacing: SketchSpacing.small,
     runSpacing: SketchSpacing.small,
-    crossAxisAlignment: WrapCrossAlignment.center,
     children: buttons,
   );
 

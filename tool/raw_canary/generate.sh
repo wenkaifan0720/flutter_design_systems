@@ -14,9 +14,7 @@ files=$(echo "$exports" | grep -vE "^'[^']+' +show " | sed -nE "s#^'([^']+)'.*#\
 names=$(
   {
     for f in $files; do
-      for part in "$f" $(sed -nE "s#^part '([^']+)';#$(dirname "$f")/\1#p" "$lib/$f"); do
-        grep -hoE '^(abstract |sealed |final |base |interface |mixin )*(class|mixin|enum|typedef|extension type) Raw[A-Za-z0-9_]*' "$lib/$part" || true
-      done
+      grep -hoE '^(abstract |sealed |final |base |interface |mixin )*(class|mixin|enum|typedef|extension type) Raw[A-Za-z0-9_]*' "$lib/$f" || true
     done
     listed show
   } | grep -oE 'Raw[A-Za-z0-9_]*$' | grep -vxF -f <(listed hide; echo -) | LC_ALL=C sort -u

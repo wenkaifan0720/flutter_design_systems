@@ -264,7 +264,6 @@ class ClayPagination extends StatelessWidget {
                                       ),
                                     )
                                   : _PageKey(
-                                      key: ValueKey(p),
                                       label: Text(words.formatDecimal(p)),
                                       current: p == page,
                                       side: side,
@@ -311,7 +310,6 @@ class ClayPagination extends StatelessWidget {
 
 class _PageKey extends StatelessWidget {
   const _PageKey({
-    super.key,
     required this.label,
     required this.current,
     required this.side,
@@ -388,21 +386,17 @@ class _PageKey extends StatelessWidget {
                       const EdgeInsets.symmetric(horizontal: ClaySpacing.tight),
                   child: Center(
                     widthFactor: 1,
-                    child: ExcludeSemantics(
-                      child: claySlot(
-                        label,
-                        theme.textTheme.body
-                            .merge(layered.textStyle)
-                            .copyWith(
-                              color: layered.foregroundColor ?? c.text,
-                              fontWeight: weight,
-                              fontVariations: clayWeight(weight),
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                        (w, s) => Text(w, style: s),
-                      ),
+                    child: claySlot(
+                      label,
+                      theme.textTheme.body
+                          .merge(layered.textStyle)
+                          .copyWith(
+                            color: layered.foregroundColor ?? c.text,
+                            fontWeight: weight,
+                            fontVariations: clayWeight(weight),
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                      (w, s) => Text(w, style: s),
                     ),
                   ),
                 ),

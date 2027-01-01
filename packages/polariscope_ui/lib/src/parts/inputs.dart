@@ -540,13 +540,6 @@ class PolariscopeSwitch extends StatelessWidget {
                           const Color(0x00000000),
                           t,
                         )!,
-                        // The ink covers the plastic's own edge line.
-                        edge: t <= 0 || off
-                            ? const Color(0x00000000)
-                            : outlineAgainst(
-                                groundOf(context),
-                                light: opticsOf(context).lightField,
-                              ).withValues(alpha: 1 - t),
                       ),
                     ),
                   ),
@@ -588,29 +581,15 @@ class _PinPainter extends CustomPainter {
     required this.radius,
     required this.fill,
     required this.ring,
-    required this.edge,
   });
 
   final Offset center;
   final double radius;
   final Color fill;
   final Color ring;
-  final Color edge;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (edge.a > 0) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Offset.zero & size,
-          Radius.circular(size.height / 2),
-        ).deflate(kOutlineWidth / 2),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = kOutlineWidth
-          ..color = edge,
-      );
-    }
     if (fill.a > 0) canvas.drawCircle(center, radius, Paint()..color = fill);
     if (ring.a > 0) {
       canvas.drawCircle(
@@ -629,6 +608,5 @@ class _PinPainter extends CustomPainter {
       old.center != center ||
       old.radius != radius ||
       old.fill != fill ||
-      old.ring != ring ||
-      old.edge != edge;
+      old.ring != ring;
 }

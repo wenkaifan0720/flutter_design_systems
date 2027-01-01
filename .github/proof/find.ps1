@@ -1,4 +1,4 @@
-# What ui_core hears of Windows' switches for animations and transparency, and Control Y in a field.
+# A Liquid Glass app's first window on Windows, and what somebody sees who opens something at once.
 $ErrorActionPreference = 'Continue'
 $out = "$env:GITHUB_WORKSPACE\pictures"; New-Item -ItemType Directory -Force $out | Out-Null
 $log = "$out\log.txt"; $env:PROOF_LOG = $log
@@ -47,26 +47,34 @@ $dumps = "$env:RUNNER_TEMP\dumps"; New-Item -ItemType Directory -Force $dumps | 
 $wer = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps'; New-Item -Force $wer | Out-Null
 Set-ItemProperty $wer -Name DumpFolder -Type ExpandString -Value $dumps; Set-ItemProperty $wer -Name DumpType -Type DWord -Value 1
 
-Add-Type @'
-using System; using System.Runtime.InteropServices;
-public class Moves {
-  [DllImport("user32.dll", SetLastError = true)] static extern bool SystemParametersInfoW(uint a, uint p, IntPtr v, uint w);
-  [DllImport("user32.dll", SetLastError = true)] static extern bool SystemParametersInfoW(uint a, uint p, ref int v, uint w);
-  public static bool Set(bool on) { return SystemParametersInfoW(0x1043, 0, on ? new IntPtr(1) : IntPtr.Zero, 3); }
-  public static int Get() { int v = -1; SystemParametersInfoW(0x1042, 0, ref v, 0); return v; }
+# Starts the page, and with [film] photographs its window from the first moment on, each picture that differs from the last.
+function Look($scene, $name, $first, $at, $film) {
+  $env:PROOF = $scene; $env:PROOF_NAME = $name; $env:PROOF_FIRST = $first; $env:PROOF_AT = $at
+  if (!$first) { Remove-Item Env:PROOF_FIRST -ErrorAction SilentlyContinue }
+  $w = [Diagnostics.Stopwatch]::StartNew(); $from = [DateTimeOffset]::Now.ToUnixTimeMilliseconds(); $p = Start-Process $gallery -PassThru -RedirectStandardError "$out\stderr.txt"; $null = $p.Handle; $seen = $false
+  Say "$from $($name): START"; $shots = New-Object System.Collections.ArrayList
+  while ($w.Elapsed.TotalSeconds -lt $(if ($film) { 7 } else { 9 }) -and !$p.HasExited) {
+    if (!$seen) { $p.Refresh(); if ($p.MainWindowHandle -ne 0) { $seen = $true; Say "$([DateTimeOffset]::Now.ToUnixTimeMilliseconds()) $($name): WINDOW" } }
+    elseif ($film) { $m = New-Object System.Drawing.Bitmap 900, 740; $g = [System.Drawing.Graphics]::FromImage($m); $t = $w.ElapsedMilliseconds; $g.CopyFromScreen(0, 0, 0, 0, $m.Size); $g.Dispose(); [void]$shots.Add(@($t, $m)) }
+    Start-Sleep -Milliseconds 20
+  }
+  if ($p.HasExited) { Say "0 $($name): ENDED $('0x{0:X8}' -f $p.ExitCode)" } else { Say "0 $($name): CPU $([int]$p.TotalProcessorTime.TotalMilliseconds) ms"; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+  $last = ''; foreach ($s in $shots) {
+    $b = New-Object System.IO.MemoryStream; $s[1].Save($b, [System.Drawing.Imaging.ImageFormat]::Jpeg); $s[1].Dispose(); $bytes = $b.ToArray(); $hash = [Convert]::ToBase64String([Security.Cryptography.SHA256]::HashData($bytes))
+    if ($hash -ne $last) { [IO.File]::WriteAllBytes(("{0}\{1}_{2:00000}.jpg" -f $out, $film, $s[0]), $bytes) }; $last = $hash
+  }
+  Start-Sleep 1
 }
-'@
-function Hold($k, $with) { foreach ($w in $with) { [Proof]::keybd_event($w, [byte][Proof]::MapVirtualKey($w, 0), 0, 0) }; Key $k; foreach ($w in $with) { [Proof]::keybd_event($w, [byte][Proof]::MapVirtualKey($w, 0), 2, 0) }; Start-Sleep -Milliseconds 900 }
-function Away { Say "-- another window, then back"; $n = Start-Process notepad -PassThru; Start-Sleep 3; Stop-Process -Id $n.Id -Force; Start-Sleep 1; Click 640 200; Start-Sleep 2 }
-function Run($name) { Say "== $name"; $env:PROOF = $name; $p = Start-Process $gallery -PassThru; Ready $script:n; $script:n++; Start-Sleep 2; return $p }
-$n = 1
-foreach ($on in $true, $false) {
-  Say "== switch to $on : $([Moves]::Set($on)), Windows says $([Moves]::Get())"
-  $p = Run "animations $on"
-  Say "-- switched while it runs: $([Moves]::Set(!$on)), Windows says $([Moves]::Get())"; Away
-  if ($on) { Click 640 380; Start-Sleep 1; Key 0x41; Start-Sleep 1; Key 0x42; Start-Sleep 1; Say "-- Ctrl+Z"; Hold 0x5A @(0x11); Say "-- Ctrl+Y"; Hold 0x59 @(0x11); Photograph 'field' }
-  Stop-Process -Id $p.Id -Force; Start-Sleep 1
+$all = 'lens+glass+group+tail+words+still+bar+blur'
+Look 'empty,light,desktop' 'warm' '' '2500' ''
+foreach ($i in 1..3) {
+  Look 'empty,light,desktop' 'empty' '' '2500' ''
+  Look 'buttons,light,desktop' 'page, before' $all '2500' ''
+  Look 'buttons,light,desktop' 'page, now' '' '2500' ''
+  Look 'words,light,desktop' 'words, now' '' '2500' ''
 }
-[Moves]::Set($true) | Out-Null
-foreach ($on in 0, 1) { Effects $on; $p = Run "transparency effects $on"; Stop-Process -Id $p.Id -Force; Start-Sleep 1 }
+foreach ($scene in 'menu', 'context', 'popover', 'sheet', 'switch') { Look "$scene,light,desktop" "$scene at once" '' '100' "$($scene)_light" }
+foreach ($scene in 'menu', 'popover') { Look "$scene,dark,desktop" "$scene at once, dark" '' '100' "$($scene)_dark" }
+Look 'menu,light,desktop' 'menu at once, before' $all '100' 'menu_before'
+Look 'menu,light,desktop' 'menu at 5 s' '' '5000' 'menu_late'
 exit 0

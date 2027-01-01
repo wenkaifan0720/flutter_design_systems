@@ -20,7 +20,6 @@ class _SetVolumeState extends State<SetVolume> {
           max: 100,
           divisions: 20,
           label: Text('Volume'),
-          format: (v) => '${v.round()}%',
           onChanged: (next) => setState(() => volume = next),
         ),
         const SizedBox(height: 12),

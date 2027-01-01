@@ -68,6 +68,7 @@ import 'tooltip.dart' show GlassTooltip;
 import 'unfold.dart' show GlassUnfold, PressSource, UnfoldHold;
 import 'soft.dart';
 import 'whole_glass.dart';
+import 'window_active.dart' show calmAt, calmMark, calmSign, calmTitle;
 
 // Every number here is measured on Apple's own bars, iOS 27.2.
 
@@ -1317,15 +1318,22 @@ class _ButtonState extends State<_Button>
       const Color(0xFFFFFFFF),
       night,
     )!;
-    final mark = chosenMark(
-      context,
-      plain: plain,
-      night: night,
-      strong: contrast,
-      off: off,
-      own: item._color,
-    );
-    final ink = item.selected
+    final calm = !off && !widget.dyed && item._color == null && calmAt(context);
+    final ChosenMark mark = calm
+        ? (
+            fill: calmMark.at(night, contrast),
+            ink: calmSign.at(night, contrast),
+            lit: false,
+          )
+        : chosenMark(
+            context,
+            plain: plain,
+            night: night,
+            strong: contrast,
+            off: off,
+            own: item._color,
+          );
+    final ink = item.selected || calm
         ? mark.ink
         : plain.withValues(alpha: off ? faint : 1);
     final label = item.label,
@@ -3271,6 +3279,11 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                     brightness: bar.brightness,
                     builder: (context, dark, strong) {
                       final ink = pageInk(context).at(dark, strong),
+                          // The title's own in a window that isn't in use.
+                          said = calmAt(context)
+                              ? calmTitle.at(dark, strong)
+                              : null,
+                          name = said ?? ink,
                           desk = macSizesAt(context);
                       // On a Mac as large as macOS's Title 3 (15), its second line as its Subheadline (11).
                       final double size = desk || subtitle != null ? 15 : 17,
@@ -3297,7 +3310,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                   height: _TitleLines.line(size),
                                   leadingDistribution:
                                       TextLeadingDistribution.even,
-                                  color: ink,
+                                  color: name,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -3402,7 +3415,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                 LayoutId(
                                   id: #large,
                                   child: _largeTitle(
-                                    ink: ink,
+                                    ink: name,
                                     soft: _soft.at(dark, strong),
                                     under: room?.under,
                                   ),
@@ -3413,9 +3426,16 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                   child: BarSlot(
                                     end: BarEnd.leading,
                                     shown: shown,
-                                    child: _besideName(
-                                      _row(context, leading),
-                                      alone,
+                                    // Words an app puts there are mostly the page's name.
+                                    child: DefaultTextStyle.merge(
+                                      style: TextStyle(color: said),
+                                      child: IconTheme.merge(
+                                        data: IconThemeData(color: said),
+                                        child: _besideName(
+                                          _row(context, leading),
+                                          alone,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -3650,7 +3670,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                                           side,
                                               ),
                                               child: _largeTitle(
-                                                ink: ink,
+                                                ink: name,
                                                 soft: _soft.at(dark, strong),
                                                 under: room?.under,
                                               ),

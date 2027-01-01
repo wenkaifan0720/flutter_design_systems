@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
@@ -15,7 +16,7 @@ import '../helpers/pointer_tint.dart';
 import '../helpers/controls.dart';
 import '../helpers/kit_paint.dart';
 import '../helpers/styled.dart';
-import '../helpers/step_row.dart';
+import '../helpers/slots.dart';
 import '../helpers/tap_band.dart';
 import '../localizations.dart';
 import '../theme.dart';
@@ -167,7 +168,6 @@ class MinimalPagination extends StatelessWidget {
                   )
                 else
                   _PageCell(
-                    key: ValueKey(p),
                     number: p + 1,
                     current: p == current,
                     label: l.pageOf(p + 1, pageCount),
@@ -206,7 +206,6 @@ class MinimalPagination extends StatelessWidget {
 
 class _PageCell extends StatelessWidget {
   const _PageCell({
-    super.key,
     required this.number,
     required this.current,
     required this.label,
@@ -230,11 +229,11 @@ class _PageCell extends StatelessWidget {
     final shape = so.outlineOr(t, RawCorner.small, t.shapes.small);
     final size = t.density.height(MinimalChromeMetrics.control);
     final edge = so.sideColor;
-    // The current page goes nowhere when pressed, and keeps the focus of the key
-    // that opened it.
+    // The current page is no control (pressing it would go nowhere), so the
+    // pressable hands back its bare face; its own node still says which page
+    // this is and that it is the current one.
     final cell = MinimalPressable(
-      onPressed: current && onPressed != null ? () {} : onPressed,
-      hovers: !current,
+      onPressed: current ? null : onPressed,
       selected: current,
       shape: shape,
       style: so.press,
@@ -276,7 +275,7 @@ class _PageCell extends StatelessWidget {
         ),
       ),
     );
-    if (!current || onPressed != null) return cell;
+    if (!current) return cell;
     return Semantics(
       container: true,
       button: true,
@@ -593,6 +592,8 @@ class MinimalStepProgress extends StatelessWidget {
   /// Also uses `iconColor`.
   final MinimalStyle? style;
 
+  static const double _mark = 22;
+
   @override
   Widget build(BuildContext context) {
     assert(steps.isNotEmpty, 'a step progress has at least one step');
@@ -600,23 +601,143 @@ class MinimalStepProgress extends StatelessWidget {
       current >= 0 && current <= steps.length,
       'current counts from 0 to steps.length (all done)',
     );
-    final onStepPressed = this.onStepPressed;
-    return MinimalStepRow(
-      names: steps,
-      statuses: [
-        for (var i = 0; i < steps.length; i++)
-          i < current
-              ? RawWizardStepStatus.done
-              : i == current
-              ? RawWizardStepStatus.current
-              : RawWizardStepStatus.upcoming,
-      ],
-      current: current,
-      pressable: onStepPressed != null,
-      onPressed: (i) =>
-          onStepPressed == null || i >= current ? null : () => onStepPressed(i),
-      labelBuilder: labelBuilder,
-      style: style,
+    final t = context.minimalTheme;
+    final l = MinimalLocalizations.of(context);
+    final styles = [style, t.components.stepProgress];
+    Set<WidgetState> stateOf(int i) => {
+      if (i == current) WidgetState.selected,
+      if (i > current) WidgetState.disabled,
+    };
+    final so = RawStyleOf(styles, const {});
+    final mark = so.boxSize(const Size.square(_mark)).shortestSide;
+    final air =
+        so.paddingIn(context) ??
+        const EdgeInsets.symmetric(horizontal: MinimalSpacing.s4);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final roomy = box.maxWidth >= steps.length * 96;
+        final row = Row(
+          children: [
+            for (var i = 0; i < steps.length; i++) ...[
+              // The line stands on a whole pixel: centred in the marks'
+              // even height, a 1 px line straddles two pixels and prints as
+              // a faint 2 px smear (the track fainter than any hairline,
+              // the done stretch a mid grey).
+              if (i > 0)
+                Expanded(
+                  child: SizedBox(
+                    height: mark,
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: Container(
+                        height: t.hairline,
+                        margin: EdgeInsets.fromLTRB(
+                          air.left,
+                          ((mark - t.hairline) / 2).floorToDouble(),
+                          air.right,
+                          0,
+                        ),
+                        color: i <= current ? t.foreground : t.border,
+                      ),
+                    ),
+                  ),
+                ),
+              _StepMark(
+                number: i + 1,
+                done: i < current,
+                current: i == current,
+                size: mark,
+                styles: styles,
+                states: stateOf(i),
+                label:
+                    '${l.stepOf(i + 1, steps.length)}, ${steps[i]}'
+                    '${i < current
+                        ? ', ${l.completed}'
+                        : i == current
+                        ? ', ${l.current}'
+                        : ''}',
+                onPressed: onStepPressed == null || i >= current
+                    ? null
+                    : () => onStepPressed!(i),
+              ),
+            ],
+          ],
+        );
+        // Each name stands under its own circle: centred on it, in the room
+        // halfway to each neighbour's; the first starts with the run and
+        // the last ends with it. The circles sit at the run's ends and
+        // evenly between (the hairlines share the rest).
+        final n = steps.length;
+        final pitch = n < 2 ? 0.0 : (box.maxWidth - mark) / (n - 1);
+        Widget name(int i) {
+          final named = RawStyleOf(styles, stateOf(i));
+          return ExcludeSemantics(
+            child: minimalText(
+              labelBuilder?.call(context, i) ?? Text(steps[i]),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: i == 0
+                  ? TextAlign.start
+                  : i == n - 1
+                  ? TextAlign.end
+                  : TextAlign.center,
+              style: named.text(
+                i == current ? t.caption.medium : t.caption,
+                named.foregroundColor ??
+                    (i == current ? t.foreground : t.mutedForeground),
+              ),
+            ),
+          );
+        }
+
+        final names = roomy
+            ? Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  // The first name, in flow, gives the line its height.
+                  SizedBox(
+                    width: n < 2 ? box.maxWidth : pitch / 2 + mark / 2,
+                    child: name(0),
+                  ),
+                  for (var i = 1; i < n; i++)
+                    i == n - 1
+                        ? PositionedDirectional(
+                            end: 0,
+                            top: 0,
+                            width: pitch / 2 + mark / 2,
+                            child: name(i),
+                          )
+                        : PositionedDirectional(
+                            start: mark / 2 + i * pitch - pitch / 2,
+                            top: 0,
+                            width: pitch,
+                            child: name(i),
+                          ),
+                ],
+              )
+            : ExcludeSemantics(
+                child: Text(
+                  '${l.stepOf((current + 1).clamp(1, steps.length), steps.length)}'
+                  ' · ${steps[current.clamp(0, steps.length - 1)]}',
+                  style: RawStyleOf(styles, {WidgetState.selected}).text(
+                    t.caption.medium,
+                    RawStyleOf(styles, {
+                          WidgetState.selected,
+                        }).foregroundColor ??
+                        t.foreground,
+                  ),
+                ),
+              );
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            row,
+            const SizedBox.square(dimension: MinimalSpacing.s8),
+            names,
+          ],
+        );
+      },
     );
   }
 
@@ -640,5 +761,89 @@ class MinimalStepProgress extends StatelessWidget {
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
+  }
+}
+
+class _StepMark extends StatelessWidget {
+  const _StepMark({
+    required this.number,
+    required this.done,
+    required this.current,
+    required this.size,
+    required this.label,
+    required this.onPressed,
+    required this.styles,
+    required this.states,
+  });
+
+  final int number;
+  final bool done;
+  final bool current;
+  final double size;
+  final List<MinimalStyle?> styles;
+  final Set<WidgetState> states;
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    final so = RawStyleOf(styles, states);
+    final shape = so.outlineOr(t, RawCorner.full, const CircleBorder());
+    final mark = Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: minimalFrame(
+        shape,
+        fill: so.backgroundColor ?? (done ? t.foreground : t.card),
+        side:
+            so.side ??
+            BorderSide(
+              color:
+                  so.sideColor ??
+                  (done
+                      ? t.foreground
+                      : current
+                      ? t.foreground
+                      : t.input),
+              width: current ? t.focusWidth * 0.75 : t.borderWidth,
+            ),
+        shadows: so.lift(t, null),
+      ),
+      child: done
+          // The tick on Lucide's own full stroke, not the look's lighter
+          // cut: a hair of dark on the light disc of a dark theme thins to
+          // grey, so the tick is drawn heavier than a row's glyph.
+          ? Icon(
+              LucideIcons.check,
+              size: so.iconSize ?? MinimalIconSize.i14,
+              color: so.iconColor ?? t.card,
+            )
+          : Text(
+              RawWidgetsLocalizations.of(context).formatDecimal(number),
+              style: so.text(
+                t.mono.copyWith(fontSize: 11),
+                // An upcoming step's number is read: the secondary ink.
+                so.foregroundColor ??
+                    (current ? t.foreground : t.mutedForeground),
+              ),
+            ),
+    );
+    return MinimalPressable(
+      onPressed: onPressed,
+      shape: shape,
+      style: so.press,
+      semanticLabel: label,
+      child: onPressed == null
+          // A step of its own for a screen reader, not merged into the
+          // run's other words.
+          ? Semantics(
+              container: true,
+              label: label,
+              child: ExcludeSemantics(child: mark),
+            )
+          : ExcludeSemantics(child: mark),
+    );
   }
 }

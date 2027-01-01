@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -62,38 +60,34 @@ class AuroraBadge extends StatelessWidget {
       AuroraTheme.of(context).badgeStyle,
     ], const {});
     final words = label;
-    final text = part.text(
-      part.theme.textTheme.caption.copyWith(
-        fontVariations: const [FontVariation.weight(600)],
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
-      part.ink(_ink(part)),
-    );
-    final padding = part.padding(
-      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-    );
-    // Round for one figure, in large text too.
-    final high = math.max<double>(
-      20,
-      MediaQuery.textScalerOf(context).scale(text.fontSize!) * text.height! +
-          padding.vertical,
-    );
     final badge = Semantics(
       label: semanticLabel ?? words,
       excludeSemantics: true,
       child: AuroraSurface(
         effects: part.effects,
-        face: part.face(_face(part, radius: high / 2)),
+        face: part.face(_face(part)),
         child: words == null
             ? const SizedBox.square(dimension: 9)
             : ConstrainedBox(
-                constraints: BoxConstraints(minWidth: high, minHeight: high),
+                constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
                 child: Padding(
-                  padding: padding,
+                  padding: part.padding(
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  ),
                   child: Center(
                     widthFactor: 1,
                     heightFactor: 1,
-                    child: Text(words, maxLines: 1, style: text),
+                    child: Text(
+                      words,
+                      maxLines: 1,
+                      style: part.text(
+                        part.theme.textTheme.caption.copyWith(
+                          fontVariations: const [FontVariation.weight(600)],
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                        part.ink(_ink(part)),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -109,9 +103,9 @@ class AuroraBadge extends StatelessWidget {
     );
   }
 
-  AuroraFace _face(AuroraPart part, {required double radius}) {
+  AuroraFace _face(AuroraPart part) {
     final c = part.colors;
-    final face = AuroraFace(fill: c.ink, hairline: 0, radius: radius, reach: 0);
+    final face = AuroraFace(fill: c.ink, hairline: 0, radius: 10, reach: 0);
     if (active && !part.isPlain) {
       return face.copyWith(
         fill: c.lit,

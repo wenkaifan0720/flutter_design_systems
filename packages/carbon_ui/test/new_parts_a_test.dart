@@ -485,8 +485,7 @@ void main() {
       final bold = tester
           .getSemantics(find.bySemanticsLabel('Bold'))
           .getSemanticsData();
-      expect(bold.flagsCollection.isButton, isTrue);
-      expect(bold.flagsCollection.isSelected, Tristate.isFalse);
+      expect(bold.flagsCollection.isToggled, Tristate.isFalse);
       semantics.dispose();
     });
 

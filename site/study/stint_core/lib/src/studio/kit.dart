@@ -423,10 +423,6 @@ abstract class StudioKit {
   /// A teammate's picture. An agent's is never taken for a person's.
   Widget face(BuildContext context, String who, {double size = 36});
 
-  /// How much a [face] grows with the text. An agent's sign does in some looks: what
-  /// it stands on grows along, as a count's ground does.
-  double faceGrowth(BuildContext context) => 1;
-
   /// [face] where the name stands beside it: a screen reader hears the name once.
   /// A look whose rows read a picture's size overrides it, so that they still can.
   Widget quietFace(BuildContext context, String who, {double size = 36}) =>
@@ -438,7 +434,7 @@ abstract class StudioKit {
     List<String> members, {
     double size = 36,
   }) => SizedBox.square(
-    dimension: size * faceGrowth(context),
+    dimension: size,
     child: Stack(
       children: [
         Positioned.directional(
@@ -598,6 +594,7 @@ abstract class StudioKit {
   /// from the top, the ones that are [picked], and whether they are being picked.
   /// A look whose lists are drawn over to pick rows begins it with [onPicking]
   /// and tells with [onPicked] which they are now. Each row is a [listedRow].
+  /// One that chooses several without that, as a desktop's do, tells [onMarked].
   ///
   /// Where its rows open beside it, [onOpen] opens one, [open] is the one that is,
   /// and a system's arrow keys and letters may go from row to row ([nameOf]).
@@ -608,6 +605,7 @@ abstract class StudioKit {
     required bool picking,
     required ValueChanged<bool> onPicking,
     required ValueChanged<Set<String>> onPicked,
+    required ValueChanged<Set<String>> onMarked,
     String? open,
     ValueChanged<String>? onOpen,
     required String Function(String id) nameOf,
@@ -620,6 +618,14 @@ abstract class StudioKit {
 
   /// The [row] of [id] in a [pickingList], and [row] itself anywhere else.
   Widget listedRow(BuildContext context, String id, Widget row) => row;
+
+  /// The open [task] beside its list, in which [marked] tasks are marked: for a
+  /// look that says there how many, in the place of the one.
+  Widget besideMarked(
+    BuildContext context, {
+    required int marked,
+    required Widget task,
+  }) => task;
 
   /// A list of what is done, for a look that tells it apart from what is still
   /// to do.

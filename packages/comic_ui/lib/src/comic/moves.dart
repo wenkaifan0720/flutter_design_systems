@@ -1256,13 +1256,11 @@ class ComicPagination extends StatelessWidget {
     final ink = look.foregroundColor ?? (c.dark ? c.text : c.onPaper);
     final target = comicTargetOf(context);
     Widget cell({
-      Key? key,
       required String label,
       required VoidCallback? onPressed,
       required Widget child,
       bool on = false,
     }) => ComicPressable(
-      key: key,
       look: look,
       semanticLabel: label,
       selected: on ? true : null,
@@ -1289,7 +1287,6 @@ class ComicPagination extends StatelessWidget {
     Widget number(int i, int place) {
       final on = i == page;
       return cell(
-        key: ValueKey(i),
         label: words.page(i + 1, pageCount),
         on: on,
         // The current page stays at full ink: a press on it keeps the page where it is.

@@ -819,7 +819,6 @@ class _PickerKeyState extends State<_PickerKey> {
         stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
             .stiffness,
       ),
-      closeMotion: applianceListCloses(ApplianceTheme.of(context).motion),
       semanticLabel: semanticLabel,
       placement: const RawPopoverPlacement(
         gap: ApplianceSpacing.tight + 2,

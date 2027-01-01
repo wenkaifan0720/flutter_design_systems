@@ -1284,11 +1284,15 @@ class PixelReorderableList<T extends Object> extends StatelessWidget {
           ramp: base.ramp(c.surface),
           corner: PixelCorners.small,
         ),
-        child: _HeldRow(child: child),
+        child: child,
       ),
-      itemBuilder: (context, item, reorder) => _RowLine(
-        // None under the last one.
-        color: reorder.index < reorder.count - 1 ? c.textFaint : null,
+      itemBuilder: (context, item, reorder) => PixelPaint(
+        minSize: (0, 20),
+        foregroundPainter: (canvas) {
+          if (reorder.index < reorder.count - 1) {
+            canvas.dots(0, canvas.height - 1, canvas.width, c.textFaint);
+          }
+        },
         child: row(
           context,
           item,
@@ -1329,37 +1333,6 @@ class PixelReorderableList<T extends Object> extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(IntProperty('items', items.length));
-  }
-}
-
-// The row that is lifted out of a [PixelReorderableList].
-class _HeldRow extends InheritedWidget {
-  const _HeldRow({required super.child});
-
-  @override
-  bool updateShouldNotify(_HeldRow old) => false;
-}
-
-// A row of a [PixelReorderableList] with the dots under it. They stay in the
-// list as the row is lifted.
-class _RowLine extends StatelessWidget {
-  const _RowLine({required this.color, required this.child});
-
-  final Color? color;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final held = context.dependOnInheritedWidgetOfExactType<_HeldRow>() != null;
-    return PixelPaint(
-      minSize: (0, 20),
-      foregroundPainter: (canvas) {
-        if (color case final color? when !held) {
-          canvas.dots(0, canvas.height - 1, canvas.width, color);
-        }
-      },
-      child: child,
-    );
   }
 }
 

@@ -78,46 +78,6 @@ void checkEnds(StudioTester studio, {String design = ''}) {
 /// (`newTaskInBar`).
 void checkFacesAtEnds(StudioTester studio, {Finder? card}) {
   const w = StintWords();
-  testWidgets('a sign keeps its room in a face in large text', (tester) async {
-    for (final size in [24.0, 36.0]) {
-      // The face's width, and what each thing in it has of that.
-      Future<(double, List<double>)> shares(int scale) async {
-        await studio.open(tester, 'page=today&scale=$scale', width: 402);
-        const key = ValueKey('the face');
-        final entry = OverlayEntry(
-          builder: (context) => Center(
-            child: KeyedSubtree(
-              key: key,
-              child: context.kit.face(context, 'pin', size: size),
-            ),
-          ),
-        );
-        tester.state<OverlayState>(find.byType(Overlay).first).insert(entry);
-        await tester.pump();
-        final face = tester.renderObject<RenderBox>(find.byKey(key));
-        final wide = face.size.width, shares = <double>[];
-        void look(RenderObject part) {
-          if (part is RenderBox) shares.add(part.size.longestSide / wide);
-          part.visitChildren(look);
-        }
-
-        face.visitChildren(look);
-        entry.remove();
-        await tester.pump();
-        entry.dispose();
-        return (wide, shares);
-      }
-
-      final (wide, own) = await shares(1);
-      final (large, now) = await shares(2);
-      expect(large, inInclusiveRange(wide, wide * 1.5 + 1));
-      expect(now, hasLength(own.length));
-      for (final (i, share) in now.indexed) {
-        expect(share, lessThan(own[i] + .06), reason: 'part $i at $size');
-      }
-    }
-  });
-
   for (final width in [402.0, 834.0, 1440.0]) {
     testWidgets('a face at the end of a row keeps off the edge at '
         '${width.round()}', (tester) async {

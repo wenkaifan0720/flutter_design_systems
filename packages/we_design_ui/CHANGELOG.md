@@ -1,10 +1,5 @@
 ## 1.5.0
 
-### Fixed
-
-- A `WeTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it showed
-  the new ones.
-
 ## 1.4.0
 
 ### Added

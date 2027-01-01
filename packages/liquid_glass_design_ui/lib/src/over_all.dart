@@ -1,3 +1,5 @@
+import 'dart:ui' show DisplayFeature;
+
 import 'package:flutter/widgets.dart';
 
 import 'bar.dart' show glassScreenText;
@@ -61,17 +63,27 @@ double footOver(BuildContext context) =>
 EdgeInsets insetsOver(BuildContext context) =>
     _screen(context)?.viewInsets ?? MediaQuery.viewInsetsOf(context);
 
-/// What [MediaQuery] says to what lies in that overlay: the page's, with the edges of the overlay's screen.
-MediaQueryData screenOver(BuildContext context) {
+/// How large that overlay's screen is.
+Size sizeOver(BuildContext context) =>
+    _screen(context)?.size ?? MediaQuery.sizeOf(context);
+
+/// The folds across it.
+List<DisplayFeature> foldsOver(BuildContext context) =>
+    _screen(context)?.displayFeatures ?? MediaQuery.displayFeaturesOf(context);
+
+/// What [MediaQuery] says to what lies in that overlay, or in one [part] of it: the page's, with the edges of the overlay's screen.
+MediaQueryData screenOver(BuildContext context, {Rect? part}) {
   final here = MediaQuery.of(context), there = _screen(context);
-  return there == null
+  final screen = there == null
       ? here
       : here.copyWith(
           size: there.size,
           padding: there.padding,
           viewPadding: there.viewPadding,
           viewInsets: there.viewInsets,
+          displayFeatures: there.displayFeatures,
         );
+  return part == null ? screen : screen.removeDisplayFeatures(part);
 }
 
 /// What lies in that overlay, [builder]'s, with its screen round it. All else it has from the page that opened it.

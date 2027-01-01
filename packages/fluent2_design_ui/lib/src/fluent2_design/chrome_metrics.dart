@@ -109,12 +109,6 @@ abstract final class Fluent2ChromeMetrics {
   /// The space between a navigation pane item's icon and its label.
   static const double paneItemGap = 16;
 
-  /// How far an item in a group of the navigation pane is set in, so that its label stands below the group's.
-  static const double paneIndent = 36;
-
-  /// The space above and below a heading in the navigation pane.
-  static const double paneHeadingSpace = 8;
-
   /// The width of the mark on the selected navigation pane item.
   static const double paneIndicatorWidth = 4;
 

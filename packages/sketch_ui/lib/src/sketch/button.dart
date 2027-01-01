@@ -384,7 +384,10 @@ class SketchIconButton extends StatelessWidget {
       onPressed: onPressed,
       focusNode: focusNode,
       selected: selected ?? false,
-      semanticSelected: selected,
+      role: selected != null
+          ? RawButtonRole.toggleSwitch
+          : RawButtonRole.button,
+      checked: selected,
       semanticLabel: semanticLabel,
       excludeSemantics: true,
       mouseCursor: sketchCursor([style, theme.iconButtonStyle]),

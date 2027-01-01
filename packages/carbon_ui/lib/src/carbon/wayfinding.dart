@@ -209,7 +209,6 @@ class CarbonPagination extends StatelessWidget {
     final layers = [style, CarbonTheme.of(context).paginationStyle];
     final change = onPageChanged;
     Widget pageKey(int p) => _PageKey(
-      key: ValueKey(p),
       layers: layers,
       semanticLabel: words.positionLabel(p, pageCount),
       current: p == page,
@@ -349,7 +348,6 @@ class _CaretPainter extends CustomPainter {
 // page semibold over a 16 x 4 `border-interactive` bar.
 class _PageKey extends StatelessWidget {
   const _PageKey({
-    super.key,
     required this.layers,
     required this.semanticLabel,
     required this.current,

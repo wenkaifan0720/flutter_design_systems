@@ -48,7 +48,6 @@ void main() {
   Widget row(
     String label, {
     bool? checked,
-    bool isRadio = false,
     bool? chosen,
     bool? expanded,
     VoidCallback? onPressed,
@@ -56,7 +55,6 @@ void main() {
     onPressed: onPressed ?? () {},
     semanticLabel: label,
     checked: checked,
-    isRadio: isRadio,
     semanticSelected: chosen,
     expanded: expanded,
     builder: (context, states) => SizedBox(height: 24, child: Text(label)),
@@ -124,77 +122,6 @@ void main() {
       'menuItemRadio By date off',
       'menuItem Share',
     ]);
-  });
-
-  inBrowser('a choice of one', (tester) async {
-    await show(
-      tester,
-      menu(
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            row('Small', checked: true, isRadio: true),
-            row('Large', checked: false, isRadio: true),
-          ],
-        ),
-      ),
-    );
-    await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
-    expect(roles(tester), [
-      'menu More',
-      'menuItemRadio Small on',
-      'menuItemRadio Large off',
-    ]);
-  });
-
-  testWidgets('a choice of one outside a browser, from a RawMenuEntry', (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    await show(
-      tester,
-      RawMenuBar(
-        menus: [
-          RawMenuEntry(
-            label: 'View',
-            children: [
-              for (final size in ['Small', 'Large'])
-                RawMenuEntry(
-                  label: size,
-                  checked: size == 'Small',
-                  isRadio: true,
-                  onPressed: () {},
-                ),
-              RawMenuEntry(label: 'Wrap', checked: true, onPressed: () {}),
-            ],
-          ),
-        ],
-        itemBuilder: (context, entry, level, states) =>
-            SizedBox(height: 24, child: Text(entry.label)),
-        surfaceBuilder: (context, info, items) =>
-            Column(mainAxisSize: MainAxisSize.min, children: items),
-      ),
-    );
-    await tester.tap(find.text('View'));
-    await tester.pumpAndSettle();
-    Matcher choice({required bool chosen, required bool ofOne}) => isSemantics(
-      hasCheckedState: true,
-      isChecked: chosen,
-      isInMutuallyExclusiveGroup: ofOne,
-    );
-    for (final (label, chosen, ofOne) in [
-      ('Small', true, true),
-      ('Large', false, true),
-      ('Wrap', true, false),
-    ]) {
-      expect(
-        tester.getSemantics(find.bySemanticsLabel(label)),
-        choice(chosen: chosen, ofOne: ofOne),
-        reason: label,
-      );
-    }
-    semantics.dispose();
   });
 
   testWidgets('outside a browser the rows are buttons', (tester) async {

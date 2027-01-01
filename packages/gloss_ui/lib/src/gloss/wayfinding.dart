@@ -338,7 +338,6 @@ class GlossPagination extends StatelessWidget {
       Directionality.of(context),
     );
     Widget cell({
-      Key? cellKey,
       required String semanticLabel,
       required VoidCallback? onPressed,
       required Widget child,
@@ -346,7 +345,6 @@ class GlossPagination extends StatelessWidget {
       bool starts = false,
       bool ends = false,
     }) => RawButton(
-      key: cellKey,
       onPressed: onPageChanged == null ? null : onPressed,
       semanticLabel: semanticLabel,
       selected: current,
@@ -467,11 +465,10 @@ class GlossPagination extends StatelessWidget {
                     )
                   else
                     cell(
-                      cellKey: ValueKey(p),
                       semanticLabel: words.positionLabel(p + 1, pageCount),
                       onPressed: p == page ? () {} : () => onPageChanged!(p),
                       current: p == page,
-                      child: ExcludeSemantics(child: figure(p)),
+                      child: figure(p),
                     ),
                 cell(
                   ends: true,

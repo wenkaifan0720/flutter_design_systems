@@ -5,7 +5,7 @@ import 'package:stint_core/stint_core.dart';
 const _button = ValueKey('button');
 
 /// A field with [above] and [under] round its lines, each [line] high, and a button
-/// [high] beside it. The field is laid out at its size and [shown] at a part of it.
+/// [high] beside it, in a column that is [width] wide.
 Widget _row({
   required String words,
   double line = 20,
@@ -14,7 +14,6 @@ Widget _row({
   double high = 40,
   double spacing = 8,
   double grain = 0,
-  double shown = 1,
   TextDirection direction = TextDirection.ltr,
 }) => MediaQuery(
   data: const MediaQueryData(),
@@ -27,21 +26,16 @@ Widget _row({
         child: FieldAndButton(
           spacing: spacing,
           grain: grain,
-          field: FittedBox(
-            child: SizedBox(
-              width: (300 - 40 - spacing) / shown,
-              child: Padding(
-                padding: EdgeInsets.only(top: above, bottom: under),
-                child: EditableText(
-                  controller: TextEditingController(text: words),
-                  focusNode: FocusNode(),
-                  style: TextStyle(fontSize: 10, height: line / 10),
-                  cursorColor: const Color(0xFF000000),
-                  backgroundCursorColor: const Color(0xFF000000),
-                  minLines: 1,
-                  maxLines: 6,
-                ),
-              ),
+          field: Padding(
+            padding: EdgeInsets.only(top: above, bottom: under),
+            child: EditableText(
+              controller: TextEditingController(text: words),
+              focusNode: FocusNode(),
+              style: TextStyle(fontSize: 10, height: line / 10),
+              cursorColor: const Color(0xFF000000),
+              backgroundCursorColor: const Color(0xFF000000),
+              minLines: 1,
+              maxLines: 6,
             ),
           ),
           button: SizedBox(key: _button, width: 40, height: high),
@@ -114,21 +108,6 @@ void main() {
       tester.getCenter(find.byKey(_button)).dy,
       moreOrLessEquals(_lastLine(tester, 'One\nTwo'), epsilon: .01),
     );
-  });
-
-  testWidgets('a field shown at half the size its words are laid out in', (
-    tester,
-  ) async {
-    for (final words in ['One', 'One\nTwo\nThree']) {
-      await tester.pumpWidget(
-        _row(words: words, line: 40, above: 11, under: 3, shown: .5),
-      );
-      // The caret stands on whole pixels, which are half as large here.
-      expect(
-        tester.getCenter(find.byKey(_button)).dy,
-        moreOrLessEquals(_lastLine(tester, words), epsilon: .26),
-      );
-    }
   });
 
   testWidgets('letters set for the eye leave the button at the field', (

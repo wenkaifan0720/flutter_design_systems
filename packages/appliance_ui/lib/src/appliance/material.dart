@@ -343,14 +343,6 @@ class ApplianceSurfaceDecoration with Diagnosticable {
         shadows: shadows,
       )._passingIf(_passes);
 
-  // The step between [a] and [b] at [t]. A colour that comes from nothing or
-  // goes is the same colour all the way, whatever a clear one is made of.
-  static Color _fade(Color a, Color b, double t) => Color.lerp(
-    a.a == 0 ? b.withValues(alpha: 0) : a,
-    b.a == 0 ? a.withValues(alpha: 0) : b,
-    t,
-  )!;
-
   /// The step between [a] and [b] at [t].
   static ApplianceSurfaceDecoration lerp(
     ApplianceSurfaceDecoration a,
@@ -361,8 +353,8 @@ class ApplianceSurfaceDecoration with Diagnosticable {
     if (t == 1) return b;
     double at(double x, double y) => x + (y - x) * t;
     return ApplianceSurfaceDecoration(
-      top: _fade(a.top, b.top, t),
-      bottom: _fade(a.bottom, b.bottom, t),
+      top: Color.lerp(a.top, b.top, t)!,
+      bottom: Color.lerp(a.bottom, b.bottom, t)!,
       lift: at(a.lift, b.lift),
       seam: at(a.seam, b.seam),
       travel: at(a.travel, b.travel),
@@ -372,10 +364,10 @@ class ApplianceSurfaceDecoration with Diagnosticable {
           ? null
           : BorderRadiusGeometry.lerp(_finite(a._radii), _finite(b._radii), t),
       circle: t < 0.5 ? a.circle : b.circle,
-      foreground: _fade(a.foreground, b.foreground, t),
-      focus: _fade(a.focus, b.focus, t),
+      foreground: Color.lerp(a.foreground, b.foreground, t)!,
+      focus: Color.lerp(a.focus, b.focus, t)!,
       focusReach: at(a.focusReach, b.focusReach),
-      edge: _fade(a.edge, b.edge, t),
+      edge: Color.lerp(a.edge, b.edge, t)!,
       edgeWidth: at(a.edgeWidth, b.edgeWidth),
       borderWidth: a.borderWidth == null && b.borderWidth == null
           ? null

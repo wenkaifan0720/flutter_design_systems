@@ -11,7 +11,6 @@ import '../combobox.dart' show RawOptionsSurfaceBuilder;
 import '../last_picture.dart';
 import '../motion.dart';
 import 'list_side.dart';
-import 'overlay_order.dart';
 import 'way_left.dart';
 
 /// [surface] for a list that moves with [motion]; as it is without one.
@@ -209,19 +208,17 @@ class _RawListGoingState extends State<RawListGoing>
           widget.surfaceBuilder(context, _Picture(state: this)),
     );
     final side = widget.side;
-    return OverlayOrder(
-      child: IgnorePointer(
-        child: ExcludeSemantics(
-          child: ExcludeFocus(
-            child: _StandIn(
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: ExcludeFocus(
+          child: _StandIn(
+            state: this,
+            field: info.childPaintTransform,
+            child: _Scope(
               state: this,
-              field: info.childPaintTransform,
-              child: _Scope(
-                state: this,
-                child: side == null
-                    ? surface
-                    : RawListSideScope(side: side, child: surface),
-              ),
+              child: side == null
+                  ? surface
+                  : RawListSideScope(side: side, child: surface),
             ),
           ),
         ),

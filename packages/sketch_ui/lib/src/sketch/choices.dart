@@ -508,9 +508,9 @@ class SketchSwitch extends StatelessWidget {
 }
 
 // A segment's count after its words, silent: the segment's own name says it.
-List<Widget> _segmentBadge(BuildContext context, SketchSegment<Object?> s) => [
+List<Widget> _segmentBadge(SketchSegment<Object?> s) => [
   if (s.badge case final badge?) ...[
-    SizedBox(width: MediaQuery.textScalerOf(context).scale(6)),
+    const SizedBox(width: 6),
     ExcludeSemantics(child: badge),
   ],
 ];
@@ -617,7 +617,7 @@ Widget _segmentFace(
                     ),
                   ),
                 ),
-                ..._segmentBadge(context, s),
+                ..._segmentBadge(s),
               ],
             ),
           ),
@@ -1505,7 +1505,7 @@ class _SketchTabBarState<T> extends State<SketchTabBar<T>>
                             ),
                           ),
                         ),
-                        ..._segmentBadge(context, s),
+                        ..._segmentBadge(s),
                       ],
                     ),
                   ),

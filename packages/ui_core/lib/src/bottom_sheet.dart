@@ -13,7 +13,6 @@ import 'package:flutter/widgets.dart';
 import 'barrier.dart';
 import 'haptics.dart';
 import 'internal/barrier_clip.dart';
-import 'internal/dialog_head.dart';
 import 'internal/gesture_focus.dart';
 import 'internal/kept_clear.dart';
 import 'internal/painted_barrier.dart';
@@ -177,7 +176,6 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
     this.coversNavigationBar = false,
     this.constraints,
     this.dialogFrom,
-    this.transitionBuilder,
     this.motion,
     this.closeMotion,
     @Deprecated(
@@ -285,20 +283,12 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   /// counts.
   final double? dialogFrom;
 
-  /// Draws how it comes and goes as a dialog ([dialogFrom]), round the panel;
-  /// null fades it in from a little below.
-  ///
-  /// At the bottom of the window the sheet slides, and the animation stays at 1
-  /// there. So it does with Reduce Motion, when the route fades the sheet.
-  final RouteTransitionsBuilder? transitionBuilder;
-
   /// On a folding screen held like a book, the sheet stands in the half nearest
   /// to this point; null uses the half where reading starts.
   ///
   /// Half open on a table, the sheet lies over the fold. Only where a hinge hides
   /// a strip of the screen does it stand in one half there too: the lower, or the
-  /// upper while the keyboard is open. As a dialog ([dialogFrom]) it is in the
-  /// upper half.
+  /// upper while the keyboard is open.
   final Offset? anchorPoint;
 
   /// How it opens, settles and closes; with Reduce Motion it fades. Null is
@@ -365,9 +355,6 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   final ValueNotifier<bool> _dragging = ValueNotifier(false);
   late final _SheetDrag _drag = _SheetDrag(this);
   late final _SheetHost _host = _RouteHost(this);
-
-  // As a dialog: whether its head stays where it opened ([DialogHead]).
-  bool _keepsHead = false;
   final TakenPointer _finger = TakenPointer();
   late final ScrollController _scroll = enableDrag
       ? SheetScrollController(_drag)
@@ -456,7 +443,9 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
     final barrier = clippedModalBarrier(
       this,
       _barrierClip,
-      onDismiss: () => requestClose(RawOpenChangeReason.outsidePress),
+      onDismiss: asksBeforeClose
+          ? () => requestClose(RawOpenChangeReason.outsidePress)
+          : null,
     );
     final paint = barrierBuilder;
     return paint == null ? barrier : paintedBarrier(paint, animation!, barrier);
@@ -784,22 +773,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
         child: _finger.listen(panel),
       );
     }
-    // At the foot too, so that the panel keeps its state as the window's width
-    // changes.
-    if (transitionBuilder case final transition?) {
-      panel = transition(
-        context,
-        dialog && !_spring.reduced
-            ? _spring.presence
-            : kAlwaysCompleteAnimation,
-        secondaryAnimation,
-        panel,
-      );
-    }
-    final sheet = DialogHead(
-      onKeep: () => _keepsHead = true,
-      child: _SheetScope(host: _host, isDialog: dialog, child: panel),
-    );
+    final sheet = _SheetScope(host: _host, isDialog: dialog, child: panel);
     // It stands on the shell's navigation bar the nearest toaster keeps
     // clear (not on a page's foot, which it covers), or on the keyboard
     // where that is taller; the bar under it takes the bottom inset.
@@ -883,7 +857,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
     Widget child,
   ) => _spring.reduced && !_dragged
       ? FadeTransition(opacity: animation, child: child)
-      : transitionBuilder == null && _standsInMiddle(context)
+      : _standsInMiddle(context)
       ? FadeTransition(opacity: animation.drive(_dialogFade), child: child)
       : child;
 
@@ -898,21 +872,11 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
 
   bool _standsInMiddle(BuildContext context) {
     final from = dialogFrom;
-    return from != null && _partOfSheet(context).width >= from;
+    return from != null && _partOf(context).width >= from;
   }
 
-  // As a dialog it stands where the dialogs do: on a table in the upper half.
-  Rect _partOf(BuildContext context) => _standsInMiddle(context)
-      ? screenPartOf(
-          context,
-          toward: AlignmentDirectional.topStart,
-          anchorPoint: anchorPoint,
-          lieOverFold: false,
-        )
-      : _partOfSheet(context);
-
   // Over a hinge on a table the keyboard takes the lower part.
-  Rect _partOfSheet(BuildContext context) => screenPartOf(
+  Rect _partOf(BuildContext context) => screenPartOf(
     context,
     toward: MediaQuery.viewInsetsOf(context).bottom > 0
         ? AlignmentDirectional.topStart
@@ -956,7 +920,6 @@ class RawBottomSheetPage<T> extends Page<T> {
     this.coversNavigationBar = false,
     this.constraints,
     this.dialogFrom,
-    this.transitionBuilder,
     this.motion,
     this.closeMotion,
     @Deprecated(
@@ -1020,10 +983,6 @@ class RawBottomSheetPage<T> extends Page<T> {
   /// The window width from which it opens in the middle as a dialog
   /// ([RawBottomSheetRoute.dialogFrom]); null for never.
   final double? dialogFrom;
-
-  /// Draws how it comes and goes as a dialog
-  /// ([RawBottomSheetRoute.transitionBuilder]).
-  final RouteTransitionsBuilder? transitionBuilder;
 
   /// The point that chooses its half of a folding screen
   /// ([RawBottomSheetRoute.anchorPoint]).
@@ -1107,7 +1066,6 @@ class _PageBasedRawBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
         coversNavigationBar: page.coversNavigationBar,
         constraints: page.constraints,
         dialogFrom: page.dialogFrom,
-        transitionBuilder: page.transitionBuilder,
         motion: page.motion,
         closeMotion: page.closeMotion,
         dampingRatio: page.dampingRatio,
@@ -1414,15 +1372,6 @@ class _RenderSheetLayout extends RenderShiftedBox {
   // How far under its place a dialog begins.
   static const double _dialogRise = 24;
 
-  // The height a dialog had that keeps its head: it is the one in the middle.
-  double? _opened;
-
-  double _dialogTop(double room, double height) {
-    if (!_route._keepsHead) return (room - height) / 2;
-    final opened = _opened ??= height;
-    return math.max(0, math.min((room - opened) / 2, room - height));
-  }
-
   Listenable? _listening;
 
   void _listen() {
@@ -1487,14 +1436,12 @@ class _RenderSheetLayout extends RenderShiftedBox {
     final shown = route._spring.reduced && !route._dragged
         ? 1.0
         : c.clamp(0.0, 1.0);
-    final rise = route.transitionBuilder == null ? _dialogRise : 0.0;
-    if (!_isDialog) _opened = null;
     final data = child.parentData! as BoxParentData;
     // In the middle on whole pixels, so that its words and lines stay sharp.
     data.offset = Offset(
       ((size.width - child.size.width) / 2).roundToDouble(),
       _isDialog
-          ? _dialogTop(room, height).roundToDouble() + rise * (1 - shown)
+          ? ((room - height) / 2).roundToDouble() + _dialogRise * (1 - shown)
           // Its shadow leaves the window with it.
           : room - height * shown + rawShadowWay(shown),
     );

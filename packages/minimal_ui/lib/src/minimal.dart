@@ -60,7 +60,6 @@ export 'minimal/components/mentions.dart';
 export 'minimal/components/menu.dart' hide minimalPopover;
 export 'minimal/components/menu_bar.dart';
 export 'minimal/components/meta_row.dart';
-export 'minimal/components/money_field.dart';
 export 'minimal/components/nav_bar.dart';
 export 'minimal/components/nav_item.dart';
 export 'minimal/components/navigation.dart';
@@ -69,7 +68,6 @@ export 'minimal/components/pages.dart';
 export 'minimal/components/pagination.dart';
 export 'minimal/components/palette_swatch.dart';
 export 'minimal/components/panes.dart';
-export 'minimal/components/phone_field.dart';
 export 'minimal/components/picker.dart';
 export 'minimal/components/hit_target.dart';
 export 'minimal/components/pressable.dart';
@@ -114,7 +112,6 @@ export 'minimal/components/toolbar.dart';
 export 'minimal/components/tooltip.dart';
 export 'minimal/components/top_bar.dart';
 export 'minimal/components/tour.dart';
-export 'minimal/components/wizard.dart';
 export 'minimal/fonts.dart';
 export 'minimal/glyphs.dart';
 
@@ -137,7 +134,6 @@ export 'package:ui_core/ui_core.dart'
         RawGlyph,
         RawGlyphs,
         RawLineChange,
-        RawMoney,
         RawNamedPalette,
         RawPlatformScope,
         RawPopoverAlign,

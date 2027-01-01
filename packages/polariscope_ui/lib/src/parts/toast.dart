@@ -9,7 +9,6 @@ import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'button.dart';
 import 'common.dart';
-import 'turned_light.dart';
 
 /// Shows toasts over [child].
 ///
@@ -63,9 +62,10 @@ class _Toast extends StatelessWidget {
     final said = title == null
         ? theme.textTheme.body
         : theme.textTheme.small.copyWith(color: c.inkSoft);
-    return OpeningPane(
-      animation: details.animation,
-      from: const Offset(0, 0.35),
+    return SlideTransition(
+      position: details.animation.drive(
+        Tween(begin: const Offset(0, 0.35), end: Offset.zero),
+      ),
       child: Semantics(
         liveRegion: true,
         container: true,

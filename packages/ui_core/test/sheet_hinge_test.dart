@@ -257,25 +257,6 @@ void main() {
       );
     });
 
-    testWidgets('as a dialog is in the upper half on a table', (tester) async {
-      await _open(
-        tester,
-        (panel) => RawBottomSheetRoute(
-          dialogFrom: 600,
-          builder: (_, _) =>
-              Center(widthFactor: 1, heightFactor: 1, child: panel),
-        ),
-        size: _table,
-        hinge: _tableHinge,
-        padding: tableBar,
-        panel: const Size(300, 200),
-      );
-      final panel = tester.getRect(find.byKey(_panel));
-      // In the middle of what the bar and the dialog's margin leave.
-      expect(panel.center.dx, closeTo(334.5, 1));
-      expect(panel.center.dy, closeTo((24 + 455.5) / 2, 1));
-    });
-
     testWidgets('is a dialog only in a half that is wide enough', (
       tester,
     ) async {

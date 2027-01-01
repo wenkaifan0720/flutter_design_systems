@@ -20,7 +20,6 @@ Future<RawBottomSheetRoute<void>> _open(
   bool enableDrag = true,
   RawBottomSheetController? sheetController,
   ValueChanged<RawBottomSheetDetails>? onDetails,
-  RouteTransitionsBuilder? transitionBuilder,
   Widget? inside,
 }) async {
   tester.view
@@ -35,7 +34,6 @@ Future<RawBottomSheetRoute<void>> _open(
     snapSizes: snapSizes,
     enableDrag: enableDrag,
     sheetController: sheetController,
-    transitionBuilder: transitionBuilder,
     builder: (context, details) {
       onDetails?.call(details);
       return Container(
@@ -204,69 +202,6 @@ void main() {
       expect(find.byKey(_panel), findsNothing);
     },
   );
-
-  testWidgets('with a transitionBuilder it comes and goes as that draws it, in '
-      'the middle alone', (tester) async {
-    for (final (window, middle) in [(_wide, true), (_narrow, false)]) {
-      Animation<double>? open;
-      final states = <State>{};
-      await _open(
-        tester,
-        window: window,
-        transitionBuilder: (context, animation, _, child) {
-          open = animation;
-          return KeyedSubtree(key: const ValueKey('own'), child: child);
-        },
-        inside: StatefulBuilder(
-          builder: (context, _) {
-            states.add((context as StatefulElement).state);
-            return const SizedBox();
-          },
-        ),
-      );
-      final rest = tester.getRect(find.byKey(_panel));
-      expect(tester.getRect(find.byKey(const ValueKey('own'))), rest);
-      expect(open!.value, 1);
-      tester.state<NavigatorState>(find.byType(Navigator)).pop();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 40));
-      final now = tester.getRect(find.byKey(_panel));
-      if (middle) {
-        expect(now, rest);
-        expect(open!.value, inExclusiveRange(0, 1));
-        expect(
-          find.ancestor(
-            of: find.byKey(_panel),
-            matching: find.byWidgetPredicate(
-              (widget) => widget is FadeTransition && widget.opacity.value < 1,
-            ),
-          ),
-          findsNothing,
-        );
-      } else {
-        expect(now.top, greaterThan(rest.top));
-        expect(open!.value, 1);
-      }
-      await tester.pumpAndSettle();
-      // The same panel as the window grows narrow or wide.
-      states.clear();
-      await _open(
-        tester,
-        window: window,
-        transitionBuilder: (context, animation, _, child) => child,
-        inside: StatefulBuilder(
-          builder: (context, _) {
-            MediaQuery.widthOf(context);
-            states.add((context as StatefulElement).state);
-            return const SizedBox();
-          },
-        ),
-      );
-      tester.view.physicalSize = middle ? _narrow : _wide;
-      await tester.pumpAndSettle();
-      expect(states, hasLength(1));
-    }
-  });
 
   testWidgets('a finger on it as the window grows wide lets it go open', (
     tester,

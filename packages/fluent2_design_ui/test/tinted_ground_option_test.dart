@@ -64,7 +64,7 @@ void main() {
     final w = testTheme(
       'lapis',
       Brightness.light,
-      Fluent2Device.windows,
+      Fluent2Flavor.windows,
     ).copyWith(tintedBackground: true);
     expect(w.background, const Color(0xFFF3F3F3));
     expect(fluent2Well(w), w.colors.neutralBackground3);

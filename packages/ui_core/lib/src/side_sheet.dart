@@ -220,7 +220,9 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
     final barrier = clippedModalBarrier(
       this,
       _barrierClip,
-      onDismiss: () => requestClose(RawOpenChangeReason.outsidePress),
+      onDismiss: asksBeforeClose
+          ? () => requestClose(RawOpenChangeReason.outsidePress)
+          : null,
     );
     final paint = barrierBuilder;
     return paint == null ? barrier : paintedBarrier(paint, animation!, barrier);

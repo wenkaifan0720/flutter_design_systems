@@ -12,7 +12,7 @@ keyboard, a screen reader and their motion, and paint nothing: your builders dra
 | A menu opened by a secondary click or a long press | `RawContextMenu` | `ContextMenuController` |
 | A select's options in a popover, a sheet or a wheel | `RawSelect`, `RawSelectPresentation` | `DropdownMenu` |
 | A searchable list of commands | `RawCommandPalette`, `showRawCommandPalette` | |
-| A tooltip opened by focus as well as hover, heard once with its control, that leaves the button under it its click and keeps its words while it goes | `RawTooltipFocusTrigger`, `RawTooltipPlacement`, `RawTooltipContent`, `RawTooltipSemantics` with Flutter's `RawTooltip` | `Tooltip` |
+| A tooltip opened by focus as well as hover, heard once with its control, that leaves the button under it its click | `RawTooltipFocusTrigger`, `RawTooltipPlacement`, `RawTooltipSemantics` round Flutter's `RawTooltip` | `Tooltip` |
 
 `RawPopover` takes an `anchorBuilder` for the widget it hangs from and an `overlayBuilder` for the surface;
 `trigger` says what opens it (a press on the anchor, or for a hover card a pointer resting on it, keyboard focus, a
@@ -48,15 +48,14 @@ and all, when the route goes.
 
 A bottom sheet suits a phone. In a wide window its foot is far from what opened it: `dialogFrom: 600` on
 `RawBottomSheetRoute` has the sheet stand in the middle there, as a dialog, and go to the foot when the window becomes
-narrower. `RawBottomSheetDetails.isDialog` tells your panel to draw all its corners, and `transitionBuilder` draws how
-it comes and goes there, when it isn't to fade. A sheet that stays at the foot is as wide as the window, unless
-`constraints` such as `BoxConstraints(maxWidth: 560)` limit it: then it stands in the middle, and a press beside it
-closes it.
+narrower. `RawBottomSheetDetails.isDialog` tells your panel to draw all its corners. A sheet that stays at the foot is
+as wide as the window, unless `constraints` such as `BoxConstraints(maxWidth: 560)` limit it: then it stands in the
+middle, and a press beside it closes it.
 
 On a folding phone held like a book, dialogs and sheets stand in one half of the screen: a side sheet at its own edge, the
-others where reading starts, or in the half nearest to their `anchorPoint`. Half open on a table, a dialog is in the
-upper half, and a sheet lies over the fold and its content scrolls across. An Android phone and an iPhone follow the
-same rule. On a device with two screens, whose hinge hides a strip, a sheet keeps to one of them on a table too.
+others where reading starts, or in the half nearest to their `anchorPoint`. Half open on a table, a sheet lies over the
+fold and its content scrolls across. An Android phone and an iPhone follow the same rule. On a device with two screens,
+whose hinge hides a strip, a sheet keeps to one of them on a table too.
 
 Each route traps focus while it stands, gives it back to what had it when it closes, and tells a screen reader it
 is modal. A tap on the barrier closes it unless `barrierDismissible` is false.

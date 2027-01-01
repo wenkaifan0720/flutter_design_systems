@@ -6,8 +6,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../parts/menu_rows.dart';
-import 'menu.dart';
+import '../../parts/menu_surface.dart';
+import '../../theme.dart';
+import 'menu.dart' show Fluent2MenuRowSurface;
 
 export 'package:ui_core/ui_core.dart' show RawMenuEntry;
 
@@ -37,13 +38,43 @@ class Fluent2ContextMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rows = Fluent2MenuRows(entries);
+    final t = context.fluent2Theme;
+    final icons = entries.any((e) => e.leading != null);
+    // The entries of the menu that [entry] stands in: this one's, or a submenu's.
+    List<RawMenuEntry> menuOf(RawMenuEntry entry, List<RawMenuEntry> menu) {
+      if (menu.contains(entry)) return menu;
+      for (final other in menu) {
+        final found = menuOf(entry, other.children ?? const []);
+        if (found.isNotEmpty) return found;
+      }
+      return const [];
+    }
+
     return RawContextMenu(
       semanticLabel: semanticLabel,
       menuChildren: entries,
-      itemBuilder: rows.row,
-      dividerBuilder: rows.line,
-      surfaceBuilder: rows.panel,
+      itemBuilder: (context, entry, level, states) => Fluent2MenuRowSurface(
+        content: entry.labelWidget,
+        label: entry.label,
+        icon: entry.leading,
+        icons: icons,
+        secondary: entry.shortcut,
+        submenu: entry.isSubmenu,
+        checks: menuOf(entry, entries).any((e) => e.checked != null),
+        checked: entry.checked ?? false,
+        danger: entry.isDestructiveAction,
+        states: {...states, if (!entry.enabled) WidgetState.disabled},
+        ring: true,
+      ),
+      dividerBuilder: (context) => Padding(
+        padding: EdgeInsets.symmetric(vertical: t.spacing.xxs),
+        child: SizedBox(
+          height: 1,
+          child: ColoredBox(color: t.colors.neutralStroke2),
+        ),
+      ),
+      surfaceBuilder: (context, info, rows) =>
+          Fluent2MenuSurface(info: info, items: rows),
       // The whole child is its target, and the pointer says a menu is there.
       child: MouseRegion(
         cursor: SystemMouseCursors.contextMenu,

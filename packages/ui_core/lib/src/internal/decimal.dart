@@ -100,19 +100,6 @@ String formatDecimal(
   final dot = text.indexOf('.');
   final whole = dot < 0 ? text : text.substring(0, dot);
   final fraction = dot < 0 ? '' : text.substring(dot + 1);
-  final negative = value < 0 && RegExp('[1-9]').hasMatch(text);
-  return '${negative ? symbols.minusSign : ''}'
-      '${writeDigits(whole, fraction, symbols, pattern: pattern)}';
-}
-
-/// Writes the digits [whole] in groups, and [fraction] after the decimal
-/// separator if there are any.
-String writeDigits(
-  String whole,
-  String fraction,
-  DecimalSymbols symbols, {
-  String? pattern,
-}) {
   final groups = pattern ?? symbols.decimalPattern;
   // From 10²¹ up the digits come as a power of ten (1e+21), not grouped.
   final grouped = whole.contains('e')
@@ -123,7 +110,9 @@ String writeDigits(
           DecimalSymbols.secondaryGroup(groups),
           symbols.groupSeparator,
         );
-  return '${symbols.digits(grouped)}'
+  final negative = value < 0 && RegExp('[1-9]').hasMatch(text);
+  return '${negative ? symbols.minusSign : ''}'
+      '${symbols.digits(grouped)}'
       '${fraction.isEmpty ? '' : symbols.decimalSeparator + symbols.digits(fraction)}';
 }
 

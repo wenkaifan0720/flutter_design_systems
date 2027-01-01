@@ -1,6 +1,3 @@
 {
-  "widget": "Fluent2MenuBar",
-  "parameters": [
-    "menus"
-  ]
+  "gap": "Fluent 2's web, iOS and Android kits have no menu bar: a window's commands are its toolbar and menu buttons (Fluent2Toolbar, Fluent2MenuButton)"
 }

@@ -7,7 +7,6 @@ import 'dart:async' show unawaited;
 import 'package:flutter/widgets.dart';
 
 import '../motion.dart';
-import '../system_settings.dart' show reducesMotion;
 import 'cancel_key.dart';
 import 'gesture_focus.dart';
 import 'held_key.dart';
@@ -17,7 +16,13 @@ import 'quiet_focus.dart';
 /// doesn't rebuild [context].
 RawMotionMode motionModeNow(BuildContext context) {
   final media = context.getInheritedWidgetOfExactType<MediaQuery>()?.data;
-  final reader = (media?.disableAnimations ?? false) || reducesMotion;
+  final reader =
+      (media?.disableAnimations ?? false) ||
+      WidgetsBinding
+          .instance
+          .platformDispatcher
+          .accessibilityFeatures
+          .reduceMotion;
   final app =
       context.getInheritedWidgetOfExactType<RawMotionScope>()?.mode ??
       RawMotionMode.full;

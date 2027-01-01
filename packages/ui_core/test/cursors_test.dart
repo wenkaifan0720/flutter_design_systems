@@ -271,21 +271,6 @@ Map<String, _Case> _cases(void Function(ChangeNotifier) own) {
       fallback: SystemMouseCursors.click,
       before: null,
     ),
-    'RawSubmenuRow': (
-      build: (cursor) => RawSubmenuRow(
-        entry: RawMenuEntry(
-          label: 'Move to',
-          children: [RawMenuEntry(label: 'Archive', onPressed: () {})],
-        ),
-        mouseCursor: cursor,
-        itemBuilder: (context, entry, level, states) => Text(entry.label),
-        surfaceBuilder: (context, info, items) =>
-            Column(mainAxisSize: MainAxisSize.min, children: items),
-      ),
-      at: () => find.text('Move to'),
-      fallback: SystemMouseCursors.click,
-      before: null,
-    ),
     'RawSplitButton': (
       build: (cursor) => RawSplitButton(
         label: 'Save',

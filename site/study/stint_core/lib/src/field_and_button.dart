@@ -130,16 +130,11 @@ class _RenderFieldAndButton extends RenderBox
           words.getTransformTo(_field),
           Offset.zero & words.size,
         );
-        // A design system may lay its words out larger than it shows them.
-        final shown = words.size.height > 0
-            ? lines.height / words.size.height
-            : 1.0;
-        final line = words.preferredLineHeight * shown;
-        middle = lines.bottom - line / 2;
+        middle = lines.bottom - words.preferredLineHeight / 2;
         final over = lines.top, under = _field.size.height - lines.bottom;
         // For the eye: less than a twelfth of the line, whatever its size.
         final off = (under - over) / 2;
-        if (off.abs() * 12 < line) middle += off;
+        if (off.abs() * 12 < words.preferredLineHeight) middle += off;
       });
     }
     return middle;

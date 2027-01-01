@@ -5,11 +5,12 @@ library;
 import 'package:flutter/widgets.dart';
 
 /// Builds the barrier of [route]. For a screen reader it is smaller by [clip],
-/// which is what the panel covers on each side. A tap calls [onDismiss].
+/// which is what the panel covers on each side. A tap calls [onDismiss]; null
+/// pops the route.
 Widget clippedModalBarrier(
   ModalRoute<Object?> route,
   ValueNotifier<EdgeInsets>? clip, {
-  required VoidCallback onDismiss,
+  VoidCallback? onDismiss,
 }) {
   final color = route.barrierColor;
   if (color != null && color.a != 0 && !route.offstage) {

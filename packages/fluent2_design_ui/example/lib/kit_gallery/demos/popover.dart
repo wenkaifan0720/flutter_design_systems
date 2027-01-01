@@ -65,7 +65,8 @@ Widget kitPopoverDemo(Brightness brightness) => kitScreen(
 Widget _hoverCard() => Builder(
   builder: (context) {
     final t = context.fluent2Theme;
-    return Wrap(
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text('Reviewed by ', style: t.body1.c(t.textPrimary)),
         Fluent2Popover(

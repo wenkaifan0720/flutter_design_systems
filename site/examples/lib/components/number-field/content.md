@@ -8,7 +8,7 @@ A number field takes a number, typed or changed in steps.
 
 - [Slider](../slider/) when a rough value will do.
 - [Ruler picker](../ruler-picker/) for a value people look for on a scale, such as a weight.
-- [Money field](../money-field/) for an amount in a currency.
+- [Text field](../text-field/) for digits that are not an amount, such as a phone number.
 
 ## Choose a quantity
 

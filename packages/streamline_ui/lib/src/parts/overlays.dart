@@ -164,29 +164,23 @@ class StreamlineTooltip extends StatelessWidget {
         hoverDelay: const Duration(milliseconds: 500),
         positionDelegate: positionDelegate,
         ignorePointer: richMessage == null,
-        tooltipBuilder: (context, animation) => RawTooltipContent(
-          animation: animation,
-          child: ExcludeSemantics(
-            excluding: message != null,
-            child: _dressedPlate(
-              context,
-              [style, StreamlineTheme.of(context).tooltipStyle],
-              (context, look) => _Plate(
-                look: look,
-                animation: animation,
-                above: true,
-                radius: 9,
-                rim: 2,
-                small: true,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 11,
-                  vertical: 7,
-                ),
-                child: DefaultTextStyle.merge(
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
-                  child: richMessage ?? Text(message!),
-                ),
+        tooltipBuilder: (context, animation) => ExcludeSemantics(
+          excluding: message != null,
+          child: _dressedPlate(
+            context,
+            [style, StreamlineTheme.of(context).tooltipStyle],
+            (context, look) => _Plate(
+              look: look,
+              animation: animation,
+              above: true,
+              radius: 9,
+              rim: 2,
+              small: true,
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+              child: DefaultTextStyle.merge(
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                child: richMessage ?? Text(message!),
               ),
             ),
           ),

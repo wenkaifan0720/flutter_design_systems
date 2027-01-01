@@ -51,12 +51,6 @@ class MonthTurn {
     changed();
   }
 
-  /// How many months a way of [dx] pixels is.
-  double monthsOf(double dx, TextDirection direction) {
-    if (width == 0) return 0;
-    return direction == TextDirection.rtl ? dx / width : -dx / width;
-  }
-
   /// A finger takes it, also while it still moves.
   void hold() => at.stop();
 
@@ -127,7 +121,6 @@ class PulledWeeks extends StatefulWidget {
     super.key,
     required this.turn,
     required this.enabled,
-    this.trackpad = false,
     required this.children,
   });
 
@@ -136,9 +129,6 @@ class PulledWeeks extends StatefulWidget {
 
   /// Whether a finger can pull it.
   final bool enabled;
-
-  /// Whether two fingers on a trackpad can, too.
-  final bool trackpad;
 
   /// The weeks.
   final List<Widget> children;
@@ -166,8 +156,14 @@ class _PulledWeeksState extends State<PulledWeeks> {
     return true;
   }
 
-  double _months(double dx) =>
-      widget.turn.monthsOf(dx, Directionality.of(context));
+  // How many months a way of [dx] is.
+  double _months(double dx) {
+    final width = widget.turn.width;
+    if (width == 0) return 0;
+    return Directionality.of(context) == TextDirection.rtl
+        ? dx / width
+        : -dx / width;
+  }
 
   void _end(DragEndDetails details) {
     final speed = _finger.isTaken ? 0.0 : details.primaryVelocity ?? 0;
@@ -188,12 +184,6 @@ class _PulledWeeksState extends State<PulledWeeks> {
           () => _MonthDrag(debugOwner: this),
           (drag) => drag
             ..isMine = _isMine
-            ..supportedDevices = {
-              PointerDeviceKind.touch,
-              PointerDeviceKind.stylus,
-              PointerDeviceKind.invertedStylus,
-              if (widget.trackpad) PointerDeviceKind.trackpad,
-            }
             ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context)
             ..onStart = ((_) => widget.turn.hold())
             ..onUpdate = ((details) => widget.turn.pull(
@@ -218,7 +208,14 @@ class _PulledWeeksState extends State<PulledWeeks> {
 
 // A finger's or a pen's drag. A mouse has the header's arrows.
 class _MonthDrag extends HorizontalDragGestureRecognizer {
-  _MonthDrag({super.debugOwner});
+  _MonthDrag({super.debugOwner})
+    : super(
+        supportedDevices: const {
+          PointerDeviceKind.touch,
+          PointerDeviceKind.stylus,
+          PointerDeviceKind.invertedStylus,
+        },
+      );
 
   ValueGetter<bool>? isMine;
 

@@ -14,8 +14,8 @@ import '../scroll_padding.dart';
 /// What a drag does near the end of a list, which says where the list begins to
 /// scroll and how fast it goes.
 ///
-/// Both as read of the lists of iOS 27.2, and for a frame and for words of the
-/// grids and the text views of macOS 27.3.
+/// Both as read of the lists of iOS 27.2, and for a frame of the grids of macOS
+/// 27.3.
 enum EdgePull {
   /// It carries a row to another place.
   carries(49.3),
@@ -24,10 +24,7 @@ enum EdgePull {
   chooses(56),
 
   /// It draws a frame round cards, with a mouse that may leave the list.
-  frames(50),
-
-  /// It marks words in a field, with a mouse that is past its edge.
-  marks(0);
+  frames(50);
 
   const EdgePull(this.reach);
 
@@ -44,8 +41,6 @@ enum EdgePull {
     // the farther the mouse is. Here it keeps its pace until it has caught up.
     frames =>
       way <= 0 ? 0 : math.max(math.min(way, reach) * 8, (way - reach) * 20),
-    // As far as the mouse is past the edge, ten times a second.
-    marks => math.max(way, 0) * 10,
   };
 
   static const _most = 1200.0;
@@ -80,9 +75,6 @@ class EdgeScroll {
   Duration _then = Duration.zero;
   Drag? _drag;
 
-  /// Whether the list goes on by itself now.
-  bool get goes => _clock != null && _speed() != 0;
-
   /// The pointer is at [at] on the screen now.
   void follow(Offset at) {
     _at = at;
@@ -107,10 +99,7 @@ class EdgeScroll {
     if (box is! RenderBox ||
         !box.hasSize ||
         !position.hasContentDimensions ||
-        // A field of one line on iOS can't be scrolled by hand, and still shows
-        // what is marked.
-        pull != EdgePull.marks &&
-            !position.physics.shouldAcceptUserOffset(position)) {
+        !position.physics.shouldAcceptUserOffset(position)) {
       return 0;
     }
     final free = RawScrollPadding.freeOf(list.context),
@@ -142,14 +131,6 @@ class EdgeScroll {
     if (speed == 0) return stop();
     final way = speed.sign * math.min(speed.abs() * past, _left(speed));
     if (way == 0) return;
-    if (pull == EdgePull.marks) {
-      // A field shows its caret as more is marked, which would end a drag.
-      list.position.jumpTo(
-        list.position.pixels +
-            (axisDirectionIsReversed(list.position.axisDirection) ? -way : way),
-      );
-      return _tell();
-    }
     // As a drag, so that the bars of the page go along and come to rest with
     // it. Two fingers' on a trackpad: a finger's would hide the rows from the
     // pointer.
@@ -166,10 +147,8 @@ class EdgeScroll {
         primaryDelta: -way,
       ),
     );
-    _tell();
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (_clock != null && held()) onScrolled?.call();
+    });
   }
-
-  void _tell() => SchedulerBinding.instance.addPostFrameCallback((_) {
-    if (_clock != null && held()) onScrolled?.call();
-  });
 }

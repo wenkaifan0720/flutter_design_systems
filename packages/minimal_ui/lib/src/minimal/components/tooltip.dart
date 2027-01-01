@@ -78,14 +78,11 @@ class MinimalTooltip extends StatelessWidget {
           ),
           positionDelegate: positionDelegate,
           ignorePointer: true,
-          tooltipBuilder: (context, shown) => RawTooltipContent(
-            animation: shown,
-            child: ExcludeSemantics(
-              child: _TipPresence(
-                shown: shown,
-                spring: spring,
-                builder: (context, presence) => _tip(context, so, presence),
-              ),
+          tooltipBuilder: (context, shown) => ExcludeSemantics(
+            child: _TipPresence(
+              shown: shown,
+              spring: spring,
+              builder: (context, presence) => _tip(context, so, presence),
             ),
           ),
           child: RawTooltipFocusTrigger(child: child),

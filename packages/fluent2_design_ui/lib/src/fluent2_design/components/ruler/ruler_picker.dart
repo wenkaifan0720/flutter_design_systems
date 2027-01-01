@@ -80,7 +80,6 @@ class Fluent2RulerPicker extends StatelessWidget {
     final c = t.colors;
     final danger = t.sharedColors.paletteRedForeground1;
     final scaler = MediaQuery.textScalerOf(context);
-    final appearance = fluent2BoxAppearance(t);
     final words = RawWidgetsLocalizations.of(context);
     String written(double v) =>
         format?.call(v, words) ?? words.formatDecimal(v);
@@ -95,7 +94,7 @@ class Fluent2RulerPicker extends StatelessWidget {
     final small = t.caption1.figuresIn(t);
     final reading = t.title3.figuresIn(t);
     final live = onChanged != null;
-    final strokes = Fluent2FieldFrame.strokesOf(appearance, t);
+    final strokes = Fluent2FieldFrame.strokesOf(Fluent2InputAppearance.outline);
     // The frame holds the ticks and, under the long ones, their figures: it
     // grows with the figures' line, as an input grows round its words.
     final scaleHeight =
@@ -202,7 +201,7 @@ class Fluent2RulerPicker extends StatelessWidget {
                   focused: states.contains(WidgetState.focused),
                   radius: t.radiusMedium,
                   child: Fluent2FieldFrame(
-                    appearance: appearance,
+                    appearance: Fluent2InputAppearance.outline,
                     focused: false,
                     enabled: enabled,
                     invalid: error,

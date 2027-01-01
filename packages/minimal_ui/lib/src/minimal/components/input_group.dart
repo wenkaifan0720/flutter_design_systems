@@ -9,16 +9,21 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../chrome_metrics.dart';
 import '../component_themes.dart';
 import '../glyphs.dart';
 import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
 import '../helpers/field.dart';
-import '../helpers/field_group.dart';
+import '../helpers/give_way_row.dart';
 import '../helpers/kit_paint.dart';
 import '../helpers/styled.dart';
 import '../helpers/tap_band.dart';
+import '../helpers/text_entry.dart';
 import '../localizations.dart';
+import '../shapes.dart';
 import '../theme.dart';
+import '../helpers/message_reveal.dart';
 import 'button.dart';
 import 'icon_button.dart';
 import 'input.dart';
@@ -197,33 +202,282 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
   }
 
   @override
-  Widget build(BuildContext context) => MinimalFieldGroup(
-    labelText: widget.labelText,
-    helperText: widget.helperText,
-    errorText: widget.errorText,
-    hintText: widget.hintText,
-    controller: controller,
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    final label = widget.labelText;
+    final error = widget.errorText;
+    final valueStyle = widget.mono ? t.monoValue : t.body;
+    final ink = widget.enabled ? t.foreground : t.mutedForeground;
+    // The group's resting style: its words' `textStyle` and the room
+    // (`padding`) its line keeps from the rim.
+    final rest = RawStyleOf([widget.style, t.components.textField], const {});
+    final room = rest.paddingIn(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    // Text or an icon at the edge of the group is where a text field's is. The
+    // border is drawn round this and then kept clear once more.
+    final edge = math.max(
+      0.0,
+      minimalFieldTextStart(context, widget.style) -
+          2 * rest.borderSide(t.border, t.borderWidth).width,
+    );
+    final startRoom = room == null
+        ? widget.prefixText == null
+              ? edge
+              : MinimalFieldMetrics.inset
+        : (rtl ? room.right : room.left);
+    final endRoom = room == null
+        ? widget.trailing == null && widget.suffixText == null
+              ? edge
+              : MinimalFieldMetrics.inset
+        : (rtl ? room.left : room.right);
+
+    Widget field = MinimalBareTextField(
+      controller: controller,
+      focusNode: focusNode,
+      autofocus: widget.autofocus,
+      enabled: widget.enabled,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      inputFormatters: widget.inputFormatters,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      style: rest.text(valueStyle, ink),
+      hint: widget.hintText,
+      hintStyle: rest.text(valueStyle, t.mutedForeground),
+    );
+    // The line by its capitals: caret, hint and taps move with it.
+    field = minimalCapLabel(field);
+
+    Widget addOn(String text, {required bool start}) {
+      final side = minimalLineSide(t.border, t.hairline);
+      return Container(
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(
+          horizontal: MinimalFieldMetrics.inset,
+        ),
+        // The muted words behind a hairline say it is fixed; no grey well.
+        decoration: BoxDecoration(
+          border: BorderDirectional(
+            end: start ? side : BorderSide.none,
+            start: start ? BorderSide.none : side,
+          ),
+        ),
+        // On the typed text's capitals, as the field beside it is.
+        child: minimalCapLabel(
+          Text(
+            text,
+            style: rest.text(valueStyle, t.mutedForeground),
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      );
+    }
+
+    final prefix = widget.prefixText;
+    final suffix = widget.suffixText;
+    final lead = widget.leading;
+    final end = widget.trailing;
+    final tall =
+        (rest.minimumSize?.height ??
+            minimalGrownHeight(
+              context,
+              t.density.height(MinimalChromeMetrics.control),
+            )) -
+        // Its rim, and as much clear inside it.
+        4 * t.borderWidth;
+    // The field takes the room its add-ons leave; in a narrow column (or
+    // at large text) the add-ons' words give way before the field drops
+    // under a touch target's width, so the group never overflows.
+    final cells = <Widget>[];
+    final fixed = <int>{};
+    void hold(Widget cell) {
+      fixed.add(cells.length);
+      cells.add(cell);
+    }
+
+    if (prefix != null) {
+      // Heard after the field's name, as the words it is read with.
+      cells.add(addOn(prefix, start: true));
+    }
+    hold(SizedBox.square(dimension: startRoom));
+    if (lead != null) {
+      hold(
+        Center(
+          child: IconTheme.merge(
+            data: IconThemeData(size: rest.iconSize ?? MinimalIconSize.i16),
+            child: lead,
+          ),
+        ),
+      );
+      hold(const SizedBox.square(dimension: MinimalSpacing.s8));
+    }
+    final grow = cells.length;
+    cells.add(Center(child: MinimalFieldTarget(child: field)));
+    if (end != null) {
+      hold(const SizedBox.square(dimension: MinimalSpacing.s4));
+      hold(
+        // A button is as high as the group inside its rim, whatever its size
+        // elsewhere.
+        Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints.loose(
+              Size(end is MinimalIconButton ? tall : double.infinity, tall),
+            ),
+            child: end,
+          ),
+        ),
+      );
+      hold(const SizedBox.square(dimension: MinimalSpacing.s2));
+    } else {
+      hold(SizedBox.square(dimension: endRoom));
+    }
+    if (suffix != null) {
+      cells.add(addOn(suffix, start: false));
+    }
+    final row = IntrinsicHeight(
+      child: MinimalGiveWayRow(
+        stretch: true,
+        fixed: fixed,
+        grow: grow,
+        growMin: minimalTapTargetHeight(context),
+        children: cells,
+      ),
+    );
+
+    final group = RawInputGroup(
+      focusNode: focusNode,
+      enabled: widget.enabled,
+      isError: error != null || MinimalFieldErrorScope.of(context),
+      child: row,
+      builder: (context, states, child) {
+        final so = RawStyleOf([widget.style, t.components.textField], states);
+        final shape = so.outline(t, RawCorner.small);
+        final within = states.contains(WidgetState.focused);
+        return Container(
+          // A style's `fixedSize` and `maximumSize` hold the group as
+          // `minimumSize` grows it.
+          constraints: so.boxConstraints(
+            BoxConstraints(
+              minHeight:
+                  so.minimumSize?.height ??
+                  minimalGrownHeight(
+                    context,
+                    t.density.height(MinimalChromeMetrics.control),
+                  ),
+            ),
+          ),
+          decoration: minimalFrame(
+            shape,
+            fill: so.backgroundColor ?? (states.off ? t.sunken : t.card),
+            side: so.borderSide(
+              states.wrong
+                  ? t.destructive
+                  : within
+                  ? t.ring
+                  : t.border,
+              t.borderWidth,
+            ),
+          ),
+          foregroundDecoration: minimalFocusEdge(
+            t,
+            shown: within,
+            invalid: states.wrong,
+            shape: shape,
+          ),
+          child: minimalClip(
+            // Right inside the side the frame draws (a style's own width).
+            MinimalShapes.inset(
+              shape,
+              so.borderSide(t.border, t.borderWidth).width,
+            ),
+            child: Padding(
+              padding:
+                  EdgeInsets.all(so.borderSide(t.border, t.borderWidth).width) +
+                  EdgeInsets.only(
+                    top: room?.top ?? 0,
+                    bottom: room?.bottom ?? 0,
+                  ),
+              child: child,
+            ),
+          ),
+        );
+      },
+    );
+
+    return _framed(
+      t,
+      label: label,
+      helper: widget.helperText,
+      error: error,
+      enabled: widget.enabled,
+      focusNode: focusNode,
+      // At a finger the group stands in a band as tall as the floor, its
+      // add-ons a finger wide.
+      child: minimalTapStrip(context, group),
+    );
+  }
+}
+
+/// [child] with its label above and its help or error text below.
+Widget _framed(
+  MinimalThemeData t, {
+  required String? label,
+  required String? helper,
+  required String? error,
+  required bool enabled,
+  required Widget child,
+  FocusNode? focusNode,
+  bool invalid = false,
+}) {
+  final column = RawInputDecorator(
+    labelText: label,
+    helperText: helper,
+    errorText: error,
+    isError: invalid,
+    enabled: enabled,
     focusNode: focusNode,
-    prefix: switch (widget.prefixText) {
-      final text? => MinimalFieldWords(text),
-      null => null,
+    child: child,
+    builder: (context, parts) {
+      final name = parts.label;
+      final message = parts.error ?? parts.helper;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (name != null) ...[
+            DefaultTextStyle.merge(
+              style: t.caption.medium.c(t.foreground),
+              child: name,
+            ),
+            const SizedBox.square(dimension: MinimalChromeMetrics.iconGap),
+          ],
+          parts.control,
+          // The line grows open and fades in (and out), never jumps.
+          MinimalMessageReveal(
+            id: parts.errorText,
+            child: !(message != null)
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: const EdgeInsets.only(
+                      top: MinimalChromeMetrics.iconGap,
+                    ),
+                    child: DefaultTextStyle.merge(
+                      style: t.caption.c(
+                        parts.errorText != null
+                            ? t.destructiveText
+                            : t.mutedForeground,
+                      ),
+                      child: message,
+                    ),
+                  ),
+          ),
+        ],
+      );
     },
-    suffix: switch (widget.suffixText) {
-      final text? => MinimalFieldWords(text),
-      null => null,
-    },
-    leading: widget.leading,
-    trailing: widget.trailing,
-    mono: widget.mono,
-    enabled: widget.enabled,
-    keyboardType: widget.keyboardType,
-    textInputAction: widget.textInputAction,
-    inputFormatters: widget.inputFormatters,
-    onChanged: widget.onChanged,
-    onSubmitted: widget.onSubmitted,
-    style: widget.style,
-    autofocus: widget.autofocus,
   );
+  return enabled ? column : Opacity(opacity: t.disabledOpacity, child: column);
 }
 
 /// A password field with a button that shows the password. The keyboard never
@@ -656,8 +910,8 @@ class MinimalInputOtp extends StatelessWidget {
         ],
       ),
     );
-    return minimalFramedField(
-      context,
+    return _framed(
+      t,
       label: labelText,
       helper: null,
       error: errorText,

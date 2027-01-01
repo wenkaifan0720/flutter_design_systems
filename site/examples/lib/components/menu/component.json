@@ -1,5 +1,5 @@
 {
-  "order": 96,
+  "order": 94,
   "group": "Overlays",
   "title": "Menu",
   "opens": "click",
@@ -7,15 +7,11 @@
   "examples": {
     "sort-files": "Choose a sort order",
     "choose-view": "Choose what to show",
-    "sort-in-menu": "Open a menu in a menu",
     "copy-path": "Hold Option for another action"
   },
   "examplesIn": {
     "choose-view": [
       "liquid_glass"
-    ],
-    "sort-in-menu": [
-      "fluent2"
     ],
     "copy-path": [
       "liquid_glass"

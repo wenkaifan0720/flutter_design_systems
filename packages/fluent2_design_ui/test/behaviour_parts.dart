@@ -1,7 +1,6 @@
 // The parts the behaviour law (behaviour_law.dart) runs over, shared by its two files: behaviour_test.dart takes every
 // other part from the first, behaviour_more_test.dart the rest, so neither sets the run's floor.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:fluent2_design_ui/src/fluent2_design/parts/nav_rows.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'behaviour_law.dart';
@@ -118,10 +117,6 @@ final behaviourParts = <String, LawPart>{
       onClose: hit,
       child: const Text('Anyone'),
     ),
-  ),
-  'Fluent2TitleBar': LawPart(
-    (hit) => Fluent2TitleBar(title: const Text('Mail'), onBack: hit),
-    disables: false,
   ),
   'Fluent2BreadcrumbItem': LawPart(
     (hit) => Fluent2Breadcrumb(
@@ -271,29 +266,6 @@ final behaviourParts = <String, LawPart>{
       ),
     ),
     disables: false,
-  ),
-  // The rows and the tabs that the navigation shares.
-  'Fluent2NavRows': LawPart(
-    (hit) => _tall(
-      Fluent2NavRows(
-        items: _nav,
-        selectedIndex: 0,
-        onSelected: lawOn(hit),
-        collapsed: false,
-      ),
-    ),
-  ),
-  'Fluent2NavTabs': LawPart(
-    (hit) => SizedBox(
-      width: 400,
-      height: 64,
-      child: Fluent2NavTabs(
-        items: _nav,
-        selectedIndex: 0,
-        onSelected: lawOn(hit),
-        scale: 1,
-      ),
-    ),
   ),
   'Fluent2NavigationDrawerItem': LawPart(
     (hit) => Fluent2NavigationDrawerItem(

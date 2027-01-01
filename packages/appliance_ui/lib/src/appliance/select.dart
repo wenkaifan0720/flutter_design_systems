@@ -336,7 +336,6 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
                 ApplianceTheme.of(context).motion.lid,
               ).stiffness,
             ),
-            closeMotion: applianceListCloses(ApplianceTheme.of(context).motion),
             arrowKeyNavigation: true,
             semanticLabel:
                 widget.semanticLabel ?? labelText ?? applianceTextOf(label),

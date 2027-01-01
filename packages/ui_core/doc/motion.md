@@ -26,11 +26,8 @@ of ui_core goes by it. The platforms ask differently:
 | Android | Remove animations | `MediaQuery.disableAnimationsOf` |
 | Web | `prefers-reduced-motion` | both |
 | iOS | Reduce Motion | only dart:ui's `AccessibilityFeatures.reduceMotion`, which MediaQuery does not carry |
-| Linux | Animations off in GNOME's settings | `MediaQuery.disableAnimationsOf` |
-| Windows | Animation effects off | nothing: ui_core reads it, again each time the user comes back to the app |
 
-So `MediaQuery.disableAnimationsOf(context)` alone misses an iPhone with Reduce Motion on and a Windows computer with
-Animation effects off, and Flutter's own widgets, which ask it, still move there; read
+So `MediaQuery.disableAnimationsOf(context)` alone misses an iPhone with Reduce Motion on; read
 `RawMotionScope.of(context)` instead. A widget that read it hears it when either setting changes, in
 `didChangeDependencies` and in `build`: a spinner on the screen stops there.
 

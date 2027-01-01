@@ -4,7 +4,6 @@ import 'package:ui_core/ui_core.dart'
     show RawBoxDecoration, RawCorner, RawShapeDecoration;
 
 import '../../parts/sizes.dart';
-import '../../parts/mobile.dart';
 import '../../parts/relief.dart';
 import '../../parts/corners.dart';
 import '../../parts/well.dart';
@@ -128,18 +127,10 @@ class Fluent2Card extends StatelessWidget {
   static double radiusOf(Fluent2CardSize size, [Fluent2ThemeData? theme]) {
     final c =
         (theme?.shapeScheme ?? Fluent2ThemeData.defaultShapeScheme).corners;
-    return c.radius(_stepOf(size, theme));
-  }
-
-  // On a phone 12, and 8 for the smallest (BasicCardTokens.kt,
-  // CardNudgeTokenSet.swift).
-  static RawCorner _stepOf(Fluent2CardSize size, Fluent2ThemeData? theme) {
-    final phone = theme != null && fluent2OnMobile(theme);
     return switch (size) {
-      Fluent2CardSize.small => phone ? RawCorner.large : RawCorner.extraSmall,
-      _ when phone => RawCorner.extraLarge,
-      Fluent2CardSize.medium => RawCorner.small,
-      Fluent2CardSize.large => RawCorner.medium,
+      Fluent2CardSize.small => c.extraSmall,
+      Fluent2CardSize.medium => c.small,
+      Fluent2CardSize.large => c.medium,
     };
   }
 
@@ -166,7 +157,11 @@ class Fluent2Card extends StatelessWidget {
     );
     final preview = children.any((c) => c is Fluent2CardPreview);
     // The style's outline, else its corners held over the card's own step.
-    final step = _stepOf(size, t);
+    final step = switch (size) {
+      Fluent2CardSize.small => RawCorner.extraSmall,
+      Fluent2CardSize.medium => RawCorner.small,
+      Fluent2CardSize.large => RawCorner.medium,
+    };
     OutlinedBorder? outline(Set<WidgetState> states) =>
         Fluent2StyleOf(layers, states).outline(t, step);
 

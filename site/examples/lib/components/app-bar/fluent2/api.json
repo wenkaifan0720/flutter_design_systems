@@ -3,27 +3,5 @@
   "parameters": [
     "title",
     "actions"
-  ],
-  "also": [
-    {
-      "widget": "Fluent2TitleBar",
-      "parameters": [
-        "icon",
-        "title",
-        "subtitle",
-        "onBack",
-        "canGoBack",
-        "onToggle",
-        "leading",
-        "content",
-        "actions",
-        "onMove",
-        "onMinimize",
-        "onMaximize",
-        "maximized",
-        "onClose",
-        "onWindowMenu"
-      ]
-    }
   ]
 }

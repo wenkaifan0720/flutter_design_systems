@@ -136,7 +136,8 @@ class PixelPopoverWindow extends StatelessWidget {
       animation: travel,
       child: inside,
       builder: (context, inside) {
-        final shown = pixelOpening(3, travel.value);
+        final shown = const PixelSteps(3)
+            .transform(travel.value.clamp(0.0, 1.0));
         return window(
           shown,
           _Unrolled(fraction: shown, fromFoot: fromFoot, child: inside),
@@ -320,38 +321,36 @@ class PixelTooltip extends StatelessWidget {
           hoverDelay: const Duration(milliseconds: 500),
           positionDelegate: positionDelegate,
           ignorePointer: richMessage == null,
-          tooltipBuilder: (context, animation) => RawTooltipContent(
-            animation: animation,
-            child: ExcludeSemantics(
-              excluding: message != null,
-              child: AnimatedBuilder(
-                animation: animation,
-                builder: (context, child) => PixelReveal(
-                  fraction: pixelOpening(2, animation.value),
-                  child: child,
-                ),
-                child: PixelPaint(
-                  painter: (canvas) => canvas.shape(
-                    PixelShape.box(
-                      canvas.width,
-                      canvas.height,
-                      PixelCorners.small,
-                    ),
-                    plate,
+          tooltipBuilder: (context, animation) => ExcludeSemantics(
+            excluding: message != null,
+            child: AnimatedBuilder(
+              animation: animation,
+              builder: (context, child) => PixelReveal(
+                fraction: const PixelSteps(2)
+                    .transform(animation.value.clamp(0.0, 1.0)),
+                child: child,
+              ),
+              child: PixelPaint(
+                painter: (canvas) => canvas.shape(
+                  PixelShape.box(
+                    canvas.width,
+                    canvas.height,
+                    PixelCorners.small,
                   ),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      room.left * u,
-                      room.top * u,
-                      room.right * u,
-                      room.bottom * u,
-                    ),
-                    child: pixelLabel(
-                      shown,
-                      style: look.text(theme.textTheme.caption),
-                      color: words,
-                      maxLines: null,
-                    ),
+                  plate,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    room.left * u,
+                    room.top * u,
+                    room.right * u,
+                    room.bottom * u,
+                  ),
+                  child: pixelLabel(
+                    shown,
+                    style: look.text(theme.textTheme.caption),
+                    color: words,
+                    maxLines: null,
                   ),
                 ),
               ),
@@ -1096,9 +1095,6 @@ Future<T?> _pushSheet<T>(
       coversNavigationBar: true,
       constraints: BoxConstraints(maxWidth: widest),
       dialogFrom: dialogFrom,
-      // In a wide window it opens as a dialog does.
-      transitionBuilder: (context, animation, _, child) =>
-          dressed(PixelUnroll(animation: animation, child: child)),
       motion: theme.motion.travel(4),
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,

@@ -8,7 +8,6 @@ import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'field_room.dart';
 import 'route_theme.dart';
-import 'turned_light.dart';
 
 /// A dialog with a [title], [content] and [actions].
 ///
@@ -164,9 +163,10 @@ Future<T?> showPolariscopeDialog<T>({
                     ? Builder(builder: builder)
                     // It rises into place rather than growing: text under a
                     // changing scale is drawn at a new size every frame.
-                    : OpeningPane(
-                        animation: details.animation,
-                        from: const Offset(0, 0.04),
+                    : SlideTransition(
+                        position: details.animation.drive(
+                          Tween(begin: const Offset(0, 0.04), end: Offset.zero),
+                        ),
                         child: Builder(builder: builder),
                       ),
               ),

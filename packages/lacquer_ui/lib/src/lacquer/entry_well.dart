@@ -175,11 +175,9 @@ class LacquerEntryText extends StatelessWidget {
                 ),
           child: field.editableText,
         );
-        final said = hintText ?? lacquerTextOf(hint);
         final named = Semantics(
           label: semanticLabel,
-          // A search field is named by its hint, which is read once.
-          hint: said == semanticLabel ? null : said,
+          hint: hintText ?? lacquerTextOf(hint),
           expanded: expanded,
           child: editable,
         );

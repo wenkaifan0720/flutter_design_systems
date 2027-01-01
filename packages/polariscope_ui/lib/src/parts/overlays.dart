@@ -17,7 +17,6 @@ import 'button.dart';
 import 'common.dart';
 import 'field_room.dart';
 import 'route_theme.dart';
-import 'turned_light.dart';
 
 export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
 
@@ -67,9 +66,10 @@ class _Plate extends StatelessWidget {
     );
     final a = animation;
     if (a != null) {
-      plate = OpeningPane(
-        animation: a,
-        from: Offset(0, above ? 0.03 : -0.03),
+      plate = SlideTransition(
+        position: a.drive(
+          Tween(begin: Offset(0, above ? 0.03 : -0.03), end: Offset.zero),
+        ),
         child: plate,
       );
     }
@@ -136,29 +136,23 @@ class PolariscopeTooltip extends StatelessWidget {
           hoverDelay: const Duration(milliseconds: 500),
           positionDelegate: positionDelegate,
           ignorePointer: richMessage == null,
-          tooltipBuilder: (context, animation) => RawTooltipContent(
-            animation: animation,
-            child: ExcludeSemantics(
-              excluding: message != null,
-              child: _Plate(
-                animation: animation,
-                above: true,
-                radius: theme.shapes.small,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                styles: [style, theme.tooltipStyle],
-                child: Builder(
-                  builder: (context) {
-                    final own = PolariscopeTheme.of(context);
-                    return relieved(
-                      richMessage ?? Text(message!),
-                      own.textTheme.small.copyWith(color: own.colors.ink),
-                      maxLines: 4,
-                    );
-                  },
-                ),
+          tooltipBuilder: (context, animation) => ExcludeSemantics(
+            excluding: message != null,
+            child: _Plate(
+              animation: animation,
+              above: true,
+              radius: theme.shapes.small,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              styles: [style, theme.tooltipStyle],
+              child: Builder(
+                builder: (context) {
+                  final own = PolariscopeTheme.of(context);
+                  return relieved(
+                    richMessage ?? Text(message!),
+                    own.textTheme.small.copyWith(color: own.colors.ink),
+                    maxLines: 4,
+                  );
+                },
               ),
             ),
           ),

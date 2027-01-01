@@ -274,11 +274,6 @@ const Map<String, String> _arabic = {
   'More options': 'خيارات إضافية',
   'Sort': 'فرز',
   'Sort by': 'فرز حسب',
-  'Reports': 'التقارير',
-  'Menu bar': 'شريط القوائم',
-  'File': 'ملف',
-  'View': 'عرض',
-  'Preview': 'معاينة',
   // Detail header.
   'Detail header': 'رأس التفاصيل',
   'A file': 'ملف',

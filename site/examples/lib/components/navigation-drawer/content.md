@@ -14,10 +14,6 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 Choose Home or Search in the open drawer. The page below names the place that is open.
 
-## Put places in groups
-
-Press Mail to close its group and to open it again. The arrow keys go from row to row: Right opens a group, Left closes it. The button at the top makes the sidebar narrow; there Mail shows its places in a list beside it, and Escape closes that.
-
 ## Shared behaviour
 
 - **Keyboard and focus.** A drawer that opens over the page takes the focus, and Escape closes it. The focus then goes back to where it was.

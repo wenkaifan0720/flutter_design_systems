@@ -2,8 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'internal/real_keys.dart';
-
 /// Sends the text of the field in [child] when the user presses Enter on a
 /// keyboard; Shift+Enter starts a new line.
 ///
@@ -53,13 +51,26 @@ class RawEnterToSend extends StatelessWidget {
       return KeyEventResult.ignored;
     }
     final asked = keys.isControlPressed || keys.isMetaPressed;
-    if (!asked && !(sendOnEnter && hasRealKeys(context))) {
+    if (!asked && !(sendOnEnter && _hasKeys(context))) {
       return KeyEventResult.ignored;
     }
     // Held down it sends once.
     if (event is KeyDownEvent) onSend();
     return KeyEventResult.handled;
   }
+
+  // Whether the key was pressed on a real keyboard. An iPhone's own keyboard
+  // sends no keys to an app; an Android phone's may, while it is up. In a
+  // phone's browser the two can't be told apart.
+  static bool _hasKeys(BuildContext context) => switch (defaultTargetPlatform) {
+    TargetPlatform.iOS => !kIsWeb,
+    TargetPlatform.android =>
+      !kIsWeb && View.of(context).viewInsets.bottom == 0,
+    TargetPlatform.macOS ||
+    TargetPlatform.windows ||
+    TargetPlatform.linux ||
+    TargetPlatform.fuchsia => true,
+  };
 
   @override
   Widget build(BuildContext context) => Focus(

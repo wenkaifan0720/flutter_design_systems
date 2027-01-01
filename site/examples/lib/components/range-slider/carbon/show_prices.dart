@@ -63,7 +63,6 @@ class _ShowPricesState extends State<ShowPrices> {
             showInput: false,
             startLabel: 'Minimum price',
             endLabel: 'Maximum price',
-            valueText: (v) => '\$${v.round()}',
             onChanged: (next) => setState(() => prices = next),
           ),
           const SizedBox(height: 12),
