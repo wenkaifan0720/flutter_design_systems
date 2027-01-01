@@ -1,5 +1,9 @@
 ## 5.16.0
 
+### Added
+
+- `CyberdeckRangeSlider.valueText`: what a screen reader says for a value, such as a price with its currency.
+
 ## 5.15.0
 
 ### Added

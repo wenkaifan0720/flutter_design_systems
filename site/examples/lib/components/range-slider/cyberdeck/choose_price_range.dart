@@ -21,6 +21,7 @@ class _ChoosePriceRangeState extends State<ChoosePriceRange> {
           divisions: 20,
           startLabel: 'Minimum price',
           endLabel: 'Maximum price',
+          valueText: (v) => '\$${v.round()}',
           onChanged: (next) => setState(() => prices = next),
         ),
         const SizedBox(height: 12),
