@@ -222,7 +222,8 @@ class RawChartDetails {
   /// the old and the new ones.
   final List<RawChartSeries> series;
 
-  /// The selected point; null for none.
+  /// The selected point, also where people select it in another chart with the
+  /// same [RawChart.range]; null for none.
   final RawChartPointRef? active;
 
   /// The position of the [active] point, for a tooltip.
@@ -1041,6 +1042,7 @@ class _RawChartState extends State<RawChart>
       _active = null;
       _activeBy = null;
       _held = false;
+      widget.range?._deactivateLater(this);
       // Not while the app builds.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _active == null) widget.onActivePointChanged?.call(null);
@@ -1288,6 +1290,10 @@ class _RawChartState extends State<RawChart>
       _activeBy = ref == null ? null : by;
     });
     if (!changed) return;
+    widget.range?._activate(
+      ref == null ? null : widget.series[ref.series].points[ref.index].x,
+      this,
+    );
     widget.onActivePointChanged?.call(ref);
     if (say && ref != null) {
       _follow(widget.series[ref.series].points[ref.index].x);
@@ -1586,7 +1592,7 @@ class _RawChartState extends State<RawChart>
       ),
     };
     final series = _drawn(t, widget);
-    final a = _isInSight(_active) ? _active : null;
+    final a = _activeShown;
     final p = a == null ? null : series[a.series].points[a.index];
     return RawChartDetails(
       size: size,
