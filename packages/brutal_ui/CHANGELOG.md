@@ -8,6 +8,8 @@
   does. It was there and gone at once.
 - Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
   again with each repeat of the key, so that a form could be sent ten times.
+- A `BrutalListTile` with a button at its end keeps the focus that an app gives it as it appears, such as a row that Undo
+  brings back. It lost it in the next frame.
 
 ## 5.10.0
 

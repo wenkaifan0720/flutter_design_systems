@@ -1,4 +1,4 @@
-// Programs made beside the page, for Safari, every other browser on an iPhone, and Chrome and those built on it.
+// Programs made beside the page, for Safari, every other browser on an iPhone, and Chrome and those built on it, but for those on Android.
 //
 // With each new Flutter: site/tool/programs_ahead_test.mjs --app says whether the engine is still found and its programs still come beside the page.
 // The file can go once the engine asks for its programs beside the page itself. The same test says so then.
@@ -29,7 +29,11 @@
 //
 // A page turns all this off with programsAhead = false before the app starts.
 (() => {
-  if (window.programsAhead !== undefined || !/^(Apple|Google)/.test(navigator.vendor) || !window.OffscreenCanvas || !window.WebGL2RenderingContext) return;
+  const { vendor, userAgent, maxTouchPoints } = navigator;
+  // As in ahead_where.dart: Android calls itself Linux where a page is asked for as on a computer.
+  const android = /Android/.test(userAgent) || (/Linux/.test(userAgent) && maxTouchPoints > 0);
+  if (!/^Apple/.test(vendor) && (!/^Google/.test(vendor) || android)) return;
+  if (window.programsAhead !== undefined || !window.OffscreenCanvas || !window.WebGL2RenderingContext) return;
   const WIDTH = 1, HEIGHT = 3;
   // The colours of the first picture, the same from its top and from its foot.
   const MARK = [47, 107, 209, 255, 209, 47, 107, 255, 47, 107, 209, 255];

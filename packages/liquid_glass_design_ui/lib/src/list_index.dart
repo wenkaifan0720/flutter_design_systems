@@ -98,6 +98,7 @@ class GlassListIndex extends StatelessWidget {
                     color: ink,
                     fontWeight: FontWeight.w600,
                     height: _line,
+                    leadingDistribution: TextLeadingDistribution.even,
                     fontFamily: SystemTextStyle.nameFor(way),
                   ),
                 ),
