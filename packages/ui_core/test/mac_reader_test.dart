@@ -1422,25 +1422,34 @@ void main() {
       expect(mac.answered, 'Send');
     });
 
-    test('and looks for that only while the app is in front, and once a second '
-        'when VoiceOver has ended', (tester) async {
+    test('and looks for that seldom at rest, and not behind other apps', (
+      tester,
+    ) async {
       await tester.pumpWidget(page([_button('Save'), _button('Send')]));
       await _rest(tester);
       await tab(tester);
-      Future<int> looks() async {
+      Future<int> looks([int seconds = 10]) async {
         mac.looks = 0;
-        await _rest(tester, 10000);
+        await _rest(tester, seconds * 1000);
         return mac.looks;
       }
 
-      expect(await looks(), greaterThan(400));
+      await looks();
+      expect(await looks(), inInclusiveRange(80, 105));
+      // A menu or a panel opens after a key or a click.
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+      expect(await looks(1), greaterThan(45));
+      await looks();
+      await tester.tapAt(const Offset(700, 500));
+      expect(await looks(1), greaterThan(45));
       void become(AppLifecycleState state) =>
           tester.binding.handleAppLifecycleStateChanged(state);
       // As the system has it: no window has the keyboard then.
       mac.view = null;
       become(AppLifecycleState.inactive);
-      expect(mac.said, isNull);
       await _rest(tester);
+      expect(mac.said, isNull);
+      await looks(2);
       expect(await looks(), 0);
       mac.view = 'The first';
       become(AppLifecycleState.resumed);
@@ -1460,7 +1469,7 @@ void main() {
       // And as often as before, once VoiceOver is back.
       mac.hasVoiceOver = true;
       await _rest(tester, 1100);
-      expect(await looks(), greaterThan(400));
+      expect(await looks(), greaterThan(80));
     });
 
     test('and says nothing that the system knows, without VoiceOver', (
@@ -1598,7 +1607,7 @@ void main() {
       // What the system would say is only true for a moment.
       final left = mac.left;
       await _rest(tester);
-      expect(mac.left, greaterThan(left + 10));
+      expect(mac.left, greaterThan(left + 2));
       await tab(tester);
       expect(mac.answered, 'Save');
       reading.dispose();
