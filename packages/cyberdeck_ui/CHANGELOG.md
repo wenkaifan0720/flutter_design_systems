@@ -12,6 +12,8 @@
 
 ### Fixed
 
+- The words of a `CyberdeckListTile` stay readable while it is chosen. In dark mode they took the dark ink of the yellow block before it
+  was there, and the row was empty for a moment.
 - The tabs of a `CyberdeckTabBar` change from one to the other in their own colour. On the way both were olive and grey.
 - The calendar that a `CyberdeckDatePicker` and a `CyberdeckDateRangePicker` open is raised, with a dark edge, as their menus are. It had
   the colour and the thin line of a card, and didn't stand out from the form it covers.
