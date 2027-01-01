@@ -18,6 +18,7 @@ import '../shapes.dart';
 import '../helpers/slots.dart';
 import '../internal/material_text.dart';
 import '../theme.dart';
+import 'feedback.dart' show MinimalCircularProgressIndicator;
 import 'pressable.dart';
 import 'shell_frame.dart' show MinimalShellInsets;
 
@@ -42,7 +43,38 @@ RawToastController? showMinimalSnackBar(
   String? actionLabel,
   VoidCallback? onAction,
   MinimalStyle? style,
-}) {
+}) => minimalMessage(
+  context,
+  RawToast(
+    message: message,
+    actionLabel: actionLabel,
+    onAction: actionLabel == null ? null : (onAction ?? () {}),
+    duration: actionLabel == null
+        ? MinimalChromeMetrics.toast
+        : MinimalChromeMetrics.toastWithAction,
+    id: _oneAtATime,
+    data: _ToastLook(icon, style),
+  ),
+);
+
+/// Says that something is being done, until the next message or for half a minute.
+RawToastController? minimalBusyMessage(BuildContext context, String message) =>
+    minimalMessage(
+      context,
+      RawToast(
+        message: message,
+        duration: const Duration(seconds: 30),
+        id: _oneAtATime,
+        data: const _ToastLook(
+          // The message says it.
+          ExcludeSemantics(child: MinimalCircularProgressIndicator(size: 14)),
+          null,
+        ),
+      ),
+    );
+
+/// Shows [toast] in the toaster around [context].
+RawToastController? minimalMessage(BuildContext context, RawToast toast) {
   final toaster = context.findAncestorStateOfType<_MinimalToasterState>();
   // A toaster above the page knows the bars along its foot (they report to it
   // through RawToasterKeepClear). The root overlay's fallback is above no bar,
@@ -50,18 +82,7 @@ RawToastController? showMinimalSnackBar(
   final show = toaster == null
       ? _rootToaster(context, MinimalShellInsets.of(context))
       : toaster._show;
-  return show(
-    RawToast(
-      message: message,
-      actionLabel: actionLabel,
-      onAction: actionLabel == null ? null : (onAction ?? () {}),
-      duration: actionLabel == null
-          ? MinimalChromeMetrics.toast
-          : MinimalChromeMetrics.toastWithAction,
-      id: _oneAtATime,
-      data: _ToastLook(icon, style),
-    ),
-  );
+  return show(toast);
 }
 
 /// The id of all messages, so that a new one takes the place of the last.

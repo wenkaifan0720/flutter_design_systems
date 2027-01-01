@@ -631,6 +631,40 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
     );
   }
 
+  // Says that rows are loaded for what people do, and then how it went.
+  Future<void> _fetching(BuildContext context, RawDataGridFetch fetch) async {
+    final words = RawWidgetsLocalizations.of(context),
+        again = MinimalLocalizations.of(context).tryAgain;
+    final rows = switch (fetch.rowCount) {
+      final count? => words.rowCountLabel(count),
+      null => null,
+    };
+    final busy = !fetch.isLoading
+        ? null
+        : minimalBusyMessage(context, [words.loadingLabel, ?rows].join(': '));
+    final went = await fetch.result;
+    if (!context.mounted) return;
+    void say(String message, [String? action]) => showMinimalSnackBar(
+      context,
+      message,
+      actionLabel: action,
+      onAction: action == null ? null : fetch.again,
+    );
+    switch (went) {
+      case RawDataGridFetchResult.done when fetch.copies:
+        say(words.copiedLabel);
+      case RawDataGridFetchResult.done || RawDataGridFetchResult.cancelled:
+        busy?.dismiss();
+      case RawDataGridFetchResult.late:
+        // The press on the button is what the browser asks for.
+        say(rows ?? words.loadingLabel, words.copyButtonLabel);
+      case RawDataGridFetchResult.failed:
+        say(words.searchFailedMessage, again);
+      case RawDataGridFetchResult.tooMany:
+        say(words.rowLimitLabel(RawDataGridFetch.rowLimit));
+    }
+  }
+
   // Hides the column whose heading was pressed, and shows and hides all others.
   void _chooseColumns(BuildContext heading, String id) {
     final words = RawWidgetsLocalizations.of(heading),
@@ -735,6 +769,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
       onRowsChanged: onRowsChanged,
       onLeftOut: (count) =>
           showMinimalSnackBar(context, words.valuesLeftOutLabel(count)),
+      onFetch: (fetch) => unawaited(_fetching(context, fetch)),
       editorBuilder: (context, editor) => _editor(context, editor, row),
       focusNode: focusNode,
       autofocus: autofocus,
