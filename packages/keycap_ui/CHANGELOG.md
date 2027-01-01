@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- A place of a navigation bar, a rail or a side list that is chosen with the keyboard no longer turns blue for a moment
+  as its key comes up.
 - A list, a menu, a popover or a calendar is gone as soon as it has moved back. It stood still for a moment and then
   vanished, so that it seemed stuck.
 - A `KeycapTabBar` in a window under 600 wide reaches from edge to edge also where a word is too long for an equal share
