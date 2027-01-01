@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- A menu, a popover, a calendar, the card of an `ApplianceTour` and the list of a select, a combobox, a field with tags or mentions close as
+  fast as the menu of an `ApplianceMenuBar`. They stood there unchanged for a moment first.
 - The chosen row of an `ApplianceMenu` goes straight to its grey as the pointer or a key comes to it. It was pink on the way.
 - The light of the keyboard focus goes with a key that goes down: the one under it gives way to the one inside it. For a moment an orange
   spot stood in the middle of the key. A text key and a key of an `ApplianceMenuBar` that come up again keep their small lamp, too. Light

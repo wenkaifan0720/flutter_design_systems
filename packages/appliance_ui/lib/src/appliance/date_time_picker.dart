@@ -242,6 +242,7 @@ class _ApplianceDateTimePickerState extends State<ApplianceDateTimePicker> {
           dampingRatio: applianceSpringOf(theme.motion.lid).dampingRatio,
           stiffness: applianceSpringOf(theme.motion.lid).stiffness,
         ),
+        closeMotion: applianceListCloses(theme.motion),
         // The plate is named for what it is: the field already says its
         // label.
         semanticLabel: words.datePickerHelpText,
