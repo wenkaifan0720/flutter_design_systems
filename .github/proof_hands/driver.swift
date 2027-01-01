@@ -340,11 +340,12 @@ func drags() {
   if let a = find("check a"), let b = find("check c") { say("pressed on the first check box, dragged to the third"); jump(spot(a, 0.15)); wait(0.2); down(); wait(0.2); glide(spot(b, 0.15), 0.4); wait(0.2); up(); wait(0.4) }
   if let s = find("switch") {
     say("switch: a click"); click(at: spot(s, 0.5)); wait(0.6)
-    for (n, x, y) in [("100 below", 0.0, 100.0), ("20 below", 0, 20), ("150 to the right", 150, 0)] { say("switch: pressed, let go \(n)"); let p = spot(s, 0.3); jump(p); wait(0.2); down(); wait(0.3); glide(CGPoint(x: p.x + x, y: p.y + y), 0.3); wait(0.2); up(); wait(0.6) }
+    for (n, x, y) in [("100 below", 0.0, 100.0), ("20 below", 0, 20), ("30 below", 0, 30), ("45 below", 0, 45), ("70 below", 0, 70), ("30 above", 0, -30), ("40 to the left", -40, 0), ("150 to the right", 150, 0)] { say("switch: pressed, let go \(n)"); let p = spot(s, 0.3); jump(p); wait(0.2); down(); wait(0.3); glide(CGPoint(x: p.x + x, y: p.y + y), 0.3); wait(0.2); up(); wait(0.6) }
     say("switch: dragged across and let go on it"); jump(spot(s, 0.3)); wait(0.2); down(); wait(0.2); glide(spot(s, 0.75), 0.3); up(); wait(0.6)
   }
   say("scroll bar: its knob dragged"); let knob = local(923, 70); jump(knob); wait(0.4); down(); wait(0.2); glide(CGPoint(x: knob.x, y: knob.y + 90), 0.4); wait(0.2); up(); wait(0.4)
-  say("scroll bar: a click below the knob"); jump(local(923, 410)); wait(0.3); tap(); wait(0.6); say("scroll bar: held below the knob"); jump(local(923, 415)); wait(0.2); down(); wait(1.0); up(); wait(0.4)
+  wheel(400); wait(0.4); let low = local(923, 350)
+  say("scroll bar: a click below the knob"); jump(low); wait(0.3); tap(); wait(0.6); wheel(400); say("scroll bar: held below the knob"); jump(low); wait(0.2); down(); wait(1.0); up(); wait(0.4)
   say("the wheel over the list"); jump(local(750, 250)); for _ in 0..<6 { wheel(30) }
   if let r = find("split") { let x = r.minX + 180.5; say("divider dragged"); jump(CGPoint(x: x, y: r.midY)); wait(0.4); down(); wait(0.2); glide(CGPoint(x: x + 90, y: r.midY), 0.4); wait(0.2); up(); wait(0.4); say("divider dragged back, Escape on the way"); jump(CGPoint(x: x + 90, y: r.midY)); wait(0.3); down(); wait(0.2); glide(CGPoint(x: x, y: r.midY), 0.4); key(53); wait(0.3); up(); wait(0.4) }
   if let f = find("field") { say("words chosen by a drag, dragged on past the field's end"); jump(spot(f, 0.1)); wait(0.2); down(); wait(0.1); glide(spot(f, 0.45), 0.3); glide(CGPoint(x: f.maxX + 60, y: f.midY + 40), 0.3); wait(0.2); up(); who(); say("Shift-click in it"); click(at: spot(f, 0.2), .maskShift); who() }
@@ -366,9 +367,11 @@ func check() {
 
 /// What needs a window in front, and another one of ours beside it.
 func inFront() {
+  // The bar's buttons come a moment after the window.
+  for _ in 0..<20 { known = things(); if find("bar both") != nil { break }; wait(0.3) }
   func first(_ what: String, _ f: () -> Void) { say("the other window is in front; " + what); win.tell("second"); wait(0.8); f(); wait(0.6); who() }
   first("a click on a button of the page") { click("other") }
-  first("a click on a button of the bar") { click("bar one") }
+  first("a click on a button of the bar") { fresh(); click("bar one") }
   first("a click on a row of the list") { click("Meadow") }
   first("a click on the switch") { click("switch") }
   say("a field with three letters chosen, away and back"); win.tell("main"); win.tell("focus field"); win.tell("caret 3,4"); wait(0.3); win.tell("second"); wait(0.8); who(); win.tell("main"); wait(0.5); who()
@@ -389,7 +392,17 @@ func inFront() {
   }
   say("a context menu, then a click on a button beside it"); if let a = find("area"), let o = find("other") { jump(spot(a)); wait(0.2); rightDown(); wait(0.1); rightUp(); wait(0.7); jump(spot(o)); wait(0.2); tap(); wait(0.8); key(53); wait(0.5) }
   say("a right click on a row that isn't chosen, its edge and its middle"); win.tell("choose 1,2"); wait(0.3)
-  for n in ["Ferns", "Meadow"] { if let c = find(n), let t = find("table") { let y = c.midY - win.frame.minY, x = t.minX - win.frame.minX; win.tell("watch edge|\(x + 11)|\(y - 8)|2|16"); win.tell("also middle|\(x + 150)|\(y - 6)|40|12"); win.tell("also top|\(x + 40)|\(y - 12)|60|2"); wait(0.3); jump(spot(c)); wait(0.2); say("right click on \(n)"); rightDown(); wait(0.1); rightUp(); wait(0.8); key(53); wait(0.6) } }
+  for has in ["field", "table"] { for n in ["Ferns", "Meadow"] { win.tell("focus " + has); if let c = find(n), let t = find("table") { let y = c.midY - win.frame.minY, x = t.minX - win.frame.minX
+    // Line by line across the row's upper edge, and across its leading one.
+    win.tell("watch")
+    for d in stride(from: -14.0, through: -7, by: 1) { win.tell("also over \(Int(d))|\(x + 30)|\(y + d)|40|1") }
+    for d in stride(from: 0.0, through: 14, by: 1) { win.tell("also side \(Int(d))|\(x + d)|\(y - 4)|1|8") }
+    wait(0.4); jump(spot(c)); wait(0.2); say("right click on \(n), the \(has) has the keyboard"); rightDown(); wait(0.1); rightUp(); wait(0.8); say("and closed"); key(53); wait(0.6) } } }
+  win.tell("watch")
+  say("Up past the first row"); focus("popup"); key(49); wait(0.5); key(115); wait(0.3); key(126); wait(0.3); key(126); wait(0.3); key(53); wait(0.5)
+  say("Up at once in a menu with no row lit"); focus("pull"); key(49); wait(0.5); key(126); wait(0.4); key(53); wait(0.5)
+  say("Tab four times in a menu with parts"); focus("pull"); key(49); wait(0.5); for _ in 0..<4 { key(48); wait(0.3) }; say("Shift-Tab"); key(48, .maskShift); wait(0.3); key(53); wait(0.5)
+  say("bb at once"); focus("popup"); key(49); wait(0.5); key(115); wait(0.3); type("b"); type("b"); wait(0.5); key(53); wait(0.5)
   win.tell("watch")
 }
 
@@ -424,7 +437,7 @@ func notice() {
         let mine = (w[kCGWindowOwnerPID as String] as? Int32) == win.task.processIdentifier, x = (b["X"] ?? 0) - win.frame.minX, y = (b["Y"] ?? 0) - win.frame.minY
         now[id] = mine ? "window layer \(w[kCGWindowLayer as String] ?? 0) at \(x) \(y) size \(b["Width"] ?? 0) \(b["Height"] ?? 0)" : "another program's window, \(w[kCGWindowOwnerName as String] as? String ?? "?"), size \(b["Width"] ?? 0) \(b["Height"] ?? 0)"
       }
-      for (id, s) in now where known[id] == nil { note("comes \(id) \(s)") }
+      for (id, s) in now { if known[id] == nil { note("comes \(id) \(s)") } else if known[id] != s { note("becomes \(id) \(s)") } }
       for (id, _) in known where now[id] == nil { note("goes \(id)") }
       known = now; usleep(8000)
     }
