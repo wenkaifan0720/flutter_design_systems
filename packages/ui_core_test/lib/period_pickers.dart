@@ -82,7 +82,7 @@ void testPeriodPickers({
     TextDirection direction = TextDirection.ltr,
   }) async {
     await _show(tester, app(_page(child), direction), window, textScale);
-    if (!isInPage) await _open(tester, opener);
+    if (!isInPage) await _open(tester, opener, direction);
   }
 
   Widget one(RawCalendarUnit unit, List<DateTime> told, {DateTime? value}) =>
@@ -342,7 +342,7 @@ void testTimeRangePicker({
                 window,
                 textScale,
               );
-              if (opens) await _open(tester, opener);
+              if (opens) await _open(tester, opener, direction);
               expect(tester.takeException(), isNull);
               await _take(tester, confirm);
               expect(tester.takeException(), isNull);
@@ -401,11 +401,19 @@ Future<void> _show(
 }
 
 // Opens the picker with [opener], or with the last button on the page.
-Future<void> _open(WidgetTester tester, Finder? opener) async {
+Future<void> _open(
+  WidgetTester tester,
+  Finder? opener,
+  TextDirection direction,
+) async {
+  final ltr = direction == TextDirection.ltr;
   await tester.tapAt(
     opener == null
         ? controlsOn(tester)
-              .reduce((a, b) => b.right > a.right + 1 ? b : a)
+              .reduce(
+                (a, b) =>
+                    (ltr ? b.right > a.right + 1 : b.left < a.left - 1) ? b : a,
+              )
               .center
         : tester.getCenter(opener),
   );
