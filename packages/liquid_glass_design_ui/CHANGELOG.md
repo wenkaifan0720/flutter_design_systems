@@ -16,6 +16,14 @@
 - **A popover, a menu and a context menu stand in the half of what they point at**, and on a table over the fold or under it, as the menus of Apple's
   Photos do. They lay across the fold.
 - **An alert stands in the trailing half of the book there**, as Apple's does. On a table it is in the upper one, as before.
+- **On Windows glass follows the system's "Transparency effects"**, as on an iPhone and a Mac it follows Reduce Transparency: with them off it
+  lets through only a hint of the page. A change is taken up when the app gets the keyboard back. `GlassScope.reduceTransparency` goes before it,
+  as everywhere.
+- **Alt by itself takes the keyboard to a `GlassMenuBar` and back on Windows and Linux**, where the bar is drawn in the window, as in other
+  apps there. F10 did already.
+- **The command palette writes its commands' keys as the system does**, "Ctrl Shift N" on Windows, Linux and Android, and a screen reader hears them so.
+  They were a Mac's signs, ⇧⌘N, everywhere.
+- **F3 and Shift+F3 go to the next and the previous match in a `GlassFindBar`** on Windows and Linux, beside Ctrl+G.
 
 ## 1.7.0
 

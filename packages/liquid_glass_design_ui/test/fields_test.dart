@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/foundation.dart'
-    show debugDefaultTargetPlatformOverride;
+    show debugDefaultTargetPlatformOverride, defaultTargetPlatform;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -2407,6 +2407,8 @@ void main() {
         expect(ran, ['map']);
         expect(find.byType(GlassCommandPalette), findsNothing);
       },
+      // With Apple's signs for the keys.
+      variant: TargetPlatformVariant.only(.iOS),
     );
 
     testWidgets(
@@ -2458,6 +2460,7 @@ void main() {
         expect(ran, isEmpty);
         expect(find.byType(GlassCommandPalette), findsOneWidget);
       },
+      variant: TargetPlatformVariant.only(.iOS),
     );
 
     testWidgets(
@@ -2585,6 +2588,64 @@ void main() {
         );
         semantics.dispose();
       },
+      variant: TargetPlatformVariant.only(.iOS),
+    );
+
+    testWidgets(
+      'on Windows and Linux its keys are in the words on those keyboards, seen and heard',
+      (t) async {
+        await ready(t);
+        final semantics = t.ensureSemantics();
+        await t.pumpWidget(
+          routed(
+            offered: [
+              GlassCommand(
+                label: 'New Album',
+                shortcut: const SingleActivator(
+                  LogicalKeyboardKey.keyN,
+                  control: true,
+                  shift: true,
+                ),
+                onPressed: () {},
+              ),
+              GlassCommand(
+                label: 'Delete Photograph',
+                shortcut: const SingleActivator(
+                  LogicalKeyboardKey.delete,
+                  alt: true,
+                ),
+                onPressed: () {},
+              ),
+            ],
+          ),
+        );
+        await open(t);
+        final keys = find.byType(ShortcutKeySign);
+        expect(t.widgetList<ShortcutKeySign>(keys).map((k) => k.name), [
+          'Ctrl',
+          'Shift',
+          'N',
+          'Alt',
+          'Del',
+        ]);
+        for (final word in ['Ctrl', 'Shift', 'Alt', 'Del']) {
+          expect(find.text(word), findsOneWidget, reason: '$word is written');
+        }
+        expect(
+          t.getRect(keys.at(1)).left - t.getRect(keys.at(0)).right,
+          closeTo(3, .01),
+        );
+        expect(
+          t.getSemantics(find.text('New Album')),
+          isSemantics(label: 'New Album', hint: 'Ctrl Shift N'),
+        );
+        expect(
+          t.getSemantics(find.text('Delete Photograph')),
+          isSemantics(label: 'Delete Photograph', hint: 'Alt Del'),
+        );
+        semantics.dispose();
+      },
+      variant: const TargetPlatformVariant({.windows, .linux}),
     );
 
     testWidgets(
@@ -2878,7 +2939,7 @@ void main() {
                       of: find.byWidgetPredicate(
                         (w) => w is ShortcutKeySign && w.name == 'N',
                       ),
-                      matching: find.byType(Row),
+                      matching: find.byType(Wrap),
                     )
                     .first,
               ),
@@ -2888,10 +2949,14 @@ void main() {
             expect(keys.right, lessThan(words.left));
             expect(field.right, lessThan(palette.right - 40));
           } else {
-            expect(keys.left, greaterThan(words.right));
+            // In words they would leave it no room, and go under it.
+            defaultTargetPlatform == TargetPlatform.iOS
+                ? expect(keys.left, greaterThan(words.right))
+                : expect(keys.top, greaterThanOrEqualTo(words.bottom));
             expect(field.left, greaterThan(palette.left + 40));
           }
         },
+        variant: const TargetPlatformVariant({.iOS, .android}),
       );
     }
   });
