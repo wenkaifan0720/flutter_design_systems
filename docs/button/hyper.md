@@ -60,7 +60,7 @@ void main() => runApp(
 - `icon`: The icon before the label.
 - `onLongPress`: Called on a long press.
 - `isDestructiveAction`: Whether it deletes something: the label or, on a main button, the background is red.
-- `loading`: Whether the action is still running. Presses are then ignored.
+- `loading`: Whether the action is still running; presses are then ignored.
 - `style`: Its style, over `HyperThemeData.buttonStyle`: the background, the outline, the text, the icon, the corners, the space inside, the smallest size and the mouse cursor.
 
 API: [HyperButton](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperButton-class.html)

@@ -87,7 +87,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: The state.
+- `state`: Whether the work waits, runs, needs the user, is paused, is done or has failed.
 - `size`: The width and height.
 - `semanticLabel`: The name for a screen reader; the state in the app's language when null.
 

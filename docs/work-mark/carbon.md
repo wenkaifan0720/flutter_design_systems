@@ -83,7 +83,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: The state of the task.
+- `state`: Whether the work waits, runs, needs the user, is paused, is done or has failed.
 - `semanticLabel`: The name for a screen reader; null reads the state, an empty one nothing.
 
 API: [CarbonWorkMark](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonWorkMark-class.html)

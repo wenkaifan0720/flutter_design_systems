@@ -60,7 +60,7 @@ void main() => runApp(
 - `icon`: The icon before the label.
 - `onLongPress`: Called on a long press.
 - `isDestructiveAction`: Whether it deletes something: the label or, on a main button, the background is red.
-- `loading`: Whether the action is still running. Presses are then ignored.
+- `loading`: Whether the action is still running; presses are then ignored.
 - `expand`: Whether it is as wide as its space, and a little higher, as in a dialog with buttons below each other.
 - `semanticLabel`: The name for a screen reader; null reads the label.
 

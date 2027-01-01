@@ -83,7 +83,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: The state.
+- `state`: Whether the work waits, runs, needs the user, is paused, is done or has failed.
 - `semanticLabel`: The name for a screen reader; the state in words when null, nothing when empty.
 
 API: [LacquerWorkMark](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerWorkMark-class.html)

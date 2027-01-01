@@ -72,7 +72,7 @@ void main() => runApp(
 - `center`: What is in the middle while no slice is chosen, such as the total.
 - `size`: The width of the ring.
 - `valueFormat`: How the values are written.
-- `onActiveSliceChanged`: Called with the number of the chosen slice, or null when none is chosen any more.
+- `onActiveSliceChanged`: Called with the index of the chosen slice, or null when none is chosen any more.
 
 API: [OneDonutChart](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneDonutChart-class.html)
 

@@ -49,7 +49,7 @@ void main() => runApp(
 - `minFirst`: The least size of the first pane.
 - `minSecond`: The least size of the second pane.
 - `onChanged`: Called with the first pane's new share.
-- `semanticLabel`: The name of the divider for a screen reader.
+- `semanticLabel`: The name of the divider for a screen reader; null uses one in the app's language.
 - `style`: Its style, over `GlossThemeData.splitViewStyle`.
 
 API: [GlossSplitView](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossSplitView-class.html)

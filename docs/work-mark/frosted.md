@@ -83,7 +83,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: The status.
+- `state`: Whether the work waits, runs, needs the user, is paused, is done or has failed.
 - `semanticLabel`: What a screen reader reads; null reads the status, and an empty text nothing.
 
 API: [FrostedWorkMark](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedWorkMark-class.html)

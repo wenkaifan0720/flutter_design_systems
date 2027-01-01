@@ -57,6 +57,8 @@ Stack(
 )
 ```
 
+A phone has room for five places at most, a search counted. With more, give the bar a `GlassMoreTab` as its `more`: it shows the first four and More, and your app shows the page with the others.
+
 In a wide window use `GlassTabBar.strip` at the top or `GlassTabBar.rail` at the side. `Symbols` in these examples is from the package `material_symbols_icons`; any other icons work too.
 
 ## On the web
@@ -87,7 +89,7 @@ With this line in the `<head>` of `web/index.html` the page doesn't turn grey fo
 
 The first visit takes up to two seconds longer, while the browser prepares the glass.
 
-In Safari, and in every browser on an iPhone, the package loads a small script of its own, `programs_ahead.js` among its assets. With it shaders are prepared while the page goes on moving. It takes itself out again when they are ready. Where the page's content security policy refuses it, the app runs without it, and stands still for a moment when something is first shown. To leave it out, set `programsAhead = false` in a script before the app starts.
+In Safari, in every browser on an iPhone, and in Chrome on a computer, the package loads a small script of its own, `programs_ahead.js` among its assets. With it shaders are prepared while the page goes on moving. It takes itself out again when they are ready. Where the page's content security policy refuses it, the app runs without it, and stands still for a moment when something is first shown. To leave it out, set `programsAhead = false` in a script before the app starts.
 
 These headers make Firefox up to twice as fast. Use them with Flutter 3.50 or later. The page can then only show pictures from other sites that allow it:
 

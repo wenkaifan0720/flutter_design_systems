@@ -123,7 +123,7 @@ void main() => runApp(
 - `total`: The whole; null, or less than the sum of the `parts`, takes that sum.
 - `freeLabel`: The name of what is left of `total`, such as "Free", which can then be chosen too; null leaves it empty.
 - `formatValue`: Writes a value, such as "84.2 GB"; null writes only the number.
-- `onActivePartChanged`: Called with the number of the chosen share, or null for none.
+- `onActivePartChanged`: Called with the index of the chosen share, or null for none.
 
 API: [OneMeter](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneMeter-class.html)
 

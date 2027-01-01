@@ -54,8 +54,8 @@ void main() => runApp(
 ## Parameters
 
 - `tabs`: The tabs in their order.
-- `selectedIndex`: The number of the chosen tab.
-- `onChanged`: Called with the number of the new tab; null disables all of them.
+- `selectedIndex`: The index of the chosen tab.
+- `onChanged`: Called with the index of the new tab; null disables all of them.
 - `semanticLabel`: The name for a screen reader.
 
 API: [OneTabBar](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneTabBar-class.html)

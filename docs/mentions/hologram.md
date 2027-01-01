@@ -99,7 +99,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs, each with its options.
+- `triggers`: The characters that open a list, such as @, and what each list offers.
 - `colorOf`: The colour of a name in the text; null uses the accent colour.
 - `child`: What holds the text field.
 

@@ -99,7 +99,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs that open a list, each with its options.
+- `triggers`: The characters that open a list, such as @, and what each list offers.
 - `child`: The widget with the text field.
 
 API: [AntMentions](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntMentions-class.html)

@@ -97,7 +97,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs that open a list, and what each list offers.
+- `triggers`: The characters that open a list, such as @, and what each list offers.
 - `colorOf`: The background colour of a mention; the yellow of captions when null.
 - `child`: The widget with the text field.
 

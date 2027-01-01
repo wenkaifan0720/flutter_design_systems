@@ -57,8 +57,8 @@ void main() => runApp(
 ## Parameters
 
 - `destinations`: The destinations in their order.
-- `selectedIndex`: The number of the open one.
-- `onDestinationSelected`: Called with the number of the one that is pressed; null disables it.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the destination that is pressed; null disables it.
 
 API: [OneNavigationBar](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneNavigationBar-class.html)
 

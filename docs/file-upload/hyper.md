@@ -58,7 +58,7 @@ void main() => runApp(
 - `onPressed`: Called when the button is pressed, to open a file dialog; null disables it.
 - `buttonLabel`: The label of the button.
 - `files`: The names of the chosen files.
-- `onRemoved`: Called with the number of the file whose remove button is pressed; null shows no such buttons.
+- `onRemoved`: Called with the index of the file whose remove button is pressed; null shows no such buttons.
 - `labelText`: The label above it.
 - `message`: The text before the button.
 - `helperText`: The help text under it.

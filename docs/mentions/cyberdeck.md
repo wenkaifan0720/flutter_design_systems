@@ -99,7 +99,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs, and what each suggests.
+- `triggers`: The characters that open a list, such as @, and what each list offers.
 - `colorOf`: The colour of a mention; null takes `CyberdeckColors.line`.
 - `child`: The widget with the text field.
 

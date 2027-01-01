@@ -84,7 +84,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Where the work is.
+- `state`: Whether the work waits, runs, needs the user, is paused, is done or has failed.
 - `semanticLabel`: The name for a screen reader; null reads the `state`, and an empty text makes it skip the mark.
 
 API: [LedgerWorkMark](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerWorkMark-class.html)

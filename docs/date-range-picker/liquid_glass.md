@@ -136,7 +136,7 @@ void main() => runApp(
 - `onRangeChanged`: Called with the range the user makes: the first day alone, then the whole range. Null: it can't be used.
 - `firstDate`: The first day that can be chosen.
 - `lastDate`: The last day that can be chosen.
-- `currentDate`: Today, its number in the accent colour on a faint disc of it; null: the device's today.
+- `currentDate`: Today, its number in the accent colour, on a faint disc of it unless several days can be chosen; null: the device's today.
 - `selectableDayPredicate`: Which days can be chosen, beside the bounds; null for all.
 - `namedRanges`: Ranges to choose by their names, such as "Last 7 days".
 

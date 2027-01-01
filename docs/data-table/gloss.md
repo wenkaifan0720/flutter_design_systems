@@ -132,7 +132,7 @@ void main() => runApp(
 - `cell`: A cell's text.
 - `selectable`: Whether rows can be selected.
 - `onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
-- `emptyText`: The text for a table without rows.
+- `emptyText`: The text for a table without rows; "No results" in the app's language when null.
 - `style`: Its style, over `GlossThemeData.dataTableStyle`.
 - `detailBuilder`: What a row shows when it is opened, with the arrow at its start or the left and right arrow keys; null for a row that doesn't open.
 

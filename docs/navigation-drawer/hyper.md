@@ -70,8 +70,8 @@ void main() => runApp(
 
 - `extended`: Whether the labels are beside the icons, as in a sidebar.
 - `destinations`: The destinations in their order.
-- `selectedIndex`: The number of the open one.
-- `onDestinationSelected`: Called with the number of the one that is pressed; null disables it.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the destination that is pressed; null disables it.
 - `header`: What is above the destinations.
 - `footer`: What is at the bottom.
 - `style`: Its style, over `HyperThemeData.navigationStyle`.

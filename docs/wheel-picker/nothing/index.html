@@ -13,7 +13,7 @@
   <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="wheel-picker" data-default-look="ant" data-fixed-look="" data-build="e8dec45d7380">
+<body tabindex="-1" data-root="../../" data-page="wheel-picker" data-default-look="ant" data-fixed-look="" data-build="05b45b0dc79b">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -56,7 +56,7 @@
       <div id="look-error" hidden><p role="status"></p><button type="button">Try again</button></div>
       <div id="specimens" data-look="nothing" data-own><section class="example" id="choose-day" data-example="choose-day">
   <div class="section-title"><h2>Choose a day with a wheel</h2><a class="permalink" href="#choose-day" aria-label="Link to Choose a day with a wheel">#</a></div>
-  <p>Choose a day in November. Most design systems show a wheel picker. Ledger uses a date wheel and Appliance uses a knob with stops.</p>
+  <p>Choose a day in November.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
@@ -127,7 +127,7 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;nothing_ui&#47;latest&#47;nothing_ui&#47;NothingWheelPicker-class.html">NothingWheelPicker API ↗</a></div>
-  <dl><div><dt><code>columns</code></dt><dd>The wheels.</dd></div><div><dt><code>selection</code></dt><dd>The number of the chosen row of each wheel.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the chosen rows when a wheel stops; null disables it.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>visible<wbr>Item<wbr>Count</code></dt><dd>How many rows of a wheel are visible.</dd></div></dl>
+  <dl><div><dt><code>columns</code></dt><dd>The wheels.</dd></div><div><dt><code>selection</code></dt><dd>The index of the chosen row of each wheel.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the chosen rows when a wheel stops; null disables it.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>visible<wbr>Item<wbr>Count</code></dt><dd>How many rows of a wheel are visible.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> Each column is a Tab stop. Up and Down go by a row, Page Up and Page Down by five, and Home and End to the ends. Left and Right go to the next column. In most design systems a letter or a digit goes to the next row that begins with it.</li>

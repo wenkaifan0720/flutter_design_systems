@@ -13,7 +13,7 @@
   <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="form-field" data-default-look="ant" data-fixed-look="" data-build="e8dec45d7380">
+<body tabindex="-1" data-root="../../" data-page="form-field" data-default-look="ant" data-fixed-look="" data-build="05b45b0dc79b">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -95,24 +95,18 @@
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">400</span>),
     child: SizedBox(
-      height: <span class="hljs-number">170</span>,
+      height: <span class="hljs-number">210</span>,
       child: GlassList(
         children: [
           GlassListSection(
             header: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Project name'</span>),
-            footer: Text(
-              tooShort
-                  ? <span class="hljs-string">'Use at least two letters.'</span>
-                  : <span class="hljs-string">'For example, Field notes.'</span>,
-              style: tooShort
-                  ? <span class="hljs-keyword">const</span> TextStyle(color: Color(<span class="hljs-number">0xFFFF3B30</span>))
-                  : <span class="hljs-keyword">null</span>,
-            ),
+            footer: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'For example, Field notes.'</span>),
             children: [
               GlassTextField(
                 fieldStyle: GlassTextFieldStyle.plain,
                 semanticLabel: <span class="hljs-string">'Project name'</span>,
                 hintText: <span class="hljs-string">'Name'</span>,
+                errorText: tooShort ? <span class="hljs-string">'Use at least two letters.'</span> : <span class="hljs-keyword">null</span>,
                 onChanged: (value) =&gt;
                     setState(() =&gt; tooShort = value.trim().length == <span class="hljs-number">1</span>),
               ),

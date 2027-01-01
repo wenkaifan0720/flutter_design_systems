@@ -66,7 +66,7 @@ void main() => runApp(
 - `child`: What is below the bar: the app's page.
 - `appName`: The name on macOS's app menu, which macOS shows as the app's own name; null: none given.
 - `semanticLabel`: What a screen reader calls the bar drawn in the window; null: the platform's word for a menu bar.
-- `GlassMenuItem`: One line of a menu: something to do, a submenu of more of them, or a line between groups of rows.
+- `GlassMenuItem`: One line of a menu: something to do, a submenu of more of them, a few of them side by side as icons, or a heading or a line between groups of rows.
 
 API: [GlassMenuBar](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassMenuBar-class.html)
 

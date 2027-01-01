@@ -72,7 +72,7 @@ void main() => runApp(
 - `center`: What is in the middle while no slice is chosen, such as the total.
 - `size`: The width of the ring.
 - `valueFormat`: How the values are written.
-- `onActiveSliceChanged`: Called with the number of the chosen slice, or null when none is chosen any more.
+- `onActiveSliceChanged`: Called with the index of the chosen slice, or null when none is chosen any more.
 
 API: [AuroraDonutChart](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraDonutChart-class.html)
 

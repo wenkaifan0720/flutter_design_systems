@@ -62,7 +62,7 @@ void main() => runApp(
 - `variant`: What the button is for: `accent` for the one main action, `primary` and `secondary` for others, `negative` for one that deletes something.
 - `fillStyle`: Whether it is filled or has only a border; when null, `SpectrumThemeData.outlinedButtons` decides.
 - `size`: The size.
-- `pending`: Whether the action is still running. Presses are then ignored.
+- `pending`: Whether the action is still running; presses are then ignored.
 
 API: [SpectrumButton](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumButton-class.html)
 

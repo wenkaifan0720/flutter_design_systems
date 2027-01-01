@@ -83,7 +83,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: The state of the work.
+- `state`: Whether the work waits, runs, needs the user, is paused, is done or has failed.
 - `semanticLabel`: The name for a screen reader; null says the state in the user's language, and an empty one nothing.
 
 API: [StreamlineWorkMark](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineWorkMark-class.html)

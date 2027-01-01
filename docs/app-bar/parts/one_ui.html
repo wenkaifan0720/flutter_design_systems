@@ -40,9 +40,10 @@
       OneAppBar(
         title: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Notes'</span>),
         actions: [
-          OneButton(
+          OneIconButton(
+            icon: <span class="hljs-keyword">const</span> OneIcon(OneIcons.check),
+            semanticLabel: <span class="hljs-string">'Save'</span>,
             onPressed: () =&gt; setState(() =&gt; saved = <span class="hljs-keyword">true</span>),
-            child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Save'</span>),
           ),
         ],
       ),

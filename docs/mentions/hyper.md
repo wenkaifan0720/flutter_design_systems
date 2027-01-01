@@ -99,7 +99,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs, and what is offered after each.
+- `triggers`: The characters that open a list, such as @, and what each list offers.
 - `colorOf`: The colour of a mention's text; null takes the accent colour.
 - `style`: The style of the list, over `HyperThemeData.mentionsStyle` and `HyperThemeData.menuStyle`: the background, the text and the icons.
 - `child`: What has the text field in it.

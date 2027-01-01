@@ -64,7 +64,7 @@ void main() => runApp(
 ## Parameters
 
 - `columns`: The wheels.
-- `selection`: The number of the chosen row of each wheel.
+- `selection`: The index of the chosen row of each wheel.
 - `onChanged`: Called with the chosen rows when a wheel stops; null disables it.
 - `semanticLabel`: The name for a screen reader.
 - `visibleItemCount`: How many rows of a wheel are visible.

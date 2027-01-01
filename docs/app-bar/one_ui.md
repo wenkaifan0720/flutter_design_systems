@@ -33,9 +33,10 @@ class _SaveNoteState extends State<SaveNote> {
       OneAppBar(
         title: const Text('Notes'),
         actions: [
-          OneButton(
+          OneIconButton(
+            icon: const OneIcon(OneIcons.check),
+            semanticLabel: 'Save',
             onPressed: () => setState(() => saved = true),
-            child: const Text('Save'),
           ),
         ],
       ),

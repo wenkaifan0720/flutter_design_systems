@@ -74,8 +74,8 @@ void main() => runApp(
 ## Parameters
 
 - `destinations`: The destinations in their order.
-- `selectedIndex`: The number of the open one.
-- `onDestinationSelected`: Called with the number of the one that is pressed; null disables it.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the destination that is pressed; null disables it.
 - `style`: Its style, over `HyperThemeData.navigationStyle`.
 
 API: [HyperNavigationBar](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperNavigationBar-class.html)

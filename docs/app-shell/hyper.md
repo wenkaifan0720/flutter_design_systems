@@ -77,8 +77,8 @@ void main() => runApp(
 ## Parameters
 
 - `destinations`: The destinations in their order.
-- `selectedIndex`: The number of the open one.
-- `onDestinationSelected`: Called with the number of the chosen one.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the chosen destination.
 - `floatingAction`: The main button of the app beside the bar of a phone, a `HyperFloatingActionButton`.
 - `sideActions`: Buttons at the top of the sidebar.
 - `sideChildren`: What is below the destinations in the sidebar, such as projects or folders.

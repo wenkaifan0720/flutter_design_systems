@@ -127,7 +127,7 @@ void main() => runApp(
 - `subtitle`: More about it, under the title in smaller grey words.
 - `leading`: A picture before the text.
 - `additionalInfo`: More about it at the end in grey, such as a setting's value (under the title at the accessibility text sizes), as CupertinoListTile's additionalInfo.
-- `badge`: A count or a short word at the end in grey, as SwiftUI's `.badge` on a list row: unlike `additionalInfo` it stays on the title's line at every text size.
+- `badge`: A count or a short word at the end in grey, as SwiftUI's `.badge` on a list row: unlike `additionalInfo` it stays on the title's line at the accessibility text sizes too, and goes under the title only where one of the title's words would break in two beside it.
 - `trailing`: A control at the end, before the `accessory`.
 - `accessory`: A chevron or a checkmark at the end.
 - `role`: The colour of the title: that of text, the accent colour for an action, or red for one that removes something.

@@ -84,7 +84,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: The state.
+- `state`: Whether the work waits, runs, needs the user, is paused, is done or has failed.
 - `semanticLabel`: The name for a screen reader; the state in the app's language when null.
 
 API: [CivicWorkMark](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicWorkMark-class.html)

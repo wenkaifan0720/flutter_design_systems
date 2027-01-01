@@ -83,7 +83,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Where the work stands.
+- `state`: Whether the work waits, runs, needs the user, is paused, is done or has failed.
 - `semanticLabel`: The name for a screen reader; null says the state in the user's language, and an empty text says nothing.
 
 API: [ClayWorkMark](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayWorkMark-class.html)

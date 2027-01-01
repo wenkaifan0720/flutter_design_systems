@@ -63,7 +63,7 @@ void main() => runApp(
 - `onChanged`: Called with the day a tap or a key chooses; null: the calendar can't be used, and shows it.
 - `firstDate`: The first day that can be chosen.
 - `lastDate`: The last day that can be chosen.
-- `currentDate`: Today, its number in the accent colour on a faint disc of it; null: the device's today.
+- `currentDate`: Today, its number in the accent colour, on a faint disc of it unless several days can be chosen; null: the device's today.
 - `selectableDayPredicate`: Which days can be chosen, beside the bounds; null for all.
 - `showTime`: Whether a row under the weeks shows `value`'s time, in a capsule that opens its wheels on glass, as SwiftUI's graphical date picker with the hour and minute does.
 - `alwaysUse24HourFormat`: Whether the time is shown in 24 hours; null: as the platform shows it.

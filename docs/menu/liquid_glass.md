@@ -68,7 +68,7 @@ void main() => runApp(
 - `semanticLabel`: What a screen reader calls the button and the menu.
 - `kind`: Regular or clear glass for the button.
 - `shape`: The outline of the button.
-- `GlassMenuItem`: One line of a menu: something to do, a submenu of more of them, or a line between groups of rows.
+- `GlassMenuItem`: One line of a menu: something to do, a submenu of more of them, a few of them side by side as icons, or a heading or a line between groups of rows.
 
 API: [GlassMenu](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassMenu-class.html)
 

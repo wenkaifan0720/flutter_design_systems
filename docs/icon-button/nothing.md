@@ -54,7 +54,7 @@ void main() => runApp(
 - `semanticLabel`: The name for a screen reader.
 - `onPressed`: Called when pressed; null disables it.
 - `isSelected`: Whether it is on; null for a button that is never on or off.
-- `loading`: Whether it is working.
+- `loading`: Whether the action is still running; presses are then ignored.
 
 API: [NothingIconButton](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingIconButton-class.html)
 

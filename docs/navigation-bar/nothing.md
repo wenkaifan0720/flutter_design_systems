@@ -57,8 +57,8 @@ void main() => runApp(
 ## Parameters
 
 - `destinations`: The destinations, three to five of them.
-- `selectedIndex`: The number of the open one.
-- `onDestinationSelected`: Called with the number of the one that is pressed; null disables it.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the destination that is pressed; null disables it.
 
 API: [NothingNavigationBar](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingNavigationBar-class.html)
 

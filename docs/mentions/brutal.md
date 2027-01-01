@@ -99,7 +99,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs, and what each of them offers.
+- `triggers`: The characters that open a list, such as @, and what each list offers.
 - `colorOf`: The colour of a mention, as for a person or a project; null uses `BrutalColors.lead`.
 - `child`: What holds the text field.
 

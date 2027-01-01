@@ -60,7 +60,7 @@ void main() => runApp(
 - `icon`: The icon before the label.
 - `onLongPress`: Called on a long press.
 - `isDestructiveAction`: Whether it deletes something: the label or, on a main button, the background is red.
-- `loading`: Whether the action is still running. Presses are then ignored.
+- `loading`: Whether the action is still running; presses are then ignored.
 
 API: [OneButton](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneButton-class.html)
 

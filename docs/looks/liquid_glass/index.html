@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/liquid_glass" data-default-look="ant" data-fixed-look="liquid_glass" data-build="e8dec45d7380">
+<body tabindex="-1" data-root="../../" data-page="looks/liquid_glass" data-default-look="ant" data-fixed-look="liquid_glass" data-build="05b45b0dc79b">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -499,7 +499,8 @@ const List&lt;LiquidGlassPalette&gt; liquidGlassPalettes = [
       ),
     ),
   ],
-)</code></pre><p>In a wide window use <code>GlassTabBar<wbr>.strip</code> at the top or <code>GlassTabBar<wbr>.rail</code> at the side. <code>Symbols</code> in these examples is from the package <code>material_symbols_icons</code>; any other icons work too.</p>
+)</code></pre><p>A phone has room for five places at most, a search counted. With more, give the bar a <code>GlassMoreTab</code> as its <code>more</code>: it shows the first four and More, and your app shows the page with the others.</p>
+<p>In a wide window use <code>GlassTabBar<wbr>.strip</code> at the top or <code>GlassTabBar<wbr>.rail</code> at the side. <code>Symbols</code> in these examples is from the package <code>material_symbols_icons</code>; any other icons work too.</p>
 </section>
 <section class="look-facts look-words"><h2>On the web</h2>
 <p>Build with WebAssembly. Without it glass is a plain colour in a browser, as it would be too slow:</p>
@@ -518,7 +519,7 @@ _flutter.loader.load({
 <pre><code class="language-html">&lt;style&gt;html{-webkit-tap-highlight-color:transparent}&lt;/style&gt;
 </code></pre>
 <p>The first visit takes up to two seconds longer, while the browser prepares the glass.</p>
-<p>In Safari, and in every browser on an iPhone, the package loads a small script of its own, <code>programs_ahead.js</code> among its assets. With it shaders are prepared while the page goes on moving. It takes itself out again when they are ready. Where the page's content security policy refuses it, the app runs without it, and stands still for a moment when something is first shown. To leave it out, set <code>programsAhead = false</code> in a script before the app starts.</p>
+<p>In Safari, in every browser on an iPhone, and in Chrome on a computer, the package loads a small script of its own, <code>programs_ahead.js</code> among its assets. With it shaders are prepared while the page goes on moving. It takes itself out again when they are ready. Where the page's content security policy refuses it, the app runs without it, and stands still for a moment when something is first shown. To leave it out, set <code>programsAhead = false</code> in a script before the app starts.</p>
 <p>These headers make Firefox up to twice as fast. Use them with Flutter 3.50 or later. The page can then only show pictures from other sites that allow it:</p>
 <pre><code>Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp

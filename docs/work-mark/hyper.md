@@ -87,7 +87,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: The state.
+- `state`: Whether the work waits, runs, needs the user, is paused, is done or has failed.
 - `size`: Its size with the normal text size.
 - `semanticLabel`: The name for a screen reader; null reads the state, and an empty text reads nothing.
 - `style`: Its style, over `HyperThemeData.workMarkStyle`: the circle (`RawStyle.backgroundColor`) and the sign in it (`RawStyle.foregroundColor`).

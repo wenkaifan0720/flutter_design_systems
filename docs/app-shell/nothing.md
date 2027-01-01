@@ -52,8 +52,8 @@ void main() => runApp(
 ## Parameters
 
 - `destinations`: The destinations in their order.
-- `selectedIndex`: The number of the open one.
-- `onDestinationSelected`: Called with the number of the chosen one.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the chosen destination.
 - `header`: What is above the destinations in the sidebar, such as the app's name.
 - `modeForWidth`: Decides which navigation is shown at a width.
 - `body`: The open page.
