@@ -250,6 +250,18 @@ void main() {
     }
   });
 
+  testWidgets('a face keeps its shape with text twice as large', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=today&scale=2', width: 1440, height: 1600);
+    final faces = find.byType(KeycapAvatar).evaluate();
+    expect(faces.length, greaterThan(2));
+    for (final face in faces) {
+      final size = face.size!, side = (face.widget as KeycapAvatar).size;
+      expect(size, Size.square(side), reason: '${face.widget}');
+    }
+  });
+
   testWidgets("a task of the plan holds its key down when it is done", (
     tester,
   ) async {

@@ -179,7 +179,12 @@ class _Face extends StatelessWidget {
     final c = context.keycapTheme.colors;
     final name = nameOnFace(context, who, more: more), sign = _agentSigns[who];
     return sign == null
-        ? KeycapAvatar(name: context.words.avatarName(name), size: size)
+        // With larger text, too, as wide as an agent's tile and the room it has.
+        ? KeycapAvatar(
+            name: context.words.avatarName(name),
+            size: size,
+            maxTextScale: 1,
+          )
         : Semantics(
             image: true,
             label: name,
