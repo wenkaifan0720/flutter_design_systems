@@ -273,6 +273,7 @@ class _OrdersPageState extends State<OrdersPage> {
 | A setting that takes effect at once | `AntSwitch` | `AntCheckbox` |
 | A yes or no that is sent with a form | `AntCheckbox` | `AntSwitch` |
 | A condition that narrows a list, on or off | `AntCheckableTag` | `AntTabs`, `AntButton` |
+| Conditions that people put together, each a field, a comparison and a value | `AntFilterEditor` | a `showAntModal` with a field for every fact |
 | Items of one kind, one under the other | `AntListItem` in a `AntList` | a `AntCard` for each item |
 | One subject with its own content and acts | `AntCard` | cards inside cards |
 | The facts of one record | `AntDescriptions` | `AntTable` |

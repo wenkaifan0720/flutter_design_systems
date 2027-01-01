@@ -1008,6 +1008,19 @@ final Map<String, DocExample> _examples = {
     RawFilterOperator.before,
     RawFilterDate.weekday(DateTime.friday),
   ),
+  'RawFilterRows': (context) {
+    final details = RawFilterSelectDetails(
+      semanticLabel: 'Field',
+      labels: const ['Title', 'Due date'],
+      selected: null,
+      onSelected: (index) {},
+    );
+    return RawFilterRows(
+      semanticLabel: details.semanticLabel,
+      rows: details.rows,
+      rowBuilder: (context, row, states) => Text(row.label),
+    );
+  },
   'RawFilterWords': (context) {
     const fields = [RawFilterField<Task>.text('title', label: 'Title')];
     final filter = RawFilterGroup.fromJson('["title","empty"]', fields);

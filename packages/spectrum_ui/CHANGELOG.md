@@ -23,9 +23,9 @@
 
 ### Fixed
 
+- The edge round the days of a range is as thick at its round ends as over and under the days.
 - On a Mac, VoiceOver reads the value of `SpectrumStepProgress` and `SpectrumTimeline` after the name, such as "Payment, done". It
   read the name alone.
-- The edge round the days of a range is as thick at its round ends as over and under the days.
 
 ## 1.6.0
 
