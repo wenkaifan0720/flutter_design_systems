@@ -188,7 +188,7 @@ List<Widget> _newTask(BuildContext context, StudioHost host) => [
 ];
 
 /// What stands over the tasks in both views: the views at the start, and what
-/// narrows them down. A pane and a phone have the search on a line of its own.
+/// narrows them down. Where not all has room on one line, the search has its own.
 class _Controls extends StatelessWidget {
   const _Controls(this.host, {required this.wide, required this.board});
 
@@ -232,7 +232,6 @@ class _Controls extends StatelessWidget {
         child: kit.choice<Arrangement>(
           context,
           label: w.view,
-          wide: !wide,
           value: c.arrangement,
           options: [
             for (final a in Arrangement.values) (a, w.arrangementName(a)),
@@ -265,7 +264,8 @@ class _Controls extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: kit.down(12),
               children: [
-                if (wide) Row(children: [views]) else views,
+                // As wide as its names, as the views of every other page.
+                Row(children: [views]),
                 Row(
                   spacing: kit.along(10),
                   children: [

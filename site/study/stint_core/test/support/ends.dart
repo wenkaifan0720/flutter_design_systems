@@ -134,6 +134,22 @@ void checkBoard(StudioTester studio) {
       }
     }
   });
+  testWidgets('the switch over the tasks is as wide as its names', (
+    tester,
+  ) async {
+    for (final width in [700.0, 1024.0, 1440.0]) {
+      await studio.open(tester, 'page=tasks', width: width);
+      final host = tester
+          .widget<StudioScope>(find.byType(StudioScope).first)
+          .host
+          .currentState!;
+      expect(
+        tester.getSize(find.byKey(host.taskViews)).width,
+        lessThan(400),
+        reason: 'at ${width.round()}',
+      );
+    }
+  });
 }
 
 /// In a low window the chats begin under the foot of the side list: the row of the
