@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 
 import 'date_field.dart' show RawDateField, RawTimeField;
 import 'internal/announce.dart';
+import 'internal/entry_beside.dart';
 import 'internal/field_words.dart';
 import 'localizations.dart';
 import 'internal/semantics_proxy.dart';
@@ -966,6 +967,7 @@ class _FieldSemantics extends SingleChildRenderObjectWidget {
 }
 
 class _RenderFieldSemantics extends RenderSemanticsProxy
+    with EntryBeside
     implements RawFieldSays {
   _RenderFieldSemantics(
     this._label,
