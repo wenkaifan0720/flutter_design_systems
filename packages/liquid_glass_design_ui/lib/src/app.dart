@@ -2149,6 +2149,8 @@ class _PageMovesState extends State<_PageMoves> {
                 begin: Offset.zero,
                 end: Offset(-side * beneath, 0),
               ).animate(back),
+              // Two quick clicks on Back go back two pages on a Mac: the second one finds the next page's where it is about to be.
+              transformHitTests: !macSizesAt(context),
               child: AnimatedBuilder(
                 animation: back,
                 // The page beneath darkens a little as the new one covers it. Under one that grows out of it, it is drawn back as well.

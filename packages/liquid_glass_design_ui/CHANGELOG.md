@@ -6,6 +6,7 @@
   two arrows and Return could delete.
 - **A chosen row has a ring in the accent, too, while a right click has its menu open**, as on a Mac. Only a row that wasn't chosen had it. Round a row
   that is filled with the accent it is thinner and stands a little off the fill.
+- **Two quick clicks on Back go back two pages with a Mac's sizes**, as on a Mac. The second one was lost while the page was still on its way.
 
 ## 1.10.0
 
