@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'barrier.dart';
 import 'haptics.dart';
 import 'internal/barrier_clip.dart';
+import 'internal/dialog_head.dart';
 import 'internal/gesture_focus.dart';
 import 'internal/kept_clear.dart';
 import 'internal/painted_barrier.dart';
@@ -356,6 +357,9 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   final ValueNotifier<bool> _dragging = ValueNotifier(false);
   late final _SheetDrag _drag = _SheetDrag(this);
   late final _SheetHost _host = _RouteHost(this);
+
+  // As a dialog: whether its head stays where it opened ([DialogHead]).
+  bool _keepsHead = false;
   final TakenPointer _finger = TakenPointer();
   late final ScrollController _scroll = enableDrag
       ? SheetScrollController(_drag)
@@ -772,7 +776,10 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
         child: _finger.listen(panel),
       );
     }
-    final sheet = _SheetScope(host: _host, isDialog: dialog, child: panel);
+    final sheet = DialogHead(
+      onKeep: () => _keepsHead = true,
+      child: _SheetScope(host: _host, isDialog: dialog, child: panel),
+    );
     // It stands on the shell's navigation bar the nearest toaster keeps
     // clear (not on a page's foot, which it covers), or on the keyboard
     // where that is taller; the bar under it takes the bottom inset.
@@ -1381,6 +1388,15 @@ class _RenderSheetLayout extends RenderShiftedBox {
   // How far under its place a dialog begins.
   static const double _dialogRise = 24;
 
+  // The height a dialog had that keeps its head: it is the one in the middle.
+  double? _opened;
+
+  double _dialogTop(double room, double height) {
+    if (!_route._keepsHead) return (room - height) / 2;
+    final opened = _opened ??= height;
+    return math.max(0, math.min((room - opened) / 2, room - height));
+  }
+
   Listenable? _listening;
 
   void _listen() {
@@ -1445,12 +1461,13 @@ class _RenderSheetLayout extends RenderShiftedBox {
     final shown = route._spring.reduced && !route._dragged
         ? 1.0
         : c.clamp(0.0, 1.0);
+    if (!_isDialog) _opened = null;
     final data = child.parentData! as BoxParentData;
     // In the middle on whole pixels, so that its words and lines stay sharp.
     data.offset = Offset(
       ((size.width - child.size.width) / 2).roundToDouble(),
       _isDialog
-          ? ((room - height) / 2).roundToDouble() + _dialogRise * (1 - shown)
+          ? _dialogTop(room, height).roundToDouble() + _dialogRise * (1 - shown)
           // Its shadow leaves the window with it.
           : room - height * shown + rawShadowWay(shown),
     );

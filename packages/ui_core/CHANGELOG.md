@@ -22,7 +22,8 @@
 - **`RawWizard` is a form in steps.** Each step has its own fields, which Next checks; the last button checks all steps again and
   opens the first that is wrong. A step can be skipped, depend on an answer or ask a server. The back button of a phone or a
   browser goes a step back, and `confirmLeave` asks before something typed is lost. `RawWizard.of(context)` goes to a step from
-  inside another. When your app's answer throws, `errorMessage` says what to tell people near the buttons.
+  inside another. When your app's answer throws, `errorMessage` says what to tell people near the buttons. In a sheet that is a
+  dialog, the head stays where it is from step to step.
 - `rawCloseRoute` closes the dialog or the sheet around a button, as `RawBottomSheetDetails.close` does, where the details aren't at hand.
   A `Navigator.maybePop` in its place is a step back in a wizard.
 - Two texts in all languages: `skippedLabel` and `actionFailedMessage`.

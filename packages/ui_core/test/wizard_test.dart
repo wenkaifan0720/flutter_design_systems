@@ -672,6 +672,46 @@ void main() {
       });
     }
 
+    testWidgets('of a dialog: the head stays where the first step put it, and '
+        'goes up when a step has no room below', (tester) async {
+      await open(
+        tester,
+        () => RawBottomSheetRoute<void>(
+          dialogFrom: 600,
+          builder: (context, details) => ColoredBox(
+            color: const Color(0xFFFFFFFF),
+            child: _plain(
+              steps: const [
+                RawWizardStep(id: 'a', title: 'A', child: SizedBox(height: 99)),
+                RawWizardStep(
+                  id: 'b',
+                  title: 'B',
+                  child: SizedBox(height: 301),
+                ),
+                RawWizardStep(
+                  id: 'c',
+                  title: 'C',
+                  child: SizedBox(height: 420),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      Rect dialog() => tester.getRect(find.byType(RawWizard));
+      final first = dialog();
+      expect(first.center.dy, moreOrLessEquals(300, epsilon: 1));
+      await _press(tester, 'Next');
+      expect(dialog().top, first.top);
+      expect(dialog().height, first.height + 202);
+      await _press(tester, 'Next');
+      expect(dialog().bottom, 600 - 16);
+      expect(dialog().top, lessThan(first.top));
+      await back(tester);
+      await back(tester);
+      expect(dialog(), first);
+    });
+
     testWidgets('a sheet dragged down asks, and comes back up', (tester) async {
       await open(
         tester,
