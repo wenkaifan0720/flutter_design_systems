@@ -124,6 +124,9 @@ class AntLayout extends StatelessWidget {
   final bool showBack;
 
   /// What is above the page on a desktop, at least 64 high.
+  ///
+  /// It and the [sider] are there on a phone held sideways too, 600 wide or
+  /// more, if there is no [navBar] and no [tabBar].
   final Widget? header;
 
   /// The side menu on a desktop, usually an [AntSider].
@@ -167,7 +170,14 @@ class AntLayout extends StatelessWidget {
       style,
       AntTheme.of(context).layoutStyle,
     ], const {});
-    final phone = part.isMobile;
+    // A phone held sideways has the room for what stands round the page on a
+    // desktop, where it was given no bars of its own.
+    final phone =
+        part.isMobile &&
+        (branches != null ||
+            (navBar ?? tabBar) != null ||
+            (header ?? sider) == null ||
+            MediaQuery.sizeOf(context).width < 600);
     final beside = phone ? null : side ?? sider;
     final foot = footer;
     final top = switch (phone ? navBar : header) {

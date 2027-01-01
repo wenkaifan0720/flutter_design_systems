@@ -73,7 +73,7 @@ void main() {
             ),
           ),
         ),
-        theme: AntThemeData.light(formFactor: AntFormFactor.desktop),
+        theme: AntThemeData.light(device: AntDevice.desktop),
       );
       return tester.getSize(find.byType(AntMenu<int>)).width;
     }
@@ -95,7 +95,7 @@ void main() {
   group('the side says how dark its menu is:', () {
     const pink = Color(0xFFFFE3EE), white = Color(0xFFFFFFFF);
     const deep = Color(0xFF001529), plum = Color(0xFF1E1A3A);
-    final light = AntThemeData.light(formFactor: AntFormFactor.desktop);
+    final light = AntThemeData.light(device: AntDevice.desktop);
     AntThemeData sided(Color color) => light.copyWith(
       desktop: light.desktop.copyWith(
         colors: light.desktop.colors.copyWith(sider: color),

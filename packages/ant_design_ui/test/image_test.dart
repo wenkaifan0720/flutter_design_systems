@@ -23,14 +23,9 @@ void main() {
   setUpAll(loadFonts);
 
   for (final (name, window, form, scale) in const [
-    ('a computer', Size(1280, 800), AntFormFactor.desktop, 1.0),
-    ('a phone', Size(402, 874), AntFormFactor.mobile, 1.0),
-    (
-      'a small phone with large text',
-      Size(320, 568),
-      AntFormFactor.mobile,
-      2.0,
-    ),
+    ('a computer', Size(1280, 800), AntDevice.desktop, 1.0),
+    ('a phone', Size(402, 874), AntDevice.mobile, 1.0),
+    ('a small phone with large text', Size(320, 568), AntDevice.mobile, 2.0),
   ]) {
     testWidgets('on $name it shows each picture with its title and its place', (
       tester,
@@ -46,7 +41,7 @@ void main() {
           height: 100,
           child: AntImage(images: _pictures, index: 0),
         ),
-        theme: AntThemeData.light(formFactor: form),
+        theme: AntThemeData.light(device: form),
         scale: scale,
         width: 300,
       );

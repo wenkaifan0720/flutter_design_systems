@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `SpectrumApp`: The app itself: the look in light and dark mode, page motion, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 20 more.
+- `SpectrumApp`: The app itself: the look in light and dark mode, page motion, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
 - `SpectrumSliverAppBar`: The bar of a page that scrolls, with its large name. Needs `title`. Takes `leading`, `actions`, `automaticallyImplyLeading`, `maxWidth`.
 - `SpectrumSliverPage`: What a page holds, in the middle of a wide window. Needs `sliver`. Takes `maxWidth`, `padding`.
 - `SpectrumPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`.

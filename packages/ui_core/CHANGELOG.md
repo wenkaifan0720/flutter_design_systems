@@ -155,6 +155,7 @@ languages.
 - Ctrl+Y does again what was undone, on Windows and Linux.
 - An arrow key right after typing no longer throws before the next frame.
 - The caret stands after the last letter on a Mac whose screen has one pixel for each logical one.
+- On an iPhone a double tap after the last word of a field selects that word and opens the menu, as in Apple's fields.
 - A `RawDateTimeField` shows a value that your app sets before anybody typed in it.
 
 **Menus, lists and boards**

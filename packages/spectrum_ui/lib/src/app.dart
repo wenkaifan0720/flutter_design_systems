@@ -8,6 +8,8 @@ import 'page_route.dart';
 import 'parts/page_order.dart';
 import 'parts/scroll_behavior.dart';
 import 'parts/toast.dart';
+import 'theme/scale.dart';
+import 'theme/strong.dart';
 import 'theme/theme.dart';
 
 /// An app with the Spectrum theme: a [WidgetsApp] with light and dark mode,
@@ -39,6 +41,7 @@ class SpectrumApp extends StatefulWidget {
     this.color,
     this.theme,
     this.darkTheme,
+    this.device,
     this.brightness,
     this.locale,
     this.localizationsDelegates,
@@ -74,6 +77,7 @@ class SpectrumApp extends StatefulWidget {
     this.color,
     this.theme,
     this.darkTheme,
+    this.device,
     this.brightness,
     this.locale,
     this.localizationsDelegates,
@@ -161,6 +165,14 @@ class SpectrumApp extends StatefulWidget {
   /// The dark theme; [SpectrumThemeData.dark] when null.
   final SpectrumThemeData? darkTheme;
 
+  /// The device whose sizes the components have, in both themes: a computer's, or
+  /// those of a phone and a tablet. `SpectrumDevice.adaptive(context)` is the one
+  /// that the app runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page put a [SpectrumTheme] around it, with `device` in its
+  /// theme.
+  final SpectrumDevice? device;
+
   /// Light or dark; when null, as on the device.
   final Brightness? brightness;
 
@@ -208,6 +220,7 @@ class SpectrumApp extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('title', title))
+      ..add(EnumProperty<SpectrumDevice>('device', device, defaultValue: null))
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       );
@@ -228,6 +241,7 @@ class _SpectrumAppState extends State<SpectrumApp> {
     return SpectrumHost(
       theme: widget.theme,
       darkTheme: widget.darkTheme,
+      device: widget.device,
       brightness: widget.brightness,
       scrollBehavior: widget.scrollBehavior,
       child: builder == null
@@ -331,6 +345,7 @@ class SpectrumHost extends StatefulWidget {
     required this.child,
     this.theme,
     this.darkTheme,
+    this.device,
     this.brightness,
     this.scrollBehavior = const SpectrumScrollBehavior(),
   });
@@ -344,6 +359,14 @@ class SpectrumHost extends StatefulWidget {
   /// The dark theme; [SpectrumThemeData.dark] when null.
   final SpectrumThemeData? darkTheme;
 
+  /// The device whose sizes the components have, in both themes: a computer's, or
+  /// those of a phone and a tablet. `SpectrumDevice.adaptive(context)` is the one
+  /// that the app runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page put a [SpectrumTheme] around it, with `device` in its
+  /// theme.
+  final SpectrumDevice? device;
+
   /// Light or dark; when null, as on the device.
   final Brightness? brightness;
 
@@ -356,9 +379,11 @@ class SpectrumHost extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
-    );
+    properties
+      ..add(EnumProperty<SpectrumDevice>('device', device, defaultValue: null))
+      ..add(
+        EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      );
   }
 }
 
@@ -369,9 +394,11 @@ class _SpectrumHostState extends State<SpectrumHost> {
   SpectrumThemeData _themeIn(BuildContext context) {
     final wanted =
         widget.brightness ?? MediaQuery.platformBrightnessOf(context);
-    return wanted == Brightness.dark
+    final data = wanted == Brightness.dark
         ? widget.darkTheme ?? SpectrumThemeData.dark()
         : widget.theme ?? SpectrumThemeData.light();
+    final device = widget.device;
+    return device == null ? data : spectrumAt(data, device.scale);
   }
 
   @override

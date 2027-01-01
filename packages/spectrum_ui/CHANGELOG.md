@@ -2,6 +2,9 @@
 
 ### Added
 
+- `SpectrumDevice` says which device the components have the size for: `desktop`, or `mobile` for a phone and a tablet.
+  Set `device` on `SpectrumApp`, on a `SpectrumHost` or in `SpectrumThemeData`. `SpectrumDevice.adaptive(context)` asks
+  the device. Without it the size fits the device as before.
 - `SpectrumDatePicker`, `SpectrumDateRangePicker` and `SpectrumCalendar` take whole weeks, months, quarters or years with
   `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
   `showWeekNumbers` shows the number of each week.
@@ -11,6 +14,8 @@
 
 ### Changed
 
+- The `scale` of `SpectrumThemeData` is deprecated for `device`. It goes in 2.0. `SpectrumScale` stays: it is the size
+  that a device has.
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
 ### Fixed

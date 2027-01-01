@@ -179,12 +179,14 @@ class _Fluent2DateTimePickerState extends State<Fluent2DateTimePicker> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
-            child: Fluent2Calendar(
-              value: picker.calendar.selectedDate,
-              onChanged: picker.calendar.select,
-              today: widget.today,
-              firstDate: widget.firstDate,
-              lastDate: widget.lastDate,
+            child: Fluent2CalendarSurface(
+              child: Fluent2Calendar(
+                value: picker.calendar.selectedDate,
+                onChanged: picker.calendar.select,
+                today: widget.today,
+                firstDate: widget.firstDate,
+                lastDate: widget.lastDate,
+              ),
             ),
           ),
           SizedBox(height: t.spacing.m),

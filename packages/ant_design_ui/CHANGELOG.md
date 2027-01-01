@@ -2,6 +2,12 @@
 
 ### Added
 
+- `AntDevice` says which components an app has: `desktop`, `tablet` or `mobile`. Set `device` on `AntApp`, on an
+  `AntHost` or in `AntThemeData`. `AntDevice.adaptive(context)` asks the device, so that a narrow window on a computer
+  keeps the computer's components and a phone held sideways the phone's. Without it nothing changes: under 600 wide they
+  are the phone's.
+- `AntDevice.tablet` has Ant Design's components in its large size, for a finger: controls 40 high, and words of 16 in
+  fields and buttons.
 - `AntDatePicker`, `AntDateRangePicker` and `AntCalendar` take whole weeks, months, quarters or years with `unit`, such as
   the month of an invoice or the week of a timesheet. On a phone a month, a quarter or a year is chosen on wheels.
   `firstWeekday` sets the first day of the week, and `showWeekNumbers` shows the number of each week.
@@ -11,7 +17,13 @@
 
 ### Changed
 
+- `AntFormFactor`, `formFactor` and `AntThemeData.at` are deprecated for `AntDevice` and `device`. They go in 2.0.
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
+
+### Fixed
+
+- An `AntLayout` with the phone's components in a window 600 wide or more shows its `sider` and its `header` if it has
+  no `navBar` and no `tabBar`. It showed neither.
 
 ## 1.7.0
 

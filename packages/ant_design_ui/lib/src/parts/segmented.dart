@@ -239,7 +239,7 @@ class _Segment<T> extends StatelessWidget {
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: phone || size != AntSize.small ? 11 : 7,
+            horizontal: phone || part.size != AntSize.small ? 11 : 7,
           ),
           child: Center(
             widthFactor: 1,

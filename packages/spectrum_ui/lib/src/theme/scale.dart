@@ -1,8 +1,49 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+/// The device that the components are made for, a computer or a phone and a
+/// tablet. It sets their [scale] and nothing else: a menu is a menu on both.
+///
+/// ## Example
+///
+/// Each device shows its own:
+///
+/// ```dart
+/// class FilmsApp extends StatelessWidget {
+///   const FilmsApp({super.key});
+///
+///   @override
+///   Widget build(BuildContext context) => SpectrumApp(
+///     device: SpectrumDevice.adaptive(context),
+///     home: const Text('Films'),
+///   );
+/// }
+/// ```
+///
+/// {@category Theme}
+enum SpectrumDevice {
+  /// A computer: a button is 32 tall and its text 14.
+  desktop(SpectrumScale.medium),
+
+  /// A phone or a tablet: a button is 40 tall and its text 17.
+  mobile(SpectrumScale.large);
+
+  const SpectrumDevice(this.scale);
+
+  /// The size of all components.
+  final SpectrumScale scale;
+
+  /// The one for the device at [context]: [mobile] on a phone and a tablet, also
+  /// in their browsers, and [desktop] on a computer, however small the window
+  /// is.
+  ///
+  /// [context] is rebuilt when the answer changes.
+  static SpectrumDevice adaptive(BuildContext context) =>
+      RawDevice.of(context) == RawDevice.desktop ? desktop : mobile;
+}
+
 /// The size of all components: normal for a mouse, a quarter larger for touch.
-/// It depends on the device, not on the width of the window.
+/// [SpectrumDevice] sets it.
 ///
 /// {@category Theme}
 enum SpectrumScale {

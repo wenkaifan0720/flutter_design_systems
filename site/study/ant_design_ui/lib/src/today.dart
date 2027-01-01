@@ -198,7 +198,9 @@ class _Timer extends StatelessWidget {
           kit.run([
             AntButton(
               type: AntButtonType.primary,
-              size: phone ? AntSize.small : AntSize.middle,
+              size: context.look.isMobile && phone
+                  ? AntSize.small
+                  : AntSize.middle,
               icon: AntIcon(
                 active ? AntIcons.pauseOutlined : AntIcons.caretRightOutlined,
               ),
@@ -210,7 +212,9 @@ class _Timer extends StatelessWidget {
               child: Text(active ? w.stopTimer : w.startTimer),
             ),
             AntButton(
-              size: phone ? AntSize.small : AntSize.middle,
+              size: context.look.isMobile && phone
+                  ? AntSize.small
+                  : AntSize.middle,
               icon: const AntIcon(AntIcons.swapOutlined),
               onPressed: choices.isEmpty ? null : pick,
               child: Text(w.switchTask),

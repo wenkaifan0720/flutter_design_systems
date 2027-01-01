@@ -37,7 +37,7 @@ bool _ringed(WidgetTester tester, Finder within) => tester
 
 void _none(double value) {}
 
-Widget _stages(AntFormFactor form) => _Held<String?>(
+Widget _stages(AntDevice form) => _Held<String?>(
   null,
   (value, onChanged) => AntSelect<String>(
     labelText: 'Stage',
@@ -57,7 +57,7 @@ void main() {
   testWidgets('a select takes the row that is pressed and closes', (
     tester,
   ) async {
-    await show(tester, _stages(AntFormFactor.desktop));
+    await show(tester, _stages(AntDevice.desktop));
     await tester.tap(find.byType(AntSelect<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Design').last);
@@ -67,7 +67,7 @@ void main() {
   });
 
   testWidgets('a select is used by the keys alone', (tester) async {
-    await show(tester, _stages(AntFormFactor.desktop));
+    await show(tester, _stages(AntDevice.desktop));
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
@@ -89,8 +89,8 @@ void main() {
   ) async {
     await show(
       tester,
-      _stages(AntFormFactor.mobile),
-      theme: AntThemeData.light(formFactor: AntFormFactor.mobile),
+      _stages(AntDevice.mobile),
+      theme: AntThemeData.light(device: AntDevice.mobile),
     );
     for (final (button, value) in [('Cancel', null), ('OK', 'Design')]) {
       await tester.tap(find.text('Choose a stage'));
@@ -110,8 +110,8 @@ void main() {
     ) async {
       await show(
         tester,
-        _stages(AntFormFactor.mobile),
-        theme: AntThemeData.light(formFactor: AntFormFactor.mobile),
+        _stages(AntDevice.mobile),
+        theme: AntThemeData.light(device: AntDevice.mobile),
       );
       await tester.tap(find.text('Choose a stage'), kind: kind);
       await tester.pumpAndSettle();
@@ -141,7 +141,7 @@ void main() {
           child: const Text('Open'),
         ),
       ),
-      theme: AntThemeData.light(formFactor: AntFormFactor.mobile),
+      theme: AntThemeData.light(device: AntDevice.mobile),
     );
     await tester.tap(find.text('Open'), kind: PointerDeviceKind.mouse);
     await tester.pumpAndSettle();
@@ -154,7 +154,7 @@ void main() {
   testWidgets(
     'on a phone OK takes the date or the time, and closes the wheels',
     (tester) async {
-      final phone = AntThemeData.light(formFactor: AntFormFactor.mobile);
+      final phone = AntThemeData.light(device: AntDevice.mobile);
       await show(
         tester,
         _Held<DateTime?>(
@@ -300,13 +300,13 @@ void main() {
     tester,
   ) async {
     var closed = 0;
-    for (final form in AntFormFactor.values) {
+    for (final form in AntDevice.values) {
       for (final direction in TextDirection.values) {
         closed = 0;
         await show(
           tester,
           AntTag(onClose: () => closed++, child: const Text('Draft')),
-          theme: AntThemeData.light(formFactor: form),
+          theme: AntThemeData.light(device: form),
           direction: direction,
         );
         final tag = tester.getRect(find.byType(AntTag));

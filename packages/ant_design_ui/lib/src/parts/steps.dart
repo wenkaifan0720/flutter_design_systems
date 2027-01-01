@@ -224,7 +224,7 @@ class AntSteps extends StatelessWidget {
 
   double _side(AntPart part) => part.isMobile
       ? 8
-      : (small ? part.metrics.controlHeightSmall : part.metrics.controlHeight);
+      : (small ? part.still.controlHeightSmall : part.still.controlHeight);
 
   Widget _mark(AntPart part, int i) {
     final c = part.colors;
