@@ -12,6 +12,7 @@
 
 ### Fixed
 
+- The bar before the title of a `CyberdeckAppBar` grows with the reader's text size, as its letters do.
 - The words of a `CyberdeckListTile` stay readable while it is chosen. In dark mode they took the dark ink of the yellow block before it
   was there, and the row was empty for a moment.
 - The tabs of a `CyberdeckTabBar` change from one to the other in their own colour. On the way both were olive and grey.

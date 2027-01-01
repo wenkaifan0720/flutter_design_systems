@@ -488,6 +488,9 @@ class CyberdeckAppBar extends StatelessWidget {
       ),
       layered.textStyle,
     );
+    // The bar before the title is as tall as its letters, at any text size.
+    final letters = words.fontSize ?? 1;
+    final grown = MediaQuery.textScalerOf(context).scale(letters) / letters;
     final dir = Directionality.of(context);
     return cyberdeckSized(
       layered,
@@ -557,13 +560,13 @@ class CyberdeckAppBar extends StatelessWidget {
                       ] else ...[
                         ExcludeSemantics(
                           child: CustomPaint(
-                            size: Size(6, wide ? 30 : 24),
+                            size: Size(6, wide ? 30 : 24) * grown,
                             painter: _MastheadBarPainter(
                               night ? c.fill : c.fillEdge,
                             ),
                           ),
                         ),
-                        const SizedBox(width: CyberdeckSpacing.small),
+                        SizedBox(width: CyberdeckSpacing.small * grown),
                       ],
                       Expanded(
                         child: Semantics(
