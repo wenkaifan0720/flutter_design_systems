@@ -103,9 +103,9 @@ class MacReader {
   /// VoiceOver is to go to [node], and to nothing it was to go to before. Where
   /// that can't be, [otherwise] is called.
   void goTo(SemanticsNode? node, {void Function()? otherwise}) {
-    _goal = _place = node;
+    _goal = _place = hasVoiceOver ? node : null;
     _otherwise = otherwise;
-    if (node != null) _begin();
+    if (_goal != null) _begin();
   }
 
   // A name of several lines is read as one.
@@ -156,6 +156,9 @@ class MacReader {
 
   /// The elements of the Mac the app runs on; null in any other place.
   static MacElements? get system => elements ?? native.macElements();
+
+  /// Whether VoiceOver runs. True where that can't be asked.
+  static bool get hasVoiceOver => system?.hasVoiceOver ?? true;
 
   void _tell() {
     final mac = system;

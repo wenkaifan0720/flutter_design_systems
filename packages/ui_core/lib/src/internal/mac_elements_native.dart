@@ -42,6 +42,15 @@ class _Elements implements MacElements {
   static Timer? _answers;
 
   @override
+  bool get hasVoiceOver {
+    final workspace = _ask(_workspace, 'sharedWorkspace');
+    final runs = _selector('isVoiceOverEnabled');
+    return workspace == nullptr ||
+        !_knows(workspace, runs) ||
+        _isTrue(workspace, runs);
+  }
+
+  @override
   List<Object> get pages => _pagesIn(_windows);
 
   @override
@@ -210,6 +219,7 @@ final _Id _view = _class('NSView');
 final _Id _field = _class('NSTextField');
 final _Id _controller = _class('FlutterViewController');
 final _Id _string = _class('NSString');
+final _Id _workspace = _class('NSWorkspace');
 final _Id _isKind = _selector('isKindOfClass:');
 final _send = _app
     .lookupFunction<_Id Function(_Id, _Id), _Id Function(_Id, _Id)>(
