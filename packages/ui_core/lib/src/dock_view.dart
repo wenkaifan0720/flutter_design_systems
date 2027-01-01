@@ -165,6 +165,7 @@ class RawDockView extends StatefulWidget {
     required this.tabBuilder,
     required this.dividerBuilder,
     required this.targetBuilder,
+    this.trailingBuilder,
     this.barBuilder,
     this.emptyBuilder,
     this.minTabWidth = 64,
@@ -200,6 +201,15 @@ class RawDockView extends StatefulWidget {
   /// Builds what shows where a tab goes that is dragged over a panel, as large as the
   /// panel will be there. Between tabs a gap opens.
   final WidgetBuilder targetBuilder;
+
+  /// Builds what stands right after the last tab of a group, such as a button for a
+  /// new one. It stays in sight while the tabs scroll. Return null for a group that
+  /// has none. A side that is closed to a column of tabs doesn't show it.
+  ///
+  /// In a narrow window the one group has the [RawDockGroup.id] of the first group
+  /// with one.
+  final Widget? Function(BuildContext context, RawDockGroup group)?
+  trailingBuilder;
 
   /// Builds the bar round the tabs of a group; null is the tabs alone.
   final RawDockBarBuilder? barBuilder;
@@ -248,6 +258,11 @@ class RawDockView extends StatefulWidget {
       )
       ..add(
         ObjectFlagProperty<WidgetBuilder>.has('targetBuilder', targetBuilder),
+      )
+      ..add(
+        ObjectFlagProperty<
+          Widget? Function(BuildContext context, RawDockGroup group)
+        >.has('trailingBuilder', trailingBuilder),
       )
       ..add(ObjectFlagProperty<RawDockBarBuilder>.has('barBuilder', barBuilder))
       ..add(
@@ -369,10 +384,19 @@ class _RawDockViewState extends State<RawDockView> implements DockPlaces {
         if (own.isOpen) dockShown(own.group, _least),
     ].where(_panels.containsKey).firstOrNull;
     return RawDockLayout(
-      RawDockGroup([
-        for (final id in widget.layout.panels)
-          if (_panels.containsKey(id)) id,
-      ], selected: front),
+      RawDockGroup(
+        [
+          for (final id in widget.layout.panels)
+            if (_panels.containsKey(id)) id,
+        ],
+        // Where RawDockLayout.put opens a new one.
+        id: widget.layout.root
+            .groups()
+            .map((own) => own.group.id)
+            .nonNulls
+            .firstOrNull,
+        selected: front,
+      ),
     );
   }
 
@@ -895,7 +919,14 @@ class _RawDockViewState extends State<RawDockView> implements DockPlaces {
     if (ids.isNotEmpty) {
       bar = axis == Axis.vertical
           ? _closedTabs(ids)
-          : _tabs(group, ids, isOpen: isOpen);
+          : Builder(
+              builder: (context) => _tabs(
+                group,
+                ids,
+                isOpen: isOpen,
+                trailing: widget.trailingBuilder?.call(context, group),
+              ),
+            );
       if (widget.barBuilder case final builder?) {
         final tabs = bar;
         bar = Builder(
@@ -927,7 +958,12 @@ class _RawDockViewState extends State<RawDockView> implements DockPlaces {
     );
   }
 
-  Widget _tabs(RawDockGroup group, List<String> ids, {required bool isOpen}) {
+  Widget _tabs(
+    RawDockGroup group,
+    List<String> ids, {
+    required bool isOpen,
+    required Widget? trailing,
+  }) {
     final canChange = widget.onChanged != null;
     final canMove = canChange && !_isNarrow;
     final shown = isOpen ? dockShown(group, _least) : null;
@@ -950,6 +986,7 @@ class _RawDockViewState extends State<RawDockView> implements DockPlaces {
       equalWidths: false,
       minTabWidth: widget.minTabWidth,
       maxTabWidth: widget.maxTabWidth,
+      trailing: trailing,
       panelIdOf: (tab) => _idOf(tab.id),
       semanticActionsOf: (tab) => _movesOf(tab.id),
       tabBuilder: (context, tab, details) => _face(

@@ -125,7 +125,7 @@
   takes it and the arrow keys go from place to place, and a screen reader has actions for it. They also make the groups wider, close a side to its
   tabs, with all groups in it, and close panels. `RawDockLayout` says where each panel is: `put` opens or moves one, as a tab, beside a group or at
   the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes: words half typed, how far it is scrolled, a video or a web page in it. Behind another
-  tab it isn't built again or laid out, and `TickerMode` tells it. In a narrow window all panels are tabs of one group, and with room again they are
+  tab it isn't built again or laid out, and `TickerMode` tells it. `trailingBuilder` puts a button after the last tab. In a narrow window all panels are tabs of one group, and with room again they are
   where they were. F6 goes from group to group.
 - Seven texts in all languages for the places of a panel, such as `dockLeftOfLabel` ("Left of Files") and `dockBottomEdgeLabel`.
 
