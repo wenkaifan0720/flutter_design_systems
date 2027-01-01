@@ -75,6 +75,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Dial picker](parts/dial-picker.md), `KeycapDialPicker`: A dial picker sets a number by turning a knob, as on a thermostat. Use it where people know the value from a real dial, such as the temperature of a room. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `pageStep`, `label`, `valueFormat`, `tickCount`, `size` and 2 more.
 - [Colour picker](parts/color-picker.md), `KeycapColorPicker`: A colour picker takes a colour and shows its hex code. Use it for a colour people mix or match themselves, such as the colour of a label. Needs `controller`. Takes `showAlpha`, `areaHeight`.
 - [Form field](parts/form-field.md), `KeycapField`: A form field puts a label, a hint and an error message around one input. Use it around each input in a form. Needs `child`. Takes `labelText`, `helperText`, `errorText`, `label`, `helper`, `error`, `invalid`, `required` and 2 more.
+- No wizard: only Minimal has one so far. Put step progress above a form of your own.
 
 ## Navigation
 
@@ -107,6 +108,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Carousel](parts/carousel.md), `KeycapCarousel`: A carousel shows a short series of items that people move through sideways. Use it for a few things worth a look each, such as the rooms of a house. Needs `itemCount`, `itemBuilder`. Takes `height`, `loop`, `controller`, `onPageChanged`.
 - [Reorderable list](parts/reorderable-list.md), `KeycapReorderableList`: A reorderable list lets people put its rows in their own order. Use it when the order is theirs to choose, such as the stops of a trip. Needs `items`, `title`, `onReorder`. Takes `subtitle`, `itemBuilder`.
 - [Board](parts/board.md), `KeycapBoard`: A board shows cards in columns, and people drag a card to another place or another column. Use it for work that goes through a few steps, such as tasks that are waiting, started or finished. Needs `columns`, `labelOf`, `itemBuilder`. Takes `onMove`, `canMove`, `keyOf`, `onActivate`, `columnWidth`, `padding`, `controller`.
+- No schedule: only Minimal has one so far. Put a list under a calendar.
 - [Animated rows](parts/animated-rows.md), `KeycapAnimatedRows`: Animated rows show what changed in a list: a row that comes opens its own room, one that goes gives it back, and the others move over. Use them for a list that changes while people look at it, such as a basket or a to-do list. Needs `items`, `itemBuilder`. Takes `keyOf`, `spacing`.
 - [Swipe actions](parts/swipe-actions.md), `KeycapSwipeActions`: Swipe actions are commands that appear when a row is pulled aside. Use them on a phone, for one or two quick commands, such as archiving a message. Needs `child`. Takes `startActions`, `endActions`.
 - [Pull to refresh](parts/pull-to-refresh.md), `KeycapRefresh`: Pull to refresh loads a list again when people pull it down from the top. Use it on a phone, for a list that changes while people are away. Needs `onRefresh`, `child`.

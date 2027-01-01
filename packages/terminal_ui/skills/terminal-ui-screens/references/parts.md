@@ -92,6 +92,7 @@ All in [drawing.md](parts/drawing.md).
 - [Dial picker](parts/dial-picker.md), `TermDialPicker`: A dial picker sets a number by turning a knob, as on a thermostat. Use it where people know the value from a real dial, such as the temperature of a room. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `pageStep`, `label`, `valueFormat`, `tickCount`, `size` and 2 more.
 - [Colour picker](parts/color-picker.md), `TermColorPicker`: A colour picker takes a colour and shows its hex code. Use it for a colour people mix or match themselves, such as the colour of a label. Needs `controller`. Takes `lines`.
 - [Form field](parts/form-field.md), `TermTextField`: A form field puts a label, a hint and an error message around one input. Use it around each input in a form. Takes `controller`, `labelText`, `hintText`, `helperText`, `errorText`, `label`, `hint`, `helper` and 21 more.
+- No wizard: only Minimal has one so far. Put step progress above a form of your own.
 
 ## Navigation
 
@@ -124,6 +125,7 @@ All in [drawing.md](parts/drawing.md).
 - No carousel: a carousel slides cards sideways under a finger, and Terminal's structure never travels: a set of pages is a list, or tabs with page dots
 - [Reorderable list](parts/reorderable-list.md), `TermReorderableList`: A reorderable list lets people put its rows in their own order. Use it when the order is theirs to choose, such as the stops of a trip. Needs `items`, `onReorder`, `labelOf`. Takes `itemBuilder`, `keyOf`, `shrinkWrap`.
 - [Board](parts/board.md), `TermBoard`: A board shows cards in columns, and people drag a card to another place or another column. Use it for work that goes through a few steps, such as tasks that are waiting, started or finished. Needs `columns`, `labelOf`, `itemBuilder`. Takes `onMove`, `canMove`, `keyOf`, `onActivate`, `columnCols`, `padding`, `controller`.
+- No schedule: only Minimal has one so far. Put a list under a calendar.
 - [Animated rows](parts/animated-rows.md), `TermAnimatedRows`: Animated rows show what changed in a list: a row that comes opens its own room, one that goes gives it back, and the others move over. Use them for a list that changes while people look at it, such as a basket or a to-do list. Needs `items`, `itemBuilder`. Takes `keyOf`, `spacing`.
 - No swipe actions: swiping a row aside moves the structure, which Terminal never does: a row's actions are its keys and a menu on the row
 - [Pull to refresh](parts/pull-to-refresh.md), `TermPullToRefresh`: Pull to refresh loads a list again when people pull it down from the top. Use it on a phone, for a list that changes while people are away. Needs `onRefresh`, `child`.

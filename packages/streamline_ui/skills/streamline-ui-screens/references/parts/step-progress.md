@@ -7,7 +7,6 @@ Step progress shows the steps of a task and which one people are at.
 **Use instead:**
 
 - [`StreamlineProgressBar`](linear-progress.md) for work the app does by itself.
-- [`StreamlinePageDots`](page-dots.md) for pages without names.
 - [`StreamlineTimeline`](timeline.md) for what has already happened.
 
 ## How it is made

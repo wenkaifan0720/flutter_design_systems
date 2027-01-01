@@ -7,7 +7,6 @@ Step progress shows the steps of a task and which one people are at.
 **Use instead:**
 
 - [`SketchProgressBar`](linear-progress.md) for work the app does by itself.
-- [`SketchPageDots`](page-dots.md) for pages without names.
 - [`SketchTimeline`](timeline.md) for what has already happened.
 
 ## How it is made
