@@ -25,16 +25,17 @@ float contrast(float a, float b) { return (max(a, b) + 0.05) / (min(a, b) + 0.05
 
 // [ink] taken towards black in a light interface and white in a dark one, as little as keeps uHold against [x].
 vec3 held(vec3 ink, vec3 x) {
-  float under = seen(x);
+  float under = seen(x), lo = 0.0, hi = 0.0;
   vec3 to = vec3(uDark);
-  if (contrast(seen(ink), under) >= uHold) return ink;
-  float lo = 0.0, hi = 1.0;
-  for (int i = 0; i < 8; i++) {
-    float m = 0.5 * (lo + hi);
-    if (contrast(seen(mix(ink, to, m)), under) >= uHold) {
-      hi = m;
-    } else {
-      lo = m;
+  if (contrast(seen(ink), under) < uHold) {
+    hi = 1.0;
+    for (int i = 0; i < 8; i++) {
+      float m = 0.5 * (lo + hi);
+      if (contrast(seen(mix(ink, to, m)), under) >= uHold) {
+        hi = m;
+      } else {
+        lo = m;
+      }
     }
   }
   return mix(ink, to, hi);
@@ -43,11 +44,15 @@ vec3 held(vec3 ink, vec3 x) {
 // Coloured words take from the tone under them: in the dark they get brighter by what it shares with them, in the light darker by what it lacks
 // of the rest. Black and white stay as they are.
 vec3 inkOn(vec3 x, vec4 w) {
-  if (uPlaceGlass < 0.5 || w.a < 0.004) return w.rgb;
-  vec3 ink = w.rgb / w.a, share = mix(1.0 - ink, ink, uDark);
-  float most = max(ink.r, max(ink.g, ink.b)), least = min(ink.r, min(ink.g, ink.b));
-  float tone = dot(x, share) / max(share.r + share.g + share.b, 0.001) - 1.0 + uDark;
-  vec3 y = tone * mix(0.26 + 0.1 * ink, 0.6 + 0.03 * ink, uDark) + mix(0.08, 0.05, uDark) * (x - (x.r + x.g + x.b) / 3.0);
-  vec3 a = clamp(ink + smoothstep(0.0, 0.2, most - least) * y, 0.0, 1.0);
-  return (uHold > 0.0 ? held(a, x) : a) * w.a;
+  vec3 shown = w.rgb;
+  if (uPlaceGlass >= 0.5 && w.a >= 0.004) {
+    vec3 ink = w.rgb / w.a, share = mix(1.0 - ink, ink, uDark);
+    float most = max(ink.r, max(ink.g, ink.b)), least = min(ink.r, min(ink.g, ink.b));
+    float tone = dot(x, share) / max(share.r + share.g + share.b, 0.001) - 1.0 + uDark;
+    vec3 y = tone * mix(0.26 + 0.1 * ink, 0.6 + 0.03 * ink, uDark) + mix(0.08, 0.05, uDark) * (x - (x.r + x.g + x.b) / 3.0);
+    vec3 a = clamp(ink + smoothstep(0.0, 0.2, most - least) * y, 0.0, 1.0);
+    if (uHold > 0.0) a = held(a, x);
+    shown = a * w.a;
+  }
+  return shown;
 }

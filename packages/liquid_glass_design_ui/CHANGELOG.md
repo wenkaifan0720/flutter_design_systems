@@ -63,6 +63,13 @@
   a section's bold header. In a page from right to left a list's headers, footers, subtitles and values are opaque now, in the colour they had; on
   the page itself, where `GlassApp` has its `pageColor`.
 
+## 1.6.1
+
+- **Fixed: on Windows an app with Liquid Glass ended before its window came.** Direct3D, through which Flutter draws there, needed up to 7
+  seconds to compile one of our shaders and failed over the one for glass in groups. They are written anew: on a computer without a graphics
+  card each now takes less than a second, and the window is there after about 4. Glass looks the same as before, pixel for pixel. An app that
+  turned Impeller off on Windows for this can turn it on again.
+
 ## 1.6.0
 
 - **Several rows are chosen by drawing a finger along their circles**, as in Mail on an iPhone. Put the list in a `RawListSelection` with

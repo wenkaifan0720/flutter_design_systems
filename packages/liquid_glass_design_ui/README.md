@@ -108,8 +108,8 @@ of another. It has no icons.
 - [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
 - [API reference](https://pub.dev/documentation/liquid_glass_design_ui/latest/)
 
-It needs Flutter 3.47.0 or later and runs on Android, iOS, macOS and the web. It is untested
-on Windows and Linux.
+It needs Flutter 3.47.0 or later and runs on Android, iOS, macOS, Windows, Linux and the web. Windows and
+Linux are tested without a graphics card only.
 
 ## Licence
 
