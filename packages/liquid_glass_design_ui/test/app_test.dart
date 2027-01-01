@@ -409,18 +409,25 @@ void main() {
   );
 
   testWidgets(
-    'a finger in the middle of the page does nothing, and the first page cannot be swiped',
+    'a finger in the middle of a page takes it back, and the first page stays where it is, from its edge and its middle',
     (t) async {
       small(t);
       await pushed(t);
-      await t.dragFrom(const Offset(200, 300), const Offset(300, 0));
+      await t.dragFrom(const Offset(100, 300), const Offset(300, 0));
       await t.pumpAndSettle();
-      expect(second(t), isTrue);
-      await t.pumpWidget(app());
-      await t.pumpAndSettle();
-      await t.dragFrom(const Offset(5, 300), const Offset(300, 0));
-      await t.pumpAndSettle();
-      expect(find.byType(GlassButton), findsOneWidget);
+      expect(second(t), isFalse);
+      final there = t.getRect(find.byType(GlassButton));
+      for (final from in [const Offset(5, 300), const Offset(100, 300)]) {
+        final finger = await t.startGesture(from);
+        for (var i = 0; i < 15; i++) {
+          await finger.moveBy(const Offset(20, 0));
+          await t.pump(const Duration(milliseconds: 16));
+          expect(t.getRect(find.byType(GlassButton)), there);
+        }
+        await finger.up();
+        await t.pumpAndSettle();
+        expect(t.getRect(find.byType(GlassButton)), there);
+      }
     },
   );
 
