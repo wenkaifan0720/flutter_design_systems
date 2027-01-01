@@ -97,7 +97,7 @@ class SlidingPlate extends StatelessWidget {
   /// How far it is open, from 0 to 1.
   final Animation<double> animation;
 
-  /// Where it comes from, in parts of its size.
+  /// Where it comes from, as a fraction of its size.
   final Offset from;
 
   /// The plate.
