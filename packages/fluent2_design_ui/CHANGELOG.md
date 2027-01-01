@@ -16,6 +16,8 @@
   years.
 - With `Fluent2Device.windows` the calendar looks as it does in Windows 11: today is filled, the selected day has a
   ring, and a day that can't be selected has a line through it.
+- With `Fluent2Device.windows` a submenu opens once the mouse has rested on its entry for 400 milliseconds, as in
+  Windows, and not at once.
 
 ### Fixed
 
