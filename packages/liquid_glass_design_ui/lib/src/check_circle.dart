@@ -181,6 +181,7 @@ class CheckFace extends StatelessWidget {
     required this.value,
     this.style = GlassCheckCircleStyle.selection,
     this.held = false,
+    this.onAccent = false,
     this.brightness,
   });
 
@@ -192,6 +193,9 @@ class CheckFace extends StatelessWidget {
 
   /// Whether it is held down.
   final bool held;
+
+  /// Whether it lies on the accent: checked it is white there, its checkmark in the accent.
+  final bool onAccent;
 
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
@@ -215,7 +219,8 @@ class CheckFace extends StatelessWidget {
           on: on,
           done: style == GlassCheckCircleStyle.completion,
           ring: _ring.at(dark, strong),
-          fill: controlTone(context, dark, strong),
+          fill: onAccent ? _white : controlTone(context, dark, strong),
+          check: onAccent ? controlTone(context, dark, strong) : _white,
           held: held ? _held.at(dark, strong) : null,
         ),
       ),
@@ -223,12 +228,15 @@ class CheckFace extends StatelessWidget {
   );
 }
 
+const _white = Color(0xFFFFFFFF);
+
 class _CirclePainter extends CustomPainter {
   const _CirclePainter({
     required this.on,
     required this.done,
     required this.ring,
     required this.fill,
+    required this.check,
     this.held,
   });
 
@@ -236,7 +244,7 @@ class _CirclePainter extends CustomPainter {
   final double on;
   // Reminders' ring and dot, rather than a disc and a checkmark.
   final bool done;
-  final Color ring, fill;
+  final Color ring, fill, check;
   final Color? held;
 
   @override
@@ -288,7 +296,7 @@ class _CirclePainter extends CustomPainter {
     canvas.drawPath(
       path,
       Paint()
-        ..color = const Color(0xFFFFFFFF).withValues(alpha: mark)
+        ..color = check.withValues(alpha: check.a * mark)
         ..style = PaintingStyle.stroke
         ..strokeWidth = .068 * s
         ..strokeCap = StrokeCap.round
@@ -302,5 +310,6 @@ class _CirclePainter extends CustomPainter {
       old.done != done ||
       old.ring != ring ||
       old.fill != fill ||
+      old.check != check ||
       old.held != held;
 }

@@ -145,7 +145,8 @@ Groups one under another, scrolling, on the grouped page colour.
 `GlassList(…)`
 
 - `required List<Widget> children`: The sections.
-- `bool background = true`: Whether it paints the grouped page colour under the cards.
+- `GlassListStyle style = GlassListStyle.grouped`: Sections on cards, or rows from one side of the page to the other.
+- `bool background = true`: Whether it paints the page's colour, the grouped one under cards.
 - `ScrollController? controller`: Scrolls it from outside.
 - `EdgeInsetsGeometry? padding`: Room round the sections; the system bars' when null.
 - `bool shrinkWrap = false`: Whether it is as high as its sections, up to the room there is, as a `ListView.shrinkWrap`: for a `GlassSheet` that is no higher than the form on it.
@@ -174,6 +175,8 @@ Marks a card, a picture or a row that a page or a sheet grows out of.
 ## Its pieces
 
 `GlassKind`: `regular`, `clear`
+
+`GlassListStyle`: `grouped`, `plain`
 
 `GlassMoreTab(…)`: The More tab of a `GlassTabBar` along the bottom, where an app has more places than a phone's bar has room for: five, search counted.
 

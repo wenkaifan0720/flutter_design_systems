@@ -44,6 +44,7 @@ import 'shade.dart';
 import 'sizes.dart';
 import 'source.dart' show WordsSource, fillOf;
 import 'status_bar.dart';
+import 'stuck_heads.dart' show BarHeads, BarHeadsScope, HeadsOver;
 import 'swap.dart';
 import 'title_menu.dart';
 import 'toggle_group.dart';
@@ -3435,7 +3436,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                       );
                       final large = bar.large && title != null,
                           rise = math.max(_offset, 0.0);
-                      // Under a field that stays the edge is soft, and keeps its place as it fades out while a search opens.
+                      // Under a field that stays the edge is soft, and keeps its place as it fades out while a search opens. Apple's (iOS 27.2):
+                      // nothing has an edge until a large title has gone and the field stands, and then it ends at the field.
                       final stays = room?.under?.field.stays ?? false,
                           veiled = stays ? room!.under!.field.whole : more,
                           edge =
@@ -3447,15 +3449,20 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                       // The soft edge comes in over the first 6 points that go under the bar; where no list is known it is always there. Under a bar
                       // that hides on scroll only what has gone under it counts: the page follows the large title as it folds and the bar as it goes,
                       // as iOS's does, so neither has an edge on the way, and once the bar has gone there is none.
-                      // A search that stays under the bar has the page going under it from the first scroll, and once the bar has gone too.
+                      // A search that stays under the bar has the page going under it as soon as a large title has gone, and once the bar has
+                      // gone too.
                       if (bar.controller case final FoundScroll found) {
                         found.look();
                       }
                       _nothing = bar._overNothing;
                       final under = _nothing
                           ? 1.0
+                          : stays
+                          ? ((rise - room!.under!.docks) /
+                                    GlassScrollEdge.comesIn)
+                                .clamp(0.0, 1.0)
                           : _page == null || veiled > 0
-                          ? (rise / _edgeIn).clamp(0.0, 1.0)
+                          ? (rise / GlassScrollEdge.comesIn).clamp(0.0, 1.0)
                           : _gone && _ride.value >= 1
                           ? 0.0
                           : ((rise -
@@ -3463,7 +3470,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                             ? math.min(rise, _largeHigh)
                                             : 0.0) -
                                         _high * _ride.value) /
-                                    _edgeIn)
+                                    GlassScrollEdge.comesIn)
                                 .clamp(0.0, 1.0);
                       // With less transparency or more contrast, what lies under the bar is blurred all but flat, scrolled or not. With more
                       // contrast alone only a bar with buttons does so (over a photograph, one with buttons blurred, one with only a title not).
@@ -3491,14 +3498,19 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                           lined +
                           veiled +
                           (large
-                              ? math.max(_largeHigh - _offset.abs(), 0.0)
+                              ? math.max(
+                                  (stays ? room!.under!.docks : _largeHigh) -
+                                      _offset.abs(),
+                                  0.0,
+                                )
                               : 0.0) -
                           _high * _ride.value +
-                          (!soft
-                              ? 0.0
-                              : stays
-                              ? GlassScrollEdge.past - TitleSearch.under
-                              : GlassScrollEdge.beyond);
+                          (stays
+                              ? (soft ? GlassScrollEdge.past : 0.0) -
+                                    TitleSearch.under
+                              : soft
+                              ? GlassScrollEdge.beyond
+                              : 0.0);
                       return DefaultTextStyle.merge(
                         style: const TextStyle(decoration: TextDecoration.none),
                         child: Stack(
@@ -3507,7 +3519,9 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                             if (bar.controller case final list?)
                               StatusBarTop(controller: list),
                             if (!NoScrollEdge.of(context) &&
-                                (under > 0
+                                (under > 0 ||
+                                        (BarHeadsScope.of(context)?.any ??
+                                            false)
                                     ? bar.scrollEdge || dense || contrast
                                     : !large && (dense || contrast)))
                               Positioned(
@@ -3517,6 +3531,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                 height: band,
                                 child: GlassScrollEdge.field(
                                   field: stays,
+                                  alone: bar._edgeStyle == null,
                                   ground: room?.ground,
                                   dark: dark,
                                   shown: bar.scrollEdge ? under : 0,
@@ -3813,9 +3828,6 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
 
   // Its title and buttons are gone once the page has gone this far, and soften by a point (the blur's sigma) for each this many.
   static const _fadeBy = 46.0, _softBy = 18.0;
-
-  // Measured on Apple's: the edge's veil grows evenly over the first 6 points of the page that go under the bar.
-  static const _edgeIn = 6.0;
 }
 
 // Leaves [child] its place but nothing of it to see, to touch or to hear while [on].
@@ -4464,6 +4476,15 @@ class UnderBar extends InheritedWidget {
 
   final _GlassBarRoomState _room;
 
+  /// The heads on the page that stand still under the bar.
+  BarHeads get heads => _room._heads;
+
+  /// The page with its bar, from whose top [reaches] is told.
+  RenderBox? get page => switch (_room.context.findRenderObject()) {
+    final RenderBox box => box,
+    _ => null,
+  };
+
   /// The nearest around [context].
   static UnderBar? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<UnderBar>();
@@ -4486,6 +4507,8 @@ class UnderBar extends InheritedWidget {
 class _GlassBarRoomState extends State<GlassBarRoom>
     with TickerProviderStateMixin
     implements ScopesRoom {
+  final _heads = BarHeads();
+
   // The room of a find bar under the bar.
   double _stripped = 0;
   void _strip(double room) {
@@ -4728,8 +4751,11 @@ class _GlassBarRoomState extends State<GlassBarRoom>
               searching: false,
               search: bar.shown ? scopes : 0,
               ground: _ground,
-              child: bar,
+              child: BarHeadsScope(heads: _heads, child: bar),
             ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(child: HeadsOver(heads: _heads)),
           ),
           if (over != null)
             _ScopesPlace(
@@ -4777,7 +4803,7 @@ class _GlassBarRoomState extends State<GlassBarRoom>
       field: field,
       rest: high,
       top: used,
-      edge: bar._edgeStyle ?? GlassScrollEdgeStyle.soft,
+      edge: bar._edgeStyle,
       ground: _ground,
     );
     return Listener(
@@ -4810,7 +4836,10 @@ class _GlassBarRoomState extends State<GlassBarRoom>
           Positioned.fill(
             child: Visibility(
               visible: bar.shown,
-              child: TitleEdge(search: under),
+              child: BarHeadsScope(
+                heads: _heads,
+                child: TitleEdge(search: under),
+              ),
             ),
           ),
           Positioned(
@@ -4831,8 +4860,11 @@ class _GlassBarRoomState extends State<GlassBarRoom>
                     : 0,
                 child: child!,
               ),
-              child: bar,
+              child: BarHeadsScope(heads: _heads, child: bar),
             ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(child: HeadsOver(heads: _heads)),
           ),
           Positioned.fill(
             child: Visibility.maintain(visible: bar.shown, child: under),

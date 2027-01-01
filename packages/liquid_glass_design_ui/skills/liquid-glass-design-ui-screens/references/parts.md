@@ -12,7 +12,7 @@ All in [app-and-page.md](parts/app-and-page.md).
 - `GlassTabBar`: The app's places at a phone's foot. Needs `tabs`, `index`, `onChanged`. Takes `onChosenAgain`, `kind`, `brightness`, `color`, `tint`, `controller`, `shrinksOnScroll`, `backOnScrollUp` and 3 more.
 - `GlassSplitView`: A sidebar, a list and a page beside each other, for a wide window. Needs `sidebar`, `detail`. Takes `content`, `columns`, `onColumnsChanged`, `showSidebarLabel`, `hideSidebarLabel`, `backLabel`, `sidebarWidth`, `minSidebarWidth` and 2 more.
 - `GlassSidebar`: The app's places down the side of a wide window. Needs `sections`, `value`. Takes `title`, `onChanged`, `actions`, `brightness`.
-- `GlassList`: Groups one under another, scrolling, on the grouped page colour. Needs `children`. Takes `background`, `controller`, `padding`, `shrinkWrap`, `brightness`.
+- `GlassList`: Groups one under another, scrolling, on the grouped page colour. Needs `children`. Takes `style`, `background`, `controller`, `padding`, `shrinkWrap`, `brightness`.
 - `GlassSizes`: A finger's sizes or a computer's, for a part of the app. Needs `child`.
 - `GlassSource`: Marks a card, a picture or a row that a page or a sheet grows out of. Needs `key`, `child`. Takes `shape`.
 
@@ -53,7 +53,7 @@ All in [bars.md](parts/bars.md).
 All in [rows-and-forms.md](parts/rows-and-forms.md).
 
 - `GlassRowAccessory`: The arrow or the tick at the end of a row.
-- `GlassSliverListSection`: A group for hundreds of rows. Needs `items`, `itemBuilder`. Takes `header`, `footer`, `keyOf`, `indexLabel`, `margin`, `brightness`.
+- `GlassSliverListSection`: A group for hundreds of rows. Needs `items`, `itemBuilder`. Takes `header`, `footer`, `keyOf`, `indexLabel`, `style`, `margin`, `brightness`.
 - `GlassListIndex`: The letters at the side of a long list, which go to its groups. A GlassList has them by itself once its groups have an indexLabel. Needs `child`. Takes `padding`, `brightness`.
 - `GlassStepper`: A count to step up and down. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `semanticFormatterCallback`, `brightness`.
 - `GlassHoldToConfirm`: A button that fills while it is held, for what can't be undone. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `size`, `isDestructiveAction`, `onError`, `brightness`.

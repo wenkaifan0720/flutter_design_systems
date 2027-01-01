@@ -71,7 +71,7 @@ class _MorePageState extends State<MorePage> {
             : widget.brightness ?? Brightness.light,
         color = brightness == Brightness.dark
             ? const Color(0xFF000000)
-            : const Color(0xFFF2F2F7);
+            : const Color(0xFFFFFFFF);
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(
         platformBrightness: brightness,
@@ -109,7 +109,14 @@ class _MorePageState extends State<MorePage> {
                     rows: [
                       for (var i = _shown; i < _places.length; i++)
                         GlassListRow(
-                          leading: _Icon(_places[i].$2),
+                          leading: Builder(
+                            builder: (context) => IconTheme.merge(
+                              data: IconThemeData(
+                                color: GlassScope.accentOf(context),
+                              ),
+                              child: _Icon(_places[i].$2),
+                            ),
+                          ),
                           title: Text(_places[i].$1),
                           accessory: GlassRowAccessory.chevron,
                           onTap: () => setState(() => _opened = i),
@@ -242,7 +249,8 @@ class _ListState extends State<_List> {
         ),
         builder: (context, top) => GlassList(
           controller: _scroll,
-          padding: EdgeInsets.only(top: top + 8, bottom: 110),
+          style: GlassListStyle.plain,
+          padding: EdgeInsets.only(top: top, bottom: 110),
           children: [GlassListSection(children: widget.rows)],
         ),
       ),

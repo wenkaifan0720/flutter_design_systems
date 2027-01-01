@@ -11,6 +11,14 @@
 - **New: `GlassSelectionFrame`, the frame that a mouse draws round cards to choose them**, as on a Mac. Give it to the `frameBuilder` of a
   `RawListSelection` of `ui_core` round your grid: each card is chosen as the frame touches it, Shift and Command turn cards over, and near a bar
   the page scrolls on. With its `grid` the arrow keys go to the card above, below and beside.
+- **New: a plain list, `GlassListStyle.plain`**, as iOS's Mail and Contacts have it: rows from one side of the page to the other on white, black in
+  the dark, where a `GlassList` or a `GlassSliverListSection` had cards alone. Set it as the `style` of either; a `GlassReorderableSection` and
+  a `GlassSwipeRow` in the list follow. A chosen row is grey on a phone and in the accent on an iPad.
+  Under a `GlassBarRoom` the header of the section that shows stays under the bar until the next one pushes it out, and the bar's soft edge
+  reaches round it. With a Mac's sizes the headers go along with their rows: we haven't compared that with a Mac yet.
+- Two chosen rows beside each other have no lighter hairline between them any more where a row ends between two pixels.
+- **Under a large title with a search that stays, the page has no edge until the title has gone**, and then the edge ends where the search does,
+  as on iOS. It came with the first scroll and lay 10 points over the first card.
 
 ## 1.5.0
 
