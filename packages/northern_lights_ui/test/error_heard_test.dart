@@ -38,6 +38,12 @@ void main() => testErrorHeard(
       labelText: 'City',
       errorText: error,
     ),
+    'a time range picker': (error) => AuroraTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a date picker': (error) => AuroraDatePicker(
       value: null,
       onChanged: (_) {},

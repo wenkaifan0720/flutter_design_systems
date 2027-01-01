@@ -61,7 +61,8 @@ Widget _field(
   );
 }
 
-/// A field that opens a calendar for choosing a day. For typing a date, use an
+/// A field that opens a calendar for choosing a day. With [unit] it is for
+/// whole weeks, months, quarters or years. For typing a date, use an
 /// [AuroraDateField].
 ///
 /// ```dart
@@ -83,6 +84,7 @@ class AuroraDatePicker extends StatelessWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.unit = RawCalendarUnit.day,
     this.labelText,
     this.hintText,
     this.helperText,
@@ -90,6 +92,8 @@ class AuroraDatePicker extends StatelessWidget {
     this.required = false,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.clearable = false,
     this.focusNode,
     this.style,
@@ -109,6 +113,9 @@ class AuroraDatePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The label above it.
   final String? labelText;
 
@@ -127,8 +134,16 @@ class AuroraDatePicker extends StatelessWidget {
   /// The day marked as today; null takes that of the device.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; null allows all.
+  /// Whether a day can be chosen; null allows all. Of a month, a quarter or a year it gets the first day.
   final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; that of
+  /// the app's language when null.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it, and the field shows a week by
+  /// its number. Null shows the numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Whether the calendar has a button that clears the day.
   final bool clearable;
@@ -147,6 +162,14 @@ class AuroraDatePicker extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final change = onChanged;
     final day = value;
+    final label = day == null
+        ? null
+        : RawPeriodWords.of(context).dateLabel(
+            day,
+            unit: unit,
+            firstWeekday: firstWeekday,
+            numbersWeeks: showWeekNumbers ?? true,
+          );
     return auroraField(
       labelText: labelText,
       helperText: helperText,
@@ -163,8 +186,10 @@ class AuroraDatePicker extends StatelessWidget {
           open: open,
           enabled: change != null,
           wrong: errorText != null,
-          shown: day == null ? null : words.formatMediumDate(day),
-          spoken: day == null ? null : words.formatFullDate(day),
+          shown: label,
+          spoken: day == null || unit != RawCalendarUnit.day
+              ? label
+              : words.formatFullDate(day),
           hintText: hintText,
           focusNode: focusNode,
         ),
@@ -176,6 +201,9 @@ class AuroraDatePicker extends StatelessWidget {
               firstDate: firstDate,
               lastDate: lastDate,
               selectedDate: day,
+              unit: unit,
+              firstWeekday: firstWeekday,
+              showWeekNumbers: showWeekNumbers,
               currentDate: currentDate,
               selectableDayPredicate: selectableDayPredicate,
               autofocus: true,
@@ -206,6 +234,21 @@ class AuroraDatePicker extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<DateTime>('value', value))
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(
@@ -214,7 +257,8 @@ class AuroraDatePicker extends StatelessWidget {
   }
 }
 
-/// A field that opens a calendar for choosing a range of days.
+/// A field that opens a calendar for choosing a range of days. With [unit] it
+/// is for whole weeks, months, quarters or years.
 ///
 /// {@category Inputs}
 class AuroraDateRangePicker extends StatelessWidget {
@@ -225,6 +269,7 @@ class AuroraDateRangePicker extends StatelessWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.unit = RawCalendarUnit.day,
     this.labelText,
     this.hintText,
     this.helperText,
@@ -232,6 +277,8 @@ class AuroraDateRangePicker extends StatelessWidget {
     this.required = false,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.focusNode,
     this.style,
@@ -249,6 +296,9 @@ class AuroraDateRangePicker extends StatelessWidget {
 
   /// The last day that can be chosen.
   final DateTime lastDate;
+
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
 
   /// The label above it.
   final String? labelText;
@@ -268,8 +318,16 @@ class AuroraDateRangePicker extends StatelessWidget {
   /// The day marked as today; null takes that of the device.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; null allows all.
+  /// Whether a day can be chosen; null allows all. Of a month, a quarter or a year it gets the first day.
   final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; that of
+  /// the app's language when null.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it, and the field shows a week by
+  /// its number. Null shows the numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges that can be chosen by a name, such as "Last 7 days". None by
   /// default.
@@ -289,6 +347,17 @@ class AuroraDateRangePicker extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final change = onChanged;
     final span = value;
+    final label = span == null || unit == RawCalendarUnit.day
+        ? null
+        : RawPeriodWords.of(context).rangeLabel(
+            RawDateRange(span.start, span.end),
+            unit: unit,
+            firstWeekday: firstWeekday,
+            numbersWeeks: showWeekNumbers ?? true,
+          );
+    final numbers =
+        (showWeekNumbers ?? unit == RawCalendarUnit.week) &&
+        unit.index <= RawCalendarUnit.week.index;
     return auroraField(
       labelText: labelText,
       helperText: helperText,
@@ -305,11 +374,11 @@ class AuroraDateRangePicker extends StatelessWidget {
           open: open,
           enabled: change != null,
           wrong: errorText != null,
-          shown: span == null
-              ? null
+          shown: span == null || label != null
+              ? label
               : _spanWords(words, span, currentDate ?? DateTime.now()),
-          spoken: span == null
-              ? null
+          spoken: span == null || label != null
+              ? label
               : '${words.dateRangeStartLabel} '
                     '${words.formatFullDate(span.start)}'
                     '${words.listSeparator}${words.dateRangeEndLabel} '
@@ -321,14 +390,21 @@ class AuroraDateRangePicker extends StatelessWidget {
           firstDate: firstDate,
           lastDate: lastDate,
           selectedRange: span,
+          unit: unit,
+          firstWeekday: firstWeekday,
+          showWeekNumbers: showWeekNumbers,
           currentDate: currentDate,
           selectableDayPredicate: selectableDayPredicate,
           namedRanges: namedRanges,
           // Two months side by side where the window has room.
           months:
               MediaQuery.sizeOf(context).width >=
-                  14 * AuroraMonths.dayOf(context) +
-                      80 +
+                  AuroraMonths.widthOf(
+                        context,
+                        months: 2,
+                        showWeekNumbers: numbers,
+                      ) +
+                      56 +
                       (namedRanges.isEmpty ? 0 : AuroraNamedRanges.room)
               ? 2
               : 1,
@@ -352,6 +428,21 @@ class AuroraDateRangePicker extends StatelessWidget {
         IterableProperty<String>('namedRanges', [
           for (final range in namedRanges) range.label,
         ], ifEmpty: null),
+      )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
       )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
