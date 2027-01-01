@@ -162,7 +162,6 @@ void main() {
       (context) => StatefulBuilder(
         builder: (context, setState) => RawDialPicker(
           value: value,
-          max: 100,
           onChangeStart: (v) => calls.add('start ${v.round()}'),
           onChanged: (v) {
             calls.add('${v.round()}');
