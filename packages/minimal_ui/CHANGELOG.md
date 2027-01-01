@@ -11,6 +11,8 @@
 
 - A screen reader hears the name of a `MinimalDataGrid` where it opens the menu of its cells.
 - The button of `MinimalContents` no longer cuts "On this page" when there is room for it.
+- A screen reader hears the name, the help and the error of a `MinimalInputGroup`, `MinimalMoneyField` or `MinimalPhoneField` with a
+  button in it on the field itself.
 
 ## 5.13.0
 

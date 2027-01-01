@@ -577,4 +577,53 @@ void main() {
       expect((value(t).text, value(t, 1).text), ('', ''));
     });
   });
+
+  testWidgets(
+    'beside a button, the field itself has the name, help and error',
+    (t) async {
+      final semantics = t.ensureSemantics();
+      SemanticsData field() =>
+          t.getSemantics(find.byType(EditableText)).getSemanticsData();
+
+      await show(
+        t,
+        (_) => MinimalMoneyField(
+          labelText: 'Hourly rate',
+          errorText: 'Too low',
+          required: true,
+          value: const RawMoney(8500, 'EUR'),
+          currencies: const ['EUR', 'GBP'],
+          onChanged: (_) {},
+        ),
+      );
+      expect(field().label, contains('Hourly rate'));
+      expect(field().hint, 'Too low');
+      expect(field().validationResult, SemanticsValidationResult.invalid);
+      expect(field().flagsCollection.isTextField, isTrue);
+
+      await show(
+        t,
+        (_) => MinimalPhoneField(
+          labelText: 'Phone',
+          helperText: 'For a text',
+          value: null,
+          initialCountry: 'GB',
+          onChanged: (_) {},
+        ),
+      );
+      expect(field().label, 'Phone');
+      expect(field().hint, 'For a text');
+
+      await show(
+        t,
+        (_) => MinimalInputGroup(
+          labelText: 'Key',
+          trailing: MinimalButton(onPressed: () {}, child: const Text('Copy')),
+        ),
+      );
+      expect(field().label, 'Key');
+      expect(find.semantics.byLabel('Copy'), findsOne);
+      semantics.dispose();
+    },
+  );
 }
