@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `StreamlineApp`: The app itself: the look in light and dark mode, page motion, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onUnknownRoute`, `navigatorObservers`, `builder` and 12 more.
+- `StreamlineApp`: The app itself: the look in light and dark mode, page motion, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onUnknownRoute`, `navigatorObservers`, `builder` and 13 more.
 - `StreamlinePageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `maintainState`.
 - `StreamlineDestination`: One place of the app shell. Needs `icon`, `label`.
 - `StreamlineEffects`: How much the chrome shines, for the whole app. Takes `finish`, `reflection`, `glossReflection`, `ornament`, `lampGlow`.

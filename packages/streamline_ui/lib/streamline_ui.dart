@@ -99,3 +99,4 @@ export 'src/parts/follow_end.dart';
 export 'src/parts/sound_bars.dart';
 export 'src/parts/swap.dart';
 export 'src/parts/work_mark.dart';
+export 'src/theme/device.dart';

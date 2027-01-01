@@ -1077,8 +1077,10 @@ class _StreamlineKit extends StudioKit {
     required ValueChanged<String> onChanged,
   }) => StreamlineSearchField(
     // As high as the keys it stands beside.
-    style: const StreamlineStyle(
-      minimumSize: WidgetStatePropertyAll(Size(0, 46)),
+    style: StreamlineStyle(
+      minimumSize: WidgetStatePropertyAll(
+        Size(0, context.look.density.height(46)),
+      ),
     ),
     hintText: hint,
     controller: controller,
@@ -1102,7 +1104,7 @@ class _StreamlineKit extends StudioKit {
         context.host.beside && context.host.c.draft != null
         ? SizedBox(
             // As high as the button it stands for: nothing under it moves.
-            height: 46,
+            height: context.look.density.height(46),
             child: _Tool(
               _icons[sign]!,
               label: button,

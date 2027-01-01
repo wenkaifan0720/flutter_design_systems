@@ -406,7 +406,7 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
                   padding: const EdgeInsets.all(8),
                   child: RimScroll(
                     clip: false,
-                    rowExtent: menuRowHeight,
+                    rowExtent: menuRowHeightOf(context),
                     child: StreamlineFieldRows(child: list),
                   ),
                 ),
