@@ -775,6 +775,29 @@ void main() {
       expect(isSeen('0'), isTrue);
     });
 
+    testWidgets('shows a little of the next tab, without buttons', (
+      tester,
+    ) async {
+      final page = await _pump(
+        tester,
+        _Page(
+          tabs: [for (var i = 0; i < 20; i++) '$i'],
+          selected: '0',
+          hasButtons: false,
+        ),
+      );
+      expect(_rect(tester, '0').left, 0);
+      page.change(() => page.selected = '12');
+      await tester.pumpAndSettle();
+      expect(_rect(tester, '12').right, 800 - 24);
+      page.change(() => page.selected = '3');
+      await tester.pumpAndSettle();
+      expect(_rect(tester, '3').left, 24);
+      page.change(() => page.selected = '19');
+      await tester.pumpAndSettle();
+      expect(_rect(tester, '19').right, 800, reason: 'there is no more');
+    });
+
     testWidgets('by its buttons, which rest at the ends', (tester) async {
       await _pump(
         tester,
