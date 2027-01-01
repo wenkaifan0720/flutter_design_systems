@@ -61,6 +61,7 @@ import 'toolbar_search.dart'
         Follows,
         GlassToolbarSearch,
         ScopesRoom,
+        SearchAtEnd,
         SearchBeside,
         SearchInMiddle,
         SearchRow,
@@ -3228,23 +3229,46 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     BuildContext context,
     List<Widget> children, {
     bool end = false,
-  }) => _flowsHeld(
-    context,
-    Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: _betweenIn(context),
-      children: [
-        // A group whose buttons may go into a menu has the room the others leave.
-        for (final (i, child) in children.indexed)
-          Flexible(
-            // Not a bare number, which an app may use itself.
-            key: ValueKey(('group', end ? children.length - i : i)),
-            flex: _folds(child) ? 1 : 0,
-            child: BesideGlass(child: child),
-          ),
-      ],
-    ),
+  }) => _flowsHeld(context, _line(context, children, end: end));
+
+  static Widget _line(
+    BuildContext context,
+    List<Widget> children, {
+    bool end = false,
+  }) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: _betweenIn(context),
+    children: [
+      // A group whose buttons may go into a menu has the room the others leave.
+      for (final (i, child) in children.indexed)
+        Flexible(
+          // Not a bare number, which an app may use itself.
+          key: ValueKey(('group', end ? children.length - i : i)),
+          flex: _folds(child) ? 1 : 0,
+          child: BesideGlass(child: child),
+        ),
+    ],
   );
+
+  // A Mac's search at the bar's end has the room that the buttons before it and the title leave.
+  List<Widget> _macTrailing(BuildContext context) {
+    final all = [...widget.trailing, ?widget.search];
+    if (all.lastOrNull case final GlassToolbarSearch search) {
+      return [
+        SearchAtEnd(
+          before: all.length == 1
+              ? null
+              : _line(context, all.sublist(0, all.length - 1), end: true),
+          search: search,
+          between: _betweenIn(context),
+          titled: widget.title != null,
+          room: _searchRoom,
+        ),
+      ];
+    }
+    _searchRoom.clear();
+    return all;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -3254,7 +3278,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
         onMac = macSizesAt(context) ? bar.search : null,
         inMiddle = bar._middleSearch(context),
         trailing = macSizesAt(context)
-            ? [...bar.trailing, ?onMac]
+            ? _macTrailing(context)
             : _shared(bar.trailing, _searchRoom),
         title = bar.title,
         subtitle = bar.subtitle,
@@ -4503,6 +4527,7 @@ bool _folds(Widget item) => switch (item) {
   // Its buttons are a bar's own but on a trough.
   GlassToggleGroup(:final children, trackColor: null) => children.length > 1,
   SearchBeside(:final group?) => _folds(group),
+  SearchAtEnd() => true,
   _ => false,
 };
 

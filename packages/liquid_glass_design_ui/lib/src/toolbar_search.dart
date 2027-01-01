@@ -56,7 +56,8 @@ import 'whole.dart' show WholeWords, WordGroup, WordRoom;
 ///
 /// On an iPad and a Mac put it last in [GlassNavigationBar.trailing], where their search is, and leave that bar and the page as they are.
 /// It stays there, [width] wide. On an iPad it widens while it is used, or comes out of its round button, and ends as it loses the focus
-/// without words. On a Mac (see [macSizesAt]) it is always a field, and always as wide.
+/// without words. On a Mac (see [macSizesAt]) it is a field, and gives way to the title and the other buttons in a narrow window, down to 160
+/// points; where there is less it is a round button that the field comes out of.
 ///
 /// ```dart
 /// GlassToolbar(
@@ -180,6 +181,7 @@ class GlassToolbarSearch extends StatelessWidget {
           beside: _Spot.of(context)?.beside,
           room: _Spot.of(context)?.room,
           fills: _Spot.of(context)?.fills ?? false,
+          title: _Spot.of(context)?.title,
         )
       : throw FlutterError(
           'A GlassToolbarSearch must be one of the children of a GlassToolbar itself, not inside another widget there, or in '
@@ -1227,6 +1229,143 @@ class SearchBeside extends StatelessWidget {
       _Spot(beside: group, room: room, child: search);
 }
 
+/// A Mac's [search] at the end of the bar at the top, with the other buttons [before] it. Not exported.
+class SearchAtEnd extends StatelessWidget {
+  /// Creates it.
+  const SearchAtEnd({
+    super.key,
+    this.before,
+    required this.search,
+    required this.between,
+    required this.titled,
+    required this.room,
+  });
+
+  /// The bar's other buttons at its end.
+  final Widget? before;
+
+  /// The search.
+  final GlassToolbarSearch search;
+
+  /// How far apart the two are.
+  final double between;
+
+  /// Whether the bar has a title.
+  final bool titled;
+
+  /// Where it says how much of the bar it takes.
+  final SearchRoom room;
+
+  // Measured on a Mac's (AppKit's and SwiftUI's toolbars, macOS 27.3, in windows from 900 down to 300 wide): what a title has beside a search,
+  // however short or long it is.
+  static const _title = 160.0;
+
+  @override
+  Widget build(BuildContext context) => _AtEnd(
+    between: between,
+    least: Sizes.of(context).key,
+    children: [
+      ?before,
+      _Spot(room: room, title: titled ? _title : 0, child: search),
+    ],
+  );
+}
+
+// The search last, in the room that what is before it leaves. That has all the room but a button's.
+class _AtEnd extends MultiChildRenderObjectWidget {
+  const _AtEnd({
+    required this.between,
+    required this.least,
+    required super.children,
+  });
+
+  final double between, least;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderAtEnd(between, least, Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderAtEnd renderObject) =>
+      renderObject
+        ..between = between
+        ..least = least
+        ..rtl = Directionality.of(context) == TextDirection.rtl;
+}
+
+class _AtEndData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderAtEnd extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _AtEndData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _AtEndData> {
+  _RenderAtEnd(this._between, this._least, TextDirection direction)
+    : _rtl = direction == TextDirection.rtl;
+
+  double _between;
+  set between(double value) {
+    if (value == _between) return;
+    _between = value;
+    markNeedsLayout();
+  }
+
+  double _least;
+  set least(double value) {
+    if (value == _least) return;
+    _least = value;
+    markNeedsLayout();
+  }
+
+  bool _rtl;
+  set rtl(bool value) {
+    if (value == _rtl) return;
+    _rtl = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _AtEndData) child.parentData = _AtEndData();
+  }
+
+  @override
+  void performLayout() {
+    final search = lastChild!, before = childCount > 1 ? firstChild! : null;
+    var start = 0.0;
+    BoxConstraints within(double keep) => constraints.loosen().copyWith(
+      maxWidth: math.max(constraints.maxWidth - keep, 0),
+    );
+    if (before != null) {
+      before.layout(within(_least + _between), parentUsesSize: true);
+      start = before.size.width + _between;
+    }
+    search.layout(within(start), parentUsesSize: true);
+    size = constraints.constrain(
+      Size(
+        start + search.size.width,
+        math.max(before?.size.height ?? 0, search.size.height),
+      ),
+    );
+    for (final (child, at) in [
+      if (before != null) (before, 0.0),
+      (search, start),
+    ]) {
+      (child.parentData! as _AtEndData).offset = Offset(
+        _rtl ? size.width - at - child.size.width : at,
+        (size.height - child.size.height) / 2,
+      );
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+}
+
 /// How much of a bar's width a search in its place takes, with what lies on its glass, once it is laid out: now, at rest and while it is
 /// used, and how far the bar's title is on its way from its place beside the one to its place beside the other. Not exported.
 class SearchRoom {
@@ -1258,30 +1397,42 @@ class SearchInMiddle extends StatelessWidget {
   Widget build(BuildContext context) => _Spot(fills: true, child: search);
 }
 
-// What the bar around a search says of its place: the group that shares its glass, and whether it is as wide as there is room.
+// What the bar around a search says of its place: the group that shares its glass, whether it is as wide as there is room, and at a Mac's bar's
+// end what the title has of that.
 class _Spot extends InheritedWidget {
   const _Spot({
     this.beside,
     this.room,
     this.fills = false,
+    this.title,
     required super.child,
   });
 
   final GlassButtonGroup? beside;
   final SearchRoom? room;
   final bool fills;
+  final double? title;
 
   static _Spot? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_Spot>();
 
   @override
   bool updateShouldNotify(_Spot old) =>
-      old.beside != beside || old.room != room || old.fills != fills;
+      old.beside != beside ||
+      old.room != room ||
+      old.fills != fills ||
+      old.title != title;
 }
 
 // The search where it stays in its place: in the bar at the top of an iPad, and anywhere on a Mac.
 class _InPlace extends StatefulWidget {
-  const _InPlace(this.search, {this.beside, this.room, this.fills = false});
+  const _InPlace(
+    this.search, {
+    this.beside,
+    this.room,
+    this.fills = false,
+    this.title,
+  });
 
   final GlassToolbarSearch search;
 
@@ -1293,6 +1444,9 @@ class _InPlace extends StatefulWidget {
 
   // Whether it is as wide as there is room.
   final bool fills;
+
+  // At the end of a Mac's bar, what the title has of the room there is.
+  final double? title;
 
   @override
   State<_InPlace> createState() => _InPlaceState();
@@ -1311,7 +1465,7 @@ class _InPlaceState extends State<_InPlace>
   @override
   void _set(bool open) {
     super._set(open);
-    _stretch.go(open: open, button: _search._button, moves: Moves.of(context));
+    _stretch.go(open: open, button: _stretch.button, moves: Moves.of(context));
   }
 
   @override
@@ -1371,7 +1525,8 @@ class _InPlaceState extends State<_InPlace>
   ) {
     // The bar's other signs keep their size with larger text.
     final body = Sizes.of(context).body,
-        grown = MediaQuery.textScalerOf(context).scale(body) / body;
+        grown = MediaQuery.textScalerOf(context).scale(body) / body,
+        desk = macSizesAt(context);
     return _Room(
       high: high,
       child: _Soft(
@@ -1391,12 +1546,17 @@ class _InPlaceState extends State<_InPlace>
                   dimension: high,
                   child: button(
                     Align(
-                      alignment: AlignmentDirectional.centerStart,
+                      alignment: desk
+                          ? Alignment.center
+                          : AlignmentDirectional.centerStart,
                       child: Padding(
-                        // The lens is where the field's is.
-                        padding: EdgeInsetsDirectional.only(
-                          start: 12.2 - 4.3 * (grown - 1),
-                        ),
+                        // The lens is where the field's is; in a Mac's smaller button in the middle.
+                        padding: desk
+                            // What the glyph has free before the words.
+                            ? const EdgeInsetsDirectional.only(end: 3)
+                            : EdgeInsetsDirectional.only(
+                                start: 12.2 - 4.3 * (grown - 1),
+                              ),
                         child: BarSign(
                           index: _Searches._onButton,
                           child: Faint(
@@ -1429,14 +1589,29 @@ class _InPlaceState extends State<_InPlace>
     super.dispose();
   }
 
+  // How narrow a field in a Mac's bar gets before it is a button (160 and 174 wide it was a field, for 159 a button; see [SearchAtEnd]).
+  static const _leastField = 160.0;
+
   @override
   Widget build(BuildContext context) {
+    final title = widget.title;
+    if (title == null) return _build(context, double.infinity, double.infinity);
+    return LayoutBuilder(
+      builder: (context, room) =>
+          _build(context, room.maxWidth - title, room.maxWidth),
+    );
+  }
+
+  // [room] is what it may take in the bar at the end of a Mac's, and [most] what it may take while it is used as well.
+  Widget _build(BuildContext context, double room, double most) {
     final sizes = Sizes.of(context),
         desk = macSizesAt(context),
         high = !desk || inTopBar(context) ? sizes.key : sizes.field,
-        folds = _search._button && !desk && !widget.fills,
+        folds = desk
+            ? room < math.min(_leastField, _search.width)
+            : _search._button && !widget.fills,
         field = _piece(context, _stretch, high: high, folds: folds);
-    if (desk) {
+    if (desk && widget.title == null) {
       return GlassGroup(
         spacing: 0,
         child: SizedBox(width: _search.width, height: high, child: field),
@@ -1446,7 +1621,8 @@ class _InPlaceState extends State<_InPlace>
       key: const ValueKey('field'),
       // As the field's own, and its scopes'.
       groupId: EditableText,
-      onTapUpOutside: _touchedElsewhere,
+      // A Mac's field keeps the keyboard; one that came out of a button goes back into it.
+      onTapUpOutside: desk && !folds ? null : _touchedElsewhere,
       child: field,
     );
     if (widget.fills) {
@@ -1455,10 +1631,12 @@ class _InPlaceState extends State<_InPlace>
         child: SizedBox(height: high, child: touched),
       );
     }
+    final wide = math.min(_search.width, folds ? most : room);
     _stretch
       ..button = folds
-      ..cell = folds ? high : _search.width
-      ..used = _search.width + _Stretch._more;
+      ..cell = folds ? high : wide
+      // A Mac's field is as wide used as not.
+      ..used = wide + (desk ? 0 : _Stretch._more);
     // It keeps apart from the glass beside it.
     return GlassGroup(
       spacing: 0,

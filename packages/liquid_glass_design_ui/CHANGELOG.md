@@ -6,6 +6,9 @@
   two arrows and Return could delete.
 - **A chosen row has a ring in the accent, too, while a right click has its menu open**, as on a Mac. Only a row that wasn't chosen had it. Round a row
   that is filled with the accent it is thinner and stands a little off the fill.
+- **A `GlassToolbarSearch` at the end of a Mac's bar gives way in a narrow window**, as on a Mac: to the title, which keeps 160 points, and to the other
+  buttons, down to 160 points. Where there is less it is a round button, and a click opens it to a field; empty, a click elsewhere or Escape closes
+  that. It kept its width, and the title was cut short. Put it last in `trailing`.
 - **Two quick clicks on Back go back two pages with a Mac's sizes**, as on a Mac. The second one was lost while the page was still on its way.
 
 ## 1.10.0
