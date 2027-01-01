@@ -17,6 +17,7 @@ import 'rows.dart';
 import 'submenu.dart';
 import 'tone.dart' show GlassTextTone, glassTextStyle;
 import 'tones.dart';
+import 'too_soon.dart';
 import 'unfold.dart' show UnfoldSide;
 
 /// The colour of a menu's words: black and white.
@@ -56,7 +57,7 @@ double menuWidthOn(BuildContext context, List<GlassMenuItem> items) {
 ///
 /// [GlassMenu] and [GlassContextMenu] show their rows with it; the menu's own are the first [panel], those of its submenu the second. Needs a
 /// [RowsScope] above the rows.
-mixin MenuPanels<T extends StatefulWidget> on State<T> {
+mixin MenuPanels<T extends StatefulWidget> on State<T>, JustOpened<T> {
   /// Light or dark; the platform's when null.
   Brightness? get brightness;
 
@@ -134,6 +135,7 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
       subAt.length > depth ? subAt[depth] = sub : subAt.add(sub);
     });
     subComes();
+    opens();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !subs.contains(sub)) return;
       final keys = subKeys[depth],
@@ -288,6 +290,7 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
       // Beside its row a submenu opens for a finger that is still down, which goes on into it; over the menu, as on a phone, once it lifts.
       onRest: more && wide ? act : null,
       open: open,
+      waits: heading ? () => justOpened : null,
       // On a wider screen the row whose submenu is open stays marked.
       child: more && wide
           ? _Opened(open: open, ink: menuInk.at(dark, strong), child: words)
@@ -312,7 +315,7 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
     return GestureDetector(
       key: _panels[depth],
       excludeFromSemantics: true,
-      onTap: under ? () => shutSubs(depth) : null,
+      onTap: under ? () => justOpened ? null : shutSubs(depth) : null,
       child: AbsorbPointer(
         absorbing: under,
         child: ExcludeFocus(

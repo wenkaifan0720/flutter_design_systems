@@ -54,6 +54,7 @@ import 'tone.dart' show ColourOnGlass, GlassTextTone, glassTextStyle;
 import 'tones.dart';
 import 'unfold.dart' show GlassUnfold, PressSource, UnfoldHold;
 import 'squircle.dart';
+import 'too_soon.dart';
 
 // Measured on Apple's context menus: where the menu comes, at the accessibility sizes, and beside the middle.
 /// Lifts [child] out of the page under a finger that rests on it, and shows a menu of [items] with it, as iOS shows a context menu.
@@ -660,6 +661,15 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     ),
   );
 
+  // Whether the rows are half there.
+  bool get _readable {
+    final v = _shown.value;
+    return (_point != null || Moves.of(context) != Moves.all
+            ? v
+            : liftComes(v)) >=
+        .5;
+  }
+
   // Laid out from [corner].
   Widget _stage(BuildContext context, Offset corner) {
     if (_desk && _deskAt != null) {
@@ -709,55 +719,60 @@ class _GlassContextMenuState extends State<GlassContextMenu>
             height: size.height,
             child: IgnorePointer(
               ignoring: _going,
-              child: KeptLayer(
-                key: _layer,
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      // Pulled beside it, an iPad's goes and the page scrolls; an iPhone's stays, and only a tap closes it.
-                      child: wideMenus(context)
-                          ? BesideOpen(onLeave: _close, child: dimmed)
-                          : GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              excludeFromSemantics: true,
-                              onTap: _close,
-                              child: dimmed,
-                            ),
-                    ),
-                    Positioned.fill(
-                      child: Focus(
-                        focusNode: _inside,
-                        includeSemantics: false,
-                        child: _Lifted(
-                          animation: _shown,
-                          calm: calm,
-                          whole:
-                              _keys ||
-                              MediaQuery.accessibleNavigationOf(context),
-                          close: _close,
-                          rest: _rest,
-                          home: _home,
-                          laid: _laid,
-                          pressed: _pressed,
-                          going: _going,
-                          gone: _gone,
-                          from: _from,
-                          point: point,
-                          items: _items,
-                          preview: _preview,
-                          shape: Squircle.border(widget.previewShape),
-                          onPreviewTap: widget.onPreviewTap,
-                          brightness: widget.brightness,
-                          label: widget.semanticLabel,
-                          rows: _rows,
-                          child: _away
-                              // The keys stay in the menu, and are free to go back to what is held as it goes.
-                              ? ExcludeFocus(excluding: !_going, child: _child)
-                              : const SizedBox(),
+              child: TooSoon(
+                when: () => !_readable,
+                rows: _rows,
+                child: KeptLayer(
+                  key: _layer,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        // Pulled beside it, an iPad's goes and the page scrolls; an iPhone's stays, and only a tap closes it.
+                        child: BesideOpen(
+                          open: !_going,
+                          pulls: wideMenus(context),
+                          onLeave: _close,
+                          child: dimmed,
                         ),
                       ),
-                    ),
-                  ],
+                      Positioned.fill(
+                        child: Focus(
+                          focusNode: _inside,
+                          includeSemantics: false,
+                          child: _Lifted(
+                            animation: _shown,
+                            calm: calm,
+                            whole:
+                                _keys ||
+                                MediaQuery.accessibleNavigationOf(context),
+                            close: _close,
+                            rest: _rest,
+                            home: _home,
+                            laid: _laid,
+                            pressed: _pressed,
+                            going: _going,
+                            gone: _gone,
+                            from: _from,
+                            point: point,
+                            items: _items,
+                            preview: _preview,
+                            shape: Squircle.border(widget.previewShape),
+                            onPreviewTap: widget.onPreviewTap,
+                            brightness: widget.brightness,
+                            label: widget.semanticLabel,
+                            rows: _rows,
+                            child: _away
+                                // The keys stay in the menu, and are free to go back to what is held as it goes.
+                                ? ExcludeFocus(
+                                    excluding: !_going,
+                                    child: _child,
+                                  )
+                                : const SizedBox(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1131,7 +1146,7 @@ class _Lifted extends StatefulWidget {
 }
 
 class _LiftedState extends State<_Lifted>
-    with MenuPanels, TickerProviderStateMixin {
+    with JustOpened, MenuPanels, TickerProviderStateMixin {
   final _spot = _Spot();
   // How much of its height a preview of its own has given to the menu, of what the menu needs.
   late final _given = AnimationController.unbounded(
@@ -1221,6 +1236,7 @@ class _LiftedState extends State<_Lifted>
       _sub = entry;
       _subTop = row.localToGlobal(Offset.zero, ancestor: panel).dy;
     });
+    opens();
   }
 
   void _shut() => setState(() => _sub = null);
@@ -1257,6 +1273,7 @@ class _LiftedState extends State<_Lifted>
       icon: icon,
       icons: icon != null,
       onTap: act,
+      waits: heading ? () => justOpened : null,
       color: ink,
       destructive: e.isDestructiveAction,
       more: more ? (heading ? AxisDirection.down : AxisDirection.right) : null,
@@ -1428,10 +1445,14 @@ class _LiftedState extends State<_Lifted>
               );
         // Under a submenu the menu draws back a little, 4 points on each side, and its rows grey.
         if (sub != null) {
-          menu = GestureDetector(
+          menu = Semantics(
             onTap: _shut,
-            child: AbsorbPointer(
-              child: Transform.scale(scale: (width - 8) / width, child: menu),
+            child: GestureDetector(
+              excludeFromSemantics: true,
+              onTap: () => justOpened ? null : _shut(),
+              child: AbsorbPointer(
+                child: Transform.scale(scale: (width - 8) / width, child: menu),
+              ),
             ),
           );
         }
@@ -1833,6 +1854,7 @@ class MenuRow extends StatelessWidget {
     this.icon,
     this.icons = false,
     required this.onTap,
+    this.waits,
     required this.color,
     this.destructive = false,
     this.more,
@@ -1866,6 +1888,9 @@ class MenuRow extends StatelessWidget {
   /// What a tap does; null: nothing, and it shows so.
   final VoidCallback? onTap;
 
+  /// See [GlassRow.waits].
+  final ValueGetter<bool>? waits;
+
   /// Its ink.
   final Color color;
 
@@ -1891,6 +1916,7 @@ class MenuRow extends StatelessWidget {
         );
     return GlassRow.internal(
       onTap: onTap,
+      waits: waits,
       checked: checked,
       child: MenuCheck(
         checked: checked,

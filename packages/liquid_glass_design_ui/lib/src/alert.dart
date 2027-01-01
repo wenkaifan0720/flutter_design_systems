@@ -38,6 +38,7 @@ import 'sizes.dart';
 import 'tone.dart';
 import 'tones.dart';
 import 'squircle.dart';
+import 'too_soon.dart';
 
 // The alert and the confirmation dialog. Every number is measured on Apple's, iOS 27.2.
 
@@ -1388,7 +1389,7 @@ Future<Object?> showGlassAlert(
           animation: details.animation,
           child: _Shown(
             animation: details.animation,
-            child: alert(details.close),
+            child: AskedJustNow(child: alert(details.close)),
           ),
         ),
       ),
@@ -1653,24 +1654,27 @@ class GlassConfirmationDialog extends StatelessWidget {
                       16,
                       16,
                     ),
-                    child: _Answers(
-                      child: Column(
-                        spacing: measures.between,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final a in shown)
-                            _started(
-                              a,
-                              _AnswerButton(
-                                action: a,
-                                pad: .43,
-                                onChosen: () {
-                                  _close();
-                                  a.onPressed?.call();
-                                },
+                    child: AskedJustNow(
+                      open: open,
+                      child: _Answers(
+                        child: Column(
+                          spacing: measures.between,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final a in shown)
+                              _started(
+                                a,
+                                _AnswerButton(
+                                  action: a,
+                                  pad: .43,
+                                  onChosen: () {
+                                    _close();
+                                    a.onPressed?.call();
+                                  },
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
