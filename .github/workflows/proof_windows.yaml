@@ -1,6 +1,6 @@
 name: proof-windows
 
-# A date, a time and a date with a time of ui_core typed into on Windows. Only on its own branch.
+# What a screen reader is told of Liquid Glass on Windows. Only on its own branch.
 on:
   push:
     branches: [proof/windows]
@@ -9,9 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  dates:
+  reader:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - run: git config --global core.longpaths true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -21,39 +21,55 @@ jobs:
         run: |
           git clone --quiet --depth 1 --branch 3.47.0 https://github.com/flutter/flutter "$env:RUNNER_TEMP\flutter"
           "$env:RUNNER_TEMP\flutter\bin" | Out-File $env:GITHUB_PATH -Append
-      - name: Build it, and once more without the mend
+      - name: Resolve the workspace
+        run: flutter pub get
+      - name: Build the pages
+        shell: pwsh
+        working-directory: packages/liquid_glass_design_ui/example
+        run: |
+          flutter create --platforms=windows --project-name liquid_glass_design_ui_example .
+          flutter build windows --release -t lib/reader.dart
+          Copy-Item -Recurse build/windows/x64/runner/Release "$env:RUNNER_TEMP\pages"
+      - name: A larger screen, where the machine allows it
+        continue-on-error: true
+        shell: powershell
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - run: python -m pip install --quiet comtypes==1.5.1 pillow==13.0.0
+      - name: What reading the semantics costs
+        timeout-minutes: 3
+        continue-on-error: true
         shell: pwsh
         run: |
-          $ErrorActionPreference = 'Stop'
-          $core = "$env:GITHUB_WORKSPACE\packages\ui_core"; $app = "$env:RUNNER_TEMP\dates_app"
-          flutter create --platforms=windows --project-name dates_app $app
-          Copy-Item .github/proof/dates.dart "$app\lib\main.dart" -Force
-          Remove-Item -Recurse "$app\test"
-          Push-Location $app
-          $at = $core -replace '\\', '/'
-          (Get-Content pubspec.yaml -Raw) -replace '(?m)^dependencies:', "dependencies:`n  ui_core:`n    path: $at" | Set-Content pubspec.yaml -NoNewline
-          flutter pub get
-          if ($LASTEXITCODE) { exit 1 }
-          flutter build windows --release
-          if ($LASTEXITCODE) { exit 1 }
-          Copy-Item -Recurse build/windows/x64/runner/Release "$env:RUNNER_TEMP\with"
-          $field = "$core\lib\src\date_field.dart"; $line = '    viewId: View.of(context).viewId,'
-          $text = Get-Content $field -Raw
-          if (-not $text.Contains($line)) { throw 'The mend is not there' }
-          $text.Replace($line, '') | Set-Content $field -NoNewline
-          flutter build windows --release
-          if ($LASTEXITCODE) { exit 1 }
-          Copy-Item -Recurse build/windows/x64/runner/Release "$env:RUNNER_TEMP\without"
-          Pop-Location
-      - run: python -m pip install --quiet pillow==13.0.0
+          New-Item -ItemType Directory -Force read | Out-Null
+          $env:READER_PAGE = 'cost'; $env:READER_ASK = "$pwd\read\cost"
+          $p = Start-Process "$env:RUNNER_TEMP\pages\liquid_glass_design_ui_example.exe" -PassThru
+          foreach ($i in 1..75) { Start-Sleep 2; if ((Get-Content read/cost.log -ErrorAction SilentlyContinue) -contains 'END') { break } }
+          Stop-Process $p -Force; Get-Content read/cost.log
+      - name: What Windows shows of some pages
+        timeout-minutes: 8
         continue-on-error: true
-      - name: Typed
+        run: python .github/proof/reader.py "$env:RUNNER_TEMP\pages\liquid_glass_design_ui_example.exe" read --pages menus,menubar,fields,lists,sheet,panels,palette,toggles
+      - name: What NVDA says
+        timeout-minutes: 15
+        continue-on-error: true
+        shell: pwsh
         run: |
-          python .github/proof/dates.py "$env:RUNNER_TEMP\with\dates_app.exe" with dates
-          python .github/proof/dates.py "$env:RUNNER_TEMP\without\dates_app.exe" without dates
+          $to = "$env:RUNNER_TEMP\nvda"; New-Item -ItemType Directory -Force $to | Out-Null
+          Invoke-WebRequest https://www.nvaccess.org/files/nvda/releases/2026.3/nvda_2026.3.exe -OutFile "$to\setup.exe"
+          $by = Get-AuthenticodeSignature "$to\setup.exe"; "$($by.Status) $($by.SignerCertificate.Subject)"
+          if ($by.Status -ne 'Valid' -or $by.SignerCertificate.Subject -notmatch 'NV Access') { throw 'Not signed by NV Access' }
+          $p = Start-Process "$to\setup.exe" '--create-portable-silent', "--portable-path=$to\own" -PassThru; $p.WaitForExit(150000) | Out-Null
+          New-Item -ItemType Directory -Force "$to\own\userConfig" | Out-Null
+          "[general]`n`tshowWelcomeDialogAtStartup = False`n`tsaveConfigurationOnExit = False`n`tlanguage = en`n[update]`n`tautoCheck = False`n`tstartupNotification = False`n`taskedAllowUsageStats = True`n`tallowUsageStats = False`n[speech]`n`tsynth = silence`n" | Set-Content "$to\own\userConfig\nvda.ini"
+          Get-ChildItem "$to\own" -Filter *.exe | ForEach-Object { $_.Name }
+          python .github/proof/reader.py "$env:RUNNER_TEMP\pages\liquid_glass_design_ui_example.exe" read --name said --pages buttons,toggles,segments,menus,menubar,fields,lists,tables,sheet,alert,toasts,sliders,off,sidebar,palette,panels,messages --nvda "$to\own\nvda.exe" "$to\nvda.log"
+      - name: NVDA's log
+        if: always()
+        shell: pwsh
+        run: Copy-Item "$env:RUNNER_TEMP\nvda\*.log" read -ErrorAction SilentlyContinue; exit 0
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: dates
-          path: dates
+          name: reader
+          path: read
           retention-days: 7

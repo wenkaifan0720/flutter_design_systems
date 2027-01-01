@@ -22,16 +22,18 @@ import 'sizes.dart';
 import 'tones.dart';
 import 'tooltip.dart';
 import 'type.dart';
+import 'unmarked.dart';
 import 'whole.dart';
+import 'window_active.dart' show calmAt, calmSign;
 
 /// One of a few, side by side in a trough. The chosen one rises into a clear lens when it is touched, and can be pulled along; a touch on another
-/// one brings it there. On a desktop a click brings it there without the lens; in a bar with a Mac's sizes ([GlassSizes]) the lens comes as
+/// one brings it there. On a desktop a click brings it there without the lens; in a bar with a Mac's sizes ([GlassDevice]) the lens comes as
 /// the mouse goes down.
 ///
 /// All places are of one width, that of the widest one's words: it is as wide as its words want, or as wide as its parent makes it, in an
 /// [Expanded] or a column that stretches its children. In such a column a [Center] around it keeps it as wide as its words want. Larger words
 /// make it higher; they stay whole, and get smaller together where the longest one has no room. It is 32 high, and 28 with a Mac's sizes
-/// ([GlassSizes]). Needs a [GlassScope] above it.
+/// ([GlassDevice]). Needs a [GlassScope] above it.
 ///
 /// In a [GlassNavigationBar] or a [GlassToolbar] it is a pane of the bar's glass, 48 high, with a Mac's sizes 36: it has no trough, and the
 /// chosen one lies on a grey mark. On an iPhone and an iPad its words keep their size there, as a tab bar's do.
@@ -103,7 +105,7 @@ class GlassSegmentedControl<T extends Object> extends StatefulWidget {
   final Map<T, String> tooltips;
 
   /// The rows of a menu that one of the [children] has besides what it stands for, by its key, such as the kinds of a list. With a Mac's sizes
-  /// ([GlassSizes]) a small arrow after its words says so. A click still chooses it; a press that is held opens the menu under it and can go on
+  /// ([GlassDevice]) a small arrow after its words says so. A click still chooses it; a press that is held opens the menu under it and can go on
   /// from there to a row. A secondary click opens it too, and the arrow down where it has the keyboard.
   ///
   /// Elsewhere only a screen reader gets to the rows, as a phone's and a tablet's segments have no menus: have them in another place there as
@@ -184,7 +186,7 @@ class _GlassSegmentedControlState<T extends Object>
   );
 
   _Look _lookOf(BuildContext context) {
-    final desk = GlassSizes.isDesktopOf(context);
+    final desk = macSizesAt(context);
     return inGlassBar(context)
         ? (desk ? _Look.macBar : _Look.bar)
         : (desk && !widget.tabs ? _Look.mac : _Look.page);
@@ -211,7 +213,7 @@ class _GlassSegmentedControlState<T extends Object>
         child: place,
       );
     }
-    return items.isEmpty || !GlassSizes.isDesktopOf(context)
+    return items.isEmpty || !macSizesAt(context)
         ? place
         : _PlaceMenu(
             items: items,
@@ -246,7 +248,7 @@ class _GlassSegmentedControlState<T extends Object>
     if (items.isNotEmpty) {
       words = Semantics(
         customSemanticsActions: menuActions(context, items),
-        child: !GlassSizes.isDesktopOf(context)
+        child: !macSizesAt(context)
             ? words
             : Row(
                 mainAxisSize: MainAxisSize.min,
@@ -275,7 +277,7 @@ class _GlassSegmentedControlState<T extends Object>
         choose = widget.onChanged,
         sizes = Sizes.of(context),
         kind = _lookOf(context),
-        desk = GlassSizes.isDesktopOf(context),
+        desk = macSizesAt(context),
         bar = kind == _Look.bar || kind == _Look.macBar;
     assert(values.length > 1, 'There must be something to choose from.');
     assert(
@@ -285,7 +287,13 @@ class _GlassSegmentedControlState<T extends Object>
     Widget row = TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) {
-        final ink = (bar ? fullInk : pageInk(context)).at(dark, strong),
+        final ink =
+                (!bar
+                        ? pageInk(context)
+                        : calmAt(context)
+                        ? calmSign
+                        : fullInk)
+                    .at(dark, strong),
             mac = kind == _Look.mac,
             trough =
                 widget.trackColor ??
@@ -408,7 +416,7 @@ class _GlassSegmentedControlState<T extends Object>
         ),
       ),
     );
-    if (kind != _Look.bar) return whole;
+    if (kind != _Look.bar) return unmarked(context, whole);
     // As high in every bar, where the buttons are lower too: it reaches over their line by as much above as below. The bars leave it the
     // room, so that a finger finds all of it.
     return OverflowBox(

@@ -73,6 +73,13 @@ void main() {
     w.replaceAll,
     w.resultOf('3', '14'),
     w.tabs('4'),
+    w.customizeToolbar,
+    w.removeFromToolbar,
+    w.dragToToolbar,
+    w.useDefaultSet,
+    w.inToolbar,
+    w.showAsList,
+    w.showAsIcons,
     w.dontAskAgain,
     w.help,
     w.halfScreen,
@@ -227,20 +234,23 @@ void main() {
       ['Raster', 'Spektrum', 'Regler', 'Pipette', 'sRGB-Hexfarbe #'],
     ),
     'a command palette': (
-      () => SizedBox(
-        width: 400,
-        child: GlassCommandPalette(
-          commands: [
-            GlassCommand(
-              label: 'Neu',
-              shortcut: const SingleActivator(
-                LogicalKeyboardKey.enter,
-                shift: true,
-                meta: true,
+      () => RawPlatformScope(
+        platform: TargetPlatform.iOS,
+        child: SizedBox(
+          width: 400,
+          child: GlassCommandPalette(
+            commands: [
+              GlassCommand(
+                label: 'Neu',
+                shortcut: const SingleActivator(
+                  LogicalKeyboardKey.enter,
+                  shift: true,
+                  meta: true,
+                ),
+                onPressed: () {},
               ),
-              onPressed: () {},
-            ),
-          ],
+            ],
+          ),
         ),
       ),
       ['Befehl eingeben', 'Umschalttaste Befehl Eingabetaste'],

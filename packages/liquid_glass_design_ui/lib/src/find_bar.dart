@@ -50,8 +50,8 @@ import 'tones.dart';
 /// be searched, inside [GlassBarRoom.builder].
 ///
 /// On a keyboard Command F (Control F but on Apple's systems) opens it while the focus is on its page, in a browser in place of the browser's
-/// own find, which can't see Flutter's text; Command G and Shift Command G go on and back, and Escape closes it. Needs a [GlassScope] and an
-/// [Overlay] above it.
+/// own find, which can't see Flutter's text; Command G and Shift Command G go on and back (on Windows and Linux F3 and Shift F3 too), and
+/// Escape closes it. Needs a [GlassScope] and an [Overlay] above it.
 ///
 /// ```dart
 /// GlassBarRoom(
@@ -172,7 +172,7 @@ class _GlassFindBarState extends State<GlassFindBar>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _under = UnderBar.of(context);
-    _desk = GlassSizes.isDesktopOf(context);
+    _desk = macSizesAt(context);
   }
 
   @override
@@ -594,6 +594,12 @@ class _GlassFindBarState extends State<GlassFindBar>
       case LogicalKeyboardKey.keyF when held && !keys.isShiftPressed:
         act = widget.open ? _typeAnew : () => widget.onOpenChanged(true);
       case LogicalKeyboardKey.keyG when held && widget.open:
+      case LogicalKeyboardKey.f3
+          when !apple &&
+              widget.open &&
+              !keys.isControlPressed &&
+              !keys.isAltPressed &&
+              !keys.isMetaPressed:
         act = () => _go(keys.isShiftPressed ? -1 : 1);
       case LogicalKeyboardKey.escape when widget.open:
         act = _close;

@@ -66,7 +66,7 @@ Fluent2ComponentThemes _chosenRows(Fluent2Colors c) => Fluent2ComponentThemes(
   ),
 );
 
-/// Desktop: an app at home on the desktop. The Windows version (its ground,
+/// Desktop: an app at home on the desktop. The desktop flavour (its ground,
 /// its corners, 4 in the page and 8 on what floats, and its controls'
 /// measures), a deeper blue, compact controls and a solid material where
 /// acrylic would blur.
@@ -74,7 +74,7 @@ Fluent2ThemeData desktopTheme(Brightness brightness) => Fluent2ThemeData.from(
   brand: const Color(0xFF0067C0),
   brightness: brightness,
   id: 'desktop',
-  device: Fluent2Device.windows,
+  flavor: Fluent2Flavor.windows,
   density: Fluent2Density.compact,
 ).copyWith(solidAcrylic: true);
 

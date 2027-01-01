@@ -9,7 +9,6 @@ import 'package:ui_core/ui_core.dart';
 import '../../chrome_metrics.dart';
 import '../../localizations.dart';
 import '../../parts/field_text.dart';
-import '../../parts/mobile.dart';
 import '../../parts/menu_lead.dart';
 import '../../parts/relief.dart';
 import '../../parts/windows.dart';
@@ -89,8 +88,8 @@ class Fluent2FieldContextMenu extends StatelessWidget {
         child: DefaultTextStyle(
           style: fluent2MaterialBodyStyle(t),
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: Fluent2Mobile.menuMinWidth(t),
+            constraints: const BoxConstraints(
+              minWidth: Fluent2ChromeMetrics.menuMinWidth,
               maxWidth: Fluent2ChromeMetrics.menuMaxWidth,
             ),
             child: IntrinsicWidth(
@@ -187,13 +186,10 @@ Widget _plate(Fluent2ThemeData t, Widget child) => fluent2OnWindows(t)
         child: child,
       )
     : Container(
-        padding: fluent2OnMobile(t)
-            ? Fluent2Mobile.menuPadding(t)
-            : const EdgeInsets.all(Fluent2ChromeMetrics.menuPadding),
-        clipBehavior: fluent2OnMobile(t) ? Clip.antiAlias : Clip.none,
+        padding: const EdgeInsets.all(Fluent2ChromeMetrics.menuPadding),
         decoration: RawBoxDecoration(
           color: t.colors.neutralBackground1,
-          borderRadius: Fluent2Mobile.menuRadius(t),
+          borderRadius: BorderRadius.circular(t.radiusMedium),
           border: Border.all(color: fluent2FloatingLine(t, t.shadows.shadow16)),
           boxShadow: t.shadows.shadow16,
         ),

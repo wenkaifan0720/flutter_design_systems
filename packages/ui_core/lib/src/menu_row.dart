@@ -40,6 +40,7 @@ class RawMenuRow extends StatefulWidget {
     this.focusNode,
     this.semanticHint,
     this.checked,
+    this.isRadio = false,
     this.selected = false,
     this.expanded,
     this.highlightFollowsPointer = true,
@@ -72,6 +73,9 @@ class RawMenuRow extends StatefulWidget {
 
   /// Whether it is checked; null when it can't be.
   final bool? checked;
+
+  /// Whether it is one of several of which one is [checked], and not an item that is switched on and off.
+  final bool isRadio;
 
   /// Whether it is [WidgetState.selected], such as the current choice or an item whose submenu is open.
   final bool selected;
@@ -111,6 +115,7 @@ class RawMenuRow extends StatefulWidget {
       )
       ..add(StringProperty('semanticHint', semanticHint, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('checked', checked, defaultValue: null))
+      ..add(FlagProperty('isRadio', value: isRadio, ifTrue: 'isRadio'))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(DiagnosticsProperty<bool>('expanded', expanded, defaultValue: null))
       ..add(
@@ -182,6 +187,7 @@ class _RawMenuRowState extends State<RawMenuRow> {
       focusNode: node,
       onPressed: widget.onPressed,
       mouseCursor: widget.mouseCursor,
+      role: widget.isRadio ? RawButtonRole.radio : RawButtonRole.button,
       checked: widget.checked,
       selected: widget.selected,
       semanticSelected: widget.semanticSelected,

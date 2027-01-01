@@ -666,6 +666,25 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a screen reader hears it once, and not again as it leaves', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(_app());
+    final handle = _toaster.show(const RawToast(message: 'Once'));
+    await tester.pumpAndSettle();
+    handle.dismiss();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    // A browser reads a live region out as it comes, and this one is built anew.
+    expect(
+      tester.getSemantics(find.byKey(const ValueKey('toast-Once'))),
+      isSemantics(isLiveRegion: false),
+    );
+    await tester.pumpAndSettle();
+    semantics.dispose();
+  });
+
   testWidgets('right to left at 200% text: it sits at the start and fits', (
     tester,
   ) async {

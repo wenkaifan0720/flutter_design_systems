@@ -1,4 +1,5 @@
 // Drags that know when they are the control's and not the page's.
+import 'dart:async';
 import 'dart:ui' show Size;
 
 import 'package:flutter/gestures.dart';
@@ -96,14 +97,18 @@ class RingPanRecognizer extends PanGestureRecognizer {
 /// slips by a pixel is a click.
 class SlopDragRecognizer extends MultiDragGestureRecognizer {
   /// Creates a drag for [debugOwner] that starts after [slop] pixels.
-  SlopDragRecognizer({required super.debugOwner, this.slop = 5});
+  SlopDragRecognizer({required super.debugOwner, this.slop = 5, this.hold});
 
   /// How far the mouse goes first.
   final double slop;
 
+  /// How long a finger rests until the press is the drag's alone, which then
+  /// still waits for it to move. Null leaves a press that rests to others.
+  final Duration? hold;
+
   @override
   MultiDragPointerState createNewPointerState(PointerDownEvent event) =>
-      _SlopPointer(slop, event.position, event.kind, gestureSettings);
+      _SlopPointer(slop, hold, event.position, event.kind, gestureSettings);
 
   @override
   String get debugDescription => 'mouse drag';
@@ -112,12 +117,18 @@ class SlopDragRecognizer extends MultiDragGestureRecognizer {
 class _SlopPointer extends MultiDragPointerState {
   _SlopPointer(
     this._slop,
+    Duration? hold,
     super.initialPosition,
     super.kind,
     super.gestureSettings,
-  );
+  ) {
+    if (hold != null) {
+      _resting = Timer(hold, () => resolve(GestureDisposition.accepted));
+    }
+  }
 
   final double _slop;
+  Timer? _resting;
 
   // The press is the drag's as soon as nothing else wants it; the drag still
   // waits for the hand to move.
@@ -137,6 +148,20 @@ class _SlopPointer extends MultiDragPointerState {
   }
 
   @override
-  void accepted(GestureMultiDragStartCallback starter) =>
-      _moved ? starter(initialPosition) : _starter = starter;
+  void accepted(GestureMultiDragStartCallback starter) {
+    _resting?.cancel();
+    _moved ? starter(initialPosition) : _starter = starter;
+  }
+
+  @override
+  void rejected() {
+    _resting?.cancel();
+    super.rejected();
+  }
+
+  @override
+  void dispose() {
+    _resting?.cancel();
+    super.dispose();
+  }
 }

@@ -205,7 +205,7 @@ class _Measures {
   );
 
   static _Measures of(BuildContext context) =>
-      GlassSizes.isDesktopOf(context) ? _desktop : _touch;
+      macSizesAt(context) ? _desktop : _touch;
 
   final GlassShape shape;
 
@@ -261,7 +261,7 @@ class _Answer extends StatelessWidget {
         held = states.contains(WidgetState.pressed);
     final calm = Moves.of(context) == Moves.none,
         measures = _Measures.of(context),
-        desk = GlassSizes.isDesktopOf(context),
+        desk = macSizesAt(context),
         size = _sizeAt(context).shown;
     return TonesChange(
       brightness: null,
@@ -431,7 +431,7 @@ class _AnswersState extends State<_Answers> {
   void _down(PointerDownEvent event) {
     if (_finger != null ||
         event.kind == PointerDeviceKind.mouse &&
-            (GlassSizes.isDesktopOf(context) || MacScaled.isOver(context))) {
+            (macSizesAt(context) || MacScaled.isOver(context))) {
       return;
     }
     _pressed = _at(event.position);
@@ -548,9 +548,7 @@ TextStyle _lines(BuildContext context, double base, TextStyle style) {
   final shown = MediaQuery.textScalerOf(context).scale(base);
   return style.copyWith(
     fontSize: base,
-    height: GlassSizes.isDesktopOf(context)
-        ? macLineHeight
-        : (1.115 * shown + 3.2) / shown,
+    height: macSizesAt(context) ? macLineHeight : (1.115 * shown + 3.2) / shown,
     leadingDistribution: TextLeadingDistribution.even,
     decoration: TextDecoration.none,
   );
@@ -563,7 +561,7 @@ TextStyle _titleStyle(BuildContext context, Color ink, {required bool alone}) =>
       context,
       Sizes.of(context).body,
       TextStyle(
-        fontWeight: GlassSizes.isDesktopOf(context)
+        fontWeight: macSizesAt(context)
             ? FontWeight.w700
             : (alone ? FontWeight.w400 : FontWeight.w600),
         color: ink,
@@ -614,7 +612,7 @@ class _Message extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final align = middle ? TextAlign.center : TextAlign.start;
-    return GlassSizes.isDesktopOf(context)
+    return macSizesAt(context)
         ? TonesChange(
             brightness: GlassWords.of(context)?.brightness,
             builder: (context, dark, strong) => Text(
@@ -936,7 +934,7 @@ class GlassAlert extends StatelessWidget {
         : [...cancel, ...rest];
     final (shown: size, phone: size17) = _sizeAt(context);
     final measures = _Measures.of(context),
-        desk = GlassSizes.isDesktopOf(context),
+        desk = macSizesAt(context),
         help = desk ? onHelp : null,
         ticked = onDontAskAgainChanged,
         // What a click reaches of a Mac's checkbox is 24 high, 4 more than its words above and below them.
@@ -1350,18 +1348,19 @@ Future<Object?> showGlassAlert(
   required Brightness? brightness,
   required Widget Function(VoidCallback close) alert,
 }) {
-  final (navigator, over) = navigatorOver(context);
-  // As large as the parts of the page that asks, where that has its sizes from further in than the navigator.
-  final desk = GlassSizes.isDesktopOf(context);
-  Widget look(Widget child) => over(
-    desk ? GlassSizes.desktop(child: child) : GlassSizes.touch(child: child),
-  );
+  final (navigator, look) = navigatorOver(context);
   // The tint under it greys while it comes and is there, and comes back as it starts to go.
   final dim = TintDimScope.maybeOf(context);
   return (
     navigator,
     RawModalDialogRoute<void>(
       isAlert: true,
+      // In a folding phone held like a book Apple's stands in the trailing half, where the phone goes on once it is closed; half open on a
+      // table in the upper one.
+      anchorPoint: switch (Directionality.of(context)) {
+        TextDirection.ltr => const Offset(double.maxFinite, 0),
+        TextDirection.rtl => Offset.zero,
+      },
       semanticLabel: title,
       // Painted by itself: Flutter's own barrier eases its colour, which the spring already does.
       barrierBuilder: (context, animation) =>
@@ -1535,7 +1534,7 @@ class GlassConfirmationDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       // An alert is a page of a navigator; in an app without one it is a popover there too.
-      GlassSizes.isDesktopOf(context) && Navigator.maybeOf(context) != null
+      macSizesAt(context) && Navigator.maybeOf(context) != null
       ? _Asked(asks: this)
       : _popover(context);
 
@@ -1556,9 +1555,7 @@ class GlassConfirmationDialog extends StatelessWidget {
       builder: (context, dark, strong) {
         final measures = _Measures.of(context),
             beside = 2 * measures.words,
-            usual = wideMenus(context) && !GlassSizes.isDesktopOf(context)
-                ? 288.0
-                : 240.0,
+            usual = wideMenus(context) && !macSizesAt(context) ? 288.0 : 240.0,
             shown = [
               for (final a in actions)
                 if (!a.cancel) a,
@@ -1883,7 +1880,7 @@ class GlassBanner extends StatelessWidget {
           close = onClose,
           scaler = MediaQuery.textScalerOf(context),
           big = scaler.scale(17) >= 28,
-          desk = GlassSizes.isDesktopOf(context),
+          desk = macSizesAt(context),
           sizes = Sizes.of(context);
       // The glyphs grow with the text, to half again their size.
       double glyph(double size) => math.min(scaler.scale(size), size * 1.5);

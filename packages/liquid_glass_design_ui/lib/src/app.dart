@@ -1,5 +1,7 @@
+import 'dart:async' show unawaited;
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +15,7 @@ import 'glass.dart';
 import 'ground.dart';
 import 'hand.dart';
 import 'moving_page.dart';
+import 'near_tap.dart' show NearTaps;
 import 'opened_by.dart' show MouseHeard;
 import 'over_all.dart' show HostLook;
 import 'over_keyboard.dart';
@@ -32,6 +35,7 @@ import 'toast.dart';
 import 'tones.dart' show GlassAccent, pageInk;
 import 'traversal.dart';
 import 'type.dart';
+import 'window_active.dart';
 
 /// The least a tap or a click on a glass part reaches: 28 by 28 points for a finger, a small [GlassButton]'s height and Apple's least for
 /// iOS, and 24 by 24 for a pointer. [GlassHost] declares it for what stands on it; an app that wants larger targets gives its own.
@@ -71,6 +75,8 @@ class GlassHost extends StatefulWidget {
     super.key,
     required this.child,
     this.brightness,
+    this.device,
+    this.windowActive,
     this.accent,
     this.style,
     this.tintAmount,
@@ -89,6 +95,15 @@ class GlassHost extends StatefulWidget {
   /// `Theme.of(context).brightness` to follow that.
   final Brightness? brightness;
 
+  /// Whose design the parts have, a phone's or a Mac's. When null, that of the device the app presents: see [GlassDevice].
+  final GlassDevice? device;
+
+  /// Whether the app's window is the one in use. In one that isn't, a Mac's controls go grey where they are in the accent, as Apple's do.
+  ///
+  /// When null, an app on macOS finds out by itself, and every other one, a web page too, is always in use. An app with several windows gives
+  /// each its own answer.
+  final bool? windowActive;
+
   /// The accent of the parts given no colour of their own, and of the keyboard's ring; [GlassAccent.blue] when null.
   final GlassAccent? accent;
 
@@ -105,7 +120,7 @@ class GlassHost extends StatefulWidget {
   /// here, `Color(0x00000000)`: the picture then shows through them.
   final Color? pageColor;
 
-  /// The words' style, over 17 points, or a Mac's 13 ([GlassSizes]), in the ink of the brightness.
+  /// The words' style, over 17 points, or a Mac's 13 ([GlassDevice]), in the ink of the brightness.
   ///
   /// Without a font of its own, the words on an iPhone, an iPad or a Mac are in the system's, spaced for their size as Apple spaces it; give a
   /// [TextStyle.letterSpacing] to space them otherwise.
@@ -129,12 +144,31 @@ class GlassHost extends StatefulWidget {
   State<GlassHost> createState() => _GlassHostState();
 }
 
-class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
+class _GlassHostState extends State<GlassHost>
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   // What is presented over the app greys the tint under it.
   late final _dim = TintDim(this);
 
+  // Whether the system says that another app is in use.
+  late bool _left = _leftIn(WidgetsBinding.instance.lifecycleState);
+
+  static bool _leftIn(AppLifecycleState? state) =>
+      state != null && state != AppLifecycleState.resumed;
+
+  // Windows and Linux tell it too, and a web page that loses the keyboard to a frame beside it: their controls keep the accent.
+  bool get _active =>
+      widget.windowActive ??
+      (kIsWeb || defaultTargetPlatform != TargetPlatform.macOS || !_left);
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final left = _leftIn(state);
+    if (left != _left) setState(() => _left = left);
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     MouseHeard.release();
     GlassPrograms.hosted(there: false);
     _dim.dispose();
@@ -144,6 +178,7 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     MouseHeard.hold();
     GlassPrograms.awaited = true;
     GlassPrograms.load(anyway: widget.glassWithoutWasm);
@@ -193,14 +228,16 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
         // What repaints above the routes alone, such as the overlay putting in or taking out entries that draw nothing, then leaves the
         // ground's own picture as it was, so the glass on the page isn't captured again.
         child: RepaintBoundary(
-          child: _HostWords(
-            dark: dark,
-            style: widget.textStyle,
-            child: HostLook(
-              look: _look(widget),
-              child: widget.toasts
-                  ? GlassToaster(brightness: asked, child: child)
-                  : child,
+          child: NearTaps(
+            child: _HostWords(
+              dark: dark,
+              style: widget.textStyle,
+              child: HostLook(
+                look: _look(widget, active: _active),
+                child: widget.toasts
+                    ? GlassToaster(brightness: asked, child: child)
+                    : child,
+              ),
             ),
           ),
         ),
@@ -209,35 +246,41 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
     // A phone draws its status bar's signs, and Android its navigation bar's, as the app says, not by what lies under them: they are told the
     // page's brightness, so that they can be read on a dark page of a phone in light mode too.
     final icons = dark ? Brightness.light : Brightness.dark;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: const Color(0x00000000),
-        statusBarIconBrightness: icons,
-        // iOS is told the page's.
-        statusBarBrightness: dark ? Brightness.dark : Brightness.light,
-        systemNavigationBarColor: told ?? plain,
-        systemNavigationBarIconBrightness: icons,
-      ),
-      child: TintDimScope(
-        notifier: _dim,
-        child: RawTapTargetScope(
-          targets: widget.tapTargets,
-          // In a builder of its own, so that a change of the screen (a keyboard coming up) builds no more than this.
-          child: Builder(
-            builder: (context) {
-              final media = MediaQuery.of(context),
-                  slop = media.gestureSettings.touchSlop;
-              return MediaQuery(
-                data: media.copyWith(
-                  platformBrightness: asked,
-                  // Flutter's own 18 stands where nobody told one.
-                  gestureSettings: slop == null || slop == kTouchSlop
-                      ? const DeviceGestureSettings(touchSlop: _slack)
-                      : null,
-                ),
-                child: page,
-              );
-            },
+    return GlassDeviceScope(
+      device: widget.device,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(
+          statusBarColor: const Color(0x00000000),
+          statusBarIconBrightness: icons,
+          // iOS is told the page's.
+          statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+          systemNavigationBarColor: told ?? plain,
+          systemNavigationBarIconBrightness: icons,
+        ),
+        child: WindowActive(
+          active: _active,
+          child: TintDimScope(
+            notifier: _dim,
+            child: RawTapTargetScope(
+              targets: widget.tapTargets,
+              // In a builder of its own, so that a change of the screen (a keyboard coming up) builds no more than this.
+              child: Builder(
+                builder: (context) {
+                  final media = MediaQuery.of(context),
+                      slop = media.gestureSettings.touchSlop;
+                  return MediaQuery(
+                    data: media.copyWith(
+                      platformBrightness: asked,
+                      // Flutter's own 18 stands where nobody told one.
+                      gestureSettings: slop == null || slop == kTouchSlop
+                          ? const DeviceGestureSettings(touchSlop: _slack)
+                          : null,
+                    ),
+                    child: page,
+                  );
+                },
+              ),
+            ),
           ),
         ),
       ),
@@ -245,23 +288,29 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
   }
 
   // What [host] gives the parts on it, without its ground, round something that opens from there elsewhere in the app.
-  static Widget Function(Widget child) _look(GlassHost host) =>
+  static Widget Function(Widget child) _look(
+    GlassHost host, {
+    required bool active,
+  }) =>
       (child) => Builder(
-        builder: (context) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(platformBrightness: host.brightness),
-          child: withAccent(
-            host.accent,
-            GlassSettings(
-              style: host.style,
-              tintAmount: host.tintAmount,
-              child: Builder(
-                builder: (context) => _HostWords(
-                  dark:
-                      MediaQuery.platformBrightnessOf(context) ==
-                      Brightness.dark,
-                  style: host.textStyle,
-                  child: child,
+        builder: (context) => WindowActive(
+          active: active,
+          child: MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(platformBrightness: host.brightness),
+            child: withAccent(
+              host.accent,
+              GlassSettings(
+                style: host.style,
+                tintAmount: host.tintAmount,
+                child: Builder(
+                  builder: (context) => _HostWords(
+                    dark:
+                        MediaQuery.platformBrightnessOf(context) ==
+                        Brightness.dark,
+                    style: host.textStyle,
+                    child: child,
+                  ),
                 ),
               ),
             ),
@@ -305,10 +354,7 @@ class _HostWords extends StatelessWidget {
         ).merge(style),
       ),
       child: IconTheme(
-        data: IconThemeData(
-          color: ink,
-          size: GlassSizes.isDesktopOf(context) ? 17 : 22,
-        ),
+        data: IconThemeData(color: ink, size: macSizesAt(context) ? 17 : 22),
         child: child,
       ),
     );
@@ -364,6 +410,8 @@ class GlassApp extends StatefulWidget {
     this.title = '',
     this.onGenerateTitle,
     this.brightness,
+    this.device,
+    this.windowActive,
     this.accent,
     this.style,
     this.tintAmount,
@@ -401,6 +449,8 @@ class GlassApp extends StatefulWidget {
     this.title = '',
     this.onGenerateTitle,
     this.brightness,
+    this.device,
+    this.windowActive,
     this.accent,
     this.style,
     this.tintAmount,
@@ -484,6 +534,12 @@ class GlassApp extends StatefulWidget {
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
+  /// See [GlassHost.device].
+  final GlassDevice? device;
+
+  /// See [GlassHost.windowActive].
+  final bool? windowActive;
+
   /// See [GlassHost.accent].
   final GlassAccent? accent;
 
@@ -552,6 +608,8 @@ class _GlassAppState extends State<GlassApp> {
     final builder = widget.builder;
     return GlassHost(
       brightness: widget.brightness,
+      device: widget.device,
+      windowActive: widget.windowActive,
       accent: widget.accent,
       style: widget.style,
       tintAmount: widget.tintAmount,
@@ -691,12 +749,15 @@ class GlassScrollBehavior extends ScrollBehavior {
     ScrollableDetails details,
   ) {
     final platform = getPlatform(context);
-    final desktop = switch (platform) {
-      TargetPlatform.linux ||
-      TargetPlatform.macOS ||
-      TargetPlatform.windows => true,
-      _ => false,
-    };
+    // A Mac's design has a Mac's bar, also in an app that presents itself as iOS's.
+    final desktop =
+        macSizesAt(context) ||
+        switch (platform) {
+          TargetPlatform.linux ||
+          TargetPlatform.macOS ||
+          TargetPlatform.windows => true,
+          _ => false,
+        };
     if (axisDirectionToAxis(details.direction) != Axis.vertical &&
         !(desktop && SidewaysBar._over(context))) {
       return child;
@@ -705,7 +766,7 @@ class GlassScrollBehavior extends ScrollBehavior {
     // An iPhone's indicator while a list moves, under a finger or a wheel (iOS 27.2): 3 points wide, 3 from the side and 3 inside the room
     // the bars leave (MediaQuery's padding), black at 35 % on a light page and white at 49 % on a dark one; it stays a second after the list
     // stops and fades in about a sixth of one. A finger can't take it.
-    if (platform == TargetPlatform.iOS) {
+    if (platform == TargetPlatform.iOS && !desktop) {
       return RawScrollbar(
         controller: details.controller,
         thickness: 3,
@@ -1420,8 +1481,43 @@ class GlassPageRoute<T> extends PageRoute<T> {
       final GlassPageRoute<dynamic> under => under._bars,
       _ => null,
     },
+    comeBack: _comeBack,
   );
   Route<dynamic>? _under;
+
+  // Goes back to this page past all that lie over it, as Back's menu asks: the one on top goes, those between go unseen with it. A page that
+  // doesn't let go (PopScope) is the last that one comes to, and is asked as Back asks it.
+  void _comeBack() {
+    final nav = navigator;
+    Route<dynamic>? top;
+    nav?.popUntil((route) {
+      top = route;
+      return true;
+    });
+    final over = <GlassPageRoute<dynamic>>[];
+    for (var route = top; route != this; route = over.last._under) {
+      if (route is! GlassPageRoute) return;
+      over.add(route);
+    }
+    final going = [
+      ...over.takeWhile(
+        (page) => page.popDisposition != RoutePopDisposition.doNotPop,
+      ),
+    ];
+    for (final page in going.skip(1)) {
+      page._passed = true;
+    }
+    if (going.length > 1) going.first._far = true;
+    for (final page in going) {
+      while (page.isCurrent) {
+        nav!.pop();
+      }
+    }
+    if (going.length < over.length) unawaited(nav!.maybePop());
+  }
+
+  // Whether it goes unseen, with one over it that goes further back; and whether it is that one, which doesn't go back into what it came out of.
+  bool _passed = false, _far = false;
 
   @override
   void didChangePrevious(Route<dynamic>? previousRoute) {
@@ -1451,9 +1547,8 @@ class GlassPageRoute<T> extends PageRoute<T> {
   // It is looked for where it lies on its page, which may be drawn back.
   (Source, Rect)? _found() {
     final from = this.from, nav = navigator, under = _under;
-    if (from == null || nav == null || !nav.mounted) return null;
-    if (Moves.of(nav.context) != Moves.all ||
-        GlassSizes.isDesktopOf(nav.context)) {
+    if (from == null || nav == null || !nav.mounted || _far) return null;
+    if (Moves.of(nav.context) != Moves.all || macSizesAt(nav.context)) {
       return null;
     }
     final page = under is ModalRoute<dynamic> ? under.subtreeContext : null,
@@ -1467,7 +1562,9 @@ class GlassPageRoute<T> extends PageRoute<T> {
   // Told what lies under it only after it is asked how it comes, it goes either way by the clock of the one it takes.
   @override
   Simulation? createSimulation({required bool forward}) {
-    if (from == null) return super.createSimulation(forward: forward);
+    if (from == null || _passed) {
+      return super.createSimulation(forward: forward);
+    }
     if (!forward && !_zoom.close()) return null;
     return _PageWay(_zoom, controller!.value, forward: forward);
   }
@@ -1634,9 +1731,7 @@ class GlassPageRoute<T> extends PageRoute<T> {
     // from 208 and went from 248 on; on an iPad 834 wide it came back from 137 and went from 191 on. So 200 points, half of a phone. Pulled
     // by 100 points, on both it came back at 400 to 700 points a second and went at 850 and 1,000.
     // Two fingers on an iPad's trackpad throw it sooner: by 60 to 90 points it came back at 450 and went at 650 and more.
-    final thrown = _pad && !GlassSizes.isDesktopOf(navigator!.context)
-            ? 550
-            : 750,
+    final thrown = _pad && !macSizesAt(navigator!.context) ? 550 : 750,
         far = (1 - c.value) * width > math.min(width / 2, 200),
         go = !lost && (speed > thrown || (speed > -300 && far)),
         sim = SpringSimulation(_release, c.value, go ? 0 : 1, -speed / width);
@@ -1746,6 +1841,7 @@ class GlassPageRoute<T> extends PageRoute<T> {
       overByHand: _byHand(_over),
       zoom: from == null ? null : _zoom,
       over: _overZooms,
+      passed: () => _passed,
       child: from == null ? child : _handsOver(context, child),
     ),
     Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0,
@@ -1929,6 +2025,7 @@ class _PageMoves extends StatefulWidget {
     required this.overByHand,
     required this.zoom,
     required this.over,
+    required this.passed,
     required this.child,
   });
 
@@ -1941,6 +2038,9 @@ class _PageMoves extends StatefulWidget {
   // How this page grows out of something, if it can; and whether the one over it did, with what shows round this one as it is drawn back.
   final PageZoom? zoom;
   final ({Color? ground})? Function() over;
+
+  // Whether it isn't seen as it goes.
+  final bool Function() passed;
   final Widget child;
 
   @override
@@ -1992,13 +2092,17 @@ class _PageMovesState extends State<_PageMoves> {
         zoom = widget.zoom,
         // Out of a card it doesn't come from the side, and the page under one that does isn't pushed there.
         into = _Unless(
-          widget.byHand ? widget.animation : _in,
-          () => zoom?.zooms ?? false,
-          1,
+          _Unless(
+            widget.byHand ? widget.animation : _in,
+            () => zoom?.zooms ?? false,
+            1,
+          ),
+          widget.passed,
+          0,
         ),
         back = _Unless(
           widget.overByHand ? widget.secondary : _over,
-          () => widget.over() != null,
+          () => widget.over() != null || widget.passed(),
           0,
         );
     final page = SlideTransition(

@@ -2,7 +2,7 @@ name: ui_core_test
 description: >-
   Widget-test checks for Flutter UIs: semantics roles, text field names, tap targets, cursors, label
   centring, contrast, clipped words and shadows.
-version: 2.16.0
+version: 2.17.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/ui_core_test
@@ -29,7 +29,7 @@ dependencies:
   # dialogFrom of 3.19; tooltip.dart a tooltip that goes as a page opens over it, as those of 3.20 do;
   # select_beside_combobox.dart and field_line.dart lists and fields as 3.21 has them, even_gaps.dart the parts of a date
   # as 3.22 lays them out, message_in_view.dart its RawWholeInView.
-  ui_core: ">=3.26.0 <4.0.0"
+  ui_core: ">=3.27.0 <4.0.0"
 
 dev_dependencies:
   cupertino_ui: ^1.0.0

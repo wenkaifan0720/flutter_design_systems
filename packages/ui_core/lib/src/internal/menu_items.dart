@@ -59,7 +59,13 @@ class RawMenuPainters {
     this.margin = 8,
     this.usesAccessKeys,
     this.owner,
+    this.submenuDelay,
   });
+
+  /// How long the pointer is on an item before its submenu opens, and on another
+  /// one before it closes; null opens it at once and closes it after 300
+  /// milliseconds.
+  final Duration? submenuDelay;
 
   /// Whether the letter of an item's [RawMenuEntry.accessKey] chooses it; null
   /// asks [accessKeysByPlatform].
@@ -225,7 +231,7 @@ class _RawMenuItemsState extends State<RawMenuItems> {
                 const SizedBox(height: 1),
           )
         else if (e.isSubmenu)
-          _Submenu(
+          RawSubmenu(
             entry: e,
             painters: painters,
             root: widget.root,
@@ -242,6 +248,7 @@ class _RawMenuItemsState extends State<RawMenuItems> {
               mouseCursor: painters.mouseCursor,
               onPressed: e.enabled ? () => _choose(e) : null,
               checked: e.checked,
+              isRadio: e.isRadio,
               semanticLabel: e.label,
               semanticHint: e.shortcut,
               builder: (context, states) =>
@@ -270,11 +277,14 @@ class _RawMenuItemsState extends State<RawMenuItems> {
   }
 }
 
-// A submenu's row: Right (Left in right to left), Enter, Space and a press
-// open it at its first row; Left, or Escape, closes it and focus comes back
-// here. A pointer resting on it opens it, no row lit.
-class _Submenu extends StatefulWidget {
-  const _Submenu({
+/// The row of a submenu and the menu beside it. Right (Left in right to left),
+/// Enter, Space and a press open it at its first row; Left, or Escape, closes it
+/// and the focus comes back here. A pointer resting on it opens it, after
+/// [RawMenuPainters.submenuDelay], and no row is highlighted.
+class RawSubmenu extends StatefulWidget {
+  /// The row of [entry], with its children beside it.
+  const RawSubmenu({
+    super.key,
     required this.entry,
     required this.painters,
     required this.root,
@@ -283,25 +293,79 @@ class _Submenu extends StatefulWidget {
     this.closeRoot,
   });
 
+  /// The item, with its children.
   final RawMenuEntry entry;
+
+  /// The builders.
   final RawMenuPainters painters;
+
+  /// The controller of the whole menu, closed by a command.
   final MenuController root;
+
+  /// Closes the whole menu when a command is selected; null closes [root].
   final VoidCallback? closeRoot;
 
-  // Its row's focus.
+  /// The focus of its row.
   final FocusNode focusNode;
 
-  // Opens it.
+  /// Opens it.
   final MenuController controller;
 
   @override
-  State<_Submenu> createState() => _SubmenuState();
+  State<RawSubmenu> createState() => _RawSubmenuState();
 }
 
-class _SubmenuState extends State<_Submenu> {
+class _RawSubmenuState extends State<RawSubmenu> {
   MenuController get _menu => widget.controller;
 
   FocusNode get _node => widget.focusNode;
+
+  Timer? _leaving, _opening;
+
+  @override
+  void dispose() {
+    _leaving?.cancel();
+    _opening?.cancel();
+    super.dispose();
+  }
+
+  // The pointer is on the row: after [RawMenuPainters.submenuDelay] its menu
+  // opens, unless the pointer or the focus went on.
+  void _pointerOver() {
+    if (!widget.entry.enabled || _menu.isOpen || _opening != null) return;
+    _node.requestFocus();
+    final delay = widget.painters.submenuDelay;
+    if (delay == null) {
+      scheduleMicrotask(() {
+        if (mounted) _menu.open();
+      });
+    } else {
+      _opening = Timer(delay, () {
+        _opening = null;
+        _menu.open();
+      });
+    }
+  }
+
+  void _stopOpening() {
+    _opening?.cancel();
+    _opening = null;
+  }
+
+  // The pointer took the focus to another row of this menu. It has a moment to
+  // go on into the submenu, across the rows between.
+  void _focusMoved(bool inside) {
+    _leaving?.cancel();
+    if (!inside) _stopOpening();
+    if (!inside &&
+        _menu.isOpen &&
+        FocusScope.of(context, createDependency: false).hasFocus) {
+      _leaving = Timer(
+        widget.painters.submenuDelay ?? const Duration(milliseconds: 300),
+        _menu.close,
+      );
+    }
+  }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
@@ -334,6 +398,7 @@ class _SubmenuState extends State<_Submenu> {
       canRequestFocus: false,
       skipTraversal: true,
       includeSemantics: false,
+      onFocusChange: _focusMoved,
       onKeyEvent: _key,
       child: RawPopover(
         motion: painters.motion,
@@ -346,31 +411,32 @@ class _SubmenuState extends State<_Submenu> {
           side: RawPopoverSide.end,
           gap: 0,
           margin: painters.margin,
+          // With too little room on both sides, as on a phone, it has its own
+          // width and lies over its menu.
+          fit: RawPopoverFit.whole,
         ),
-        onOpenChanged: (_) => setState(() {}),
-        anchorBuilder: (context, anchor) => RawMenuRow(
-          focusNode: _node,
-          highlightFollowsPointer: painters.highlightFollowsPointer,
-          // It stays open under a second press: another row, or a press outside the
-          // menu, closes it.
-          onPressed: !e.enabled
-              ? null
-              : () {
-                  if (!anchor.isOpen) anchor.open();
-                },
-          selected: anchor.isOpen,
-          expanded: anchor.isOpen,
-          semanticLabel: e.label,
-          onPointerOver: () {
-            if (e.enabled && !anchor.isOpen) {
-              _node.requestFocus();
-              scheduleMicrotask(() {
-                if (mounted) _menu.open();
-              });
-            }
-          },
-          builder: (context, states) =>
-              painters.itemBuilder(context, e, RawMenuLevel.menu, states),
+        onOpenChanged: (_) => setState(_stopOpening),
+        anchorBuilder: (context, anchor) => MouseRegion(
+          opaque: false,
+          onExit: (_) => _stopOpening(),
+          child: RawMenuRow(
+            focusNode: _node,
+            highlightFollowsPointer: painters.highlightFollowsPointer,
+            mouseCursor: painters.mouseCursor,
+            // It stays open under a second press: another row, or a press outside the
+            // menu, closes it.
+            onPressed: !e.enabled
+                ? null
+                : () {
+                    if (!anchor.isOpen) anchor.open();
+                  },
+            selected: anchor.isOpen,
+            expanded: anchor.isOpen,
+            semanticLabel: e.label,
+            onPointerOver: _pointerOver,
+            builder: (context, states) =>
+                painters.itemBuilder(context, e, RawMenuLevel.menu, states),
+          ),
         ),
         overlayBuilder: (context, info) => RawMenuItems(
           info: info,

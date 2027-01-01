@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart'
     show
         RawBoxDecoration,
         RawNavigationGroup,
+        RawNavigationItem,
         RawNavigationMode,
         RawToasterKeepClear;
 
@@ -14,9 +15,8 @@ import '../parts/relief.dart';
 import '../chrome_metrics.dart';
 import '../localizations.dart';
 import '../parts/footer_band.dart';
-import '../parts/mobile.dart';
 import '../parts/measure.dart';
-import '../parts/nav_rows.dart';
+import '../parts/nav_faces.dart';
 import '../parts/well.dart';
 import '../styled.dart';
 import '../theme.dart';
@@ -51,51 +51,11 @@ class Fluent2NavItem {
   /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// The icon while selected; when null, [icon] is drawn filled, or on Windows as it is.
+  /// The icon while selected; when null, [icon] is drawn filled.
   final Widget? selectedIcon;
 
   /// The key of the tab or row that is pressed, for tests and tours.
   final Key? key;
-}
-
-/// A destination with a heading, a badge, or a group of destinations in it. The navigation pane, the rail, the tab bar
-/// and [Fluent2AppShell] take it wherever they take a [Fluent2NavItem].
-///
-/// With [children] it is a group: pressing it opens and closes it, and it is no destination of its own. In a pane its
-/// children open below it, and in the rail and the tab bar beside it. The index of a destination counts those in groups
-/// from the top, open or not, and not the groups.
-///
-/// ```dart
-/// Fluent2NavDestination(icon: Fluent2Icon(Fluent2Icons.folder), label: 'Projects', children: [Fluent2NavItem(Fluent2Icon(Fluent2Icons.apps), 'All'), Fluent2NavItem(Fluent2Icon(Fluent2Icons.archive), 'Archived')])
-/// ```
-class Fluent2NavDestination extends Fluent2NavItem {
-  /// A destination with [icon] and [label], or with [children] a group.
-  const Fluent2NavDestination({
-    required Widget icon,
-    required String label,
-    Key? key,
-    Widget? selectedIcon,
-    Widget? labelWidget,
-    this.heading,
-    this.divider = false,
-    this.badge,
-    this.children = const [],
-  }) : super(icon, label, key, selectedIcon, labelWidget);
-
-  /// The heading above it, for it and those that follow. Only a pane shows it.
-  final String? heading;
-
-  /// Whether a line stands above it. Only a pane and a rail show it.
-  final bool divider;
-
-  /// Shown at its end, or on its icon in the rail and the tab bar, such as a
-  /// [Fluent2Badge]. A closed group shows its own and not those of its
-  /// children.
-  final Widget? badge;
-
-  /// The destinations in it, which may be groups too. In a pane on the web they
-  /// are shown without their icons, as in Fluent's.
-  final List<Fluent2NavItem> children;
 }
 
 /// A tab bar for the bottom of a phone's screen. [Fluent2AppShell] shows one by itself, so you only need it for a
@@ -135,13 +95,9 @@ class Fluent2NavigationBar extends StatelessWidget {
   /// Whether it has a solid background instead of a blurred one.
   final bool solid;
 
-  /// The bar's height in [theme] with a bottom [inset] of the device; the
-  /// web's when [theme] is null.
-  static double heightIn(double inset, [Fluent2ThemeData? theme]) =>
-      (theme == null
-          ? Fluent2ChromeMetrics.tabBarHeight
-          : Fluent2Mobile.tabBar(theme)) +
-      inset;
+  /// The bar's height with a bottom [inset] of the device.
+  static double heightIn(double inset) =>
+      Fluent2ChromeMetrics.tabBarHeight + inset;
 
   /// How much height the floating button adds above the bar.
   static const double actionRise =
@@ -159,7 +115,6 @@ class Fluent2NavigationBar extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final inset = MediaQuery.paddingOf(context).bottom;
-    final label = Fluent2Mobile.tabLabel(t, selected: true);
     // A notice raised on the page stands over the bar, in an app's own frame as
     // in the shell.
     final bar = Fluent2BottomStand(
@@ -167,7 +122,7 @@ class Fluent2NavigationBar extends StatelessWidget {
         solid: solid,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            border: Border(top: Fluent2Mobile.barLine(t)),
+            border: Border(top: BorderSide(color: t.colors.neutralStroke2)),
           ),
           child: Padding(
             padding: EdgeInsets.only(bottom: inset),
@@ -185,23 +140,35 @@ class Fluent2NavigationBar extends StatelessWidget {
                     for (final item in items)
                       fluent2PlainText(item.labelWidget) ?? item.label,
                   ],
-                  label,
+                  t.caption1Strong,
                   box.maxWidth / math.max(1, items.length) -
                       2 * Fluent2ChromeMetrics.tabLabelSide,
                 );
-                final size = label.fontSize ?? 12;
-                final grown = (scale - 1) * size * (label.height ?? 1);
+                final size = t.caption1.fontSize ?? 12;
+                final grown = (scale - 1) * size * (t.caption1.height ?? 1);
                 return SizedBox(
-                  height: Fluent2Mobile.tabBar(t) + math.max(0, grown),
+                  height:
+                      Fluent2ChromeMetrics.tabBarHeight + math.max(0, grown),
                   child: RawNavigationGroup(
                     mode: RawNavigationMode.bar,
                     selectedIndex: selectedIndex,
                     count: items.length,
-                    child: Fluent2NavTabs(
-                      items: items,
-                      selectedIndex: selectedIndex,
-                      onSelected: onDestinationSelected,
-                      scale: scale,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (i, item) in items.indexed)
+                          Expanded(
+                            child: RawNavigationItem(
+                              index: i,
+                              child: _Tab(
+                                item: item,
+                                selected: i == selectedIndex,
+                                scale: scale,
+                                onTap: () => onDestinationSelected(i),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 );
@@ -278,6 +245,39 @@ class Fluent2NavigationBar extends StatelessWidget {
   }
 }
 
+class _Tab extends StatelessWidget {
+  const _Tab({
+    required this.item,
+    required this.selected,
+    required this.scale,
+    required this.onTap,
+  });
+
+  final Fluent2NavItem item;
+  final bool selected;
+
+  /// The text scale of all labels.
+  final double scale;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Fluent2Pressable(
+    key: item.key,
+    onPressed: onTap,
+    semanticLabel: item.label,
+    selected: selected,
+    builder: (context, states) => Fluent2TabSurface(
+      icon: item.icon,
+      selectedIcon: item.selectedIcon,
+      content: item.labelWidget,
+      label: item.label,
+      selected: selected,
+      scale: scale,
+      states: states,
+    ),
+  );
+}
+
 /// A round floating button for a screen's main action, or a wider one with a [label].
 ///
 /// ```dart
@@ -329,11 +329,7 @@ class Fluent2FloatingActionButton extends StatelessWidget {
     final t = context.fluent2Theme;
     final words = label;
     final extended = words != null && fluent2PlainText(words) != '';
-    // A phone's is 56 tall with a label too (ButtonTokenSet.swift,
-    // FABTokens.kt). Android's is round in the source; Microsoft's pictures
-    // show a square one with round corners.
-    final mobile = fluent2OnMobile(t);
-    final h = extended && !mobile
+    final h = extended
         ? Fluent2ChromeMetrics.fabExtended
         : Fluent2ChromeMetrics.fab;
     final radius = fluent2RoundEnd(t.shapeScheme.corners, h);
@@ -371,10 +367,7 @@ class Fluent2FloatingActionButton extends StatelessWidget {
               height: h,
               width: extended ? null : h,
               padding: extended
-                  ? EdgeInsetsDirectional.only(
-                      start: t.spacing.l,
-                      end: mobile ? t.spacing.xl : t.spacing.l,
-                    )
+                  ? EdgeInsets.symmetric(horizontal: t.spacing.l)
                   : null,
               decoration: RawBoxDecoration(
                 color: fabFill,
@@ -444,10 +437,6 @@ class Fluent2FloatingActionButton extends StatelessWidget {
 }
 
 /// The height to keep free for a tab bar with a bottom [inset], and with [action] for its floating button.
-double fluent2BarAllowance(
-  double inset, {
-  bool action = false,
-  Fluent2ThemeData? theme,
-}) =>
-    Fluent2NavigationBar.heightIn(inset, theme) +
+double fluent2BarAllowance(double inset, {bool action = false}) =>
+    Fluent2NavigationBar.heightIn(inset) +
     (action ? math.max(0, Fluent2NavigationBar.actionRise) : 0);

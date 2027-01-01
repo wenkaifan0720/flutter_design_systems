@@ -140,18 +140,13 @@ class Fluent2Toolbar extends StatelessWidget {
 
   Fluent2ButtonSize get _buttonSize => _toolbarButtonSize;
 
-  EdgeInsets _padding(
-    BuildContext context,
-    bool wide,
-    bool touch,
-    double floor,
-  ) {
+  EdgeInsets _padding(bool wide, bool touch, double floor) {
     final side = switch (size) {
       Fluent2ToolbarSize.small => Fluent2Spacing.xs,
       Fluent2ToolbarSize.medium => Fluent2Spacing.s,
       Fluent2ToolbarSize.large => Fluent2Spacing.xl,
     };
-    final m = Fluent2ButtonMetrics.of(_buttonSize, context.fluent2Theme);
+    final m = Fluent2ButtonMetrics.of(_buttonSize);
     final base = size == Fluent2ToolbarSize.small ? 0.0 : Fluent2Spacing.xs;
     // A narrow toolbar is a touch row: its commands' targets (the floor)
     // fit in it. Under a finger the commands stand in their own already.
@@ -176,7 +171,7 @@ class Fluent2Toolbar extends StatelessWidget {
     final wide = Fluent2Layout.isWide(context);
     final touch = Fluent2Layout.padded(context);
     final floor = Fluent2Layout.hitTargetOf(context);
-    final padding = _padding(context, wide, touch, floor);
+    final padding = _padding(wide, touch, floor);
     final label = semanticLabel ?? Fluent2Localizations.of(context).toolbar;
     // One Tab stop; the arrows, Home and End move between the commands.
     if (vertical) {

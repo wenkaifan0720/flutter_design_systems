@@ -17,6 +17,7 @@ import 'run.dart' show Moves;
 import 'sizes.dart';
 import 'tones.dart';
 import 'squircle.dart';
+import 'window_active.dart' show calmAt;
 
 const _white = Color(0xFFFFFFFF);
 
@@ -25,7 +26,7 @@ const _white = Color(0xFFFFFFFF);
 ///
 /// On a phone or an iPad it lies in a [GlassListSection] as the section's rows do: each node is a row of the list, set in by 20 points a
 /// level, its picture ([iconOf]) before its words in the accent, a chevron at its end that turns down as it opens. The chosen node is grey
-/// on a phone; on an iPad it lies on the accent with white words, grey in a split view's column that is not in use. With a Mac's sizes ([GlassSizes]) its rows are AppKit's: 24 high, the chevron
+/// on a phone; on an iPad it lies on the accent with white words, grey in a split view's column that is not in use. With a Mac's sizes ([GlassDevice]) its rows are AppKit's: 24 high, the chevron
 /// first and the picture after it, 12 points a level, and the chosen node on a capsule of the accent while the tree has the keyboard, grey
 /// while it hasn't. A node opened brings its rows in fading, as the rows under it move down; closed, they fade as the rows under it move up.
 ///
@@ -256,7 +257,7 @@ class _GlassTreeState<T extends Object> extends State<GlassTree<T>>
 
   @override
   Widget build(BuildContext context) {
-    final desk = GlassSizes.isDesktopOf(context), c = widget.controller;
+    final desk = macSizesAt(context), c = widget.controller;
     _still = Moves.of(context) == Moves.none;
     final tree = Focus(
       canRequestFocus: false,
@@ -482,7 +483,7 @@ class _DeskRowState extends State<_DeskRow>
       brightness: widget.brightness,
       builder: (context, dark, strong) {
         final ink = Color.lerp(const Color(0xFF000000), _white, dark)!,
-            lit = widget.selected && widget.keys;
+            lit = widget.selected && widget.keys && !calmAt(context);
         // As AppKit's outline in a window's content, not a sidebar's: the chosen node lies on
         // the deeper accent of a list's row there, its words stay regular and the pictures are
         // grey until it is chosen.

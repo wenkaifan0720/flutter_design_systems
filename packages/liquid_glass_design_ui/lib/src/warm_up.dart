@@ -88,7 +88,10 @@ abstract final class WarmUp {
       draw: (c) => _shaded(c, program, image, spot),
       onPage: false,
     );
-    const touched = [GlassProgram.lens, GlassProgram.glass];
+    // A page with a tinted button is likely to have that pressed first, which takes glass.frag.
+    final touched = GlassPrograms.has(.tinted)
+        ? const [GlassProgram.glass, GlassProgram.lens]
+        : const [GlassProgram.lens, GlassProgram.glass];
     return [
       ...touched.map(shaded),
       // The edge under a bar as something first goes beneath it: a picture of the page with its colours turned, a veil, and light.
@@ -589,6 +592,7 @@ abstract final class WarmUp {
       beside((c) => _words(c..scale(6.1))),
       // What a first page has, for an app whose own has none of it.
       pane(.still),
+      pane(.tinted),
       pane(.blur),
       for (final draw in [_words, sign, signs, shape]) beside(draw),
       // A finger on a field.

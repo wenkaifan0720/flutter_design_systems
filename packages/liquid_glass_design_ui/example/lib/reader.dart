@@ -1,0 +1,493 @@
+// The pages a screen reader is read with on Windows. READER_PAGE names the page; where the file READER_ASK appears, the app's own
+// semantics go to the file named in it. Only on its own branch.
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+import 'docs/action_sheet_file_actions.dart' as action_sheet_file_actions;
+import 'docs/app_bar_rename_note.dart' as app_bar_rename_note;
+import 'docs/banner_show_connection_status.dart'
+    as banner_show_connection_status;
+import 'docs/bottom_sheet_read_delivery_note.dart'
+    as bottom_sheet_read_delivery_note;
+import 'docs/breadcrumbs_visit_parent.dart' as breadcrumbs_visit_parent;
+import 'docs/button_group_adjust_zoom.dart' as button_group_adjust_zoom;
+import 'docs/button_hold_to_zoom.dart' as button_hold_to_zoom;
+import 'docs/button_save_draft.dart' as button_save_draft;
+import 'docs/calendar_pick_day.dart' as calendar_pick_day;
+import 'docs/checkbox_group_choose_alerts.dart' as checkbox_group_choose_alerts;
+import 'docs/checkbox_request_receipt.dart' as checkbox_request_receipt;
+import 'docs/combobox_find_city.dart' as combobox_find_city;
+import 'docs/command_palette_find_command.dart' as command_palette_find_command;
+import 'docs/counter_choose_tickets.dart' as counter_choose_tickets;
+import 'docs/data_table_open_order.dart' as data_table_open_order;
+import 'docs/data_table_sort_stock.dart' as data_table_sort_stock;
+import 'docs/date_picker_set_due_date.dart' as date_picker_set_due_date;
+import 'docs/dialog_ask_once_more.dart' as dialog_ask_once_more;
+import 'docs/disclosure_read_pickup.dart' as disclosure_read_pickup;
+import 'docs/floating_action_button_create_note.dart'
+    as floating_action_button_create_note;
+import 'docs/form_field_name_project.dart' as form_field_name_project;
+import 'docs/gauge_check_storage.dart' as gauge_check_storage;
+import 'docs/grouped_list_choose_channel.dart' as grouped_list_choose_channel;
+import 'docs/grouped_list_fold_section.dart' as grouped_list_fold_section;
+import 'docs/icon_button_add_a_day.dart' as icon_button_add_a_day;
+import 'docs/linear_progress_track_uploads.dart'
+    as linear_progress_track_uploads;
+import 'docs/list_row_choose_messages.dart' as list_row_choose_messages;
+import 'docs/menu_bar_edit_note.dart' as menu_bar_edit_note;
+import 'docs/menu_choose_view.dart' as menu_choose_view;
+import 'docs/menu_copy_path.dart' as menu_copy_path;
+import 'docs/menu_sort_files.dart' as menu_sort_files;
+import 'docs/meter_check_capacity.dart' as meter_check_capacity;
+import 'docs/navigation_bar_switch_destination.dart'
+    as navigation_bar_switch_destination;
+import 'docs/number_field_count_copies.dart' as number_field_count_copies;
+import 'docs/one_time_code_enter_code.dart' as one_time_code_enter_code;
+import 'docs/page_dots_browse_pages.dart' as page_dots_browse_pages;
+import 'docs/password_field_check_secret.dart' as password_field_check_secret;
+import 'docs/popover_read_sharing_details.dart' as popover_read_sharing_details;
+import 'docs/radio_group_choose_delivery.dart' as radio_group_choose_delivery;
+import 'docs/range_slider_choose_price_range.dart'
+    as range_slider_choose_price_range;
+import 'docs/rating_rate_guide.dart' as rating_rate_guide;
+import 'docs/reorderable_list_order_stops.dart' as reorderable_list_order_stops;
+import 'docs/search_field_find_title.dart' as search_field_find_title;
+import 'docs/segmented_control_choose_period.dart'
+    as segmented_control_choose_period;
+import 'docs/select_choose_paper.dart' as select_choose_paper;
+import 'docs/side_sheet_inspect_file.dart' as side_sheet_inspect_file;
+import 'docs/slider_set_tone.dart' as slider_set_tone;
+import 'docs/slider_set_volume.dart' as slider_set_volume;
+import 'docs/split_button_save_options.dart' as split_button_save_options;
+import 'docs/swipe_actions_archive_note.dart' as swipe_actions_archive_note;
+import 'docs/switch_set_reminders.dart' as switch_set_reminders;
+import 'docs/table_compare_costs.dart' as table_compare_costs;
+import 'docs/tabs_draft_sections.dart' as tabs_draft_sections;
+import 'docs/text_area_write_note.dart' as text_area_write_note;
+import 'docs/text_field_name_draft.dart' as text_field_name_draft;
+import 'docs/toast_confirm_save.dart' as toast_confirm_save;
+import 'docs/toggle_group_choose_layout.dart' as toggle_group_choose_layout;
+import 'docs/tooltip_bookmark_hint.dart' as tooltip_bookmark_hint;
+import 'docs/tree_view_browse_folders.dart' as tree_view_browse_folders;
+
+final _ask = File(Platform.environment['READER_ASK'] ?? 'ask.txt');
+
+const _pages = <String, List<(Widget, double, double)>>{
+  'buttons': [
+    (button_save_draft.SaveDraft(), 300, 120),
+    (icon_button_add_a_day.AddADay(), 300, 120),
+    (split_button_save_options.SaveOptions(), 300, 120),
+    (button_group_adjust_zoom.AdjustZoom(), 300, 120),
+    (toggle_group_choose_layout.ChooseLayout(), 300, 120),
+    (button_hold_to_zoom.HoldToZoom(), 300, 200),
+    (tooltip_bookmark_hint.BookmarkHint(), 300, 120),
+    (floating_action_button_create_note.CreateNote(), 300, 160),
+  ],
+  'toggles': [
+    (switch_set_reminders.SetReminders(), 300, 120),
+    (checkbox_request_receipt.RequestReceipt(), 300, 120),
+    (checkbox_group_choose_alerts.ChooseAlerts(), 300, 240),
+    (radio_group_choose_delivery.ChooseDelivery(), 300, 160),
+    (rating_rate_guide.RateGuide(), 380, 160),
+  ],
+  'segments': [
+    (segmented_control_choose_period.ChoosePeriod(), 380, 130),
+    (tabs_draft_sections.DraftSections(), 440, 130),
+    (navigation_bar_switch_destination.SwitchDestination(), 420, 160),
+    (page_dots_browse_pages.BrowsePages(), 380, 200),
+  ],
+  'menus': [
+    (menu_sort_files.SortFiles(), 300, 130),
+    (menu_choose_view.ChooseView(), 300, 160),
+    (menu_copy_path.CopyPath(), 300, 160),
+  ],
+  'menubar': [(menu_bar_edit_note.EditNote(), 700, 240)],
+  'fields': [
+    (text_field_name_draft.NameDraft(), 380, 120),
+    (password_field_check_secret.CheckSecret(), 380, 120),
+    (search_field_find_title.FindTitle(), 380, 160),
+    (number_field_count_copies.CountCopies(), 380, 140),
+    (form_field_name_project.NameProject(), 420, 230),
+    (combobox_find_city.FindCity(), 380, 130),
+    (select_choose_paper.ChoosePaper(), 380, 130),
+    (text_area_write_note.WriteNote(), 380, 220),
+  ],
+  'lists': [
+    (grouped_list_choose_channel.ChooseChannel(), 420, 240),
+    (grouped_list_fold_section.FoldSection(), 420, 340),
+    (tree_view_browse_folders.BrowseFolders(), 420, 240),
+    (swipe_actions_archive_note.ArchiveNote(), 420, 200),
+    (reorderable_list_order_stops.OrderStops(), 380, 300),
+  ],
+  'messages': [(list_row_choose_messages.ChooseMessages(), 460, 400)],
+  'tables': [
+    (table_compare_costs.CompareCosts(), 640, 200),
+    (data_table_sort_stock.SortStock(), 640, 240),
+    (data_table_open_order.OpenOrder(), 640, 280),
+  ],
+  'sheet': [(bottom_sheet_read_delivery_note.ReadDeliveryNote(), 1200, 620)],
+  'panels': [
+    (side_sheet_inspect_file.InspectFile(), 1000, 300),
+    (popover_read_sharing_details.ReadSharingDetails(), 400, 200),
+    (action_sheet_file_actions.FileActions(), 400, 200),
+    (disclosure_read_pickup.ReadPickup(), 400, 200),
+  ],
+  'alert': [(dialog_ask_once_more.AskOnceMore(), 1200, 620)],
+  'sliders': [
+    (slider_set_volume.SetVolume(), 440, 140),
+    (slider_set_tone.SetTone(), 440, 160),
+    (range_slider_choose_price_range.ChoosePriceRange(), 440, 160),
+    (meter_check_capacity.CheckCapacity(), 400, 160),
+    (gauge_check_storage.CheckStorage(), 400, 240),
+  ],
+  'palette': [(command_palette_find_command.FindCommand(), 1200, 620)],
+  'dates': [
+    (date_picker_set_due_date.SetDueDate(), 420, 420),
+    (calendar_pick_day.PickDay(), 420, 420),
+  ],
+  'bars': [
+    (app_bar_rename_note.RenameNote(), 1000, 160),
+    (breadcrumbs_visit_parent.VisitParent(), 600, 120),
+    (one_time_code_enter_code.EnterCode(), 420, 200),
+  ],
+  'toasts': [
+    (toast_confirm_save.ConfirmSave(), 400, 200),
+    (banner_show_connection_status.ShowConnectionStatus(), 480, 200),
+    (linear_progress_track_uploads.TrackUploads(), 380, 160),
+    (counter_choose_tickets.ChooseTickets(), 380, 200),
+  ],
+  'off': [(_Off(), 420, 420), (_Steps(), 300, 120)],
+  'sidebar': [(_Places(), 900, 560)],
+};
+
+void _say(String what) =>
+    File('${_ask.path}.log')
+        .writeAsStringSync('$what\n', mode: FileMode.append, flush: true);
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  FlutterError.onError = (details) =>
+      _say('ERROR ${details.exceptionAsString()} ${details.context}');
+  await loadGlass();
+  final page = Platform.environment['READER_PAGE'] ?? 'buttons';
+  if (page == 'cost') return _cost();
+  runApp(
+    GlassApp(
+      title: 'Reader',
+      brightness: Brightness.light,
+      debugShowCheckedModeBanner: false,
+      home: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Align(
+          alignment: AlignmentDirectional.topStart,
+          child: Wrap(
+            spacing: 16,
+            runSpacing: 8,
+            children: [
+              for (final (part, width, height) in _pages[page]!)
+                SizedBox(
+                  width: width,
+                  height: height,
+                  child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: part,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+  await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+  _say('READY');
+  Timer.periodic(const Duration(milliseconds: 40), (_) {
+    if (!_ask.existsSync()) return;
+    final to = _ask.readAsStringSync().trim();
+    if (to.isEmpty) return;
+    File(to).writeAsStringSync(_tree());
+    _ask.deleteSync();
+  });
+}
+
+// What reading the semantics costs: a table of 200 rows scrolls, and then 200 rows that are all built at once. Everything that listens to the
+// semantics between our two listeners is timed, frame by frame: ui_core's own begins with the first page, after the first of them.
+Future<void> _cost() async {
+  // Without a window this is tried on a test device, which passes for a phone.
+  if (kDebugMode) debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+  SemanticsBinding.instance.ensureSemantics();
+  runApp(
+    const Directionality(
+      textDirection: TextDirection.ltr,
+      child: Text('Empty'),
+    ),
+  );
+  await Future<void>.delayed(const Duration(seconds: 2));
+  final own = RendererBinding.instance.renderViews.first.owner!.semanticsOwner!;
+  final clock = Stopwatch();
+  final read = <int>[], frames = <int>[], drawn = <int>[];
+  own.addListener(
+    () => clock
+      ..reset()
+      ..start(),
+  );
+  void show(Widget child) => runApp(
+    GlassApp(
+      title: 'Reader',
+      brightness: Brightness.light,
+      debugShowCheckedModeBanner: false,
+      home: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: SizedBox(width: 900, height: 620, child: child),
+      ),
+    ),
+  );
+  show(GlassButton(onPressed: () {}, child: const Text('Save')));
+  await Future<void>.delayed(const Duration(seconds: 3));
+  own.addListener(() => read.add((clock..stop()).elapsedMicroseconds));
+  SchedulerBinding.instance.addTimingsCallback((timings) {
+    for (final one in timings) {
+      frames.add(one.buildDuration.inMicroseconds);
+      drawn.add(one.rasterDuration.inMicroseconds);
+    }
+  });
+  for (final (name, page) in [
+    ('a table of 200 rows', _table()),
+    ('200 rows, all built', _rows()),
+  ]) {
+    show(KeyedSubtree(key: ValueKey(name), child: page));
+    await Future<void>.delayed(const Duration(seconds: 3));
+    ScrollPosition? position;
+    void find(Element element) {
+      if (element is StatefulElement && element.state is ScrollableState) {
+        final one = (element.state as ScrollableState).position;
+        if (one.axis == Axis.vertical &&
+            one.maxScrollExtent > (position?.maxScrollExtent ?? 0)) {
+          position = one;
+        }
+      }
+      element.visitChildren(find);
+    }
+
+    WidgetsBinding.instance.rootElement!.visitChildren(find);
+    var nodes = 0;
+    void count(SemanticsNode node) {
+      nodes++;
+      node.visitChildren((child) {
+        count(child);
+        return true;
+      });
+    }
+
+    count(own.rootSemanticsNode!);
+    _say('$name: $nodes nodes, scrolls by ${position?.maxScrollExtent}');
+    for (var turn = 0; turn < 2; turn++) {
+      read.clear();
+      frames.clear();
+      drawn.clear();
+      for (var i = 0; i < 300; i++) {
+        position!.jumpTo(
+          position!.maxScrollExtent * .5 * (1 - (i / 150 - 1).abs()),
+        );
+        await WidgetsBinding.instance.endOfFrame;
+      }
+      await Future<void>.delayed(const Duration(seconds: 2));
+      _say('  reading the semantics: ${_spread(read)}');
+      _say('  all of the frame on the app\'s thread: ${_spread(frames)}');
+      _say('  drawing: ${_spread(drawn)}');
+    }
+  }
+  _say('END');
+}
+
+String _spread(List<int> all) {
+  if (all.isEmpty) return 'none';
+  all.sort();
+  String at(double share) =>
+      (all[((all.length - 1) * share).round()] / 1000).toStringAsFixed(3);
+  return '${all.length} times, median ${at(.5)}, 95 of 100 under ${at(.95)}, most ${at(1)} ms';
+}
+
+Widget _table() => GlassTable(
+  columns: [
+    for (final name in ['Order', 'Name', 'City', 'Total', 'State'])
+      GlassTableColumn(label: Text(name)),
+  ],
+  rows: [
+    for (var i = 0; i < 200; i++)
+      GlassTableRow(
+        key: ValueKey(i),
+        cells: [
+          Text('A-${100 + i}'),
+          Text('Name $i'),
+          Text('City ${i % 17}'),
+          Text('\$${i * 3}'),
+          Text(i.isEven ? 'Sent' : 'Open'),
+        ],
+      ),
+  ],
+);
+
+Widget _rows() => SingleChildScrollView(
+  child: GlassListSection(
+    children: [
+      for (var i = 0; i < 200; i++)
+        GlassListRow(
+          title: Text('Name $i'),
+          subtitle: Text('City ${i % 17}'),
+          onTap: () {},
+        ),
+    ],
+  ),
+);
+
+// What Flutter hands to the system, one node a line.
+String _tree() {
+  final out = StringBuffer();
+  void walk(SemanticsNode node, int depth) {
+    final said = node.getSemanticsData();
+    final what = [
+      if (said.label.isNotEmpty) 'label "${said.label}"',
+      if (said.value.isNotEmpty) 'value "${said.value}"',
+      if (said.hint.isNotEmpty) 'hint "${said.hint}"',
+      if (said.tooltip.isNotEmpty) 'tooltip "${said.tooltip}"',
+      if (said.role != SemanticsRole.none) 'role ${said.role.name}',
+      if (said.headingLevel > 0) 'heading ${said.headingLevel}',
+      said.flagsCollection.toStrings().join(' '),
+      '{${[for (final a in SemanticsAction.values)
+        if (said.actions & a.index != 0) a.name].join(' ')}}',
+    ];
+    out.writeln('${'  ' * depth}#${node.id} ${what.join(', ')}');
+    if (node.mergeAllDescendantsIntoThisNode) return;
+    for (final child in node.debugListChildrenInOrder(
+      DebugSemanticsDumpOrder.traversalOrder,
+    )) {
+      if (!child.isMergedIntoParent) walk(child, depth + 1);
+    }
+  }
+
+  for (final view in RendererBinding.instance.renderViews) {
+    final root = view.owner?.semanticsOwner?.rootSemanticsNode;
+    if (root != null) walk(root, 0);
+  }
+  return '$out';
+}
+
+// The same parts, out of use.
+class _Off extends StatelessWidget {
+  const _Off();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 10,
+    children: [
+      GlassButton(onPressed: null, child: Text('Send')),
+      GlassSwitch(value: true, onChanged: null, semanticLabel: 'Sounds'),
+      GlassCheckbox(value: true, onChanged: null, label: Text('Keep a copy')),
+      SizedBox(
+        width: 300,
+        child: GlassSlider(
+          value: .5,
+          onChanged: null,
+          semanticLabel: 'Balance',
+        ),
+      ),
+      SizedBox(
+        width: 300,
+        child: GlassTextField(
+          enabled: false,
+          semanticLabel: 'City',
+          hintText: 'City',
+        ),
+      ),
+      SizedBox(
+        width: 300,
+        child: GlassTextField(
+          readOnly: true,
+          semanticLabel: 'Number',
+          hintText: 'Number',
+        ),
+      ),
+    ],
+  );
+}
+
+class _Steps extends StatefulWidget {
+  const _Steps();
+
+  @override
+  State<_Steps> createState() => _StepsState();
+}
+
+class _StepsState extends State<_Steps> {
+  double guests = 2;
+
+  @override
+  Widget build(BuildContext context) => GlassStepper(
+    value: guests,
+    min: 1,
+    max: 4,
+    semanticLabel: 'Guests',
+    onChanged: (next) => setState(() => guests = next),
+  );
+}
+
+class _Places extends StatefulWidget {
+  const _Places();
+
+  @override
+  State<_Places> createState() => _PlacesState();
+}
+
+class _PlacesState extends State<_Places> {
+  Object place = 'Inbox';
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SizedBox(
+        width: 260,
+        height: 420,
+        child: GlassSidebar(
+          title: const Text('Mail'),
+          semanticLabel: 'Places',
+          value: place,
+          onChanged: (next) => setState(() => place = next),
+          sections: const [
+            GlassSidebarSection(
+              title: Text('Work'),
+              items: [
+                GlassSidebarItem(
+                  value: 'Inbox',
+                  icon: SizedBox.square(dimension: 16),
+                  label: Text('Inbox'),
+                ),
+                GlassSidebarItem(
+                  value: 'Sent',
+                  icon: SizedBox.square(dimension: 16),
+                  label: Text('Sent'),
+                ),
+                GlassSidebarItem(
+                  value: 'Drafts',
+                  icon: SizedBox.square(dimension: 16),
+                  label: Text('Drafts'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(width: 40),
+      Text('Open: $place'),
+    ],
+  );
+}

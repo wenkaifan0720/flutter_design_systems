@@ -21,7 +21,7 @@ class _GlassKit extends StudioKit {
 
   @override
   StudioText text(BuildContext context) {
-    final desk = GlassSizes.isDesktopOf(context);
+    final desk = GlassDevice.of(context) == GlassDevice.desktop;
     final ink = _Ink.label.at(context), grey = _Ink.secondary.at(context), green = _Ink.green.at(context);
     TextStyle style(double size, double line, {FontWeight? weight, Color? color}) => TextStyle(fontSize: size, height: line / size, fontWeight: weight, color: color ?? ink);
     final small = (desk ? style(11, 14, color: grey) : style(13, 18.2, color: grey)).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
@@ -69,7 +69,7 @@ class _GlassKit extends StudioKit {
   Widget face(BuildContext context, String who, {double size = 36}) => _Face(who, size: _markIn(context, size));
 
   // On a Mac the mark before a row's words is no wider than its column, so that the words of all lists begin on one line.
-  static double _markIn(BuildContext context, double size) => GlassSizes.isDesktopOf(context) && size > 28 && size <= 36 ? 24 : size;
+  static double _markIn(BuildContext context, double size) => GlassDevice.of(context) == GlassDevice.desktop && size > 28 && size <= 36 ? 24 : size;
 
   @override
   double underMark(BuildContext context) => _markIn(context, 36) + 12;
@@ -184,6 +184,10 @@ class _GlassKit extends StudioKit {
   @override
   Route<void> route(WidgetBuilder builder) => GlassPageRoute<void>(builder: builder);
 
+  // Under the page that comes it goes along, and its bar's buttons become that page's.
+  @override
+  Route<void> listRoute(WidgetBuilder builder) => GlassPageRoute<void>(builder: builder);
+
   @override
   EdgeInsets margins(BuildContext context) => _sides(context);
 
@@ -287,6 +291,7 @@ class _GlassKit extends StudioKit {
     required bool picking,
     required ValueChanged<bool> onPicking,
     required ValueChanged<Set<String>> onPicked,
+    required ValueChanged<Set<String>> onMarked,
     String? open,
     ValueChanged<String>? onOpen,
     required String Function(String id) nameOf,
@@ -297,6 +302,7 @@ class _GlassKit extends StudioKit {
     picking: picking,
     onPicking: onPicking,
     onPicked: onPicked,
+    onMarked: onMarked,
     open: open,
     onOpen: onOpen,
     nameOf: nameOf,
@@ -305,6 +311,29 @@ class _GlassKit extends StudioKit {
 
   @override
   bool get rowsShowPicked => true;
+
+  @override
+  Widget besideMarked(BuildContext context, {required int marked, required Widget task}) {
+    final said = marked > 1 && GlassDevice.of(context) == GlassDevice.desktop;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // Unseen it keeps what was written in it.
+        Visibility(visible: !said, maintainState: true, maintainAnimation: true, maintainSize: true, child: task),
+        if (said)
+          Center(
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                context.words.tasksSelected(marked),
+                textAlign: TextAlign.center,
+                style: text(context).title.copyWith(color: text(context).faint),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 
   @override
   Widget listedRow(BuildContext context, String id, Widget row) => context.dependOnInheritedWidgetOfExactType<_Listed>() == null
@@ -657,7 +686,7 @@ class _GlassKit extends StudioKit {
       _Panel(
         label: label,
         // As high as the search and the views it stands beside: a Mac's are 28.
-        button: (onPressed) => _Button(button, onPressed, sign: Icon(_signs[sign]), tall: GlassSizes.isDesktopOf(context)),
+        button: (onPressed) => _Button(button, onPressed, sign: Icon(_signs[sign]), tall: GlassDevice.of(context) == GlassDevice.desktop),
         builder: builder,
       );
 
@@ -841,7 +870,7 @@ class _GlassKit extends StudioKit {
 
   @override
   Widget change(BuildContext context, List<RawCodeLine> lines) =>
-      GlassCodeBlock.lines(lines, wrap: true, textDirection: Directionality.of(context), copyable: false, style: text(context).body.copyWith(fontSize: GlassSizes.isDesktopOf(context) ? 12 : 15));
+      GlassCodeBlock.lines(lines, wrap: true, textDirection: Directionality.of(context), copyable: false, style: text(context).body.copyWith(fontSize: GlassDevice.of(context) == GlassDevice.desktop ? 12 : 15));
 
   @override
   Widget hours(
@@ -1070,7 +1099,7 @@ class _MessageCard extends StatelessWidget {
           color: _Ink.onTalk.at(context),
           shape: const GlassRoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(22))),
         ),
-        child: Padding(padding: GlassSizes.isDesktopOf(context) ? const EdgeInsets.all(14) : const EdgeInsets.all(16), child: _OnCard(child: child)),
+        child: Padding(padding: GlassDevice.of(context) == GlassDevice.desktop ? const EdgeInsets.all(14) : const EdgeInsets.all(16), child: _OnCard(child: child)),
       ),
     ),
   );
@@ -1131,7 +1160,7 @@ class _Button extends StatelessWidget implements _OnBar {
 
   @override
   Widget build(BuildContext context) {
-    final icon = sign == null ? null : ExcludeSemantics(child: sign), desk = GlassSizes.isDesktopOf(context);
+    final icon = sign == null ? null : ExcludeSemantics(child: sign), desk = GlassDevice.of(context) == GlassDevice.desktop;
     if (_InBar.of(context)) return GlassButtonGroup(items: [item(context)]);
     // In an inspector, which is grey itself, a grey button would not be seen.
     final inside = StintPane.of(context) == StintPaneKind.side && act == StudioAct.plain;
@@ -1183,7 +1212,7 @@ class _Search extends StatelessWidget {
         hintText: hint,
         clearLabel: clear,
         onChanged: onChanged,
-        onClose: GlassSizes.isDesktopOf(context) ? null : close,
+        onClose: GlassDevice.of(context) == GlassDevice.desktop ? null : close,
       );
     },
   );

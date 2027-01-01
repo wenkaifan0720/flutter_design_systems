@@ -18,6 +18,7 @@ import 'internal/flutter_portal.dart';
 import 'internal/focus_visible.dart';
 import 'internal/page_in_use.dart';
 import 'internal/placement.dart';
+import 'internal/screen_part.dart';
 
 /// Makes a [RawTooltip] also show while the control has the keyboard focus,
 /// which Flutter's doesn't do (flutter/flutter#196554).
@@ -354,6 +355,87 @@ class _RenderTooltipSemantics extends RenderMergeSemantics {
   }
 }
 
+/// What a tooltip shows, which stays as it was while the tooltip goes away.
+///
+/// Put it round what the `tooltipBuilder` of a [RawTooltip] builds. A press takes
+/// the tooltip away, and may change what it says, as from "Pin" to "Unpin".
+/// Without it the new words are seen while the tooltip fades.
+///
+/// ```dart
+/// RawTooltip(
+///   semanticsTooltip: pinned ? 'Unpin' : 'Pin',
+///   tooltipBuilder: (context, animation) => RawTooltipContent(
+///     animation: animation,
+///     child: Text(pinned ? 'Unpin' : 'Pin'),
+///   ),
+///   child: button,
+/// )
+/// ```
+///
+/// {@category Overlays & routes}
+class RawTooltipContent extends StatefulWidget {
+  /// Shows [child] until the tooltip goes away.
+  const RawTooltipContent({
+    super.key,
+    required this.animation,
+    required this.child,
+  });
+
+  /// The animation that the `tooltipBuilder` is given.
+  final Animation<double> animation;
+
+  /// The tooltip.
+  final Widget child;
+
+  @override
+  State<RawTooltipContent> createState() => _RawTooltipContentState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Animation<double>>('animation', animation),
+    );
+  }
+}
+
+class _RawTooltipContentState extends State<RawTooltipContent> {
+  late Widget _shown = widget.child;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.animation.addStatusListener(_statusChanged);
+  }
+
+  @override
+  void didUpdateWidget(RawTooltipContent old) {
+    super.didUpdateWidget(old);
+    if (widget.animation != old.animation) {
+      old.animation.removeStatusListener(_statusChanged);
+      widget.animation.addStatusListener(_statusChanged);
+    }
+    if (widget.animation.status != AnimationStatus.reverse) {
+      _shown = widget.child;
+    }
+  }
+
+  // It may come back before it has gone.
+  void _statusChanged(AnimationStatus status) {
+    if (status != AnimationStatus.forward || _shown == widget.child) return;
+    setState(() => _shown = widget.child);
+  }
+
+  @override
+  void dispose() {
+    widget.animation.removeStatusListener(_statusChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _shown;
+}
+
 /// Places the tooltip that [builder] builds and tells it which side it opened
 /// on, for an arrow that points at the control.
 ///
@@ -488,6 +570,12 @@ class _RawTooltipPlacementState extends State<RawTooltipPlacement> {
       view: _view?.removeViewInsets(removeBottom: true),
       padding: _padding,
       margin: placement.margin,
+      half: screenHalfOf(
+        anchor,
+        overlay: Overlay.maybeOf(context)?.context.findRenderObject(),
+        view: _view,
+        textDirection: _direction,
+      ),
     );
     final side = rawResolveSide(anchor, bounds, placement, _direction);
     final layout = RawOverlayLayout(

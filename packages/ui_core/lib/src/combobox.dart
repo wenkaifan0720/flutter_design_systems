@@ -12,8 +12,10 @@ import 'internal/focus_visible.dart';
 import 'internal/list_going.dart';
 import 'internal/list_open.dart';
 import 'internal/list_side.dart';
+import 'internal/list_words.dart';
 import 'internal/menu_scope.dart';
 import 'internal/option_list.dart';
+import 'internal/overlay_order.dart';
 import 'internal/flutter_portal.dart';
 import 'localizations.dart' show RawWidgetsLocalizations;
 import 'motion.dart' show RawMotion;
@@ -481,6 +483,7 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
   List<T>? _all;
   // The search's states, when the list shows them.
   final RawSearchRun<T> _run = RawSearchRun<T>();
+  final FoundWords _words = FoundWords();
   // Whether the list opens on the other side from the one it asks for:
   // its own side can't hold it (RawListSide).
   bool _flipped = false;
@@ -495,6 +498,7 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
   void initState() {
     super.initState();
     _focus.addListener(_focusChanged);
+    _run.addListener(_searched);
     final value = widget.value;
     if (value != null) _controller.text = widget.displayStringForOption(value);
   }
@@ -568,18 +572,38 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
 
   Iterable<Object> _orNoMatch(String query, Iterable<T> found) {
     if (query.isEmpty && widget.search != null) _all = found.toList();
-    return found.isEmpty &&
-            widget.emptyBuilder != null &&
-            query.trim().isNotEmpty
-        ? const [_noMatch]
-        : found;
+    return _saysNone(query, found) ? const [_noMatch] : found;
+  }
+
+  bool _saysNone(String query, Iterable<T> found) =>
+      found.isEmpty && widget.emptyBuilder != null && query.trim().isNotEmpty;
+
+  // Whether a row may be another than what was found.
+  bool get _hasOtherRows => _live || widget.emptyBuilder != null;
+
+  void _tell(String query, Iterable<T> found) {
+    if (!mounted || !_hasOtherRows) return;
+    _words.told(
+      context,
+      any: found.isNotEmpty,
+      saysNone: _saysNone(query, found),
+    );
+  }
+
+  void _searched() {
+    if (_run.loading || _run.dropped) return;
+    _run.error == null ? _tell(_run.query, _run.found) : _words.failed();
   }
 
   FutureOr<Iterable<Object>> _matches(TextEditingValue value) {
     final query = _edited ? value.text : '';
     _query = query;
     final search = widget.search;
-    if (search == null) return _orNoMatch(query, _filter(query));
+    if (search == null) {
+      final found = _filter(query);
+      _tell(query, found);
+      return _orNoMatch(query, found);
+    }
     final debounce = widget.debounceDuration;
     if (_live) {
       // A failure the list cannot show is reported.
@@ -637,84 +661,91 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
     final field = FlutterPortal(
       // In a menu, its options are no items of the menu.
       child: MenuScope.none(
-        child: RawAutocomplete<Object>(
-          textEditingController: _controller,
-          focusNode: _focus,
-          optionsBuilder: _matches,
-          // Enter on "no matches" leaves the words as they are and takes nothing.
-          displayStringForOption: (option) => switch (option) {
-            RawPick(:final option) => widget.displayStringForOption(
-              option as T,
+        child: ListWords(
+          isQuiet: _hasOtherRows,
+          child: RawAutocomplete<Object>(
+            textEditingController: _controller,
+            focusNode: _focus,
+            optionsBuilder: _matches,
+            // Enter on "no matches" leaves the words as they are and takes nothing.
+            displayStringForOption: (option) => switch (option) {
+              RawPick(:final option) => widget.displayStringForOption(
+                option as T,
+              ),
+              _
+                  when identical(option, _noMatch) ||
+                      identical(option, _searching) =>
+                _controller.text,
+              _ => widget.displayStringForOption(option as T),
+            },
+            optionsViewOpenDirection: rawListDirection(
+              widget.optionsViewOpenDirection,
+              flipped: _flipped,
             ),
-            _
-                when identical(option, _noMatch) ||
-                    identical(option, _searching) =>
-              _controller.text,
-            _ => widget.displayStringForOption(option as T),
-          },
-          optionsViewOpenDirection: rawListDirection(
-            widget.optionsViewOpenDirection,
-            flipped: _flipped,
-          ),
-          onSelected: (option) {
-            final taken = option is RawPick ? option.option : option;
-            if (!identical(taken, _noMatch) && !identical(taken, _searching)) {
-              widget.onSelected?.call(taken as T);
-            }
-          },
-          // The field's nodes as the look builds them: RawAutocomplete's
-          // OverlayPortal annotates its child, and without explicit child nodes
-          // the field's node would merge into that annotation and stretch over
-          // the whole field view (its label and helper with it).
-          fieldViewBuilder: (context, controller, focusNode, onSubmitted) =>
-              Semantics(
-                explicitChildNodes: true,
-                // ui_core's keys over the autocomplete's: they wrap, open a
-                // closed list without moving, and pass over disabled options.
-                child: _keys.pressed(
-                  _keys.field(
-                    controller,
-                    ValueListenableBuilder<bool>(
-                      valueListenable: _keys.opened,
-                      builder: (context, open, _) => ListOpen(
-                        open: open,
-                        child: widget.fieldBuilder(
-                          context,
-                          RawComboboxField(
-                            controller: controller,
-                            focusNode: focusNode,
-                            submit: () {
-                              if (!_keys.submit()) onSubmitted();
-                            },
-                            isOpen: open,
+            onSelected: (option) {
+              final taken = option is RawPick ? option.option : option;
+              if (!identical(taken, _noMatch) &&
+                  !identical(taken, _searching)) {
+                widget.onSelected?.call(taken as T);
+              }
+            },
+            // The field's nodes as the look builds them: RawAutocomplete's
+            // OverlayPortal annotates its child, and without explicit child nodes
+            // the field's node would merge into that annotation and stretch over
+            // the whole field view (its label and helper with it).
+            fieldViewBuilder: (context, controller, focusNode, onSubmitted) =>
+                ListWords.inside(
+                  Semantics(
+                    explicitChildNodes: true,
+                    // ui_core's keys over the autocomplete's: they wrap, open a
+                    // closed list without moving, and pass over disabled options.
+                    child: _keys.pressed(
+                      _keys.field(
+                        controller,
+                        ValueListenableBuilder<bool>(
+                          valueListenable: _keys.opened,
+                          builder: (context, open, _) => ListOpen(
+                            open: open,
+                            child: widget.fieldBuilder(
+                              context,
+                              RawComboboxField(
+                                controller: controller,
+                                focusNode: focusNode,
+                                submit: () {
+                                  if (!_keys.submit()) onSubmitted();
+                                },
+                                isOpen: open,
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          optionsViewBuilder: (context, onSelected, options) {
-            if (options.length == 1 && identical(options.single, _searching)) {
-              return _onItsSide(
-                (_) => RawSearchScope(
-                  run: _run,
-                  child: ListenableBuilder(
-                    listenable: _run,
-                    builder: (context, _) {
-                      final view = _searchView(context, onSelected);
-                      return identical(view, _nothing)
-                          ? view
-                          : _keys.surface(view);
-                    },
+            optionsViewBuilder: (context, onSelected, options) {
+              if (options.length == 1 &&
+                  identical(options.single, _searching)) {
+                return _onItsSide(
+                  (_) => RawSearchScope(
+                    run: _run,
+                    child: ListenableBuilder(
+                      listenable: _run,
+                      builder: (context, _) {
+                        final view = _searchView(context, onSelected);
+                        return identical(view, _nothing)
+                            ? view
+                            : _keys.surface(view);
+                      },
+                    ),
                   ),
-                ),
+                );
+              }
+              return _onItsSide(
+                (context) => _keys.surface(_list(context, onSelected, options)),
               );
-            }
-            return _onItsSide(
-              (context) => _keys.surface(_list(context, onSelected, options)),
-            );
-          },
+            },
+          ),
         ),
       ),
     );
@@ -741,9 +772,11 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
   // The list, on the side it asks for unless that side can't hold it. A pick
   // in it is a press in a popover the field is in, which stays open.
   Widget _onItsSide(WidgetBuilder list) {
-    final view = RawListPlace(child: Builder(builder: list));
+    final view = ListWords.inside(RawListPlace(child: Builder(builder: list)));
     final onSide = _side;
-    if (onSide == null) return RawPopoverTapRegion(child: view);
+    if (onSide == null) {
+      return OverlayOrder(child: RawPopoverTapRegion(child: view));
+    }
     final side = RawListSide(
       field: context,
       asked: widget.optionsViewOpenDirection,
@@ -755,7 +788,7 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
       },
       child: RawListSideScope(side: onSide, child: view),
     );
-    return RawPopoverTapRegion(child: side);
+    return OverlayOrder(child: RawPopoverTapRegion(child: side));
   }
 
   // A search's states, as the list shows them.

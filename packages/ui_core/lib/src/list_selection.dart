@@ -143,7 +143,8 @@ class RawListSelection<T extends Object> extends StatefulWidget {
   /// It begins on the background between the cards. A press there lets go of what
   /// was chosen, and each card that the frame touches is chosen at once. With
   /// Shift, or Cmd, on Windows and Linux Ctrl, what was chosen stays and the
-  /// frame turns each card over. Near an edge the page scrolls.
+  /// frame turns each card over; on an iPad it adds them with Shift. Near an edge
+  /// the page scrolls.
   ///
   /// Colour the page outside of this list: the frame lies behind [child]. None is
   /// drawn where [ScrollBehavior.dragDevices] lets a mouse scroll the page.
@@ -541,15 +542,16 @@ class _RawListSelectionState<T extends Object>
     }
     _clicks.cancel();
     _dropFrame();
-    final turns =
-        widget.editing ||
-        _commandPressed ||
-        HardwareKeyboard.instance.isShiftPressed;
+    final shift = HardwareKeyboard.instance.isShiftPressed,
+            // As UIKit's; an NSCollectionView turns them over with Shift too.
+            adds =
+            shift && defaultTargetPlatform == TargetPlatform.iOS,
+        turns = widget.editing || _commandPressed || shift && !adds;
     final list = _scrolls();
     final framing = _framing = _Framing(
       turns
           ? DrawnChoice.turning({...widget.selected})
-          : DrawnChoice(const {}, adds: true),
+          : DrawnChoice(adds ? {...widget.selected} : const {}, adds: true),
       told: widget.selected,
       frame: CardFrame(background, list: list, from: down.position),
       position: list?.position,

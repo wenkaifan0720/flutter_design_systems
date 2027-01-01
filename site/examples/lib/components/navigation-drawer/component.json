@@ -4,18 +4,6 @@
   "title": "Navigation drawer",
   "previewHeight": 330,
   "examples": {
-    "switch-destination": "Choose from a sidebar",
-    "group-destinations": "Put places in groups"
-  },
-  "examplesIn": {
-    "group-destinations": [
-      "fluent2"
-    ]
-  },
-  "examplePreviewHeights": {
-    "group-destinations": {
-      "previewHeight": 460,
-      "phonePreviewHeight": 460
-    }
+    "switch-destination": "Choose from a sidebar"
   }
 }

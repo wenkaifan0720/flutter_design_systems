@@ -7,14 +7,19 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart' show SpringSimulation, Tolerance;
-import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/widgets.dart';
 
+import 'internal/readers.dart';
+import 'system_settings.dart';
+
 /// Whether motion is reduced or switched off: by the user's own setting (Reduce
-/// Motion, Remove animations or the browser's prefers-reduced-motion) or by a
-/// [RawMotionScope].
+/// Motion, Remove animations, Animation effects switched off in Windows or the
+/// browser's prefers-reduced-motion) or by a [RawMotionScope].
 ///
 /// [context] is rebuilt when that changes.
+///
+/// Flutter's own widgets ask `MediaQuery.disableAnimationsOf`, which doesn't
+/// know the switch of Windows nor iOS's Reduce Motion. They still move then.
 ///
 /// ```dart
 /// rawReduceMotionOf(context)
@@ -94,84 +99,33 @@ class RawMotionScope extends InheritedTheme {
   }
 }
 
-// iOS's Reduce Motion: MediaQuery's data has no field for it, so MediaQuery
-// tells no one when it alone changes. Read from the platform; each context
-// that read it is told when it changes, as an inherited widget tells it.
+// What MediaQuery's data has no field for and so tells no one: iOS's Reduce
+// Motion, and the switch of Windows that Flutter doesn't pass on.
 final class _PlatformReduceMotion with WidgetsBindingObserver {
-  _PlatformReduceMotion._() : _value = _read() {
+  _PlatformReduceMotion._() : _value = reducesMotion {
     WidgetsBinding.instance.addObserver(this);
+    SystemSettings.onChanged = _look;
   }
 
   static _PlatformReduceMotion? _instance;
 
   static bool of(BuildContext context) {
-    final watcher = _instance ??= _PlatformReduceMotion._();
-    if (context is Element) watcher._add(context);
-    return _read();
+    (_instance ??= _PlatformReduceMotion._())._readers.add(context);
+    return reducesMotion;
   }
-
-  static bool _read() => WidgetsBinding
-      .instance
-      .platformDispatcher
-      .accessibilityFeatures
-      .reduceMotion;
 
   bool _value;
-  // Whether the next frame tells its readers.
-  bool _due = false;
-  final List<WeakReference<Element>> _readers = [];
-  final Expando<bool> _reading = Expando();
-  int _pruneAt = 64;
+  final Readers _readers = Readers();
 
-  void _add(Element element) {
-    if (_reading[element] ?? false) return;
-    _reading[element] = true;
-    if (_readers.length >= _pruneAt) {
-      _readers.removeWhere(_gone);
-      _pruneAt = _readers.length < 32 ? 64 : _readers.length * 2;
-    }
-    _readers.add(WeakReference(element));
-  }
-
-  static bool _gone(WeakReference<Element> reader) =>
-      !(reader.target?.mounted ?? false);
-
-  @override
-  void didChangeAccessibilityFeatures() {
-    final value = _read();
+  void _look() {
+    final value = reducesMotion;
     if (value == _value) return;
     _value = value;
-    _readers.removeWhere(_gone);
-    if (_due || _readers.isEmpty) return;
-    _due = true;
-    SchedulerBinding.instance.scheduleFrameCallback((_) => _tell());
+    _readers.tell();
   }
 
-  // Before the frame builds, in a build scope: only there may an element be
-  // told that what it depends on has changed. The scope would build what is
-  // marked at once, too early for a part that asks which phase the frame is in;
-  // left by a throw, it only marks, and the frame builds them with all else.
-  void _tell() {
-    _due = false;
-    final binding = WidgetsBinding.instance;
-    final root = binding.rootElement;
-    if (root == null) return;
-    try {
-      binding.buildOwner!.buildScope(root, () {
-        _readers.removeWhere(_gone);
-        for (final reader in _readers) {
-          reader.target?.didChangeDependencies();
-        }
-        throw const _Marked();
-      });
-    } on _Marked {
-      return;
-    }
-  }
-}
-
-class _Marked implements Exception {
-  const _Marked();
+  @override
+  void didChangeAccessibilityFeatures() => _look();
 }
 
 /// Flutter's spring for a damping ratio and a stiffness, with a mass of 1. The

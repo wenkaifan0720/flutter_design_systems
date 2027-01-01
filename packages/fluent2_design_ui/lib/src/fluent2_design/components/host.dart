@@ -27,8 +27,7 @@ class Fluent2Host extends StatelessWidget {
     this.brightness,
     this.platform,
     this.density,
-    this.device,
-    @Deprecated('Use device. It goes in 6.0.') this.flavor,
+    this.flavor,
     this.customize,
     super.key,
   });
@@ -53,19 +52,16 @@ class Fluent2Host extends StatelessWidget {
   /// ```
   final Fluent2Density? density;
 
-  /// The design for the web, for Windows or for phones, in both themes; when
-  /// null, each theme's own. [Fluent2Device.adaptive] chooses by the device.
+  /// The web or the Windows version, for both themes; when null, each theme's
+  /// own. Use [Fluent2Flavor.adaptivePlatformFlavor] for the Windows version on
+  /// Windows only.
   ///
   /// ```dart
-  /// Fluent2Host(device: Fluent2Device.windows, child: child!)
+  /// Fluent2Host(flavor: Fluent2Flavor.windows, child: child!)
   /// ```
-  final Fluent2Device? device;
+  final Fluent2Flavor? flavor;
 
-  /// The old name of [device].
-  @Deprecated('Use device. It goes in 6.0.')
-  final Fluent2Device? flavor;
-
-  /// Changes both themes, after [device] and [density].
+  /// Changes both themes, after [flavor] and [density].
   ///
   /// ```dart
   /// Fluent2Host(customize: (theme) => theme.copyWith(density: Fluent2Density.compact), child: child!)
@@ -108,18 +104,17 @@ class Fluent2Host extends StatelessWidget {
     final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
     final changes = customize ?? (Fluent2ThemeData t) => t;
     final density = this.density;
-    // ignore: deprecated_member_use_from_same_package
-    final device = this.device ?? flavor;
+    final flavor = this.flavor;
     Fluent2ThemeData shaped(Fluent2ThemeData theme) {
-      final drawn = device == null || theme.device == device
+      final flavored = flavor == null || theme.flavor == flavor
           ? theme
-          : theme.copyWith(device: device);
+          : theme.copyWith(flavor: flavor);
       return changes(
-        density == null ? drawn : drawn.copyWith(density: density),
+        density == null ? flavored : flavored.copyWith(density: density),
       );
     }
 
-    final made = device ?? Fluent2Device.web;
+    final made = flavor ?? Fluent2Flavor.web;
     final darkTheme = shaped(
       dark ?? Fluent2ThemeData.lapis(Brightness.dark, made),
     );
@@ -202,7 +197,7 @@ class Fluent2Host extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(EnumProperty<Fluent2Device>('device', device, defaultValue: null))
+      ..add(EnumProperty<Fluent2Flavor>('flavor', flavor, defaultValue: null))
       ..add(
         ObjectFlagProperty<Fluent2ThemeData Function(Fluent2ThemeData)>.has(
           'customize',

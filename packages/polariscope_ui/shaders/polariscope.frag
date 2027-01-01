@@ -20,11 +20,6 @@
 // are computed here, never by a canvas clip, an Opacity layer or paint alpha,
 // each of which would make the renderer build another copy of the program.
 //
-// A function returns at its end alone: Flutter's compiler writes every function
-// out where it is called, and an early return in one becomes a loop round all
-// that follows it there. On Windows Direct3D's compiler took 25 seconds over
-// those, with the window standing still.
-//
 // SkSL rules, so one source compiles for Impeller and Skia: constant loop
 // bounds, no uniform arrays, no derivatives, no sampler parameters, every
 // uniform referenced. At most 28 uniform declarations (Metal gives each one
@@ -89,12 +84,9 @@ float sdBox(vec2 p, vec2 b, float r) {
 }
 
 float smaxk(float a, float b, float k) {
-  float m = max(a, b);
-  if (k > 0.0) {
-    float h = max(k - abs(a - b), 0.0) / k;
-    m += h * h * k * 0.25;
-  }
-  return m;
+  if (k <= 0.0) return max(a, b);
+  float h = max(k - abs(a - b), 0.0) / k;
+  return max(a, b) + h * h * k * 0.25;
 }
 
 // The depth field of a rounded box: exact out to the corner radius, then the
@@ -102,7 +94,8 @@ float smaxk(float a, float b, float k) {
 float sdBoxS(vec2 p, vec2 b, float r) {
   vec2 q = abs(p) - b + r;
   float m = max(q.x, q.y);
-  return (m < 0.0 ? smaxk(q.x, q.y, -1.5 * m) : length(max(q, 0.0))) - r;
+  if (m < 0.0) return smaxk(q.x, q.y, -1.5 * m) - r;
+  return length(max(q, 0.0)) - r;
 }
 
 float sdCapsule(vec2 p, vec2 a, vec2 b, float r) {
@@ -115,12 +108,10 @@ float sdCapsule(vec2 p, vec2 a, vec2 b, float r) {
 // [c] (luminance L) brought to luminance Ln keeping its hue; past white it
 // pales toward the grey of Ln.
 vec3 fitLight(vec3 c, float L, float Ln) {
-  vec3 s = vec3(Ln);
-  if (L >= 1e-4) {
-    s = c * (Ln / L);
-    float top = max(s.r, max(s.g, s.b));
-    if (top > 1.0) s = vec3(Ln) + (s - vec3(Ln)) * (1.0 - Ln) / max(top - Ln, 1e-4);
-  }
+  if (L < 1e-4) return vec3(Ln);
+  vec3 s = c * (Ln / L);
+  float top = max(s.r, max(s.g, s.b));
+  if (top > 1.0) s = vec3(Ln) + (s - vec3(Ln)) * (1.0 - Ln) / max(top - Ln, 1e-4);
   return s;
 }
 
@@ -157,7 +148,6 @@ vec3 printFace(vec3 ink, vec3 df, float keep, float soft) {
   vec3 W = vec3(0.2126, 0.7152, 0.0722);
   float Li = dot(ink, W);
   bool light = abs(keep) > 1.5;
-  vec3 printed;
   if (keep > 0.0) {
     float m = dot(df, ink) / max(ink.r + ink.g + ink.b, 1e-3);
     float k = light ? max(1.0 - m, min(0.34 / Li, 1.0)) : mix(1.0, 0.45, m);
@@ -165,22 +155,20 @@ vec3 printFace(vec3 ink, vec3 df, float keep, float soft) {
     // never to dust.
     vec3 T = ink / max(ink.r, max(ink.g, ink.b));
     vec3 c = ink * pow(max(T, vec3(0.02)), vec3(1.4 * (1.0 - k)));
-    printed = min(c * (k * Li / max(dot(c, W), 1e-4)), vec3(1.0));
-  } else {
-    vec3 face = light ? ink * (1.0 - df) : 1.0 - (1.0 - ink) * (1.0 - df);
-    float L = dot(face, W);
-    vec3 plain = face;
-    if (light && L < 0.34) plain = mix(face, vec3(1.0), (0.34 - L) / (1.0 - L));
-    if (!light && L > max(Li, 0.08)) plain *= max(Li, 0.08) / L;
-    // The bands ease into the bound rather than stopping flat at it, so they
-    // keep their light and read as rings, not as one muddy disc.
-    float Ln = light
-        ? Li - (Li - 0.34) * (1.0 - exp(-2.5 * max(Li - L, 0.0) / max(Li, 1e-3))) / (1.0 - exp(-2.5))
-        : Li + (max(Li, 0.08) - Li) * (1.0 - exp(-3.0 * max(L - Li, 0.0) / max(1.0 - Li, 1e-3))) / (1.0 - exp(-3.0));
-    vec3 b = min(ink * (Ln / max(Li, 1e-4)), vec3(1.0));
-    printed = mix(vivid(fitLight(face, L, Ln), b), plain, soft);
+    return min(c * (k * Li / max(dot(c, W), 1e-4)), vec3(1.0));
   }
-  return printed;
+  vec3 face = light ? ink * (1.0 - df) : 1.0 - (1.0 - ink) * (1.0 - df);
+  float L = dot(face, W);
+  vec3 plain = face;
+  if (light && L < 0.34) plain = mix(face, vec3(1.0), (0.34 - L) / (1.0 - L));
+  if (!light && L > max(Li, 0.08)) plain *= max(Li, 0.08) / L;
+  // The bands ease into the bound rather than stopping flat at it, so they
+  // keep their light and read as rings, not as one muddy disc.
+  float Ln = light
+      ? Li - (Li - 0.34) * (1.0 - exp(-2.5 * max(Li - L, 0.0) / max(Li, 1e-3))) / (1.0 - exp(-2.5))
+      : Li + (max(Li, 0.08) - Li) * (1.0 - exp(-3.0 * max(L - Li, 0.0) / max(1.0 - Li, 1e-3))) / (1.0 - exp(-3.0));
+  vec3 b = min(ink * (Ln / max(Li, 1e-4)), vec3(1.0));
+  return mix(vivid(fitLight(face, L, Ln), b), plain, soft);
 }
 
 // How much of a soft load is a resting mouse's (0.15 of a press) rather than
@@ -201,53 +189,47 @@ vec2 lame(vec2 r, float m) {
 }
 
 vec2 contact(vec2 p, vec4 L, vec4 E, float band, float dep) {
-  vec2 field = vec2(0.0);
-  if (L.z > 0.0) {
-    vec2 r = p - L.xy;
-    float rr = dot(r, r);
-    float c2 = L.w * L.w;
-    float m;
-    if (L.w < 0.0) {
-      // A pointer's tip: its field ends 1.6 cores out, falling steeply at the
-      // end, so its fringes stand as rings round the pointer and its first
-      // order is a thin rim, with no glow trailing off them.
-      m = L.z * sqrt(max(1.0 - sqrt(rr) / (-1.6 * L.w), 0.0));
-      // In coloured plastic it thins out smoothly into the bands round it.
-      float far = max(1.0 - rr / (4.8 * L.w * L.w), 0.0);
-      m = mix(m, L.z * far * far, min(uFilm.x * 6.0, 1.0));
-    } else {
-      m = L.z * c2 / (rr + c2);
-      float R = L.w * 6.0;
-      m *= 1.0 - smoothstep(R * 0.5, R, sqrt(rr));
-    }
-    // A free edge inside the field's reach: the field fades over the
-    // ligament, so every fringe closes inside the plastic.
-    if (band > 0.0) m *= smoothstep(0.0, band, dep);
-    if (E.z > 0.0) {
-      // Measured from the load's foot on the edge: cos(theta) falls to zero
-      // only along the edge itself; and the fringes meet the edge only under
-      // the contact.
-      vec2 rE = r + E.xy * E.w;
-      m *= mix(1.0, 1.5 * max(dot(rE, E.xy) / max(length(rE), 1e-3), 0.0), E.z);
-      float lat = abs(rE.x * E.y - rE.y * E.x);
-      float cw = abs(L.w);
-      m *= mix(1.0, mix(1.0, smoothstep(0.0, 1.2 * cw, dep), smoothstep(0.25 * cw, 0.9 * cw, lat)), E.z);
-    }
-    // The field's direction turns about its centre, its strength does not:
-    // no point there reads apart from the load round it.
-    field = rr < 1e-4 ? vec2(-m, 0.0) : lame(r, m);
+  if (L.z <= 0.0) return vec2(0.0);
+  vec2 r = p - L.xy;
+  float rr = dot(r, r);
+  float c2 = L.w * L.w;
+  float m;
+  if (L.w < 0.0) {
+    // A pointer's tip: its field ends 1.6 cores out, falling steeply at the
+    // end, so its fringes stand as rings round the pointer and its first
+    // order is a thin rim, with no glow trailing off them.
+    m = L.z * sqrt(max(1.0 - sqrt(rr) / (-1.6 * L.w), 0.0));
+    // In coloured plastic it thins out smoothly into the bands round it.
+    float far = max(1.0 - rr / (4.8 * L.w * L.w), 0.0);
+    m = mix(m, L.z * far * far, min(uFilm.x * 6.0, 1.0));
+  } else {
+    m = L.z * c2 / (rr + c2);
+    float R = L.w * 6.0;
+    m *= 1.0 - smoothstep(R * 0.5, R, sqrt(rr));
   }
-  return field;
+  // A free edge inside the field's reach: the field fades over the
+  // ligament, so every fringe closes inside the plastic.
+  if (band > 0.0) m *= smoothstep(0.0, band, dep);
+  if (E.z > 0.0) {
+    // Measured from the load's foot on the edge: cos(theta) falls to zero
+    // only along the edge itself; and the fringes meet the edge only under
+    // the contact.
+    vec2 rE = r + E.xy * E.w;
+    m *= mix(1.0, 1.5 * max(dot(rE, E.xy) / max(length(rE), 1e-3), 0.0), E.z);
+    float lat = abs(rE.x * E.y - rE.y * E.x);
+    float cw = abs(L.w);
+    m *= mix(1.0, mix(1.0, smoothstep(0.0, 1.2 * cw, dep), smoothstep(0.25 * cw, 0.9 * cw, lat)), E.z);
+  }
+  // The field's direction turns about its centre, its strength does not:
+  // no point there reads apart from the load round it.
+  return rr < 1e-4 ? vec2(-m, 0.0) : lame(r, m);
 }
 
 vec2 groove(vec2 p, float gx) {
-  vec2 field = vec2(0.0);
-  if (gx >= 0.0 && uGrooveP.x > 0.0) {
-    float dy = max(max(uGrooveP.y - p.y, p.y - (uGeo.y - uGrooveP.y)), 0.0);
-    float eg = length(vec2(p.x - gx, dy)) / uGrooveP.z;
-    field = skin(vec2(1.0, 0.0), uGrooveP.x * exp(-eg * eg));
-  }
-  return field;
+  if (gx < 0.0 || uGrooveP.x <= 0.0) return vec2(0.0);
+  float dy = max(max(uGrooveP.y - p.y, p.y - (uGeo.y - uGrooveP.y)), 0.0);
+  float eg = length(vec2(p.x - gx, dy)) / uGrooveP.z;
+  return skin(vec2(1.0, 0.0), uGrooveP.x * exp(-eg * eg));
 }
 
 // Depth inside a rounded box: concentric with its corners, and rounder the
@@ -343,23 +325,26 @@ float castFlow(vec2 q, vec2 at, vec2 hs, float r, float seed, vec2 lean, float u
 // How much of a load's own stress is left at p: under the contact itself the
 // plastic is pressed alike every way, so none is.
 float hollow(vec2 p, vec4 L) {
-  return L.z > 0.0 ? 1.0 - smoothstep(0.0, 1.1 * abs(L.w), length(p - L.xy)) : 0.0;
+  if (L.z <= 0.0) return 0.0;
+  return 1.0 - smoothstep(0.0, 1.1 * abs(L.w), length(p - L.xy));
 }
 
 // How far a load raises the stress the piece was cast with round it.
 float raised(vec2 p, vec4 L) {
+  if (L.z <= 0.0) return 0.0;
   vec2 r = p - L.xy;
   float R = 2.6 * (2.3 * abs(L.w) + 6.0);
   // A resting mouse (0.15 of a press) barely; a press fully.
   float f = min(L.z, 1.0);
-  return L.z > 0.0 ? f * (0.35 + 0.65 * f) * exp(-dot(r, r) / (R * R)) : 0.0;
+  return f * (0.35 + 0.65 * f) * exp(-dot(r, r) / (R * R));
 }
 
 // How far a load draws the plastic round it toward itself.
 vec2 drawn(vec2 p, vec4 L) {
+  if (L.z <= 0.0) return vec2(0.0);
   vec2 r = p - L.xy;
   float R = 2.3 * abs(L.w) + 6.0;
-  return L.z > 0.0 ? r * 1.5 * (1.0 - exp(-3.0 * L.z)) * exp(-dot(r, r) / (R * R)) : vec2(0.0);
+  return r * 1.5 * (1.0 - exp(-3.0 * L.z)) * exp(-dot(r, r) / (R * R));
 }
 
 // A printed face at rest: coloured plastic with the same stress in it, at the
@@ -493,13 +478,23 @@ void plate(vec2 p, float d) {
   fragColor = vec4(shown(col, p) * cover, cover);
 }
 
-// Any other part: [p] in it, [pc] from its middle, [b] half its size, [r] its
-// corner radius.
-void part(vec2 p, vec2 pc, vec2 b, float r) {
+void main() {
+  vec2 p = FlutterFragCoord().xy - uOrigin.xy;
   vec2 size = uGeo.xy;
+  vec2 b = size * 0.5;
+  vec2 pc = p - b;
   float shape = uGeo.w;
   float px = uOpt.z;
   float pad = uOrigin.z;
+  float r = min(uGeo.z, min(b.x, b.y));
+
+  bool loaded = uLoad0.z > 0.0 || uLoad1.z > 0.0 || uLoad2.z > 0.0 || uLoad3.z > 0.0;
+  bool marked = uAna.x > 0.0 || uPrint.z > 0.0 || uPrintR.w > 0.0 || uNotch.w > 0.0 || uSlot.w > 0.0
+      || uGrooveP.x > 0.0 && max(max(uGroove.x, uGroove.y), max(uGroove.z, uGroove.w)) >= 0.0;
+  if (shape < 0.5 && !loaded && !marked) {
+    plate(p, sdBox(pc, b, r));
+    return;
+  }
 
   float d;
   float dS;
@@ -753,19 +748,4 @@ void part(vec2 p, vec2 pc, vec2 b, float r) {
     }
   }
   fragColor = vec4(c * cover, a * cover);
-}
-
-void main() {
-  vec2 p = FlutterFragCoord().xy - uOrigin.xy;
-  vec2 b = uGeo.xy * 0.5;
-  vec2 pc = p - b;
-  float r = min(uGeo.z, min(b.x, b.y));
-  bool loaded = uLoad0.z > 0.0 || uLoad1.z > 0.0 || uLoad2.z > 0.0 || uLoad3.z > 0.0;
-  bool marked = uAna.x > 0.0 || uPrint.z > 0.0 || uPrintR.w > 0.0 || uNotch.w > 0.0 || uSlot.w > 0.0
-      || uGrooveP.x > 0.0 && max(max(uGroove.x, uGroove.y), max(uGroove.z, uGroove.w)) >= 0.0;
-  if (uGeo.w < 0.5 && !loaded && !marked) {
-    plate(p, sdBox(pc, b, r));
-  } else {
-    part(p, pc, b, r);
-  }
 }

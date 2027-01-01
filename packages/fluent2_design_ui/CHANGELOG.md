@@ -1,33 +1,5 @@
 ## 5.14.0
 
-### Added
-
-- `Fluent2NavDestination` is a place in the navigation with more to it: a group of places that opens and closes, a
-  heading or a line above it, and a badge. `Fluent2NavigationDrawer`, `Fluent2NavigationRail`, `Fluent2NavigationBar`
-  and `Fluent2AppShell` take it in the same list as `Fluent2NavItem`. The arrow keys go through open groups, Right
-  opens one and Left closes it. Indexes count the places and not the groups.
-- `Fluent2Device.mobile` is Fluent's design for phones and tablets, with the sizes of Microsoft's Fluent UI Apple on iOS
-  and of its Fluent UI Android on Android: larger text in the phone's own font, larger buttons and switches, text fields
-  that are a line under their text. `device: Fluent2Device.adaptive(context)` takes it on phones and tablets, the Windows
-  design in an app on Windows and the web's elsewhere.
-- `Fluent2TitleBar` is the title bar of a window on Windows that draws its own: the app's icon and name, a back and a
-  menu button, a search field or other controls, and the window's buttons. A plugin such as `window_manager` moves and
-  closes the window; give its functions to the bar.
-- `Fluent2NavigationDrawer` and `Fluent2AppShell` have a `footer`, for places that stay at the foot while the others
-  scroll, and the drawer a `search` field at its head.
-
-### Changed
-
-- On Windows the navigation pane is 320 wide and its rows stand 40 apart, as in Windows 11. They were 260
-  and 42. `sidebarWidth` of `Fluent2AppShell` sets another width. The icon of the selected row stays as it is; it was
-  drawn filled.
-
-### Deprecated
-
-- `Fluent2Flavor` and `flavor` are now `Fluent2Device` and `device`, on `Fluent2App`, `Fluent2Host` and in the theme.
-  `dart fix --apply` renames them. `adaptivePlatformFlavor` is now `Fluent2Device.adaptive(context)`, which also knows
-  phones; change it by hand. The old names go in 6.0.
-
 ## 5.13.0
 
 ### Added

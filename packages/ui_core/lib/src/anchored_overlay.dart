@@ -21,10 +21,12 @@ import 'internal/focus_visible.dart';
 import 'internal/held_key.dart';
 import 'internal/kept_clear.dart';
 import 'internal/menu_scope.dart';
+import 'internal/overlay_order.dart';
 import 'internal/placement.dart';
 import 'internal/flutter_portal.dart';
 import 'internal/quiet_focus.dart';
 import 'internal/row_actions.dart';
+import 'internal/screen_part.dart';
 import 'internal/surface_focus.dart';
 import 'internal/way_left.dart';
 import 'internal/web_semantics.dart';
@@ -93,9 +95,9 @@ enum RawPopoverFit {
   /// side when only that one has space for it, and covers its anchor when
   /// neither has.
   ///
-  /// Over an on-screen keyboard it doesn't cover its anchor. One that grows as
-  /// it opens is measured at its full size, unless the part of it that grows
-  /// stands inside a `Column`.
+  /// Over an on-screen keyboard it doesn't cover an anchor above or below it.
+  /// One that grows as it opens is measured at its full size, unless the part of
+  /// it that grows stands inside a `Column`.
   whole,
 }
 
@@ -333,7 +335,8 @@ class RawPopoverPositionContext {
 
   /// The space a popover keeps to: the overlay without the safe area, the
   /// on-screen keyboard, a [RawPopoverPadding] and
-  /// [RawPopoverPlacement.margin]. You may place it outside.
+  /// [RawPopoverPlacement.margin], and on a folding phone only the half that
+  /// the anchor is in. You may place it outside.
   final Rect bounds;
 
   /// The side the popover would open on by itself.
@@ -534,11 +537,9 @@ class _LeaveArrows extends Action<DirectionalFocusIntent> {
 ///
 /// For a menu, set [arrowKeyNavigation]; for a hover card,
 /// [RawPopoverTrigger.hover]. Escape, a tap outside and Android's back button
-/// close it. The focus returns to where it was, or after Escape to the anchor.
-/// It stays inside the screen and clear of the on-screen keyboard.
-///
-/// Call `controller.open(position: offset)` to open it at a point of the
-/// anchor, as a context menu does.
+/// close it, and the focus returns. It stays clear of the on-screen keyboard,
+/// and on a folding phone in the half that its anchor is in.
+/// `controller.open(position: offset)` opens it at a point of the anchor.
 ///
 /// ```dart
 /// RawPopover(
@@ -948,12 +949,12 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   // in the larger room round its anchor: what its side must hold.
   double? _extent;
   // Whether the next frame lays the surface out anew, on its other side or with
-  // more height.
+  // more room.
   bool _isPlacedAnew = false;
 
   // Told the surface's extent as it is laid out. On the wrong side for it,
   // the surface waits unpainted for the next frame, built with it; with too
-  // little height it is built again too.
+  // little room it is built again too.
   void _onExtent(double extent, bool isWrong) {
     _extent = extent;
     _isPlacedAnew = isWrong;
@@ -1870,12 +1871,6 @@ class _RawAnchoredOverlayState extends State<RawPopover>
 
   Widget _surface(BuildContext context, RawMenuOverlayInfo raw) {
     final direction = Directionality.of(context);
-    final outer = rawOverlayBounds(
-      overlaySize: raw.overlaySize,
-      view: _overlayView(context),
-      padding: RawPopoverPadding.of(context),
-      margin: widget.placement.margin,
-    );
     // Opened at a point (a context menu at the pointer): placed round the
     // point, in the anchor's coordinates.
     final position = raw.position;
@@ -1887,6 +1882,22 @@ class _RawAnchoredOverlayState extends State<RawPopover>
             0,
             0,
           );
+    final view = _overlayView(context);
+    final outer = rawOverlayBounds(
+      overlaySize: raw.overlaySize,
+      view: view,
+      padding: RawPopoverPadding.of(context),
+      margin: widget.placement.margin,
+      half: screenHalfOf(
+        anchor,
+        overlay: Overlay.maybeOf(
+          context,
+          rootOverlay: widget.useRootOverlay,
+        )?.context.findRenderObject(),
+        view: view,
+        textDirection: direction,
+      ),
+    );
     final delegate = widget.positionDelegate;
     // Clear of the shell's navigation where a side there holds it; a caller
     // that places it keeps the whole bounds.
@@ -1910,7 +1921,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     // A field that is typed in stays in view over the on-screen keyboard.
     final mayCover =
         delegate == null &&
-        (_overlayView(context)?.viewInsets.bottom ?? 0) == 0;
+        (!side.isVertical || (view?.viewInsets.bottom ?? 0) == 0);
     final covers =
         mayCover &&
         rawCoversAnchor(
@@ -2114,13 +2125,15 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     // The page behind it hidden from a screen reader: the surface is painted
     // after the page in the overlay, so blocking what was painted before it
     // hides the page and every surface opened before this one.
-    return _PageBlock(
-      blocking: _hidesPage,
-      overlay: Overlay.maybeOf(
-        context,
-        rootOverlay: widget.useRootOverlay,
-      )?.context.findRenderObject(),
-      child: placed,
+    return OverlayOrder(
+      child: _PageBlock(
+        blocking: _hidesPage,
+        overlay: Overlay.maybeOf(
+          context,
+          rootOverlay: widget.useRootOverlay,
+        )?.context.findRenderObject(),
+        child: placed,
+      ),
     );
   }
 

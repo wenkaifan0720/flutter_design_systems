@@ -6,7 +6,6 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../parts/corners.dart';
-import '../../parts/mobile.dart';
 import '../../parts/field_room.dart';
 import '../../parts/field_text.dart';
 import '../../parts/relief.dart';
@@ -184,8 +183,8 @@ class Fluent2Dialog extends StatelessWidget {
                             width: t.strokes.thin,
                           )
                         : BorderSide.none),
-                radius: BorderRadius.circular(Fluent2Mobile.sheetRadius(t)),
-                shape: look.outline(t, Fluent2Mobile.sheetCorner(t)),
+                radius: BorderRadius.circular(t.radiusXLarge),
+                shape: look.outline(t, RawCorner.large),
                 shadows: fluent2Shadows(look, t.shadows.shadow64),
                 padding:
                     look.padding(Directionality.of(context)) ??

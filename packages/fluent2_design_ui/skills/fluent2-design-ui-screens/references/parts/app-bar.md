@@ -21,27 +21,7 @@ An app bar names the current page and holds its main actions.
 - `Key? bellKey`: The key of the notifications button, for tests and tours.
 - `Key? avatarKey`: The key of the account's avatar, for tests and tours.
 
-## Its pieces
-
-`Fluent2TitleBar(…)`: The title bar of a window on Windows, for an app that draws its own: its icon and name, what you put beside them, and the window's buttons.
-
-- `Widget? icon`: The app's icon, 16 wide and tall.
-- `Widget? title`: The app's name, or that of what is open in the window.
-- `Widget? subtitle`: A second, grey text after `title`, such as "Preview".
-- `VoidCallback? onBack`: Called when the back button is pressed; null for no such button.
-- `bool canGoBack = true`: Whether there is a page to go back to.
-- `VoidCallback? onToggle`: Called when the menu button is pressed, to open and close a `Fluent2NavigationDrawer`; null for no such button.
-- `Widget? leading`: Shown before `icon`.
-- `Widget? content`: Shown in the middle of the window, such as a `Fluent2SearchBox`.
-- `List<Widget> actions = const []`: Shown before the window's buttons, such as the `Fluent2Avatar` of the account.
-- `VoidCallback? onMove`: Called when a drag begins where the bar is empty or on the title, to move the window.
-- `VoidCallback? onMinimize`: Called when the minimize button is pressed; null for no such button.
-- `VoidCallback? onMaximize`: Called when the maximize button is pressed, or the bar is double-clicked; null for no such button.
-- `bool maximized = false`: Whether the window fills the screen.
-- `VoidCallback? onClose`: Called when the close button is pressed; null for no such button.
-- `VoidCallback? onWindowMenu`: Called on a right click or a long press on the bar, to open the window's menu.
-
-Used with it: [`Fluent2Button`](button.md), [`Fluent2SearchBox`](search-field.md).
+Used with it: [`Fluent2Button`](button.md).
 
 ## Save a note from the app bar
 
@@ -74,50 +54,6 @@ class _SaveNoteState extends State<SaveNote> {
       ),
       const SizedBox(height: 12),
       Text(saved ? 'Saved' : 'Unsaved'),
-    ],
-  );
-}
-```
-
-## Draw a window's title bar
-
-For an app on Windows that draws its own title bar. Drag the bar, double-click it or press its buttons: the line below says what the window is asked to do. In an app, a plugin such as `window_manager` does it. Put the bar over the app's pages, in the app's `builder`, so that the window can be closed while a dialog is open.
-
-```dart
-import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-
-class WindowTitleBar extends StatefulWidget {
-  const WindowTitleBar({super.key});
-  @override
-  State<WindowTitleBar> createState() => _WindowTitleBarState();
-}
-
-class _WindowTitleBarState extends State<WindowTitleBar> {
-  bool maximized = false;
-  String asked = 'Nothing yet';
-
-  void ask(String what) => setState(() => asked = what);
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Fluent2TitleBar(
-        icon: const Icon(Fluent2Icons.mail),
-        title: const Text('Northwind Mail'),
-        content: Fluent2SearchBox(onChanged: (_) {}),
-        // In an app: the functions of a plugin, such as window_manager.
-        onMove: () => ask('Move the window'),
-        onMinimize: () => ask('Minimize the window'),
-        onMaximize: () {
-          maximized = !maximized;
-          ask(maximized ? 'Fill the screen' : 'Give the window its size back');
-        },
-        maximized: maximized,
-        onClose: () => ask('Close the window'),
-      ),
-      const SizedBox(height: 12),
-      Text(asked),
     ],
   );
 }

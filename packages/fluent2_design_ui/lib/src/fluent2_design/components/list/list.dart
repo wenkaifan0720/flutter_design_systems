@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../parts/relief.dart';
-import '../../parts/mobile.dart';
 import '../../parts/sizes.dart';
 import '../../icons.dart';
 import '../../parts/cap_label.dart';
@@ -115,11 +114,9 @@ class Fluent2ListItem extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// The least height of a row in [context]: 40, and 48 on a phone, or the minimum tap target when that is larger.
-  static double minHeightOf(BuildContext context) => Fluent2Layout.rowOf(
-    context,
-    fluent2OnMobile(context.fluent2Theme) ? 48 : 40,
-  );
+  /// The least height of a row in [context]: 40, or the minimum tap target when that is larger.
+  static double minHeightOf(BuildContext context) =>
+      Fluent2Layout.rowOf(context);
 
   // The text scale past which a row's words come first (the value under the
   // title): iOS's accessibility sizes start near it.
@@ -136,13 +133,7 @@ class Fluent2ListItem extends StatelessWidget {
         : check != null
         ? (change == null ? null : () => change(!check))
         : onTap;
-    // TableViewCellTokenSet.swift and ListItemTokens.kt: 16 at the sides, the
-    // icon 24, 16 before the words on iOS and 12 on Android.
-    final phone = fluent2OnMobile(t);
-    final side = wide && !phone ? t.spacing.m : t.spacing.l;
-    final gap = phone
-        ? Fluent2Mobile.pick(t, t.spacing.l, t.spacing.m)
-        : t.spacing.m;
+    final side = wide ? t.spacing.m : t.spacing.l;
     final layers = [style, t.listItemTheme];
     // A row that presses speaks its own label and value, so its words stay
     // out of the reading: merged in too, each was heard twice.
@@ -250,9 +241,7 @@ class Fluent2ListItem extends StatelessWidget {
                   icon!,
                   size: MediaQuery.textScalerOf(context).scale(
                     look.iconSize ??
-                        (wide && !phone
-                            ? Fluent2IconSize.i20
-                            : Fluent2IconSize.i24),
+                        (wide ? Fluent2IconSize.i20 : Fluent2IconSize.i24),
                   ),
                   color: glyph,
                 ));
@@ -285,24 +274,15 @@ class Fluent2ListItem extends StatelessWidget {
       return fluent2EasedColors([ground], (context, inks) {
         final [ground] = inks;
         // The density moves the desktop row; a phone's row keeps the floor.
-        final single = subtitle == null && under == null;
-        final own = phone && !single
-            ? Fluent2Layout.rowOf(context, Fluent2Mobile.pick(t, 64, 68))
-            : minHeightOf(context);
         final least =
             look.minimumSize?.height ??
-            (wide ? t.density.height(own, least: 24) : own);
+            (wide
+                ? t.density.height(minHeightOf(context), least: 24)
+                : minHeightOf(context));
         final room =
             look.padding(Directionality.of(context)) ??
             t.density.padding(
-              EdgeInsets.symmetric(
-                horizontal: side,
-                vertical: !phone
-                    ? t.spacing.s
-                    : single
-                    ? 11
-                    : t.spacing.m,
-              ),
+              EdgeInsets.symmetric(horizontal: side, vertical: t.spacing.s),
             );
         // The room over and under is the words': a part at the end (a
         // switch's touch target) stands in the row's height, centred,
@@ -318,7 +298,7 @@ class Fluent2ListItem extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.only(left: room.left, right: room.right),
               child: Row(
-                spacing: gap,
+                spacing: t.spacing.m,
                 children: [
                   if (check != null)
                     Fluent2CheckIndicator(
@@ -565,7 +545,6 @@ class Fluent2ListGroup extends StatelessWidget {
     final t = context.fluent2Theme;
     final title = this.title;
     final footer = this.footer;
-    final phone = fluent2OnMobile(t);
     final rows = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -573,8 +552,7 @@ class Fluent2ListGroup extends StatelessWidget {
         for (final (i, row) in children.indexed) ...[
           if (i > 0 && dividers)
             SizedBox(
-              // SeparatorTokenSet.swift: .5; Android's Divider.kt: 1.
-              height: phone ? Fluent2Mobile.pick(t, .5, 1) : t.strokes.thin,
+              height: t.strokes.thin,
               child: ColoredBox(color: fluent2Step(t, t.colors.neutralStroke2)),
             ),
           row,
@@ -600,13 +578,8 @@ class Fluent2ListGroup extends StatelessWidget {
                 (edge == null
                     ? BorderSide.none
                     : BorderSide(color: edge, width: t.strokes.thin)),
-            radius: BorderRadius.circular(
-              phone ? Fluent2Mobile.sheetRadius(t) : t.radiusMedium,
-            ),
-            shape: look.outline(
-              t,
-              phone ? Fluent2Mobile.sheetCorner(t) : RawCorner.small,
-            ),
+            radius: BorderRadius.circular(t.radiusMedium),
+            shape: look.outline(t, RawCorner.small),
             shadows: windows
                 ? const []
                 : fluent2Shadows(look, t.shadows.shadow4),

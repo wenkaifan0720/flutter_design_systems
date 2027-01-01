@@ -102,27 +102,29 @@ void main() {
     );
   });
 
-  testWidgets('elsewhere, the words in Flutter\'s order; the Windows key on '
-      'Windows, Meta on the rest; Apple\'s symbols mean nothing there', (
-    tester,
-  ) async {
+  testWidgets('elsewhere, words in the order of the system: Microsoft\'s on '
+      'Windows, with its own key, and GNOME\'s on Linux; Apple\'s symbols mean '
+      'nothing there', (tester) async {
     await _pump(tester);
     expect(_keys(_everyModifier, TargetPlatform.windows), [
-      'Alt',
-      'Ctrl',
       'Win',
+      'Ctrl',
+      'Alt',
       'Shift',
       'K',
     ]);
-    for (final other in [
-      TargetPlatform.linux,
-      TargetPlatform.android,
-      TargetPlatform.fuchsia,
-    ]) {
+    expect(_keys(_everyModifier, TargetPlatform.linux), [
+      'Shift',
+      'Ctrl',
+      'Alt',
+      'Meta',
+      'K',
+    ]);
+    for (final other in [TargetPlatform.android, TargetPlatform.fuchsia]) {
       expect(_keys(_everyModifier, other), [
-        'Alt',
-        'Ctrl',
         'Meta',
+        'Ctrl',
+        'Alt',
         'Shift',
         'K',
       ]);
@@ -207,7 +209,7 @@ void main() {
         const CharacterActivator('+', control: true, alt: true),
         TargetPlatform.windows,
       ),
-      'Alt+Ctrl++',
+      'Ctrl+Alt++',
     );
   });
 

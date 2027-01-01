@@ -191,7 +191,7 @@ class _SignKey extends StatelessWidget implements _OnBar {
   @override
   Widget build(BuildContext context) {
     if (_InBar.of(context)) return GlassButtonGroup(items: [item(context)]);
-    final desk = GlassSizes.isDesktopOf(context), quiet = sign == StudioSign.more || sign == StudioSign.close || sign == StudioSign.talks;
+    final desk = GlassDevice.of(context) == GlassDevice.desktop, quiet = sign == StudioSign.more || sign == StudioSign.close || sign == StudioSign.talks;
     // Beside the search it is glass as the field and the field's cross are, and as high.
     if (sign == StudioSign.filters && !desk) {
       final (count, said) = badge ?? (0, label);
@@ -334,11 +334,12 @@ class _Switch extends StatelessWidget {
   Widget build(BuildContext context) => Align(widthFactor: 1, heightFactor: 1, child: control);
 }
 
-/// Round what stands on a chosen row, whose signs are white like its words.
+/// Round what stands on a chosen row, whose signs are white like its words while the row is in the accent.
 class _OnAccent extends InheritedWidget {
   const _OnAccent({required super.child});
 
-  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_OnAccent>() != null;
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_OnAccent>() != null && GlassSplitView.activeOf(context);
 
   @override
   bool updateShouldNotify(_OnAccent old) => false;
@@ -504,7 +505,7 @@ class _Count extends StatelessWidget {
         child: Text(
           context.words.number(count),
           maxLines: 1,
-          style: TextStyle(fontSize: GlassSizes.isDesktopOf(context) ? 11 : 12, height: 1.2, fontWeight: FontWeight.w500, color: const Color(0xFFFFFFFF)),
+          style: TextStyle(fontSize: GlassDevice.of(context) == GlassDevice.desktop ? 11 : 12, height: 1.2, fontWeight: FontWeight.w500, color: const Color(0xFFFFFFFF)),
         ),
       ),
     ),

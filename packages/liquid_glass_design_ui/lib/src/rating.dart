@@ -13,7 +13,7 @@ import 'sizes.dart';
 import 'tones.dart';
 
 /// A rating of plain stars, with no glass: those chosen are filled in the accent, the rest are an outline in ink, and [labels] can name the value
-/// under them. A finger on a star makes it a little larger, and that is all; with a Mac's sizes ([GlassSizes]) nothing but the value changes.
+/// under them. A finger on a star makes it a little larger, and that is all; with a Mac's sizes ([GlassDevice]) nothing but the value changes.
 ///
 /// A tap sets the star tapped, a drag sweeps across, and the arrows step it (a single tab stop, the ring round the stars); a screen reader hears
 /// a slider, "Rating, 3 of 5". [readOnly] shows a value such as an average of 3.7, part of a star filled.
@@ -66,7 +66,7 @@ class GlassRating extends StatelessWidget {
   /// What each value is called, from one star up, shown under the stars; none when null.
   final List<String>? labels;
 
-  /// How large a star is, 24 when null and 16 with a Mac's sizes ([GlassSizes]). Each has room round it for a finger or a pointer.
+  /// How large a star is, 24 when null and 16 with a Mac's sizes ([GlassDevice]). Each has room round it for a finger or a pointer.
   final double? size;
 
   /// The colour of the stars chosen; the page's accent ([GlassScope.accentOf]) when null.
@@ -96,7 +96,7 @@ class GlassRating extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl,
-        desk = GlassSizes.isDesktopOf(context),
+        desk = macSizesAt(context),
         grows = !desk && Moves.of(context) == Moves.all,
         size = this.size ?? (desk ? 16.0 : 24.0);
     return _WhilePressed(

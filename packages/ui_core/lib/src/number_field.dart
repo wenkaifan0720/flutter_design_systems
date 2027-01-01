@@ -15,7 +15,9 @@ import 'internal/decimal.dart' as decimal;
 import 'internal/field_words.dart';
 import 'internal/focus_leaving.dart';
 import 'internal/key_owner.dart';
+import 'internal/reach_tap.dart';
 import 'localizations.dart';
+import 'press_reach.dart';
 import 'tap_target.dart' show RawTapTargetPadding;
 
 /// What [RawNumberField.fieldBuilder] gets to build the text field. Give it all
@@ -155,6 +157,7 @@ class RawNumberField extends StatefulWidget {
     this.semanticFormatterCallback,
     this.repeatDelay = const Duration(milliseconds: 400),
     this.repeatInterval = const Duration(milliseconds: 80),
+    this.repeatSteps,
     this.mouseCursor,
   }) : assert(step > 0),
        assert(min == null || max == null || min <= max);
@@ -220,6 +223,11 @@ class RawNumberField extends StatefulWidget {
   /// The time between two steps while a button is held.
   final Duration repeatInterval;
 
+  /// How many steps a button takes at once after it has been held for a while,
+  /// such as 1 in the first two seconds and then 5; null always takes one. The
+  /// number goes to the next multiple of them.
+  final int Function(Duration held)? repeatSteps;
+
   @override
   State<RawNumberField> createState() => _RawNumberFieldState();
 
@@ -284,6 +292,12 @@ class RawNumberField extends StatefulWidget {
           'repeatInterval',
           repeatInterval,
           defaultValue: const Duration(milliseconds: 80),
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<int Function(Duration)>.has(
+          'repeatSteps',
+          repeatSteps,
         ),
       )
       ..add(DoubleProperty('value', value))
@@ -552,14 +566,15 @@ class _RawNumberFieldState extends State<RawNumberField> {
     enabled: _canStep(up ? 1 : -1),
     isIncrement: up,
     builder: widget.buttonBuilder,
-    onStep: () {
+    onStep: (steps) {
       // A held button stops at the limit.
       if (!_canStep(up ? 1 : -1)) return false;
-      _step(up ? 1 : -1);
+      _step(up ? 1 : -1, by: widget.step * steps);
       return true;
     },
     repeatDelay: widget.repeatDelay,
     repeatInterval: widget.repeatInterval,
+    repeatSteps: widget.repeatSteps,
     cursor: widget.mouseCursor,
   );
 
@@ -605,7 +620,7 @@ class _RawNumberFieldState extends State<RawNumberField> {
     // field's node.
     final words = RawFieldWords.maybeOf(context);
     final entry = _Entry(
-      child: words == null ? field : RawFieldWordsCarried(child: field),
+      child: RawFieldWordsCarried(isOn: words != null, child: field),
     );
     return _FieldNode(
       properties: SemanticsProperties(
@@ -803,6 +818,7 @@ class _StepButton extends StatefulWidget {
     required this.onStep,
     required this.repeatDelay,
     required this.repeatInterval,
+    this.repeatSteps,
     this.cursor,
   });
 
@@ -810,10 +826,12 @@ class _StepButton extends StatefulWidget {
   final bool isIncrement;
   final MouseCursor? cursor;
   final RawNumberFieldButtonBuilder builder;
-  // Steps once; false when it could not (the limit), which ends a hold.
-  final bool Function() onStep;
+  // Takes so many steps at once; false when it could not (the limit), which
+  // ends a hold.
+  final bool Function(int steps) onStep;
   final Duration repeatDelay;
   final Duration repeatInterval;
+  final int Function(Duration held)? repeatSteps;
 
   @override
   State<_StepButton> createState() => _StepButtonState();
@@ -823,6 +841,13 @@ class _StepButtonState extends State<_StepButton> {
   Timer? _timer;
   bool _pressed = false;
   bool _hovered = false;
+  RawPressReach _reach = RawPressReach.fallback;
+  // The pointer that came down on it, and whether it is past a reach from the
+  // edge: nothing steps then, until it comes back.
+  int? _pointer;
+  bool _out = false;
+  // How long it has been held, since the pointer last came on it.
+  Duration _held = Duration.zero;
 
   @override
   void didUpdateWidget(_StepButton oldWidget) {
@@ -838,11 +863,18 @@ class _StepButtonState extends State<_StepButton> {
 
   void _press() {
     if (!widget.enabled) return;
-    setState(() => _pressed = true);
-    if (!widget.onStep()) return _release();
+    setState(() {
+      _pressed = true;
+      _out = false;
+    });
+    if (!widget.onStep(1)) return _release();
+    _held = widget.repeatDelay;
     _timer = Timer(widget.repeatDelay, () {
       _timer = Timer.periodic(widget.repeatInterval, (_) {
-        if (!mounted || !widget.onStep()) _release();
+        if (_out) return;
+        _held += widget.repeatInterval;
+        final steps = widget.repeatSteps?.call(_held) ?? 1;
+        if (!mounted || !widget.onStep(steps)) _release();
       });
     });
   }
@@ -853,39 +885,70 @@ class _StepButtonState extends State<_StepButton> {
     if (_pressed && mounted) setState(() => _pressed = false);
   }
 
+  void _move(PointerMoveEvent event) {
+    if (!_pressed || !_reach.fromEdge || event.pointer != _pointer) return;
+    final reach = _reach.distanceFor(event.kind);
+    final out = !isWithinReach(context, event.position, reach);
+    if (out == _out) return;
+    _held = Duration.zero;
+    setState(() => _out = out);
+  }
+
+  void _lift(PointerEvent event) {
+    if (event.pointer == _pointer) _pointer = null;
+  }
+
   Set<WidgetState> get _states => {
     if (!widget.enabled) WidgetState.disabled,
-    if (widget.enabled && _pressed) WidgetState.pressed,
+    if (widget.enabled && _pressed && !_out) WidgetState.pressed,
     if (widget.enabled && _hovered) WidgetState.hovered,
   };
 
   @override
-  Widget build(BuildContext context) => _ButtonBox(
-    child: ExcludeSemantics(
-      child: MouseRegion(
-        // As a RawButton's.
-        cursor: WidgetStateProperty.resolveAs<MouseCursor>(
-          widget.cursor ??
-              (widget.enabled ? SystemMouseCursors.click : MouseCursor.defer),
-          _states,
-        ),
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTapDown: widget.enabled ? (_) => _press() : null,
-          onTapUp: widget.enabled ? (_) => _release() : null,
-          onTapCancel: _release,
-          child: widget.builder(
-            context,
-            RawNumberFieldButtonDetails(
-              isIncrement: widget.isIncrement,
-              states: _states,
+  Widget build(BuildContext context) {
+    _reach = RawPressReach.of(context);
+    final settings = MediaQuery.maybeGestureSettingsOf(context);
+    return _ButtonBox(
+      child: ExcludeSemantics(
+        child: MouseRegion(
+          // As a RawButton's.
+          cursor: WidgetStateProperty.resolveAs<MouseCursor>(
+            widget.cursor ??
+                (widget.enabled ? SystemMouseCursors.click : MouseCursor.defer),
+            _states,
+          ),
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: Listener(
+            onPointerDown: (event) => _pointer ??= event.pointer,
+            onPointerMove: _move,
+            onPointerUp: _lift,
+            onPointerCancel: _lift,
+            child: RawGestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              gestures: {
+                ReachTap: GestureRecognizerFactoryWithHandlers<ReachTap>(
+                  () => ReachTap(debugOwner: this),
+                  (r) => r
+                    ..slop = _reach.fromEdge ? null : _reach.distance
+                    ..onTapDown = ((_) => _press())
+                    ..onTapUp = ((_) => _release())
+                    ..onTapCancel = _release
+                    ..gestureSettings = settings,
+                ),
+              },
+              child: widget.builder(
+                context,
+                RawNumberFieldButtonDetails(
+                  isIncrement: widget.isIncrement,
+                  states: _states,
+                ),
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

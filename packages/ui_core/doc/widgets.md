@@ -21,7 +21,10 @@ value that is dragged or changed with the keyboard.
 | Data table | `RawDataTable`, `RawDataTableController` | `DataTable` |
 | Disclosure and accordion | `RawDisclosure`, `RawAccordion` | `ExpansionTile`, `ExpansionPanelList` |
 | Checkbox group (a fieldset's checkboxes, a parent that checks them all) | `RawCheckboxGroup` | (none) |
+| Filter: conditions people put together | `RawFilterEditor`, `RawFilter` | (none) |
 | Form field | `RawInputDecorator`, `RawForm`, `RawFormField` | `InputDecorator`, `Form` |
+| Schedule (events by days, hours, weeks, months and people, of any type; keys go from event to event) | `RawSchedule`, `RawScheduleView`, `RawScheduleSlot` | (none) |
+| Wizard (a form in steps: each is checked on its own, one can be skipped or depend on an answer, Back goes a step back) | `RawWizard`, `RawWizardStep` | `Stepper` |
 | Text field | `RawTextField`, `RawTextFormField`, `RawTextFieldHint` | `TextField`, `TextFormField` |
 | A text field's selection handles, menu and magnifier | `RawTextSelectionControls`, `RawTextSelectionMenu`, `RawTextSelectionMenuBar`, `RawTextSelectionMenuControl`, `RawTextMagnifier` | `TextSelectionControls`, `AdaptiveTextSelectionToolbar`, `TextMagnifier` |
 | Escape clears a search field | `RawEscapeClears` | (none) |
@@ -50,6 +53,7 @@ value that is dragged or changed with the keyboard.
 | Side sheet | `RawSideSheetRoute` | |
 | Split button | `RawSplitButton` | |
 | Split view | `RawSplitView` | |
+| Panels that people arrange, in groups with tabs that they move, make wider and close | `RawDockView`, `RawDockLayout`, `RawDockPanel` | (none) |
 | Swipe actions | `RawSwipeActions`; `RawSwipeActionsSemantics` inside a row's own semantics node | `Dismissible` |
 | Tag input | `RawTagInput` | `InputChip` |
 | Toasts | `RawToaster` | `ScaffoldMessenger` |
@@ -58,12 +62,13 @@ value that is dragged or changed with the keyboard.
 | Toolbar (one tab stop, arrow keys between its controls, a "More" for what does not fit, by rank or from the end) | `RawToolbar`, `RawToolbarOverflow` | (none) |
 | Radio group | `RawRadioGroupTraversal`, inside Flutter's `RadioGroup`, round its `RawRadioButton`s | `RadioGroup` |
 | Radio button (drawn by the design system, its focus shown after a key alone) | `RawRadioButton` | `RawRadio` |
-| Tree | `RawTree`, `RawTreeController` | `TreeSliver` |
+| Tree, its nodes put in another place by dragging | `RawTree`, `RawTreeController` | `TreeSliver` |
 | Blurs and shadows drawn once ahead, so that the first touch doesn't wait for them (on the web) | `RawDrawAhead` | `ShaderWarmUp` |
 | Gradients a browser builds quickly (on the web) | `RawLinearGradient`, `RawRadialGradient`, `RawSweepGradient`, `RawGradient`, `RawGradientHost` | `LinearGradient`, `RadialGradient`, `SweepGradient` |
 | Haptics | `RawHaptics`, `RawHapticsScope` | `HapticFeedback` |
 | A theme whose widgets measure their text again when a font arrives (on the web, after the first frame) | `RawRebuildWhenSystemFontsChangeMixin` | `RelayoutWhenSystemFontsChangeMixin` |
 | The platform the widgets behave as (a preview's, a test's) | `RawPlatformScope` | `ThemeData.platform` |
+| The user's wish for solid surfaces or stronger contrast, where Flutter doesn't tell it | `RawSystemSettings` | `MediaQuery.highContrastOf` |
 | A status-bar tap scrolls the screen to its top (iOS, macOS) | `RawStatusBarScrollToTop` | `Scaffold`'s |
 | Page Up, Page Down, Home and End scroll the page, in a browser Space and the arrow keys too, and on macOS and iOS Command with Up or Down | `RawPageKeys` | `ScrollIntent` |
 | Overlay padding (a design system's bars that a surface keeps clear of) | `RawPopoverPadding` | `MediaQuery.padding` |
@@ -72,8 +77,9 @@ value that is dragged or changed with the keyboard.
 | Context menu | `RawContextMenu` | `ContextMenuController` |
 | A menu that is a route of its own, which Tab leaves | `RawMenuRoute` | `PopupRoute` |
 | A row of a menu that a design system builds itself in a `RawPopover` | `RawMenuRow` | `MenuItemButton` |
+| A row of such a menu that opens a menu beside it | `RawSubmenuRow` | `SubmenuButton` |
 | A typed letter goes to a row of a menu or a list of your own | `RawTypeToFind`, `RawTypedLetters` | `DropdownMenu`'s |
-| Tooltip | `RawTooltipFocusTrigger`, `RawTooltipPlacement` and `RawTooltipSemantics`, round Flutter's `RawTooltip` | `Tooltip` |
+| Tooltip | `RawTooltipFocusTrigger`, `RawTooltipPlacement`, `RawTooltipContent` and `RawTooltipSemantics`, with Flutter's `RawTooltip` | `Tooltip` |
 | Shortcut label (in a menu row) | `rawShortcutLabel`, `rawShortcutKeys` | `MenuItemButton`'s |
 | Bottom sheet | `RawBottomSheetRoute`, `RawBottomSheetController`, `RawBottomSheetDragHandle` | `ModalBottomSheetRoute`, `DraggableScrollableSheet` |
 | Full-screen sheet | `RawSheetRoute` | `PageRoute` |
@@ -85,6 +91,7 @@ value that is dragged or changed with the keyboard.
 | More for a screen reader to do with a control, such as its menu or a swipe of your own | `RawControlActions` | `Semantics.customSemanticsActions` |
 | Something that goes on while a button is held, such as a recording | `RawHoldRegion` | `GestureDetector`'s long press |
 | Tabs | `RawTabController`, `RawTabBar`, `RawTabBarView`; `RawTabGroup<T>`, `RawTabGroupTab<T>` round tabs the caller lays out | `TabController`, `TabBar`, `TabBarView` |
+| Tabs that open, close and move, such as documents | `RawTabStrip<T>` | |
 | A group's arrows (one tab stop) | `RawRovingFocusGroup`, `RawRovingFocusItem`, `RawRovingFocusIntent` | `RadioGroup`'s, `TabBar`'s |
 | A control of your own in a toolbar that uses the arrow keys itself, such as a dial | `RawArrowKeyControl` | (none) |
 | Tab goes through a page to its end before its footer | `RawReadingOrderTraversalPolicy` | `ReadingOrderTraversalPolicy` |
@@ -115,6 +122,8 @@ value that is dragged or changed with the keyboard.
 | A message field that stays whole in view as it grows, its send button too | `RawWholeInView` | `TextField.scrollPadding` |
 | A picture that opens out of its small one | `RawThumbnail`, `RawImageViewerRoute` | `Hero`, `InteractiveViewer` |
 | A board of cards in columns | `RawBoard` | `Draggable`, `DragTarget` |
+| Dragging from any place of a page to another, such as a card into a folder, also with the keyboard and a screen reader | `RawDragArea`, `RawDraggable`, `RawDragTarget` | `Draggable`, `DragTarget` |
+| Places for things that are moved or made longer, such as the events of a schedule | `RawDragPlaces`, `RawDragHandle` | (none) |
 | A meter with several colours | `RawPartsMeter` | (none) |
 | Chips and tags under the minimum tap target | `RawChipGroup` | `Wrap` |
 | A palette's colours (readable tones, a filled control's colour and foreground, tinted backgrounds) | `RawPalette`, `RawAccentRule`, `RawNeutralTones`, `RawHct` | `ColorScheme.fromSeed` |

@@ -128,7 +128,7 @@ class GlassCodeBlock extends StatelessWidget {
     final sizes = Sizes.of(context),
         words = RawWidgetsLocalizations.of(context),
         label = this.label,
-        mac = GlassSizes.isDesktopOf(context),
+        mac = macSizesAt(context),
         room = mac ? 12.0 : 16.0,
         round = mac ? 10.0 : 16.0;
     return TonesChange(

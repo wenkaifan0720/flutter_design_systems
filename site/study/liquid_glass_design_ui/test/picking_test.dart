@@ -1,3 +1,6 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kPrimaryButton, kSecondaryMouseButton;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -117,4 +120,100 @@ void main() {
       await close(tester);
     }
   });
+
+  testWidgets("on a Mac a chosen row's sign is white on the accent, and grey as the row is while another app is in use", (tester) async {
+    addTearDown(() => tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed));
+    await open(tester, 'page=tasks&layout=list', const Size(1440, 900));
+    final name = rows(tester).first.$1;
+    await tester.tap(find.text(name).first, kind: PointerDeviceKind.mouse);
+    await wait(tester, 1200);
+    // On the row, not in it.
+    Color sign() {
+      final row = tester.getRect(find.byWidgetPredicate((w) => w is GlassListRow && w.selected));
+      return IconTheme.of(
+        find.byIcon(CupertinoIcons.ellipsis).evaluate().firstWhere((e) => row.contains(tester.getCenter(find.byElementPredicate((it) => it == e)))),
+      ).color!;
+    }
+
+    const white = Color(0xFFFFFFFF);
+    expect(sign(), white);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await wait(tester, 400);
+    expect(sign(), isNot(white));
+    await close(tester);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('on a Mac Shift or Command and a click mark several tasks, without circles, until Escape or a click alone', (tester) async {
+    await open(tester, 'page=tasks&layout=list', const Size(1440, 900));
+    final names = [for (final (name, _) in rows(tester)) name], left = tester.getTopLeft(find.text(names[0]).first).dx;
+    Future<void> click(String name, {LogicalKeyboardKey? held, int buttons = kPrimaryButton}) async {
+      if (held != null) await tester.sendKeyDownEvent(held);
+      await tester.tap(find.text(name).first, kind: PointerDeviceKind.mouse, buttons: buttons);
+      if (held != null) await tester.sendKeyUpEvent(held);
+      await wait(tester, 1200);
+    }
+
+    List<int> marked() {
+      expect(find.bySemanticsLabel(w.stopSelecting), findsNothing);
+      expect(tester.getTopLeft(find.text(names[0]).first).dx, left, reason: 'no room for a circle');
+      return [
+        for (final row in tester.widgetList<GlassListRow>(find.byType(GlassListRow)))
+          if (row.selected) names.indexOf((row.title as Text).data!),
+      ];
+    }
+
+    await click(names[0]);
+    expect(marked(), [0]);
+    final task = find.text(w.stage).hitTestable();
+    expect(task, findsOneWidget);
+    await click(names[2], held: LogicalKeyboardKey.shiftLeft);
+    expect(marked(), [0, 1, 2]);
+    // The page beside them says how many, in the place of the one that is open.
+    expect(find.text(w.tasksSelected(3)), findsOneWidget);
+    expect(task, findsNothing);
+    await click(names[4], held: LogicalKeyboardKey.metaLeft);
+    expect(marked(), [0, 1, 2, 4]);
+    await click(names[1], held: LogicalKeyboardKey.metaLeft);
+    expect(marked(), [0, 2, 4]);
+
+    // Their menu is about all of them and says so.
+    await click(names[2], buttons: kSecondaryMouseButton);
+    expect(find.text(w.selected(3)), findsOneWidget);
+    expect(find.text(w.selectSeveral), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await wait(tester, 800);
+    expect(marked(), [0, 2, 4]);
+
+    // Another one's is about that one, and leaves them marked.
+    await click(names[3], buttons: kSecondaryMouseButton);
+    expect(find.text(w.selected(3)), findsNothing);
+    expect(find.text(w.selectSeveral), findsNothing);
+    await tester.tap(find.text(w.complete).last);
+    await wait(tester, 1200);
+    expect(marked(), [0, 2, 4]);
+    expect(find.text(names[3]), findsNothing);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await wait(tester, 800);
+    expect(marked(), [0], reason: 'the one that is open');
+    expect(find.text(w.tasksSelected(3)), findsNothing);
+    expect(task, findsOneWidget);
+    await click(names[4], held: LogicalKeyboardKey.shiftLeft);
+    expect(marked(), [0, 1, 2, 4]);
+    await click(names[1]);
+    expect(marked(), [1]);
+
+    // For somebody without these keys: with circles, by the menu.
+    await click(names[1], buttons: kSecondaryMouseButton);
+    await tester.tap(find.text(w.selectSeveral));
+    await wait(tester, 1200);
+    expect(find.text(w.selected(1)), findsOneWidget);
+    expect(tester.getTopLeft(find.text(names[0]).first).dx, isNot(left));
+    await click(names[2]);
+    expect(find.text(w.selected(2)), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await wait(tester, 1200);
+    expect(marked(), [1]);
+    await close(tester);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 }

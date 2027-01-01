@@ -91,7 +91,7 @@ class GlassFab extends StatefulWidget {
   /// Where the actions lie: above it (up), or along a bar (left, right).
   final AxisDirection direction;
 
-  /// How large the button is: 56 when null, and 36 with a Mac's sizes ([GlassSizes]).
+  /// How large the button is: 56 when null, and 36 with a Mac's sizes ([GlassDevice]).
   final double? diameter;
 
   /// How large its actions are. When null they follow [diameter]: 48 at 56, and with a Mac's sizes 28 at 36, the same share at any other
@@ -187,7 +187,7 @@ class _GlassFabState extends State<GlassFab> {
   @override
   Widget build(BuildContext context) {
     final open = _open,
-        desk = GlassSizes.isDesktopOf(context),
+        desk = macSizesAt(context),
         calm = Moves.of(context) != Moves.all,
         dir = widget.direction,
         empty = widget.actions.isEmpty;

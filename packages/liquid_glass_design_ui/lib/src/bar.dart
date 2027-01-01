@@ -4,7 +4,11 @@ import 'dart:ui' as ui show Image, lerpDouble;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart'
-    show GestureBinding, PointerScrollEvent, PointerSignalEvent;
+    show
+        GestureBinding,
+        PointerScrollEvent,
+        PointerSignalEvent,
+        kLongPressTimeout;
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -20,6 +24,7 @@ import 'beside.dart';
 import 'built_in_words.dart';
 import 'change.dart' show clearTurnsDark, lookOf;
 import 'chosen.dart';
+import 'customizable.dart' show GlassCustomizableGroup;
 import 'style.dart' show isGlass;
 import 'fields.dart' show BarNameField, BarNameFieldState;
 import 'glass.dart';
@@ -67,6 +72,7 @@ import 'tooltip.dart' show GlassTooltip;
 import 'unfold.dart' show GlassUnfold, PressSource, UnfoldHold;
 import 'soft.dart';
 import 'whole_glass.dart';
+import 'window_active.dart' show calmAt, calmMark, calmSign, calmTitle;
 
 // Every number here is measured on Apple's own bars, iOS 27.2.
 
@@ -126,8 +132,7 @@ Widget _flowsHeld(BuildContext context, Widget row) =>
     GlassGroup.held(spacing: _betweenIn(context), child: row);
 
 // The same in a Mac's bar, where the glass is lower: ours.
-double _betweenIn(BuildContext context) =>
-    GlassSizes.isDesktopOf(context) ? 8 : _between;
+double _betweenIn(BuildContext context) => macSizesAt(context) ? 8 : _between;
 
 // Measured on Apple's.
 /// Words on bars grow with the text of the device, but no further than this: at accessibility2, Apple's titles and buttons are 21 points where
@@ -163,6 +168,7 @@ class GlassBarItem {
     this.priority = GlassBarItemPriority.standard,
   }) : menu = null,
        _ownLabel = null,
+       _pages = false,
        _toggles = false,
        _color = null,
        assert(
@@ -171,12 +177,19 @@ class GlassBarItem {
        );
 
   /// The button that goes back: a chevron pointing to the start of the line.
+  ///
+  /// Held, it opens a menu of the pages before, by the titles in their bars, the nearest first, as iOS's does; a mouse's second button opens it
+  /// too. One of them chosen, those over it go together; a page that a [PopScope] holds is the last one comes back to, and is asked as [onPressed] would ask it.
+  /// It knows the pages of [GlassPageRoute] under its own, on the same navigator. Set [pagesBefore] to false where the button does something
+  /// other than go back to the page before.
   const GlassBarItem.back({
     required this.onPressed,
     this.semanticLabel,
+    bool pagesBefore = true,
     this.focusNode,
     this.autofocus = false,
-  }) : icon = const _Chevron(),
+  }) : _pages = pagesBefore,
+       icon = const _Chevron(),
        label = null,
        menu = null,
        selected = false,
@@ -199,6 +212,7 @@ class GlassBarItem {
        priority = GlassBarItemPriority.high,
        tag = null,
        _toggles = false,
+       _pages = false,
        _color = null,
        _ownLabel = _showSidebar;
 
@@ -216,6 +230,7 @@ class GlassBarItem {
        onPressed = null,
        selected = false,
        priority = GlassBarItemPriority.high,
+       _pages = false,
        _toggles = false,
        _color = null,
        _ownLabel = null;
@@ -233,6 +248,7 @@ class GlassBarItem {
        autofocus = false,
        priority = GlassBarItemPriority.standard,
        _ownLabel = null,
+       _pages = false,
        _toggles = true,
        _color = color;
 
@@ -263,6 +279,9 @@ class GlassBarItem {
   // it lies on when it is on; the accent when null.
   final bool _toggles;
   final Color? _color;
+
+  // Whether it opens a menu of the pages before, held.
+  final bool _pages;
 
   /// How long it stays in its bar where the bar is too narrow for every button of its group: the others go into a ··· menu at the group's
   /// end first, or into the group's own [GlassBarItem.menu]. Back, Show Sidebar and a menu button stay longest.
@@ -389,7 +408,7 @@ class _PlaceScope extends InheritedWidget {
 bool _flies(BuildContext context) =>
     isGlass(context) &&
     inGlassBar(context) &&
-    !GlassSizes.isDesktopOf(context) &&
+    !macSizesAt(context) &&
     BarSlot.of(context) != null;
 
 /// Whether [context] lies in a bar's row of buttons ([GlassNavigationBar], [GlassToolbar]): what is there keeps the bar's size. Not exported.
@@ -462,7 +481,7 @@ double glassBarHeight(BuildContext context) =>
 // ours: 12 on a phone (the room between two pieces of glass), and on a Mac 14 and an iPad 10, as the keys of the bar at the top lie there.
 /// How far a toolbar's glass lies over the foot of the screen, whose safe area is [safe] high there. Not exported.
 double glassToolbarFoot(BuildContext context, double safe) {
-  final desk = GlassSizes.isDesktopOf(context), pad = !desk && _isPad(context);
+  final desk = macSizesAt(context), pad = !desk && _isPad(context);
   if (safe > 0) return pad ? safe : math.max(safe - 6, 0);
   return desk
       ? 14
@@ -476,8 +495,7 @@ bool _isPad(BuildContext context) =>
 
 // Whether a page's bar has an iPad's row, 64 high with its buttons 10 in: on an iPad, and with a Mac's sizes in every window, since a low or a
 // narrow one is no phone.
-bool _padRow(BuildContext context) =>
-    _isPad(context) || GlassSizes.isDesktopOf(context);
+bool _padRow(BuildContext context) => _isPad(context) || macSizesAt(context);
 
 /// The same, asked once by something else on the page, which doesn't hear when that changes. Not exported.
 bool liesInGlassBar(BuildContext context) =>
@@ -508,12 +526,14 @@ class _BarButtons extends InheritedWidget {
   bool updateShouldNotify(_BarButtons oldWidget) => false;
 }
 
+/// Whether [context] lies in [BarButtons]. Not exported.
+bool isBarButton(BuildContext context) =>
+    context.dependOnInheritedWidgetOfExactType<_BarButtons>() != null;
+
 /// Whether a button in [context] is a bar's while the parts are off glass ([GlassSettings.glass]): it has no background then, as Apple's
 /// `hidesSharedBackground` leaves a bar's button; one in a colour of its own keeps that, flat. Not exported.
 bool bareInBar(BuildContext context) =>
-    !isGlass(context) &&
-    (inGlassBar(context) ||
-        context.dependOnInheritedWidgetOfExactType<_BarButtons>() != null);
+    !isGlass(context) && (inGlassBar(context) || isBarButton(context));
 
 /// How far down a sidebar's head starts, 64 points high: where the row of the buttons of a page's [GlassNavigationBar] beside it is in its
 /// middle, so that their titles stand on one line. Not exported.
@@ -603,7 +623,44 @@ class GlassButtonGroup extends StatefulWidget {
     this.shown = true,
     this.from,
     this.union,
-  });
+  }) : wrap = null,
+       wrapLine = null,
+       onFolded = null,
+       carries = false;
+
+  /// The buttons of a [GlassCustomizableGroup], each in what [wrap] puts round it.
+  @internal
+  const GlassButtonGroup.arranged({
+    super.key,
+    required this.items,
+    this.place,
+    this.kind = GlassKind.regular,
+    this.brightness,
+    this.overflow = const [],
+    required this.wrap,
+    required this.wrapLine,
+    this.onFolded,
+    this.carries = false,
+  }) : tint = null,
+       shown = true,
+       from = null,
+       union = null;
+
+  /// What is put round the button at a place: with a key, by which the button is known in another place.
+  @internal
+  final Widget Function(int place, Widget button)? wrap;
+
+  /// What is put round the line of its buttons, inside its glass.
+  @internal
+  final Widget Function(Widget line)? wrapLine;
+
+  /// Told, as it is built, which of its buttons are in the ··· menu.
+  @internal
+  final ValueChanged<List<int>>? onFolded;
+
+  /// Whether one of its buttons is carried: then the glass doesn't follow the pointer.
+  @internal
+  final bool carries;
 
   /// Its buttons, in reading order.
   final List<GlassBarItem> items;
@@ -669,7 +726,7 @@ class _Keys {
   });
 
   factory _Keys.of(BuildContext context, GlassBarPlace place) {
-    if (GlassSizes.isDesktopOf(context)) return _mac;
+    if (macSizesAt(context)) return _mac;
     final at = _isPad(context) ? GlassBarPlace.top : place;
     return _Keys(
       height: at.height,
@@ -767,6 +824,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
   }
 
   void _fold(List<int> hidden) {
+    widget.onFolded?.call(hidden);
     if (_fresh) {
       _fresh = false;
       if (hidden.isEmpty) return;
@@ -789,6 +847,25 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
       }
     });
   }
+
+  Widget _lined(Widget line) => widget.wrapLine?.call(line) ?? line;
+
+  Widget _dressed(int place, Widget button) => place < widget.items.length
+      ? widget.wrap?.call(place, button) ?? button
+      : button;
+
+  // What its Back opens, held: the pages before, by their titles.
+  List<GlassMenuItem> _pagesBefore(BuildContext context) => [
+    if (widget.items.any((item) => item._pages && item.onPressed != null))
+      for (final page in BarPage.allBefore(context))
+        GlassMenuItem(
+          label: page.title ?? GlassBarItem._back(context),
+          // The open menu holds its page, until it has heard that it closes.
+          onPressed: () => SchedulerBinding.instance
+            ..addPostFrameCallback((_) => page.comeBack())
+            ..ensureVisualUpdate(),
+        ),
+  ];
 
   // What a button that has gone into the menu is there.
   static GlassMenuItem _rowOf(BuildContext context, GlassBarItem item) {
@@ -856,7 +933,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
             host == null &&
             !keeps &&
             place == GlassBarPlace.bottom &&
-            !GlassSizes.isDesktopOf(context),
+            !macSizesAt(context),
         rows = [
           for (final i in _folded)
             if (i < items.length) _rowOf(context, items[i]),
@@ -876,7 +953,14 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
           ...items,
           if (more != null && !apart && overflow.isNotEmpty) more,
         ],
-        control = more != null && !apart && overflow.isEmpty;
+        control = more != null && !apart && overflow.isEmpty,
+            // Back's own, where the group has no other.
+            before =
+            host == null &&
+                rows.isEmpty &&
+                (items.length == 1 || !macSizesAt(context))
+            ? _pagesBefore(context)
+            : const <GlassMenuItem>[];
     final on = items.any(
       (item) => item.onPressed != null || (item.menu?.isNotEmpty ?? false),
     );
@@ -909,61 +993,67 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
       still: _dyes && !shared && _flies(context),
       builder: (context, night, strong) => SizedBox(
         height: keys.height,
-        width: round ? keys.height : null,
+        width: round && widget.wrapLine == null ? keys.height : null,
         child: WholeGlass(
           edge: keys.edge,
           apart: keys.apart,
           child: _New(
             onNew: () => _fresh = true,
-            child: RawToolbarOverflow(
-              spacing: keys.apart,
-              // Beside the circle a button that has no room goes too, rather than be cut.
-              squeezesLast: !apart,
-              // A menu button, the group's own or ···, goes last.
-              priorityOf: (i) => i < items.length && items[i].menu == null
-                  ? items[i].priority.index
-                  : GlassBarItemPriority.values.length,
-              overflowBuilder: (context, hidden) {
-                _fold(hidden);
-                return control
-                    ? _Button(
-                        item: GlassBarItem.menu(
-                          icon: const _Ellipsis(),
-                          semanticLabel: more.semanticLabel!,
-                          // From what folds now: the group hears it a frame later.
-                          menu: [
-                            for (final i in hidden)
-                              if (i < items.length) _rowOf(context, items[i]),
-                            ...overflow,
-                          ],
-                        ),
-                        place: -1,
+            child: _lined(
+              RawToolbarOverflow(
+                spacing: keys.apart,
+                // Beside the circle a button that has no room goes too, rather than be cut.
+                squeezesLast: !apart,
+                // A menu button, the group's own or ···, goes last.
+                priorityOf: (i) => i < items.length && items[i].menu == null
+                    ? items[i].priority.index
+                    : GlassBarItemPriority.values.length,
+                overflowBuilder: (context, hidden) {
+                  _fold(hidden);
+                  return control
+                      ? _Button(
+                          item: GlassBarItem.menu(
+                            icon: const _Ellipsis(),
+                            semanticLabel: more.semanticLabel!,
+                            // From what folds now: the group hears it a frame later.
+                            menu: [
+                              for (final i in hidden)
+                                if (i < items.length) _rowOf(context, items[i]),
+                              ...overflow,
+                            ],
+                          ),
+                          place: -1,
+                          onNode: _node,
+                          keys: keys,
+                          round: false,
+                          night: night,
+                          strong: strong,
+                          dyed: false,
+                          first: false,
+                          last: true,
+                        )
+                      : const SizedBox.shrink();
+                },
+                children: [
+                  for (final (i, item) in line.indexed)
+                    _dressed(
+                      i,
+                      _Button(
+                        item: item,
+                        place: i < items.length ? i : -1,
                         onNode: _node,
                         keys: keys,
-                        round: false,
+                        round: round,
                         night: night,
                         strong: strong,
-                        dyed: false,
-                        first: false,
-                        last: true,
-                      )
-                    : const SizedBox.shrink();
-              },
-              children: [
-                for (final (i, item) in line.indexed)
-                  _Button(
-                    item: item,
-                    place: i < items.length ? i : -1,
-                    onNode: _node,
-                    keys: keys,
-                    round: round,
-                    night: night,
-                    strong: strong,
-                    dyed: tint != null,
-                    first: i == 0,
-                    last: i == line.length - 1,
-                  ),
-              ],
+                        dyed: tint != null,
+                        first: i == 0,
+                        last: i == line.length - 1,
+                        late: item._pages && before.isNotEmpty,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -988,11 +1078,16 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
     final has =
             widget.shown &&
             (host != null ||
+                before.isNotEmpty ||
                 more != null &&
                     !apart &&
                     (overflow.isNotEmpty || _folded.isNotEmpty)),
         wrapped = has || keeps;
-    if (has) _menu = (rows, (host ?? more)!.semanticLabel);
+    if (has) {
+      _menu = before.isNotEmpty
+          ? (before, GlassBarItem._back(context))
+          : (rows, (host ?? more)!.semanticLabel);
+    }
     // Where a menu comes round the glass or goes, the buttons are built anew: the one that has the focus takes it again.
     final glass = (wrapped, shared);
     if (_wrapped != null && _wrapped != glass) {
@@ -1011,8 +1106,10 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
         semanticLabel: _menu!.$2,
         button: false,
         underAsker: true,
+        holds: before.isNotEmpty ? kLongPressTimeout : null,
         tint: dye,
         fade: fade,
+        touches: !widget.carries,
         // One that it had until now goes with it.
         onGone: has ? null : () => mounted ? setState(() {}) : null,
         child: row,
@@ -1038,7 +1135,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
                 dye,
                 dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
               ),
-        touch: on ? const GlassTouch() : null,
+        touch: on && !widget.carries ? const GlassTouch() : null,
         child: row,
       );
     }
@@ -1142,6 +1239,7 @@ class _Button extends StatefulWidget {
     required this.last,
     this.place = 0,
     this.onNode,
+    this.late = false,
   });
 
   final GlassBarItem item;
@@ -1152,7 +1250,8 @@ class _Button extends StatefulWidget {
   // A lone icon: a circle as high as the bar, whatever the icon's width.
   final bool round;
   final double night, strong;
-  final bool dyed, first, last;
+  // Whether its group's glass opens a menu when it is held, and not when it is pressed.
+  final bool dyed, first, last, late;
 
   @override
   State<_Button> createState() => _ButtonState();
@@ -1266,15 +1365,22 @@ class _ButtonState extends State<_Button>
       const Color(0xFFFFFFFF),
       night,
     )!;
-    final mark = chosenMark(
-      context,
-      plain: plain,
-      night: night,
-      strong: contrast,
-      off: off,
-      own: item._color,
-    );
-    final ink = item.selected
+    final calm = !off && !widget.dyed && item._color == null && calmAt(context);
+    final ChosenMark mark = calm
+        ? (
+            fill: calmMark.at(night, contrast),
+            ink: calmSign.at(night, contrast),
+            lit: false,
+          )
+        : chosenMark(
+            context,
+            plain: plain,
+            night: night,
+            strong: contrast,
+            off: off,
+            own: item._color,
+          );
+    final ink = item.selected || calm
         ? mark.ink
         : plain.withValues(alpha: off ? faint : 1);
     final label = item.label,
@@ -1288,7 +1394,7 @@ class _ButtonState extends State<_Button>
                     shown == _Shown(item._sign) ? item.icon! : shown.sign.icon!,
               ),
         lone = widget.first && widget.last,
-        desk = GlassSizes.isDesktopOf(context);
+        desk = macSizesAt(context);
     Widget face = DefaultTextStyle.merge(
       // Medium, as Apple's (stems of 5 to 6 pixels at 3x, where its semibold title has 6 to 7).
       style: TextStyle(
@@ -1388,6 +1494,10 @@ class _ButtonState extends State<_Button>
     Widget button = _press.wrap(
       RawButton(
         onPressed: act,
+        // For a screen reader: a finger's hold opens it sooner.
+        onLongPress: widget.late
+            ? () => _press.keys ? GlassUnfold.ask(context, keys: true) : null
+            : null,
         reach: reach.fromEdge
             ? RawPressReach.beyondEdge(
                 reach.distance,
@@ -1432,8 +1542,8 @@ class _ButtonState extends State<_Button>
               // What is on it is told before the button that the mouse is the one pressing.
               child: Listener(
                 behavior: HitTestBehavior.opaque,
-                onPointerDown: (event) => _clicked =
-                    isMouse(event.kind) && GlassSizes.isDesktopOf(context),
+                onPointerDown: (event) =>
+                    _clicked = isMouse(event.kind) && macSizesAt(context),
                 child: BadgeRoom(
                   edge: keys.edge,
                   child: Toned(
@@ -1465,6 +1575,16 @@ class _ButtonState extends State<_Button>
             selected: item.selected,
             child: button,
           )
+        : widget.late
+        ? !desk
+              ? UnfoldHold.late(child: button)
+              // A Mac's menu hears by itself how long a mouse rests on its button.
+              : GestureDetector(
+                  excludeFromSemantics: true,
+                  onSecondaryTapDown: (_) =>
+                      GlassUnfold.ask(context, keys: false),
+                  child: button,
+                )
         : menu == null
         ? button
         // A mouse gets a desktop's menu there, from its press.
@@ -1577,9 +1697,9 @@ class ColumnRows {
   /// As the rows of a Mac's sidebar.
   static const desktop = ColumnRows._(inset: 10, words: 12, round: 8.5);
 
-  /// Those of the list's column around [context]; outside a split view, as [GlassSizes] has them.
+  /// Those of the list's column around [context]; outside a split view, as [GlassDevice] has them.
   static ColumnRows of(BuildContext context) =>
-      SplitBarScope.desktopRowsOf(context) ?? GlassSizes.isDesktopOf(context)
+      SplitBarScope.desktopRowsOf(context) ?? macSizesAt(context)
       ? desktop
       : pad;
 
@@ -2055,7 +2175,7 @@ class _Ellipsis extends StatelessWidget {
       painter: _EllipsisPainter(
         theme.color ?? const Color(0xFF000000),
         scale,
-        mac: GlassSizes.isDesktopOf(context),
+        mac: macSizesAt(context),
         rtl: Directionality.of(context) == TextDirection.rtl,
       ),
     );
@@ -2479,7 +2599,7 @@ class GlassNavigationBar extends StatefulWidget {
   // The search in the middle of the bar at [context], if it is there.
   GlassToolbarSearch? _middleSearch(BuildContext context) =>
       searchInMiddle &&
-          !GlassSizes.isDesktopOf(context) &&
+          !macSizesAt(context) &&
           MediaQuery.sizeOf(context).shortestSide >= 600
       ? search
       : null;
@@ -2862,9 +2982,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   // A bar that hides on scroll follows its page by the rules a tab bar does; with a Mac's sizes it stays, as Apple's do.
   void _followPage() {
     final bar = widget, controller = bar.controller;
-    if (!bar.hidesOnScroll ||
-        controller == null ||
-        GlassSizes.isDesktopOf(context)) {
+    if (!bar.hidesOnScroll || controller == null || macSizesAt(context)) {
       _page?.dispose();
       _page = null;
       _gone = false;
@@ -3080,9 +3198,9 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     final bar = widget,
         room = context.dependOnInheritedWidgetOfExactType<_InRoom>(),
         shown = bar.shown && !(room?.searching ?? false),
-        onMac = GlassSizes.isDesktopOf(context) ? bar.search : null,
+        onMac = macSizesAt(context) ? bar.search : null,
         inMiddle = bar._middleSearch(context),
-        trailing = GlassSizes.isDesktopOf(context)
+        trailing = macSizesAt(context)
             ? [...bar.trailing, ?onMac]
             : _shared(bar.trailing, _searchRoom),
         title = bar.title,
@@ -3159,6 +3277,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
             GlassBarItem.back(
               onPressed: back,
               semanticLabel: SplitBarScope.backLabelOf(context),
+              // Back to the column before, not to a page.
+              pagesBefore: false,
             ),
           ],
         ),
@@ -3222,7 +3342,12 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                     brightness: bar.brightness,
                     builder: (context, dark, strong) {
                       final ink = pageInk(context).at(dark, strong),
-                          desk = GlassSizes.isDesktopOf(context);
+                          // The title's own in a window that isn't in use.
+                          said = calmAt(context)
+                              ? calmTitle.at(dark, strong)
+                              : null,
+                          name = said ?? ink,
+                          desk = macSizesAt(context);
                       // On a Mac as large as macOS's Title 3 (15), its second line as its Subheadline (11).
                       final double size = desk || subtitle != null ? 15 : 17,
                           second = desk ? 11 : 12;
@@ -3248,7 +3373,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                   height: _TitleLines.line(size),
                                   leadingDistribution:
                                       TextLeadingDistribution.even,
-                                  color: ink,
+                                  color: name,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -3295,6 +3420,14 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                 child: middle,
                               ),
                             ),
+                          );
+                        }
+                        // Its words are a part of the bar as what is beside them ([_ground]).
+                        if (!opens && !desk) {
+                          middle = GestureDetector(
+                            excludeFromSemantics: true,
+                            onTap: _toTop,
+                            child: middle,
                           );
                         }
                         // With a large title the small one is there only once the large one has gone; a screen reader hears the one that shows.
@@ -3345,7 +3478,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                 LayoutId(
                                   id: #large,
                                   child: _largeTitle(
-                                    ink: ink,
+                                    ink: name,
                                     soft: _soft.at(dark, strong),
                                     under: room?.under,
                                   ),
@@ -3356,9 +3489,16 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                   child: BarSlot(
                                     end: BarEnd.leading,
                                     shown: shown,
-                                    child: _besideName(
-                                      _row(context, leading),
-                                      alone,
+                                    // Words an app puts there are mostly the page's name.
+                                    child: DefaultTextStyle.merge(
+                                      style: TextStyle(color: said),
+                                      child: IconTheme.merge(
+                                        data: IconThemeData(color: said),
+                                        child: _besideName(
+                                          _row(context, leading),
+                                          alone,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -3593,7 +3733,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                                           side,
                                               ),
                                               child: _largeTitle(
-                                                ink: ink,
+                                                ink: name,
                                                 soft: _soft.at(dark, strong),
                                                 under: room?.under,
                                               ),
@@ -3807,20 +3947,42 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       excludeFromSemantics: true,
-      onTap: desk
-          ? null
-          : () {
-              final list = widget.controller;
-              if (list == null || !list.hasClients) return;
-              // As a tap on the status bar.
-              list.animateTo(
-                0,
-                duration: const Duration(seconds: 1),
-                curve: Curves.easeOutCirc,
-              );
-            },
+      onTap: desk ? null : _toTop,
     ),
   );
+
+  // As a tap on the status bar. A bar that isn't told of its list takes the page's own, which that tap takes too, where it lies in the bar's
+  // column.
+  void _toTop() {
+    final known = widget.controller;
+    final lists = known != null && known.hasClients
+        ? [...known.positions]
+        : [
+            for (final list
+                in PrimaryScrollController.maybeOf(context)?.positions ??
+                    const <ScrollPosition>[])
+              if (_overList(list)) list,
+          ];
+    for (final list in lists) {
+      list.animateTo(
+        0,
+        duration: const Duration(seconds: 1),
+        curve: Curves.easeOutCirc,
+      );
+    }
+  }
+
+  bool _overList(ScrollPosition list) {
+    final bar = context.findRenderObject(),
+        under = list.context.notificationContext?.findRenderObject();
+    if (bar is! RenderBox || under is! RenderBox || !under.hasSize) {
+      return false;
+    }
+    final middle = bar.globalToLocal(
+      under.localToGlobal(under.size.center(Offset.zero)),
+    );
+    return middle.dx > 0 && middle.dx < bar.size.width;
+  }
 
   // A bar that hides on scroll: its title and buttons go up with the page, softening and fading as they go, as on iOS. Away it takes neither
   // touches nor a screen reader; a key that brings the focus to one of its buttons brings it back.
@@ -4284,6 +4446,7 @@ class _TitleRow extends MultiChildLayoutDelegate {
 bool _folds(Widget item) => switch (item) {
   GlassButtonGroup(:final items, :final overflow) =>
     items.length > 1 || overflow.isNotEmpty,
+  GlassCustomizableGroup() => true,
   // Its buttons are a bar's own but on a trough.
   GlassToggleGroup(:final children, trackColor: null) => children.length > 1,
   SearchBeside(:final group?) => _folds(group),
@@ -4750,9 +4913,7 @@ class _GlassBarRoomState extends State<GlassBarRoom>
     final bar = _barOver(),
         gone = GlassNavigationBar.topOf(context),
         high = bar._roomIn(context),
-        search =
-            GlassSizes.isDesktopOf(context) ||
-                bar._middleSearch(context) != null
+        search = macSizesAt(context) || bar._middleSearch(context) != null
             ? null
             : bar.search;
     if (search == null) {
@@ -5381,7 +5542,7 @@ class GlassToolbar extends StatelessWidget {
               .map((it) => it.$1)
               .firstOrNull
         : null;
-    final desk = GlassSizes.isDesktopOf(context),
+    final desk = macSizesAt(context),
         onKeys = KeyboardRowScope.on(context),
         low = onKeys && KeyboardRowScope.lowOf(context),
         place = low ? GlassBarPlace.top : GlassBarPlace.bottom,

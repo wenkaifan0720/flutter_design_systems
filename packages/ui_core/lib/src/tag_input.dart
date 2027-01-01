@@ -16,8 +16,10 @@ import 'internal/key_owner.dart';
 import 'internal/list_going.dart';
 import 'internal/list_open.dart';
 import 'internal/list_side.dart';
+import 'internal/list_words.dart';
 import 'internal/menu_scope.dart';
 import 'internal/option_list.dart';
+import 'internal/overlay_order.dart';
 import 'internal/flutter_portal.dart';
 import 'localizations.dart';
 import 'motion.dart' show RawMotion;
@@ -475,6 +477,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
   bool _picked = false;
   // The search's states, when the list shows them.
   final RawSearchRun<T> _run = RawSearchRun<T>();
+  final FoundWords _words = FoundWords();
   // Whether the suggestions open above, below having too little room for
   // them (RawListSide).
   bool _above = false;
@@ -492,6 +495,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
   void initState() {
     super.initState();
     _controller.addListener(_textChanged);
+    _run.addListener(_searched);
     _syncNodes();
   }
 
@@ -745,6 +749,13 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
       widget.search != null &&
       (widget.loadingBuilder != null || widget.errorBuilder != null);
 
+  void _searched() {
+    if (!mounted || !_live || _run.loading || _run.dropped) return;
+    _run.error == null
+        ? _words.told(context, any: _run.found.any((o) => !_has(o)))
+        : _words.failed();
+  }
+
   FutureOr<Iterable<Object>> _find(TextEditingValue value) {
     if (_full) return const [];
     final search = widget.search;
@@ -790,133 +801,151 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
     final field = FlutterPortal(
       // In a menu, its options are no items of the menu.
       child: MenuScope.none(
-        child: RawAutocomplete<Object>(
-          // Below the tags and the field, as a combobox's list, unless only
-          // above has room for them.
-          optionsViewOpenDirection: rawListDirection(
-            OptionsViewOpenDirection.down,
-            flipped: _above,
-          ),
-          textEditingController: _controller,
-          focusNode: _field,
-          optionsBuilder: _find,
-          displayStringForOption: (option) => identical(option, _searching)
-              ? _controller.text
-              : widget.displayStringForOption(
-                  (option is RawPick ? option.option : option) as T,
-                ),
-          onSelected: (picked) {
-            if (identical(picked, _searching)) return;
-            final option = (picked is RawPick ? picked.option : picked) as T;
-            if (!_enabled(option)) return;
-            _picked = true;
-            _add(option);
-            // After the autocomplete has set the text to the option's: clear it,
-            // so the field is ready for the next tag and suggestions return.
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) _controller.clear();
-            });
-          },
-          // The tags and the field together, so the suggestions open from the
-          // whole of it.
-          fieldViewBuilder: (context, controller, focusNode, onSubmitted) {
-            final field = Focus(
-              canRequestFocus: false,
-              skipTraversal: true,
-              includeSemantics: false,
-              onKeyEvent: _fieldKey,
-              // ui_core's keys over the autocomplete's, as RawCombobox's.
-              child: _keys.field(
-                controller,
-                ValueListenableBuilder<bool>(
-                  valueListenable: _keys.opened,
-                  builder: (context, open, _) => ListOpen(
-                    open: open,
-                    child: widget.fieldBuilder(
-                      context,
-                      RawComboboxField(
-                        controller: controller,
-                        focusNode: focusNode,
-                        submit: () => _submit(onSubmitted),
-                        isOpen: open,
+        child: ListWords(
+          isQuiet: _live,
+          child: RawAutocomplete<Object>(
+            // Below the tags and the field, as a combobox's list, unless only
+            // above has room for them.
+            optionsViewOpenDirection: rawListDirection(
+              OptionsViewOpenDirection.down,
+              flipped: _above,
+            ),
+            textEditingController: _controller,
+            focusNode: _field,
+            optionsBuilder: _find,
+            displayStringForOption: (option) => identical(option, _searching)
+                ? _controller.text
+                : widget.displayStringForOption(
+                    (option is RawPick ? option.option : option) as T,
+                  ),
+            onSelected: (picked) {
+              if (identical(picked, _searching)) return;
+              final option = (picked is RawPick ? picked.option : picked) as T;
+              if (!_enabled(option)) return;
+              _picked = true;
+              _add(option);
+              // After the autocomplete has set the text to the option's: clear it,
+              // so the field is ready for the next tag and suggestions return.
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) _controller.clear();
+              });
+            },
+            // The tags and the field together, so the suggestions open from the
+            // whole of it.
+            fieldViewBuilder: (context, controller, focusNode, onSubmitted) {
+              final field = Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                includeSemantics: false,
+                onKeyEvent: _fieldKey,
+                // ui_core's keys over the autocomplete's, as RawCombobox's.
+                child: _keys.field(
+                  controller,
+                  ValueListenableBuilder<bool>(
+                    valueListenable: _keys.opened,
+                    builder: (context, open, _) => ListOpen(
+                      open: open,
+                      child: widget.fieldBuilder(
+                        context,
+                        RawComboboxField(
+                          controller: controller,
+                          focusNode: focusNode,
+                          submit: () => _submit(onSubmitted),
+                          isOpen: open,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            );
-            // The entry is one node with its text field, and says the name,
-            // error and help of a field round it; the tags beside it keep their
-            // own, each with its remove action.
-            final node = RawFieldWordsEntry(
-              isInField: words != null,
-              name: words?.name,
-              hint: words?.hint,
-              invalid: words?.invalid ?? false,
-              required: words?.required ?? false,
-              child: field,
-            );
-            final entry = words == null
-                ? node
-                : RawFieldWordsCarried(child: node);
-            final tags = [
-              for (var i = 0; i < widget.values.length; i++) _tag(context, i),
-            ];
-            final laid =
-                widget.layoutBuilder?.call(context, tags, entry) ??
-                Wrap(
-                  spacing: 4,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [...tags, entry],
-                );
-            // Explicit child nodes, as RawCombobox's: the OverlayPortal's
-            // annotation would otherwise stretch the field's node over the tags.
-            // The room round the tags and the entry lets the entry's target be as
-            // high as the field where no tag stands.
-            return Semantics(
-              explicitChildNodes: true,
-              child: _keys.pressed(RawFieldWordsRoom(child: laid)),
-            );
-          },
-          // A pick in the list is a press in a popover the field is in, which
-          // stays open.
-          optionsViewBuilder: (context, onSelected, options) =>
-              RawPopoverTapRegion(
-                child: RawListSide(
-                  field: this.context,
-                  asked: OptionsViewOpenDirection.down,
-                  opensUp: _above,
-                  onFlip: (above) {
-                    if (mounted && above != _above) {
-                      setState(() => _above = above);
-                    }
-                  },
-                  child: RawListSideScope(
-                    side: _side,
-                    child: RawListPlace(
-                      child:
-                          options.length == 1 &&
-                              identical(options.single, _searching)
-                          ? RawSearchScope(
-                              run: _run,
-                              child: ListenableBuilder(
-                                listenable: _run,
-                                builder: (context, _) {
-                                  final view = _searchView(context, onSelected);
-                                  return identical(view, _nothing)
-                                      ? view
-                                      : _keys.surface(view);
-                                },
-                              ),
-                            )
-                          : _keys.surface(
-                              _list(options.cast<T>().toList(), onSelected),
-                            ),
+              );
+              // The entry is one node with its text field, and says the name,
+              // error and help of a field round it; the tags beside it keep their
+              // own, each with its remove action.
+              final node = RawFieldWordsEntry(
+                isInField: words != null,
+                name: words?.name,
+                hint: words?.hint,
+                invalid: words?.invalid ?? false,
+                required: words?.required ?? false,
+                child: field,
+              );
+              // Round it always: the text field would be built anew, without the
+              // keyboard, as a field comes round all this to say an error.
+              final entry = RawFieldWordsCarried(
+                isOn: words != null,
+                child: node,
+              );
+              final tags = [
+                for (var i = 0; i < widget.values.length; i++) _tag(context, i),
+              ];
+              final laid =
+                  widget.layoutBuilder?.call(context, tags, entry) ??
+                  Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [...tags, entry],
+                  );
+              // Explicit child nodes, as RawCombobox's: the OverlayPortal's
+              // annotation would otherwise stretch the field's node over the tags.
+              // The room round the tags and the entry lets the entry's target be as
+              // high as the field where no tag stands.
+              return ListWords.inside(
+                Semantics(
+                  explicitChildNodes: true,
+                  child: _keys.pressed(RawFieldWordsRoom(child: laid)),
+                ),
+              );
+            },
+            // A pick in the list is a press in a popover the field is in, which
+            // stays open.
+            optionsViewBuilder: (context, onSelected, options) =>
+                ListWords.inside(
+                  OverlayOrder(
+                    child: RawPopoverTapRegion(
+                      child: RawListSide(
+                        field: this.context,
+                        asked: OptionsViewOpenDirection.down,
+                        opensUp: _above,
+                        onFlip: (above) {
+                          if (mounted && above != _above) {
+                            setState(() => _above = above);
+                          }
+                        },
+                        child: RawListSideScope(
+                          side: _side,
+                          child: RawListPlace(
+                            child:
+                                options.length == 1 &&
+                                    identical(options.single, _searching)
+                                ? RawSearchScope(
+                                    run: _run,
+                                    child: ListenableBuilder(
+                                      listenable: _run,
+                                      builder: (context, _) {
+                                        final view = _searchView(
+                                          context,
+                                          onSelected,
+                                        );
+                                        return identical(view, _nothing)
+                                            ? view
+                                            : _keys.surface(view);
+                                      },
+                                    ),
+                                  )
+                                : _keys.surface(
+                                    _list(
+                                      options.cast<T>().toList(),
+                                      onSelected,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
+          ),
         ),
       ),
     );

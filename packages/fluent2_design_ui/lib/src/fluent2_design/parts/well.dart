@@ -8,7 +8,7 @@ import '../theme.dart';
 /// Whether the page is tinted with the brand colour ([Fluent2ThemeData.tintedBackground]). The functions below then
 /// return colours that also show on such a page.
 bool fluent2OnTintedBackground(Fluent2ThemeData t) =>
-    t.tintedBackground && t.device == Fluent2Device.web;
+    t.tintedBackground && t.flavor == Fluent2Flavor.web;
 
 /// The background of a recessed area, such as a segmented control or a filled tag, in [press].
 Color fluent2Well(

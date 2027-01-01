@@ -47,11 +47,11 @@ void main() {
 
   test("Windows keeps Mica's fallback ground", () {
     expect(
-      testTheme('lapis', Brightness.light, Fluent2Device.windows).background,
+      testTheme('lapis', Brightness.light, Fluent2Flavor.windows).background,
       const Color(0xFFF3F3F3),
     );
     expect(
-      testTheme('lapis', Brightness.dark, Fluent2Device.windows).background,
+      testTheme('lapis', Brightness.dark, Fluent2Flavor.windows).background,
       const Color(0xFF202020),
     );
   });

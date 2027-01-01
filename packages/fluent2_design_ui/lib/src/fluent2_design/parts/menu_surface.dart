@@ -9,7 +9,6 @@ import '../styled.dart';
 import '../theme.dart';
 import 'corners.dart';
 import 'menu_lead.dart';
-import 'mobile.dart';
 import 'relief.dart';
 import 'windows.dart';
 
@@ -39,7 +38,7 @@ class Fluent2MenuSurface extends StatelessWidget {
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minWidth: Fluent2Mobile.menuMinWidth(t),
+          minWidth: Fluent2ChromeMetrics.menuMinWidth,
           maxWidth: math.min(
             Fluent2ChromeMetrics.menuMaxWidth,
             info.maxSize.width,
@@ -56,15 +55,17 @@ class Fluent2MenuSurface extends StatelessWidget {
               look,
               fluent2FloatingLine(t, t.shadows.shadow16),
             ),
-            radius: Fluent2Mobile.menuRadius(t),
-            shape: look.outline(t, Fluent2Mobile.menuCorner(t)),
-            clip: fluent2OnMobile(t),
+            radius: BorderRadius.circular(t.radiusMedium),
+            shape: look.outline(t, RawCorner.small),
             shadows: t.shadows.shadow16,
             // Fluent's 4 round the rows, inside the 1 px stroke, as the
             // menu's own.
             padding:
                 look.padding(Directionality.of(context)) ??
-                Fluent2Mobile.menuPadding(t),
+                const EdgeInsets.all(
+                  Fluent2ChromeMetrics.menuPadding +
+                      Fluent2ChromeMetrics.hairline,
+                ),
             child: SingleChildScrollView(
               child: Fluent2MenuLead(
                 keys: fluent2KeysLed(),

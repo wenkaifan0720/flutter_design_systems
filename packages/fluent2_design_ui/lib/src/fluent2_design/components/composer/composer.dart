@@ -218,7 +218,6 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
     final assistant = widget.style == Fluent2ComposerAppearance.assistant;
     final draft = _draft;
     final type = t.body1;
-    final appearance = fluent2BoxAppearance(t);
     final own = Fluent2Localizations.of(context);
     final words = Semantics(
       label: widget.semanticLabel ?? own.message,
@@ -290,7 +289,7 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
     if (assistant) {
       return RawWholeInView(
         child: Fluent2FieldFrame(
-          appearance: appearance,
+          appearance: Fluent2InputAppearance.outline,
           focused: _focus.hasFocus,
           enabled: live,
           textNode: true,
@@ -330,7 +329,7 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
     }
     // Centre the first line and its actions in the 40 px face, under a
     // finger the floor's target (40 too). As the entry grows, the actions stay against its bottom edge.
-    final strokes = Fluent2FieldFrame.strokesOf(appearance, t);
+    final strokes = Fluent2FieldFrame.strokesOf(Fluent2InputAppearance.outline);
     final lineHeight = MediaQuery.textScalerOf(context)
         .scale(type.fontSize! * (type.height ?? 1));
     final line = [
@@ -351,7 +350,7 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
     );
     return RawWholeInView(
       child: Fluent2FieldFrame(
-        appearance: appearance,
+        appearance: Fluent2InputAppearance.outline,
         focused: _focus.hasFocus,
         enabled: live,
         textNode: true,

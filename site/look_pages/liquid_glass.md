@@ -118,16 +118,43 @@ GlassApp(tintAmount: -.5, home: const Home())
 GlassSettings(glass: false, child: GlassTabBar(index: tab, onChanged: choose, tabs: tabs))
 ```
 
-## Sizes for touch and for a mouse
+## A phone's design or a Mac's
 
-On a phone and a tablet controls have the sizes for touch. On macOS, Windows and Linux, and in a browser there, they have a Mac's sizes and menus. `GlassSizes.touch` and `GlassSizes.desktop` choose for the app or a part of it:
+On a phone and a tablet controls have the sizes for touch. On macOS, Windows and Linux, and in a browser there, they have a Mac's sizes and menus. `device` chooses for the whole app:
 
 ```dart
 // The sizes for touch everywhere, such as for a touch screen in a shop.
-GlassSizes.touch(child: GlassApp(home: const Home()))
+GlassApp(device: GlassDevice.mobile, home: const Home())
 ```
 
-`GlassSizes.isDesktopOf(context)` tells your own widgets which it is.
+`GlassDeviceScope` chooses for a part of it:
+
+```dart
+GlassDeviceScope(device: GlassDevice.desktop, child: const Costs())
+```
+
+What a mouse marks as it passes stays with the computer the app runs on. To show a whole iPhone there, such as in a preview, give its platform and its size too, and a `GlassHost` with a navigator. The words then have an iPhone's size, and a sheet or a page that opens stays in the preview:
+
+```dart
+SizedBox(
+  width: 402,
+  height: 874,
+  child: RawPlatformScope(
+    platform: TargetPlatform.iOS,
+    child: MediaQuery(
+      data: MediaQuery.of(context).copyWith(size: const Size(402, 874)),
+      child: GlassHost(
+        device: GlassDevice.mobile,
+        child: Navigator(
+          onGenerateRoute: (_) => GlassPageRoute<void>(builder: (_) => const OrderPreview()),
+        ),
+      ),
+    ),
+  ),
+)
+```
+
+`GlassDevice.of(context)` tells your own widgets which it is.
 
 ## Ask a question
 

@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'again.dart';
-import 'bar.dart' show bareInBar, glassBarText, inGlassBar;
+import 'bar.dart' show bareInBar, glassBarText, inGlassBar, isBarButton;
 import 'faint.dart';
 import 'style.dart' show isGlass;
 import 'change.dart';
@@ -18,6 +18,7 @@ import 'hover.dart';
 import 'laws.dart';
 import 'line.dart';
 import 'motion.dart';
+import 'near_tap.dart' show NearTap;
 import 'return_presses.dart';
 import 'ring.dart';
 import 'run.dart';
@@ -26,10 +27,12 @@ import 'sizes.dart';
 import 'source.dart' show WordsSource;
 import 'tone.dart' show GlassStepFill, GlassWords, Toned;
 import 'tones.dart';
+import 'unmarked.dart';
 import 'whole.dart';
+import 'window_active.dart' show calmAt, calmSign;
 
 /// How large a [GlassButton] is, at the usual size of text. The three here are a phone's and an iPad's, and smaller where the parts have a Mac's
-/// sizes ([GlassSizes]); one of an app's own is the same everywhere.
+/// sizes ([GlassDevice]); one of an app's own is the same everywhere.
 @immutable
 class GlassButtonSize {
   /// Words of size [text] with [padding] around them.
@@ -103,7 +106,7 @@ class GlassButtonSize {
   /// bar as high as the bar's keys.
   @internal
   GlassButtonSize at(BuildContext context, {bool flat = false}) =>
-      !GlassSizes.isDesktopOf(context)
+      !macSizesAt(context)
       ? this
       : this == _pane
       ? _macPane
@@ -327,7 +330,7 @@ class GlassButton extends StatefulWidget {
   /// How large it is.
   final GlassButtonSize size;
 
-  /// How large a round one is, at the usual size of text: 44 when null, or 36 where the parts have a Mac's sizes ([GlassSizes]); on a pane
+  /// How large a round one is, at the usual size of text: 44 when null, or 36 where the parts have a Mac's sizes ([GlassDevice]); on a pane
   /// ([GlassButton.onGlass]) 36, or 28. It grows with the text, but in a [GlassNavigationBar] or a [GlassToolbar] it keeps
   /// this size, as a bar's buttons do, and only its symbol grows.
   final double? diameter;
@@ -465,7 +468,7 @@ class _GlassButtonState extends State<GlassButton>
       widget.diameter ??
       (!_flat(context)
           ? Sizes.of(context).key
-          : GlassSizes.isDesktopOf(context)
+          : macSizesAt(context)
           ? 24
           : 34.7);
 
@@ -550,6 +553,13 @@ class _GlassButtonState extends State<GlassButton>
     final ink =
         bordered?.words ??
         words ??
+        // A sign in a bar goes with the bar's others.
+        (tint == null &&
+                !off &&
+                (inGlassBar(context) || isBarButton(context)) &&
+                calmAt(context)
+            ? calmSign.at(dark ? 1 : 0, contrast ? 1 : 0)
+            : null) ??
         (white ? const Color(0xFFFFFFFF) : const Color(0xFF000000)).withValues(
           alpha: off ? faint : 1,
         );
@@ -576,7 +586,7 @@ class _GlassButtonState extends State<GlassButton>
             style: TextStyle(
               fontSize: size.text,
               // A Mac's words of 13 stand on a line of 16, whatever the font: its buttons are 24, 28 and 36 high. Those of 11 on one of 14.
-              height: !GlassSizes.isDesktopOf(context)
+              height: !macSizesAt(context)
                   ? null
                   : size.text == 11
                   ? 14 / 11
@@ -594,7 +604,7 @@ class _GlassButtonState extends State<GlassButton>
                     : !_flat(context) || button.diameter != null
                     ? across / 2
                     // So the star of cupertino_icons is as wide as Apple's, 18.7 in the 34.7 of an iPhone's and 14.3 in the 24 of a Mac's.
-                    : GlassSizes.isDesktopOf(context)
+                    : macSizesAt(context)
                     ? 15.5
                     : 20,
                 color: ink,
@@ -675,7 +685,11 @@ class _GlassButtonState extends State<GlassButton>
     required bool dark,
   }) {
     const white = Color(0xFFFFFFFF), black = Color(0xFF000000);
-    final mac = GlassSizes.isDesktopOf(context),
+    // In a window that isn't in use a Mac's loses its colour, and with it the words' own, which were chosen for that.
+    final calm = tint != null && !off && calmAt(context),
+        given = calm ? null : widget.color;
+    if (calm) tint = null;
+    final mac = macSizesAt(context),
         contrast = GlassScope.highContrastOf(context),
         ground = Ground.of(context),
         light = ground?.computeLuminance(),
@@ -701,7 +715,7 @@ class _GlassButtonState extends State<GlassButton>
               : own,
           words = off
               ? const Color(0x80FFFFFF)
-              : widget.color ??
+              : given ??
                     (tint.a < 1 && rest.computeLuminance() > .179
                         ? black
                         : white);
@@ -734,7 +748,7 @@ class _GlassButtonState extends State<GlassButton>
                       .225,
                       rest,
                     )
-            : widget.color ??
+            : given ??
                   (mac
                       ? (dark ? white : black).withValues(
                           alpha: contrast ? 1 : .85,
@@ -765,7 +779,7 @@ class _GlassButtonState extends State<GlassButton>
   // on a spring in about .3 s, half of it after .12.
   Widget _bare(BuildContext context, Set<WidgetState> states) {
     final size = widget.size.at(context, flat: true),
-        desk = GlassSizes.isDesktopOf(context),
+        desk = macSizesAt(context),
         held = states.contains(WidgetState.pressed),
         icon = widget.icon,
         child = widget.child;
@@ -826,7 +840,7 @@ class _GlassButtonState extends State<GlassButton>
 
   // How high one on a pane is at least.
   static double _paneHigh(BuildContext context) =>
-      GlassSizes.isDesktopOf(context) ? 28 : 36;
+      macSizesAt(context) ? 28 : 36;
 
   // The share of a round one on a pane that its icon has: 26 of 36, as in a bar's group.
   static const _sign = 26 / 36;
@@ -834,7 +848,7 @@ class _GlassButtonState extends State<GlassButton>
   // A button on a pane that is there: the same as one of a [GlassButtonGroup], in its colour, with its mark when it is chosen.
   Widget _lying(BuildContext context, Set<WidgetState> states) {
     final size = widget.size.at(context),
-        desk = GlassSizes.isDesktopOf(context),
+        desk = macSizesAt(context),
         across = widget._round ? widget.diameter ?? _paneHigh(context) : null,
         off = states.contains(WidgetState.disabled),
         held = states.contains(WidgetState.pressed),
@@ -1048,15 +1062,19 @@ class _GlassButtonState extends State<GlassButton>
             follow(states);
             again.follow(states);
           },
-    builder: (context, states, _) => widget._plain
-        ? _bare(context, states)
-        : widget._onPane
-        ? _lying(context, states)
-        : _face(context, states),
+    builder: (context, states, _) => unmarked(
+      context,
+      widget._plain
+          ? _bare(context, states)
+          : widget._onPane
+          ? _lying(context, states)
+          : _face(context, states),
+    ),
   );
 
   Widget _returns({required Widget child}) {
     child = RawTapTargetPadding(child: child);
+    child = NearTap(on: widget.onPressed != null, child: child);
     return widget.isDefaultAction
         ? ReturnButton(
             onPressed: widget.shown ? widget.onPressed : null,

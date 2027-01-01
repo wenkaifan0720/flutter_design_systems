@@ -2,7 +2,7 @@ name: neumorphism_ui
 description: >-
   A soft design system for Flutter: every component has the colour of the page and stands out by light and shadow
   alone, with one accent colour.
-version: 5.14.0
+version: 5.15.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/neumorphism/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/neumorphism_ui
@@ -32,7 +32,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.26.0
+  ui_core: ^3.27.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
@@ -43,7 +43,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^2.16.0
+  ui_core_test: ^2.17.0
 
 flutter:
   fonts:

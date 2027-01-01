@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart'
 
 import 'glass.dart';
 import 'hover.dart' show hoverShown;
+import 'near_tap.dart' show NearTap;
 import 'ring.dart';
 import 'run.dart';
 import 'tone.dart' show onPane;
@@ -93,7 +94,7 @@ class _GlassLinkState extends State<GlassLink> {
 
   @override
   Widget build(BuildContext context) {
-    return RawButton(
+    final link = RawButton(
       role: RawButtonRole.link,
       onPressed: widget.onPressed,
       semanticLabel: widget.semanticLabel,
@@ -107,6 +108,9 @@ class _GlassLinkState extends State<GlassLink> {
           ? _words(context)
           : RawTapTargetPadding(child: _words(context)),
     );
+    return widget._inSentence
+        ? link
+        : NearTap(on: widget.onPressed != null, child: link);
   }
 
   Widget _words(BuildContext context) {

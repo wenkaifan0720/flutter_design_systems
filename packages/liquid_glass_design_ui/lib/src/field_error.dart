@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart' show RawInputDecorator;
 import 'fields.dart' show GlassTextFieldStyle;
 import 'lists.dart' show RowEnd;
 import 'plain_rows.dart';
+import 'reader.dart';
 import 'sizes.dart';
 import 'tones.dart';
 
@@ -57,7 +58,7 @@ class _FieldWithErrorState extends State<FieldWithError> {
   // A plain field is a row of a card and has the row's room under its line already: the words come right after it and keep the same under
   // them, so that they don't touch the card's edge.
   EdgeInsetsDirectional _room(BuildContext context) {
-    final desk = GlassSizes.isDesktopOf(context);
+    final desk = macSizesAt(context);
     return switch (widget.style) {
       null => EdgeInsetsDirectional.only(top: 8, start: widget.start),
       GlassTextFieldStyle.bordered => EdgeInsetsDirectional.only(
@@ -70,6 +71,17 @@ class _FieldWithErrorState extends State<FieldWithError> {
       ),
       _ => EdgeInsetsDirectional.only(top: 8, start: desk ? 12 : 16),
     };
+  }
+
+  // The first error: the frame that tells of the others comes with it. After the frame, in which a screen reader finds the field again.
+  @override
+  void didUpdateWidget(FieldWithError old) {
+    super.didUpdateWidget(old);
+    final error = widget.errorText;
+    if (error == null || old.errorText != null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.errorText == error) tellReader(context, error);
+    });
   }
 
   @override
@@ -144,9 +156,7 @@ class RowError extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = Text(text, textAlign: TextAlign.end);
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: GlassSizes.isDesktopOf(context) ? 8 : 15,
-      ),
+      padding: EdgeInsets.only(bottom: macSizesAt(context) ? 8 : 15),
       child: ErrorLook(
         brightness: brightness,
         // As ui_core does with a field's error: where it is announced as it comes, it isn't heard twice.

@@ -166,10 +166,9 @@ class _AppState extends State<StintLiquidGlassDesign> {
                       settings: s,
                       child: CallbackShortcuts(
                         bindings: {
-                          for (final meta in [false, true]) ...{
-                            SingleActivator(LogicalKeyboardKey.keyK, meta: meta, control: !meta): () => workspace.currentState?.openSearch(),
-                            SingleActivator(LogicalKeyboardKey.keyS, meta: meta, control: !meta): () => workspace.currentState?.save(),
-                          },
+                          // On a Mac Control-K is the field's: it deletes to the end of the line.
+                          stintKey(LogicalKeyboardKey.keyK): () => workspace.currentState?.openSearch(),
+                          stintKey(LogicalKeyboardKey.keyS): () => workspace.currentState?.save(),
                         },
                         child: StudioScope(crew: c.crew, host: workspace, child: child!),
                       ),
@@ -196,8 +195,8 @@ class _Sizes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (platform) {
-    TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux when MediaQuery.sizeOf(context).width >= 1024 => GlassSizes.desktop(child: child),
-    _ => GlassSizes.touch(child: child),
+    TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux when MediaQuery.sizeOf(context).width >= 1024 => GlassDeviceScope(device: GlassDevice.desktop, child: child),
+    _ => GlassDeviceScope(device: GlassDevice.mobile, child: child),
   };
 }
 
@@ -255,11 +254,14 @@ extension _OwnWords on StintWords {
 /// A colour in light and dark mode, and a Mac's where that is another.
 @immutable
 class _Pair {
-  const _Pair(this.light, this.dark, {this.mac});
+  const _Pair(this.light, this.dark, {this.mac, this.strong});
   final Color light, dark;
-  final _Pair? mac;
-  Color at(BuildContext context) => switch (mac) {
-    final mac? when GlassSizes.isDesktopOf(context) => mac.at(context),
+
+  /// What it is with a Mac's sizes, and where more contrast is asked for.
+  final _Pair? mac, strong;
+  Color at(BuildContext context) => switch ((mac, strong)) {
+    (final mac?, _) when GlassDevice.of(context) == GlassDevice.desktop => mac.at(context),
+    (_, final strong?) when GlassScope.highContrastOf(context) => strong.at(context),
     _ => _dark(context) ? dark : light,
   };
 }
@@ -276,12 +278,12 @@ abstract final class _Ink {
   static const onTalk = _Pair(Color(0xFFF2F2F7), Color(0xFF1C1C1E), mac: _Pair(Color(0xFFF7F7F7), Color(0xFF252525)));
 
   static const label = _Pair(Color(0xFF000000), Color(0xFFFFFFFF));
-  static const secondary = _Pair(Color(0x993C3C43), Color(0x99EBEBF5));
+  static const secondary = _Pair(Color(0x993C3C43), Color(0x99EBEBF5), strong: _Pair(Color(0xCC3C3C43), Color(0xB3EBEBF5)));
   static const line = _Pair(Color(0x4A3C3C43), Color(0x99545458));
-  static const fill = _Pair(Color(0x1F767680), Color(0x3D767680));
-  static const red = _Pair(Color(0xFFFF383C), Color(0xFFFF4245));
-  static const orange = _Pair(Color(0xFFFF8D28), Color(0xFFFF9230));
-  static const green = _Pair(Color(0xFF34C759), Color(0xFF30D158));
+  static const fill = _Pair(Color(0x1F767680), Color(0x3D767680), strong: _Pair(Color(0x33767680), Color(0x52767680)));
+  static const red = _Pair(Color(0xFFFF383C), Color(0xFFFF4245), strong: _Pair(Color(0xFFE9152D), Color(0xFFFF6165)));
+  static const orange = _Pair(Color(0xFFFF8D28), Color(0xFFFF9230), strong: _Pair(Color(0xFFC55300), Color(0xFFFFA056)));
+  static const green = _Pair(Color(0xFF34C759), Color(0xFF30D158), strong: _Pair(Color(0xFF008932), Color(0xFF4AD968)));
 
   static Color accent(BuildContext context) => GlassScope.accentOf(context);
 }

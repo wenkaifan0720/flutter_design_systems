@@ -9,5 +9,29 @@
       "GlassButtonGroup": "Buttons on one piece of glass."
     },
     "GlassBarSpacer"
+  ],
+  "also": [
+    {
+      "widget": "GlassCustomizableGroup",
+      "parameters": [
+        "items",
+        {
+          "order": "The ids of the tools in the bar, in reading order: the list your app saved. Null is the first set."
+        },
+        {
+          "onOrderChanged": "Called with the new order after each change, for your app to save."
+        },
+        "overflow"
+      ]
+    },
+    {
+      "widget": "GlassCustomizableItem",
+      "parameters": [
+        "id",
+        "item",
+        "removable",
+        "shownAtFirst"
+      ]
+    }
   ]
 }

@@ -19,7 +19,7 @@ Use the arrow at the start of a row to see what was ordered. Sort by Total: an o
 
 ## Arrange the columns
 
-Drag the line after a heading to make its column wider or narrower, or click it twice to fit the column to its words. Drag a heading to move its column. With a finger, drag the grip after a heading, and hold a heading before you move it. Reset columns brings back the first layout.
+Drag the line after a heading to make its column wider or narrower, or click it twice to fit the column to its words. Drag a heading to move its column. With a finger, drag the grip after a heading, and hold a heading before you move it. To hide a column or show one, click the headings with the right button and choose it in the menu; on an iPad the three dots after the headings open it. Reset columns brings back the first layout.
 
 ## Shared behaviour
 

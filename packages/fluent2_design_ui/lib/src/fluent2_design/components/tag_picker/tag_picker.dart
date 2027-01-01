@@ -10,7 +10,6 @@ import '../../icons.dart';
 import '../../localizations.dart';
 import '../../parts/cap_label.dart';
 import '../../parts/keys_shown.dart';
-import '../../parts/mobile.dart';
 import '../../parts/search_states.dart';
 import '../../parts/well.dart';
 import '../../theme.dart';
@@ -235,11 +234,6 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
     final scope = Fluent2FieldScope.maybeOf(context);
     final live = _live;
     final large = widget.size == Fluent2MultiSelectSize.large;
-    final m = Fluent2FieldMetrics.of(
-      large ? Fluent2InputSize.large : Fluent2InputSize.medium,
-      t,
-      widget.appearance,
-    );
     final look = Fluent2StyleOf([widget.style, t.textFieldTheme], const {});
     final type = t.body1.merge(look.textStyle);
     // With a mouse a small tag is pressed a little above and below it too, in
@@ -351,14 +345,10 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
           enabled: live,
           invalid: widget.invalid || (scope?.invalid ?? false),
           textNode: true,
-          minHeight: fluent2OnMobile(t)
-              ? m.height
-              : large
-              ? 40
-              : 32,
+          minHeight: large ? 40 : 32,
           cursor: SystemMouseCursors.text,
           padding: EdgeInsetsDirectional.only(
-            start: m.combined,
+            start: Fluent2FieldMetrics.of(Fluent2InputSize.medium).combined,
             end: t.spacing.s,
           ),
           child: Row(

@@ -13,7 +13,7 @@ import 'package:ui_core/ui_core.dart'
         RawPopoverTapRegion,
         RawPopoverTrigger;
 
-import 'bar.dart' show bareInBar, glassScreenText, inGlassBar;
+import 'bar.dart' show bareInBar, glassScreenText, inGlassBar, isBarButton;
 import 'change.dart' show GlassPanel;
 import 'check_mark.dart';
 import 'desk_menu.dart';
@@ -35,8 +35,10 @@ import 'stay_route.dart';
 import 'submenu.dart';
 import 'tone.dart' show Toned;
 import 'tones.dart';
+import 'motion.dart' show GlassTouch;
 import 'unfold.dart';
 import 'web_focus.dart';
+import 'window_active.dart' show CalmSigns;
 
 /// A button of glass that opens a menu out of itself, and takes it back in.
 ///
@@ -87,7 +89,8 @@ class GlassMenu extends StatefulWidget {
        onStayed = null,
        melts = false,
        holds = null,
-       onHeld = null;
+       onHeld = null,
+       touches = true;
 
   /// The same, with what only this package's own parts set.
   @internal
@@ -117,8 +120,13 @@ class GlassMenu extends StatefulWidget {
     this.melts = false,
     this.holds,
     this.onHeld,
+    this.touches = true,
     required this.child,
   });
+
+  /// Whether the button's glass gives way under a finger.
+  @internal
+  final bool touches;
 
   /// The rows.
   final List<GlassMenuItem> items;
@@ -504,6 +512,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
       tint: widget.tint,
       fade: widget.fade,
       onGone: widget.onGone,
+      touch: widget.touches ? const GlassTouch() : null,
       button: widget.button,
       // A desktop's menu has its own ([_down]).
       pressed: !deskMenuFor(context, PointerDeviceKind.mouse),
@@ -551,7 +560,12 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
           child: _menuBody(context, wide, dark, strong),
         ),
       ),
-      child: widget.child,
+      child:
+          widget.button &&
+              widget.tint == null &&
+              (inGlassBar(context) || isBarButton(context))
+          ? CalmSigns(child: widget.child)
+          : widget.child,
     );
   }
 

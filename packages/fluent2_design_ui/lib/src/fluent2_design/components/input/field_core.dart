@@ -18,7 +18,6 @@ import '../../parts/cap_label.dart';
 import '../../parts/chosen.dart';
 import '../../parts/corners.dart';
 import '../../parts/field_text.dart';
-import '../../parts/mobile.dart';
 import '../../parts/relief.dart';
 import '../../parts/signal.dart';
 import '../../parts/sizes.dart';
@@ -214,76 +213,23 @@ final class Fluent2FieldMetrics {
   /// The gap between an icon and the text.
   final double gap;
 
-  /// The measures of [size], for a field with [appearance] in [theme]; the
-  /// web's when that is null.
-  static Fluent2FieldMetrics of(
-    Fluent2InputSize size, [
-    Fluent2ThemeData? theme,
-    Fluent2InputAppearance appearance = Fluent2InputAppearance.outline,
-  ]) {
-    if (theme != null && fluent2OnMobile(theme)) {
-      if (!fluent2FieldIsLine(theme, appearance)) {
-        // The kits' search field, the one field of theirs with a background:
-        // SearchBarTokenSet.swift and SearchBarTokens.kt.
-        final height = Fluent2Mobile.pick(theme, 36.0, 40.0);
-        final side = Fluent2Mobile.pick(theme, 10.0, 8.0);
-        return Fluent2FieldMetrics._(
-          switch (size) {
-            Fluent2InputSize.small => 32,
-            Fluent2InputSize.medium => height,
-            Fluent2InputSize.large => 48,
-          },
-          side,
-          side,
-          0,
-          20,
-          side,
-        );
-      }
-      // TextFieldTokenSet.swift and TextFieldTokens.kt: 12 over and under a
-      // line of text, the icon 24 and 16 before it. Their 16 at the sides is
-      // the page's margin. They have one size; the other two are ours.
-      final line = Fluent2Mobile.pick(theme, 22.0, 24.0);
-      return Fluent2FieldMetrics._(
-        switch (size) {
-          Fluent2InputSize.small => 36,
-          Fluent2InputSize.medium => line + 2 * Fluent2Spacing.m,
-          Fluent2InputSize.large => line + 2 * Fluent2Spacing.l,
-        },
-        0,
-        0,
-        Fluent2Spacing.s,
-        size == Fluent2InputSize.small ? 20 : 24,
-        Fluent2Spacing.s,
-      );
-    }
-    return switch (size) {
-      Fluent2InputSize.small => const Fluent2FieldMetrics._(24, 8, 6, 2, 16, 2),
-      Fluent2InputSize.medium => const Fluent2FieldMetrics._(
-        32,
-        12,
-        10,
-        2,
-        20,
-        2,
-      ),
-      Fluent2InputSize.large => const Fluent2FieldMetrics._(
-        40,
-        18,
-        12,
-        6,
-        24,
-        6,
-      ),
-    };
-  }
+  /// The measures of [size].
+  static Fluent2FieldMetrics of(Fluent2InputSize size) => switch (size) {
+    Fluent2InputSize.small => const Fluent2FieldMetrics._(24, 8, 6, 2, 16, 2),
+    Fluent2InputSize.medium => const Fluent2FieldMetrics._(
+      32,
+      12,
+      10,
+      2,
+      20,
+      2,
+    ),
+    Fluent2InputSize.large => const Fluent2FieldMetrics._(40, 18, 12, 6, 24, 6),
+  };
 
   /// The text style at [size].
   static TextStyle typeOf(Fluent2ThemeData t, Fluent2InputSize size) =>
       switch (size) {
-        Fluent2InputSize.small when fluent2OnMobile(t) => Fluent2Mobile.body2(
-          t,
-        ),
         Fluent2InputSize.small => t.caption1,
         Fluent2InputSize.medium => t.body1,
         Fluent2InputSize.large => t.body2,
@@ -668,34 +614,14 @@ class Fluent2WebBaseline extends StatelessWidget {
 /// The colours of a field: its background, its sides and its bottom line.
 typedef Fluent2FieldColors = ({Color fill, Color side, Color bottom});
 
-/// Whether a field with [appearance] is a line under its text and no box: on a
-/// phone one with a border is that too.
-bool fluent2FieldIsLine(
-  Fluent2ThemeData t,
-  Fluent2InputAppearance appearance,
-) =>
-    appearance == Fluent2InputAppearance.underline ||
-    (fluent2OnMobile(t) && appearance == Fluent2InputAppearance.outline);
-
-/// [appearance] for a field that is a box on a phone too, such as a search
-/// field: there the one with a border is the kits' grey.
-Fluent2InputAppearance fluent2BoxAppearance(
-  Fluent2ThemeData t, [
-  Fluent2InputAppearance appearance = Fluent2InputAppearance.outline,
-]) => fluent2OnMobile(t) && appearance == Fluent2InputAppearance.outline
-    ? Fluent2InputAppearance.filledDarker
-    : appearance;
-
 /// The colour of a field's hint text for [appearance].
 Color fluent2PlaceholderColor(
   Fluent2ThemeData t,
   Fluent2InputAppearance appearance,
-) => fluent2OnMobile(t)
-    // The kits' placeholder is their `foreground2`.
-    ? t.colors.neutralForeground2
+) =>
     // On Windows a text box's placeholder is `TextFillColorSecondary`
     // (`TextControlPlaceholderForeground`).
-    : fluent2OnWindows(t) && appearance == Fluent2InputAppearance.outline
+    fluent2OnWindows(t) && appearance == Fluent2InputAppearance.outline
     ? Fluent2WinColors.of(t).textFillColorSecondary
     : appearance == Fluent2InputAppearance.underline ||
           appearance == Fluent2InputAppearance.filledDarker
@@ -713,28 +639,7 @@ Fluent2FieldColors fluent2FieldColors(
   bool invalid = false,
 }) {
   final c = t.colors;
-  final underline = fluent2FieldIsLine(t, appearance);
-  if (fluent2OnMobile(t) && (enabled || !underline)) {
-    final red = t.sharedColors.paletteRedBorder2;
-    if (!underline) {
-      // A search field is its grey alone: `background5`.
-      final side = invalid && enabled ? red : c.transparentStroke;
-      return (
-        fill: appearance == Fluent2InputAppearance.filledDarker
-            ? Fluent2Mobile.well(t)
-            : c.neutralBackground1,
-        side: side,
-        bottom: side,
-      );
-    }
-    return (
-      fill: c.transparentBackground,
-      side: c.transparentStroke,
-      bottom: invalid
-          ? red
-          : Fluent2Mobile.pick(t, c.neutralStroke1, c.neutralStroke2),
-    );
-  }
+  final underline = appearance == Fluent2InputAppearance.underline;
   if (fluent2OnWindows(t) &&
       appearance == Fluent2InputAppearance.outline &&
       !(invalid && enabled)) {
@@ -904,14 +809,9 @@ class Fluent2FieldFrame extends StatefulWidget {
   /// The content.
   final Widget child;
 
-  /// The space that the border takes for [appearance] in [theme]; the web's
-  /// when that is null.
-  static EdgeInsets strokesOf(
-    Fluent2InputAppearance appearance, [
-    Fluent2ThemeData? theme,
-  ]) =>
-      appearance == Fluent2InputAppearance.underline ||
-          (theme != null && fluent2FieldIsLine(theme, appearance))
+  /// The space that the border takes for [appearance].
+  static EdgeInsets strokesOf(Fluent2InputAppearance appearance) =>
+      appearance == Fluent2InputAppearance.underline
       ? const EdgeInsets.only(bottom: Fluent2ChromeMetrics.hairline)
       : const EdgeInsets.all(Fluent2ChromeMetrics.hairline);
 
@@ -982,25 +882,16 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
       error: widget.invalid,
     );
     final look = Fluent2StyleOf(layers, states);
-    final square = fluent2FieldIsLine(t, widget.appearance);
-    final phone = fluent2OnMobile(t);
+    final square = widget.appearance == Fluent2InputAppearance.underline;
     final radius = square
         ? 0.0
         : widget.radius ??
-              fluent2CornerOf(
-                look.shape,
-                double.infinity,
-                // The kits' search field: 10 on iOS, 8 on Android.
-                phone
-                    ? t.shapeScheme.corners.radius(RawCorner.large) *
-                          Fluent2Mobile.pick(t, 1.25, 1)
-                    : t.radiusMedium,
-              );
+              fluent2CornerOf(look.shape, double.infinity, t.radiusMedium);
     // A style's corners, held over the control corner: Fluent's accessible
     // bottom and underline follow them, each end as its own corner rounds.
     final held = square || widget.radius != null
         ? null
-        : look.partCorners(t, phone ? RawCorner.large : RawCorner.small);
+        : look.partCorners(t, RawCorner.small);
     final corners = held == null
         ? BorderRadius.circular(radius)
         : fluent2CornerRadii(
@@ -1022,7 +913,7 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
       inks,
     ) {
       final [fill, sideInk, bottomInk] = inks;
-      final strokes = Fluent2FieldFrame.strokesOf(widget.appearance, t);
+      final strokes = Fluent2FieldFrame.strokesOf(widget.appearance);
       final set =
           look.minimumSize?.height ??
           (widget.minHeight == 0
@@ -1061,8 +952,7 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
       final room =
           look.padding(Directionality.of(context)) ??
           t.density.padding(widget.padding.resolve(Directionality.of(context)));
-      // A phone's search field shows its focus by the caret alone.
-      final grow = enabled && widget.focused && (square || !phone) ? 1.0 : 0.0;
+      final grow = enabled && widget.focused ? 1.0 : 0.0;
       // On Windows the focused text box's 2 accent bottom
       // (`TextControlElevationBorderFocusedBrush`) comes at once.
       final windows =
@@ -1093,11 +983,8 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
               foregroundPainter: _FrameStrokes(
                 side: sideInk,
                 bottom: bottomInk,
-                // A phone's line is .5, and in use 1 on iOS.
-                width:
-                    rim?.width ??
-                    (phone && square ? .5 : Fluent2ChromeMetrics.hairline),
-                thick: phone ? Fluent2Mobile.pick(t, 1, .5) : t.strokes.thick,
+                width: rim?.width ?? Fluent2ChromeMetrics.hairline,
+                thick: t.strokes.thick,
                 corners: corners,
                 underlineOnly: square,
                 grow: g,
@@ -2123,7 +2010,7 @@ class Fluent2OptionSurface extends StatelessWidget {
       constraints: BoxConstraints(
         minHeight: Fluent2Layout.controlExtent(
           context,
-          Fluent2Mobile.menuRow(t),
+          Fluent2ChromeMetrics.menuItem,
         ),
       ),
       // The check stands 2 into the start room and 2 + 4 before the

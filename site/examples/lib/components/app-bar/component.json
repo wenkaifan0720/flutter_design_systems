@@ -11,8 +11,7 @@
   "examples": {
     "save-note": "Save a note from the app bar",
     "rename-note": "Rename from the title",
-    "find-tree": "Keep a search in sight",
-    "window-title-bar": "Draw a window's title bar"
+    "find-tree": "Keep a search in sight"
   },
   "examplesIn": {
     "rename-note": [
@@ -20,9 +19,6 @@
     ],
     "find-tree": [
       "liquid_glass"
-    ],
-    "window-title-bar": [
-      "fluent2"
     ]
   },
   "examplePreviewHeights": {

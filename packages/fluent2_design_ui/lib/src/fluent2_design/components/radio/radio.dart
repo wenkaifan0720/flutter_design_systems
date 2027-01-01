@@ -571,7 +571,7 @@ class _RadioPressState<T> extends State<_RadioPress<T>> {
   }
 }
 
-/// The circle on Windows.
+/// The circle in the Windows flavor.
 class _WinRadioCircle extends StatelessWidget {
   const _WinRadioCircle({
     required this.chosen,

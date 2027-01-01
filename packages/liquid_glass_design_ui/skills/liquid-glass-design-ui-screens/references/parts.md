@@ -6,14 +6,14 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [app-and-page.md](parts/app-and-page.md).
 
-- `GlassApp`: The app itself: the page's colour under the glass, page motion, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
+- `GlassApp`: The app itself: the page's colour under the glass, page motion, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 24 more.
 - `GlassPageRoute`: Pushes a page. Needs `builder`. Takes `from`, `pageColor`, `settings`, `maintainState`, `fullscreenDialog`, `requestFocus`.
 - `GlassBarRoom`: A page under a bar, told how far down it starts. Needs `bar`, `builder`.
 - `GlassTabBar`: The app's places at a phone's foot. Needs `tabs`, `index`, `onChanged`. Takes `onChosenAgain`, `kind`, `brightness`, `color`, `tint`, `controller`, `shrinksOnScroll`, `backOnScrollUp` and 3 more.
 - `GlassSplitView`: A sidebar, a list and a page beside each other, for a wide window. Needs `sidebar`, `detail`. Takes `content`, `columns`, `onColumnsChanged`, `showSidebarLabel`, `hideSidebarLabel`, `backLabel`, `sidebarWidth`, `minSidebarWidth` and 2 more.
 - `GlassSidebar`: The app's places down the side of a wide window. Needs `sections`, `value`. Takes `title`, `onChanged`, `actions`, `brightness`.
 - `GlassList`: Groups one under another, scrolling, on the grouped page colour. Needs `children`. Takes `style`, `background`, `controller`, `padding`, `shrinkWrap`, `brightness`.
-- `GlassSizes`: A finger's sizes or a computer's, for a part of the app. Needs `child`.
+- `GlassDeviceScope`: A phone's design or a Mac's, for a part of the app; `device:` of `GlassApp` is for all of it. Needs `device`, `child`.
 - `GlassSource`: Marks a card, a picture or a row that a page or a sheet grows out of. Needs `key`, `child`. Takes `shape`.
 
 ## Glass
@@ -66,12 +66,13 @@ All in [over-the-page.md](parts/over-the-page.md).
 
 - `showGlassAlert`: Asks a question in the middle of the screen. First `context`, without its name. Needs `title`, `actions`. Takes `message`, `content`, `onDontAskAgainChanged`, `dontAskAgainLabel`, `onHelp`, `brightness`.
 - `GlassAlertAction`: One answer of an alert. Needs `label`, `onPressed`. Takes `isDestructiveAction`, `cancel`, `isDefaultAction`, `value`.
-- `showGlassSheet`: Brings a sheet up from code and hands back its answer. First `context`, without its name. Needs `builder`. Takes `from`, `heights`, `cardSize`, `margin`, `barrierColor`, `dismissible`, `grabber`, `grouped` and 1 more.
-- `GlassSheet`: What rises from the foot of a phone, and stands in the middle of a computer's window. Needs `open`, `content`, `child`. Takes `onOpenChanged`, `from`, `kind`, `shape`, `brightness`, `touch`, `margin`, `cardSize` and 8 more.
+- `showGlassSheet`: Brings a sheet up from code and hands back its answer. First `context`, without its name. Needs `builder`. Takes `from`, `heights`, `cardSize`, `margin`, `barrierColor`, `anchorPoint`, `dismissible`, `grabber` and 2 more.
+- `GlassSheet`: What rises from the foot of a phone, and stands in the middle of a computer's window. Needs `open`, `content`, `child`. Takes `onOpenChanged`, `from`, `kind`, `shape`, `brightness`, `touch`, `margin`, `cardSize` and 9 more.
 - `showGlassMenu`: Opens a menu out of the widget that asks, as from a row's own key. First `context`, without its name. Takes `items`, `itemBuilder`, `fixedOrder`, `brightness`.
 - `GlassMenuItem`: One row of a menu, a submenu, a heading, a line between groups, or a few acts side by side. Needs `label`, `onPressed`. Takes `subtitle`, `icon`, `isDestructiveAction`, `checked`, `shortcut`, `closeOnActivate`, `alternate`.
 - `GlassToastAnchor`: The button a toast comes out of. Needs `tag`, `child`.
 - `GlassContextMenu`: Commands on a right click or a long press. Needs `items`, `child`. Takes `preview`, `previewShape`, `onPreviewTap`, `brightness`.
+- `GlassSelectionArea`: Words on a page that can be marked and copied, across several texts. Needs `child`. Takes `onSelectionChanged`, `brightness`.
 - `GlassDraggable`: A thing a finger holds and carries off, by itself or out of its GlassContextMenu. Needs `data`, `child`. Takes `axis`, `feedback`, `childWhenDragging`, `feedbackOffset`, `shape`, `dragAnchorStrategy`, `enabled`, `onDragStarted` and 4 more.
 
 ## Actions
@@ -92,7 +93,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Text field](parts/text-field.md), `GlassTextField`: A text field takes an answer of a few words on one line. Use it for a name, a title or another short answer in people’s own words. Takes `controller`, `hintText`, `fieldStyle`, `enabled`, `readOnly`, `obscureText`, `keyboardType`, `textInputAction` and 15 more.
 - [Text area](parts/text-area.md), `GlassTextField`: A text area takes an answer of several lines. Use it for a note, a message or a description. Takes `controller`, `hintText`, `fieldStyle`, `enabled`, `readOnly`, `obscureText`, `keyboardType`, `textInputAction` and 15 more.
 - [Mentions](parts/mentions.md), `GlassMentions`: Mentions let people name someone, or run a command, by typing a sign such as @ or / in a text field. Use them in comments, messages and notes that should link to people, dates or files. Needs `triggers`, `child`. Takes `brightness`.
-- [Search field](parts/search-field.md), `GlassSearchField`: A search field narrows a list to what matches the words typed into it. Use it for a list too long to look through. Takes `controller`, `hintText`, `onChanged`, `onSubmitted`, `onClose`, `closeLabel`, `clearLabel`, `enabled` and 2 more.
+- [Search field](parts/search-field.md), `GlassSearchField`: A search field narrows a list to what matches the words typed into it. Use it for a list too long to look through. Takes `controller`, `hintText`, `onChanged`, `onSubmitted`, `onClose`, `closeLabel`, `clearLabel`, `enabled` and 3 more.
 - [Password field](parts/password-field.md), `GlassPasswordField`: A password field hides what is typed into it, and shows it when asked. Use it for a password or another secret people keep. Takes `controller`, `passwordController`, `hintText`, `fieldStyle`, `enabled`, `hideOnBlur`, `textInputAction`, `autofillHints` and 5 more.
 - [Input group](parts/input-group.md), `GlassTextField`: An input group is a field with something fixed beside the answer, such as a unit. Use it when every answer has the same unit, sign or ending, such as a weight in grams. Takes `controller`, `hintText`, `fieldStyle`, `enabled`, `readOnly`, `obscureText`, `keyboardType`, `textInputAction` and 15 more.
 - [One-time code](parts/one-time-code.md), `GlassOtpField`: A one-time code field takes a code of a known length, with a place for each character. Use it for a code from a message or an app that confirms who is signing in. Takes `controller`, `length`, `onChanged`, `onCompleted`, `verified`, `verifiedLabel`, `errorText`, `enabled` and 3 more.
@@ -133,7 +134,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Step progress](parts/step-progress.md), `GlassStepProgress`: Step progress shows the steps of a task and which one people are at. Use it for a task of three to six steps in a fixed order, such as a checkout. Needs `steps`, `index`. Takes `onStepPressed`, `enabled`, `brightness`.
 - [Page indicator dots](parts/page-dots.md), `GlassPageDots`: Page dots show how many pages a short series has, and which is in view. Use them below a few pages people swipe through. Needs `count`, `index`. Takes `onChanged`, `background`, `color`, `currentColor`, `brightness`.
 - [Menu bar](parts/menu-bar.md), `GlassMenuBar`: A menu bar holds all the commands of an app in a row of named menus. Use it on a desktop, for an app with many commands, such as an editor. Needs `menus`, `child`. Takes `appName`, `brightness`.
-- [Command palette](parts/command-palette.md), `showGlassCommandPalette`: A command palette finds a command by its name and runs it. Use it for people who use an app every day and keep their hands on the keyboard. First `context`, without its name. Needs `commands`. Takes `hintText`, `emptyText`, `brightness`.
+- [Command palette](parts/command-palette.md), `showGlassCommandPalette`: A command palette finds a command by its name and runs it. Use it for people who use an app every day and keep their hands on the keyboard. First `context`, without its name. Needs `commands`. Takes `hintText`, `emptyText`, `textCapitalization`, `brightness`.
 - [App shell](parts/app-shell.md), `GlassTabBar`: An app shell holds the main places of an app and shows the navigation that fits the window: a bar on a phone, a rail or a sidebar on a wider one. Use it around the whole app, so that each place keeps its page while people move between them. Needs `tabs`, `index`, `onChanged`. Takes `onChosenAgain`, `kind`, `brightness`, `color`, `tint`, `controller`, `shrinksOnScroll`, `backOnScrollUp` and 3 more.
 
 ## Containers
@@ -173,7 +174,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 ## Overlays
 
 - [Dialog](parts/dialog.md), `showGlassAlert`: A dialog puts one message or decision in front of the screen, which waits until it is closed. Use it when the app needs an answer before anything else, such as before deleting a file. First `context`, without its name. Needs `title`, `actions`. Takes `message`, `content`, `onDontAskAgainChanged`, `dontAskAgainLabel`, `onHelp`, `brightness`.
-- [Bottom sheet](parts/bottom-sheet.md), `GlassSheet`: A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it. Use it for a short task or a few details that belong to the page, above all on a phone. Needs `open`, `content`, `child`. Takes `onOpenChanged`, `from`, `kind`, `shape`, `brightness`, `touch`, `margin`, `cardSize` and 8 more.
+- [Bottom sheet](parts/bottom-sheet.md), `GlassSheet`: A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it. Use it for a short task or a few details that belong to the page, above all on a phone. Needs `open`, `content`, `child`. Takes `onOpenChanged`, `from`, `kind`, `shape`, `brightness`, `touch`, `margin`, `cardSize` and 9 more.
 - [Side sheet](parts/side-sheet.md), `GlassInspector`: A side sheet opens at the side of the window and keeps the page in place beside it. Use it on a wide window, for the details of an item or a short form. Needs `open`, `inspector`, `child`. Takes `onOpenChanged`, `brightness`.
 - [Action sheet](parts/action-sheet.md), `GlassConfirmationDialog`: An action sheet lists a few commands for one item, with a way to cancel. Use it on a phone, for two to five commands. Needs `open`, `actions`, `child`. Takes `onOpenChanged`, `title`, `message`, `brightness`.
 - [Popover](parts/popover.md), `GlassPopover`: A popover is a small panel beside the thing that opened it. Use it for a short note, or one or two controls, about that thing. Needs `open`, `content`, `child`. Takes `onOpenChanged`, `kind`, `shape`, `brightness`, `margin`, `place`, `feel`.

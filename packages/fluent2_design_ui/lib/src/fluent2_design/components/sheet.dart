@@ -8,7 +8,6 @@ import '../parts/corners.dart';
 import '../parts/field_room.dart';
 import '../parts/field_text.dart';
 import '../parts/measure.dart';
-import '../parts/mobile.dart';
 import '../parts/relief.dart';
 import '../parts/route_motion.dart';
 import '../parts/words.dart';
@@ -298,16 +297,16 @@ class Fluent2SheetCard extends StatelessWidget {
       at == _SheetPlace.dialog ? t.dialogTheme : t.bottomSheetTheme,
     ], const {});
 
-    final step = Fluent2Mobile.sheetCorner(t);
-    final own = Fluent2Mobile.sheetRadius(t);
-    final pill = 2 * own * 3;
-    final r = Radius.circular(fluent2CornerOf(look.shape, pill, own));
+    final r = Radius.circular(
+      fluent2CornerOf(look.shape, 2 * t.radiusXLarge * 3, t.radiusXLarge),
+    );
     // A style's corners, on the free ones alone: a bottom sheet's top, a
     // dialog's four, a side drawer's inner edge (its start).
     final held = look.partCorners(
       t,
-      at == _SheetPlace.side ? RawCorner.none : step,
+      at == _SheetPlace.side ? RawCorner.none : RawCorner.large,
     );
+    final pill = 2 * t.radiusXLarge * 3;
     final BorderRadiusGeometry radius = held != null
         ? switch (at) {
             _SheetPlace.bottom => fluent2CornerRadii(

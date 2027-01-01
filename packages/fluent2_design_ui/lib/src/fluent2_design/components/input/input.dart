@@ -7,7 +7,6 @@ import 'package:flutter/widgets.dart';
 import '../../icons.dart';
 import '../../localizations.dart';
 import '../../parts/measure.dart';
-import '../../parts/mobile.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../field/field.dart';
@@ -338,7 +337,7 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
     final t = context.fluent2Theme;
     final scope = Fluent2FieldScope.maybeOf(context);
     final enabled = widget.onChanged != null || widget.controller != null;
-    final m = Fluent2FieldMetrics.of(widget.size, t, widget.appearance);
+    final m = Fluent2FieldMetrics.of(widget.size);
     final look = Fluent2StyleOf([widget.style, t.textFieldTheme], const {});
     final glyphSize = look.iconSize ?? m.glyph;
     final slot = enabled
@@ -601,22 +600,11 @@ class _Fluent2TextareaState extends State<Fluent2TextArea>
     // Fluent's Textarea: small min 40 / max 200, 4 by 8; medium 52 / 260,
     // 6 by 12; large 64 / 320, 8 by 14; the root 2 under (the focus
     // underline's room).
-    var (min, max, v, h) = switch (widget.size) {
+    final (min, max, v, h) = switch (widget.size) {
       Fluent2InputSize.small => (40.0, 200.0, 4.0, 8.0),
       Fluent2InputSize.medium => (52.0, 260.0, 6.0, 12.0),
       Fluent2InputSize.large => (64.0, 320.0, 8.0, 14.0),
     };
-    if (fluent2OnMobile(t)) {
-      // The kits' text field with two lines at rest.
-      final type = Fluent2FieldMetrics.typeOf(t, widget.size);
-      v = switch (widget.size) {
-        Fluent2InputSize.small => t.spacing.s,
-        Fluent2InputSize.medium => t.spacing.m,
-        Fluent2InputSize.large => t.spacing.l,
-      };
-      h = fluent2FieldIsLine(t, widget.appearance) ? 0 : t.spacing.m;
-      min = 2 * type.fontSize! * (type.height ?? 1.2) + 2 * v;
-    }
     final type = Fluent2FieldMetrics.typeOf(t, widget.size).merge(
       Fluent2StyleOf([widget.style, t.textFieldTheme], const {}).textStyle,
     );
@@ -804,15 +792,12 @@ class _Fluent2SearchBoxState extends State<Fluent2SearchBox>
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     final enabled = widget.onChanged != null || widget.controller != null;
-    final appearance = fluent2BoxAppearance(t, widget.appearance);
-    final m = Fluent2FieldMetrics.of(widget.size, t, appearance);
+    final m = Fluent2FieldMetrics.of(widget.size);
     final look = Fluent2StyleOf([widget.style, t.textFieldTheme], const {});
     final glyphSize = look.iconSize ?? m.glyph;
     // SearchBox: the root 6, 8, 10 at the sides; the words 6 after the
     // glyph; the dismiss 12 after the words.
-    final phone = fluent2OnMobile(t);
     final side = switch (widget.size) {
-      _ when phone => m.combined,
       Fluent2InputSize.small => t.spacing.sNudge,
       Fluent2InputSize.medium => t.spacing.s,
       Fluent2InputSize.large => t.spacing.mNudge,
@@ -828,7 +813,7 @@ class _Fluent2SearchBoxState extends State<Fluent2SearchBox>
     final frame = RawEscapeClears(
       onClear: _clear,
       child: Fluent2FieldFrame(
-        appearance: appearance,
+        appearance: widget.appearance,
         style: widget.style,
         focused: fieldFocus.hasFocus,
         enabled: enabled,
@@ -843,12 +828,12 @@ class _Fluent2SearchBoxState extends State<Fluent2SearchBox>
             Expanded(
               child: Padding(
                 padding: EdgeInsetsDirectional.only(
-                  start: phone ? m.gap : t.spacing.sNudge,
+                  start: t.spacing.sNudge,
                   end: filled ? 0 : side,
                 ),
                 child: _Editor(
                   invalid: Fluent2FieldScope.maybeOf(context)?.invalid ?? false,
-                  appearance: appearance,
+                  appearance: widget.appearance,
                   controller: fieldController,
                   focusNode: fieldFocus,
                   style: Fluent2FieldMetrics.typeOf(
@@ -949,12 +934,9 @@ class Fluent2SearchEntry extends StatelessWidget {
 
   Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
-    final appearance = fluent2BoxAppearance(t, this.appearance);
-    final m = Fluent2FieldMetrics.of(size, t, appearance);
+    final m = Fluent2FieldMetrics.of(size);
     final enabled = onPressed != null;
-    final phone = fluent2OnMobile(t);
     final side = switch (size) {
-      _ when phone => m.combined,
       Fluent2InputSize.small => t.spacing.sNudge,
       Fluent2InputSize.medium => t.spacing.s,
       Fluent2InputSize.large => t.spacing.mNudge,
@@ -980,7 +962,7 @@ class Fluent2SearchEntry extends StatelessWidget {
           minHeight: m.height,
           padding: EdgeInsets.symmetric(horizontal: side),
           child: Row(
-            spacing: phone ? m.gap : t.spacing.sNudge,
+            spacing: t.spacing.sNudge,
             children: [
               Icon(
                 Fluent2Icons.search,

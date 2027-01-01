@@ -24,7 +24,7 @@ import 'press_reach.dart';
 import 'programs.dart';
 import 'run.dart';
 import 'scaled.dart' show MacScaled;
-import 'sizes.dart' show GlassSizes;
+import 'sizes.dart' show macSizesAt;
 import 'slab.dart';
 import 'soft.dart';
 import 'source.dart' show GlassSourceBox;
@@ -61,7 +61,8 @@ class GlassScope extends StatelessWidget {
 
   /// Whether the glass on it lets through only a hint of what is behind it, for people who read it better that way.
   ///
-  /// When null it is as the page around this one has it, or as the system's setting is on iOS, macOS and the web. Other systems have none.
+  /// When null it is as the page around this one has it, or as the system's setting is on iOS, macOS, Windows and the web. It isn't
+  /// asked for elsewhere.
   /// In a web build without WebAssembly it is always so, unless the app asks for glass there too ([GlassHost.glassWithoutWasm], [loadGlass]).
   /// Glass with more contrast goes by [MediaQueryData.highContrast], and by the setting on macOS and in the browser.
   final bool? reduceTransparency;
@@ -159,8 +160,7 @@ GlassAccent _given(BuildContext context) =>
 
 /// The page's accent at [context]: an app's own, or the system's blue, which with a Mac's sizes is a Mac's.
 GlassAccent pageAccent(BuildContext context) =>
-    systemBlue(context) &&
-        (GlassSizes.isDesktopOf(context) || MacScaled.isOver(context))
+    systemBlue(context) && (macSizesAt(context) || MacScaled.isOver(context))
     ? macBlue
     : _given(context);
 
@@ -230,7 +230,7 @@ Color accentUnderWhite(BuildContext context, double dark, double strong) =>
 
 /// The same under a chosen row of a table or a list: with a Mac's sizes deeper ([AccentTones.chosenRow]).
 Color accentRow(BuildContext context, double dark, double strong) =>
-    GlassSizes.isDesktopOf(context)
+    macSizesAt(context)
     ? greyed(context, pageAccent(context).chosenRow.at(dark, strong))
     : accentUnderWhite(context, dark, strong);
 
@@ -1015,6 +1015,8 @@ class _RenderGlass extends RenderProxyBox implements GlassSourceBox {
   GlassMotion? get motion => _motion;
   @override
   GlassChange? get change => _change;
+  @override
+  GlassShare? get share => _share;
   @override
   ContainerLayer? get held => _glass.layer;
 

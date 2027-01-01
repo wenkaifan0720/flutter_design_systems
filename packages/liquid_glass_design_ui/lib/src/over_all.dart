@@ -1,9 +1,11 @@
+import 'dart:ui' show DisplayFeature;
+
 import 'package:flutter/widgets.dart';
 
 import 'bar.dart' show glassScreenText;
 import 'glass.dart' show GlassScope, pageAccent, sameGlassPage, withAccent;
 import 'needs.dart' show NeedsScope;
-import 'sizes.dart' show GlassSizes;
+import 'sizes.dart' show GlassDevice, GlassDeviceScope, macSizesAt;
 import 'style.dart' show settingsAt;
 
 // Where a menu, a popover, a sheet or an alert opens. An app that keeps its tab bar on all of its pages has them on a [Navigator] of their own
@@ -23,7 +25,24 @@ OverlayState? _outer(BuildContext context) {
 /// Whether what opens over the page at [context] goes in the outermost overlay, and not in that of the page's navigator. Under a route that has
 /// come over the page on that navigator it goes back into its own, and so under the route.
 bool goesOver(BuildContext context) =>
-    _outer(context) != null && (ModalRoute.isCurrentOf(context) ?? true);
+    _outer(context) != null &&
+    ((ModalRoute.isCurrentOf(context) ?? true) || StaysOver._of(context));
+
+/// Whether what has opened in [child] stays in the outermost overlay under a route too: a menu on its way back, as the page that one of its rows
+/// has opened comes in.
+class StaysOver extends InheritedWidget {
+  /// Creates it.
+  const StaysOver({super.key, required this.stays, required super.child});
+
+  /// Whether it does.
+  final bool stays;
+
+  static bool _of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<StaysOver>()?.stays ?? false;
+
+  @override
+  bool updateShouldNotify(StaysOver old) => stays != old.stays;
+}
 
 /// The same, as an [OverlayPortal] takes it.
 OverlayChildLocation placeOver(BuildContext context) => goesOver(context)
@@ -61,17 +80,27 @@ double footOver(BuildContext context) =>
 EdgeInsets insetsOver(BuildContext context) =>
     _screen(context)?.viewInsets ?? MediaQuery.viewInsetsOf(context);
 
-/// What [MediaQuery] says to what lies in that overlay: the page's, with the edges of the overlay's screen.
-MediaQueryData screenOver(BuildContext context) {
+/// How large that overlay's screen is.
+Size sizeOver(BuildContext context) =>
+    _screen(context)?.size ?? MediaQuery.sizeOf(context);
+
+/// The folds across it.
+List<DisplayFeature> foldsOver(BuildContext context) =>
+    _screen(context)?.displayFeatures ?? MediaQuery.displayFeaturesOf(context);
+
+/// What [MediaQuery] says to what lies in that overlay, or in one [part] of it: the page's, with the edges of the overlay's screen.
+MediaQueryData screenOver(BuildContext context, {Rect? part}) {
   final here = MediaQuery.of(context), there = _screen(context);
-  return there == null
+  final screen = there == null
       ? here
       : here.copyWith(
           size: there.size,
           padding: there.padding,
           viewPadding: there.viewPadding,
           viewInsets: there.viewInsets,
+          displayFeatures: there.displayFeatures,
         );
+  return part == null ? screen : screen.removeDisplayFeatures(part);
 }
 
 /// What lies in that overlay, [builder]'s, with its screen round it. All else it has from the page that opened it.
@@ -171,7 +200,7 @@ Widget Function(Widget child) sameLook(
       hosts = HostLook._between(context, over),
       screen = MediaQuery.of(context),
       way = Directionality.of(context),
-      desktop = GlassSizes.isDesktopOf(context),
+      desktop = macSizesAt(context),
       accent = pageAccent(context),
       dense = GlassScope.reduceTransparencyOf(context);
   return (child) => MediaQuery(
@@ -186,8 +215,14 @@ Widget Function(Widget child) sameLook(
             child: settings(
               themes.wrap(
                 desktop
-                    ? GlassSizes.desktop(child: child)
-                    : GlassSizes.touch(child: child),
+                    ? GlassDeviceScope(
+                        device: GlassDevice.desktop,
+                        child: child,
+                      )
+                    : GlassDeviceScope(
+                        device: GlassDevice.mobile,
+                        child: child,
+                      ),
               ),
             ),
           ),
@@ -197,8 +232,14 @@ Widget Function(Widget child) sameLook(
   );
 }
 
-/// The navigator for a dialog that [context] opens, and what puts the dialog in the look, the reading direction and the size of text of the page
-/// that opened it, where that has them from further in than the navigator; and in that of a [GlassHost] round a part of the page.
+/// The device of the part at [context]; null where the page at [over] has the same one, for what opens there to follow the app's.
+GlassDevice? deviceApart(BuildContext context, BuildContext over) {
+  final device = GlassDevice.of(context);
+  return device == GlassDevice.of(over) ? null : device;
+}
+
+/// The navigator for a dialog that [context] opens, and what puts the dialog in the look, the device, the reading direction and the size of text
+/// of the page that opened it, where that has them from further in than the navigator; and in that of a [GlassHost] round a part of the page.
 (NavigatorState, Widget Function(Widget dialog)) navigatorOver(
   BuildContext context,
 ) {
@@ -207,11 +248,19 @@ Widget Function(Widget child) sameLook(
           ? Navigator.of(context, rootNavigator: true)
           : own;
   if (all == own || !sameGlassPage(context, all.context)) {
-    return (own, HostLook._between(context, own.context));
+    final device = deviceApart(context, own.context),
+        hosts = HostLook._between(context, own.context);
+    return (
+      own,
+      (dialog) => GlassDeviceScope(device: device, child: hosts(dialog)),
+    );
   }
   final themes = InheritedTheme.capture(from: own.context, to: all.context),
       settings = settingsAt(context),
-      desktop = GlassSizes.isDesktopOf(context),
+          // The page's navigator may be in a part with a device of its own, which [themes] has.
+          device =
+          deviceApart(context, all.context) ??
+          deviceApart(context, own.context),
       way = Directionality.of(context),
       hosts = HostLook._between(context, all.context),
       light = MediaQuery.platformBrightnessOf(context),
@@ -230,9 +279,7 @@ Widget Function(Widget child) sameLook(
           child: Directionality(
             textDirection: way,
             child: settings(
-              desktop
-                  ? GlassSizes.desktop(child: hosts(dialog))
-                  : GlassSizes.touch(child: hosts(dialog)),
+              GlassDeviceScope(device: device, child: hosts(dialog)),
             ),
           ),
         ),

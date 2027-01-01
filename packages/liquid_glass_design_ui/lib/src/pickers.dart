@@ -1,7 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show setEquals;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, setEquals;
 import 'package:flutter/gestures.dart'
     show
         DragStartBehavior,
@@ -22,6 +23,7 @@ import 'dim.dart' show Tinted;
 import 'faint.dart';
 import 'glass.dart';
 import 'grip.dart';
+import 'hand.dart' show OtherScrolling;
 import 'on_glass.dart' show OnSheet;
 import 'over_all.dart' show placeOver;
 import 'page.dart';
@@ -188,8 +190,12 @@ class _ChevronPainter extends CustomPainter {
 /// months before and after, and the chosen day in a disc of the ink.
 ///
 /// A tap on the month's name turns the days into wheels of months and years, and back. The keyboard moves through the days with the
-/// arrows, Page Up and Down turn the months, Enter or Space chooses (RawCalendarDatePicker's keys). Its words grow with the text size up to
-/// accessibility 1, as Apple's do.
+/// arrows, Page Up and Down turn the months, with Shift the years, Enter or Space chooses (RawCalendarDatePicker's keys). Its words grow with the
+/// text size up to accessibility 1, as Apple's do.
+///
+/// With a Mac's sizes ([GlassDevice]) the month's name is no button and there are no wheels, as in AppKit's calendar. An arrow goes on while the
+/// mouse holds it, by a year with Option and by ten with Command. The mouse dragged over the days takes a day along, or in
+/// [GlassCalendar.range] chooses all of them, and a click with Shift moves the end of the stretch.
 ///
 /// ```dart
 /// GlassCalendar(
@@ -522,6 +528,8 @@ class _GlassCalendarState extends State<GlassCalendar>
   RawCalendarController? _leaving;
   int _way = 1;
   bool _wheels = false;
+  // With a Mac's sizes: the day the mouse went down on, and the day it has been dragged to.
+  DateTime? _from, _to;
 
   // The calendar's own model, open on [at] where it is given, or a [still] copy of the month that pages out.
   RawCalendarController _controller({DateTime? at, bool still = false}) {
@@ -553,13 +561,22 @@ class _GlassCalendarState extends State<GlassCalendar>
     _shown = _days.month;
   }
 
-  // The month moved: the one shown pages out the way it went.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_wheels && macSizesAt(context)) {
+      _wheels = false;
+      _fade.value = 0;
+    }
+  }
+
+  // The month moved: the one shown pages out the way it went. A Mac's is another one in the next frame.
   void _changed() {
     final m = _days.month;
     if (m != _shown) {
       _drop(_leaving);
       _way = m.isAfter(_shown) ? 1 : -1;
-      if (Moves.of(context) == Moves.none) {
+      if (Moves.of(context) == Moves.none || macSizesAt(context)) {
         _leaving = null;
         _turn.value = 1;
       } else {
@@ -627,8 +644,81 @@ class _GlassCalendarState extends State<GlassCalendar>
     super.dispose();
   }
 
+  // Turns [way], 1 or -1, by a month; with a Mac's sizes by a year with Option and by ten with Command. False where there is no further month.
+  bool _step(int way) {
+    final keys = HardwareKeyboard.instance, desk = macSizesAt(context);
+    final apple = switch (defaultTargetPlatform) {
+      TargetPlatform.macOS || TargetPlatform.iOS => true,
+      _ => false,
+    };
+    final by = desk && keys.isAltPressed
+        ? 12
+        : desk && apple && keys.isMetaPressed
+        ? 120
+        : 1;
+    final end = way < 0 ? widget.firstDate : widget.lastDate, m = _days.month;
+    final left = way * ((end.year - m.year) * 12 + end.month - m.month);
+    if (left <= 0) return false;
+    _days.turn(way * math.min(by, left));
+    return true;
+  }
+
+  // The mouse is dragged from the day it went down on to [day]: a stretch of days is the days between the two, a single one goes along.
+  void _dragTo(DateTime day) {
+    final from = _from;
+    if (from == null || !_days.isSelectable(day)) return;
+    if (day == from && _to == null) return;
+    _to = day;
+    if (widget._ranged) {
+      _stretchTo(from, day);
+    } else {
+      _days.select(day);
+      _chose(day);
+    }
+  }
+
+  void _stretchTo(DateTime a, DateTime b) {
+    _days.selectRange(b.isBefore(a) ? RawDateRange(b, a) : RawDateRange(a, b));
+    if (_days.selectedRange case final range?) {
+      widget.onRangeChanged?.call(range);
+    }
+  }
+
+  // A day was clicked in a calendar for a stretch. With a Mac's sizes Shift moves the end of the one there is, or its start to a day before it; a
+  // drag that ended close to where it began is no click.
+  void _clicked(DateTime day) {
+    final was = widget.range;
+    if ((_from, _to) case (final from?, final to?)) {
+      _stretchTo(from, to);
+    } else if (was != null &&
+        macSizesAt(context) &&
+        HardwareKeyboard.instance.isShiftPressed) {
+      day.isBefore(was.start)
+          ? _stretchTo(day, was.end ?? was.start)
+          : _stretchTo(was.start, day);
+    } else {
+      widget.onRangeChanged?.call(_days.selectedRange!);
+    }
+  }
+
+  Widget _draggable(RawCalendarDayDetails day, Widget cell) => Listener(
+    onPointerDown: (e) {
+      if (e.kind != PointerDeviceKind.mouse ||
+          e.buttons != kPrimaryButton ||
+          !day.enabled) {
+        return;
+      }
+      _from = day.date;
+      _to = null;
+    },
+    // The click this may end as comes after it in the same event.
+    onPointerUp: (_) => scheduleMicrotask(() => _from = _to = null),
+    onPointerCancel: (_) => _from = _to = null,
+    child: MouseRegion(onEnter: (_) => _dragTo(day.date), child: cell),
+  );
+
   void _chose(DateTime day) => switch (widget._mode) {
-    RawCalendarMode.range => widget.onRangeChanged?.call(_days.selectedRange!),
+    RawCalendarMode.range => _clicked(day),
     RawCalendarMode.multiple => widget.onDaysChanged?.call(
       _days.selectedDates.toSet(),
     ),
@@ -677,7 +767,7 @@ class _GlassCalendarState extends State<GlassCalendar>
       children: [
         _month(context),
         Padding(
-          padding: GlassSizes.isDesktopOf(context)
+          padding: macSizesAt(context)
               ? const EdgeInsetsDirectional.fromSTEB(16, 4, 10, 4)
               : const EdgeInsetsDirectional.fromSTEB(20.8, 2.7, 12.33, 3.3),
           child: Row(
@@ -723,7 +813,7 @@ class _GlassCalendarState extends State<GlassCalendar>
 
   // The stretches with a name beside the month, or over it: both ours. The names have the size of the month's, the first of them on its line.
   Widget _named(BuildContext context) {
-    final desk = GlassSizes.isDesktopOf(context),
+    final desk = macSizesAt(context),
         by = desk ? Sizes.desktop.body / Sizes.touch.body : 1.0,
         body = MediaQuery.textScalerOf(context).scale(17);
     final size = _style(_headline, body) * by,
@@ -868,6 +958,10 @@ class _GlassCalendarState extends State<GlassCalendar>
 
   Widget _monthIn(BuildContext context) {
     final on = widget.onChanged != null,
+        // What [MacScaled] holds is laid out as a phone's.
+        desk = macSizesAt(
+          this.context,
+        ),
         body = MediaQuery.textScalerOf(context).scale(17),
         loc = RawWidgetsLocalizations.of(context);
     final numeral = _style(_title3, body),
@@ -910,7 +1004,7 @@ class _GlassCalendarState extends State<GlassCalendar>
               GlassWords.of(context) != null && !OnSheet.opaqueOf(context);
           final paper = fullInk.at(1 - dark, strong),
               headInk = on ? _second.at(dark, strong) : _off.at(dark, strong);
-          Widget arrow(VoidCallback? go, bool back, String label) => RawButton(
+          Widget button(VoidCallback? go, bool back, String label) => RawButton(
             onPressed: on ? go : null,
             semanticLabel: label,
             builder: (context, states, _) => Ring(
@@ -933,6 +1027,22 @@ class _GlassCalendarState extends State<GlassCalendar>
               ),
             ),
           );
+          Widget arrow(int step, bool there, String label) => desk && on
+              ? _TurnsWhileHeld(
+                  turn: () => _step(step),
+                  builder: (press) =>
+                      button(there ? press : null, step < 0, label),
+                )
+              : button(there ? () => _step(step) : null, step < 0, label);
+          const around = EdgeInsets.symmetric(horizontal: 10, vertical: 6);
+          final name = Text(
+            loc.formatMonthYear(_days.month),
+            textDirection: _ownWay(loc.formatMonthYear(_days.month)),
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+            style: _words(title, _wheels ? tint : ink, weight: FontWeight.w600),
+          );
           final top = SizedBox(
             height: header,
             child: Row(
@@ -953,55 +1063,43 @@ class _GlassCalendarState extends State<GlassCalendar>
                         ),
                         child: child,
                       ),
-                      child: RawButton(
-                        onPressed: on ? _toggle : null,
-                        expanded: _wheels,
-                        builder: (context, states, _) => Ring(
-                          shown: states.contains(WidgetState.focused),
-                          shape: const GlassShape.rounded(10),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    loc.formatMonthYear(_days.month),
-                                    textDirection: _ownWay(
-                                      loc.formatMonthYear(_days.month),
-                                    ),
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: _words(
-                                      title,
-                                      _wheels ? tint : ink,
-                                      weight: FontWeight.w600,
-                                    ),
+                      // AppKit's is no button: a Mac has no wheels, its arrows go on to any month.
+                      child: desk
+                          ? Semantics(
+                              header: true,
+                              child: Padding(padding: around, child: name),
+                            )
+                          : RawButton(
+                              onPressed: on ? _toggle : null,
+                              expanded: _wheels,
+                              builder: (context, states, _) => Ring(
+                                shown: states.contains(WidgetState.focused),
+                                shape: const GlassShape.rounded(10),
+                                child: Padding(
+                                  padding: around,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Flexible(child: name),
+                                      SizedBox(width: .38 * title),
+                                      AnimatedBuilder(
+                                        animation: _faded,
+                                        builder: (context, _) => CustomPaint(
+                                          size: Size(.41 * title, .7 * title),
+                                          painter: _ChevronPainter(
+                                            more,
+                                            .125 * title,
+                                            turn: way == TextDirection.rtl
+                                                ? 2 - _faded.value
+                                                : _faded.value,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                SizedBox(width: .38 * title),
-                                AnimatedBuilder(
-                                  animation: _faded,
-                                  builder: (context, _) => CustomPaint(
-                                    size: Size(.41 * title, .7 * title),
-                                    painter: _ChevronPainter(
-                                      more,
-                                      .125 * title,
-                                      turn: way == TextDirection.rtl
-                                          ? 2 - _faded.value
-                                          : _faded.value,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
-                        ),
-                      ),
                     ),
                   ),
                 ),
@@ -1012,17 +1110,9 @@ class _GlassCalendarState extends State<GlassCalendar>
                   // so that a tap reaches all of the box a screen reader outlines.
                   child: Row(
                     children: [
-                      arrow(
-                        _days.canGoBack ? () => _days.turn(-1) : null,
-                        true,
-                        loc.previousMonthTooltip,
-                      ),
+                      arrow(-1, _days.canGoBack, loc.previousMonthTooltip),
                       const SizedBox(width: 9.67),
-                      arrow(
-                        _days.canGoForward() ? () => _days.turn(1) : null,
-                        false,
-                        loc.nextMonthTooltip,
-                      ),
+                      arrow(1, _days.canGoForward(), loc.nextMonthTooltip),
                     ],
                   ),
                 ),
@@ -1107,6 +1197,8 @@ class _GlassCalendarState extends State<GlassCalendar>
               _width(loc.formatDecimal(d), figures, way, TextScaler.noScaling),
             );
           }
+          Widget held(RawCalendarDayDetails day, Widget child) =>
+              desk && on && !widget._several ? _draggable(day, child) : child;
           Widget daysOf(
             RawCalendarController days,
             double dot,
@@ -1190,7 +1282,7 @@ class _GlassCalendarState extends State<GlassCalendar>
               if (!ranged ||
                   !(day.inRange || day.inPreview) ||
                   (day.isRangeStart && last)) {
-                return cell;
+                return held(day, cell);
               }
               final col = (day.date.weekday - firstDay + 7) % 7;
               final monthEnd =
@@ -1199,20 +1291,23 @@ class _GlassCalendarState extends State<GlassCalendar>
               final band = on
                   ? _stretch.at(dark, strong)
                   : _off.at(dark, strong).withValues(alpha: .08);
-              return CustomPaint(
-                painter: _Band(
-                  color: day.inRange
-                      ? band
-                      : band.withValues(alpha: band.a / 2),
-                  dot: dot,
-                  corner: square ? 13 : dot / 2,
-                  fromMiddle: day.isRangeStart,
-                  toMiddle: last,
-                  roundStart: col == 0 || day.date.day == 1,
-                  roundEnd: col == 6 || monthEnd,
-                  rtl: way == TextDirection.rtl,
+              return held(
+                day,
+                CustomPaint(
+                  painter: _Band(
+                    color: day.inRange
+                        ? band
+                        : band.withValues(alpha: band.a / 2),
+                    dot: dot,
+                    corner: square ? 13 : dot / 2,
+                    fromMiddle: day.isRangeStart,
+                    toMiddle: last,
+                    roundStart: col == 0 || day.date.day == 1,
+                    roundEnd: col == 6 || monthEnd,
+                    rtl: way == TextDirection.rtl,
+                  ),
+                  child: cell,
                 ),
-                child: cell,
               );
             },
             showOutsideDays: false,
@@ -1351,6 +1446,63 @@ class _GlassCalendarState extends State<GlassCalendar>
       ),
     );
   }
+}
+
+// An arrow that turns as the mouse goes down on it, again after half a second and then ten times in a second until it is let go or left, as AppKit's
+// calendar. A finger, a key and a screen reader press what [builder] makes once.
+class _TurnsWhileHeld extends StatefulWidget {
+  const _TurnsWhileHeld({required this.turn, required this.builder});
+
+  /// Turns once; false where there is nothing further.
+  final bool Function() turn;
+  final Widget Function(VoidCallback press) builder;
+
+  @override
+  State<_TurnsWhileHeld> createState() => _TurnsWhileHeldState();
+}
+
+class _TurnsWhileHeldState extends State<_TurnsWhileHeld> {
+  Timer? _next;
+  bool _mouse = false;
+
+  void _down(PointerDownEvent e) {
+    if (e.kind != PointerDeviceKind.mouse || e.buttons != kPrimaryButton) {
+      return;
+    }
+    _mouse = true;
+    if (widget.turn()) _next = Timer(const Duration(milliseconds: 500), _again);
+  }
+
+  void _again() => _next = widget.turn()
+      ? Timer(const Duration(milliseconds: 100), _again)
+      : null;
+
+  void _stop() => _next?.cancel();
+
+  void _up() {
+    _stop();
+    // The button's own press comes after it in the same event.
+    scheduleMicrotask(() => _mouse = false);
+  }
+
+  @override
+  void dispose() {
+    _stop();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: _down,
+    onPointerMove: (e) {
+      if (!context.size!.contains(e.localPosition)) _stop();
+    },
+    onPointerUp: (_) => _up(),
+    onPointerCancel: (_) => _up(),
+    child: widget.builder(() {
+      if (!_mouse) widget.turn();
+    }),
+  );
 }
 
 // What fades out with [opacity] and, once [hidden], takes no touch, focus or screen reader's notice, keeping its room.
@@ -1737,28 +1889,13 @@ class _Wheels extends StatelessWidget {
   }
 }
 
-// The app's scrolling, [inner], for wheels, which a gentle flick doesn't throw.
-class _WheelScroll extends ScrollBehavior {
-  const _WheelScroll(this.inner);
-
-  final ScrollBehavior inner;
+// The app's scrolling, for wheels, which a gentle flick doesn't throw.
+class _WheelScroll extends OtherScrolling {
+  const _WheelScroll(super.inner);
 
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) =>
-      _WheelPhysics(parent: inner.getScrollPhysics(context));
-
-  @override
-  Set<PointerDeviceKind> get dragDevices => inner.dragDevices;
-
-  @override
-  Widget buildOverscrollIndicator(
-    BuildContext context,
-    Widget child,
-    ScrollableDetails details,
-  ) => inner.buildOverscrollIndicator(context, child, details);
-
-  @override
-  bool shouldNotify(_WheelScroll old) => inner != old.inner;
+      _WheelPhysics(parent: super.getScrollPhysics(context));
 }
 
 class _WheelPhysics extends ScrollPhysics {
@@ -2227,7 +2364,7 @@ final _letter = RegExp(r'\p{L}', unicode: true);
 /// the capsule whose glass is there take the accent. A day chosen or a wheel turned changes [value] and leaves the glass open; a tap beside
 /// it, Escape or the system's back closes it. Where the capsules don't fit side by side, the time goes under the day.
 ///
-/// With a Mac's sizes ([GlassSizes]) there is no glass to open, as AppKit's date picker in its text style has none: the month, day and year
+/// With a Mac's sizes ([GlassDevice]) there is no glass to open, as AppKit's date picker in its text style has none: the month, day and year
 /// and the hours and minutes are typed, in the reader's order, or stepped with the arrow keys or the small stepper beside each. They lie in
 /// AppKit's white box with a line, 26 high, the part being typed on the accent with white words; [fieldStyle] asks for a grey capsule. Phones and
 /// iPads keep the calendar and the wheels.
@@ -2334,7 +2471,7 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // At a Mac's sizes a day and a time are fields and have no glass to open.
-    if (GlassSizes.isDesktopOf(context)) _open = null;
+    if (macSizesAt(context)) _open = null;
   }
 
   void _toggle(int which) => setState(() {
@@ -2381,7 +2518,7 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
     final loc = RawWidgetsLocalizations.of(context),
         on = widget.onChanged != null,
         value = widget.value;
-    final desk = GlassSizes.isDesktopOf(context),
+    final desk = macSizesAt(context),
         body = MediaQuery.textScalerOf(context).scale(Sizes.of(context).body),
         h24 = _hours24(context, widget.alwaysUse24HourFormat);
     final day = widget.mode != GlassDatePickerMode.time,
@@ -4352,7 +4489,7 @@ class _PlusPainter extends CustomPainter {
 }
 
 /// A colour well, as iOS draws SwiftUI's ColorPicker: the colour in a disc inside a ring of every hue, 28 points across (35.5 on a wider
-/// screen). With a Mac's sizes ([GlassSizes]) it is a Mac's: the colour in a capsule 44 by 24 with a grey rim, which takes the accent while
+/// screen). With a Mac's sizes ([GlassDevice]) it is a Mac's: the colour in a capsule 44 by 24 with a grey rim, which takes the accent while
 /// the well is held down or its picker is open. A tap opens a [GlassColorPicker] on a sheet, in two columns on a phone held sideways, or on a
 /// screen wider than 596 points, as an iPad's, in a popover under the well; it remembers the way it was last used to choose and the colours
 /// saved.
@@ -4456,7 +4593,7 @@ class _GlassColorWellState extends State<GlassColorWell> {
   Widget build(BuildContext context) {
     final c = widget.value,
         size = MediaQuery.sizeOf(context),
-        side = onItsSide(size) && !GlassSizes.isDesktopOf(context),
+        side = onItsSide(size) && !macSizesAt(context),
         wide = size.width > 580 + 16 && !side;
     void moved(GlassColorPickerMode m) => _mode = m;
     void kept(List<Color> s) => setState(() => _kept = s);
@@ -4472,7 +4609,7 @@ class _GlassColorWellState extends State<GlassColorWell> {
         shape: const GlassShape.capsule(),
         child: TonesChange(
           brightness: widget.brightness,
-          builder: (context, dark, strong) => GlassSizes.isDesktopOf(context)
+          builder: (context, dark, strong) => macSizesAt(context)
               ? CustomPaint(
                   size: const Size(44, 24),
                   painter: _DeskWellPainter(
@@ -4578,7 +4715,7 @@ class _GlassColorWellState extends State<GlassColorWell> {
 
 // The corners of a picker's popover: a phone's, and with a Mac's sizes as much rounder as the picker is smaller.
 GlassShape? _pickerShape(BuildContext context) =>
-    GlassSizes.isDesktopOf(context) ? const GlassShape.rounded(26) : null;
+    macSizesAt(context) ? const GlassShape.rounded(26) : null;
 
 // A picker in a popover, [width] wide, which scrolls where the room is too low for it, as on a phone held sideways.
 Widget _short(double width, Widget picker) => SizedBox(

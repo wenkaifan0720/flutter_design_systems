@@ -46,6 +46,7 @@ class TasksPlace extends StatelessWidget {
                     host.c.openedProject == from,
           close: host.leaveTask,
           route: host.kit.route,
+          listRoute: host.kit.listRoute,
           list: (_) => _Panes(
             host: host,
             open: open,
@@ -166,8 +167,12 @@ class _PanesState extends State<_Panes> with SingleTickerProviderStateMixin {
                       if (!_beside) return;
                       if (await host.mayLeave() && mounted) host.leaveTask();
                     },
-                    child: OpenedPage(
-                      child: TaskPage(key: ValueKey(id), host: host, id: id),
+                    child: host.kit.besideMarked(
+                      context,
+                      marked: host.c.selecting ? 0 : host.c.selected.length,
+                      task: OpenedPage(
+                        child: TaskPage(key: ValueKey(id), host: host, id: id),
+                      ),
                     ),
                   ),
                 ),
@@ -506,6 +511,7 @@ class _ListPageState extends State<_ListPage> {
         picking: c.selecting,
         onPicking: (_) => c.toggleSelection(),
         onPicked: c.pickOnly,
+        onMarked: c.mark,
         open: shown.containsKey(open) ? open : null,
         onOpen: wide ? (id) => host.open(shown[id]!) : null,
         nameOf: (id) => w.text(shown[id]!.title),
@@ -653,7 +659,7 @@ class TaskRow extends StatelessWidget {
           leading: c.selecting && !kit.rowsShowPicked
               ? kit.sign(picked ? StudioSign.picked : StudioSign.notPicked)
               : kit.projectMark(context, task.project, small: true),
-          selected: picked || c.draft?.task.id == task.id,
+          selected: c.selected.isEmpty ? c.draft?.task.id == task.id : picked,
           onPressed: () =>
               c.selecting ? c.toggleSelection(task.id) : host.open(task),
           onHold: onHold,
@@ -686,8 +692,10 @@ class TaskRow extends StatelessWidget {
       child: hasMenu
           ? kit.heldInList(
               context,
-              label: w.text(task.title),
-              choices: c.selecting ? const [] : taskChoices(host, task),
+              label: _chosenWith(c, task) > 1
+                  ? w.selected(_chosenWith(c, task))
+                  : w.text(task.title),
+              choices: taskChoices(host, task),
               child: row,
             )
           : row,
@@ -819,6 +827,7 @@ Future<void> openTaskMenu(
 /// beside it: its menu moves the task from stage to stage.
 List<StudioChoice<VoidCallback>> taskChoices(StudioHost host, Task task) {
   final c = host.c, w = host.w, kit = host.kit, ids = {task.id};
+  if (c.selecting || c.selected.isNotEmpty) return _choicesAmong(host, task);
   final phone = host.context.isPhone, own = host.crew.stageOf(task);
   final stages = [
     if (phone)
@@ -847,6 +856,30 @@ List<StudioChoice<VoidCallback>> taskChoices(StudioHost host, Task task) {
       w.selectSeveral,
       leading: kit.sign(StudioSign.selectSeveral),
     ),
+  ];
+}
+
+/// How many tasks the menu of [task]'s row is about while several are chosen:
+/// all that are, on one of them, and [task] alone on another.
+int _chosenWith(StintController c, Task task) =>
+    c.selected.contains(task.id) ? c.selected.length : 1;
+
+/// The menu of [task]'s row while rows are picked. One that is about several
+/// says how many; what it does to [task] alone leaves the others picked.
+List<StudioChoice<VoidCallback>> _choicesAmong(StudioHost host, Task task) {
+  final c = host.c, kit = host.kit, count = _chosenWith(c, task);
+  return [
+    for (final (i, act) in _actsOn(
+      host,
+      count > 1 ? c.selected : {task.id},
+    ).indexed)
+      StudioChoice(
+        act.run,
+        act.name,
+        leading: kit.sign(act.sign),
+        danger: act.sign == StudioSign.delete,
+        group: i == 0 && count > 1 ? host.w.selected(count) : null,
+      ),
   ];
 }
 

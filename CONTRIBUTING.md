@@ -58,8 +58,6 @@ CI also runs:
   (`dart tool/public_api.dart gloss_ui` for one package). An intended break needs a new major version in the package's
   `pubspec.yaml`;
 - `bash tool/readme_counts.sh`, which holds the README's numbers against `packages/`: the looks and ui_core's version;
-- `python3 tool/shaders.py`, which finds each function in a shader that returns before its end and each loop it leaves
-  early: Direct3D's compiler on Windows takes seconds over those, or ends the app;
 - `ui_core_test` resolved outside the workspace at the lowest versions its ranges allow (`flutter pub downgrade`),
   then analyzed;
 - `tool/raw_canary` on Flutter's beta and master, every week and whenever `ui_core` changes. After adding a Raw

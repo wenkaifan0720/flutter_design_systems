@@ -241,11 +241,7 @@ class _Fluent2DateTimePickerState extends State<Fluent2DateTimePicker> {
         (scope?.invalid ?? false) ||
         RawInputDecorator.isErrorOf(context);
     final open = _portal.isShowing;
-    final m = Fluent2FieldMetrics.of(
-      Fluent2InputSize.medium,
-      t,
-      widget.appearance,
-    );
+    final m = Fluent2FieldMetrics.of(Fluent2InputSize.medium);
     // In a form's column, the column's width; elsewhere its figures with
     // their room and the button, at least 250: the day's and the time's
     // figures are never cut, so unlike a select's its own width is not held
@@ -358,14 +354,7 @@ Widget _frame(
   Fluent2Style? style,
   Widget? end,
 }) {
-  final m = Fluent2FieldMetrics.of(
-    Fluent2InputSize.medium,
-    context.fluent2Theme,
-    appearance,
-  );
-  // A phone's field has no room at its sides: the first figure stands at the
-  // edge and its mark over it.
-  final over = math.max(0.0, _segmentRoom - m.combined);
+  final m = Fluent2FieldMetrics.of(Fluent2InputSize.medium);
   return Fluent2FieldFrame(
     appearance: appearance,
     style: style,
@@ -374,7 +363,7 @@ Widget _frame(
     invalid: invalid,
     minHeight: m.height,
     padding: EdgeInsetsDirectional.only(
-      start: math.max(0, m.combined - _segmentRoom),
+      start: m.combined - _segmentRoom,
       end: end == null ? m.combined : m.inner,
     ),
     child: Row(
@@ -382,13 +371,7 @@ Widget _frame(
         Expanded(
           child: Align(
             alignment: AlignmentDirectional.centerStart,
-            child: Transform.translate(
-              offset: Offset(
-                Directionality.of(context) == TextDirection.ltr ? -over : over,
-                0,
-              ),
-              child: parts,
-            ),
+            child: parts,
           ),
         ),
         if (end != null) fluent2InField(context, end, m.height),

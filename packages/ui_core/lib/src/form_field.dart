@@ -492,6 +492,7 @@ class RawFormField<T> extends FormField<T> {
     super.initialValue,
     super.validator,
     super.onSaved,
+    super.onReset,
     super.autovalidateMode,
     super.enabled,
     super.forceErrorText,
@@ -583,11 +584,16 @@ class RawForm extends StatefulWidget {
     super.key,
     required this.child,
     this.onSubmitted,
+    this.onChanged,
     this.problemsMessage,
   });
 
   /// The fields.
   final Widget child;
+
+  /// Called when the value of a field changes, such as to know that there is
+  /// something to save.
+  final VoidCallback? onChanged;
 
   /// Called by [RawFormState.submit] when all fields are right, after their
   /// `onSaved`.
@@ -616,6 +622,7 @@ class RawForm extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(ObjectFlagProperty<VoidCallback>.has('onSubmitted', onSubmitted))
+      ..add(ObjectFlagProperty<VoidCallback>.has('onChanged', onChanged))
       ..add(
         ObjectFlagProperty<String Function(int count)>.has(
           'problemsMessage',
@@ -633,36 +640,49 @@ class RawFormState extends State<RawForm> {
   final List<_RegisteredState> _fields = [];
   AutovalidateMode _mode = AutovalidateMode.disabled;
 
+  /// Checks all fields and shows their errors, and leaves the focus where it
+  /// is. Returns whether all are right.
+  bool validate() {
+    if (_key.currentState!.validate()) return true;
+    setState(() => _mode = AutovalidateMode.onUserInteraction);
+    return false;
+  }
+
   /// Checks all fields. If all are right, saves them, calls
   /// [RawForm.onSubmitted] and returns true. Otherwise moves the focus to the
   /// first wrong field and returns false.
   bool submit() {
-    final form = _key.currentState!;
-    if (form.validate()) {
-      form.save();
+    if (validate()) {
+      _key.currentState!.save();
       widget.onSubmitted?.call();
       return true;
     }
-    setState(() => _mode = AutovalidateMode.onUserInteraction);
-    final wrong = _fields.where((f) => f.widget.field.hasError).toList();
-    if (wrong.isNotEmpty) {
-      final first = wrong.first;
-      first.focus();
-      final target = first.context;
-      if (Scrollable.maybeOf(target) != null) {
-        Scrollable.ensureVisible(
-          target,
-          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-        ).ignore();
-      }
-      rawAnnounce(
-        context,
-        (widget.problemsMessage ??
-            RawWidgetsLocalizations.of(context)
-                .formProblemsMessage)(wrong.length),
-      );
-    }
+    focusFirstError();
     return false;
+  }
+
+  /// Moves the focus to the first field that shows an error, and tells a screen
+  /// reader how many do, such as after a server found one wrong. Returns false
+  /// if none does.
+  bool focusFirstError() {
+    final wrong = _fields.where((f) => f.widget.field.hasError).toList();
+    if (wrong.isEmpty) return false;
+    final first = wrong.first;
+    first.focus();
+    final target = first.context;
+    if (Scrollable.maybeOf(target) != null) {
+      Scrollable.ensureVisible(
+        target,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      ).ignore();
+    }
+    rawAnnounce(
+      context,
+      (widget.problemsMessage ??
+          RawWidgetsLocalizations.of(context)
+              .formProblemsMessage)(wrong.length),
+    );
+    return true;
   }
 
   /// Sets all fields back to their initial values and hides the errors.
@@ -674,7 +694,12 @@ class RawFormState extends State<RawForm> {
   @override
   Widget build(BuildContext context) => _RawFormScope(
     state: this,
-    child: Form(key: _key, autovalidateMode: _mode, child: widget.child),
+    child: Form(
+      key: _key,
+      autovalidateMode: _mode,
+      onChanged: widget.onChanged,
+      child: widget.child,
+    ),
   );
 }
 
@@ -888,6 +913,12 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
   String? get saysHint => (_shape?.carried ?? false) ? null : _hint;
 
   @override
+  bool takesIn({required bool isApart}) => switch (_shape) {
+    final shape? => shape.single || shape.entry && !isApart,
+    null => false,
+  };
+
+  @override
   void performLayout() {
     super.performLayout();
     final last = _shape;
@@ -1056,7 +1087,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
       // A control of ui_core's marks its entry's node as the one that
       // carries the words, above or below the presses round it (a tag
       // input's entry, a number field's).
-      if (n is RenderFieldWordsCarried) carried = true;
+      if (n is RenderFieldWordsCarried && n.isOn) carried = true;
       final bounded = below || _bounds(n);
       if (_pressOnly(n) && holdsEntry(n)) {
         carried = carried || _carries(n);
@@ -1100,7 +1131,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
   // field's words.
   static bool _carries(RenderObject n) {
     if (n is RenderExcludeSemantics && n.excluding) return false;
-    if (n is RenderFieldWordsCarried) return true;
+    if (n is RenderFieldWordsCarried && n.isOn) return true;
     var found = false;
     n.visitChildrenForSemantics((c) => found = found || _carries(c));
     return found;

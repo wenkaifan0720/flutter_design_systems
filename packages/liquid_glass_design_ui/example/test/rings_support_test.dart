@@ -26,7 +26,8 @@ void main() {
     final Widget whole = cut ? ClipRect(child: part) : part;
     await t.pumpWidget(
       GlassApp(
-        home: GlassSizes.desktop(
+        home: GlassDeviceScope(
+          device: GlassDevice.desktop,
           child: Padding(
             padding: const EdgeInsets.all(40),
             child: form

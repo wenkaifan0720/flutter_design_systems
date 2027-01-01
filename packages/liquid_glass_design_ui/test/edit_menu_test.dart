@@ -8,7 +8,6 @@ import 'package:liquid_glass_design_ui/src/desk_menu.dart' show DeskMenu;
 import 'package:liquid_glass_design_ui/src/float.dart'
     show MenuChevron, MenuRow;
 import 'package:liquid_glass_design_ui/src/glass.dart' show GlassPane;
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import 'solid.dart';
 

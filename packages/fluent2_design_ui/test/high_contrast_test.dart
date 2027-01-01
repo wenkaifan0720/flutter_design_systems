@@ -59,14 +59,14 @@ void main() {
     await tester.pumpWidget(
       Fluent2App(
         home: Fluent2Theme(
-          data: Fluent2ThemeData.lapis(Brightness.dark, Fluent2Device.windows),
+          data: Fluent2ThemeData.lapis(Brightness.dark, Fluent2Flavor.windows),
           child: page,
         ),
       ),
     );
     await tester.pumpAndSettle();
     expect(theme.background, _black);
-    expect(theme.device, Fluent2Device.windows);
+    expect(theme.flavor, Fluent2Flavor.windows);
   });
 
   testWidgets('an app with a high contrast of its own keeps it', (
