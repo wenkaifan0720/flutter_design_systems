@@ -5,6 +5,8 @@
 - `NothingDevice` says which device the components are made for: `desktop`, or `mobile` for a phone and a tablet. Set
   `device` on `NothingApp`, on a `NothingHost` or in `NothingThemeData`. `NothingDevice.adaptive(context)` asks the
   device. A `density` still sets the sizes whatever the device is.
+- `NothingContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them.
+  On a phone a button above the page opens the list.
 
 ### Fixed
 
