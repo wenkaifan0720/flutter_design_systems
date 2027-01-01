@@ -260,9 +260,10 @@ class _SideRow extends StatelessWidget {
               BorderRadius.circular(context.polar.shapes.field + 2),
             ),
           ),
-          // Every sign and face begins under the app's name.
-          leading: SizedBox(
-            width: 28,
+          // Every sign and face begins under the app's name. In large text a
+          // sign grows to this square and stays in the middle of the row.
+          leading: SizedBox.square(
+            dimension: 28,
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: mark,
