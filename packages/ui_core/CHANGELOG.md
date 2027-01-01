@@ -9,6 +9,9 @@
   holds its x value, and your app can set it, such as from the row of a table.
 - **`RawMentions` works in any text editor**, such as one for formatted text: give it a `RawMentionsEditor` with the editor's text, its focus
   node, where a word is and how a mention goes in. Lists, search, commands, keys and screen readers work as in a `RawTextField`.
+- **Less to write for a filter of your own design**: `RawFilterValue` is the control for a condition's value. It reads words, numbers and amounts
+  at every key, has both ends of "between" and picks the control by the field. `RawFilterRows` is a list of fields, choices or dates with keys
+  and a screen reader; `RawFilterRows.chips` is the same in one line. You only draw them.
 - **Check boxes that select rows in a `RawDataGrid`**: give it a `RawDataGridColumn.selection()`. The one in the heading selects all
   (`RawDataGridHeading.selection`, `onSelectAll`), Shift selects a range, and Space turns all the selected cells over. The column stays at the
   start, and is neither copied nor pasted over. `selectedKeys` of the controller also has the rows of a server that aren't loaded any more.
