@@ -122,7 +122,7 @@ void main(List<String> args) {
 }
 
 /// A part of this many bytes or more is a file of its own.
-const _alone = 20000;
+const _alone = 24000;
 
 final _table = RegExp(
   r'deferredLibraryParts:(\{[^{}]*\}),\s*'
