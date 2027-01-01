@@ -420,8 +420,11 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
                   semanticsLabel: words.rowCountLabel(summary.rows.length),
                 ),
               ],
-              const SizedBox.square(dimension: MinimalSpacing.s8),
-              if (total != null) ...[const Spacer(), total],
+              if (total != null) ...[
+                const SizedBox.square(dimension: MinimalSpacing.s8),
+                const Spacer(),
+                total,
+              ],
             ],
           );
     final cell = Container(
