@@ -19,6 +19,7 @@ class LedgerFieldFrame extends StatelessWidget {
     this.displayLabel,
     this.labelCursor = SystemMouseCursors.click,
     this.ruled = true,
+    this.open,
     this.style,
     super.key,
   });
@@ -26,6 +27,13 @@ class LedgerFieldFrame extends StatelessWidget {
   /// Whether there is one line below the whole field. If false, [line] draws
   /// its own, and the style's background, border and sizes.
   final bool ruled;
+
+  /// Whether a field that a press opens, such as a select, is open; null for a
+  /// field to type in.
+  ///
+  /// Such a field shows its second line while it is open, and for the focus
+  /// only while the keys are used.
+  final bool? open;
 
   /// The label and the texts, from ui_core's [RawInputDecorator].
   final RawInputDecoratorDetails parts;
@@ -51,6 +59,7 @@ class LedgerFieldFrame extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(FlagProperty('ruled', value: ruled, ifTrue: 'ruled'))
+      ..add(FlagProperty('open', value: open, ifTrue: 'open'))
       ..add(DiagnosticsProperty<RawInputDecoratorDetails>('parts', parts))
       ..add(StringProperty('displayLabel', displayLabel, defaultValue: null))
       ..add(
@@ -183,19 +192,24 @@ class LedgerFieldFrame extends StatelessWidget {
                 ),
                 // Focus doubles the rule: a second line over the first, the
                 // focus rule's gap apart, as a ledger rules a total.
-                LedgerEase(
-                  value: parts.focused && parts.enabled ? 1 : 0,
-                  duration: LedgerTheme.of(context).motion.baseDuration,
-                  builder: (context, drawn, _) => PositionedDirectional(
-                    start: 0,
-                    end: 0,
-                    bottom: 1 + LedgerChromeMetrics.focusGap,
-                    height: 1,
-                    child: IgnorePointer(
-                      child: FractionallySizedBox(
-                        alignment: AlignmentDirectional.centerStart,
-                        widthFactor: drawn.clamp(0.0, 1.0),
-                        child: ColoredBox(color: s.foregroundColor),
+                _Doubled(
+                  focused: parts.focused,
+                  node: focusNode,
+                  open: open,
+                  builder: (context, doubled) => LedgerEase(
+                    value: doubled && parts.enabled ? 1 : 0,
+                    duration: LedgerTheme.of(context).motion.baseDuration,
+                    builder: (context, drawn, _) => PositionedDirectional(
+                      start: 0,
+                      end: 0,
+                      bottom: 1 + LedgerChromeMetrics.focusGap,
+                      height: 1,
+                      child: IgnorePointer(
+                        child: FractionallySizedBox(
+                          alignment: AlignmentDirectional.centerStart,
+                          widthFactor: drawn.clamp(0.0, 1.0),
+                          child: ColoredBox(color: s.foregroundColor),
+                        ),
                       ),
                     ),
                   ),
@@ -240,6 +254,60 @@ class LedgerFieldFrame extends StatelessWidget {
 
   static const double _labelGap = 2;
   static const double _noteGap = 6;
+}
+
+// Whether a field's rule is doubled: with the focus in a field to type in; in
+// one that a press opens while it is [open], and with the focus of a key.
+class _Doubled extends StatefulWidget {
+  const _Doubled({
+    required this.focused,
+    required this.node,
+    required this.open,
+    required this.builder,
+  });
+
+  final bool focused;
+  final FocusNode? node;
+  final bool? open;
+  final Widget Function(BuildContext context, bool doubled) builder;
+
+  @override
+  State<_Doubled> createState() => _DoubledState();
+}
+
+class _DoubledState extends State<_Doubled> {
+  late final RawFocusShown _byKeys;
+
+  @override
+  void initState() {
+    super.initState();
+    _byKeys = RawFocusShown((_) => setState(() {}));
+    widget.node?.addListener(_hear);
+  }
+
+  void _hear() => _byKeys.onFocusChange(widget.node!.hasFocus);
+
+  @override
+  void didUpdateWidget(_Doubled old) {
+    super.didUpdateWidget(old);
+    if (widget.node == old.node) return;
+    old.node?.removeListener(_hear);
+    widget.node?.addListener(_hear);
+  }
+
+  @override
+  void dispose() {
+    widget.node?.removeListener(_hear);
+    _byKeys.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(context, switch (widget.open) {
+        null => widget.focused,
+        final open => open || _byKeys.value,
+      });
 }
 
 /// Tells a [LedgerPressable] in a field that the field shows the focus of

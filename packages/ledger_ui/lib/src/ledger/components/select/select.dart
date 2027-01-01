@@ -131,6 +131,7 @@ class LedgerSelect<T> extends StatefulWidget {
 class _LedgerSelectState<T> extends State<LedgerSelect<T>> {
   FocusNode? _ownFocus;
   FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
+  bool _open = false;
 
   @override
   void dispose() {
@@ -170,10 +171,12 @@ class _LedgerSelectState<T> extends State<LedgerSelect<T>> {
       builder: (context, parts) => LedgerFieldFrame(
         parts: parts,
         focusNode: _focus,
+        open: _open,
         line: parts.control,
         style: ledgerLayered(widget.style, t.components.select),
       ),
       child: RawPopover(
+        onOpenChanged: (open) => setState(() => _open = open),
         arrowKeyNavigation: true,
         semanticLabel: widget.labelText,
         placement: const RawPopoverPlacement(
