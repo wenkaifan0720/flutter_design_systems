@@ -16,32 +16,32 @@ import 'ring.dart';
 ///
 /// {@category Actions}
 enum WeButtonSize {
-  /// 48 tall, for the button of a page or a sheet.
+  /// 48 tall, for the button of a page or a sheet. On a computer 40.
   large,
 
-  /// 40 tall.
+  /// 40 tall. On a computer 36.
   medium,
 
-  /// 32 tall, for a button in a row or a card.
+  /// 32 tall, for a button in a row or a card. On a computer 28.
   small,
 
-  /// 28 tall, for a button beside small text.
+  /// 28 tall, for a button beside small text. On a computer 24.
   mini;
 
-  double get _height => switch (this) {
-    large => 48,
-    medium => 40,
-    small => 32,
-    mini => 28,
+  double _height(WePart part) => switch (this) {
+    large => part.height,
+    medium => part.isDesktop ? 36 : 40,
+    small => part.smallHeight,
+    mini => part.isDesktop ? 24 : 28,
   };
 
   double get _side => index < 2 ? 24 : 12;
 
-  double get _room => switch (this) {
-    large => 12,
-    medium => 10,
-    small => 6,
-    mini => 4,
+  double _room(WePart part) => switch (this) {
+    large => part.isDesktop ? 10 : 12,
+    medium => part.isDesktop ? 8 : 10,
+    small => part.smallRoom,
+    mini => part.isDesktop ? 3 : 4,
   };
 }
 
@@ -234,7 +234,7 @@ class WeButton extends StatelessWidget {
         (large && _kind != _Kind.text
             // Beside another at the foot of a sheet it is narrower.
             ? (foot == null ? 184.0 : 136.0)
-            : size._height);
+            : size._height(part));
     final mask = loading
         ? null
         : _kind == _Kind.text
@@ -259,11 +259,14 @@ class WeButton extends StatelessWidget {
         constraints: BoxConstraints(
           minWidth: width,
           maxWidth: expand || !large ? double.infinity : math.max(280, width),
-          minHeight: least?.height ?? size._height,
+          minHeight: least?.height ?? size._height(part),
         ),
         child: Padding(
           padding: part.padding(
-            EdgeInsets.symmetric(horizontal: size._side, vertical: size._room),
+            EdgeInsets.symmetric(
+              horizontal: size._side,
+              vertical: size._room(part),
+            ),
           ),
           child: Center(
             widthFactor: expand ? null : 1,
@@ -304,7 +307,8 @@ class WeButton extends StatelessWidget {
       rim: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minHeight: part.look.minimumSize?.height ?? 64,
+          minHeight:
+              part.look.minimumSize?.height ?? (part.isDesktop ? 52 : 64),
         ),
         child: Padding(
           padding: part.padding(
@@ -486,7 +490,7 @@ class WeIconButton extends StatelessWidget {
     if (plain && part.isPressed && !part.isDisabled) {
       ink = ink.withValues(alpha: ink.a / 2);
     }
-    final size = part.look.minimumSize ?? const Size.square(40);
+    final size = part.look.minimumSize ?? Size.square(part.isDesktop ? 32 : 40);
     final glyph = part.look.iconSize ?? part.iconSize;
     return part.surface(
       WeFace(

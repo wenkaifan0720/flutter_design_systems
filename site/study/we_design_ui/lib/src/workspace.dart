@@ -6,6 +6,9 @@ extension _Look on BuildContext {
   WeThemeData get look => WeTheme.of(this);
   WeColors get colors => look.colors;
   WeTextTheme get type => look.textTheme;
+
+  /// Whether the parts have the sizes for a computer.
+  bool get isDesktop => look.device == WeDevice.desktop;
 }
 
 /// Stint as a small program inside a chat app: white cells from edge to edge,

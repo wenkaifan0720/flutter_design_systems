@@ -260,7 +260,7 @@ class _WeWellState extends State<WeWell> {
                   context,
                   over: widget.nameOver,
                   top: 8,
-                  beside: math.max(0, weSide - room.top),
+                  beside: math.max(0, part.fieldRoom - room.top),
                   lead: widget.lead,
                   whole: widget.whole,
                   tuck: 4,

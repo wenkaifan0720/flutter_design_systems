@@ -18,6 +18,7 @@ import '../parts/slider.dart';
 import '../parts/tabs.dart';
 import '../parts/text_field.dart';
 import 'colors.dart';
+import 'device.dart';
 import 'on_fill.dart';
 import 'shape.dart';
 import 'strong.dart';
@@ -50,6 +51,7 @@ class WeThemeData with Diagnosticable {
     required this.colors,
     required this.textTheme,
     this.corners = const WeCorners(),
+    this.device,
     RawGlyphs? glyphs,
     this.buttonStyle,
     this.iconButtonStyle,
@@ -134,6 +136,7 @@ class WeThemeData with Diagnosticable {
     RawTypeface? codeTypeface,
     bool care = false,
     WeCorners corners = const WeCorners(),
+    WeDevice? device,
     RawGlyphs? glyphs,
     WeStyle? buttonStyle,
     WeStyle? iconButtonStyle,
@@ -214,6 +217,7 @@ class WeThemeData with Diagnosticable {
       codeTypeface: codeTypeface ?? WeTextTheme.systemTypeface,
     ),
     corners: corners,
+    device: device,
     glyphs: glyphs,
     buttonStyle: buttonStyle,
     iconButtonStyle: iconButtonStyle,
@@ -301,6 +305,7 @@ class WeThemeData with Diagnosticable {
     RawTypeface? codeTypeface,
     bool care = false,
     WeCorners corners = const WeCorners(),
+    WeDevice? device,
     RawGlyphs? glyphs,
     WeStyle? buttonStyle,
     WeStyle? iconButtonStyle,
@@ -381,6 +386,7 @@ class WeThemeData with Diagnosticable {
       codeTypeface: codeTypeface ?? WeTextTheme.systemTypeface,
     ),
     corners: corners,
+    device: device,
     glyphs: glyphs,
     buttonStyle: buttonStyle,
     iconButtonStyle: iconButtonStyle,
@@ -463,6 +469,11 @@ class WeThemeData with Diagnosticable {
 
   /// The corners of the components.
   final WeCorners corners;
+
+  /// The device that the components are made for: [WeDevice.desktop] or
+  /// [WeDevice.mobile]. When null, they have the sizes of a phone on a computer
+  /// too.
+  final WeDevice? device;
 
   /// The icons of the components, such as the one to close.
   final RawGlyphs glyphs;
@@ -690,6 +701,7 @@ class WeThemeData with Diagnosticable {
     WeColors? colors,
     WeTextTheme? textTheme,
     WeCorners? corners,
+    WeDevice? device,
     RawGlyphs? glyphs,
     WeStyle? buttonStyle,
     WeStyle? iconButtonStyle,
@@ -770,6 +782,7 @@ class WeThemeData with Diagnosticable {
             ? this.textTheme
             : weRecolored(this.textTheme, this.colors, colors)),
     corners: corners ?? this.corners,
+    device: device ?? this.device,
     glyphs: glyphs ?? this.glyphs,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     iconButtonStyle: iconButtonStyle ?? this.iconButtonStyle,
@@ -854,6 +867,7 @@ class WeThemeData with Diagnosticable {
       colors: WeColors.lerp(a.colors, b.colors, t),
       textTheme: WeTextTheme.lerp(a.textTheme, b.textTheme, t),
       corners: WeCorners.lerp(a.corners, b.corners, t),
+      device: near.device,
       glyphs: near.glyphs,
       buttonStyle: s(a.buttonStyle, b.buttonStyle),
       iconButtonStyle: s(a.iconButtonStyle, b.iconButtonStyle),
@@ -939,6 +953,7 @@ class WeThemeData with Diagnosticable {
     colors,
     textTheme,
     corners,
+    device,
     glyphs,
     buttonStyle,
     iconButtonStyle,
@@ -1025,7 +1040,8 @@ class WeThemeData with Diagnosticable {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<WeColors>('colors', colors))
-      ..add(DiagnosticsProperty<WeCorners>('corners', corners));
+      ..add(DiagnosticsProperty<WeCorners>('corners', corners))
+      ..add(EnumProperty<WeDevice>('device', device, defaultValue: null));
   }
 }
 
@@ -1079,7 +1095,7 @@ class WeTheme extends StatelessWidget {
       child: IconTheme(
         data: IconThemeData(
           color: colors.ink,
-          size: 24,
+          size: data.device == WeDevice.desktop ? 20 : 24,
           applyTextScaling: true,
         ),
         child: DefaultSelectionStyle(
@@ -1095,9 +1111,14 @@ class WeTheme extends StatelessWidget {
         ),
       ),
     );
-    return RawTapTargets.maybeOf(context) == null
-        ? RawTapTargetScope(targets: tapTargets, child: themed)
-        : themed;
+    final targets = RawTapTargets.maybeOf(context) ?? tapTargets;
+    return RawTapTargetScope(
+      // What is made for a finger is as large to press with a mouse.
+      targets: this.data.device == WeDevice.mobile
+          ? targets.copyWith(pointer: targets.touch)
+          : targets,
+      child: themed,
+    );
   }
 
   @override
@@ -1215,7 +1236,7 @@ class WeOverPage extends StatelessWidget {
       child: IconTheme(
         data: IconThemeData(
           color: page.colors.ink,
-          size: 24,
+          size: page.device == WeDevice.desktop ? 20 : 24,
           applyTextScaling: true,
         ),
         child: DefaultTextStyle(

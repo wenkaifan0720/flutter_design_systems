@@ -31,6 +31,18 @@ WeThemeData siteTheme(String? style, String? palette, Brightness brightness) {
       : WeThemeData.light(accent: light, care: care, typeface: _face);
 }
 
+/// [siteTheme] for the device at [context].
+WeThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) => siteTheme(
+  style,
+  palette,
+  brightness,
+).copyWith(device: WeDevice.adaptive(context));
+
 /// The colours a Style or Palette chip draws for [style] on [palette].
 List<Color> siteSwatches(
   String? style,

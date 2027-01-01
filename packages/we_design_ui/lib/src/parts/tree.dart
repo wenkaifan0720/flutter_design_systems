@@ -105,7 +105,12 @@ class WeTree<T extends Object> extends StatelessWidget {
           minHeight: part.look.minimumSize?.height ?? part.rowHeight,
         ),
         child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(into - 4, 12, weSide, 12),
+          padding: EdgeInsetsDirectional.fromSTEB(
+            into - 4,
+            part.rowRoom,
+            weSide,
+            part.rowRoom,
+          ),
           child: Row(
             children: [
               SizedBox(

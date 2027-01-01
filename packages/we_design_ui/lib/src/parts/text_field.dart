@@ -369,9 +369,9 @@ class _WeTextFieldState extends State<WeTextField> {
     final room = part.padding(
       EdgeInsetsDirectional.fromSTEB(
         weSide,
-        weSide,
+        part.fieldRoom,
         button ? weKeySide(context) : weSide,
-        16,
+        part.fieldRoom,
       ),
     );
     // Under its own name the text begins close to it.

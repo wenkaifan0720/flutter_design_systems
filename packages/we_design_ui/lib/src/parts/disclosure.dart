@@ -80,13 +80,15 @@ class WeDisclosure extends StatelessWidget {
   /// Doesn't use `side`, `shadows` and `iconSize`.
   final WeStyle? style;
 
-  static const _room = EdgeInsets.symmetric(horizontal: 16, vertical: 16);
+  static EdgeInsets _room(WePart part) =>
+      EdgeInsets.symmetric(horizontal: 16, vertical: part.fieldRoom);
 
   @override
   Widget build(BuildContext context) {
     final theme = WeTheme.of(context);
     final layers = [style, theme.disclosureStyle];
-    final room = WePart(context, layers, const {}).padding(_room);
+    final part = WePart(context, layers, const {});
+    final room = part.padding(_room(part));
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return RawDisclosure(
       value: value,
@@ -124,7 +126,8 @@ class WeDisclosure extends StatelessWidget {
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             // Under the row's words.
-            (rtl ? room.right : room.left) + (leading == null ? 0 : 40),
+            (rtl ? room.right : room.left) +
+                (leading == null ? 0 : part.iconSize + 16),
             0,
             rtl ? room.left : room.right,
             16,
@@ -166,7 +169,7 @@ class WeDisclosure extends StatelessWidget {
           minHeight: least?.height ?? part.rowHeight,
         ),
         child: Padding(
-          padding: part.padding(_room),
+          padding: part.padding(_room(part)),
           child: IconTheme.merge(
             data: IconThemeData(color: part.iconInk(c.ink), size: 24),
             child: Row(

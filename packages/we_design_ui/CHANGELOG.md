@@ -1,3 +1,11 @@
+## 1.6.0
+
+### Added
+
+- `WeDevice` says which device the components are made for: `desktop`, with fields and rows 44 high, buttons 40 and text of 15, or `mobile` for a phone and a tablet.
+  Set `device` on `WeApp`, on a `WeHost` or in `WeThemeData`. `WeDevice.adaptive(context)` asks the device.
+  Without it nothing changes.
+
 ## 1.5.0
 
 ### Added

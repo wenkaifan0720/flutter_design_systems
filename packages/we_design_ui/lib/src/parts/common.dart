@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../surface/face.dart';
 import '../surface/surface.dart';
 import '../theme/colors.dart';
+import '../theme/device.dart';
 import '../theme/shape.dart';
 import '../theme/style.dart';
 import '../theme/text_theme.dart';
@@ -79,17 +80,35 @@ class WePart {
   /// Whether it has an error.
   bool get isError => states.contains(WidgetState.error);
 
+  /// Whether it has the sizes for a computer.
+  bool get isDesktop => theme.device == WeDevice.desktop;
+
   /// The height of a button.
-  double get height => 48;
+  double get height => isDesktop ? 40 : 48;
 
   /// The height of a small button, a chip and a segmented button.
-  double get smallHeight => 32;
+  double get smallHeight => isDesktop ? 28 : 32;
 
-  /// The height of a row with one line, a field and a row of a menu.
-  double get rowHeight => 56;
+  /// The height of a row with one line and of a field.
+  double get rowHeight => isDesktop ? 44 : 56;
+
+  /// The height of a row of a menu.
+  double get menuHeight => isDesktop ? 36 : 48;
+
+  /// The height of the head of a table.
+  double get headHeight => isDesktop ? 36 : 44;
+
+  /// The space above and below the words of a field.
+  double get fieldRoom => isDesktop ? 12 : 16;
+
+  /// The space above and below what is in a row.
+  double get rowRoom => isDesktop ? 8 : 12;
+
+  /// The space above and below the words of a small button or a chip.
+  double get smallRoom => isDesktop ? 5 : 6;
 
   /// The size of an icon in a row.
-  double get iconSize => 24;
+  double get iconSize => isDesktop ? 20 : 24;
 
   /// The colour over it under the pointer or while it is pressed; otherwise
   /// null.
@@ -362,6 +381,6 @@ double weFieldHeight(BuildContext context, WePart part) {
   return math.max(
     part.rowHeight,
     MediaQuery.textScalerOf(context).scale(words.fontSize!) * words.height! +
-        32,
+        part.fieldRoom * 2,
   );
 }
