@@ -1,5 +1,9 @@
 ## 5.13.0
 
+### Fixed
+
+- A row that is lifted out of a `GlossReorderableList` leaves the line above it in the list. It took the line along.
+
 ## 5.12.0
 
 ### Added

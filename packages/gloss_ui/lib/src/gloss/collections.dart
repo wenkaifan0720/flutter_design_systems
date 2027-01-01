@@ -1007,7 +1007,7 @@ class GlossReorderableList<T extends Object> extends StatelessWidget {
                   c,
                   radius: glossCorner(theme, RawCorner.medium, 14),
                 ).copyWith(lift: 1),
-                child: child,
+                child: _LiftedRow(child: child),
               ),
             ),
           ),
@@ -1015,7 +1015,9 @@ class GlossReorderableList<T extends Object> extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (reorder.index > 0)
-                const GlossEngravedLine(indent: 48, endIndent: 2),
+                const _RowLine(
+                  child: GlossEngravedLine(indent: 48, endIndent: 2),
+                ),
               DefaultTextStyle.merge(
                 style: theme.textTheme.body.copyWith(color: c.text),
                 child: ConstrainedBox(
@@ -1078,6 +1080,28 @@ class GlossReorderableList<T extends Object> extends StatelessWidget {
     super.debugFillProperties(properties);
     properties.add(IntProperty('items', items.length));
   }
+}
+
+// The row that is lifted out of a [GlossReorderableList].
+class _LiftedRow extends InheritedWidget {
+  const _LiftedRow({required super.child});
+
+  @override
+  bool updateShouldNotify(_LiftedRow oldWidget) => false;
+}
+
+// The line above a row of a [GlossReorderableList]. It stays in the list as the row is
+// lifted.
+class _RowLine extends StatelessWidget {
+  const _RowLine({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Visibility.maintain(
+    visible: context.dependOnInheritedWidgetOfExactType<_LiftedRow>() == null,
+    child: child,
+  );
 }
 
 /// One action behind a [GlossSwipeRow].
