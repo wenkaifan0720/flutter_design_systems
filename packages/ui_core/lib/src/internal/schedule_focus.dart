@@ -2,6 +2,8 @@
 /// Inside ui_core; not exported.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 /// Which places there are, and which of them Tab reaches.
@@ -29,6 +31,10 @@ class ScheduleFocus {
   /// Whether the place [id] is built.
   bool has(Object id) => _there.containsKey(id);
 
+  /// The first place that is built and for which [isIt]; null for none.
+  Object? firstWhere(bool Function(Object id) isIt) =>
+      _there.keys.where(isIt).firstOrNull;
+
   /// The place with the focus, or null.
   Object? get focused {
     for (final MapEntry(:key, :value) in _there.entries) {
@@ -37,13 +43,13 @@ class ScheduleFocus {
     return null;
   }
 
-  /// Focuses [id] and scrolls it into view.
-  void focus(Object id) {
+  /// Focuses [id], and scrolls it into view if it [scrolls].
+  void focus(Object id, {bool scrolls = true}) {
     final stop = _there[id];
     if (stop == null) return;
     current = id;
     stop._node.requestFocus();
-    stop.context.findRenderObject()?.showOnScreen();
+    if (scrolls) stop.context.findRenderObject()?.showOnScreen();
   }
 }
 
@@ -117,9 +123,12 @@ class _ScheduleStopState extends State<ScheduleStop> {
           widget.id != current && !(widget.isReached?.call(current) ?? false);
   }
 
-  void _moved() {
-    if (_node.hasPrimaryFocus) widget.places.onFocus?.call(widget.id);
-  }
+  // Which place Tab reaches can't change while the focus changes.
+  void _moved() => scheduleMicrotask(() {
+    if (mounted && _node.hasPrimaryFocus) {
+      widget.places.onFocus?.call(widget.id);
+    }
+  });
 
   @override
   void dispose() {

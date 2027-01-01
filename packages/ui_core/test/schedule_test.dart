@@ -104,9 +104,9 @@ Widget _schedule({
             if (header.isLoading) const Text(' loading'),
           ],
         ),
-  freeBuilder: (context, states) => DecoratedBox(
+  freeBuilder: (context, free) => DecoratedBox(
     decoration: BoxDecoration(
-      border: states.contains(WidgetState.focused)
+      border: free.states.contains(WidgetState.focused)
           ? Border.all(color: const Color(0xFF0000FF), width: 2)
           : null,
     ),

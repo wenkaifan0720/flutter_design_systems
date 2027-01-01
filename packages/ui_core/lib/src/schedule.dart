@@ -12,14 +12,18 @@ import 'package:flutter/widgets.dart';
 
 import 'calendar.dart' show RawDateRange;
 import 'date_field.dart';
+import 'drag_area.dart';
 import 'internal/announce.dart';
 import 'internal/dates.dart';
+import 'internal/drags.dart';
 import 'internal/key_owner.dart';
 import 'internal/month_turn.dart';
 import 'internal/pinch.dart';
 import 'internal/schedule_clock.dart';
 import 'internal/schedule_focus.dart';
+import 'internal/schedule_moves.dart';
 import 'internal/schedule_places.dart';
+import 'internal/schedule_reach.dart';
 import 'internal/wheel_drag.dart';
 import 'localizations.dart';
 import 'motion.dart';
@@ -109,7 +113,7 @@ abstract interface class _Shown {
 ///
 /// Tab reaches one place in it. The arrow keys go from event to event, and with
 /// [onCreate] through the free time between them. Page Up and Page Down turn, as
-/// a swipe does.
+/// a swipe does. [onMove] lets people move the events.
 ///
 /// ```dart
 /// final nine = DateTime(2027, 1, 5, 9);
@@ -141,6 +145,8 @@ class RawSchedule<T extends Object> extends StatefulWidget {
     required this.eventBuilder,
     this.onEventPressed,
     this.onCreate,
+    this.onMove,
+    this.canMove,
     this.onDayPressed,
     this.onMorePressed,
     this.onDaysChanged,
@@ -183,12 +189,26 @@ class RawSchedule<T extends Object> extends StatefulWidget {
   /// Called when an event is pressed. Null: events can only be read.
   final ValueChanged<T>? onEventPressed;
 
-  /// Called for a new event in free time: after a click, a long press, or Enter
-  /// on a free time. Null: nothing can be made.
+  /// Called for a new event in free time. Null: nothing can be made.
   ///
-  /// The slot is an hour, or what is free. Its times are the device's, or UTC
-  /// with a [zone].
+  /// A mouse draws it over the hours. A click, a finger that rests, and Enter on a
+  /// free time make one of an hour, or of what is free. The times are the
+  /// device's, or UTC with a [zone].
   final ValueChanged<RawScheduleSlot>? onCreate;
+
+  /// Called when an event was moved or made longer, with its new place. Change it
+  /// there and rebuild. Null: events stay where they are, as they always do in a
+  /// list and in a narrow month.
+  ///
+  /// A mouse drags an event or its edge; a finger holds it first. With the
+  /// keyboard Space takes it, the arrow keys move it, Shift with them moves its
+  /// end, Enter puts it down and Escape puts it back. The times are the device's,
+  /// or UTC with a [zone].
+  final void Function(T event, RawScheduleSlot slot)? onMove;
+
+  /// Returns whether an event can go to a place; null allows each one. Asked with
+  /// the place it has too: one that can't be there can't be taken at all.
+  final bool Function(T event, RawScheduleSlot slot)? canMove;
 
   /// Called when the head of a day, a day of a month or its "3 more" is pressed.
   /// Show the day.
@@ -221,7 +241,8 @@ class RawSchedule<T extends Object> extends StatefulWidget {
   /// Null: as in the app's language.
   final int? firstWeekday;
 
-  /// The shortest free time that is a place of its own.
+  /// The steps in which events are moved and drawn, counted from midnight, and the
+  /// shortest free time that is a place of its own.
   final Duration step;
 
   /// What time it is. Null: [DateTime.now].
@@ -258,8 +279,9 @@ class RawSchedule<T extends Object> extends StatefulWidget {
   final Widget Function(BuildContext context, RawScheduleMoreDetails more)?
   moreBuilder;
 
-  /// Draws a free time. It is seen only with the focus.
-  final Widget Function(BuildContext context, Set<WidgetState> states)?
+  /// Draws a free time, which is seen with the focus, and a new event while it is
+  /// drawn.
+  final Widget Function(BuildContext context, RawScheduleFreeDetails free)?
   freeBuilder;
 
   /// Draws the line of now, across today.
@@ -286,6 +308,8 @@ class RawSchedule<T extends Object> extends StatefulWidget {
       ..add(ObjectFlagProperty.has('eventBuilder', eventBuilder))
       ..add(ObjectFlagProperty.has('onEventPressed', onEventPressed))
       ..add(ObjectFlagProperty.has('onCreate', onCreate))
+      ..add(ObjectFlagProperty.has('onMove', onMove))
+      ..add(ObjectFlagProperty.has('canMove', canMove))
       ..add(ObjectFlagProperty.has('onDayPressed', onDayPressed))
       ..add(ObjectFlagProperty.has('onMorePressed', onMorePressed))
       ..add(ObjectFlagProperty.has('onDaysChanged', onDaysChanged))
@@ -365,6 +389,55 @@ class _Stop {
 }
 
 enum _Is { head, event, more, less, free, day, row }
+
+// What is dragged on a schedule.
+sealed class _Held<T extends Object> {
+  const _Held(this.schedule);
+
+  final _RawScheduleState<T> schedule;
+}
+
+// An event, or what one sees of it in one place.
+class _Piece<T extends Object> extends _Held<T> {
+  const _Piece(
+    super.schedule,
+    this.item, {
+    required this.id,
+    required this.place,
+    required this.days,
+    this.from = 0,
+    this.to = 0,
+    this.start = 0,
+    required this.width,
+  });
+
+  final ScheduleItem<T> item;
+  // The event and its number, and the column or the week in which it is.
+  final Object id, place;
+  // The days it covers there.
+  final List<DateTime> days;
+  // Its edges there in minutes. A short event is drawn longer than it is.
+  final int from, to;
+  final double start, width;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Piece<T> &&
+      other.schedule == schedule &&
+      other.id == id &&
+      other.place == place;
+
+  @override
+  int get hashCode => Object.hash(schedule, id, place);
+}
+
+// A new event that is drawn. It has these minutes at least.
+class _New<T extends Object> extends _Held<T> {
+  const _New(super.schedule, this.column, this.from, this.to);
+
+  final _Column column;
+  final int from, to;
+}
 
 // Where the hours are before anybody scrolls them, and when they come back.
 class _HoursScroll extends ScrollController {
@@ -504,6 +577,7 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
     _wallNow.value = _readNow();
     _read(again: oldWidget.zone != widget.zone);
     if (oldWidget.view != widget.view) {
+      _inHours = _inDays = null;
       _turn.rest();
       _listFrom = _date;
       _areLinesOpen = false;
@@ -570,6 +644,18 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
     }
     _index = ScheduleIndex(items);
     _listed = null;
+    if (_landed case (:final id, :final slot, :final label, :final byKeys)?) {
+      for (final item in items) {
+        if (!isSameSlot(item.slot, slot) ||
+            widget.labelOf(item.data) != label) {
+          continue;
+        }
+        _landed = null;
+        _arrived = (id: _ids[item]!, byKeys: byKeys);
+        if (_gripped == id) _gripped = _ids[item];
+        break;
+      }
+    }
   }
 
   // Turning.
@@ -746,8 +832,13 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
     return short.contains(RegExp(r'[^\d]')) ? short : label;
   }
 
+  // From a minute of [day] to another.
+  String _hoursLabel(DateTime day, int from, int to) =>
+      '${_time(day.add(Duration(minutes: from)))} – '
+      '${_time(day.add(Duration(minutes: to)))}';
+
   // When [item] is, for the eye or for a screen reader.
-  String _when(ScheduleItem<T> item, {bool isSaid = false}) {
+  String _when(ScheduleItem<Object?> item, {bool isSaid = false}) {
     String range(String from, String to) =>
         isSaid ? _words.chartRangeLabel(from, to) : '$from – $to';
     final first = item.firstDay, last = item.lastDay;
@@ -890,6 +981,8 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
     double? height,
     bool startsBefore = false,
     bool endsAfter = false,
+    bool isPreview = false,
+    Set<RawDragEdge> handles = const {},
     Set<WidgetState> states = const {},
   }) => RawScheduleEventDetails(
     data: item.data,
@@ -901,6 +994,8 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
     height: height,
     startsBefore: startsBefore,
     endsAfter: endsAfter,
+    isPreview: isPreview,
+    handles: handles,
     states: states,
   );
 
@@ -913,25 +1008,27 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
     double? height,
     bool startsBefore = false,
     bool endsAfter = false,
+    _Piece<T>? piece,
   }) {
-    Widget draw(BuildContext context, Set<WidgetState> states) =>
-        widget.eventBuilder(
-          context,
-          _details(
-            item,
-            form,
-            height: height,
-            startsBefore: startsBefore,
-            endsAfter: endsAfter,
-            states: states,
-          ),
-        );
-    final label = [
-      widget.labelOf(item.data),
-      _when(item, isSaid: true),
-    ].join(_words.listSeparator);
+    Widget draw(
+      BuildContext context,
+      Set<WidgetState> states, [
+      Set<RawDragEdge> handles = const {},
+    ]) => widget.eventBuilder(
+      context,
+      _details(
+        item,
+        form,
+        height: height,
+        startsBefore: startsBefore,
+        endsAfter: endsAfter,
+        handles: handles,
+        states: states,
+      ),
+    );
+    final label = _labelOf(item);
     final onPressed = widget.onEventPressed;
-    if (onPressed == null) {
+    if (onPressed == null && piece == null) {
       return Semantics(
         key: ValueKey(id),
         container: true,
@@ -945,16 +1042,102 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
       id: id,
       isShown: isShown,
       isReached: isReached,
-      builder: (context, node) => RawButton(
-        focusNode: node,
-        semanticLabel: label,
-        excludeSemantics: true,
-        onPressed: () {
-          if (isReached == null) _focused(id);
-          onPressed(item.data);
-        },
-        builder: (context, states, _) => draw(context, states),
-      ),
+      builder: (context, node) {
+        final press = onPressed == null
+            ? null
+            : () {
+                if (isReached == null) _focused(id);
+                onPressed(item.data);
+              };
+        if (piece == null) {
+          return RawButton(
+            focusNode: node,
+            semanticLabel: label,
+            excludeSemantics: true,
+            onPressed: press,
+            builder: (context, states, _) => draw(context, states),
+          );
+        }
+        // One of some hours has no edge in a month.
+        final edges = {
+          if (form == RawScheduleEventForm.block || item.isBar) ...[
+            if (!startsBefore) RawDragEdge.start,
+            if (!endsAfter) RawDragEdge.end,
+          ],
+        };
+        final isGripped = _gripped == piece.id;
+        return Listener(
+          onPointerDown: isGripped ? (_) => _isOnGripped = true : null,
+          child: RawDraggable<_Held<T>>(
+            data: piece,
+            label: widget.labelOf(item.data),
+            focusNode: node,
+            edges: edges,
+            onPressed: press,
+            // It is seen where it would go.
+            feedbackBuilder: (context, drag) => const SizedBox.shrink(),
+            builder: (context, states) => _handled(
+              Semantics(
+                label: label,
+                child: ExcludeSemantics(
+                  child: draw(context, states, isGripped ? edges : const {}),
+                ),
+              ),
+              // A finger that begins to scroll on an edge doesn't drag it.
+              isGripped || states.contains(WidgetState.hovered)
+                  ? edges
+                  : const {},
+              form: form,
+              isGripped: isGripped,
+              height: height ?? 0,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  String _labelOf(ScheduleItem<T> item) => [
+    widget.labelOf(item.data),
+    _when(item, isSaid: true),
+  ].join(_words.listSeparator);
+
+  // [child] with its edges, which are dragged by themselves.
+  Widget _handled(
+    Widget child,
+    Set<RawDragEdge> edges, {
+    required RawScheduleEventForm form,
+    required bool isGripped,
+    required double height,
+  }) {
+    final isBlock = form == RawScheduleEventForm.block;
+    final size = isGripped
+        ? isBlock
+              ? math.min(24.0, height / 3)
+              : 24.0
+        : isBlock
+        ? math.min(6.0, height / 4)
+        : 6.0;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        child,
+        for (final edge in edges)
+          PositionedDirectional(
+            key: ValueKey(edge),
+            start: isBlock || edge == RawDragEdge.start ? 0 : null,
+            end: isBlock || edge == RawDragEdge.end ? 0 : null,
+            top: !isBlock || edge == RawDragEdge.start ? 0 : null,
+            bottom: !isBlock || edge == RawDragEdge.end ? 0 : null,
+            width: isBlock ? null : size,
+            height: isBlock ? size : null,
+            child: RawDragHandle(
+              edge: edge,
+              mouseCursor: isBlock ? null : SystemMouseCursors.resizeLeftRight,
+              child: const SizedBox.expand(),
+            ),
+          ),
+      ],
     );
   }
 
@@ -1049,8 +1232,9 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
 
     Widget strip(
       ScrollController controller,
-      Widget Function(DateTime date, {required bool isShown}) pageOf,
-    ) => _scrollsAside
+      Widget Function(DateTime date, {required bool isShown}) pageOf, [
+      Widget Function(Widget page)? places,
+    ]) => _scrollsAside
         ? Listener(
             onPointerSignal: _signal,
             child: ScrollConfiguration(
@@ -1064,12 +1248,12 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
                     : const NeverScrollableScrollPhysics(),
                 child: SizedBox(
                   width: column * count,
-                  child: pageOf(_date, isShown: true),
+                  child: (places ?? _asItIs)(pageOf(_date, isShown: true)),
                 ),
               ),
             ),
           )
-        : _pulled(pageOf);
+        : (places ?? _asItIs)(_pulled(pageOf));
 
     _stops = [];
     final line = sizes.event * scale;
@@ -1130,6 +1314,15 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
                     line,
                     isShown: isShown,
                   ),
+                  (page) => _dayPlaces(
+                    page,
+                    label: _words.allDayLabel,
+                    rows: [_columnsOf(_date)],
+                    linesOf: (_) => linesOf(_date),
+                    column: column,
+                    row: linesOf(_date).count * line,
+                    line: line,
+                  ),
                 ),
               ),
             ],
@@ -1183,6 +1376,7 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
                               ],
                             ),
                           ),
+                          (page) => _hourPlaces(page, column, line),
                         ),
                       ),
                     ],
@@ -1195,6 +1389,8 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
       ],
     );
   }
+
+  static Widget _asItIs(Widget page) => page;
 
   // What a phone has at its lower edge, such as the home indicator. The hours
   // and the lists go on behind it, and scroll past it.
@@ -1385,7 +1581,7 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
           for (final (:bar, :first, :last) in lines.bars)
             () {
               final id = (_Is.event, _ids[bar.item], columns[first].key);
-              if (isShown && widget.onEventPressed != null) {
+              if (isShown && _takesFocus(bar.item)) {
                 _stops.add(_Stop(id, first, last, _Stop.lines + bar.line));
               }
               return PositionedDirectional(
@@ -1402,6 +1598,22 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
                   height: line,
                   startsBefore: bar.startsBefore,
                   endsAfter: bar.endsAfter,
+                  piece: !isShown || !_canTake(bar.item)
+                      ? null
+                      : _Piece(
+                          this,
+                          bar.item,
+                          id: _ids[bar.item]!,
+                          place: columns[first].key,
+                          days: [
+                            for (final column in columns.sublist(
+                              first,
+                              last + 1,
+                            ))
+                              column.day,
+                          ],
+                          width: (last - first + 1) * column,
+                        ),
                 ),
               );
             }(),
@@ -1548,7 +1760,16 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
             }(),
           if (onCreate != null)
             Positioned.fill(child: _background(column, pieces, at)),
-          for (final place in places)
+          // The one with handles is over what is beside it.
+          for (final place in [
+            for (final isOver in [false, true])
+              for (final place in places)
+                if ((!place.isMore &&
+                        _gripped != null &&
+                        _ids[place.pieces.first.item] == _gripped) ==
+                    isOver)
+                  place,
+          ])
             () {
               final first = place.pieces.first;
               final id = place.isMore
@@ -1557,47 +1778,69 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
               final height = y(place.to - place.from);
               final canPress = place.isMore
                   ? widget.onMorePressed != null
-                  : widget.onEventPressed != null;
+                  : _takesFocus(first.item);
               if (isShown && canPress) {
                 _stops.add(_Stop(id, at, at, place.from, place.to));
               }
+              final start = room * place.column / place.columns;
+              final width = room * place.span / place.columns;
+              final reach = canPress
+                  ? _reachOf(place, places, height)
+                  : (above: 0.0, below: 0.0);
               return PositionedDirectional(
                 key: ValueKey(id),
-                start: room * place.column / place.columns,
-                width: room * place.span / place.columns,
+                start: start,
+                width: width,
                 top: y(place.from),
                 height: height,
-                child: _inOrder(
-                  place.from + place.column / (place.columns + 1),
-                  place.isMore
-                      ? _more(
-                          RawScheduleMoreDetails(
-                            count: place.pieces.length,
-                            label: _words.moreCountLabel(place.pieces.length),
-                            form: RawScheduleEventForm.block,
+                child: ScheduleReach(
+                  above: reach.above,
+                  below: reach.below,
+                  child: _inOrder(
+                    place.from + place.column / (place.columns + 1),
+                    place.isMore
+                        ? _more(
+                            RawScheduleMoreDetails(
+                              count: place.pieces.length,
+                              label: _words.moreCountLabel(place.pieces.length),
+                              form: RawScheduleEventForm.block,
+                            ),
+                            id: id,
+                            isShown: isShown,
+                            day: day,
+                            onPressed: widget.onMorePressed == null
+                                ? null
+                                : (context) => widget.onMorePressed!(context, [
+                                    for (final piece in place.pieces)
+                                      _details(
+                                        piece.item,
+                                        RawScheduleEventForm.row,
+                                      ),
+                                  ]),
+                          )
+                        : _event(
+                            first.item,
+                            RawScheduleEventForm.block,
+                            id: id,
+                            isShown: isShown,
+                            height: height,
+                            startsBefore: first.startsBefore,
+                            endsAfter: first.endsAfter,
+                            piece: !isShown || !_canTake(first.item)
+                                ? null
+                                : _Piece(
+                                    this,
+                                    first.item,
+                                    id: _ids[first.item]!,
+                                    place: column.key,
+                                    days: [day],
+                                    from: place.from,
+                                    to: place.to,
+                                    start: start,
+                                    width: width,
+                                  ),
                           ),
-                          id: id,
-                          isShown: isShown,
-                          day: day,
-                          onPressed: widget.onMorePressed == null
-                              ? null
-                              : (context) => widget.onMorePressed!(context, [
-                                  for (final piece in place.pieces)
-                                    _details(
-                                      piece.item,
-                                      RawScheduleEventForm.row,
-                                    ),
-                                ]),
-                        )
-                      : _event(
-                          first.item,
-                          RawScheduleEventForm.block,
-                          id: id,
-                          isShown: isShown,
-                          height: height,
-                          startsBefore: first.startsBefore,
-                          endsAfter: first.endsAfter,
-                        ),
+                  ),
                 ),
               );
             }(),
@@ -1657,14 +1900,24 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
         _slot(column, time.from, math.min(time.to, time.from + 60)),
       ),
       builder: (context, states, _) =>
-          widget.freeBuilder?.call(context, states) ?? const SizedBox.expand(),
+          widget.freeBuilder?.call(
+            context,
+            RawScheduleFreeDetails(
+              timeLabel: _hoursLabel(column.day, time.from, time.to),
+              height: (time.to - time.from) * _hourHeight / 60,
+              states: states,
+            ),
+          ) ??
+          const SizedBox.expand(),
     ),
   );
 
-  // Hears a click on the free time of a day, and a finger that rests on it.
+  // Hears a click on the free time of a day, a mouse that draws over it, and a
+  // finger that rests on it.
   Widget _background(_Column column, List<SchedulePiece<T>> pieces, int at) {
-    void create(Offset place) {
-      final minute = place.dy / _hourHeight * 60;
+    double minuteAt(double y) => y / _hourHeight * 60;
+    // An hour round [minute], or what is free of it.
+    ({int from, int to}) hourAt(double minute) {
       final step = math.max(30, widget.step.inMinutes);
       final from = (minute ~/ step * step).clamp(0, minutesOfDay - step);
       var to = math.min(from + 60, minutesOfDay);
@@ -1673,6 +1926,11 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
           to = math.min(to, piece.from);
         }
       }
+      return (from: from, to: to);
+    }
+
+    void create(Offset place) {
+      final minute = minuteAt(place.dy);
       // Tab goes on from here.
       for (final stop in _stopsIn(at)) {
         if (stop.id case (_Is.free, _, _)
@@ -1680,36 +1938,67 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
           _focused(stop.id);
         }
       }
-      widget.onCreate?.call(_slot(column, from, to));
+      final hour = hourAt(minute);
+      widget.onCreate?.call(_slot(column, hour.from, hour.to));
     }
 
-    return RawGestureDetector(
-      behavior: HitTestBehavior.opaque,
-      excludeFromSemantics: true,
-      gestures: {
-        TapGestureRecognizer:
-            GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
-              () => TapGestureRecognizer(
-                debugOwner: this,
-                supportedDevices: const {PointerDeviceKind.mouse},
+    Drag draw(BuildContext context, Offset place, {required bool isFinger}) {
+      final box = context.findRenderObject()! as RenderBox;
+      final minute = minuteAt(box.globalToLocal(place).dy);
+      final step = widget.step.inMinutes;
+      final from = (minute ~/ step * step).clamp(0, minutesOfDay - step);
+      final (from: first, to: last) = isFinger
+          ? hourAt(minute)
+          : (from: from, to: from + step);
+      return RawDragArea.of(_root.context!).startDrag(
+        [_New(this, column, first, last)],
+        place,
+        edge: RawDragEdge.end,
+      );
+    }
+
+    return Builder(
+      builder: (context) => RawGestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        gestures: {
+          TapGestureRecognizer:
+              GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+                () => TapGestureRecognizer(
+                  debugOwner: this,
+                  supportedDevices: const {PointerDeviceKind.mouse},
+                ),
+                (tap) =>
+                    tap.onTapUp = (details) => create(details.localPosition),
               ),
-              (tap) => tap.onTapUp = (details) => create(details.localPosition),
-            ),
-        LongPressGestureRecognizer:
-            GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
-              () => LongPressGestureRecognizer(
-                debugOwner: this,
-                supportedDevices: const {
-                  PointerDeviceKind.touch,
-                  PointerDeviceKind.stylus,
+          SlopDragRecognizer:
+              GestureRecognizerFactoryWithHandlers<SlopDragRecognizer>(
+                () =>
+                    SlopDragRecognizer(debugOwner: this)
+                      ..supportedDevices = const {PointerDeviceKind.mouse},
+                (drag) =>
+                    drag.onStart = (place) =>
+                        draw(context, place, isFinger: false),
+              ),
+          DelayedMultiDragGestureRecognizer:
+              GestureRecognizerFactoryWithHandlers<
+                DelayedMultiDragGestureRecognizer
+              >(
+                () => DelayedMultiDragGestureRecognizer(
+                  debugOwner: this,
+                  supportedDevices: const {
+                    PointerDeviceKind.touch,
+                    PointerDeviceKind.stylus,
+                    PointerDeviceKind.invertedStylus,
+                  },
+                ),
+                (press) => press.onStart = (place) {
+                  unawaited(Feedback.forLongPress(context));
+                  return draw(context, place, isFinger: true);
                 },
               ),
-              (press) => press.onLongPressStart = (details) {
-                unawaited(Feedback.forLongPress(context));
-                create(details.localPosition);
-              },
-            ),
-      },
+        },
+      ),
     );
   }
 
@@ -1726,6 +2015,648 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
       end.isBefore(start) ? start : end,
       resource: column.resource?.id,
     );
+  }
+
+  // Moving.
+
+  // What is over the hours, and over the lines of whole days or a month.
+  RawDrag<_Held<T>>? _inHours, _inDays;
+  bool get _isHeld => _inHours != null || _inDays != null;
+
+  // The day that was shown before something held turned the page.
+  DateTime? _turnedFrom;
+
+  // What was put down, until the app has it there, and then the event that it is.
+  ({Object id, RawScheduleSlot slot, String label, bool byKeys})? _landed;
+  ({Object id, bool byKeys})? _arrived;
+
+  // The event that a finger held, which has handles until another is touched.
+  Object? _gripped;
+  bool _isOnGripped = false;
+
+  // Whether a finger touched last, and what holds something: it, or the keyboard.
+  bool _isFinger = false, _isInFinger = false, _isOnKeys = false;
+  int _pointers = 0;
+
+  // Something is over places now that had [before].
+  void _holds(RawDrag<_Held<T>>? drag, RawDrag<_Held<T>>? before) {
+    if (drag == null) {
+      if (before != null) _letGo();
+    } else if (!_isHeld) {
+      _isOnKeys = _pointers == 0;
+      _isInFinger = _isFinger && !_isOnKeys;
+    }
+  }
+
+  void _pointerDown(PointerDownEvent event) {
+    _pointers++;
+    _isFinger = event.kind != PointerDeviceKind.mouse;
+    if (_gripped != null && !_isOnGripped) setState(() => _gripped = null);
+    _isOnGripped = false;
+  }
+
+  void _pointerUp(PointerEvent event) {
+    _pointers = math.max(0, _pointers - 1);
+    if (_turnedFrom != null) _letGo();
+  }
+
+  ScheduleMoves get _moves =>
+      ScheduleMoves(_clock, widget.step.inMinutes, isUtc: widget.zone != null);
+
+  bool _canTake(ScheduleItem<T> item) =>
+      widget.onMove != null &&
+      (widget.canMove?.call(item.data, item.slot) ?? true);
+
+  bool _takesFocus(ScheduleItem<T> item) =>
+      widget.onEventPressed != null || _canTake(item);
+
+  // [slot] if [item] can go there.
+  RawScheduleSlot? _allowed(ScheduleItem<T> item, RawScheduleSlot? slot) =>
+      slot == null ||
+          slot == item.slot ||
+          (widget.canMove?.call(item.data, slot) ?? true)
+      ? slot
+      : null;
+
+  static bool _isOf(_Column column, Object? resource) =>
+      column.resource == null ||
+      resource == null ||
+      column.resource!.id == resource;
+
+  // Whose an event of [resource] is over [column]. One of everybody stays so.
+  static Object? _whose(_Column column, Object? resource) =>
+      resource == null ? null : column.resource?.id ?? resource;
+
+  // How far a press beside an event is one on it: up to what is next to it.
+  ({double above, double below}) _reachOf(
+    SchedulePlace<T> place,
+    List<SchedulePlace<T>> places,
+    double height,
+  ) {
+    if (!place.isMore && _ids[place.pieces.first.item] == _gripped) {
+      return (above: 16, below: 16);
+    }
+    final wanted = (widget.sizes.target * _textScale(context) - height) / 2;
+    if (wanted <= 0) return (above: 0, below: 0);
+    var above = wanted, below = wanted;
+    for (final other in places) {
+      final isBeside =
+          other.column * place.columns >=
+              (place.column + place.span) * other.columns ||
+          place.column * other.columns >=
+              (other.column + other.span) * place.columns;
+      if (identical(other, place) || isBeside) continue;
+      double half(int minutes) => math.max(0, minutes * _hourHeight / 120);
+      if (other.to <= place.from) {
+        above = math.min(above, half(place.from - other.to));
+      } else if (other.from >= place.to) {
+        below = math.min(below, half(other.from - place.to));
+      }
+    }
+    return (above: above, below: below);
+  }
+
+  // The places for what is dragged in the hours of [page].
+  Widget _hourPlaces(Widget page, double column, double line) {
+    if (widget.onMove == null && widget.onCreate == null) return page;
+    final columns = _columnsOf(_date);
+    return RawDragPlaces<_Held<T>, RawScheduleSlot>(
+      label: _title,
+      onWillAccept: (drag) =>
+          drag.taken.schedule == this &&
+          switch (drag.taken) {
+            _Piece(:final item) => !item.isBar,
+            _New() => true,
+          },
+      placeAt: (drag, at) => _hourAt(drag, at, columns, column),
+      nextPlace: _hourAfter,
+      rectOf: (slot) {
+        for (final (i, piece) in _piecesOf(slot, columns)) {
+          final height = _heightOf(piece, line);
+          return Rect.fromLTWH(
+            (_isRtl ? columns.length - 1 - i : i) * column,
+            _topOf(piece, height),
+            column,
+            height,
+          );
+        }
+        return null;
+      },
+      placeLabel: _placeLabel,
+      onAccept: _put,
+      onTurnPage: _kind == RawScheduleViewKind.resources
+          ? null
+          : (way) {
+              final isAside = axisDirectionToAxis(way) == Axis.horizontal;
+              if (isAside && _inHours?.edge == null) _turnWith(way);
+            },
+      builder: (context, drag, slot) {
+        _holds(drag, _inHours);
+        _inHours = drag;
+        return Stack(
+          fit: StackFit.passthrough,
+          children: [
+            _quiet(page, drag),
+            if (drag != null)
+              ..._hourPreview(drag, slot, columns, column, line),
+          ],
+        );
+      },
+    );
+  }
+
+  // Nothing in [page] is hovered while a pointer carries [drag] over it.
+  Widget _quiet(Widget page, RawDrag<_Held<T>>? drag) =>
+      IgnorePointer(ignoring: drag != null && !_isOnKeys, child: page);
+
+  bool get _isRtl => Directionality.of(context) == TextDirection.rtl;
+
+  List<(int, SchedulePiece<Object?>)> _piecesOf(
+    RawScheduleSlot slot,
+    List<_Column> columns,
+  ) {
+    final item = ScheduleItem<Object?>(null, slot, _clock);
+    return [
+      for (final (i, column) in columns.indexed)
+        if (_isOf(column, slot.resource))
+          if (item.on(column.day) case final piece?) (i, piece),
+    ];
+  }
+
+  double _heightOf(SchedulePiece<Object?> piece, double line) =>
+      math.max(line, (piece.to - piece.from) * _hourHeight / 60);
+
+  double _topOf(SchedulePiece<Object?> piece, double height) => math.min(
+    piece.from * _hourHeight / 60,
+    minutesOfDay * _hourHeight / 60 - height,
+  );
+
+  RawScheduleSlot? _hourAt(
+    RawDrag<_Held<T>> drag,
+    Offset at,
+    List<_Column> columns,
+    double width,
+  ) {
+    if (columns.isEmpty) return null;
+    final minute = (at - drag.grab).dy / _hourHeight * 60;
+    final moves = _moves;
+    switch (drag.taken) {
+      case _New(:final column, :final from, :final to):
+        final step = widget.step.inMinutes;
+        final steps = minute.clamp(0, minutesOfDay) / step;
+        return _slot(
+          column,
+          math.min(from, steps.floor() * step),
+          math.min(minutesOfDay, math.max(to, steps.ceil() * step)),
+        );
+      case final _Piece<T> piece:
+        final item = piece.item, slot = item.slot, day = piece.days.first;
+        final isEnd = drag.edge == RawDragEdge.end;
+        final by = Duration(
+          milliseconds: ((minute - (isEnd ? piece.to : piece.from)) * 60000)
+              .round(),
+        );
+        if (drag.edge != null) {
+          final own = isEnd ? item.to : item.from;
+          var wall = own.add(by);
+          final end = addWallDays(day, 1);
+          if (wall.isBefore(day)) wall = day;
+          if (wall.isAfter(end)) wall = end;
+          final to = moves.nearest(wall, own);
+          return to == own
+              ? slot
+              : _allowed(item, moves.stretchedTo(slot, to, isEnd: isEnd));
+        }
+        final along = _isRtl ? columns.length * width - at.dx : at.dx;
+        final column =
+            columns[(along / width).floor().clamp(0, columns.length - 1)];
+        final own = item.from.add(column.day.difference(day));
+        var wall = own.add(by);
+        // One that begins here goes on beginning on the day it is put on.
+        if (item.firstDay == day) {
+          final last = addWallDays(column.day, 1).subtract(widget.step);
+          if (wall.isBefore(column.day)) wall = column.day;
+          if (wall.isAfter(last)) wall = last;
+        }
+        return _allowed(
+          item,
+          moves.startingAt(
+            slot,
+            moves.nearest(wall, own),
+            resource: _whose(column, slot.resource),
+          ),
+        );
+    }
+  }
+
+  // Where an arrow key goes: a step up and down, a day or a person aside. It
+  // passes over what isn't allowed.
+  RawScheduleSlot? _hourAfter(
+    RawDrag<_Held<T>> drag,
+    RawScheduleSlot? from,
+    AxisDirection way,
+  ) {
+    final piece = drag.taken;
+    if (piece is! _Piece<T>) return null;
+    final moves = _moves, sign = _signOf(way);
+    final isAside = axisDirectionToAxis(way) == Axis.horizontal;
+    RawScheduleSlot? after(RawScheduleSlot slot) {
+      if (isAside) return drag.edge == null ? _aside(slot, sign) : null;
+      final forward = sign > 0;
+      if (drag.edge case final edge?) {
+        final next = moves.edgeStepped(
+          slot,
+          isEnd: edge == RawDragEdge.end,
+          forward: forward,
+        );
+        return next == null || ScheduleItem<Object?>(null, next, _clock).isBar
+            ? null
+            : next;
+      }
+      final next = moves.stepped(slot, forward: forward);
+      DateTime dayOf(RawScheduleSlot slot) =>
+          wallDay(_clock.wallOf(slot.start));
+      return dayOf(next) == dayOf(slot) ? next : null;
+    }
+
+    return _firstAllowed(piece.item, from, after);
+  }
+
+  RawScheduleSlot? _firstAllowed(
+    ScheduleItem<T> item,
+    RawScheduleSlot? from,
+    RawScheduleSlot? Function(RawScheduleSlot slot) after,
+  ) {
+    var slot = from ?? item.slot;
+    for (var tries = 0; tries < 100; tries++) {
+      final next = after(slot);
+      if (next == null || next == slot) return null;
+      if (_allowed(item, next) != null) return next;
+      slot = next;
+    }
+    return null;
+  }
+
+  // Forward is 1, in the direction of reading.
+  int _signOf(AxisDirection way) => switch (way) {
+    AxisDirection.up => -1,
+    AxisDirection.down => 1,
+    AxisDirection.left => _isRtl ? 1 : -1,
+    AxisDirection.right => _isRtl ? -1 : 1,
+  };
+
+  // [slot] with the next person, or on the next day that the view has.
+  RawScheduleSlot? _aside(RawScheduleSlot slot, int sign) {
+    if (_kind == RawScheduleViewKind.resources) {
+      final people = widget.view.resources;
+      final at = people.indexWhere((person) => person.id == slot.resource);
+      if (at < 0 || at + sign < 0 || at + sign >= people.length) return null;
+      return _moves.daysLater(slot, 0, resource: people[at + sign].id);
+    }
+    final day = wallDay(slot.isAllDay ? slot.start : _clock.wallOf(slot.start));
+    final shown = widget.view.weekdays;
+    var to = day;
+    do {
+      to = addWallDays(to, sign);
+    } while (shown != null && !shown.contains(to.weekday));
+    return _moves.daysLater(
+      slot,
+      wallDaysBetween(day, to),
+      resource: slot.resource,
+    );
+  }
+
+  List<Widget> _hourPreview(
+    RawDrag<_Held<T>> drag,
+    RawScheduleSlot? slot,
+    List<_Column> columns,
+    double width,
+    double line,
+  ) {
+    switch (drag.taken) {
+      case _New(:final column):
+        if (slot == null) return const [];
+        return [
+          for (final (i, piece) in _piecesOf(slot, [
+            for (final c in columns)
+              if (c.key == column.key) c,
+          ]).take(1))
+            _previewAt(
+              i: columns.indexWhere((c) => c.key == column.key) + i,
+              piece: piece,
+              width: width,
+              line: line,
+              (height) {
+                final free = RawScheduleFreeDetails(
+                  timeLabel: _hoursLabel(piece.day, piece.from, piece.to),
+                  height: height,
+                  isDrawn: true,
+                );
+                return widget.freeBuilder?.call(context, free) ??
+                    Text(free.timeLabel);
+              },
+            ),
+        ];
+      case final _Piece<T> taken:
+        final at = slot ?? taken.item.slot;
+        final item = ScheduleItem(taken.item.data, at, _clock);
+        final pieces = _piecesOf(at, columns);
+        // Its own widget is on another page.
+        final isGone = !columns.any((column) => column.key == taken.place);
+        return [
+          for (final (i, piece) in pieces)
+            () {
+              // Until it goes elsewhere it is as wide as it was.
+              final isOwn =
+                  columns[i].key == taken.place &&
+                  (drag.edge != null || at == taken.item.slot);
+              return _previewAt(
+                i: i,
+                piece: piece,
+                width: width,
+                line: line,
+                start: isOwn ? taken.start : 0,
+                own: isOwn ? taken.width : null,
+                (height) => _carried(
+                  taken,
+                  _details(
+                    item,
+                    RawScheduleEventForm.block,
+                    height: height,
+                    startsBefore: piece.startsBefore,
+                    endsAfter: piece.endsAfter,
+                    isPreview: true,
+                    handles: _isInFinger
+                        ? {
+                            if (!piece.startsBefore) RawDragEdge.start,
+                            if (!piece.endsAfter) RawDragEdge.end,
+                          }
+                        : const {},
+                  ),
+                  isSource: isGone && piece == pieces.first.$2,
+                ),
+              );
+            }(),
+        ];
+    }
+  }
+
+  Widget _previewAt(
+    Widget Function(double height) build, {
+    required int i,
+    required SchedulePiece<Object?> piece,
+    required double width,
+    required double line,
+    double start = 0,
+    double? own,
+  }) {
+    final height = _heightOf(piece, line);
+    return PositionedDirectional(
+      start: i * width + start,
+      width: own ?? math.max(0, width - widget.sizes.besideEvents),
+      top: _topOf(piece, height),
+      height: height,
+      child: IgnorePointer(child: ExcludeSemantics(child: build(height))),
+    );
+  }
+
+  // What is held, where it would go. With [isSource] the keyboard goes on with it
+  // here.
+  Widget _carried(
+    _Piece<T> piece,
+    RawScheduleEventDetails<T> details, {
+    required bool isSource,
+  }) {
+    final shown = widget.eventBuilder(context, details);
+    return isSource
+        ? RawDraggable<_Held<T>>(
+            data: piece,
+            label: details.label,
+            feedbackBuilder: (context, drag) => const SizedBox.shrink(),
+            builder: (context, states) => shown,
+          )
+        : shown;
+  }
+
+  // The places for what is dragged over whole days: the lines over the hours, or
+  // the weeks of a month in [rows].
+  Widget _dayPlaces(
+    Widget page, {
+    required String label,
+    required List<List<_Column>> rows,
+    required _Lines<T> Function(int row) linesOf,
+    required double column,
+    required double row,
+    required double line,
+    double head = 0,
+  }) {
+    if (widget.onMove == null) return page;
+    final isMonth = _kind == RawScheduleViewKind.month;
+    final moves = _moves;
+
+    RawScheduleSlot? moved(
+      RawDrag<_Held<T>> drag,
+      RawScheduleSlot slot,
+      int days,
+      Object? resource,
+    ) => switch (drag.edge) {
+      null => moves.daysLater(slot, days, resource: resource),
+      final edge => moves.stretchedBy(
+        slot,
+        days,
+        isEnd: edge == RawDragEdge.end,
+      ),
+    };
+
+    // The days of a row that [item] covers.
+    (int, int)? covered(ScheduleItem<Object?> item, List<_Column> cells) {
+      final on = [
+        for (final (i, cell) in cells.indexed)
+          if (_isOf(cell, item.slot.resource) && item.on(cell.day) != null) i,
+      ];
+      return on.isEmpty ? null : (on.first, on.last);
+    }
+
+    return RawDragPlaces<_Held<T>, RawScheduleSlot>(
+      label: label,
+      onWillAccept: (drag) => switch (drag.taken) {
+        _Piece(:final schedule, :final item) =>
+          schedule == this && (isMonth || item.isBar),
+        _New() => false,
+      },
+      placeAt: (drag, at) {
+        final piece = drag.taken;
+        if (piece is! _Piece<T> || row <= 0) return null;
+        double along(double x, double width) => _isRtl ? width - x : x;
+        final cells = rows[(at.dy / row).floor().clamp(0, rows.length - 1)];
+        final cell =
+            cells[(along(at.dx, cells.length * column) / column).floor().clamp(
+              0,
+              cells.length - 1,
+            )];
+        final item = piece.item;
+        final from = switch (drag.edge) {
+          RawDragEdge.start => item.firstDay,
+          RawDragEdge.end => item.lastDay,
+          null =>
+            piece.days[(along(drag.grab.dx, piece.width) / column)
+                .floor()
+                .clamp(0, piece.days.length - 1)],
+        };
+        return _allowed(
+          item,
+          moved(
+            drag,
+            item.slot,
+            wallDaysBetween(from, cell.day),
+            _whose(cell, item.slot.resource),
+          ),
+        );
+      },
+      nextPlace: (drag, from, way) {
+        final piece = drag.taken;
+        if (piece is! _Piece<T>) return null;
+        final isAside = axisDirectionToAxis(way) == Axis.horizontal;
+        if (!isAside && !isMonth) return null;
+        final sign = _signOf(way);
+        return _firstAllowed(
+          piece.item,
+          from,
+          (slot) => isAside && drag.edge == null
+              ? _aside(slot, sign)
+              : moved(drag, slot, isAside ? sign : 7 * sign, slot.resource),
+        );
+      },
+      rectOf: (slot) {
+        final item = ScheduleItem<Object?>(null, slot, _clock);
+        for (final (r, cells) in rows.indexed) {
+          final (first, last) = covered(item, cells) ?? (-1, -1);
+          if (first < 0) continue;
+          return Rect.fromLTWH(
+            (_isRtl ? cells.length - 1 - last : first) * column,
+            r * row,
+            (last - first + 1) * column,
+            row,
+          );
+        }
+        return null;
+      },
+      placeLabel: _placeLabel,
+      onAccept: _put,
+      onTurnPage: _kind == RawScheduleViewKind.resources
+          ? null
+          : (way) {
+              final isAside = axisDirectionToAxis(way) == Axis.horizontal;
+              if (isAside || isMonth) _turnWith(way);
+            },
+      builder: (context, drag, slot) {
+        _holds(drag, _inDays);
+        _inDays = drag;
+        final piece = drag?.taken;
+        if (drag == null || piece is! _Piece<T>) {
+          return Stack(
+            fit: StackFit.passthrough,
+            children: [_quiet(page, null)],
+          );
+        }
+        final at = slot ?? piece.item.slot;
+        final item = ScheduleItem(piece.item.data, at, _clock);
+        var isSource = !rows.any(
+          (cells) => cells.any((cell) => cell.key == piece.place),
+        );
+        return Stack(
+          fit: StackFit.passthrough,
+          children: [
+            _quiet(page, drag),
+            for (final (r, cells) in rows.indexed)
+              if (covered(item, cells) case (final first, final last)?)
+                PositionedDirectional(
+                  start: first * column,
+                  width: (last - first + 1) * column,
+                  top:
+                      r * row +
+                      head +
+                      linesOf(r).freeFor(piece.item, first, last) * line,
+                  height: line,
+                  child: IgnorePointer(
+                    child: ExcludeSemantics(
+                      child: () {
+                        final source = isSource;
+                        isSource = false;
+                        return _carried(
+                          piece,
+                          _details(
+                            item,
+                            RawScheduleEventForm.line,
+                            height: line,
+                            startsBefore: item.firstDay.isBefore(
+                              cells[first].day,
+                            ),
+                            endsAfter: item.lastDay.isAfter(cells[last].day),
+                            isPreview: true,
+                          ),
+                          isSource: source,
+                        );
+                      }(),
+                    ),
+                  ),
+                ),
+          ],
+        );
+      },
+    );
+  }
+
+  // Turns as something held rests at an edge, or as the keyboard goes past it.
+  void _turnWith(AxisDirection way) {
+    _turnedFrom ??= _controller.date;
+    _controller._turn(_signOf(way));
+  }
+
+  void _put(RawDrag<_Held<T>> drag, RawScheduleSlot slot) {
+    _turnedFrom = null;
+    switch (drag.taken) {
+      case _New():
+        widget.onCreate?.call(slot);
+      case _Piece(:final item, :final id):
+        setState(() => _gripped = _isInFinger ? id : null);
+        if (slot == item.slot) return;
+        _landed = (
+          id: id,
+          slot: slot,
+          label: widget.labelOf(item.data),
+          byKeys: _isOnKeys,
+        );
+        widget.onMove?.call(item.data, slot);
+    }
+  }
+
+  // Nothing is held any more. What was put back is on the page it came from.
+  void _letGo() {
+    final byKeys = _isOnKeys;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!mounted || _isHeld) return;
+        if (_turnedFrom case final date? when _pointers == 0) {
+          _turnedFrom = null;
+          _controller.date = date;
+        }
+        _lost |= byKeys;
+        _settleLater();
+      })
+      ..ensureVisualUpdate();
+  }
+
+  String _placeLabel(RawScheduleSlot slot) {
+    final item = ScheduleItem<Object?>(null, slot, _clock);
+    return [
+      _when(item, isSaid: true),
+      if (_kind == RawScheduleViewKind.resources)
+        for (final person in widget.view.resources)
+          if (person.id == slot.resource) person.label,
+      if (!item.isBar || item.firstDay == item.lastDay)
+        _words.formatFullDate(_local(item.firstDay)),
+    ].join(_words.listSeparator);
   }
 
   // The month.
@@ -1748,10 +2679,14 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
         constraints.maxHeight;
     _rows = [];
 
-    Widget grid(double height) => _pulled((date, {required isShown}) {
-      final weeks = weeksOfMonth(date, _firstWeekday);
+    double rowOf(double height, int weeks) {
       final least = head + line * (isNarrow ? 1 : 2);
-      final row = isNarrow ? least : math.max(least, height / weeks.length);
+      return isNarrow ? least : math.max(least, height / weeks);
+    }
+
+    Widget pages(double height) => _pulled((date, {required isShown}) {
+      final weeks = weeksOfMonth(date, _firstWeekday);
+      final row = rowOf(height, weeks.length);
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1772,6 +2707,31 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
         ],
       );
     });
+
+    Widget grid(double height) {
+      if (isNarrow) return pages(height);
+      final weeks = weeksOfMonth(_date, _firstWeekday);
+      final row = rowOf(height, weeks.length);
+      return _dayPlaces(
+        pages(height),
+        label: _title,
+        rows: [
+          for (final week in weeks) [for (final day in week) _Column(day)],
+        ],
+        linesOf: (r) => _Lines.ofWeek(
+          placeInLines(
+            _index.between(weeks[r].first, weeks[r].last),
+            weeks[r],
+            most: math.max(1, (row - head) ~/ line),
+          ),
+          math.max(1, (row - head) ~/ line),
+        ),
+        column: column,
+        row: row,
+        line: line,
+        head: head,
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1898,6 +2858,16 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
                       height: line,
                       startsBefore: bar.startsBefore,
                       endsAfter: bar.endsAfter,
+                      piece: !isShown || !_canTake(bar.item)
+                          ? null
+                          : _Piece(
+                              this,
+                              bar.item,
+                              id: _ids[bar.item]!,
+                              place: _Column(first).key,
+                              days: week.sublist(bar.first, bar.last + 1),
+                              width: (bar.last - bar.first + 1) * column,
+                            ),
                     ),
                   ),
                 );
@@ -2214,16 +3184,20 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
   void _settleLater() {
     if (_isDue) return;
     _isDue = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _isDue = false;
-      if (mounted) _settle();
-    });
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        _isDue = false;
+        if (mounted) _settle();
+      })
+      ..ensureVisualUpdate();
   }
 
   // The page is built: says which days there are, and finds the place of the
   // focus.
   void _settle() {
     _report();
+    // The keyboard goes on with what it holds.
+    if (_isHeld) return;
     final want = _want;
     _want = null;
     final current = _focus.current;
@@ -2233,6 +3207,21 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
     final holder = FocusManager.instance.primaryFocus;
     final isLost = _lost && (holder == null || holder is FocusScopeNode);
     _lost = false;
+    if (_arrived case (:final id, :final byKeys)?) {
+      _arrived = null;
+      final there = _focus.firstWhere(
+        (there) => switch (there) {
+          (_Is.event, final Object? its, _) => its == id,
+          _ => false,
+        },
+      );
+      if (there != null) {
+        _root.canRequestFocus = false;
+        return isLost || byKeys
+            ? _focus.focus(there, scrolls: byKeys)
+            : _focused(there);
+      }
+    }
     _root.canRequestFocus = next == null;
     if (want != null || isLost || _root.hasPrimaryFocus && next != null) {
       if (want != null) _keep = _at;
@@ -2294,6 +3283,7 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
     if (aside == 0 && down == 0 && page == 0 && edge == 0) {
       return KeyEventResult.ignored;
     }
+    if (_isHeld) return KeyEventResult.handled;
     if (page != 0) {
       _want = (column: _column ?? 0, way: 1);
       _controller._turn(page);
@@ -2436,7 +3426,7 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
         isLoading: _isLoading,
       ),
     );
-    final view = Focus(
+    Widget view = Focus(
       focusNode: _root,
       canRequestFocus: _root.canRequestFocus,
       onKeyEvent: _key,
@@ -2452,6 +3442,17 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
         },
       ),
     );
+    if (widget.onMove != null || widget.onCreate != null) {
+      view = Listener(
+        onPointerDown: _pointerDown,
+        onPointerUp: _pointerUp,
+        onPointerCancel: _pointerUp,
+        child: view,
+      );
+      if (RawDragArea.maybeOf(context) == null) {
+        view = RawDragArea(motion: RawMotion.none, child: view);
+      }
+    }
     if (header == null) return view;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2543,6 +3544,32 @@ class _Lines<T> {
       );
     }
     return _Lines(bars, hidden, closesAt == null ? count : count + 1, closesAt);
+  }
+
+  // The lines of a week in a month, of which there is room for [count].
+  _Lines.ofWeek(ScheduleLines<T> lines, this.count)
+    : bars = [
+        for (final bar in lines.bars)
+          (bar: bar, first: bar.first, last: bar.last),
+      ],
+      hidden = [for (final items in lines.hidden) items.length],
+      closesAt = null;
+
+  // The line in which nothing stands from [first] to [last], for [item]. Where
+  // there is none it is over what stands in its own, or in the last.
+  int freeFor(ScheduleItem<T> item, int first, int last) {
+    final taken = {
+      for (final bar in bars)
+        if (bar.bar.item != item && bar.first <= last && first <= bar.last)
+          bar.bar.line,
+      for (var i = first; i <= last; i++)
+        if (hidden[i] > 0 || closesAt == i) count - 1,
+    };
+    for (var line = 0; line < count; line++) {
+      if (!taken.contains(line)) return line;
+    }
+    return bars.where((bar) => bar.bar.item == item).firstOrNull?.bar.line ??
+        math.max(0, count - 1);
   }
 
   final List<({ScheduleBar<T> bar, int first, int last})> bars;

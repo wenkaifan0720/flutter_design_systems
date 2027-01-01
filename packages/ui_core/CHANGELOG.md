@@ -45,6 +45,9 @@
   the hours. A swipe turns to the next days, two fingers or Control and the wheel change the height of the hours, and a line goes with the time. The
   arrow keys go from event to event and through the free time between them, which a screen reader reads too. It knows days of 23 and 25 hours, and
   shows the hours of other time zones beside (`RawScheduleZone`).
+- **`RawSchedule.onMove`: people move events to another time, day or person, and make them longer by an edge**, in steps of 15 minutes (`step`). A
+  mouse drags them, a finger holds one first and has handles at its edges then, and the keyboard takes one with Space and moves it with the arrow
+  keys. At the side it turns to the next days. `canMove` refuses a time. `onCreate` draws a new event over free time in the same way.
 - **`RawTree.onMove`: people put the nodes of a tree in another order and into one another**, by mouse, by a finger that holds a row, and with
   Alt+Enter (Option+Return on a Mac) and the arrow keys. `canMove` refuses a place, `lineBuilder` draws the line between two rows,
   `RawTreeItem.isTarget` marks the folder that a node goes into, and `feedbackBuilder` draws what goes along under the pointer.

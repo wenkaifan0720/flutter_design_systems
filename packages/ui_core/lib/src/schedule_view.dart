@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'date_field.dart';
+import 'drag_area.dart';
 import 'localizations.dart';
 import 'schedule_slot.dart';
 
@@ -196,6 +197,7 @@ class RawScheduleSizes {
   const RawScheduleSizes({
     this.hour = 48,
     this.event = 20,
+    this.target = 0,
     this.eventWidth = 44,
     this.column = 120,
     this.monthDay = 96,
@@ -211,6 +213,10 @@ class RawScheduleSizes {
   /// How high an event is at least, however short it is, and how high each line
   /// of whole days or of a month is.
   final double event;
+
+  /// How high the place to press is at least for an event that is less high, such
+  /// as 40 for a finger. It takes what is free above and below.
+  final double target;
 
   /// How narrow an event gets at most beside others. What has no room then is
   /// together as "12 more".
@@ -241,6 +247,7 @@ class RawScheduleSizes {
       other is RawScheduleSizes &&
       other.hour == hour &&
       other.event == event &&
+      other.target == target &&
       other.eventWidth == eventWidth &&
       other.column == column &&
       other.monthDay == monthDay &&
@@ -253,6 +260,7 @@ class RawScheduleSizes {
   int get hashCode => Object.hash(
     hour,
     event,
+    target,
     eventWidth,
     column,
     monthDay,
@@ -296,6 +304,8 @@ class RawScheduleEventDetails<T> {
     this.height,
     this.startsBefore = false,
     this.endsAfter = false,
+    this.isPreview = false,
+    this.handles = const {},
     this.states = const {},
   });
 
@@ -323,11 +333,47 @@ class RawScheduleEventDetails<T> {
   /// Whether it goes on before what is seen of it, or after it.
   final bool startsBefore, endsAfter;
 
-  /// Whether it is hovered, pressed or focused.
+  /// Whether this is where it would go, while it is moved or made longer. Draw it
+  /// as something in the hand, over what is there.
+  final bool isPreview;
+
+  /// The edges that show a handle, as a finger has held it. Draw a dot on each;
+  /// the schedule makes them work.
+  final Set<RawDragEdge> handles;
+
+  /// Whether it is hovered, pressed or focused, or [WidgetState.dragged] in its
+  /// old place while it is moved.
   final Set<WidgetState> states;
 
   /// Whether it lasts nothing.
   bool get isReminder => !slot.isAllDay && slot.start == slot.end;
+}
+
+/// A free time of a schedule, for the builder that draws it.
+///
+/// {@category Forms & fields}
+@immutable
+class RawScheduleFreeDetails {
+  /// Creates the details of a free time.
+  const RawScheduleFreeDetails({
+    required this.timeLabel,
+    required this.height,
+    this.isDrawn = false,
+    this.states = const {},
+  });
+
+  /// When it is: "9:00 – 10:30".
+  final String timeLabel;
+
+  /// How high it is.
+  final double height;
+
+  /// Whether a new event is being drawn here, with a mouse or a finger. Else it
+  /// is seen only with the focus.
+  final bool isDrawn;
+
+  /// Whether it is hovered, pressed or focused.
+  final Set<WidgetState> states;
 }
 
 /// A day of a schedule, or the column of a person, for the builders that draw
