@@ -1,5 +1,9 @@
 ## 1.5.0
 
+### Fixed
+
+- An `AuroraBadge` with one figure is round in large text too. It was higher than it was wide.
+
 ## 1.4.0
 
 ### Added
