@@ -42,6 +42,7 @@
   "divider": {"of":"30a4b375","seen":{"corner":"rrrr","text":"rrrr","height":"rr--"}},
   "empty-state": {"of":"4f1bc120","seen":{"corner":"rrrr","text":"rrrr","height":"rr--"}},
   "file-upload": {"of":"d2d15283","seen":{"corner":"rrrr","text":"rrrr"}},
+  "filter-editor": {"of":"d79342b2","seen":{"corner":"rro-","text":"rrrr","height":"rr--"}},
   "floating-action-button": {"of":"7656b3d9","seen":{"corner":"rrrr","text":"rrrr","height":"rr--"}},
   "follow-end": {"of":"21721259","seen":{"corner":"rrrr","text":"rrrr","height":"rr--"}},
   "form-field": {"of":"2bd98ba7","seen":{"corner":"rr--","text":"rrrr","height":"rr--"}},
