@@ -449,6 +449,7 @@ void main() {
     field.onCurrencyChanged!('GBP');
     await t.pump();
     expect((field.sign, field.signFirst), ('£', true));
+    expect(field.currencyName, 'British Pound');
     expect(told.last, const RawMoney(8550, 'GBP'));
     field.onCurrencyChanged!('KWD');
     await t.pump();

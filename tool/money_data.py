@@ -51,8 +51,9 @@ def main():
         lines.append("    signs: {" + ", ".join(f"{quoted(c)}: {quoted(s)}" for c, s in found.items()) + "},")
         lines.append("  ),")
     codes_of = ", ".join(quoted(c) for c in whole)
+    all_codes = ", ".join(quoted(c) for c in codes)
     table = "\n".join(lines)
-    OUT.write_text(f"{HEAD}const Set<String> moneyWithoutDecimals = {{{codes_of}}};\n\n{TABLE}{table}\n}};\n")
+    OUT.write_text(f"{HEAD}const Set<String> moneyWithoutDecimals = {{{codes_of}}};\n\n{ALL}{{{all_codes}}};\n\n{TABLE}{table}\n}};\n")
 
 
 def quoted(text):
@@ -84,6 +85,9 @@ typedef MoneyFormat = ({{
 
 /// The currencies whose decimals people leave out. Some have them by ISO 4217.
 """
+
+ALL = """/// The currencies in use, by their ISO 4217 codes.
+const Set<String> moneyCurrencies = """
 
 TABLE = """/// The format of each language of RawWidgetsLocalizations.
 const Map<String, MoneyFormat> moneyFormats = {

@@ -11,6 +11,7 @@ import 'internal/typed_money.dart';
 import 'internal/typed_text.dart';
 import 'localizations.dart';
 import 'money.dart';
+import 'names.dart';
 
 /// What [RawMoneyField.fieldBuilder] gets to build the field. Give the text
 /// field the controller, the focus node, the keyboard type and the formatters,
@@ -26,6 +27,7 @@ class RawMoneyFieldDetails {
     required this.keyboardType,
     required this.inputFormatters,
     required this.currency,
+    required this.currencyName,
     required this.sign,
     required this.signFirst,
     required this.onCurrencyChanged,
@@ -51,9 +53,13 @@ class RawMoneyFieldDetails {
   /// The currency's ISO 4217 code.
   final String currency;
 
+  /// The name of [currency] in the app's language, such as "euro", from
+  /// [RawCurrencyNames]. Have a screen reader say it with the field's name, in
+  /// place of [sign].
+  final String currencyName;
+
   /// The sign of [currency] in the app's language, such as "€" or "CHF". Show it
-  /// beside the text, not in it, and have a screen reader say the currency with
-  /// the field's name.
+  /// beside the text, not in it.
   final String sign;
 
   /// Whether the language has [sign] before the number.
@@ -379,6 +385,10 @@ class _RawMoneyFieldState extends State<RawMoneyField> with TypedField {
           ),
           inputFormatters: [_formatter],
           currency: _currency,
+          currencyName:
+              RawCurrencyNames.of(context).names[_currency] ??
+              RawCurrencyNames.english.names[_currency] ??
+              _currency,
           sign: sign.sign,
           signFirst: sign.first,
           onCurrencyChanged: enabled && widget.currencies.length > 1
