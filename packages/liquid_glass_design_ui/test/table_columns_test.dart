@@ -157,6 +157,13 @@ void main() {
     expect(cell(t, 'date'), before[1]);
     final y = t.getCenter(find.text('name')).dy,
         grip = Offset(before[1] - 14, y);
+    expect(
+      [
+        for (final box in t.widgetList<SizedBox>(find.byType(SizedBox)))
+          if (box.width == 4) t.getCenter(find.byWidget(box)),
+      ],
+      [for (final x in before.skip(1)) Offset(x - 14, y), anything],
+    );
     final hand = await press(t, grip, PointerDeviceKind.touch);
     await hand.moveBy(const Offset(30, 0));
     await t.pump();

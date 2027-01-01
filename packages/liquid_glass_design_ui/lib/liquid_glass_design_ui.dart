@@ -36,7 +36,6 @@ export 'package:ui_core/ui_core.dart'
         RawStatGroup,
         RawStatTrend,
         RawSwipeActionsController,
-        RawTableLayout,
         RawTapTargetPadding,
         RawTapTargets,
         RawToast,
