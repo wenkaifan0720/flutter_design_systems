@@ -191,6 +191,7 @@ languages.
   a `findChildIndexCallback`. In a tab the list comes back at the rows that were read.
 - A card of a `RawBoard` that is flicked into another column goes there, and Escape that puts a card back leaves a dialog round it open.
 - The items of a `RawReorderableList` keep their state as they move.
+- A `RawListRow` in another keeps its control in its own room, so that a row has one at each end.
 - A finger drags something that has a tooltip, where the tooltip opened. A drag goes on over an iframe or a video in a browser.
 - A tap on the status bar of an iPad scrolls the page to its top, also where it stands beside a list or a rail.
 - On an iPad a frame drawn with Shift adds to the selected cards.
