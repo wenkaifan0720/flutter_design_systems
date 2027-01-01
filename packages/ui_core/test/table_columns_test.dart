@@ -459,6 +459,28 @@ void main() {
     },
   );
 
+  testWidgets('two fingers on a trackpad over an edge scroll the table', (
+    t,
+  ) async {
+    layout = const RawTableLayout(
+      widths: {'name': 300, 'date': 300, 'size': 300, 'kind': 300},
+    );
+    await show(t);
+    final fingers = await t.createGesture(kind: PointerDeviceKind.trackpad);
+    await fingers.panZoomStart(const Offset(299, 9));
+    for (var i = 1; i <= 6; i++) {
+      await fingers.panZoomUpdate(
+        const Offset(299, 9),
+        pan: Offset(-20.0 * i, 0),
+      );
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    await fingers.panZoomEnd();
+    await t.pumpAndSettle();
+    expect(told, isEmpty);
+    expect(sideways.offset, greaterThan(60));
+  });
+
   testWidgets('a held cell is painted last, on its own ground', (t) async {
     const card = BoxDecoration(color: Color(0xFFEEEEEE)),
         chosen = BoxDecoration(color: Color(0xFF0088FF));

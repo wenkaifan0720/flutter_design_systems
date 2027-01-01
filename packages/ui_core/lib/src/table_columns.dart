@@ -1422,7 +1422,11 @@ class _Edge extends StatelessWidget {
       // It is there to be dragged: it moves with the first point.
       HorizontalDragGestureRecognizer:
           GestureRecognizerFactoryWithHandlers<HorizontalDragGestureRecognizer>(
-            HorizontalDragGestureRecognizer.new,
+            // Two fingers on a trackpad scroll the table.
+            () => HorizontalDragGestureRecognizer(
+              supportedDevices: {...PointerDeviceKind.values}
+                ..remove(PointerDeviceKind.trackpad),
+            ),
             (drag) => drag
               ..dragStartBehavior = DragStartBehavior.down
               ..gestureSettings = const DeviceGestureSettings(touchSlop: 1)
