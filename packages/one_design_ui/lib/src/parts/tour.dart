@@ -250,8 +250,14 @@ class _Card extends StatelessWidget {
                 child: Text(words.tourSkipButtonLabel),
               ),
             if (details.back case final back?)
-              OneButton(onPressed: back, child: Text(words.backButtonTooltip)),
+              OneButton(
+                key: const ValueKey('back'),
+                onPressed: back,
+                child: Text(words.backButtonTooltip),
+              ),
             OneButton.primary(
+              // Keyed, so that it keeps the focus as Back comes before it.
+              key: const ValueKey('next'),
               autofocus: true,
               onPressed: details.next,
               child: Text(

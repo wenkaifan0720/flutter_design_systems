@@ -1,5 +1,9 @@
 ## 5.11.0
 
+### Fixed
+
+- Enter goes through a `PixelTour` from step to step: the focus stays on Next. It was lost after the first step.
+
 ## 5.10.0
 
 ### Fixed

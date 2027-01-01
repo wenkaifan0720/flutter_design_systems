@@ -1,5 +1,9 @@
 ## 1.4.0
 
+### Fixed
+
+- Enter goes through a `OneTour` from step to step: the focus stays on Next. It was lost after the first step.
+
 ## 1.3.0
 
 ### Added

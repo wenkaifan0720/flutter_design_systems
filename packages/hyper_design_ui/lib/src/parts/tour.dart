@@ -253,10 +253,13 @@ class _Card extends StatelessWidget {
               ),
             if (details.back case final back?)
               HyperButton(
+                key: const ValueKey('back'),
                 onPressed: back,
                 child: Text(words.backButtonTooltip),
               ),
             HyperButton.primary(
+              // Keyed, so that it keeps the focus as Back comes before it.
+              key: const ValueKey('next'),
               autofocus: true,
               onPressed: details.next,
               child: Text(

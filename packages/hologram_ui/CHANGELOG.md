@@ -1,5 +1,9 @@
 ## 5.12.0
 
+### Fixed
+
+- Enter goes through a `HologramTour` from step to step: the focus stays on Next. It was lost after the first step.
+
 ## 5.11.0
 
 ### Deprecated
