@@ -145,7 +145,7 @@ class HyperTimeline extends StatelessWidget {
             RawWorkState.failed,
           ),
         };
-    return Semantics(
+    return RawValueSemantics(
       value: said == '' ? null : said,
       child: _EntryLayout(
         rule: isLast ? null : c.rule,

@@ -10,11 +10,22 @@ export 'package:ui_core/ui_core.dart'
         RawButton,
         RawButtonRole,
         RawCarouselController,
+        RawDataGridCell,
+        RawDataGridChange,
+        RawDataGridColumn,
+        RawDataGridController,
+        RawDataGridGroup,
+        RawDataGridPin,
+        RawDataGridRange,
+        RawDataGridRequest,
+        RawDataGridResponse,
+        RawDataGridSaved,
         RawDataTableController,
         RawForm,
         RawGlyph,
         RawGlyphs,
         RawListController,
+        RawMoney,
         RawMotion,
         RawMotionMode,
         RawMotionScope,
@@ -24,7 +35,9 @@ export 'package:ui_core/ui_core.dart'
         RawPopoverSide,
         RawRangeValues,
         RawSliverList,
+        RawSortDirection,
         RawStyle,
+        RawTableLayout,
         RawTapTargetScope,
         RawTapTargets,
         RawTextField,
@@ -46,6 +59,7 @@ export 'carbon/collections.dart';
 export 'carbon/confirm.dart';
 export 'carbon/contents.dart';
 export 'carbon/counter.dart';
+export 'carbon/data_grid.dart';
 export 'carbon/date_time_picker.dart';
 export 'carbon/device.dart';
 export 'carbon/dial_picker.dart';
@@ -61,7 +75,7 @@ export 'carbon/image_viewer.dart';
 export 'carbon/lists.dart';
 export 'carbon/mentions.dart';
 export 'carbon/navigation.dart';
-export 'carbon/overlays.dart';
+export 'carbon/overlays.dart' hide CarbonToastLook;
 export 'carbon/page_transitions.dart';
 export 'carbon/layer.dart' hide carbonOutlineOutside;
 export 'carbon/pickers.dart';

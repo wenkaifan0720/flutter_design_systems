@@ -7,6 +7,11 @@
   wall. Set `device` on `ComicApp`, on a `ComicHost` or in `ComicThemeData`; `ComicDevice.adaptive(context)` asks the
   device. Without it nothing changes, and a `density` still sets the sizes whatever the device is.
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `ComicSparkline`, `ComicPageDots`, `ComicStepProgress`, `ComicTimeline`, `ComicMeter` and
+  `ComicBadge` after the name, such as "Storage, 70%". It read the name alone.
+
 ## 5.16.0
 
 ### Added

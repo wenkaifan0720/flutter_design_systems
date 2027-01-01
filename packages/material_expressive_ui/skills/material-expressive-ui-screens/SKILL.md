@@ -317,6 +317,7 @@ class _RunsPageState extends State<RunsPage> {
 | How far something has come that the page is about | `ExpressiveLinearProgressIndicator(wavy: true)` | the same wave on every row |
 | Rows of a page | `ExpressiveListSection`: each row its own container, two apart | rows with a divider between them |
 | Tools for what is on the page | `ExpressiveFloatingToolbar` | a second app bar |
+| Thousands of rows, or cells that people select, copy and type in as in a spreadsheet | `ExpressiveDataGrid` | `ExpressiveDataTable` with a field in every cell |
 | Commands on one thing, on a phone | `showExpressiveBottomSheet` with rows in it | a dialog with a list |
 
 Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:

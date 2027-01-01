@@ -710,7 +710,8 @@ class SpectrumThemeData with Diagnosticable {
   /// The style of every [SpectrumColorPicker].
   final SpectrumStyle? colorPickerStyle;
 
-  /// The style of every [SpectrumTable] and [SpectrumDataTable].
+  /// The style of every [SpectrumTable], [SpectrumDataTable] and
+  /// [SpectrumDataGrid].
   final SpectrumStyle? tableStyle;
 
   /// The style of every [SpectrumTree].

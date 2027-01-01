@@ -2631,7 +2631,7 @@ class _QuantityStepperState extends State<ExpressiveNumberField> {
         ),
       ),
     );
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: _label(context),
       value: text,

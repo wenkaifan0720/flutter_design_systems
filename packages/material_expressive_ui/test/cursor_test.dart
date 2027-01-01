@@ -192,6 +192,13 @@ void main() {
           for (final element in find.byType(ExpressiveMeter).evaluate())
             tester.getRect(find.byElementPredicate((e) => e == element)),
         ];
+        final grids = [
+          for (final element
+              in find
+                  .byWidgetPredicate((widget) => widget is ExpressiveDataGrid)
+                  .evaluate())
+            tester.getRect(find.byElementPredicate((e) => e == element)),
+        ];
         for (final (node, rect) in _placed(root, Matrix4.identity()).toList()) {
           final d = node.getSemanticsData();
           final wanted = _wanted(d);
@@ -200,6 +207,13 @@ void main() {
           if (!view.contains(at)) continue;
           // A meter's parts are read under the pointer; a click does no more.
           if (meters.any((meter) => meter.contains(at))) continue;
+          // A cell of a grid is selected, as in a spreadsheet: the arrow. Not
+          // over a heading, or a row that opens.
+          if (grids.any((grid) => grid.contains(at)) &&
+              !d.flagsCollection.isButton &&
+              d.flagsCollection.isExpanded == Tristate.none) {
+            continue;
+          }
           await _cursorAt(tester, mouse, at);
           final shown = _onTheWeb(tester, at);
           final what = '${page.id} | ${_role(d)} | ${_name(d)}';

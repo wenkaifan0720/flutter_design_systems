@@ -12,12 +12,13 @@ import 'package:ui_core/ui_core.dart'
         RawChartInteraction,
         RawChartPoint,
         RawChartSeries,
+        RawChartTable,
+        RawChartTableCellDetails,
         RawChartXAxis,
         RawPieChart,
         RawPieChartDetails,
         RawPieSlice,
-        RawChartTable,
-        RawChartTableCellDetails,
+        RawValueSemantics,
         clipOut;
 
 import '../internal/tokens/linear_progress_indicator_tokens.g.dart';
@@ -3502,7 +3503,7 @@ class ExpressiveSparkline extends StatelessWidget {
     if (label == null) return line;
     final number = ExpressiveChart._numberIn(context);
     // Named, the line is one node: its name, then its values first to last.
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: label,
       value: points

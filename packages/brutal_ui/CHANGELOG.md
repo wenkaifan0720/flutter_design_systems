@@ -7,6 +7,11 @@
   Without it the device decides, as before. With `mobile` a mouse gets the room of a finger too, for a till or a
   screen on a wall. A `density` still sets the sizes whatever the device is.
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `BrutalSparkline`, `BrutalMeter` and `BrutalListTile` after the name, such as "Storage,
+  70%". It read the name alone.
+
 ## 5.13.0
 
 ### Added

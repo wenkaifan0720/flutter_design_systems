@@ -245,6 +245,29 @@ final _parts = <String, _Part>{
     keys: false,
     pressable: false,
   ),
+  // On a phone its first stop is the button that opens the list: the callback
+  // tells the section that is read, which opening the list doesn't change.
+  'ExpressiveContents': _Part(
+    (hit) => SizedBox(
+      height: 480,
+      child: ExpressiveContents(
+        onChanged: _on(hit),
+        child: const SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              RawContentsHeading(label: 'Arrive', child: Text('Arrive')),
+              SizedBox(height: 600),
+              RawContentsHeading(label: 'Leave', child: Text('Leave')),
+              SizedBox(height: 600),
+            ],
+          ),
+        ),
+      ),
+    ),
+    keys: false,
+    disables: false,
+  ),
   'ExpressiveChip': _Part(
     (hit) => ExpressiveChip.assist(const Text('Directions'), onPressed: hit),
   ),
@@ -850,6 +873,33 @@ final _parts = <String, _Part>{
     pressable: false,
     disables: false,
   ),
+  'ExpressiveDataGrid': _Part(
+    (hit) => SizedBox(
+      height: 360,
+      child: ExpressiveOwned(
+        create: () => RawDataGridController<String>(
+          rows: const ['Ink', 'Pen'],
+          rowKey: (name) => name,
+          columns: [
+            RawDataGridColumn.text(
+              id: 'name',
+              label: 'Name',
+              valueOf: (name) => name,
+              withValue: (_, name) => name,
+            ),
+          ],
+        ),
+        builder: (context, supplies) => ExpressiveDataGrid<String>(
+          controller: supplies,
+          semanticLabel: 'Supplies',
+          onRowsChanged: _on(hit),
+        ),
+      ),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
   'ExpressiveMeter': _Part(
     (hit) => ExpressiveMeter.parts(
       const [RawMeterPart('Photos', 84), RawMeterPart('Videos', 61)],
@@ -1198,6 +1248,8 @@ void main() {
       'app_bar.dart': 1,
       'carousel.dart': 2,
       'chips.dart': 1,
+      // A row or a group that opens: the grid has the focus and the keys.
+      'data_grid.dart': 1,
       // The arrow of a row that opens: the row is the pressable.
       'data_table.dart': 1,
       'fab.dart': 1,
@@ -1375,7 +1427,9 @@ void main() {
             await tester.tap(_live(), warnIfMissed: false);
           }
           await tester.pumpAndSettle();
-          expect(tester.hasRunningAnimations, isFalse);
+          // Not hasRunningAnimations: an open overlay keeps a callback for the
+          // next frame, whenever that is, and asks for none.
+          expect(tester.binding.hasScheduledFrame, isFalse);
           expect(tester.takeException(), isNull);
         },
       );

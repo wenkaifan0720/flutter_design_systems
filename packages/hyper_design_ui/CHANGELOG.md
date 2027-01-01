@@ -10,6 +10,8 @@
 
 - With a `density` fields and the rows of a menu lose as much height as buttons do. With `RawDensity.compact` a field is
   46 high and was 52. Nothing gets lower than 28 by it.
+- On a Mac, VoiceOver reads the value of `HyperStepProgress` and `HyperTimeline` after the name, such as "Payment, done". It read
+  the name alone.
 
 ## 1.5.0
 

@@ -252,6 +252,7 @@ class _BackupsPageState extends State<BackupsPage> {
 ## Choices
 
 | The same facts of several records | `CarbonDataTable` with its `CarbonTableController`, under a `CarbonToolbar`; on a phone a `CarbonListGroup` | a `CarbonCard` for each record |
+| Thousands of rows, or cells that people select, copy and type in as in a spreadsheet | `CarbonDataGrid` | `CarbonDataTable` with a field in every cell |
 | The status of something (done, failed) | `CarbonTag` with a `tone:` | coloured text |
 | What kind of thing it is (a region, a team) | `CarbonTag` with a `type:`, one colour for each kind | `CarbonTag` with a `tone:`: green says that something is well |
 | Something that stays true for now (offline, unpaid) | `CarbonBanner` with `lowContrast: true`, above what it is about | `showCarbonToast`: it is gone in seconds |

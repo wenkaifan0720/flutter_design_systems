@@ -37,6 +37,28 @@ class AntDateRange {
   String toString() => 'AntDateRange($start, $end)';
 }
 
+// Seven days have to fit a phone, so past 130 % the figures stay as they are.
+const double _mostScale = 1.3;
+
+/// The height of the row with the month's name over a computer's calendar.
+const double antCalendarHead = 41;
+
+/// The width of a computer's calendar of one month.
+double antCalendarWidth(BuildContext context) {
+  final part = AntPart(context, const [], const {});
+  return _daySide(context, part) * 1.5 * 7 + 2 * _side(part);
+}
+
+double _side(AntPart part) => part.metrics.base + 2;
+
+// The side of a day's square on a computer.
+double _daySide(BuildContext context, AntPart part) =>
+    part.metrics.controlHeightSmall *
+    MediaQuery.textScalerOf(context)
+        .clamp(maxScaleFactor: _mostScale)
+        .scale(14) /
+    14;
+
 /// A month to choose a day from, or a range of days with [AntCalendar.range].
 ///
 /// With another [unit] a press chooses a whole week, month, quarter or year. The
@@ -260,19 +282,13 @@ class _AntCalendarState extends State<AntCalendar> {
 
   @override
   Widget build(BuildContext context) {
-    // Seven days have to fit a phone, so past 130 % the figures stay as they
-    // are.
-    const most = 1.3;
     final part = AntPart(context, const [], const {});
-    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: most);
-    final day = part.isMobile
-        ? null
-        : part.metrics.controlHeightSmall * scaler.scale(14) / 14;
+    final day = part.isMobile ? null : _daySide(context, part);
     final whole = day == null
         ? null
-        : widget.months * (day * 1.5 * 7 + 2 * _side(part));
+        : widget.months * antCalendarWidth(context);
     final calendar = MediaQuery.withClampedTextScaling(
-      maxScaleFactor: most,
+      maxScaleFactor: _mostScale,
       child: SizedBox(
         width: whole,
         child: Builder(builder: (context) => _build(context, day)),
@@ -289,8 +305,6 @@ class _AntCalendarState extends State<AntCalendar> {
             calendar: calendar,
           );
   }
-
-  static double _side(AntPart part) => part.metrics.base + 2;
 
   // A computer's days are squares of the side [day]; a phone's fill the width.
   Widget _build(BuildContext context, double? day) {
@@ -309,7 +323,7 @@ class _AntCalendarState extends State<AntCalendar> {
         ? part.metrics.sm
         : _side(part);
     return _Margin(
-      head: phone ? 38 : 41,
+      head: phone ? 38 : antCalendarHead,
       padding: phone
           ? const EdgeInsets.fromLTRB(8, 0, 8, 4)
           : EdgeInsets.fromLTRB(

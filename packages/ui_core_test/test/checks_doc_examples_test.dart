@@ -69,6 +69,7 @@ import 'package:ui_core_test/toolbar_keys.dart';
 import 'package:ui_core_test/tooltip.dart';
 import 'package:ui_core_test/typed_letters.dart';
 import 'package:ui_core_test/ui_core_test.dart';
+import 'package:ui_core_test/values_heard.dart';
 import 'package:ui_core_test/whole_numbers.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -1416,6 +1417,14 @@ void _opensHeard() {
   );
 }
 
+/// The values_heard library's example.
+void _valuesHeard() {
+  testValuesHeard(
+    app: (home) => PlannerApp(home: home),
+    widgets: {'a meter': () => const PlannerMeter(value: 0.7)},
+  );
+}
+
 /// The error_heard library's example.
 void _errorHeard() {
   testErrorHeard(
@@ -2625,6 +2634,7 @@ void main() {
     expect(_arrowsHeard, isNotNull);
     expect(_opensHeard, isNotNull);
     expect(_errorHeard, isNotNull);
+    expect(_valuesHeard, isNotNull);
     expect(_typedLetters, isNotNull);
     expect(_listKeys, isNotNull);
     expect(_heldKeys, isNotNull);

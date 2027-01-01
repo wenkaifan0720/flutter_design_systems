@@ -298,6 +298,7 @@ Read [references/form.md](references/form.md) before you write a page whose answ
 | Amounts side by side | `CarbonBarChart` | `CarbonPieChart` |
 | Shares of a whole, up to 6 | `CarbonPieChart` | more shares than that: `CarbonBarChart` shows them |
 | A trend inside a row or a tile | `CarbonSparkline` | `CarbonLineChart` |
+| Thousands of rows, or cells that people select, copy and type in as in a spreadsheet | `CarbonDataGrid` | `CarbonDataTable` with a field in every cell |
 | The status of something (done, failed) | `CarbonTag` with a `tone:` | coloured text |
 | What kind of thing it is (a region, a team) | `CarbonTag` with a `type:`, one colour for each kind | `CarbonTag` with a `tone:`: green says that something is well |
 | Where a page is, on every page below the first | `CarbonBreadcrumb` above the page's title | a row of `CarbonLink` |

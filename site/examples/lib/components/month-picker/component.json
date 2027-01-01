@@ -4,9 +4,9 @@
   "title": "Month picker",
   "opens": "click",
   "opener": "month|week",
-  "previewHeight": 440,
+  "previewHeight": 520,
   "phonePreviewHeight": 640,
-  "examplePreviewHeights": { "choose-month": { "previewHeight": 360 } },
+  "examplePreviewHeights": { "choose-month": { "previewHeight": 430 } },
   "examples": {
     "choose-month": "Choose a month",
     "choose-week": "Choose a week"

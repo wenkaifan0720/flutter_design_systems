@@ -256,6 +256,7 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
   'sortButtonLabel': (l) => l.sortButtonLabel,
   'notStartedLabel': (l) => l.notStartedLabel,
   'missedLabel': (l) => l.missedLabel,
+  'mixedLabel': (l) => l.mixedLabel,
   'videoLabel': (l) => l.videoLabel,
   'audioLabel': (l) => l.audioLabel,
   'playbackLineLabel': (l) => l.playbackLineLabel,

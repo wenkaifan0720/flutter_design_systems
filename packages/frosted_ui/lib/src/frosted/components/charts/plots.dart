@@ -1572,7 +1572,7 @@ class FrostedSparkline extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final t = FrostedTheme.pageOf(context);
     final words = FrostedLocalizations.of(context);
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: label,
       value: _describe(

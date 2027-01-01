@@ -575,7 +575,7 @@ class ComicPageDots extends StatelessWidget {
         ),
       );
     }
-    return Semantics(
+    return RawValueSemantics(
       label: semanticLabel,
       value: RawWidgetsLocalizations.of(context)
           .positionLabel(pageCount == 0 ? 0 : selectedIndex + 1, pageCount),
@@ -819,7 +819,7 @@ class ComicStepProgress extends StatelessWidget {
     final done = look.at({WidgetState.selected});
     return comicSized(
       look,
-      Semantics(
+      RawValueSemantics(
         label: comicTextOf(name),
         value: [
           ?comicTextOf(phase),

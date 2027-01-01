@@ -7,6 +7,11 @@
   `AuroraHost` or in `AuroraThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the room
   of a finger too, for a till or a screen on a wall.
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `AuroraStepProgress` and `AuroraTimeline` after the name, such as "Payment, done". It
+  read the name alone.
+
 ## 1.5.0
 
 ### Added

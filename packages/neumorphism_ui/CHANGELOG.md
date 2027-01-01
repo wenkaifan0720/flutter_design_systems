@@ -8,6 +8,11 @@
   too, for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
   With a device the rows of a menu are as high as the controls. Without one they are 48 everywhere.
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `NeumorphicSparkline`, `NeumorphicPageDots`, `NeumorphicStepProgress`,
+  `NeumorphicTimeline` and `NeumorphicMeter` after the name, such as "Storage, 70%". It read the name alone.
+
 ## 5.15.0
 
 ### Added

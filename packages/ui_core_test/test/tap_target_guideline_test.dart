@@ -95,6 +95,28 @@ void main() {
     expect('typed field'.allMatches(low.reason!), hasLength(1));
   });
 
+  testWidgets('two times in one frame are one field', (tester) async {
+    Widget both(double height) => Center(
+      child: RawTimeRangeField(
+        value: const RawTimeRange(
+          RawTimeOfDay(hour: 9, minute: 0),
+          RawTimeOfDay(hour: 17, minute: 30),
+        ),
+        onChanged: (_) {},
+        segmentBuilder: (context, part) => Text(part.text),
+        frameBuilder: (context, states, parts) => SizedBox(
+          height: height,
+          child: Center(child: parts),
+        ),
+      ),
+    );
+    final high = await read(tester, both(40));
+    expect(high.passed, isTrue, reason: high.reason);
+    final low = await read(tester, both(32));
+    expect(low.passed, isFalse);
+    expect('typed field'.allMatches(low.reason!), hasLength(1));
+  });
+
   testWidgets('so is a button in it, and one beside it', (tester) async {
     final inIt = await read(tester, _time(button: const Size(24, 40)));
     expect(inIt.passed, isFalse);

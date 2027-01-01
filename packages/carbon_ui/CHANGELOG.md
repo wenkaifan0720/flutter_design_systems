@@ -14,10 +14,17 @@
   `mobile`, for a phone and a tablet, fields are 48 high and text is 16. Set `device` on `CarbonApp`, on a
   `CarbonHost` or in `CarbonThemeData`. Without it the device and the width of the window decide, as before. With `mobile` a mouse gets the room
   of a finger too, for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
+- **`CarbonDataGrid` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with
+  totals, trees, pinned columns and rows that a server loads. `size` and `zebra` are as in Carbon's data table.
 
 ### Changed
 
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
+
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `CarbonSparkline` and `CarbonMeter` after the name, such as "Storage, 70%". It read the
+  name alone.
 
 ## 5.14.0
 

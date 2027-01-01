@@ -49,7 +49,7 @@ class SpectrumStepProgress extends StatelessWidget {
     final rest = SpectrumPart(context, layers, const {});
     final c = rest.colors;
     final quiet = rest.type.ui.s;
-    Widget step(int i, Widget child) => Semantics(
+    Widget step(int i, Widget child) => RawValueSemantics(
       container: true,
       label: steps[i],
       value: i < currentStep ? words.doneButtonLabel : null,

@@ -8,6 +8,11 @@
   `StreamlineThemeData`; `StreamlineDevice.adaptive(context)` asks the device. Without it nothing changes, and a
   `density` still sets the sizes whatever the device is.
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `StreamlineStepProgress` and `StreamlineTimeline` after the name, such as "Payment,
+  done". It read the name alone.
+
 ## 5.13.0
 
 ### Added

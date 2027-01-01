@@ -1447,7 +1447,7 @@ class BrutalSparkline extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.chartStyle], const {});
-    return Semantics(
+    return RawValueSemantics(
       label: semanticLabel,
       value: values.isEmpty
           ? null

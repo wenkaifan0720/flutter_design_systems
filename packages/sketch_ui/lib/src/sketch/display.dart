@@ -1524,7 +1524,7 @@ class SketchMeter extends StatelessWidget {
     final name = semanticLabel ?? sketchStringOf(label);
     final ink = over ? c.warning : layered.foregroundColor ?? c.accent;
     final track = sketchControlSize(layered, const Size(0, 12)).height;
-    return Semantics(
+    return RawValueSemantics(
       label: name,
       value: said,
       excludeSemantics: true,

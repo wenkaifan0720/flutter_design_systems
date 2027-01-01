@@ -22,6 +22,15 @@ export 'package:ui_core/ui_core.dart'
         RawDataGridRequest,
         RawDataGridResponse,
         RawDataGridSaved,
+        RawFilter,
+        RawFilterCondition,
+        RawFilterDate,
+        RawFilterField,
+        RawFilterGroup,
+        RawFilterKind,
+        RawFilterOperator,
+        RawFilterOption,
+        RawFilterWords,
         RawListController,
         RawMenuEntry,
         RawMoney,
@@ -52,7 +61,7 @@ export 'src/parts/badge.dart' hide antBadgeWords, antBadged;
 export 'src/parts/board.dart';
 export 'src/parts/breadcrumb.dart';
 export 'src/parts/button.dart' hide antHasFace;
-export 'src/parts/calendar.dart';
+export 'src/parts/calendar.dart' hide antCalendarHead, antCalendarWidth;
 export 'src/parts/card.dart';
 export 'src/parts/carousel.dart';
 export 'src/parts/charts.dart';
@@ -77,6 +86,7 @@ export 'src/parts/dropdown.dart' show AntDropdown, AntDropdownItem;
 export 'src/parts/empty.dart';
 export 'src/parts/field.dart'
     show AntField, AntFieldVariant, AntForm, AntLabelPosition;
+export 'src/parts/filter_editor.dart';
 export 'src/parts/float_button.dart';
 export 'src/parts/follow_end.dart';
 export 'src/parts/gauge.dart';

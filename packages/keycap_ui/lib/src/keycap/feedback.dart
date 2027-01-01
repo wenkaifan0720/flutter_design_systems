@@ -531,7 +531,7 @@ class KeycapMeter extends StatelessWidget {
     final over = high != null && v > high!;
     final percent = RawWidgetsLocalizations.of(context).formatPercent(v);
     final figure = valueLabel ?? Text(percent);
-    return Semantics(
+    return RawValueSemantics(
       label: semanticLabel ?? keycapTextOf(label),
       value: valueLabel == null ? percent : keycapTextOf(valueLabel),
       excludeSemantics: true,

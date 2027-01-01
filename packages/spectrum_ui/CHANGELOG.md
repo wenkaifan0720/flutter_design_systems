@@ -14,6 +14,8 @@
 - `SpectrumTimeRangePicker` is a text field for a start and an end, such as opening hours, also over midnight. It shows the
   length beside them.
 - `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+- **`SpectrumDataGrid` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with
+  totals, trees, pinned columns and rows that a server loads. `density` and `quiet` are as in `SpectrumTable`.
 
 ### Changed
 
@@ -24,6 +26,8 @@
 ### Fixed
 
 - The edge round the days of a range is as thick at its round ends as over and under the days.
+- On a Mac, VoiceOver reads the value of `SpectrumStepProgress` and `SpectrumTimeline` after the name, such as "Payment, done". It
+  read the name alone.
 
 ## 1.6.0
 

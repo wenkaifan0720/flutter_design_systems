@@ -93,6 +93,19 @@ class RawFilterSelectDetails {
 
   /// Chooses one of [labels]; null while the editor is disabled.
   final ValueChanged<int>? onSelected;
+
+  /// The [labels] as the rows of a [RawFilterRows].
+  List<RawFilterRow> get rows => [
+    for (final (i, label) in labels.indexed)
+      RawFilterRow(
+        label: label,
+        isChosen: i == selected,
+        onPressed: switch (onSelected) {
+          final onSelected? => () => onSelected(i),
+          null => null,
+        },
+      ),
+  ];
 }
 
 /// What [RawFilterEditor.valueBuilder] gets to draw the control for the value
@@ -154,6 +167,58 @@ class RawFilterValueDetails {
 
   /// Closes the condition, for Enter in a text field; null in a panel.
   final VoidCallback? onSubmitted;
+
+  /// The field's choices as rows with a checkbox, for a [RawFilterRows].
+  List<RawFilterRow> get optionRows {
+    final onChanged = onOptionsChanged;
+    return [
+      for (final option in {...field.options, ...selectedOptions})
+        RawFilterRow(
+          label: option.label,
+          leading: option.leading,
+          isCheckbox: true,
+          isChosen: selectedOptions.contains(option),
+          onPressed: onChanged == null
+              ? null
+              : () => onChanged([
+                  for (final other in selectedOptions)
+                    if (other != option) other,
+                  if (!selectedOptions.contains(option)) option,
+                ]),
+        ),
+    ];
+  }
+
+  /// The [dates] as rows, for a [RawFilterRows] beside a calendar. The single
+  /// days and the longer times are groups.
+  List<RawFilterRow> get dateRows => [
+    for (final (i, date) in dates.indexed)
+      RawFilterRow(
+        label: words.dateTitle(date),
+        isChosen: date == value,
+        startsGroup: i > 0 && date.isSingleDay != dates[i - 1].isSingleDay,
+        onPressed: switch (onChanged) {
+          final onChanged? => () => onChanged(date),
+          null => null,
+        },
+      ),
+  ];
+
+  /// The two groups of [dateRows], for two lines of chips above a calendar.
+  List<List<RawFilterRow>> get dateGroups => [
+    for (final isSingle in [true, false])
+      [
+        for (final (i, row) in dateRows.indexed)
+          if (dates[i].isSingleDay == isSingle) row,
+      ],
+  ];
+
+  /// The day to mark in a calendar when [today] is today; null for a longer time
+  /// and for no value.
+  DateTime? dayOn(DateTime today) => switch (value) {
+    final RawFilterDate date when date.isSingleDay => date.rangeOn(today).start,
+    _ => null,
+  };
 }
 
 /// What [RawFilterEditor.conditionBuilder] gets to lay out a condition: in a
