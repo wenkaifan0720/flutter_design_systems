@@ -169,6 +169,7 @@ const _pages = <String, List<(Widget, double, double)>>{
   'sidebar': [(_Places(), 900, 560)],
   'many': [(_Many(), 1200, 620)],
   'buttoned': [(_Buttoned(), 420, 420)],
+  'typed': [(_Typed(), 420, 420)],
 };
 
 void _say(String what) =>
@@ -529,6 +530,63 @@ class _ButtonedState extends State<_Buttoned> {
       _field('Search titles', _title, 'Clear', _title.clear),
       GlassButton(onPressed: () {}, child: const Text('Done')),
     ],
+  );
+}
+
+// The same words typed in a field whose text stands beside its button, and in one that is a node alone.
+class _Typed extends StatefulWidget {
+  const _Typed();
+
+  @override
+  State<_Typed> createState() => _TypedState();
+}
+
+class _TypedState extends State<_Typed> {
+  final _first = TextEditingController(), _second = TextEditingController();
+
+  Widget _box(TextEditingController words, {bool clears = false}) =>
+      RawTextField(
+        controller: words,
+        style: const TextStyle(fontSize: 17, color: Color(0xFF000000)),
+        builder: (context, details) => DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(color: const Color(0xFF808080)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Row(
+              children: [
+                Expanded(child: details.editableText),
+                if (clears && !details.isEmpty)
+                  RawButton(
+                    semanticLabel: 'Clear',
+                    onPressed: words.clear,
+                    builder: (context, states, _) => const SizedBox.square(
+                      dimension: 24,
+                      child: ColoredBox(color: Color(0xFF808080)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 320,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 20,
+      children: [
+        RawInputDecorator(
+          labelText: 'Title',
+          builder: (context, parts) => parts.control,
+          child: _box(_first, clears: true),
+        ),
+        Semantics(container: true, label: 'Note', child: _box(_second)),
+      ],
+    ),
   );
 }
 

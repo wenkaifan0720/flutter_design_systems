@@ -19,6 +19,7 @@ import 'edit_menu.dart' show GlassEditMenu, systemEditItems;
 import 'faint.dart';
 import 'field_error.dart';
 import 'field_keys.dart';
+import 'field_node.dart';
 import 'glass.dart';
 import 'ground.dart';
 import 'group.dart';
@@ -798,9 +799,9 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
     }
     // A node of its own, whatever lies round it: a field merged into its neighbours, or into a stack it shares, is heard as part of them, and
     // on the web keys don't reach it.
-    field = Semantics(
+    field = FieldNode(
       // In a number field it is part of the field's node, which says its number and steps it. So it is in a tag field with an error.
-      container:
+      isOwn:
           !(context.dependOnInheritedWidgetOfExactType<PartOfField>()?.isPart ??
               false),
       label: widget.semanticLabel,

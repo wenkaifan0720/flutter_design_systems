@@ -30,9 +30,10 @@ const STEPS = {
   segments: ['walk 1', 'key right', 'act'],
   toasts: ['walk 2', 'pair enter 700 tab', 'wait 2500'],
   many: ['cost', 'walk 1', 'cost'],
+  typed: ['walk 1', 'type plum pie', 'key left', 'key left', 'key option+left', 'key shift+right', 'key shift+right', 'key option+shift+right', 'key command+a', 'key right', 'key back', 'walk 2', 'type plum pie', 'key left', 'key left', 'key option+left', 'key shift+right', 'key shift+right', 'key option+shift+right', 'key command+a', 'key right', 'key back'],
   buttoned: ['next 6', 'walk 3', 'act', 'walk 1', 'type fig', 'next 2', 'act', 'walk 1', 'tree'],
 };
-const KEYS = { tab: 48, space: 49, enter: 36, escape: 53, left: 123, right: 124, down: 125, up: 126 };
+const KEYS = { tab: 48, space: 49, enter: 36, escape: 53, left: 123, right: 124, down: 125, up: 126, back: 51, a: 0 };
 
 const script = (text) => run('/usr/bin/osascript', ['-e', text], { timeout: 15000 }).then((o) => o.stdout.trim());
 const events = (text) => script(`tell application "System Events" to ${text}`);
@@ -146,7 +147,10 @@ async function page(app, name, folder) {
           const [one, ms, two] = what.split(' ');
           await script(`tell application "System Events"\nkey code ${KEYS[one]}\ndelay ${ms / 1000}\nkey code ${KEYS[two]}\nend tell`);
         } else if (verb === 'cost') say(`  ${await own('cost now')}`);
-        else if (verb === 'key') await events(`key code ${KEYS[what]}`);
+        else if (verb === 'key') {
+          const held = what.split('+'), key = held.pop();
+          await events(`key code ${KEYS[key]}${held.length ? ` using {${held.map((one) => `${one} down`).join(', ')}}` : ''}`);
+        }
         else if (verb === 'type') for (const letter of what) await events(`keystroke "${letter}"`), await pause(350);
         else if (verb === 'wait') await pause(Number(what));
         else if (verb === 'do') say(`  ${(await own(`press ${what}`)).trim()}`);
