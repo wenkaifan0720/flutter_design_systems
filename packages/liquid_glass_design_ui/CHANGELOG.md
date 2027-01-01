@@ -7,6 +7,8 @@
   Windows in a Mac's menus: its name, its shortcut and what it does change in their place.
 - **New: `GlassSlider.axis`.** Upright the slider has its largest value at the top and its marks beside the line, as a Mac's, and is as high as it is
   given room.
+- **A `GlassSegmentedControl` is as high with Arabic words as with any others**, 32 on a phone and 28 with a Mac's sizes.
+  In an app with a font of its own, and with a Mac's sizes in the system's too, it was up to 39.
 
 ## 1.5.1
 
