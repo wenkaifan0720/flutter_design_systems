@@ -2,16 +2,24 @@
 
 ### Added
 
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `LedgerMenuAnchor` opens a `LedgerMenu` from a button, right under it. Build the button in `anchor`.
 - `onOpenChanged` of `LedgerPopover` says that it opens or closes.
 
 ### Changed
 
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 - On a tablet and a computer the calendar of a `LedgerDateField` and a `LedgerDateRangeField` opens under the field, and
   a press on a day takes it. It opened in a dialog with a button for it. On a phone it still opens in a sheet.
+
+## 5.13.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 

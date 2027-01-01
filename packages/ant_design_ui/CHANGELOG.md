@@ -6,10 +6,10 @@
   `AntHost` or in `AntThemeData`. `AntDevice.adaptive(context)` asks the device, so that a narrow window on a computer
   keeps the computer's components and a phone held sideways the phone's. Without it nothing changes: under 600 wide they
   are the phone's.
+- `AntDevice.tablet` has Ant Design's components in its large size, for a finger: controls 40 high, and words of 16 in
+  fields and buttons.
 - **`AntDataGrid` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with totals, trees, pinned
   columns with Ant Design's shadow and rows that a server loads. `size` and `bordered` are as in Ant Design's Table.
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `AntDevice.tablet` has Ant Design's components in its large size, for a finger: controls 40 high, and words of 16 in
   fields and buttons. On a computer that is used with a finger, such as a till, `tablet` and `mobile` give a mouse the
   same room to press.
@@ -17,12 +17,25 @@
 ### Changed
 
 - `AntFormFactor`, `formFactor` and `AntThemeData.at` are deprecated for `AntDevice` and `device`. They go in 2.0.
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 
 - An `AntLayout` with the phone's components in a window 600 wide or more shows its `sider` and its `header` if it has
   no `navBar` and no `tabBar`. It showed neither.
+
+## 1.7.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
+### Fixed
+
 - An `AntTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
 - A submenu of an `AntDropdown` has its own width in a narrow window too, and lies over its menu where there is no room
