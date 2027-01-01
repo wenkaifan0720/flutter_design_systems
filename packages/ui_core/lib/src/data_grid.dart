@@ -4039,7 +4039,14 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
               index: i,
               before: 0,
               after: 0,
-              builder: widget.edgeBuilder,
+              builder: switch (widget.edgeBuilder) {
+                // Its edge is at the other side.
+                final build? when column.pinned == RawDataGridPin.end => (
+                  context,
+                  states,
+                ) => Transform.flip(flipX: true, child: build(context, states)),
+                final build => build,
+              },
             ),
           ),
       ],
