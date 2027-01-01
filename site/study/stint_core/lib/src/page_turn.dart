@@ -428,6 +428,7 @@ class OpensOver extends StatefulWidget {
     this.leadsBack,
     required this.close,
     required this.route,
+    required this.listRoute,
     required this.list,
     required this.page,
   });
@@ -454,6 +455,9 @@ class OpensOver extends StatefulWidget {
 
   /// The look's way from page to page.
   final Route<void> Function(WidgetBuilder builder) route;
+
+  /// The same for the list, which is there from the start.
+  final Route<void> Function(WidgetBuilder builder) listRoute;
 
   /// The list.
   final WidgetBuilder list;
@@ -601,12 +605,10 @@ class _OpensOverState extends State<OpensOver> {
         child: Navigator(
           key: _navigator,
           onGenerateInitialRoutes: (_, _) => [
-            PageRouteBuilder<void>(
-              transitionDuration: Duration.zero,
-              reverseTransitionDuration: Duration.zero,
+            widget.listRoute(
               // A route has a storage of its own, which goes with this navigator.
               // The list is kept with the other places.
-              pageBuilder: (_, _, _) => PageStorage(
+              (_) => PageStorage(
                 bucket: places,
                 child: RawStatusBarScrollToTop(
                   child: ListenableBuilder(

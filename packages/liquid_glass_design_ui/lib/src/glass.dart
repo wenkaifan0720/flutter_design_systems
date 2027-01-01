@@ -61,7 +61,8 @@ class GlassScope extends StatelessWidget {
 
   /// Whether the glass on it lets through only a hint of what is behind it, for people who read it better that way.
   ///
-  /// When null it is as the page around this one has it, or as the system's setting is on iOS, macOS and the web. Other systems have none.
+  /// When null it is as the page around this one has it, or as the system's setting is on iOS, macOS, Windows and the web. It isn't
+  /// asked for elsewhere.
   /// In a web build without WebAssembly it is always so, unless the app asks for glass there too ([GlassHost.glassWithoutWasm], [loadGlass]).
   /// Glass with more contrast goes by [MediaQueryData.highContrast], and by the setting on macOS and in the browser.
   final bool? reduceTransparency;
@@ -1014,6 +1015,8 @@ class _RenderGlass extends RenderProxyBox implements GlassSourceBox {
   GlassMotion? get motion => _motion;
   @override
   GlassChange? get change => _change;
+  @override
+  GlassShare? get share => _share;
   @override
   ContainerLayer? get held => _glass.layer;
 

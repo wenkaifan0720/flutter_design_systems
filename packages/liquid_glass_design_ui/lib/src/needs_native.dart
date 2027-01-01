@@ -1,4 +1,6 @@
 import 'dart:ffi';
+import 'dart:io' show Platform;
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
@@ -9,8 +11,8 @@ typedef _Text = Pointer<Uint8>;
 
 final _app = DynamicLibrary.process();
 
-// Only Apple's systems have a setting for transparency, and Flutter doesn't pass it on. An app may present itself as on another system than
-// it runs on, so what is asked has to be there too; on a Mac that takes an app, not only its libraries.
+// Apple's systems and Windows have a setting for transparency, and Flutter doesn't pass it on. An app may present itself as on another system
+// than it runs on, so what is asked has to be there too; on a Mac that takes an app, not only its libraries.
 bool get _onPhone =>
     defaultTargetPlatform == TargetPlatform.iOS &&
     _app.providesSymbol('UIAccessibilityIsReduceTransparencyEnabled');
@@ -18,6 +20,8 @@ bool get _onMac =>
     defaultTargetPlatform == TargetPlatform.macOS &&
     _app.providesSymbol('NSApp') &&
     _app.lookup<_Id>('NSApp').value != nullptr;
+bool get _onWindows =>
+    defaultTargetPlatform == TargetPlatform.windows && Platform.isWindows;
 
 /// What the system's settings ask for.
 Needs readNeeds() {
@@ -28,6 +32,7 @@ Needs readNeeds() {
       )(),
     );
   }
+  if (_onWindows) return Needs(dense: !_effects);
   if (!_onMac) return const Needs();
   final ask = _app
       .lookupFunction<Bool Function(_Id, _Id), bool Function(_Id, _Id)>(
@@ -41,7 +46,7 @@ Needs readNeeds() {
 }
 
 /// Calls [changed] when they change, also while the app stays in front: on an iPhone a click of its side button can do that, and on a Mac the
-/// settings may lie beside it.
+/// settings may lie beside it. On Windows they are read again once the app is clicked.
 void watchNeeds(void Function() changed) {
   if (_onPhone) {
     _Ear.listen(
@@ -57,6 +62,47 @@ void watchNeeds(void Function() changed) {
     );
   }
 }
+
+// Windows' "Transparency effects", which are on where nobody has touched them. This is where Chrome reads them, beside the light and dark that
+// Flutter reads there.
+bool get _effects {
+  final on = Uint32List.fromList([1]);
+  _regGetValue(
+    _currentUser,
+    _wide(r'Software\Microsoft\Windows\CurrentVersion\Themes\Personalize')
+        .address,
+    _wide('EnableTransparency').address,
+    _dword,
+    nullptr,
+    on.address,
+    Uint32List.fromList([4]).address,
+  );
+  return on.single != 0;
+}
+
+const _currentUser = -0x7FFFFFFF, _dword = 0x10;
+Uint16List _wide(String text) => Uint16List.fromList([...text.codeUnits, 0]);
+
+@Native<
+  Int32 Function(
+    IntPtr,
+    Pointer<Uint16>,
+    Pointer<Uint16>,
+    Uint32,
+    Pointer<Uint32>,
+    Pointer<Uint32>,
+    Pointer<Uint32>,
+  )
+>(symbol: 'RegGetValueW', isLeaf: true)
+external int _regGetValue(
+  int key,
+  Pointer<Uint16> path,
+  Pointer<Uint16> name,
+  int kind,
+  Pointer<Uint32> found,
+  Pointer<Uint32> value,
+  Pointer<Uint32> bytes,
+);
 
 // An object of the system's that hears a notification and passes it on. The notification centre holds it only weakly. It is freed when Dart
 // ends, as at a hot restart or where an app closes its engine, and the centre then no longer calls what isn't there any more.

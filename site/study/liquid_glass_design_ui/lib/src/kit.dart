@@ -184,6 +184,10 @@ class _GlassKit extends StudioKit {
   @override
   Route<void> route(WidgetBuilder builder) => GlassPageRoute<void>(builder: builder);
 
+  // Under the page that comes it goes along, and its bar's buttons become that page's.
+  @override
+  Route<void> listRoute(WidgetBuilder builder) => GlassPageRoute<void>(builder: builder);
+
   @override
   EdgeInsets margins(BuildContext context) => _sides(context);
 
@@ -287,6 +291,7 @@ class _GlassKit extends StudioKit {
     required bool picking,
     required ValueChanged<bool> onPicking,
     required ValueChanged<Set<String>> onPicked,
+    required ValueChanged<Set<String>> onMarked,
     String? open,
     ValueChanged<String>? onOpen,
     required String Function(String id) nameOf,
@@ -297,6 +302,7 @@ class _GlassKit extends StudioKit {
     picking: picking,
     onPicking: onPicking,
     onPicked: onPicked,
+    onMarked: onMarked,
     open: open,
     onOpen: onOpen,
     nameOf: nameOf,
@@ -308,6 +314,29 @@ class _GlassKit extends StudioKit {
 
   @override
   bool get menusHaveHeadings => true;
+
+  @override
+  Widget besideMarked(BuildContext context, {required int marked, required Widget task}) {
+    final said = marked > 1 && GlassDevice.of(context) == GlassDevice.desktop;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // Unseen it keeps what was written in it.
+        Visibility(visible: !said, maintainState: true, maintainAnimation: true, maintainSize: true, child: task),
+        if (said)
+          Center(
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                context.words.tasksSelected(marked),
+                textAlign: TextAlign.center,
+                style: text(context).title.copyWith(color: text(context).faint),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 
   @override
   Widget listedRow(BuildContext context, String id, Widget row) => context.dependOnInheritedWidgetOfExactType<_Listed>() == null

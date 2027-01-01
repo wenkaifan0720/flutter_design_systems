@@ -526,6 +526,13 @@ abstract class StudioKit {
   /// How a page comes in over another.
   Route<void> route(WidgetBuilder builder);
 
+  /// A place's list, which those pages come in over. It stands there by itself, and stays where it is under them.
+  Route<void> listRoute(WidgetBuilder builder) => PageRouteBuilder<void>(
+    transitionDuration: Duration.zero,
+    reverseTransitionDuration: Duration.zero,
+    pageBuilder: (context, _, _) => builder(context),
+  );
+
   /// What a page leaves free at its sides on a phone.
   EdgeInsets margins(BuildContext context);
 
@@ -598,6 +605,7 @@ abstract class StudioKit {
   /// from the top, the ones that are [picked], and whether they are being picked.
   /// A look whose lists are drawn over to pick rows begins it with [onPicking]
   /// and tells with [onPicked] which they are now. Each row is a [listedRow].
+  /// One that chooses several without that, as a desktop's do, tells [onMarked].
   ///
   /// Where its rows open beside it, [onOpen] opens one, [open] is the one that is,
   /// and a system's arrow keys and letters may go from row to row ([nameOf]).
@@ -608,6 +616,7 @@ abstract class StudioKit {
     required bool picking,
     required ValueChanged<bool> onPicking,
     required ValueChanged<Set<String>> onPicked,
+    required ValueChanged<Set<String>> onMarked,
     String? open,
     ValueChanged<String>? onOpen,
     required String Function(String id) nameOf,
@@ -620,6 +629,14 @@ abstract class StudioKit {
 
   /// The [row] of [id] in a [pickingList], and [row] itself anywhere else.
   Widget listedRow(BuildContext context, String id, Widget row) => row;
+
+  /// The open [task] beside its list, in which [marked] tasks are marked: for a
+  /// look that says there how many, in the place of the one.
+  Widget besideMarked(
+    BuildContext context, {
+    required int marked,
+    required Widget task,
+  }) => task;
 
   /// A list of what is done, for a look that tells it apart from what is still
   /// to do.
