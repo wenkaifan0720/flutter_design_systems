@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `CyberdeckApp`: The whole app, with light and dark mode and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
+- `CyberdeckApp`: The whole app, with light and dark mode and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 23 more.
 - `CyberdeckScreen`: A page with its bar, its scrolling content and its footer. Needs `body`. Takes `topBar`, `footer`, `scroll`, `showHudFrame`, `showBus`, `maxWidth`, `alignment`, `scrollController`.
 - `CyberdeckPageRoute`: Opens a page with the `Navigator`. Needs `builder`. Takes `settings`, `fullscreenDialog`, `maintainState`.
 - `CyberdeckReadout`: A value with its label, in a CyberdeckAppBar. Needs `label`, `value`. Takes `tone`.

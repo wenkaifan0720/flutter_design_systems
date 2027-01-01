@@ -245,6 +245,8 @@ class _BackupsPageState extends State<BackupsPage> {
   `theme.textTheme.heading04`.
 - A table is directly on the page with its `CarbonToolbar` above it; the toolbar's main button is the page's. In a form
   the buttons are below the last field, in a wide window at its start.
+- On a computer fields are 40 high and text is 14; on a phone and a tablet fields are 48 high and text is 16. That comes by itself. Set `device: CarbonDevice.mobile` on `CarbonApp` only for a till
+  or a screen on a wall.
 - Another page: `Navigator.of(context).push(CarbonPageRoute<void>(builder: (context) => const BackupsPage()))`. Its
   `CarbonAppBar` takes `onBack: () => Navigator.of(context).pop()`.
 

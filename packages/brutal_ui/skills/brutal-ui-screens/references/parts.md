@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `BrutalApp`: The app itself: theme, dark theme, paper, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
+- `BrutalApp`: The app itself: theme, dark theme, paper, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 23 more.
 - `BrutalScreen`: Every page: its bar, its scrolling body, its footer with the main act. Needs `body`. Takes `topBar`, `footer`, `scroll`, `fullBleed`, `scrollController`.
 - `BrutalPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `fullscreenDialog`.
 - `BrutalBrand`: The app's name over its places. First `name`, without its name.

@@ -1335,12 +1335,12 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                 // As tall on pointer platforms too; a shorter row can expose a field edge below
                                 // the popup.
                                 child: Container(
-                                  constraints: const BoxConstraints(
-                                    minHeight: neumorphicOptionHeight,
+                                  constraints: BoxConstraints(
+                                    minHeight: neumorphicOptionHeightIn(t),
                                   ),
                                   padding: EdgeInsets.symmetric(
                                     horizontal: field?.row ?? 10,
-                                    vertical: 10,
+                                    vertical: neumorphicRowRoomIn(t),
                                   ),
                                   child: Row(
                                     children: [

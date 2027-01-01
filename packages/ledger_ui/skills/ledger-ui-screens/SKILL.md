@@ -175,6 +175,8 @@ class _SaturdayPageState extends State<SaturdayPage> {
   `ListView.builder`.
 - A pushed page with an action of its own (Save) has it as `footer:` of its `LedgerScreen`. By itself it is as
   wide as the page on a phone and as wide as its label from 600 wide: put no `Row` around it.
+- On a computer controls are 40 high and round buttons 32; on a phone and a tablet controls are 48 high and round buttons 40. That comes by itself. Set `device: LedgerDevice.mobile` on `LedgerApp` only for a till
+  or a screen on a wall.
 - Another page: `Navigator.of(context).push(LedgerPageRoute<void>(builder: (context) => const SaturdayPage()))`. The back
   button comes by itself.
 

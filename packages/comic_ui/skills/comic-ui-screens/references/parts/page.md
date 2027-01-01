@@ -16,6 +16,7 @@ The app itself: theme, dark theme, paper, toasts, the page's turn.
 - `RawNamedPalette? palette`: The colours for a theme that is null; Comic's own when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `ComicDensity? density`: The density in both modes; null keeps each theme's own.
+- `ComicDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own translations, used before those of ui_core and `ComicLocalizations`.
 - `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app, only American English by default.
 - `Map<Type, Action<Intent>>? actions`: The actions.
@@ -69,6 +70,8 @@ A place of the app in its shell.
 
 - `double horizontal = 0`: The step for the padding at the sides, from -4 to 4.
 - `double vertical = 0`: The step for the height, from -4 to 4.
+
+`ComicDevice`: `desktop`, `mobile`
 
 `RawNamedPalette(…)`: A palette of a design system that people can choose in an app, with a name and some colours to show in the list.
 

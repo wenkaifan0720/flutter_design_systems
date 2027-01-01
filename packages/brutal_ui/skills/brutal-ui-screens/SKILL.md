@@ -197,6 +197,8 @@ class _TonightPageState extends State<TonightPage> {
   page is something to finish (a form, an order).
 - The words of `theme.textTheme` are in the colour of the page's text. On a coloured block give them
   `theme.colors.onBlock`, as above, or they turn white on a bright block in the dark.
+- On a computer controls are 40 high; on a phone and a tablet they are 48 high. That comes by itself. Set `device: BrutalDevice.mobile` on `BrutalApp` only for a till
+  or a screen on a wall.
 - Another page: `Navigator.of(context).push(BrutalPageRoute<void>(builder: (context) => const TonightPage()))`. Its
   `BrutalAppBar` takes `leading: BrutalAppBar.autoLeading(context)` for the way back.
 

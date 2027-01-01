@@ -1,4 +1,3 @@
-import 'package:stint_core/stint_core.dart' show shownDensity;
 import 'package:studio_ui/studio_ui.dart';
 
 import 'palettes.dart' as colors;
@@ -39,8 +38,8 @@ StudioThemeData siteTheme(
   return p == null ? base : p.style(base);
 }
 
-/// [siteTheme] with what the page round it has changed ([siteSettings]) and the
-/// density of the platform in force ([shownDensity]).
+/// [siteTheme] with what the page round it has changed ([siteSettings]), for
+/// the device at [context].
 StudioThemeData siteThemeOn(
   BuildContext context,
   String? style,
@@ -48,15 +47,7 @@ StudioThemeData siteThemeOn(
   Brightness brightness,
 ) {
   final theme = siteSettings.on(context, siteTheme(style, palette, brightness));
-  return theme.copyWith(
-    density: shownDensity(
-      context,
-      theme.density,
-      compact: StudioDensity.compact,
-      standard: StudioDensity.standard,
-      fixed: style == 'broadcast-desk',
-    ),
-  );
+  return theme.copyWith(device: StudioDevice.adaptive(context));
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

@@ -1156,7 +1156,7 @@ class StreamlineCommandPalette extends StatelessWidget {
             top: field,
             child: RimScroll(
               clip: false,
-              rowExtent: menuRowHeight,
+              rowExtent: menuRowHeightOf(context),
               child: list,
             ),
           ),

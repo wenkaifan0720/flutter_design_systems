@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'device.dart';
 import 'fonts.dart';
 import 'options.dart';
 import 'shared/glyph_slot.dart' show BrutalGlyph;
@@ -746,7 +747,8 @@ class BrutalThemeData with Diagnosticable {
     required this.colors,
     BrutalTextTheme? textTheme,
     this.typeface = BrutalThemeData.spaceGrotesk,
-    BrutalDensity? density,
+    this._density,
+    this.device,
     this.borderWidth = BrutalMetrics.borderWidth,
     this.borderColor,
     this.borderLine = BrutalBorderLine.single,
@@ -848,26 +850,29 @@ class BrutalThemeData with Diagnosticable {
     this.brandStyle,
   }) : assert(borderWidth >= 0, 'A rule is 0 px (none) or wider.'),
        textTheme =
-           textTheme ?? BrutalTextTheme.from(colors, typeface: typeface),
-       density = density ?? BrutalDensity.adaptivePlatformDensity;
+           textTheme ?? BrutalTextTheme.from(colors, typeface: typeface);
 
   /// The theme for light mode.
   factory BrutalThemeData.light({
     BrutalDensity? density,
+    BrutalDevice? device,
     RawTypeface typeface = BrutalThemeData.spaceGrotesk,
   }) => BrutalThemeData(
     colors: const BrutalColors.light(),
     density: density,
+    device: device,
     typeface: typeface,
   );
 
   /// The theme for dark mode.
   factory BrutalThemeData.dark({
     BrutalDensity? density,
+    BrutalDevice? device,
     RawTypeface typeface = BrutalThemeData.spaceGrotesk,
   }) => BrutalThemeData(
     colors: const BrutalColors.dark(),
     density: density,
+    device: device,
     typeface: typeface,
   );
 
@@ -890,6 +895,7 @@ class BrutalThemeData with Diagnosticable {
     RawTypeface typeface = BrutalThemeData.spaceGrotesk,
     Brightness brightness = Brightness.light,
     BrutalDensity? density,
+    BrutalDevice? device,
   }) {
     final base = brightness == Brightness.dark
         ? const BrutalColors.dark()
@@ -905,6 +911,7 @@ class BrutalThemeData with Diagnosticable {
       ),
       typeface: typeface,
       density: density,
+      device: device,
     );
   }
 
@@ -945,17 +952,27 @@ class BrutalThemeData with Diagnosticable {
     RawNamedPalette palette,
     Brightness brightness, {
     BrutalDensity? density,
+    BrutalDevice? device,
     RawTypeface typeface = BrutalThemeData.spaceGrotesk,
   }) {
     if (palette == defaultPalette) {
       return brightness == Brightness.dark
-          ? BrutalThemeData.dark(density: density, typeface: typeface)
-          : BrutalThemeData.light(density: density, typeface: typeface);
+          ? BrutalThemeData.dark(
+              density: density,
+              device: device,
+              typeface: typeface,
+            )
+          : BrutalThemeData.light(
+              density: density,
+              device: device,
+              typeface: typeface,
+            );
     }
     return BrutalThemeData.from(
       signal: palette.swatchesFor(brightness).first,
       brightness: brightness,
       density: density,
+      device: device,
       typeface: typeface,
     );
   }
@@ -970,7 +987,13 @@ class BrutalThemeData with Diagnosticable {
   final RawTypeface typeface;
 
   /// How close the controls are. By default they are compact on macOS, Windows and Linux.
-  final BrutalDensity density;
+  BrutalDensity get density =>
+      _density ?? device?.density ?? BrutalDensity.adaptivePlatformDensity;
+  final BrutalDensity? _density;
+
+  /// The device that the components are made for: [BrutalDevice.desktop] or
+  /// [BrutalDevice.mobile]. When null, it is the one that the app runs on.
+  final BrutalDevice? device;
 
   /// The width of all borders and lines: 2 by default, and 0 for none.
   final double borderWidth;
@@ -1376,6 +1399,7 @@ class BrutalThemeData with Diagnosticable {
     BrutalTextTheme? textTheme,
     RawTypeface? typeface,
     BrutalDensity? density,
+    BrutalDevice? device,
     double? borderWidth,
     Color? borderColor,
     BrutalBorderLine? borderLine,
@@ -1486,7 +1510,8 @@ class BrutalThemeData with Diagnosticable {
                 typeface,
               )),
     typeface: typeface ?? this.typeface,
-    density: density ?? this.density,
+    density: density ?? _density,
+    device: device ?? this.device,
     borderWidth: borderWidth ?? this.borderWidth,
     borderColor: borderColor ?? this.borderColor,
     borderLine: borderLine ?? this.borderLine,
@@ -1602,7 +1627,10 @@ class BrutalThemeData with Diagnosticable {
       colors: BrutalColors.lerp(a.colors, b.colors, t),
       textTheme: BrutalTextTheme.lerp(a.textTheme, b.textTheme, t),
       typeface: t < 0.5 ? a.typeface : b.typeface,
-      density: BrutalDensity.lerp(a.density, b.density, t),
+      density: a._density == null && b._density == null
+          ? null
+          : BrutalDensity.lerp(a.density, b.density, t),
+      device: (t < 0.5 ? a : b).device,
       borderWidth: between(a.borderWidth, b.borderWidth),
       borderColor: Color.lerp(a.borderColor, b.borderColor, t),
       borderLine: t < 0.5 ? a.borderLine : b.borderLine,
@@ -1905,7 +1933,8 @@ class BrutalThemeData with Diagnosticable {
       other.colors == colors &&
       other.textTheme == textTheme &&
       other.typeface == typeface &&
-      other.density == density &&
+      other._density == _density &&
+      other.device == device &&
       other.borderWidth == borderWidth &&
       other.borderColor == borderColor &&
       other.borderLine == borderLine &&
@@ -1929,7 +1958,8 @@ class BrutalThemeData with Diagnosticable {
     colors,
     textTheme,
     typeface,
-    density,
+    _density,
+    device,
     borderWidth,
     borderColor,
     borderLine,
@@ -1956,6 +1986,7 @@ class BrutalThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<BrutalTextTheme>('textTheme', textTheme))
       ..add(DiagnosticsProperty<RawTypeface>('typeface', typeface))
       ..add(DiagnosticsProperty<BrutalDensity>('density', density))
+      ..add(EnumProperty<BrutalDevice>('device', device, defaultValue: null))
       ..add(DoubleProperty('borderWidth', borderWidth))
       ..add(ColorProperty('borderColor', borderColor, defaultValue: null))
       ..add(EnumProperty<BrutalBorderLine>('borderLine', borderLine))
@@ -2023,7 +2054,10 @@ class BrutalTheme extends StatelessWidget {
             // Brutal keeps ui_core's 4 px grid.
             spacing: RawSpacing.fallback,
             child: RawTapTargetScope(
-              targets: data.tapTargets,
+              // What is made for a finger is as large to press with a mouse.
+              targets: data.device == BrutalDevice.mobile
+                  ? data.tapTargets.copyWith(pointer: data.tapTargets.touch)
+                  : data.tapTargets,
               child: DefaultSelectionStyle(
                 cursorColor: colors.foreground,
                 selectionColor: colors.signal.withValues(alpha: 0.4),

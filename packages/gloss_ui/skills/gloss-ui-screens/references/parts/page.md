@@ -23,6 +23,7 @@ The app: themes, page background, toasts, page transitions.
 - `GlossThemeData? darkTheme`: The theme in dark mode; `GlossThemeData.dark` when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `GlossDensity? density`: How tall controls are; see `GlossHost.density`.
+- `GlossDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `Locale? locale`: The app's language, as `WidgetsApp.locale`; null follows the device.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: Your own localizations, in front of ui_core's.
 - `LocaleListResolutionCallback? localeListResolutionCallback`: Picks the language from the device's list, as `WidgetsApp.localeListResolutionCallback`.
@@ -80,3 +81,7 @@ The main action of an app, in its GlossAppShell.
 - `required String label`: The label in a sidebar, elsewhere the tooltip and the name for a screen reader.
 - `required VoidCallback? onPressed`: Called when pressed; null disables the button.
 - `bool accent = true`: Whether it is in the accent colour.
+
+## Its pieces
+
+`GlossDevice`: `desktop`, `mobile`

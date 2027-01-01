@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `GlossApp`: The app: themes, page background, toasts, page transitions. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
+- `GlossApp`: The app: themes, page background, toasts, page transitions. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
 - `GlossScreen`: Every page: its top bar, its content, its footer. Needs `body`. Takes `topBar`, `footer`, `scroll`, `fullBleed`, `scrollController`.
 - `GlossPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `fullscreenDialog`.
 - `GlossBrand`: The app's name above the navigation. First `name`, without its name. Takes `maxTextScale`.

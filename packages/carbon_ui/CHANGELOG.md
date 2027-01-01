@@ -18,29 +18,22 @@
   `RawFilterGroup`, tests its rows with it or reads it for a query. It needs ui_core 3.29.0.
 - `CarbonTagInput` finds its options with `search`, such as on a server, and waits for a pause in the typing with
   `debounceDuration`. `semanticLabel` names it for a screen reader where it has no label.
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+- `CarbonDevice` says which device the components are made for. With `desktop` fields are 40 high and text is 14. With
+  `mobile`, for a phone and a tablet, fields are 48 high and text is 16. Set `device` on `CarbonApp`, on a
+  `CarbonHost` or in `CarbonThemeData`. Without it the device and the width of the window decide, as before. With `mobile` a mouse gets the room
+  of a finger too, for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
 
 ### Changed
 
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `CarbonSparkline` and `CarbonMeter` after the name, such as "Storage, 70%". It read the
   name alone.
-
-## 5.14.0
-
-### Added
-
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
-
-### Changed
-
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
-
-### Fixed
-
 - A row that is lifted out of a `CarbonReorderableList` leaves the line above it in the list. It took the line along.
 - A screen reader reads a toggle button, such as Bold in a toolbar, as a button that is on or off. It read it as a
   switch.

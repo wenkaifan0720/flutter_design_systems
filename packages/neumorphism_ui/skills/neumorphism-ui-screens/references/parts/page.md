@@ -23,6 +23,7 @@ The app itself: the look in light and dark mode, page motion, toasts.
 - `NeumorphicThemeData? darkTheme`: The theme in dark mode; null uses `NeumorphicThemeData.dark`.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `NeumorphicDensity? density`: How much space the controls take, in light and dark mode; null uses the themes'.
+- `NeumorphicDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `RawShapeScheme? shapeScheme`: The corners, and how far surfaces are raised, in light and dark mode; null uses the themes'.
 - `Locale? locale`: The app's language; null follows the device.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: Your own localizations.
@@ -138,6 +139,8 @@ Has to be true: `gap >= 0`.
 
 - `double horizontal = 0`: The steps for the space at the sides.
 - `double vertical = 0`: The steps for the height.
+
+`NeumorphicDevice`: `desktop`, `mobile`
 
 `NeumorphicWindow`: `compact`, `medium`, `expanded`, `large`
 

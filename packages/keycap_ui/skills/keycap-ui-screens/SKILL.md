@@ -191,6 +191,8 @@ class _ScarfPageState extends State<ScarfPage> {
   For a long list set `scroll: false` on it and give it a `ListView.builder`.
 - A page with an act of its own (Save) has it as `footer:` of its `KeycapScreen`. On a phone it is as wide as the page,
   from 600 wide as wide as its words, at the end.
+- On a computer keys and fields are 40 high and rows of a menu 36; on a phone and a tablet keys and fields are 48 high and rows of a menu 44. That comes by itself. Set `device: KeycapDevice.mobile` on `KeycapApp` only for a till
+  or a screen on a wall.
 - Another page: `Navigator.of(context).push(KeycapPageRoute<void>(builder: (context) => const ScarfPage()))`. Its
   `KeycapAppBar` takes `onBack: () => Navigator.of(context).pop()`.
 

@@ -85,6 +85,10 @@ CivicButton(
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:civic_ui/civic_parts.dart`.
 
+## On a computer, a tablet and a phone
+
+There is no setting for the device: controls are 48 high everywhere, since a public service is used by everybody on whatever they have, and a large control is easier to hit with a mouse too. Text is a little larger from a width of 600 on.
+
 ## Make a component of your own
 
 `RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `CivicSurface` draws the surface of a button with its edge, pressed down, or yellow with the keyboard focus. For what else moves, `theme.motion` has Civic's springs; `RawMotion.durationOf` and `RawMotion.curveOf` make a duration and a curve of one.

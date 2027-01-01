@@ -1,5 +1,4 @@
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:stint_core/stint_core.dart' show shownDensity;
 import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart' as colors;
@@ -30,8 +29,8 @@ KeycapThemeData siteTheme(
   return p == null ? base : p.style(base.colors, brightness);
 }
 
-/// [siteTheme] with what the page round it has changed ([siteSettings]) and the
-/// density of the platform in force ([shownDensity]).
+/// [siteTheme] with what the page round it has changed ([siteSettings]), for
+/// the device at [context].
 KeycapThemeData siteThemeOn(
   BuildContext context,
   String? style,
@@ -39,14 +38,7 @@ KeycapThemeData siteThemeOn(
   Brightness brightness,
 ) {
   final theme = siteSettings.on(context, siteTheme(style, palette, brightness));
-  return theme.copyWith(
-    density: shownDensity(
-      context,
-      theme.density,
-      compact: KeycapDensity.compact,
-      standard: KeycapDensity.standard,
-    ),
-  );
+  return theme.copyWith(device: KeycapDevice.adaptive(context));
 }
 
 /// [theme] with Stint's quiet keys. A page of an app has more to read than to

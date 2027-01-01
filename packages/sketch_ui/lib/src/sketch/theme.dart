@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'device.dart';
 import 'effects.dart';
 import 'icons.dart' show SketchGlyph;
 import 'parts/fonts.dart';
@@ -1143,7 +1144,8 @@ class SketchThemeData with Diagnosticable {
   SketchThemeData({
     required this.colors,
     SketchTextTheme? textTheme,
-    RawDensity? density,
+    this._density,
+    this.device,
     this.shapes = SketchShapes.scheme,
     this.effects = SketchEffects.full,
     this.paper = SketchPaper.plain,
@@ -1242,22 +1244,32 @@ class SketchThemeData with Diagnosticable {
     this.sheetStyle,
     this.actionSheetStyle,
     this.chartStyle,
-  }) : textTheme = textTheme ?? SketchTextTheme.from(colors),
-       density = density ?? RawDensity.adaptivePlatformDensity;
+  }) : textTheme = textTheme ?? SketchTextTheme.from(colors);
 
   /// Sketch's theme for light mode.
-  factory SketchThemeData.light({RawDensity? density}) =>
-      SketchThemeData(colors: SketchColors.light, density: density);
+  factory SketchThemeData.light({RawDensity? density, SketchDevice? device}) =>
+      SketchThemeData(
+        colors: SketchColors.light,
+        density: density,
+        device: device,
+      );
 
   /// Sketch's theme for dark mode.
-  factory SketchThemeData.dark({RawDensity? density}) =>
-      SketchThemeData(colors: SketchColors.dark, density: density);
+  factory SketchThemeData.dark({RawDensity? density, SketchDevice? device}) =>
+      SketchThemeData(
+        colors: SketchColors.dark,
+        density: density,
+        device: device,
+      );
 
   /// Sketch's own theme for [brightness].
-  factory SketchThemeData.of(Brightness brightness, {RawDensity? density}) =>
-      brightness == Brightness.light
-      ? SketchThemeData.light(density: density)
-      : SketchThemeData.dark(density: density);
+  factory SketchThemeData.of(
+    Brightness brightness, {
+    RawDensity? density,
+    SketchDevice? device,
+  }) => brightness == Brightness.light
+      ? SketchThemeData.light(density: density, device: device)
+      : SketchThemeData.dark(density: density, device: device);
 
   /// Sketch with your own [accent] and fonts.
   ///
@@ -1277,6 +1289,7 @@ class SketchThemeData with Diagnosticable {
     RawTypeface? handTypeface,
     List<String>? fontFamilyFallback,
     RawDensity? density,
+    SketchDevice? device,
   }) {
     final colors = SketchColors.from(
       brightness: brightness,
@@ -1295,6 +1308,7 @@ class SketchThemeData with Diagnosticable {
               fontFamilyFallback: fontFamilyFallback ?? const [],
             ),
       density: density,
+      device: device,
     );
   }
 
@@ -1306,7 +1320,13 @@ class SketchThemeData with Diagnosticable {
 
   /// How much space the controls take. By default [RawDensity.compact] on a
   /// desktop and [RawDensity.standard] on a phone.
-  final RawDensity density;
+  RawDensity get density =>
+      _density ?? device?.density ?? RawDensity.adaptivePlatformDensity;
+  final RawDensity? _density;
+
+  /// The device that the components are made for: [SketchDevice.desktop] or
+  /// [SketchDevice.mobile]. When null, it is the one that the app runs on.
+  final SketchDevice? device;
 
   /// The corners and the width of the outlines.
   final RawShapeScheme shapes;
@@ -1666,6 +1686,7 @@ class SketchThemeData with Diagnosticable {
     SketchColors? colors,
     SketchTextTheme? textTheme,
     RawDensity? density,
+    SketchDevice? device,
     RawShapeScheme? shapes,
     SketchEffects? effects,
     SketchPaper? paper,
@@ -1771,7 +1792,8 @@ class SketchThemeData with Diagnosticable {
         (colors == null
             ? this.textTheme
             : this.textTheme._recoloured(this.colors, colors)),
-    density: density ?? this.density,
+    density: density ?? _density,
+    device: device ?? this.device,
     shapes: shapes ?? this.shapes,
     effects: effects ?? this.effects,
     paper: paper ?? this.paper,
@@ -1881,7 +1903,10 @@ class SketchThemeData with Diagnosticable {
     return near.copyWith(
       colors: SketchColors.lerp(a.colors, b.colors, t),
       textTheme: SketchTextTheme.lerp(a.textTheme, b.textTheme, t),
-      density: RawDensity.lerp(a.density, b.density, t),
+      density: a._density == null && b._density == null
+          ? null
+          : RawDensity.lerp(a.density, b.density, t),
+      device: (t < 0.5 ? a : b).device,
       shapes: RawShapeScheme.lerp(a.shapes, b.shapes, t),
       effects: SketchEffects.lerp(a.effects, b.effects, t),
       paper: SketchPaper.lerp(a.paper, b.paper, t),
@@ -1895,7 +1920,8 @@ class SketchThemeData with Diagnosticable {
   List<Object?> get _props => [
     colors,
     textTheme,
-    density,
+    _density,
+    device,
     shapes,
     effects,
     paper,
@@ -2091,7 +2117,10 @@ class SketchTheme extends StatelessWidget {
       child: RawSpacingScope(
         spacing: RawSpacing.fallback,
         child: RawTapTargetScope(
-          targets: tapTargets,
+          // What is made for a finger is as large to press with a mouse.
+          targets: data.device == SketchDevice.mobile
+              ? tapTargets.copyWith(pointer: tapTargets.touch)
+              : tapTargets,
           child: DefaultSelectionStyle(
             cursorColor: colors.accent,
             selectionColor: colors.accent.withValues(alpha: 0.26),

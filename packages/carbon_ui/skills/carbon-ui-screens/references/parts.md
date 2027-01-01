@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `CarbonApp`: The app itself: light and dark theme, toasts, page transitions. Takes `navigatorKey`, `home`, `theme`, `darkTheme`, `brightness`, `routes`, `initialRoute`, `onGenerateRoute` and 20 more.
+- `CarbonApp`: The app itself: light and dark theme, toasts, page transitions. Takes `navigatorKey`, `home`, `theme`, `darkTheme`, `brightness`, `device`, `routes`, `initialRoute` and 21 more.
 - `CarbonScreen`: Every page: its bar, its scrolling body, its footer. Needs `body`. Takes `topBar`, `footer`, `scroll`, `fullBleed`, `maxWidth`, `scrollController`.
 - `CarbonPageRoute`: Pushes a page. Needs `builder`. Takes `maintainState`, `settings`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`, `barrierDismissible`.
 - `CarbonLayer`: One step of grey for a section of your own; the components on it follow. Needs `level`, `child`.

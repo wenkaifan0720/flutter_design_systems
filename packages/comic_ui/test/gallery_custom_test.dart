@@ -47,7 +47,8 @@ void main() {
     for (final b in Brightness.values) {
       expect(
         const GalleryCustom().theme('offset', b),
-        printRunTheme('offset', b),
+        // The panel names the density, also the usual one.
+        printRunTheme('offset', b).copyWith(density: ComicDensity.standard),
       );
     }
   });

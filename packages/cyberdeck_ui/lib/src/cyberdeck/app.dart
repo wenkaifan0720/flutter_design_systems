@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'device.dart';
 import 'fonts.dart';
 import 'overlays.dart';
 import 'page_transitions.dart';
@@ -28,6 +29,7 @@ class CyberdeckHost extends StatelessWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
     this.effects = CyberdeckEffects.full,
   });
 
@@ -47,19 +49,27 @@ class CyberdeckHost extends StatelessWidget {
   /// Whether it is light or dark; null follows the device.
   final Brightness? brightness;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `CyberdeckDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [CyberdeckTheme] around it.
+  final CyberdeckDevice? device;
+
   /// The decorations of the themes that are made from the [palette].
   final CyberdeckEffects effects;
 
   @override
   Widget build(BuildContext context) {
     final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
-    final data =
+    final given =
         (wanted == Brightness.dark ? darkTheme : theme) ??
         CyberdeckThemeData.fromPalette(
           palette ?? CyberdeckThemeData.defaultPalette,
           wanted,
           effects: effects,
         );
+    final data = device == null ? given : given.copyWith(device: device);
     return RawGradientHost(
       child: AnimatedCyberdeckTheme(
         data: data,
@@ -90,6 +100,7 @@ class CyberdeckHost extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(EnumProperty<CyberdeckDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<Brightness>(
           'brightness',
@@ -152,6 +163,7 @@ class CyberdeckApp extends StatefulWidget {
     this.darkTheme,
     this.palette,
     this.brightness,
+    this.device,
     this.effects = CyberdeckEffects.full,
     this.locale,
     this.localizationsDelegates,
@@ -189,6 +201,7 @@ class CyberdeckApp extends StatefulWidget {
     this.darkTheme,
     this.palette,
     this.brightness,
+    this.device,
     this.effects = CyberdeckEffects.full,
     this.locale,
     this.localizationsDelegates,
@@ -264,6 +277,13 @@ class CyberdeckApp extends StatefulWidget {
 
   /// Whether the app is light or dark; null follows the device.
   final Brightness? brightness;
+
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `CyberdeckDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [CyberdeckTheme] around it.
+  final CyberdeckDevice? device;
 
   /// The decorations of the themes that are made from the [palette].
   final CyberdeckEffects effects;
@@ -349,6 +369,7 @@ class CyberdeckApp extends StatefulWidget {
           defaultValue: null,
         ),
       )
+      ..add(EnumProperty<CyberdeckDevice>('device', device, defaultValue: null))
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
@@ -386,6 +407,7 @@ class _CyberdeckAppState extends State<CyberdeckApp> {
       darkTheme: widget.darkTheme,
       palette: widget.palette,
       brightness: widget.brightness,
+      device: widget.device,
       effects: widget.effects,
       child: FocusTraversalGroup(
         policy: _order,

@@ -16,6 +16,7 @@ The whole app, with light and dark mode, page transitions and toasts.
 - `AuroraThemeData? theme`: The light theme; null takes `AuroraThemeData.light`.
 - `AuroraThemeData? darkTheme`: The dark theme; null takes `AuroraThemeData.dark`.
 - `Brightness? brightness`: Whether the app is light or dark; null follows the device.
+- `AuroraDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `AuroraEffects? effects`: The settings of the light in both themes, in place of their own.
 - `Locale? locale`: The language; null takes the device's.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The texts of the app, before ui_core's.
@@ -47,5 +48,9 @@ A page of the app's navigation.
 - `required Widget icon`: The icon.
 - `required String label`: The label.
 - `String? badge`: A short number after the label.
+
+## Its pieces
+
+`AuroraDevice`: `desktop`, `mobile`
 
 Used with it: [`AuroraEffects`](light.md).

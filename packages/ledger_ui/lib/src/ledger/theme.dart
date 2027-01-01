@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import 'book_marks.dart';
 import 'density.dart';
+import 'device.dart';
 import 'faces.dart';
 import 'fonts.dart';
 import 'parts/narrow.dart';
@@ -427,7 +428,8 @@ final class LedgerThemeData with Diagnosticable {
     required this.footnote,
     required this.search,
     RawShapeScheme? shapeScheme,
-    this.density = LedgerDensity.standard,
+    this._density = LedgerDensity.standard,
+    this.device,
     this.components = const LedgerComponentThemes(),
     this.typeface = LedgerTypeface.standard,
     this.glyphs = RawGlyphs.empty,
@@ -767,7 +769,13 @@ final class LedgerThemeData with Diagnosticable {
   ///
   /// The constructor takes the standard height; [LedgerThemeData.light],
   /// [LedgerThemeData.dark] and [LedgerThemeData.from] take the platform's.
-  final LedgerDensity density;
+  LedgerDensity get density =>
+      _density ?? device?.density ?? LedgerDensity.adaptivePlatformDensity;
+  final LedgerDensity? _density;
+
+  /// The device that the components are made for: [LedgerDevice.desktop] or
+  /// [LedgerDevice.mobile]. When null, it is the one that the app runs on.
+  final LedgerDevice? device;
 
   // ---- component themes ---------------------------------------------------
 
@@ -967,6 +975,7 @@ final class LedgerThemeData with Diagnosticable {
     TextStyle? search,
     RawShapeScheme? shapeScheme,
     LedgerDensity? density,
+    LedgerDevice? device,
     LedgerComponentThemes? components,
     LedgerTypeface? typeface,
     RawGlyphs? glyphs,
@@ -1071,7 +1080,8 @@ final class LedgerThemeData with Diagnosticable {
       footnote: s(footnote, this.footnote, _scale.footnote),
       search: s(search, this.search, _scale.search),
       shapeScheme: shapeScheme ?? this.shapeScheme,
-      density: density ?? this.density,
+      density: density ?? _density,
+      device: device ?? this.device,
       components: components ?? this.components,
       typeface: typeface ?? this.typeface,
       glyphs: glyphs ?? this.glyphs,
@@ -1176,7 +1186,8 @@ final class LedgerThemeData with Diagnosticable {
       footnote: TextStyle.lerp(a.footnote, b.footnote, t)!,
       search: TextStyle.lerp(a.search, b.search, t)!,
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
-      density: t < 0.5 ? a.density : b.density,
+      density: t < 0.5 ? a._density : b._density,
+      device: t < 0.5 ? a.device : b.device,
       components: LedgerComponentThemes.lerp(a.components, b.components, t),
       typeface: LedgerTypeface.lerp(a.typeface, b.typeface, t),
       glyphs: RawGlyphs.lerp(a.glyphs, b.glyphs, t),
@@ -1280,7 +1291,8 @@ final class LedgerThemeData with Diagnosticable {
           other.footnote == footnote &&
           other.search == search &&
           other.shapeScheme == shapeScheme &&
-          other.density == density &&
+          other._density == _density &&
+          other.device == device &&
           other.components == components &&
           other.typeface == typeface &&
           other.glyphs == glyphs &&
@@ -1380,7 +1392,8 @@ final class LedgerThemeData with Diagnosticable {
     footnote,
     search,
     shapeScheme,
-    density,
+    _density,
+    device,
     components,
     typeface,
     glyphs,
@@ -1484,6 +1497,7 @@ final class LedgerThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<TextStyle>('search', search))
       ..add(DiagnosticsProperty<RawShapeScheme>('shapeScheme', shapeScheme))
       ..add(DiagnosticsProperty<LedgerDensity>('density', density))
+      ..add(EnumProperty<LedgerDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<LedgerComponentThemes>('components', components),
       )
@@ -1636,22 +1650,18 @@ final class LedgerThemeData with Diagnosticable {
   /// ```
   factory LedgerThemeData.light({
     LedgerDensity? density,
+    LedgerDevice? device,
     RawShapeScheme? shapeScheme,
-  }) => _withDensity(
-    _ledgerLight,
-    density ?? LedgerDensity.adaptivePlatformDensity,
-  )._shaped(shapeScheme);
+  }) => _withDensity(_ledgerLight, density, device)._shaped(shapeScheme);
 
   /// Ledger's dark theme.
   ///
   /// [density] null takes the platform's.
   factory LedgerThemeData.dark({
     LedgerDensity? density,
+    LedgerDevice? device,
     RawShapeScheme? shapeScheme,
-  }) => _withDensity(
-    _ledgerDark,
-    density ?? LedgerDensity.adaptivePlatformDensity,
-  )._shaped(shapeScheme);
+  }) => _withDensity(_ledgerDark, density, device)._shaped(shapeScheme);
 
   // This theme with an app's [scheme], when it gives one.
   LedgerThemeData _shaped(RawShapeScheme? scheme) =>
@@ -1684,6 +1694,7 @@ final class LedgerThemeData with Diagnosticable {
     Color? darkText,
     Color? darkAccent,
     LedgerDensity? density,
+    LedgerDevice? device,
     RawShapeScheme? shapeScheme,
     LedgerTypeface? typeface,
     LedgerMarks? marks,
@@ -1700,7 +1711,8 @@ final class LedgerThemeData with Diagnosticable {
         nightAccent: darkAccent,
         faces: typeface ?? LedgerTypeface.standard,
       ).copyWith(
-        density: density ?? LedgerDensity.adaptivePlatformDensity,
+        density: density,
+        device: device,
         shapeScheme: shapeScheme,
         marks: marks,
       );
@@ -1796,8 +1808,13 @@ final class LedgerThemeData with Diagnosticable {
   static const double _dayPaperTone = 94;
   static const double _dayInkTone = 9;
 
-  static LedgerThemeData _withDensity(LedgerThemeData t, LedgerDensity d) =>
-      t.density == d ? t : t.copyWith(density: d);
+  static LedgerThemeData _withDensity(
+    LedgerThemeData t,
+    LedgerDensity? density,
+    LedgerDevice? device,
+  ) => density == null && device == null
+      ? t
+      : t.copyWith(density: density, device: device);
 
   /// The colours of the light theme.
   static final _Inks _dayInks = (
@@ -1909,6 +1926,8 @@ final class LedgerThemeData with Diagnosticable {
       ratio: 4.5,
     );
     return LedgerThemeData(
+      // That of the platform, or of the device.
+      density: null,
       id: id,
       brightness: brightness,
       background: background,
@@ -2125,8 +2144,15 @@ class LedgerTheme extends StatelessWidget {
     Widget under = child;
     // ui_core's tap floors (40 by 40 for a finger), unless the app declares
     // its own above.
-    if (RawTapTargets.maybeOf(context) == null) {
-      under = RawTapTargetScope(targets: RawTapTargets.fallback, child: under);
+    // What is made for a finger is as large to press with a mouse.
+    final targets = RawTapTargets.maybeOf(context);
+    final tall = data.device == LedgerDevice.mobile;
+    if (targets == null || tall) {
+      final own = targets ?? RawTapTargets.fallback;
+      under = RawTapTargetScope(
+        targets: tall ? own.copyWith(pointer: own.touch) : own,
+        child: under,
+      );
     }
     // Ledger's own bar on a desktop, the margin rule, for every scroll view
     // under it: never Material's, never Flutter's grey default.

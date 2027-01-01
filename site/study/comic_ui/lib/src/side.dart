@@ -200,8 +200,8 @@ class _SearchLine extends StatelessWidget {
       semanticLabel: w.searchOrAsk,
       child: ExcludeSemantics(
         child: Container(
-          constraints: const BoxConstraints(
-            minHeight: ComicChromeMetrics.field,
+          constraints: BoxConstraints(
+            minHeight: t.density.height(ComicChromeMetrics.field),
           ),
           padding: const EdgeInsets.symmetric(horizontal: ComicSpace.near),
           decoration: BoxDecoration(

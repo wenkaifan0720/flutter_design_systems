@@ -24,6 +24,7 @@ The app itself: theme, dark theme, background, toasts, page motion.
 - `Brightness? brightness`: Light or dark; null uses that of the platform.
 - `TargetPlatform? platform`: The platform whose behaviour the app has, as `FrostedHost.platform`; null uses the real one.
 - `FrostedDensity? density`: How close the controls are, as `FrostedHost.density`.
+- `FrostedDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `Locale? locale`: The language, as `WidgetsApp.locale`; null uses that of the device.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The texts of your app, which come before those of ui_core and Frosted, as `WidgetsApp.localizationsDelegates`.
 - `LocaleListResolutionCallback? localeListResolutionCallback`: Chooses the language from the list of the device, as `WidgetsApp.localeListResolutionCallback`.
@@ -114,5 +115,7 @@ A pane that says what couldn't be loaded, with a button to try again.
 
 - `double horizontal = 0`: The steps for the padding at the sides.
 - `double vertical = 0`: The steps for the height.
+
+`FrostedDevice`: `desktop`, `mobile`
 
 `FrostedWordmarkForm`: `mark`, `type`, `badge`

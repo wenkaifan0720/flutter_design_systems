@@ -80,9 +80,12 @@ class _StintFrostedState extends State<StintFrosted> {
           : comfortable
           ? FrostedDensity.comfortable
           : FrostedDensity.standard;
-      // Every button, field and choice has one height on a page: 40 for a
-      // pointer, 44 where a finger may come.
-      final height = FrostedBreakpoints.isWide(context) ? 40.0 : 44.0;
+      // Every button, field and choice has one height on a page: 40 on a
+      // computer, 44 on a phone and a tablet.
+      final height = switch (FrostedDevice.adaptive(context)) {
+        FrostedDevice.desktop => 40.0,
+        FrostedDevice.mobile => 44.0,
+      };
       FrostedThemeData themed(Brightness brightness) {
         final theme = siteThemeOn(context, s.preset, s.accent, brightness);
         return theme.copyWith(

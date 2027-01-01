@@ -82,7 +82,20 @@ Without light every state still shows: what is chosen is brighter, the main butt
 
 ## Touch and mouse
 
-With a mouse the light comes to the edge that you point at, and on a touch screen to the edge that you press. Buttons are 44 high on a touch screen and 38 with a mouse. A tap reaches at least 44 by 44, also on something small such as a checkbox.
+With a mouse the light comes to the edge that you point at, and on a touch screen to the edge that you press. A tap reaches at least 44 by 44, also on something small such as a checkbox.
+
+## On a computer, a tablet and a phone
+
+On a computer buttons are 38 high and fields 42. On a phone and a tablet buttons are 44 high and fields 46. That comes by itself. `device` sets one of the two for the whole app, here the larger one for a till or a screen on a wall, where a mouse gets the larger sizes too:
+
+```dart
+AuroraApp(
+  device: AuroraDevice.mobile,
+  home: const HomePage(),
+)
+```
+
+For a part of a page, set `device` in a theme around it. A phone's browser is a phone, and a narrow window on a computer is still a computer's. Whether the main pages are in a bar or at the side depends on the width of the window alone.
 
 ## Make a component of your own
 

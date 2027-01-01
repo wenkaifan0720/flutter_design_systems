@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../grid.dart';
+import '../primitives/control.dart';
 import '../primitives/spring.dart';
 import '../primitives/words.dart';
 import '../style.dart';
@@ -239,7 +240,7 @@ class _Foot {
     double width, {
     required bool hasActions,
   }) {
-    final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
+    final touch = termForFingers(context);
     double wide(RawViewerImage image) =>
         grid.widthOf([?image.title, ?image.caption].join('  '));
     final longest = images.map(wide).fold(0.0, math.max);
