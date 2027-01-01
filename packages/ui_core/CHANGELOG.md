@@ -7,14 +7,8 @@
   that of a range of them, such as "October – November 2026".
 - Charts with the same `RawChartRangeController` share the selected point: where people point in one, the others show the same place. `activeX`
   holds its x value, and your app can set it, such as from the row of a table.
-- **`RawContents` shows the headings of a long page in a list**, marks the one that is read and goes to any of them, as "On this page" does
-  beside an article. It finds each `RawContentsHeading` by itself. In a page that is built as it is read, `headings` of a `RawSliverList` names
-  them by their row, and the list goes to row 4000 without building the rows before it. Where the page is too narrow for a list at its side,
-  `topBuilder` draws a button or tabs above it. `RawContentsList` draws the entries, with a mark that slides, and takes the focus along with the
-  keyboard or a screen reader. `RawContentsController` opens the page at a heading, such as for a link that ends with `#install`.
 - **`RawMentions` works in any text editor**, such as one for formatted text: give it a `RawMentionsEditor` with the editor's text, its focus
   node, where a word is and how a mention goes in. Lists, search, commands, keys and screen readers work as in a `RawTextField`.
-  With `maxPageWidth` the page and its list stand together in the middle of a wide window, and a wheel beside them scrolls the page too.
 
 ### Fixed
 
