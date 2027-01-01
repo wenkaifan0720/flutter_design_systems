@@ -27,6 +27,12 @@ void main() => testErrorHeard(
       label: 'City',
       errorText: error,
     ),
+    'a time range picker': (error) => StreamlineTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      label: 'City',
+      errorText: error,
+    ),
     'a date and time picker': (error) => StreamlineDateTimePicker(
       value: null,
       onChanged: (_) {},

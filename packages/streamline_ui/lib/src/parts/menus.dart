@@ -953,7 +953,7 @@ class DropKey extends StatelessWidget {
     this.glyph = StreamlineIcons.chevronDown,
   });
 
-  /// How far it is pressed, and whether it is enabled.
+  /// How far it is pressed and has the focus, and whether it is enabled.
   final PV v;
 
   /// The icon on it.
@@ -970,7 +970,7 @@ class DropKey extends StatelessWidget {
         reactive: v.enabled,
         paint: (c, s, over) => m.catalin(
           c,
-          m.frame(c, m.key(Offset.zero & s), 2.6, true),
+          m.frame(c, m.key(Offset.zero & s), 2.6, true, focus: v.focus),
           m.colors.neutral,
           PV(press: v.press, enabled: v.enabled, touch: over.touch),
         ),
