@@ -33,6 +33,7 @@ import 'keyboard_gate.dart';
 import 'laws.dart';
 import 'menu_press.dart';
 import 'motion.dart';
+import 'near_tap.dart' show NearTap;
 import 'over_all.dart';
 import 'page.dart';
 import 'passage.dart';
@@ -1927,7 +1928,17 @@ class _GlassUnfoldState extends State<GlassUnfold>
         );
 
   @override
-  Widget build(BuildContext context) => placedGlass(
+  Widget build(BuildContext context) => NearTap(
+    // A picker's value answers in its own place.
+    on:
+        widget.button &&
+        !widget.open &&
+        widget.onOpenChanged != null &&
+        widget.select == null,
+    child: _built(context),
+  );
+
+  Widget _built(BuildContext context) => placedGlass(
     context,
     widget.shape,
     builder: (shape) {

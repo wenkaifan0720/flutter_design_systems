@@ -1058,10 +1058,7 @@ class _GlassButtonState extends State<GlassButton>
 
   Widget _returns({required Widget child}) {
     child = RawTapTargetPadding(child: child);
-    // In a bar the glass is shared out among its buttons.
-    if (!inGlassBar(context)) {
-      child = NearTap(on: widget.onPressed != null, child: child);
-    }
+    child = NearTap(on: widget.onPressed != null, child: child);
     return widget.isDefaultAction
         ? ReturnButton(
             onPressed: widget.shown ? widget.onPressed : null,

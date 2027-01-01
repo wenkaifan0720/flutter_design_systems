@@ -1900,6 +1900,10 @@ class GlassSearchTab {
   final ValueChanged<String>? onSubmitted;
 }
 
+/// Whether [context] lies in a [GlassTabBar.accessory]. Not exported.
+bool inAccessory(BuildContext context) =>
+    context.dependOnInheritedWidgetOfExactType<_Place>() != null;
+
 // Where the accessory stands, for what is on it, and how far it has come down into the row.
 class _Place extends InheritedWidget {
   const _Place({

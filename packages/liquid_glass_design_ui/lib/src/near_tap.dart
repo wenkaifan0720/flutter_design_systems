@@ -2,7 +2,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'bar.dart' show inGlassBar, isBarButton;
 import 'sizes.dart' show GlassSizes;
+import 'tab_bar.dart' show inAccessory;
 
 // A finger beside a button presses it, the nearest one, as Apple's buttons answer (SwiftUI's on iOS 27.2, taps a point each): one alone up to 18
 // points outside its shape on every side, at 20 no more; one in a row that can be tapped itself 12 above and below and 10 beside, and further off
@@ -18,7 +20,8 @@ class NearTaps extends SingleChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) => _RenderNearTaps();
 }
 
-/// A button that a finger beside it presses too, unless it has a Mac's sizes. Not exported.
+/// A button that a finger beside it presses too, unless it has a Mac's sizes or stands in a bar, whose glass is shared out among its buttons. One
+/// within another that is [on] is a part of that one. Not exported.
 class NearTap extends SingleChildRenderObjectWidget {
   /// Makes [child] one while it is [on]; its box is what a finger reaches without this.
   const NearTap({super.key, required this.on, required Widget super.child});
@@ -26,7 +29,12 @@ class NearTap extends SingleChildRenderObjectWidget {
   /// Whether it can be pressed.
   final bool on;
 
-  bool _on(BuildContext context) => on && !GlassSizes.isDesktopOf(context);
+  bool _on(BuildContext context) =>
+      on &&
+      !GlassSizes.isDesktopOf(context) &&
+      !inGlassBar(context) &&
+      !isBarButton(context) &&
+      !inAccessory(context);
 
   static bool _closes(BuildContext context) =>
       ModalRoute.of(context)?.barrierDismissible ?? false;
@@ -49,11 +57,19 @@ class _RenderNearTap extends RenderProxyBox {
   bool on, closes;
   _RenderNearTaps? _host;
 
+  // The one it lies in.
+  _RenderNearTap? _round;
+
+  bool get _answers => on && !_isPart;
+
+  bool get _isPart => _round != null && (_round!.on || _round!._isPart);
+
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
     RenderObject? up = parent;
     while (up != null && up is! _RenderNearTaps) {
+      if (up is _RenderNearTap) _round ??= up;
       up = up.parent;
     }
     _host = (up as _RenderNearTaps?)?.._buttons.add(this);
@@ -63,6 +79,7 @@ class _RenderNearTap extends RenderProxyBox {
   void detach() {
     _host?._buttons.remove(this);
     _host = null;
+    _round = null;
     super.detach();
   }
 }
@@ -93,7 +110,7 @@ class _RenderNearTaps extends RenderProxyBox {
   _Beside? _beside(Offset position) {
     final beside = <({_RenderNearTap button, Offset at, double far})>[];
     for (final button in _buttons) {
-      if (!button.on || !button.hasSize || button.size.isEmpty) continue;
+      if (!button._answers || !button.hasSize || button.size.isEmpty) continue;
       final box = MatrixUtils.transformRect(
             button.getTransformTo(this),
             Offset.zero & button.size,

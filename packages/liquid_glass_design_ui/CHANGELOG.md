@@ -1,9 +1,10 @@
 ## 1.7.0
 
-- **A finger beside a `GlassButton`, a `GlassChip` or a `GlassLink` on a line of its own presses it**, as on an iPhone: up to 18 points outside its
-  shape, 12 above and below and 10 beside where it stands in a row that can be tapped itself, and the nearer one of two. An iPad's trackpad does so up
-  to 15. What takes a tap itself under the finger keeps it, a drag from there still scrolls, no layout changes, and with a Mac's sizes nothing beside a
-  button presses it. A test that taps just beside a button and expects nothing now presses it.
+- **A finger beside a button presses it**, as on an iPhone: up to 18 points outside its shape, 12 above and below and 10 beside where it stands in a row
+  that can be tapped itself, and the nearer one of two. That is a `GlassButton`, a `GlassMenu`, a `GlassSplitButton`, a `GlassUnfold`, a `GlassChip` and
+  a `GlassLink` on a line of its own; not one in a bar, where the glass is shared out already. An iPad's trackpad does so up to 15 points. What takes a
+  tap itself under the finger keeps it, a drag from there still scrolls and no layout changes. With a Mac's sizes nothing beside a button presses it. A
+  test that taps just beside a button and expects nothing now presses it.
 
 ## 1.6.0
 

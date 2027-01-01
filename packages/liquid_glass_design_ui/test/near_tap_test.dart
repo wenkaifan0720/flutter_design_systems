@@ -143,6 +143,125 @@ void main() {
     expect(await tap(t, Offset(one.right + 7, y)), 'Two');
   });
 
+  testWidgets(
+    'a menu, a split button and glass that unfolds too, the nearer one',
+    (t) async {
+      var open = false;
+      final key = GlobalKey();
+      await show(
+        t,
+        Align(
+          alignment: const Alignment(0, -.6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 16,
+            children: [
+              GlassMenu(
+                key: const ValueKey('menu'),
+                items: [GlassMenuItem(label: 'Rename', onPressed: () {})],
+                child: const Text('More'),
+              ),
+              small('One'),
+              StatefulBuilder(
+                key: key,
+                builder: (context, setState) => GlassUnfold(
+                  open: open,
+                  onOpenChanged: (on) => setState(() => open = on),
+                  content: (_) => const SizedBox(
+                    width: 200,
+                    height: 100,
+                    child: Text('Unfolded'),
+                  ),
+                  child: const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: Text('Open'),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      final menu = t.getRect(find.byKey(const ValueKey('menu'))),
+          one = of(t, 'One'),
+          unfold = t.getRect(find.byKey(key));
+      // 16 between them: 3 from the menu is 13 from the button.
+      expect(await tap(t, Offset(one.left - 13, one.center.dy)), '');
+      await t.pumpAndSettle();
+      expect(find.text('Rename'), findsOneWidget);
+      await t.tapAt(const Offset(200, 800));
+      await t.pumpAndSettle();
+      expect(find.text('Rename'), findsNothing);
+      expect(await tap(t, Offset(menu.right + 13, one.center.dy)), 'One');
+      await tap(t, Offset(unfold.center.dx, unfold.bottom + 15));
+      await t.pumpAndSettle();
+      expect(open, isTrue);
+      expect(find.text('Unfolded'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a split button shares what is round it', (t) async {
+    await show(
+      t,
+      Align(
+        alignment: const Alignment(0, -.6),
+        child: GlassSplitButton(
+          key: const ValueKey('split'),
+          label: const Text('Send'),
+          onPressed: () => did.add('send'),
+          items: [GlassMenuItem(label: 'Later', onPressed: () {})],
+        ),
+      ),
+    );
+    final box = t.getRect(find.byKey(const ValueKey('split')));
+    expect(await tap(t, Offset(box.left - 12, box.center.dy)), 'send');
+    expect(await tap(t, Offset(box.right + 12, box.center.dy)), '');
+    await t.pumpAndSettle();
+    expect(find.text('Later'), findsOneWidget);
+  });
+
+  testWidgets('round the glass of a tab bar\'s accessory nobody answers', (
+    t,
+  ) async {
+    await show(
+      t,
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: GlassTabBar(
+          index: 0,
+          onChanged: (_) {},
+          accessory: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              GlassButton.onGlass(
+                key: const ValueKey('play'),
+                onPressed: () => did.add('play'),
+                child: const Text('Play'),
+              ),
+            ],
+          ),
+          tabs: const [
+            GlassTab(label: 'One'),
+            GlassTab(label: 'Two'),
+          ],
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final box = of(t, 'play');
+    expect(await tap(t, box.center), 'play');
+    final glass = t.getRect(
+      find
+          .ancestor(
+            of: find.byKey(const ValueKey('play')),
+            matching: find.byType(Glass),
+          )
+          .first,
+    );
+    expect(box.top - glass.top + 3, lessThan(18));
+    expect(await tap(t, Offset(box.center.dx, glass.top - 3)), '');
+  });
+
   testWidgets('what takes the touch itself keeps it, heard or not', (t) async {
     await show(
       t,
