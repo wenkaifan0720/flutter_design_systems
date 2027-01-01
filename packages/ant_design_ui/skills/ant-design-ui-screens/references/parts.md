@@ -167,6 +167,10 @@ All in [people-and-agents.md](parts/people-and-agents.md).
 - [Stat tile](parts/stat-tile.md), `AntStatistic`: A stat tile shows one figure with its name, and often its change. Use it for the few figures people open a page for. Needs `title`, `value`. Takes `prefix`, `suffix`, `change`, `trend`, `increaseIsPositive`, `comparison`, `child`.
 - [Counter](parts/counter.md), `AntCounter`: A counter rolls from one number to the next, digit by digit. Use it for a number that changes in front of the reader, such as a total or a score. Needs `value`. Takes `format`, `textStyle`.
 
+## A component of your own
+
+A press area, a surface and what moves it, for what no part does: [a-component-of-your-own.md](parts/a-component-of-your-own.md).
+
 ## The theme
 
 Colours, text styles, distances and icons by name: [theme.md](theme.md).

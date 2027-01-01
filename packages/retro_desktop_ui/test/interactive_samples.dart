@@ -1,7 +1,6 @@
 // Every interactive part, each built with a press callback: the inventory the reach and keyboard tests walk.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 // The demo art is the example's; a test or page that draws it reads it from there.

@@ -1,7 +1,8 @@
 /// Tests for a design system's sheets: on a phone a sheet must open at the
 /// bottom, and in a wide window in the middle, as a dialog.
 ///
-/// `testActionSheetPlace` tests the same for an action sheet.
+/// `testActionSheetPlace` tests the same for an action sheet, and
+/// `testBesideSheet` a sheet at the bottom of a wide window.
 ///
 /// ```dart
 /// testSheetPlace(
@@ -267,6 +268,79 @@ void testActionSheetPlace({
       ? null
       : (context) => openAtFoot(context, _rows),
 );
+
+/// Tests that a sheet at the bottom of a wide window ends where it is drawn: a
+/// press to its left or right closes it, and a drag there doesn't move it.
+///
+/// [app] puts a home page in the design system's app. [open] opens the sheet
+/// from a context in that page, at the bottom, with what `builder` builds.
+/// [openActions] opens the action sheet, with an action for each of `rows`;
+/// null if there is none.
+///
+/// ```dart
+/// testBesideSheet(
+///   app: (home) => PlannerApp(home: home),
+///   open: (context, builder) => showPlannerSheet<void>(
+///     context: context,
+///     title: const Text('New task'),
+///     dialogFrom: null,
+///     builder: builder,
+///   ),
+/// );
+/// ```
+void testBesideSheet({
+  required Widget Function(Widget home) app,
+  required void Function(BuildContext context, WidgetBuilder builder) open,
+  void Function(BuildContext context, List<String> rows)? openActions,
+}) {
+  for (final (name, show) in [
+    (
+      'a sheet',
+      (BuildContext context) =>
+          open(context, (_) => const SizedBox(height: 240, child: Text(_note))),
+    ),
+    if (openActions != null)
+      (
+        'an action sheet',
+        (BuildContext context) => openActions(context, _rows),
+      ),
+  ]) {
+    testWidgets('$name at the foot of a wide window ends at its sides', (
+      tester,
+    ) async {
+      const window = Size(1440, 900);
+      for (final end in [false, true]) {
+        await _show(tester, app: app, open: show, window: window);
+        final sheet = await _drawn(tester);
+        _atFoot(sheet, window);
+        final beside = Offset(
+          end ? sheet.right + 40 : sheet.left - 40,
+          sheet.center.dy,
+        );
+        expect(beside.dx, inExclusiveRange(0, window.width));
+        final finger = await tester.startGesture(beside);
+        for (var i = 0; i < 8; i++) {
+          await finger.moveBy(const Offset(0, 10));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(
+          await _drawn(tester),
+          sheet,
+          reason: 'A drag at $beside moves it.',
+        );
+        await finger.up();
+        await tester.pumpAndSettle();
+        await tester.tapAt(beside);
+        await tester.pumpAndSettle();
+        expect(
+          await _drawn(tester, orNull: true),
+          Rect.zero,
+          reason: 'A press at $beside leaves it open.',
+        );
+      }
+    });
+  }
+}
 
 /// Tests that on a phone the design system's sheet and its action sheet cover
 /// the navigation bar, and don't change while a finger drags them.

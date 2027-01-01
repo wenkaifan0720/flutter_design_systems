@@ -1,5 +1,9 @@
 ## 5.10.0
 
+### Added
+
+- The skill `material-expressive-ui-screens` has a page on making a component of your own, with a whole example.
+
 ### Fixed
 
 - The list of an `ExpressiveMentions` opens and closes with a movement, as a menu of an `ExpressiveMenuBar` does. It

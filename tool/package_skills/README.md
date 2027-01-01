@@ -19,6 +19,10 @@ A skill has these sources:
 - **Its page on forms**, `form/<look>.md`, where there is one: a page whose answers are sent together. These pages are
   all that is written by hand for a look.
 
+What a component of one's own is made with, and one whole, comes from the look's page on the documentation site: the
+section "Make a component of your own" in `site/look_pages/<look>.md`. Its first paragraph goes into `SKILL.md`, and the
+whole with the classes it names into a file beside the parts. A look with a page in `component/` has that in its place.
+
 What every look shares stands in `template/`: the order of work, the common choices (`{switch}` becomes the look's own
 switch), what never to do, the list of checks, when to paint at all and what every painting keeps to, and the test an app
 copies to draw its screens. `template/component.md` holds what is the same in every page on components: what to try

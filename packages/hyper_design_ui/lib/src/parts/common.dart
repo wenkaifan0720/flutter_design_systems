@@ -476,7 +476,7 @@ class _HyperWordsState extends State<HyperWords> {
     _colors = colors;
     final maxLines = widget.maxLines;
     final time = hyperTimed(
-      HyperMotion.colour,
+      HyperMotion.color,
       RawMotionScope.of(context),
       effects: true,
     );

@@ -7,7 +7,6 @@ import 'package:flutter/gestures.dart' show kPressTimeout;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 
 import 'support/plain_page.dart';
 

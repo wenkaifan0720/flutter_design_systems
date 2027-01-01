@@ -1,5 +1,9 @@
 ## 5.15.0
 
+### Added
+
+- The skill `comic-ui-screens` has a page on making a component of your own, with a whole example.
+
 ### Fixed
 
 - The list of a `ComicMentions` opens and closes with a movement, as that of a `ComicSelect` does. It was there and gone

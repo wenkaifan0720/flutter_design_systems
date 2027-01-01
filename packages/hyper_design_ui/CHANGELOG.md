@@ -1,9 +1,20 @@
 ## 1.4.0
 
+### Added
+
+- `RawButtonRole` comes with the package, so that a `RawButton` of your own can be a checkbox or a link for a screen
+  reader.
+- `HyperMotion` has the springs and durations of HyperOS's own parts, for a component of your own.
+- `RawMotion`, `RawMotionMode` and `RawMotionScope` come with the package, to move a component of your own by
+  `HyperMotion`.
+- The skill `hyper-design-ui-screens` has a page on making a component of your own, with a whole example.
+
 ### Fixed
 
 - The list of a `HyperMentions` opens and closes with a movement, as that of a `HyperSelect` does. It was there and gone
   at once.
+- A press beside a sheet of `showHyperBottomSheet` in a wide window closes it. It did nothing, and a drag there moved
+  the sheet. The same goes for `showHyperActionSheet` with `dialogFrom: null`. It needs ui_core 3.26.0.
 
 ## 1.3.0
 

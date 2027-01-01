@@ -14,7 +14,7 @@ All in [app-and-page.md](parts/app-and-page.md).
 - `GlassSidebar`: The app's places down the side of a wide window. Needs `sections`, `value`. Takes `title`, `onChanged`, `actions`, `brightness`.
 - `GlassList`: Groups one under another, scrolling, on the grouped page colour. Needs `children`. Takes `background`, `controller`, `padding`, `shrinkWrap`, `brightness`.
 - `GlassSizes`: A finger's sizes or a computer's, for a part of the app. Needs `child`.
-- `GlassSource`: Marks a card, a picture or a row that a page or a sheet grows out of. Needs `child`. Takes `shape`.
+- `GlassSource`: Marks a card, a picture or a row that a page or a sheet grows out of. Needs `key`, `child`. Takes `shape`.
 
 ## Glass
 

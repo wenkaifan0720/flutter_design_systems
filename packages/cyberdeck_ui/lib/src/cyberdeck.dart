@@ -7,6 +7,8 @@ export 'package:ui_core/ui_core.dart'
     show
         DefaultRawWidgetsLocalizations,
         RawBottomSheetController,
+        RawButton,
+        RawButtonRole,
         RawCarouselController,
         RawCommand,
         RawCorner,
@@ -19,6 +21,8 @@ export 'package:ui_core/ui_core.dart'
         RawGlyph,
         RawGlyphs,
         RawMotion,
+        RawMotionMode,
+        RawMotionScope,
         RawNamedPalette,
         RawOtpController,
         RawPasswordController,
@@ -30,6 +34,7 @@ export 'package:ui_core/ui_core.dart'
         RawSheetEdge,
         RawSplitAction,
         RawStyle,
+        RawStyleOf,
         RawSwipeAction,
         RawTapTargetScope,
         RawTapTargets,
@@ -61,7 +66,8 @@ export 'cyberdeck/containers.dart';
 export 'cyberdeck/counter.dart';
 export 'cyberdeck/date_time_picker.dart';
 export 'cyberdeck/dial_picker.dart';
-export 'cyberdeck/cut.dart' show CyberdeckCutBorder, CyberdeckDiamondBorder;
+export 'cyberdeck/cut.dart'
+    show CyberdeckCutBorder, CyberdeckDiamondBorder, CyberdeckSurface;
 export 'cyberdeck/feedback.dart';
 export 'cyberdeck/follow_end.dart';
 export 'cyberdeck/fonts.dart' hide cyberdeckRegisteredFamily;

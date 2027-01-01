@@ -1,5 +1,11 @@
 ## 1.4.0
 
+### Added
+
+- `RawButtonRole` comes with the package, so that a `RawButton` of your own can be a checkbox or a link for a screen
+  reader.
+- The skill `northern-lights-ui-screens` has a page on making a component of your own, with a whole example.
+
 ### Fixed
 
 - The list of an `AuroraMentions` opens and closes with a movement, as that of an `AuroraSelect` does. It was there and

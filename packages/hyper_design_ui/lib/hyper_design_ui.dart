@@ -7,7 +7,11 @@ export 'package:ui_core/ui_core.dart'
     show
         DefaultRawWidgetsLocalizations,
         RawButton,
+        RawButtonRole,
         RawDensity,
+        RawMotion,
+        RawMotionMode,
+        RawMotionScope,
         RawNamedDateRange,
         RawOtpController,
         RawOverlayAnchor,
@@ -131,6 +135,7 @@ export 'src/scroll_physics.dart';
 export 'src/theme/colors.dart';
 export 'src/theme/feel.dart' show HyperFeel, HyperGive;
 export 'src/theme/glass.dart';
+export 'src/theme/motion.dart' show HyperMotion;
 export 'src/theme/style.dart';
 export 'src/theme/text_theme.dart';
 export 'src/theme/theme.dart';

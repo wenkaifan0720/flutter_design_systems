@@ -190,6 +190,10 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Stat tile](parts/stat-tile.md), `RetroDesktopStat`: A stat tile shows one figure with its name, and often its change. Use it for the few figures people open a page for. Needs `label`, `value`. Takes `valueParts`, `delta`, `deltaUp`, `detail`, `footnote`, `history`, `historySummary`.
 - [Counter](parts/counter.md), `RetroDesktopCounter`: A counter rolls from one number to the next, digit by digit. Use it for a number that changes in front of the reader, such as a total or a score. Needs `value`. Takes `format`, `stagger`, `textStyle`.
 
+## A component of your own
+
+A press area, a surface and what moves it, for what no part does: [a-component-of-your-own.md](parts/a-component-of-your-own.md).
+
 ## The theme
 
 Colours, text styles, distances and icons by name: [theme.md](theme.md).

@@ -56,6 +56,62 @@ SpectrumCard(
 )
 ```
 
+## Make a component of your own
+
+`RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `SpectrumSurface` draws the box that a `SpectrumFace` describes, with its focus ring, and fades to a new one by itself.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = SpectrumTheme.of(context), c = theme.colors;
+    return RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        final off = states.contains(WidgetState.disabled);
+        final over = states.contains(WidgetState.hovered);
+        return SpectrumSurface(
+          face: SpectrumFace(
+            fill: off
+                ? c.disabledFill
+                : over
+                ? c.gray[200]
+                : c.gray[100],
+            line: chosen && !off ? c.heading : null,
+            lineWidth: 2,
+            radius: theme.corners.card,
+            focus: states.contains(WidgetState.focused),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              seat,
+              style: theme.textTheme.title.m.copyWith(
+                color: off ? c.disabled : c.heading,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+```
+
 ## Work with an agent
 
 `SpectrumPromptField` is where people write to an agent. Its soft colours move while the agent works, and disappear while somebody types.

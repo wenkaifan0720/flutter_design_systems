@@ -148,8 +148,9 @@ abstract interface class _SheetHost {
 /// [onOpenChangeRequested] can refuse.
 ///
 /// The barrier covers a `RawAdaptiveShell`'s navigation bar, but the panel
-/// stands above the bar unless [coversNavigationBar] is true. Set [dialogFrom]
-/// to show a dialog on wide windows.
+/// stands above the bar unless [coversNavigationBar] is true. On a wide window
+/// [constraints] keep it from getting too wide, and with [dialogFrom] it is a
+/// dialog there.
 ///
 /// ```dart
 /// RawBottomSheetRoute<void>(
@@ -173,6 +174,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
     this.enableDrag = true,
     this.useSafeArea = false,
     this.coversNavigationBar = false,
+    this.constraints,
     this.dialogFrom,
     this.motion,
     this.closeMotion,
@@ -266,6 +268,14 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   /// Whether it covers the navigation bar of a `RawAdaptiveShell`. When false,
   /// it stands above the bar.
   final bool coversNavigationBar;
+
+  /// The smallest and the largest size of the sheet, such as
+  /// `BoxConstraints(maxWidth: 560)`. Null: as wide as the window.
+  ///
+  /// Within them it is as wide as its content, and it stands in the middle of
+  /// the window. Beside it is the barrier: a press there closes the sheet. With
+  /// [snapSizes] only the widths count.
+  final BoxConstraints? constraints;
 
   /// The window width from which it opens in the middle as a dialog, such as
   /// 600; null for never.
@@ -781,7 +791,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
                     (dialog ? words.dialogLabel : words.bottomSheetLabel),
                 onDismiss: () => _close(RawOpenChangeReason.escape),
                 child: MediaQuery(
-                  data: KeptFloorBuilder.standingOn(media, floor)
+                  data: KeptFloorBuilder.standingOn(_atSides(media), floor)
                       .removeViewInsets(removeBottom: true)
                       .removePadding(
                         removeTop: useSafeArea || dialog,
@@ -798,6 +808,21 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
       ),
     );
     return SheetStatusBarScrollToTop(controller: _scroll, child: page);
+  }
+
+  // A sheet narrower than the window is clear of a notch at the window's side.
+  MediaQueryData _atSides(MediaQueryData media) {
+    final widest = constraints?.maxWidth ?? double.infinity;
+    final free = (media.size.width - widest) / 2;
+    if (free <= 0) return media;
+    EdgeInsets less(EdgeInsets insets) => insets.copyWith(
+      left: math.max(0, insets.left - free),
+      right: math.max(0, insets.right - free),
+    );
+    return media.copyWith(
+      padding: less(media.padding),
+      viewPadding: less(media.viewPadding),
+    );
   }
 
   @override
@@ -860,6 +885,7 @@ class RawBottomSheetPage<T> extends Page<T> {
     this.enableDrag = true,
     this.useSafeArea = false,
     this.coversNavigationBar = false,
+    this.constraints,
     this.dialogFrom,
     this.motion,
     this.closeMotion,
@@ -915,6 +941,10 @@ class RawBottomSheetPage<T> extends Page<T> {
   /// Whether it covers the navigation bar
   /// ([RawBottomSheetRoute.coversNavigationBar]).
   final bool coversNavigationBar;
+
+  /// The smallest and the largest size of the sheet
+  /// ([RawBottomSheetRoute.constraints]); null: as wide as the window.
+  final BoxConstraints? constraints;
 
   /// The window width from which it opens in the middle as a dialog
   /// ([RawBottomSheetRoute.dialogFrom]); null for never.
@@ -996,6 +1026,7 @@ class _PageBasedRawBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
         enableDrag: page.enableDrag,
         useSafeArea: page.useSafeArea,
         coversNavigationBar: page.coversNavigationBar,
+        constraints: page.constraints,
         dialogFrom: page.dialogFrom,
         motion: page.motion,
         closeMotion: page.closeMotion,
@@ -1322,23 +1353,18 @@ class _RenderSheetLayout extends RenderShiftedBox {
     final route = _route;
     final room = size.height;
     route._room = room;
+    final within = (route.constraints ?? BoxConstraints(minWidth: size.width))
+        .enforce(BoxConstraints.loose(size));
     final units = _isDialog ? route._max : route._size?.value ?? route._min;
     double height;
     if (route._snaps) {
       height = (units.clamp(0.0, 1.0)) * room;
       child.layout(
-        BoxConstraints.tightFor(width: size.width, height: height),
+        within.copyWith(minHeight: height, maxHeight: height),
         parentUsesSize: true,
       );
     } else {
-      child.layout(
-        BoxConstraints(
-          minWidth: size.width,
-          maxWidth: size.width,
-          maxHeight: room,
-        ),
-        parentUsesSize: true,
-      );
+      child.layout(within, parentUsesSize: true);
       height = child.size.height;
       route._content = height;
     }
@@ -1354,10 +1380,10 @@ class _RenderSheetLayout extends RenderShiftedBox {
         ? 1.0
         : c.clamp(0.0, 1.0);
     final data = child.parentData! as BoxParentData;
+    // In the middle on whole pixels, so that its words and lines stay sharp.
     data.offset = Offset(
-      0,
+      ((size.width - child.size.width) / 2).roundToDouble(),
       _isDialog
-          // On whole pixels, so that its words and lines stay sharp.
           ? ((room - height) / 2).roundToDouble() + _dialogRise * (1 - shown)
           : room - height * shown,
     );

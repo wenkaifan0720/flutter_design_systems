@@ -1,5 +1,19 @@
 ## 5.13.0
 
+### Added
+
+- The skill `fluent2-design-ui-screens` has a page on making a component of your own, with a whole example.
+
+### Deprecated
+
+- `fluent2BottomSheetPlace` in `fluent2_design_parts.dart`. Use the `constraints` of a `RawBottomSheetRoute`, with which
+  a press beside the sheet closes it. It goes in 6.0.
+
+### Fixed
+
+- A press beside a sheet of `showFluent2BottomSheet` in a wide window closes it. It did nothing, and a drag there moved
+  the sheet. The same goes for `showFluent2ActionSheet` with `dialogFrom: null`. It needs ui_core 3.26.0.
+
 ## 5.12.0
 
 ### Fixed

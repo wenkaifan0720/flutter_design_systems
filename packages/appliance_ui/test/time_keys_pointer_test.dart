@@ -8,7 +8,6 @@ import 'dart:ui' show Tristate;
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 
 /// Tab from [from] until [to]: the stops between.
 Future<List<FocusNode>> _walk(

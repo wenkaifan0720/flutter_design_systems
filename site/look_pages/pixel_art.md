@@ -58,6 +58,67 @@ PixelButton(
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:pixel_art_ui/pixel_art_parts.dart`.
 
+## Make a component of your own
+
+`RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `PixelPaint` paints on the grid of pixels, a whole key with `canvas.key`, and `PixelFocusMark` draws the corners of the keyboard focus. What else moves does so in steps: `theme.motion.frames(4)` is how long four of them take.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PixelTheme.of(context), c = theme.colors;
+    return RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        final off = states.contains(WidgetState.disabled);
+        final ramp = chosen ? c.fill : c.key;
+        final state = off
+            ? PixelKeyState.disabled
+            : states.contains(WidgetState.pressed)
+            ? PixelKeyState.pressed
+            : states.contains(WidgetState.hovered)
+            ? PixelKeyState.hover
+            : PixelKeyState.rest;
+        return PixelFocusMark(
+          shown: states.contains(WidgetState.focused),
+          child: PixelPaint(
+            painter: (canvas) => canvas.key(
+              ramp,
+              colors: c,
+              effects: theme.relief,
+              state: state,
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(PixelGrid.of(context).art(8)),
+              child: PixelText(
+                seat,
+                style: theme.textTheme.label.copyWith(
+                  color: off ? c.textFaint : ramp.onFace,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+```
+
 ## Other scripts
 
 The pixel typefaces have Latin, Greek, Cyrillic, Vietnamese, Hebrew, Arabic and Thai letters. Chinese, Japanese, Korean and others take the typefaces of the device, which are smooth. To use a pixel typeface of your own for them, add it to the app's `pubspec.yaml` and name it here:

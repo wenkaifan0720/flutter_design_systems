@@ -971,6 +971,19 @@ void _actionSheetPlace() {
   );
 }
 
+/// testBesideSheet's example.
+void _besideSheet() {
+  testBesideSheet(
+    app: (home) => PlannerApp(home: home),
+    open: (context, builder) => showPlannerSheet<void>(
+      context: context,
+      title: const Text('New task'),
+      dialogFrom: null,
+      builder: builder,
+    ),
+  );
+}
+
 /// testSheetOverBar's example.
 void _sheetOverBar() {
   testSheetOverBar(
@@ -2352,6 +2365,7 @@ void main() {
     expect(_pageKeyboard, isNotNull);
     expect(_sheetPlace, isNotNull);
     expect(_actionSheetPlace, isNotNull);
+    expect(_besideSheet, isNotNull);
     expect(_sheetOverBar, isNotNull);
     expect(_sheetKeyboard, isNotNull);
     expect(_pageTime, isNotNull);

@@ -64,6 +64,63 @@ Fluent2App(
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:fluent2_design_ui/fluent2_design_parts.dart`.
 
+## Make a component of your own
+
+`Fluent2Pressable` makes any widget a button with Fluent's focus ring, and gives your builder its states: `states.press.pick` chooses the colour for them. The theme has the colours and corners of the box. For what else moves, `theme.motion` has the durations and curves.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Fluent2Theme.of(context), c = theme.colors;
+    final on = chosen && onPressed != null;
+    return Fluent2Pressable(
+      onPressed: onPressed,
+      selected: chosen,
+      builder: (context, states) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: states.press.pick(
+            c.neutralBackground1,
+            c.neutralBackground1Hover,
+            c.neutralBackground1Pressed,
+          ),
+          border: Border.all(
+            color: on ? c.compoundBrandStroke : c.neutralStroke1,
+            width: on ? 2 : 1,
+            strokeAlign: BorderSide.strokeAlignCenter,
+          ),
+          borderRadius: BorderRadius.circular(theme.radiusMedium),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            seat,
+            style: theme.body1Strong.copyWith(
+              color: states.enabled
+                  ? c.neutralForeground1
+                  : c.neutralForegroundDisabled,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.

@@ -21,6 +21,21 @@ void main() {
     );
   });
 
+  test('every look says what a component of its own is made with', () {
+    for (final look in workspace.written) {
+      final page = LookPage.read(workspace, look);
+      if (page.component.isNotEmpty) continue;
+      expect(
+        page.own?.lead,
+        anyOf(
+          contains('`RawButton`'),
+          matches(RegExp(r'`\w+(Pressable|Tap)`')),
+        ),
+        reason: 'site/look_pages/$look.md, "Make a component of your own"',
+      );
+    }
+  });
+
   group('a list names', () {
     late final PackageLibrary library;
     setUpAll(() async {

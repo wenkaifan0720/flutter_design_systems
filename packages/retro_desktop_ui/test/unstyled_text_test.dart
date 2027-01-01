@@ -8,7 +8,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 
 import '../example/lib/kit_gallery/demos/raised.dart';
 import '../example/lib/kit_gallery/kit.dart';

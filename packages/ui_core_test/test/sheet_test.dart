@@ -1,6 +1,7 @@
 // The check of a sheet's place passes a sheet that stands in the middle of a wide
-// window and follows it, and names one that stays at the bottom. The one of a sheet
-// over a bar passes a sheet that covers ui_core's own shell.
+// window and follows it, and names one that stays at the bottom. The one beside a
+// sheet passes one that ends at its sides, and the one of a sheet over a bar a
+// sheet that covers ui_core's own shell.
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/sheet.dart';
@@ -40,6 +41,16 @@ void main() {
       focusNode: focus,
       style: const TextStyle(fontSize: 14, color: Color(0xFF000000)),
       cursorColor: const Color(0xFF000000),
+    ),
+  );
+
+  testBesideSheet(
+    app: harness,
+    open: (context, builder) => Navigator.of(context).push(
+      RawBottomSheetRoute<void>(
+        constraints: const BoxConstraints(maxWidth: 560),
+        builder: (context, details) => _panel(details, builder(context)),
+      ),
     ),
   );
 

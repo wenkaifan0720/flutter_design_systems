@@ -1,5 +1,11 @@
 ## 5.15.0
 
+### Added
+
+- `RawButton` comes with the package, and `RawButtonRole`: a press area that draws nothing, for a control of your own.
+  It works with a finger, a mouse, the keyboard and a screen reader, and gives its builder the states to draw.
+- The skill `terminal-ui-screens` has a page on making a component of your own, with a whole example.
+
 ### Fixed
 
 - The list of a `TermMentions` opens and closes with a movement, as that of a `TermSelect` does. It was there and gone

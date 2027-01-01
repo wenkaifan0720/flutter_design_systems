@@ -1,5 +1,15 @@
 ## 5.15.0
 
+### Added
+
+- `RawButton` comes with the package, and `RawButtonRole`: a press area that draws nothing, for a control of your own.
+  It works with a finger, a mouse, the keyboard and a screen reader, and gives its builder the states to draw.
+- `CyberdeckSurface` comes with the main library: a box with cut corners, as Cyberpunk's own parts are drawn on, for a
+  component of your own.
+- `RawMotionMode` and `RawMotionScope` come with the package, to move a component of your own by the `motion` of the
+  theme.
+- The skill `cyberdeck-ui-screens` has a page on making a component of your own, with a whole example.
+
 ## 5.14.0
 
 ### Fixed

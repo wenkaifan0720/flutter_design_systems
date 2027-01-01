@@ -179,7 +179,11 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Gauge](parts/gauge.md), `ExpressiveGauge`: A gauge shows one reading between a lowest and a highest value, as on a dial. Use it for a reading people check at a glance, such as the load of a server. Needs `value`. Takes `min`, `max`, `low`, `high`, `optimum`, `label`, `valueFormat`, `tickCount` and 2 more.
 - [Sparkline](parts/sparkline.md), `ExpressiveSparkline`: A sparkline is a small line without axes that shows where a value is heading. Use it beside a figure or a name. Needs `points`. Takes `aspectRatio`, `color`.
 - [Stat tile](parts/stat-tile.md), `ExpressiveStat`: A stat tile shows one figure with its name, and often its change. Use it for the few figures people open a page for. Needs `label`, `value`. Takes `format`, `fractionDigits`, `supporting`, `trend`, `icon`, `size`, `emphasized`, `crossAxisAlignment` and 6 more.
-- [Counter](parts/counter.md), `ExpressiveCounter`: A counter rolls from one number to the next, digit by digit. Use it for a number that changes in front of the reader, such as a total or a score. First `value`, without its name. Takes `format`, `fractionDigits`, `semanticsLabel`.
+- [Counter](parts/counter.md), `ExpressiveCounter`: A counter rolls from one number to the next, digit by digit. Use it for a number that changes in front of the reader, such as a total or a score. First `value`, without its name. Needs `style`. Takes `format`, `fractionDigits`, `semanticsLabel`.
+
+## A component of your own
+
+A press area, a surface and what moves it, for what no part does: [a-component-of-your-own.md](parts/a-component-of-your-own.md).
 
 ## The theme
 

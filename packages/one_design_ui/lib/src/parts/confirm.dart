@@ -147,7 +147,7 @@ class OneSlideToConfirm extends StatelessWidget {
                   width: height + at,
                   child: OneSprung(
                     value: way > 0 || part.isPressed ? 1 : 0,
-                    motion: OneMotion.colour,
+                    motion: OneMotion.color,
                     effects: true,
                     builder: (context, shown, _) => OneSurface(
                       feel: part.feel,
@@ -477,7 +477,7 @@ class OneHoldToConfirm extends StatelessWidget {
                 clipper: _HeldPart(details.progress, part.direction),
                 child: OneSprung(
                   value: state == RawWorkState.waiting ? 1 : 0,
-                  motion: OneMotion.colour,
+                  motion: OneMotion.color,
                   effects: true,
                   builder: (context, held, child) =>
                       Opacity(opacity: held.clamp(0, 1), child: child),

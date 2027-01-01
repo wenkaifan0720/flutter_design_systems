@@ -1,5 +1,13 @@
 ## 5.13.0
 
+### Added
+
+- `RawButtonRole` comes with the package, so that a `RawButton` of your own can be a checkbox or a link for a screen
+  reader.
+- `RawMotionMode` and `RawMotionScope` come with the package, to move a component of your own by the `motion` of the
+  theme.
+- The skill `keycap-ui-screens` has a page on making a component of your own, with a whole example.
+
 ### Fixed
 
 - The list of a `KeycapMentions` opens and closes with a movement, as that of a `KeycapSelect` does. It was there and

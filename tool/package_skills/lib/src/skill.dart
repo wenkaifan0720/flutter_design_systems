@@ -272,6 +272,22 @@ Future<Map<String, String>> buildSkill(
       '${pieces(uses.keys, _slug(group))}',
     );
   }
+  if (page.own case final own? when page.component.isEmpty) {
+    final names = [
+      for (final name in own.names)
+        if (library[name] != null && name != own.motion) name,
+    ];
+    files['references/parts/$_ownSlug.md'] = _tidy(
+      // In the skill every file's code says what it imports.
+      '# A component of your own\n\n${own.text.replaceFirst('```dart\n', '```dart\n${_imports(page)}\n\n')}\n\n'
+      '${[for (final name in names) switch (standing[name]) {
+          final slug? => '## `$name`\n\nIts constructors and parameters are on [its own page]($slug.md).',
+          null => '## `$name`\n\n${library.describe(name)}',
+        }].join('\n\n')}\n\n'
+      '${_motion(page, library, own)}'
+      '${pieces(names, _ownSlug, code: own.code)}',
+    );
+  }
   if (page.lists.isNotEmpty) {
     files['references/theme.md'] = _tidy(
       '# Colours, text styles, distances, icons\n\n'
@@ -280,6 +296,27 @@ Future<Map<String, String>> buildSkill(
     );
   }
   return files;
+}
+
+/// The file on a component of one's own, beside those of the parts.
+const _ownSlug = 'a-component-of-your-own';
+
+/// What an app imports to write with the look.
+String _imports(LookPage page) => [
+  if (!page.exportsWidgets) "import 'package:flutter/widgets.dart';",
+  "import 'package:${page.package}/${page.package}.dart';",
+].join('\n');
+
+/// The names of the look's motion, for what moves in a component of one's own.
+String _motion(LookPage page, PackageLibrary library, OwnComponent own) {
+  final reach = own.motion;
+  if (reach == null) return '';
+  final type = reach.startsWith('theme.')
+      ? library.classOf(page.theme, 'motion')!
+      : reach.split('.').first;
+  // An object's values, or those of the class itself where code names it alone.
+  final values = library.values(type, reach == type ? '$type.' : 'motion');
+  return '## The motion: `$reach`\n\n${_values(values)}\n\n';
 }
 
 /// [code] as the workspace's own dart format writes it.
@@ -342,6 +379,14 @@ String _skill(Workspace workspace, LookPage page, List<DocsPart> parts) {
           ? ''
           : 'What is pressed, dragged or opened and is missing there you make as '
                 '[references/components.md](references/components.md) says. ',
+      'own': switch (page.own) {
+        final own? when page.component.isEmpty =>
+          '${_wrapped('**What can be pressed and is missing there** you make '
+          'yourself. ${own.lead} [references/parts/$_ownSlug.md]'
+          '(references/parts/$_ownSlug.md) shows one whole, and what each '
+          'of these takes.')}\n\n',
+        _ => '',
+      },
       'form': page.form.isEmpty
           ? ''
           : 'Read [references/form.md](references/form.md) before you write a page '
@@ -520,6 +565,13 @@ String _index(
                 '$about${_takes(library, part.widget!)}',
     );
   }
+  if (page.own != null && page.component.isEmpty) {
+    out.writeln(
+      '\n## A component of your own\n\n'
+      'A press area, a surface and what moves it, for what no part does: '
+      '[$_ownSlug.md](parts/$_ownSlug.md).',
+    );
+  }
   if (page.lists.isNotEmpty) {
     out.writeln(
       '\n## The theme\n\n'
@@ -561,6 +613,21 @@ String _fill(String template, Map<String, String> fields) =>
       if (value == null) throw StateError('No value for ${match[0]}');
       return value;
     });
+
+/// [text], a paragraph, in lines of at most 120 letters.
+String _wrapped(String text) {
+  final lines = <String>[''];
+  for (final word in text.split(' ')) {
+    if (lines.last.isEmpty) {
+      lines.last = word;
+    } else if (lines.last.length + 1 + word.length > 120) {
+      lines.add(word);
+    } else {
+      lines.last += ' $word';
+    }
+  }
+  return lines.join('\n');
+}
 
 /// One blank line at most, and one line's end at the end.
 String _tidy(String text) =>

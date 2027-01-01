@@ -1,5 +1,14 @@
 ## 1.4.0
 
+### Added
+
+- `RawButton` comes with the package, and `RawButtonRole`: a press area that draws nothing, for a control of your own.
+  It works with a finger, a mouse, the keyboard and a screen reader, and gives its builder the states to draw.
+- `OneMotion` has the springs, curves and durations of One UI's own parts, for a component of your own.
+- `RawMotion`, `RawMotionMode` and `RawMotionScope` come with the package, to move a component of your own by
+  `OneMotion`.
+- The skill `one-design-ui-screens` has a page on making a component of your own, with a whole example.
+
 ### Fixed
 
 - The list of a `OneMentions` opens and closes with a movement, as that of a `OneSelect` does. It was there and gone at

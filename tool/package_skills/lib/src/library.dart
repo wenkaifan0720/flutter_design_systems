@@ -88,6 +88,13 @@ class PackageLibrary {
     ].any((maker) => maker.formalParameters.any((q) => q.name == parameter));
   }
 
+  /// The class of the value that [type] has as [field], or null.
+  String? classOf(String type, String field) => switch (this[type]) {
+    final InterfaceElement element =>
+      element.getGetter(field)?.returnType.element?.name,
+    _ => null,
+  };
+
   /// What [name] takes: the arguments written without a name, the named ones it
   /// needs, and the others.
   (List<String> first, List<String> needs, List<String> takes) parameters(
@@ -374,12 +381,14 @@ class PackageLibrary {
       getter.returnType.element?.name != 'Map' &&
       !const {'hashCode', 'runtimeType'}.contains(getter.name);
 
-  // Parameters every part has and no screen needs explained. A style that is one of a few, an enum's, is a choice of the part's own.
+  // Parameters every part has and no screen needs explained. A style that is one of a few, an enum's, is a choice of
+  // the part's own, and one that is required is most of what the part is.
   static const _common = {'key', 'style', 'restorationId'};
 
   static List<FormalParameterElement> _shown(ExecutableElement element) => [
     for (final parameter in element.formalParameters)
       if ((!_common.contains(parameter.name) ||
+              parameter.isRequired ||
               parameter.type.element is EnumElement) &&
           _isPublic(parameter) &&
           _isPublic(documentedBy(parameter) ?? parameter))

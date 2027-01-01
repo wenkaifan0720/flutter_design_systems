@@ -267,7 +267,7 @@ class _PartsMeter extends StatelessWidget {
                 bottom: 0,
                 child: OneSprung(
                   value: active == null || active == i ? 1 : 0.3,
-                  motion: OneMotion.colour,
+                  motion: OneMotion.color,
                   effects: true,
                   builder: (context, share, _) => ColoredBox(
                     color: _colour(

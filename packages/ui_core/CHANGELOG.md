@@ -1,5 +1,11 @@
 ## 3.26.0
 
+### Added
+
+- `constraints` of a `RawBottomSheetRoute` and a `RawBottomSheetPage`, such as `BoxConstraints(maxWidth: 560)`, are the
+  smallest and the largest size of the sheet, as in Flutter's `showModalBottomSheet`. In a wide window it stands in the
+  middle, and a press beside it closes it.
+
 ### Fixed
 
 - The list of a `RawMentions` keeps its heading while it closes. Once an option was chosen or the field had lost the

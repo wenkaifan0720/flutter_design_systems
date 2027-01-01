@@ -436,6 +436,8 @@ class _BackSwipeState<T> extends State<_BackSwipe<T>>
     );
   }
 
+  static final _letGo = rawSpring(dampingRatio: 1, stiffness: 146);
+
   // Goes the rest of the way on the spring, then tells the route.
   void _settle({required bool back, double speed = 0}) {
     if (!_held) return;
@@ -445,7 +447,7 @@ class _BackSwipeState<T> extends State<_BackSwipe<T>>
       ..value = _route.animation!.value
       ..animateWith(
         rawSpringSimulation(
-          HyperMotion.back,
+          _letGo,
           from: _rest.value,
           to: to,
           velocity: -speed,

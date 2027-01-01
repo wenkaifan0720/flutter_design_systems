@@ -17,6 +17,8 @@ export 'package:ui_core/ui_core.dart'
     show
         DefaultRawWidgetsLocalizations,
         RawBranchBackBehavior,
+        RawButton,
+        RawButtonRole,
         RawCarouselController,
         RawCorner,
         RawCorners,
@@ -25,6 +27,8 @@ export 'package:ui_core/ui_core.dart'
         RawGlyph,
         RawGlyphs,
         RawMotion,
+        RawMotionMode,
+        RawMotionScope,
         RawNamedPalette,
         RawOtpController,
         RawSpringMotion,

@@ -48,7 +48,9 @@ and all, when the route goes.
 
 A bottom sheet suits a phone. In a wide window its foot is far from what opened it: `dialogFrom: 600` on
 `RawBottomSheetRoute` has the sheet stand in the middle there, as a dialog, and go to the foot when the window becomes
-narrower. `RawBottomSheetDetails.isDialog` tells your panel to draw all its corners.
+narrower. `RawBottomSheetDetails.isDialog` tells your panel to draw all its corners. A sheet that stays at the foot is
+as wide as the window, unless `constraints` such as `BoxConstraints(maxWidth: 560)` limit it: then it stands in the
+middle, and a press beside it closes it.
 
 Each route traps focus while it stands, gives it back to what had it when it closes, and tells a screen reader it
 is modal. A tap on the barrier closes it unless `barrierDismissible` is false.

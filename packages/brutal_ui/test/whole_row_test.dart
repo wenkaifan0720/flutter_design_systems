@@ -5,7 +5,6 @@ import 'package:flutter/gestures.dart' show kPressTimeout;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 const _row = ValueKey('row'), _control = ValueKey('control');
 
