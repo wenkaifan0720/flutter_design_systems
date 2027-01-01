@@ -1,3 +1,9 @@
+## 1.5.4
+
+- **A card of a `GlassBoard` with `menuOf` is there once as a finger takes it along.** Where the finger went on before the menu was open, a second one
+  stayed in the card's place for some .4 s.
+- **The hint of a `GlassTextField` and of the command palette goes with the first letter**, as an iPhone's does. For a frame or two it stood under it.
+
 ## 1.5.3
 
 - **In a browser a `GlassTabBar` with an `accessory`, or one that gets small as the page scrolls, hears every tap and slide on its tabs.** After a change
