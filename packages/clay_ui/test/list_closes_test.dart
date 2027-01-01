@@ -79,4 +79,32 @@ void main() {
       expect(ms, inInclusiveRange(80, 150));
     });
   }
+
+  testWidgets('the card of a tour is gone with its dark ground', (
+    tester,
+  ) async {
+    int? step = 0;
+    await tester.pumpWidget(
+      ClayApp(
+        home: StatefulBuilder(
+          builder: (context, set) => ClayTour(
+            steps: const [ClayTourStep(title: 'Search', body: 'Find a task.')],
+            step: step,
+            onStepChanged: (next) => set(() => step = next),
+            child: const SizedBox.expand(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Search'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    await tester.pump();
+    var ms = 0;
+    for (; find.text('Search').evaluate().isNotEmpty && ms < 400; ms += 10) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    expect(ms, inInclusiveRange(80, 150));
+  });
 }

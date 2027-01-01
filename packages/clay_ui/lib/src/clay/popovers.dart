@@ -823,6 +823,7 @@ class ClayTour extends StatelessWidget {
         dampingRatio: theme.motion.panelSpring.dampingRatio,
         stiffness: theme.motion.panelSpring.stiffness,
       ),
+      closeMotion: clayListCloses(context),
       barrierBuilder: (context, hole, radius) =>
           RawTourBarrier(hole: hole, radius: radius, color: c.scrim),
       // Opaque from its first frame, growing toward the target, as a menu does.

@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- The card of a `KeycapTour` is gone with its dark ground. It stood there for a moment longer.
 - The words of an action in a `KeycapSwipeActions` stay whole while the row slides away. They were broken letter by letter,
   and with large text also in an open row.
 - A place of a navigation bar, a rail or a side list that is chosen with the keyboard no longer turns blue for a moment
