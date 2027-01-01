@@ -158,13 +158,14 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
   proxyDecorator;
 
   /// Builds what goes along as an item is moved, at most as large as the item, such
-  /// as a small card with its name. Null shows the item itself in its
-  /// [proxyDecorator].
+  /// as a small card with its name. Without it, or where it returns null, the item
+  /// itself goes along in its [proxyDecorator].
   ///
   /// Outside the list, in a [RawDragArea], it stands beside a mouse and above a
   /// finger, so that a folder there can be read. The item itself is no wider than
   /// 240 then.
-  final Widget Function(BuildContext context, RawDrag<T> drag)? feedbackBuilder;
+  final Widget? Function(BuildContext context, RawDrag<T> drag)?
+  feedbackBuilder;
 
   /// Whether a long press anywhere on an item drags it. When false, only its
   /// handle does.
@@ -533,10 +534,6 @@ class _HeldItem<T extends Object> extends DraggedThing implements NearSpot {
   bool get isInside => list._isOver;
 
   @override
-  HeldFit get fit =>
-      list.widget.feedbackBuilder == null ? HeldFit.narrows : HeldFit.small;
-
-  @override
   BoxConstraints get heights => constraints;
 
   @override
@@ -545,23 +542,24 @@ class _HeldItem<T extends Object> extends DraggedThing implements NearSpot {
   @override
   Widget build(BuildContext context, Animation<double> lift) {
     final feedback = list.widget.feedbackBuilder;
-    final shown = feedback == null
-        ? MediaQuery.removePadding(
-            context: context,
-            removeTop: true,
-            child: _HeldByHandle(
-              isHovered: isHovered,
-              child: Builder(
-                builder: (context) => list._lifted(context, this, lift),
-              ),
+    final shown = Builder(
+      builder: (context) => carried(
+        feedback?.call(
+          context,
+          RawDrag(taken: item, items: [...items.whereType<T>()]),
+        ),
+        () => MediaQuery.removePadding(
+          context: context,
+          removeTop: true,
+          child: _HeldByHandle(
+            isHovered: isHovered,
+            child: Builder(
+              builder: (context) => list._lifted(context, this, lift),
             ),
-          )
-        : Builder(
-            builder: (context) => feedback(
-              context,
-              RawDrag(taken: item, items: [...items.whereType<T>()]),
-            ),
-          );
+          ),
+        ),
+      ),
+    );
     return themes?.wrap(shown) ?? shown;
   }
 
