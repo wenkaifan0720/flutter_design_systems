@@ -66,15 +66,68 @@ Widget spectrumCheckFace(
     ),
     child: SizedBox.square(
       dimension: part.box,
-      child: on
-          ? Center(
-              child: IconTheme.merge(
-                data: const IconThemeData(applyTextScaling: false),
-                child: SpectrumMark(sign, width: part.px(wide), color: mark),
-              ),
-            )
-          : null,
+      child: _CheckSign(
+        sign: on ? sign : null,
+        width: part.px(wide),
+        color: mark,
+      ),
     ),
+  );
+}
+
+// The sign in a checkbox. It grows as it comes and shrinks as it goes.
+class _CheckSign extends StatefulWidget {
+  const _CheckSign({
+    required this.sign,
+    required this.width,
+    required this.color,
+  });
+
+  final SpectrumMarkData? sign;
+  final double width;
+  final Color color;
+
+  @override
+  State<_CheckSign> createState() => _CheckSignState();
+}
+
+class _CheckSignState extends State<_CheckSign> {
+  // The last sign and its width, which stay while it goes.
+  late SpectrumMarkData? _sign = widget.sign;
+  late double _width = widget.width;
+
+  @override
+  void didUpdateWidget(_CheckSign old) {
+    super.didUpdateWidget(old);
+    if (widget.sign == null) return;
+    _sign = widget.sign;
+    _width = widget.width;
+  }
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(end: widget.sign == null ? 0 : 1),
+    duration: rawReduceMotionOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 130),
+    curve: Curves.easeInOut,
+    builder: (context, shown, _) {
+      final sign = _sign;
+      if (sign == null || shown == 0) return const SizedBox.shrink();
+      return Center(
+        child: Transform.scale(
+          scale: shown,
+          child: IconTheme.merge(
+            data: const IconThemeData(applyTextScaling: false),
+            child: SpectrumMark(
+              sign,
+              width: _width,
+              color: widget.color.withValues(alpha: widget.color.a * shown),
+            ),
+          ),
+        ),
+      );
+    },
   );
 }
 

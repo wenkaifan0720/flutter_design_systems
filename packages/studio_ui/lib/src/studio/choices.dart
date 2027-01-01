@@ -1525,9 +1525,9 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
             ? constraints.maxWidth - 2 * StudioSpacing.hair
             : hugged - 2 * StudioSpacing.hair;
         final equal = available / segments.length;
-        final total = widths.fold(0.0, (sum, width) => sum + width);
-        final extra = math.max(0.0, available - total) / segments.length;
-        final equalFits = widths.every((width) => width <= equal);
+        final keys = widths.every((width) => width <= equal)
+            ? List.filled(segments.length, equal)
+            : _filledLines(widths, available);
         // An app's corners take the bank's outer corners; the keys at its
         // ends follow them, concentric, and the joins between keys stay.
         final outer = studioOuterCorners(
@@ -1578,9 +1578,7 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
                               segments[i],
                               layers,
                               words,
-                              equalFits
-                                  ? equal
-                                  : math.min(available, widths[i] + extra),
+                              keys[i],
                               height,
                               outer,
                             ),
@@ -1602,6 +1600,26 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
               );
       },
     );
+  }
+
+  // The widths of keys that are not all equal: each line of them fills the bank.
+  static List<double> _filledLines(List<double> widths, double available) {
+    final filled = <double>[];
+    while (filled.length < widths.length) {
+      final rest = widths.skip(filled.length);
+      var count = 1;
+      var taken = math.min(available, rest.first);
+      for (final width in rest.skip(1)) {
+        if (taken + width > available) break;
+        taken += width;
+        count++;
+      }
+      final extra = (available - taken) / count;
+      for (final width in rest.take(count)) {
+        filled.add(math.min(available, width) + extra);
+      }
+    }
+    return filled;
   }
 
   Widget _key(

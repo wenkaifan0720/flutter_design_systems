@@ -22,9 +22,10 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 // A value control's keyboard: the arrows step it, Page Up and Down by a
 // tenth, Home and End to its ends.
 class _StepIntent extends Intent {
-  const _StepIntent(this.by, {this.toEnd = false});
+  const _StepIntent(this.by, {this.page = false, this.toEnd = false});
 
   final double by;
+  final bool page;
   final bool toEnd;
 }
 
@@ -58,8 +59,14 @@ Map<ShortcutActivator, Intent> _stepKeys(bool rtl, Axis axis) => {
       1,
     ),
   },
-  const SingleActivator(LogicalKeyboardKey.pageDown): const _StepIntent(-10),
-  const SingleActivator(LogicalKeyboardKey.pageUp): const _StepIntent(10),
+  const SingleActivator(LogicalKeyboardKey.pageDown): const _StepIntent(
+    -1,
+    page: true,
+  ),
+  const SingleActivator(LogicalKeyboardKey.pageUp): const _StepIntent(
+    1,
+    page: true,
+  ),
   const SingleActivator(LogicalKeyboardKey.home): const _StepIntent(
     -1,
     toEnd: true,
@@ -221,6 +228,9 @@ class _StudioFaderState extends State<StudioFader> {
     final d = widget.divisions;
     return (widget.max - widget.min) / (d ?? 20);
   }
+
+  // Page Up and Page Down: a tenth of the slider, and a step at the least.
+  double get _page => math.max(_step, (widget.max - widget.min) / 10);
 
   void _set(double v) {
     final next = _last = _snap(v);
@@ -445,7 +455,7 @@ class _StudioFaderState extends State<StudioFader> {
                 if (i.toEnd) {
                   _set(i.by < 0 ? widget.min : widget.max);
                 } else {
-                  _set(widget.value + i.by * _step);
+                  _set(widget.value + i.by * (i.page ? _page : _step));
                 }
                 return null;
               },
