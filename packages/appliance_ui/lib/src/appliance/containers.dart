@@ -1542,7 +1542,7 @@ class ApplianceSwipeActions extends StatelessWidget {
     return RawSwipeActions(
       startActions: [for (final a in startActions) wrap(a)],
       endActions: [for (final a in endActions) wrap(a)],
-      actionExtent: 88,
+      actionExtent: _SwipedWords.width,
       actionBuilder: (context, action, details) {
         final pressed = details.states.contains(WidgetState.pressed);
         final destructive = action.isDestructiveAction;
@@ -1574,7 +1574,7 @@ class ApplianceSwipeActions extends StatelessWidget {
             ),
             look,
           ),
-          child: Center(
+          child: _SwipedWords(
             child: applianceSlot(
               action.labelWidget ?? Text(action.label),
               look
@@ -1591,6 +1591,34 @@ class ApplianceSwipeActions extends StatelessWidget {
       child: child,
     );
   }
+}
+
+/// The words of an action behind a row. They have the place they will have when
+/// the row is open, and the row uncovers them: in the room that shows they would
+/// be broken letter by letter. Words too long for it are set smaller.
+class _SwipedWords extends StatelessWidget {
+  const _SwipedWords({required this.child});
+
+  /// The width of an action.
+  static const double width = 88;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+    child: OverflowBox(
+      minWidth: width,
+      maxWidth: width,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: ApplianceSpacing.tight,
+          ),
+          child: FittedBox(fit: BoxFit.scaleDown, child: child),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Refreshes a list when it is pulled down. A ring shows how far, and turns

@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- The words of an action in an `ApplianceSwipeActions` stay whole while the row slides away. They were broken letter by letter,
+  and with large text also in an open row.
 - The list of an `ApplianceMentions` opens and closes with a movement, as that of an `ApplianceSelect` does. It was
   there and gone at once.
 - Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the

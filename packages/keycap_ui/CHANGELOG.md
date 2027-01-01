@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- The words of an action in a `KeycapSwipeActions` stay whole while the row slides away. They were broken letter by letter,
+  and with large text also in an open row.
 - A place of a navigation bar, a rail or a side list that is chosen with the keyboard no longer turns blue for a moment
   as its key comes up.
 - A list, a menu, a popover or a calendar is gone as soon as it has moved back. It stood still for a moment and then

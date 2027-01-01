@@ -12,6 +12,8 @@
 
 ### Fixed
 
+- The words of an action in a `CyberdeckSwipeActions` stay whole while the row slides away. They were broken letter by letter,
+  and with large text also in an open row.
 - Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
   dialog, and the value stayed where the pointer was.
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
