@@ -34,6 +34,7 @@ class MinimalMoneyField extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.required = false,
+    this.controller,
     this.focusNode,
     this.autofocus = false,
     this.textInputAction,
@@ -57,8 +58,8 @@ class MinimalMoneyField extends StatelessWidget {
   /// The largest amount, which counts for its currency alone.
   final RawMoney? max;
 
-  /// Called with the amount as it changes, or null when it is emptied; null
-  /// disables the field.
+  /// Called with the amount as it changes, or null when it is emptied or can't be
+  /// read, such as "1.234" in English; null disables the field.
   final ValueChanged<RawMoney?>? onChanged;
 
   /// The label above it.
@@ -77,6 +78,9 @@ class MinimalMoneyField extends StatelessWidget {
   /// Whether it has to be filled in: it shows an asterisk after the label. Your
   /// app checks the value.
   final bool required;
+
+  /// The controller of the text, which you dispose; null creates one.
+  final TextEditingController? controller;
 
   /// The focus node of the text; null creates one.
   final FocusNode? focusNode;
@@ -101,6 +105,7 @@ class MinimalMoneyField extends StatelessWidget {
     min: min,
     max: max,
     onChanged: onChanged,
+    controller: controller,
     focusNode: focusNode,
     fieldBuilder: (context, field) {
       final sign = _sign(context, field);
@@ -114,7 +119,6 @@ class MinimalMoneyField extends StatelessWidget {
         focusNode: field.focusNode,
         autofocus: autofocus,
         enabled: onChanged != null,
-        mono: true,
         keyboardType: field.keyboardType,
         textInputAction: textInputAction,
         inputFormatters: field.inputFormatters,
@@ -171,6 +175,13 @@ class MinimalMoneyField extends StatelessWidget {
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(FlagProperty('required', value: required, ifTrue: 'required'))
       ..add(
+        DiagnosticsProperty<TextEditingController>(
+          'controller',
+          controller,
+          defaultValue: null,
+        ),
+      )
+      ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
           focusNode,
@@ -194,7 +205,8 @@ class MinimalMoneyField extends StatelessWidget {
 /// A [MinimalMoneyField] for a [MinimalForm]: [validator] returns the error text
 /// and [onSaved] receives the amount.
 ///
-/// An amount below [min] or above [max] is wrong without a [validator].
+/// An amount below [min] or above [max], and one that can't be read, is wrong
+/// without a [validator].
 ///
 /// ```dart
 /// MinimalMoneyFormField(labelText: 'Hourly rate', currencies: const ['EUR'], min: const RawMoney(1, 'EUR'), onSaved: (amount) => rate = amount)
@@ -342,6 +354,7 @@ class MinimalMoneyFormField extends StatefulWidget {
 }
 
 class _MinimalMoneyFormFieldState extends State<MinimalMoneyFormField> {
+  final TextEditingController _text = TextEditingController();
   FocusNode? _own;
 
   FocusNode get _focus =>
@@ -350,22 +363,33 @@ class _MinimalMoneyFormFieldState extends State<MinimalMoneyFormField> {
 
   @override
   void dispose() {
+    _text.dispose();
     _own?.dispose();
     super.dispose();
+  }
+
+  // A text that can't be read comes before what the app says of an empty field.
+  String? _check(RawMoney? value) {
+    final own = RawMoneyField.errorOf(
+      value,
+      RawWidgetsLocalizations.of(context),
+      min: widget.min,
+      max: widget.max,
+      text: _text.text,
+    );
+    return value == null
+        ? own ?? widget.validator?.call(null)
+        : widget.validator?.call(value) ?? own;
   }
 
   @override
   Widget build(BuildContext context) => RawFormField<RawMoney>(
     initialValue: widget.initialValue,
     focusNode: _focus,
-    validator: (value) =>
-        widget.validator?.call(value) ??
-        RawMoneyField.errorOf(
-          value,
-          RawWidgetsLocalizations.of(context),
-          min: widget.min,
-          max: widget.max,
-        ),
+    validator: _check,
+    onReset: () {
+      if (widget.initialValue == null) _text.clear();
+    },
     onSaved: widget.onSaved,
     autovalidateMode: widget.autovalidateMode,
     enabled: widget.enabled,
@@ -384,6 +408,7 @@ class _MinimalMoneyFormFieldState extends State<MinimalMoneyFormField> {
       hintText: widget.hintText,
       helperText: widget.helperText,
       errorText: field.errorText,
+      controller: _text,
       required: widget.required,
       focusNode: _focus,
       autofocus: widget.autofocus,

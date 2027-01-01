@@ -128,36 +128,92 @@ void main() {
     }
   }, variant: TargetPlatformVariant.desktop());
 
-  testWidgets('the search stays where it is while the list gets shorter, over '
-      'the keyboard of a phone too', (t) async {
-    for (final (window, keyboard) in [
-      (const Size(900, 500), 0.0),
-      (const Size(390, 800), 330.0),
-    ]) {
+  testWidgets('the card is as high as the countries found, and its top stays', (
+    t,
+  ) async {
+    // Once below the field, and once above it.
+    for (final above in [false, true]) {
       await show(
         t,
         (_) => Padding(
-          padding: EdgeInsets.only(top: window.height / 2),
+          padding: EdgeInsets.only(top: above ? 420 : 0),
           child: MinimalPhoneField(value: london, onChanged: (_) {}),
         ),
-        window: window,
+        window: const Size(900, 600),
+      );
+      await t.tap(text('GB +44'));
+      await t.pumpAndSettle();
+      final field = t.getRect(find.byType(MinimalPhoneField));
+      final search = find.byType(EditableText).last;
+      final place = t.getTopLeft(search);
+      expect(place.dy < field.top, above);
+      final list = find.byType(ListView).last;
+      expect(t.getSize(list).height, greaterThan(300));
+      t.testTextInput.enterText('ger');
+      await t.pumpAndSettle();
+      expect(t.getSize(list).height, 4 * 32);
+      expect(t.getTopLeft(search), place);
+      await t.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('in a sheet the search stays where it is, over the keyboard too, '
+      'and the rows run to the edge', (t) async {
+    for (final keyboard in [0.0, 330.0]) {
+      await show(
+        t,
+        (_) => MinimalPhoneField(value: london, onChanged: (_) {}),
+        window: const Size(390, 800),
       );
       await t.tap(text('GB +44'));
       t.view.viewInsets = FakeViewPadding(bottom: keyboard);
       await t.pumpAndSettle();
       final search = find.byType(EditableText).last;
-      final place = t.getRect(search);
-      expect(place.bottom, lessThan(window.height - keyboard));
+      final place = t.getTopLeft(search);
+      final list = find.byType(ListView).last;
+      final sheet = t.getRect(find.byType(MinimalBottomSheet));
+      expect(sheet.bottom, lessThanOrEqualTo(800 - keyboard));
+      // Down to its border.
+      expect(t.getRect(list).bottom, moreOrLessEquals(sheet.bottom - 1));
+      await t.drag(list, const Offset(0, -20000));
+      await t.pumpAndSettle();
+      expect(
+        t.getRect(text('Zimbabwe')).bottom,
+        lessThan(sheet.bottom - MinimalSpacing.s12),
+      );
       t.testTextInput.enterText('germany');
       await t.pumpAndSettle();
-      expect(t.getTopLeft(search), place.topLeft, reason: '$window');
-      expect(
-        t.getRect(text('Germany')).bottom,
-        lessThan(window.height - keyboard),
-      );
+      expect(t.getTopLeft(search), place, reason: '$keyboard');
+      await t.tap(text('Germany'));
+      await t.pumpAndSettle();
       expect(t.takeException(), isNull);
       await t.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('the figures are those of a text field', (t) async {
+    await show(
+      t,
+      (_) => Column(
+        children: [
+          const MinimalTextField(),
+          MinimalPhoneField(value: london, onChanged: (_) {}),
+          MinimalMoneyField(
+            value: const RawMoney(8500, 'EUR'),
+            onChanged: (_) {},
+          ),
+        ],
+      ),
+    );
+    final styles = {
+      for (final field in t.widgetList<EditableText>(find.byType(EditableText)))
+        (
+          field.style.fontFamily,
+          field.style.fontSize,
+          field.style.fontFeatures,
+        ),
+    };
+    expect(styles, hasLength(1));
   });
 
   testWidgets('a country is found by its code and by its calling code', (
@@ -447,6 +503,25 @@ void main() {
         expect(sent, isTrue);
       },
     );
+
+    testWidgets('an amount that can be read in two ways is not sent', (
+      t,
+    ) async {
+      await show(t, fields);
+      await t.enterText(find.byType(EditableText).first, '2079460018');
+      final amount = find.byType(EditableText).last;
+      await t.enterText(amount, '1.23');
+      t.testTextInput.enterText('1.234');
+      await t.pumpAndSettle();
+      expect(value(t, 1).text, '1.234');
+      expect(MinimalForm.submit(form), isFalse);
+      await t.pumpAndSettle();
+      expect(text("Can't read this amount"), findsOneWidget);
+      MinimalForm.reset(form);
+      await t.pumpAndSettle();
+      expect(value(t, 1).text, '');
+      expect(text("Can't read this amount"), findsNothing);
+    });
 
     testWidgets('a number unlike any other gets a word and passes, and a reset '
         'empties the fields', (t) async {

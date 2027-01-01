@@ -1001,9 +1001,9 @@ abstract class RawWidgetsLocalizations {
   /// already formatted ("Must be €100.00 or less").
   String amountTooHighLabel(String most) => 'Must be $most or less';
 
-  /// Says that a text that was pasted into a field for money isn't an amount, or
-  /// is one in another currency ("Can't read the pasted amount").
-  String get amountUnreadableLabel => "Can't read the pasted amount";
+  /// Says that a text in a field for money isn't an amount, or is one in another
+  /// currency ("Can't read this amount").
+  String get amountUnreadableLabel => "Can't read this amount";
 
   /// Says that digits are missing in a phone number ("This phone number is too
   /// short").
@@ -1792,7 +1792,7 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get amountUnreadableLabel =>
-      _translated?.amountUnreadableLabel ?? "Can't read the pasted amount";
+      _translated?.amountUnreadableLabel ?? "Can't read this amount";
 
   @override
   String get phoneTooShortLabel =>

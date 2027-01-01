@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'form_field.dart' show RawInputDecorator;
+import 'internal/decimal.dart';
 import 'internal/typed_field.dart';
 import 'internal/typed_money.dart';
 import 'internal/typed_text.dart';
@@ -72,8 +73,8 @@ class RawMoneyFieldDetails {
   final ValueChanged<String>? onCurrencyChanged;
 
   /// What is wrong in the app's language, to show below the field: the amount is
-  /// too low or too high, once the focus has left the field, or a pasted text
-  /// isn't an amount. Null if nothing is.
+  /// too low or too high, or can't be read, once the focus has left the field, or
+  /// a pasted text isn't an amount. Null if nothing is.
   final String? errorText;
 
   /// The field's states: [WidgetState.focused], [WidgetState.disabled], and
@@ -138,7 +139,9 @@ class RawMoneyField extends StatefulWidget {
   /// field begins with the first one.
   final List<String> currencies;
 
-  /// Called with the new amount, or null when the user empties the field.
+  /// Called with the new amount, or null when the user empties the field or the
+  /// text can't be read, as "1.234" in English:
+  /// [RawMoneyFieldDetails.errorText] says so once the focus has left the field.
   ///
   /// {@macro design.nullDisables}
   final ValueChanged<RawMoney?>? onChanged;
@@ -164,13 +167,20 @@ class RawMoneyField extends StatefulWidget {
 
   /// What is wrong with [value] in the language of [words], for a form's
   /// validator: it is below [min] or above [max]. Null if nothing is.
+  ///
+  /// With [text], that of the field's [controller], a text that can't be read is
+  /// wrong too. Without it the form takes it for an empty field.
   static String? errorOf(
     RawMoney? value,
     RawWidgetsLocalizations words, {
     RawMoney? min,
     RawMoney? max,
+    String text = '',
   }) {
-    if (value == null) return null;
+    if (value == null) {
+      final isEmpty = !text.split('').any((c) => digitValue(c) != null);
+      return isEmpty ? null : words.amountUnreadableLabel;
+    }
     bool counts(RawMoney? limit) => limit?.currency == value.currency;
     if (counts(min) && value.minorUnits < min!.minorUnits) {
       return words.amountTooLowLabel(words.formatMoney(min));
@@ -233,7 +243,9 @@ class _RawMoneyFieldState extends State<RawMoneyField> with TypedField {
   late RawWidgetsLocalizations _words;
   // The last pasted text wasn't an amount.
   bool _refused = false;
-  // The focus has left the field since its amount was last within the limits.
+  // The text has digits, and isn't an amount.
+  bool _unclear = false;
+  // The focus has left the field since its amount was last right.
   bool _checked = false;
 
   late final _formatter = TypedTextFormatter(_format(), onRefused: _refuse);
@@ -295,12 +307,13 @@ class _RawMoneyFieldState extends State<RawMoneyField> with TypedField {
 
   void _show() {
     final money = _value;
+    _unclear = false;
     write(money == null ? '' : _typed.write(money));
   }
 
   @override
   void left() {
-    _show();
+    if (!_unclear) _show();
     setState(() {
       _refused = false;
       _checked = _error != null;
@@ -314,17 +327,20 @@ class _RawMoneyFieldState extends State<RawMoneyField> with TypedField {
   @override
   void typed() {
     final value = _typed.read(controller.text);
-    if (value == _value) return;
+    final unclear = _typed.isUnclear(controller.text);
+    if (value == _value && unclear == _unclear) return;
     setState(() {
       _value = value;
+      _unclear = unclear;
       _refused = false;
       if (_error == null) _checked = false;
     });
     widget.onChanged?.call(value);
   }
 
-  String? get _error =>
-      RawMoneyField.errorOf(_value, _words, min: widget.min, max: widget.max);
+  String? get _error => _unclear
+      ? _words.amountUnreadableLabel
+      : RawMoneyField.errorOf(_value, _words, min: widget.min, max: widget.max);
 
   void _chooseCurrency(String currency) {
     if (currency == _currency) return;
@@ -333,12 +349,15 @@ class _RawMoneyFieldState extends State<RawMoneyField> with TypedField {
       _currency = currency;
       _formatter.format = _format();
       _refused = false;
-      if (old == null) return;
-      _value = _typed.read(_typed.show(_typed.figureOf(old)));
+      if (old == null && !_unclear) return;
+      _value = _typed.read(
+        old == null ? controller.text : _typed.show(_typed.figureOf(old)),
+      );
+      _unclear = old == null && _value == null;
       _checked = _error != null;
     });
-    _show();
-    if (old != null) widget.onChanged?.call(_value);
+    if (!_unclear) _show();
+    if (_value != old) widget.onChanged?.call(_value);
   }
 
   // The currency that people mean by [sign], the field's own before another one

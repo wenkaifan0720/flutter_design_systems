@@ -15,6 +15,7 @@ import '../theme.dart';
 import 'controls.dart';
 import 'kit_paint.dart';
 import 'searching.dart';
+import 'sheet_foot.dart';
 
 /// A search field over the [countries], each with its code, its name and what
 /// its numbers begin with. The field has the keyboard as the list appears.
@@ -25,7 +26,7 @@ class MinimalCountryList extends StatelessWidget {
     required this.countries,
     required this.value,
     required this.onSelected,
-    required this.height,
+    required this.maxHeight,
   });
 
   /// The countries, in their order.
@@ -37,9 +38,11 @@ class MinimalCountryList extends StatelessWidget {
   /// Called with the country that is chosen.
   final ValueChanged<RawPhoneCountry> onSelected;
 
-  /// How high it is, however few countries are found: the search field stays
-  /// where it is.
-  final double height;
+  /// The tallest it gets.
+  ///
+  /// In a sheet it is as tall with few results, as the search field would move
+  /// down with the sheet's top.
+  final double maxHeight;
 
   // Letters that stand in the name one after the other, and digits that the
   // code begins with.
@@ -60,6 +63,7 @@ class MinimalCountryList extends StatelessWidget {
         MediaQuery.textScalerOf(context)
             .scale((quiet.fontSize ?? t.body.fontSize!) * em)
             .ceilToDouble();
+    final foot = MinimalSheetFoot.maybeOf(context);
     final search =
         minimalGrownHeight(
           context,
@@ -69,7 +73,8 @@ class MinimalCountryList extends StatelessWidget {
     final palette = RawCommandPalette(
       mouseCursor: SystemMouseCursors.basic,
       focusedByKeysOnly: true,
-      maxHeight: math.max(0, height - search),
+      maxHeight: math.max(1, maxHeight - search),
+      listPadding: EdgeInsets.only(bottom: foot ?? 0),
       score: _score,
       semanticLabel: words.countryLabel,
       resultsMessage: MinimalLocalizations.of(context).results,
@@ -145,9 +150,13 @@ class MinimalCountryList extends StatelessWidget {
         );
       },
     );
-    return SizedBox(
-      height: math.max(height, search),
-      child: Align(alignment: Alignment.topCenter, child: palette),
+    if (foot == null) return palette;
+    return MinimalToSheetFoot(
+      by: foot,
+      child: SizedBox(
+        height: math.max(maxHeight, search),
+        child: Align(alignment: Alignment.topCenter, child: palette),
+      ),
     );
   }
 }

@@ -77,6 +77,11 @@
   which Ctrl+C copies for a spreadsheet. A screen reader hears where people go.
 - `submenuDelay` of a `RawMenuBar`, a `RawContextMenu` and a `RawSubmenuRow` is how long the pointer rests on an item before its submenu
   opens, and on another one before it closes, such as 400 milliseconds on Windows.
+- `listPadding` of a `RawCommandPalette` is the space around its results, which scrolls with them, and `onReset` of a `RawFormField` is
+  that of Flutter's `FormField`.
+- **`RawTree.onMove`: people put the nodes of a tree in another order and into one another**, by mouse, by a finger that holds a row, and with
+  Alt+Enter (Option+Return on a Mac) and the arrow keys. `canMove` refuses a place, `lineBuilder` draws the line between two rows, and
+  `RawTreeItem.isTarget` marks the folder that a node goes into.
 
 ### Fixed
 

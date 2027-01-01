@@ -13,10 +13,12 @@ import '../glyphs.dart';
 import '../helpers/centred_sheet_route.dart';
 import '../helpers/field_room.dart';
 import '../helpers/kit_paint.dart';
+import '../helpers/sheet_foot.dart';
 import '../helpers/sheet_header.dart';
 import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../internal/material_text.dart';
+import '../shapes.dart';
 import '../theme.dart';
 import 'button.dart';
 import 'icon_button.dart';
@@ -466,6 +468,9 @@ class MinimalBottomSheet extends StatelessWidget {
     // card; else it spans what holds it.
     final box = so.boxConstraints();
 
+    // Without buttons the content scrolls down to the border, and the room
+    // below it goes with it.
+    final foot = math.max(MinimalChromeMetrics.sheetPad, _below);
     // Bounded (a modal card under its cap), the content takes what the
     // header and footer leave and scrolls inside; composed in a scrolling
     // body, the card is simply as tall as it is.
@@ -509,8 +514,13 @@ class MinimalBottomSheet extends StatelessWidget {
                 ),
               ),
             )
-          : SizedBox(height: math.max(MinimalChromeMetrics.sheetPad, _below)),
-      child: body,
+          : null,
+      child: hasFooter
+          ? body
+          : Padding(
+              padding: EdgeInsets.only(bottom: foot),
+              child: MinimalSheetFoot(room: foot, child: body),
+            ),
     );
 
     // The card's own text default, so text that sets no style reads the
@@ -521,7 +531,13 @@ class MinimalBottomSheet extends StatelessWidget {
         width: double.infinity,
         constraints: box == const BoxConstraints() ? null : box,
         decoration: card(t, floating: floating, style: style),
-        child: SafeArea(top: false, bottom: safe, child: column),
+        child: minimalClip(
+          MinimalShapes.inset(
+            shapeOf(t, floating: floating, style: style),
+            so.borderSide(t.border, t.borderWidth).width,
+          ),
+          child: SafeArea(top: false, bottom: safe, child: column),
+        ),
       ),
     );
   }

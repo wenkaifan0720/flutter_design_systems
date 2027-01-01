@@ -112,7 +112,6 @@ class MinimalPhoneField extends StatelessWidget {
         focusNode: field.focusNode,
         autofocus: autofocus,
         enabled: onChanged != null,
-        mono: true,
         keyboardType: field.keyboardType,
         textInputAction: textInputAction,
         inputFormatters: field.inputFormatters,
@@ -180,7 +179,7 @@ class _CountryButton extends StatelessWidget {
       return MinimalCountryList(
         countries: field.countries,
         value: field.country,
-        height: math.min(
+        maxHeight: math.min(
           most,
           (media.size.height - media.viewInsets.bottom) * 0.7,
         ),
@@ -205,6 +204,7 @@ class _CountryButton extends StatelessWidget {
             anchor: box.localToGlobal(Offset.zero) & box.size,
             semanticLabel: label,
             width: 320,
+            tallest: 370,
             builder: (context) => Padding(
               padding: const EdgeInsets.all(MinimalSpacing.s4),
               child: list(context, 360),

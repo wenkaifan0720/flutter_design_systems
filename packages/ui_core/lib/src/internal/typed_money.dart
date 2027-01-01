@@ -96,7 +96,9 @@ class TypedMoney extends TypedText {
   /// A full stop or a comma is the decimal sign until the next keys show that it
   /// wasn't. It wasn't if the language groups thousands with it and a third digit
   /// or another sign follows: then it is taken out and the digits close up. So
-  /// "1,000" in English is a thousand, and "1,5" one and a half.
+  /// "1,000" in English is a thousand, and "1,5" one and a half. With the decimal
+  /// sign of the language three digits and another sign show it: "1.234,5" in
+  /// English is one thousand.
   @override
   (String, int)? put(String kept, int start, int end, String typed) {
     final text = typed.replaceAll(_marks, '');
@@ -148,12 +150,31 @@ class TypedMoney extends TypedText {
       );
     }
     final point = kept.indexOf('.');
-    if (point >= 0) return (kept, caret == point ? caret + 1 : caret);
+    if (point >= 0) {
+      // Three digits and then another sign: the first one parted thousands.
+      if (caret == kept.length &&
+          _isThousand(kept) &&
+          (_decimals < _group || character != symbols.decimalSeparator)) {
+        final whole = kept.replaceRange(point, point + 1, '');
+        return whole.length + _decimals > _most
+            ? null
+            : ('$whole.', whole.length + 1);
+      }
+      return (kept, caret == point ? caret + 1 : caret);
+    }
     final after = kept.length - caret;
     if (kept.startsWith('-') && caret == 0) return (kept, caret);
     if (group && after >= _group) return (kept, caret);
     if (after > _decimals) return null;
     return (kept.replaceRange(caret, caret, group ? ',' : '.'), caret + 1);
+  }
+
+  // Whether the decimal sign in [kept] can also have parted thousands.
+  bool _isThousand(String kept) {
+    final point = kept.indexOf('.');
+    return point >= 0 &&
+        kept.length - point - 1 == _group &&
+        !const {'', '-', '0', '-0'}.contains(kept.substring(0, point));
   }
 
   (String, int)? _withDigit(String kept, int caret, String digit) {
@@ -181,14 +202,24 @@ class TypedMoney extends TypedText {
     }
     final parts = text.substring(first).split(RegExp('[.,]'));
     final fraction = parts.length > 1 ? parts.last.length : 0;
-    if (fraction > _decimals || parts.first.length + _decimals > _most) {
-      return null;
+    if (parts.first.length + _decimals > _most) return null;
+    if (fraction > _decimals) {
+      // One digit too many shows, as the sign before the three may have parted
+      // thousands: see [isUnclear].
+      final isLast = at == text.length || _isThousand(kept);
+      if (_decimals == 0 || !isLast || !_isThousand(text)) return null;
     }
     return (text, at);
   }
 
   @override
-  bool isOpen(String text) => take(text).$1.contains(',');
+  bool isOpen(String text) => take(text).$1.contains(',') || isUnclear(text);
+
+  /// Whether [text] has digits that aren't an amount, such as "1.234" in English
+  /// for a currency with two decimals: it may be a thousand, written as in
+  /// German, or have a digit too many.
+  bool isUnclear(String text) =>
+      take(text).$1.contains(_digit) && read(text) == null;
 
   @override
   String show(String kept) {
@@ -204,17 +235,17 @@ class TypedMoney extends TypedText {
         '${symbols.digits(text.substring(at + 1))}';
   }
 
-  /// The amount in [text], a text that [show] wrote; null if it has no digit.
+  /// The amount in [text], a text that [show] wrote; null if it has no digit, or
+  /// more decimals than there are.
   RawMoney? read(String text) {
     final kept = take(text).$1;
     if (!kept.contains(_digit)) return null;
     final minus = kept.startsWith('-');
     final parts = kept.substring(minus ? 1 : 0).split(RegExp('[.,]'));
     final fraction = parts.length > 1 ? parts[1] : '';
-    final cut = fraction.length > _decimals
-        ? fraction.substring(0, _decimals)
-        : fraction.padRight(_decimals, '0');
-    final units = int.parse('${parts.first}$cut'.padLeft(1, '0'));
+    if (fraction.length > _decimals) return null;
+    final all = fraction.padRight(_decimals, '0');
+    final units = int.parse('${parts.first}$all'.padLeft(1, '0'));
     return RawMoney(minus ? -units : units, currency);
   }
 
