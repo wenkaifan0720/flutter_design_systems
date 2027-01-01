@@ -473,6 +473,8 @@ class _MinimalSeriesChartState extends State<MinimalSeriesChart> {
                 ? RawChartXAxis.band
                 : RawChartXAxis.linear,
             yIncludesZero: _fromZero,
+            // Fewer steps in a low chart.
+            tickCount: (height / 36).round().clamp(2, 5),
             padding: EdgeInsetsDirectional.fromSTEB(axis, head, end, strip),
             formatX: (x) => nameOf(x.round()),
             formatY: _isBars ? _say : widget.format,

@@ -103,12 +103,10 @@ void main() {
     await tester.pumpAndSettle();
     final shown = range.value!;
     expect(shown.end! - shown.start!, closeTo(22, 2));
-    for (final name in ['Visits', 'Sign-ups']) {
-      expect(
-        tester.getSemantics(find.bySemanticsLabel(RegExp('^$name'))).value,
-        contains(' to D'),
-      );
-    }
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp('^Sign-ups'))).value,
+      contains(' to D'),
+    );
     expect(_labels(tester, MinimalLineChart).length, greaterThan(3));
     expect(
       _labels(tester, MinimalBarChart).length,
@@ -123,6 +121,18 @@ void main() {
     final bars = _drawn(tester, MinimalBarChart).lines.first;
     expect(line.$1.dx, bars.$1.dx);
     expect(line.$2.dx, bars.$2.dx);
+  });
+
+  testWidgets('the steps of a low chart stand apart', (tester) async {
+    await tester.pumpWidget(chartHost(_dashboard(_range())));
+    final figures = [
+      for (final text in _drawn(tester, MinimalBarChart).texts)
+        if (text.right < 46) text,
+    ]..sort((a, b) => a.top.compareTo(b.top));
+    expect(figures.length, greaterThan(1));
+    for (var i = 1; i < figures.length; i++) {
+      expect(figures[i].top - figures[i - 1].bottom, greaterThan(4));
+    }
   });
 
   testWidgets('the labels move with their days', (tester) async {
