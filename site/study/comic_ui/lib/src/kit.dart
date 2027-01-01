@@ -774,12 +774,9 @@ class _ComicKit extends StudioKit {
     (String, VoidCallback)? remove,
   }) => remove == null
       ? ComicChip(Text(label), selected: on ?? false, onPressed: onPressed)
-      : Semantics(
-          container: true,
-          button: true,
+      : StintRowSemantics(
           label: remove.$1,
           onTap: remove.$2,
-          excludeSemantics: true,
           child: ComicChip(
             Text(label),
             selected: true,

@@ -735,12 +735,9 @@ class _DeskKit extends StudioKit {
           selected: on ?? false,
           onPressed: onPressed,
         )
-      : Semantics(
-          container: true,
-          button: true,
+      : StintRowSemantics(
           label: remove.$1,
           onTap: remove.$2,
-          excludeSemantics: true,
           child: RetroDesktopChip(
             Text(label),
             selected: true,

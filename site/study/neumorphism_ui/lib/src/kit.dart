@@ -608,12 +608,9 @@ class _SheetKit extends StudioKit {
           if (chosen != null) onChanged(options[chosen].$1);
         }
 
-        return Semantics(
-          container: true,
-          button: true,
+        return StintRowSemantics(
           label: '$label: $name',
           onTap: open,
-          excludeSemantics: true,
           // At a row's end, with no limit to its width, the button sets one of its
           // own, too narrow for large words.
           child: ConstrainedBox(
@@ -723,12 +720,9 @@ class _SheetKit extends StudioKit {
           selected: on ?? false,
           onPressed: onPressed,
         )
-      : Semantics(
-          container: true,
-          button: true,
+      : StintRowSemantics(
           label: remove.$1,
           onTap: remove.$2,
-          excludeSemantics: true,
           child: NeumorphicChip(
             label: Text(label),
             selected: true,

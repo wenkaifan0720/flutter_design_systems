@@ -576,13 +576,10 @@ class _CivicKit extends StudioKit {
       // Its edge keeps off the rules over and under it.
       builder: (context, anchor) => Padding(
         padding: const EdgeInsets.symmetric(vertical: CivicSpacing.s8),
-        child: Semantics(
-          container: true,
-          button: true,
+        child: StintRowSemantics(
           expanded: anchor.isOpen,
           label: '$label: $name',
           onTap: anchor.toggle,
-          excludeSemantics: true,
           child: CivicButton.secondary(
             expand: false,
             onPressed: anchor.toggle,

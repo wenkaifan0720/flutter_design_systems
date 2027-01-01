@@ -647,13 +647,10 @@ class _OfficeKit extends StudioKit {
             onPressed: () => onChanged(option),
           ),
       ],
-      builder: (context, anchor) => Semantics(
-        container: true,
-        button: true,
+      builder: (context, anchor) => StintRowSemantics(
         expanded: anchor.isOpen,
         label: '$label: $name',
         onTap: anchor.toggle,
-        excludeSemantics: true,
         child: AuroraButton(
           onPressed: anchor.toggle,
           child: Row(
@@ -772,12 +769,9 @@ class _OfficeKit extends StudioKit {
           selected: on ?? false,
           onSelected: (_) => onPressed?.call(),
         )
-      : Semantics(
-          container: true,
-          button: true,
+      : StintRowSemantics(
           label: remove.$1,
           onTap: remove.$2,
-          excludeSemantics: true,
           child: AuroraChip(
             style: context.unlit,
             label: Text(label),

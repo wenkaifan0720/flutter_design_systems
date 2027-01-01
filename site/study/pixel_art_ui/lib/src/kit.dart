@@ -776,12 +776,9 @@ class _PixelKit extends StudioKit {
           selected: on ?? false,
           onSelected: onPressed == null ? null : (_) => onPressed(),
         )
-      : Semantics(
-          container: true,
-          button: true,
+      : StintRowSemantics(
           label: remove.$1,
           onTap: remove.$2,
-          excludeSemantics: true,
           child: PixelChip(
             label: Text(label),
             icon: const PixelIcon(PixelIcons.close),

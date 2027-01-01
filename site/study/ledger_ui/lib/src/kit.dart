@@ -777,11 +777,9 @@ class _LedgerKit extends StudioKit {
         onTap: onPressed,
       );
     }
-    return Semantics(
-      button: true,
+    return StintRowSemantics(
       label: remove.$1,
       onTap: remove.$2,
-      excludeSemantics: true,
       child: LedgerChip(
         Text(label),
         selected: true,

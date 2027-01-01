@@ -842,13 +842,10 @@ class _BrutalKit extends StudioKit {
       // Its shadow keeps off the rules over and under it.
       builder: (context, toggle, open) => Padding(
         padding: const EdgeInsets.only(top: 8, bottom: 12),
-        child: Semantics(
-          container: true,
-          button: true,
+        child: StintRowSemantics(
           expanded: open,
           label: '$label: $name',
           onTap: toggle,
-          excludeSemantics: true,
           child: BrutalButton(
             style: _small,
             onPressed: toggle,
@@ -967,12 +964,9 @@ class _BrutalKit extends StudioKit {
     VoidCallback? onPressed,
     (String, VoidCallback)? remove,
   }) => switch (remove) {
-    (final said, final act) => Semantics(
-      container: true,
-      button: true,
+    (final said, final act) => StintRowSemantics(
       label: said,
       onTap: act,
-      excludeSemantics: true,
       child: BrutalChip(
         label: Text(label),
         selected: true,
