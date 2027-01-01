@@ -128,6 +128,56 @@ PolariscopeApp(
 
 `PolariscopeDensity.compact` as the theme's `density` makes controls lower, and `motion` sets how fast the bands follow a press.
 
+## Make a component of your own
+
+`RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `PolariscopeCard` draws the plastic, whose coloured bands move by themselves when the button round it is hovered or pressed. Pass the keyboard focus on to it.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PolariscopeTheme.of(context), c = theme.colors;
+    return RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        final off = states.contains(WidgetState.disabled);
+        final on = chosen && !off;
+        return PolariscopeCard(
+          focused: states.contains(WidgetState.focused),
+          style: PolariscopeStyle(
+            backgroundColor: WidgetStatePropertyAll(on ? c.key : c.plate),
+          ),
+          child: Text(
+            seat,
+            style: theme.textTheme.heading.copyWith(
+              color: off
+                  ? c.annealedInk
+                  : on
+                  ? c.onKey
+                  : c.ink,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.

@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/minimal" data-default-look="ant" data-fixed-look="minimal" data-build="213db7c1bd0e">
+<body tabindex="-1" data-root="../../" data-page="looks/minimal" data-default-look="ant" data-fixed-look="minimal" data-build="44c6d752aac2">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -3353,6 +3353,49 @@ MinimalThemeData.standard().copyWith(
     primaryButton: round,
   ),
 )</code></pre><p>To change more, copy a component's source into your app. What it is drawn with is in <code>package:minimal_ui/<wbr>minimal_parts<wbr>.dart</code>.</p>
+</section>
+<section class="look-facts look-words"><h2>Make a component of your own</h2>
+<p><code>MinimalPressable</code> makes any widget a button that shows hover, press and the keyboard focus as Minimal's do. The theme has the colours and corners of the box. For what else moves, <code>MinimalMotion.of(context)</code> has the durations and their curve.</p>
+<p>A seat to choose:</p>
+<pre tabindex="0"><code><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SeatTile</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SeatTile({
+    <span class="hljs-keyword">super</span>.key,
+    required <span class="hljs-keyword">this</span>.seat,
+    required <span class="hljs-keyword">this</span>.chosen,
+    <span class="hljs-keyword">this</span>.onPressed,
+  });
+
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span> seat;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">bool</span> chosen;
+  <span class="hljs-keyword">final</span> VoidCallback? onPressed;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> theme = context.minimalTheme, c = theme.colors;
+    <span class="hljs-keyword">return</span> MinimalPressable(
+      onPressed: onPressed,
+      enabled: onPressed != <span class="hljs-keyword">null</span>,
+      selected: chosen,
+      radius: theme.shapes.corners.medium,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: chosen ? c.primarySubtle : c.card,
+          border: Border.all(color: chosen ? c.primary : c.border),
+          borderRadius: BorderRadius.circular(theme.shapes.corners.medium),
+        ),
+        child: Padding(
+          padding: <span class="hljs-keyword">const</span> EdgeInsets.all(<span class="hljs-number">16</span>),
+          child: Text(
+            seat,
+            style: theme.text.label.copyWith(
+              color: onPressed == <span class="hljs-keyword">null</span> ? c.textTertiary : c.foreground,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}</code></pre>
 </section>
 <section class="look-facts look-words"><h2>Languages and accessibility</h2>
 <ul>

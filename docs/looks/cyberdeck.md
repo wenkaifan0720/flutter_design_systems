@@ -114,6 +114,71 @@ CyberdeckButton(
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:cyberdeck_ui/cyberdeck_parts.dart`.
 
+## Make a component of your own
+
+`RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `CyberdeckSurface` draws the box with its cut corners, and fades to new colours by itself. For what else moves, `theme.motion` has Cyberpunk's springs; `RawMotion.durationOf` and `RawMotion.curveOf` make a duration and a curve of one.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context), c = theme.colors;
+    return RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        final off = states.contains(WidgetState.disabled);
+        final down = states.contains(WidgetState.pressed);
+        final focused = states.contains(WidgetState.focused);
+        return CyberdeckSurface(
+          border: const CyberdeckCutBorder(
+            borderRadius: BorderRadius.all(Radius.circular(10)),
+          ),
+          fill: off
+              ? c.disabled
+              : down
+              ? c.focus
+              : chosen
+              ? c.fill
+              : states.contains(WidgetState.hovered)
+              ? c.raised
+              : c.surface,
+          edge: focused ? c.focus : c.edge,
+          width: focused ? 2 : 1,
+          foreground: off
+              ? c.textFaint
+              : down
+              ? c.onFocus
+              : chosen
+              ? c.onFill
+              : c.text,
+          builder: (context, ink) => Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              seat,
+              style: theme.textTheme.heading.copyWith(color: ink),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.

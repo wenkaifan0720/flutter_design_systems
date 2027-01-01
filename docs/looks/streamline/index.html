@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/streamline" data-default-look="ant" data-fixed-look="streamline" data-build="213db7c1bd0e">
+<body tabindex="-1" data-root="../../" data-page="looks/streamline" data-default-look="ant" data-fixed-look="streamline" data-build="44c6d752aac2">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -987,6 +987,66 @@ const streamlinePalettes = [
 <section class="look-facts look-words"><h2>Change the rest</h2>
 <p><code>StreamlineDensity<wbr>.compact</code> as the theme's <code>density</code> makes controls lower, <code>motion</code> sets how fast a button goes down and comes back, and <code>StreamlineTextTheme<wbr>.from</code> takes your own typeface.</p>
 <p>A button on the page has a ring of chrome. On a card it has none; to keep it there, put the button in a <code>StreamlineMergeScope</code> with <code>StreamlineMerge<wbr>.separate</code>.</p>
+</section>
+<section class="look-facts look-words"><h2>Make a component of your own</h2>
+<p><code>RawButton</code> is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. <code>StreamlineCard</code> draws the enamel in its chrome edge. The keyboard focus is a light round it, in the colour <code>lamp</code> of the theme.</p>
+<p>A seat to choose:</p>
+<pre tabindex="0"><code><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SeatTile</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SeatTile({
+    <span class="hljs-keyword">super</span>.key,
+    required <span class="hljs-keyword">this</span>.seat,
+    required <span class="hljs-keyword">this</span>.chosen,
+    <span class="hljs-keyword">this</span>.onPressed,
+  });
+
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span> seat;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">bool</span> chosen;
+  <span class="hljs-keyword">final</span> VoidCallback? onPressed;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> theme = StreamlineTheme.of(context), c = theme.colors;
+    <span class="hljs-keyword">return</span> RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        <span class="hljs-keyword">final</span> off = states.contains(WidgetState.disabled);
+        <span class="hljs-keyword">final</span> <span class="hljs-keyword">on</span> = chosen &amp;&amp; !off;
+        <span class="hljs-keyword">return</span> DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(theme.shapes.card),
+            boxShadow: [
+              <span class="hljs-keyword">if</span> (states.contains(WidgetState.focused))
+                BoxShadow(color: c.lamp, blurRadius: <span class="hljs-number">8</span>, spreadRadius: <span class="hljs-number">2</span>),
+            ],
+          ),
+          child: StreamlineCard(
+            padding: <span class="hljs-keyword">const</span> EdgeInsets.all(<span class="hljs-number">16</span>),
+            style: StreamlineStyle(
+              backgroundColor: WidgetStatePropertyAll(
+                <span class="hljs-keyword">on</span>
+                    ? c.accent
+                    : states.contains(WidgetState.hovered)
+                    ? c.dial
+                    : c.enamel,
+              ),
+            ),
+            child: Text(
+              seat,
+              style: theme.textTheme.heading.copyWith(
+                color: off
+                    ? c.inkSoft
+                    : <span class="hljs-keyword">on</span>
+                    ? c.onAccent
+                    : c.ink,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}</code></pre>
 </section>
 <section class="look-facts look-words"><h2>Draw something of your own</h2>
 <p><code>StreamlinePaint</code> is a <code>CustomPaint</code> for your own drawing. In its painter, <code>StreamlineCanvas</code> draws boxes, circles and lines in a colour or a gradient, and shadows outside and inside a box, as in Streamline's components:</p>

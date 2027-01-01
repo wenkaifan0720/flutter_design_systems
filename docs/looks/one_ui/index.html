@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/one_ui" data-default-look="ant" data-fixed-look="one_ui" data-build="213db7c1bd0e">
+<body tabindex="-1" data-root="../../" data-page="looks/one_ui" data-default-look="ant" data-fixed-look="one_ui" data-build="44c6d752aac2">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -456,6 +456,56 @@ OneListGroup(
   ).asStyle(),
   children: rows,
 )</code></pre><p>The theme also takes a <code>density</code>, a <code>typeface</code> of your own and <code>bar: OneBarPlace<wbr>.fixed</code>, which puts a phone's bar at the bottom edge instead of floating.</p>
+</section>
+<section class="look-facts look-words"><h2>Make a component of your own</h2>
+<p><code>RawButton</code> is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. <code>OneSurface</code> draws the box that a <code>OneFace</code> describes, and changes its colour by itself for the states you pass on. For what else moves, <code>OneMotion</code> has One UI's springs; <code>RawMotion<wbr>.durationOf</code> and <code>RawMotion<wbr>.curveOf</code> make a duration and a curve of one.</p>
+<p>A seat to choose:</p>
+<pre tabindex="0"><code><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SeatTile</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SeatTile({
+    <span class="hljs-keyword">super</span>.key,
+    required <span class="hljs-keyword">this</span>.seat,
+    required <span class="hljs-keyword">this</span>.chosen,
+    <span class="hljs-keyword">this</span>.onPressed,
+  });
+
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span> seat;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">bool</span> chosen;
+  <span class="hljs-keyword">final</span> VoidCallback? onPressed;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> theme = OneTheme.of(context), c = theme.colors;
+    <span class="hljs-keyword">return</span> RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        <span class="hljs-keyword">final</span> off = states.contains(WidgetState.disabled);
+        <span class="hljs-keyword">final</span> <span class="hljs-keyword">on</span> = chosen &amp;&amp; !off;
+        <span class="hljs-keyword">return</span> OneSurface(
+          face: OneFace(
+            fill: <span class="hljs-keyword">on</span> ? c.accent : c.card,
+            line: states.contains(WidgetState.focused) ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>,
+          ),
+          states: states,
+          sinks: <span class="hljs-keyword">true</span>,
+          child: Padding(
+            padding: <span class="hljs-keyword">const</span> EdgeInsets.all(<span class="hljs-number">16</span>),
+            child: Text(
+              seat,
+              style: theme.textTheme.heading.copyWith(
+                color: off
+                    ? c.inkOff
+                    : <span class="hljs-keyword">on</span>
+                    ? c.onAccent
+                    : c.ink,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}</code></pre>
 </section>
 <section class="look-facts look-words"><h2>Languages and accessibility</h2>
 <ul>

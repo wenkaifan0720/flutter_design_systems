@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/retro_desktop" data-default-look="ant" data-fixed-look="retro_desktop" data-build="213db7c1bd0e">
+<body tabindex="-1" data-root="../../" data-page="looks/retro_desktop" data-default-look="ant" data-fixed-look="retro_desktop" data-build="44c6d752aac2">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -2375,6 +2375,46 @@ const editions = [lagoon, berry, marmalade, slate, lime];
 </table>
 <p>A component's <code>style</code> changes only that component. In the theme, a style changes all components of its kind.</p>
 <p>To change more, copy a component's source into your app. What it is drawn with is in <code>package:retro_desktop_ui/<wbr>retro_desktop_parts<wbr>.dart</code>.</p>
+</section>
+<section class="look-facts look-words"><h2>Make a component of your own</h2>
+<p><code>RetroDesktopPressable</code> makes any widget a button with Retro Desktop's focus ring and room for a finger. <code>RetroDesktopSurface</code> draws the panel, raised, pressed or chosen. Everything changes at once, unless the app gives <code>theme<wbr>.motion</code> times.</p>
+<p>A seat to choose:</p>
+<pre tabindex="0"><code><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SeatTile</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SeatTile({
+    <span class="hljs-keyword">super</span>.key,
+    required <span class="hljs-keyword">this</span>.seat,
+    required <span class="hljs-keyword">this</span>.chosen,
+    <span class="hljs-keyword">this</span>.onPressed,
+  });
+
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span> seat;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">bool</span> chosen;
+  <span class="hljs-keyword">final</span> VoidCallback? onPressed;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> theme = context.retroDesktopTheme, c = theme.colors;
+    <span class="hljs-keyword">final</span> <span class="hljs-keyword">on</span> = chosen &amp;&amp; onPressed != <span class="hljs-keyword">null</span>;
+    <span class="hljs-keyword">return</span> RetroDesktopPressable(
+      onPressed: onPressed,
+      selected: chosen,
+      builder: (context, states) =&gt; RetroDesktopSurface(
+        selected: <span class="hljs-keyword">on</span>,
+        pressed: states.contains(WidgetState.pressed),
+        child: Text(
+          seat,
+          style: theme.textTheme.row.copyWith(
+            color: onPressed == <span class="hljs-keyword">null</span>
+                ? c.textTertiary
+                : <span class="hljs-keyword">on</span>
+                ? c.onHighlight
+                : c.text,
+          ),
+        ),
+      ),
+    );
+  }
+}</code></pre>
 </section>
 <section class="look-facts look-words"><h2>Languages and accessibility</h2>
 <ul>

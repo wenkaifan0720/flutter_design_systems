@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/pixel_art" data-default-look="ant" data-fixed-look="pixel_art" data-build="213db7c1bd0e">
+<body tabindex="-1" data-root="../../" data-page="looks/pixel_art" data-default-look="ant" data-fixed-look="pixel_art" data-build="44c6d752aac2">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -1088,6 +1088,62 @@ const List&lt;PixelPalette&gt; pixelPalettes = [
   onPressed: start,
   child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Start'</span>),
 )</code></pre><p>To change more, copy a component's source into your app. What it is drawn with is in <code>package:pixel_art_ui/<wbr>pixel_art_parts<wbr>.dart</code>.</p>
+</section>
+<section class="look-facts look-words"><h2>Make a component of your own</h2>
+<p><code>RawButton</code> is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. <code>PixelPaint</code> paints on the grid of pixels, a whole key with <code>canvas.key</code>, and <code>PixelFocusMark</code> draws the corners of the keyboard focus. What else moves does so in steps: <code>theme<wbr>.motion<wbr>.frames(4)</code> is how long four of them take.</p>
+<p>A seat to choose:</p>
+<pre tabindex="0"><code><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SeatTile</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SeatTile({
+    <span class="hljs-keyword">super</span>.key,
+    required <span class="hljs-keyword">this</span>.seat,
+    required <span class="hljs-keyword">this</span>.chosen,
+    <span class="hljs-keyword">this</span>.onPressed,
+  });
+
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span> seat;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">bool</span> chosen;
+  <span class="hljs-keyword">final</span> VoidCallback? onPressed;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> theme = PixelTheme.of(context), c = theme.colors;
+    <span class="hljs-keyword">return</span> RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        <span class="hljs-keyword">final</span> off = states.contains(WidgetState.disabled);
+        <span class="hljs-keyword">final</span> ramp = chosen ? c.fill : c.key;
+        <span class="hljs-keyword">final</span> state = off
+            ? PixelKeyState.disabled
+            : states.contains(WidgetState.pressed)
+            ? PixelKeyState.pressed
+            : states.contains(WidgetState.hovered)
+            ? PixelKeyState.hover
+            : PixelKeyState.rest;
+        <span class="hljs-keyword">return</span> PixelFocusMark(
+          shown: states.contains(WidgetState.focused),
+          child: PixelPaint(
+            painter: (canvas) =&gt; canvas.key(
+              ramp,
+              colors: c,
+              effects: theme.relief,
+              state: state,
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(PixelGrid.of(context).art(<span class="hljs-number">8</span>)),
+              child: PixelText(
+                seat,
+                style: theme.textTheme.label.copyWith(
+                  color: off ? c.textFaint : ramp.onFace,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}</code></pre>
 </section>
 <section class="look-facts look-words"><h2>Other scripts</h2>
 <p>The pixel typefaces have Latin, Greek, Cyrillic, Vietnamese, Hebrew, Arabic and Thai letters. Chinese, Japanese, Korean and others take the typefaces of the device, which are smooth. To use a pixel typeface of your own for them, add it to the app's <code>pubspec<wbr>.yaml</code> and name it here:</p>

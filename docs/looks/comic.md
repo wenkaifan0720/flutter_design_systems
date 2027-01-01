@@ -121,6 +121,52 @@ ComicStyle(
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:comic_ui/comic_parts.dart`.
 
+## Make a component of your own
+
+`ComicPressable` makes any widget a button, and shows hover, press and the keyboard focus as Comic's components do. `ComicPanel` draws the box. For what else moves, `ComicMotion.of(context)` has the durations and curves.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ComicTheme.of(context), c = theme.colors;
+    return ComicPressable(
+      onPressed: onPressed,
+      selected: chosen,
+      child: ComicPanel(
+        shrinkWrap: true,
+        style: ComicStyle(
+          backgroundColor: WidgetStatePropertyAll(chosen ? c.primary : c.card),
+        ),
+        child: Text(
+          seat,
+          style: theme.type.item.copyWith(
+            color: onPressed == null
+                ? c.textSecondary
+                : chosen
+                ? c.onPrimary
+                : c.text,
+          ),
+        ),
+      ),
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.

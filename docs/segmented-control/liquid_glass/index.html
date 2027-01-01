@@ -13,7 +13,7 @@
   <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="segmented-control" data-default-look="ant" data-fixed-look="" data-build="213db7c1bd0e">
+<body tabindex="-1" data-root="../../" data-page="segmented-control" data-default-look="ant" data-fixed-look="" data-build="44c6d752aac2">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -118,9 +118,90 @@
     </div>
   </div>
 </section>
+<section class="example" id="order-files" data-example="order-files">
+  <div class="section-title"><h2>Give a segment a menu</h2><a class="permalink" href="#order-files" aria-label="Link to Give a segment a menu">#</a></div>
+  <p>Hold List, or use its second mouse button, and choose an order. A plain press only chooses the view. Rest the pointer on a segment to read what it is for.</p>
+
+  <p class="keyboard-note">The menu is there with a Mac’s sizes alone, and a small arrow after the words says so. With the keyboard on the segment the down arrow opens it. On a phone and a tablet put its commands in another place.</p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Give a segment a menu example">
+      <button type="button" role="tab" id="order-files-preview-tab" aria-selected="true" aria-controls="order-files-preview">Preview</button>
+      <button type="button" role="tab" id="order-files-code-tab" aria-selected="false" aria-controls="order-files-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="order-files-preview" aria-labelledby="order-files-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Liquid Glass Segmented control interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="order-files-code" aria-labelledby="order-files-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;segmented-control&#47;liquid_glass&#47;</span>order_files.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">OrderFiles</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> OrderFiles({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;OrderFiles&gt; createState() =&gt; _OrderFilesState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_OrderFilesState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">OrderFiles</span>&gt; </span>{
+  <span class="hljs-built_in">String</span> view = <span class="hljs-string">'List'</span>, order = <span class="hljs-string">'name'</span>;
+
+  <span class="hljs-comment">// Only with a Mac's sizes has a segment a menu.</span>
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; GlassSizes.desktop(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GlassSegmentedControl&lt;<span class="hljs-built_in">String</span>&gt;(
+          semanticLabel: <span class="hljs-string">'View'</span>,
+          value: view,
+          onChanged: (next) =&gt; setState(() =&gt; view = next),
+          tooltips: <span class="hljs-keyword">const</span> {
+            <span class="hljs-string">'Icons'</span>: <span class="hljs-string">'Show the files as icons'</span>,
+            <span class="hljs-string">'List'</span>: <span class="hljs-string">'Show the files in a list'</span>,
+          },
+          menus: {
+            <span class="hljs-string">'List'</span>: [
+              <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> by <span class="hljs-keyword">in</span> [<span class="hljs-string">'name'</span>, <span class="hljs-string">'date'</span>, <span class="hljs-string">'size'</span>])
+                GlassMenuItem(
+                  label: <span class="hljs-string">'By <span class="hljs-subst">$by</span>'</span>,
+                  checked: order == by,
+                  onPressed: () =&gt; setState(() {
+                    view = <span class="hljs-string">'List'</span>;
+                    order = by;
+                  }),
+                ),
+            ],
+          },
+          children: <span class="hljs-keyword">const</span> {<span class="hljs-string">'Icons'</span>: Text(<span class="hljs-string">'Icons'</span>), <span class="hljs-string">'List'</span>: Text(<span class="hljs-string">'List'</span>)},
+        ),
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+        Text(view == <span class="hljs-string">'List'</span> ? <span class="hljs-string">'List by <span class="hljs-subst">$order</span>'</span> : <span class="hljs-string">'Icons'</span>),
+      ],
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlassApp(
+    home: Center(child: OrderFiles()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassSegmentedControl-class.html">GlassSegmentedControl API ↗</a></div>
-  <dl><div><dt><code>value</code></dt><dd>The chosen segment, a key of <code>children</code>.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called when a finger, a key or a screen reader chooses another one.</dd></div><div><dt><code>children</code></dt><dd>What there is to choose from, in this order, and how it looks: a word or a small icon.</dd></div><div><dt><code>color</code></dt><dd>The colour under the chosen segment.</dd></div><div><dt><code>track<wbr>Color</code></dt><dd>The colour of the track.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>tabs</code></dt><dd>Whether it changes what the page shows, such as its sections, rather than set a value.</dd></div><div><dt><code>disabled<wbr>Children</code></dt><dd>The keys of the <code>children</code> nobody can choose now.</dd></div></dl>
+  <dl><div><dt><code>value</code></dt><dd>The chosen segment, a key of <code>children</code>.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called when a finger, a key or a screen reader chooses another one.</dd></div><div><dt><code>children</code></dt><dd>What there is to choose from, in this order, and how it looks: a word or a small icon.</dd></div><div><dt><code>color</code></dt><dd>The colour under the chosen segment.</dd></div><div><dt><code>track<wbr>Color</code></dt><dd>The colour of the track.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>tabs</code></dt><dd>Whether it changes what the page shows, such as its sections, rather than set a value.</dd></div><div><dt><code>disabled<wbr>Children</code></dt><dd>The keys of the <code>children</code> nobody can choose now.</dd></div><div><dt><code>tooltips</code></dt><dd>What each of the <code>children</code> is for, in a few words, by its key: it comes as a pointer rests on it, as a <code>GlassTooltip</code>, and a screen reader hears it.</dd></div><div><dt><code>menus</code></dt><dd>The rows of a menu that one of the <code>children</code> has besides what it stands for, by its key, such as the kinds of a list.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> Tab reaches the control. In most design systems it is one stop, and the arrow keys choose another option.</li>

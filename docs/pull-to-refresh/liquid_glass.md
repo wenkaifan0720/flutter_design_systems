@@ -78,7 +78,7 @@ void main() => runApp(
 
 - `onRefresh`: Refreshes; the list stays down until it completes.
 - `child`: The scroll view, vertical and bouncing.
-- `edgeOffset`: How far under the top of `child` the gap above the list opens: the safe area's top when null.
+- `edgeOffset`: How far under the top of `child` the gap above the list opens.
 - `semanticLabel`: The screen reader's action; the words of `RawWidgetsLocalizations` when null.
 
 API: [GlassRefreshControl](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassRefreshControl-class.html)

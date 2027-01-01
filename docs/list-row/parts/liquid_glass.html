@@ -92,7 +92,6 @@
       <div class="source-head"><span class="filename"><span>components&#47;list-row&#47;liquid_glass&#47;</span>read_beside.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadBeside</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadBeside({<span class="hljs-keyword">super</span>.key});
@@ -226,6 +225,121 @@
     </div>
   </div>
 </section>
+<section class="example" id="choose-messages" data-example="choose-messages">
+  <div class="section-title"><h2>Choose several rows</h2><a class="permalink" href="#choose-messages" aria-label="Link to Choose several rows">#</a></div>
+  <p>Press Edit, then draw along the circles with a finger or the mouse: each row they come to is chosen, and drawing back lets it go. A press turns one row over. On a touchscreen two fingers on the rows begin it without Edit. Done puts the circles away.</p>
+
+  <p class="keyboard-note"><code>RawListSelection</code> and <code>RawListSelectionItem</code> come with the package. Your code keeps which rows are chosen and whether they are being edited. Without <code>onEditingChanged</code> two fingers scroll the list as one does.</p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Choose several rows example">
+      <button type="button" role="tab" id="choose-messages-preview-tab" aria-selected="true" aria-controls="choose-messages-preview">Preview</button>
+      <button type="button" role="tab" id="choose-messages-code-tab" aria-selected="false" aria-controls="choose-messages-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="choose-messages-preview" aria-labelledby="choose-messages-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="420" data-phone-height="420"><div class="frame"><iframe loading="lazy" title="Liquid Glass List row interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="choose-messages-code" aria-labelledby="choose-messages-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;list-row&#47;liquid_glass&#47;</span>choose_messages.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChooseMessages</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ChooseMessages({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;ChooseMessages&gt; createState() =&gt; _ChooseMessagesState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ChooseMessagesState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ChooseMessages</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> messages = [
+    (<span class="hljs-string">'Ada'</span>, <span class="hljs-string">'The keys are with the neighbour'</span>),
+    (<span class="hljs-string">'Ben'</span>, <span class="hljs-string">'Lunch on Friday?'</span>),
+    (<span class="hljs-string">'Carla'</span>, <span class="hljs-string">'Photos from the lake'</span>),
+    (<span class="hljs-string">'Elif'</span>, <span class="hljs-string">'The train leaves at 8:10'</span>),
+    (<span class="hljs-string">'Jonas'</span>, <span class="hljs-string">'Your parcel is here'</span>),
+    (<span class="hljs-string">'Mia'</span>, <span class="hljs-string">'Thank you for the book'</span>),
+    (<span class="hljs-string">'Tom'</span>, <span class="hljs-string">'Notes of the meeting'</span>),
+  ];
+  <span class="hljs-built_in">Set</span>&lt;<span class="hljs-built_in">String</span>&gt; chosen = {};
+  <span class="hljs-built_in">bool</span> editing = <span class="hljs-keyword">false</span>;
+
+  <span class="hljs-keyword">void</span> edit(<span class="hljs-built_in">bool</span> <span class="hljs-keyword">on</span>) =&gt; setState(() {
+    editing = <span class="hljs-keyword">on</span>;
+    chosen = {};
+  });
+
+  <span class="hljs-comment">// As on a phone. A finger and the mouse both draw along the circles.</span>
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; GlassSizes.touch(
+    child: ConstrainedBox(
+      constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+      child: SizedBox(
+        height: <span class="hljs-number">380</span>,
+        child: RawListSelection&lt;<span class="hljs-built_in">String</span>&gt;(
+          values: [<span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> (name, _) <span class="hljs-keyword">in</span> messages) name],
+          selected: chosen,
+          multiple: <span class="hljs-keyword">true</span>,
+          editing: editing,
+          <span class="hljs-comment">// Two fingers on the rows begin it as well.</span>
+          onEditingChanged: edit,
+          onChanged: (now) =&gt; setState(() =&gt; chosen = now),
+          child: GlassBarRoom(
+            bar: GlassNavigationBar(
+              title: Text(editing ? <span class="hljs-string">'<span class="hljs-subst">${chosen.length}</span> chosen'</span> : <span class="hljs-string">'Messages'</span>),
+              trailing: [
+                GlassButtonGroup(
+                  items: [
+                    GlassBarItem(
+                      label: Text(editing ? <span class="hljs-string">'Done'</span> : <span class="hljs-string">'Edit'</span>),
+                      onPressed: () =&gt; edit(!editing),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            builder: (context, top) =&gt; GlassList(
+              padding: EdgeInsets.only(top: top, bottom: <span class="hljs-number">20</span>),
+              children: [
+                GlassListSection(
+                  children: [
+                    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> (name, words) <span class="hljs-keyword">in</span> messages)
+                      RawListSelectionItem&lt;<span class="hljs-built_in">String</span>&gt;(
+                        value: name,
+                        builder: (context, row) =&gt; GlassListRow(
+                          title: Text(name),
+                          subtitle: Text(words),
+                          focusNode: row.focusNode,
+                          onTap: row.editing ? row.press : <span class="hljs-keyword">null</span>,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlassApp(
+    home: Center(child: ChooseMessages()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassListRow-class.html">GlassListRow API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>What the row is.</dd></div><div><dt><code>subtitle</code></dt><dd>More about it, under the title in smaller grey words.</dd></div><div><dt><code>leading</code></dt><dd>A picture before the text.</dd></div><div><dt><code>additional<wbr>Info</code></dt><dd>More about it at the end in grey, such as a setting&#39;s value (under the title at the accessibility text sizes), as CupertinoListTile&#39;s additionalInfo.</dd></div><div><dt><code>badge</code></dt><dd>A count or a short word at the end in grey, as SwiftUI&#39;s <code>.badge</code> on a list row: unlike <code>additionalInfo</code> it stays on the title&#39;s line at the accessibility text sizes too, and goes under the title only where one of the title&#39;s words would break in two beside it.</dd></div><div><dt><code>trailing</code></dt><dd>A control at the end, before the <code>accessory</code>.</dd></div><div><dt><code>accessory</code></dt><dd>A chevron or a checkmark at the end.</dd></div><div><dt><code>role</code></dt><dd>The colour of the title: that of text, the accent colour for an action, or red for one that removes something.</dd></div><div><dt><code>on<wbr>Tap</code></dt><dd>Called when the row is tapped; the row is a button when it is set.</dd></div><div><dt><code>enabled</code></dt><dd>Whether it can be used: at half its strength when not, as Apple&#39;s.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader reads instead of the text.</dd></div><div><dt><code>focus<wbr>Node</code></dt><dd>Its focus, while <code>onTap</code> is set.</dd></div></dl>
@@ -234,5 +348,5 @@
   <dl><div><dt><code>index<wbr>Label</code></dt><dd>Its letter in the index at the side of the <code>GlassList</code> that has it among its <code>GlassList<wbr>.children</code>: &#39;A&#39;, or a few letters such as &#39;Jan&#39;.</dd></div></dl>
 </section><section class="reference" id="parameters-3">
   <div class="section-title"><h2>Parameters of GlassListIndex</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassListIndex-class.html">GlassListIndex API ↗</a></div>
-  <dl><div><dt><code>child</code></dt><dd>The scroll view.</dd></div><div><dt><code>padding</code></dt><dd>The room at the top and the bottom of <code>child</code> that bars take, which the letters keep clear of: what the list itself leaves there, such as the <code>top</code> of a <code>GlassBarRoom</code>.</dd></div></dl>
+  <dl><div><dt><code>child</code></dt><dd>The scroll view.</dd></div><div><dt><code>padding</code></dt><dd>The room at the top and the bottom of <code>child</code> that bars take, which the letters keep clear of: what the list itself leaves there.</dd></div></dl>
 </section>

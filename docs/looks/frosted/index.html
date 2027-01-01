@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/frosted" data-default-look="ant" data-fixed-look="frosted" data-build="213db7c1bd0e">
+<body tabindex="-1" data-root="../../" data-page="looks/frosted" data-default-look="ant" data-fixed-look="frosted" data-build="44c6d752aac2">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -1216,6 +1216,52 @@ const List&lt;FrostedPalette&gt; frostedPalettes = [
 <section class="look-facts look-words"><h2>Keep pages fast</h2>
 <p>The panels of a page share one blur, so many cards cost little more than one. Put rows in one <code>FrostedListSection</code> rather than in a card each. Every bar, menu and sheet over the page adds a blur of its own.</p>
 <p>For a panel of your own use a <code>FrostedSurface</code>. A browser blurs a <code>BackdropFilter</code> again in every frame.</p>
+</section>
+<section class="look-facts look-words"><h2>Make a component of your own</h2>
+<p><code>FrostedPressable</code> makes any widget a button that gets a little smaller when pressed and clearer with the keyboard focus, as Frosted's components do. <code>FrostedSurface</code> draws the glass. For what else moves, <code>FrostedMotion.of(context)</code> has the durations and their curve.</p>
+<p>A seat to choose:</p>
+<pre tabindex="0"><code><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SeatTile</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SeatTile({
+    <span class="hljs-keyword">super</span>.key,
+    required <span class="hljs-keyword">this</span>.seat,
+    required <span class="hljs-keyword">this</span>.chosen,
+    <span class="hljs-keyword">this</span>.onPressed,
+  });
+
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span> seat;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">bool</span> chosen;
+  <span class="hljs-keyword">final</span> VoidCallback? onPressed;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> theme = context.frostedTheme;
+    <span class="hljs-keyword">final</span> ink = onPressed == <span class="hljs-keyword">null</span>
+        ? theme.colorScheme.textTertiary
+        : theme.colorScheme.textPrimary;
+    <span class="hljs-keyword">return</span> FrostedPressable(
+      onPressed: onPressed,
+      selected: chosen,
+      radius: <span class="hljs-number">18</span>,
+      child: FrostedSurface(
+        material: chosen ? FrostedMaterial.slab : FrostedMaterial.pane,
+        borderRadius: BorderRadius.circular(<span class="hljs-number">18</span>),
+        padding: <span class="hljs-keyword">const</span> EdgeInsets.all(<span class="hljs-number">16</span>),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: <span class="hljs-number">6</span>,
+          children: [
+            <span class="hljs-keyword">if</span> (chosen)
+              IconTheme.merge(
+                data: IconThemeData(size: <span class="hljs-number">16</span>, color: ink),
+                child: <span class="hljs-keyword">const</span> FrostedGlyph(RawGlyph.check),
+              ),
+            Text(seat, style: theme.textTheme.titleMedium.copyWith(color: ink)),
+          ],
+        ),
+      ),
+    );
+  }
+}</code></pre>
 </section>
 <section class="look-facts look-words"><h2>Languages and accessibility</h2>
 <ul>

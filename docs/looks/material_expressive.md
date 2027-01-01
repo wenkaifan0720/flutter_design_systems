@@ -121,6 +121,57 @@ ExpressiveFilledButton(
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:material_expressive_ui/material_expressive_parts.dart`.
 
+## Make a component of your own
+
+`ExpressivePressable` is the press area and the surface in one: it changes its shape and its colour in each state, with Material's ripple and focus ring. For what else moves, `ExpressiveSpringTween` moves a value on one of the springs that `ExpressiveMotionKey` names.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.expressiveTheme, c = theme.colors;
+    final off = onPressed == null;
+    return ExpressivePressable(
+      onPressed: onPressed,
+      role: ExpressivePressRole.toggle,
+      selected: chosen,
+      shapes: ExpressivePressShapes(
+        shape: theme.shapes.large,
+        pressed: theme.shapes.small,
+      ),
+      motion: ExpressiveMotionKey.fastSpatial,
+      color: off
+          ? c.onSurface.withValues(alpha: .1)
+          : chosen
+          ? c.primary
+          : c.surfaceContainerHigh,
+      contentColor: off
+          ? c.onSurface.withValues(alpha: .38)
+          : chosen
+          ? c.onPrimary
+          : c.onSurface,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text(seat, style: theme.type.titleMedium),
+      ),
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.

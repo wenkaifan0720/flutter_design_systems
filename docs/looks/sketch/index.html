@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/sketch" data-default-look="ant" data-fixed-look="sketch" data-build="213db7c1bd0e">
+<body tabindex="-1" data-root="../../" data-page="looks/sketch" data-default-look="ant" data-fixed-look="sketch" data-build="44c6d752aac2">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -1584,6 +1584,64 @@ final sketchPalettes = [blue, graphite, indigo, sepia, forest, plum];
 </section>
 <section class="look-facts look-words"><h2>Icons</h2>
 <p>A component that shows an icon takes its <code>IconData</code> and draws it in pencil. <code>SketchIcons</code> has about a hundred. Icons from another package, such as lucide_icons_flutter, work too and are drawn as they are.</p>
+</section>
+<section class="look-facts look-words"><h2>Make a component of your own</h2>
+<p><code>RawButton</code> is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. <code>SketchFrame</code> draws the box in pencil and changes by itself, and <code>SketchScribble</code> draws a zigzag line under the text that has the keyboard focus. For what else moves, <code>theme<wbr>.motion</code> has Sketch's springs; <code>RawMotion<wbr>.durationOf</code> and <code>RawMotion<wbr>.curveOf</code> make a duration and a curve of one.</p>
+<p>A seat to choose:</p>
+<pre tabindex="0"><code><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SeatTile</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SeatTile({
+    <span class="hljs-keyword">super</span>.key,
+    required <span class="hljs-keyword">this</span>.seat,
+    required <span class="hljs-keyword">this</span>.chosen,
+    <span class="hljs-keyword">this</span>.onPressed,
+  });
+
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span> seat;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">bool</span> chosen;
+  <span class="hljs-keyword">final</span> VoidCallback? onPressed;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> theme = context.sketchTheme, c = theme.colors;
+    <span class="hljs-keyword">return</span> RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        <span class="hljs-keyword">final</span> off = states.contains(WidgetState.disabled);
+        <span class="hljs-keyword">return</span> SketchFrame(
+          seed: seat.hashCode,
+          decoration: SketchDecoration(
+            fill: c.surface,
+            edge: off
+                ? c.disabledLine
+                : chosen
+                ? c.accent
+                : c.pencil,
+            emphasis: chosen ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>,
+            overlay: states.contains(WidgetState.pressed)
+                ? c.pressOverlay
+                : states.contains(WidgetState.hovered)
+                ? c.hoverOverlay
+                : <span class="hljs-keyword">null</span>,
+            radii: BorderRadius.circular(<span class="hljs-number">12</span>),
+          ),
+          child: Padding(
+            padding: <span class="hljs-keyword">const</span> EdgeInsets.all(<span class="hljs-number">16</span>),
+            child: SketchScribble(
+              shown: states.contains(WidgetState.focused),
+              child: Text(
+                seat,
+                style: theme.textTheme.label.copyWith(
+                  color: off ? c.disabledText : c.text,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}</code></pre>
 </section>
 <section class="look-facts look-words"><h2>Languages and accessibility</h2>
 <ul>

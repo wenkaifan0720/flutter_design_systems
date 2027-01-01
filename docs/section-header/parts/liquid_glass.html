@@ -78,7 +78,83 @@
     </div>
   </div>
 </section>
+<section class="example" id="keep-month" data-example="keep-month">
+  <div class="section-title"><h2>Keep the header in sight</h2><a class="permalink" href="#keep-month" aria-label="Link to Keep the header in sight">#</a></div>
+  <p>Scroll the list: the month stays under the bar until the next one pushes it out.</p>
+
+  <p class="keyboard-note">The header stays in a <code>GlassList</code> whose <code>style</code> is <code>GlassListStyle<wbr>.plain</code>, under the bar of a <code>GlassBarRoom</code>. With a Mac’s sizes the headers go along with their rows.</p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Keep the header in sight example">
+      <button type="button" role="tab" id="keep-month-preview-tab" aria-selected="true" aria-controls="keep-month-preview">Preview</button>
+      <button type="button" role="tab" id="keep-month-code-tab" aria-selected="false" aria-controls="keep-month-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="keep-month-preview" aria-labelledby="keep-month-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="420" data-phone-height="420"><div class="frame"><iframe loading="lazy" title="Liquid Glass Section header interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="keep-month-code" aria-labelledby="keep-month-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;section-header&#47;liquid_glass&#47;</span>keep_month.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">KeepMonth</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> KeepMonth({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> birds = {
+    <span class="hljs-string">'March'</span>: [<span class="hljs-string">'Blackcap'</span>, <span class="hljs-string">'Chiffchaff'</span>, <span class="hljs-string">'Crane'</span>, <span class="hljs-string">'White stork'</span>],
+    <span class="hljs-string">'April'</span>: [<span class="hljs-string">'Cuckoo'</span>, <span class="hljs-string">'House martin'</span>, <span class="hljs-string">'Nightingale'</span>, <span class="hljs-string">'Redstart'</span>, <span class="hljs-string">'Swallow'</span>],
+    <span class="hljs-string">'May'</span>: [<span class="hljs-string">'Golden oriole'</span>, <span class="hljs-string">'Honey buzzard'</span>, <span class="hljs-string">'Spotted flycatcher'</span>, <span class="hljs-string">'Swift'</span>],
+    <span class="hljs-string">'June'</span>: [<span class="hljs-string">'Bee-eater'</span>, <span class="hljs-string">'Marsh warbler'</span>, <span class="hljs-string">'Quail'</span>],
+  };
+
+  <span class="hljs-comment">// As on a phone. With a Mac's sizes the headers go along with their rows.</span>
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; GlassSizes.touch(
+    child: ConstrainedBox(
+      constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+      child: SizedBox(
+        height: <span class="hljs-number">380</span>,
+        child: GlassBarRoom(
+          bar: <span class="hljs-keyword">const</span> GlassNavigationBar(title: Text(<span class="hljs-string">'First seen'</span>)),
+          builder: (context, top) =&gt; GlassList(
+            style: GlassListStyle.plain,
+            padding: EdgeInsets.only(top: top, bottom: <span class="hljs-number">20</span>),
+            children: [
+              <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> MapEntry(key: month, value: names) <span class="hljs-keyword">in</span> birds.entries)
+                GlassListSection(
+                  header: Text(month),
+                  children: [
+                    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> names) GlassListRow(title: Text(name)),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlassApp(
+    home: Center(child: KeepMonth()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassListSection-class.html">GlassListSection API ↗</a></div>
   <dl><div><dt><code>header</code></dt><dd>A short title above the rows, in semibold grey; a screen reader hears it as a heading.</dd></div><div><dt><code>footer</code></dt><dd>Words under the rows, in small grey.</dd></div><div><dt><code>children</code></dt><dd>The rows.</dd></div></dl>
+</section><section class="reference" id="parameters-2">
+  <div class="section-title"><h2>Parameters of GlassList</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassList-class.html">GlassList API ↗</a></div>
+  <dl><div><dt><code>style</code></dt><dd>Sections on cards, or rows from one side of the page to the other.</dd></div><div><dt><code>controller</code></dt><dd>Scrolls it from outside.</dd></div><div><dt><code>padding</code></dt><dd>Room round the sections; the system bars&#39; when null.</dd></div></dl>
 </section>

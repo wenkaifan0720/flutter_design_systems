@@ -110,6 +110,51 @@ A component's `style` changes only that component. In the theme, a style changes
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:retro_desktop_ui/retro_desktop_parts.dart`.
 
+## Make a component of your own
+
+`RetroDesktopPressable` makes any widget a button with Retro Desktop's focus ring and room for a finger. `RetroDesktopSurface` draws the panel, raised, pressed or chosen. Everything changes at once, unless the app gives `theme.motion` times.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.retroDesktopTheme, c = theme.colors;
+    final on = chosen && onPressed != null;
+    return RetroDesktopPressable(
+      onPressed: onPressed,
+      selected: chosen,
+      builder: (context, states) => RetroDesktopSurface(
+        selected: on,
+        pressed: states.contains(WidgetState.pressed),
+        child: Text(
+          seat,
+          style: theme.textTheme.row.copyWith(
+            color: onPressed == null
+                ? c.textTertiary
+                : on
+                ? c.onHighlight
+                : c.text,
+          ),
+        ),
+      ),
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.

@@ -62,6 +62,73 @@ void main() => runApp(
 );
 ```
 
+## Stand a slider upright
+
+It is as high as the room it is given, and its largest value is at the top. The up arrow raises it.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class SetTone extends StatefulWidget {
+  const SetTone({super.key});
+
+  @override
+  State<SetTone> createState() => _SetToneState();
+}
+
+class _SetToneState extends State<SetTone> {
+  final levels = {'Bass': 4.0, 'Middle': 0.0, 'Treble': -2.0};
+
+  String decibels(double value) => '${value > 0 ? '+' : ''}${value.round()} dB';
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 24,
+    children: [
+      for (final MapEntry(key: band, value: level) in levels.entries)
+        SizedBox(
+          width: 64,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              SizedBox(
+                height: 160,
+                child: GlassSlider(
+                  axis: Axis.vertical,
+                  value: level,
+                  min: -12,
+                  max: 12,
+                  step: 1,
+                  ticks: const [
+                    GlassSliderTick(-12),
+                    GlassSliderTick(0),
+                    GlassSliderTick(12),
+                  ],
+                  neutralValue: 0,
+                  semanticLabel: band,
+                  semanticFormatterCallback: decibels,
+                  onChanged: (next) => setState(() => levels[band] = next),
+                ),
+              ),
+              Text(band),
+              Text(decibels(level)),
+            ],
+          ),
+        ),
+    ],
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: SetTone()),
+  ),
+);
+```
+
 ## Parameters
 
 - `value`: Where the knob is, from `min` to `max`.
@@ -71,6 +138,7 @@ void main() => runApp(
 - `max`: The values at the two ends.
 - `step`: How far the values the knob can rest on are apart, from `min` on; it rests anywhere when null.
 - `ticks`: Marks under the line; none when null.
+- `axis`: Which way the line runs.
 - `neutralValue`: The value from which the line is coloured to the knob, on either side of it, such as 0 from -1 to 1; from the line's start when null.
 - `showThumb`: Whether it has a knob.
 - `color`: The colour of the line up to the knob; the page's accent when null.

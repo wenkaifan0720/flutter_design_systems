@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/ledger" data-default-look="ant" data-fixed-look="ledger" data-build="213db7c1bd0e">
+<body tabindex="-1" data-root="../../" data-page="looks/ledger" data-default-look="ant" data-fixed-look="ledger" data-build="44c6d752aac2">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -1298,6 +1298,55 @@ final List&lt;RawNamedPalette&gt; ledgerPalettes = [
   ),
   onPressed: <span class="hljs-keyword">export</span>,
 )</code></pre><p>To change more, copy a component's source into your app. What it is drawn with is in <code>package:ledger_ui/<wbr>ledger_parts<wbr>.dart</code>.</p>
+</section>
+<section class="look-facts look-words"><h2>Make a component of your own</h2>
+<p><code>LedgerPressable</code> makes any widget a button that shows hover, press and the keyboard focus as Ledger's do. <code>LedgerSurface</code> takes the style of your box and fades to a new one by itself. For what else moves, <code>LedgerMotion.of(context)</code> has Ledger's springs; <code>RawMotion<wbr>.durationOf</code> and <code>RawMotion<wbr>.curveOf</code> make a duration and a curve of one.</p>
+<p>A seat to choose:</p>
+<pre tabindex="0"><code><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SeatTile</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SeatTile({
+    <span class="hljs-keyword">super</span>.key,
+    required <span class="hljs-keyword">this</span>.seat,
+    required <span class="hljs-keyword">this</span>.chosen,
+    <span class="hljs-keyword">this</span>.onPressed,
+  });
+
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span> seat;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">bool</span> chosen;
+  <span class="hljs-keyword">final</span> VoidCallback? onPressed;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> theme = context.ledgerTheme;
+    <span class="hljs-keyword">final</span> <span class="hljs-keyword">on</span> = chosen &amp;&amp; onPressed != <span class="hljs-keyword">null</span>;
+    <span class="hljs-keyword">return</span> LedgerPressable(
+      onTap: onPressed,
+      selected: chosen,
+      child: LedgerSurface(
+        style: LedgerSurfaceStyle(
+          decoration: BoxDecoration(
+            color: <span class="hljs-keyword">on</span> ? theme.textPrimary : theme.surface,
+            border: Border.all(color: <span class="hljs-keyword">on</span> ? theme.textPrimary : theme.border),
+          ),
+          foregroundColor: <span class="hljs-keyword">on</span>
+              ? theme.surface
+              : onPressed == <span class="hljs-keyword">null</span>
+              ? theme.textFaint
+              : theme.textPrimary,
+        ),
+        builder: (context, style, _) =&gt; DecoratedBox(
+          decoration: style.decoration,
+          child: Padding(
+            padding: <span class="hljs-keyword">const</span> EdgeInsets.all(<span class="hljs-number">16</span>),
+            child: Text(
+              seat,
+              style: theme.title.copyWith(color: style.foregroundColor),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}</code></pre>
 </section>
 <section class="look-facts look-words"><h2>Languages and accessibility</h2>
 <ul>

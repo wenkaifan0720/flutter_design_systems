@@ -197,6 +197,60 @@ People who ask their system for more contrast get solid cards and buttons with a
 
 The glass of every bar, menu and floating button is blurred by itself, which takes time. One or two such buttons on a page are enough.
 
+## Make a component of your own
+
+`RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `HyperSurface` draws the box that a `HyperFace` describes, and changes its colour by itself for the states you pass on. For what else moves, `HyperMotion` has HyperOS's springs; `RawMotion.durationOf` and `RawMotion.curveOf` make a duration and a curve of one.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = HyperTheme.of(context), c = theme.colors;
+    return RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        final off = states.contains(WidgetState.disabled);
+        final on = chosen && !off;
+        return HyperSurface(
+          face: HyperFace(
+            fill: on ? c.accent : c.card,
+            line: states.contains(WidgetState.focused) ? 1 : 0,
+          ),
+          states: states,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              seat,
+              style: theme.textTheme.heading.copyWith(
+                color: off
+                    ? c.inkOff
+                    : on
+                    ? c.onAccent
+                    : c.ink,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.

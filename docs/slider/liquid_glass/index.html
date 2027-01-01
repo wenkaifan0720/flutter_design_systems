@@ -13,7 +13,7 @@
   <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="slider" data-default-look="ant" data-fixed-look="" data-build="213db7c1bd0e">
+<body tabindex="-1" data-root="../../" data-page="slider" data-default-look="ant" data-fixed-look="" data-build="44c6d752aac2">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -126,9 +126,96 @@
     </div>
   </div>
 </section>
+<section class="example" id="set-tone" data-example="set-tone">
+  <div class="section-title"><h2>Stand a slider upright</h2><a class="permalink" href="#set-tone" aria-label="Link to Stand a slider upright">#</a></div>
+  <p>Move a handle up to make its band louder and down to make it quieter. The colour begins at 0 in the middle.</p>
+
+  <p class="keyboard-note">It is as high as the room it is given, and its largest value is at the top. The up arrow raises it.</p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Stand a slider upright example">
+      <button type="button" role="tab" id="set-tone-preview-tab" aria-selected="true" aria-controls="set-tone-preview">Preview</button>
+      <button type="button" role="tab" id="set-tone-code-tab" aria-selected="false" aria-controls="set-tone-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="set-tone-preview" aria-labelledby="set-tone-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-phone-height="264"><div class="frame"><iframe loading="lazy" title="Liquid Glass Slider interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="set-tone-code" aria-labelledby="set-tone-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;slider&#47;liquid_glass&#47;</span>set_tone.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SetTone</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SetTone({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;SetTone&gt; createState() =&gt; _SetToneState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_SetToneState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">SetTone</span>&gt; </span>{
+  <span class="hljs-keyword">final</span> levels = {<span class="hljs-string">'Bass'</span>: <span class="hljs-number">4.0</span>, <span class="hljs-string">'Middle'</span>: <span class="hljs-number">0.0</span>, <span class="hljs-string">'Treble'</span>: <span class="hljs-number">-2.0</span>};
+
+  <span class="hljs-built_in">String</span> decibels(<span class="hljs-built_in">double</span> value) =&gt; <span class="hljs-string">'<span class="hljs-subst">${value &gt; <span class="hljs-number">0</span> ? <span class="hljs-string">'+'</span> : <span class="hljs-string">''</span>}</span><span class="hljs-subst">${value.round()}</span> dB'</span>;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: <span class="hljs-number">24</span>,
+    children: [
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> MapEntry(key: band, value: level) <span class="hljs-keyword">in</span> levels.entries)
+        SizedBox(
+          width: <span class="hljs-number">64</span>,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: <span class="hljs-number">8</span>,
+            children: [
+              SizedBox(
+                height: <span class="hljs-number">160</span>,
+                child: GlassSlider(
+                  axis: Axis.vertical,
+                  value: level,
+                  min: <span class="hljs-number">-12</span>,
+                  max: <span class="hljs-number">12</span>,
+                  step: <span class="hljs-number">1</span>,
+                  ticks: <span class="hljs-keyword">const</span> [
+                    GlassSliderTick(<span class="hljs-number">-12</span>),
+                    GlassSliderTick(<span class="hljs-number">0</span>),
+                    GlassSliderTick(<span class="hljs-number">12</span>),
+                  ],
+                  neutralValue: <span class="hljs-number">0</span>,
+                  semanticLabel: band,
+                  semanticFormatterCallback: decibels,
+                  onChanged: (next) =&gt; setState(() =&gt; levels[band] = next),
+                ),
+              ),
+              Text(band),
+              Text(decibels(level)),
+            ],
+          ),
+        ),
+    ],
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlassApp(
+    home: Center(child: SetTone()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassSlider-class.html">GlassSlider API ↗</a></div>
-  <dl><div><dt><code>value</code></dt><dd>Where the knob is, from <code>min</code> to <code>max</code>.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called while the knob is pulled, and once more with where it will rest; also for keys and screen readers.</dd></div><div><dt><code>on<wbr>Change<wbr>End</code></dt><dd>Called with the value when the knob is touched, and when it is let go.</dd></div><div><dt><code>min</code></dt><dd>The values at the two ends.</dd></div><div><dt><code>max</code></dt><dd>The values at the two ends.</dd></div><div><dt><code>step</code></dt><dd>How far the values the knob can rest on are apart, from <code>min</code> on; it rests anywhere when null.</dd></div><div><dt><code>ticks</code></dt><dd>Marks under the line; none when null.</dd></div><div><dt><code>neutral<wbr>Value</code></dt><dd>The value from which the line is coloured to the knob, on either side of it, such as 0 from -1 to 1; from the line&#39;s start when null.</dd></div><div><dt><code>show<wbr>Thumb</code></dt><dd>Whether it has a knob.</dd></div><div><dt><code>color</code></dt><dd>The colour of the line up to the knob; the page&#39;s accent when null.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>semantic<wbr>Formatter<wbr>Callback</code></dt><dd>How a screen reader says a value; as a share of the way in percent when null.</dd></div></dl>
+  <dl><div><dt><code>value</code></dt><dd>Where the knob is, from <code>min</code> to <code>max</code>.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called while the knob is pulled, and once more with where it will rest; also for keys and screen readers.</dd></div><div><dt><code>on<wbr>Change<wbr>End</code></dt><dd>Called with the value when the knob is touched, and when it is let go.</dd></div><div><dt><code>min</code></dt><dd>The values at the two ends.</dd></div><div><dt><code>max</code></dt><dd>The values at the two ends.</dd></div><div><dt><code>step</code></dt><dd>How far the values the knob can rest on are apart, from <code>min</code> on; it rests anywhere when null.</dd></div><div><dt><code>ticks</code></dt><dd>Marks under the line; none when null.</dd></div><div><dt><code>axis</code></dt><dd>Which way the line runs.</dd></div><div><dt><code>neutral<wbr>Value</code></dt><dd>The value from which the line is coloured to the knob, on either side of it, such as 0 from -1 to 1; from the line&#39;s start when null.</dd></div><div><dt><code>show<wbr>Thumb</code></dt><dd>Whether it has a knob.</dd></div><div><dt><code>color</code></dt><dd>The colour of the line up to the knob; the page&#39;s accent when null.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>semantic<wbr>Formatter<wbr>Callback</code></dt><dd>How a screen reader says a value; as a share of the way in percent when null.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> The arrow keys move it by a step. In most design systems it is one Tab stop, Page Up and Page Down move it by a larger step, and Home and End to the ends.</li>

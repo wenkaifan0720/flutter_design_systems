@@ -13,7 +13,7 @@
   <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="menu" data-default-look="ant" data-fixed-look="" data-build="213db7c1bd0e">
+<body tabindex="-1" data-root="../../" data-page="menu" data-default-look="ant" data-fixed-look="" data-build="44c6d752aac2">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -216,12 +216,97 @@
     </div>
   </div>
 </section>
+<section class="example" id="copy-path" data-example="copy-path">
+  <div class="section-title"><h2>Hold Option for another action</h2><a class="permalink" href="#copy-path" aria-label="Link to Hold Option for another action">#</a></div>
+  <p>Open File options and hold Option, on other systems than a Mac Alt: Open becomes Open in New Window, and Copy becomes Copy Path. Let go, and they are back.</p>
+
+  <p class="keyboard-note">Only a menu with a Mac’s sizes does it, and no finger can hold Option. Put these commands in another place too.</p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Hold Option for another action example">
+      <button type="button" role="tab" id="copy-path-preview-tab" aria-selected="true" aria-controls="copy-path-preview">Preview</button>
+      <button type="button" role="tab" id="copy-path-code-tab" aria-selected="false" aria-controls="copy-path-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="copy-path-preview" aria-labelledby="copy-path-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="288"><div class="frame"><iframe loading="lazy" title="Liquid Glass Menu interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="copy-path-code" aria-labelledby="copy-path-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;menu&#47;liquid_glass&#47;</span>copy_path.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CopyPath</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> CopyPath({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;CopyPath&gt; createState() =&gt; _CopyPathState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_CopyPathState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">CopyPath</span>&gt; </span>{
+  <span class="hljs-built_in">String</span> done = <span class="hljs-string">'none'</span>;
+
+  <span class="hljs-keyword">void</span> act(<span class="hljs-built_in">String</span> what) =&gt; setState(() =&gt; done = what);
+
+  <span class="hljs-comment">// Only with a Mac's sizes does a menu follow the Option key.</span>
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; GlassSizes.desktop(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GlassMenu(
+          semanticLabel: <span class="hljs-string">'File options'</span>,
+          items: [
+            GlassMenuItem(
+              label: <span class="hljs-string">'Open'</span>,
+              onPressed: () =&gt; act(<span class="hljs-string">'Opened'</span>),
+              alternate: GlassMenuItem(
+                label: <span class="hljs-string">'Open in New Window'</span>,
+                onPressed: () =&gt; act(<span class="hljs-string">'Opened in a new window'</span>),
+              ),
+            ),
+            GlassMenuItem(
+              label: <span class="hljs-string">'Copy'</span>,
+              onPressed: () =&gt; act(<span class="hljs-string">'Copied'</span>),
+              alternate: GlassMenuItem(
+                label: <span class="hljs-string">'Copy Path'</span>,
+                onPressed: () =&gt; act(<span class="hljs-string">'Copied the path'</span>),
+              ),
+            ),
+          ],
+          child: <span class="hljs-keyword">const</span> Padding(
+            padding: EdgeInsets.symmetric(horizontal: <span class="hljs-number">14</span>, vertical: <span class="hljs-number">6</span>),
+            child: Text(<span class="hljs-string">'File options'</span>),
+          ),
+        ),
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+        Text(<span class="hljs-string">'Last action: <span class="hljs-subst">$done</span>'</span>),
+      ],
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlassApp(
+    home: Center(child: CopyPath()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassMenu-class.html">GlassMenu API ↗</a></div>
   <dl><div><dt><code>items</code></dt><dd>The rows.</dd></div><div><dt><code>fixed<wbr>Order</code></dt><dd>Whether the rows are always in the order of <code>items</code> from the top down, also where the menu opens upwards: for rows with an order of their own, as sizes or months.</dd></div><div><dt><code>child</code></dt><dd>What is on the button.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader calls the button and the menu.</dd></div><div><dt><code>kind</code></dt><dd>Regular or clear glass for the button.</dd></div><div><dt><code>shape</code></dt><dd>The outline of the button.</dd></div><div><dt><code>Glass<wbr>Menu<wbr>Item</code></dt><dd>One line of a menu: something to do, a submenu of more of them, a few of them side by side as icons, or a heading or a line between groups of rows.</dd></div></dl>
 </section><section class="reference" id="parameters-2">
   <div class="section-title"><h2>Parameters of GlassMenuItem</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassMenuItem-class.html">GlassMenuItem API ↗</a></div>
-  <dl><div><dt><code>Glass<wbr>Menu<wbr>Item.icons</code></dt><dd>Makes a row of a few actions side by side, shown by their icons.</dd></div><div><dt><code>Glass<wbr>Menu<wbr>Item.heading</code></dt><dd>Makes a small grey heading over the rows after it.</dd></div><div><dt><code>checked</code></dt><dd>Whether it is on, for a row that toggles: a check before it, and a screen reader hears it checked.</dd></div><div><dt><code>close<wbr>On<wbr>Activate</code></dt><dd>Whether the menu closes as the row is chosen.</dd></div></dl>
+  <dl><div><dt><code>Glass<wbr>Menu<wbr>Item.icons</code></dt><dd>Makes a row of a few actions side by side, shown by their icons.</dd></div><div><dt><code>Glass<wbr>Menu<wbr>Item.heading</code></dt><dd>Makes a small grey heading over the rows after it.</dd></div><div><dt><code>checked</code></dt><dd>Whether it is on, for a row that toggles: a check before it, and a screen reader hears it checked.</dd></div><div><dt><code>close<wbr>On<wbr>Activate</code></dt><dd>Whether the menu closes as the row is chosen.</dd></div><div><dt><code>shortcut</code></dt><dd>Its keys, which a desktop&#39;s menu shows at its end (&quot;⌘ R&quot; on a Mac).</dd></div><div><dt><code>alternate</code></dt><dd>What the row is instead while Option is held, Alt on other systems, as Close Window is Close All Windows in a Mac&#39;s menus: its name, its icon, its shortcut and what it does change together, in the same place, and back as the key is let go.</dd></div></dl>
 </section><section class="reference" id="parameters-3">
   <div class="section-title"><h2>Parameters of GlassContextMenu</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassContextMenu-class.html">GlassContextMenu API ↗</a></div>
   <dl><div><dt><code>items</code></dt><dd>The rows of the menu, in order.</dd></div><div><dt><code>child</code></dt><dd>What is held.</dd></div><div><dt><code>preview</code></dt><dd>What comes out of <code>child</code>, centred where <code>child</code> is; <code>child</code> itself, a little larger, when null.</dd></div><div><dt><code>preview<wbr>Shape</code></dt><dd>The outline of what is lifted: it is clipped to it, and its shadow follows it.</dd></div><div><dt><code>on<wbr>Preview<wbr>Tap</code></dt><dd>Called on a tap of what is lifted, once the menu has begun to close; a tap there only closes it when null.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div></dl>

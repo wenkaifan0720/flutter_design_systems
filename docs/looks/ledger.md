@@ -130,6 +130,60 @@ LedgerButton(
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:ledger_ui/ledger_parts.dart`.
 
+## Make a component of your own
+
+`LedgerPressable` makes any widget a button that shows hover, press and the keyboard focus as Ledger's do. `LedgerSurface` takes the style of your box and fades to a new one by itself. For what else moves, `LedgerMotion.of(context)` has Ledger's springs; `RawMotion.durationOf` and `RawMotion.curveOf` make a duration and a curve of one.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.ledgerTheme;
+    final on = chosen && onPressed != null;
+    return LedgerPressable(
+      onTap: onPressed,
+      selected: chosen,
+      child: LedgerSurface(
+        style: LedgerSurfaceStyle(
+          decoration: BoxDecoration(
+            color: on ? theme.textPrimary : theme.surface,
+            border: Border.all(color: on ? theme.textPrimary : theme.border),
+          ),
+          foregroundColor: on
+              ? theme.surface
+              : onPressed == null
+              ? theme.textFaint
+              : theme.textPrimary,
+        ),
+        builder: (context, style, _) => DecoratedBox(
+          decoration: style.decoration,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              seat,
+              style: theme.title.copyWith(color: style.foregroundColor),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.

@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/terminal" data-default-look="ant" data-fixed-look="terminal" data-build="213db7c1bd0e">
+<body tabindex="-1" data-root="../../" data-page="looks/terminal" data-default-look="ant" data-fixed-look="terminal" data-build="44c6d752aac2">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -1359,6 +1359,58 @@ TermPalette _screen(
 <p>Everything is made of characters on a grid, so a size is a number of characters and a corner has no radius. Frames can have rounded corners: <code>box: TermBoxSet<wbr>.rounded</code>. A component's <code>style</code> changes only that component. In the theme, a style changes all components of its kind.</p>
 <p>To change more, copy a component's source into your app. What it is drawn with is in <code>package:terminal_ui/<wbr>terminal_parts<wbr>.dart</code>.</p>
 <p>Icons are characters too, such as <code>✓</code> or <code>›</code>, so no icon package is needed.</p>
+</section>
+<section class="look-facts look-words"><h2>Make a component of your own</h2>
+<p><code>RawButton</code> is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. <code>TermPane</code> draws the frame, with a double line for the keyboard focus. Nothing in Terminal moves between two states.</p>
+<p>A seat to choose:</p>
+<pre tabindex="0"><code><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SeatTile</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SeatTile({
+    <span class="hljs-keyword">super</span>.key,
+    required <span class="hljs-keyword">this</span>.seat,
+    required <span class="hljs-keyword">this</span>.chosen,
+    <span class="hljs-keyword">this</span>.onPressed,
+  });
+
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span> seat;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">bool</span> chosen;
+  <span class="hljs-keyword">final</span> VoidCallback? onPressed;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> theme = context.termTheme;
+    <span class="hljs-keyword">return</span> RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        <span class="hljs-keyword">final</span> off = states.contains(WidgetState.disabled);
+        <span class="hljs-keyword">final</span> <span class="hljs-keyword">on</span> = chosen &amp;&amp; !off;
+        <span class="hljs-keyword">return</span> TermPane(
+          focused: states.contains(WidgetState.focused),
+          style: TermStyle(
+            backgroundColor: WidgetStatePropertyAll(
+              <span class="hljs-keyword">on</span>
+                  ? theme.accent
+                  : states.contains(WidgetState.hovered) ||
+                        states.contains(WidgetState.pressed)
+                  ? theme.rule
+                  : theme.background,
+            ),
+          ),
+          child: Text(
+            seat,
+            style: theme.boldStyle.copyWith(
+              color: off
+                  ? theme.rule
+                  : <span class="hljs-keyword">on</span>
+                  ? theme.onAccent
+                  : theme.foreground,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}</code></pre>
 </section>
 <section class="look-facts look-words"><h2>Languages and accessibility</h2>
 <ul>

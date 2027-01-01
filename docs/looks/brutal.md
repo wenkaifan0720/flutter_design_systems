@@ -113,6 +113,68 @@ BrutalButton(
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:brutal_ui/brutal_parts.dart`.
 
+## Make a component of your own
+
+`RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `AnimatedBrutalSurface` draws the box with its line and its hard shadow, and moves towards the shadow when it is pressed. For what else moves, `theme.motion` has Brutalism's springs; `RawMotion.durationOf` and `RawMotion.curveOf` make a duration and a curve of one.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = BrutalTheme.of(context), c = theme.colors;
+    return RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        final off = states.contains(WidgetState.disabled);
+        const none = Color(0x00000000);
+        final ink = off
+            ? c.disabled
+            : chosen
+            ? c.onSignal
+            : c.foreground;
+        return AnimatedBrutalSurface(
+          decoration: BrutalSurfaceDecoration(
+            fill: chosen && !off ? c.signal : c.surface,
+            border: off ? c.disabled : theme.ruleColor,
+            foreground: ink,
+            shadow: off ? none : theme.shadowColor,
+            travel: states.contains(WidgetState.pressed)
+                ? 1
+                : states.contains(WidgetState.hovered)
+                ? .5
+                : 0,
+            focus: states.contains(WidgetState.focused)
+                ? theme.focusColor
+                : none,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              seat,
+              style: theme.textTheme.title.copyWith(color: ink),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.

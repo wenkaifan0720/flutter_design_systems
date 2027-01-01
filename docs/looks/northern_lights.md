@@ -148,6 +148,61 @@ Without light every state still shows: what is chosen is brighter, the main butt
 
 With a mouse the light comes to the edge that you point at, and on a touch screen to the edge that you press. Buttons are 44 high on a touch screen and 38 with a mouse. A tap reaches at least 44 by 44, also on something small such as a checkbox.
 
+## Make a component of your own
+
+`RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `AuroraSurface` draws the box that an `AuroraFace` describes, and its light answers by itself to the states you pass on.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = AuroraTheme.of(context), c = theme.colors;
+    return RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        final off = states.contains(WidgetState.disabled);
+        final on = chosen && !off;
+        return AuroraSurface(
+          face: AuroraFace(
+            fill: on
+                ? c.lit
+                : states.contains(WidgetState.hovered)
+                ? c.raisedOver
+                : c.raised,
+            flare: on ? const AuroraFlare() : null,
+            line: states.contains(WidgetState.focused) ? 1 : 0,
+          ),
+          states: states,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              seat,
+              style: theme.textTheme.heading.copyWith(
+                color: off ? c.inkOff : c.ink,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. `RawWidgetsLocalizations` comes with the package.

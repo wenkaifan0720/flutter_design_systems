@@ -130,6 +130,71 @@ void main() => runApp(
 );
 ```
 
+## Hold Option for another action
+
+Only a menu with a Mac’s sizes does it, and no finger can hold Option. Put these commands in another place too.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class CopyPath extends StatefulWidget {
+  const CopyPath({super.key});
+
+  @override
+  State<CopyPath> createState() => _CopyPathState();
+}
+
+class _CopyPathState extends State<CopyPath> {
+  String done = 'none';
+
+  void act(String what) => setState(() => done = what);
+
+  // Only with a Mac's sizes does a menu follow the Option key.
+  @override
+  Widget build(BuildContext context) => GlassSizes.desktop(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GlassMenu(
+          semanticLabel: 'File options',
+          items: [
+            GlassMenuItem(
+              label: 'Open',
+              onPressed: () => act('Opened'),
+              alternate: GlassMenuItem(
+                label: 'Open in New Window',
+                onPressed: () => act('Opened in a new window'),
+              ),
+            ),
+            GlassMenuItem(
+              label: 'Copy',
+              onPressed: () => act('Copied'),
+              alternate: GlassMenuItem(
+                label: 'Copy Path',
+                onPressed: () => act('Copied the path'),
+              ),
+            ),
+          ],
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            child: Text('File options'),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text('Last action: $done'),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: CopyPath()),
+  ),
+);
+```
+
 ## Parameters
 
 - `items`: The rows.
@@ -148,6 +213,8 @@ API: [GlassMenu](https://pub.dev/documentation/liquid_glass_design_ui/latest/liq
 - `GlassMenuItem.heading`: Makes a small grey heading over the rows after it.
 - `checked`: Whether it is on, for a row that toggles: a check before it, and a screen reader hears it checked.
 - `closeOnActivate`: Whether the menu closes as the row is chosen.
+- `shortcut`: Its keys, which a desktop's menu shows at its end ("⌘ R" on a Mac).
+- `alternate`: What the row is instead while Option is held, Alt on other systems, as Close Window is Close All Windows in a Mac's menus: its name, its icon, its shortcut and what it does change together, in the same place, and back as the key is let go.
 
 API: [GlassMenuItem](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassMenuItem-class.html)
 

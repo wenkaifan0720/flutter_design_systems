@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/lacquer" data-default-look="ant" data-fixed-look="lacquer" data-build="213db7c1bd0e">
+<body tabindex="-1" data-root="../../" data-page="looks/lacquer" data-default-look="ant" data-fixed-look="lacquer" data-build="44c6d752aac2">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -1594,6 +1594,71 @@ List&lt;Color&gt; paletteSwatches(LacquerColors c) =&gt; [
   child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Book a table'</span>),
 )</code></pre><p>In a card a button leaves the ornament to the card. To draw it as on the page, put it in a <code>LacquerMergeScope</code> with <code>LacquerMerge<wbr>.separate</code>.</p>
 <p>To change more, copy a component's source into your app. What it is drawn with is in <code>package:lacquer_ui/<wbr>lacquer_parts<wbr>.dart</code>.</p>
+</section>
+<section class="look-facts look-words"><h2>Make a component of your own</h2>
+<p><code>RawButton</code> is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. <code>LacquerDecoBorder</code> is the shape with the stepped corners, for a <code>ShapeDecoration</code> in the theme's colours. For what else moves, <code>theme<wbr>.motion</code> has Lacquer's springs; <code>RawMotion<wbr>.durationOf</code> and <code>RawMotion<wbr>.curveOf</code> make a duration and a curve of one.</p>
+<p>A seat to choose:</p>
+<pre tabindex="0"><code><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SeatTile</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SeatTile({
+    <span class="hljs-keyword">super</span>.key,
+    required <span class="hljs-keyword">this</span>.seat,
+    required <span class="hljs-keyword">this</span>.chosen,
+    <span class="hljs-keyword">this</span>.onPressed,
+  });
+
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span> seat;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">bool</span> chosen;
+  <span class="hljs-keyword">final</span> VoidCallback? onPressed;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> theme = LacquerTheme.of(context), c = theme.colors;
+    <span class="hljs-keyword">return</span> RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        <span class="hljs-keyword">final</span> off = states.contains(WidgetState.disabled);
+        <span class="hljs-keyword">final</span> focused = states.contains(WidgetState.focused);
+        <span class="hljs-keyword">return</span> DecoratedBox(
+          decoration: ShapeDecoration(
+            color: off
+                ? c.sunk
+                : chosen
+                ? c.lacquer
+                : states.contains(WidgetState.hovered) ||
+                      states.contains(WidgetState.pressed)
+                ? c.raised
+                : c.surface,
+            shape: LacquerDecoBorder(
+              cut: <span class="hljs-number">8</span>,
+              side: BorderSide(
+                color: off
+                    ? c.line
+                    : focused
+                    ? c.accent
+                    : c.metal,
+                width: focused ? <span class="hljs-number">2</span> : <span class="hljs-number">1</span>,
+              ),
+            ),
+          ),
+          child: Padding(
+            padding: <span class="hljs-keyword">const</span> EdgeInsets.all(<span class="hljs-number">16</span>),
+            child: Text(
+              seat,
+              style: theme.textTheme.heading.copyWith(
+                color: off
+                    ? c.textDisabled
+                    : chosen
+                    ? c.onLacquer
+                    : c.text,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}</code></pre>
 </section>
 <section class="look-facts look-words"><h2>Languages and accessibility</h2>
 <ul>

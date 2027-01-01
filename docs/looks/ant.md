@@ -123,6 +123,66 @@ AntCard(
 )
 ```
 
+## Make a component of your own
+
+`RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `AntSurface` draws the box that an `AntFace` describes, with its focus ring, and fades to a new one by itself.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = AntTheme.of(context), c = theme.colors;
+    return RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        final off = states.contains(WidgetState.disabled);
+        return AntSurface(
+          face: AntFace(
+            fill: off
+                ? c.fillTertiary
+                : chosen
+                ? c.primary.bg
+                : c.container,
+            line: off
+                ? c.border
+                : states.contains(WidgetState.pressed)
+                ? c.primary.active
+                : chosen || states.contains(WidgetState.hovered)
+                ? c.primary.base
+                : c.border,
+            radius: theme.corners.lg,
+            focus: states.contains(WidgetState.focused),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              seat,
+              style: theme.textTheme.large.copyWith(
+                color: off ? c.textQuaternary : c.text,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.

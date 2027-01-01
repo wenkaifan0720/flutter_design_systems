@@ -121,6 +121,71 @@ StreamlineButton.chrome(
 
 A button on the page has a ring of chrome. On a card it has none; to keep it there, put the button in a `StreamlineMergeScope` with `StreamlineMerge.separate`.
 
+## Make a component of your own
+
+`RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `StreamlineCard` draws the enamel in its chrome edge. The keyboard focus is a light round it, in the colour `lamp` of the theme.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = StreamlineTheme.of(context), c = theme.colors;
+    return RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        final off = states.contains(WidgetState.disabled);
+        final on = chosen && !off;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(theme.shapes.card),
+            boxShadow: [
+              if (states.contains(WidgetState.focused))
+                BoxShadow(color: c.lamp, blurRadius: 8, spreadRadius: 2),
+            ],
+          ),
+          child: StreamlineCard(
+            padding: const EdgeInsets.all(16),
+            style: StreamlineStyle(
+              backgroundColor: WidgetStatePropertyAll(
+                on
+                    ? c.accent
+                    : states.contains(WidgetState.hovered)
+                    ? c.dial
+                    : c.enamel,
+              ),
+            ),
+            child: Text(
+              seat,
+              style: theme.textTheme.heading.copyWith(
+                color: off
+                    ? c.inkSoft
+                    : on
+                    ? c.onAccent
+                    : c.ink,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+```
+
 ## Draw something of your own
 
 `StreamlinePaint` is a `CustomPaint` for your own drawing. In its painter, `StreamlineCanvas` draws boxes, circles and lines in a colour or a gradient, and shadows outside and inside a box, as in Streamline's components:

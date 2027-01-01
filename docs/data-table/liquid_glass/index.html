@@ -13,7 +13,7 @@
   <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="data-table" data-default-look="ant" data-fixed-look="" data-build="213db7c1bd0e">
+<body tabindex="-1" data-root="../../" data-page="data-table" data-default-look="ant" data-fixed-look="" data-build="44c6d752aac2">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -295,9 +295,129 @@
     </div>
   </div>
 </section>
+<section class="example" id="arrange-columns" data-example="arrange-columns">
+  <div class="section-title"><h2>Arrange the columns</h2><a class="permalink" href="#arrange-columns" aria-label="Link to Arrange the columns">#</a></div>
+  <p>Drag the line after a heading to make its column wider or narrower, or click it twice to fit the column to its words. Drag a heading to move its column. With a finger, drag the grip after a heading, and hold a heading before you move it. Reset columns brings back the first layout.</p>
+
+  <p class="keyboard-note">With the keyboard on a heading, Alt (Option on a Mac) with the left or right arrow moves the column, and Shift with them makes it narrower or wider. Escape puts back what is held. Where there is no room for all columns the table scrolls sideways. On a phone it shows the first one alone, and there is nothing to arrange.</p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Arrange the columns example">
+      <button type="button" role="tab" id="arrange-columns-preview-tab" aria-selected="true" aria-controls="arrange-columns-preview">Preview</button>
+      <button type="button" role="tab" id="arrange-columns-code-tab" aria-selected="false" aria-controls="arrange-columns-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="arrange-columns-preview" aria-labelledby="arrange-columns-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="320" data-phone-height="280"><div class="frame"><iframe loading="lazy" title="Liquid Glass Data table interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="arrange-columns-code" aria-labelledby="arrange-columns-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;data-table&#47;liquid_glass&#47;</span>arrange_columns.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ArrangeColumns</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ArrangeColumns({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;ArrangeColumns&gt; createState() =&gt; _ArrangeColumnsState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ArrangeColumnsState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ArrangeColumns</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> files = [
+    (<span class="hljs-string">'Budget'</span>, <span class="hljs-string">'12 May'</span>, <span class="hljs-string">'48 KB'</span>, <span class="hljs-string">'Sheet'</span>),
+    (<span class="hljs-string">'Notes of the spring meeting'</span>, <span class="hljs-string">'3 May'</span>, <span class="hljs-string">'16 KB'</span>, <span class="hljs-string">'Text'</span>),
+    (<span class="hljs-string">'Floor plan'</span>, <span class="hljs-string">'28 April'</span>, <span class="hljs-string">'2.1 MB'</span>, <span class="hljs-string">'Picture'</span>),
+  ];
+
+  <span class="hljs-comment">// Keep it where your app keeps its settings: toJson writes it down.</span>
+  <span class="hljs-keyword">var</span> layout = <span class="hljs-keyword">const</span> GlassTableLayout();
+
+  <span class="hljs-comment">// On a phone the table shows its first column alone: the rest stands under</span>
+  <span class="hljs-comment">// the name there.</span>
+  Widget name(<span class="hljs-built_in">String</span> name, <span class="hljs-built_in">String</span> about) =&gt; Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(name),
+      Opacity(
+        opacity: <span class="hljs-number">.6</span>,
+        child: Text(about, style: <span class="hljs-keyword">const</span> TextStyle(fontSize: <span class="hljs-number">15</span>)),
+      ),
+    ],
+  );
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">620</span>),
+    child: LayoutBuilder(
+      builder: (context, box) {
+        <span class="hljs-keyword">final</span> phone = box.maxWidth &lt; <span class="hljs-number">600</span> &amp;&amp; !GlassSizes.isDesktopOf(context);
+        <span class="hljs-keyword">return</span> Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GlassTable(
+              layout: layout,
+              onLayoutChanged: (now) =&gt; setState(() =&gt; layout = now),
+              columns: <span class="hljs-keyword">const</span> [
+                GlassTableColumn(
+                  id: <span class="hljs-string">'name'</span>,
+                  label: Text(<span class="hljs-string">'Name'</span>),
+                  minWidth: <span class="hljs-number">120</span>,
+                ),
+                GlassTableColumn(
+                  id: <span class="hljs-string">'changed'</span>,
+                  label: Text(<span class="hljs-string">'Changed'</span>),
+                  width: <span class="hljs-number">130</span>,
+                ),
+                GlassTableColumn(id: <span class="hljs-string">'size'</span>, label: Text(<span class="hljs-string">'Size'</span>), width: <span class="hljs-number">100</span>),
+                GlassTableColumn(id: <span class="hljs-string">'kind'</span>, label: Text(<span class="hljs-string">'Kind'</span>), width: <span class="hljs-number">110</span>),
+              ],
+              rows: [
+                <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> (file, changed, size, kind) <span class="hljs-keyword">in</span> files)
+                  GlassTableRow(
+                    cells: [
+                      phone ? name(file, <span class="hljs-string">'<span class="hljs-subst">$changed</span>, <span class="hljs-subst">$size</span>'</span>) : Text(file),
+                      Text(changed),
+                      Text(size),
+                      Text(kind),
+                    ],
+                  ),
+              ],
+            ),
+            <span class="hljs-keyword">if</span> (!phone) ...[
+              <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">16</span>),
+              GlassButton(
+                onPressed: layout == <span class="hljs-keyword">const</span> GlassTableLayout()
+                    ? <span class="hljs-keyword">null</span>
+                    : () =&gt; setState(() =&gt; layout = <span class="hljs-keyword">const</span> GlassTableLayout()),
+                child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Reset columns'</span>),
+              ),
+            ],
+          ],
+        );
+      },
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlassApp(
+    home: Center(child: ArrangeColumns()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassTable-class.html">GlassTable API ↗</a></div>
-  <dl><div><dt><code>columns</code></dt><dd>The columns, left to right (right to left on a right-to-left page).</dd></div><div><dt><code>rows</code></dt><dd>The rows, in the order they show.</dd></div><div><dt><code>sort<wbr>Column<wbr>Index</code></dt><dd>The column the rows are sorted by, which shows a chevron; none when null.</dd></div><div><dt><code>sort<wbr>Ascending</code></dt><dd>Whether the rows go up (the chevron points up) or down.</dd></div><div><dt><code>enabled</code></dt><dd>Whether titles and rows take taps.</dd></div><div><dt><code>background</code></dt><dd>Whether it paints its page under the rows, white or black, dark grey with a Mac&#39;s sizes (<code>GlassSizes</code>).</dd></div><div><dt><code>Glass<wbr>Table<wbr>Column</code></dt><dd>A column of a <code>GlassTable</code>: its title in the header and what a tap on the title does.</dd></div><div><dt><code>Glass<wbr>Table<wbr>Row</code></dt><dd>A row of a <code>GlassTable</code>: a cell for each column.</dd></div></dl>
+  <dl><div><dt><code>columns</code></dt><dd>The columns, left to right (right to left on a right-to-left page).</dd></div><div><dt><code>rows</code></dt><dd>The rows, in the order they show.</dd></div><div><dt><code>sort<wbr>Column<wbr>Index</code></dt><dd>The column the rows are sorted by, which shows a chevron; none when null.</dd></div><div><dt><code>sort<wbr>Ascending</code></dt><dd>Whether the rows go up (the chevron points up) or down.</dd></div><div><dt><code>layout</code></dt><dd>The widths and the order people gave the columns, as <code>onLayoutChanged</code> told them; none at first.</dd></div><div><dt><code>on<wbr>Layout<wbr>Changed</code></dt><dd>Called with the new layout when someone has changed a column&#39;s width or place.</dd></div><div><dt><code>enabled</code></dt><dd>Whether titles and rows take taps.</dd></div><div><dt><code>background</code></dt><dd>Whether it paints its page under the rows, white or black, dark grey with a Mac&#39;s sizes (<code>GlassSizes</code>).</dd></div><div><dt><code>Glass<wbr>Table<wbr>Column</code></dt><dd>A column of a <code>GlassTable</code>: its title in the header and what a tap on the title does.</dd></div><div><dt><code>Glass<wbr>Table<wbr>Column.id</code></dt><dd>Its name in a <code>GlassTableLayout</code>, for a table with <code>GlassTable<wbr>.onLayoutChanged</code>.</dd></div><div><dt><code>Glass<wbr>Table<wbr>Column.width</code></dt><dd>The width it has at first.</dd></div><div><dt><code>Glass<wbr>Table<wbr>Column.min<wbr>Width</code></dt><dd>The least and the greatest width.</dd></div><div><dt><code>Glass<wbr>Table<wbr>Column.resizable</code></dt><dd>Whether people can change its width, in a table with <code>GlassTable<wbr>.onLayoutChanged</code>.</dd></div><div><dt><code>Glass<wbr>Table<wbr>Column.movable</code></dt><dd>Whether people can move it, in a table with <code>GlassTable<wbr>.onLayoutChanged</code>.</dd></div><div><dt><code>Glass<wbr>Table<wbr>Row</code></dt><dd>A row of a <code>GlassTable</code>: a cell for each column.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> A heading that sorts is a Tab stop. The rows are one more: Up and Down go from row to row, Home and End to the ends, Space chooses a row, with Shift a run of rows, and Enter opens one.</li>

@@ -56,6 +56,7 @@ class _BookDatesState extends State<BookDates> {
         value: stay,
         firstDate: DateTime(2026, 11),
         lastDate: DateTime(2026, 12, 31),
+        currentDate: DateTime(2026, 11, 12),
         onChanged: (range) => setState(() => stay = range),
       ),
       Text(switch (stay) {

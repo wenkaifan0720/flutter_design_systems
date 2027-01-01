@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/spectrum" data-default-look="ant" data-fixed-look="spectrum" data-build="213db7c1bd0e">
+<body tabindex="-1" data-root="../../" data-page="looks/spectrum" data-default-look="ant" data-fixed-look="spectrum" data-build="44c6d752aac2">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -400,6 +400,57 @@ SpectrumCard(
   ),
   title: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Harbour film'</span>),
 )</code></pre>
+</section>
+<section class="look-facts look-words"><h2>Make a component of your own</h2>
+<p><code>RawButton</code> is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. <code>SpectrumSurface</code> draws the box that a <code>SpectrumFace</code> describes, with its focus ring, and fades to a new one by itself.</p>
+<p>A seat to choose:</p>
+<pre tabindex="0"><code><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SeatTile</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SeatTile({
+    <span class="hljs-keyword">super</span>.key,
+    required <span class="hljs-keyword">this</span>.seat,
+    required <span class="hljs-keyword">this</span>.chosen,
+    <span class="hljs-keyword">this</span>.onPressed,
+  });
+
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span> seat;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">bool</span> chosen;
+  <span class="hljs-keyword">final</span> VoidCallback? onPressed;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> theme = SpectrumTheme.of(context), c = theme.colors;
+    <span class="hljs-keyword">return</span> RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        <span class="hljs-keyword">final</span> off = states.contains(WidgetState.disabled);
+        <span class="hljs-keyword">final</span> over = states.contains(WidgetState.hovered);
+        <span class="hljs-keyword">return</span> SpectrumSurface(
+          face: SpectrumFace(
+            fill: off
+                ? c.disabledFill
+                : over
+                ? c.gray[<span class="hljs-number">200</span>]
+                : c.gray[<span class="hljs-number">100</span>],
+            line: chosen &amp;&amp; !off ? c.heading : <span class="hljs-keyword">null</span>,
+            lineWidth: <span class="hljs-number">2</span>,
+            radius: theme.corners.card,
+            focus: states.contains(WidgetState.focused),
+          ),
+          child: Padding(
+            padding: <span class="hljs-keyword">const</span> EdgeInsets.all(<span class="hljs-number">16</span>),
+            child: Text(
+              seat,
+              style: theme.textTheme.title.m.copyWith(
+                color: off ? c.disabled : c.heading,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}</code></pre>
 </section>
 <section class="look-facts look-words"><h2>Work with an agent</h2>
 <p><code>SpectrumPromptField</code> is where people write to an agent. Its soft colours move while the agent works, and disappear while somebody types.</p>

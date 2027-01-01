@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/hologram" data-default-look="ant" data-fixed-look="hologram" data-build="213db7c1bd0e">
+<body tabindex="-1" data-root="../../" data-page="looks/hologram" data-default-look="ant" data-fixed-look="hologram" data-build="44c6d752aac2">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -1139,6 +1139,45 @@ final List&lt;RawNamedPalette&gt; hologramPalettes = [
   },
 });
 </code></pre>
+</section>
+<section class="look-facts look-words"><h2>Make a component of your own</h2>
+<p><code>RawButton</code> is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. <code>HologramSurface</code> draws the light, and answers by itself to the states you pass on. For what else moves, <code>theme<wbr>.motion</code> has Hologram's springs; <code>RawMotion<wbr>.durationOf</code> and <code>RawMotion<wbr>.curveOf</code> make a duration and a curve of one.</p>
+<p>A seat to choose:</p>
+<pre tabindex="0"><code><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SeatTile</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SeatTile({
+    <span class="hljs-keyword">super</span>.key,
+    required <span class="hljs-keyword">this</span>.seat,
+    required <span class="hljs-keyword">this</span>.chosen,
+    <span class="hljs-keyword">this</span>.onPressed,
+  });
+
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span> seat;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">bool</span> chosen;
+  <span class="hljs-keyword">final</span> VoidCallback? onPressed;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> theme = HologramTheme.of(context), c = theme.colors;
+    <span class="hljs-keyword">return</span> RawButton(
+      onPressed: onPressed,
+      selected: chosen,
+      semanticSelected: chosen,
+      builder: (context, states, _) =&gt; HologramSurface(
+        kind: HologramSurfaceKind.control,
+        states: states,
+        child: Padding(
+          padding: <span class="hljs-keyword">const</span> EdgeInsets.all(<span class="hljs-number">16</span>),
+          child: Text(
+            seat,
+            style: theme.textTheme.heading.copyWith(
+              color: onPressed == <span class="hljs-keyword">null</span> ? c.inkFaint : c.ink,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}</code></pre>
 </section>
 <section class="look-facts look-words"><h2>Languages and accessibility</h2>
 <ul>
