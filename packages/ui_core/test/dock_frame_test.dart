@@ -137,6 +137,7 @@ Future<ValueNotifier<RawDockLayout>> _open(
   RawDockLayout layout = _layout,
   TextDirection direction = TextDirection.ltr,
   ValueChanged<DockPlan>? onPlan,
+  ValueChanged<RawDockSide>? pressed,
 }) async {
   tester.view
     ..physicalSize = const Size(900, 600)
@@ -171,6 +172,16 @@ Future<ValueNotifier<RawDockLayout>> _open(
                   slot: (panel: panel),
                   child: _Panel(panel),
                 ),
+              if (pressed != null)
+                for (final side in RawDockSide.values)
+                  DockChild(
+                    key: ValueKey(side),
+                    slot: (edge: side),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => pressed(side),
+                    ),
+                  ),
               for (var i = 0; i < 6; i++)
                 DockChild(
                   key: ValueKey(i),
@@ -246,6 +257,48 @@ void main() {
         expect(dockSizes(60, wishes), [20, 20, 20]);
       },
     );
+  });
+
+  test('the least room for it all is with its gaps and its tabs', () {
+    const root = RawDockSplit(
+      children: [
+        RawDockGroup(['files'], extent: 200),
+        RawDockSplit(
+          axis: Axis.vertical,
+          children: [
+            RawDockGroup(['one', 'two']),
+            RawDockGroup(['notes']),
+          ],
+        ),
+      ],
+    );
+    const least = {
+      'files': Size(100, 300),
+      'one': Size(120, 80),
+      'two': Size(150, 60),
+      'notes': Size(90, 70),
+    };
+    double along(RawDockNode node, Axis way) =>
+        node.leastAlong(way, least, gap: 4, bar: 30);
+    expect(along(root, Axis.horizontal), 100 + 4 + 150);
+    expect(along(root, Axis.vertical), 300 + 30);
+    expect(along(root.children.last, Axis.vertical), 80 + 30 + 4 + 70 + 30);
+    final closed = const RawDockLayout(root).collapse('files').root;
+    expect(along(closed, Axis.horizontal), 150 + 4);
+  });
+
+  testWidgets('what is at the edges is over panels, and not over tabs', (
+    tester,
+  ) async {
+    final pressed = <RawDockSide>[];
+    await _open(tester, pressed: pressed.add);
+    await tester.tapAt(const Offset(5, 300));
+    await tester.tapAt(const Offset(895, 300));
+    await tester.tapAt(const Offset(450, 595));
+    expect(pressed, [RawDockSide.start, RawDockSide.end, RawDockSide.bottom]);
+    await tester.tapAt(const Offset(5, 15));
+    await tester.tapAt(const Offset(450, 300));
+    expect(pressed, hasLength(3));
   });
 
   testWidgets('a panel keeps all it has as it moves', (tester) async {

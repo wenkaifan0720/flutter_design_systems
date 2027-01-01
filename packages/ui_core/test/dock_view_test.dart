@@ -135,14 +135,16 @@ class _AppState extends State<_App> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    '${panel.label} tab'
-                    '${details.states.contains(WidgetState.selected) ? '*' : ''}',
+                  Flexible(
+                    child: Text(
+                      '${panel.label} tab'
+                      '${details.states.contains(WidgetState.selected) ? '*' : ''}',
+                      maxLines: 1,
+                    ),
                   ),
-                  if (details.onClose case final close?)
-                    GestureDetector(
-                      onTap: close,
-                      child: Text('x ${panel.label}'),
+                  if (details.canClose)
+                    details.buildClose(
+                      (context, states, _) => Text('x ${panel.label}'),
                     ),
                 ],
               ),
@@ -153,6 +155,11 @@ class _AppState extends State<_App> {
                 ? const Color(0xFF0000FF)
                 : const Color(0xFFDDDDDD),
           ),
+          targetBuilder: (context) => const ColoredBox(
+            key: ValueKey('target'),
+            color: Color(0x332266FF),
+          ),
+          maxTabWidth: 1000,
           emptyBuilder: (context, group) => Text('nothing in ${group.id}'),
         ),
       ),
@@ -448,25 +455,27 @@ void main() {
       await tester.tap(find.text('x two'));
       await tester.pump();
       expect(app.layout.panels, isNot(contains('two')));
-      await _tabTo(tester, 'RawDockTab one');
+      await _tabTo(tester, 'RawTabStrip one');
       await _key(tester, LogicalKeyboardKey.arrowRight);
+      await _key(tester, LogicalKeyboardKey.enter);
       expect(app.layout.groupOf('one')!.selected, 'three');
-      await _key(tester, LogicalKeyboardKey.delete);
+      // On a Mac the key is Backspace.
+      await _key(tester, LogicalKeyboardKey.backspace);
       expect(app.layout.panels, isNot(contains('three')));
       // The focus goes on to the one that is shown now.
-      expect(_focus(), 'RawDockTab one');
+      expect(_focus(), 'RawTabStrip one');
       final node = tester.getSemantics(
         find.bySemanticsLabel(RegExp('^comments\n')),
       );
       final close = CustomSemanticsAction.getIdentifier(
         const CustomSemanticsAction(label: 'Close'),
       );
-      expect(node.getSemanticsData().customSemanticsActionIds, [close]);
+      expect(node.getSemanticsData().customSemanticsActionIds, contains(close));
       node.owner!.performAction(node.id, SemanticsAction.customAction, close);
       await tester.pump();
       expect(app.layout.panels, isNot(contains('comments')));
       // This one can't be closed.
-      await _tabTo(tester, 'RawDockTab tasks');
+      await _tabTo(tester, 'RawTabStrip tasks');
       await _key(tester, LogicalKeyboardKey.delete);
       expect(app.layout.panels, contains('tasks'));
       semantics.dispose();
@@ -761,10 +770,10 @@ void main() {
         stops.add(_focus());
       }
       expect(stops.whereType<String>().where((s) => s != 'RawValueHandle'), [
-        'RawDockTab tasks', 'field tasks', //
-        'RawDockTab one', 'field one',
-        'RawDockTab comments', 'field comments',
-        'RawDockTab time',
+        'RawTabStrip tasks', 'field tasks', //
+        'RawTabStrip one', 'field one',
+        'RawTabStrip comments', 'field comments',
+        'RawTabStrip time',
       ], reason: '$stops');
     });
 
@@ -808,8 +817,8 @@ void main() {
         stops.add(_focus());
       }
       expect(stops, [
-        'RawDockTab comments', 'RawDockTab time', 'menu', //
-        'RawDockTab tasks', 'field one',
+        'RawTabStrip comments', 'RawTabStrip time', 'menu', //
+        'RawTabStrip tasks', 'field one',
       ]);
     });
   });
@@ -899,11 +908,11 @@ void main() {
               closable: true,
               builder: (context) => Text('$id panel'),
             ),
-            tabBuilder: (context, panel, details) => Text(
-              details.onClose == null ? '${panel.label} tab' : 'can close',
-            ),
+            tabBuilder: (context, panel, details) =>
+                Text(details.canClose ? 'can close' : '${panel.label} tab'),
             dividerBuilder: (context, states, axis) =>
                 const ColoredBox(color: Color(0xFFDDDDDD)),
+            targetBuilder: (context) => const SizedBox(),
           ),
         ),
       ),

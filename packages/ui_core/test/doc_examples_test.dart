@@ -286,6 +286,7 @@ final Map<String, DocExample> _examples = {
       tabBuilder: (context, panel, details) => Text(panel.label),
       dividerBuilder: (context, states, axis) =>
           const ColoredBox(color: Color(0xFFDDDDDD)),
+      targetBuilder: (context) => const ColoredBox(color: Color(0x332266FF)),
     );
   },
   'RawDragArea': (context) => RawDragArea(

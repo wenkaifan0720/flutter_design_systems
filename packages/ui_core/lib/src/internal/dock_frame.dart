@@ -24,6 +24,10 @@ typedef DockEmptySlot = ({int empty});
 /// in reading order, those of a split before those in its areas.
 typedef DockDividerSlot = ({int divider});
 
+/// A child of a [DockFrame] over what is near an edge of it all, where a panel can
+/// go to that side. It isn't over tabs.
+typedef DockEdgeSlot = ({RawDockSide edge});
+
 /// A group of a layout and where it is.
 @immutable
 class DockArea {
@@ -306,27 +310,30 @@ extension DockNodes on RawDockNode {
     return [...own, ...inner];
   }
 
-  /// How wide it is at least, with a [gap] between two areas. What is closed counts
-  /// for nothing.
-  double leastWidth(
+  /// How wide or high it is at least, along [way], with a [gap] between two areas
+  /// and tabs [bar] high. What is closed counts for nothing.
+  double leastAlong(
+    Axis way,
     Map<String, Size> least, {
     required double gap,
+    double bar = 0,
     bool isRoot = true,
   }) {
     if (!isRoot && !expanded) return 0;
     switch (this) {
       case final RawDockGroup group:
-        return dockLeast(group, least).width;
+        final Size(:width, :height) = dockLeast(group, least);
+        return way == Axis.horizontal ? width : height + bar;
       case RawDockSplit(:final axis, :final children):
-        final widths = [
+        final sizes = [
           for (final child in children)
             if (child.isSeen(least))
-              child.leastWidth(least, gap: gap, isRoot: false),
+              child.leastAlong(way, least, gap: gap, bar: bar, isRoot: false),
         ];
-        if (widths.isEmpty) return 0;
-        return axis == Axis.horizontal
-            ? widths.fold(gap * (widths.length - 1), (a, b) => a + b)
-            : widths.reduce(math.max);
+        if (sizes.isEmpty) return 0;
+        return axis == way
+            ? sizes.fold(gap * (sizes.length - 1), (a, b) => a + b)
+            : sizes.reduce(math.max);
     }
   }
 }
@@ -547,7 +554,8 @@ class _DockFrameElement extends MultiChildRenderObjectElement {
 
 /// Says what its child is in a [DockFrame].
 class DockChild extends ParentDataWidget<DockChildData> {
-  /// The child for [slot]: a [DockPanelSlot], [DockBarSlot] or [DockDividerSlot].
+  /// The child for [slot]: a [DockPanelSlot], [DockBarSlot], [DockDividerSlot] or
+  /// another one of those above.
   const DockChild({super.key, required this.slot, required super.child});
 
   /// What it is.
@@ -729,6 +737,33 @@ class RenderDockFrame extends RenderBox
       );
     }
 
+    for (final side in RawDockSide.values) {
+      final isAcross = side.axis == Axis.horizontal;
+      final reach = math.min<double>(
+        24,
+        (isAcross ? size.width : size.height) / 8,
+      );
+      final isFirst = side == RawDockSide.start || side == RawDockSide.top;
+      show(
+        (edge: side),
+        pass._placed(
+          isAcross
+              ? Rect.fromLTWH(
+                  isFirst ? 0 : size.width - reach,
+                  0,
+                  reach,
+                  size.height,
+                )
+              : Rect.fromLTWH(
+                  0,
+                  isFirst ? 0 : size.height - reach,
+                  size.width,
+                  reach,
+                ),
+        ),
+      );
+    }
+
     final plan = DockPlan(pass.areas, pass.gaps);
     if (plan == _plan) return;
     _plan = plan;
@@ -742,6 +777,10 @@ class RenderDockFrame extends RenderBox
     for (var child = lastChild; child != null; child = childBefore(child)) {
       if (!_shown.contains(child)) continue;
       if (_cut[child] case final cut? when !cut.contains(position)) continue;
+      if ((child.parentData! as DockChildData).slot is DockEdgeSlot &&
+          _plan.areas.any((area) => area?.bar.contains(position) ?? false)) {
+        continue;
+      }
       final box = child;
       final isHit = result.addWithPaintOffset(
         offset: (box.parentData! as DockChildData).offset,

@@ -22,6 +22,13 @@ Map<String, String> _said(RawWidgetsLocalizations words) => {
   'pickUp': words.boardPickUpLabel,
   'start': words.dragStartLabel,
   'end': words.dragEndLabel,
+  'left': words.dockLeftOfLabel('§'),
+  'right': words.dockRightOfLabel('§'),
+  'above': words.dockAboveLabel('§'),
+  'below': words.dockBelowLabel('§'),
+  'leftEdge': words.dockLeftEdgeLabel,
+  'rightEdge': words.dockRightEdgeLabel,
+  'bottomEdge': words.dockBottomEdgeLabel,
   'up': words.boardPickedUpLabel,
   'down': words.boardPutDownLabel,
   'back': words.boardPutBackLabel,
@@ -46,7 +53,14 @@ void main() {
         expect(value, isNot(english[key]), reason: '$locale $key');
         expect(value.trim(), isNotEmpty, reason: '$locale $key');
       }
-      for (final key in ['to', 'suggestion']) {
+      for (final key in [
+        'to',
+        'suggestion',
+        'left',
+        'right',
+        'above',
+        'below',
+      ]) {
         expect(said[key], contains('§'), reason: '$locale $key');
       }
       for (final key in ['press', 'hint']) {

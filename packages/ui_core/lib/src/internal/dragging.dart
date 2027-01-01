@@ -15,6 +15,7 @@ import '../motion.dart';
 import 'announce.dart';
 import 'cancel_key.dart';
 import 'drags.dart' show SlopDragRecognizer;
+import 'web_views.dart';
 
 // How long the place is still looked for once nothing moves.
 const Duration _settles = Duration(milliseconds: 500);
@@ -218,6 +219,7 @@ class Dragging {
   void dispose() {
     // A pointer may still move what was held.
     _held = null;
+    _holdWebViews(isHeld: false);
     _deafen();
     _recognizer?.dispose();
     _up();
@@ -236,6 +238,16 @@ class Dragging {
     } else {
       _said.value = message;
     }
+  }
+
+  // Whether web views hear nothing for now: a browser would give them the moves
+  // over them.
+  bool _holdsWebViews = false;
+
+  void _holdWebViews({required bool isHeld}) {
+    if (isHeld == _holdsWebViews) return;
+    _holdsWebViews = isHeld;
+    isHeld ? WebViews.hold() : WebViews.release();
   }
 
   // -- The pointer -----------------------------------------------------
@@ -344,6 +356,7 @@ class Dragging {
     _flying.value = thing.within(corner);
     _landing.value = 0;
     take(thing);
+    _holdWebViews(isHeld: true);
     _overlay.show();
     FocusManager.instance
       ..removeEarlyKeyEventHandler(_escape)
@@ -422,6 +435,7 @@ class Dragging {
   void put(DraggedThing thing, {required bool commit}) {
     if (!_state.mounted || !identical(_held, thing) || thing.landing) return;
     _ticker.stop();
+    _holdWebViews(isHeld: false);
     final target = targetAt(thing.pointer);
     // Let go of before a frame has looked where the pointer is.
     if (commit && !thing.byKeys && _aimedAt != thing.pointer) {
@@ -500,6 +514,7 @@ class Dragging {
   void letGo() {
     final held = _held;
     _held = null;
+    _holdWebViews(isHeld: false);
     _stopFlying();
     _driveLift(0);
     held?.released();
