@@ -376,7 +376,11 @@ class _Inspected extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: _title,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    height: 22 / 17,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),

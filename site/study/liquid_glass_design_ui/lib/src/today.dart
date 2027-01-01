@@ -7,6 +7,7 @@ extension _Today on _WorkspaceState {
     final faced = frameOf(context) != _Frame.side;
     return _Page(
       title: w.today,
+      timed: true,
       spot: commandSpot,
       // The day in one quiet line under the title.
       lead: w.dayHeading(studyToday),

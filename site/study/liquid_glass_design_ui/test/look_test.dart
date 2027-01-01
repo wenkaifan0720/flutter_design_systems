@@ -1,4 +1,7 @@
 // What is this look's own: its sheets, its bar, and where things are heard and pressed.
+import 'dart:math' as math;
+
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -37,8 +40,8 @@ void main() {
   });
 
   testWidgets('with the keyboard on it the running timer shows its ring', (tester) async {
-    await studio.open(tester, 'page=tasks', width: 1440, height: 900);
-    final rings = find.ancestor(of: find.text('Proof the studio map'), matching: find.byType(GlassFocusRing));
+    await studio.open(tester, 'page=today', width: 1440, height: 900);
+    final rings = find.ancestor(of: find.text('Proof the studio map').first, matching: find.byType(GlassFocusRing));
     bool shown() => tester.widgetList<GlassFocusRing>(rings).any((ring) => ring.shown);
     expect(rings, findsWidgets);
     expect(shown(), isFalse);
@@ -196,26 +199,80 @@ void main() {
     expect((table().sortColumnIndex, table().sortAscending), (3, true));
   }, variant: deviceAt(1440));
 
-  testWidgets('on an iPad an opened task hides the places and the timer, and closed it brings them back', (tester) async {
+  testWidgets('on an iPad an opened task hides the places, and closed it brings them back', (tester) async {
     await studio.open(tester, 'page=tasks', width: 834, height: 1194);
-    expect(words(tester), contains(w.stopTimer));
     await press(tester, RegExp('^Send the materials list'));
     expect(words(tester), contains(w.taskDetail));
-    expect(words(tester), isNot(contains(w.stopTimer)));
     expect(words(tester), isNot(contains(w.nameOf(Place.chats))));
     await press(tester, w.back);
-    expect(words(tester), contains(w.stopTimer));
     expect(words(tester), contains(w.nameOf(Place.chats)));
   });
+
+  for (final width in [402.0, 834.0, 1440.0]) {
+    testWidgets('the timer is on Today and on Time, and nowhere else, at ${width.round()}', (tester) async {
+      for (final (page, there) in [('today', true), ('time', true), ('tasks', false), ('projects', false), ('project&id=guide', false), ('chat&id=quill', false), ('settings', false)]) {
+        await studio.open(tester, 'page=$page', width: width, height: 1000);
+        expect(words(tester).contains(w.stopTimer), there, reason: page);
+      }
+    }, variant: deviceAt(width));
+  }
 
   testWidgets('a Mac\'s inspector goes and comes back with its key', (tester) async {
     await studio.open(tester, 'page=project&id=guide', width: 1440, height: 900);
     expect(words(tester), contains(w.aboutIt));
+    expect(words(tester), contains(w.editProject));
+    // The sign stays where it is: pressed again it does the other thing.
+    Offset sign() => tester.getCenter(find.byIcon(CupertinoIcons.sidebar_right));
+    final at = sign();
     await press(tester, w.details);
     expect(words(tester), isNot(contains(w.aboutIt)));
+    expect(words(tester), isNot(contains(w.editProject)));
+    expect(sign(), offsetMoreOrLessEquals(at, epsilon: .5));
     await press(tester, w.details);
     expect(words(tester), contains(w.aboutIt));
+    expect(sign(), offsetMoreOrLessEquals(at, epsilon: .5));
   });
+
+  testWidgets('on a Mac the bar of the tasks switches, finds and narrows them down, in the order of its keys', (tester) async {
+    await studio.open(tester, 'page=tasks', width: 1440, height: 900);
+    final bar = find.byType(GlassNavigationBar);
+    Finder inBar(Type type) => find.descendant(of: bar, matching: find.byType(type));
+    expect(inBar(GlassSegmentedControl<Arrangement>), findsOneWidget);
+    expect(find.byType(GlassSearchField), findsOneWidget);
+    expect(inBar(GlassSearchField), findsOneWidget);
+    // One search beside another says nothing.
+    expect(words(tester), isNot(contains(w.searchOrAsk)));
+
+    bool on(Finder part) => tester.getRect(part).inflate(2).contains(FocusManager.instance.primaryFocus!.rect.center);
+    await tester.tap(inBar(EditableText));
+    await settle(tester);
+    expect(on(inBar(GlassSearchField)), isTrue);
+    for (final part in [inBar(GlassButtonGroup).at(0), inBar(GlassButtonGroup).at(1)]) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await settle(tester);
+      expect(on(part), isTrue);
+    }
+
+    await tester.enterText(inBar(EditableText), 'materials');
+    await settle(tester);
+    expect(find.text('Send the materials list'), findsOneWidget);
+    expect(find.text('Hang the courtyard signs'), findsNothing);
+    await tester.enterText(inBar(EditableText), '');
+    await settle(tester);
+
+    GlassBarItem filters() => tester.widget<GlassButtonGroup>(inBar(GlassButtonGroup).first).items.single;
+    expect(filters().selected, isFalse);
+    await press(tester, w.filters);
+    expect(words(tester), contains(w.project));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(tester);
+
+    await press(tester, w.arrangementName(Arrangement.list));
+    expect(find.byType(RawBoard<Task>), findsNothing);
+    expect(inBar(GlassSegmentedControl<Arrangement>), findsOneWidget);
+    await studio.open(tester, 'page=tasks&layout=list&status=done', width: 1440, height: 900);
+    expect(filters().selected, isTrue);
+  }, variant: deviceAt(1440));
 
   testWidgets('on a Mac Return in the title makes the new task', (tester) async {
     final kept = await studio.open(tester, 'page=tasks', width: 1440, height: 900);
@@ -336,47 +393,68 @@ void main() {
     }
   }, variant: deviceAt(1024));
 
-  // The bar goes from edge to edge, as a Mac's does; what stands under it is in the middle of the page, where the timer is.
+  // What stands in a page's bar: its name, its switch, and its keys.
+  (Rect, Rect?, List<Rect>) barOf(WidgetTester tester) {
+    final bar = find.byType(GlassNavigationBar).first;
+    Iterable<Rect> rects(bool Function(Widget part) like) sync* {
+      for (final part in find.descendant(of: bar, matching: find.byWidgetPredicate(like)).evaluate()) {
+        yield tester.getRect(find.byElementPredicate((e) => e == part));
+      }
+    }
+
+    final name = find.descendant(of: bar, matching: find.byWidgetPredicate((part) => part is Semantics && (part.properties.header ?? false)));
+    return (
+      tester.getRect(find.descendant(of: name, matching: find.byType(Text)).first),
+      rects((part) => part is GlassSegmentedControl).firstOrNull,
+      rects((part) => part is GlassButtonGroup || part is GlassSearchField).toList(),
+    );
+  }
+
+  // A Mac's bar stands over its page: its name over where the page begins, its keys over where that ends, and its switch over the middle.
   for (final width in [1440.0, 1920.0, 2560.0]) {
-    testWidgets('what stands on a page has its middle under the timer at ${width.round()}', (tester) async {
+    testWidgets('the bar stands over what is on the page at ${width.round()}', (tester) async {
+      // The board takes a few points more on both sides, for the shadow of a card that is carried.
       for (final page in [
         ...['today', 'tasks', 'tasks&layout=list', 'detail', 'projects', 'team', 'time', 'report', 'settings'],
         ...['project&id=guide', 'chat&id=quill', 'chat&id=noor', 'chat&id=new'],
       ]) {
         await studio.open(tester, 'page=$page', width: width, height: 1100);
-        final timer = tester.getRect(find.ancestor(of: find.bySemanticsLabel(RegExp('^${w.runningTimer}')).first, matching: find.byType(Glass)).first);
+        final (name, middle, keys) = barOf(tester);
         final cards = find.byWidgetPredicate((part) => part is GlassCard || part is GlassListSection || part is GlassTable || part is GlassComposer || part is RawBoard);
         final sides = find.byWidgetPredicate((part) => part is StintPane && part.kind == StintPaneKind.side);
         final inspected = find.descendant(of: sides, matching: cards).evaluate().toSet();
         final all = [
           for (final part in cards.evaluate())
             if (!inspected.contains(part))
-              if (tester.getRect(find.byElementPredicate((e) => e == part)) case final box when box.top > timer.bottom) box,
+              if (tester.getRect(find.byElementPredicate((e) => e == part)) case final box when box.top > name.bottom) box,
         ];
         expect(all, isNotEmpty, reason: page);
         final whole = all.reduce((a, b) => a.expandToInclude(b));
-        expect(whole.center.dx, moreOrLessEquals(timer.center.dx, epsilon: 4), reason: '$page: $whole, the timer $timer');
-      }
-    });
-  }
-
-  // The timer stands in the bar between the page's name and its keys.
-  for (final (width, page) in [
-    for (final width in [1024.0, 1100.0, 1210.0, 1440.0, 1920.0])
-      for (final page in ['today', 'tasks', 'project&id=guide', 'chat&id=quill', 'detail', 'tasks&layout=list']) (width, page),
-  ]) {
-    testWidgets('the timer keeps off the name and the keys of $page at ${width.round()}', (tester) async {
-      await studio.open(tester, 'page=$page', width: width, height: 900);
-      if (page.endsWith('list')) await press(tester, RegExp('^Edit the walking route'));
-      final timer = tester.getRect(find.ancestor(of: find.bySemanticsLabel(RegExp('^${w.runningTimer}')).first, matching: find.byType(Glass)).first).inflate(4);
-      for (final bar in find.byType(GlassNavigationBar).evaluate()) {
-        final said = find.descendant(of: find.byWidget(bar.widget), matching: find.byType(Text));
-        final keys = find.descendant(of: find.byWidget(bar.widget), matching: find.byType(GlassButtonGroup));
-        for (final part in [...said.evaluate(), ...keys.evaluate()]) {
-          final rect = tester.getRect(find.byWidget(part.widget).first);
-          expect(rect.overlaps(timer), isFalse, reason: '${part.widget} $rect, the timer $timer');
+        expect(name.left, moreOrLessEquals(whole.left, epsilon: page == 'tasks' ? 4 : 1), reason: '$page: $whole, the name $name');
+        if (middle != null) expect(middle.center.dx, moreOrLessEquals(whole.center.dx, epsilon: 2), reason: '$page: $whole, the switch $middle');
+        if (keys.isNotEmpty) {
+          expect(keys.map((key) => key.right).reduce(math.max), moreOrLessEquals(whole.right, epsilon: page == 'tasks' ? 4 : 1), reason: '$page: $whole, the keys $keys');
         }
       }
-    });
+    }, variant: deviceAt(width));
+  }
+
+  for (final (width, lang) in [
+    for (final width in [1024.0, 1100.0, 1210.0, 1440.0])
+      for (final lang in ['en', 'es', 'ar']) (width, lang),
+  ]) {
+    testWidgets('the name, the switch and the keys of a bar keep off each other at ${width.round()} in $lang', (tester) async {
+      for (final page in ['today', 'tasks', 'tasks&layout=list', 'time', 'projects', 'project&id=guide', 'chat&id=quill', 'detail']) {
+        await studio.open(tester, 'page=$page&lang=$lang', width: width, height: 900);
+        final (name, middle, keys) = barOf(tester);
+        final parts = [name, ?middle, ...keys];
+        for (final (i, one) in parts.indexed) {
+          for (final other in parts.skip(i + 1)) {
+            expect(one.inflate(3).overlaps(other), isFalse, reason: '$page: $one and $other');
+          }
+        }
+        if (middle != null) expect(middle.top, lessThan(32), reason: '$page: in the bar');
+      }
+    }, variant: deviceAt(width));
   }
 }

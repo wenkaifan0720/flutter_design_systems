@@ -102,6 +102,7 @@ class _Page extends StatefulWidget {
     this.views,
     this.switches,
     this.tasks = false,
+    this.timed = false,
     this.scroll = true,
     this.fills = false,
     this.footer,
@@ -137,6 +138,9 @@ class _Page extends StatefulWidget {
 
   /// Whether it is the page of all tasks, whose bar finds and narrows them down as well.
   final bool tasks;
+
+  /// Whether the timer belongs to it, which at a phone's and an iPad's foot floats over it.
+  final bool timed;
 
   /// How wide a page is at the least whose bar has its switch in the middle, as Calendar's has Day to Year.
   static const switchFrom = 720.0;
@@ -220,8 +224,8 @@ class _PageState extends State<_Page> {
         ? keys
         : foots
         ? frame == _Frame.foot
-              ? _Foot.roomOf(context)
-              : host.plays
+              ? _Foot.roomOf(context, timed: page.timed)
+              : page.timed
               ? _Pill.room
               : safe.bottom
         : safe.bottom;
@@ -334,7 +338,7 @@ class _PageState extends State<_Page> {
                 right: sides.right,
                 child: _Views(views, wide: context.isPhone, floats: true),
               ),
-            if (foots && frame == _Frame.foot) Positioned(left: 0, right: 0, bottom: 0, child: _Foot(key: host._foot, scroll: page.scroll ? _scroll : null)),
+            if (foots && frame == _Frame.foot) Positioned(left: 0, right: 0, bottom: 0, child: _Foot(key: host._foot, scroll: page.scroll ? _scroll : null, timed: page.timed)),
           ],
         ),
       )),
@@ -475,13 +479,16 @@ class _Veil extends StatelessWidget {
 
 /// A phone's five places on glass, and the timer that runs over them, as a song plays over Music's.
 class _Foot extends StatefulWidget {
-  const _Foot({super.key, this.scroll});
+  const _Foot({super.key, this.scroll, required this.timed});
 
   /// What scrolls under it: the bar gets small as one reads on, as Music's does.
   final ScrollController? scroll;
 
+  /// Whether the timer stands over it.
+  final bool timed;
+
   /// The room it takes at the page's foot: the bar, the timer over it, and the gaps.
-  static double roomOf(BuildContext context) => _footGap(MediaQuery.paddingOf(context)) + 62 + (context.workspace.plays ? 8 + 48 : 0);
+  static double roomOf(BuildContext context, {required bool timed}) => _footGap(MediaQuery.paddingOf(context)) + 62 + (timed ? 8 + 48 : 0);
 
   static const _signs = {
     Place.today: CupertinoIcons.sun_max_fill,
@@ -520,7 +527,7 @@ class _FootState extends State<_Foot> {
         onChosenAgain: () => host.go(at),
         controller: scroll,
         shrinksOnScroll: scroll != null,
-        accessory: host.plays ? _Playing(key: host.timerSpot) : null,
+        accessory: widget.timed ? _Playing(key: host.timerSpot) : null,
         tabs: [
           for (final place in places)
             GlassTab(

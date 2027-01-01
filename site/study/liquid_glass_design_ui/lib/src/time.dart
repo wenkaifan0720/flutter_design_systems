@@ -6,6 +6,7 @@ extension _Time on _WorkspaceState {
     final view = c.timeView;
     return _Page(
       title: w.time,
+      timed: true,
       acts: [_SignKey(StudioSign.add, label: w.addEntry, onPressed: addTime), ?searchAct],
       switches: StudioViews(
         label: w.time,

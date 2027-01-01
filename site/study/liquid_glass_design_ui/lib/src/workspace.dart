@@ -270,7 +270,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     final desk = GlassSizes.isDesktopOf(context);
     if (!opened) {
       return switch (frameOf(context)) {
-        _Frame.foot => _Foot.roomOf(context) - MediaQuery.paddingOf(context).bottom + 8,
+        _Frame.foot => _Foot.roomOf(context, timed: plays) - MediaQuery.paddingOf(context).bottom + 8,
         _Frame.strip => (plays ? _Pill.room : 0) + 8,
         _Frame.side => 24,
       };
@@ -309,7 +309,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     if (frame != _Frame.strip) return page;
     // An opened page hides the places and the timer along with them.
     final shows = !opened || c.place == Place.settings;
-    Widget stays(Widget child) => IgnorePointer(
+    Widget stays(Widget child, {bool shows = true}) => IgnorePointer(
       ignoring: !shows,
       child: ExcludeSemantics(
         excluding: !shows,
@@ -323,8 +323,8 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       fit: StackFit.expand,
       children: [
         page,
-        Positioned(top: top + 10, left: 0, right: 0, child: Center(child: stays(const _Strip()))),
-        if (plays) Positioned(left: 0, right: 0, bottom: _Pill._gap, child: Center(child: stays(_Pill(key: timerSpot)))),
+        Positioned(top: top + 10, left: 0, right: 0, child: Center(child: stays(const _Strip(), shows: shows))),
+        Positioned(left: 0, right: 0, bottom: _Pill._gap, child: Center(child: stays(_Pill(key: timerSpot), shows: shows && plays))),
       ],
     );
   }
