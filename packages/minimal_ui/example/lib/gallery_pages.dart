@@ -42,6 +42,7 @@ import 'kit_gallery/demos/status.dart';
 import 'kit_gallery/demos/kpi.dart';
 import 'kit_gallery/demos/table.dart';
 import 'kit_gallery/demos/data_table.dart';
+import 'kit_gallery/demos/data_grid.dart';
 import 'kit_gallery/demos/panes.dart';
 import 'kit_gallery/demos/list_behaviours.dart';
 import 'kit_gallery/demos/properties.dart';
@@ -129,6 +130,7 @@ const List<GalleryPage> galleryPages = [
   (id: 'kpi', title: 'KPIs & heatmap', build: kitKpiDemo),
   (id: 'table', title: 'Table', build: kitTableDemo),
   (id: 'data-table', title: 'Data table', build: kitDataTableDemo),
+  (id: 'data-grid', title: 'Data grid', build: kitDataGridDemo),
   (id: 'panes', title: 'Scroll area & resizable', build: kitPanesDemo),
   (
     id: 'list-behaviours',

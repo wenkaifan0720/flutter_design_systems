@@ -9,6 +9,8 @@
 - **`MinimalMoneyField` takes an amount of money**, a `RawMoney`. It parts the thousands while you type and fills in the cents
   as you leave it. With several currencies the sign is a button to choose one.
 - `MinimalPhoneFormField` and `MinimalMoneyFormField` are the same in a `MinimalForm`.
+- **`MinimalDataGrid` is a table of thousands of rows**, whose cells people select with a mouse, a finger or the keyboard and copy into a
+  spreadsheet. Its columns sort, stay in view, and can be made wider, moved and hidden.
 
 ### Changed
 
