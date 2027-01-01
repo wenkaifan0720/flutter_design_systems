@@ -77,7 +77,6 @@
   start is on the next day, as for a night shift, and a start that passes the end takes it along.
 - `showDay: false` makes a `RawDateField` a field for a month, such as the 11/2029 of a bank card.
 - `RawPeriodWords` names a quarter, a week and a length of time in 30 languages, such as "Q4 2026", "Week 53 of 2026" and "8 hr 30 min".
-- `RawNamedDateRange.lastMonth()` and the others have their name in the app's language when you give none. It is the one that `RawFilterWords` has.
 - **Things are dragged from any place of a page to another**, such as a card from a list into a folder of a tree. Put a `RawDragArea` round both, a
   `RawDraggable` round each card and a `RawDragTarget` round each folder. A mouse takes a card as it moves, a finger after it has held it, and with the
   keyboard Space takes it, the arrow keys go to the targets, Enter puts it there and Escape puts it back. A screen reader has "Pick up" as an
@@ -112,6 +111,8 @@
   keeps the cell open with its message. `onRowsChanged` gets all rows that changed at once, each as it was and as it is now,
   which is also all that an undo needs. A changed row keeps its place in a sorted grid until people go to another one.
 - Words in all languages for it: `numberUnreadableLabel`, `dateUnreadableLabel`, `editButtonLabel` and `valuesLeftOutLabel`.
+- `RawNamedDateRange.lastMonth()` and the others have their name in the app's language when you give none, such as "Letzter Monat" in German.
+  A filter says it in a sentence, "Fällig: letzten Monat".
 
 ### Changed
 
