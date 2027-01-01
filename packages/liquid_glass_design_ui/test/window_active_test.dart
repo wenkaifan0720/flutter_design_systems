@@ -301,6 +301,69 @@ void main() {
         }
       });
 
+      testWidgets("a bar's title and signs are at half strength, $name", (
+        t,
+      ) async {
+        Widget bar({Color? tint}) => Align(
+          alignment: Alignment.topCenter,
+          child: GlassNavigationBar(
+            title: const Text('Places'),
+            trailing: [
+              GlassButtonGroup(
+                tint: tint,
+                items: [
+                  GlassBarItem(
+                    icon: const Icon(IconData(0x41)),
+                    semanticLabel: 'Add',
+                    onPressed: () {},
+                  ),
+                  if (tint == null)
+                    GlassBarItem(
+                      icon: const Icon(IconData(0x42)),
+                      semanticLabel: 'Marked',
+                      selected: true,
+                      onPressed: () {},
+                    ),
+                ],
+              ),
+            ],
+          ),
+        );
+        Color? sign(int code) => IconTheme.of(
+          t.element(
+            find.byWidgetPredicate(
+              (w) => w is Icon && w.icon?.codePoint == code,
+            ),
+          ),
+        ).color;
+        int share(Color? c) => (c!.a * 100).round();
+        final dark = brightness == Brightness.dark;
+        Widget whole(Widget bar, {bool active = false}) => GlassApp(
+          windowActive: active,
+          device: GlassDevice.desktop,
+          brightness: brightness,
+          home: bar,
+        );
+        await t.pumpWidget(whole(bar()));
+        await t.pumpAndSettle();
+        expect(share(sign(0x41)), dark ? 43 : 45);
+        expect(share(sign(0x42)), dark ? 43 : 45);
+        expect(
+          share(
+            DefaultTextStyle.of(t.element(find.text('Places'))).style.color,
+          ),
+          dark ? 44 : 48,
+        );
+        // On a dye of the app's the sign stays as it reads on that.
+        const dye = Color(0xFF007AFF);
+        await t.pumpWidget(whole(bar(tint: dye), active: true));
+        await t.pumpAndSettle();
+        final on = sign(0x41);
+        await t.pumpWidget(whole(bar(tint: dye)));
+        await t.pumpAndSettle();
+        expect(sign(0x41), on);
+      });
+
       testWidgets('marked words are grey, $name', (t) async {
         await t.pumpWidget(page(const GlassTextField(autofocus: true)));
         await t.pumpAndSettle();

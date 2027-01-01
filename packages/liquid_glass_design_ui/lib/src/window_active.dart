@@ -28,7 +28,8 @@ bool calmAt(BuildContext context) =>
 // What was in the accent is then a share of black in the light and of white in the dark, each part its own. Measured on a window of 255 and
 // of 30, macOS 27.3: a switch that is on 219 and 62, the filled part of a slider 197 and 81, what is on in a group 205 and 74 over its
 // trough, the filled part of a progress bar 170 in both. What is chosen in a list or marked in a field is 220 and 70. A prominent button, and
-// one in any other colour, is as a plain one.
+// one in any other colour, is as a plain one. In a toolbar a sign is at 138 on glass of 251 and at 126 on glass of 28, one that is on over a
+// mark of 204 and 70, and the window's title 133 and 129.
 
 /// A switch that is on.
 const calmSwitch = Tones(
@@ -63,4 +64,28 @@ const calmChosen = Tones(
   Color(0xFF464646),
   Color(0xFFDCDCDC),
   Color(0xFF464646),
+);
+
+/// A sign of a bar's, on its glass or on the mark of one that is on.
+const calmSign = Tones(
+  Color(0x73000000),
+  Color(0x6EFFFFFF),
+  Color(0x73000000),
+  Color(0x6EFFFFFF),
+);
+
+/// The mark under a sign that is on.
+const calmMark = Tones(
+  Color(0x30000000),
+  Color(0x2FFFFFFF),
+  Color(0x30000000),
+  Color(0x2FFFFFFF),
+);
+
+/// A bar's title.
+const calmTitle = Tones(
+  Color(0x7A000000),
+  Color(0x70FFFFFF),
+  Color(0x7A000000),
+  Color(0x70FFFFFF),
 );
