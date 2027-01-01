@@ -13,6 +13,11 @@
   as one that says "Storage" and not "70%", and a check box that doesn't say it is mixed. `lostValues` lists them for the screen of any
   test. It needs ui_core 3.29.0.
 
+### Changed
+
+- `testTypedLetters` wants the same letter typed twice to stay on the first item that starts with it on a Mac, as in the menus of macOS, and to go on to
+  the next on other systems. A menu made with `RawPopover` does so from ui_core 3.29.0 on; for one of your own set `RawTypeToFind.inMenu`.
+
 ### Fixed
 
 - `DesignTapTargetGuideline` takes the two times of a `RawTimeRangeField` as one field, as it does a day with its time.
