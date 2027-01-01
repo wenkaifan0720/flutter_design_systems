@@ -1,0 +1,20 @@
+{
+  "widget": "MinimalMentions",
+  "parameters": [
+    "triggers",
+    "editor",
+    "child"
+  ],
+  "also": [
+    {
+      "widget": "RawMentionsEditor",
+      "parameters": [
+        "changes",
+        "focusNode",
+        "value",
+        "rectOf",
+        "replace"
+      ]
+    }
+  ]
+}

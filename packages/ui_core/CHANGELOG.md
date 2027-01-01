@@ -1,3 +1,43 @@
+## 3.29.0
+
+### Added
+
+- `RawCalendarDatePicker.periodColumns` is how many months or years stand in a row, such as four.
+- `RawPeriodWords.dateLabel` is the text of a field for a day or for a whole week, month, quarter or year, and `rangeLabel`
+  that of a range of them, such as "October – November 2026".
+- Charts with the same `RawChartRangeController` share the selected point: where people point in one, the others show the same place. `activeX`
+  holds its x value, and your app can set it, such as from the row of a table.
+- **`RawMentions` works in any text editor**, such as one for formatted text: give it a `RawMentionsEditor` with the editor's text, its focus
+  node, where a word is and how a mention goes in. Lists, search, commands, keys and screen readers work as in a `RawTextField`.
+- **Check boxes that select rows in a `RawDataGrid`**: give it a `RawDataGridColumn.selection()`. The one in the heading selects all
+  (`RawDataGridHeading.selection`, `onSelectAll`), Shift selects a range, and Space turns all the selected cells over. The column stays at the
+  start, and is neither copied nor pasted over. `selectedKeys` of the controller also has the rows of a server that aren't loaded any more.
+- `RawContentsTitle` has "On this page" and the name of the section in one line, for the button of a `RawContentsMenu`.
+- `RawCalendarDayDetails.isChosen` and `inBand` say how to draw a day of a range, or of a whole week. `isRowStart` and
+  `isRowEnd` say where its row begins and ends, for a band with round ends.
+- `RawCalendarController.isSelected` tells whether a date is in what is selected, such as in the week or the month.
+- `RawTimeRangeDraft` keeps a range of times while the user is choosing it: with the same time twice the app gets null, and
+  both times stay to be seen.
+- `RawTimeRangeField.timeBuilder` builds what is round each of the two times, such as a line below the one that people
+  type in.
+- **`RawValueSemantics` tells a screen reader what a chart, a ring or another widget of your own is called and what it shows**, such as
+  "Storage, 70%". Use it where you would use a `Semantics` with a `value`: on a Mac, Flutter leaves out the value of what is no control.
+
+### Changed
+
+- What a pinned cell of a `RawDataGrid` draws beside itself, such as a shadow, lies over the columns that scroll away under it.
+- The button and the list of a `RawContentsMenu` begin where the text of the page begins, also when a scaffold leaves the space beside the page.
+
+### Fixed
+
+- On a Mac, VoiceOver reads the value of a progress bar, a meter, a rating, a statistic, a chart and the columns of a wheel picker, after
+  the name. It read the name alone. The same goes for the place of a card on a board, and for a text field that is read only or disabled.
+- VoiceOver on a Mac says of a check box that it is mixed (`RawWidgetsLocalizations.mixedLabel`, in 30 languages). It said "unchecked" alone.
+- On macOS, Windows and Linux a read-only text field that opens something, such as a select, is a button for a screen reader. It was a text
+  that can't be pressed.
+- While a mouse drags something, the widgets under it no longer light up, open tooltips or change the cursor. A wheel still scrolls them.
+- `selectedRows` of a table with very many rows comes at once. With 100,000 selected and some filtered out it took seconds.
+
 ## 3.28.0
 
 New: a data grid, a schedule, a filter, forms in steps, panels that dock, document tabs, an image cropper, controls for a player,

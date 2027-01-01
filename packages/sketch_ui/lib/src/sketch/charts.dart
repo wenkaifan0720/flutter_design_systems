@@ -1847,7 +1847,7 @@ class SketchSparkline extends StatelessWidget {
     if (rest.backgroundColor case final paper?) {
       line = ColoredBox(color: paper, child: line);
     }
-    return Semantics(
+    return RawValueSemantics(
       label: semanticLabel,
       value: values.isEmpty ? null : say(values.last),
       excludeSemantics: true,

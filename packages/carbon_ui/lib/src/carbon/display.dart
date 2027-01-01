@@ -1406,7 +1406,7 @@ class CarbonMeter extends StatelessWidget {
         ? c.supportWarning
         : layered.foregroundColor ?? c.interactive;
     final track = carbonIndicatorSize(layered, const Size(0, 8)).height;
-    return Semantics(
+    return RawValueSemantics(
       label: name,
       value: said,
       excludeSemantics: true,

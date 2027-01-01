@@ -536,7 +536,7 @@ class PixelMeter extends StatelessWidget {
     final look = PixelStyleOf([style, theme.meterStyle], const {});
     final ramp = look.ramp(rampOf(c));
     final fraction = ((value - min) / (max - min)).clamp(0.0, 1.0);
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: semanticLabel,
       value:

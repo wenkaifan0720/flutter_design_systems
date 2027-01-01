@@ -6,6 +6,7 @@ A data table is a table whose rows people can sort.
 
 **Use instead:**
 
+- [`AntDataGrid`](data-grid.md) for thousands of rows, or for cells to copy into a spreadsheet.
 - [`AntTable`](table.md) for figures people only read.
 - [`AntListItem`](list-row.md) for items people open one by one.
 

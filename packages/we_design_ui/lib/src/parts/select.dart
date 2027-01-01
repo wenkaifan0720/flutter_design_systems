@@ -255,7 +255,12 @@ class WeSelect<T extends Object> extends StatelessWidget {
           ),
           child: Padding(
             padding: part.padding(
-              const EdgeInsetsDirectional.fromSTEB(12, 6, 8, 6),
+              EdgeInsetsDirectional.fromSTEB(
+                12,
+                part.smallRoom,
+                8,
+                part.smallRoom,
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -450,9 +455,12 @@ class WeMenuRow extends StatelessWidget {
         radius: 0,
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
+        constraints: BoxConstraints(minHeight: part.menuHeight),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: weSide, vertical: 12),
+          padding: EdgeInsets.symmetric(
+            horizontal: weSide,
+            vertical: part.rowRoom,
+          ),
           child: weWords(
             Row(
               children: [
@@ -733,7 +741,10 @@ Widget weChoiceField(
                   whole: shown != null,
                   tuck: 12,
                   child: Padding(
-                    padding: EdgeInsets.only(top: under ? 4 : 16, bottom: 16),
+                    padding: EdgeInsets.only(
+                      top: under ? 4 : part.fieldRoom,
+                      bottom: part.fieldRoom,
+                    ),
                     child: Text(
                       shown ?? hintText ?? '',
                       // What is chosen is read whole.

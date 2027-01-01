@@ -50,7 +50,7 @@ class WeStepProgress extends StatelessWidget {
     final title = part.text(part.type.title, part.ink(c.ink));
     final line =
         MediaQuery.textScalerOf(context).scale(title.fontSize!) * title.height!;
-    Widget step(int i, Widget child) => Semantics(
+    Widget step(int i, Widget child) => RawValueSemantics(
       container: true,
       label: steps[i],
       value: i < currentStep ? words.doneButtonLabel : null,

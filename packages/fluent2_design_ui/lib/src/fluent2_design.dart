@@ -33,6 +33,7 @@ export 'fluent2_design/components/code_block/code_block.dart';
 export 'fluent2_design/components/collections.dart';
 export 'fluent2_design/components/composer/composer.dart';
 export 'fluent2_design/components/confirm/confirm.dart';
+export 'fluent2_design/components/contents.dart';
 export 'fluent2_design/components/date/date_picker.dart';
 export 'fluent2_design/components/date/date_time_picker.dart';
 export 'fluent2_design/components/dial/dial_picker.dart';
@@ -109,6 +110,7 @@ export 'fluent2_design/components/tabs/tab_view.dart';
 export 'fluent2_design/components/tabs/tabs.dart';
 export 'fluent2_design/components/tag/tag.dart' hide Fluent2TagColors;
 export 'fluent2_design/components/tag_picker/tag_picker.dart';
+export 'fluent2_design/components/time_range_picker.dart';
 export 'fluent2_design/components/title_bar.dart';
 export 'fluent2_design/components/toast.dart';
 export 'fluent2_design/components/toolbar/toolbar.dart';
@@ -143,8 +145,10 @@ export 'package:ui_core/ui_core.dart'
     show
         RawCalendarController,
         RawCalendarMode,
+        RawCalendarUnit,
         RawDateRange,
         RawNamedDateRange;
+export 'package:ui_core/ui_core.dart' show RawTimeOfDay, RawTimeRange;
 export 'package:ui_core/ui_core.dart' show RawCarouselController;
 export 'package:ui_core/ui_core.dart' show RawColorController;
 export 'package:ui_core/ui_core.dart'

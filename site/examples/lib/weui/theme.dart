@@ -10,14 +10,18 @@ Widget wrapLook(
   TransitionBuilder builder,
   Widget home,
 ) {
-  final theme = siteTheme(preset, palette, brightness);
-  return WeApp(
-    theme: theme,
-    darkTheme: theme,
-    brightness: brightness,
-    navigatorKey: navigator,
-    builder: builder,
-    home: home,
-    debugShowCheckedModeBanner: false,
+  return Builder(
+    builder: (context) {
+      final theme = siteThemeOn(context, preset, palette, brightness);
+      return WeApp(
+        theme: theme,
+        darkTheme: theme,
+        brightness: brightness,
+        navigatorKey: navigator,
+        builder: builder,
+        home: home,
+        debugShowCheckedModeBanner: false,
+      );
+    },
   );
 }

@@ -14,8 +14,8 @@ const _style = AntStyle(
   shadows: WidgetStatePropertyAll([_shadow]),
 );
 
-AntThemeData _theme(AntFormFactor form) =>
-    AntThemeData.light(formFactor: form).copyWith(
+AntThemeData _theme(AntDevice form) =>
+    AntThemeData.light(device: form).copyWith(
       buttonStyle: _style,
       inputStyle: _style,
       selectStyle: _style,
@@ -73,7 +73,7 @@ void main() {
       2,
     ),
   };
-  for (final form in AntFormFactor.values) {
+  for (final form in AntDevice.values) {
     for (final MapEntry(key: name, value: (part, count)) in boxes.entries) {
       testWidgets('$name has the side and the shadows, ${form.name}', (
         tester,
@@ -160,13 +160,13 @@ void main() {
         ),
       )
       .map((surface) => surface.face);
-  for (final form in AntFormFactor.values) {
+  for (final form in AntDevice.values) {
     for (final MapEntry(key: name, value: field) in fields.entries) {
       // A phone's code has its box always.
-      if (form == AntFormFactor.mobile && name == 'code') continue;
+      if (form == AntDevice.mobile && name == 'code') continue;
       testWidgets('$name without a box takes none from the theme, '
           '${form.name}', (tester) async {
-        final plain = AntThemeData.light(formFactor: form);
+        final plain = AntThemeData.light(device: form);
         final part = field(AntFieldVariant.borderless);
         await show(tester, part, theme: plain);
         final size = tester.getSize(find.byWidget(part));
@@ -192,7 +192,7 @@ void main() {
       await show(
         tester,
         part,
-        theme: AntThemeData.light(formFactor: AntFormFactor.desktop)
+        theme: AntThemeData.light(device: AntDevice.desktop)
             .copyWith(inputStyle: _style, selectStyle: _style),
       );
       for (final face in faces(tester, part)) {
@@ -214,7 +214,7 @@ void main() {
 
   testWidgets('a date has one box, and none round its button', (tester) async {
     final part = fields['date']!(AntFieldVariant.outlined);
-    await show(tester, part, theme: _theme(AntFormFactor.desktop));
+    await show(tester, part, theme: _theme(AntDevice.desktop));
     expect(_rims(tester, find.byWidget(part)), hasLength(1));
   });
 
@@ -225,7 +225,7 @@ void main() {
       type: AntButtonType.filled,
       child: Text('Send'),
     );
-    await show(tester, part, theme: _theme(AntFormFactor.desktop));
+    await show(tester, part, theme: _theme(AntDevice.desktop));
     final box = tester.getRect(find.byWidget(part));
     final y = box.center.dy.floorToDouble();
     expect(await pixel(tester, Offset(box.left + 1, y)), _ink);
@@ -243,7 +243,7 @@ void main() {
     await show(
       tester,
       part,
-      theme: AntThemeData.light(formFactor: AntFormFactor.desktop),
+      theme: AntThemeData.light(device: AntDevice.desktop),
     );
     final face = tester
         .widget<AntSurface>(
@@ -261,7 +261,7 @@ void main() {
   testWidgets('on a phone a collapse has its two lines, or a side round it', (
     tester,
   ) async {
-    final phone = AntThemeData.light(formFactor: AntFormFactor.mobile);
+    final phone = AntThemeData.light(device: AntDevice.mobile);
     // Its corner, the middle of its left edge and of its top.
     Future<List<Color>> edges(AntThemeData theme) async {
       await show(tester, _hours, theme: theme);
@@ -299,7 +299,7 @@ void main() {
   testWidgets('the button in a phone\'s message is as its words', (
     tester,
   ) async {
-    final phone = AntThemeData.light(formFactor: AntFormFactor.mobile);
+    final phone = AntThemeData.light(device: AntDevice.mobile);
     late BuildContext page;
     Future<(AntFace, Color)> button(AntThemeData theme) async {
       await show(
@@ -365,7 +365,7 @@ void main() {
   });
 
   testWidgets('a header of a collapse has no box of its own', (tester) async {
-    await show(tester, _hours, theme: _theme(AntFormFactor.desktop));
+    await show(tester, _hours, theme: _theme(AntDevice.desktop));
     expect(_rims(tester, find.byWidget(_hours)), hasLength(1));
   });
 }

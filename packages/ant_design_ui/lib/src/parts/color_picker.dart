@@ -97,12 +97,12 @@ class AntColorPicker extends StatelessWidget {
         final c = part.colors;
         final off = part.isDisabled;
         // A step smaller than a control of that size.
-        final side = switch (size) {
-          AntSize.large => part.metrics.controlHeight,
-          AntSize.middle => part.metrics.controlHeightSmall,
-          AntSize.small => part.metrics.controlHeight / 2,
+        final side = switch (part.size) {
+          AntSize.large => part.still.controlHeight,
+          AntSize.middle => part.still.controlHeightSmall,
+          AntSize.small => part.still.controlHeight / 2,
         };
-        final corner = switch (size) {
+        final corner = switch (part.size) {
           AntSize.large => part.corners.base,
           AntSize.middle => part.corners.sm,
           AntSize.small => part.corners.xs,

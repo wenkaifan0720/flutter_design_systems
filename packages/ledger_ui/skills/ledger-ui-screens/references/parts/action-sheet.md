@@ -6,7 +6,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 **Use instead:**
 
-- [`LedgerMenu`](menu.md) on a desktop.
+- [`LedgerMenuAnchor`](menu.md) on a desktop.
 - [`LedgerSheet.show`](bottom-sheet.md) for details or a short task.
 - [`LedgerDialog`](dialog.md) for a question that has to be answered.
 

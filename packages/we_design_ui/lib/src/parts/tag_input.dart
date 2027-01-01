@@ -9,6 +9,7 @@ import '../icons/icon_data.dart';
 import '../icons/icons.dart';
 import '../surface/face.dart';
 import '../surface/surface.dart';
+import '../theme/device.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -163,7 +164,8 @@ class _WeTagInputState<T extends Object> extends State<WeTagInput<T>> {
     final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
     // Under a finger the line that is typed takes a press as high as the field,
     // and the tags keep their distance from the edge by themselves.
-    final room = touch ? 6.0 : 14.0;
+    final small = theme.device == WeDevice.desktop;
+    final room = (touch ? 6.0 : 14.0) - (small ? 6 : 0);
     final row = touch ? 44.0 : 28.0;
     return weField(
       labelText: widget.labelText,

@@ -927,13 +927,13 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     );
   }
 
-  // Where the cells of [part] are. The totals [paint] further: the line above them
-  // lies over that of the last row.
+  // Where the cells of [part] are. They [paint] further where others scroll away
+  // under them: their shadow, or the line above the totals, lies over those.
   Rect _clipOf(_Part part, {bool paint = false}) {
     final (left, right) = switch (part.side) {
       2 => (0.0, _end - _after),
-      < 0 => (0.0, _before),
-      > 0 => (_end - _after, size.width),
+      < 0 => (0.0, paint ? _end - _after : _before),
+      > 0 => (paint ? _before : _end - _after, size.width),
       _ => (_before, _end - _after),
     };
     final (top, bottom) = switch (part.band) {

@@ -1,3 +1,10 @@
+## 5.14.0
+
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `StreamlineStepProgress` and `StreamlineTimeline` after the name, such as "Payment,
+  done". It read the name alone.
+
 ## 5.13.0
 
 ### Added

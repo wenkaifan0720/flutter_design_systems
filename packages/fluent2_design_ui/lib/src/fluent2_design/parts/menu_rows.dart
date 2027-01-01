@@ -42,6 +42,12 @@ class Fluent2MenuRows {
     }
   }
 
+  /// How long the pointer rests on an entry before its submenu opens.
+  Duration? submenuDelay(BuildContext context) =>
+      fluent2OnWindows(context.fluent2Theme)
+      ? Fluent2WinMetrics.submenuDelay
+      : null;
+
   /// The row of [entry], with its [RawMenuEntry.data] as its key.
   Widget row(
     BuildContext context,

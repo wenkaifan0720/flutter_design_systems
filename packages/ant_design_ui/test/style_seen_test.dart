@@ -56,8 +56,8 @@ void _setWindow(WidgetTester tester) {
 }
 
 void main() {
-  for (final form in AntFormFactor.values) {
-    final theme = AntThemeData.light(formFactor: form);
+  for (final form in AntDevice.values) {
+    final theme = AntThemeData.light(device: form);
 
     testWidgets('the background of an action sheet is behind its actions, '
         '${form.name}', (tester) async {

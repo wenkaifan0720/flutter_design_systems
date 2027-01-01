@@ -233,9 +233,11 @@ class _TimerBar extends StatelessWidget {
         WeButton.primary(
           size: WeButtonSize.medium,
           // Beside the task it is no wider than its word needs.
-          style: const WeStyle(
-            minimumSize: WidgetStatePropertyAll(Size(72, 40)),
-            padding: WidgetStatePropertyAll(
+          style: WeStyle(
+            minimumSize: WidgetStatePropertyAll(
+              Size(72, context.isDesktop ? 36 : 40),
+            ),
+            padding: const WidgetStatePropertyAll(
               EdgeInsets.symmetric(horizontal: 12),
             ),
           ),

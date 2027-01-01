@@ -640,10 +640,14 @@ Widget weSwitchFace(
   builder: (context, thumb) => _switchFace(context, part, thumb),
 );
 
+// The height of a switch: with it a row on a computer is as high as the others.
+double _switchHeight(WePart part) => part.isDesktop ? 26 : 32;
+
 Widget _switchFace(BuildContext context, WePart part, RawSwitchThumb thumb) {
   final value = thumb.isOn;
   final c = part.colors;
   final calm = rawReduceMotionOf(context);
+  final size = _switchHeight(part);
   return Opacity(
     opacity: part.isDisabled ? 0.1 : 1,
     child: part.surface(
@@ -654,8 +658,8 @@ Widget _switchFace(BuildContext context, WePart part, RawSwitchThumb thumb) {
       ),
       duration: calm ? Duration.zero : const Duration(milliseconds: 100),
       child: SizedBox(
-        width: 52,
-        height: 32,
+        width: size * 1.625,
+        height: size,
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: thumb.position),
           duration: calm || thumb.isHeld
@@ -665,7 +669,11 @@ Widget _switchFace(BuildContext context, WePart part, RawSwitchThumb thumb) {
           curve: const Cubic(0.4, 0.4, 0.25, 1.35),
           builder: (context, at, knob) => Stack(
             children: [
-              PositionedDirectional(top: 2, start: 2 + 20 * at, child: knob!),
+              PositionedDirectional(
+                top: 2,
+                start: 2 + size * .625 * at,
+                child: knob!,
+              ),
             ],
           ),
           child: DecoratedBox(
@@ -680,7 +688,7 @@ Widget _switchFace(BuildContext context, WePart part, RawSwitchThumb thumb) {
                 ),
               ],
             ),
-            child: const SizedBox.square(dimension: 28),
+            child: SizedBox.square(dimension: size - 4),
           ),
         ),
       ),
@@ -753,7 +761,7 @@ class WeSwitch extends StatelessWidget {
         states,
         label,
         (part) => weSwitchFace(context, part, value: value, onChanged: change),
-        size: 32,
+        size: _switchHeight(WePart(context, layers, states)),
         after: true,
       ),
     );

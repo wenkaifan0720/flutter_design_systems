@@ -103,8 +103,14 @@ class HyperPart {
   /// Whether it has an error.
   bool get isError => states.contains(WidgetState.error);
 
-  /// The height [own] in the theme's density.
-  double height(double own) => theme.density.height(own, least: 20);
+  /// The height [own] in the theme's density. It makes nothing lower than 28.
+  double height(double own) =>
+      theme.density.height(own, least: math.min(own, 28));
+
+  /// The space [own] above and below the text in something with a [height],
+  /// which loses as much of it as the height does.
+  double room(double own) =>
+      math.max(own / 3, own + theme.density.heightDelta / 2);
 
   /// A copy of [own] with only the border and the shadows of the style.
   HyperFace rimmed(HyperFace own) {
@@ -658,5 +664,5 @@ double hyperLineHeight(BuildContext context, TextStyle words) {
 /// The height of a field with one line: 54, or more with a larger text size.
 double hyperFieldHeight(BuildContext context, HyperPart part) => math.max(
   part.height(54),
-  hyperLineHeight(context, part.theme.textTheme.body) + 30,
+  hyperLineHeight(context, part.theme.textTheme.body) + part.room(15) * 2,
 );

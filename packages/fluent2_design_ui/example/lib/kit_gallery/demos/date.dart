@@ -61,8 +61,59 @@ Widget kitDateDemo(Brightness brightness) => kitScreen(
         ),
       ],
     ),
+    kitSection(
+      'A month, a quarter and a week',
+      children: [
+        for (final (label, unit) in [
+          ('Invoice month', RawCalendarUnit.month),
+          ('Report for', RawCalendarUnit.quarter),
+          ('Timesheet week', RawCalendarUnit.week),
+        ])
+          _Live<DateTime?>(
+            _today,
+            (v, set) => Fluent2DatePicker(
+              semanticLabel: label,
+              value: v,
+              unit: unit,
+              today: _today,
+              firstDayOfWeek: DateTime.monday,
+              onChanged: set,
+            ),
+          ),
+      ],
+    ),
     kitSection('Date and time picker', children: [kitSpecimenDateTime()]),
     kitSection('Calendar', children: [kitSpecimenCalendar()]),
+    kitSection(
+      'Calendar for a month, a week and several days',
+      children: [
+        Wrap(
+          spacing: Fluent2Spacing.xxl,
+          runSpacing: Fluent2Spacing.xxl,
+          children: [
+            for (final unit in [RawCalendarUnit.month, RawCalendarUnit.week])
+              _Live<DateTime?>(
+                DateTime(2026, 9, 14),
+                (v, set) => Fluent2Calendar(
+                  value: v,
+                  unit: unit,
+                  today: _today,
+                  firstDayOfWeek: DateTime.monday,
+                  onChanged: set,
+                ),
+              ),
+            _Live<Set<DateTime>>(
+              _meetings,
+              (v, set) => Fluent2Calendar.multiple(
+                days: v,
+                today: _today,
+                onDaysChanged: set,
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
     kitSection(
       'Calendar, from today to the month\'s end, report-only',
       children: [

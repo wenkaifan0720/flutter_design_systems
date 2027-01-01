@@ -13,6 +13,8 @@ import 'package:ui_core_test/arrows_heard.dart';
 import 'package:ui_core_test/avatar_group.dart';
 import 'package:ui_core_test/click_focus.dart';
 import 'package:ui_core_test/closing.dart';
+import 'package:ui_core_test/contents.dart';
+import 'package:ui_core_test/data_grid.dart';
 import 'package:ui_core_test/drawn.dart';
 import 'package:ui_core_test/enter_in_field.dart';
 import 'package:ui_core_test/error_heard.dart';
@@ -41,6 +43,7 @@ import 'package:ui_core_test/opens_heard.dart';
 import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/page_keys.dart';
 import 'package:ui_core_test/page_time.dart';
+import 'package:ui_core_test/period_pickers.dart';
 import 'package:ui_core_test/panel_theme.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/pull_mark.dart';
@@ -66,6 +69,7 @@ import 'package:ui_core_test/toolbar_keys.dart';
 import 'package:ui_core_test/tooltip.dart';
 import 'package:ui_core_test/typed_letters.dart';
 import 'package:ui_core_test/ui_core_test.dart';
+import 'package:ui_core_test/values_heard.dart';
 import 'package:ui_core_test/whole_numbers.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -769,6 +773,60 @@ void _namedDateRanges() {
   );
 }
 
+/// A date picker that takes a whole week, month, quarter or year.
+class PlannerDatePicker extends StatelessWidget {
+  /// A picker with [value] chosen.
+  const PlannerDatePicker({
+    super.key,
+    required this.unit,
+    required this.firstDate,
+    required this.lastDate,
+    required this.currentDate,
+    required this.firstWeekday,
+    required this.value,
+    required this.onChanged,
+  });
+
+  /// What it takes.
+  final RawCalendarUnit unit;
+
+  /// The first and the last day on offer, and today.
+  final DateTime firstDate, lastDate, currentDate;
+
+  /// The first day of a week.
+  final int firstWeekday;
+
+  /// The first day of what is chosen.
+  final DateTime? value;
+
+  /// Told the first day of what people choose.
+  final ValueChanged<DateTime> onChanged;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
+/// The period pickers library's example.
+void _periodPickers() {
+  testPeriodPickers(
+    app: (child, direction) => PlannerApp(
+      home: child,
+      builder: (context, app) =>
+          Directionality(textDirection: direction, child: app!),
+    ),
+    picker: (tested) => PlannerDatePicker(
+      unit: tested.unit,
+      firstDate: tested.firstDate,
+      lastDate: tested.lastDate,
+      currentDate: tested.currentDate,
+      firstWeekday: tested.firstWeekday,
+      value: tested.value,
+      onChanged: tested.onChanged,
+    ),
+    confirm: 'Done',
+  );
+}
+
 /// A full part of a line.
 class PlannerMeter extends StatelessWidget {
   /// A meter that is [value] full, from 0 to 1.
@@ -875,6 +933,30 @@ void _statusBarTap() {
       ),
     },
   );
+}
+
+/// A page with the list of its headings.
+class PlannerContents extends StatelessWidget {
+  /// A list.
+  const PlannerContents({super.key, required this.child});
+
+  /// The page.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// A title of a part of a page.
+class PlannerSectionTitle extends StatelessWidget {
+  /// A title.
+  const PlannerSectionTitle(this.title, {super.key});
+
+  /// What it says.
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Text(title);
 }
 
 /// A page over the app's tab bar.
@@ -1195,6 +1277,16 @@ void _selectKeys() {
   );
 }
 
+/// The contents library's example.
+void _contents() {
+  testContents(
+    app: (home) => PlannerApp(home: home),
+    contents: (page) => PlannerContents(child: page),
+    heading: PlannerSectionTitle.new,
+    pagePadding: 16,
+  );
+}
+
 /// The closing library's example.
 void _closing() {
   testClosing(
@@ -1321,6 +1413,16 @@ void _opensHeard() {
         ),
         'New task',
       ),
+    },
+  );
+}
+
+/// The values_heard library's example.
+void _valuesHeard() {
+  testValuesHeard(
+    app: (home) => PlannerApp(home: home),
+    widgets: {
+      'a meter': () => const PlannerMeter(value: 0.7),
     },
   );
 }
@@ -1728,6 +1830,53 @@ class PlannerTable extends StatelessWidget {
 
   /// Its rows.
   final List<String> rows;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
+/// The data_grid library's example.
+void _dataGrid() {
+  testDataGrid(
+    app: (home) => PlannerApp(home: home),
+    grid: (controller, layout, onLayoutChanged, onRowsChanged) =>
+        PlannerDataGrid(
+          controller: controller,
+          semanticLabel: 'Work',
+          layout: layout,
+          onLayoutChanged: onLayoutChanged,
+          onRowsChanged: onRowsChanged,
+        ),
+    waiting: find.byType(PlannerSkeleton),
+  );
+}
+
+/// A table with cells that people change.
+class PlannerDataGrid extends StatelessWidget {
+  /// A grid.
+  const PlannerDataGrid({
+    super.key,
+    required this.controller,
+    required this.semanticLabel,
+    required this.layout,
+    required this.onLayoutChanged,
+    required this.onRowsChanged,
+  });
+
+  /// Its rows and columns.
+  final RawDataGridController<DataGridTestRow> controller;
+
+  /// Its name for a screen reader.
+  final String semanticLabel;
+
+  /// The widths and the order of its columns.
+  final RawTableLayout layout;
+
+  /// Called when people change that.
+  final ValueChanged<RawTableLayout> onLayoutChanged;
+
+  /// Called with the rows that people changed.
+  final ValueChanged<List<RawDataGridChange<DataGridTestRow>>>? onRowsChanged;
 
   @override
   Widget build(BuildContext context) => const SizedBox();
@@ -2459,6 +2608,7 @@ void main() {
     expect(_largeParts, isNotNull);
     expect(_avatarGroup, isNotNull);
     expect(_namedDateRanges, isNotNull);
+    expect(_periodPickers, isNotNull);
     expect(_statusBar, isNotNull);
     expect(_statusBarTap, isNotNull);
     expect(_figures, isNotNull);
@@ -2477,6 +2627,7 @@ void main() {
     expect(_selectBesideCombobox, isNotNull);
     expect(_selectKeys, isNotNull);
     expect(_closing, isNotNull);
+    expect(_contents, isNotNull);
     expect(_clickFocus, isNotNull);
     expect(_enterInField, isNotNull);
     expect(_escape, isNotNull);
@@ -2485,6 +2636,7 @@ void main() {
     expect(_arrowsHeard, isNotNull);
     expect(_opensHeard, isNotNull);
     expect(_errorHeard, isNotNull);
+    expect(_valuesHeard, isNotNull);
     expect(_typedLetters, isNotNull);
     expect(_listKeys, isNotNull);
     expect(_heldKeys, isNotNull);
@@ -2500,6 +2652,7 @@ void main() {
     expect(_textLeading, isNotNull);
     expect(_fieldMenu, isNotNull);
     expect(_tableRows, isNotNull);
+    expect(_dataGrid, isNotNull);
     expect(_switchDrag, isNotNull);
     expect(_toolbarKeys, isNotNull);
     expect(_tagInput, isNotNull);

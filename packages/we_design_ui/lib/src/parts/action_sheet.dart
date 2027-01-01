@@ -212,7 +212,10 @@ class _Row extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: part.rowHeight),
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: part.fieldRoom,
+                  ),
                   child: weWords(
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,

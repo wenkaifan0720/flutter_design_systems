@@ -1745,7 +1745,7 @@ class BrutalMeter extends StatelessWidget {
     final full = (f * cells).round();
     final words =
         valueText ?? RawWidgetsLocalizations.of(context).formatPercent(f);
-    return Semantics(
+    return RawValueSemantics(
       label: brutalTextOf(label),
       value: words,
       excludeSemantics: brutalTextOf(label) != null,

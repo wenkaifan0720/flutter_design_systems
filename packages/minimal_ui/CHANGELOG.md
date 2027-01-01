@@ -1,3 +1,21 @@
+## 5.14.0
+
+### Added
+
+- **`MinimalDraggable` and `MinimalDragTarget` let people drag things into places**, such as files into folders, by mouse, finger, keyboard and
+  screen reader. The selected ones go together. The page "Drag and drop" shows it, and how files from another app get there.
+- `editor` of a `MinimalMentions`, for mentions and commands in any text editor, such as one for formatted text. It needs ui_core 3.29.0.
+- A `MinimalDataGrid` has check boxes that select rows, with a `RawDataGridColumn.selection()`.
+
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `MinimalMeter`, `MinimalSegmentBar`, `MinimalPieChart` and `MinimalTimeRangePicker` after
+  the name, such as "Storage, 70%". It read the name alone. A check box that is mixed says so.
+- A screen reader hears the name of a `MinimalDataGrid` where it opens the menu of its cells.
+- The button of `MinimalContents` no longer cuts "On this page" when there is room for it.
+- A screen reader hears the name, the help and the error of a `MinimalInputGroup`, `MinimalMoneyField` or `MinimalPhoneField` with a
+  button in it on the field itself.
+
 ## 5.13.0
 
 ### Added

@@ -2583,7 +2583,7 @@ class HologramStat extends StatelessWidget {
 
         final press = onPressed;
         if (press == null) {
-          return Semantics(
+          return RawValueSemantics(
             container: true,
             label: d.label,
             value: d.semanticsValue,

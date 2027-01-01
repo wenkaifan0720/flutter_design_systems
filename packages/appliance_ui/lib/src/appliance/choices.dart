@@ -2282,7 +2282,7 @@ class ApplianceStepper extends StatelessWidget {
               stepKey(false, _name(words, decreaseLabel, up: false)),
               const SizedBox(width: ApplianceSpacing.small),
               // The window's node: its name and its number, once.
-              Semantics(
+              RawValueSemantics(
                 container: true,
                 label: semanticLabel,
                 value: shown(value),

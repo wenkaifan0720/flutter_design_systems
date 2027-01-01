@@ -22,7 +22,6 @@ import 'package:polariscope_ui/polariscope_ui.dart' show PolariscopeThemeData;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart'
     show RetroDesktopThemeData;
 import 'package:sketch_ui/sketch_ui.dart' show SketchThemeData;
-import 'package:spectrum_ui/spectrum_ui.dart' show SpectrumThemeData;
 import 'package:stint_ant_design/design/settings.dart' as ant;
 import 'package:stint_ant_design/design/theme.dart' as ant;
 import 'package:stint_appliance/design/settings.dart' as appliance;
@@ -73,8 +72,6 @@ import 'package:stint_retro_desktop/design/settings.dart' as retro_desktop;
 import 'package:stint_retro_desktop/design/theme.dart' as retro_desktop;
 import 'package:stint_sketch/design/settings.dart' as sketch;
 import 'package:stint_sketch/design/theme.dart' as sketch;
-import 'package:stint_spectrum/design/settings.dart' as spectrum;
-import 'package:stint_spectrum/design/theme.dart' as spectrum;
 import 'package:stint_streamline/design/settings.dart' as streamline;
 import 'package:stint_streamline/design/theme.dart' as streamline;
 import 'package:stint_studio/design/settings.dart' as studio;
@@ -203,11 +200,6 @@ final lookSettings = <String, SiteLook>{
     sketch.siteSettings,
     sketch.siteStyles.keys,
     (style, brightness) => sketch.siteTheme(style, null, brightness),
-  ),
-  'spectrum': SiteLook<SpectrumThemeData>(
-    spectrum.siteSettings,
-    spectrum.siteStyles.keys,
-    (style, brightness) => spectrum.siteTheme(style, null, brightness),
   ),
   'streamline': SiteLook<StreamlineThemeData>(
     streamline.siteSettings,

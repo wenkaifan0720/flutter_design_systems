@@ -122,7 +122,7 @@
     "settings": {
       "primary": "the main colour: one of Ant Design’s hues, such as AntHue.purple.color, or your own. Its ten steps are worked out from it. Blue by default.",
       "density": "how close things stand on a computer. AntDensity.compact is Ant Design’s own compact look.",
-      "formFactor": "whether the parts are the computer’s or the phone’s. Without it the width of the window decides, at 600.",
+      "device": "whether the parts are those for a computer, a tablet or a phone. AntDevice.adaptive(context) asks the device; without it the width of the window decides, at 600.",
       "borderRadius": "the corner of a button, 6 by default. The other corners follow.",
       "controlHeight": "the height of a button, 32 by default. The other sizes follow.",
       "fontSize": "the size of words, 14 by default. The headings follow.",
@@ -3304,7 +3304,8 @@
       "titles": "the typeface of page names. A narrow slab serif by default, or the typeface of all other words.",
       "figures": "the typeface of large figures. Dots by default, or the typeface of all other words.",
       "corners": "how round each kind of part is: buttons, fields, groups of rows, cards, dialogs, menus and sheets. NothingCorners.all gives them all one radius.",
-      "density": "how large everything is. comfortable has rows of 52 and words of 18, compact rows of 44 and words of 15. Without it a phone and a tablet get the first and a desktop window from 900 wide the second.",
+      "device": "whether the parts have the size for a computer or the larger one for a phone and a tablet. Without it the device decides.",
+      "density": "how large everything is, whatever the device. standard has fields 56 high, compact fields 44 high.",
       "typeface": "the typeface of every word but page names. Geist by default.",
       "glyphs": "the small icons that the parts draw themselves: arrows, ticks, crosses.",
       "buttonStyle": "the colours, corners, edge, padding and text of every button. Each other kind of part has such a style too, such as cardStyle and menuStyle."
@@ -4112,7 +4113,7 @@
     "settings": {
       "accent": "one of eighteen hues for the button a page is for, links, progress and the ring of the keyboard focus. Blue by default.",
       "accentColor": "a colour of your own in place of a hue. The package makes its lighter and darker steps and chooses black or white words for it.",
-      "scale": "how large everything is. SpectrumScale.medium is drawn for a pointer, large for a finger. Without it a phone and a tablet get the second.",
+      "device": "whether the parts have the size for a computer or the larger one for a phone and a tablet. Without it the device decides.",
       "corners": "how round each kind of part is: controls, cards, menus, dialogs, panels and the rest.",
       "typeface": "the typeface of every word. Frame Sans by default, made from Source Sans 3.",
       "glyphs": "the small icons that the parts draw themselves: arrows, ticks, crosses.",
@@ -4625,6 +4626,7 @@
       "accent": "the main colour: the one button a page is for, the open place and what is on. Green by default.",
       "care": "WeUI’s care mode, for people who read with difficulty: stronger colours and heavier words. A reader whose device asks for more contrast gets it anyway.",
       "corners": "how round each kind of part is: controls, blocks, sheets, menus and the rest.",
+      "device": "whether the parts have the size for a computer or the larger one for a phone and a tablet. Without it they have the larger one everywhere.",
       "typeface": "the typeface of every word. The device’s own by default.",
       "glyphs": "the small icons that the parts draw themselves: arrows, ticks, crosses.",
       "buttonStyle": "the colours, corners, edge, padding and text of every button. Each other kind of part has such a style too, such as cardStyle and menuStyle."

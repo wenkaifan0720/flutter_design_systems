@@ -81,7 +81,7 @@ class LedgerBreadcrumb extends StatelessWidget {
           children: [
             for (final (i, c) in crumbs.indexed)
               if (i == crumbs.length - 1 || c.onTap == null)
-                Semantics(
+                RawValueSemantics(
                   label: c.label,
                   value: i == crumbs.length - 1
                       ? LedgerLocalizations.of(context).currentPage

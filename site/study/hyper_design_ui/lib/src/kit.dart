@@ -579,8 +579,8 @@ class _HyperKit extends StudioKit {
     final style = whole
         ? null
         : small && context.isPhone
-        ? _close
-        : _high;
+        ? _close(context)
+        : _high(context);
     final button = switch (act) {
       StudioAct.main => HyperButton.primary(
         icon: icon,
@@ -668,14 +668,15 @@ class _HyperKit extends StudioKit {
   }
 
   /// How high a button, a choice and the search are.
-  static const _high = HyperStyle(
-    minimumSize: WidgetStatePropertyAll(Size(0, 40)),
+  static HyperStyle _high(BuildContext context) => HyperStyle(
+    minimumSize: WidgetStatePropertyAll(
+      Size(0, HyperTheme.of(context).density.height(40)),
+    ),
   );
 
   /// The room beside a button's words where two share a line.
-  static const _close = HyperStyle(
-    minimumSize: WidgetStatePropertyAll(Size(0, 40)),
-    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
+  static HyperStyle _close(BuildContext context) => _high(context).copyWith(
+    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
   );
 
   /// Two answers share the line of a phone, so that a thumb finds both.
@@ -702,13 +703,13 @@ class _HyperKit extends StudioKit {
       runSpacing: 8,
       first: HyperButton.primary(
         size: HyperButtonSize.medium,
-        style: _close,
+        style: _close(context),
         onPressed: onYes,
         child: Text(yes),
       ),
       second: HyperButton(
         size: HyperButtonSize.medium,
-        style: _close,
+        style: _close(context),
         onPressed: onNo,
         child: Text(no),
       ),
@@ -1115,7 +1116,7 @@ class _HyperKit extends StudioKit {
     required ValueChanged<String> onChanged,
   }) => HyperSearchField(
     hintText: hint,
-    style: _high,
+    style: _high(context),
     controller: controller,
     onChanged: onChanged,
   );

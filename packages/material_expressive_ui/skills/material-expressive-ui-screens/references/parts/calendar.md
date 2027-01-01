@@ -18,14 +18,19 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `ValueChanged<DateTime>? onChanged`: Called with the day the user presses.
 - `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; when null, every day can.
-- `int months = 1`: How many months are side by side.
+- `DateTime? initialMonth`: The month shown first; when null, the one that is chosen, or else of today.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What people choose: days, or whole weeks, months, quarters or years.
+- `int months = 1`: How many months are side by side, or with months, quarters or years how many pages of them.
 - `int? firstDayOfWeek`: The first day of the week, from `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it; when null, only where people choose weeks.
 - `FocusNode? focusNode`: The focus node of the days; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `ExpressiveCalendar.range(…)`: A calendar to choose a range, with a press on its first day and one on its last. Also takes `DateTime? start`, `DateTime? end`, `List<RawNamedDateRange> namedRanges = const []`. Without `value`.
 
 ## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawNamedDateRange(label, rangeOf)`: A range of days with a name, such as "Last 7 days", for `RawNamedDateRanges`.
 

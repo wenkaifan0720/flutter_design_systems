@@ -1,3 +1,11 @@
 {
-  "gap": "only Minimal has it so far; two time pickers take the start and the end."
+  "widget": "SpectrumTimeRangePicker",
+  "parameters": [
+    "labelText",
+    "value",
+    "alwaysUse24HourFormat",
+    "errorText",
+    "onChanged"
+  ],
+  "keyboardNote": "Type the times: Up and Down step the part that has the focus."
 }

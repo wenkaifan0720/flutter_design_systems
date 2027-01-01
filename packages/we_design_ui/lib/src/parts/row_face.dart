@@ -58,7 +58,7 @@ Widget weRow(
         );
   Widget row = WeRowLayout(
     lead: lead,
-    // 16 over and under the words, 12 over and under what stands beside them.
+    // 4 more over and under the words than over and under what stands beside them.
     words: Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
@@ -112,7 +112,7 @@ Widget weRow(
         ),
         child: Padding(
           padding: part.padding(
-            const EdgeInsets.symmetric(horizontal: weSide, vertical: 12),
+            EdgeInsets.symmetric(horizontal: weSide, vertical: part.rowRoom),
           ),
           child: IconTheme.merge(
             data: IconThemeData(

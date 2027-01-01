@@ -129,9 +129,9 @@ class WeNamedRanges extends StatelessWidget {
                 child: WeHairline(),
               ),
             ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
+              constraints: BoxConstraints(minHeight: part.menuHeight),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: EdgeInsets.symmetric(vertical: part.rowRoom),
                 child: Row(
                   children: [
                     Expanded(

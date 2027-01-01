@@ -1,3 +1,10 @@
+## 5.17.0
+
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `FrostedSparkline`, `FrostedRadio` and `FrostedPageDots` after the name, such as
+  "Revenue, 3 to 8". It read the name alone. A check box that is mixed says so.
+
 ## 5.16.0
 
 ### Added

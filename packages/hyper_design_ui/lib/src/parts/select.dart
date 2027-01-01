@@ -331,8 +331,13 @@ class HyperMenuRow extends StatelessWidget {
           constraints: BoxConstraints(minHeight: part.height(44)),
           child: Padding(
             padding: underField
-                ? const EdgeInsetsDirectional.fromSTEB(10, 9, 8, 9)
-                : const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                ? EdgeInsetsDirectional.fromSTEB(
+                    10,
+                    part.room(9),
+                    8,
+                    part.room(9),
+                  )
+                : EdgeInsets.symmetric(horizontal: 14, vertical: part.room(9)),
             child: hyperWords(
               Row(
                 children: [
@@ -619,7 +624,12 @@ Widget hyperChoiceField(
         ),
         child: Padding(
           padding: part.padding(
-            const EdgeInsetsDirectional.fromSTEB(16, 15, 14, 15),
+            EdgeInsetsDirectional.fromSTEB(
+              16,
+              part.room(15),
+              14,
+              part.room(15),
+            ),
           ),
           child: Row(
             children: [

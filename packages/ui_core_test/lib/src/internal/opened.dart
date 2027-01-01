@@ -166,6 +166,15 @@ Offset fieldOn(WidgetTester tester) {
   return middle!;
 }
 
+/// The buttons on the screen by their names, with the place of each.
+List<(String, Rect)> buttonsOn(WidgetTester tester) {
+  final buttons = <(String, Rect)>[];
+  _visit(tester, (node, data, rect) {
+    if (data.hasAction(SemanticsAction.tap)) buttons.add((data.label, rect));
+  });
+  return buttons;
+}
+
 /// All that a screen reader finds on the screen, with the place of each.
 Map<String, Rect> saidOn(WidgetTester tester) {
   final said = <String, Rect>{};

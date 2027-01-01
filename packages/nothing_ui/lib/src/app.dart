@@ -9,6 +9,7 @@ import 'parts/page_order.dart';
 import 'parts/scroll_behavior.dart';
 import 'parts/toast.dart';
 import 'theme/colors.dart';
+import 'theme/shape.dart';
 import 'theme/theme.dart';
 
 /// An app in Nothing OS, with light and dark mode, its pages and its toasts.
@@ -39,6 +40,7 @@ class NothingApp extends StatefulWidget {
     this.color,
     this.theme,
     this.darkTheme,
+    this.device,
     this.brightness,
     this.locale,
     this.localizationsDelegates,
@@ -74,6 +76,7 @@ class NothingApp extends StatefulWidget {
     this.color,
     this.theme,
     this.darkTheme,
+    this.device,
     this.brightness,
     this.locale,
     this.localizationsDelegates,
@@ -161,6 +164,14 @@ class NothingApp extends StatefulWidget {
   /// The dark theme; null takes [NothingThemeData.dark].
   final NothingThemeData? darkTheme;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `NothingDevice.adaptive(context)` is the one that the
+  /// app runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page put a [NothingTheme] around it, with `device` in its
+  /// theme.
+  final NothingDevice? device;
+
   /// Whether the app is light or dark; null follows the device.
   final Brightness? brightness;
 
@@ -208,6 +219,7 @@ class NothingApp extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('title', title))
+      ..add(EnumProperty<NothingDevice>('device', device, defaultValue: null))
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       );
@@ -228,6 +240,7 @@ class _NothingAppState extends State<NothingApp> {
     return NothingHost(
       theme: widget.theme,
       darkTheme: widget.darkTheme,
+      device: widget.device,
       brightness: widget.brightness,
       scrollBehavior: widget.scrollBehavior,
       child: builder == null
@@ -330,6 +343,7 @@ class NothingHost extends StatefulWidget {
     required this.child,
     this.theme,
     this.darkTheme,
+    this.device,
     this.brightness,
     this.scrollBehavior = const NothingScrollBehavior(),
   });
@@ -343,6 +357,14 @@ class NothingHost extends StatefulWidget {
   /// The dark theme; null takes [NothingThemeData.dark].
   final NothingThemeData? darkTheme;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `NothingDevice.adaptive(context)` is the one that the
+  /// app runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page put a [NothingTheme] around it, with `device` in its
+  /// theme.
+  final NothingDevice? device;
+
   /// Whether it is light or dark; null follows the device.
   final Brightness? brightness;
 
@@ -355,9 +377,11 @@ class NothingHost extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
-    );
+    properties
+      ..add(EnumProperty<NothingDevice>('device', device, defaultValue: null))
+      ..add(
+        EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      );
   }
 }
 
@@ -368,9 +392,11 @@ class _NothingHostState extends State<NothingHost> {
   NothingThemeData _themeIn(BuildContext context) {
     final wanted =
         widget.brightness ?? MediaQuery.platformBrightnessOf(context);
-    return wanted == Brightness.dark
+    final data = wanted == Brightness.dark
         ? widget.darkTheme ?? NothingThemeData.dark()
         : widget.theme ?? NothingThemeData.light();
+    final device = widget.device;
+    return device == null ? data : data.copyWith(device: device);
   }
 
   @override

@@ -567,6 +567,18 @@ final _parts = <String, _Part>{
     keys: false,
     pressable: false,
   ),
+  'ExpressiveTimeRangePicker': _Part(
+    (hit) => ExpressiveTimeRangePicker(
+      label: 'Opening hours',
+      value: const RawTimeRange(
+        RawTimeOfDay(hour: 9, minute: 0),
+        RawTimeOfDay(hour: 17, minute: 30),
+      ),
+      onChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
   // An overlay over its child: its card's buttons are Expressive's buttons,
   // held here as they are; tour_test walks it by the keys.
   'ExpressiveTour': _Part(

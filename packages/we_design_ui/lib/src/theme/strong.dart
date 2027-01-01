@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'colors.dart';
+import 'device.dart';
 import 'theme.dart';
 
 // Not exported.
@@ -21,14 +22,17 @@ WeThemeData weCare(WeThemeData data) {
 final Expando<Map<TargetPlatform, WeThemeData>> _named =
     Expando<Map<TargetPlatform, WeThemeData>>();
 
-/// [data] with the fonts of [platform].
+/// [data] with the fonts of [platform], and its text in the size for its device.
 WeThemeData weOnPlatform(WeThemeData data, TargetPlatform platform) {
   final text = data.textTheme;
-  if (text.typeface.fontFamily != null &&
+  final small = data.device == WeDevice.desktop;
+  if (!small &&
+      text.typeface.fontFamily != null &&
       text.codeTypeface.fontFamily != null) {
     return data;
   }
+  final named = text.on(platform);
   return (_named[data] ??= {})[platform] ??= data.copyWith(
-    textTheme: text.on(platform),
+    textTheme: small ? weDesktopText(named) : named,
   );
 }

@@ -141,6 +141,7 @@ class _HyperTagInputState<T extends Object> extends State<HyperTagInput<T>> {
   Widget build(BuildContext context) {
     final theme = HyperTheme.of(context);
     final layers = [widget.style, theme.textFieldStyle];
+    final room = HyperPart(context, layers, const {}).room(10);
     final enabled = widget.enabled;
     return hyperField(
       labelText: widget.labelText,
@@ -203,9 +204,9 @@ class _HyperTagInputState<T extends Object> extends State<HyperTagInput<T>> {
             onTap: _focus.requestFocus,
             padding: EdgeInsetsDirectional.fromSTEB(
               tags.isEmpty ? 16 : 10,
-              10,
+              room,
               16,
-              10,
+              room,
             ),
             child: Wrap(
               spacing: 6,

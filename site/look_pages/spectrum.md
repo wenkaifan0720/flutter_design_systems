@@ -26,11 +26,16 @@ SpectrumThemeData.light(accentColor: const Color(0xFF7A3FF2))
 
 ## Two sizes
 
-Everything is a quarter larger on a phone and a tablet than on a desktop. You can set one size for the whole app:
+Spectrum has one design for every device, in two sizes: `SpectrumDevice.desktop` for a mouse, and `SpectrumDevice.mobile`, a quarter larger, for a phone and a tablet. The app takes the one for its device. To say it yourself, or to set one size everywhere, give the app a `device`:
 
 ```dart
-SpectrumThemeData.light(scale: SpectrumScale.large)
+SpectrumApp(
+  device: SpectrumDevice.adaptive(context),
+  home: const HomePage(),
+)
 ```
+
+Above every preview on these pages are a desktop, a tablet and a phone.
 
 Many components also have a `size` from `SpectrumSize.xs` to `SpectrumSize.xl`. Use small ones in a panel and large ones where a page has little else.
 

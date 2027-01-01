@@ -563,7 +563,7 @@ class HologramMeter extends StatelessWidget {
     final ink = look.sideColor ?? c.toneLight(tone);
     final fraction = ((value - min) / (max - min)).clamp(0.0, 1.0);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: semanticLabel,
       value:

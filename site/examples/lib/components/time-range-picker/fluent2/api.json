@@ -1,3 +1,10 @@
 {
-  "gap": "only Minimal has it so far; two time pickers take the start and the end."
+  "widget": "Fluent2TimeRangePicker",
+  "parameters": [
+    "value",
+    "minuteStep",
+    "use24Hour",
+    "invalid",
+    "onChanged"
+  ]
 }

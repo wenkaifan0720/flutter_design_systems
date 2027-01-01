@@ -15,6 +15,7 @@ The app itself: the look in light and dark mode, page motion, toasts.
 - `Color? color`: The app's colour for the system; white when null.
 - `SpectrumThemeData? theme`: The light theme; `SpectrumThemeData.light` when null.
 - `SpectrumThemeData? darkTheme`: The dark theme; `SpectrumThemeData.dark` when null.
+- `SpectrumDevice? device`: The device whose sizes the components have, in both themes: a computer's, or those of a phone and a tablet.
 - `Brightness? brightness`: Light or dark; when null, as on the device.
 - `Locale? locale`: The language; the device's when null.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own translations, used before those of ui_core.
@@ -93,6 +94,8 @@ A picture in lines, for an empty page or a drop place.
 - `String? semanticLabel`: The name for a screen reader; null when it is decorative.
 
 ## Its pieces
+
+`SpectrumDevice`: `desktop`, `mobile`
 
 `SpectrumIconData(path, …)`: The shape of an icon, for a `SpectrumIcon`.
 

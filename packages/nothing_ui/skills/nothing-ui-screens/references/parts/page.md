@@ -15,6 +15,7 @@ The whole app, with light and dark mode and toasts.
 - `Color? color`: The app's colour for the system; null takes the page's in light mode.
 - `NothingThemeData? theme`: The light theme; null takes `NothingThemeData.light`.
 - `NothingThemeData? darkTheme`: The dark theme; null takes `NothingThemeData.dark`.
+- `NothingDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `Brightness? brightness`: Whether the app is light or dark; null follows the device.
 - `Locale? locale`: The language; null takes the device's.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The texts of the app, before ui_core's.
@@ -78,3 +79,7 @@ A page of the app's navigation.
 - `required Widget icon`: The icon.
 - `required String label`: The label.
 - `String? badge`: A short number after the label in the sidebar.
+
+## Its pieces
+
+`NothingDevice`: `desktop`, `mobile`

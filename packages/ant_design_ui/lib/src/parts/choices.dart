@@ -953,10 +953,10 @@ class AntSwitch extends StatelessWidget {
   Widget _track(AntPart part, AntWaveState wave, RawSwitchThumb thumb) {
     final c = part.colors;
     final value = thumb.isOn;
-    final small = size == AntSize.small;
+    final small = part.size == AntSize.small;
     const pad = 2.0;
     final own = small
-        ? part.metrics.controlHeight / 2
+        ? part.still.controlHeight / 2
         : (part.type.base.fontSize! * part.type.base.height!).roundToDouble();
     final words = part.type.small.copyWith(color: part.ink(c.onSolid));
     // As high as its words where a reader has them large.

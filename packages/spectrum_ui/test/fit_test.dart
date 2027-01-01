@@ -92,6 +92,8 @@ void main() {
               'time field',
               'date picker',
               'date range picker',
+              'month range picker',
+              'time range picker',
               'breadcrumbs',
               // A press anywhere in its field writes, not only on its entry.
               'tag input',

@@ -49,12 +49,17 @@ final _fields = <String, Widget Function()>{
   ),
 };
 
-const _figures = {'date picker', 'date range picker', 'time picker'};
+const _figures = {
+  'date picker',
+  'date range picker',
+  'time picker',
+  'time range picker',
+};
 
 void main() {
   setUpAll(loadFonts);
 
-  for (final form in AntFormFactor.values) {
+  for (final form in AntDevice.values) {
     for (final MapEntry(key: name, value: build) in everyPart.entries) {
       testWidgets('the $name has names, roles and reach, ${form.name}', (
         tester,
@@ -63,7 +68,7 @@ void main() {
         await show(
           tester,
           build(),
-          theme: AntThemeData.light(formFactor: form),
+          theme: AntThemeData.light(device: form),
           settle: false,
         );
         await tester.pump(const Duration(seconds: 1));
