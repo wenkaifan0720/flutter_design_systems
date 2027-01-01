@@ -9,7 +9,6 @@
 // (built anew, on the web the browser's focus left it).
 import 'dart:ui' show Tristate;
 
-import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -17,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
 import 'looks.dart';
+import 'open_plain.dart';
 
 /// The node a screen reader has for [focus]: its own or, merged, the one it
 /// is merged into, which the browser's focus goes to on the web.
@@ -48,10 +48,7 @@ void main() {
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final app = await tester.runAsync(
-        () => studies.openStudy(
-          look,
-          StintLaunch(place: Place.tasks, detail: true),
-        ),
+        () => openPlain(look, StintLaunch(place: Place.tasks, detail: true)),
       );
       await tester.pumpWidget(app!);
       for (var i = 0; i < 4; i++) {
@@ -111,7 +108,7 @@ void main() {
         final silent = <String>[];
         for (final view in TaskView.values) {
           final app = await tester.runAsync(
-            () => studies.openStudy(
+            () => openPlain(
               look,
               StintLaunch(place: Place.tasks, detail: true, taskView: view),
             ),

@@ -4,13 +4,13 @@
 // panes side by side zigzagged by height (the list's search, the task's
 // crumb, the list's filters, the task's tabs).
 
-import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
 import 'looks.dart';
+import 'open_plain.dart';
 import '../../study/stint_core/test/support/shares.dart';
 
 /// The panes a cycle of stops passes through, each run once, from the
@@ -48,7 +48,7 @@ void main() {
             ..devicePixelRatio = 1;
           addTearDown(tester.view.reset);
           final app = await tester.runAsync(
-            () => studies.openStudy(
+            () => openPlain(
               look,
               StintLaunch(place: Place.tasks, detail: true, language: lang),
             ),
