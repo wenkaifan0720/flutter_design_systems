@@ -641,20 +641,19 @@ class GlassScrollBehavior extends ScrollBehavior {
       RawPlatformScope.of(context);
 
   @override
-  ScrollPhysics getScrollPhysics(BuildContext context) => switch (getPlatform(
-    context,
-  )) {
-    // With the list's controller, to learn whether a large title rides on it.
-    TargetPlatform.iOS ||
-    TargetPlatform.macOS => GlassBouncingScrollPhysics._of(
-      _controllerOf(context),
-      parent: const RangeMaintainingScrollPhysics(),
-    ),
-    _ => _PullPhysics(
-      _controllerOf(context),
-      parent: super.getScrollPhysics(context),
-    ),
-  };
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      switch (getPlatform(context)) {
+        // With the list itself, to learn whether a large title rides on it.
+        TargetPlatform.iOS ||
+        TargetPlatform.macOS => GlassBouncingScrollPhysics._of(
+          _listOf(context),
+          parent: const RangeMaintainingScrollPhysics(),
+        ),
+        _ => _PullPhysics(
+          _listOf(context),
+          parent: super.getScrollPhysics(context),
+        ),
+      };
 
   @override
   GestureVelocityTrackerBuilder velocityTrackerBuilder(BuildContext context) =>
@@ -662,11 +661,10 @@ class GlassScrollBehavior extends ScrollBehavior {
       ? (event) => _Flick(event.kind)
       : super.velocityTrackerBuilder(context);
 
-  static ScrollController? _controllerOf(BuildContext context) =>
-      switch (context) {
-        Element(widget: Scrollable(:final controller)) => controller,
-        _ => null,
-      };
+  static Element? _listOf(BuildContext context) => switch (context) {
+    Element(widget: Scrollable()) => context,
+    _ => null,
+  };
 
   @override
   Widget buildScrollbar(
@@ -768,10 +766,10 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
     this.decelerationRate = ScrollDecelerationRate.normal,
     super.parent,
     this.largeTitle = false,
-  }) : _scroll = null;
+  }) : _list = null;
 
   const GlassBouncingScrollPhysics._of(
-    this._scroll, {
+    this._list, {
     this.decelerationRate = ScrollDecelerationRate.normal,
     super.parent,
     this.largeTitle = false,
@@ -784,8 +782,9 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
   /// list's controller it does without this.
   final bool largeTitle;
 
-  // The controller of the list it moves, to learn at each step whether a large title rides on it.
-  final ScrollController? _scroll;
+  // The list it moves, to learn at each step whether a large title rides on it. Not the controller: an app may give a list that stands another
+  // one, and the list keeps its physics.
+  final Element? _list;
 
   // Under no large title (Task details, a Form under an inline title, pulled past its top and past its foot; a List under an inline title): f
   // from 0 to 500, within 4.8 points rms.
@@ -833,7 +832,7 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
   @override
   GlassBouncingScrollPhysics applyTo(ScrollPhysics? ancestor) =>
       GlassBouncingScrollPhysics._of(
-        _scroll ?? _scrollOf(ancestor),
+        _list ?? _listOf(ancestor),
         parent: buildParent(ancestor),
         decelerationRate: decelerationRate,
         largeTitle: largeTitle,
@@ -864,11 +863,11 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
   @override
   SpringDescription get spring => _flutters.spring;
 
-  // The list's controller, from the app's physics these are put over.
-  static ScrollController? _scrollOf(ScrollPhysics? physics) {
+  // The list, from the app's physics these are put over.
+  static Element? _listOf(ScrollPhysics? physics) {
     for (var p = physics; p != null; p = p.parent) {
-      if (p is GlassBouncingScrollPhysics && p._scroll != null) {
-        return p._scroll;
+      if (p is GlassBouncingScrollPhysics && p._list != null) {
+        return p._list;
       }
     }
     return null;
@@ -876,9 +875,9 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
 
   @override
   bool shouldAcceptUserOffset(ScrollMetrics position) =>
-      _Pull.of(_scroll) != null ||
+      _Pull.of(_list) != null ||
       // iOS's page gives however short it is.
-      position.axis == Axis.vertical && _markOn(_pages, _scroll) != null ||
+      position.axis == Axis.vertical && _markOn(_pages, _list) != null ||
       super.shouldAcceptUserOffset(position);
 
   @override
@@ -886,7 +885,7 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
     ScrollMetrics position,
     double velocity,
   ) => _Pull.letGo(
-    _scroll,
+    _list,
     position,
     velocity,
     _flutters.createBallisticSimulation,
@@ -895,7 +894,7 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
 
   @override
   double applyPhysicsToUserOffset(ScrollMetrics position, double offset) =>
-      _Pull.drag(_scroll, position, offset, _give);
+      _Pull.drag(_list, position, offset, _give);
 
   double _give(ScrollMetrics position, double offset) {
     // A positive offset moves the list towards its start.
@@ -903,11 +902,11 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
         step = offset.abs(),
         sign = offset.sign,
         d = _length(position);
-    final large = largeTitle || _markOn(_largeTitles, _scroll) != null;
+    final large = largeTitle || _markOn(_largeTitles, _list) != null;
     // Until its large title is gone a page moves one to one, however short it is.
     final end = math.max(
       position.maxScrollExtent,
-      position.minScrollExtent + _Left.roomOf(_scroll),
+      position.minScrollExtent + _Left.roomOf(_list),
     );
     final ahead = toStart
         ? position.minScrollExtent - position.pixels
@@ -957,7 +956,7 @@ void setComesOut(ScrollController controller, ComesOut? part) =>
 /// Not exported.
 bool bringsOut(ScrollPosition position) {
   for (ScrollPhysics? p = position.physics; p != null; p = p.parent) {
-    if (p is GlassBouncingScrollPhysics) return p._scroll != null;
+    if (p is GlassBouncingScrollPhysics) return p._list != null;
     if (p is _PullPhysics) return true;
     if (p is BouncingScrollPhysics || p is NeverScrollableScrollPhysics) {
       return false;
@@ -969,19 +968,19 @@ bool bringsOut(ScrollPosition position) {
 // How a list shares a finger's way with what comes out at its top. Where both stand is one number: how far the list is scrolled less how far
 // the part is out.
 abstract final class _Pull {
-  static ComesOut? of(ScrollController? scroll) {
-    final part = _markOn(_comesOut, scroll);
+  static ComesOut? of(Element? scrollable) {
+    final part = _markOn(_comesOut, scrollable);
     return part != null && part.pulls ? part : null;
   }
 
   // A finger's step (down is positive): what the list moves by.
   static double drag(
-    ScrollController? scroll,
+    Element? scrollable,
     ScrollMetrics position,
     double step,
     double Function(ScrollMetrics, double) list,
   ) {
-    final moved = _drag(scroll, position, step, list);
+    final moved = _drag(scrollable, position, step, list);
     // A screen reader scrolls a page by a drag of most of its height in one step.
     if (step.abs() < position.viewportDimension / 2) {
       _Left.mark(position, position.pixels - moved);
@@ -990,12 +989,12 @@ abstract final class _Pull {
   }
 
   static double _drag(
-    ScrollController? scroll,
+    Element? scrollable,
     ScrollMetrics position,
     double step,
     double Function(ScrollMetrics, double) list,
   ) {
-    final part = of(scroll),
+    final part = of(scrollable),
         scrolled = position.pixels - position.minScrollExtent;
     if (part == null) return list(position, step);
     if (step > 0) {
@@ -1016,15 +1015,15 @@ abstract final class _Pull {
   // where the throw would end. One thrown from in between goes to the place ahead of it: an Android's own throws are short, and it would turn
   // back. [gives] is whether the list goes past its ends.
   static Simulation? letGo(
-    ScrollController? scroll,
+    Element? scrollable,
     ScrollMetrics position,
     double velocity,
     Simulation? Function(ScrollMetrics, double) list, {
     required bool gives,
   }) {
-    final part = of(scroll),
+    final part = of(scrollable),
         whole = part?.whole ?? 0,
-        room = _Left.roomOf(scroll),
+        room = _Left.roomOf(scrollable),
         top = position.minScrollExtent,
         last = position.maxScrollExtent;
     if (whole == 0 && room == 0 || position.pixels < top) {
@@ -1115,8 +1114,8 @@ class _Left {
   // Apple's page takes what is slower as a finger that stood still.
   static const slow = 200.0;
 
-  static double roomOf(ScrollController? scroll) =>
-      _markOn(_largeTitles, scroll)?.last.goneAt ?? 0;
+  static double roomOf(Element? scrollable) =>
+      _markOn(_largeTitles, scrollable)?.last.goneAt ?? 0;
 
   static void mark(ScrollMetrics position, double at) =>
       (_all[position] ??= _Left())
@@ -1210,28 +1209,28 @@ class _Shared extends Simulation {
 
 // The platform's own scrolling, where that isn't an iPhone's.
 class _PullPhysics extends ScrollPhysics {
-  const _PullPhysics(this._scroll, {super.parent});
+  const _PullPhysics(this._list, {super.parent});
 
-  final ScrollController? _scroll;
+  final Element? _list;
 
   @override
   _PullPhysics applyTo(ScrollPhysics? ancestor) =>
-      _PullPhysics(_scroll, parent: buildParent(ancestor));
+      _PullPhysics(_list, parent: buildParent(ancestor));
 
   @override
   bool shouldAcceptUserOffset(ScrollMetrics position) =>
-      _Pull.of(_scroll) != null || super.shouldAcceptUserOffset(position);
+      _Pull.of(_list) != null || super.shouldAcceptUserOffset(position);
 
   @override
   double applyPhysicsToUserOffset(ScrollMetrics position, double offset) =>
-      _Pull.drag(_scroll, position, offset, super.applyPhysicsToUserOffset);
+      _Pull.drag(_list, position, offset, super.applyPhysicsToUserOffset);
 
   @override
   Simulation? createBallisticSimulation(
     ScrollMetrics position,
     double velocity,
   ) => _Pull.letGo(
-    _scroll,
+    _list,
     position,
     velocity,
     super.createBallisticSimulation,
@@ -1243,7 +1242,7 @@ class _PullPhysics extends ScrollPhysics {
 final _pages = Expando<int>('pages'),
     _largeTitles = Expando<List<LargeTitle>>('large titles');
 
-// The controllers of bars that found their lists by themselves, each by the list's own controller.
+// The controllers of bars that found their lists by themselves, each by its list.
 final _standsFor = Expando<ScrollController>('stands for');
 
 /// Says that a bar follows [list] with [found], a controller of its own, or no longer: what is marked on [found] then holds for the list. Not
@@ -1251,8 +1250,8 @@ final _standsFor = Expando<ScrollController>('stands for');
 void standsForList(ScrollPosition list, ScrollController? found) {
   for (ScrollPhysics? p = list.physics; p != null; p = p.parent) {
     final own = switch (p) {
-      GlassBouncingScrollPhysics() => p._scroll,
-      _PullPhysics() => p._scroll,
+      GlassBouncingScrollPhysics() => p._list,
+      _PullPhysics() => p._list,
       _ => null,
     };
     if (own != null) {
@@ -1262,11 +1261,13 @@ void standsForList(ScrollPosition list, ScrollController? found) {
   }
 }
 
-// What [marks] has for the list of [scroll].
-T? _markOn<T extends Object>(Expando<T> marks, ScrollController? scroll) {
-  if (scroll == null) return null;
-  final found = _standsFor[scroll];
-  return marks[scroll] ?? (found == null ? null : marks[found]);
+// What [marks] has for [scrollable], by the controller it has now.
+T? _markOn<T extends Object>(Expando<T> marks, Element? scrollable) {
+  if (scrollable == null || !scrollable.mounted) return null;
+  final own = (scrollable.widget as Scrollable).controller,
+      found = _standsFor[scrollable];
+  return (own == null ? null : marks[own]) ??
+      (found == null ? null : marks[found]);
 }
 
 void _count(Expando<int> marks, ScrollController controller, bool on) {

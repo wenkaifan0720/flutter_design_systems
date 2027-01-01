@@ -38,6 +38,8 @@
 - **Let go of with its large title half gone, a page goes on until the title is gone or back until it is whole**, whichever is nearer, as Apple's
   does. It stayed where the finger left it. On an iPhone and an iPad this holds for a page that is only a little longer than the screen too, which
   then keeps some room at its foot. What an app, a screen reader or a mouse's wheel scrolls stays where it is put.
+- **A list that is given another `controller` while it is on the screen still knows the large title over it**, for how far it gives and where it
+  comes to rest. It knew only the title over its first one.
 - **A row that is put in order in a `GlassReorderableSection` scrolls its page before the finger is under a bar**, at the pace of iOS's lists. It did
   only at the edge of the screen.
 
