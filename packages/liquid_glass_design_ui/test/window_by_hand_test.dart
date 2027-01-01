@@ -159,7 +159,7 @@ void main() {
       ].join(' ');
     }
 
-    for (final width in [1280.0, 1000.0, 820.0, 780.0, 640.0, 560.0]) {
+    for (final width in [1280.0, 1000.0, 804.0, 803.0, 640.0, 560.0]) {
       got['window ${width.round()} wide'] = await at(width, 600);
     }
     got['wide again'] = await at(1280, 600);
@@ -208,8 +208,8 @@ void main() {
       'dragged on to three quarters': '7.6',
       'window 1280 wide': 'sidebar list page 720',
       'window 1000 wide': 'sidebar list page 440',
-      'window 820 wide': 'sidebar list page 320',
-      'window 780 wide': 'list page 440',
+      'window 804 wide': 'sidebar list page 320',
+      'window 803 wide': 'list page 463',
       'window 640 wide': 'list page 300',
       'window 560 wide': 'page 560',
       'wide again': 'sidebar list page 720',
@@ -232,12 +232,57 @@ void main() {
       'dragged on to three quarters': '9.9',
       'window 1280 wide': 'sidebar list page 660',
       'window 1000 wide': 'sidebar list page 380',
-      'window 820 wide': 'list page 480',
-      'window 780 wide': 'page 780',
+      'window 804 wide': 'list page 464',
+      'window 803 wide': 'list page 463',
       'window 640 wide': 'page 640',
       'window 560 wide': 'page 560',
       'wide again': 'sidebar list page 660',
       'as high as wide and more': 'list page 660',
     }),
+  );
+
+  testWidgets(
+    "a sidebar and a page with a Mac's sizes stand side by side from 600 points",
+    (t) async {
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      for (final (width, shown) in [(600.0, true), (599.0, false)]) {
+        t.view.physicalSize = Size(width, 600);
+        await t.pumpWidget(
+          GlassApp(
+            device: GlassDevice.desktop,
+            home: GlassSplitView(
+              sidebar: GlassSidebar<int>(
+                title: const Text('Places'),
+                value: 0,
+                onChanged: (_) {},
+                sections: const [
+                  GlassSidebarSection(
+                    items: [
+                      GlassSidebarItem(
+                        value: 0,
+                        icon: SizedBox.square(dimension: 16),
+                        label: Text('Coast'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              detail: const Align(
+                alignment: Alignment.centerRight,
+                child: Text('Page'),
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        expect(
+          find.text('Coast').hitTestable(),
+          shown ? findsOneWidget : findsNothing,
+          reason: '$width wide',
+        );
+        expect(find.text('Page').hitTestable(), findsOneWidget);
+      }
+    },
   );
 }

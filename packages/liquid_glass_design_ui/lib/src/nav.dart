@@ -4523,8 +4523,9 @@ enum GlassSplitColumns {
   /// the list and the page, a small iPad's page alone. A sidebar of tabs starts hidden upright. In a window too narrow for all of them they are
   /// as upright.
   ///
-  /// On a desktop all of them while they fit, whatever the window's height. In a narrower one the sidebar goes by itself and comes back with
-  /// the room, as a Mac's does, unless it was hidden by hand.
+  /// On a desktop all of them while they fit, whatever the window's height: with a list from 804 points, which leaves the page 320 beside a
+  /// sidebar of its least width, [GlassSplitView.minSidebarWidth]. In a narrower window the sidebar goes by itself and comes back with the
+  /// room, as a Mac's does, unless it was hidden by hand. A sidebar and a page alone fit in every window that isn't a stack, from 600.
   automatic,
 
   /// The sidebar, the list and the page.
