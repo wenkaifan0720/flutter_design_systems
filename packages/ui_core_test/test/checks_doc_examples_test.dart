@@ -13,6 +13,7 @@ import 'package:ui_core_test/arrows_heard.dart';
 import 'package:ui_core_test/avatar_group.dart';
 import 'package:ui_core_test/click_focus.dart';
 import 'package:ui_core_test/closing.dart';
+import 'package:ui_core_test/data_grid.dart';
 import 'package:ui_core_test/drawn.dart';
 import 'package:ui_core_test/enter_in_field.dart';
 import 'package:ui_core_test/error_heard.dart';
@@ -1733,6 +1734,53 @@ class PlannerTable extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox();
 }
 
+/// The data_grid library's example.
+void _dataGrid() {
+  testDataGrid(
+    app: (home) => PlannerApp(home: home),
+    grid: (controller, layout, onLayoutChanged, onRowsChanged) =>
+        PlannerDataGrid(
+          controller: controller,
+          semanticLabel: 'Work',
+          layout: layout,
+          onLayoutChanged: onLayoutChanged,
+          onRowsChanged: onRowsChanged,
+        ),
+    waiting: find.byType(PlannerSkeleton),
+  );
+}
+
+/// A table with cells that people change.
+class PlannerDataGrid extends StatelessWidget {
+  /// A grid.
+  const PlannerDataGrid({
+    super.key,
+    required this.controller,
+    required this.semanticLabel,
+    required this.layout,
+    required this.onLayoutChanged,
+    required this.onRowsChanged,
+  });
+
+  /// Its rows and columns.
+  final RawDataGridController<DataGridTestRow> controller;
+
+  /// Its name for a screen reader.
+  final String semanticLabel;
+
+  /// The widths and the order of its columns.
+  final RawTableLayout layout;
+
+  /// Called when people change that.
+  final ValueChanged<RawTableLayout> onLayoutChanged;
+
+  /// Called with the rows that people changed.
+  final ValueChanged<List<RawDataGridChange<DataGridTestRow>>>? onRowsChanged;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
 /// A calendar.
 class PlannerCalendar extends StatelessWidget {
   /// A calendar.
@@ -2500,6 +2548,7 @@ void main() {
     expect(_textLeading, isNotNull);
     expect(_fieldMenu, isNotNull);
     expect(_tableRows, isNotNull);
+    expect(_dataGrid, isNotNull);
     expect(_switchDrag, isNotNull);
     expect(_toolbarKeys, isNotNull);
     expect(_tagInput, isNotNull);
