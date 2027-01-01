@@ -2147,7 +2147,7 @@ class _SidebarRailPainter extends CustomPainter {
   final bool showTicks;
   final bool showBrackets;
 
-  /// Whether there is a line at the foot: with a footer it would cross it.
+  /// Whether there is a line at the bottom: with a footer it would cross it.
   final bool showFootLine;
 
   @override
