@@ -15,6 +15,7 @@ The whole app, with light and dark mode and toasts.
 - `Color? color`: The app's colour for the system; null takes the blue of One UI.
 - `OneThemeData? theme`: The light theme; null takes `OneThemeData.light`.
 - `OneThemeData? darkTheme`: The dark theme; null takes `OneThemeData.dark`.
+- `OneDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `Brightness? brightness`: Whether the app is light or dark; null follows the device.
 - `OneFeel? feel`: The corners, the glass and the other values of `OneFeel` for both themes, in place of their own.
 - `Locale? locale`: The language; null takes the device's.
@@ -114,6 +115,7 @@ One UI in a MaterialApp or another app widget, in its builder.
 - `required Widget child`: The app's pages.
 - `OneThemeData? theme`: The light theme; null takes `OneThemeData.light`.
 - `OneThemeData? darkTheme`: The dark theme; null takes `OneThemeData.dark`.
+- `OneDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `Brightness? brightness`: Whether it is light or dark; null follows the device.
 - `OneFeel? feel`: The corners, the glass and the other values of `OneFeel` for both themes, in place of their own.
 - `ScrollBehavior scrollBehavior = const OneScrollBehavior()`: How the scroll views in it scroll.
@@ -164,6 +166,8 @@ An icon with rounded lines.
 - `bool? applyTextScaling`: Whether it grows with the text size; null takes the setting of the `IconTheme`, which is yes in One UI.
 
 ## Its pieces
+
+`OneDevice`: `desktop`, `mobile`
 
 `OneGlass(…)`: How much of what is behind them shows through dialogs, menus, bars and round buttons above a page.
 

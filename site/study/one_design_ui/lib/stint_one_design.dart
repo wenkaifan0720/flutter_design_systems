@@ -63,7 +63,7 @@ class _StintOneDesignState extends State<StintOneDesign> {
     builder: (context, _) {
       final prefs = model.settings;
       OneThemeData themed(Brightness brightness) =>
-          siteTheme(prefs.preset, prefs.accent, brightness);
+          siteThemeOn(context, prefs.preset, prefs.accent, brightness);
       return OneApp(
         theme: themed(Brightness.light),
         darkTheme: themed(Brightness.dark),

@@ -2,6 +2,9 @@
 
 ### Added
 
+- `WeDevice` says which device the components are made for: `desktop`, with fields and rows 44 high, buttons 40 and text of 15, or `mobile` for a phone and a tablet.
+  Set `device` on `WeApp`, on a `WeHost` or in `WeThemeData`. `WeDevice.adaptive(context)` asks the device.
+  Without it nothing changes.
 - `WeDatePicker`, `WeDateRangePicker` and `WeCalendar` take whole weeks, months, quarters or years with
   `unit`, such as the month of an invoice or the week of a timesheet. On a phone a month or a year is chosen on
   wheels. `firstWeekday` sets the first day of the week, and `showWeekNumbers` shows the number of each week.

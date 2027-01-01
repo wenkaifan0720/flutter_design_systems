@@ -6,14 +6,14 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `OneApp`: The whole app, with light and dark mode and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
+- `OneApp`: The whole app, with light and dark mode and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
 - `OneScreen`: A page: its bar, its content, and what is above its bottom. Needs `slivers`. Takes `appBar`, `foot`, `glow`, `maxWidth`, `padding`, `controller`.
 - `OneSliverAppBar`: The large title in an empty space at the top, which goes away when the page scrolls. Needs `title`. Takes `largeTitle`, `subtitle`, `leading`, `actions`, `automaticallyImplyLeading`, `isLarge`, `maxWidth`.
 - `OneFootButtons`: One or two buttons above the bottom of a page. Needs `children`.
 - `OneSliverListGroup`: A group for hundreds of rows. Needs `itemCount`, `itemBuilder`. Takes `findChildIndexCallback`, `framed`.
 - `OnePageRoute`: Opens a page with the `Navigator`. Needs `builder`. Takes `settings`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`, `maintainState`.
 - `OnePage`: A page in a router's list. Needs `child`. Takes `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `canPop`, `onPopInvoked`, `name`, `arguments`.
-- `OneHost`: One UI in a MaterialApp or another app widget, in its builder. Needs `child`. Takes `theme`, `darkTheme`, `brightness`, `feel`, `scrollBehavior`.
+- `OneHost`: One UI in a MaterialApp or another app widget, in its builder. Needs `child`. Takes `theme`, `darkTheme`, `device`, `brightness`, `feel`, `scrollBehavior`.
 - `OneDestination`: A page of the app's navigation. Needs `icon`, `label`. Takes `selectedIcon`, `badge`, `badgeLabel`.
 - `OneFeel`: The accent colour, the corners, the empty space at the top and the shadows, for the app or for one component. Takes `accent`, `onAccent`, `corners`, `smooth`, `lines`, `headroom`, `glow`, `glass` and 3 more.
 - `OneIcon`: An icon with rounded lines. First `icon`, without its name. Takes `size`, `color`, `weight`, `applyTextScaling`.

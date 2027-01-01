@@ -28,6 +28,18 @@ OneThemeData siteTheme(String? style, String? palette, Brightness brightness) {
       : OneThemeData.light(colors: own, feel: feel, bar: bar);
 }
 
+/// [siteTheme] for the device at [context].
+OneThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) => siteTheme(
+  style,
+  palette,
+  brightness,
+).copyWith(device: OneDevice.adaptive(context));
+
 /// The colours a Style or Palette chip draws for [palette].
 List<Color> siteSwatches(
   String? style,

@@ -130,7 +130,7 @@ class HyperWell extends StatefulWidget {
     this.isError = false,
     this.active = false,
     this.takesCaret = true,
-    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+    this.padding,
     this.onTap,
     required this.child,
   });
@@ -151,8 +151,8 @@ class HyperWell extends StatefulWidget {
   /// Whether something in it is typed in.
   final bool takesCaret;
 
-  /// The space inside.
-  final EdgeInsetsGeometry padding;
+  /// The space inside; null for that of a field with a line of text.
+  final EdgeInsetsGeometry? padding;
 
   /// Called when its empty space is pressed.
   final VoidCallback? onTap;
@@ -193,7 +193,10 @@ class _HyperWellState extends State<HyperWell> {
             part.look.minimumSize?.height ?? hyperFieldHeight(context, part),
       ),
       child: Padding(
-        padding: part.padding(widget.padding),
+        padding: part.padding(
+          widget.padding ??
+              EdgeInsets.symmetric(horizontal: 16, vertical: part.room(15)),
+        ),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           heightFactor: 1,

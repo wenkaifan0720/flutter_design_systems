@@ -15,6 +15,7 @@ The whole app, with light and dark mode and toasts.
 - `Color? color`: The app's colour for the system; null takes the blue of HyperOS.
 - `HyperThemeData? theme`: The light theme; null takes `HyperThemeData.light`.
 - `HyperThemeData? darkTheme`: The dark theme; null takes `HyperThemeData.dark`.
+- `HyperDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `Brightness? brightness`: Whether the app is light or dark; null follows the device.
 - `HyperFeel? feel`: The corners, the glass and the other values of `HyperFeel` for both themes, in place of their own.
 - `Locale? locale`: The language; null takes the device's.
@@ -72,6 +73,7 @@ HyperOS in a MaterialApp or another app widget, in its builder.
 - `required Widget child`: The app's pages.
 - `HyperThemeData? theme`: The light theme; null takes `HyperThemeData.light`.
 - `HyperThemeData? darkTheme`: The dark theme; null takes `HyperThemeData.dark`.
+- `HyperDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `Brightness? brightness`: Whether it is light or dark; null follows the device.
 - `HyperFeel? feel`: The corners, the glass and the other values of `HyperFeel` for both themes, in place of their own.
 - `ScrollBehavior scrollBehavior = const HyperScrollBehavior()`: How the scroll views in it scroll.
@@ -114,6 +116,8 @@ The accent colour, the corners, the press, the shadows and the glass, for the ap
 Has to be true: `corners == null || corners >= 0`; `smooth == null || smooth >= 0`; `press == null || press >= 0`; `lift == null || lift >= 0`.
 
 ## Its pieces
+
+`HyperDevice`: `desktop`, `mobile`
 
 `HyperGive`: `both`, `sink`, `tilt`, `none`
 

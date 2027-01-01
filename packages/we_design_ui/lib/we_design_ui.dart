@@ -132,6 +132,7 @@ export 'src/parts/tree.dart';
 export 'src/parts/well.dart' show WeFieldButton;
 export 'src/parts/work_mark.dart';
 export 'src/theme/colors.dart';
+export 'src/theme/device.dart' show WeDevice;
 export 'src/theme/shape.dart';
 export 'src/theme/style.dart';
 export 'src/theme/text_theme.dart';

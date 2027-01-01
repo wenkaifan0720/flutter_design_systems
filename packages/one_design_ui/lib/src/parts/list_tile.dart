@@ -160,9 +160,9 @@ class _Row extends StatelessWidget {
         .padding(
           EdgeInsetsDirectional.fromSTEB(
             lead == null ? 18 : 17,
-            11.5,
+            part.room(11.5),
             18,
-            11.5,
+            part.room(11.5),
           ),
         )
         .resolve(part.direction);

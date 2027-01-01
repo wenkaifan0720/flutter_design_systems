@@ -6,7 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
 import '../theme/theme.dart';
-import 'common.dart' show weSide;
+import 'common.dart' show WePart, weSide;
 import 'opening.dart';
 import 'option_views.dart';
 import 'select.dart';
@@ -168,7 +168,10 @@ class WeCombobox<T extends Object> extends StatelessWidget {
         ),
       ),
       emptyBuilder: (context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: weSide, vertical: 12),
+        padding: EdgeInsets.symmetric(
+          horizontal: weSide,
+          vertical: WePart(context, const [], const {}).rowRoom,
+        ),
         child: Text(
           RawWidgetsLocalizations.of(context).noResultsLabel,
           style: theme.textTheme.body.copyWith(color: theme.colors.inkMuted),

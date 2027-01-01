@@ -11,16 +11,20 @@ Widget wrapLook(
   TransitionBuilder builder,
   Widget home,
 ) {
-  final theme = siteTheme(preset, palette, brightness);
-  return OneApp(
-    theme: theme,
-    darkTheme: theme,
-    brightness: brightness,
-    navigatorKey: navigator,
-    scrollBehavior: const _ScrollBehavior(),
-    builder: builder,
-    home: home,
-    debugShowCheckedModeBanner: false,
+  return Builder(
+    builder: (context) {
+      final theme = siteThemeOn(context, preset, palette, brightness);
+      return OneApp(
+        theme: theme,
+        darkTheme: theme,
+        brightness: brightness,
+        navigatorKey: navigator,
+        scrollBehavior: const _ScrollBehavior(),
+        builder: builder,
+        home: home,
+        debugShowCheckedModeBanner: false,
+      );
+    },
   );
 }
 

@@ -10,6 +10,19 @@ Each page is a `OneScreen`, whose large title shrinks into the bar as it scrolls
 
 `OneTextField` takes part in Flutter's `Form`.
 
+## On a computer, a tablet and a phone
+
+The controls have two sizes: rows of a list 44 and buttons 32 high on a computer, and rows 52 and buttons 40 high on a phone and a tablet. Say once that each device gets its own. Without it they have the larger size everywhere:
+
+```dart
+OneApp(
+  device: OneDevice.adaptive(context),
+  home: const HomePage(),
+)
+```
+
+A phone's browser is a phone, and a narrow window on a computer is still a computer's. `OneDevice.mobile` on a computer is for a till or a screen on a wall: a mouse gets the larger sizes too. A `density` in the theme sets the sizes whatever the device is. Whether the main pages are in a bar or at the side depends on the width of the window alone.
+
 ## Change the colours
 
 `OneColors.from` makes all colours from one, as a phone does from its wallpaper. With `page: true` the page and the groups take a little of it too:
@@ -49,7 +62,7 @@ OneListGroup(
 )
 ```
 
-The theme also takes a `density`, a `typeface` of your own and `bar: OneBarPlace.fixed`, which puts a phone's bar at the bottom edge instead of floating.
+The theme also takes a `typeface` of your own and `bar: OneBarPlace.fixed`, which puts a phone's bar at the bottom edge instead of floating.
 
 ## Make a component of your own
 

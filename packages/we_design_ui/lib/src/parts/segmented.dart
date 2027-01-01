@@ -211,7 +211,11 @@ Widget weTrayPiece(
     ),
     child: ConstrainedBox(
       constraints: BoxConstraints(
-        minHeight: expanded ? 40 : part.smallHeight,
+        minHeight: !expanded
+            ? part.smallHeight
+            : part.isDesktop
+            ? 36
+            : 40,
         minWidth: 44,
       ),
       child: Padding(
@@ -220,7 +224,7 @@ Widget weTrayPiece(
             : part.padding(
                 EdgeInsets.symmetric(
                   horizontal: 12,
-                  vertical: expanded ? 8 : 6,
+                  vertical: expanded ? 8 : part.smallRoom,
                 ),
               ),
         child: Center(

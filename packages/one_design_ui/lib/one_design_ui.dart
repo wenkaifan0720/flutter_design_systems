@@ -9,6 +9,7 @@ export 'package:ui_core/ui_core.dart'
         RawButton,
         RawButtonRole,
         RawCalendarUnit,
+        RawDensity,
         RawListController,
         RawMotion,
         RawMotionMode,

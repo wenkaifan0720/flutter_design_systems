@@ -2,12 +2,21 @@
 
 ### Added
 
+- `OneDevice` says which device the components are made for: `desktop`, with rows 44 high and buttons 32, or `mobile` for a phone and a tablet.
+  Set `device` on `OneApp`, on a `OneHost` or in `OneThemeData`. `OneDevice.adaptive(context)` asks the device.
+  Without it nothing changes. A `density` still sets the sizes whatever the device is.
+- `RawDensity` comes with the package, for the `density` of a theme.
 - `OneDatePicker`, `OneDateRangePicker` and `OneCalendar` take whole weeks, months, quarters or years with
   `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
   `showWeekNumbers` shows the number of each week.
 - `OneTimeRangePicker` takes a start and an end, such as opening hours, also over midnight. People type the times, or
   choose them on wheels behind the clock button.
 - `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+
+### Fixed
+
+- With a `density` the rows of a list and of a `OneTable` and the search field lose as much height as buttons do. Nothing
+  gets lower than 28 by it.
 
 ## 1.5.0
 
