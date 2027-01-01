@@ -602,8 +602,11 @@ class RenderLiftedBox extends RenderBox
   }
 
   @override
-  void visitChildrenForSemantics(RenderObjectVisitor visitor) =>
-      visitor(_front);
+  void visitChildrenForSemantics(RenderObjectVisitor visitor) {
+    // Asked while the page is built, what was held may be back there already.
+    final front = _preview ?? childForSlot(LiftedPart.held);
+    if (front != null) visitor(front);
+  }
 }
 
 /// Keeps [child] on a layer of its own, whose picture [RenderKeptLayer.picture] gives.
