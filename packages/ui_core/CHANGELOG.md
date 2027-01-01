@@ -9,8 +9,7 @@
 
 ### Fixed
 
-- **VoiceOver on a Mac no longer reads a password out.** A field that hides its text (`obscureText`) was read letter by letter as it was typed.
-  It is heard by its name, as a secure text field, and by its length. While the text is shown, it is a text field like any other.
+- VoiceOver on a Mac no longer reads a password out: a field with `obscureText` is heard by its name, as a secure text field, and by its length.
 
 ## 3.28.0
 
