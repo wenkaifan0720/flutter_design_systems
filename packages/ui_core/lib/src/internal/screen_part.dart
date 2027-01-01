@@ -11,17 +11,20 @@ import 'package:flutter/widgets.dart';
 ///
 /// Held like a book a screen is two halves. Half open on a table it is whole: a
 /// sheet lies over the fold, and its content scrolls across. Only a hinge that
-/// hides a strip of the screen divides it there.
+/// hides a strip of the screen divides it there. A dialog, which doesn't
+/// [lieOverFold], stands in one half there too.
 Rect screenPartOf(
   BuildContext context, {
   required AlignmentGeometry toward,
   Offset? anchorPoint,
+  bool lieOverFold = true,
 }) {
   final size = MediaQuery.sizeOf(context);
   final screen = Offset.zero & size;
   final features = MediaQuery.displayFeaturesOf(context);
   if (features.isEmpty) return screen;
   bool liesAcross(DisplayFeature feature) =>
+      lieOverFold &&
       feature.type != DisplayFeatureType.hinge &&
       feature.bounds.left <= 0 &&
       feature.bounds.right >= size.width;
