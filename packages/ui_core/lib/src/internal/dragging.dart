@@ -38,6 +38,9 @@ abstract class DraggedThing {
   /// Where the pointer is, in the view.
   Offset pointer = Offset.zero;
 
+  /// What is taken: the thing itself, and what goes along with it.
+  List<Object> get items;
+
   /// How it moves to its place.
   RawMotion get motion;
 
@@ -63,6 +66,9 @@ abstract class DraggedThing {
 
   /// Brings its place into view, once it is on its way there.
   void reveal();
+
+  /// Called once nothing holds it any more, though it wasn't put down.
+  void released() {}
 }
 
 /// Where a [DraggedThing] can be put.
@@ -138,6 +144,8 @@ class Dragging {
   // last one in which something moved.
   late final Ticker _ticker;
   Duration _last = Duration.zero, _stirred = Duration.zero;
+  // Where the pointer was as a frame last looked what is there.
+  Offset? _aimedAt;
 
   MultiDragGestureRecognizer? _recognizer;
   _Down? _down;
@@ -187,7 +195,7 @@ class Dragging {
     required GestureMultiDragStartCallback take,
   }) {
     _up();
-    _down = _Down(key, take, event);
+    final down = _down = _Down(key, take, event);
     GestureBinding.instance.pointerRouter.addRoute(event.pointer, _goesOn);
     _recognizer?.dispose();
     _recognizer = null;
@@ -209,7 +217,7 @@ class Dragging {
             if (drag != null && event.kind == PointerDeviceKind.touch) {
               RawHaptics.of(context).longPress?.call();
             }
-            return drag;
+            return drag == null ? null : _AtPointer(drag, down);
           })
           ..addPointer(event);
   }
@@ -253,6 +261,7 @@ class Dragging {
   /// Picks up [thing] with the keyboard.
   void take(DraggedThing thing) {
     _held = _lifted = thing;
+    _aimedAt = null;
     thing.changed();
     _driveLift(1);
   }
@@ -310,6 +319,7 @@ class Dragging {
     if (held == null || held.landing) return;
     final seconds = (elapsed - _last).inMicroseconds / 1e6;
     _last = elapsed;
+    _aimedAt = held.pointer;
     targetAt(held.pointer)?.aim(held, seconds);
     if (elapsed - _stirred > _settles) _ticker.stop();
   }
@@ -336,8 +346,13 @@ class Dragging {
   void put(DraggedThing thing, {required bool commit}) {
     if (!_state.mounted || !identical(_held, thing) || thing.landing) return;
     _ticker.stop();
+    final target = targetAt(thing.pointer);
+    // Let go of before a frame has looked where the pointer is.
+    if (commit && !thing.byKeys && _aimedAt != thing.pointer) {
+      target?.aim(thing, 0);
+    }
     thing.landing = true;
-    final isPut = commit && (targetAt(thing.pointer)?.put(thing) ?? false);
+    final isPut = commit && (target?.put(thing) ?? false);
     if (!isPut) thing.putBack();
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
@@ -393,9 +408,11 @@ class Dragging {
   /// Ends a hold with nothing more to show. Rebuild the widget after it, unless
   /// that is being built.
   void letGo() {
+    final held = _held;
     _held = null;
     _stopFlying();
     _driveLift(0);
+    held?.released();
   }
 
   /// Call it from [State.didChangeDependencies]. Hidden with a thing in hand or
@@ -447,6 +464,25 @@ class _ThingDrag extends Drag {
 
   @override
   void cancel() => dragging.put(thing, commit: false);
+}
+
+// A drag where its pointer is. Flutter begins one where the pointer went down, also
+// if that is far from there by now.
+class _AtPointer implements Drag {
+  _AtPointer(this.drag, this.down);
+
+  final Drag drag;
+  final _Down down;
+
+  @override
+  void update(DragUpdateDetails details) =>
+      drag.update(DragUpdateDetails(globalPosition: down.now));
+
+  @override
+  void end(DragEndDetails details) => drag.end(details);
+
+  @override
+  void cancel() => drag.cancel();
 }
 
 /// Shows [child], and over everything the thing that [dragging] carries.

@@ -842,6 +842,9 @@ abstract class RawWidgetsLocalizations {
   /// shown").
   String get imageErrorLabel => "The image can't be shown";
 
+  /// A screen reader's action that picks up something to move it ("Pick up").
+  String get boardPickUpLabel => 'Pick up';
+
   /// Said when a card of a board is picked up with the keyboard ("Picked up").
   String get boardPickedUpLabel => 'Picked up';
 
@@ -1563,6 +1566,9 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   @override
   String get imageErrorLabel =>
       _translated?.imageErrorLabel ?? "The image can't be shown";
+
+  @override
+  String get boardPickUpLabel => _translated?.boardPickUpLabel ?? 'Pick up';
 
   @override
   String get boardPickedUpLabel =>
@@ -3525,6 +3531,10 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String get imageErrorLabel => _word('imageErrorLabel', super.imageErrorLabel);
+
+  @override
+  String get boardPickUpLabel =>
+      _word('boardPickUpLabel', super.boardPickUpLabel);
 
   @override
   String get boardPickedUpLabel =>

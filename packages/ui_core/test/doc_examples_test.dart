@@ -244,6 +244,42 @@ final Map<String, DocExample> _examples = {
     ),
     onMove: (move) {},
   ),
+  'RawDragArea': (context) => RawDragArea(
+    child: Column(
+      children: [
+        RawDragTarget<String>(
+          label: 'Bills',
+          onAccept: (drag) {},
+          builder: (context, drag) => Text(drag == null ? 'Bills' : 'Here'),
+        ),
+        RawDraggable<String>(
+          data: 'March.pdf',
+          label: 'March',
+          builder: (context, states) => const Text('March'),
+        ),
+      ],
+    ),
+  ),
+  'RawDraggable': (context) => RawDragArea(
+    child: RawDraggable<String>(
+      data: 'March.pdf',
+      label: 'March',
+      builder: (context, states) => Opacity(
+        opacity: states.contains(WidgetState.dragged) ? 0.4 : 1,
+        child: const Text('March'),
+      ),
+    ),
+  ),
+  'RawDragTarget': (context) => RawDragArea(
+    child: RawDragTarget<String>(
+      label: 'Invoices',
+      onAccept: (drag) {},
+      builder: (context, drag) => ColoredBox(
+        color: Color(drag == null ? 0xFFEEEEEE : 0xFFBBDDFF),
+        child: const Text('Invoices'),
+      ),
+    ),
+  ),
   'RawViewerImage': (context) => const RawViewerImage(
     NetworkImage('https://example.com/bison.jpg'),
     title: 'Bison calf',
@@ -1535,6 +1571,21 @@ final Map<String, DocExample> _examples = {
       controller: controller,
       labelOf: (node) => node,
       rowBuilder: (context, item) => Text(item.row.node),
+    );
+  },
+  'RawTree.onMove': (context) {
+    final controller = _own(
+      RawTreeController<String>(
+        roots: const ['src'],
+        childrenOf: (node) => const [],
+      ),
+    );
+    return RawTree<String>(
+      controller: controller,
+      labelOf: (node) => node,
+      rowBuilder: (context, item) => Text(item.row.node),
+      lineBuilder: (context, depth) => const SizedBox(height: 2),
+      onMove: (move) {},
     );
   },
   'RawTreeController': (context) => _own(

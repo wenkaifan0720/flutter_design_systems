@@ -29,6 +29,17 @@
 - **`RawFilterEditor` lets people put such conditions together**, as a bar with a chip for each, or as a panel with groups
   (`RawFilterEditor.panel`). A chip opens in a popover, or in a sheet on a phone. The keyboard and a screen reader reach all of it, and your app
   only gets conditions that are whole. `RawFilterWords` says a condition in 30 languages, each in its own order, and names a saved filter.
+- **Things are dragged from any place of a page to another**, such as a card from a list into a folder of a tree. Put a `RawDragArea` round both, a
+  `RawDraggable` round each card and a `RawDragTarget` round each folder. A mouse takes a card as it moves, a finger after it has held it, and with the
+  keyboard Space takes it, the arrow keys go to the targets, Enter puts it there and Escape puts it back. A screen reader has "Pick up" as an
+  action and says each place. What is `selected` goes along, a closed folder opens as a card rests on it, and the page scrolls near its edges.
+  `RawDragArea.of(context).startDrag` begins a drag of your own, such as of files from another app.
+- **`RawTree.onMove`: people put the nodes of a tree in another order and into one another**, by mouse, by a finger that holds a row, and with
+  Alt+Enter (Option+Return on a Mac) and the arrow keys. `canMove` refuses a place, `lineBuilder` draws the line between two rows, and
+  `RawTreeItem.isTarget` marks the folder that a node goes into.
+- In a `RawDragArea` the cards of a `RawBoard` go into the other targets of the page too, such as a bin or a folder, and the `selected` cards go
+  together. `onMove` is called once for each. A board alone works as before.
+- `boardPickUpLabel` of `RawWidgetsLocalizations` is the word for taking a thing to move it, in all languages.
 
 ### Fixed
 
@@ -40,6 +51,7 @@
 - **An open submenu closes when the pointer goes on to another command of its menu.** It stayed open beside that command until the whole menu
   closed. The pointer has a moment to go across other commands into the submenu.
 - The row of a submenu has the `mouseCursor` of its menu. It had the hand in every design.
+- A card of a `RawBoard` that the mouse flicks into another column goes there, also if the button is up before the next frame. It went back.
 
 ## 3.27.0
 
