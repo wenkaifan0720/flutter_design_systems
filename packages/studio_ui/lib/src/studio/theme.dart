@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
+import 'device.dart';
 import 'glyphs.dart';
 import 'signature.dart';
 import 'parts/fonts.dart';
@@ -1077,7 +1078,8 @@ class StudioThemeData with Diagnosticable {
     required StudioColors colors,
     StudioTextTheme? textTheme,
     this.typeface = StudioTypeface.barlow,
-    StudioDensity? density,
+    this._density,
+    this.device,
     this.textureStrength = 1,
     this.panel = StudioPanelMaterial.brushed,
     this.display = StudioDisplayTech.glass,
@@ -1098,26 +1100,29 @@ class StudioThemeData with Diagnosticable {
        shapeScheme = shapeScheme ?? defaultShapeScheme,
        textTheme =
            textTheme ??
-           StudioTextTheme.of(_behind(display, colors), typeface: typeface),
-       density = density ?? StudioDensity.adaptivePlatformDensity;
+           StudioTextTheme.of(_behind(display, colors), typeface: typeface);
 
   /// The theme for light mode.
   factory StudioThemeData.light({
     StudioDensity? density,
+    StudioDevice? device,
     RawTypeface typeface = StudioTypeface.barlow,
   }) => StudioThemeData(
     colors: const StudioColors.light(),
     density: density,
+    device: device,
     typeface: typeface,
   );
 
   /// The theme for dark mode.
   factory StudioThemeData.dark({
     StudioDensity? density,
+    StudioDevice? device,
     RawTypeface typeface = StudioTypeface.barlow,
   }) => StudioThemeData(
     colors: const StudioColors.dark(),
     density: density,
+    device: device,
     typeface: typeface,
   );
 
@@ -1125,10 +1130,19 @@ class StudioThemeData with Diagnosticable {
   factory StudioThemeData.anodised(
     Brightness brightness, {
     StudioDensity? density,
+    StudioDevice? device,
     RawTypeface typeface = StudioTypeface.barlow,
   }) => brightness == Brightness.dark
-      ? StudioThemeData.dark(density: density, typeface: typeface)
-      : StudioThemeData.light(density: density, typeface: typeface);
+      ? StudioThemeData.dark(
+          density: density,
+          device: device,
+          typeface: typeface,
+        )
+      : StudioThemeData.light(
+          density: density,
+          device: device,
+          typeface: typeface,
+        );
 
   /// Studio in your own colours: [indicator] is the accent, for the lights, the main button and the readouts, and
   /// [finish] tints the metal.
@@ -1145,12 +1159,14 @@ class StudioThemeData with Diagnosticable {
     Color? finish,
     Brightness brightness = Brightness.light,
     StudioDensity? density,
+    StudioDevice? device,
     RawTypeface typeface = StudioTypeface.barlow,
   }) => StudioThemeData._lit(
     indicator: indicator,
     finish: finish,
     brightness: brightness,
     density: density,
+    device: device,
     typeface: typeface,
   );
 
@@ -1161,6 +1177,7 @@ class StudioThemeData with Diagnosticable {
     Color? finish,
     required Brightness brightness,
     StudioDensity? density,
+    StudioDevice? device,
     RawTypeface typeface = StudioTypeface.barlow,
     double lift = 0,
   }) {
@@ -1205,6 +1222,7 @@ class StudioThemeData with Diagnosticable {
     return StudioThemeData(
       colors: colors,
       density: density,
+      device: device,
       typeface: typeface,
     );
   }
@@ -1260,7 +1278,13 @@ class StudioThemeData with Diagnosticable {
   final RawTypeface typeface;
 
   /// How much space the controls take. By default compact on macOS, Windows and Linux and standard elsewhere.
-  final StudioDensity density;
+  StudioDensity get density =>
+      _density ?? device?.density ?? StudioDensity.adaptivePlatformDensity;
+  final StudioDensity? _density;
+
+  /// The device that the components are made for: [StudioDevice.desktop] or
+  /// [StudioDevice.mobile]. When null, it is the one that the app runs on.
+  final StudioDevice? device;
 
   /// The strength of the metal's texture: 0 is smooth, 1 is the default. Glass is always smooth.
   final double textureStrength;
@@ -1393,6 +1417,7 @@ class StudioThemeData with Diagnosticable {
     StudioTextTheme? textTheme,
     RawTypeface? typeface,
     StudioDensity? density,
+    StudioDevice? device,
     double? textureStrength,
     StudioPanelMaterial? panel,
     StudioDisplayTech? display,
@@ -1469,7 +1494,8 @@ class StudioThemeData with Diagnosticable {
                   this.colors,
                   _behind(nextDisplay, nextColors),
                 )),
-      density: density ?? this.density,
+      density: density ?? _density,
+      device: device ?? this.device,
       textureStrength: textureStrength ?? this.textureStrength,
       panel: panel ?? this.panel,
       display: nextDisplay,
@@ -1540,7 +1566,10 @@ class StudioThemeData with Diagnosticable {
       colors: StudioColors.lerp(a.colors, b.colors, t),
       textTheme: StudioTextTheme.lerp(a.textTheme, b.textTheme, t),
       typeface: t < 0.5 ? a.typeface : b.typeface,
-      density: StudioDensity.lerp(a.density, b.density, t),
+      density: a._density == null && b._density == null
+          ? null
+          : StudioDensity.lerp(a.density, b.density, t),
+      device: (t < 0.5 ? a : b).device,
       textureStrength:
           a.textureStrength + (b.textureStrength - a.textureStrength) * t,
       panel: StudioPanelMaterial.lerp(a.panel, b.panel, t),
@@ -1566,7 +1595,8 @@ class StudioThemeData with Diagnosticable {
     colors,
     textTheme,
     typeface,
-    density,
+    _density,
+    device,
     textureStrength,
     panel,
     display,
@@ -1596,6 +1626,7 @@ class StudioThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<StudioColors>('colors', colors))
       ..add(DiagnosticsProperty<RawTypeface>('typeface', typeface))
       ..add(DiagnosticsProperty<StudioDensity>('density', density))
+      ..add(EnumProperty<StudioDevice>('device', device, defaultValue: null))
       ..add(DoubleProperty('textureStrength', textureStrength))
       ..add(DiagnosticsProperty<StudioPanelMaterial>('panel', panel))
       ..add(DiagnosticsProperty<StudioDisplayTech>('display', display))
@@ -1667,6 +1698,14 @@ class StudioTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = data.colors;
+    final own =
+        data.tapTargets ??
+        RawTapTargets.maybeOf(context) ??
+        RawTapTargets.fallback;
+    // What is made for a finger is as large to press with a mouse.
+    final targets = data.device == StudioDevice.mobile
+        ? own.copyWith(pointer: own.touch)
+        : own;
     // The face in use, so a label in it centres by its own capitals; an app's own faces above stay below it.
     Widget under = RawTypefaceScope.merge(
       typefaces: [data.typeface],
@@ -1675,10 +1714,7 @@ class StudioTheme extends StatelessWidget {
         child: RawSpacingScope(
           spacing: RawSpacing.fallback,
           child: RawTapTargetScope(
-            targets:
-                data.tapTargets ??
-                RawTapTargets.maybeOf(context) ??
-                RawTapTargets.fallback,
+            targets: targets,
             child: DefaultSelectionStyle(
               cursorColor: colors.indicator,
               selectionColor: colors.indicator.withValues(alpha: 0.35),

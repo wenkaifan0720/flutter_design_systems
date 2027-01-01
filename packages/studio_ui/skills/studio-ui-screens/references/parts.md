@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `StudioApp`: The app itself: the look in light and dark mode, page motion, toasts. Takes `navigatorKey`, `home`, `theme`, `darkTheme`, `brightness`, `density`, `routes`, `initialRoute` and 21 more.
+- `StudioApp`: The app itself: the look in light and dark mode, page motion, toasts. Takes `navigatorKey`, `home`, `theme`, `darkTheme`, `brightness`, `density`, `device`, `routes` and 22 more.
 - `StudioScreen`: One page: its bar, its scrolling body and its foot on one column. Needs `body`. Takes `topBar`, `footer`, `scroll`, `fullBleed`, `scrollController`, `maxWidth`.
 - `StudioPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `fullscreenDialog`.
 - `StudioDestination`: One place of the app shell. Needs `icon`, `label`. Takes `selectedIcon`.
