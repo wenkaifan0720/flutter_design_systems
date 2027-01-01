@@ -146,6 +146,9 @@
   let go of is where you held it, also after the list has scrolled far. Under Reduce Motion the others make room at once.
 - **With "Animation effects" off in Windows, motion is reduced**, as with an iPhone's Reduce Motion. Flutter doesn't tell an app of that
   switch, so everything moved. `rawReduceMotionOf`, `RawMotionScope.of` and `RawMotionPolicy.of` know it now. Flutter's own widgets don't.
+- **In Arabic and Hebrew, Left and Right in a `RawTextField` go the way they point**, with Shift too, by words, and to the end of a line. Flutter's
+  field goes back for Left, which is to the right there, and in a browser Left did nothing at the start of a text. Through a number or a
+  Latin word in an Arabic text the caret goes on to the same side, as in a Mac's own fields. A mail address in an Arabic field is gone through as before.
 - Ctrl+Y in a `RawTextField` does again what was undone, in apps on Windows and Linux. Only Ctrl+Shift+Z did.
 - **On a folding phone a popover stands in the half that its button is in**, held like a book and half open on a table, and so do menus, context
   menus, hover cards, tooltips, the list of a `RawSelect` and the card of a `RawTour`. They lay across the fold.
