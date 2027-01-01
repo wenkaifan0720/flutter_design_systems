@@ -188,6 +188,44 @@ void main() {
   }
 
   testWidgets(
+    'a row of a list that can be edited has the ring too',
+    (t) => onMac(() async {
+      await ready(t);
+      await t.pumpWidget(
+        page(
+          RawListSelection<String>(
+            values: names,
+            selected: const {},
+            multiple: true,
+            onChanged: (_) {},
+            child: GlassListSection(
+              children: [
+                for (final name in names)
+                  menued(
+                    RawListSelectionItem<String>(
+                      value: name,
+                      builder: (context, item) => GlassListRow(
+                        title: Text(name),
+                        focusNode: item.focusNode,
+                        onTap: item.press,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          desk: true,
+        ),
+      );
+      await (await rightClick(t, 'Ben')).up();
+      await t.pumpAndSettle();
+      final now = edges(t, await see(t));
+      expect(now[0], near(card));
+      expect(now[1], blue);
+    }),
+  );
+
+  testWidgets(
     "a card's own menu rings none of its rows",
     (t) => onMac(() async {
       await ready(t);

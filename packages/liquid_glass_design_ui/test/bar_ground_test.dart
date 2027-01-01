@@ -92,6 +92,12 @@ void main() {
       await t.pumpAndSettle();
       expect(did, isEmpty);
       expect(scroll.offset, 0);
+      // So does one on its words.
+      scroll.jumpTo(400);
+      await t.pump();
+      await t.tap(find.text('Title'));
+      await t.pumpAndSettle();
+      expect(scroll.offset, 0);
       // Right under it the page has it, and the button its own.
       await t.tapAt(Offset(size.width * .25, foot + 2));
       await t.pumpAndSettle();

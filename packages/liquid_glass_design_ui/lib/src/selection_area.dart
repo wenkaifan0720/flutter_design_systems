@@ -122,6 +122,8 @@ class _GlassSelectionAreaState extends State<GlassSelectionArea> {
       case PointerUpEvent() || PointerCancelEvent()
           when event.pointer == _marker?.pointer:
         _marker = _edge = null;
+        _within = null;
+        _looked = false;
         _page.rest();
     }
   }
@@ -129,10 +131,49 @@ class _GlassSelectionAreaState extends State<GlassSelectionArea> {
   void _marking(SelectionEdgeUpdateEvent edge) {
     if (_marker == null || identical(edge, _edge)) return;
     _edge = edge;
-    _page.follow(_around(), edge.globalPosition);
+    final at = edge.globalPosition, round = _around();
+    _inside = round == null;
+    if (_inside && !_looked) {
+      _looked = true;
+      _within = _look();
+    }
+    _page.follow(
+      round ??
+          switch (_within) {
+            final list? when list.box.attached && list.whole.contains(at) =>
+              list,
+            _ => null,
+          },
+      at,
+    );
   }
 
-  // The list the words are in, or null where they are round it: then it is Flutter's that goes on.
+  // Whether the list is in the area, not the area in the list.
+  bool _inside = false;
+
+  // The list in the area that the finger came down on, looked for once for each. Flutter's goes on only past the list's edge, as for a mouse; on a page
+  // that fills the screen a finger never comes there.
+  MovedList? _within;
+  bool _looked = false;
+
+  MovedList? _look() {
+    final down = _marker!;
+    if (down.kind != PointerDeviceKind.touch) return null;
+    MovedList? found;
+    void look(RenderObject it) {
+      if (it case RenderViewportBase(offset: final ScrollPosition position)) {
+        final list = MovedList(position, it);
+        if (!list.whole.contains(down.position)) return;
+        if (!list.across && list.moves) found = list;
+      }
+      it.visitChildrenForSemantics(look);
+    }
+
+    look(context.findRenderObject()!);
+    return found;
+  }
+
+  // The list the words are in, or null where they are round it.
   MovedList? _around() {
     var at = context.findAncestorStateOfType<ScrollableState>();
     while (at != null) {
@@ -173,7 +214,7 @@ class _GlassSelectionAreaState extends State<GlassSelectionArea> {
   void _markOn(double way) {
     final edge = _edge;
     if (edge == null) return;
-    _words.movedOn(way, edge);
+    _inside ? _words.dispatchSelectionEvent(edge) : _words.movedOn(way, edge);
     if (_last case final move?) _pulled(move);
   }
 
@@ -189,16 +230,40 @@ class _GlassSelectionAreaState extends State<GlassSelectionArea> {
   // next menu.
   Offset? _clicked;
 
+  bool _asked = false;
+
   TextSelectionToolbarAnchors _anchors(SelectableRegionState region) {
-    final told = region.contextMenuAnchors;
-    return switch (_clicked) {
-      final at? => TextSelectionToolbarAnchors(primaryAnchor: at),
-      null => told,
-    };
+    if (_clicked case final at?) {
+      if (!_asked) region.contextMenuAnchors;
+      _asked = true;
+      return TextSelectionToolbarAnchors(primaryAnchor: at);
+    }
+    final marked = _words.value, seen = marked.startSelectionPoint;
+    if (seen != null && marked.endSelectionPoint != null) {
+      return region.contextMenuAnchors;
+    }
+    // A list in the area doesn't tell an end that has gone out of sight, and Flutter asks for both. What is marked goes on to the edge there.
+    final one = seen ?? marked.endSelectionPoint,
+        on = one?.localPosition.dy ?? 0,
+        size = _words.containerSize,
+        to = _words.getTransformTo(null);
+    Offset at(double y) =>
+        MatrixUtils.transformPoint(to, Offset(size.width / 2, y));
+    return TextSelectionToolbarAnchors(
+      primaryAnchor: at(
+        one?.handleType == TextSelectionHandleType.left
+            ? on - one!.lineHeight
+            : 0,
+      ),
+      secondaryAnchor: at(
+        one?.handleType == TextSelectionHandleType.right ? on : size.height,
+      ),
+    );
   }
 
   void _came(PointerDownEvent down) {
     _clicked = down.buttons & kSecondaryMouseButton == 0 ? null : down.position;
+    _asked = false;
     if (_finger != null || down.kind != PointerDeviceKind.touch) return;
     _finger = down;
     _held = false;

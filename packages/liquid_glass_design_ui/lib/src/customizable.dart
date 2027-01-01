@@ -1236,6 +1236,7 @@ class _Board extends StatelessWidget {
       final style = TextStyle(
         fontSize: desk ? 13 : 17,
         height: 1.3,
+        leadingDistribution: TextLeadingDistribution.even,
         color: ink,
         decoration: TextDecoration.none,
       );
@@ -1448,7 +1449,11 @@ class _Tile extends StatelessWidget {
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: desk ? 11 : 13, height: 1.2),
+                    style: TextStyle(
+                      fontSize: desk ? 11 : 13,
+                      height: 1.2,
+                      leadingDistribution: TextLeadingDistribution.even,
+                    ),
                   ),
                 ),
             ],
