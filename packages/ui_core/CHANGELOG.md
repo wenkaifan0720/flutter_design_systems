@@ -132,6 +132,14 @@
   Enter closes. `hasTotal` of a column adds it up in each of these lines and in one that stays at the foot, amounts in several currencies
   apart. `RawDataGridController.tree` shows things that hold others, such as projects and their parts, with the same keys, copying and editing.
   `summaryBuilder` draws the lines of groups and totals. `expandedLabel` and `collapsedLabel` are the words for a screen reader, in all languages.
+- **`RawImageCropper` lets people choose the part of an image that your app uses**, such as a round face for an account, a 16:9 cover or a receipt
+  without the table. They move the image, zoom with two fingers, the wheel or a double tap, turn it by 90 and by single degrees and mirror it, and
+  the frame is always full. `shapes` has one shape or several to choose from; a ratio has handles at the corners, a free shape also at the sides.
+  The arrow keys, + and -, [ and ] do the same, and a screen reader moves each edge. Your design system draws the frame and the buttons.
+- **`RawImageCrop` is that part as a value**: a rectangle in the image's own pixels and how it is turned, equal by its content, to and from JSON, for
+  a server that cuts. `toImage` cuts here, such as for an upload, and **`RawCroppedImage` shows the part in any `Image` or avatar**. A photo is cut
+  as people see it, however the camera was held, and one of 48 megapixels takes about 30 MB on a phone while people crop it, not 195.
+- Words in all languages for it, such as `cropImageLabel`, `turnLeftTooltip`, `mirrorTooltip`, `straightenLabel` and `resetButtonLabel`.
 
 ### Changed
 

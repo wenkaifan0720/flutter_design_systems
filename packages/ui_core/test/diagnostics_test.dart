@@ -115,6 +115,12 @@ final Map<String, List<Object>> _expected = {
     'has surfaceBuilder',
   ],
   'RawSplitView': ['has dividerBuilder'],
+  'RawImageCropper': [
+    'image: AssetImage(bundle: null, name: "a.jpg")',
+    'has onChanged',
+    'shapes: RawImageCropShape.free()',
+    'has frameBuilder',
+  ],
   'RawDockView': [
     'layout: RawDockLayout(RawDockGroup(a), front: null)',
     'has onChanged',
@@ -596,6 +602,12 @@ Map<String, Widget> _parts() {
       first: _box,
       second: _box,
       dividerBuilder: _b3,
+    ),
+    'RawImageCropper': RawImageCropper(
+      image: const AssetImage('a.jpg'),
+      value: null,
+      onChanged: (_) {},
+      frameBuilder: (_, _) => _box,
     ),
     'RawDockView': RawDockView(
       layout: const RawDockLayout(RawDockGroup(['a'])),
