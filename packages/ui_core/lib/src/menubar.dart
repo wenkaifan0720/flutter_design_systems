@@ -191,7 +191,7 @@ class RawMenuBar extends StatefulWidget {
   /// another item before it closes again, such as 400 milliseconds on Windows.
   ///
   /// Null opens it at once and closes it after 300 milliseconds, and the pointer
-  /// may cross other items on its way into an open one. A press and the keys
+  /// may cross other items on its way into an open one. A press and a key
   /// open and close it at once in any case.
   final Duration? submenuDelay;
 
