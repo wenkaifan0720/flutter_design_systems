@@ -32,6 +32,7 @@
   switch held the page up.
 - The signs on the window's buttons in a `Fluent2TitleBar`, and in high contrast the line round the arrow of a popover or a
   tooltip, are as dark on a sharp screen as on any other. They were a single pixel of the screen wide there.
+- The back and menu buttons of a `Fluent2TitleBar` have the corners of the theme. They were always 4.
 
 ## 5.14.0
 

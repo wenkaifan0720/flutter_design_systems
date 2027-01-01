@@ -489,7 +489,7 @@ class _BarButton extends StatelessWidget {
       child: Fluent2Pressable(
         onPressed: onPressed,
         semanticLabel: label,
-        radius: Fluent2WinMetrics.controlCorner,
+        radius: context.fluent2Theme.radiusMedium,
         padded: false,
         builder: (context, states) {
           final t = context.fluent2Theme;
@@ -518,9 +518,7 @@ class _BarButton extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: inks[0],
-                borderRadius: BorderRadius.circular(
-                  Fluent2WinMetrics.controlCorner,
-                ),
+                borderRadius: BorderRadius.circular(t.radiusMedium),
               ),
               child: Icon(
                 icon,
