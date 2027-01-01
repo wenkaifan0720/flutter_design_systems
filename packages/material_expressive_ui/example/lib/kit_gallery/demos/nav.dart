@@ -51,6 +51,7 @@ List<Widget> _sharedNavSections() => <Widget>[
     'Navigation drawer · standing, and raised over a scrim',
     children: const <Widget>[_LiveDrawer()],
   ),
+  kitSection('Contents of a page', children: const <Widget>[_Contents()]),
   kitSection(
     'Primary tabs',
     children: const <Widget>[
@@ -564,3 +565,57 @@ Widget kitSpecimenNavDrawerChats() => Builder(
     );
   },
 );
+
+const _rules = [
+  (
+    'Opening hours',
+    'From nine to seven, and on Saturdays to one. The box by the door takes '
+        'books at night too.',
+  ),
+  (
+    'Loans',
+    'Eight books for four weeks. A film or a game is yours for one. You can '
+        'keep a book for longer as long as nobody waits for it.',
+  ),
+  (
+    'Late books',
+    'We write two days before a book is due. After that it is ten cents a day, '
+        'and never more than the price of the book.',
+  ),
+  (
+    'Rooms',
+    'The two rooms under the roof are free for groups of up to eight. Ask at '
+        'the desk, or book one from your account.',
+  ),
+];
+
+class _Contents extends StatelessWidget {
+  const _Contents();
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 300,
+    child: ExpressiveContents(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            for (final (title, text) in _rules) ...[
+              RawContentsHeading(
+                label: title,
+                child: Text(
+                  title,
+                  style: context.expressiveTheme.type.titleMedium,
+                ),
+              ),
+              Text(text),
+              const SizedBox(height: 40),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+}

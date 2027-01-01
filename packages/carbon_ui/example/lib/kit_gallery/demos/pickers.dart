@@ -20,6 +20,11 @@ class _When extends StatefulWidget {
 class _WhenState extends State<_When> {
   DateTime? _day = DateTime(2026, 11, 2);
   CarbonTime? _at = const CarbonTime(hour: 20, minute: 30);
+  DateTime? _month = DateTime(2026, 10);
+  RawTimeRange? _hours = const RawTimeRange(
+    CarbonTime(hour: 9, minute: 0),
+    CarbonTime(hour: 17, minute: 30),
+  );
 
   @override
   Widget build(BuildContext context) => KitSection(
@@ -38,6 +43,19 @@ class _WhenState extends State<_When> {
         labelText: 'Remind me at',
         value: _at,
         onChanged: (v) => setState(() => _at = v),
+      ),
+      CarbonDatePicker(
+        labelText: 'Invoice month',
+        unit: RawCalendarUnit.month,
+        value: _month,
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2030),
+        onChanged: (v) => setState(() => _month = v),
+      ),
+      CarbonTimeRangePicker(
+        labelText: 'Opening hours',
+        value: _hours,
+        onChanged: (v) => setState(() => _hours = v),
       ),
     ],
   );

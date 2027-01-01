@@ -9,6 +9,7 @@ export 'package:ui_core/ui_core.dart'
         DefaultRawWidgetsLocalizations,
         RawButton,
         RawButtonRole,
+        RawCalendarUnit,
         RawListController,
         RawMenuEntry,
         RawNamedDateRange,
@@ -18,6 +19,7 @@ export 'package:ui_core/ui_core.dart'
         RawSliverList,
         RawTapTargetScope,
         RawTapTargets,
+        RawTimeRange,
         RawToastController,
         RawTypeface,
         RawWidgetsLocalizations;
@@ -58,6 +60,7 @@ export 'src/parts/color_picker.dart';
 export 'src/parts/combo_box.dart';
 export 'src/parts/command_palette.dart';
 export 'src/parts/confirm.dart';
+export 'src/parts/contents.dart';
 export 'src/parts/contextual_help.dart';
 export 'src/parts/counter.dart';
 export 'src/parts/data_table.dart';

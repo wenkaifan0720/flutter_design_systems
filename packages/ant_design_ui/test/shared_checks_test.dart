@@ -49,7 +49,12 @@ final _fields = <String, Widget Function()>{
   ),
 };
 
-const _figures = {'date picker', 'date range picker', 'time picker'};
+const _figures = {
+  'date picker',
+  'date range picker',
+  'time picker',
+  'time range picker',
+};
 
 void main() {
   setUpAll(loadFonts);

@@ -5,6 +5,7 @@ library;
 // sets them with; the parts library exports the rest of ui_core.
 export 'package:ui_core/ui_core.dart'
     show RawBranchBackBehavior, RawNavigationMode, RawWindowSizeClass;
+export 'package:ui_core/ui_core.dart' show RawCalendarUnit, RawTimeRange;
 export 'package:ui_core/ui_core.dart' show RawChartInteraction;
 export 'package:ui_core/ui_core.dart' show RawForm, RawFormState;
 export 'package:ui_core/ui_core.dart' show RawGlyph, RawGlyphs;
@@ -52,6 +53,7 @@ export 'material_expressive/components/chips.dart';
 export 'material_expressive/components/choice.dart';
 export 'material_expressive/components/color_picker.dart';
 export 'material_expressive/components/content.dart';
+export 'material_expressive/components/contents.dart';
 export 'material_expressive/components/data_table.dart';
 export 'material_expressive/components/display.dart';
 export 'material_expressive/components/fab.dart';

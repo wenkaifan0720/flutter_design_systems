@@ -527,9 +527,8 @@ class RawMentionsEditor {
   /// arrow keys, Enter, Tab and Escape before the editor.
   final FocusNode focusNode;
 
-  /// The text without its formats, and the cursor. With the part that an input
-  /// method composes ([TextEditingValue.composing]), Enter is the input
-  /// method's first.
+  /// The text without its formats, and the cursor. While an input method composes
+  /// some of it ([TextEditingValue.composing]), Enter is the input method's first.
   final ValueGetter<TextEditingValue> value;
 
   /// Where a part of the text is, in global coordinates; null before it is laid

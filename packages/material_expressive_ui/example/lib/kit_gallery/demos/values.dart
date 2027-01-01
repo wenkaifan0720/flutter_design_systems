@@ -77,6 +77,11 @@ class KitDateTimeSection extends StatefulWidget {
 
 class _KitDateTimeSectionState extends State<KitDateTimeSection> {
   DateTime? _at = DateTime(2026, 12, 14, 9, 30);
+  DateTime _month = DateTime(2026, 10);
+  RawTimeRange? _hours = const RawTimeRange(
+    RawTimeOfDay(hour: 9, minute: 0),
+    RawTimeOfDay(hour: 17, minute: 30),
+  );
 
   @override
   Widget build(BuildContext context) => kitSection(
@@ -88,6 +93,17 @@ class _KitDateTimeSectionState extends State<KitDateTimeSection> {
         onChanged: (next) => setState(() => _at = next),
         firstDate: DateTime(2026),
         lastDate: DateTime(2027),
+      ),
+      ExpressiveDockedDatePicker(
+        label: 'Invoice month',
+        unit: RawCalendarUnit.month,
+        value: _month,
+        onChanged: (next) => setState(() => _month = next),
+      ),
+      ExpressiveTimeRangePicker(
+        label: 'Opening hours',
+        value: _hours,
+        onChanged: (next) => setState(() => _hours = next),
       ),
     ],
   );

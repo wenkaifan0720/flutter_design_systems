@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [`AntDatePicker`](date-picker.md) for a single day.
+- [`AntDatePicker`](month-picker.md) for a single month, quarter, year or week.
 - [`AntRangeSlider`](range-slider.md) for a lowest and a highest number.
 
 ## How it is made
@@ -17,8 +18,11 @@ A date range picker takes a first and a last day.
 - `required ValueChanged<AntDateRange>? onChanged`: Called when both dates are complete; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: days, or whole weeks, months, quarters or years.
 - `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; all can when null.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it, and the field shows chosen weeks by their numbers.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside or above the months.
 - `String? labelText`: The label.
 - `String? hintText`: Shown on a phone while it is empty; "Select range" in the app's language when null.
@@ -40,6 +44,8 @@ A date range picker takes a first and a last day.
 `AntFieldVariant`: `outlined`, `filled`, `borderless`, `underlined`
 
 `AntSize`: `small`, `middle`, `large`
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawNamedDateRange(label, rangeOf)`: A range of days with a name, such as "Last 7 days", for `RawNamedDateRanges`.
 

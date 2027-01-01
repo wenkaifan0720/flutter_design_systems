@@ -695,57 +695,60 @@ class Fluent2SectionHeader extends StatelessWidget {
     final t = context.fluent2Theme;
     final aside = this.aside;
     final action = this.action;
-    return Padding(
-      padding: EdgeInsets.only(bottom: t.spacing.s),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 32),
-        child: Row(
-          spacing: t.spacing.s,
-          children: [
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: switch ((
-                  fluent2PlainText(title),
-                  aside == null ? '' : fluent2PlainText(aside),
-                )) {
-                  (final words?, final note?) => Text.rich(
-                    TextSpan(
+    return fluent2InContents(
+      title,
+      Padding(
+        padding: EdgeInsets.only(bottom: t.spacing.s),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 32),
+          child: Row(
+            spacing: t.spacing.s,
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: switch ((
+                    fluent2PlainText(title),
+                    aside == null ? '' : fluent2PlainText(aside),
+                  )) {
+                    (final words?, final note?) => Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: words),
+                          if (note.isNotEmpty)
+                            // The aside breaks from the title as a whole, never
+                            // inside itself ("3 meetings" runs on together).
+                            TextSpan(
+                              text: '  ${note.replaceAll(' ', '\u00a0')}',
+                              style: t.body1.c(t.textTertiary),
+                            ),
+                        ],
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.subtitle2,
+                    ),
+                    // An app's own widgets: the title, then the aside.
+                    _ => Wrap(
+                      spacing: t.spacing.s,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        TextSpan(text: words),
-                        if (note.isNotEmpty)
-                          // The aside breaks from the title as a whole, never
-                          // inside itself ("3 meetings" runs on together).
-                          TextSpan(
-                            text: '  ${note.replaceAll(' ', '\u00a0')}',
-                            style: t.body1.c(t.textTertiary),
-                          ),
+                        fluent2Text(
+                          title,
+                          style: t.subtitle2,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (aside case final aside?)
+                          fluent2Text(aside, style: t.body1.c(t.textTertiary)),
                       ],
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.subtitle2,
-                  ),
-                  // An app's own widgets: the title, then the aside.
-                  _ => Wrap(
-                    spacing: t.spacing.s,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      fluent2Text(
-                        title,
-                        style: t.subtitle2,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      if (aside case final aside?)
-                        fluent2Text(aside, style: t.body1.c(t.textTertiary)),
-                    ],
-                  ),
-                },
+                  },
+                ),
               ),
-            ),
-            ?action,
-          ],
+              ?action,
+            ],
+          ),
         ),
       ),
     );

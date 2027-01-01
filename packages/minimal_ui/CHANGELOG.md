@@ -10,6 +10,7 @@
 ### Fixed
 
 - A screen reader hears the name of a `MinimalDataGrid` where it opens the menu of its cells.
+- The button of `MinimalContents` no longer cuts "On this page" when there is room for it.
 
 ## 5.13.0
 

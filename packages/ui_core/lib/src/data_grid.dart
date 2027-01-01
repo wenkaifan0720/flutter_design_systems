@@ -305,13 +305,12 @@ class RawDataGridColumn<R extends Object> extends RawDataColumn<R> {
              : null,
        );
 
-  /// A column with a check box in each row that selects it, and with one in its
-  /// heading for all rows. It stays at the start, and [RawDataGrid.selectionExtent]
-  /// is its width.
+  /// A column at the start with a check box in each row that selects it, and one
+  /// in its heading for all rows. Its width is [RawDataGrid.selectionExtent].
   ///
-  /// The controller has the selected rows ([RawDataGridController.selectedRows]).
-  /// Space and Enter turn a check box over, for all the selected cells at once. With
-  /// Shift a press selects all rows from the last one that was pressed.
+  /// The selected rows are [RawDataGridController.selectedRows]. Space and Enter
+  /// turn the check boxes of all selected cells over. With Shift a press selects
+  /// all rows from the last one that was pressed.
   ///
   /// In a [RawDataGridController.lazy] there is none in the heading, as few of the
   /// rows are there: put "Select all 12,400" beside the grid, and keep that answer

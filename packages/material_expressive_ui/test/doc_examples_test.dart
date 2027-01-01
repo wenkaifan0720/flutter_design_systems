@@ -637,6 +637,33 @@ final Map<String, DocExample> _examples = {
   },
   'ExpressiveSectionHeader': (context) =>
       const ExpressiveSectionHeader(Text('Recent')),
+  'ExpressiveContents': (context) => const ExpressiveContents(
+    child: SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ExpressiveSectionHeader(Text('Install')),
+          Text('Add the package.'),
+          ExpressiveSectionHeader(Text('Configure')),
+          Text('Choose a theme.'),
+        ],
+      ),
+    ),
+  ),
+  'ExpressiveContents of a long article': (context) => ExpressiveContents(
+    child: CustomScrollView(
+      slivers: [
+        RawSliverList.builder(
+          headings: const {
+            0: RawContentsEntry('Install'),
+            40: RawContentsEntry('Configure'),
+          },
+          itemCount: 90,
+          itemBuilder: (context, index) => Text('Paragraph $index'),
+        ),
+      ],
+    ),
+  ),
   'ExpressiveDivider': (context) =>
       const ExpressiveDivider(inset: ExpressiveDividerInset.start),
   'ExpressiveReorderableListView': (context) {
@@ -1471,6 +1498,16 @@ final Map<String, DocExample> _examples = {
       step: 0,
       onStepChanged: (_) {},
       child: Center(child: SizedBox(key: searchKey, width: 80, height: 40)),
+    );
+  },
+  'ExpressiveTimeRangePicker': (context) {
+    RawTimeRange? hours;
+    return StatefulBuilder(
+      builder: (context, setState) => ExpressiveTimeRangePicker(
+        label: 'Opening hours',
+        value: hours,
+        onChanged: (next) => setState(() => hours = next),
+      ),
     );
   },
   'ExpressiveDateTimePicker': (context) {

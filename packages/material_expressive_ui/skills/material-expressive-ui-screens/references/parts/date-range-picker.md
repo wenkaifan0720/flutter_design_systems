@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [`ExpressiveDatePicker`](date-picker.md) for a single day.
+- [`ExpressiveDockedDatePicker`](month-picker.md) for a single month, quarter, year or week.
 - [`ExpressiveRangeSlider`](range-slider.md) for a lowest and a highest number.
 
 ## How it is made
@@ -27,12 +28,15 @@ A date range picker takes a first and a last day.
 - `Widget? title`: The title; "Select dates" when null.
 - `bool showModeToggle = true`: Whether there is a button to type the dates.
 - `DateTime? currentDate`: The day marked as today; the device's date when null.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What people choose: days, or whole weeks, months, quarters or years.
 - `int? firstDayOfWeek`: The first day of the week, from `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
 - `String? errorText`: The error text under it.
 
 ## Its pieces
 
 `ExpressiveDatePickerMode`: `picker`, `input`
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawNamedDateRange(label, rangeOf)`: A range of days with a name, such as "Last 7 days", for `RawNamedDateRanges`.
 

@@ -32,6 +32,12 @@ void main() => testErrorHeard(
       label: 'City',
       errorText: error,
     ),
+    'a time range picker': (error) => ExpressiveTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      label: 'City',
+      errorText: error,
+    ),
     'a select': (error) => ExpressiveSelect<String>(
       options: const [
         ExpressiveSelectOption('Lima', 'Lima'),

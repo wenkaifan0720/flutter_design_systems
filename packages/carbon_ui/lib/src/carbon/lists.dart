@@ -61,7 +61,7 @@ class CarbonSectionHeader extends StatelessWidget {
     );
     // Carbon's `.cds--contained-list__header`: 48 high, 16 in, its name in
     // `heading-compact-01`, a 1 px `border-subtle` rule under it.
-    return carbonSized(
+    final header = carbonSized(
       layered,
       CarbonRule(
         color: rule?.style == BorderStyle.none
@@ -100,6 +100,15 @@ class CarbonSectionHeader extends StatelessWidget {
         ),
       ),
     );
+    final name = carbonTextOf(title);
+    // For the contents of a page.
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 }
 

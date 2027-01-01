@@ -68,6 +68,17 @@ void main() {
       unit: unit,
     );
     const day = RawCalendarUnit.day, month = RawCalendarUnit.month;
+    String weeks(String start, String end) => words('en').rangeLabel(
+      RawDateRange(DateTime.parse(start), DateTime.parse(end)),
+      unit: RawCalendarUnit.week,
+      firstWeekday: DateTime.monday,
+      numbersWeeks: true,
+    );
+    expect(
+      weeks('2026-11-09', '2026-11-22'),
+      'Week 46 of 2026 – Week 47 of 2026',
+    );
+    expect(weeks('2026-11-16', '2026-11-22'), 'Week 47 of 2026');
     expect(
       label('en', '2026-11-16', '2026-11-22', day),
       'Nov 16 – Nov 22, 2026',
