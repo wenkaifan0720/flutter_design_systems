@@ -12,12 +12,19 @@ import 'behaviour_harness.dart';
 
 // An app with files in folders: the names of folders end in a slash.
 class _Files extends StatefulWidget {
-  const _Files({this.multiple = false, this.canMove, this.trash = false});
+  const _Files({
+    this.multiple = false,
+    this.canMove,
+    this.trash = false,
+    this.card = false,
+  });
 
   final bool multiple;
   final bool Function(RawTreeMove<String> move)? canMove;
   // A bin beside the tree, in the same area.
   final bool trash;
+  // A small card goes along, and not the row.
+  final bool card;
 
   @override
   State<_Files> createState() => _FilesState();
@@ -71,6 +78,13 @@ class _FilesState extends State<_Files> {
         },
         lineBuilder: (context, depth) =>
             SizedBox(key: ValueKey('line $depth'), height: 2),
+        feedbackBuilder: !widget.card
+            ? null
+            : (context, drag) => SizedBox(
+                width: 80,
+                height: 20,
+                child: Text('card ${drag.taken} ${drag.items.length}'),
+              ),
         rowBuilder: (context, item) {
           final isCopy =
               context.widget is! RawButton &&
@@ -217,6 +231,23 @@ void main() {
       expect(files.tree.selected, isEmpty);
     });
   }
+
+  testWidgets('a card of its own goes along, under the pointer', (
+    tester,
+  ) async {
+    final files = await _open(tester, const _Files(card: true));
+    final pointer = await _take(tester, 'README');
+    final at = tester.getRect(find.text('README')).bottomRight;
+    await _to(tester, pointer, at);
+    expect(find.text('copy of README'), findsNothing);
+    expect(
+      tester.getRect(find.text('card README 1')).inflate(1).contains(at),
+      isTrue,
+    );
+    await _drop(tester, pointer);
+    expect(files.moves, isEmpty);
+    expect(find.text('card README 1'), findsNothing);
+  });
 
   testWidgets('a node goes into a folder', (tester) async {
     final files = await _open(tester, const _Files());

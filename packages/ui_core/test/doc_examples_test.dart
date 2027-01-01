@@ -284,6 +284,38 @@ final Map<String, DocExample> _examples = {
       ),
     ),
   ),
+  'RawDragHandle': (context) => RawDragArea(
+    child: RawDraggable<String>(
+      data: 'Lunch',
+      label: 'Lunch',
+      edges: const {RawDragEdge.end},
+      builder: (context, states) => const Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text('Lunch'),
+          RawDragHandle(
+            edge: RawDragEdge.end,
+            child: SizedBox(height: 12, width: 40),
+          ),
+        ],
+      ),
+    ),
+  ),
+  'RawDragPlaces': (context) => RawDragArea(
+    child: RawDragPlaces<String, int>(
+      label: 'Shelf',
+      placeAt: (drag, at) => (at.dx - drag.grab.dx + 30) ~/ 60,
+      nextPlace: (drag, from, way) => switch (way) {
+        AxisDirection.right when from != 4 => (from ?? -1) + 1,
+        AxisDirection.left when from != null && from > 0 => from - 1,
+        _ => null,
+      },
+      rectOf: (place) => Rect.fromLTWH(place * 60, 0, 60, 80),
+      placeLabel: (place) => '${place + 1} of 5',
+      onAccept: (drag, place) {},
+      builder: (context, drag, place) => Text('${place ?? 'Empty'}'),
+    ),
+  ),
   'RawViewerImage': (context) => const RawViewerImage(
     NetworkImage('https://example.com/bison.jpg'),
     title: 'Bison calf',
