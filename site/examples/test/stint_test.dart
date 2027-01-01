@@ -36,6 +36,7 @@ import 'stint_tab_round_checks.dart' as tab_round;
 import 'stint_tabs_keep_state_checks.dart' as tabs_keep_state;
 import 'stint_talk_first_frame_checks.dart' as talk_first_frame;
 import 'stint_team_line_checks.dart' as team_line;
+import 'stint_timer_checks.dart' as timer;
 import 'stint_typing_heard_checks.dart' as typing_heard;
 import 'stint_viewer_centred_checks.dart' as viewer_centred;
 import 'stint_viewer_drag_checks.dart' as viewer_drag;
@@ -84,6 +85,7 @@ void main() {
   group('tabs keep state:', tabs_keep_state.main);
   group('talk first frame:', talk_first_frame.main);
   group('team line:', team_line.main);
+  group('timer:', timer.main);
   group('typing heard:', typing_heard.main);
   group('viewer centred:', viewer_centred.main);
   group('viewer drag:', viewer_drag.main);
