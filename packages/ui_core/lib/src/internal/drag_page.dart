@@ -452,15 +452,21 @@ class DragPage extends ChangeNotifier implements DropTarget {
     var least = double.infinity;
     for (final place in places) {
       final there = place.$2;
+      final off = there.center - here.center;
       final (ahead, aside) = switch (step) {
-        DragStep.up => (here.center.dy - there.center.dy, _gapX(here, there)),
-        DragStep.down => (there.center.dy - here.center.dy, _gapX(here, there)),
-        DragStep.left => (here.center.dx - there.center.dx, _gapY(here, there)),
-        _ => (there.center.dx - here.center.dx, _gapY(here, there)),
+        DragStep.up => (-off.dy, _gapX(here, there)),
+        DragStep.down => (off.dy, _gapX(here, there)),
+        DragStep.left => (-off.dx, _gapY(here, there)),
+        _ => (off.dx, _gapY(here, there)),
       };
       if (ahead <= .5) continue;
       // What lies right ahead comes before what is nearer but to the side.
-      final far = ahead + aside * 1000;
+      // Of two beside each other it is the one that is more level with it.
+      final level = switch (step) {
+        DragStep.up || DragStep.down => off.dx.abs(),
+        _ => off.dy.abs(),
+      };
+      final far = ahead + aside * 1000 + level / 100;
       if (far < least) {
         least = far;
         nearest = place;
@@ -524,6 +530,32 @@ const RawMotion dragGoesBack = RawMotion.timed(
 abstract interface class NearSpot {
   /// The spot for the pointer at [at]; null if that is too far from it.
   DragSpot? spotNear(Offset at);
+}
+
+/// What goes along with the pointer in place of the thing itself: a smaller
+/// [child] is held where the pointer held the thing.
+class HeldWhere extends StatelessWidget {
+  /// Places [child] in the room of what [page] carries.
+  const HeldWhere({super.key, required this.page, required this.child});
+
+  /// The page that carries the thing.
+  final DragPage page;
+
+  /// What goes along.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final held = page.dragging.held;
+    final box = held?.size ?? Size.zero, grab = held?.grab ?? Offset.zero;
+    return Align(
+      alignment: FractionalOffset(
+        box.width > 0 ? grab.dx / box.width : 0,
+        box.height > 0 ? grab.dy / box.height : 0,
+      ),
+      child: child,
+    );
+  }
 }
 
 /// How long something rests on what is closed until that opens.

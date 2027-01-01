@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'drag_area.dart';
 import 'haptics.dart';
 import 'internal/drag_page.dart';
 import 'internal/dragging.dart';
@@ -306,6 +307,7 @@ class RawTree<T extends Object> extends StatefulWidget {
     this.onMove,
     this.canMove,
     this.lineBuilder,
+    this.feedbackBuilder,
     this.levelHint,
     this.semanticLabel,
     this.mouseCursor,
@@ -360,6 +362,11 @@ class RawTree<T extends Object> extends StatefulWidget {
   /// of that `depth` begins. Needed with [onMove].
   final Widget Function(BuildContext context, int depth)? lineBuilder;
 
+  /// Builds what goes along under the pointer as a node is moved, at most as large
+  /// as its row: give it a background, as it lies over other rows. Null shows the
+  /// row itself.
+  final Widget Function(BuildContext context, RawDrag<T> drag)? feedbackBuilder;
+
   /// What a screen reader hears about the place of a row; null uses
   /// [RawWidgetsLocalizations.treeLevelHint].
   final String Function(int level, int position, int count)? levelHint;
@@ -403,6 +410,7 @@ class RawTree<T extends Object> extends StatefulWidget {
           Widget Function(BuildContext context, int depth)
         >.has('lineBuilder', lineBuilder),
       )
+      ..add(ObjectFlagProperty.has('feedbackBuilder', feedbackBuilder))
       ..add(
         ObjectFlagProperty<
           String Function(int level, int position, int count)
@@ -798,7 +806,8 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
 
   _HeldNodes<T> _take(T node, {required bool byKeys}) {
     final page = _page!, build = widget.rowBuilder;
-    final item = _itemOf(_rowOf(node)!, const {});
+    final item = _itemOf(_rowOf(node)!, const {}), items = _takenWith(node);
+    final feedback = widget.feedbackBuilder;
     final themes = InheritedTheme.capture(
       from: context,
       to: page.state.context,
@@ -807,10 +816,19 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
       this,
       page,
       node,
-      _takenWith(node),
+      items,
       byKeys: byKeys,
-      face: (context) =>
-          themes.wrap(Builder(builder: (context) => build(context, item))),
+      face: (context) => themes.wrap(
+        feedback == null
+            ? Builder(builder: (context) => build(context, item))
+            : HeldWhere(
+                page: page,
+                child: Builder(
+                  builder: (context) =>
+                      feedback(context, RawDrag(taken: node, items: items)),
+                ),
+              ),
+      ),
     );
   }
 

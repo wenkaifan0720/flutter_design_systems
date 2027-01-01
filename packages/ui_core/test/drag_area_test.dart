@@ -237,6 +237,23 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('the keys go to the folder that is level with the task', (
+    tester,
+  ) async {
+    final page = await _open(tester, const _Page(tasks: 30));
+    // Paper is built last, between the others.
+    page.folders.expand(page.office);
+    page.list.jumpTo(20);
+    await tester.pump();
+    await _focus(tester, 'Task 1');
+    await _key(tester, LogicalKeyboardKey.space);
+    await _key(tester, LogicalKeyboardKey.arrowLeft);
+    expect(find.text('Paper <1'), findsOneWidget);
+    await _key(tester, LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(page.paper.tasks, ['Task 1']);
+  });
+
   testWidgets('a smaller card stays under the pointer', (tester) async {
     await _open(tester, const _Page());
     final from = tester.getRect(find.byKey(const ValueKey('Task 1')));

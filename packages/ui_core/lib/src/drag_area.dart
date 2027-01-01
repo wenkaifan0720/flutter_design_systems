@@ -576,27 +576,19 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
       edges: widget.edges,
       byKeys: byKeys,
       edgeCursor: cursor,
-      feedback: (context) {
-        final held = page.dragging.held;
-        final box = held?.size ?? Size.zero, grab = held?.grab ?? Offset.zero;
-        return themes.wrap(
-          build == null
-              ? Builder(builder: (context) => face(context, const {}))
-              : Align(
-                  // A smaller one is held where the pointer held the thing.
-                  alignment: FractionalOffset(
-                    box.width > 0 ? grab.dx / box.width : 0,
-                    box.height > 0 ? grab.dy / box.height : 0,
-                  ),
-                  child: Builder(
-                    builder: (context) => build(
-                      context,
-                      RawDrag(taken: widget.data, items: _typed(items)),
-                    ),
+      feedback: (context) => themes.wrap(
+        build == null
+            ? Builder(builder: (context) => face(context, const {}))
+            : HeldWhere(
+                page: page,
+                child: Builder(
+                  builder: (context) => build(
+                    context,
+                    RawDrag(taken: widget.data, items: _typed(items)),
                   ),
                 ),
-        );
-      },
+              ),
+      ),
     )..places = context.findAncestorStateOfType<_RawDragPlacesState>();
   }
 
