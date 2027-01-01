@@ -151,45 +151,47 @@ void main() {
     expect(sorted, isEmpty);
   });
 
-  testWidgets('a grip on an iPad, and a title that is held', (t) async {
-    await show(t, mac: false);
-    final before = [for (final id in ids) start(t, id)];
-    expect(cell(t, 'date'), before[1]);
-    final y = t.getCenter(find.text('name')).dy,
-        grip = Offset(before[1] - 14, y);
-    expect(
-      [
-        for (final box in t.widgetList<SizedBox>(find.byType(SizedBox)))
-          if (box.width == 4) t.getCenter(find.byWidget(box)),
-      ],
-      [for (final x in before.skip(1)) Offset(x - 14, y), anything],
+  for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.mouse]) {
+    testWidgets(
+      'a grip on an iPad, and a title that is held, by ${kind.name}',
+      (t) async {
+        await show(t, mac: false);
+        final before = [for (final id in ids) start(t, id)];
+        expect(cell(t, 'date'), before[1]);
+        final y = t.getCenter(find.text('name')).dy,
+            grip = Offset(before[1] - 14, y);
+        expect(
+          [
+            for (final box in t.widgetList<SizedBox>(find.byType(SizedBox)))
+              if (box.width == 4) t.getCenter(find.byWidget(box)),
+          ],
+          [for (final x in before.skip(1)) Offset(x - 14, y), anything],
+        );
+        final hand = await press(t, grip, kind);
+        await hand.moveBy(const Offset(30, 0));
+        await t.pump();
+        expect(start(t, 'date'), before[1] + 30);
+        await hand.up();
+        await t.pump();
+        expect(told, hasLength(1));
+        await t.tap(find.text('name'), kind: kind);
+        expect(sorted, [0]);
+        await t.pump(const Duration(milliseconds: 300));
+        // A title that isn't held first stays.
+        await t.drag(find.text('name'), const Offset(260, 0), kind: kind);
+        await t.pumpAndSettle();
+        expect(told, hasLength(1));
+        final held = await press(t, t.getCenter(find.text('name')), kind);
+        await t.pump(const Duration(milliseconds: 600));
+        await held.moveBy(const Offset(180, 0));
+        await t.pump();
+        await held.up();
+        await t.pumpAndSettle();
+        expect(told.last.order, ['date', 'name', 'size', 'kind']);
+        expect(sorted, [0]);
+      },
     );
-    final hand = await press(t, grip, PointerDeviceKind.touch);
-    await hand.moveBy(const Offset(30, 0));
-    await t.pump();
-    expect(start(t, 'date'), before[1] + 30);
-    await hand.up();
-    await t.pump();
-    expect(told, hasLength(1));
-    await t.tap(find.text('name'));
-    expect(sorted, [0]);
-    // A title that isn't held first stays.
-    await t.drag(find.text('name'), const Offset(260, 0));
-    await t.pumpAndSettle();
-    expect(told, hasLength(1));
-    final held = await press(
-      t,
-      t.getCenter(find.text('name')),
-      PointerDeviceKind.touch,
-    );
-    await t.pump(const Duration(milliseconds: 600));
-    await held.moveBy(const Offset(180, 0));
-    await t.pump();
-    await held.up();
-    await t.pumpAndSettle();
-    expect(told.last.order, ['date', 'name', 'size', 'kind']);
-    expect(sorted, [0]);
-  });
+  }
 
   testWidgets('narrow, on a phone, there are no columns to change', (t) async {
     layout = const GlassTableLayout(order: ['size', 'name', 'date', 'kind']);
