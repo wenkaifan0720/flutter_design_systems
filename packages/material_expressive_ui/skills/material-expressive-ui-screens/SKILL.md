@@ -279,6 +279,7 @@ class _RunsPageState extends State<RunsPage> {
 | A setting that takes effect at once | `ExpressiveSwitch` | `ExpressiveCheckbox` |
 | A yes or no that is sent with a form | `ExpressiveCheckbox` | `ExpressiveSwitch` |
 | A condition that narrows a list, on or off | `ExpressiveChip` | `ExpressiveTabBar`, `ExpressiveFilledButton` |
+| Conditions that people put together, each a field, a comparison and a value | `ExpressiveFilterEditor` | a `ExpressiveDialog` with a field for every fact |
 | Items of one kind, one under the other | `ExpressiveListTile` in a `ExpressiveListSection` | a `ExpressiveCard` for each item |
 | One subject with its own content and acts | `ExpressiveCard` | cards inside cards |
 | The facts of one record | `ExpressiveDescriptionList` | `ExpressiveTable` |
