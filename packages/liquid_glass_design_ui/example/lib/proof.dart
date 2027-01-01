@@ -20,7 +20,6 @@ final _clock = Stopwatch()..start();
 
 void say(String what) {
   final line = '${_clock.elapsedMilliseconds} ${_asked.join(' ')}: $what\n';
-  stdout.write(line);
   if (_out != null)
     File(_out!).writeAsStringSync(line, mode: FileMode.append, flush: true);
 }
@@ -161,7 +160,7 @@ class _ProofState extends State<Proof> {
   @override
   Widget build(BuildContext context) {
     final page = switch (_scene) {
-      'bar' => _menuBar(),
+      'bar' || 'keys' => _menuBar(),
       _ => _page(),
     };
     return GlassSheet(
