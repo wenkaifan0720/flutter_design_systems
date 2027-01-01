@@ -838,15 +838,16 @@ class ClayRadioMark extends StatelessWidget {
             stiffness: ClayTheme.of(context).motion.colorSpring.stiffness,
             builder: (context, t) {
               final ball = most * t.clamp(0.0, 1.0);
-              if (ball < 1) {
-                return _Cup(
-                  show: disabled ? 0 : 1 - t,
-                  states: states,
-                  inset: pad ?? _Cup.insetOf(theme, side),
-                  outer: well,
-                  child: const SizedBox.expand(),
-                );
-              }
+              // The cup stays under the ball until that is nearly whole. The
+              // track under it is dark as it changes to the well.
+              Widget cup(Widget child) => _Cup(
+                show: disabled ? 0 : 1 - t * t * t,
+                states: states,
+                inset: pad ?? _Cup.insetOf(theme, side),
+                outer: well,
+                child: child,
+              );
+              if (ball < 1) return cup(const SizedBox.expand());
               // Concentric with the well (family rule 8).
               final nested = clayNestedIn(
                 disabled
@@ -858,10 +859,12 @@ class ClayRadioMark extends StatelessWidget {
                 well,
                 EdgeInsets.all((side - ball) / 2),
               );
-              return Center(
-                child: SizedBox.square(
-                  dimension: ball,
-                  child: ClaySurface(decoration: nested),
+              return cup(
+                Center(
+                  child: SizedBox.square(
+                    dimension: ball,
+                    child: ClaySurface(decoration: nested),
+                  ),
                 ),
               );
             },

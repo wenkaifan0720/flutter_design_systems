@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- A radio button stays pale between its rim and its ball as it goes on or off. It was a dark disc for a moment, and then
+  jumped.
 - A list, a menu, a popover or a calendar is gone as soon as it has shrunk. It stood there small for a moment and then
   vanished, so that it seemed stuck.
 - The list of a `ClayMentions` opens and closes with a movement, as that of a `ClaySelect` does. It was there and gone
