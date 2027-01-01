@@ -193,6 +193,33 @@ void main() {
     expect(list(t).selected, {'Lima'}, reason: 'a plain click leaves one');
   }, variant: all);
 
+  for (final platform in TargetPlatform.values) {
+    final apple =
+        platform == TargetPlatform.macOS || platform == TargetPlatform.iOS;
+    testWidgets(
+      'Shift with Cmd+A ${apple ? 'chooses none' : 'is left to the app'}',
+      (t) async {
+        await t.pumpWidget(const _List(multiple: true));
+        await click(t, 'Oslo');
+        final held = apple
+            ? LogicalKeyboardKey.metaLeft
+            : LogicalKeyboardKey.controlLeft;
+        await key(t, LogicalKeyboardKey.keyA, held: held);
+        expect(list(t).selected, _cities.toSet());
+        final calls = list(t).calls;
+        await t.sendKeyDownEvent(shift);
+        for (var i = 0; i < 2; i++) {
+          await key(t, LogicalKeyboardKey.keyA, held: held);
+          expect(list(t).selected, apple ? isEmpty : _cities.toSet());
+        }
+        await t.sendKeyUpEvent(shift);
+        expect(list(t).calls, apple ? calls + 1 : calls);
+        expect(on(t, 'Oslo'), isTrue, reason: 'the keyboard stays');
+      },
+      variant: TargetPlatformVariant.only(platform),
+    );
+  }
+
   testWidgets('one at a time, Shift, Cmd and Ctrl do nothing more', (t) async {
     await t.pumpWidget(const _List());
     await click(t, 'Bergen');
@@ -203,6 +230,9 @@ void main() {
     await key(t, down, held: shift);
     expect(list(t).selected, {'Lisbon'});
     await key(t, LogicalKeyboardKey.keyA, held: command());
+    await t.sendKeyDownEvent(shift);
+    await key(t, LogicalKeyboardKey.keyA, held: command());
+    await t.sendKeyUpEvent(shift);
     expect(list(t).selected, {'Lisbon'});
   }, variant: all);
 
