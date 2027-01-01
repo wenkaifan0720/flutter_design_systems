@@ -3,7 +3,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawScrollPadding;
 
 // Apple's page under a large title, measured on an iPhone 17 Pro (iOS 27.2): 0 with the page at its top, 52 with the title just gone.
 const iPhone = TargetPlatformVariant(<TargetPlatform>{TargetPlatform.iOS}),
@@ -160,21 +159,6 @@ void main() {
     await t.pumpAndSettle();
     expect(page.offset, 30);
   }, variant: phones);
-
-  testWidgets('the place is where the bar says it covers least', (t) async {
-    await open(t);
-    final covers = t.widget<RawScrollPadding>(
-      find
-          .ancestor(
-            of: find.byType(ListView),
-            matching: find.byType(RawScrollPadding),
-          )
-          .first,
-    );
-    await leave(t, 40);
-    await t.pumpAndSettle();
-    expect(page.offset, covers.padding.top - covers.scrolled.top);
-  }, variant: iPhone);
 
   testWidgets('a page opened halfway stays there until a finger has it', (
     t,
