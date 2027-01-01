@@ -1292,6 +1292,8 @@ class CarbonToaster extends StatelessWidget {
 }
 
 /// How a [CarbonToaster] draws a [RawToast] that has this as its [RawToast.data].
+///
+/// {@category Feedback}
 class CarbonToastLook {
   /// A toast in the colours of [tone], with a [caption] under its text.
   const CarbonToastLook(this.tone, this.caption, this.lowContrast);
