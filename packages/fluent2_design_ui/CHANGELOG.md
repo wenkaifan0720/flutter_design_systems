@@ -40,6 +40,8 @@
 - On Windows a password shows while you hold the button of a `Fluent2PasswordField`, or Alt+F8, and hides again as you let
   go. The button is there only for a password typed just now. One press showed it until the next. This is so for a
   `Fluent2TextField` with `password` too, and needs ui_core 3.28.0.
+- On Windows an icon keeps its shape under the pointer, as in Windows 11. It was drawn filled there, as on the web. The
+  icon of a toggle or a tab that is on is still filled.
 
 ### Fixed
 

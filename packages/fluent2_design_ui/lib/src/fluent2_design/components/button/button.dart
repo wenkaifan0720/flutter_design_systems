@@ -1134,7 +1134,10 @@ class Fluent2Button extends StatelessWidget {
                         icon!,
                         size: look.glyph(states),
                         color: face.glyph,
-                        active: fluent2IconActiveOn(states),
+                        active: fluent2IconActiveOn(
+                          states,
+                          context.fluent2Theme,
+                        ),
                       );
                 return look.box(
                   states,
@@ -1323,7 +1326,8 @@ class Fluent2IconButton extends StatelessWidget {
                     on ? (filled ?? icon) : icon,
                     size: look.glyph(states),
                     color: color ?? face.glyph,
-                    active: on || fluent2IconActiveOn(states),
+                    active:
+                        on || fluent2IconActiveOn(states, context.fluent2Theme),
                   ),
                 );
                 final b = badge;
@@ -1492,7 +1496,9 @@ class Fluent2ToggleButton extends StatelessWidget {
                         value ? (checkedIcon ?? icon!) : icon!,
                         size: look.glyph(states),
                         color: face.glyph,
-                        active: value || fluent2IconActiveOn(states),
+                        active:
+                            value ||
+                            fluent2IconActiveOn(states, context.fluent2Theme),
                       );
                 return look.box(
                   states,
@@ -1684,7 +1690,7 @@ class Fluent2CompoundButton extends StatelessWidget {
                         icon!,
                         size: 40,
                         color: face.glyph,
-                        active: fluent2IconActiveOn(states),
+                        active: fluent2IconActiveOn(states, t),
                       ),
                     if (expand)
                       Expanded(child: words)
@@ -1838,7 +1844,10 @@ class Fluent2MenuButton extends StatelessWidget {
                           icon,
                           size: look.glyph(states),
                           color: face.glyph,
-                          active: fluent2IconActiveOn(states),
+                          active: fluent2IconActiveOn(
+                            states,
+                            context.fluent2Theme,
+                          ),
                         ),
                         if (!_isIconOnly) SizedBox(width: m.gap),
                       ],
@@ -2088,7 +2097,7 @@ class Fluent2SplitButton extends StatelessWidget {
                       icon!,
                       size: look.glyph(states),
                       color: face.glyph,
-                      active: fluent2IconActiveOn(states),
+                      active: fluent2IconActiveOn(states, t),
                     ),
                   fluent2CapCentred(
                     fluent2Text(

@@ -72,7 +72,7 @@ void main() {
         await t.pump();
         expect(isShown(t), isTrue);
         expect(
-          find.byIcon(Fluent2Icons.eyeFilled),
+          find.byIcon(Fluent2Icons.eye),
           findsOneWidget,
           reason: 'the icon stays an eye',
         );
