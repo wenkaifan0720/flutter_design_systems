@@ -314,7 +314,7 @@ void main() {
       );
       await _press(tester, 'Due date: today');
       expect(
-        tester.getCenter(find.text('Yesterday')).dy,
+        tester.getCenter(find.text('Today')).dy,
         moreOrLessEquals(
           tester.getCenter(find.text('November 2026')).dy,
           epsilon: 2,
@@ -326,6 +326,36 @@ void main() {
       TargetPlatform.android,
     }),
   );
+
+  for (final (name, size, platform) in [
+    ('a desktop', _desk, TargetPlatform.macOS),
+    ('a phone', _phone, TargetPlatform.iOS),
+  ]) {
+    testWidgets('the dates asked for most are in sight on $name', (
+      tester,
+    ) async {
+      _window(tester, size);
+      await tester.pumpWidget(
+        const _App(
+          filters: [
+            RawFilterCondition(
+              'due',
+              RawFilterOperator.equalTo,
+              RawFilterDate.today(),
+            ),
+          ],
+        ),
+      );
+      await _press(tester, 'Due date: today');
+      for (final date in ['Today', 'Tomorrow', 'This week', 'Next week']) {
+        expect(find.text(date).hitTestable(), findsOne, reason: date);
+      }
+      // For a finger the next ones are a swipe away.
+      if (platform == TargetPlatform.macOS) {
+        expect(find.text('Last 7 days').hitTestable(), findsOne);
+      }
+    }, variant: TargetPlatformVariant.only(platform));
+  }
 
   testWidgets('on a phone a condition opens in a sheet, and its button there '
       'removes it', (tester) async {
