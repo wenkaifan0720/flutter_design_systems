@@ -126,6 +126,8 @@ class _RenderNearTaps extends RenderProxyBox {
     // Who has the place itself: a part round the button, such as the row it stands in, leaves it some of its place.
     final round = <RenderObject>[];
     for (final HitTestEntry(:target) in plain.path) {
+      // A double tap marks a word of these.
+      if (target case RenderParagraph(registrar: _?)) return null;
       if (target is _RenderNearTap || target is RenderEditable) return null;
       if (target is RenderObject && _takes(target)) round.add(target);
     }

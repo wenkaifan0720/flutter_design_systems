@@ -439,6 +439,38 @@ void main() {
     },
   );
 
+  testWidgets('words that can be marked keep a double tap close to it', (
+    t,
+  ) async {
+    final marked = <String?>[];
+    await show(
+      t,
+      Center(
+        child: GlassSelectionArea(
+          onSelectionChanged: (now) => marked.add(now?.plainText),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [const Text('Heather moor'), small('One')],
+          ),
+        ),
+      ),
+    );
+    final words = t.getRect(find.text('Heather moor')),
+        last = words.bottomLeft + const Offset(20, -2);
+    expect(of(t, 'One').top - last.dy, lessThan(18));
+    await t.tapAt(last);
+    await t.pump(const Duration(milliseconds: 80));
+    await t.tapAt(last);
+    await t.pump(const Duration(milliseconds: 400));
+    expect(did, isEmpty);
+    expect(marked.last, 'Heather');
+    // Beside both it is the button's, and ends what is marked.
+    await t.pump(const Duration(seconds: 1));
+    expect(await tap(t, of(t, 'One').centerRight + const Offset(12, 0)), 'One');
+    expect(marked.last, isNull);
+  });
+
   testWidgets('five hundred on a page cost a tap little', (t) async {
     await show(
       t,
