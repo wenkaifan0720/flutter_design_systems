@@ -201,6 +201,8 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   on under the notch.
 - **The pointer reaches a submenu in a straight line.** The rows it crosses on the way neither light up nor open their own submenus, until it
   rests on one of them or turns elsewhere. So it is in every menu with submenus, unless `submenuDelay` is set.
+- `consumeOutsideTaps` of a `RawMenuBar`: the tap that closes its menu does nothing else, as on a Mac. Another menu of the bar still opens with
+  one tap. A `RawPopover`, a `RawContextMenu` and a `RawSelect` have it already.
 
 ### Changed
 
@@ -285,6 +287,9 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   screen reader as the error comes and goes.
 - **The arrow keys scroll to the control that they go to**, in a `RawNavigationGroup`, a `RawAdaptiveShell` and a `RawRovingFocusGroup`.
   In a rail that scrolls the focus went out of sight.
+- **A tap in a popover stays in it where its surface is see-through or drawn by yourself.** On something in a `MouseRegion` with `opaque: false`, as
+  some tooltips have one, it also reached the page under the popover and counted as a tap outside. So it did on the options of a `RawSelect` with
+  `RawSelectOpenPlace.chosen`, and with `consumeOutsideTaps` a finger could choose none of them.
 
 ## 3.27.0
 

@@ -553,6 +553,43 @@ void main() {
     expect(behind, 0);
   });
 
+  testWidgets('a finger takes an option of a list that opens on the chosen '
+      'one, and nothing under it hears the press', (tester) async {
+    for (final consumes in [false, true]) {
+      var page = 0;
+      final told = <String>[];
+      await tester.pumpWidget(
+        harness(
+          Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: (_) => page++,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: _select(
+                value: 'Apple',
+                onChanged: told.add,
+                pointerOpenPlace: RawSelectOpenPlace.chosen,
+                presentation: RawSelectPresentation.popover(
+                  consumeOutsideTaps: consumes,
+                  surfaceBuilder: (context, info, menu) =>
+                      menu.buildList(context),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(_fieldKey));
+      await tester.pumpAndSettle();
+      page = 0;
+      await tester.tap(find.text('Banana'));
+      await tester.pumpAndSettle();
+      expect(told, ['Banana'], reason: 'consumeOutsideTaps: $consumes');
+      expect(page, 0, reason: 'consumeOutsideTaps: $consumes');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   group('presented in a route', () {
     RawSelectPresentation<String> sheet() => RawSelectPresentation.route(
       (context, menu) => RawBottomSheetRoute<void>(

@@ -26,6 +26,7 @@ import 'internal/overlay_order.dart';
 import 'internal/page_node.dart';
 import 'internal/placement.dart';
 import 'internal/flutter_portal.dart';
+import 'internal/hit_by_content.dart';
 import 'internal/quiet_focus.dart';
 import 'internal/row_actions.dart';
 import 'internal/screen_part.dart';
@@ -922,7 +923,10 @@ class RawPopoverTapRegion extends StatelessWidget {
   Widget build(BuildContext context) {
     final surface = context.dependOnInheritedWidgetOfExactType<_InSurface>();
     if (surface == null) return child;
-    return TapRegion(groupId: surface.groupId, child: child);
+    return TapRegion(
+      groupId: surface.groupId,
+      child: HitByContent(child: child),
+    );
   }
 }
 
@@ -1979,7 +1983,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       // Nor is a list in it the page's: the keys, and iOS's tap on the status
       // bar, would not know which one to scroll.
       child: PrimaryScrollController.none(
-        child: widget.overlayBuilder(context, info),
+        child: HitByContent(child: widget.overlayBuilder(context, info)),
       ),
     );
     Widget surface = _isMenu && RawWebSemantics.inBrowser
@@ -2196,8 +2200,10 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       container: _apart,
       child: FlutterPortal(
         child: RawMenuAnchor(
+          // No consumeOutsideTaps, which the surface's region does while there
+          // is one: in a menu bar, the anchors of the other menus would go on
+          // taking the taps on the page after the open one has closed.
           controller: _controller,
-          consumeOutsideTaps: _consumesTaps,
           useRootOverlay: widget.useRootOverlay,
           onOpenRequested: _onOpenRequested,
           onCloseRequested: _onCloseRequested,
