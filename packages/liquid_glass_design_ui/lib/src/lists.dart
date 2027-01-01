@@ -5018,7 +5018,7 @@ const _titleOff = Tones(
   Color(0x263C3C43),
   Color(0x26EBEBF5),
 );
-const _white = Color(0xFFFFFFFF), _whiteHalf = Color(0x80FFFFFF);
+const _white = Color(0xFFFFFFFF), _onCapsule = Color(0x99EBEBF5);
 
 // A Mac's table: the grey of a title held down, the chevron of the sorted one, and how far the chosen row's fill is from
 // the table's sides.
@@ -6380,12 +6380,12 @@ class _TableRowState extends State<_TableRow>
         half = _half.at(w.dark, w.strong);
     final style = _lines(sizes.body, s, desk: desk);
     Widget cell(int i, Widget child) => DefaultTextStyle.merge(
-      // On the capsule the other columns are white at half, as Apple's; with more contrast all white, to read well.
+      // On the capsule the other columns are in the dark's second grey, as in Files; with more contrast all white, to read well.
       style: style.copyWith(
         color: chosen && !w.compact
             ? (i == w.lead || desk
                   ? _white
-                  : Color.lerp(_whiteHalf, _white, w.strong))
+                  : Color.lerp(_onCapsule, _white, w.strong))
             : (i == w.lead || desk ? ink : half),
       ),
       maxLines: 1,
