@@ -17,6 +17,10 @@
   showed another number.
 - A `LedgerTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
+- A screen reader hears the error of a `LedgerDatePicker`, a `LedgerDateRangePicker`, a `LedgerFileUpload` and a
+  `LedgerStepper` once as it comes, and stays in the field meanwhile. It needs ui_core 3.28.0.
+- A screen reader hears the name of a `LedgerDialog` as it opens, and on a computer the keyboard focus goes into it. It
+  needs ui_core 3.28.0.
 
 ## 5.12.0
 

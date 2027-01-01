@@ -185,6 +185,10 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   `retry()` saves what was lost without a connection, `change()` saves what your app or an undo changes, and `update()` puts in rows that
   somebody else has changed. `saveFailedMessage` is its text in all languages.
 - `RawToastController.isReplaced` says whether another toast with the same id has taken its place.
+- **`RawErrorAnnouncer` and `RawErrorBelow` are for a field that draws its error itself.** A screen reader is told the
+  error as it comes and as it changes, also on Android, and the control keeps its state and the keyboard focus.
+- `RawPageSemantics` is what a screen reader knows a dialog or a sheet by that you draw yourself: its name, or its first
+  heading, and on a computer the place of the keyboard focus until something in it takes it.
 
 ### Changed
 
@@ -260,6 +264,13 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   or go above it, if they have keys and the delegate has a `findChildIndexCallback`.
 - **A `RawSliverList` in a tab comes back at the rows that were read**, if its scroll view has a `PageStorageKey`. With rows of different
   heights it came back some rows further on.
+- A screen reader hears the name of a dialog, a sheet, a side sheet or a popover as it opens. Without a `semanticLabel`
+  that is its first heading, or its title. On a Mac, Windows and Linux the keyboard focus goes into it, which these
+  systems read.
+- The option that Enter takes is heard as one types in a `RawCombobox`, a `RawTagInput`, a `RawMentions` or a
+  `RawCommandPalette`, and the one that the arrow key opens the list at.
+- A `RawInputDecorator` tells its error on Android as on the other systems, and its control stays the same one for a
+  screen reader as the error comes and goes.
 
 ## 3.27.0
 

@@ -15,6 +15,7 @@
   showed another number.
 - A `CivicTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
+- On Android a screen reader no longer hears the error of a field twice. It needs ui_core 3.28.0.
 
 ## 5.13.0
 

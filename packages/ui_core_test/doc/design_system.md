@@ -27,6 +27,9 @@ sizes for a finger and for a mouse.
 | `open_closed.dart` | `testOpenAndClosed` | A button that opens a select, a date field or another list says that it is closed, that it is open, and that it is closed again after Escape. |
 | `open_closed.dart` | `testFieldOpenAndClosed` | The text field of a combobox or a tag input says the same of its list. |
 | `menu_roles.dart` | `testMenuRoles` | In a browser a screen reader finds a menu and its items, not a row of buttons. The test runs without a browser. |
+| `opens_heard.dart` | `testOpensHeard` | A screen reader hears the name of a dialog, a sheet or a popover as it opens, and on a computer the focus goes into it. |
+| `arrows_heard.dart` | `testArrowsHeard` | A screen reader hears the row that the arrow keys go to in a menu, a select, a combobox and a command palette, and the one that Enter takes while one types. |
+| `error_heard.dart` | `testErrorHeard` | A screen reader hears the error of a field as it comes and as it changes, and stays in the field meanwhile. |
 | `menu_tab.dart` | `testTabLeavesMenu` | Tab closes an open menu or select and goes on to the control after its button, and Shift+Tab goes back to the button. |
 | `page_keys.dart` | `testPageKeys` | Page Up, Page Down, Home and End scroll a page, also with a button focused, and on iOS the arrow keys. Space presses the button, and nothing scrolls under a dialog. |
 | `typed_letters.dart` | `testTypedLetters`, `testTreeLetters` | A letter typed in a menu goes to the item that starts with it, and one typed in a tree to the row. |

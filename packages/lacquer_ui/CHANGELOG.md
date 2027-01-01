@@ -17,6 +17,8 @@
 - A screen reader says the hint of an empty `LacquerTextField` once. It said it twice.
 - A `LacquerTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
+- A screen reader hears the error of a `LacquerRadioGroup`, a `LacquerNumberField` and a `LacquerTimePicker` once as it
+  comes, and stays in the field meanwhile. It needs ui_core 3.28.0.
 
 ## 5.14.0
 

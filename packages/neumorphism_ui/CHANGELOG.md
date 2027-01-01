@@ -13,6 +13,11 @@
 
 - A `NeumorphicTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin",
   it showed the new ones.
+- A screen reader hears the error of a `NeumorphicTextField`, a one-time code, a `NeumorphicRadioGroup`, a
+  `NeumorphicNumberField`, a `NeumorphicFileUpload` and the date and time pickers once as it comes, and stays in the
+  field meanwhile. It needs ui_core 3.28.0.
+- A screen reader hears the name of a `NeumorphicDialog`, a `NeumorphicSheet` and a `NeumorphicBottomSheet` as it opens,
+  and on a computer the keyboard focus goes into it. It needs ui_core 3.28.0.
 
 ## 5.14.0
 

@@ -16,6 +16,10 @@
 - A `TermTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
 - In a wide window a `TermSheet` fades in where it stands, as a `TermDialog` does. It rose a little as well.
+- A screen reader hears the error of a `TermOtpField`, a `TermNumberField` and a `TermFileField` once as it comes, and
+  stays in the field meanwhile. It needs ui_core 3.28.0.
+- A screen reader hears the name of a dialog as it opens, and on a computer the keyboard focus goes into it. It needs
+  ui_core 3.28.0.
 
 ## 5.15.0
 

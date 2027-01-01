@@ -13,6 +13,11 @@
 
 - The page of `ExpressivePagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which
   then showed another number.
+- A screen reader hears the error of an `ExpressiveFileUpload`, an `ExpressiveRadioGroup`, an `ExpressiveNumberField`,
+  an `ExpressiveInputOtp` and the date and time pickers once as it comes, and stays in the field meanwhile. It needs
+  ui_core 3.28.0.
+- A screen reader hears the name of an `ExpressiveDialog`, a bottom sheet, a navigation drawer and the popover of an
+  `ExpressiveMenu` as it opens, and on a computer the keyboard focus goes into it. It needs ui_core 3.28.0.
 
 ## 5.10.0
 
