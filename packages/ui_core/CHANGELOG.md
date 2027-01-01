@@ -21,6 +21,7 @@
   move one by its heading, with the keyboard and a screen reader too. Where the columns need more room than there is, the table scrolls
   sideways, its headings with it. No cell is built again while a hand drags. `RawTableLine`, `RawTableHeadings` and `RawTableCells` lay out
   the table's lines, and a design system says how an edge and a held column look. Your app keeps the `RawTableLayout` and can save it as JSON.
+- `closeMotion` of a `RawTour` says how it ends, as on the other overlays.
 
 ### Fixed
 
@@ -41,6 +42,13 @@
 - When the number of items changes while one is dragged, the drag ends. Lifting the finger then threw an exception in a debug build.
 - On macOS and iOS Command with Up or Down scrolls a page to its top or its end, as in Safari and in a Mac's own pages of text. It scrolled by
   one line while a control had the focus, and not at all before that.
+- A menu that a key opens starts on its first item also where the mouse rests over another one, and a key that scrolls a
+  menu keeps its place. The item under the mouse took the focus, so that Enter chose the wrong one. It waits for the
+  mouse to move now, and so does a submenu.
+- A `RawTour` is gone as soon as nothing more of its going can be seen. Its card stood there until its spring had come to rest.
+- The shadow of a side sheet and of a bottom sheet leaves the window with the sheet. It stood at the window's edge for a moment and vanished.
+- In a menu that the app opens in answer to a press, such as a right click, Down goes to the first item and Up to the last, as in
+  one that its own button opens. The first item had the focus unseen, so that Down went past it.
 
 ## 3.25.0
 

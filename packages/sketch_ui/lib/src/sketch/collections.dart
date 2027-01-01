@@ -1859,25 +1859,30 @@ class SketchPullToRefresh extends StatelessWidget {
       onRefresh: onRefresh,
       indicatorBuilder: (context, details) => SizedBox(
         height: details.extent,
+        // It grows with the pull, whole: in less than its height it would be
+        // pressed flat.
         child: Center(
-          child: switch (details.mode) {
-            RawRefreshIndicatorMode.refresh => SketchSpinner(
-              size: sized ? null : 24,
-              style: own,
-            ),
-            RawRefreshIndicatorMode.done => sketchGlyph(
-              context,
-              RawGlyph.check,
-              size: layered.iconSize ?? 22,
-              color: layered.iconColor ?? c.success,
-            ),
-            RawRefreshIndicatorMode.inactive => const SizedBox.shrink(),
-            _ => SketchSpinner(
-              size: sized ? null : 24,
-              value: details.progress.clamp(0.0, 1.0),
-              style: own,
-            ),
-          },
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: switch (details.mode) {
+              RawRefreshIndicatorMode.refresh => SketchSpinner(
+                size: sized ? null : 24,
+                style: own,
+              ),
+              RawRefreshIndicatorMode.done => sketchGlyph(
+                context,
+                RawGlyph.check,
+                size: layered.iconSize ?? 22,
+                color: layered.iconColor ?? c.success,
+              ),
+              RawRefreshIndicatorMode.inactive => const SizedBox.shrink(),
+              _ => SketchSpinner(
+                size: sized ? null : 24,
+                value: details.progress.clamp(0.0, 1.0),
+                style: own,
+              ),
+            },
+          ),
         ),
       ),
       child: child,

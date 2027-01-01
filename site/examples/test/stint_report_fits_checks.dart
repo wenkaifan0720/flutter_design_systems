@@ -5,7 +5,6 @@
 // sight and nothing that said so; in twelve its figures stood on two lines.
 import 'dart:ui' show BoxHeightStyle;
 
-import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +12,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/src/studio/report.dart';
 
 import 'looks.dart';
+import 'open_plain.dart';
 
 /// [text] without its digits, its sign and the marks of its direction.
 String _units(String text) => text.replaceAll(
@@ -107,7 +107,7 @@ void main() {
         );
         final settings = StintSettings(launch);
         final app = await tester.runAsync(
-          () => studies.openStudy(look, launch.sharing(settings)),
+          () => openPlain(look, launch.sharing(settings)),
         );
         await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: app!));
         // One of the languages at each width, and another at the next.

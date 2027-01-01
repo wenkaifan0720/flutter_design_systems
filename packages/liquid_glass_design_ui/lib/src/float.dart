@@ -31,6 +31,7 @@ import 'glass.dart';
 import 'hover.dart';
 import 'laws.dart' show GlassKind;
 import 'lifted.dart';
+import 'line.dart';
 import 'lists.dart' show RowGround, RowGroundPainter;
 import 'menu.dart' show GlassMenu, MenuCheck, MenuPlaces, MenuWords;
 import 'nav.dart' show offWordsAt;
@@ -2241,7 +2242,10 @@ class _GlassSplitButtonState extends State<GlassSplitButton> {
                         ),
                         child: icon,
                       ),
-                    DefaultTextStyle.merge(style: style, child: label),
+                    DefaultTextStyle.merge(
+                      style: style,
+                      child: SystemLine.own(child: label),
+                    ),
                   ],
                 ),
               ),

@@ -1474,7 +1474,7 @@ class KeycapSwipeActions extends StatelessWidget {
     return RawSwipeActions(
       startActions: startActions,
       endActions: endActions,
-      actionExtent: 88,
+      actionExtent: _SwipedWords.width,
       actionBuilder: (context, action, details) {
         final cap = action.isDestructiveAction ? c.danger : c.modifier;
         final pressed = details.states.contains(WidgetState.pressed);
@@ -1503,7 +1503,7 @@ class KeycapSwipeActions extends StatelessWidget {
                     side: side,
                   ),
           ),
-          child: Center(
+          child: _SwipedWords(
             child: keycapEntryLabel(
               action.label,
               action.labelWidget,
@@ -1530,6 +1530,32 @@ class KeycapSwipeActions extends StatelessWidget {
       ..add(IntProperty('startActions', startActions.length))
       ..add(IntProperty('endActions', endActions.length));
   }
+}
+
+/// The label of an action behind a row. It has the place it will have when the
+/// row is open, and the row uncovers it: in the room that shows it would be
+/// broken letter by letter. A label too long for it is set smaller.
+class _SwipedWords extends StatelessWidget {
+  const _SwipedWords({required this.child});
+
+  /// The width of an action.
+  static const double width = 88;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+    child: OverflowBox(
+      minWidth: width,
+      maxWidth: width,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: KeycapSpacing.tight),
+          child: FittedBox(fit: BoxFit.scaleDown, child: child),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Refreshes a list when it is pulled down. A ring shows how far, and turns
@@ -1578,18 +1604,26 @@ class KeycapRefresh extends StatelessWidget {
           theme.shapeScheme.corners,
         );
         final cap = keycapControlSize(layered, const Size.square(40));
+        // It grows with the pull, whole: in less than its height it would be
+        // pressed flat.
         return Center(
-          child: SizedBox.fromSize(
-            size: cap,
-            child: KeycapCap(
-              decoration: face,
-              walls: keycapWalls(theme, cap.height),
-              seated: false,
-              child: Center(
-                child: KeycapSpinner(
-                  size: 22,
-                  color: layered.foregroundColor,
-                  value: turning ? null : details.progress.clamp(0.0, 1.0),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.all(KeycapSpacing.small),
+              child: SizedBox.fromSize(
+                size: cap,
+                child: KeycapCap(
+                  decoration: face,
+                  walls: keycapWalls(theme, cap.height),
+                  seated: false,
+                  child: Center(
+                    child: KeycapSpinner(
+                      size: 22,
+                      color: layered.foregroundColor,
+                      value: turning ? null : details.progress.clamp(0.0, 1.0),
+                    ),
+                  ),
                 ),
               ),
             ),

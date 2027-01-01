@@ -84,7 +84,7 @@ bash site/tool/build.sh
 python3 site/tool/serve.py
 ```
 
-Open `http://127.0.0.1:8000/docs/<component>/`. After a change to a text or a parameter, `bash site/tool/build.sh --pages` is enough; after one to an example, build again. For hot reload, run `dart site/tool/generate.dart`, then `flutter run -d chrome` in `site/examples/`, and open `/#/<look>/<component>/<example>`.
+Open `http://127.0.0.1:8000/docs/<component>/`. After a change to a text or a parameter, `bash site/tool/build.sh --pages` is enough; after one to an example, build again. `--changed <look>` makes that shorter for a change to one look ([the build's options](README.md#build-and-serve)). For hot reload, run `dart site/tool/generate.dart`, then `flutter run -d chrome` in `site/examples/`, and open `/#/<look>/<component>/<example>`.
 
 - Run `dart format site/examples/lib/components/<component>` and `dart analyze --fatal-infos site`. Commit the component's folder: route tables and builds are made on each computer.
 - Go through every look on the page. Try what the text says, and check that Copy code copies the whole example.

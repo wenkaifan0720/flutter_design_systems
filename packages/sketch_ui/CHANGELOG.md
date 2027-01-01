@@ -16,6 +16,7 @@
   dialog, and the value stayed where the pointer was.
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
+- The mark of a `SketchPullToRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
 
 ## 5.11.0
 

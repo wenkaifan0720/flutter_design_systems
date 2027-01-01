@@ -130,6 +130,7 @@ class ClayDateTimePicker extends StatelessWidget {
           dampingRatio: theme.motion.panelSpring.dampingRatio,
           stiffness: theme.motion.panelSpring.stiffness,
         ),
+        closeMotion: clayListCloses(context),
         // The slab is named for what it is: the field already says its
         // label.
         semanticLabel: words.datePickerHelpText,

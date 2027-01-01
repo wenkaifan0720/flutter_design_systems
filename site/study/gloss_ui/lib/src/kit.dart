@@ -1092,7 +1092,11 @@ class _GlossKit extends StudioKit {
     // Its key stands at the end of the page.
     alignEnd: true,
     builder: (context, toggle, open) =>
-        this.button(context, button, toggle, sign: this.sign(sign)),
+        // Beside an open task the list has little room: the search needs it more.
+        StintPane.of(context) == StintPaneKind.list &&
+            context.host.c.draft != null
+        ? signButton(context, sign, button, toggle)
+        : this.button(context, button, toggle, sign: this.sign(sign)),
     content: (context, close) => builder(context),
   );
 

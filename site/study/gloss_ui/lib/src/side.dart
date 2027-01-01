@@ -82,7 +82,6 @@ class _PlaceKey extends StatelessWidget {
                   child: Icon(
                     sign == null ? LucideIcons.search : _signs[sign],
                     size: 19,
-                    color: open ? c.onJade : c.text,
                   ),
                 ),
               ),

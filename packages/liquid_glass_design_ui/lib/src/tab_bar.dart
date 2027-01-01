@@ -2104,8 +2104,8 @@ class _AlongState extends State<_Along> with TickerProviderStateMixin {
   // Search as the bar's last tab.
   bool get _inBar => _bar.search != null && !_bar.search!.opensField;
 
-  // Whether the bar was in sight when it was last built: a page under another one has no clock. What has changed meanwhile, or changes as it is
-  // covered, is so at once.
+  // Whether the bar was in sight when it was last built: a page under another one has no clock. What changes meanwhile, or as it is covered,
+  // is so at once, and what is on its way then is there.
   bool _inSight = true;
   bool get _still =>
       !_inSight ||
@@ -2166,6 +2166,18 @@ class _AlongState extends State<_Along> with TickerProviderStateMixin {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _aim();
+    _inSight = TickerMode.valuesOf(context).enabled;
+    if (_inSight || !_begun) return;
+    for (final c in [_shrunk, _open, _room, _turning]) {
+      if (c.isAnimating) c.value = c.status == AnimationStatus.forward ? 1 : 0;
+    }
+    // It takes no notice of being told what it does already.
+    if (_besideIs.changing) {
+      final shown = _besideIs.shown;
+      _besideIs
+        ..go(shown: !shown, still: true)
+        ..go(shown: shown, still: true);
+    }
   }
 
   // Sends the open field over the keyboard, or back into the bar's row.
@@ -2323,7 +2335,6 @@ class _AlongState extends State<_Along> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    _inSight = TickerMode.valuesOf(context).enabled;
     final bar = _bar, choose = bar.onChanged;
     if (_bare) {
       final tabs = _glass(

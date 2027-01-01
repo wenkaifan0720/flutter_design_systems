@@ -407,6 +407,10 @@ jobs:
       # What a run with packages=untested picks, and which tests a change needs.
       - run: python3 tool/ci_pick_test.py
       - run: python3 tool/tests_for_test.py
+      # What a build of the site for one design system can keep of the last one.
+      - run: python3 site/tool/made_from_test.py
+      # What a release takes of the stages that were made before it.
+      - run: python3 tool/release_test.py
 
   satellites:
     # ui_core_host and ui_core_inventory are discontinued (1.0.0 was their last release); the documentation site keeps

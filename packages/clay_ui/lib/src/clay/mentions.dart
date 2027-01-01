@@ -93,6 +93,7 @@ class ClayMentions extends StatelessWidget {
         dampingRatio: theme.motion.panelSpring.dampingRatio,
         stiffness: theme.motion.panelSpring.stiffness,
       ),
+      closeMotion: clayListCloses(context),
       surfaceBuilder: (context, list) {
         final place = RawMentions.placeOf(context)!;
         final own = clayMenuDecoration(theme);

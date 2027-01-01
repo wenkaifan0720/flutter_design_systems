@@ -16,6 +16,13 @@
   dialog, and the value stayed where the pointer was.
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
+- A radio button stays pale between its rim and its ball as it goes on or off. It was a dark disc for a moment, and then
+  jumped.
+- A list, a menu, a popover or a calendar is gone as soon as it has shrunk. It stood there small for a moment and then
+  vanished, so that it seemed stuck.
+- The mark of a `ClayPullToRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
+- The card of a `ClayTour` is gone with its dark ground. It stood there for a moment longer.
+- The arrow of a `ClaySelect` stands in the middle of its round end in every density, as that of a `ClayCombobox` does. Under each other in a form the two were 2 px apart.
 
 ## 5.12.0
 

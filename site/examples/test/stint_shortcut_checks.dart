@@ -2,7 +2,6 @@
 // Command (⌘) on macOS and iOS, Ctrl elsewhere. The other one opens nothing: on a
 // Mac Control with a letter belongs to the text fields.
 
-import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +12,7 @@ import 'package:stint_core/stint_core.dart';
 import '../../study/stint_core/test/support/screen.dart' show shortcut;
 import '../../study/stint_core/test/support/shares.dart';
 import 'looks.dart';
+import 'open_plain.dart';
 
 /// Flutter's own two keep their own tests (study_test).
 const references = {'material', 'cupertino'};
@@ -47,7 +47,7 @@ void main() {
           ..devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         final app = await tester.runAsync(
-          () => studies.openStudy(
+          () => openPlain(
             look,
             const StintLaunch(place: Place.tasks, detail: true),
           ),

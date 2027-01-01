@@ -879,10 +879,12 @@ class _CapPainter extends CustomPainter {
 
     // Keyboard focus: the backlight comes on under the cap, spilling from
     // under its foot, deepest along the front. In a socket it fills the cut.
-    if (f.focus.a > 0 && f.top.a == 0 && f.wall.a == 0) {
+    final cap = math.max(f.top.a, f.wall.a);
+    if (f.focus.a > 0 && cap < 1) {
       // A key with no cap of its own (a place not chosen) has nothing to
       // hide the light under: it comes up through the floor the legend lies
-      // on, the most along the front.
+      // on, the most along the front. It goes as a cap comes.
+      final light = f.focus.withValues(alpha: f.focus.a * (1 - cap));
       final floor = foot.outerRect;
       final reach = math.min(18.0, floor.height * 0.5);
       final front = Rect.fromLTRB(
@@ -899,7 +901,7 @@ class _CapPainter extends CustomPainter {
       }
       canvas.drawRect(
         floor,
-        Paint()..color = f.focus.withValues(alpha: f.focus.a * 0.12),
+        Paint()..color = light.withValues(alpha: light.a * 0.12),
       );
       canvas.drawRect(
         front,
@@ -908,15 +910,31 @@ class _CapPainter extends CustomPainter {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              f.focus.withValues(alpha: 0),
-              f.focus.withValues(alpha: f.focus.a * 0.45),
-              f.focus.withValues(alpha: f.focus.a * 0.9),
+              light.withValues(alpha: 0),
+              light.withValues(alpha: light.a * 0.45),
+              light.withValues(alpha: light.a * 0.9),
             ],
             stops: const [0, 0.62, 1],
           ).createShader(front),
       );
       canvas.restore();
-    } else if (f.focus.a > 0) {
+    }
+    if (f.focus.a > 0 && cap > 0) {
+      final light = f.focus.withValues(alpha: f.focus.a * cap);
+      // Through a cap that is coming or going it shows round the foot alone.
+      if (cap < 1) {
+        canvas
+          ..save()
+          ..clipPath(
+            Path()
+              ..fillType = PathFillType.evenOdd
+              ..addRect(foot.outerRect.inflate(40))
+              ..addPath(
+                shape == null ? (Path()..addRRect(foot)) : outline(foot),
+                Offset.zero,
+              ),
+          );
+      }
       if (seat != null) {
         // The cut fills with light from its front: faint along the back and
         // the sides' upper run, full along the front.
@@ -928,9 +946,9 @@ class _CapPainter extends CustomPainter {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                f.focus.withValues(alpha: f.focus.a * 0.06),
-                f.focus.withValues(alpha: f.focus.a * 0.3),
-                f.focus,
+                light.withValues(alpha: light.a * 0.06),
+                light.withValues(alpha: light.a * 0.3),
+                light,
               ],
               stops: const [0, 0.55, 1],
             ).createShader(cut),
@@ -939,10 +957,11 @@ class _CapPainter extends CustomPainter {
       paintKeycapFootLight(
         canvas,
         foot,
-        f.focus,
+        light,
         outline: shape,
         direction: direction,
       );
+      if (cap < 1) canvas.restore();
     }
     if (seat != null) canvas.restore();
     // And comes up over the socket's front lip onto the host.

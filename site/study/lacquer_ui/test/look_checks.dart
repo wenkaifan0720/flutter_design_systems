@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -178,4 +180,79 @@ void main() {
     expect(words(tester), contains('Is the brief ready?'));
     await letWork(tester);
   });
+
+  // From a colour to none of another is a way through dark grey.
+  testWidgets('a place changes its colour and turns grey nowhere', (
+    tester,
+  ) async {
+    for (final name in [w.tasks, w.projects]) {
+      await studio.open(tester, 'page=tasks');
+      final plate =
+          tester.getRect(drawn(name).last).topCenter - const Offset(18, 20);
+      final host = tester
+          .widget<StudioScope>(find.byType(StudioScope).first)
+          .host
+          .currentState!;
+      final way = await _way(
+        tester,
+        plate,
+        () async => host.go(Place.projects),
+      );
+      expect(way.first, isNot(way.last), reason: name);
+      expect(_apart(way), lessThan(8), reason: name);
+    }
+  });
+
+  testWidgets('a row that is left turns grey nowhere', (tester) async {
+    await studio.open(tester, 'page=tasks&layout=list', width: 1440);
+    final title = drawn('Edit the walking route').first;
+    await tester.tap(title);
+    await settle(tester);
+    final way = await _way(
+      tester,
+      tester.getRect(title).centerRight + const Offset(24, 0),
+      () => tester.sendKeyEvent(LogicalKeyboardKey.escape),
+    );
+    expect(way.first, isNot(way.last));
+    expect(_apart(way), lessThan(8));
+  });
+}
+
+/// The colours at [place] from before [change] until it has come to rest.
+Future<List<Color>> _way(
+  WidgetTester tester,
+  Offset place,
+  Future<void> Function() change,
+) async {
+  Future<Color> now() async =>
+      colorsIn(await pictured(tester), place & const Size(1, 1)).single;
+  final way = [await now()];
+  await change();
+  for (var i = 0; i < 24; i++) {
+    await tester.pump(const Duration(milliseconds: 16));
+    way.add(await now());
+  }
+  return way;
+}
+
+/// How far a colour of [way] is from the line between its two ends, at most.
+double _apart(List<Color> way) {
+  List<double> parts(Color c) => [
+    for (final v in [c.r, c.g, c.b]) v * 255,
+  ];
+  final from = parts(way.first), to = parts(way.last);
+  var most = 0.0;
+  for (final now in way.map(parts)) {
+    var along = 0.0, whole = 0.0, off = 0.0;
+    for (var i = 0; i < 3; i++) {
+      along += (now[i] - from[i]) * (to[i] - from[i]);
+      whole += (to[i] - from[i]) * (to[i] - from[i]);
+    }
+    final t = (along / whole).clamp(0.0, 1.0);
+    for (var i = 0; i < 3; i++) {
+      off += math.pow(now[i] - from[i] - t * (to[i] - from[i]), 2);
+    }
+    most = math.max(most, math.sqrt(off));
+  }
+  return most;
 }

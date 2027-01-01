@@ -265,7 +265,8 @@ class LedgerMenu<T> extends StatelessWidget {
       onTap: onTap,
       semanticLabel: item.label,
       value: amount == null ? null : LedgerFormat.money(context, amount),
-      selected: on,
+      // Entries of which none is the chosen one are commands.
+      selected: value == null && !ticks ? null : on,
       rulesFocus: false,
       child: Builder(
         builder: (context) => LedgerMenuRow(

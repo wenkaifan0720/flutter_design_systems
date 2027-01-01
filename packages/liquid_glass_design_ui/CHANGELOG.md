@@ -31,6 +31,26 @@
   Windows in a Mac's menus: its name, its shortcut and what it does change in their place.
 - **New: `GlassSlider.axis`.** Upright the slider has its largest value at the top and its marks beside the line, as a Mac's, and is as high as it is
   given room.
+- **A control is as high with Arabic words as with English ones**, also in an app with a font of its own: a medium `GlassButton` was 50 points
+  high in place of 34 and a large one 66 in place of 50, a `GlassSegmentedControl` and a `GlassToggleGroup` 39 in place of 32, and 28 with a
+  Mac's sizes. A `GlassTag`, a `GlassBreadcrumb`, a `GlassSplitButton`, a `GlassHoldToConfirm`, a `GlassMenuPicker` and the rows of a menu grew,
+  too. With Thai words it was up to three points.
+
+## 1.5.2
+
+- **Every place on the glass of a `GlassButtonGroup` presses a button**, the nearest one, as on Apple's bars. Between two buttons and along the edge of
+  their glass a tap or a click did nothing. With a Mac's sizes a press also holds to the end of the glass.
+- **With a Mac's sizes the knob of a `GlassSlider` and a `GlassRangeSlider` goes with the mouse point for point and stays where it is let go of**, as a
+  Mac's. It set off 7 points late, stayed behind, and let go of in motion it ran on. Under a finger they are as before.
+- **With a Mac's sizes a `GlassSwitch` turns also when the mouse moves a little during the click**, as a Mac's. Moved by more than a point it stayed as
+  it was.
+- **With a Mac's sizes the one or two answers of an alert with `onHelp` go from side to side however short its words are.** With a title and a message
+  of a line each they ended before the alert's edge.
+- **A `GlassTabBar` that is covered by a page while its accessory comes or goes, or while it gets small, is as it should be when it is seen again.** It
+  stood still half way and went on then.
+- **The glass of a `GlassTabBar`'s `accessory` fades in and out with what lies on it.** It was there whole at once where the bar was still swollen under
+  the finger that chose the tab, which is nearly always: glass that touches other glass has one strength with it. Glass that is there in part touches
+  none now, in a `GlassToolbarSearch` too.
 
 ## 1.5.1
 
