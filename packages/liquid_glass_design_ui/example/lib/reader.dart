@@ -81,6 +81,7 @@ import 'docs/toggle_group_choose_layout.dart' as toggle_group_choose_layout;
 import 'docs/tooltip_bookmark_hint.dart' as tooltip_bookmark_hint;
 import 'docs/tree_view_browse_folders.dart' as tree_view_browse_folders;
 import 'mac_focus.dart';
+import 'mac_states.dart';
 
 final _ask = File(Platform.environment['READER_ASK'] ?? 'ask.txt');
 
@@ -182,6 +183,7 @@ const _pages = <String, List<(Widget, double, double)>>{
   'second': [(_Opens('second'), 420, 420)],
   'worded': [(_Worded(), 420, 420)],
   'filled': [(_Filled(), 420, 420)],
+  'states': [(StatesPage(), 420, 620)],
   'code': [
     (GlassOtpField(length: 4, semanticLabel: 'Code from your phone'), 420, 200),
   ],
@@ -258,6 +260,8 @@ Future<void> main(List<String> words) async {
       MacReader.elements = const _Untold();
     case final how? when const {'editor', 'unseen', 'keys'}.contains(how):
       tryHiding(how, _say);
+    case final how? when const {'given', 'words'}.contains(how):
+      tellStates(how, _say);
     case final how?:
       followFocus(how, _say);
     case null:

@@ -15,7 +15,7 @@ const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
 // The steps of each page. key: one; type: letters; click: the mouse on the named part; do: pressed through the app's semantics; walk: Tab so
 // many times, each heard to its end; fast: as many one right after the other; pair: a key, so many milliseconds, a key; next, in, act:
-// VoiceOver's own next part, into a group, and press; ax: what macOS gives a screen reader of each text field; cost: what finding the keyboard's place costs; tree: the app's own semantics; wait:
+// VoiceOver's own next part, into a group, and press; ax: what macOS gives a screen reader of each text field, and given of each other part; cost: what finding the keyboard's place costs; tree: the app's own semantics; wait:
 // milliseconds. After a + the app tells macOS where the keyboard goes, which Flutter doesn't; see mac_focus.dart for the ways.
 const STEPS = {
   buttons: ['walk 3', 'act', 'key space', 'fast 5', 'next 2', 'walk 1', 'act'],
@@ -39,6 +39,7 @@ const STEPS = {
   ready: ['ax', 'key left', 'key command+a', 'type s'],
   worded: ['walk 1', 'ax', 'type plum', 'ax', 'key left', 'key left', 'key command+a', 'walk 1', 'key shift+tab'],
   filled: ['next 2', 'act', 'next 1', 'tree'],
+  states: ['walk 1', 'next 1', 'act', 'next 1', 'act', 'next 1', 'act', 'act', 'next 6', 'given', 'tree'],
   code: ['walk 1', 'type 42', 'key left', 'ax'],
   own: ['next 6', 'walk 3', 'act', 'walk 1', 'type fig', 'next 2', 'act', 'walk 1', 'tree'],
   buttoned: ['next 6', 'walk 3', 'act', 'walk 1', 'type fig', 'next 2', 'act', 'walk 1', 'tree'],
@@ -101,10 +102,12 @@ for (const kind of [$.kCGEventMouseMoved, $.kCGEventLeftMouseDown, $.kCGEventLef
 }
 
 // Every element that holds a text one can write, and the one with the keyboard. The value is what any program with the user's leave gets.
-const fieldsOf = (pid) => script(`on told(one_)
+const FIELD = ['AXRole', 'AXSubrole', 'AXDescription', 'AXValue', 'AXProtectedContent', 'AXContainsProtectedContent'];
+const PART = ['AXRole', 'AXDescription', 'AXTitle', 'AXValue', 'AXValueDescription', 'AXSelected', 'AXExpanded', 'AXEnabled'];
+const fieldsOf = (pid, what = FIELD, roles = ['AXText']) => script(`on told(one_)
   tell application "System Events"
     set line_ to ""
-    repeat with what_ in {"AXRole", "AXSubrole", "AXDescription", "AXValue", "AXProtectedContent", "AXContainsProtectedContent"}
+    repeat with what_ in {${what.map((one) => `"${one}"`).join(', ')}}
       try
         set is_ to value of attribute what_ of one_
         if is_ is not missing value then set line_ to line_ & what_ & " " & (is_ as text) & ", "
@@ -117,7 +120,8 @@ on walk(one_, deep_)
   set all_ to ""
   tell application "System Events"
     try
-      if (role of one_) starts with "AXText" then set all_ to all_ & my told(one_)
+      set role_ to role of one_
+      if ${roles.map((role) => `role_ starts with "${role}"`).join(' or ')} then set all_ to all_ & my told(one_)
     end try
     if deep_ < 12 then
       try
@@ -184,6 +188,10 @@ async function page(app, name, folder) {
       }
       if (verb === 'ax') {
         say(`\n  ${(await fieldsOf(program.pid)).replaceAll('\n', '\n  ')}`);
+        continue;
+      }
+      if (verb === 'given') {
+        say(`\n  ${(await fieldsOf(program.pid, PART, ['AXButton', 'AXCheckBox', 'AXStaticText'])).replaceAll('\n', '\n  ')}`);
         continue;
       }
       const times = verb === 'walk' || verb === 'next' ? Number(what) : 1;
