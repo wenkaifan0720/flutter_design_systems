@@ -1,6 +1,6 @@
 name: proof-windows
 
-# Photographs Liquid Glass in a Windows app and a Linux app. Only on its own branch.
+# How Liquid Glass starts in Chrome on Windows and in a Windows app. Only on its own branch.
 on:
   push:
     branches: [proof/windows]
@@ -9,9 +9,27 @@ permissions:
   contents: read
 
 jobs:
+  chrome:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The published pages in Chrome
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force pictures, "$env:RUNNER_TEMP\pw" | Out-Null
+          npm install --prefix "$env:RUNNER_TEMP\pw" --no-audit --no-fund playwright-core@1.56.1
+          node .github/proof/chrome.mjs "$env:RUNNER_TEMP\pw" "$env:GITHUB_WORKSPACE\pictures"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: chrome
+          path: pictures
+          retention-days: 7
+
   windows:
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
     steps:
       - run: git config --global core.longpaths true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -21,30 +39,31 @@ jobs:
         run: |
           git clone --quiet --depth 1 --branch 3.47.0 https://github.com/flutter/flutter "$env:RUNNER_TEMP\flutter"
           "$env:RUNNER_TEMP\flutter\bin" | Out-File $env:GITHUB_PATH -Append
+      - name: An empty app
+        shell: pwsh
+        run: |
+          flutter create --platforms=windows --project-name empty "$env:RUNNER_TEMP\empty"
+          Push-Location "$env:RUNNER_TEMP\empty"; flutter build windows --release; Pop-Location
       - name: Resolve the workspace
         run: flutter pub get
       - name: Build the gallery's page
+        shell: pwsh
         working-directory: packages/liquid_glass_design_ui/example
         run: |
           flutter create --platforms=windows --project-name liquid_glass_design_ui_example .
-          flutter build windows --release -t lib/proof.dart
-      # The site takes the packages from pub.dev: here it takes this branch's.
-      - shell: bash
-        run: |
-          printf 'dependency_overrides:\n  liquid_glass_design_ui:\n    path: ../packages/liquid_glass_design_ui\n  ui_core:\n    path: ../packages/ui_core\n' > site/pubspec_overrides.yaml
-      - name: Build Stint
-        continue-on-error: true
-        working-directory: site/study/liquid_glass_design_ui
-        run: |
-          flutter create --platforms=windows --project-name stint_liquid_glass_design .
+          # With PROOF_SKIA set it starts without Impeller.
+          $main = 'windows/runner/main.cpp'; $line = '  project.set_dart_entrypoint_arguments'
+          $with = "  if (::GetEnvironmentVariableW(L`"PROOF_SKIA`", nullptr, 0) > 0) {`n    project.set_impeller_switch(flutter::ImpellerSwitch::Disabled);`n  }`n" + $line
+          (Get-Content $main -Raw).Replace($line, $with) | Set-Content $main -NoNewline
           flutter build windows --release -t lib/proof.dart
       - name: A larger screen, where the machine allows it
         continue-on-error: true
         shell: powershell
         run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
-      - name: Photograph them
+      - name: Find it
         shell: pwsh
-        run: ./.github/proof/shoot.ps1
+        timeout-minutes: 22
+        run: ./.github/proof/find.ps1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

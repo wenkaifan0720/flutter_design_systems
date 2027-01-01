@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/needs.dart';
 import 'package:liquid_glass_design_ui/src/programs.dart';
+import 'package:liquid_glass_design_ui/src/warm_up.dart';
 
 final _asked = (Platform.environment['PROOF'] ?? 'buttons,light,desktop').split(
   ',',
@@ -43,6 +44,19 @@ Future<void> main() async {
   needs();
   SystemNeeds.instance.addListener(needs);
   AppLifecycleListener(onStateChange: (state) => say('$state'));
+  unawaited(
+    WidgetsBinding.instance.waitUntilFirstFrameRasterized.then(
+      (_) => say('first frame drawn'),
+    ),
+  );
+  if (_asked[0] case 'plain' || 'programs') {
+    runApp(const _Plain());
+    if (_asked[0] == 'programs') {
+      await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+      await _programs(int.parse(_asked[3]));
+    }
+    return;
+  }
   await loadGlass();
   say('glass ready ${GlassPrograms.ready}, complete ${GlassPrograms.complete}');
   runApp(
@@ -51,6 +65,43 @@ Future<void> main() async {
       brightness: _asked[1] == 'dark' ? Brightness.dark : Brightness.light,
       device: _asked[2] == 'mobile' ? GlassDevice.mobile : GlassDevice.desktop,
       home: const Proof(),
+    ),
+  );
+}
+
+// Every drawing of the warm-up by itself, each waited for until it is a picture.
+Future<void> _programs(int from) async {
+  final dot = ui.PictureRecorder();
+  ui.Canvas(dot).drawPaint(ui.Paint());
+  final image = await dot.endRecording().toImage(64, 64),
+      all = WarmUp.drawings(image);
+  for (var i = from; i < all.length; i++) {
+    final (:program, :draw, onPage: _) = all[i];
+    final name = program?.name ?? 'no program of ours';
+    if (program != null) await GlassPrograms.bring([program]);
+    say('DRAW $i $name');
+    final clock = Stopwatch()..start(), rec = ui.PictureRecorder();
+    draw(ui.Canvas(rec));
+    final picture = await rec.endRecording().toImage(64, 64);
+    await picture.toByteData();
+    say('DREW $i $name: ${clock.elapsedMilliseconds} ms');
+  }
+  say('READY');
+}
+
+class _Plain extends StatelessWidget {
+  const _Plain();
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.ltr,
+    child: Stack(
+      children: [
+        Positioned.fill(
+          child: Image.asset('assets/cliffs.jpg', fit: BoxFit.cover),
+        ),
+        const Center(child: Text('No glass', style: TextStyle(fontSize: 40))),
+      ],
     ),
   );
 }
