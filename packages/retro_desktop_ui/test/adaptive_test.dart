@@ -240,6 +240,11 @@ void main() {
     );
     if (touch) {
       await tester.longPress(find.byType(EditableText));
+      // An iPhone's menu comes at a tap on the caret that the hold put there.
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        await tester.pump(const Duration(seconds: 1));
+        await tester.tap(find.byType(EditableText));
+      }
     } else {
       await tester.tapAt(
         tester.getCenter(find.byType(EditableText)),

@@ -53,6 +53,9 @@ class FieldMenuKeys {
   bool _moved = false;
   bool _waiting = false;
 
+  /// Whether the menu shows, whatever has opened it.
+  bool get isShown => _menu != null;
+
   /// Whether a key has opened the menu and it is still open.
   bool get isOpen => _open;
 
@@ -72,7 +75,9 @@ class FieldMenuKeys {
 
   // Not when another menu has taken the place of [menu].
   void _closed(Object menu) {
-    if (identical(_menu, menu)) _open = false;
+    if (!identical(_menu, menu)) return;
+    _menu = null;
+    _open = false;
   }
 
   /// Adds [button], which the menu shows.

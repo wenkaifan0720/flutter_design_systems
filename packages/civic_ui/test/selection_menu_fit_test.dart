@@ -2,6 +2,7 @@
 // size, the menu stood below a field with no room under it and ran past the
 // bottom of the screen; now it takes the side with more room and moves in as
 // far as it must, as Material's toolbar stays inside its overlay.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:civic_ui/civic_ui.dart';
@@ -56,10 +57,15 @@ void main() {
           ),
         ),
       );
-      await tester.longPressAt(
-        tester.getRect(find.byType(EditableText)).centerLeft +
-            const Offset(20, 0),
-      );
+      final at =
+          tester.getRect(find.byType(EditableText)).centerLeft +
+          const Offset(20, 0);
+      await tester.longPressAt(at);
+      // An iPhone's menu comes at a tap on the caret that the hold put there.
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        await tester.pump(const Duration(seconds: 1));
+        await tester.tapAt(at);
+      }
       await tester.pumpAndSettle();
       // A label of the menu's: the first page of a paged bar shows some.
       final label = find.byWidgetPredicate(

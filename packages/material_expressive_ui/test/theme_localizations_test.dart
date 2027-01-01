@@ -170,6 +170,11 @@ void _fieldInApp(
       await tester.enterText(field, 'Porto in May');
       await tester.pumpAndSettle();
       await tester.longPress(field);
+      // An iPhone's menu comes at a tap on the caret that the hold put there.
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        await tester.pump(const Duration(seconds: 1));
+        await tester.tap(field);
+      }
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(

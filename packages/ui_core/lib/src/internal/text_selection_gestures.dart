@@ -29,10 +29,15 @@ import 'control_click.dart' show ControlClickGestureRecognizer;
 /// presents rather than the device's.
 class SelectionGestureBuilder {
   /// Creates a [SelectionGestureBuilder] whose gestures follow what
-  /// [platform] gives.
-  SelectionGestureBuilder({required this.delegate, required this._platform});
+  /// [platform] gives. `isMenuShown` tells whether the field shows its menu.
+  SelectionGestureBuilder({
+    required this.delegate,
+    required this._platform,
+    required this._isMenuShown,
+  });
 
   final TargetPlatform Function() _platform;
+  final ValueGetter<bool> _isMenuShown;
 
   /// The platform whose gestures it follows, read as each gesture comes: the
   /// field's [RawPlatformScope.of].
@@ -254,6 +259,20 @@ class SelectionGestureBuilder {
   // focused, the cursor moves to the long press position.
   bool _longPressStartedWithoutFocus = false;
 
+  // Whether the menu was there as the finger came down. iOS puts its own menu
+  // away at that touch, before the tap is known.
+  bool _menuWasShown = false;
+
+  // At a tap on the caret or on selected words (iOS): closes the menu that was
+  // there, or opens it.
+  void _toggleMenu() {
+    if (_menuWasShown) {
+      editableText.hideToolbar(false);
+    } else {
+      editableText.toggleToolbar(false);
+    }
+  }
+
   /// Handler for [SelectionGestureDetector.onTapTrackStart].
   ///
   /// See also:
@@ -268,6 +287,7 @@ class SelectionGestureBuilder {
         LogicalKeyboardKey.shiftRight,
       },
     ).isNotEmpty;
+    _menuWasShown = _isMenuShown();
   }
 
   /// Handler for [SelectionGestureDetector.onTapTrackReset].
@@ -548,7 +568,7 @@ class SelectionGestureBuilder {
                   editableText.textEditingValue.selection) {
                 editableText.showSpellCheckSuggestionsToolbar();
               } else {
-                editableText.toggleToolbar(false);
+                _toggleMenu();
               }
             } else if (((_positionWasOnSelectionExclusive(textPosition) &&
                         !previousSelection.isCollapsed) ||
@@ -557,14 +577,14 @@ class SelectionGestureBuilder {
                         isAffinityTheSame &&
                         !renderEditable.readOnly)) &&
                 renderEditable.hasFocus) {
-              editableText.toggleToolbar(false);
+              _toggleMenu();
             } else {
               renderEditable.selectWordEdge(cause: SelectionChangedCause.tap);
               if (previousSelection ==
                       editableText.textEditingValue.selection &&
                   renderEditable.hasFocus &&
                   !renderEditable.readOnly) {
-                editableText.toggleToolbar(false);
+                _toggleMenu();
               } else {
                 editableText.hideToolbar(false);
               }
@@ -728,6 +748,15 @@ class SelectionGestureBuilder {
   @protected
   void onSingleLongTapEnd(LongPressEndDetails details) {
     _onSingleLongTapEndOrCancel();
+    // An iPhone's field shows no menu once the finger has put the caret into
+    // some words; an empty one does, to paste (iOS 27.2).
+    final TextEditingValue value = editableText.textEditingValue;
+    if (platform == TargetPlatform.iOS &&
+        delegate.selectionEnabled &&
+        value.selection.isCollapsed &&
+        value.text.isNotEmpty) {
+      return;
+    }
     if (shouldShowSelectionToolbar) {
       editableText.showToolbar();
     }

@@ -22,6 +22,10 @@
 - A menu that a key opens starts on its first item also where the mouse rests over another one, and a key that scrolls a
   menu keeps its place. The item under the mouse took the focus, so that Enter chose the wrong one. It waits for the
   mouse to move now, and so does a submenu.
+- On an iPhone a tap on the caret or on selected words closes a text field's menu, and the next one opens it, as in Apple's fields. With iOS's
+  own menu each of these taps opened it again.
+- On an iPhone a hold that puts the caret into some words shows no menu when the finger lifts. A tap on the caret does, and in an empty field
+  the hold still does, to paste.
 
 ## 3.25.0
 
