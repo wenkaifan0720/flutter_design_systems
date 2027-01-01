@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- A key that comes up or goes, such as one of a `GlossToggleGroup` or the page in a `GlossPagination`, no longer turns
+  dull grey on the way.
 - The page behind a sheet no longer turns dark again for a moment as a sheet that was pulled down is let go, or as one is
   closed while it still opens.
 - The list of a `GlossMentions` opens and closes with a movement, as that of a `GlossSelect` does. It was there and gone
