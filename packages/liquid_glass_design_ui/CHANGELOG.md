@@ -1,3 +1,9 @@
+## 1.10.0
+
+- **New: `minIcon` and `maxIcon` on `GlassSlider`**, for a picture at each end of its line, as an iPhone has a quiet and a loud speaker. They are as large as
+  the page's words, and a tap on them does nothing. Upright the one for the most is on top.
+- **New: `altStep` on `GlassSlider`**: how far an arrow key goes on a Mac while Option is held, such as 1 where the step is 10.
+
 ## 1.9.0
 
 - **New: `onPressed` on `GlassMenu` and `GlassBarItem.menu`**, for a button that does one thing when it is tapped and has a menu for the rest: a new note,
