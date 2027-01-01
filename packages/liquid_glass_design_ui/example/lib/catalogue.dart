@@ -13,6 +13,7 @@ import 'assistant.dart';
 import 'bars.dart' show menuOnly;
 import 'input.dart';
 import 'larger.dart';
+import 'photographs.dart';
 import 'styles.dart';
 
 /// Every part of the look on one page, in groups, each live with its main variants and states, over photographs or the plain page.
@@ -4352,6 +4353,12 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                 ),
               ],
             ),
+          ),
+          _Tile(
+            'A frame round cards',
+            'With a mouse, press beside a photograph and draw a frame over some; with Shift or Command it adds and takes away. The arrow keys go from one to the next.',
+            wide: true,
+            (photo) => PhotographsTrial(brightness: b),
           ),
           _Tile(
             'Pull to refresh',

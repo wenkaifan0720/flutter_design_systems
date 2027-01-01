@@ -8,6 +8,9 @@
   behind the bar. For lists of your own, `RawScrollPadding` of `ui_core` says how much the bar covers.
 - **A row that is put in order in a `GlassReorderableSection` scrolls its page before the finger is under a bar**, at the pace of iOS's lists. It did
   only at the edge of the screen.
+- **New: `GlassSelectionFrame`, the frame that a mouse draws round cards to choose them**, as on a Mac. Give it to the `frameBuilder` of a
+  `RawListSelection` of `ui_core` round your grid: each card is chosen as the frame touches it, Shift and Command turn cards over, and near a bar
+  the page scrolls on. With its `grid` the arrow keys go to the card above, below and beside.
 
 ## 1.5.0
 
