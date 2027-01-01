@@ -91,6 +91,8 @@
   `MinimalNumberField`, a `MinimalFileUpload` and a date picker once as it comes, and stays in the field meanwhile. It
   needs ui_core 3.28.0.
 - On a phone held sideways the side of a `MinimalAppShell` keeps clear of the notch. It lay over the icons.
+- **The first page with a `MinimalTabBar` opens faster in a browser.** It stood still for up to a quarter of a second. Tabs that fit
+  are no longer drawn in a layer of their own for a fade that doesn't show, and the line under the chosen tab is drawn ahead.
 
 ## 5.12.0
 
