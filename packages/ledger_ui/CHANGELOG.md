@@ -4,6 +4,10 @@
 
 - `LedgerMenuAnchor` opens a `LedgerMenu` from a button, right under it. Build the button in `anchor`.
 - `onOpenChanged` of `LedgerPopover` says that it opens or closes.
+- `LedgerDevice` says which device the components are made for. With `desktop` controls are 40 high and round buttons
+  32. With `mobile`, for a phone and a tablet, controls are 48 high and round buttons 40. Set `device` on `LedgerApp`,
+  on a `LedgerHost` or in `LedgerThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the
+  room of a finger too, for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
 
 ### Changed
 
