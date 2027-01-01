@@ -235,6 +235,57 @@ void main() {
     );
   });
 
+  testWidgets('a row in a row has a control of its own at each end', (
+    tester,
+  ) async {
+    Widget control(String name, double width) =>
+        SizedBox(key: ValueKey(name), width: width, height: 20);
+    Future<List<Rect>> stand(double first, double last) async {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 300,
+              child: RawListRow(
+                control: control('first', first),
+                builder: (context, start) => RawListRow(
+                  control: control('last', last),
+                  builder: (context, end) => Row(
+                    children: [
+                      start,
+                      const Expanded(
+                        child: SizedBox(key: ValueKey('words'), height: 40),
+                      ),
+                      end,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      return [
+        for (final name in ['first', 'words', 'last'])
+          tester.getRect(find.byKey(ValueKey(name))),
+      ];
+    }
+
+    expect(await stand(40, 60), const [
+      Rect.fromLTWH(0, 10, 40, 20),
+      Rect.fromLTWH(40, 0, 200, 40),
+      Rect.fromLTWH(240, 10, 60, 20),
+    ]);
+    // Each follows its own control's size.
+    expect(await stand(80, 30), const [
+      Rect.fromLTWH(0, 10, 80, 20),
+      Rect.fromLTWH(80, 0, 190, 40),
+      Rect.fromLTWH(270, 10, 30, 20),
+    ]);
+  });
+
   testWidgets('the control follows its room as the row moves it', (
     tester,
   ) async {
