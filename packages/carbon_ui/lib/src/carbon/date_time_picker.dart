@@ -124,7 +124,6 @@ class CarbonDateTimePicker extends StatelessWidget {
             firstDate: firstDate,
             lastDate: lastDate,
             alwaysUse24HourFormat: alwaysUse24HourFormat,
-            semanticLabel: labelText ?? carbonTextOf(label),
             frameBuilder: (context, states, parts) => _box(
               context,
               {...states, if (anchor.isOpen) WidgetState.focused},
@@ -333,7 +332,10 @@ class CarbonTimeRangePicker extends StatelessWidget {
           value: range,
           onChanged: change,
           alwaysUse24HourFormat: alwaysUse24HourFormat,
-          semanticLabel: labelText ?? carbonTextOf(label) ?? semanticLabel,
+          // Its label names it already.
+          semanticLabel: labelText == null && label == null
+              ? semanticLabel
+              : null,
           frameBuilder: (context, states, times) => _box(
             context,
             states,

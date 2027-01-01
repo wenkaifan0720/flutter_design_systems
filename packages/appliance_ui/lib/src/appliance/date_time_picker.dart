@@ -179,7 +179,6 @@ class ApplianceDateTimePicker extends StatelessWidget {
           firstDate: firstDate,
           lastDate: lastDate,
           alwaysUse24HourFormat: alwaysUse24HourFormat,
-          semanticLabel: labelText,
           frameBuilder: (context, states, parts) => _well(
             context,
             {...states, if (isOpen) WidgetState.focused},
@@ -418,7 +417,6 @@ class ApplianceTimeRangePicker extends StatelessWidget {
           value: range,
           onChanged: change,
           alwaysUse24HourFormat: h24,
-          semanticLabel: labelText,
           frameBuilder: (context, states, times) => _well(
             context,
             {...states, if (isOpen) WidgetState.focused},

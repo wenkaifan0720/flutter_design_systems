@@ -17,6 +17,10 @@
 
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
+### Fixed
+
+- A screen reader hears the label of `CarbonDateTimePicker` once. It heard it twice.
+
 ## 5.14.0
 
 ### Added

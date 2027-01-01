@@ -16,6 +16,7 @@
 ### Fixed
 
 - The buttons for AM and PM of an `ApplianceTimePicker` hold their words at the largest text. They ran over the edge.
+- A screen reader hears the label of `ApplianceDateTimePicker` once. It heard it twice.
 
 ## 5.14.0
 
