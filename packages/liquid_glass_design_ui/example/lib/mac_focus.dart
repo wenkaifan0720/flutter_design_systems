@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/rendering.dart' hide Size;
 
@@ -34,6 +35,11 @@ final _give = _app
     .lookupFunction<Void Function(_Id, _Id, _Id), void Function(_Id, _Id, _Id)>(
       'objc_msgSend',
     );
+final _mark = _app
+    .lookupFunction<
+      Void Function(_Id, _Id, Bool),
+      void Function(_Id, _Id, bool)
+    >('objc_msgSend');
 final _post = _app
     .lookupFunction<Void Function(_Id, _Id), void Function(_Id, _Id)>(
       'NSAccessibilityPostNotification',
@@ -104,29 +110,79 @@ List<_Id> _children(_Id of) {
   ];
 }
 
-// The first element below the window's views: the whole page of Flutter's.
-_Id _page() {
-  var window = _ask(_nsApp, _sel('keyWindow'));
-  if (window == nullptr) window = _ask(_nsApp, _sel('mainWindow'));
-  if (window == nullptr) return nullptr;
-  var views = [_ask(window, _sel('contentView'))];
-  for (var depth = 0; depth < 6 && views.isNotEmpty; depth++) {
+// The first element of Flutter's below [view].
+_Id _below(_Id view) {
+  var views = [view];
+  for (var depth = 0; depth < 4 && views.isNotEmpty; depth++) {
     final next = <_Id>[];
     for (final view in views) {
-      if (view == nullptr) continue;
-      if (!_isOf(view, _sel('isKindOfClass:'), _view)) return view;
-      next.addAll(_children(view));
+      for (final child in _children(view)) {
+        if (!_isOf(child, _sel('isKindOfClass:'), _view)) return child;
+        next.add(child);
+      }
     }
     views = next;
   }
   return nullptr;
 }
 
-_Id _focused() {
-  final page = _page();
-  return page == nullptr
-      ? nullptr
-      : _ask(page, _sel('accessibilityFocusedUIElement'));
+// Flutter's page where the keys go: the one around what has them in the window in front.
+_Id _page() {
+  final window = _ask(_nsApp, _sel('keyWindow'));
+  if (window == nullptr) return nullptr;
+  var on = _ask(window, _sel('firstResponder'));
+  while (on != nullptr && _isOf(on, _sel('isKindOfClass:'), _view)) {
+    // A text field and its editor have elements of their own, which aren't the
+    // page's.
+    if (!_read(_ask(on, _sel('accessibilityRole'))).startsWith('AXText')) {
+      final page = _below(on);
+      if (page != nullptr) return page;
+    }
+    on = _ask(on, _sel('superview'));
+  }
+  return nullptr;
+}
+
+List<SemanticsNode> _parts(SemanticsNode of) =>
+    of.mergeAllDescendantsIntoThisNode
+    ? const []
+    : [
+        for (final child in of.debugListChildrenInOrder(
+          DebugSemanticsDumpOrder.traversalOrder,
+        ))
+          if (!child.isMergedIntoParent) child,
+      ];
+
+// What has the keyboard, and the way there from the root.
+List<SemanticsNode> _way() {
+  List<SemanticsNode>? found;
+  void look(SemanticsNode node, List<SemanticsNode> way) {
+    final here = [...way, node];
+    if (node.getSemanticsData().flagsCollection.isFocused == Tristate.isTrue) {
+      found = here;
+    }
+    for (final child in _parts(node)) {
+      look(child, here);
+    }
+  }
+
+  if (_owner?.rootSemanticsNode case final root?) look(root, const []);
+  return found ?? const [];
+}
+
+// Flutter's element at the end of [way]. Both trees have the same parts in the same order.
+_Id _at(List<SemanticsNode> way, void Function(String line) say) {
+  var on = _page();
+  if (on == nullptr || way.isEmpty) return nullptr;
+  for (final (i, node) in way.skip(1).indexed) {
+    final here = _parts(way[i]), there = _children(on);
+    if (here.length != there.length) {
+      say('NOT ALIKE at depth $i: ${here.length} here, ${there.length} there');
+      return nullptr;
+    }
+    on = there[here.indexOf(node)];
+  }
+  return on;
 }
 
 String _told(_Id element) => element == nullptr
@@ -162,12 +218,7 @@ List<SemanticsNode> _fields() {
   void look(SemanticsNode node) {
     final flags = node.getSemanticsData().flagsCollection;
     if (flags.isTextField && !flags.isReadOnly) fields.add(node);
-    if (node.mergeAllDescendantsIntoThisNode) return;
-    for (final child in node.debugListChildrenInOrder(
-      DebugSemanticsDumpOrder.traversalOrder,
-    )) {
-      if (!child.isMergedIntoParent) look(child);
-    }
+    _parts(node).forEach(look);
   }
 
   if (_owner?.rootSemanticsNode case final root?) look(root);
@@ -177,22 +228,19 @@ List<SemanticsNode> _fields() {
 String nameOf(int id) {
   String? found;
   void look(SemanticsNode node) {
-    if (node.id == id) found = node.label;
-    node.visitChildren((child) {
-      look(child);
-      return found == null;
-    });
+    if (node.id == id) found = node.getSemanticsData().label;
+    _parts(node).forEach(look);
   }
 
   if (_owner?.rootSemanticsNode case final root?) look(root);
   return found ?? '?';
 }
 
-/// Tells macOS about the keyboard from now on. [how] is post, twice (as if Flutter did it as well), or set (also named as the app's own
-/// answer to what has the keyboard).
+/// Tells macOS about the keyboard from now on. Always by the notification; [how] may ask for more: own (the part is also told that it has the
+/// focus), set (the app answers so as well), and twice (the notification comes again, as if Flutter sent it too).
 void followFocus(String how, void Function(String line) say) {
   say('MAIN THREAD $isOnMainThread');
-  _Id last = nullptr;
+  int? last;
   var names = '';
   SemanticsOwner? heard;
   void check(String by) {
@@ -222,11 +270,13 @@ void followFocus(String how, void Function(String line) say) {
         '${clock.elapsedMicroseconds} us by $by',
       );
     }
-    final on = _focused();
-    if (on == last) return;
-    last = on;
+    final way = _way();
+    if (way.lastOrNull?.id == last) return;
+    last = way.lastOrNull?.id;
+    clock.reset();
+    final on = _at(way, say);
     final isField = on != nullptr && _isField(on);
-    if (how == 'set') {
+    if (how.contains('set')) {
       _give(
         _nsApp,
         _sel('setAccessibilityApplicationFocusedUIElement:'),
@@ -234,17 +284,20 @@ void followFocus(String how, void Function(String line) say) {
       );
     }
     if (on == nullptr || isField) {
-      say('ON ${_told(on)} by $by');
+      say('ON ${_told(on)} by $by, ${clock.elapsedMicroseconds} us');
       return;
     }
+    if (how.contains('own')) {
+      _mark(on, _sel('setAccessibilityFocused:'), true);
+    }
     _post(on, _moved);
-    if (how == 'twice') {
+    if (how.contains('twice')) {
       Timer(const Duration(milliseconds: 15), () => _post(on, _moved));
     }
     final took = clock.elapsedMicroseconds;
     say(
-      'TOLD ${_told(on)} focused ${_isTrue(on, _sel('isAccessibilityFocused'))}'
-      ' $took us by $by; the app says '
+      'TOLD ${_told(on)} ($took us by $by), focused '
+      '${_isTrue(on, _sel('isAccessibilityFocused'))}; the app says '
       '${_told(_ask(_nsApp, _sel('accessibilityFocusedUIElement')))}',
     );
   }
@@ -260,7 +313,7 @@ void followFocus(String how, void Function(String line) say) {
   });
 }
 
-/// What it costs, in microseconds: to find what has the keyboard, and to go through every part.
+/// What it costs, in microseconds: to find what has the keyboard, in both trees, and to go through every part of the system's.
 String costOfFocus() {
   final ask = <int>[], walk = <int>[];
   var parts = 0;
@@ -268,7 +321,7 @@ String costOfFocus() {
   if (page == nullptr) return 'NO PAGE';
   for (var i = 0; i < 60; i++) {
     final clock = Stopwatch()..start();
-    _focused();
+    _at(_way(), (_) {});
     ask.add(clock.elapsedMicroseconds);
     clock.reset();
     parts = _walk(page, (element) => _isField(element));
@@ -278,5 +331,5 @@ String costOfFocus() {
   walk.sort();
   return '$parts parts; asking ${ask[30]}, at most ${ask.last}; '
       'through all ${walk[30]}, at most ${walk.last}; '
-      'what has it: ${_told(_focused())}';
+      'what has it: ${_told(_at(_way(), (_) {}))}';
 }

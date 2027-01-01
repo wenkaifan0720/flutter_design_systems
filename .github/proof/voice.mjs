@@ -16,24 +16,20 @@ const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 // The steps of each page. key: one; type: letters; click: the mouse on the named part; do: pressed through the app's semantics; walk: Tab so
 // many times, each heard to its end; fast: as many one right after the other; pair: a key, so many milliseconds, a key; next, in, act:
 // VoiceOver's own next part, into a group, and press; cost: what finding the keyboard's place costs; tree: the app's own semantics; wait:
-// milliseconds. With a + the app tells macOS where the keyboard goes, which Flutter doesn't: +post, +set (the app answers so as well when it is
-// asked), +twice (as if Flutter told it too).
+// milliseconds. After a + the app tells macOS where the keyboard goes, which Flutter doesn't; see mac_focus.dart for the ways.
 const STEPS = {
-  'buttons+post': ['walk 3', 'act', 'key space', 'fast 5', 'next 2', 'walk 1', 'act'],
-  'buttons+set': ['walk 3', 'act', 'next 2', 'walk 1', 'act'],
-  'toggles+post': ['walk 4', 'key space', 'act', 'next 1', 'walk 2', 'act'],
-  'toggles+twice': ['walk 4'],
-  'fields+post': ['next 5', 'walk 8', 'type a'],
-  'menus+post': ['walk 1', 'key enter', 'key down', 'key down', 'act', 'wait 800', 'key enter', 'key escape', 'wait 800'],
-  'alert+post': ['walk 1', 'key enter', 'wait 2500', 'walk 2', 'act', 'wait 800'],
-  'sheet+post': ['walk 1', 'key enter', 'wait 1500', 'act', 'wait 800'],
-  'palette+post': ['walk 1', 'key enter', 'wait 1000', 'key down', 'type res', 'key escape', 'wait 800'],
-  'lists+post': ['walk 4', 'key down', 'next 2', 'walk 1'],
-  'tables+post': ['walk 4', 'act', 'next 1'],
-  'segments+post': ['walk 1', 'key right', 'act'],
-  'sidebar+post': ['walk 2', 'key down', 'key down'],
-  'toasts+post': ['walk 2', 'pair enter 700 tab', 'wait 2500'],
-  'many+post': ['cost', 'walk 2', 'cost'],
+  buttons: ['walk 3', 'act', 'key space', 'fast 5', 'next 2', 'walk 1', 'act'],
+  toggles: ['walk 3', 'key space', 'act', 'next 1', 'walk 1', 'act'],
+  fields: ['walk 4', 'type a', 'walk 4'],
+  menus: ['walk 1', 'key enter', 'key down', 'act', 'wait 800', 'key enter', 'key escape', 'wait 800'],
+  alert: ['walk 1', 'key enter', 'wait 2500', 'walk 2', 'act', 'wait 800'],
+  sheet: ['walk 1', 'key enter', 'wait 1500', 'act', 'wait 800'],
+  palette: ['walk 1', 'key enter', 'wait 1000', 'key down', 'type res', 'key escape', 'wait 800'],
+  lists: ['walk 3', 'key down', 'next 1', 'walk 1'],
+  tables: ['walk 4', 'act', 'next 1'],
+  segments: ['walk 1', 'key right', 'act'],
+  toasts: ['walk 2', 'pair enter 700 tab', 'wait 2500'],
+  many: ['cost', 'walk 1', 'cost'],
 };
 const KEYS = { tab: 48, space: 49, enter: 36, escape: 53, left: 123, right: 124, down: 125, up: 126 };
 
@@ -128,7 +124,7 @@ async function page(app, name, folder) {
     say(`in front: ${await events('get name of first process whose frontmost is true')}`);
     const [x, y, , high] = (await events(`get {position, size} of window 1 of (first process whose unix id is ${program.pid})`)).split(',').map(Number);
     await picture(path.join(folder, `${name}_1.jpg`));
-    for (const step of STEPS[name]) {
+    for (const step of STEPS[name.split('+')[0]]) {
       const verb = step.split(' ')[0];
       const what = step.slice(verb.length + 1);
       if (verb === 'tree') {
