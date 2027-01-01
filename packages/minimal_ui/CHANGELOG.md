@@ -37,7 +37,8 @@
 - A `RawNamedDateRange` needs no label any more: `RawNamedDateRange.lastDays(7)` reads "Last 7 days" in the app's language.
 - **`MinimalDataGrid` is a table of thousands of rows**, whose cells people select with a mouse, a finger or the keyboard and copy into a
   spreadsheet. Its columns sort, stay in view, and can be made wider, moved and hidden. With `onRowsChanged` people type into the cells
-  and paste from a spreadsheet; what can't be read says so in its cell, and a message counts what didn't fit.
+  and paste from a spreadsheet; what can't be read says so in its cell, and a message counts what didn't fit. Rows stand in groups with
+  their totals (`groupBy` of its controller), and `RawDataGridController.tree` shows things that hold others, such as projects and their parts.
 
 ### Changed
 
