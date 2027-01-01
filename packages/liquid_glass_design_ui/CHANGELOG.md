@@ -1,15 +1,5 @@
 ## 1.8.0
 
-- **Fixed: on Windows an app with Liquid Glass ended before its window came.** Direct3D, through which Flutter draws there, needed up to 7
-  seconds to compile one of our shaders and failed over the one for glass in groups. They are written anew: on a computer without a graphics
-  card each now takes less than a second, and the window is there after about 4. Glass looks the same as before, pixel for pixel. An app that
-  turned Impeller off on Windows for this can turn it on again.
-- **A tap beside a `GlassNavigationBar`'s title takes the page to its top without the bar's `controller`, too**, on a phone and a tablet: where the
-  page scrolls by its `PrimaryScrollController`, as a `ListView` without a controller does there. In a split view it is the list under that bar alone. A tap
-  on the title's own words does the same.
-- **A `GlassDraggable` that was let go is a part of its page again as soon as it is back in its place.** It stayed on top for a second, over a page
-  that came meanwhile, too.
-
 ## 1.7.0
 
 - **New: `GlassDevice.mobile` and `.desktop` choose whose design the parts have**, a phone's or a Mac's: `device:` of `GlassApp` and `GlassHost` for
@@ -45,7 +35,8 @@
 - **Marked words are as on iOS 27 and macOS 27.** The knobs are your accent itself, where they were a darker blue, and the wash under the words is a fifth
   of it, in dark mode a third; with a Mac's sizes it is a Mac's. It was the same quarter of the accent everywhere.
 - **A tap beside a `GlassNavigationBar`'s title takes the page to its top without the bar's `controller`, too**, on a phone and a tablet: where the
-  page scrolls by its `PrimaryScrollController`, as a `ListView` without a controller does there. In a split view it is the list under that bar alone.
+  page scrolls by its `PrimaryScrollController`, as a `ListView` without a controller does there. In a split view it is the list under that bar alone. A tap
+  on the title's own words does the same.
 - **With a Mac's sizes the chosen place of a `GlassSidebar`, and the chosen row of a list in a `GlassSplitView`, stays in the accent for as long as it
   has the keyboard**, as on a Mac. It turned grey as a menu opened, and stayed so after a click had shut it, while the arrow keys still moved it. In
   a sidebar of tabs it was grey after a click too. A click on a button or a menu leaves the keyboard where it is; Tab and a field take it.
@@ -53,6 +44,8 @@
   sees which row the menu is for. A chosen row has none.
 - **With a Mac's sizes a row of a `GlassReorderableSection` keeps its size while a mouse carries it.** It grew a little, as under a finger. In a
   part of a page with sizes of its own it also took the other ones as long as it was carried.
+- **A `GlassDraggable` that was let go is a part of its page again as soon as it is back in its place.** It stayed on top for a second, over a page
+  that came meanwhile, too.
 - **The command palette's keyboard begins with a capital**, as that of a `GlassSearchField` does and the searches of Apple's apps. Both have a
   `textCapitalization` now: `TextCapitalization.none` gives what was there.
 - **Arabic words are whole in a `GlassTabBar.strip` at large text sizes**, in an app with a font of its own: at twice the size the strip had 41 points
@@ -60,6 +53,13 @@
 - **Grey Arabic words in a list have one grey**, as on an iPhone. In Chrome and Safari they had a darker spot wherever two letters join, most of all in
   a section's bold header. In a page from right to left a list's headers, footers, subtitles and values are opaque now, in the colour they had; on
   the page itself, where `GlassApp` has its `pageColor`.
+
+## 1.6.1
+
+- **Fixed: on Windows an app with Liquid Glass ended before its window came.** Direct3D, through which Flutter draws there, needed up to 7
+  seconds to compile one of our shaders and failed over the one for glass in groups. They are written anew: on a computer without a graphics
+  card each now takes less than a second, and the window is there after about 4. Glass looks the same as before, pixel for pixel. An app that
+  turned Impeller off on Windows for this can turn it on again.
 
 ## 1.6.0
 
