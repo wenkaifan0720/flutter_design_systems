@@ -132,7 +132,7 @@ class _Elements implements MacElements {
   // keyboard. So the app answers with the element, for as long as that takes:
   // later the answer would stand in the way of another window's.
   @override
-  void goTo(Object element) {
+  void goTo(Object element, {required Duration answers}) {
     _give(_nsApp, _focus, element as _Id);
     _app.lookupFunction<Void Function(_Id, _Id), void Function(_Id, _Id)>(
       'NSAccessibilityPostNotification',
@@ -143,9 +143,15 @@ class _Elements implements MacElements {
           .value,
     );
     _answers?.cancel();
-    _answers = Timer(const Duration(milliseconds: 250), () {
-      _give(_nsApp, _focus, nullptr);
-    });
+    _answers = Timer(answers, leave);
+  }
+
+  @override
+  void leave() {
+    if (_answers == null) return;
+    _answers?.cancel();
+    _answers = null;
+    _give(_nsApp, _focus, nullptr);
   }
 
   static const _focus = 'setAccessibilityApplicationFocusedUIElement:';

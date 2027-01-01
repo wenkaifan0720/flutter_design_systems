@@ -6,10 +6,10 @@ library;
 //
 // * A field was "edit text": its element has no accessibilityLabel. One that
 //   has a name keeps it.
-// * A field's text is in its element only once it is typed in. And what is typed
-//   goes into the field before, until the next one has changed: updateEditState
-//   in FlutterTextInputPlugin.mm. So the field before had the first letter of a
-//   password, and kept it.
+// * A field's text is in its element only once it is typed in. And until the next
+//   field has changed, the one before is given what the next one holds, as the
+//   keyboard comes to it and as the first letter is typed: updateTextAndSelection
+//   in FlutterTextInputPlugin.mm. So it had the text of a password, and kept it.
 // * Tab, and an arrow key in a menu, were silent: AccessibilityBridgeMac.mm
 //   leaves the FOCUS_CHANGED of a node to somebody else. A place that is told
 //   twice is said once.
@@ -22,6 +22,7 @@ library;
 // length may be said once by the name of the field typed in before.
 
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
@@ -38,7 +39,12 @@ class MacReader {
 
   /// The elements a test puts in the place of a Mac's.
   @visibleForTesting
-  static MacElements? elements;
+  static set elements(MacElements? elements) {
+    _elements = elements;
+    _had = _sinceBegun = null;
+  }
+
+  static MacElements? _elements;
 
   final SemanticsOwner _owner;
 
@@ -47,10 +53,11 @@ class MacReader {
   Map<SemanticsNode, ({String place, String? name})> _fields = const {};
   final Set<SemanticsNode> _untold = {};
 
-  // What each holds, the one that changed last, and whether one has the keyboard
-  // that shouldn't.
+  // What each holds, the one with the keyboard, whether its text has changed since
+  // that came, and whether one has the keyboard that shouldn't.
   Map<SemanticsNode, String> _texts = const {};
-  SemanticsNode? _changed;
+  SemanticsNode? _typed;
+  bool _hasBegun = false;
   bool _hasTaken = false;
 
   // What each was called.
@@ -68,6 +75,7 @@ class MacReader {
   /// Ends it.
   void dispose() {
     _timer?.cancel();
+    system?.leave();
     _fields = const {};
     _untold.clear();
     _texts = const {};
@@ -90,19 +98,28 @@ class MacReader {
     _untold.addAll(
       _fields.keys.where((field) => before[field] != _fields[field]),
     );
-    final texts = _texts;
+    final texts = _texts, typed = _typed;
     _texts = {
       for (final field in _fields.keys) field: field.getSemanticsData().value,
     };
+    _typed = _fields.keys.where(_hasKeyboard).firstOrNull;
+    if (_typed != typed) _hasBegun = false;
     for (final field in _fields.keys) {
       if (!texts.containsKey(field) || texts[field] == _texts[field]) continue;
+      _untold.add(field);
       _hasTaken = true;
-      // As another one is typed in, the one before has to have its own text back.
-      _untold.addAll(field == _changed ? [field] : _fields.keys);
-      _changed = field;
+      if (field != _typed || _hasBegun) continue;
+      _hasBegun = true;
+      _untold.addAll(_fields.keys);
     }
+    // The system writes the text of the field that the keyboard comes to, and the
+    // first letter typed there, into the field it has left.
+    if (_typed != typed) _untold.addAll(_fields.keys);
     if (_fields.isNotEmpty) _begin();
   }
+
+  static bool _hasKeyboard(SemanticsNode field) =>
+      field.getSemanticsData().flagsCollection.isFocused == Tristate.isTrue;
 
   // A field that is typed in has the keyboard, whatever the semantics say.
   static bool get _isTyping =>
@@ -113,6 +130,7 @@ class MacReader {
   /// VoiceOver is to go to [node], and to nothing it was to go to before. Where
   /// that can't be, [otherwise] is called.
   void goTo(SemanticsNode? node, {void Function()? otherwise}) {
+    system?.leave();
     _goal = _place = hasVoiceOver ? node : null;
     _otherwise = otherwise;
     if (_goal case final goal?) {
@@ -168,7 +186,7 @@ class MacReader {
         if (_hasTaken && !_isTyping && (system?.takeKeyboard() ?? false)) {
           _goal ??= _place;
         }
-        if (_untold.isNotEmpty || _goal != null) _tell();
+        if (_untold.isNotEmpty || _goal != null) _tell(isLast: isLast);
         isLast ? _end() : after(milliseconds * 2);
       });
     }
@@ -186,12 +204,27 @@ class MacReader {
   }
 
   /// The elements of the Mac the app runs on; null in any other place.
-  static MacElements? get system => elements ?? native.macElements();
+  static MacElements? get system => _elements ?? native.macElements();
 
   /// Whether VoiceOver runs. True where that can't be asked.
-  static bool get hasVoiceOver => system?.hasVoiceOver ?? true;
+  static bool get hasVoiceOver {
+    final has = system?.hasVoiceOver ?? true;
+    if (has && _had == false) _sinceBegun = Stopwatch()..start();
+    return _had = has;
+  }
 
-  void _tell() {
+  static bool? _had;
+  static Stopwatch? _sinceBegun;
+
+  // VoiceOver takes some seconds to begin, and hears nothing until it asks where
+  // the keyboard is.
+  static Duration get _answers {
+    const soon = Duration(milliseconds: 250), late = Duration(seconds: 20);
+    final rest = late - (_sinceBegun?.elapsed ?? late);
+    return rest > soon ? rest : soon;
+  }
+
+  void _tell({required bool isLast}) {
     final mac = system;
     final root = _owner.rootSemanticsNode;
     if (mac == null || root == null) return;
@@ -208,7 +241,15 @@ class MacReader {
         _untold.removeWhere((field) {
           final element = _follow(mac, ways[field], page);
           if (element == null) return false;
-          if (element != typedIn) mac.fill(element, _texts[field]!);
+          if (element == typedIn) {
+            // As long as it has the name of the next one, it has its text too.
+            if (_lent != null && !isLast) return false;
+            // What is typed stays, as letters may still be put together in it.
+            if (field != _typed && _hasBegun) return false;
+          }
+          if (element != typedIn || field != _typed) {
+            mac.fill(element, _texts[field]!);
+          }
           _tellOf(field, mac, element);
           return true;
         });
@@ -219,7 +260,7 @@ class MacReader {
         final element = _follow(mac, way, page);
         if (element == null) continue;
         _goal = null;
-        return mac.goTo(element);
+        return mac.goTo(element, answers: _answers);
       }
     }
   }
