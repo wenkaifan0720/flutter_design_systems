@@ -1,9 +1,11 @@
 // What a screen reader hears as an error comes, as something opens over the page, and as the arrow keys go through a list.
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
 import 'package:ui_core_test/arrows_heard.dart';
 import 'package:ui_core_test/error_heard.dart';
 import 'package:ui_core_test/opens_heard.dart';
@@ -96,100 +98,142 @@ void main() {
       Widget opens(
         Widget Function(bool open, ValueChanged<bool> set, Widget button) build,
       ) => _Open(build);
+      var field = false;
       Widget inside(BuildContext context) => Padding(
         padding: const EdgeInsets.all(20),
-        child: GlassButton(onPressed: () {}, child: const Text('Done')),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (field) const SizedBox(width: 200, child: GlassTextField()),
+            GlassButton(onPressed: () {}, child: const Text('Done')),
+          ],
+        ),
       );
-      testOpensHeard(
-        app: app,
-        opens: {
-          'a sheet': (
-            () => opens(
-              (open, set, button) => GlassSheet(
-                open: open,
-                onOpenChanged: set,
-                semanticLabel: 'Delivery note',
-                content: inside,
-                child: button,
-              ),
+      final parts = <String, (Widget Function(), String)>{
+        'a sheet': (
+          () => opens(
+            (open, set, button) => GlassSheet(
+              open: open,
+              onOpenChanged: set,
+              semanticLabel: 'Delivery note',
+              content: inside,
+              child: button,
             ),
-            'Delivery note',
           ),
-          'a sheet of its own route': (
-            () => calls(
-              (context) => showGlassSheet<void>(
-                context,
-                semanticLabel: 'Delivery note',
-                builder: inside,
-              ),
+          'Delivery note',
+        ),
+        'a sheet of its own route': (
+          () => calls(
+            (context) => showGlassSheet<void>(
+              context,
+              semanticLabel: 'Delivery note',
+              builder: inside,
             ),
-            'Delivery note',
           ),
-          'an alert': (
-            () => calls(
-              (context) => showGlassAlert(
-                context,
-                title: 'Delivery note',
-                actions: [GlassAlertAction(label: 'OK', onPressed: () {})],
-              ),
+          'Delivery note',
+        ),
+        'an alert': (
+          () => calls(
+            (context) => showGlassAlert(
+              context,
+              title: 'Delivery note',
+              actions: [GlassAlertAction(label: 'OK', onPressed: () {})],
             ),
-            'Delivery note',
           ),
-          'a choice of actions': (
-            () => opens(
-              (open, set, button) => GlassConfirmationDialog(
-                open: open,
-                onOpenChanged: set,
-                title: 'Delivery note',
-                actions: [
-                  GlassAlertAction(label: 'Save', onPressed: () {}),
-                  GlassAlertAction(
-                    label: 'Cancel',
-                    cancel: true,
-                    onPressed: () {},
-                  ),
-                ],
-                child: button,
-              ),
+          'Delivery note',
+        ),
+        'a choice of actions': (
+          () => opens(
+            (open, set, button) => GlassConfirmationDialog(
+              open: open,
+              onOpenChanged: set,
+              title: 'Delivery note',
+              actions: [
+                GlassAlertAction(label: 'Save', onPressed: () {}),
+                GlassAlertAction(
+                  label: 'Cancel',
+                  cancel: true,
+                  onPressed: () {},
+                ),
+              ],
+              child: button,
             ),
-            'Delivery note',
           ),
-          'a popover': (
-            () => opens(
-              (open, set, button) => GlassPopover(
-                open: open,
-                onOpenChanged: set,
-                semanticLabel: 'Delivery note',
-                content: inside,
-                child: button,
-              ),
+          'Delivery note',
+        ),
+        'a popover': (
+          () => opens(
+            (open, set, button) => GlassPopover(
+              open: open,
+              onOpenChanged: set,
+              semanticLabel: 'Delivery note',
+              content: inside,
+              child: button,
             ),
-            'Delivery note',
           ),
-          'an unfolding button': (
-            () => opens(
-              (open, set, button) => GlassUnfold(
-                open: open,
-                onOpenChanged: set,
-                semanticLabel: 'Delivery note',
-                content: inside,
-                child: const Text('Open'),
-              ),
+          'Delivery note',
+        ),
+        'an unfolding button': (
+          () => opens(
+            (open, set, button) => GlassUnfold(
+              open: open,
+              onOpenChanged: set,
+              semanticLabel: 'Delivery note',
+              content: inside,
+              child: const Text('Open'),
             ),
-            'Delivery note',
           ),
-          'the command palette': (
-            () => calls(
-              (context) => showGlassCommandPalette(
-                context,
-                semanticLabel: 'Delivery note',
-                commands: [GlassCommand(label: 'Print', onPressed: () {})],
-              ),
+          'Delivery note',
+        ),
+        'the command palette': (
+          () => calls(
+            (context) => showGlassCommandPalette(
+              context,
+              semanticLabel: 'Delivery note',
+              commands: [GlassCommand(label: 'Print', onPressed: () {})],
             ),
-            'Delivery note',
           ),
-        },
-      );
+          'Delivery note',
+        ),
+      };
+      testOpensHeard(app: app, opens: parts);
+
+      for (final MapEntry(key: name, value: (build, _)) in parts.entries) {
+        // It is there to be typed in.
+        if (name == 'the command palette') continue;
+        testWidgets(
+          '$name opens by a finger without a ring and without the on-screen keyboard',
+          (t) async {
+            // On a Mac a field has the keyboard at once.
+            field = device == GlassDevice.mobile;
+            addTearDown(() => field = false);
+            await t.pumpWidget(app(Center(child: build())));
+            await t.pumpAndSettle();
+            final rings = find.byWidgetPredicate((w) => w is Ring && w.shown);
+            await t.tap(find.text('Open'));
+            await t.pumpAndSettle();
+            expect(
+              FocusManager.instance.primaryFocus?.debugLabel,
+              isNot(contains('GlassButton')),
+            );
+            expect(rings, findsNothing);
+            expect(t.testTextInput.isVisible, isFalse);
+            // The same with Return: now the keyboard is seen in it.
+            await t.pumpWidget(const SizedBox());
+            await t.pumpWidget(app(Center(child: build())));
+            await t.pumpAndSettle();
+            await t.sendKeyEvent(LogicalKeyboardKey.tab);
+            await t.pump();
+            expect(rings, findsOneWidget);
+            await t.sendKeyEvent(LogicalKeyboardKey.enter);
+            await t.pumpAndSettle();
+            expect(
+              find.text(name == 'an alert' ? 'OK' : 'Done').hitTestable(),
+              name == 'a choice of actions' ? findsNothing : findsOneWidget,
+            );
+          },
+        );
+      }
 
       testArrowsHeard(
         app: app,
