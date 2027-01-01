@@ -46,6 +46,8 @@
 - The numbers of a `RawPicker` stay whole when you pull it past its end on the web. A fade round the wheel cut them off.
 - On a Mac whose screen has one pixel for each logical one, the caret of a `RawTextField` stands after the last letter.
   It covered half of it.
+- In a browser with a screen reader on, the field of a `RawCombobox` or a `RawTagInput` keeps the keyboard while you
+  type. It lost it at the first letter that changed the list.
 
 ## 3.26.0
 
