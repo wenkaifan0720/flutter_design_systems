@@ -10,6 +10,7 @@ import 'concentric.dart' show ShapeCut;
 import 'float.dart' show MenuChevron, menuRed;
 import 'glass.dart';
 import 'hover.dart';
+import 'line.dart';
 import 'motion.dart';
 import 'ring.dart';
 import 'run.dart' show Moves;
@@ -671,14 +672,16 @@ class _GlassHoldToConfirmState extends State<GlassHoldToConfirm>
           ),
         Flexible(
           child: only != null
-              ? Text(only, textAlign: TextAlign.center)
+              ? SystemLine.own(child: Text(only, textAlign: TextAlign.center))
               : GlassSwap(
                   value: details.label,
                   alignment: Alignment.center,
-                  builder: (context, words) => Text(
-                    words,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: color),
+                  builder: (context, words) => SystemLine.own(
+                    child: Text(
+                      words,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: color),
+                    ),
                   ),
                 ),
         ),

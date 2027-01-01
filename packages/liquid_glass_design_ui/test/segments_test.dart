@@ -276,7 +276,7 @@ void main() {
         w.child!.size.width;
     const long = ['Every photo', 'New', 'None'];
     await t.pumpWidget(stage(one(words: long)));
-    expect(t.getSize(find.byType(LensPane)).height, 2 * 16 + 12);
+    expect(t.getSize(find.byType(LensPane)).height, 2 * 13 + 12);
     expect(words().map(sizeOf).toSet(), {1.0});
     await t.pumpWidget(stage(one(words: long), text: 2));
     await t.pump();

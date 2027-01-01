@@ -9,6 +9,7 @@ import 'package:ui_core/ui_core.dart'
 import 'bar.dart' show GlassButtonGroup, barToggle, inGlassBar;
 import 'faint.dart';
 import 'glass.dart';
+import 'line.dart';
 import 'reach.dart';
 import 'ring.dart';
 import 'run.dart';
@@ -167,7 +168,7 @@ class _GlassToggleGroupState<T extends Object>
       ),
       child: IconTheme.merge(
         data: IconThemeData(color: on ? onInk : ink),
-        child: widget.children[value]!,
+        child: SystemLine.own(child: widget.children[value]!),
       ),
     );
     final seconds = still ? 0.0 : .2, room = _room(bar: bar, mac: mac);

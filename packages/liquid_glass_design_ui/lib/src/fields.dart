@@ -2576,7 +2576,9 @@ class GlassNumberField extends StatelessWidget {
           fontSize: Sizes.of(context).body,
           color: (on ? pageInk(context) : _hint).at(dark, strong),
         ),
-        child: named == null ? label : ExcludeSemantics(child: label),
+        child: SystemLine.own(
+          child: named == null ? label : ExcludeSemantics(child: label),
+        ),
       ),
     );
     return told(

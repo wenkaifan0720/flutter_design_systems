@@ -293,14 +293,6 @@ class _GlassSegmentedControlState<T extends Object>
         final choice = DefaultTextStyle.merge(
           style: TextStyle(
             fontSize: kind.words,
-            // One line, whatever font has the letters: in Arabic it would be half as high again. An iPhone's own font has it from
-            // [SystemLine].
-            height: desk
-                ? macLineHeight
-                : inSystemFont(context)
-                ? null
-                : 1.2,
-            leadingDistribution: TextLeadingDistribution.even,
             // Apple's letters stand closer here than anywhere else at this size.
             letterSpacing: kind.closer > 0 && !desk && inSystemFont(context)
                 ? systemLetterSpacing(
