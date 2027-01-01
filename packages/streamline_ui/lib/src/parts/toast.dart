@@ -63,10 +63,9 @@ class _Toast extends StatelessWidget {
         t.actionWidget ?? (t.actionLabel == null ? null : Text(t.actionLabel!));
     final run = details.runAction;
     final focus = details.focused ? 1.0 : 0.0;
-    return SlideTransition(
-      position: details.animation.drive(
-        Tween(begin: const Offset(0, 0.35), end: Offset.zero),
-      ),
+    return SlidingPlate(
+      animation: details.animation,
+      from: const Offset(0, 0.35),
       child: Semantics(
         liveRegion: true,
         container: true,

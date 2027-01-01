@@ -82,6 +82,45 @@ class InToolbar extends InheritedWidget {
   bool updateShouldNotify(InToolbar oldWidget) => false;
 }
 
+/// A plate that [animation] opens and closes: it slides to its place from
+/// [from], a part of its size away. It fades only when it leaves, as a dialog
+/// does. With Reduce Motion it doesn't slide.
+class SlidingPlate extends StatelessWidget {
+  /// [child], opened by [animation].
+  const SlidingPlate({
+    super.key,
+    required this.animation,
+    required this.from,
+    required this.child,
+  });
+
+  /// How far it is open, from 0 to 1.
+  final Animation<double> animation;
+
+  /// Where it comes from, in parts of its size.
+  final Offset from;
+
+  /// The plate.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: animation,
+    builder: (context, child) => Opacity(
+      opacity: animation.status == AnimationStatus.reverse
+          ? animation.value.clamp(0, 1)
+          : 1,
+      child: child,
+    ),
+    child: rawReduceMotionOf(context)
+        ? child
+        : SlideTransition(
+            position: animation.drive(Tween(begin: from, end: Offset.zero)),
+            child: child,
+          ),
+  );
+}
+
 /// An empty space.
 class Gap extends StatelessWidget {
   /// A space of [size] in both directions.

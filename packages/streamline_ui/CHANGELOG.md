@@ -15,6 +15,9 @@
 - Enter goes through a `StreamlineTour` from step to step: the focus stays on Next. It was lost after the first step.
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
+- A menu, the list of a select or another field, a popover, a tooltip, the command palette and a toast fade as they
+  leave, as a dialog does. They stood there whole until the end and were gone in one frame, the command palette over a
+  page that was bright again.
 
 ## 5.11.0
 
