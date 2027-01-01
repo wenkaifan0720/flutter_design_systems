@@ -9,6 +9,12 @@
 - `error_heard.dart` with `testErrorHeard` checks that it hears the error of a field as it comes and as it changes, and
   that the field stays the same one meanwhile. All three need ui_core 3.28.0.
 
+### Changed
+
+- `testNavigationKeys` also tests a rail and a sidebar with nine destinations on a phone held sideways, in normal and
+  in large text: nothing may run over or lie under the notch, and the last destination has to be reached with a
+  finger, with the keyboard and with a screen reader.
+
 ### Fixed
 
 - The checks no longer take a tab or an item of a menu for a button in a test for macOS, Windows or Linux, where ui_core 3.28.0 makes them
