@@ -1858,6 +1858,7 @@
   "heatmap": {"of":"782dc837","seen":{"corner":"rrrr","border":"oooo"}},
   "hover-card": {"of":"43aa0a6a","seen":{"corner":"oooo","border":"oooo","shadow":"oooo"}},
   "icon-button": {"of":"caa278f5","seen":{"corner":"pppp"}},
+  "image-cropper": {"of":"90749311","seen":{"corner":"rrrr","border":"rrrr","shadow":"oooo"}},
   "image-viewer": {"of":"0042405e","seen":{"corner":"rrrr","border":"rrrr"}},
   "input-group": {"of":"dca37708","seen":{"corner":"rrrr","border":"rrrr"}},
   "keyboard-key": {"of":"f841a8d0","seen":{"corner":"rrrr","border":"rrrr"}},
