@@ -66,8 +66,7 @@ class _ExploreYearState extends State<ExploreYear> {
                   for (final MapEntry(:key, :value) in spans.entries)
                     if (value == shown) key,
                 },
-                onSelectionChanged: (names) =>
-                    range.value = spans[names.first],
+                onSelectionChanged: (names) => range.value = spans[names.first],
               ),
             ),
           ),
