@@ -210,7 +210,7 @@ void main() {
                 label: 'Due',
                 value: picked,
                 firstDate: DateTime(2026),
-                lastDate: DateTime(2027),
+                lastDate: DateTime(2100),
                 onChanged: (day) => setState(() => picked = day),
               ),
             ),

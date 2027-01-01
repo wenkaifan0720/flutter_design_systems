@@ -32,6 +32,7 @@ import 'run.dart' show Eased;
 import 'source.dart' show Source;
 import 'stay_route.dart';
 import 'submenu.dart';
+import 'tone.dart' show Toned;
 import 'tones.dart';
 import 'unfold.dart';
 import 'web_focus.dart';
@@ -74,6 +75,7 @@ class GlassMenu extends StatefulWidget {
        over = null,
        underAsker = false,
        framed = false,
+       ringRoom = 0,
        shown = null,
        onShownChanged = null,
        from = null,
@@ -100,6 +102,7 @@ class GlassMenu extends StatefulWidget {
     this.over,
     this.underAsker = false,
     this.framed = false,
+    this.ringRoom = 0,
     this.shown,
     this.onShownChanged,
     this.from,
@@ -160,6 +163,10 @@ class GlassMenu extends StatefulWidget {
   /// keyboard's ring lies round its edge.
   @internal
   final bool framed;
+
+  /// See [GlassUnfold.ringRoom].
+  @internal
+  final double ringRoom;
 
   /// Whether the menu is there, for one that has no button and that something else opens (`showGlassMenu`). Null: its button opens it.
   @internal
@@ -469,6 +476,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
       // Off glass in a bar it has no background, as a bar's buttons there.
       bare: !widget.glass || widget.button && bareInBar(context),
       framed: widget.framed,
+      ringRoom: widget.ringRoom,
       below: widget.below,
       // Measured on Apple's, two phones: past the button by 1.7 at the start and 3.7 at the end. On an iPad 2 at its sides and 1.5 over it.
       past: !_fromBar && !inGlassBar(context)
@@ -846,18 +854,21 @@ class MenuWords extends StatelessWidget {
               padding:
                   const EdgeInsets.only(top: .87, bottom: .58) *
                   (MediaQuery.textScalerOf(context).scale(17) / 17),
-              child: Text(
-                subtitle,
-                // The last line ends with its letters: what it would have under them stands over the first, as in Apple's row.
-                textHeightBehavior: const TextHeightBehavior(
-                  applyHeightToLastDescent: false,
+              child: Toned(
+                on: true,
+                child: Text(
+                  subtitle,
+                  // The last line ends with its letters: what it would have under them stands over the first, as in Apple's row.
+                  textHeightBehavior: const TextHeightBehavior(
+                    applyHeightToLastDescent: false,
+                  ),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    height: 18.2 / 13,
+                    leadingDistribution: TextLeadingDistribution.even,
+                    decoration: TextDecoration.none,
+                  ).merge(grey),
                 ),
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 18.2 / 13,
-                  leadingDistribution: TextLeadingDistribution.even,
-                  decoration: TextDecoration.none,
-                ).merge(grey),
               ),
             ),
           ],

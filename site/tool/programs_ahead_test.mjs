@@ -1,5 +1,6 @@
 // Checks the layer that has Liquid Glass's shader programs made beside the page in WebKit (Safari, and every browser on an
-// iPhone) and in Chromium (packages/liquid_glass_design_ui/assets/programs_ahead.js, whose head says what it does).
+// iPhone) and in Chromium but for Android (packages/liquid_glass_design_ui/assets/programs_ahead.js, whose head says what it
+// does).
 //
 // Each check runs in a page of its own, with the layer and without it. What WebGL answers and draws has to be the same.
 // The page has a context as Flutter's drawing engine has one, and in some a second renderer beside it.
@@ -513,9 +514,9 @@ const tell = (name, wrong) => {
   if (wrong) failed++;
   console.log(wrong ? `✗ ${name}\n  ${wrong}` : `✓ ${name}`);
 };
-// What [act] gives in a page of its own.
-async function run(act, withLayer) {
-  const context = await browser.newContext(), page = await context.newPage();
+// What [act] gives in a page of its own, in a browser that says [as] of itself.
+async function run(act, withLayer, as = {}) {
+  const context = await browser.newContext(as), page = await context.newPage();
   try {
     await page.goto(`http://127.0.0.1:${server.address().port}`);
     await page.evaluate(tools);
@@ -530,6 +531,18 @@ async function run(act, withLayer) {
   }
 }
 for (const [name, act] of Object.entries(LAYER)) tell(name, await run(act, true));
+if (args.browser === 'chromium') {
+  for (const [name, system, hasTouch, comes] of [
+    ['it comes on Windows with a touch screen', 'Windows NT 10.0; Win64; x64', true, true],
+    ['it comes on Linux', 'X11; Linux x86_64', false, true],
+    ['it stays away on Android', 'Linux; Android 10; K', true, false],
+    ['it stays away on Android where a page is asked for as on a computer', 'X11; Linux x86_64', true, false],
+  ]) {
+    const userAgent = `Mozilla/5.0 (${system}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36`;
+    const there = await run(() => typeof window.programsAhead === 'object', true, {userAgent, hasTouch});
+    tell(name, there !== comes && `there: ${there}`);
+  }
+}
 for (const [name, {act, says}] of Object.entries(SAME)) {
   const [own, got] = [await run(act, false), await run(act, true)].map(told => JSON.stringify(told));
   tell(name, says && own !== JSON.stringify(says) ? `without the layer: ${own}` : own !== got && `with the layer ${got}, without it ${own}`);

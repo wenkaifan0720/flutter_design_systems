@@ -7,6 +7,7 @@ import 'find_bar.dart' show PencilPainter;
 import 'menu.dart';
 import 'menu_item.dart';
 import 'reach.dart';
+import 'ring.dart';
 import 'tones.dart';
 
 /// Lets the title of a [GlassNavigationBar] be renamed where it stands, as a document's on iOS.
@@ -147,6 +148,8 @@ class TitleMenu extends StatelessWidget {
     child: GlassMenu.internal(
       glass: false,
       melts: renaming,
+      // Ours: a point between the words' line and the ring.
+      ringRoom: Ring.within + 1,
       brightness: brightness,
       items: [
         if (onRename case final rename?) ...[

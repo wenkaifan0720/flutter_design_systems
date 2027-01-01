@@ -300,6 +300,48 @@ void main() {
     expect(t.getCenter(mark('A')).dx, 7.5);
   }, variant: iPhone);
 
+  testWidgets("on an iPad the letters stand as far apart as an iPad's", (
+    t,
+  ) async {
+    t.view
+      ..devicePixelRatio = 2
+      ..physicalSize = const Size(834, 1210) * 2
+      ..viewPadding = const FakeViewPadding(top: 64, bottom: 40)
+      ..padding = const FakeViewPadding(top: 64, bottom: 40);
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      GlassApp(
+        home: GlassBarRoom(
+          bar: const GlassNavigationBar(title: Text('People')),
+          builder: (context, top) => GlassList(
+            padding: EdgeInsets.only(top: top, bottom: 20),
+            children: [
+              for (final l in all.split(''))
+                GlassListSection(
+                  indexLabel: l,
+                  header: Text('Head $l'),
+                  children: [for (var i = 0; i < 3; i++) row(l, i)],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final a = t.getCenter(mark('A')), last = t.getCenter(mark('#'));
+    expect(834 - a.dx, closeTo(15, .1));
+    expect(last.dy - a.dy, closeTo(26 * 24, .01));
+    expect((a.dy + last.dy) / 2, closeTo((86 + 1190) / 2, .01));
+    // The touch reaches 30 from the side.
+    final under = headOf(t, 'A');
+    final finger = await t.startGesture(
+      Offset(834 - 29, t.getCenter(mark('M')).dy),
+    );
+    await t.pump();
+    await finger.up();
+    expect(headOf(t, 'M'), closeTo(under, .1));
+  }, variant: iPhone);
+
   testWidgets('the keyboard moves it up', (t) async {
     await page(t);
     await page(t, keyboard: 328);

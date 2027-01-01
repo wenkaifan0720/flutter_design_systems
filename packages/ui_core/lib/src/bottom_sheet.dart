@@ -472,7 +472,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   @override
   bool didPop(T? result) {
     final popped = super.didPop(result);
-    if (popped) _focus.giveBack();
+    if (popped) _focus.giveBack(after: _gestureFocus);
     return popped;
   }
 

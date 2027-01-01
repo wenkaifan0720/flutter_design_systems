@@ -55,9 +55,6 @@ part. Put no other app widget around it. For a brand colour give it two themes: 
 Icons are `FrostedGlyphs.add`, `FrostedGlyphs.settings` and so on. For one it lacks, import
 `package:lucide_icons_flutter/lucide_icons.dart` and use `LucideIcons`.
 
-To write a day or a number in the reader's language, use `RawWidgetsLocalizations.of(context).formatMediumDate(…)` or its
-`formatDecimal`; it comes with the package.
-
 ## A page
 
 ```dart

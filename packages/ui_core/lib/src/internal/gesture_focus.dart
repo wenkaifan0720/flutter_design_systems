@@ -24,6 +24,7 @@ void stopGestureLater(NavigatorState? navigator) {
 class GestureFocus {
   NavigatorState? _navigator;
   ValueListenable<bool>? _gestures;
+  FocusNode? _next;
 
   /// Call this when a gesture on [route] starts.
   void hold(ModalRoute<Object?> route) {
@@ -31,6 +32,13 @@ class GestureFocus {
     if (_gestures != null || navigator == null) return;
     if (!(_scopeOf(route)?.hasFocus ?? false)) return;
     _listen(navigator);
+  }
+
+  /// Gives the focus to [node] after the gesture, if it is in the route that is
+  /// current then. For a gesture that closed a route: the page beneath takes no
+  /// focus before the next frame, and no longer knows what had it.
+  void giveTo(FocusNode node) {
+    if (_navigator != null) _next = node;
   }
 
   void _listen(NavigatorState navigator) {
@@ -65,21 +73,31 @@ class GestureFocus {
             route.animation?.status == AnimationStatus.reverse ||
             scope.hasFocus ||
             !_displaced(navigator)) {
-          _navigator = null;
+          _forget();
           return;
         }
         if (!scope.canRequestFocus) {
           if (frames > 1) {
             _giveBack(frames - 1);
           } else {
-            _navigator = null;
+            _forget();
           }
           return;
         }
-        _navigator = null;
-        RawQuietFocus.restore(scope);
+        final next = _next;
+        _forget();
+        RawQuietFocus.restore(
+          next != null && next.canRequestFocus && next.ancestors.contains(scope)
+              ? next
+              : scope,
+        );
       }, debugLabel: 'GestureFocus')
       ..ensureVisualUpdate();
+  }
+
+  void _forget() {
+    _navigator = null;
+    _next = null;
   }
 
   // The navigator's current route: the first popUntil asks about, which

@@ -35,7 +35,9 @@ gh workflow run ci.yaml --ref my-branch -f packages=untested
 
 `untested` runs what has not passed yet with the code it has now, and what was red the last time. The summary of the run
 names what it leaves out. `all` runs everything, and a release waits for it. Names such as `gloss_ui,clay_ui` run those
-packages alone. `tool/ci_pick.py` says at its head how each of them picks.
+packages alone. `newest` runs every design system's shared checks on Flutter's latest stable, and those of three on its
+beta, as every week: it tells what a new Flutter breaks, and counts for nothing else. `tool/ci_pick.py` says at its head
+how each of them picks.
 
 CI also runs:
 

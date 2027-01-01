@@ -53,7 +53,11 @@ void main() {
         expect(mark, findsNothing);
       } else {
         final side = t.getCenter(mark).dx;
-        expect(way == TextDirection.rtl ? side : size.width - side, 7.5);
+        // An iPad's letters stand further in.
+        expect(
+          way == TextDirection.rtl ? side : size.width - side,
+          size.shortestSide < 600 ? 7.5 : 15,
+        );
         await t.tap(mark);
         await t.pump();
         expect(person.hitTestable(), findsWidgets);
