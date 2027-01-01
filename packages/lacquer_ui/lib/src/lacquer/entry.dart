@@ -1194,13 +1194,20 @@ class _LacquerComboboxState<T extends Object>
           expanded: field.isOpen,
           enabled: enabled,
           onEditingComplete: field.submit,
-          trailing: LacquerListArrow(
-            open: field.isOpen,
-            child: lacquerGlyph(
-              context,
-              RawGlyph.dropdown,
-              size: 18,
-              color: enabled ? c.textMuted : c.textDisabled,
+          trailing: Padding(
+            // Where a select's arrow and a date field's calendar stand: 12
+            // from the end, of which the well gives the rest.
+            padding: EdgeInsetsDirectional.only(
+              end: math.max(0, 2 - theme.density.paddingDelta / 2),
+            ),
+            child: LacquerListArrow(
+              open: field.isOpen,
+              child: lacquerGlyph(
+                context,
+                RawGlyph.dropdown,
+                size: 18,
+                color: enabled ? c.textMuted : c.textDisabled,
+              ),
             ),
           ),
         ),

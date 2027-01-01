@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- The arrow of a `LacquerCombobox` stands as far from the end as that of a `LacquerSelect` and the calendar of a date field. It was 2 px nearer, and 4 px in the compact density.
 - The mark of a `LacquerPullToRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
 - The list of a `LacquerMentions` opens and closes with a movement, as that of a `LacquerSelect` does. It was there and
   gone at once.
