@@ -52,7 +52,28 @@ class ApplianceSurfaceDecoration with Diagnosticable {
     this.borderWidth,
     this.shape,
     this.shadows,
-  });
+  }) : _passes = false;
+
+  // [d] on its way from a raised surface to a sunken one or back.
+  ApplianceSurfaceDecoration._passing(ApplianceSurfaceDecoration d)
+    : top = d.top,
+      bottom = d.bottom,
+      lift = d.lift,
+      seam = d.seam,
+      travel = d.travel,
+      radius = d.radius,
+      corners = d.corners,
+      borderRadius = d.borderRadius,
+      circle = d.circle,
+      foreground = d.foreground,
+      focus = d.focus,
+      focusReach = d.focusReach,
+      edge = d.edge,
+      edgeWidth = d.edgeWidth,
+      borderWidth = d.borderWidth,
+      shape = d.shape,
+      shadows = d.shadows,
+      _passes = true;
 
   /// The surface of a button in [colors].
   factory ApplianceSurfaceDecoration.key(
@@ -153,6 +174,13 @@ class ApplianceSurfaceDecoration with Diagnosticable {
   )
   final double focusReach;
 
+  // Whether it is between raised and sunken, so that it is flat only for a
+  // moment and isn't a printed part with a lamp for the focus.
+  final bool _passes;
+
+  ApplianceSurfaceDecoration _passingIf(bool passes) =>
+      passes ? ApplianceSurfaceDecoration._passing(this) : this;
+
   /// The colour of a border, as for an error; transparent for none.
   final Color edge;
 
@@ -228,7 +256,7 @@ class ApplianceSurfaceDecoration with Diagnosticable {
     borderWidth: borderWidth ?? this.borderWidth,
     shape: shape ?? this.shape,
     shadows: shadows ?? this.shadows,
-  );
+  )._passingIf(_passes);
 
   // Its corners as radii, for a lerp that moves them one by one.
   BorderRadiusGeometry get _radii => borderRadius ?? radius;
@@ -313,7 +341,7 @@ class ApplianceSurfaceDecoration with Diagnosticable {
         borderWidth: borderWidth,
         shape: shape,
         shadows: shadows,
-      );
+      )._passingIf(_passes);
 
   /// The step between [a] and [b] at [t].
   static ApplianceSurfaceDecoration lerp(
@@ -350,7 +378,7 @@ class ApplianceSurfaceDecoration with Diagnosticable {
       shadows: a.shadows == null && b.shadows == null
           ? null
           : BoxShadow.lerpList(a.shadows, b.shadows, t),
-    );
+    )._passingIf(a._passes || a.lift * b.lift < 0);
   }
 
   @override
@@ -359,6 +387,7 @@ class ApplianceSurfaceDecoration with Diagnosticable {
       other.top == top &&
       other.bottom == bottom &&
       other.lift == lift &&
+      other._passes == _passes &&
       other.seam == seam &&
       other.travel == travel &&
       other.radius == radius &&
@@ -393,6 +422,7 @@ class ApplianceSurfaceDecoration with Diagnosticable {
     borderWidth,
     shape,
     shadows == null ? null : Object.hashAll(shadows!),
+    _passes,
   );
 
   @override
@@ -771,8 +801,6 @@ void paintApplianceSurface(
   // field, a display, a well) lights its backlight; a printed part (a text
   // key, a link, a crumb, a row, a cell) lights a lamp beside it. No line is
   // drawn round any of them.
-  final leak = decoration.focus.a > 0 && raised > 0;
-  final window = decoration.lift < -0.4;
   // The lamp's own light, warmed through the plastic, in light and dark mode.
   final focusLight = decoration.focus.a <= 0
       ? null
@@ -782,8 +810,9 @@ void paintApplianceSurface(
           bottom: decoration.bottom,
           color: decoration.foreground,
         );
-  if (leak) {
-    paintApplianceLeak(canvas, r, focusLight!);
+  final forms = _focusForms(decoration, moulding);
+  if (focusLight != null && forms.leak > 0) {
+    paintApplianceLeak(canvas, r, _weaker(focusLight, forms.leak));
   }
 
   // A sunken part's lit lip, just under its bottom edge.
@@ -879,23 +908,27 @@ void paintApplianceSurface(
     );
   }
 
-  if (focusLight != null && !leak) {
-    if (window) {
-      final (light, wash) = _windowLight(
-        decoration,
-        r.outerRect,
-        colors,
-        focusLight,
-      );
-      paintApplianceBacklight(canvas, r, light, wash: wash);
-    } else {
-      // A pilot lamp lit in the theme's lamp colour.
-      paintApplianceFocusLamp(
-        canvas,
-        applianceFocusLampAt(r.outerRect, textDirection),
-        colors.signal.withValues(alpha: decoration.focus.a),
-      );
-    }
+  if (focusLight != null && forms.window > 0) {
+    final (light, wash) = _windowLight(
+      decoration,
+      r.outerRect,
+      colors,
+      focusLight,
+    );
+    paintApplianceBacklight(
+      canvas,
+      r,
+      _weaker(light, forms.window),
+      wash: wash,
+    );
+  }
+  if (focusLight != null && forms.lamp > 0) {
+    // A pilot lamp lit in the theme's lamp colour.
+    paintApplianceFocusLamp(
+      canvas,
+      applianceFocusLampAt(r.outerRect, textDirection),
+      colors.signal.withValues(alpha: decoration.focus.a * forms.lamp),
+    );
   }
 }
 
@@ -1027,9 +1060,15 @@ void _paintShapedFace(
           bottom: decoration.bottom,
           color: decoration.foreground,
         );
-  final leak = focusLight != null && raised > 0;
-  if (leak) {
-    paintApplianceLeakShape(canvas, shape, rect, focusLight, textDirection);
+  final forms = _focusForms(decoration, moulding);
+  if (focusLight != null && forms.leak > 0) {
+    paintApplianceLeakShape(
+      canvas,
+      shape,
+      rect,
+      _weaker(focusLight, forms.leak),
+      textDirection,
+    );
   }
   if (sunk > 0) {
     canvas.drawPath(
@@ -1108,17 +1147,22 @@ void _paintShapedFace(
   }
   // Focused, a window lights its backlight and a printed part a lamp beside
   // it, as on a rounded face.
-  if (focusLight != null && !leak) {
-    if (decoration.lift < -0.4) {
-      final (light, wash) = _windowLight(decoration, rect, colors, focusLight);
-      paintApplianceBacklightPath(canvas, outline, rect, light, wash: wash);
-    } else {
-      paintApplianceFocusLamp(
-        canvas,
-        applianceFocusLampAt(rect, textDirection),
-        colors.signal.withValues(alpha: decoration.focus.a),
-      );
-    }
+  if (focusLight != null && forms.window > 0) {
+    final (light, wash) = _windowLight(decoration, rect, colors, focusLight);
+    paintApplianceBacklightPath(
+      canvas,
+      outline,
+      rect,
+      _weaker(light, forms.window),
+      wash: wash,
+    );
+  }
+  if (focusLight != null && forms.lamp > 0) {
+    paintApplianceFocusLamp(
+      canvas,
+      applianceFocusLampAt(rect, textDirection),
+      colors.signal.withValues(alpha: decoration.focus.a * forms.lamp),
+    );
   }
 }
 
@@ -1142,6 +1186,36 @@ ApplianceSurfaceDecoration applianceCornerStyled(
     ),
   );
 }
+
+// How strong each form of the focus light is on [decoration]: [leak] from under
+// a raised key, [window] inside a sunken surface, and [lamp] for a printed
+// part. On the way from one to the other the first gets weaker before the next
+// comes. A key that goes down is flat only for a moment and has no lamp there,
+// and a printed part whose spring goes a little too far up keeps its own.
+({double leak, double window, double lamp}) _focusForms(
+  ApplianceSurfaceDecoration decoration,
+  ApplianceMoulding moulding,
+) {
+  final lift = decoration.lift;
+  final hasKeys = moulding.light > 0;
+  final passes = decoration._passes && hasKeys;
+  if (lift > 0 && hasKeys) {
+    return (
+      leak: ((lift - 0.2) / 0.4).clamp(0.0, 1.0),
+      window: 0,
+      lamp: passes ? 0 : (1 - lift / 0.2).clamp(0.0, 1.0),
+    );
+  }
+  if (passes) {
+    return (leak: 0, window: (-lift / 0.4).clamp(0.0, 1.0), lamp: 0);
+  }
+  return lift < -0.4
+      ? (leak: 0, window: 1, lamp: 0)
+      : (leak: 0, window: 0, lamp: 1);
+}
+
+Color _weaker(Color color, double by) =>
+    by == 1 ? color : color.withValues(alpha: color.a * by);
 
 /// The colour of the light for the keyboard focus on a surface from [fill] to
 /// [bottom]; it is lighter on a light surface or with a light text [color].

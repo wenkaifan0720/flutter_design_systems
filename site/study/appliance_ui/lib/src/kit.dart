@@ -237,6 +237,11 @@ class _DeviceKit extends StudioKit {
           ),
   );
 
+  /// In a form a select is as wide as the fields beside it.
+  @override
+  Widget form(BuildContext context, List<Widget> parts, {double gap = 14}) =>
+      ApplianceForm(child: super.form(context, parts, gap: gap));
+
   @override
   bool get chatsHaveSide => true;
 

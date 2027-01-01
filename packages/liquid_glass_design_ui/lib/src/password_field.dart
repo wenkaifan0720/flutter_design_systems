@@ -31,7 +31,7 @@ import 'tones.dart';
 /// A wrong password ([errorText]) empties the field and says so under it until a character is typed, as a wrong code does in
 /// [GlassOtpField]; nothing shakes or moves.
 ///
-/// It is the grey capsule on a phone and an iPad, and AppKit's white box with a line where the parts have a Mac's sizes ([GlassDevice]), as
+/// It is the grey capsule on a phone and an iPad, and AppKit's white box with a line where the parts have a Mac's sizes ([GlassSizes]), as
 /// [GlassTextField] is with [fieldStyle]. Needs a [GlassScope] above it.
 ///
 /// ```dart
@@ -286,7 +286,7 @@ class _EyeState extends State<_Eye> {
   Widget build(BuildContext context) {
     final sizes = Sizes.of(context),
         size = MediaQuery.textScalerOf(context).scale(sizes.body),
-        desk = macSizesAt(context),
+        desk = GlassSizes.isDesktopOf(context),
         still = rawReduceMotionOf(context),
         on = widget.onPressed != null;
     final mark = Size(size * 1.3, size * .88);

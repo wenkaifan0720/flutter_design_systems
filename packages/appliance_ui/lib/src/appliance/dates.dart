@@ -928,7 +928,7 @@ class _CalendarPlateState extends State<_CalendarPlate> {
 /// [ApplianceDateField] looks as one of them.
 ///
 /// ```dart
-/// ApplianceDatePicker(labelText: 'Delivery day', value: DateTime(2026, 11, 20), firstDate: DateTime(2026, 11, 16), lastDate: DateTime(2027), onChanged: (day) {})
+/// ApplianceDatePicker(labelText: 'Delivery day', value: DateTime(2026, 11, 20), firstDate: DateTime(2026, 11, 16), lastDate: DateTime(2030), onChanged: (day) {})
 /// ```
 class ApplianceDatePicker extends StatelessWidget {
   /// A picker for a day from [firstDate] to [lastDate].
@@ -1054,7 +1054,7 @@ class ApplianceDatePicker extends StatelessWidget {
 /// when a day is chosen.
 ///
 /// ```dart
-/// ApplianceDateField(labelText: 'Due date', value: DateTime(2026, 11, 20), firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (day) {})
+/// ApplianceDateField(labelText: 'Due date', value: DateTime(2026, 11, 20), firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (day) {})
 /// ```
 class ApplianceDateField extends StatelessWidget {
   /// A field for a day from [firstDate] to [lastDate].
@@ -1244,7 +1244,7 @@ Widget _dateFrame(
 /// closes.
 ///
 /// ```dart
-/// ApplianceDateRangePicker(labelText: 'Away', value: RawDateRange(DateTime(2026, 12, 20), DateTime(2026, 12, 28)), firstDate: DateTime(2026, 11, 16), lastDate: DateTime(2027), onChanged: (range) {})
+/// ApplianceDateRangePicker(labelText: 'Away', value: RawDateRange(DateTime(2026, 12, 20), DateTime(2026, 12, 28)), firstDate: DateTime(2026, 11, 16), lastDate: DateTime(2030), onChanged: (range) {})
 /// ```
 class ApplianceDateRangePicker extends StatelessWidget {
   /// A picker for a range from [firstDate] to [lastDate].

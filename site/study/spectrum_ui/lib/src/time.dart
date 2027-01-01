@@ -55,6 +55,7 @@ extension _Time on _WorkspaceState {
           headStays: true,
           body: WhenReady(
             this,
+            timed: true,
             builder: (_) => LayoutBuilder(
               builder: (context, box) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

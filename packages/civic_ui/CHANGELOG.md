@@ -16,6 +16,8 @@
   dialog, and the value stayed where the pointer was.
 - The README's table names only components the package has. It also listed a floating action button, a menu bar and a
   hover card.
+- With `dialogFrom: null`, a press beside a sheet of `showCivicBottomSheet` or `showCivicActionSheet` in a wide window
+  closes it. It did nothing, and a drag there moved the sheet. It needs ui_core 3.26.0.
 
 ## 5.12.0
 

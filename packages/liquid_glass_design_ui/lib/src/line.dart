@@ -24,7 +24,7 @@ class SystemLine extends SingleChildRenderObjectWidget {
   final bool _own;
 
   double? _density(BuildContext context) =>
-      !_own && inSystemFont(context) && !macSizesAt(context)
+      !_own && inSystemFont(context) && !GlassSizes.isDesktopOf(context)
       ? MediaQuery.devicePixelRatioOf(context)
       : null;
 
@@ -173,6 +173,22 @@ class _RenderSystemLine extends RenderShiftedBox implements RawPaintsNothing {
     );
   }
 
+  // The room for the child. One line with letters of a higher font has as much as it wants: in a control of a fixed height it would be cut off at
+  // its foot before it is moved up to where it belongs.
+  BoxConstraints _room(BoxConstraints constraints) {
+    final room = constraints.copyWith(minHeight: 0);
+    if (!room.hasBoundedHeight) return room;
+    if (_words case (final InlineSpan span, _, final RenderParagraph box)
+        when _mayBeOthers(span.toPlainText(includeSemanticsLabels: false))) {
+      final one = box.getDryLayout(const BoxConstraints()).height;
+      if (one > room.maxHeight) {
+        final free = room.copyWith(maxHeight: double.infinity);
+        if ((child!.getDryLayout(free).height - one).abs() < .01) return free;
+      }
+    }
+    return room;
+  }
+
   @override
   double computeMinIntrinsicHeight(double width) =>
       computeMaxIntrinsicHeight(width);
@@ -185,7 +201,7 @@ class _RenderSystemLine extends RenderShiftedBox implements RawPaintsNothing {
   Size computeDryLayout(BoxConstraints constraints) {
     final child = this.child;
     if (child == null) return constraints.smallest;
-    final room = constraints.copyWith(minHeight: 0);
+    final room = _room(constraints);
     return constraints.constrain(
       _place(
         room,
@@ -202,7 +218,7 @@ class _RenderSystemLine extends RenderShiftedBox implements RawPaintsNothing {
   ) {
     final child = this.child;
     if (child == null) return null;
-    final room = constraints.copyWith(minHeight: 0),
+    final room = _room(constraints),
         line = child.getDryBaseline(room, baseline);
     if (line == null) return null;
     return line +
@@ -220,7 +236,7 @@ class _RenderSystemLine extends RenderShiftedBox implements RawPaintsNothing {
       size = constraints.smallest;
       return;
     }
-    final room = constraints.copyWith(minHeight: 0);
+    final room = _room(constraints);
     child.layout(room, parentUsesSize: true);
     final (all, down) = _place(
       room,

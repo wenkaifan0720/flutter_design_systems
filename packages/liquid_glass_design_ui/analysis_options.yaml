@@ -10,8 +10,6 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
-    # Code as it was before dart fix; the folder has its own options.
-    - test_fixes/**
   language:
     strict-casts: true
     strict-inference: true

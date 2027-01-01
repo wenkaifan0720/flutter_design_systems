@@ -25,25 +25,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: false
-  shaders:
-    - proof_new/blur.frag
-    - proof_new/words.frag
-    - proof_new/ramp.frag
-    - proof_new/still.frag
-    - proof_new/bar.frag
-    - proof_new/glass.frag
-    - proof_new/tail.frag
-    - proof_new/group.frag
-    - proof_new/lens.frag
-    - proof_returns/group.frag
-    - proof_loops/group.frag
-    - proof_other/northern_lights.frag
-    - proof_other/hologram.frag
-    - proof_other/streamline.frag
-    - proof_other/polariscope.frag
-    - proof_other/gradient.frag
-    - proof_other/bend.frag
-    - proof_other/ink_sparkle.frag
   assets:
     - assets/meadow.jpg
     - assets/cliffs.jpg

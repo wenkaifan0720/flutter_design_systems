@@ -21,6 +21,7 @@ import 'helpers/pointer_depth.dart';
 import 'localizations.dart';
 import 'moves.dart';
 import 'ornaments.dart';
+import 'rows.dart' show NeumorphicListPosition;
 import 'chrome_metrics.dart';
 import 'theme.dart';
 import 'helpers/relief.dart';
@@ -917,13 +918,13 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
         shape: _rowShape(t),
         outlined: true,
         style: lifted,
-        child: child,
+        child: _LiftedRow(child: child),
       ),
       itemBuilder: (context, item, r) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (r.index > 0) const NeumorphicEngraved(),
+          if (r.index > 0) const _RowLine(),
           neumorphicSized(
             look,
             Row(
@@ -941,7 +942,11 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
                       style: t.textTheme.body
                           .merge(look.textStyle)
                           .copyWith(color: look.foregroundColor),
-                      child: itemBuilder(context, item),
+                      // The line between two rows is the list's: a list tile draws none of its own.
+                      child: NeumorphicListPosition(
+                        first: true,
+                        child: itemBuilder(context, item),
+                      ),
                     ),
                   ),
                 ),
@@ -1015,6 +1020,25 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
         DiagnosticsProperty<bool>('shrinkWrap', shrinkWrap, defaultValue: true),
       );
   }
+}
+
+// The row that is lifted out of a [NeumorphicReorderableListView].
+class _LiftedRow extends InheritedWidget {
+  const _LiftedRow({required super.child});
+
+  @override
+  bool updateShouldNotify(_LiftedRow oldWidget) => false;
+}
+
+// The line above a row of a [NeumorphicReorderableListView]. It stays in the list as the row is lifted.
+class _RowLine extends StatelessWidget {
+  const _RowLine();
+
+  @override
+  Widget build(BuildContext context) => Visibility.maintain(
+    visible: context.dependOnInheritedWidgetOfExactType<_LiftedRow>() == null,
+    child: const NeumorphicEngraved(),
+  );
 }
 
 /// A row that shows actions when it is swiped. A swipe all the way runs the action nearest to the edge. A screen reader

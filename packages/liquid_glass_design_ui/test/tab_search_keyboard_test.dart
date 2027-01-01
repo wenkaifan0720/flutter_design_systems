@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 // The search of a tab bar with the keyboard, as iOS 27.2's on a phone of 420 by 912: the field goes up with the keyboard, 8 over it and from
 // one side of the screen to the other, while the bar stays at the foot, where the tabs already are when the search is closed.

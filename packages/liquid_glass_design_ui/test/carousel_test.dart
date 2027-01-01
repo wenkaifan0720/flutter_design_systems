@@ -9,6 +9,8 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/page.dart' show PageLayer;
 // ignore: implementation_imports
 import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
+import 'package:ui_core/ui_core.dart'
+    show RawCarouselController, RawPlatformScope;
 
 import 'scene.dart';
 

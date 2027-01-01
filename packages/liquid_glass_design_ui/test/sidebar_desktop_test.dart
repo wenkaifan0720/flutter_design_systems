@@ -2,6 +2,7 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 // A tab view's sidebar beside the page on a desktop, against an NSSplitViewController's sidebar on macOS 27 (220 wide in a window 1,200 by
 // 700), filmed closing and opening: it slides out past the window's edge at its full size, and back, in .25 s eased in and out (cubic .42,

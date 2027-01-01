@@ -461,7 +461,14 @@ class _SheetLight extends StatelessWidget {
               child: const SizedBox.expand(),
             ),
           ),
-          child,
+          // Round them at the bottom of the window too, so that they keep their
+          // state as its width changes.
+          AnimatedBuilder(
+            animation: animation ?? kAlwaysCompleteAnimation,
+            builder: (context, child) =>
+                hologramOnceBuilt(animation?.value ?? 1, child!),
+            child: child,
+          ),
         ],
       ),
     );
@@ -694,6 +701,7 @@ Future<T?> _pushSheet<T>(
       // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
       coversNavigationBar: true,
+      constraints: BoxConstraints(maxWidth: maxWidth),
       dialogFrom: dialogFrom,
       motion: theme.motion.travel,
       snapSizes: snapSizes,
@@ -707,8 +715,8 @@ Future<T?> _pushSheet<T>(
         ),
       ),
       semanticLabel: semanticLabel,
-      // The sheet's page is the window's width at the panel's height: a
-      // press in it beside the panel is a press on the scrim.
+      // Shorter than one of [snapSizes], the panel stays as high as its
+      // content, and a press over it is a press on the scrim.
       builder: (context, details) => dressed(
         GestureDetector(
           behavior: HitTestBehavior.translucent,
@@ -721,10 +729,7 @@ Future<T?> _pushSheet<T>(
               behavior: HitTestBehavior.opaque,
               excludeFromSemantics: true,
               onTap: barrierDismissible ? () {} : null,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: maxWidth),
-                child: panel(context, details),
-              ),
+              child: panel(context, details),
             ),
           ),
         ),
@@ -1206,7 +1211,8 @@ class HologramTour extends StatelessWidget {
               maxWidth: 320,
             ),
             padding: const EdgeInsets.all(6),
-            radius: hologramCorner(theme, 12),
+            // Round a button it runs along its corners.
+            radius: hologramRounder(theme.controlRadius, 6, own: 10),
             targetInteractive: s.targetInteractive,
           ),
       ],

@@ -69,11 +69,10 @@ class _Plate extends StatelessWidget {
       ),
     );
     final a = animation;
-    if (a != null && !rawReduceMotionOf(context)) {
-      plate = SlideTransition(
-        position: a.drive(
-          Tween(begin: Offset(0, above ? 0.03 : -0.03), end: Offset.zero),
-        ),
+    if (a != null) {
+      plate = SlidingPlate(
+        animation: a,
+        from: Offset(0, above ? 0.03 : -0.03),
         child: plate,
       );
     }
@@ -649,24 +648,23 @@ Future<T?> showStreamlineBottomSheet<T>({
       // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
       coversNavigationBar: true,
+      constraints: BoxConstraints(maxWidth: maxWidth),
       dialogFrom: dialogFrom,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
       builder: (context, details) => dressed(
+        // Shorter than one of [snapSizes], it stays as high as its content.
         Align(
           alignment: Alignment.bottomCenter,
           heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
-            child: StreamlineSheet(
-              title: title,
-              footer: footer,
-              onClose: details.close,
-              scrollController: details.scrollController,
-              child: Builder(builder: builder),
-            ),
+          child: StreamlineSheet(
+            title: title,
+            footer: footer,
+            onClose: details.close,
+            scrollController: details.scrollController,
+            child: Builder(builder: builder),
           ),
         ),
       ),
@@ -1016,31 +1014,25 @@ Future<void> showStreamlineActionSheet({
           // Clear of a phone's status bar, and over its navigation bar.
           useSafeArea: true,
           coversNavigationBar: true,
+          constraints: const BoxConstraints(maxWidth: 520),
           dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           builder: (context, details) => dressed(
-            Align(
-              alignment: Alignment.bottomCenter,
-              heightFactor: 1,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
-                child: StreamlineActionSheet(
-                  title: title,
-                  message: message,
-                  cancelLabel: cancelLabel,
-                  onCancel: details.close,
-                  actions: [
-                    for (final a in actions)
-                      StreamlineSheetAction(
-                        a.label,
-                        icon: a.icon,
-                        isDestructiveAction: a.isDestructiveAction,
-                        onPressed: () => Navigator.of(context).pop(a),
-                      ),
-                  ],
-                ),
-              ),
+            StreamlineActionSheet(
+              title: title,
+              message: message,
+              cancelLabel: cancelLabel,
+              onCancel: details.close,
+              actions: [
+                for (final a in actions)
+                  StreamlineSheetAction(
+                    a.label,
+                    icon: a.icon,
+                    isDestructiveAction: a.isDestructiveAction,
+                    onPressed: () => Navigator.of(context).pop(a),
+                  ),
+              ],
             ),
           ),
         ),
@@ -1218,7 +1210,6 @@ Future<void> showStreamlineCommandPalette(
   String? hintText,
 }) async {
   final theme = StreamlineTheme.of(context);
-  final reduce = rawReduceMotionOf(context);
   final dressed = streamlineRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<StreamlineCommand>(
@@ -1227,19 +1218,15 @@ Future<void> showStreamlineCommandPalette(
               .commandPaletteLabel,
           barrierColor: theme.colors.scrim,
           builder: (context, details) {
-            Widget palette = StreamlineCommandPalette(
-              commands: commands,
-              hintText: hintText,
-              onSelected: (c) => Navigator.of(context).pop(c),
+            final palette = SlidingPlate(
+              animation: details.animation,
+              from: const Offset(0, -0.04),
+              child: StreamlineCommandPalette(
+                commands: commands,
+                hintText: hintText,
+                onSelected: (c) => Navigator.of(context).pop(c),
+              ),
             );
-            if (!reduce) {
-              palette = SlideTransition(
-                position: details.animation.drive(
-                  Tween(begin: const Offset(0, -0.04), end: Offset.zero),
-                ),
-                child: palette,
-              );
-            }
             return dressed(
               RawAboveKeyboard(
                 child: SafeArea(

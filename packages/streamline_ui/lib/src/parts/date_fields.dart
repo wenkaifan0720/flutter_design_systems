@@ -274,7 +274,7 @@ class _Keys extends StatelessWidget {
 ///   label: 'Departs',
 ///   value: departure,
 ///   firstDate: DateTime(2026),
-///   lastDate: DateTime(2027, 12, 31),
+///   lastDate: DateTime(2030),
 ///   onChanged: (d) => setState(() => departure = d),
 /// )
 /// ```

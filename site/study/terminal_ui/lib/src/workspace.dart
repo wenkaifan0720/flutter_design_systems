@@ -221,8 +221,8 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   );
 }
 
-/// The line at the screen's foot, as a multiplexer has it: the place, what the
-/// timer runs on, what waits for Maya, and the keys that work everywhere.
+/// The line at the screen's foot, as a multiplexer has it: the place, what waits
+/// for Maya, and the keys that work everywhere.
 class _StatusLine extends StatelessWidget {
   const _StatusLine();
 
@@ -230,46 +230,31 @@ class _StatusLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final host = context.host, crew = context.crew, c = crew.c, w = c.words;
     final ink = context.termTheme;
-    final running = c.data.timer;
     final (:task, choices: _, :next) = host.timer;
     final needs = crew.needs.length;
-    return StreamBuilder<DateTime>(
-      stream: c.ticks(const Duration(seconds: 1)),
-      initialData: c.repository.now(),
-      builder: (context, now) => TermStatusLine(
-        mode: Text(w.nameOf(c.place)),
-        segments: [
-          // Today has the timer in a pane of its own.
-          if (running != null && task != null && c.place != Place.today)
-            TermStatusSegment(
-              '${context.termGlyphs.filled} '
-              '${w.elapsed(now.data!.difference(running.start))} '
-              '${w.text(task.title)}',
-              color: ink.success,
-              semanticLabel: [
-                w.runningTimer,
-                w.text(task.title),
-              ].join(w.listSeparator),
-            ),
-          if (needs > 0)
-            TermStatusSegment(
-              '${context.termGlyphs.warning} ${w.questionCount(needs)}',
-              color: ink.warning,
-              semanticLabel: w.questionCount(needs),
-            ),
-        ],
-        keys: [
-          if (task != null || next != null)
-            (
-              keys: termKeyLabel(_timerKey),
-              label: task != null ? w.stopTimer : w.startTimer,
-            ),
-          (
-            keys: termKeyLabel(stintKey(LogicalKeyboardKey.keyK)),
-            label: w.searchOrAsk,
+    return TermStatusLine(
+      mode: Text(w.nameOf(c.place)),
+      segments: [
+        if (needs > 0)
+          TermStatusSegment(
+            '${context.termGlyphs.warning} ${w.questionCount(needs)}',
+            color: ink.warning,
+            semanticLabel: w.questionCount(needs),
           ),
-        ],
-      ),
+      ],
+      keys: [
+        // Where the timer is.
+        if ((c.place == Place.today || c.place == Place.time) &&
+            (task != null || next != null))
+          (
+            keys: termKeyLabel(_timerKey),
+            label: task != null ? w.stopTimer : w.startTimer,
+          ),
+        (
+          keys: termKeyLabel(stintKey(LogicalKeyboardKey.keyK)),
+          label: w.searchOrAsk,
+        ),
+      ],
     );
   }
 }

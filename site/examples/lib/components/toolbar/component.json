@@ -3,18 +3,6 @@
   "group": "Actions",
   "title": "Toolbar",
   "examples": {
-    "format-note": "Format a note",
-    "arrange-tools": "Let people arrange the tools"
-  },
-  "examplesIn": {
-    "arrange-tools": [
-      "liquid_glass"
-    ]
-  },
-  "examplePreviewHeights": {
-    "arrange-tools": {
-      "previewHeight": 420,
-      "phonePreviewHeight": 420
-    }
+    "format-note": "Format a note"
   }
 }

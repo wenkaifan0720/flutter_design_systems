@@ -102,6 +102,12 @@ void main() {
         final editable = find.byType(EditableText);
         await tester.longPress(editable);
         await tester.pumpAndSettle();
+        // An iPhone's menu comes at a tap on the caret that the hold put there.
+        if (platform == TargetPlatform.iOS) {
+          await tester.pump(const Duration(seconds: 1));
+          await tester.tap(editable);
+          await tester.pumpAndSettle();
+        }
 
         final state = tester.state<EditableTextState>(editable);
         expect(state.selectionOverlay?.toolbarIsVisible, isTrue);

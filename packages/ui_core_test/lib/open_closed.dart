@@ -33,7 +33,8 @@ import 'src/internal/opened.dart';
 /// Tests that a screen reader hears of a button that opens something whether that is open: closed at first, open while
 /// it shows, and closed again after Escape. A dialog or a sheet may hide the button while it is open.
 ///
-/// It must be the button itself that says it. An element without a name round the button isn't enough.
+/// It must be the button itself that says it. An element without a name round the button isn't enough. And it says it
+/// once: not that it is open and that it is selected too.
 ///
 /// [app] puts a home page in the design system's app. [parts] are what to test, such as a select, a split button and a
 /// date field, with their names. Each is tested on a phone and in a desktop's window, but the names in [onlyOnPhones] and
@@ -69,6 +70,11 @@ void testOpenAndClosed({
           isEmpty,
           reason: 'An element beside the button says it, not the button.',
         );
+        expect(
+          saidTwiceOn(tester),
+          isEmpty,
+          reason: 'It says that it is closed and that it is not selected.',
+        );
         final button = opensOn(tester).keys.firstOrNull;
         expect(
           button,
@@ -98,6 +104,11 @@ void testOpenAndClosed({
           isOpen(),
           isNot(false),
           reason: 'It says that it is closed while it is open.',
+        );
+        expect(
+          saidTwiceOn(tester),
+          isEmpty,
+          reason: 'It says that it is open and that it is selected.',
         );
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         await restOf(tester);

@@ -26,7 +26,7 @@ const double _figureRoom = CyberdeckSpacing.tight;
 /// A typed day outside [firstDate] and [lastDate] is an error.
 ///
 /// ```dart
-/// CyberdeckDateTimePicker(labelText: 'Call starts', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2026, 12, 31), onChanged: (when) {})
+/// CyberdeckDateTimePicker(labelText: 'Call starts', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2030), onChanged: (when) {})
 /// ```
 class CyberdeckDateTimePicker extends StatelessWidget {
   /// A field with the day and time [value].

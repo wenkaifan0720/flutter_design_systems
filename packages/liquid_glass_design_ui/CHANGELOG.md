@@ -1,34 +1,9 @@
-## 1.8.0
+## 1.6.1
 
-- **On Windows glass follows the system's "Transparency effects"**, as on an iPhone and a Mac it follows Reduce Transparency: with them off it
-  lets through only a hint of the page. A change is taken up when the app gets the keyboard back. `GlassScope.reduceTransparency` goes before it,
-  as everywhere.
-- **Alt by itself takes the keyboard to a `GlassMenuBar` and back on Windows and Linux**, where the bar is drawn in the window, as in other
-  apps there. F10 did already.
-- **The command palette writes its commands' keys as the system does**, "Ctrl Shift N" on Windows, Linux and Android, and a screen reader hears them so.
-  They were a Mac's signs, ⇧⌘N, everywhere.
-- **F3 and Shift+F3 go to the next and the previous match in a `GlassFindBar`** on Windows and Linux, beside Ctrl+G.
-
-## 1.7.0
-
-- **`GlassDevice.mobile` and `.desktop` choose whose design the parts have**, a phone's or a Mac's: `device:` of `GlassApp` and `GlassHost` for
-  an app, `GlassDeviceScope` for a part of it, and `GlassDevice.of(context)` tells your own widgets. An app that sets none looks as before.
-- **New: `GlassCustomizableGroup`, a toolbar that each person arranges**, as in a Mac's apps. Command and a drag move a tool along the bar or out of
-  it, a right click takes it out or opens the palette of all tools, and the palette has them as a list too, for the keys and a screen reader. On an
-  iPad the ··· menu opens it. Your app saves the order from `onOrderChanged` and gives it back as `order`.
-- **What opens from a part with a device of its own has that device too**: a sheet, the menu of `showGlassMenu`, the command palette, the image
-  viewer, a field's menu and what is dragged. They had the app's; an alert had the part's already.
-- `GlassSizes` is deprecated and does what it did until 2.0.0. `dart fix --apply` writes `GlassDeviceScope` for it; for `GlassSizes.isDesktopOf(context)`
-  write `GlassDevice.of(context) == GlassDevice.desktop`.
-- **`RawPlatformScope` comes with the package**, for a preview of an iPhone on a computer: round it with the phone's platform and a `MediaQuery` of
-  its size.
-- **With a Mac's sizes the chosen place of a `GlassSidebar`, and the chosen row of a list in a `GlassSplitView`, stays in the accent for as long as it
-  has the keyboard**, as on a Mac. It turned grey as a menu opened, and stayed so after a click had shut it, while the arrow keys still moved it. In
-  a sidebar of tabs it was grey after a click too. A click on a button or a menu leaves the keyboard where it is; Tab and a field take it.
-- **With a Mac's sizes a `GlassListRow` has a ring in the accent while its `GlassContextMenu` is open by a right click**, as on a Mac, so that one
-  sees which row the menu is for. A chosen row has none.
-- **With a Mac's sizes a row of a `GlassReorderableSection` keeps its size while a mouse carries it.** It grew a little, as under a finger. In a
-  part of a page with sizes of its own it also took the other ones as long as it was carried.
+- **Fixed: on Windows an app with Liquid Glass ended before its window came.** Direct3D, through which Flutter draws there, needed up to 7
+  seconds to compile one of our shaders and failed over the one for glass in groups. They are written anew: on a computer without a graphics
+  card each now takes less than a second, and the window is there after about 4. Glass looks the same as before, pixel for pixel. An app that
+  turned Impeller off on Windows for this can turn it on again.
 
 ## 1.6.0
 
@@ -67,6 +42,8 @@
   high in place of 34 and a large one 66 in place of 50, a `GlassSegmentedControl` and a `GlassToggleGroup` 39 in place of 32, and 28 with a
   Mac's sizes. A `GlassTag`, a `GlassBreadcrumb`, a `GlassSplitButton`, a `GlassHoldToConfirm`, a `GlassMenuPicker` and the rows of a menu grew,
   too. With Thai words it was up to three points.
+- **A card in a `GlassContextMenu` stays in sight while a finger holds it, also after the menu had no items for a while**, as when several cards
+  are picked. With a Mac's sizes it was gone until the menu opened.
 - **A field that an on-screen keyboard would cover is scrolled over it**, in any list on a `GlassApp` or a `GlassHost`, as on an iPhone, and the
   list's last row can be scrolled over the keyboard too. Both stayed behind the keyboard unless the app left room for it. Room that your app leaves
   by itself counts, so nothing is left twice, and you can take yours out. A page that doesn't scroll stays as it is.
@@ -87,11 +64,9 @@
   or a `GlassBarRoom`. With a Mac's sizes a click there does nothing. A drag or a wheel that begins on the bar doesn't scroll the page any more.
 - **A card of a `GlassBoard` with `menuOf` is there once as a finger takes it along.** Where the finger went on before the menu was open, a second one
   stayed in the card's place for some .4 s.
-- **A card in a `GlassContextMenu` stays in sight while a finger holds it, also after the menu had no items for a while**, as when several cards
-  are picked. With a Mac's sizes it was gone until the menu opened.
+- **The hint of a `GlassTextField` and of the command palette goes with the first letter**, as an iPhone's does. For a frame or two it stood under it.
 - **Tab passes a row that is on its way out of a `GlassListSection` or a `GlassSliverListSection`**, and a row that had the keyboard gives it up
   as it goes. Until it was gone it could still be reached, and Tab went back to it.
-- **The hint of a `GlassTextField` and of the command palette goes with the first letter**, as an iPhone's does. For a frame or two it stood under it.
 
 ## 1.5.3
 

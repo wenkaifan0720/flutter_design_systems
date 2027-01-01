@@ -16,7 +16,7 @@ An icon button is a button with a symbol in place of words.
 - `required VoidCallback? onPressed`: What a tap, Enter or Space does.
 - `VoidCallback? onLongPress`: What a long press does.
 - `bool repeats = false`: Whether it does `onPressed` again and again while it is held, as SwiftUI's `buttonRepeatBehavior(.enabled)`: for steps through pages, frames or numbers.
-- `double? diameter`: How large a round one is, at the usual size of text: 44 when null, or 36 where the parts have a Mac's sizes (`GlassDevice`); on a pane (`GlassButton.onGlass`) 36, or 28.
+- `double? diameter`: How large a round one is, at the usual size of text: 44 when null, or 36 where the parts have a Mac's sizes (`GlassSizes`); on a pane (`GlassButton.onGlass`) 36, or 28.
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass.
 - `Brightness? brightness`: Light or dark glass; the platform's when null.
 - `Color? tint`: A colour to dye it in, for the one thing that matters most on a screen.

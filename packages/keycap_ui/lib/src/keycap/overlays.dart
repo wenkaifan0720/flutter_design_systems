@@ -219,30 +219,6 @@ class _SheetScroll extends InheritedWidget {
   bool updateShouldNotify(_SheetScroll old) => controller != old.controller;
 }
 
-class _AtTheFoot extends StatelessWidget {
-  const _AtTheFoot({required this.child, this.onTap});
-
-  final Widget child;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.translucent,
-    excludeFromSemantics: true,
-    onTap: onTap,
-    child: Align(
-      alignment: Alignment.bottomCenter,
-      heightFactor: 1,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: onTap == null ? null : () {},
-        child: child,
-      ),
-    ),
-  );
-}
-
 /// A sheet with a [title], a close button, a [child] that scrolls and buttons at the bottom, [footer]. Show it with
 /// [showKeycapSheet], or show one in a single call with [showKeycapBottomSheet].
 ///
@@ -484,6 +460,8 @@ Future<T?> showKeycapSheet<T>({
       // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
       coversNavigationBar: true,
+      // No wider than what it shows: a press beside it is one on the page.
+      constraints: const BoxConstraints(),
       dialogFrom: dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: KeycapTheme.of(context).motion.sheetSpring.dampingRatio,
@@ -495,8 +473,9 @@ Future<T?> showKeycapSheet<T>({
       builder: (context, details) => dressed(
         _SheetScroll(
           controller: details.scrollController,
-          child: _AtTheFoot(
-            onTap: barrierDismissible ? details.close : null,
+          // A press between its parts is none beside it.
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
             child: Builder(builder: builder),
           ),
         ),

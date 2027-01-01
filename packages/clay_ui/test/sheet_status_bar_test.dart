@@ -34,14 +34,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final slab = tester.getRect(
-        find
-            .ancestor(
-              of: find.text('New task'),
-              matching: find.byType(ClaySurface),
-            )
-            .last,
-      );
+      // Under everything on it, the slab comes first.
+      final slab = tester.getRect(find.byType(ClaySurface).first);
       expect(slab.top, moreOrLessEquals(62));
     });
   }

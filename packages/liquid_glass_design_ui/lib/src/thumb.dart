@@ -211,14 +211,14 @@ typedef _Dots = ({
 });
 
 // How a switch or a slider is drawn here: as an iPhone's, which an iPad's is too, or as a Mac's, by the platform it presents as
-// ([GlassDevice]) and never by what it is used with. Its measures are in the points it is laid out in.
+// ([GlassSizes]) and never by what it is used with. Its measures are in the points it is laid out in.
 class _Form {
   _Form.toggle(BuildContext context)
-    : mac = macSizesAt(context),
+    : mac = GlassSizes.isDesktopOf(context),
       row = FormRows.of(context),
       by = Sizes.of(context).track.toggle;
   _Form.slider(BuildContext context)
-    : mac = macSizesAt(context),
+    : mac = GlassSizes.isDesktopOf(context),
       row = false,
       by = Sizes.of(context).track.slider;
 
@@ -664,7 +664,7 @@ class GlassSwitch extends StatefulWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// How large it looks. A finger finds it a little above and below, too. With a Mac's sizes ([GlassDevice]) it is 54 by 24.
+  /// How large it looks. A finger finds it a little above and below, too. With a Mac's sizes ([GlassSizes]) it is 54 by 24.
   static const Size size = Size(63, _bar);
 
   // From one of its places to the other.
@@ -1185,7 +1185,7 @@ class GlassSlider extends StatefulWidget {
 // Whether a click with a mouse beside the knob fetches it: on a desktop and where the parts have a Mac's sizes. On an iPad, as on an iPhone, only
 // the knob is taken.
 bool _fetches(BuildContext context) =>
-    presentsAsDesktop(context) || macSizesAt(context);
+    presentsAsDesktop(context) || GlassSizes.isDesktopOf(context);
 
 class _GlassSliderState extends State<GlassSlider>
     with TickerProviderStateMixin {

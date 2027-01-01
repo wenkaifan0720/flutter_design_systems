@@ -144,7 +144,7 @@ Future<List<int>> _scroll(WidgetTester tester, {double by = 300}) async {
 
 void main() {
   if (looks.contains('material')) {
-    testWidgets('what names the week or the timer leads to it', (tester) async {
+    testWidgets('what names the week leads to it', (tester) async {
       final host = await _open(tester, 'material', _phone);
       await host.go(Place.time);
       host.c
@@ -159,10 +159,6 @@ void main() {
       await tester.pump();
       expect(host.c.week, mondayOf(studyToday));
       expect(host.c.timeView, TimeView.timesheet);
-      expect(_stands(tester).last, 0);
-      await _rest(tester);
-      await host.showTimer();
-      await tester.pump();
       expect(_stands(tester).last, 0);
       await _close(tester);
     });

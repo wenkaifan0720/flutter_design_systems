@@ -19,7 +19,7 @@ A rating gives a mark on a short scale, such as one to five stars.
 - `bool allowHalf = false`: Whether a value can end in a half star.
 - `bool readOnly = false`: Whether it only shows `value`: no input and no tab stop, and a screen reader hears a value, not something that can't be used.
 - `List<String>? labels`: What each value is called, from one star up, shown under the stars; none when null.
-- `double? size`: How large a star is, 24 when null and 16 with a Mac's sizes (`GlassDevice`).
+- `double? size`: How large a star is, 24 when null and 16 with a Mac's sizes (`GlassSizes`).
 - `Color? color`: The colour of the stars chosen; the page's accent (`GlassScope.accentOf`) when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `ValueChanged<double>? onChangeStart`: Called with the value as a change begins: a press, a drag, a key.

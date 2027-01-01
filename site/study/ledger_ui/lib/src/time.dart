@@ -28,6 +28,7 @@ extension _Time on _WorkspaceState {
       ),
       body: WhenReady(
         this,
+        timed: true,
         builder: (context) {
           Widget column(List<Widget> children) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

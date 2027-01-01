@@ -21,11 +21,8 @@ void main() {
         WidgetsApp(
           color: const Color(0xFF0088FF),
           builder: (context, _) => name == 'phone'
-              ? const GlassDeviceScope(device: GlassDevice.mobile, child: page)
-              : const GlassDeviceScope(
-                  device: GlassDevice.desktop,
-                  child: page,
-                ),
+              ? const GlassSizes.touch(child: page)
+              : const GlassSizes.desktop(child: page),
         ),
       );
       final off = <String>{};

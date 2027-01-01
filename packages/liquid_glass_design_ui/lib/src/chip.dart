@@ -127,7 +127,7 @@ class _GlassChipState extends State<GlassChip>
                 : const Color(0xFF000000)),
         calm = Moves.of(context) == Moves.none;
     // On a Mac 24 high, words of 12 (Callout) 10 in: ours.
-    final desk = macSizesAt(context), side = desk ? 10.0 : 14.0;
+    final desk = GlassSizes.isDesktopOf(context), side = desk ? 10.0 : 14.0;
     final pressed = _states.contains(WidgetState.pressed),
         hovered = hoverShown(context, _states);
     const shape = GlassShape.capsule(), time = Duration(milliseconds: 200);

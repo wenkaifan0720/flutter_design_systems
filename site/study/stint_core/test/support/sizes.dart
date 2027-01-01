@@ -98,13 +98,26 @@ class DrawnKey {
 /// the mark before them is drawn, and where a card it is on may begin and end:
 /// its own ground may do so too, or what lies under an open panel.
 class DrawnRow {
-  const DrawnRow(this.label, this.box, this.words, this.mark, this.card);
+  const DrawnRow(
+    this.label,
+    this.box,
+    this.words,
+    this.mark,
+    this.card, {
+    this.opens = false,
+  });
 
   final String label;
   final Rect box;
   final double words;
   final (double, double)? mark;
   final (List<double>, List<double>) card;
+
+  /// Whether a press opens what is under it. An arrow before its words is drawn
+  /// well inside its own room.
+  final bool opens;
+
+  bool get hasArrow => opens && mark != null && mark!.$2 - mark!.$1 < 16;
 }
 
 /// The picture of the window.
@@ -433,7 +446,12 @@ class DrawnPage {
             // stands beside it.
             (
               [
-                for (final x in picture.edges(y, box.left - 14, box.left + 2))
+                // The window's own edge is no card's.
+                for (final x in picture.edges(
+                  y,
+                  math.max(2, box.left - 14),
+                  box.left + 2,
+                ))
                   if (!others(box, x, y)) x,
               ],
               [
@@ -441,6 +459,7 @@ class DrawnPage {
                   if (!others(box, x, y)) x,
               ],
             ),
+            opens: data.flagsCollection.isExpanded != Tristate.none,
           ),
         );
       }
@@ -1092,13 +1111,15 @@ Iterable<String> _edges(DrawnPage page) sync* {
   }
   for (final rows in columns) {
     final marked = rows.where((row) => row.mark != null);
-    final middles = _missing([
-      for (final row in marked) ((row.mark!.$1 + row.mark!.$2) / 2, row.label),
-    ]);
-    final starts = _missing([
-      for (final row in marked) (row.mark!.$1, row.label),
-    ]);
-    for (final (edge, missed) in [
+    // Marks of two sizes share their middle or their start, and so do arrows.
+    String? missed(Iterable<DrawnRow> rows) =>
+        _missing([for (final row in rows) (row.mark!.$1, row.label)]) == null
+        ? null
+        : _missing([
+            for (final row in rows)
+              ((row.mark!.$1 + row.mark!.$2) / 2, row.label),
+          ]);
+    for (final (edge, apart) in [
       (
         'cards begin',
         _apart([for (final row in rows) (row.card.$1, row.label)]),
@@ -1115,10 +1136,10 @@ Iterable<String> _edges(DrawnPage page) sync* {
             if (row.mark == null) (row.words, row.label),
         ]),
       ),
-      // Marks of two sizes share their middle or their start.
-      ('marks have their middle', starts == null ? null : middles),
+      ('marks have their middle', missed(marked.where((row) => !row.hasArrow))),
+      ('arrows have their middle', missed(marked.where((row) => row.hasArrow))),
     ]) {
-      if (missed != null) yield 'edge: $edge at $missed';
+      if (apart != null) yield 'edge: $edge at $apart';
     }
   }
 }

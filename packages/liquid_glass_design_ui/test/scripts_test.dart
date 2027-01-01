@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -130,18 +131,22 @@ void main() {
     ('an iPad', TargetPlatform.iOS, Size(1024, 800), false),
     ('a Mac', TargetPlatform.macOS, Size(1200, 800), true),
   ]) {
-    Future<void> show(WidgetTester t, Widget child) async {
+    Future<void> show(WidgetTester t, Widget child, {double text = 1}) async {
       t.view
         ..physicalSize = window
         ..devicePixelRatio = 1;
       addTearDown(t.view.reset);
       final app = GlassApp(
-        builder: (context, child) => DefaultTextStyle.merge(
-          style: const TextStyle(
-            fontFamily: roboto,
-            fontFamilyFallback: [arabicFont, thaiFont],
+        builder: (context, child) => MediaQuery.withClampedTextScaling(
+          minScaleFactor: text,
+          maxScaleFactor: text,
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(
+              fontFamily: roboto,
+              fontFamilyFallback: [arabicFont, thaiFont],
+            ),
+            child: child!,
           ),
-          child: child!,
         ),
         home: Align(alignment: Alignment.topCenter, child: child),
       );
@@ -178,6 +183,70 @@ void main() {
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 1));
     }, variant: TargetPlatformVariant.only(platform));
+
+    for (final text in [1.0, 2.0]) {
+      testWidgets(
+        "the words are whole and on the line of English ones, $where, text x$text",
+        (t) async {
+          final wrong = <String>[];
+          for (final MapEntry(key: name, value: part) in parts.entries) {
+            // How far under the top of the part the words' line lies.
+            Future<double?> line(String word) async {
+              await show(
+                t,
+                KeyedSubtree(key: const ValueKey('it'), child: part(word)),
+                text: text,
+              );
+              final it = find.byKey(const ValueKey('it'));
+              double? line;
+              for (final e
+                  in find
+                      .descendant(of: it, matching: find.byType(RichText))
+                      .evaluate()) {
+                final words = e.renderObject! as RenderParagraph;
+                if (words.text.toPlainText().trim() != word) continue;
+                // A line of these fonts has more room under the letters than they use.
+                if (words.size.height <
+                    .92 * words.getMaxIntrinsicHeight(double.infinity)) {
+                  wrong.add(
+                    '$name: $word is cut, ${words.size.height} of '
+                    '${words.getMaxIntrinsicHeight(double.infinity)}',
+                  );
+                }
+                line ??=
+                    words
+                        .localToGlobal(
+                          Offset(
+                            0,
+                            words.getDryBaseline(
+                                  words.constraints,
+                                  TextBaseline.alphabetic,
+                                ) ??
+                                0,
+                          ),
+                        )
+                        .dy -
+                    t.getTopLeft(it).dy;
+              }
+              return line;
+            }
+
+            final english = await line('Paper');
+            for (final word in words) {
+              final now = await line(word);
+              // Letters of another font have a line of another height, and lie a little lower in some parts.
+              if (((now ?? 0) - (english ?? 0)).abs() > 3 * text) {
+                wrong.add('$name: $word on $now, English on $english');
+              }
+            }
+          }
+          expect(wrong, isEmpty, reason: wrong.join('\n'));
+          await t.pumpWidget(const SizedBox());
+          await t.pump(const Duration(seconds: 1));
+        },
+        variant: TargetPlatformVariant.only(platform),
+      );
+    }
 
     testWidgets("a menu's rows keep their height in Arabic, $where", (t) async {
       Future<double> apart(String word) async {

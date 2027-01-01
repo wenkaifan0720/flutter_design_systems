@@ -29,8 +29,7 @@ import 'margin.dart';
 import 'menu_picker.dart' show GlassMenuPicker;
 import 'bar.dart' show ColumnRows, RenderBadgeRoom, inGlassBar;
 import 'fonts.dart';
-import 'nav.dart'
-    show GlassSplitView, GlassSwipeRow, columnIdle, columnRule, useColumn;
+import 'nav.dart' show GlassSplitView, GlassSwipeRow, columnIdle, columnRule;
 import 'on_glass.dart';
 import 'pickers.dart' show GlassDatePicker;
 import 'press_reach.dart';
@@ -555,7 +554,7 @@ class GlassListSection extends StatelessWidget {
   final ValueChanged<bool>? onExpansionChanged;
 
   /// Its letter in the index at the side of the [GlassList] that has it among its [GlassList.children]: 'A', or a few letters such as 'Jan'. The
-  /// index is there as soon as one section has a letter. With a Mac's sizes ([GlassDevice.desktop]) there is none, as on a Mac.
+  /// index is there as soon as one section has a letter. With a Mac's sizes ([GlassSizes.desktop]) there is none, as on a Mac.
   ///
   /// For several hundred rows take a [GlassListIndex] with a [GlassSliverListSection] for each letter.
   final String? indexLabel;
@@ -715,7 +714,7 @@ enum GlassListStyle {
   /// Rows from one side of the page to the other on a white ground, black in the dark, as in iOS's Mail and Contacts.
   ///
   /// Under the bar of a [GlassBarRoom] the header of the section that shows there stays, until the next one pushes it out; the bar's edge
-  /// reaches round it. A header that folds its section goes along with the rows, as all do with a Mac's sizes ([GlassDevice.desktop]) and
+  /// reaches round it. A header that folds its section goes along with the rows, as all do with a Mac's sizes ([GlassSizes.desktop]) and
   /// without a [GlassBarRoom]. Of two such lists side by side under one bar, the bar's edge is as deep as the higher header over both.
   ///
   /// A chosen row ([GlassListRow.selected]) is grey on a phone and in the accent on an iPad.
@@ -742,7 +741,11 @@ Widget _plainSection(
   );
   final section = header == null
       ? body
-      : HeadedBox(sticks: !macSizesAt(context), head: header, body: body);
+      : HeadedBox(
+          sticks: !GlassSizes.isDesktopOf(context),
+          head: header,
+          body: body,
+        );
   return margin == null ? section : Padding(padding: margin, child: section);
 }
 
@@ -905,7 +908,8 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
   }
 
   Widget _buildPlain(BuildContext context) {
-    final edge = PlainRows.insetOf(context), sticks = !macSizesAt(context);
+    final edge = PlainRows.insetOf(context),
+        sticks = !GlassSizes.isDesktopOf(context);
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
@@ -1075,8 +1079,7 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
                 proxyDecorator: (child, index, animation) {
                   final lifted = _Lifted(
                     animation: animation,
-                    // A Mac's pointer carries a row at its own size.
-                    grows: !plain && !macSizesAt(context),
+                    plain: plain,
                     color: Color.lerp(
                       card,
                       const Color(0xFF000000),
@@ -1165,7 +1168,7 @@ class _Grabber extends StatelessWidget {
         side = math.max(sizes.checkRoom, s * 1.6);
     // As on iPhone, the lines end 21.7 points from the card's edge, inside the row's end margin, so the grabber stands 9.8 points out of it.
     // On a Mac they end where the row's words do.
-    final out = macSizesAt(context) ? 4.0 : 9.8;
+    final out = GlassSizes.isDesktopOf(context) ? 4.0 : 9.8;
     return Transform.translate(
       offset: Offset(
         Directionality.of(context) == TextDirection.rtl ? -out : out,
@@ -1270,13 +1273,13 @@ class _LiftedMark extends InheritedWidget {
 class _Lifted extends StatelessWidget {
   const _Lifted({
     required this.animation,
-    required this.grows,
+    required this.plain,
     required this.color,
     required this.child,
   });
 
   final Animation<double> animation;
-  final bool grows;
+  final bool plain;
   final Color color;
   final Widget child;
 
@@ -1293,7 +1296,7 @@ class _Lifted extends StatelessWidget {
               ? 1 - 2 * 32.3 / box.maxWidth
               : 1.0;
           return Transform.scale(
-            scale: grows ? 1 + .034 * t : 1,
+            scale: plain ? 1 : 1 + .034 * t,
             alignment: Alignment(rtl ? -x : x, 0),
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -1409,7 +1412,7 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sizes = Sizes.of(context),
-        desk = macSizesAt(context),
+        desk = GlassSizes.isDesktopOf(context),
         body = MediaQuery.textScalerOf(context).scale(sizes.body),
         lift = clampDouble(.1 * (body - 17), 0, 1.67);
     // Apple's: the header's line 9.4 points under what is above it, 8.9 over the card; at the larger sizes up to 1.7 points of the first go
@@ -1536,7 +1539,7 @@ class FoldChevron extends StatelessWidget {
               tone: tone,
               // Apple's in a heading: on the middle of the words' line (a Mac's half a point over it), .7 of a point after the one it turns
               // round at 17.
-              low: macSizesAt(context) ? -.045 : 0,
+              low: GlassSizes.isDesktopOf(context) ? -.045 : 0,
               after: .04,
             ),
           )
@@ -1558,7 +1561,7 @@ class _Footer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sizes = Sizes.of(context),
-        desk = macSizesAt(context),
+        desk = GlassSizes.isDesktopOf(context),
         scaler = MediaQuery.textScalerOf(context);
     return Padding(
       // Apple's: the footer's line 6.2 points under the card (10.2 at 53), 5.5 over what follows.
@@ -1586,7 +1589,8 @@ class _Footer extends StatelessWidget {
 
 // The room over a card without a header and under one without a footer: Apple's 17.5 on a phone, and half of a Mac page's 20 between two.
 const _deskGap = 10.0;
-double _cardGap(BuildContext context) => macSizesAt(context) ? _deskGap : 17.5;
+double _cardGap(BuildContext context) =>
+    GlassSizes.isDesktopOf(context) ? _deskGap : 17.5;
 
 /// The room a Mac's tree leaves over and under itself on a section's card, as much as beside its rows; none where another row is, or no card.
 EdgeInsets treeRoomOf(BuildContext context) {
@@ -1634,7 +1638,7 @@ class _Place extends InheritedWidget {
   Color rules(BuildContext context, double dark, double strong) {
     if (!onCard) return columnRule.at(dark, strong);
     if (OnGlass.of(context)) return OnGlass.rule.at(dark, strong);
-    final desk = !OnSheet.of(context) && macSizesAt(context),
+    final desk = !OnSheet.of(context) && GlassSizes.isDesktopOf(context),
         line = (desk ? _deskRule : OnSheet.line).at(dark, strong),
         card = desk ? RowExit.groundOf(context)?.color : null;
     return OnSheet.overGlass(
@@ -3274,9 +3278,8 @@ class _GlassListRowState extends State<GlassListRow>
   void _tap() {
     final tap = widget.onTap!, touched = _lifted;
     _lifted = false;
-    useColumn(context);
     // On a Mac a row that opens a page shows its press alone.
-    if (!touched || macSizesAt(context)) return tap();
+    if (!touched || GlassSizes.isDesktopOf(context)) return tap();
     _leavePage();
     _page = PageOver(context, _pageMoved);
     tap();
@@ -3432,7 +3435,7 @@ class _EditedState extends State<_Edited> {
   Widget build(BuildContext context) {
     final item = widget.item;
     final place = _Place.of(context),
-        desk = macSizesAt(context),
+        desk = GlassSizes.isDesktopOf(context),
         across = CheckFace.acrossOf(context),
             // Apple's: a circle of 22 stands 21 in, and the words move 40 to make room. A Mac's list has none; there it's ours.
             room =
@@ -4172,7 +4175,7 @@ class _Row extends StatelessWidget {
     final place = _Place.of(context),
         way = Directionality.of(context),
         sizes = Sizes.of(context),
-        desk = macSizesAt(context),
+        desk = GlassSizes.isDesktopOf(context),
         s = MediaQuery.textScalerOf(context).scale(sizes.body);
     // At the accessibility sizes (28 points and more) a value goes under the title, and a separator under a picture runs from the card's inset.
     final big = s >= 28 * sizes.body / 17;
@@ -4477,78 +4480,21 @@ class _Row extends StatelessWidget {
                 ? rule
                 : _HeldPainter(
                     held ?? kAlwaysDismissedAnimation,
-                    (macSizesAt(context) ? _deskRow : _held).at(dark, strong),
+                    (GlassSizes.isDesktopOf(context) ? _deskRow : _held).at(
+                      dark,
+                      strong,
+                    ),
                     rule,
                     place.shape(context),
                     chosen: chosen,
                     over: place.onCard && !place.first,
                   ),
-            foregroundPainter: !selected && MenuAsked._ofRow(context)
-                ? _AskedPainter(
-                    accentRow(context, dark, strong),
-                    place.shape(context),
-                  )
-                : null,
             child: content,
           ),
         );
       },
     );
   }
-}
-
-/// Around what a context menu belongs to: whether it is open by a right click on a Mac. A [GlassListRow] that is all of that, and isn't
-/// chosen, has a ring in the accent meanwhile, as the menu is for it and not for the chosen ones. Not exported.
-class MenuAsked extends InheritedWidget {
-  /// Tells [child] whether the menu is open.
-  const MenuAsked({super.key, required this.asked, required super.child});
-
-  /// Whether it is open by a right click.
-  final bool asked;
-
-  // A row in a card whose menu is open isn't what the menu is for.
-  static bool _ofRow(BuildContext context) {
-    final menu = context.getElementForInheritedWidgetOfExactType<MenuAsked>();
-    if (menu == null) return false;
-    context.dependOnInheritedElement(menu);
-    final place = context.getElementForInheritedWidgetOfExactType<_Place>();
-    return (menu.widget as MenuAsked).asked &&
-        (place == null || place.depth < menu.depth);
-  }
-
-  @override
-  bool updateShouldNotify(MenuAsked old) => asked != old.asked;
-}
-
-// The ring of a row whose context menu is open, along its edge within it.
-class _AskedPainter extends CustomPainter {
-  const _AskedPainter(this.color, this.shape);
-
-  static const _wide = 2.0;
-
-  final Color color;
-  final GlassShape shape;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = shape.path(Offset.zero & size);
-    // Half of the stroke lies outside and is cut off.
-    canvas
-      ..save()
-      ..clipPath(path)
-      ..drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2 * _wide
-          ..color = color,
-      )
-      ..restore();
-  }
-
-  @override
-  bool shouldRepaint(_AskedPainter old) =>
-      color != old.color || shape != old.shape;
 }
 
 /// Holds the [GlassListRow]s under it grey as far as [held] goes, beside a finger's own hold: the place whose page a narrow split view has
@@ -5197,7 +5143,7 @@ class GlassTableRow {
 /// the header, the chosen row grey, and no separator under the last row. Nothing of the other columns shows then: put what people need of
 /// them under the name, as a second line in the first cell.
 ///
-/// With a Mac's sizes ([GlassDevice]) it is a Mac's table at any width: titles in the ink with a line between them, the one the rows are
+/// With a Mac's sizes ([GlassSizes]) it is a Mac's table at any width: titles in the ink with a line between them, the one the rows are
 /// sorted by semibold with its chevron at the column's end, a title grey while it is held down, and rows without separators.
 ///
 /// Given a height, the rows scroll within it. Given none, as in a [Column] or straight on a page that scrolls, it is as tall as its rows.
@@ -5301,7 +5247,7 @@ class GlassTable extends StatelessWidget {
   /// Whether titles and rows take taps. Where it can't be used the titles turn a faint grey; the rows look as they do.
   final bool enabled;
 
-  /// Whether it paints its page under the rows, white or black, dark grey with a Mac's sizes ([GlassDevice]). Null: it does, but not with a
+  /// Whether it paints its page under the rows, white or black, dark grey with a Mac's sizes ([GlassSizes]). Null: it does, but not with a
   /// Mac's sizes, where it lies on the page's own ground, as AppKit's; over a picture ask for it.
   final bool? background;
 
@@ -5319,7 +5265,7 @@ class GlassTable extends StatelessWidget {
       brightness: brightness,
       builder: (context, dark, strong) => LayoutBuilder(
         builder: (context, box) {
-          final desk = macSizesAt(context),
+          final desk = GlassSizes.isDesktopOf(context),
               compact = !desk && box.maxWidth < 600,
               sizes = Sizes.of(context),
               s = MediaQuery.textScalerOf(context).scale(sizes.body);
@@ -5768,7 +5714,7 @@ class _TableTitleState extends State<_TableTitle>
   }
 
   Widget _title(BuildContext context, {required bool moving}) {
-    final desk = macSizesAt(context), sort = widget.column.onSort;
+    final desk = GlassSizes.isDesktopOf(context), sort = widget.column.onSort;
     final sorts = sort != null && widget.enabled;
     final Widget cell = !sorts && !widget.changes
         ? (desk ? _desk(pressed: moving) : _touch())
@@ -5999,7 +5945,8 @@ class _TableRowState extends State<_TableRow>
   }
 
   // How much further in the words stand in a wide table whose rows open: an arrow as wide as its room and 9 after it.
-  double _arrowRoom(BuildContext context) => macSizesAt(context) ? 18 : 28;
+  double _arrowRoom(BuildContext context) =>
+      GlassSizes.isDesktopOf(context) ? 18 : 28;
 
   void _turn() => widget.row.onExpansionChanged?.call(!widget.row.expanded);
 
@@ -6010,7 +5957,7 @@ class _TableRowState extends State<_TableRow>
     Widget along(Widget line) => widget.laid
         ? RawTableLine(
             // A lifted column's card has the chosen row's colour in it.
-            heldDecoration: widget.chosen && !macSizesAt(context)
+            heldDecoration: widget.chosen && !GlassSizes.isDesktopOf(context)
                 ? BoxDecoration(color: widget.tint)
                 : null,
             child: line,
@@ -6019,7 +5966,7 @@ class _TableRowState extends State<_TableRow>
     if (row.onExpansionChanged == null && row.detail == null) {
       return along(line);
     }
-    final desk = macSizesAt(context),
+    final desk = GlassSizes.isDesktopOf(context),
         rtl = Directionality.of(context) == TextDirection.rtl,
         sizes = Sizes.of(context),
         compact = widget.compact,
@@ -6191,7 +6138,7 @@ class _TableRowState extends State<_TableRow>
         row = w.row,
         chosen = w.chosen,
         sizes = Sizes.of(context),
-        desk = macSizesAt(context),
+        desk = GlassSizes.isDesktopOf(context),
         inset = sizes.inset,
         side = w.compact
             ? 0.0
@@ -6601,7 +6548,7 @@ class GlassBadge extends StatelessWidget {
         MediaQuery.textScalerOf(context);
     // With a Mac's sizes the capsule is 15 high, and in a bar, where every key is an icon on a place of its own (a circle of 28 round an icon of 20),
     // it stands on that place's corner, clear of the icon: ours.
-    final desk = macSizesAt(context),
+    final desk = GlassSizes.isDesktopOf(context),
         s =
             (desk ? 15 / 18.33 : 1.0) *
             (grows ? clampDouble(scaler.scale(12) / 12, 1, 23.33 / 18.33) : 1);
@@ -6981,7 +6928,7 @@ class GlassEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sizes = Sizes.of(context),
-        desk = macSizesAt(context),
+        desk = GlassSizes.isDesktopOf(context),
         body = MediaQuery.textScalerOf(context).scale(sizes.body);
     // Apple's: the title 20 points bold, the description 20 in grey (both title 3), an action's words 15 in the accent colour
     // (subheadline), all in the middle of the room (a search's a little over it). Title 3 grows less than body text, and the picture a

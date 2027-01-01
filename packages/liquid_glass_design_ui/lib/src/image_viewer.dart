@@ -20,7 +20,6 @@ import 'button.dart';
 import 'carousel.dart' show PageChevron;
 import 'glass.dart';
 import 'hover.dart' show presentsAsPhone;
-import 'over_all.dart' show deviceApart;
 import 'presence.dart';
 import 'progress.dart';
 import 'ring.dart';
@@ -181,7 +180,7 @@ class GlassThumbnail extends StatelessWidget {
 /// [actionsBuilder] adds your own buttons for the image shown, as the children of a [GlassToolbar]: [GlassButtonGroup]s, with
 /// [GlassBarSpacer]s between them. On a phone they stand at the foot; from 600 points on they stand at the end of the bar at the top.
 ///
-/// With a Mac's sizes ([GlassDevice]) the image stands between the bar and the strip, and there are buttons that zoom; under a pointer buttons
+/// With a Mac's sizes ([GlassSizes]) the image stands between the bar and the strip, and there are buttons that zoom; under a pointer buttons
 /// come at the sides that turn the images.
 ///
 /// ```dart
@@ -204,8 +203,7 @@ Future<int?> showGlassImageViewer(
   Brightness? brightness,
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context),
-      device = deviceApart(context, navigator.context);
+  final themes = InheritedTheme.capture(from: context, to: navigator.context);
   return navigator.push(
     RawImageViewerRoute(
       images: images,
@@ -220,8 +218,7 @@ Future<int?> showGlassImageViewer(
       pullShrink: .31,
       closesPast: .08,
       // On an iPhone a picture has the whole screen, with the bars over it.
-      paddingOf: (context, size) =>
-          (device ?? GlassDevice.of(context)) == GlassDevice.desktop
+      paddingOf: (context, size) => GlassSizes.isDesktopOf(context)
           ? MediaQuery.paddingOf(context) +
                 const EdgeInsets.only(top: _macBar, bottom: _macFoot)
           : EdgeInsets.zero,
@@ -311,7 +308,7 @@ class _LayoutState extends State<_Layout> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     _lead();
     final details = _details,
-        desk = macSizesAt(context),
+        desk = GlassSizes.isDesktopOf(context),
         size = MediaQuery.sizeOf(context),
         safe = MediaQuery.paddingOf(context),
         wide = desk || size.width >= _wide,

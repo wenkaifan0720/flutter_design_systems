@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/source.dart'
     show SourceBox, WordsSource;
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import 'scene.dart';
 

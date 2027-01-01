@@ -158,10 +158,20 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = Text(
-      title,
-      maxLines: titleLines,
-      overflow: TextOverflow.ellipsis,
+    // In large text the tile puts what is wider than a mark under the words; a
+    // button stays beside them.
+    final beside = act != null && largeText(context);
+    Widget line(Widget words) => beside
+        ? Row(
+            spacing: 12,
+            children: [
+              Expanded(child: words),
+              const StintRowSpace(),
+            ],
+          )
+        : words;
+    final words = line(
+      Text(title, maxLines: titleLines, overflow: TextOverflow.ellipsis),
     );
     return StintRow(
       // Its words begin where the page's do.
@@ -182,12 +192,14 @@ class _Line extends StatelessWidget {
               : Semantics(onLongPress: onHold, child: words),
           subtitle: facts == null
               ? null
-              : Text(
-                  facts!,
-                  maxLines: factLines ?? 3,
-                  overflow: TextOverflow.ellipsis,
+              : line(
+                  Text(
+                    facts!,
+                    maxLines: factLines ?? 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-          trailing: trailing == null && act == null
+          trailing: trailing == null && (act == null || beside)
               ? null
               : Row(
                   mainAxisSize: MainAxisSize.min,
@@ -195,7 +207,7 @@ class _Line extends StatelessWidget {
                   children: [
                     // In a narrow row its words take a second line.
                     if (trailing != null) Flexible(child: trailing!),
-                    if (act != null) const StintRowSpace(),
+                    if (act != null && !beside) const StintRowSpace(),
                   ],
                 ),
           selected: selected,

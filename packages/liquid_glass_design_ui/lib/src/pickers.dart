@@ -677,7 +677,7 @@ class _GlassCalendarState extends State<GlassCalendar>
       children: [
         _month(context),
         Padding(
-          padding: macSizesAt(context)
+          padding: GlassSizes.isDesktopOf(context)
               ? const EdgeInsetsDirectional.fromSTEB(16, 4, 10, 4)
               : const EdgeInsetsDirectional.fromSTEB(20.8, 2.7, 12.33, 3.3),
           child: Row(
@@ -723,7 +723,7 @@ class _GlassCalendarState extends State<GlassCalendar>
 
   // The stretches with a name beside the month, or over it: both ours. The names have the size of the month's, the first of them on its line.
   Widget _named(BuildContext context) {
-    final desk = macSizesAt(context),
+    final desk = GlassSizes.isDesktopOf(context),
         by = desk ? Sizes.desktop.body / Sizes.touch.body : 1.0,
         body = MediaQuery.textScalerOf(context).scale(17);
     final size = _style(_headline, body) * by,
@@ -2227,7 +2227,7 @@ final _letter = RegExp(r'\p{L}', unicode: true);
 /// the capsule whose glass is there take the accent. A day chosen or a wheel turned changes [value] and leaves the glass open; a tap beside
 /// it, Escape or the system's back closes it. Where the capsules don't fit side by side, the time goes under the day.
 ///
-/// With a Mac's sizes ([GlassDevice]) there is no glass to open, as AppKit's date picker in its text style has none: the month, day and year
+/// With a Mac's sizes ([GlassSizes]) there is no glass to open, as AppKit's date picker in its text style has none: the month, day and year
 /// and the hours and minutes are typed, in the reader's order, or stepped with the arrow keys or the small stepper beside each. They lie in
 /// AppKit's white box with a line, 26 high, the part being typed on the accent with white words; [fieldStyle] asks for a grey capsule. Phones and
 /// iPads keep the calendar and the wheels.
@@ -2334,7 +2334,7 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // At a Mac's sizes a day and a time are fields and have no glass to open.
-    if (macSizesAt(context)) _open = null;
+    if (GlassSizes.isDesktopOf(context)) _open = null;
   }
 
   void _toggle(int which) => setState(() {
@@ -2381,7 +2381,7 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
     final loc = RawWidgetsLocalizations.of(context),
         on = widget.onChanged != null,
         value = widget.value;
-    final desk = macSizesAt(context),
+    final desk = GlassSizes.isDesktopOf(context),
         body = MediaQuery.textScalerOf(context).scale(Sizes.of(context).body),
         h24 = _hours24(context, widget.alwaysUse24HourFormat);
     final day = widget.mode != GlassDatePickerMode.time,
@@ -4352,7 +4352,7 @@ class _PlusPainter extends CustomPainter {
 }
 
 /// A colour well, as iOS draws SwiftUI's ColorPicker: the colour in a disc inside a ring of every hue, 28 points across (35.5 on a wider
-/// screen). With a Mac's sizes ([GlassDevice]) it is a Mac's: the colour in a capsule 44 by 24 with a grey rim, which takes the accent while
+/// screen). With a Mac's sizes ([GlassSizes]) it is a Mac's: the colour in a capsule 44 by 24 with a grey rim, which takes the accent while
 /// the well is held down or its picker is open. A tap opens a [GlassColorPicker] on a sheet, in two columns on a phone held sideways, or on a
 /// screen wider than 596 points, as an iPad's, in a popover under the well; it remembers the way it was last used to choose and the colours
 /// saved.
@@ -4456,7 +4456,7 @@ class _GlassColorWellState extends State<GlassColorWell> {
   Widget build(BuildContext context) {
     final c = widget.value,
         size = MediaQuery.sizeOf(context),
-        side = onItsSide(size) && !macSizesAt(context),
+        side = onItsSide(size) && !GlassSizes.isDesktopOf(context),
         wide = size.width > 580 + 16 && !side;
     void moved(GlassColorPickerMode m) => _mode = m;
     void kept(List<Color> s) => setState(() => _kept = s);
@@ -4472,7 +4472,7 @@ class _GlassColorWellState extends State<GlassColorWell> {
         shape: const GlassShape.capsule(),
         child: TonesChange(
           brightness: widget.brightness,
-          builder: (context, dark, strong) => macSizesAt(context)
+          builder: (context, dark, strong) => GlassSizes.isDesktopOf(context)
               ? CustomPaint(
                   size: const Size(44, 24),
                   painter: _DeskWellPainter(
@@ -4578,7 +4578,7 @@ class _GlassColorWellState extends State<GlassColorWell> {
 
 // The corners of a picker's popover: a phone's, and with a Mac's sizes as much rounder as the picker is smaller.
 GlassShape? _pickerShape(BuildContext context) =>
-    macSizesAt(context) ? const GlassShape.rounded(26) : null;
+    GlassSizes.isDesktopOf(context) ? const GlassShape.rounded(26) : null;
 
 // A picker in a popover, [width] wide, which scrolls where the room is too low for it, as on a phone held sideways.
 Widget _short(double width, Widget picker) => SizedBox(

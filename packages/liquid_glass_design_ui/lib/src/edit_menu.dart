@@ -26,7 +26,7 @@ import 'motion.dart';
 import 'press_reach.dart';
 import 'rows.dart';
 import 'run.dart';
-import 'sizes.dart' show GlassDevice, GlassDeviceScope;
+import 'sizes.dart' show GlassSizes;
 import 'tone.dart' show ColourOnGlass;
 import 'tones.dart';
 import 'squircle.dart';
@@ -114,7 +114,7 @@ class GlassEditMenuItem {
 /// over it where the keyboard leaves no room, with as many as fit in a phone's width. Its chevron opens all of them as a menu, Cut, Copy
 /// and Paste in a row of marks at its top. For a field's `contextMenuBuilder`.
 ///
-/// With a Mac's sizes ([GlassDevice]) the menu that a right-click or the keys ask for is a Mac's, at the pointer, as the package's other
+/// With a Mac's sizes ([GlassSizes]) the menu that a right-click or the keys ask for is a Mac's, at the pointer, as the package's other
 /// menus are there. Its rows are AppKit's for the same text: Look Up, Search Web, Cut Copy Paste and Share, each a group of its own; Cut,
 /// Copy and Paste there whether or not they can do anything, grey where they can't; Copy alone over words that can only be selected; Cut,
 /// Copy, Paste, Delete and Select All in a field of hidden words. The arrows, Return and Escape go through it, and the field keeps its focus
@@ -459,8 +459,6 @@ class _GlassEditMenuState extends State<GlassEditMenu>
   // at once at the pointer (a pointer on an iPad), or the capsule (a finger, and a mouse on an iPhone).
   bool? _desk;
   bool _list = false;
-  // That of the part its field is in.
-  late final GlassDevice _device;
   // What the glass showed last, for its ghost to carry away.
   Widget? _words;
 
@@ -470,11 +468,8 @@ class _GlassEditMenuState extends State<GlassEditMenu>
     _overlay = Overlay.maybeOf(context);
     _moves = Moves.of(context);
     if (_desk == null) {
-      // Flutter lays the menu in the outermost overlay and hands nothing on of what is round the field.
-      final State? of = widget._field ?? widget._region;
-      _device = GlassDevice.of(of != null && of.mounted ? of.context : context);
       final pointer = !_byFinger(widget.anchors);
-      _desk = pointer && _device == GlassDevice.desktop;
+      _desk = pointer && GlassSizes.isDesktopOf(context);
       _list = pointer && !_desk! && !presentsAsPhone(context);
     }
     if (_desk!) return;
@@ -704,12 +699,8 @@ class _GlassEditMenuState extends State<GlassEditMenu>
   }
 
   @override
-  Widget build(BuildContext context) => GlassDeviceScope(
-    device: _device,
-    child: Builder(builder: _desk! ? _deskMenu : _fingerMenu),
-  );
-
-  Widget _fingerMenu(BuildContext context) {
+  Widget build(BuildContext context) {
+    if (_desk!) return _deskMenu(context);
     if (widget.items.isEmpty) return const SizedBox.shrink();
     final items = [for (final i in widget.items) _Item.of(context, i)];
     final list = _list;

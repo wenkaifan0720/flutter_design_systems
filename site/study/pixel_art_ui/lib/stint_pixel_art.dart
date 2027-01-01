@@ -28,7 +28,7 @@ Future<Widget> openStintPixelArt(StintLaunch launch) async {
 }
 
 /// Stint in Pixel: a game one plays with the studio. The day's plan is the quest
-/// log, the timer stands in the status bar on every page, and the agents are
+/// log, the timer stands in the status bar of Today and Time, and the agents are
 /// companions with faces of their own, who ask in a dialogue box.
 class StintPixelArt extends StatefulWidget {
   const StintPixelArt({

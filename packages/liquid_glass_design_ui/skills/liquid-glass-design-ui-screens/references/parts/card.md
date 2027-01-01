@@ -17,8 +17,8 @@ A card holds one subject and its actions, apart from the rest of the page.
 - `required Widget child`: What it holds.
 - `VoidCallback? onPressed`: Called after a tap, Enter or Space; the card is a button when it is set, and only a surface when it is null.
 - `bool enabled = true`: Whether it can be used: its content at half its strength when not, and it takes no press.
-- `EdgeInsetsGeometry? padding`: The room between its edge and `child`; 16 all round when null, and 12 with a Mac's sizes (`GlassDevice`).
-- `GlassShape? shape`: Its outline; corners of 26 points when null, and of 12 with a Mac's sizes (`GlassDevice`).
+- `EdgeInsetsGeometry? padding`: The room between its edge and `child`; 16 all round when null, and 12 with a Mac's sizes (`GlassSizes`).
+- `GlassShape? shape`: Its outline; corners of 26 points when null, and of 12 with a Mac's sizes (`GlassSizes`).
 - `bool shadow = true`: Whether the soft shadow lies under it.
 - `String? semanticLabel`: What a screen reader says for a card that presses, in place of its words.
 - `Brightness? brightness`: Light or dark; null follows the platform.

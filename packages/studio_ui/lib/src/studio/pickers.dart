@@ -108,7 +108,7 @@ DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 /// months, and Enter chooses.
 ///
 /// ```dart
-/// StudioCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: day, onDateChanged: (d) => setState(() => day = d))
+/// StudioCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), selectedDate: day, onDateChanged: (d) => setState(() => day = d))
 /// ```
 class StudioCalendar extends StatefulWidget {
   /// A calendar to choose one day in.
@@ -938,7 +938,7 @@ _segmentWindow(
 /// There "OK" sets both, and "Cancel" or Escape keeps the old value.
 ///
 /// ```dart
-/// StudioDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// StudioDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (next) => setState(() => callAt = next))
 /// ```
 class StudioDateTimePicker extends StatelessWidget {
   /// A field with [value].
@@ -1215,7 +1215,7 @@ class StudioDateTimePicker extends StatelessWidget {
 /// calendar clears the field, unless [clearable] is false.
 ///
 /// ```dart
-/// StudioDatePicker(labelText: 'Release date', value: day, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (d) => setState(() => day = d))
+/// StudioDatePicker(labelText: 'Release date', value: day, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (d) => setState(() => day = d))
 /// ```
 class StudioDatePicker extends StatelessWidget {
   /// A field with [value].
@@ -1377,7 +1377,7 @@ class StudioDatePicker extends StatelessWidget {
 /// [clearable] is false.
 ///
 /// ```dart
-/// StudioDateRangePicker(labelText: 'Recording days', value: span, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (r) => setState(() => span = r))
+/// StudioDateRangePicker(labelText: 'Recording days', value: span, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (r) => setState(() => span = r))
 /// ```
 class StudioDateRangePicker extends StatelessWidget {
   /// A field with [value].

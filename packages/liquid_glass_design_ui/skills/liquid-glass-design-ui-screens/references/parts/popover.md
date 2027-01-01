@@ -17,7 +17,7 @@ A popover is a small panel beside the thing that opened it.
 - `required bool open`: Whether it is there.
 - `ValueChanged<bool>? onOpenChanged`: Asks to close it, after a tap beside it, Escape or the system's back.
 - `GlassKind kind = GlassKind.regular`: Regular or clear.
-- `GlassShape? shape`: The outline of the glass without its tail; corners of 34 when null, and of 20 with a Mac's sizes (`GlassDevice`).
+- `GlassShape? shape`: The outline of the glass without its tail; corners of 34 when null, and of 20 with a Mac's sizes (`GlassSizes`).
 - `Brightness? brightness`: Light or dark glass; the platform's when null.
 - `double margin = 7`: How far it stays away from the sides of the overlay and from what covers those, such as a notch.
 - `GlassPopoverPlace? place`: Your own function for where the popover goes.

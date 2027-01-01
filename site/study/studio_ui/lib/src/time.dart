@@ -26,6 +26,8 @@ extension _Time on _WorkspaceState {
       ),
       body: WhenReady(
         this,
+        // Over a wide page stands the console with its transport.
+        timed: context.isPhone,
         builder: (context) => LayoutBuilder(
           builder: (context, box) {
             final room =

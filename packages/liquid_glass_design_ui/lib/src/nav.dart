@@ -57,7 +57,6 @@ import 'app.dart' show GlassPageRoute, iosPull;
 import 'bar.dart';
 import 'beside.dart';
 import 'built_in_words.dart';
-import 'desk_menu.dart' show DeskMenu;
 import 'float.dart' show GlassContextMenu, MenuChevron;
 import 'glass.dart';
 import 'ground.dart';
@@ -2614,7 +2613,7 @@ class GlassSidebarSection<T> {
 ///
 /// It reaches from the top of the screen to its foot, over the page, which goes on under it. Put it in a [GlassSplitView], which gives it its
 /// width and the button that hides it; on its own it is as wide as its parent. Tab comes to it once, at the chosen place; Up and Down choose
-/// the place above and below, and a letter one that starts with it. On a desktop it has the sizes of a Mac's sidebar; a [GlassDevice] chooses. Needs a [GlassScope] above it.
+/// the place above and below, and a letter one that starts with it. On a desktop it has the sizes of a Mac's sidebar; a [GlassSizes] chooses. Needs a [GlassScope] above it.
 ///
 /// ```dart
 /// GlassSidebar<Box>(
@@ -2647,8 +2646,7 @@ class GlassSidebar<T> extends StatelessWidget {
   /// chooses the place above or below and, as on an iPad, the page follows and takes the keyboard: the next arrow is the page's, Tab goes
   /// straight on to the page's first control, and Shift-Tab comes back. The chosen place lies on the accent only while the keyboard came to
   /// the sidebar by Tab or Shift-Tab, and on grey otherwise. With a Mac's sizes the keyboard stays in the sidebar, as in any list of a Mac's:
-  /// the next arrow chooses the next place, and the chosen one is in the accent for as long as it is there, after a click too. A pointer over
-  /// a place marks nothing. In a [GlassSplitView.tabs] its head ends
+  /// the next arrow chooses the next place. A pointer over a place marks nothing. In a [GlassSplitView.tabs] its head ends
   /// with Hide Sidebar, after [buttons]; while it is hidden, Show Sidebar is the first button of a [GlassTabBar.strip] (its
   /// [GlassTabBar.onShowSidebar]).
   const GlassSidebar.tabs({
@@ -2723,7 +2721,7 @@ class GlassSidebar<T> extends StatelessWidget {
     final safe = MediaQuery.paddingOf(context),
         hide = _SplitScope.hideOf(context),
         title = this.title;
-    final desk = macSizesAt(context), key = Sizes.of(context).key;
+    final desk = GlassSizes.isDesktopOf(context), key = Sizes.of(context).key;
     _SplitScope.deskOf(context)?.call(desk);
     // Its head is on the line of the page's bar. A tab view's stands 8 under the safe area's top on an iPad, and on that line on a phone.
     final head = desk || !_tabs
@@ -3504,7 +3502,7 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
     final item = widget.item,
         chosen = widget.chosen,
         on = widget.onChosen != null,
-        desk = macSizesAt(context),
+        desk = GlassSizes.isDesktopOf(context),
         fades = on && !desk && (widget.tabs || wideMenus(context)),
         faint = _held && fades,
         tint = controlTone(context, widget.dark, widget.strong);
@@ -3595,7 +3593,7 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
                 ? null
                 : () {
                     // A tap in a tab view's sidebar leaves the keyboard on the place it chose, so the arrows go on from there, but the
-                    // page stays the column in use: the place grey, as an iPad's after a tap. With a Mac's sizes it is in the accent.
+                    // page stays the column in use: the place grey, as an iPad's after a tap.
                     if (widget.tabs) {
                       _node.requestFocus();
                       _SplitScope.tappedOf(context)?.call();
@@ -4301,21 +4299,13 @@ class _ListRule extends CustomPainter {
 enum _Column { side, list, page }
 
 class _Active extends InheritedWidget {
-  const _Active({required this.active, this.use, required super.child});
+  const _Active({required this.active, required super.child});
 
   final bool active;
-
-  /// With a Mac's sizes puts this column in use, for a row in it that a click chooses without the keyboard coming to it.
-  final VoidCallback? use;
 
   @override
   bool updateShouldNotify(_Active old) => old.active != active;
 }
-
-/// Puts the column at [context] in use as a row in it is clicked that doesn't take the keyboard. Only with a Mac's sizes, in a column of
-/// choices.
-void useColumn(BuildContext context) =>
-    context.getInheritedWidgetOfExactType<_Active>()?.use?.call();
 
 // The head of a sidebar. Its keys, and the menus they open, choose no place: the keyboard on them never puts the chosen place in the accent,
 // as an iPad's sidebar keeps it grey while the menu of More in its head is open and after it shuts (as Files does).
@@ -4336,13 +4326,12 @@ class _OneColumn extends StatelessWidget {
     required this.active,
     required this.claim,
     required this.taps,
-    this.desk = false,
     this.onHead,
     required this.child,
   });
 
   final _Column which;
-  final bool active, taps, desk;
+  final bool active, taps;
   final VoidCallback claim;
   final VoidCallback? onHead;
   final Widget child;
@@ -4350,10 +4339,8 @@ class _OneColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Active(
     active: active,
-    use: desk && taps ? claim : null,
     child: _Claim(
       taps: taps,
-      desk: desk,
       claim: claim,
       onHead: onHead,
       child: FocusTraversalOrder(
@@ -4366,21 +4353,17 @@ class _OneColumn extends StatelessWidget {
 
 // Takes the use for its column when the keyboard's focus comes into it or, with [taps], when a finger taps in it. On a key of a sidebar's
 // head the keyboard is [onHead] instead.
-//
-// With a Mac's sizes ([desk]) the column in use is the one that has the keyboard, however it came there, as a Mac's list is in the accent for
-// as long. A click on a button, or on what opens a menu, leaves it where it is.
 class _Claim extends StatefulWidget {
   const _Claim({
     required this.claim,
     required this.taps,
-    required this.desk,
     this.onHead,
     required this.child,
   });
 
   final VoidCallback claim;
   final VoidCallback? onHead;
-  final bool taps, desk;
+  final bool taps;
   final Widget child;
 
   @override
@@ -4425,13 +4408,12 @@ class _ClaimState extends State<_Claim> {
 
   // The keyboard coming to the column takes it, wherever in it it goes, after a key or a press in it, but not on a key of a sidebar's head or
   // in a menu that opens from one. Given back to what had it before after a press elsewhere, as a menu that a click shuts does, it is no key
-  // coming to the column. A Mac's menu has the keys while it is open, and the list under it keeps its accent.
+  // coming to the column.
   void _moved() {
     final now = FocusManager.instance.primaryFocus;
     if (now == null ||
         !now.ancestors.contains(_column) ||
-        _inMenu(now) ||
-        !widget.desk && !_keys.value && _pressed != _presses - 1) {
+        !_keys.value && _pressed != _presses - 1) {
       return;
     }
     if (now.context?.findAncestorWidgetOfExactType<_SideHead>() == null) {
@@ -4439,24 +4421,6 @@ class _ClaimState extends State<_Claim> {
     } else {
       widget.onHead?.call();
     }
-  }
-
-  static bool _inMenu(FocusNode node) =>
-      node.context?.findAncestorWidgetOfExactType<DeskMenu>() != null;
-
-  void _tapped() {
-    if (!widget.desk) return widget.claim();
-    // The keyboard moves after the press: a list clicked has it in the next frame, and a button leaves it in the column that had it.
-    WidgetsBinding.instance
-      ..addPostFrameCallback((_) {
-        final now = FocusManager.instance.primaryFocus;
-        if (!mounted || now == null || _inMenu(now)) return;
-        final there = now is FocusScopeNode
-            ? null
-            : now.context?.findAncestorStateOfType<_ClaimState>();
-        if (there == null || there == this) widget.claim();
-      })
-      ..ensureVisualUpdate();
   }
 
   @override
@@ -4468,7 +4432,7 @@ class _ClaimState extends State<_Claim> {
     onPointerUp: (e) {
       if (_down case final down?
           when (e.position - down).distance < kTouchSlop) {
-        _tapped();
+        widget.claim();
       }
       _down = null;
     },
@@ -4720,7 +4684,7 @@ class GlassSplitView extends StatefulWidget {
   /// What a screen reader says for Back, which goes back a column where the columns are a stack; the word of the app's language when null.
   final String? backLabel;
 
-  /// How wide the sidebar is with a Mac's sizes ([GlassDevice]) until its edge is dragged, and again after a double click on the edge. A new
+  /// How wide the sidebar is with a Mac's sizes ([GlassSizes]) until its edge is dragged, and again after a double click on the edge. A new
   /// width takes the place of the dragged one, so an app can give back what [onSidebarWidthChanged] told it.
   final double sidebarWidth;
 
@@ -4742,9 +4706,6 @@ class GlassSplitView extends StatefulWidget {
   /// Whether the column at [context] is the one in use: where a choice was made last (a tap in the sidebar or the list, or the keyboard's
   /// focus), else the first that shows. A choice shows in the accent there and in grey in the others, as iPadOS's do. True outside a split
   /// view.
-  ///
-  /// With a Mac's sizes it is the column that has the keyboard, as a Mac's list is in the accent for as long: a click on a button or a menu
-  /// leaves it there.
   static bool activeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_Active>()?.active ?? true;
 
@@ -4898,7 +4859,8 @@ class _GlassSplitViewState extends State<GlassSplitView>
 
   // Whether the sidebar has a desktop's rows: as the sizes here have it, or as a widget round it said.
   bool _deskRows(BuildContext context) =>
-      (widget.sidebar is GlassSidebar ? null : _desk) ?? macSizesAt(context);
+      (widget.sidebar is GlassSidebar ? null : _desk) ??
+      GlassSizes.isDesktopOf(context);
 
   // Whether a sidebar of tabs last came over the page rather than beside it.
   bool _wasOver = false;
@@ -5396,7 +5358,6 @@ class _GlassSplitViewState extends State<GlassSplitView>
       active: using == which,
       // A tap in a tab view's sidebar leaves the page in use; the keyboard coming to it by Tab or Shift-Tab takes it.
       taps: which == _Column.list || (which == _Column.side && !tabs),
-      desk: desk,
       claim: () {
         if (which == _Column.side && _tapped) return;
         _claimed(which);
@@ -5448,8 +5409,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
             hideLabel: widget.hideSidebarLabel,
             toggled: slides,
             toPage: _pageKeys.requestFocus,
-            // On a Mac a click gives a list the keyboard, and the chosen place is in the accent for it.
-            tapped: desk ? null : _tappedSide,
+            tapped: _tappedSide,
             chose: over ? hide : null,
             desk: own is GlassSidebar ? null : _deskSaid,
             child: own,
@@ -5825,7 +5785,7 @@ class GlassSplitPage extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl,
         start = rtl ? safe.right : safe.left;
     final around = _Around.maybeOf(context),
-        desk = around?.desk ?? macSizesAt(context),
+        desk = around?.desk ?? GlassSizes.isDesktopOf(context),
         toggle = SplitBarScope.toggleOf(context);
     Widget column(_Column which, EdgeInsets padding, Widget child) =>
         MediaQuery(
@@ -5834,7 +5794,6 @@ class GlassSplitPage extends StatelessWidget {
             which: which,
             active: around == null || around.using == which,
             taps: which == _Column.list,
-            desk: desk,
             claim: () => around?.claim(which),
             child: child,
           ),
@@ -6556,7 +6515,7 @@ const _pathInk = Tones(
 /// in last, in the ink; a chevron between them. Where the path is longer than its room, its middle folds into "…", a button that shows the
 /// folded places in a menu. No glass: it is the page's own words.
 ///
-/// With a Mac's sizes ([GlassDevice]) it is a Mac's path: every place grey, and the one held down in the ink with the chevron after it.
+/// With a Mac's sizes ([GlassSizes]) it is a Mac's path: every place grey, and the one held down in the ink with the chevron after it.
 ///
 /// ```dart
 /// GlassBreadcrumb(
@@ -6593,7 +6552,7 @@ class GlassBreadcrumb extends StatelessWidget {
       final ink = pageInk(context).at(dark, strong),
           accent = accentTone(context, dark, strong),
           scaler = MediaQuery.textScalerOf(context),
-          desk = macSizesAt(context),
+          desk = GlassSizes.isDesktopOf(context),
           size = Sizes.of(context).words,
           way = Directionality.of(context);
       final style = DefaultTextStyle.of(context).style
@@ -6962,7 +6921,8 @@ class GlassPagination extends StatelessWidget {
     final place = math.max(high - 6, digits.width + 16);
     digits.dispose();
     final phone =
-        !macSizesAt(context) && MediaQuery.sizeOf(context).shortestSide < 600;
+        !GlassSizes.isDesktopOf(context) &&
+        MediaQuery.sizeOf(context).shortestSide < 600;
     return LayoutBuilder(
       builder: (context, room) {
         final glass = places.length * place + 8, steps = 2 * (high + 8);

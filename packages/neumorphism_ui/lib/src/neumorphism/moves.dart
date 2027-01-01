@@ -1178,7 +1178,6 @@ class _PageKeyState extends State<_PageKey> {
       onPressed: widget.onPressed,
       semanticLabel: widget.label,
       selected: widget.group ? widget.selected : null,
-      inMutuallyExclusiveGroup: widget.group,
       focusSize: Size.square(widget.face),
       surfaceAlignment: widget.stand,
       // The face draws its own press (down toward the wall), so the tap's paired inset never rings it.

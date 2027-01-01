@@ -17,6 +17,14 @@
 - Enter goes through a `HologramTour` from step to step: the focus stays on Next. It was lost after the first step.
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
+- With `dialogFrom: null`, a drag beside a sheet of `showHologramBottomSheet` or `showHologramActionSheet` in a wide
+  window doesn't move the sheet any more. It needs ui_core 3.26.0.
+- The frame that a `HologramTour` puts round a control follows its corners. It was nearly square round a rounder button. A
+  `HologramSurface` has its `radius` also when it has a `light` of its own.
+- The words of a `HologramSheet` in the middle of a wide window come once its panel is there and go before it, as in a dialog. They
+  stood above the panel while it grew and shrank.
+- On the web the light of a row stays in its place as the list of a `HologramCombobox` or a `HologramTagInput` closes. It stood 6 to the
+  side for a moment.
 
 ## 5.11.0
 

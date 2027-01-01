@@ -48,9 +48,7 @@ class _ChooseAlertsState extends State<ChooseAlerts> {
                   Padding(
                     // Each box begins under the words of the one they belong to.
                     padding: EdgeInsetsDirectional.only(
-                      start: GlassDevice.of(context) == GlassDevice.desktop
-                          ? 21
-                          : 30,
+                      start: GlassSizes.isDesktopOf(context) ? 21 : 30,
                     ),
                     child: GlassCheckbox(
                       label: Text(option),

@@ -26,7 +26,7 @@ A command palette finds a command by its name and runs it.
 
 - `required String label`: What it says, and what a screen reader says.
 - `Widget? icon`: Comes before the `label`.
-- `SingleActivator? shortcut`: The keys that do it too, shown at the end of its row as the system writes them (⇧⌘N on a Mac, Ctrl Shift N on Windows), and told to a screen reader.
+- `SingleActivator? shortcut`: The keys that do it too, shown at the end of its row as a Mac shows them (⇧⌘N), and told to a screen reader.
 - `List<String> keywords = const []`: Other words it is found by.
 - `String? section`: The heading it stands under, together with all that have the same one ("Go to").
 - `required VoidCallback? onPressed`: Called when it is chosen.

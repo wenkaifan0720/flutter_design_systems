@@ -20,7 +20,6 @@ import 'beside.dart';
 import 'built_in_words.dart';
 import 'change.dart' show clearTurnsDark, lookOf;
 import 'chosen.dart';
-import 'customizable.dart' show GlassCustomizableGroup;
 import 'style.dart' show isGlass;
 import 'fields.dart' show BarNameField, BarNameFieldState;
 import 'glass.dart';
@@ -127,7 +126,8 @@ Widget _flowsHeld(BuildContext context, Widget row) =>
     GlassGroup.held(spacing: _betweenIn(context), child: row);
 
 // The same in a Mac's bar, where the glass is lower: ours.
-double _betweenIn(BuildContext context) => macSizesAt(context) ? 8 : _between;
+double _betweenIn(BuildContext context) =>
+    GlassSizes.isDesktopOf(context) ? 8 : _between;
 
 // Measured on Apple's.
 /// Words on bars grow with the text of the device, but no further than this: at accessibility2, Apple's titles and buttons are 21 points where
@@ -389,7 +389,7 @@ class _PlaceScope extends InheritedWidget {
 bool _flies(BuildContext context) =>
     isGlass(context) &&
     inGlassBar(context) &&
-    !macSizesAt(context) &&
+    !GlassSizes.isDesktopOf(context) &&
     BarSlot.of(context) != null;
 
 /// Whether [context] lies in a bar's row of buttons ([GlassNavigationBar], [GlassToolbar]): what is there keeps the bar's size. Not exported.
@@ -462,7 +462,7 @@ double glassBarHeight(BuildContext context) =>
 // ours: 12 on a phone (the room between two pieces of glass), and on a Mac 14 and an iPad 10, as the keys of the bar at the top lie there.
 /// How far a toolbar's glass lies over the foot of the screen, whose safe area is [safe] high there. Not exported.
 double glassToolbarFoot(BuildContext context, double safe) {
-  final desk = macSizesAt(context), pad = !desk && _isPad(context);
+  final desk = GlassSizes.isDesktopOf(context), pad = !desk && _isPad(context);
   if (safe > 0) return pad ? safe : math.max(safe - 6, 0);
   return desk
       ? 14
@@ -476,7 +476,8 @@ bool _isPad(BuildContext context) =>
 
 // Whether a page's bar has an iPad's row, 64 high with its buttons 10 in: on an iPad, and with a Mac's sizes in every window, since a low or a
 // narrow one is no phone.
-bool _padRow(BuildContext context) => _isPad(context) || macSizesAt(context);
+bool _padRow(BuildContext context) =>
+    _isPad(context) || GlassSizes.isDesktopOf(context);
 
 /// The same, asked once by something else on the page, which doesn't hear when that changes. Not exported.
 bool liesInGlassBar(BuildContext context) =>
@@ -602,44 +603,7 @@ class GlassButtonGroup extends StatefulWidget {
     this.shown = true,
     this.from,
     this.union,
-  }) : wrap = null,
-       wrapLine = null,
-       onFolded = null,
-       carries = false;
-
-  /// The buttons of a [GlassCustomizableGroup], each in what [wrap] puts round it.
-  @internal
-  const GlassButtonGroup.arranged({
-    super.key,
-    required this.items,
-    this.place,
-    this.kind = GlassKind.regular,
-    this.brightness,
-    this.overflow = const [],
-    required this.wrap,
-    required this.wrapLine,
-    this.onFolded,
-    this.carries = false,
-  }) : tint = null,
-       shown = true,
-       from = null,
-       union = null;
-
-  /// What is put round the button at a place: with a key, by which the button is known in another place.
-  @internal
-  final Widget Function(int place, Widget button)? wrap;
-
-  /// What is put round the line of its buttons, inside its glass.
-  @internal
-  final Widget Function(Widget line)? wrapLine;
-
-  /// Told, as it is built, which of its buttons are in the ··· menu.
-  @internal
-  final ValueChanged<List<int>>? onFolded;
-
-  /// Whether one of its buttons is carried: then the glass doesn't follow the pointer.
-  @internal
-  final bool carries;
+  });
 
   /// Its buttons, in reading order.
   final List<GlassBarItem> items;
@@ -705,7 +669,7 @@ class _Keys {
   });
 
   factory _Keys.of(BuildContext context, GlassBarPlace place) {
-    if (macSizesAt(context)) return _mac;
+    if (GlassSizes.isDesktopOf(context)) return _mac;
     final at = _isPad(context) ? GlassBarPlace.top : place;
     return _Keys(
       height: at.height,
@@ -803,7 +767,6 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
   }
 
   void _fold(List<int> hidden) {
-    widget.onFolded?.call(hidden);
     if (_fresh) {
       _fresh = false;
       if (hidden.isEmpty) return;
@@ -826,12 +789,6 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
       }
     });
   }
-
-  Widget _lined(Widget line) => widget.wrapLine?.call(line) ?? line;
-
-  Widget _dressed(int place, Widget button) => place < widget.items.length
-      ? widget.wrap?.call(place, button) ?? button
-      : button;
 
   // What a button that has gone into the menu is there.
   static GlassMenuItem _rowOf(BuildContext context, GlassBarItem item) {
@@ -899,7 +856,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
             host == null &&
             !keeps &&
             place == GlassBarPlace.bottom &&
-            !macSizesAt(context),
+            !GlassSizes.isDesktopOf(context),
         rows = [
           for (final i in _folded)
             if (i < items.length) _rowOf(context, items[i]),
@@ -952,66 +909,61 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
       still: _dyes && !shared && _flies(context),
       builder: (context, night, strong) => SizedBox(
         height: keys.height,
-        width: round && widget.wrapLine == null ? keys.height : null,
+        width: round ? keys.height : null,
         child: WholeGlass(
           edge: keys.edge,
           apart: keys.apart,
           child: _New(
             onNew: () => _fresh = true,
-            child: _lined(
-              RawToolbarOverflow(
-                spacing: keys.apart,
-                // Beside the circle a button that has no room goes too, rather than be cut.
-                squeezesLast: !apart,
-                // A menu button, the group's own or ···, goes last.
-                priorityOf: (i) => i < items.length && items[i].menu == null
-                    ? items[i].priority.index
-                    : GlassBarItemPriority.values.length,
-                overflowBuilder: (context, hidden) {
-                  _fold(hidden);
-                  return control
-                      ? _Button(
-                          item: GlassBarItem.menu(
-                            icon: const _Ellipsis(),
-                            semanticLabel: more.semanticLabel!,
-                            // From what folds now: the group hears it a frame later.
-                            menu: [
-                              for (final i in hidden)
-                                if (i < items.length) _rowOf(context, items[i]),
-                              ...overflow,
-                            ],
-                          ),
-                          place: -1,
-                          onNode: _node,
-                          keys: keys,
-                          round: false,
-                          night: night,
-                          strong: strong,
-                          dyed: false,
-                          first: false,
-                          last: true,
-                        )
-                      : const SizedBox.shrink();
-                },
-                children: [
-                  for (final (i, item) in line.indexed)
-                    _dressed(
-                      i,
-                      _Button(
-                        item: item,
-                        place: i < items.length ? i : -1,
+            child: RawToolbarOverflow(
+              spacing: keys.apart,
+              // Beside the circle a button that has no room goes too, rather than be cut.
+              squeezesLast: !apart,
+              // A menu button, the group's own or ···, goes last.
+              priorityOf: (i) => i < items.length && items[i].menu == null
+                  ? items[i].priority.index
+                  : GlassBarItemPriority.values.length,
+              overflowBuilder: (context, hidden) {
+                _fold(hidden);
+                return control
+                    ? _Button(
+                        item: GlassBarItem.menu(
+                          icon: const _Ellipsis(),
+                          semanticLabel: more.semanticLabel!,
+                          // From what folds now: the group hears it a frame later.
+                          menu: [
+                            for (final i in hidden)
+                              if (i < items.length) _rowOf(context, items[i]),
+                            ...overflow,
+                          ],
+                        ),
+                        place: -1,
                         onNode: _node,
                         keys: keys,
-                        round: round,
+                        round: false,
                         night: night,
                         strong: strong,
-                        dyed: tint != null,
-                        first: i == 0,
-                        last: i == line.length - 1,
-                      ),
-                    ),
-                ],
-              ),
+                        dyed: false,
+                        first: false,
+                        last: true,
+                      )
+                    : const SizedBox.shrink();
+              },
+              children: [
+                for (final (i, item) in line.indexed)
+                  _Button(
+                    item: item,
+                    place: i < items.length ? i : -1,
+                    onNode: _node,
+                    keys: keys,
+                    round: round,
+                    night: night,
+                    strong: strong,
+                    dyed: tint != null,
+                    first: i == 0,
+                    last: i == line.length - 1,
+                  ),
+              ],
             ),
           ),
         ),
@@ -1061,7 +1013,6 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
         underAsker: true,
         tint: dye,
         fade: fade,
-        touches: !widget.carries,
         // One that it had until now goes with it.
         onGone: has ? null : () => mounted ? setState(() {}) : null,
         child: row,
@@ -1087,7 +1038,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
                 dye,
                 dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
               ),
-        touch: on && !widget.carries ? const GlassTouch() : null,
+        touch: on ? const GlassTouch() : null,
         child: row,
       );
     }
@@ -1337,7 +1288,7 @@ class _ButtonState extends State<_Button>
                     shown == _Shown(item._sign) ? item.icon! : shown.sign.icon!,
               ),
         lone = widget.first && widget.last,
-        desk = macSizesAt(context);
+        desk = GlassSizes.isDesktopOf(context);
     Widget face = DefaultTextStyle.merge(
       // Medium, as Apple's (stems of 5 to 6 pixels at 3x, where its semibold title has 6 to 7).
       style: TextStyle(
@@ -1481,8 +1432,8 @@ class _ButtonState extends State<_Button>
               // What is on it is told before the button that the mouse is the one pressing.
               child: Listener(
                 behavior: HitTestBehavior.opaque,
-                onPointerDown: (event) =>
-                    _clicked = isMouse(event.kind) && macSizesAt(context),
+                onPointerDown: (event) => _clicked =
+                    isMouse(event.kind) && GlassSizes.isDesktopOf(context),
                 child: BadgeRoom(
                   edge: keys.edge,
                   child: Toned(
@@ -1626,9 +1577,9 @@ class ColumnRows {
   /// As the rows of a Mac's sidebar.
   static const desktop = ColumnRows._(inset: 10, words: 12, round: 8.5);
 
-  /// Those of the list's column around [context]; outside a split view, as [GlassDevice] has them.
+  /// Those of the list's column around [context]; outside a split view, as [GlassSizes] has them.
   static ColumnRows of(BuildContext context) =>
-      SplitBarScope.desktopRowsOf(context) ?? macSizesAt(context)
+      SplitBarScope.desktopRowsOf(context) ?? GlassSizes.isDesktopOf(context)
       ? desktop
       : pad;
 
@@ -2104,7 +2055,7 @@ class _Ellipsis extends StatelessWidget {
       painter: _EllipsisPainter(
         theme.color ?? const Color(0xFF000000),
         scale,
-        mac: macSizesAt(context),
+        mac: GlassSizes.isDesktopOf(context),
         rtl: Directionality.of(context) == TextDirection.rtl,
       ),
     );
@@ -2528,7 +2479,7 @@ class GlassNavigationBar extends StatefulWidget {
   // The search in the middle of the bar at [context], if it is there.
   GlassToolbarSearch? _middleSearch(BuildContext context) =>
       searchInMiddle &&
-          !macSizesAt(context) &&
+          !GlassSizes.isDesktopOf(context) &&
           MediaQuery.sizeOf(context).shortestSide >= 600
       ? search
       : null;
@@ -2911,7 +2862,9 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   // A bar that hides on scroll follows its page by the rules a tab bar does; with a Mac's sizes it stays, as Apple's do.
   void _followPage() {
     final bar = widget, controller = bar.controller;
-    if (!bar.hidesOnScroll || controller == null || macSizesAt(context)) {
+    if (!bar.hidesOnScroll ||
+        controller == null ||
+        GlassSizes.isDesktopOf(context)) {
       _page?.dispose();
       _page = null;
       _gone = false;
@@ -3127,9 +3080,9 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     final bar = widget,
         room = context.dependOnInheritedWidgetOfExactType<_InRoom>(),
         shown = bar.shown && !(room?.searching ?? false),
-        onMac = macSizesAt(context) ? bar.search : null,
+        onMac = GlassSizes.isDesktopOf(context) ? bar.search : null,
         inMiddle = bar._middleSearch(context),
-        trailing = macSizesAt(context)
+        trailing = GlassSizes.isDesktopOf(context)
             ? [...bar.trailing, ?onMac]
             : _shared(bar.trailing, _searchRoom),
         title = bar.title,
@@ -3269,7 +3222,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                     brightness: bar.brightness,
                     builder: (context, dark, strong) {
                       final ink = pageInk(context).at(dark, strong),
-                          desk = macSizesAt(context);
+                          desk = GlassSizes.isDesktopOf(context);
                       // On a Mac as large as macOS's Title 3 (15), its second line as its Subheadline (11).
                       final double size = desk || subtitle != null ? 15 : 17,
                           second = desk ? 11 : 12;
@@ -4331,7 +4284,6 @@ class _TitleRow extends MultiChildLayoutDelegate {
 bool _folds(Widget item) => switch (item) {
   GlassButtonGroup(:final items, :final overflow) =>
     items.length > 1 || overflow.isNotEmpty,
-  GlassCustomizableGroup() => true,
   // Its buttons are a bar's own but on a trough.
   GlassToggleGroup(:final children, trackColor: null) => children.length > 1,
   SearchBeside(:final group?) => _folds(group),
@@ -4798,7 +4750,9 @@ class _GlassBarRoomState extends State<GlassBarRoom>
     final bar = _barOver(),
         gone = GlassNavigationBar.topOf(context),
         high = bar._roomIn(context),
-        search = macSizesAt(context) || bar._middleSearch(context) != null
+        search =
+            GlassSizes.isDesktopOf(context) ||
+                bar._middleSearch(context) != null
             ? null
             : bar.search;
     if (search == null) {
@@ -5427,7 +5381,7 @@ class GlassToolbar extends StatelessWidget {
               .map((it) => it.$1)
               .firstOrNull
         : null;
-    final desk = macSizesAt(context),
+    final desk = GlassSizes.isDesktopOf(context),
         onKeys = KeyboardRowScope.on(context),
         low = onKeys && KeyboardRowScope.lowOf(context),
         place = low ? GlassBarPlace.top : GlassBarPlace.bottom,

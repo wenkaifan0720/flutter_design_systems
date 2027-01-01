@@ -29,7 +29,7 @@ import 'run.dart' show Moves;
 import 'over_all.dart' show maybeOverlayOver, sameLook;
 import 'row_picture.dart';
 import 'rows.dart' show rowMark;
-import 'sizes.dart' show GlassDevice, macSizesAt;
+import 'sizes.dart' show GlassSizes;
 import 'tones.dart';
 import 'tooltip.dart' show GlassTooltip;
 import 'menu_item.dart';
@@ -41,10 +41,10 @@ const _fingers = {
   PointerDeviceKind.invertedStylus,
 };
 
-/// Whether a menu that [kind] opens is a desktop's: where the parts have a Mac's sizes ([GlassDevice]), a mouse's, a trackpad's, the
+/// Whether a menu that [kind] opens is a desktop's: where the parts have a Mac's sizes ([GlassSizes]), a mouse's, a trackpad's, the
 /// keyboard's or a screen reader's (null). A finger or a pen opens the iOS menu everywhere.
 bool deskMenuFor(BuildContext context, PointerDeviceKind? kind) =>
-    macSizesAt(context) && !_fingers.contains(kind);
+    GlassSizes.isDesktopOf(context) && !_fingers.contains(kind);
 
 /// [menu] over the whole overlay, from the surface of a [RawPopover] that lies at the corner of its bounds (`positionDelegate: (c) =>
 /// c.bounds.topLeft`), so that a [DeskMenu]'s coordinates are the overlay's.
@@ -1604,18 +1604,10 @@ bool _isLetter(String key, TargetPlatform platform) =>
 /// arrows and the delete keys), for a text face may not have those and a page's fallback for them comes late; otherwise in words.
 class ShortcutKeySign extends StatelessWidget {
   /// Shows the key called [name]: a sign such as ⌘ or ⌫, or a letter or word.
-  const ShortcutKeySign(
-    this.name, {
-    super.key,
-    required this.side,
-    this.platform = TargetPlatform.macOS,
-  });
+  const ShortcutKeySign(this.name, {super.key, required this.side});
 
   /// The key's sign or word.
   final String name;
-
-  /// Whose signs: the delete keys have one on Apple's systems only.
-  final TargetPlatform platform;
 
   /// How high a drawn sign is.
   final double side;
@@ -1630,7 +1622,7 @@ class ShortcutKeySign extends StatelessWidget {
         '↩' => '↵',
         _ => name,
       },
-      platform,
+      TargetPlatform.macOS,
       ink: words.foreground,
     );
     return drawn == null

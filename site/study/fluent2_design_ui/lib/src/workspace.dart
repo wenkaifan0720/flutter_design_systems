@@ -550,8 +550,7 @@ class _Layer extends StatelessWidget {
 }
 
 /// The one bar over every page: what can be begun, what the open place begins
-/// first, and at its end the timer that runs. What has no room for its name goes
-/// under the dots.
+/// first. What has no room for its name goes under the dots.
 class _Commands extends StatelessWidget {
   const _Commands(this.host);
 
@@ -562,11 +561,6 @@ class _Commands extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final all = host._begun, colors = context.colors;
-    // Today shows the timer itself.
-    final runs =
-        host.c.data.timer != null &&
-        host.timer.task != null &&
-        host.c.place != Place.today;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.neutralBackground1,
@@ -578,7 +572,7 @@ class _Commands extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: LayoutBuilder(
             builder: (context, box) {
-              var room = box.maxWidth - 44 - (runs ? 230 : 0);
+              var room = box.maxWidth - 44;
               var shown = 0;
               for (final one in all) {
                 room -=
@@ -614,15 +608,6 @@ class _Commands extends StatelessWidget {
                         () => _more(anchor, all.skip(shown).toList()),
                       ),
                     ),
-                  // The timer has all the room that is left for its task's name.
-                  Expanded(
-                    child: runs
-                        ? Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: _Running(host),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
                 ],
               );
             },
@@ -653,67 +638,6 @@ class _Commands extends StatelessWidget {
       ],
     );
     if (host.mounted && chosen != null) await rest[chosen].act();
-  }
-}
-
-/// The timer that runs, in the bar over the pages: its task leads to Today, the
-/// button beside it stops it.
-class _Running extends StatelessWidget {
-  const _Running(this.host);
-
-  final _WorkspaceState host;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = host.c, w = host.w, task = host.timer.task!;
-    final start = c.data.timer!.start;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 4,
-      children: [
-        Flexible(
-          child: _Told(
-            label: [w.runningTimer, w.text(task.title)].join(w.listSeparator),
-            onTap: () => host.showTimer(),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 8,
-                children: [
-                  Flexible(
-                    child: Text(
-                      w.text(task.title),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.t.body1,
-                    ),
-                  ),
-                  StreamBuilder<DateTime>(
-                    stream: c.ticks(const Duration(minutes: 1)),
-                    initialData: c.repository.now(),
-                    builder: (context, now) => Text(
-                      w.duration(now.data!.difference(start).inMinutes),
-                      style: context.t.body1Strong.tabular.c(
-                        context.colors.brandForeground1,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        _Hinted(
-          w.stopTimer,
-          child: Fluent2IconButton(
-            const _StopSign(),
-            semanticLabel: w.stopTimer,
-            onPressed: c.stopTimer,
-          ),
-        ),
-      ],
-    );
   }
 }
 

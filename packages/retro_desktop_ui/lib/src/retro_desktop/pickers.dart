@@ -791,7 +791,7 @@ Future<DateTime?> showRetroDesktopDatePicker(
 /// A field for a day and a time, which can be typed or chosen from a calendar.
 ///
 /// ```dart
-/// RetroDesktopDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// RetroDesktopDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (next) => setState(() => callAt = next))
 /// ```
 class RetroDesktopDateTimePicker extends StatelessWidget {
   /// A field that shows [value].

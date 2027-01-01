@@ -33,8 +33,6 @@ Has to be true: `min < max`; `minGap >= 0`; `step == null || step > 0`.
 
 ## Its pieces
 
-`GlassDevice`: `mobile`, `desktop`
-
 `GlassScope(…)`: Holds the page that the glass inside it looks through: put one around each screen's content.
 
 - `bool? reduceTransparency`: Whether the glass on it lets through only a hint of what is behind it, for people who read it better that way.
@@ -55,6 +53,8 @@ Has to be true: `tintAmount == null || (tintAmount >= -1 && tintAmount <= 1)`.
 - `double end`: The larger value.
 
 Has to be true: `start <= end`.
+
+Used with it: [`GlassSizes`](app-and-page.md).
 
 ## Choose a price range
 
@@ -142,9 +142,7 @@ class _ShowPricesState extends State<ShowPrices> {
           Padding(
             // Half a thumb: each bar stands above its own prices.
             padding: EdgeInsets.symmetric(
-              horizontal: GlassDevice.of(context) == GlassDevice.desktop
-                  ? 10
-                  : 19,
+              horizontal: GlassSizes.isDesktopOf(context) ? 10 : 19,
             ),
             child: SizedBox(
               height: 64,

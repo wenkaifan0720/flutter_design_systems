@@ -855,7 +855,7 @@ final Map<String, DocExample> _examples = {
     void setDay(DateTime value) {}
     return ExpressiveCalendar(
       firstDate: DateTime(2026),
-      lastDate: DateTime(2027),
+      lastDate: DateTime(2030),
       value: day,
       onChanged: setDay,
     );
@@ -1480,7 +1480,7 @@ final Map<String, DocExample> _examples = {
         label: 'Call at',
         value: callAt,
         firstDate: DateTime(2026),
-        lastDate: DateTime(2027),
+        lastDate: DateTime(2030),
         onChanged: (next) => setState(() => callAt = next),
       ),
     );

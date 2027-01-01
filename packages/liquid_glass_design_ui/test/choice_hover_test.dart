@@ -11,6 +11,7 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/hover.dart' show presentsAsDesktop;
 // ignore: implementation_imports
 import 'package:liquid_glass_design_ui/src/lens.dart' show LensMotion, LensPane;
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import 'scene.dart';
 

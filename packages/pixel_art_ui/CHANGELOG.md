@@ -16,6 +16,8 @@
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
 - The README's table names only components the package has. It also listed a floating action button.
+- With `dialogFrom: null`, a drag beside a sheet of `showPixelBottomSheet` or `showPixelActionSheet` in a wide window
+  doesn't move the sheet any more. It needs ui_core 3.26.0.
 
 ## 5.10.0
 

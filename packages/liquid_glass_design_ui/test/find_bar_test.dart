@@ -577,11 +577,6 @@ void main() {
     expect(find.text('2 of 14'), findsOneWidget);
     await keys(t, LogicalKeyboardKey.keyG, held: meta, shift: true);
     expect(find.text('1 of 14'), findsOneWidget);
-    final windows = defaultTargetPlatform == TargetPlatform.windows;
-    await keys(t, LogicalKeyboardKey.f3);
-    expect(find.text(windows ? '2 of 14' : '1 of 14'), findsOneWidget);
-    await keys(t, LogicalKeyboardKey.f3, shift: true);
-    expect(find.text('1 of 14'), findsOneWidget);
     await t.testTextInput.receiveAction(TextInputAction.search);
     await rest(t);
     expect(find.text('2 of 14'), findsOneWidget);

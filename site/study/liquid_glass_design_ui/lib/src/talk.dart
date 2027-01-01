@@ -184,7 +184,7 @@ class _TalkField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final w = context.words, desk = GlassDevice.of(context) == GlassDevice.desktop, beside = _besideField(context);
+    final w = context.words, desk = GlassSizes.isDesktopOf(context), beside = _besideField(context);
     final field = Stack(
       children: [
         GlassComposer(margin: beside, controller: controller, focusNode: focusNode, hintText: hint, semanticLabel: hint, sendLabel: w.send, onSend: onSend),
@@ -220,7 +220,7 @@ class _Speaking extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final desk = GlassDevice.of(context) == GlassDevice.desktop, w = context.words;
+    final desk = GlassSizes.isDesktopOf(context), w = context.words;
     return Padding(
       padding: _besideField(context),
       child: Row(

@@ -351,6 +351,8 @@ class MinimalBottomSheet extends StatelessWidget {
       // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
       coversNavigationBar: true,
+      // No wider than what it shows: a press beside it is one on the page.
+      constraints: const BoxConstraints(),
       dialogFrom: dialogFrom,
       motion: const RawMotion.spring(
         dampingRatio: MinimalChromeMetrics.routeDamping,
@@ -374,26 +376,22 @@ class MinimalBottomSheet extends StatelessWidget {
     );
   }
 
-  /// Places [child] at the bottom of the screen, with a gap around it when
-  /// [floating]. A [dialog] has its place already.
+  /// Keeps [child] from getting too wide, with a gap around it when [floating].
+  /// A [dialog] has its room already.
   static Widget _rising({
     required bool floating,
     required bool dialog,
     required double gap,
     required Widget child,
-  }) => Align(
-    alignment: Alignment.bottomCenter,
-    heightFactor: 1,
-    child: ConstrainedBox(
-      constraints: widthCap(floating: floating && !dialog),
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: floating && !dialog ? MinimalChromeMetrics.sheetInset : 0,
-          right: floating && !dialog ? MinimalChromeMetrics.sheetInset : 0,
-          bottom: dialog ? 0 : gap,
-        ),
-        child: child,
+  }) => ConstrainedBox(
+    constraints: widthCap(floating: floating && !dialog),
+    child: Padding(
+      padding: EdgeInsets.only(
+        left: floating && !dialog ? MinimalChromeMetrics.sheetInset : 0,
+        right: floating && !dialog ? MinimalChromeMetrics.sheetInset : 0,
+        bottom: dialog ? 0 : gap,
       ),
+      child: child,
     ),
   );
 
@@ -599,6 +597,8 @@ Future<T?> showMinimalBottomSheet<T>(
       // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
       coversNavigationBar: true,
+      // No wider than what it shows: a press beside it is one on the page.
+      constraints: const BoxConstraints(),
       dialogFrom: dialogFrom,
       motion: const RawMotion.spring(
         dampingRatio: MinimalChromeMetrics.routeDamping,

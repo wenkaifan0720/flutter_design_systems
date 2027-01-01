@@ -1093,6 +1093,7 @@ Future<T?> _pushSheet<T>(
       // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
       coversNavigationBar: true,
+      constraints: BoxConstraints(maxWidth: widest),
       dialogFrom: dialogFrom,
       motion: theme.motion.travel(4),
       snapSizes: snapSizes,
@@ -1104,8 +1105,8 @@ Future<T?> _pushSheet<T>(
         ),
       ),
       semanticLabel: semanticLabel,
-      // The sheet's page is the screen's width at the panel's height: a press
-      // in it beside the panel is a press on the scrim.
+      // Shorter than one of [snapSizes], the panel stays as high as its
+      // content, and a press over it is a press on the scrim.
       builder: (context, details) => dressed(
         GestureDetector(
           behavior: HitTestBehavior.translucent,
@@ -1118,10 +1119,7 @@ Future<T?> _pushSheet<T>(
               behavior: HitTestBehavior.opaque,
               excludeFromSemantics: true,
               onTap: barrierDismissible ? () {} : null,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: widest),
-                child: panel(context, details),
-              ),
+              child: panel(context, details),
             ),
           ),
         ),

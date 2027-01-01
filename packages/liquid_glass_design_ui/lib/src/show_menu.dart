@@ -6,7 +6,7 @@ import 'menu.dart';
 import 'menu_item.dart';
 import 'opened_by.dart' show openedByKeys;
 import 'over_all.dart' show navigatorOver;
-import 'sizes.dart' show macSizesAt;
+import 'sizes.dart' show GlassSizes;
 import 'source.dart';
 import 'stay_route.dart';
 
@@ -64,7 +64,7 @@ Future<void> showGlassMenu(
   var rows = items ?? itemBuilder!(context);
   final (navigator, look) = navigatorOver(context);
   final keys = openedByKeys(context),
-      desk = macSizesAt(context),
+      desk = GlassSizes.isDesktopOf(context),
       bar = liesInGlassBar(context),
       own = Navigator.maybeOf(context),
       page = _shownBy(own);

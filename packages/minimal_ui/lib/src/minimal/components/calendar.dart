@@ -309,7 +309,7 @@ class _Grid extends StatelessWidget {
 /// Down by a month.
 ///
 /// ```dart
-/// MinimalCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), value: day, onChanged: setDay)
+/// MinimalCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), value: day, onChanged: setDay)
 /// ```
 class MinimalCalendar extends StatefulWidget {
   /// A calendar from [firstDate] to [lastDate].
@@ -452,7 +452,7 @@ class _MinimalCalendarState extends State<MinimalCalendar> {
 /// choose it: the first press is the start, the second the end.
 ///
 /// ```dart
-/// MinimalDateRangePicker(labelText: 'Stay', firstDate: DateTime(2026), lastDate: DateTime(2027), value: stay, onChanged: setStay)
+/// MinimalDateRangePicker(labelText: 'Stay', firstDate: DateTime(2026), lastDate: DateTime(2030), value: stay, onChanged: setStay)
 /// ```
 class MinimalDateRangePicker extends StatefulWidget {
   /// A field for a range from [firstDate] to [lastDate].

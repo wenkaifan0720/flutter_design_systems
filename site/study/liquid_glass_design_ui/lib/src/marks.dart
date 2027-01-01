@@ -191,7 +191,7 @@ class _SignKey extends StatelessWidget implements _OnBar {
   @override
   Widget build(BuildContext context) {
     if (_InBar.of(context)) return GlassButtonGroup(items: [item(context)]);
-    final desk = GlassDevice.of(context) == GlassDevice.desktop, quiet = sign == StudioSign.more || sign == StudioSign.close || sign == StudioSign.talks;
+    final desk = GlassSizes.isDesktopOf(context), quiet = sign == StudioSign.more || sign == StudioSign.close || sign == StudioSign.talks;
     // Beside the search it is glass as the field and the field's cross are, and as high.
     if (sign == StudioSign.filters && !desk) {
       final (count, said) = badge ?? (0, label);
@@ -504,7 +504,7 @@ class _Count extends StatelessWidget {
         child: Text(
           context.words.number(count),
           maxLines: 1,
-          style: TextStyle(fontSize: GlassDevice.of(context) == GlassDevice.desktop ? 11 : 12, height: 1.2, fontWeight: FontWeight.w500, color: const Color(0xFFFFFFFF)),
+          style: TextStyle(fontSize: GlassSizes.isDesktopOf(context) ? 11 : 12, height: 1.2, fontWeight: FontWeight.w500, color: const Color(0xFFFFFFFF)),
         ),
       ),
     ),

@@ -35,7 +35,7 @@ typedef LedgerDateRange = RawDateRange;
 /// In a form, use a [LedgerDateRangeField].
 ///
 /// ```dart
-/// LedgerDateRangePicker(firstDate: DateTime(2026), lastDate: DateTime(2027), value: LedgerDateRange(DateTime(2026, 10, 12), DateTime(2026, 10, 19)), onChanged: (r) {})
+/// LedgerDateRangePicker(firstDate: DateTime(2026), lastDate: DateTime(2030), value: LedgerDateRange(DateTime(2026, 10, 12), DateTime(2026, 10, 19)), onChanged: (r) {})
 /// ```
 class LedgerDateRangePicker extends StatefulWidget {
   /// A calendar from [firstDate] to [lastDate].

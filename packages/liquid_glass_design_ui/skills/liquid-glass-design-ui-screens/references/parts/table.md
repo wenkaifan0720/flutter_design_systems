@@ -23,15 +23,13 @@ A table sets the same facts of several items side by side.
 - `GlassTableLayout layout = const GlassTableLayout()`: The widths and the order people gave the columns, as `onLayoutChanged` told them; none at first.
 - `ValueChanged<GlassTableLayout>? onLayoutChanged`: Called with the new layout when someone has changed a column's width or place.
 - `bool enabled = true`: Whether titles and rows take taps.
-- `bool? background`: Whether it paints its page under the rows, white or black, dark grey with a Mac's sizes (`GlassDevice`).
+- `bool? background`: Whether it paints its page under the rows, white or black, dark grey with a Mac's sizes (`GlassSizes`).
 - `ScrollController? controller`: Scrolls the rows from outside.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
 Has to be true: `sortColumnIndex == null || sortColumnIndex < columns.length`.
 
 ## Its pieces
-
-`GlassDevice`: `mobile`, `desktop`
 
 `GlassTableColumn(…)`: A column of a `GlassTable`: its title in the header and what a tap on the title does.
 
@@ -56,7 +54,7 @@ Has to be true: `minWidth >= 0 && minWidth <= maxWidth`.
 - `bool expanded = false`: Whether the row is open.
 - `ValueChanged<bool>? onExpansionChanged`: Called with the new state when the row's arrow is pressed, or the arrow key that opens or closes it, and in a row that can't be chosen when the row is; null when it doesn't open, and then it has no arrow.
 
-Used with it: [`GlassButton`](button.md).
+Used with it: [`GlassButton`](button.md), [`GlassSizes`](app-and-page.md).
 
 ## Compare costs
 
@@ -103,9 +101,7 @@ class _CompareCostsState extends State<CompareCosts> {
     constraints: const BoxConstraints(maxWidth: 760),
     child: LayoutBuilder(
       builder: (context, box) {
-        final phone =
-            box.maxWidth < 600 &&
-            GlassDevice.of(context) != GlassDevice.desktop;
+        final phone = box.maxWidth < 600 && !GlassSizes.isDesktopOf(context);
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [

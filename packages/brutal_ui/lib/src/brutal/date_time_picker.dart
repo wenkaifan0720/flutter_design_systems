@@ -26,7 +26,7 @@ import 'theme.dart';
 /// before [firstDate] or after [lastDate] is an error.
 ///
 /// ```dart
-/// BrutalDateTimePicker(labelText: 'Call starts', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2026, 12, 31), onChanged: (when) {})
+/// BrutalDateTimePicker(labelText: 'Call starts', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2030), onChanged: (when) {})
 /// ```
 ///
 /// {@category Inputs}

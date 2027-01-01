@@ -8,7 +8,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
 import 'package:stint_studio/stint_studio.dart';
 import 'package:studio_ui/studio_ui.dart'
-    show StudioButton, StudioMeter, studioLoadFonts;
+    show StudioButton, StudioMeter, StudioSurface, studioLoadFonts;
 
 import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/entries.dart';
@@ -31,18 +31,40 @@ void main() {
   checkOpenRow(studio);
   checkTimeKeys(studio, StudioButton, bezel: 2);
 
-  testWidgets('the transport stands over every page of a desktop', (
-    tester,
-  ) async {
-    for (final page in ['today', 'tasks', 'time', 'projects', 'settings']) {
+  testWidgets('the console has the transport on Today and Time, and Search on '
+      'its display on other pages', (tester) async {
+    double? top;
+    for (final (page, timed) in [
+      ('today', true),
+      ('tasks', false),
+      ('time', true),
+      ('projects', false),
+      ('settings', false),
+    ]) {
       await studio.open(tester, 'page=$page', width: 1440);
-      expect(find.text('01:42:00'), findsOne, reason: page);
+      expect(
+        find.text('01:42:00'),
+        timed ? findsOne : findsNothing,
+        reason: page,
+      );
+      final console = find
+          .ancestor(
+            of: find.text('Stint'),
+            matching: find.byType(StudioSurface),
+          )
+          .first;
+      // The pages begin on one line.
+      expect(
+        tester.getSize(console).height,
+        top ??= tester.getSize(console).height,
+      );
+      if (timed) continue;
+      await tester.tap(
+        find.descendant(of: console, matching: find.text(w.searchOrAsk)),
+      );
+      await settle(tester);
+      expect(find.byType(EditableText), findsWidgets, reason: page);
     }
-    // A phone has it on Today alone.
-    await studio.open(tester, 'page=today', width: 402);
-    expect(find.text('01:42:00'), findsOne);
-    await studio.open(tester, 'page=tasks', width: 402);
-    expect(find.text('01:42:00'), findsNothing);
   });
 
   testWidgets('stopped, the transport says so and offers a task to start', (
@@ -102,7 +124,7 @@ void main() {
   // "Open studio · 57m over the 4…"
   testWidgets('the transport says whole how the time stands', (tester) async {
     for (final width in [600.0, 640.0, 719.0, 720.0, 834.0, 1280.0]) {
-      await studio.open(tester, 'page=tasks', width: width);
+      await studio.open(tester, 'page=time', width: width);
       final over = find.textContaining('57m over the 45m estimate');
       expect(over, findsWidgets, reason: 'at $width');
       final line = tester.renderObject<RenderParagraph>(

@@ -3,6 +3,9 @@
 //
 // They come as one array: on Metal every uniform of its own takes one of 31 buffers.
 //
+// A function returns at its end alone, and no loop ends before its count: where one doesn't, Windows takes seconds over the shader or ends the
+// app. test/shader_size_test.dart says why.
+//
 // With STILL defined it leaves out what only touched or tinted glass needs.
 #ifdef STILL
 #define HELD(v) (v)
@@ -145,20 +148,22 @@ vec3 shone(vec3 c, vec2 away, float fall, vec2 light) {
 vec3 touched(vec3 c, vec2 p, vec4 box, vec4 corner, vec4 form, vec4 beam) {
   vec2 q = (p - box.xy) / form.zw, e = box.zw - abs(q);
   float own = depth(e, corner.x, form.xy) / length(outwards(q, e, corner.x) / form.zw);
+  float share = clamp(own + 0.5, 0.0, 1.0);
 #ifdef MATERIAL
-  if (uWhole > 0.0) return mix(c, shone(c, q - beam.xy, corner.z, beam.zw), smoothstep(-max(uSpacing, 8.0 * uUnit.x), 0.5, own));
+  if (uWhole > 0.0) share = smoothstep(-max(uSpacing, 8.0 * uUnit.x), 0.5, own);
 #endif
-  return mix(c, shone(c, q - beam.xy, corner.z, beam.zw), clamp(own + 0.5, 0.0, 1.0));
+  return mix(c, shone(c, q - beam.xy, corner.z, beam.zw), share);
 }
 
 // A piece's tint over those before it. It covers the glass a little way past its own outline, and [thread] further along the thread a
 // sticky style draws to glass pulled away from it.
 void dye(float own, float thread, vec4 a2, vec4 b2, inout vec4 a, inout vec4 b) {
   float more = thread / uUnit.x, part = b2.w * (1.0 - smoothstep(1.6 + more, 9.1 + more, -own / uUnit.x));
-  if (part <= 0.0) return;
-  float all = part + b.w * (1.0 - part), w = part / all;
-  a = mix(a, a2, w);
-  b = vec4(mix(b.rgb, b2.rgb, w), all);
+  if (part > 0.0) {
+    float all = part + b.w * (1.0 - part), w = part / all;
+    a = mix(a, a2, w);
+    b = vec4(mix(b.rgb, b2.rgb, w), all);
+  }
 }
 
 // Depth under the outline of all pieces together, the direction inwards and that of the pull, which is shorter between two pieces.
@@ -175,24 +180,26 @@ float outline(vec2 p, out vec2 n, out vec2 pull, out float slope, out vec4 tintA
   tintB = vec4(0.0);
   pressed = 0.0;
   shadow = 0.0;
+  bool more = true; // whether the shadow is asked for
   for (int i = 0; i < 2; i++) {
     bool here = i == 0;
     vec2 at = here ? p : p - vec2(0.0, uShadow.z), m = vec2(0.0), b = vec2(0.0);
     float t = -1e5, far = 1.0, own = 0.0;
     for (int k = 0; k < PIECES; k++) {
-      if (float(k) >= uCount) break;
-      vec4 box = uPiece(k, 0), corner = uPiece(k, 1);
-      join(box, corner, uPiece(k, 2), at, t, m, b, far, own);
-      if (here) {
-        dye(own, corner.w, uPiece(k, 3), uPiece(k, 4), tintA, tintB);
+      if (more && float(k) < uCount) {
+        vec4 box = uPiece(k, 0), corner = uPiece(k, 1);
+        join(box, corner, uPiece(k, 2), at, t, m, b, far, own);
+        if (here) {
+          dye(own, corner.w, uPiece(k, 3), uPiece(k, 4), tintA, tintB);
 #ifdef MATERIAL
-        // A touched piece's press reaches over the glass that has flowed out of it as far as its light does, so that a neck has no seam.
-        vec4 beam = uPiece(k, 5);
-        pressed = max(pressed, min(clamp(beam.z * 19.6, 0.0, 1.0), smoothstep(0.0, 0.06, beam.w)) * smoothstep(-max(uSpacing, 8.0 * uUnit.x), 0.5, own));
+          // A touched piece's press reaches over the glass that has flowed out of it as far as its light does, so that a neck has no seam.
+          vec4 beam = uPiece(k, 5);
+          pressed = max(pressed, min(clamp(beam.z * 19.6, 0.0, 1.0), smoothstep(0.0, 0.06, beam.w)) * smoothstep(-max(uSpacing, 8.0 * uUnit.x), 0.5, own));
 #endif
-        if (own > most) {
-          most = own;
-          deepest = box;
+          if (own > most) {
+            most = own;
+            deepest = box;
+          }
         }
       }
     }
@@ -201,8 +208,8 @@ float outline(vec2 p, out vec2 n, out vec2 pull, out float slope, out vec4 tintA
       pull = -b;
       n = -b / max(length(b), 0.05);
       slope = max(length(m), 0.1);
-      if (uShadow.x == 0.0 || t / slope >= 0.5) break; // no shadow, or none to be seen under the glass
-    } else {
+      more = uShadow.x != 0.0 && t / slope < 0.5; // no shadow, or none to be seen under the glass
+    } else if (more) {
       shadow = shadowAt(-t / uShadow.y);
     }
   }
@@ -292,11 +299,14 @@ float shade(vec2 p) {
 #ifdef GROUP
   return shadow;
 #else
-  if (uShadow.x == 0.0) return 0.0;
-  vec2 c = HELD(p - vec2(0.0, uShadow.z)) - uSize * 0.5, way, room;
-  float r = cornerAt(c, way, room);
-  vec2 q = c * way - uSize * 0.5 + r;
-  return shadowAt((length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r) / uShadow.y);
+  float dark = 0.0;
+  if (uShadow.x != 0.0) {
+    vec2 c = HELD(p - vec2(0.0, uShadow.z)) - uSize * 0.5, way, room;
+    float r = cornerAt(c, way, room);
+    vec2 q = c * way - uSize * 0.5 + r;
+    dark = shadowAt((length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r) / uShadow.y);
+  }
+  return dark;
 #endif
 }
 
@@ -316,20 +326,16 @@ float luminance(vec3 c) { return dot(pow(clamp(c, 0.0, 1.0), vec3(2.2)), LUMA); 
 // So it never shows as a shape of its own, and a sign and its word are calm as one. A panel, at least 80 points across both ways, is calm
 // all over, up to its rim. [carries] is 1 where any lie on the piece, 0 where none do.
 float calmFor(vec2 at0, vec2 size0, vec2 origin, float pt, out float carries) {
-  carries = 0.0;
-  if (uBacks <= 0.0) return 0.0;
   bool wide = size0.x >= size0.y;
   float lo = 1e5, hi = -1e5;
 #define SPAN(i) if (uBacks > float(i)) { vec4 r = uAll[MATERIAL + 2 + i]; vec2 m = r.xy - origin; if (abs(m.x - 0.5 * size0.x) < 0.5 * size0.x + r.z && abs(m.y - 0.5 * size0.y) < 0.5 * size0.y + r.w) { lo = min(lo, wide ? m.x - r.z : m.y - r.w); hi = max(hi, wide ? m.x + r.z : m.y + r.w); } }
   SPAN(0) SPAN(1) SPAN(2) SPAN(3) SPAN(4) SPAN(5)
 #undef SPAN
-  if (hi < lo) return 0.0;
-  carries = 1.0;
-  // A panel (a menu, a sheet, an alert) carries words all over: it is calm up to its rim.
-  if (min(size0.x, size0.y) >= 80.0 * pt) return 1.0;
+  carries = hi < lo ? 0.0 : 1.0;
   float a = wide ? at0.x : at0.y, before = lo - a, after = a - hi;
   float fade = clamp((before > after ? lo : (wide ? size0.x : size0.y) - hi) - 2.0 * pt, 6.0 * pt, 20.0 * pt);
-  return 1.0 - smoothstep(2.0 * pt, 2.0 * pt + fade, max(max(before, after), 0.0));
+  // A panel (a menu, a sheet, an alert) carries words all over: it is calm up to its rim.
+  return carries * (min(size0.x, size0.y) >= 80.0 * pt ? 1.0 : 1.0 - smoothstep(2.0 * pt, 2.0 * pt + fade, max(max(before, after), 0.0)));
 }
 #endif
 
@@ -341,12 +347,14 @@ float paneNow = 0.0;
 // .15, whatever the page, with a little to spare for what blurs into the letters' edges. A large pane keeps .62 in the light and .035
 // in the dark, on which the second rank of its words and coloured ones read well too (our own rule).
 vec3 legible(vec3 glass, float w) {
-  if (w <= 0.0) return glass;
-  vec3 lin = pow(glass, vec3(2.2)), kept;
-  float y = dot(lin, LUMA);
-  float most = mix(0.15, 0.035, paneNow), least = mix(0.21, 0.62, paneNow);
-  kept = uInk > 0.5 ? lin * min(1.0, most / max(y, 1e-4)) : lin + (1.0 - lin) * max(least - y, 0.0) / max(1.0 - y, 1e-4);
-  return mix(glass, pow(kept, vec3(1.0 / 2.2)), w);
+  if (w > 0.0) {
+    vec3 lin = pow(glass, vec3(2.2)), kept;
+    float y = dot(lin, LUMA);
+    float most = mix(0.15, 0.035, paneNow), least = mix(0.21, 0.62, paneNow);
+    kept = uInk > 0.5 ? lin * min(1.0, most / max(y, 1e-4)) : lin + (1.0 - lin) * max(least - y, 0.0) / max(1.0 - y, 1e-4);
+    glass = mix(glass, pow(kept, vec3(1.0 / 2.2)), w);
+  }
+  return glass;
 }
 
 // The most luminance light words want behind them: .15, or .035 on a large pane (see legible).
@@ -362,8 +370,8 @@ float inkMost() {
 // strong bend stays, and none of the page's words or signs, squeezed into its rim, read there or show in colours.
 vec3 calmPage(vec2 p, vec2 at, float sharp) {
   vec3 even = softAt(p);
-  if (sharp <= 0.0) return even;
-  return mix(even, softAt(at), sharp);
+  if (sharp > 0.0) even = mix(even, softAt(at), sharp);
+  return even;
 }
 #endif
 
@@ -394,28 +402,9 @@ vec3 frosted(vec2 p, vec2 at, vec3 soft) {
 }
 #endif
 
-vec4 pane(vec2 p) {
+// The glass at [p], [own] on the pane at rest: [deep] under its outline, which is [t] in distance, and what [outline] tells there.
+vec4 within(vec2 p, vec2 own, float t, float deep, float hair, vec2 n, vec2 pull, float slope, vec4 tintA, vec4 tintB) {
   float pt = uUnit.x, clear = uUnit.y;
-  vec2 own = HELD(p);
-#ifndef GROUP
-  vec2 off = abs(own - uSize * 0.5) - uSize * 0.5;
-#ifdef TAIL
-  off -= 14.0 * pt;
-#endif
-  if (max(off.x, off.y) > 2.0 * pt) {
-    return vec4(0.0, 0.0, 0.0, shade(p));
-  }
-#endif
-  vec2 n, pull;
-  vec4 tintA, tintB;
-  float slope, t = outline(p, n, pull, slope, tintA, tintB), deep = max(t, 0.0);
-  // The dark hairline just outside goes by the depth, so it is wider between two pieces.
-  float hair = clamp((t + 0.504 * pt) / (1.14 * slope) + 0.5, 0.0, 1.0);
-  t /= slope;
-  if (hair <= 0.0 && t < -0.5) {
-    return vec4(0.0, 0.0, 0.0, shade(p));
-  }
-
   float ti = max(t, 0.0);
   // The bevel is a quarter circle: light is turned most at the very edge and not at all past the bevel's width.
   float s = clamp(1.0 - deep / uLens.y, 0.0, 1.0);
@@ -610,9 +599,8 @@ vec4 pane(vec2 p) {
 #endif
 #ifdef GROUP
   for (int k = 0; k < PIECES; k++) {
-    if (float(k) >= uCount) break;
     vec4 beam = uPiece(k, 5);
-    if (beam.z != 0.0 || beam.w > 0.0) glass = touched(glass, p, uPiece(k, 0), uPiece(k, 1), uPiece(k, 2), beam);
+    if (float(k) < uCount && (beam.z != 0.0 || beam.w > 0.0)) glass = touched(glass, p, uPiece(k, 0), uPiece(k, 1), uPiece(k, 2), beam);
   }
 #else
   if (uLift != 0.0 || uBeam.w > 0.0) {
@@ -631,30 +619,57 @@ vec4 pane(vec2 p) {
 #endif
 
   float cover = clamp(t + 0.5, 0.0, 1.0);
-  if (cover >= 1.0) {
-    return vec4(glass, 1.0);
-  }
-  // Just outside, a dark hairline: a deeper tone of the page, a little blurred, or of glass over it where that is darker, colour by colour.
-  float lit = 1.0 - shade(p);
-  vec3 page = pageAt(p), o = page * lit;
-  // Between two pieces it is fainter as well, the more slowly the distance rises there.
-  hair *= mix(uHair, 1.0, min(n.x * n.x * slope * slope, 1.0));
+  vec4 all = vec4(glass, 1.0);
+  if (cover < 1.0) {
+    // Just outside, a dark hairline: a deeper tone of the page, a little blurred, or of glass over it where that is darker, colour by colour.
+    float lit = 1.0 - shade(p);
+    vec3 page = pageAt(p), o = page * lit;
+    // Between two pieces it is fainter as well, the more slowly the distance rises there.
+    hair *= mix(uHair, 1.0, min(n.x * n.x * slope * slope, 1.0));
 #ifdef MATERIAL
-  hair *= 1.0 - 0.6 * uSoftRim;
+    hair *= 1.0 - 0.6 * uSoftRim;
 #endif
-  vec3 near = hair > 0.0 ? fine(p, 0.17 * pt) : page, low = min(near * lit, clamp(toned(near), 0.0, 1.0));
-  o = mix(o, low * (0.091 + 0.616 * low), hair);
-  // As much of the page itself comes through as shows there, but no more than that has of any colour: it has detail that a small picture of it
-  // has not.
-  float through = (1.0 - cover) * lit * mix(1.0, 0.091 + 0.616 * dot(low, LUMA), hair);
+    vec3 near = hair > 0.0 ? fine(p, 0.17 * pt) : page, low = min(near * lit, clamp(toned(near), 0.0, 1.0));
+    o = mix(o, low * (0.091 + 0.616 * low), hair);
+    // As much of the page itself comes through as shows there, but no more than that has of any colour: it has detail that a small picture of it
+    // has not.
+    float through = (1.0 - cover) * lit * mix(1.0, 0.091 + 0.616 * dot(low, LUMA), hair);
 #ifndef STILL
-  if (uMix.w <= 0.0) { // the tint of light and clear glass covers the hairline
-    float tint = clamp((t + 0.5424 * pt) * min(2.28 / pt, 1.0) + 0.5, 0.0, 1.0);
-    o = mix(o, dyed(o, tintA, tintB), tint);
-    through *= 1.0 - tint * tintB.w;
-  }
+    if (uMix.w <= 0.0) { // the tint of light and clear glass covers the hairline
+      float tint = clamp((t + 0.5424 * pt) * min(2.28 / pt, 1.0) + 0.5, 0.0, 1.0);
+      o = mix(o, dyed(o, tintA, tintB), tint);
+      through *= 1.0 - tint * tintB.w;
+    }
 #endif
-  vec3 shown = mix(o, glass, cover), most = shown / max(page, vec3(0.001));
-  through = min(through, min(most.r, min(most.g, most.b)));
-  return vec4(shown - through * page, 1.0 - through);
+    vec3 shown = mix(o, glass, cover), most = shown / max(page, vec3(0.001));
+    through = min(through, min(most.r, min(most.g, most.b)));
+    all = vec4(shown - through * page, 1.0 - through);
+  }
+  return all;
+}
+
+vec4 pane(vec2 p) {
+  float pt = uUnit.x, slope = 1.0, t = -1e5, deep = 0.0, hair = 0.0;
+  vec2 own = HELD(p), n = vec2(0.0), pull = vec2(0.0);
+  vec4 tintA = vec4(0.0), tintB = vec4(0.0), all;
+#ifndef GROUP
+  vec2 off = abs(own - uSize * 0.5) - uSize * 0.5;
+#ifdef TAIL
+  off -= 14.0 * pt;
+#endif
+  if (max(off.x, off.y) <= 2.0 * pt)
+#endif
+  {
+    t = outline(p, n, pull, slope, tintA, tintB);
+    deep = max(t, 0.0);
+    // The dark hairline just outside goes by the depth, so it is wider between two pieces.
+    hair = clamp((t + 0.504 * pt) / (1.14 * slope) + 0.5, 0.0, 1.0);
+    t /= slope;
+  }
+  if (hair <= 0.0 && t < -0.5) {
+    all = vec4(0.0, 0.0, 0.0, shade(p));
+  } else {
+    all = within(p, own, t, deep, hair, n, pull, slope, tintA, tintB);
+  }
+  return all;
 }

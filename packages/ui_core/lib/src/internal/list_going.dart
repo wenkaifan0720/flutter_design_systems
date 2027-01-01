@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import '../anchored_overlay.dart' show RawPopoverSide;
 import '../combobox.dart' show RawOptionsSurfaceBuilder;
+import '../last_picture.dart';
 import '../motion.dart';
 import 'list_side.dart';
 import 'way_left.dart';
@@ -94,7 +95,7 @@ class _RawListGoingState extends State<RawListGoing>
 
   // It has closed, and its last picture stands for it.
   bool _isGoing = false;
-  final LayerHandle<OffsetLayer> _picture = LayerHandle();
+  final RawLastPicture _picture = RawLastPicture();
   // How the list was laid out and how large it was, and where it was from the
   // field, as last drawn. The surface for its picture is laid out by them after
   // that frame, so that it only has to be painted in the one that closes the

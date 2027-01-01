@@ -14,7 +14,6 @@ import 'package:ui_core_test/ui_core_test.dart';
 const _openers = [
   ('Split button', 'More options'),
   ('Button group', 'More'),
-  ('Toolbar each person arranges', 'Customize'),
   ('Floating button', 'New'),
   ('Alert', 'Two actions'),
   ('Alert', 'With a field'),

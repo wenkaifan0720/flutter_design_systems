@@ -238,7 +238,7 @@ class GlassTabBar extends StatelessWidget {
 
   /// A strip of names along the top of a wide screen, as on an iPad: each tab as wide as its name, the chosen one in bold. It is 44 points high
   /// and as wide as its names, unless it is given its width. Its names follow the text size from 17 points up to 21, and the strip grows with
-  /// them to 49 points high. With a Mac's sizes ([GlassDevice]) it is 36 high, its names 13 points and up to 16.
+  /// them to 49 points high. With a Mac's sizes ([GlassSizes]) it is 36 high, its names 13 points and up to 16.
   ///
   /// Where its tabs don't fit, they come in pages, as an iPad's do: from Previous Page to Next Page the strip is no wider than its screen less
   /// 300 points, and 600 at most; on a screen narrower than 600 it has the room it is given. Next Page goes on from the first tab that had no
@@ -290,7 +290,7 @@ class GlassTabBar extends StatelessWidget {
   /// them it is a capsule. In a place that makes it higher than that, it has a card's corners. [shape] gives it another outline. To stretch it
   /// along the whole window, give it its height from the row it stands in:
   ///
-  /// With a Mac's sizes ([GlassDevice]) its names are 11 points, up to 14, with 10 on each side of the longest, and it is 60 to 104 wide.
+  /// With a Mac's sizes ([GlassSizes]) its names are 11 points, up to 14, with 10 on each side of the longest, and it is 60 to 104 wide.
   ///
   /// ```dart
   /// Row(
@@ -423,7 +423,7 @@ class GlassTabBar extends StatelessWidget {
 
   /// The last tab of a bar along the bottom that has more than five places, [search] counted: the bar shows the first four tabs and More, or the
   /// first three, search and More. [index] stays the place in [tabs]. Null, as by default: every tab is in the bar. With five places or fewer,
-  /// or with a Mac's sizes ([GlassDevice]), it changes nothing.
+  /// or with a Mac's sizes ([GlassSizes]), it changes nothing.
   ///
   /// Beside More a search doesn't stand apart when the bar shrinks, as on an iPhone: it is there again with the whole bar.
   ///
@@ -643,7 +643,7 @@ class GlassTabBar extends StatelessWidget {
         widthFactor: 1,
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: macSizesAt(context) ? 14 : 16,
+            horizontal: GlassSizes.isDesktopOf(context) ? 14 : 16,
           ),
           // Its place is as wide as its name in the weight of the others, as Apple's: chosen, the bolder one reaches a little over that. A
           // name that is cut off is so in either weight.
@@ -742,7 +742,7 @@ class GlassTabBar extends StatelessWidget {
       'The index must be one of a tab.',
     );
     final more = this.more;
-    if (more != null && !macSizesAt(context)) {
+    if (more != null && !GlassSizes.isDesktopOf(context)) {
       final folded = _fold(context, more);
       if (folded != this) return folded.build(context);
     }
@@ -853,7 +853,7 @@ class GlassTabBar extends StatelessWidget {
                             : null,
                         toggle = (56 * sizes.sign).round() + grow * 1.375,
                         grown = name / least,
-                        desk = macSizesAt(context);
+                        desk = GlassSizes.isDesktopOf(context);
                     return _Pages(
                       chosen: at,
                       widths: [
@@ -1011,7 +1011,7 @@ class GlassTabBar extends StatelessWidget {
     Fonts.follow(context);
     final on = _namesOn(context, dark),
         glassy = dark ?? MediaQuery.platformBrightnessOf(context);
-    final size = macSizesAt(context) ? _railDesktop : _railTouch,
+    final size = GlassSizes.isDesktopOf(context) ? _railDesktop : _railTouch,
         scaler = MediaQuery.textScalerOf(context),
         name = scaler.scale(size.name).clamp(size.name, size.nameMost),
         grow = name / size.name,
@@ -2527,7 +2527,7 @@ class _AlongState extends State<_Along> with TickerProviderStateMixin {
 
   // Held with a finger; under a Mac's mouse a sign stays as it is.
   bool _heldIn(BuildContext context, Set<WidgetState> states) =>
-      states.contains(WidgetState.pressed) && !macSizesAt(context);
+      states.contains(WidgetState.pressed) && !GlassSizes.isDesktopOf(context);
 
   // A part of the bar that a pointer, the keys and a screen reader find only [when] it shows.
   Widget _reached(FocusNode on, {required bool when, required Widget child}) =>

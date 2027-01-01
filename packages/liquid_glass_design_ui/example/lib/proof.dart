@@ -21,9 +21,7 @@ final _alone = Platform.environment['PROOF'] == null,
         (_alone
             ? '${File(Platform.resolvedExecutable).parent.path}/log.txt'
             : null),
-    _folder =
-        Platform.environment['PROOF_FOLDER'] ??
-        (Platform.resolvedExecutable.contains('mended') ? 'proof_new' : null);
+    _folder = Platform.environment['PROOF_FOLDER'];
 final _clock = Stopwatch()..start();
 
 void say(String what) {
@@ -72,7 +70,6 @@ Future<void> main() async {
     GlassApp(
       title: 'Proof',
       brightness: _asked[1] == 'dark' ? Brightness.dark : Brightness.light,
-      device: _asked[2] == 'mobile' ? GlassDevice.mobile : GlassDevice.desktop,
       home: const Proof(),
     ),
   );

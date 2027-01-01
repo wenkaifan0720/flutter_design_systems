@@ -196,8 +196,8 @@ class _Sizes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (platform) {
-    TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux when MediaQuery.sizeOf(context).width >= 1024 => GlassDeviceScope(device: GlassDevice.desktop, child: child),
-    _ => GlassDeviceScope(device: GlassDevice.mobile, child: child),
+    TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux when MediaQuery.sizeOf(context).width >= 1024 => GlassSizes.desktop(child: child),
+    _ => GlassSizes.touch(child: child),
   };
 }
 
@@ -259,7 +259,7 @@ class _Pair {
   final Color light, dark;
   final _Pair? mac;
   Color at(BuildContext context) => switch (mac) {
-    final mac? when GlassDevice.of(context) == GlassDevice.desktop => mac.at(context),
+    final mac? when GlassSizes.isDesktopOf(context) => mac.at(context),
     _ => _dark(context) ? dark : light,
   };
 }

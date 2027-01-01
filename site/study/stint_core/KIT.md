@@ -15,7 +15,7 @@ Say in one sentence what Stint is in this look: one sheet on hairlines, a screen
 | The app: `lib/stint_<look>.dart` | Theme, fonts, language and text size from `StintController.settings`; `StudioKeys`, which hears the keys for Search, Save and Undo and those of your own; a `StudioScope` round the navigator, so that menus and sheets find the studio too |
 | The frame: `lib/src/workspace.dart` | A `State` with `StudioHost`: the list beside the page, a rail, a phone's bar, Search, the tour and the signed-out page. `waitingIn` says what to mark, `commands` what Search finds, `beginnings` what New offers |
 | The parts: `lib/src/kit.dart` | A `StudioKit`: about eighty small answers, from a page down to a chip, each on the look's own component |
-| Its own pages | Today, the overview of Projects and the time sheet. `NeedsYou`, `AtWorkNow`, `TeamList` and `WeekReport` are ready to set into them |
+| Its own pages | Today, the overview of Projects and the time sheet. `NeedsYou`, `AtWorkNow`, `TimerRow`, `TeamList` and `WeekReport` are ready to set into them. The timer that runs is on Today and on Time, and on no other page |
 | Its tests | Four files, see below |
 
 The kit speaks the app's language, not the look's: `card` is told what the card holds, `button` how much it weighs, `text` what the words are. Inside a page, read `context.kit`, `context.crew`, `context.words` and `context.host`.

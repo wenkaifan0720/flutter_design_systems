@@ -18,7 +18,7 @@ String _words(Object value) => value.toString();
 
 /// A text field with a list of options to choose from, or to narrow by typing, as AppKit's combo box.
 ///
-/// With a Mac's sizes ([GlassDevice]) the field is AppKit's white box with a line, 26 high, with the accent's ring while it has the keyboard,
+/// With a Mac's sizes ([GlassSizes]) the field is AppKit's white box with a line, 26 high, with the accent's ring while it has the keyboard,
 /// and the list drops from its bottom edge, its rows 18 high, the one the keys or the pointer are on filled with the accent, as AppKit's. iOS has no combo box: on an iPad the list is a pop-up of glass under the field, as iPadOS's search
 /// suggestions, and on a phone a list of glass with the options in the accent between hairlines, as iOS's. The chevron at the field's end,
 /// a tap in the field or Down opens the list with every option; typing narrows it to the options whose words contain what is typed. Up and
@@ -201,7 +201,8 @@ class _Field extends StatelessWidget {
   Widget build(BuildContext context) {
     // AppKit's box round a combo box is 26 high, 2 more than a text field's.
     final tall =
-        macSizesAt(context) && fieldStyle == GlassTextFieldStyle.bordered;
+        GlassSizes.isDesktopOf(context) &&
+        fieldStyle == GlassTextFieldStyle.bordered;
     return MergeSemantics(
       child: Semantics(
         expanded: enabled ? field.isOpen : null,
@@ -259,7 +260,8 @@ class _Chevron extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final desk = macSizesAt(context), still = rawReduceMotionOf(context);
+    final desk = GlassSizes.isDesktopOf(context),
+        still = rawReduceMotionOf(context);
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {

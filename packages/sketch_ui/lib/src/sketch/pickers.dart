@@ -69,7 +69,7 @@ typedef SketchTime = RawTimeOfDay;
 /// in a row. The arrow keys move between the days, and Enter chooses one.
 ///
 /// ```dart
-/// SketchCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: day, onDateChanged: setDay)
+/// SketchCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), selectedDate: day, onDateChanged: setDay)
 /// ```
 ///
 /// {@category Forms}
@@ -782,7 +782,7 @@ class SketchDatePicker extends StatelessWidget {
 /// field.
 ///
 /// ```dart
-/// SketchDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: setAway)
+/// SketchDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: setAway)
 /// ```
 ///
 /// {@category Forms}
@@ -1077,7 +1077,7 @@ class SketchTimeField extends StatelessWidget {
 /// There OK sets both, and Cancel or Escape keeps the old value.
 ///
 /// ```dart
-/// SketchDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// SketchDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (next) => setState(() => callAt = next))
 /// ```
 ///
 /// {@category Forms}

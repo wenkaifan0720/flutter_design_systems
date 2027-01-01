@@ -28,8 +28,7 @@ class _OpenMoreState extends State<OpenMore> {
 
   // More is for a phone's bar: with a Mac's sizes all the tabs are in it.
   @override
-  Widget build(BuildContext context) => GlassDeviceScope(
-    device: GlassDevice.mobile,
+  Widget build(BuildContext context) => GlassSizes.touch(
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 400),
       child: Column(

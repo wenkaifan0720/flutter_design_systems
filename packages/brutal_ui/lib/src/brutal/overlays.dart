@@ -478,13 +478,7 @@ Future<T?> showBrutalSheet<T>({
       barrierLabel: words.modalBarrierDismissLabel,
       barrierDismissible: barrierDismissible,
       dialogFrom: dialogFrom,
-      builder: (context) => dressed(
-        Align(
-          alignment: Alignment.bottomCenter,
-          heightFactor: 1,
-          child: Builder(builder: builder),
-        ),
-      ),
+      builder: (context) => dressed(Builder(builder: builder)),
     ),
   );
 }
@@ -503,6 +497,8 @@ RawBottomSheetRoute<T> _sheetRoute<T>({
   // Clear of a phone's status bar, and over its navigation bar.
   useSafeArea: true,
   coversNavigationBar: true,
+  // No wider than what it shows: a press beside it is one on the page.
+  constraints: const BoxConstraints(),
   dialogFrom: dialogFrom,
   motion: RawMotion.spring(
     dampingRatio: theme.motion.overlaySpring.dampingRatio,
@@ -614,13 +610,8 @@ class BrutalSheetPage<T> extends Page<T> {
       dialogFrom: dialogFrom,
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
-      builder: (context) => scoped(
-        Align(
-          alignment: Alignment.bottomCenter,
-          heightFactor: 1,
-          child: _SheetFrame(drawer: drawer, child: current(context)),
-        ),
-      ),
+      builder: (context) =>
+          scoped(_SheetFrame(drawer: drawer, child: current(context))),
     );
   }
 }

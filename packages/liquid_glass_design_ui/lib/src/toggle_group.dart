@@ -24,7 +24,7 @@ import 'whole.dart';
 /// Enter turns one on or off. A screen reader hears each place as a button that is selected or not. Needs a [GlassScope] above it.
 ///
 /// On a page it is a trough as high as a [GlassSegmentedControl], 32, whose places are of one width, that of the widest one's words. With a
-/// Mac's sizes ([GlassDevice]) it is a Mac's segmented control that lets several be chosen, 28 high, with each place as wide as its own words:
+/// Mac's sizes ([GlassSizes]) it is a Mac's segmented control that lets several be chosen, 28 high, with each place as wide as its own words:
 /// neighbours that are on lie on one shape, up to the trough's edge, and hairlines stand between those that are off.
 ///
 /// In a [GlassNavigationBar] or a [GlassToolbar] it has no trough: it lies on the bar's glass as other buttons do, each as wide as what is on
@@ -279,8 +279,8 @@ class _GlassToggleGroupState<T extends Object>
     final values = widget.children.keys.toList(),
         change = widget.onChanged,
         sizes = Sizes.of(context),
-        bar = macSizesAt(context) && inGlassBar(context),
-        mac = macSizesAt(context) && !bar,
+        bar = GlassSizes.isDesktopOf(context) && inGlassBar(context),
+        mac = GlassSizes.isDesktopOf(context) && !bar,
         still = Moves.of(context) == Moves.none;
     assert(values.isNotEmpty, 'There must be something to turn on.');
     assert(

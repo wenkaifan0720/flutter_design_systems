@@ -463,7 +463,7 @@ Widget _pickedField(
 /// A field for a first and a last day. Pressing it opens a calendar.
 ///
 /// ```dart
-/// RetroDesktopDateRangeField(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (span) => setState(() => away = span))
+/// RetroDesktopDateRangeField(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (span) => setState(() => away = span))
 /// ```
 class RetroDesktopDateRangeField extends StatefulWidget {
   /// A field that shows [value].

@@ -12,7 +12,7 @@
 | Between two panes | 12 | 12 |
 | To the edges of the screen, the bottom too | 20 | 20 |
 
-`GlassDevice.of(context)` says which: it goes by the device, not by the window's width. In a wide window what floats
+`GlassSizes.isDesktopOf(context)` says which: it goes by the device, not by the window's width. In a wide window what floats
 keeps to the edge of the content it belongs to, not to the edge of the window. At the bottom of a page it lies in a
 `SafeArea` with `minimum: const EdgeInsets.all(20)`; only over a `GlassTabBar` it lies higher, 12 above that. A `GlassList`
 leaves no room at its sides and none between its children: give it `GlassListSection.marginOf(context)` in its `padding:`,
@@ -152,7 +152,7 @@ class _FloatingPriceState extends State<FloatingPrice> {
 
   @override
   Widget build(BuildContext context) {
-    final desk = GlassDevice.of(context) == GlassDevice.desktop;
+    final desk = GlassSizes.isDesktopOf(context);
     final full = widget.onBook == null;
     return GlassUnfold.pane(
       open: _open,
@@ -188,7 +188,7 @@ class _FloatingPriceState extends State<FloatingPrice> {
   }
 
   Widget _card(BuildContext context) {
-    final desk = GlassDevice.of(context) == GlassDevice.desktop;
+    final desk = GlassSizes.isDesktopOf(context);
     final text = GlassTextStyles.of(context);
     final gap = desk ? 12.0 : 16.0, photo = desk ? 48.0 : 72.0;
     return ConstrainedBox(
