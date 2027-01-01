@@ -7,6 +7,29 @@
   that of a range of them, such as "October – November 2026".
 - Charts with the same `RawChartRangeController` share the selected point: where people point in one, the others show the same place. `activeX`
   holds its x value, and your app can set it, such as from the row of a table.
+- **`RawContents` shows the headings of a long page in a list**, marks the one that is read and goes to any of them, as "On this page" does
+  beside an article. It finds each `RawContentsHeading` by itself. In a page that is built as it is read, `headings` of a `RawSliverList` names
+  them by their row, and the list goes to row 4000 without building the rows before it. Where the page is too narrow for a list at its side,
+  `topBuilder` draws a button or tabs above it. `RawContentsList` draws the entries, with a mark that slides, and takes the focus along with the
+  keyboard or a screen reader. `RawContentsController` opens the page at a heading, such as for a link that ends with `#install`.
+- **`RawMentions` works in any text editor**, such as one for formatted text: give it a `RawMentionsEditor` with the editor's text, its focus
+  node, where a word is and how a mention goes in. Lists, search, commands, keys and screen readers work as in a `RawTextField`.
+  With `maxPageWidth` the page and its list stand together in the middle of a wide window, and a wheel beside them scrolls the page too.
+
+### Fixed
+
+- While a mouse drags something, the widgets under it no longer light up, open tooltips or change the cursor. A wheel still scrolls them.
+
+## 3.28.0
+
+New: a data grid, a schedule, a filter, forms in steps, panels that dock, document tabs, an image cropper, controls for a player,
+and dragging from any place of a page to another. All of it works with a mouse, a finger, the keyboard and a screen reader, in 30
+languages.
+
+### Added
+
+**A data grid**
+
 - `RawDataGrid` is a table of thousands of rows that scrolls down and sideways and builds only what is on the screen. Columns stay at
   either side (`pinned`), and people sort them, make them wider, move them and hide them.
 - People select cells and copy them for a spreadsheet. Where a column has `withValue` they type over a cell and paste from Excel,
@@ -16,15 +39,18 @@
   with their sums, and `save` saves what people change. What the server refuses comes back with the reason at its cell.
 
 **A schedule**
+
 - `RawSchedule` shows events by days and hours, as a day, a week, a month, a list, or people and rooms beside each other. Events at the
   same time share the width. Days of 23 and 25 hours and other time zones are right, and on a phone a month folds to one week.
 - `onMove` lets people move an event or make it longer, and `onCreate` lets them draw a new one.
 
 **Filters**
+
 - `RawFilterEditor` lets people put conditions together such as "Due date: before Friday", as a bar of chips or as a panel with groups.
 - `RawFilter` is the result: a value with `matcher` to test a row and `toJson` to save it. "The last 7 days" stays what it says.
 
 **Forms and fields**
+
 - `RawWizard` is a form in steps. Next checks the fields of a step, a step can be skipped or depend on an answer, the back button goes a
   step back, and `confirmLeave` asks before something typed is lost.
 - `RawMoneyField` is a field for an amount of money. It parts the thousands while one types and reads a pasted "1.234,50 €". Its value is
@@ -37,12 +63,14 @@
 - `RawForm.onChanged`, `RawFormState.validate()` and `focusFirstError()`, `RawFormField.onReset`, and `repeatSteps` of a `RawNumberField`.
 
 **Dates and times**
+
 - A calendar selects weeks, months, quarters or years too (`RawCalendarUnit`), and the name of the month leads to the other months and
   years. `showWeekNumbers` puts the number of each week beside it.
 - `RawTimeRange` is a range of times such as 9:00 to 17:30, and `RawTimeRangeField` a field for one.
 - `showDay: false` makes a `RawDateField` a field for a month. `RawPeriodWords` names a quarter, a week and a length of time.
 
 **Dragging, tabs and panels**
+
 - Put a `RawDragArea` round a page, a `RawDraggable` round each card and a `RawDragTarget` round each folder. With the keyboard Space takes
   a card, the arrow keys go to the targets and Enter puts it there. `RawDragPlaces` is for many targets in one widget, and
   `RawDragHandle` a grip.
@@ -53,6 +81,7 @@
   `RawDockLayout` says where each one is and `toJson` saves it.
 
 **Trees and long lists**
+
 - `RawTree.onMove` lets people put nodes in another order and into one another.
 - A tree can have check boxes (`selectsDescendants`, `partlySelected`) and load its folders as they open (`loadChildren`).
 - `RawListController` scrolls a `RawSliverList` to a row by its index and builds none of the rows in between. `initialIndex` opens the list
@@ -60,21 +89,25 @@
 - `RawSliverList.builder`, and a `RawSliverList` can be reversed and run sideways.
 
 **Charts**
+
 - People zoom in a `RawChart` with a `range`: with two fingers, Control and the wheel, or by marking a stretch with the mouse. Charts with
   the same `RawChartRangeController` move together, and `RawChartOverview` is a small chart of everything below.
 - `RawChartDetails.linesOf` and `inView` give only what is to be drawn: 10,000 points then move as easily as 100.
 
 **Long pages**
+
 - `RawContents` shows the headings of a page in a list, marks the one that is read and goes to any of them, as "On this page" does beside an
   article. It finds each `RawContentsHeading` by itself, and `RawContentsController` opens the page at one.
 
 **Images, video and sound**
+
 - `RawImageCropper` lets people crop, turn and mirror an image. `RawImageCrop` is the result as a value, `toImage` cuts the image, and
   `RawCroppedImage` shows it cropped. A photo of 48 megapixels takes about 30 MB meanwhile, not 195.
 - `RawPlayerControls` are the controls for a player of video or sound: give them a `RawPlayback` of `video_player`, `media_kit`,
   `just_audio` or your own. `RawPlayerLine` is the line to move along, with chapters and what is loaded.
 
 **Menus and overlays**
+
 - `RawSubmenuRow`, `submenuDelay`, `isRadio` of a `RawMenuEntry` and a `RawMenuRow`, and `RawMenuBar.showsAccessKeysOf`.
 - `consumeOutsideTaps` of a `RawMenuBar`: a press beside its open menu only closes the menu.
 - `selected` of a `RawSplitButton` is for one that turns something on and off.
@@ -83,17 +116,10 @@
   `RawCommandPalette`, `alwaysShowsOverflow` of a `RawToolbarOverflow` and `RawToastController.isReplaced`.
 
 **Screen readers and system settings**
+
 - `RawPageSemantics` names a dialog or a sheet that you draw yourself, and `RawErrorAnnouncer` and `RawErrorBelow` tell an error of a field
   that draws it itself.
 - `RawSystemSettings` has two settings that Flutter doesn't pass on: `reduceTransparency`, and `highContrast` on a Mac and in a browser.
-- **`RawContents` shows the headings of a long page in a list**, marks the one that is read and goes to any of them, as "On this page" does
-  beside an article. It finds each `RawContentsHeading` by itself. In a page that is built as it is read, `headings` of a `RawSliverList` names
-  them by their row, and the list goes to row 4000 without building the rows before it. Where the page is too narrow for a list at its side,
-  `topBuilder` draws a button or tabs above it. `RawContentsList` draws the entries, with a mark that slides, and takes the focus along with the
-  keyboard or a screen reader. `RawContentsController` opens the page at a heading, such as for a link that ends with `#install`.
-- **`RawMentions` works in any text editor**, such as one for formatted text: give it a `RawMentionsEditor` with the editor's text, its focus
-  node, where a word is and how a mention goes in. Lists, search, commands, keys and screen readers work as in a `RawTextField`.
-  With `maxPageWidth` the page and its list stand together in the middle of a wide window, and a wheel beside them scrolls the page too.
 
 ### Changed
 
@@ -107,7 +133,8 @@
 
 ### Fixed
 
-- While a mouse drags something, the widgets under it no longer light up, open tooltips or change the cursor. A wheel still scrolls them.
+**For a screen reader**
+
 - On a Mac, Windows and Linux it hears toasts, live regions and alerts, which Flutter doesn't pass on there. If your app announces the same
   text itself, take that out, or it is heard twice.
 - It hears the name of a dialog, a sheet or a popover as it opens, the option that Enter takes while one types, and the error of a field on
@@ -120,6 +147,7 @@
 - A `RawCombobox` no longer says "Search results found" while it still searches or when it found nothing.
 
 **Text fields**
+
 - In Arabic and Hebrew the Left and Right keys go the way they point.
 - A `RawCombobox`, a `RawTagInput` and a `RawNumberField` keep the keyboard as the list changes or an error comes, and in a browser with a
   screen reader on a field keeps it when you click beside it.
@@ -129,6 +157,7 @@
 - A `RawDateTimeField` shows a value that your app sets before anybody typed in it.
 
 **Menus, lists and boards**
+
 - The pointer reaches a submenu in a straight line, across the other rows of its menu. An open submenu closes when the pointer goes on to
   another command, and on a phone it has its own width.
 - The row of an open submenu stays highlighted while the pointer is in the submenu.
@@ -145,6 +174,7 @@
 - On an iPad a frame drawn with Shift adds to the selected cards.
 
 **Others**
+
 - With "Animation effects" off in Windows motion is reduced, as with an iPhone's Reduce Motion.
 - The numbers of a `RawPicker` stay whole when you pull it past its end on the web.
 - Better words in Spanish, Romanian, Turkish, Hindi, Arabic and German.
