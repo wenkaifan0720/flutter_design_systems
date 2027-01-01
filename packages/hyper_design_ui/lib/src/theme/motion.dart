@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/animation.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// How the parts of HyperOS move: their springs and durations, for a component
+/// How HyperOS's components move: their springs and durations, for a component
 /// of your own.
 ///
 /// ```dart

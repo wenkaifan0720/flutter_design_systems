@@ -140,18 +140,14 @@ abstract interface class _SheetHost {
   void dragEnd(double velocity);
 }
 
-/// A bottom sheet. Push it with `Navigator.push` and draw its panel in
-/// [builder].
+/// A bottom sheet, pushed with `Navigator.push`, its panel drawn by [builder].
 ///
 /// It is as high as its content, or rests at one of the [snapSizes], between
-/// which the user drags it. It closes when it is dragged down, on Escape,
-/// Android's back button or a tap on the barrier; a `PopScope` or
-/// [onOpenChangeRequested] can refuse.
-///
-/// The barrier covers a `RawAdaptiveShell`'s navigation bar, but the panel
-/// stands above the bar unless [coversNavigationBar] is true. On a wide window
-/// [constraints] keep it from getting too wide, and with [dialogFrom] it is a
-/// dialog there.
+/// which the user drags it. Dragging it down, Escape, Android's back button or a
+/// tap on the barrier closes it, unless a `PopScope` or [onOpenChangeRequested]
+/// refuses. The panel stands above a `RawAdaptiveShell`'s navigation bar unless
+/// [coversNavigationBar] is true. In a wide window [constraints] limit its
+/// width, or [dialogFrom] makes it a dialog.
 ///
 /// ```dart
 /// RawBottomSheetRoute<void>(

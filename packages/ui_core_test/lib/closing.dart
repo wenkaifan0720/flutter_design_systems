@@ -28,14 +28,12 @@ import 'src/internal/opened.dart';
 /// Tests that what opens with a movement closes with one too, and that nothing stands still before it goes.
 ///
 /// It opens each part with a finger on a phone and with a mouse in a desktop's window, and closes it with Escape, with a
-/// press beside it, and with Android's back button. It looks at every picture on the way. What opens at once may go at
-/// once. It must not wait first, though, as a popover does that runs a spring that nothing in it moves by: for that one,
-/// `RawPopover(motion: RawMotion.none)`. With Reduce Motion it may open and close at once.
+/// press beside it, and with Android's back button. What opens at once may go at once, but must not wait first, as a
+/// popover does whose spring moves nothing: give it `RawPopover(motion: RawMotion.none)`.
 ///
-/// [app] puts a home page in the design system's app. [parts] are what to test, such as a menu, a select, a popover and
-/// a dialog with their names. In each, a tap on a control opens it. [typed] has, by the name of a part, what is typed
-/// after the tap, for a list that opens by typing, such as that of a mentions field. With [moves] each of them has to
-/// open with a movement, as the lists of a design system do whose menus move.
+/// [app] puts a home page in the design system's app. [parts] are what to test, by name: in each, a tap on a control
+/// opens it. [typed] has, by the name of a part, what is typed after the tap, for a list that opens by typing. With
+/// [moves] each has to open with a movement, as the lists of a design system do whose menus move.
 void testClosing({
   required Widget Function(Widget home) app,
   required Map<String, ValueGetter<Widget>> parts,

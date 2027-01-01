@@ -1,7 +1,7 @@
 import 'package:flutter/animation.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// How the parts of One UI move: their springs, curves and durations, for a
+/// How One UI's components move: their springs, curves and durations, for a
 /// component of your own.
 ///
 /// ```dart
