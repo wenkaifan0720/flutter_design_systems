@@ -3,12 +3,10 @@
 // no screen reader is needed. Only on its own branch.
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui' show Tristate;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
@@ -78,6 +76,7 @@ import 'docs/toast_confirm_save.dart' as toast_confirm_save;
 import 'docs/toggle_group_choose_layout.dart' as toggle_group_choose_layout;
 import 'docs/tooltip_bookmark_hint.dart' as tooltip_bookmark_hint;
 import 'docs/tree_view_browse_folders.dart' as tree_view_browse_folders;
+import 'mac_focus.dart';
 
 final _ask = File(Platform.environment['READER_ASK'] ?? 'ask.txt');
 
@@ -167,6 +166,7 @@ const _pages = <String, List<(Widget, double, double)>>{
   ],
   'off': [(_Off(), 420, 420), (_Steps(), 300, 120)],
   'sidebar': [(_Places(), 900, 560)],
+  'many': [(_Many(), 1200, 620)],
 };
 
 void _say(String what) =>
@@ -212,7 +212,13 @@ Future<void> main() async {
     ),
   );
   await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
-  if (Platform.environment.containsKey('READER_FOLLOW')) _follow();
+  SemanticsBinding.instance.addSemanticsActionListener((event) {
+    if (event.type == SemanticsAction.showOnScreen) return;
+    _say('ACTION ${event.type.name} "${nameOf(event.nodeId)}"');
+  });
+  if (Platform.environment['READER_FOLLOW'] case final how?) {
+    followFocus(how, _say);
+  }
   _say('READY');
   Timer.periodic(const Duration(milliseconds: 40), (_) {
     if (!_ask.existsSync()) return;
@@ -364,67 +370,12 @@ void _announce(String words) => unawaited(
   ),
 );
 
-// An experiment: says what the keyboard goes to, where a key has brought it there and not the screen reader, whose own keys hold Control and
-// Option. A page that has the keyboard itself is said by its name already.
-void _follow() {
-  final owner = RendererBinding.instance.renderViews.first.owner!;
-  final never = DateTime(2000);
-  var pressed = never;
-  HardwareKeyboard.instance.addHandler((event) {
-    final keys = HardwareKeyboard.instance;
-    if (event is! KeyUpEvent) {
-      pressed = keys.isControlPressed || keys.isAltPressed || keys.isMetaPressed
-          ? never
-          : DateTime.now();
-    }
-    return false;
-  });
-  SemanticsBinding.instance.addSemanticsActionListener((event) {
-    _say('ACTION ${event.type.name} #${event.nodeId}');
-    pressed = never;
-  });
-  SemanticsNode? last;
-  Timer? soon;
-  void read() {
-    SemanticsNode? on;
-    void look(SemanticsNode node) {
-      if (node.flagsCollection.isFocused == Tristate.isTrue) on = node;
-      node.visitChildren((child) {
-        look(child);
-        return true;
-      });
-    }
-
-    final root = owner.semanticsOwner?.rootSemanticsNode;
-    if (root != null) look(root);
-    if (on == last) return;
-    last = on;
-    if (on == null ||
-        on!.flagsCollection.namesRoute ||
-        DateTime.now().difference(pressed) > const Duration(seconds: 1)) {
-      return;
-    }
-    soon?.cancel();
-    soon = Timer(const Duration(milliseconds: 250), () {
-      final said = on!.getSemanticsData();
-      final words = [
-        said.label,
-        said.value,
-        said.hint,
-      ].where((one) => one.isNotEmpty).join(', ');
-      _say('FOCUS $words');
-      _announce(words);
-    });
-  }
-
-  Timer.periodic(const Duration(milliseconds: 50), (_) => read());
-}
-
 // Presses a part as a screen reader does, or says where it is, in logical pixels, and how high all is. The last one is the one on top, and one
 // that can be pressed goes before words of the same name.
 String _answer(String question) {
   final [verb, ...words] = question.split(' ');
   final name = words.join(' ');
+  if (verb == 'cost') return costOfFocus();
   // One announcement, and after so many milliseconds another.
   if (verb == 'tell') {
     final [wait, first, ...second] = name.split('|');
@@ -559,6 +510,27 @@ class _StepsState extends State<_Steps> {
     max: 4,
     semanticLabel: 'Guests',
     onChanged: (next) => setState(() => guests = next),
+  );
+}
+
+class _Many extends StatelessWidget {
+  const _Many();
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 4,
+    runSpacing: 2,
+    children: [
+      GlassButton(autofocus: true, onPressed: () {}, child: const Text('Save')),
+      for (var i = 1; i <= 500; i++)
+        Semantics(
+          container: true,
+          button: true,
+          label: 'Part $i',
+          onTap: () {},
+          child: const SizedBox(width: 24, height: 14),
+        ),
+    ],
   );
 }
 

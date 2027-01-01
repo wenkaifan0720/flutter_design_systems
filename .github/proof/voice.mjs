@@ -15,23 +15,25 @@ const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
 // The steps of each page. key: one; type: letters; click: the mouse on the named part; do: pressed through the app's semantics; walk: Tab so
 // many times, each heard to its end; fast: as many one right after the other; pair: a key, so many milliseconds, a key; next, in, act:
-// VoiceOver's own next part, into a group, and press; tell: two announcements of the app, so many milliseconds apart; tree: the app's own
-// semantics; wait: milliseconds. With a + the app itself says what the keyboard goes to, which Flutter doesn't tell a Mac: an experiment of
-// this page alone.
-const LONG = 'It stays in Recently Deleted for thirty days, where you can bring it back whenever you like, from this Mac or from another one';
+// VoiceOver's own next part, into a group, and press; cost: what finding the keyboard's place costs; tree: the app's own semantics; wait:
+// milliseconds. With a + the app tells macOS where the keyboard goes, which Flutter doesn't: +post, +set (the app answers so as well when it is
+// asked), +twice (as if Flutter told it too).
 const STEPS = {
-  'buttons+told': [`tell 0|${LONG}`, 'wait 6000', `tell 400|${LONG}|Zoom in`, 'wait 6000', `tell 4000|${LONG}|Zoom in`, 'wait 6000', 'tell 0|Zoom in', 'wait 3000'],
-  'buttons+': ['walk 2', 'fast 5', 'wait 1500', 'next 3', 'walk 1', 'act', 'tree', 'next 2'],
-  'toggles+': ['next 2', 'act', 'walk 2', 'next 1', 'key tab', 'key space', 'tree'],
-  'fields+': ['next 2', 'walk 2', 'next 1', 'walk 1', 'fast 3'],
-  'lists+': ['next 3', 'walk 3', 'next 2', 'key down'],
-  'tables+': ['walk 4', 'next 2'],
-  'segments+': ['walk 1', 'key right', 'in', 'next 1'],
-  'alert+': ['walk 1', 'key enter', 'wait 3000', 'walk 2', 'key escape', 'wait 2000', 'pair enter 900 tab', 'wait 3000', 'in', 'next 3'],
-  'sheet+': ['walk 1', 'key enter', 'wait 1500', 'in', 'next 3', 'key escape', 'wait 1500'],
-  'palette+': ['walk 1', 'key enter', 'wait 1000', 'key down', 'type res', 'key escape', 'wait 1500'],
-  'menus+': ['walk 1', 'key enter', 'in', 'next 2', 'key escape', 'wait 1000', 'pair enter 250 down', 'wait 1500'],
-  'toasts+': ['walk 1', 'key enter', 'wait 6500', 'pair enter 700 tab', 'wait 3000'],
+  'buttons+post': ['walk 3', 'act', 'key space', 'fast 5', 'next 2', 'walk 1', 'act'],
+  'buttons+set': ['walk 3', 'act', 'next 2', 'walk 1', 'act'],
+  'toggles+post': ['walk 4', 'key space', 'act', 'next 1', 'walk 2', 'act'],
+  'toggles+twice': ['walk 4'],
+  'fields+post': ['next 5', 'walk 8', 'type a'],
+  'menus+post': ['walk 1', 'key enter', 'key down', 'key down', 'act', 'wait 800', 'key enter', 'key escape', 'wait 800'],
+  'alert+post': ['walk 1', 'key enter', 'wait 2500', 'walk 2', 'act', 'wait 800'],
+  'sheet+post': ['walk 1', 'key enter', 'wait 1500', 'act', 'wait 800'],
+  'palette+post': ['walk 1', 'key enter', 'wait 1000', 'key down', 'type res', 'key escape', 'wait 800'],
+  'lists+post': ['walk 4', 'key down', 'next 2', 'walk 1'],
+  'tables+post': ['walk 4', 'act', 'next 1'],
+  'segments+post': ['walk 1', 'key right', 'act'],
+  'sidebar+post': ['walk 2', 'key down', 'key down'],
+  'toasts+post': ['walk 2', 'pair enter 700 tab', 'wait 2500'],
+  'many+post': ['cost', 'walk 2', 'cost'],
 };
 const KEYS = { tab: 48, space: 49, enter: 36, escape: 53, left: 123, right: 124, down: 125, up: 126 };
 
@@ -98,7 +100,7 @@ async function page(app, name, folder) {
   const ask = path.join(folder, `ask_${name}.txt`);
   const answer = path.join(folder, 'own.txt');
   const before = heard.length;
-  const program = spawn(app, [], { env: { ...process.env, READER_PAGE: name.split('+')[0], READER_ASK: ask, ...(name.includes('+') && { READER_FOLLOW: '1' }) }, stdio: 'ignore' });
+  const program = spawn(app, [], { env: { ...process.env, READER_PAGE: name.split('+')[0], READER_ASK: ask, ...(name.includes('+') && { READER_FOLLOW: name.split('+')[1] }) }, stdio: 'ignore' });
 
   // The app answers in a file: its semantics, where a part is, or that it was pressed.
   async function own(question) {
@@ -146,7 +148,7 @@ async function page(app, name, folder) {
         else if (verb === 'pair') {
           const [one, ms, two] = what.split(' ');
           await script(`tell application "System Events"\nkey code ${KEYS[one]}\ndelay ${ms / 1000}\nkey code ${KEYS[two]}\nend tell`);
-        } else if (verb === 'tell') await own(step);
+        } else if (verb === 'cost') say(`  ${await own('cost now')}`);
         else if (verb === 'key') await events(`key code ${KEYS[what]}`);
         else if (verb === 'type') for (const letter of what) await events(`keystroke "${letter}"`), await pause(350);
         else if (verb === 'wait') await pause(Number(what));

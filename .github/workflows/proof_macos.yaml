@@ -47,15 +47,10 @@ jobs:
         timeout-minutes: 15
         run: |
           app=$(find packages/liquid_glass_design_ui/example/build/macos/Build/Products/Release -maxdepth 1 -name '*.app')
-          node .github/proof/voice.mjs "$app/Contents/MacOS/$(basename "$app" .app)" read buttons+told,buttons+,toggles+,fields+,lists+,tables+,segments+,alert+,sheet+,palette+,menus+,toasts+
-      # Whether a voice was stopped or spoke to its end, if the system tells.
-      - name: What the voice did
+          node .github/proof/voice.mjs "$app/Contents/MacOS/$(basename "$app" .app)" read buttons+post,buttons+set,toggles+post,toggles+twice,fields+post,menus+post,alert+post,sheet+post,palette+post,lists+post,tables+post,segments+post,sidebar+post,toasts+post,many+post
+      - name: Should the app have crashed
         if: always()
-        timeout-minutes: 3
-        run: |
-          /usr/bin/log show --last 16m --style compact --predicate 'process == "VoiceOver" OR subsystem CONTAINS[c] "TextToSpeech" OR subsystem CONTAINS[c] "speech"' > voice.log || true
-          wc -l voice.log
-          head -c 6000000 voice.log | gzip > read/voice.log.gz
+        run: cp ~/Library/Logs/DiagnosticReports/liquid_glass*.ips read/ 2> /dev/null || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
