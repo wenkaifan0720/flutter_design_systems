@@ -9,7 +9,8 @@
 - **A `RawReorderableList` scrolls while the pointer is near the end of what its page's bars leave free**, faster the nearer it is, as a list on
   iOS. It did only once the item was past the list's edge, so under a bar. The item stays in sight meanwhile.
 - When the number of items changes while one is dragged, the drag ends. Lifting the finger then threw an exception in a debug build.
-- On macOS and iOS Shift+Cmd+A in a `RawListSelection` with `multiple` chooses none, as in Apple's lists.
+- In an app on macOS and iOS Shift+Cmd+A in a `RawListSelection` with `multiple` chooses none, as in Apple's lists. In a browser it does what
+  the browser has it for, as before.
 
 ## 3.25.0
 
