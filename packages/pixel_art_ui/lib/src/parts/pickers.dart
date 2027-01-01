@@ -26,7 +26,7 @@ int _lineArt(BuildContext context, TextStyle style, int room, int least) {
   final grid = PixelGrid.of(context);
   final line = TextPainter(
     text: TextSpan(
-      text: RawWidgetsLocalizations.of(context).formatDecimal(0),
+      text: RawWidgetsLocalizations.of(context).formatFigure(0),
       style: style,
     ),
     textDirection: TextDirection.ltr,
@@ -482,8 +482,7 @@ class PixelRulerPicker extends StatelessWidget {
     final figures = _lineArt(context, caption, 0, 8);
     final scaleArt = 4 + 10 + 2 + figures + 3;
     final words = RawWidgetsLocalizations.of(context);
-    String written(double v) =>
-        format?.call(v, words) ?? words.formatDecimal(v);
+    String written(double v) => format?.call(v, words) ?? words.formatFigure(v);
     // A number's width in whole art pixels, the room to the next with it.
     int wide(String number) {
       final line = TextPainter(

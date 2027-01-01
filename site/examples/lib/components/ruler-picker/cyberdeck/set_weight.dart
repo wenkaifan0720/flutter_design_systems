@@ -18,7 +18,7 @@ class _SetWeightState extends State<SetWeight> {
       min: 30,
       max: 200,
       semanticLabel: 'Weight',
-      format: (kg, words) => '${words.formatDecimal(kg)} kg',
+      format: (kg, words) => '${words.formatFigure(kg)} kg',
       onChanged: (kg) => setState(() => _kg = kg),
     ),
   );

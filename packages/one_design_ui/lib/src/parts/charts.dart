@@ -622,7 +622,7 @@ class _Chart extends StatelessWidget {
   ) {
     final x = d.series[picked.series].points[picked.index].x;
     String words(double y) =>
-        chart.valueFormat?.format(y, l) ?? l.formatDecimal(y);
+        chart.valueFormat?.format(y, l) ?? l.formatFigure(y);
     final scatter = _mark == _Mark.scatter;
     final alone = d.series.length < 2;
     return OneReadout(
@@ -667,7 +667,7 @@ class _Chart extends StatelessWidget {
     }
     return chart._xAxis == RawChartXAxis.time
         ? l.formatFullDate(DateTime.fromMillisecondsSinceEpoch(x.round()))
-        : l.formatDecimal(x);
+        : l.formatFigure(x);
   }
 
   // Where the knobs of the picked place stand: on every line, or on the one
@@ -707,7 +707,7 @@ class _Chart extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 7),
               child: Text(
-                chart.valueFormat?.format(y, l) ?? l.formatDecimal(y),
+                chart.valueFormat?.format(y, l) ?? l.formatFigure(y),
                 maxLines: 1,
                 style: oneWeight(part.theme.textTheme.caption, 600).copyWith(
                   fontSize: 11.5,

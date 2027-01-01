@@ -355,7 +355,7 @@ class _SeriesChartState extends State<_SeriesChart> {
     final axis = _scaleStyle(
       theme,
     ).merge(RawStyleOf([widget.style, theme.chartStyle], const {}).textStyle);
-    final line = _measure(context, words.formatDecimal(0), axis).height;
+    final line = _measure(context, words.formatFigure(0), axis).height;
     final factor = scaler.scale(axis.fontSize!) / axis.fontSize!;
     // At large text the labels drop clear of the lowest figure beside them.
     final foot = math.max(20.0, line + 4 + math.max(0.0, line - 20));

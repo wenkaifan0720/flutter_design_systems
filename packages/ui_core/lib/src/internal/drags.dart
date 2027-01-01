@@ -110,6 +110,62 @@ class RingPanRecognizer extends PanGestureRecognizer {
   String get debugDescription => 'ring pan';
 }
 
+/// A drag along [axis], which is the control's only when it [canStart] that way.
+/// Otherwise it goes on to what scrolls round it.
+class AlongPanRecognizer extends PanGestureRecognizer {
+  /// Creates a drag for [debugOwner].
+  AlongPanRecognizer({super.debugOwner, super.supportedDevices}) {
+    onlyAcceptDragOnThreshold = true;
+  }
+
+  /// The direction it goes.
+  Axis axis = Axis.horizontal;
+
+  /// Whether a drag this way, less than 0 to the left or up, does something.
+  bool Function(double way, PointerDeviceKind kind)? canStart;
+
+  /// Where the pointer came down.
+  Offset get from => _from;
+  Offset _from = Offset.zero;
+  Offset _at = Offset.zero;
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    _from = _at = event.localPosition;
+    super.addAllowedPointer(event);
+  }
+
+  @override
+  void addAllowedPointerPanZoom(PointerPanZoomStartEvent event) {
+    _from = _at = Offset.zero;
+    super.addAllowedPointerPanZoom(event);
+  }
+
+  @override
+  void handleEvent(PointerEvent event) {
+    if (event is PointerMoveEvent) _at = event.localPosition;
+    if (event is PointerPanZoomUpdateEvent) _at = event.localPan;
+    super.handleEvent(event);
+  }
+
+  @override
+  bool hasSufficientGlobalDistanceToAccept(
+    PointerDeviceKind pointerDeviceKind,
+    double? deviceTouchSlop,
+  ) {
+    final way = _at - _from;
+    final (along, across) = axis == Axis.horizontal
+        ? (way.dx, way.dy)
+        : (way.dy, way.dx);
+    return along.abs() > computeHitSlop(pointerDeviceKind, gestureSettings) &&
+        along.abs() >= across.abs() &&
+        (canStart?.call(along, pointerDeviceKind) ?? true);
+  }
+
+  @override
+  String get debugDescription => 'pan along';
+}
+
 /// A mouse's drag, which starts a little later than Flutter's: a click that
 /// slips by a pixel is a click.
 class SlopDragRecognizer extends MultiDragGestureRecognizer {

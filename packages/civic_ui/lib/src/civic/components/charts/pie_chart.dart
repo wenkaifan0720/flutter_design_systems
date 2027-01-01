@@ -157,7 +157,7 @@ class _CivicPieChartState extends State<CivicPieChart> {
     final so = RawStyleOf([style, t.pieChartStyle], const {});
     final l = RawWidgetsLocalizations.of(context);
     final scaler = MediaQuery.textScalerOf(context);
-    String say(double v) => valueLabel?.call(v) ?? l.formatDecimal(v);
+    String say(double v) => valueLabel?.call(v) ?? l.formatFigure(v);
     final total = slices.fold(0.0, (sum, s) => sum + math.max(0, s.value));
     String share(double v) =>
         l.formatPercent(total == 0 ? 0 : math.max(0, v) / total);

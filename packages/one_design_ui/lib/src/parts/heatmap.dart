@@ -173,7 +173,7 @@ class OneHeatmap extends StatelessWidget {
     }
     if (least > most) return cells;
     Widget end(double value) =>
-        Text(valueFormat?.format(value, l) ?? l.formatDecimal(value));
+        Text(valueFormat?.format(value, l) ?? l.formatFigure(value));
     return RawChartBounds(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -278,7 +278,7 @@ class OneHeatmap extends StatelessWidget {
               OneReadoutRow(
                 value: value == null
                     ? '–'
-                    : valueFormat?.format(value, l) ?? l.formatDecimal(value),
+                    : valueFormat?.format(value, l) ?? l.formatFigure(value),
               ),
             ],
           ),

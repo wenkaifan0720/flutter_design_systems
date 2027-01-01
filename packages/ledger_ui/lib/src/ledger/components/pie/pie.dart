@@ -62,7 +62,7 @@ class LedgerPieChart extends StatelessWidget {
   final Widget? totalLabel;
 
   String _print(BuildContext context, double v) =>
-      format?.call(v) ?? RawWidgetsLocalizations.of(context).formatDecimal(v);
+      format?.call(v) ?? RawWidgetsLocalizations.of(context).formatFigure(v);
 
   /// Its style, over [LedgerComponentThemes.chart].
   ///
@@ -505,7 +505,7 @@ class LedgerSparkline extends StatelessWidget {
     final t = context.ledgerTheme;
     final l = RawWidgetsLocalizations.of(context);
     String p(double v) =>
-        format?.call(v) ?? l.formatDecimal(v, fractionDigits: 2);
+        format?.call(v) ?? l.formatFigure(v, fractionDigits: 2);
     final up = values.last >= values.first;
     return Semantics(
       label: label,

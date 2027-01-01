@@ -102,6 +102,27 @@ void main() {
   setUp(_ticks.clear);
 
   group('RawRulerPicker', () {
+    testWidgets('writes a real minus sign without a format', (tester) async {
+      await tester.pumpWidget(
+        harness(
+          SizedBox(
+            width: 300,
+            height: 80,
+            child: RawRulerPicker(
+              value: -5,
+              min: -10,
+              semanticLabel: 'Degrees',
+              onChanged: (_) {},
+              tickBuilder: (context, tick) => const SizedBox(width: 1),
+              builder: (context, details, scale) =>
+                  Stack(children: [scale, Text(details.label)]),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('−5'), findsOneWidget);
+    });
+
     testWidgets('a slow drag moves the scale with the pointer and settles '
         'on a step; the values grow towards the reading end', (tester) async {
       final log = <String>[];

@@ -220,7 +220,7 @@ class AntPieChart extends StatelessWidget {
                 label: slices[picked].label,
                 value:
                     valueFormat?.format(slices[picked].value, l) ??
-                    l.formatDecimal(slices[picked].value),
+                    l.formatFigure(slices[picked].value),
               ),
             ],
           ),

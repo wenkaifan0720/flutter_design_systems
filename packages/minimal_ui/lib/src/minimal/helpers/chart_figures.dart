@@ -11,12 +11,12 @@ const RawChartValueFormat minimalChartValues = RawChartValueFormat.custom(
 String _figure(double value, String figure, RawWidgetsLocalizations words) {
   final size = value.abs();
   if (size >= 10000) {
-    return '${words.formatDecimal(value / 1000, fractionDigits: 0)}k';
+    return '${words.formatFigure(value / 1000, fractionDigits: 0)}k';
   }
   if (size >= 1000) {
-    return '${words.formatDecimal(value / 1000, fractionDigits: 1)}k';
+    return '${words.formatFigure(value / 1000, fractionDigits: 1)}k';
   }
-  return words.formatDecimal(
+  return words.formatFigure(
     value,
     fractionDigits: value == value.roundToDouble() ? 0 : 1,
   );

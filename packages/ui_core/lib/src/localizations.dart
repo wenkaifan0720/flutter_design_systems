@@ -562,7 +562,19 @@ abstract class RawWidgetsLocalizations {
   /// Writes a number in the app's language: "1,240.5", or "1.240,5" in German.
   /// [fractionDigits] is the number of decimals; null writes as many as needed,
   /// up to three.
+  ///
+  /// The minus is the one that people type: a hyphen in most languages. Use it
+  /// for a number that is typed, copied or exported, and [formatFigure] for one
+  /// that is only shown.
   String formatDecimal(num value, {int? fractionDigits});
+
+  /// Writes a number as [formatDecimal], with a real minus sign ("−5"), which
+  /// is as wide as a digit. For a number that is only shown, such as on the axis
+  /// of a chart.
+  String formatFigure(num value, {int? fractionDigits}) => formatDecimal(
+    value,
+    fractionDigits: fractionDigits,
+  ).replaceFirst('-', '−');
 
   /// Reads a number that was typed in the app's language; null if [text] isn't
   /// a number.
@@ -2640,6 +2652,12 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   @override
   String formatDecimal(num value, {int? fractionDigits}) =>
       decimal.formatDecimal(value, _symbols, fractionDigits: fractionDigits);
+
+  @override
+  String formatFigure(num value, {int? fractionDigits}) => formatDecimal(
+    value,
+    fractionDigits: fractionDigits,
+  ).replaceFirst('-', '−');
 
   @override
   double? parseDecimal(String text) => decimal.parseDecimal(text, _symbols);

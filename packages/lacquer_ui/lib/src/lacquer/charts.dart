@@ -58,7 +58,7 @@ String _xWords(
       final i = x.round();
       return categories != null && i >= 0 && i < categories.length
           ? categories[i]
-          : l.formatDecimal(i + 1.0);
+          : l.formatFigure(i + 1.0);
     case RawChartXAxis.time:
       return l.formatFullDate(DateTime.fromMillisecondsSinceEpoch(x.round()));
     case RawChartXAxis.linear:
@@ -71,7 +71,7 @@ String _xWords(
             ? categories[i]
             : '';
       }
-      return l.formatDecimal(x);
+      return l.formatFigure(x);
   }
 }
 
@@ -846,7 +846,7 @@ class _Cartesian extends StatelessWidget {
                               palette[i % palette.length],
                               s.label,
                               formatY?.call(s.points[a.index].y!) ??
-                                  l.formatDecimal(s.points[a.index].y!),
+                                  l.formatFigure(s.points[a.index].y!),
                             ),
                       ],
                     ),
@@ -1342,7 +1342,7 @@ class LacquerPieChart extends StatelessWidget {
                           palette[a % palette.length],
                           l.formatPercent(d.slices[a].share),
                           formatValue?.call(d.slices[a].value) ??
-                              l.formatDecimal(d.slices[a].value),
+                              l.formatFigure(d.slices[a].value),
                         ),
                       ],
                     ),
@@ -1611,7 +1611,7 @@ class LacquerSparkline extends StatelessWidget {
       label: semanticLabel,
       value: values.isEmpty
           ? null
-          : formatValue?.call(values.last) ?? l.formatDecimal(values.last),
+          : formatValue?.call(values.last) ?? l.formatFigure(values.last),
       child: ExcludeSemantics(
         child: lacquerSized(
           look,

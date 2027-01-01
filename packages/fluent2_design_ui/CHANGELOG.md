@@ -22,6 +22,7 @@
 - On Windows a `Fluent2Toolbar` has the sizes of the command bar of Windows 11: 48 tall, with buttons of 36. A toggle
   that is on is filled with the accent color.
 - A button or toggle in a toolbar that shows only its icon has its label in a tooltip.
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 

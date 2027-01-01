@@ -46,7 +46,7 @@ String _readOut(
   RawChartValueFormat valueFormat,
 ) => [
   for (final s in series)
-    '${s.label}: ${[for (final (i, v) in s.values.indexed) '${i < labels.length ? labels[i] : numbers.formatDecimal(i + 1)} ${valueFormat.format(v, numbers)}'].join(', ')}',
+    '${s.label}: ${[for (final (i, v) in s.values.indexed) '${i < labels.length ? labels[i] : numbers.formatFigure(i + 1)} ${valueFormat.format(v, numbers)}'].join(', ')}',
 ].join('; ');
 
 /// A chart with its legend below it.
@@ -305,7 +305,7 @@ abstract class _AxesPainter extends CustomPainter {
         ) +
         8;
     final top = _label(scaled.last.label);
-    final zero = _label(numbers.formatDecimal(0));
+    final zero = _label(numbers.formatFigure(0));
     final insets = EdgeInsetsDirectional.fromSTEB(
       gutter,
       top.height / 2,
@@ -720,7 +720,7 @@ abstract class BrutalAxesChart extends StatelessWidget {
       final i = x.round();
       return i >= 0 && i < labels.length
           ? labels[i]
-          : numbers.formatDecimal(i + 1);
+          : numbers.formatFigure(i + 1);
     }
 
     final data = [

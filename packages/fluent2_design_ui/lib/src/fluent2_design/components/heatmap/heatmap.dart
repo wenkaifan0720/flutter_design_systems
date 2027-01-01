@@ -101,7 +101,7 @@ class Fluent2Heatmap extends StatelessWidget {
     final l = RawWidgetsLocalizations.of(context);
     final direction = Directionality.of(context);
     final labels = t.caption1.figuresIn(t).c(t.textSecondary);
-    String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
+    String written(double v) => valueFormat?.format(v, l) ?? l.formatFigure(v);
     final scaler = MediaQuery.textScalerOf(context);
     double widest(Iterable<String> words) => words.fold(0.0, (w, s) {
       final p = _label(s, labels, direction, scaler);
@@ -109,7 +109,7 @@ class Fluent2Heatmap extends StatelessWidget {
       p.dispose();
       return math.max(w, width);
     });
-    final lineHeight = _label(l.formatDecimal(0), labels, direction, scaler);
+    final lineHeight = _label(l.formatFigure(0), labels, direction, scaler);
     final line = lineHeight.height;
     lineHeight.dispose();
     final given = [for (final row in values) ...row.nonNulls];

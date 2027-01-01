@@ -64,6 +64,7 @@
 - Its two months are last month and this one where there is more to choose before today than after it, as for a report. They were this month and the next.
 - The calendar of a `MinimalDatePicker` uses the `calendar` style of the `MinimalComponentThemes`, as a `MinimalCalendar` does, and its arrows stop at
   `firstDate` and `lastDate`. They led on to months without a day to choose.
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 

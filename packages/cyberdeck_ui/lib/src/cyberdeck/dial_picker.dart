@@ -18,7 +18,7 @@ export 'package:ui_core/ui_core.dart' show RawDialDetails;
 /// keys, Page Up, Page Down, Home and End change it.
 ///
 /// ```dart
-/// CyberdeckDialPicker(value: degrees, min: 10, max: 30, step: 0.5, label: 'Living room', format: (v, l) => '${l.formatDecimal(v)} °C', onChanged: (v) => setState(() => degrees = v))
+/// CyberdeckDialPicker(value: degrees, min: 10, max: 30, step: 0.5, label: 'Living room', format: (v, l) => '${l.formatFigure(v)} °C', onChanged: (v) => setState(() => degrees = v))
 /// ```
 class CyberdeckDialPicker extends StatelessWidget {
   /// A dial with the value [value].
@@ -89,7 +89,7 @@ class CyberdeckDialPicker extends StatelessWidget {
     final c = theme.colors;
     final type = theme.textTheme;
     final l = RawWidgetsLocalizations.of(context);
-    String written(double v) => format?.call(v, l) ?? l.formatDecimal(v);
+    String written(double v) => format?.call(v, l) ?? l.formatFigure(v);
     const figures = [FontFeature.tabularFigures()];
     final night = c.brightness == Brightness.dark;
     return RawDialPicker(

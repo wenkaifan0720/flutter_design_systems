@@ -424,7 +424,7 @@ class _Cartesian extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     final l = RawWidgetsLocalizations.of(context);
-    String say(double v) => valueLabel?.call(v) ?? l.formatDecimal(v);
+    String say(double v) => valueLabel?.call(v) ?? l.formatFigure(v);
     final missing = missingLabel ?? l.emptyValueLabel;
     final small = text.bodySmall
         .merge(so.textStyle)
@@ -1136,11 +1136,11 @@ class CivicSparkline extends StatelessWidget {
     final so = RawStyleOf([style, t.chartStyle], const {});
     final l = RawWidgetsLocalizations.of(context);
     final last = values.isEmpty ? null : values.last;
-    final words = valueLabel ?? (last == null ? '' : l.formatDecimal(last));
+    final words = valueLabel ?? (last == null ? '' : l.formatFigure(last));
     final said = values.isEmpty
         ? label
         : '$label${l.listSeparator}'
-              '${l.chartRangeLabel(l.formatDecimal(values.first), words)}';
+              '${l.chartRangeLabel(l.formatFigure(values.first), words)}';
     final tall =
         height * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.5);
     return Semantics(

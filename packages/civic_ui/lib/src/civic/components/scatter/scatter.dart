@@ -98,10 +98,10 @@ class CivicScatter extends StatelessWidget {
     final palette = [
       for (var i = 0; i < series.length; i++) CivicSeriesLook.of(t, i).color,
     ];
-    String writtenX(double v) => formatX?.call(v) ?? l.formatDecimal(v);
+    String writtenX(double v) => formatX?.call(v) ?? l.formatFigure(v);
     String writtenY(double v) =>
-        valueFormat?.format(v, l) ?? formatY?.call(v) ?? l.formatDecimal(v);
-    final line = _label(l.formatDecimal(0), labels, direction, scaler);
+        valueFormat?.format(v, l) ?? formatY?.call(v) ?? l.formatFigure(v);
+    final line = _label(l.formatFigure(0), labels, direction, scaler);
     final lineHeight = line.height;
     line.dispose();
     const inset = CivicSpacing.s4;

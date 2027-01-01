@@ -20,7 +20,7 @@ export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 /// steps.
 ///
 /// ```dart
-/// CarbonRulerPicker(value: 68, min: 30, max: 200, onChanged: (kg) {}, semanticLabel: 'Weight', format: (v, l) => '${l.formatDecimal(v)} kg')
+/// CarbonRulerPicker(value: 68, min: 30, max: 200, onChanged: (kg) {}, semanticLabel: 'Weight', format: (v, l) => '${l.formatFigure(v)} kg')
 /// ```
 ///
 /// {@category Forms}
@@ -86,8 +86,7 @@ class CarbonRulerPicker extends StatelessWidget {
     final type = theme.textTheme;
     final scaler = MediaQuery.textScalerOf(context);
     final words = RawWidgetsLocalizations.of(context);
-    String written(double v) =>
-        format?.call(v, words) ?? words.formatDecimal(v);
+    String written(double v) => format?.call(v, words) ?? words.formatFigure(v);
     // The scale's numbers at both ends, so the line holds their script.
     final sample = '${written(min)} ${written(max)}';
     // The numbers the scale starts with and its last, the widest among them.

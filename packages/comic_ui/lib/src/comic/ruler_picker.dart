@@ -25,7 +25,7 @@ export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 /// steps.
 ///
 /// ```dart
-/// ComicRulerPicker(value: kg, min: 30, max: 200, semanticLabel: 'Weight', format: (v, l) => '${l.formatDecimal(v)} kg', onChanged: (v) => setState(() => kg = v))
+/// ComicRulerPicker(value: kg, min: 30, max: 200, semanticLabel: 'Weight', format: (v, l) => '${l.formatFigure(v)} kg', onChanged: (v) => setState(() => kg = v))
 /// ```
 class ComicRulerPicker extends StatelessWidget {
   /// A ruler at [value].
@@ -87,8 +87,7 @@ class ComicRulerPicker extends StatelessWidget {
     final t = ComicTheme.of(context), c = t.colors;
     final scaler = MediaQuery.textScalerOf(context);
     final words = RawWidgetsLocalizations.of(context);
-    String written(double v) =>
-        format?.call(v, words) ?? words.formatDecimal(v);
+    String written(double v) => format?.call(v, words) ?? words.formatFigure(v);
     // The scale's numbers at both ends, so the line holds their script.
     final sample = '${written(min)} ${written(max)}';
     // The numbers the scale starts with and its last, the widest among them.
