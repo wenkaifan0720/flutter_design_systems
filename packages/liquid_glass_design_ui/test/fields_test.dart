@@ -2960,4 +2960,60 @@ void main() {
       );
     }
   });
+
+  // Flutter's field takes a browser for a desktop's, and marks all its words as it gets the keyboard. Apple's on an iPhone and an iPad leave the
+  // cursor where it was, or put it after the words (iOS 27.2).
+  testWidgets(
+    'with the keyboard back a field marks its words in a desktop app alone',
+    (t) async {
+      for (final platform in [TargetPlatform.iOS, TargetPlatform.macOS]) {
+        final fields =
+            <String, Widget Function(TextEditingController, FocusNode)>{
+              'text': (c, f) => GlassTextField(controller: c, focusNode: f),
+              'search': (c, f) => GlassSearchField(controller: c, focusNode: f),
+              'password': (c, f) =>
+                  GlassPasswordField(controller: c, focusNode: f),
+            };
+        for (final MapEntry(key: name, value: field) in fields.entries) {
+          final words = TextEditingController(text: 'Birch'),
+              focus = FocusNode();
+          await t.pumpWidget(
+            GlassApp(
+              key: UniqueKey(),
+              home: RawPlatformScope(
+                platform: platform,
+                child: Center(child: field(words, focus)),
+              ),
+            ),
+          );
+          focus.requestFocus();
+          await t.pumpAndSettle();
+          final desk = platform == TargetPlatform.macOS;
+          expect(
+            words.selection.textInside(words.text),
+            desk ? 'Birch' : '',
+            reason: '$name, ${platform.name}',
+          );
+          if (!desk) {
+            expect(words.selection.extentOffset, 5);
+            words.selection = const TextSelection.collapsed(offset: 2);
+            await t.pump();
+            focus.unfocus();
+            await t.pumpAndSettle();
+            focus.requestFocus();
+            await t.pumpAndSettle();
+            expect(
+              words.selection,
+              const TextSelection.collapsed(offset: 2),
+              reason: '$name, ${platform.name}',
+            );
+          }
+          await t.pumpWidget(const SizedBox());
+          words.dispose();
+          focus.dispose();
+        }
+      }
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
 }
