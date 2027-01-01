@@ -4,6 +4,11 @@
   seconds to compile one of our shaders and failed over the one for glass in groups. They are written anew: on a computer without a graphics
   card each now takes less than a second, and the window is there after about 4. Glass looks the same as before, pixel for pixel. An app that
   turned Impeller off on Windows for this can turn it on again.
+- **A tap beside a `GlassNavigationBar`'s title takes the page to its top without the bar's `controller`, too**, on a phone and a tablet: where the
+  page scrolls by its `PrimaryScrollController`, as a `ListView` without a controller does there. In a split view it is the list under that bar alone. A tap
+  on the title's own words does the same.
+- **A `GlassDraggable` that was let go is a part of its page again as soon as it is back in its place.** It stayed on top for a second, over a page
+  that came meanwhile, too.
 
 ## 1.7.0
 
