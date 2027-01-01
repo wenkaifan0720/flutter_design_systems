@@ -47,10 +47,15 @@
   you give: a ratio, a square, a circle or any. It is a page on a phone and a dialog in a wider window; `MinimalImageCropper` is the
   same in a page of your own. Your app gets a `RawImageCrop`, shows it with a `RawCroppedImage`, also in a `MinimalAvatar`, and can
   cut the image itself with `toImage`. It needs ui_core 3.28.0.
+- **People zoom in a `MinimalLineChart`, a `MinimalAreaChart` and a `MinimalBarChart`** when you give it a `range`, a `RawChartRangeController`:
+  with two fingers, with Control or Command and the wheel, or by marking a few days with the mouse. Charts with the same controller move
+  together, and your own buttons set it, such as `RawChartRange.last(30)`. The bars have a scale then. It needs ui_core 3.28.0.
+- **`MinimalChartOverview` is a small chart of everything for below them.** People drag its window, or one of its two ends.
 
 ### Changed
 
 - Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+- The steps of a line or an area chart that would read the same, such as 1.2k at 1,210 and at 1,220, are written in full.
 - With a large text size, `MinimalStepProgress` names only the current step sooner, before the names are cut off.
 - While a button in a `MinimalInputGroup` or a `MinimalPasswordField` has the focus, only the button has a ring. The field around it had
   one too.

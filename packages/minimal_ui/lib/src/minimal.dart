@@ -22,6 +22,7 @@ export 'minimal/components/button_group.dart';
 export 'minimal/components/calendar.dart';
 export 'minimal/components/card.dart';
 export 'minimal/components/carousel.dart';
+export 'minimal/components/chart_overview.dart';
 export 'minimal/components/charts.dart';
 export 'minimal/components/check.dart';
 export 'minimal/components/chip.dart';
@@ -135,6 +136,8 @@ export 'package:ui_core/ui_core.dart'
     show
         RawBranchBackBehavior,
         RawCarouselController,
+        RawChartRange,
+        RawChartRangeController,
         RawCodeLine,
         RawCorner,
         RawCornerScale,
