@@ -1063,16 +1063,22 @@ class StintController extends ChangeNotifier {
       final updated = repository.put(t.copyWith(done: done, project: project));
       if (t.id == draft?.task.id) _setDraft(updated);
     }
-    _selected.clear();
-    selecting = false;
+    _donePicking(changing);
     _sync();
+  }
+
+  // What was done to all that are picked ends the picking; what was done to
+  // another one alone doesn't. One that is [gone] is no longer picked.
+  void _donePicking(Set<String> ids, {bool gone = false}) {
+    if (_selected.isEmpty) return;
+    if (gone || ids.containsAll(_selected)) _selected.removeAll(ids);
+    if (_selected.isEmpty) selecting = false;
   }
 
   List<Task> deleteTasks(Iterable<String> ids) {
     final removed = repository.remove(ids.toList());
     if (removed.any((t) => t.id == draft?.task.id)) _setDraft(null);
-    _selected.clear();
-    selecting = false;
+    _donePicking(ids.toSet(), gone: true);
     _sync();
     return removed;
   }
