@@ -3,6 +3,7 @@ name: ci
 # CI tests what a change can break; tool/ci_pick.py picks it, and says how. The release of one package waits for the run with
 # its name, which tests that one, its edition of Stint and its pages; that of ui_core for packages=all, which tests
 # everything. On the way there packages=untested tests what has not passed yet, and so does every night (nightly.yaml).
+# A push to main has passed in one of these or as a pull request, so only the jobs for which nothing is picked run there.
 # Each package runs as a job of its own, in parallel; so does each tool under tool/ and the skill's samples
 # (tool/skill_evals/samples, job ui_core_design_system). Every week, and whenever ui_core changes, the Raw-name canary runs
 # on Flutter's beta and master. Every week, too, every design system's shared checks run on Flutter's latest stable, and
@@ -33,6 +34,8 @@ concurrency:
 jobs:
   changes:
     name: Pick the packages to test
+    # Without it, as at a push to main, none of the jobs that need it run.
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     outputs:
       packages: ${{ steps.pick.outputs.packages }}
@@ -52,7 +55,6 @@ jobs:
       - id: pick
         env:
           BASE: ${{ github.base_ref }}
-          BEFORE: ${{ github.event.before }}
           ONLY: ${{ inputs.packages }}
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tool/ci_pick.py
@@ -524,7 +526,7 @@ jobs:
     # What a newer Flutter breaks in the design systems, before their apps meet it: the tests of each that call a check of
     # ui_core_test, and those of ui_core and ui_core_test, on the latest stable; on the beta these two and three design systems
     # that stand for all. Every week, and by hand with packages=newest. Several packages to a job, each a run of its own, and
-    # each that is red named with its Flutter. No release and no push looks at these jobs (tool/ci_pick.py).
+    # each that is red named with its Flutter. No release looks at these jobs (tool/ci_pick.py).
     name: ${{ matrix.name }}
     needs: changes
     if: needs.changes.outputs.ahead != '[]'

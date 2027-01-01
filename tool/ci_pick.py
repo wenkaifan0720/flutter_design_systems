@@ -15,15 +15,16 @@
                                 runs again that was red, and the pages and the edition of a design system that has changed;
                                 all of them only for what they are all made from. The summary names what is left out, so
                                 this is for a version on its way: a release still waits for packages=all.
-  A pull request, a push        what it changes. If that is ui_core or ui_core_test, every package is analyzed too, and
+  A pull request                what it changes. If that is ui_core or ui_core_test, every package is analyzed too, and
                                 three design systems run their tests; the release's run has them all.
-  A push to main                of what it changes, what has not passed yet with the code it has now.
+  A push to main                nothing: it has passed by the time it gets there, in the run of its release or of its pull
+                                request, and a run would take the machines that the release's documentation waits for.
   Every week                    the whole documentation and every edition of Stint, and Liquid Glass's shaders in WebKit on
                                 the latest Flutter; otherwise that runs before a release alone, with "published". And on
                                 Flutter's latest stable the tests of every design system that call a check of ui_core_test,
                                 and those of ui_core and ui_core_test; on its beta three design systems and these two. The
                                 jobs are named for their Flutter and their packages, as in "Flutter 3.50.4: clay_ui,
-                                gloss_ui". They tell what a new Flutter breaks: no release, no push and no run with
+                                gloss_ui". They tell what a new Flutter breaks: no release and no run with
                                 packages=untested looks at them.
 
 Tests tagged `sweep` go through every combination, such as each part on six platforms. The others test each part and each
@@ -107,7 +108,7 @@ EXAMPLES = 8
 FEW = 8
 
 # In how many parts Stint's tests run, those of every edition, and how many seconds the tests of a part take when it is of a
-# few: a push or the release of one package waits for it.
+# few: a pull request or the release of one package waits for it.
 STINT, STINT_SECONDS = 12, 300
 
 # A change to one of these can break every package.
@@ -118,10 +119,6 @@ WORKSPACE = re.compile(r'(pubspec\.yaml|analysis_options\.yaml)$')
 SHARED = ['packages/ui_core', 'packages/ui_core_test', 'pubspec.yaml', 'analysis_options.yaml',
           *(f':(exclude,glob)packages/ui_core*/{own}' for own in ('test/**', 'example/**', 'doc/**', '*.md'))]
 PICTURES = ':(exclude,glob)packages/*/screenshots/**'
-
-# What the documentation and Stint are built from.
-SITE = ['site', 'packages', 'pubspec.yaml', PICTURES, ':(exclude,glob)packages/*/test/**',
-        ':(exclude,glob)packages/*/CHANGELOG.md', ':(exclude,glob)packages/*/lib/fix_data/**']
 CORE = re.compile(r'(packages/ui_core(_test)?|tool/ui_core_review)/')
 
 # For packages=untested: what of ui_core and ui_core_test no other package reads, what no tool and no API docs read of a
@@ -439,9 +436,9 @@ def reads(folder):
         folder, 'packages', 'site/examples/lib/components', 'site/looks.json', PICTURES]
 
 
-def untested(repository, packages, short=False):
+def untested(repository, packages):
     """Those of [packages] whose tests, in all their parts, no run has passed with the code they have at HEAD, or whose API
-    docs and archive none has. A run without the tests tagged `sweep` counts only if [short]."""
+    docs and archive none has. A run without the tests tagged `sweep` doesn't count."""
     tests = set(packages)
     published = {job: tests & repository.published for job in PUBLISHED}
     for commit, jobs in runs_with(SHARED):
@@ -450,7 +447,7 @@ def untested(repository, packages, short=False):
             label = re.fullmatch(rf'(\w+)(?: \((\d+)/(\d+)\))?({SHORT})?', name)
             if label and label[1] in repository.folders:
                 picked.add(label[1])
-            if label and green and (short or not label[4]):
+            if label and green and not label[4]:
                 passed.setdefault((label[1], int(label[3] or 1)), set()).add(int(label[2] or 1))
         whole = {package for (package, parts), done in passed.items() if len(done) == parts}
 
@@ -471,18 +468,10 @@ def untested(repository, packages, short=False):
     return tests.union(*published.values())
 
 
-def site_tested(repository):
-    """Whether a run has passed the whole documentation and every edition of Stint with the code they have at HEAD."""
-    whole = Pick(repository)
-    whole.site = True
-    names = {DOCS[matrix] + job['name'] for matrix in DOCS for job in whole.jobs()[matrix]}
-    return any(names <= {name for name, green in jobs.items() if green} for _, jobs in runs_with(SITE))
-
-
 @functools.cache
 def changed_since(before):
-    """The files changed since the commit [before], or None if that is unknown (a new branch, a base that is gone)."""
-    return git('diff', '--name-only', '--no-renames', before, 'HEAD').splitlines() if before and known(before) else None
+    """The files changed since the commit [before]."""
+    return git('diff', '--name-only', '--no-renames', before, 'HEAD').splitlines()
 
 
 def tests_for(files, before):
@@ -717,18 +706,6 @@ class Untested:
         return {file.split('/')[1] for file in files if file.startswith('packages/')}
 
 
-def pushed(pick, before):
-    """Picks what the files changed since the commit [before] concern and no run has passed with the code it has at HEAD."""
-    files = changed_since(before)
-    pick.everything() if files is None else pick.changed(files)
-    left = untested(pick.repository, pick.packages | pick.published, short=True)
-    pick.packages &= left
-    pick.published &= left
-    pick.analysis = pick.analysis and 'ui_core' in pick.packages
-    if (pick.site or pick.systems) and site_tested(pick.repository):
-        pick.site, pick.systems = False, set()
-
-
 def in_turn(jobs):
     """The [jobs] with those of packages that stand behind the documentation's checks in a matrix of their own (AT_ONCE)."""
     packages = jobs['packages']
@@ -759,8 +736,6 @@ def main():
         pick.site = pick.newest = pick.ahead = True
     elif event == 'pull_request':
         pick.changed(git('diff', '--name-only', f"origin/{os.environ['BASE']}...HEAD").splitlines())
-    else:
-        pushed(pick, os.environ.get('BEFORE'))
 
     jobs = pick.jobs()
     lines = [f"Packages: {', '.join(job['label'] for job in jobs['packages']) or 'none'}",

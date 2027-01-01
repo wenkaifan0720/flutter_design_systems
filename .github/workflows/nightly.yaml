@@ -1,6 +1,6 @@
 name: nightly
 
-# Every night the newest code of `next` is tested whole, as far as it has not passed yet: what a push or a release of one
+# Every night the newest code of `next` is tested whole, as far as it has not passed yet: what the release of one
 # package left to the others is found by the next morning, and holds nothing up in the day. It only starts ci.yaml there,
 # where the run stands with the others; if nothing has changed since it last passed, that picks nothing.
 on:

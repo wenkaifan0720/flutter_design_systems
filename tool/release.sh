@@ -143,7 +143,7 @@ fi
 
 # 4. CI: each package that goes out has passed its tests, and the check of its API docs and its archive, with the very code
 # it goes out with, in whichever runs of ci.yaml that was (tool/ci_pick.py --untested). A run by hand with packages=all has
-# all of it. The push to main leaves out the tests tagged `sweep`, so it is enough only for packages without any.
+# all of it, one with their names what these need. The push to main tests none.
 echo "== waiting for ci.yaml: every package that goes out, with the code of $sha"
 waiting=""
 for minute in $(seq 1 180); do
