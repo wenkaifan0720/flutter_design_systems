@@ -16,6 +16,8 @@
   dialog, and the value stayed where the pointer was.
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
+- A row that is chosen in a `NothingDataTable` goes straight to its colour, as does everything else that gets a ground
+  where it had none. It went through a darker grey.
 
 ## 1.3.0
 
