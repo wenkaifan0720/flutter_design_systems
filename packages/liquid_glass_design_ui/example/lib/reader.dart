@@ -175,6 +175,7 @@ const _pages = <String, List<(Widget, double, double)>>{
   'secret': [(_Secret(), 420, 420)],
   'shown': [(_Secret(), 420, 420)],
   'ready': [(_Ready(), 420, 420)],
+  'late': [(_Ready(), 420, 420)],
   'panel': [(_Opens('panel'), 420, 420)],
   'window': [(_Opens('window'), 420, 420)],
   'second': [(_Opens('second'), 420, 420)],
@@ -264,6 +265,10 @@ Future<void> main(List<String> words) async {
       tellStates(how, _say);
     case _:
   }
+  void semantics() =>
+      _say('SEMANTICS ${SemanticsBinding.instance.semanticsEnabled}');
+  SemanticsBinding.instance.addSemanticsEnabledListener(semantics);
+  semantics();
   _say('READY');
   Timer.periodic(const Duration(milliseconds: 40), (_) {
     if (!_ask.existsSync()) return;

@@ -15,7 +15,7 @@ const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
 // The steps of each page. key: one; type: letters; click: the mouse on the named part; do: pressed through the app's semantics; walk: Tab so
 // many times, each heard to its end; fast: as many one right after the other; pair: a key, so many milliseconds, a key; next, in, act:
-// VoiceOver's own next part, into a group, and press; ax: what macOS gives a screen reader of each text field, and given of each other part; cost: what finding the keyboard's place costs; away: to another app and back; tree: the app's own semantics; wait:
+// VoiceOver's own next part, into a group, and press; ax: what macOS gives a screen reader of each text field, and given of each other part; cost: what finding the keyboard's place costs; away: to another app and back; voice: the reader comes only now; tree: the app's own semantics; wait:
 // milliseconds. After a + the app tells macOS where the keyboard goes, which Flutter doesn't; see mac_focus.dart for the ways.
 const STEPS = {
   buttons: ['walk 3', 'act', 'key space', 'fast 5', 'next 2', 'walk 1', 'act'],
@@ -39,6 +39,7 @@ const STEPS = {
   ready: ['key left', 'key command+a', 'type s', 'tree'],
   raw: ['walk 1', 'type plum', 'key back', 'key command+a', 'walk 1', 'key shift+tab', 'next 1', 'act', 'tree'],
   beside: ['walk 1', 'type fig', 'key left', 'walk 1', 'type plum', 'key left', 'walk 1', 'type elm', 'key left', 'key command+a', 'key shift+tab', 'key shift+tab', 'key left'],
+  late: ['type s', 'voice', 'wait 4000', 'type t', 'key left', 'key command+a', 'tree'],
   filled: ['next 2', 'act', 'next 1', 'tree'],
   states: ['walk 1', 'next 1', 'act', 'next 1', 'act', 'next 1', 'act', 'act', 'next 6', 'given', 'tree'],
   code: ['walk 1', 'type 42', 'key left'],
@@ -147,6 +148,12 @@ return all_`).catch((fault) => `NOT ANSWERED ${fault.message.split('\n').slice(-
 const picture = (to) => run('/usr/sbin/screencapture', ['-x', '-t', 'jpg', to], { timeout: 15000 }).catch((e) => console.log('no picture:', e.message));
 
 async function page(app, name, folder) {
+  // The reader comes only later.
+  if (STEPS[name.split('+')[0]].includes('voice')) {
+    asking.kill();
+    await voiceOver.stop();
+    await pause(3000);
+  }
   const out = fs.createWriteStream(path.join(folder, `said_${name}.txt`));
   const say = (line = '') => out.write(line + '\n');
   const ask = path.join(folder, `ask_${name}.txt`);
@@ -215,7 +222,10 @@ async function page(app, name, folder) {
         }
         else if (verb === 'type') for (const letter of what) await events(`keystroke "${letter}"`), await pause(350);
         else if (verb === 'wait') await pause(Number(what));
-        else if (verb === 'away') {
+        else if (verb === 'voice') {
+          await voiceOver.start({ capture: false, restoreUserScreenReader: false });
+          listen();
+        } else if (verb === 'away') {
           await events('set frontmost of process "Finder" to true');
           await pause(1500);
           await events(`set frontmost of (first process whose unix id is ${program.pid}) to true`);

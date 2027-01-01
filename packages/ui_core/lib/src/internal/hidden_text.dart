@@ -10,6 +10,7 @@ library;
 // engine has a field of its own for a hidden text.
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -23,6 +24,14 @@ import 'mac_reader.dart';
 // and hasn't the keyboard; or words.
 enum _As { itself, empty, words }
 
+/// What an [EditableText] edits, and who hears of it.
+typedef EditedText = ({
+  TextEditingController controller,
+  List<TextInputFormatter>? formatters,
+  ValueChanged<String>? onChanged,
+  ValueChanged<String>? onSubmitted,
+});
+
 /// The text field that [builder] makes, in words while it hides its text and
 /// VoiceOver reads the page. Elsewhere it is as it was made.
 class HiddenText extends StatefulWidget {
@@ -34,6 +43,9 @@ class HiddenText extends StatefulWidget {
     required this.focusNode,
     required this.obscuringCharacter,
     required this.showKeyboard,
+    this.formatters,
+    this.onChanged,
+    this.onSubmitted,
     required this.builder,
   });
 
@@ -53,19 +65,17 @@ class HiddenText extends StatefulWidget {
   /// keyboard with it.
   final VoidCallback showKeyboard;
 
-  /// Makes the [EditableText] of a controller, which is another one while it
-  /// waits: nothing may be typed then.
-  final Widget Function(
-    BuildContext context,
-    TextEditingController controller, {
-    required bool waits,
-  })
-  builder;
+  /// Changes what is typed.
+  final List<TextInputFormatter>? formatters;
 
-  /// Leaves the text as it is.
-  static final TextInputFormatter nothing = TextInputFormatter.withFunction(
-    (before, _) => before,
-  );
+  /// Hears of each change that is typed.
+  final ValueChanged<String>? onChanged;
+
+  /// Hears of the text as it is handed in.
+  final ValueChanged<String>? onSubmitted;
+
+  /// Makes the [EditableText], with what it edits.
+  final Widget Function(BuildContext context, EditedText edited) builder;
 
   /// What is typed is read by VoiceOver again, as in an app that has just begun.
   @visibleForTesting
@@ -82,7 +92,8 @@ class _HiddenTextState extends State<HiddenText> {
   _As _as = _As.itself, _next = _As.itself;
 
   // The system is given the text with the keyboard. Until VoiceOver can't read
-  // it there, it gets as many bullets: that is what is seen of it anyway.
+  // it there, it gets a bullet for each letter. What is typed meanwhile goes
+  // into the text.
   TextEditingController? _standIn;
 
   // A new element has the keyboard only after it has come: that is a change
@@ -107,6 +118,7 @@ class _HiddenTextState extends State<HiddenText> {
       oldWidget.controller.removeListener(_type);
       widget.controller.addListener(_type);
       _text = widget.controller.text;
+      _standIn?.value = _covered;
     }
     _look();
   }
@@ -135,33 +147,68 @@ class _HiddenTextState extends State<HiddenText> {
     _trying?.cancel();
     _dropStandIn();
     if (!isOn || _isEditorHidden) return _become();
-    _standIn = TextEditingController.fromValue(
-      widget.controller.value.copyWith(
-        text: _lengthOf(_text, widget.obscuringCharacter),
-      ),
-    );
+    _standIn = TextEditingController.fromValue(_covered)
+      ..addListener(_moveCaret);
     _as = _As.empty;
     _hide(1);
   }
 
-  // The system has the text field a moment after its node, so it is tried for a
-  // quarter of a second at most.
+  // The system has the text field a moment after its node, so it is tried for two
+  // seconds at most.
   void _hide(int milliseconds) {
     _trying = Timer(Duration(milliseconds: milliseconds), () {
       _isEditorHidden =
           _isEditorHidden || (MacReader.system?.hideEditor() ?? true);
-      if (!_isEditorHidden && milliseconds < 128) {
-        return _hide(milliseconds * 2);
-      }
-      // The caret it was given with the keyboard.
-      if (!widget.controller.selection.isValid) {
-        widget.controller.selection = _standIn!.selection;
+      final isComposing = !_standIn!.value.composing.isCollapsed;
+      if (isComposing || !_isEditorHidden && milliseconds < 1024) {
+        return _hide(math.min(milliseconds * 2, 1024));
       }
       setState(() {
         _dropStandIn();
         _become();
       });
     });
+  }
+
+  TextEditingValue get _covered => widget.controller.value.copyWith(
+    text: widget.obscuringCharacter * widget.controller.text.length,
+  );
+
+  void _moveCaret() {
+    final standIn = _standIn!.value;
+    if (standIn.text.length != widget.controller.text.length) return;
+    widget.controller.value = widget.controller.value.copyWith(
+      selection: standIn.selection,
+      composing: standIn.composing,
+    );
+  }
+
+  // Finds what was typed in the bullets, and puts it into the text.
+  TextEditingValue _takeOver(TextEditingValue before, TextEditingValue after) {
+    final controller = widget.controller;
+    final length = after.text.length;
+    var typedTo = math.max(after.selection.end, after.composing.end);
+    if (typedTo < 0) typedTo = length;
+    final rest = math.min(length - typedTo, before.text.length);
+    final most = math.min(before.text.length, length) - rest;
+    var from = 0;
+    while (from < most && before.text[from] == after.text[from]) {
+      from++;
+    }
+    var value = after.copyWith(
+      text: controller.text.replaceRange(
+        from,
+        before.text.length - rest,
+        after.text.substring(from, length - rest),
+      ),
+    );
+    for (final formatter in widget.formatters ?? const <TextInputFormatter>[]) {
+      value = formatter.formatEditUpdate(controller.value, value);
+    }
+    final isChanged = value.text != controller.text;
+    controller.value = value;
+    if (isChanged) widget.onChanged?.call(value.text);
+    return _covered;
   }
 
   // To be called in a build, or in [setState].
@@ -184,6 +231,8 @@ class _HiddenTextState extends State<HiddenText> {
   void _dropStandIn() {
     final standIn = _standIn;
     if (standIn == null) return;
+    // The field keeps the last value to undo to.
+    standIn.value = widget.controller.value;
     _standIn = null;
     SchedulerBinding.instance.addPostFrameCallback((_) => standIn.dispose());
   }
@@ -194,6 +243,7 @@ class _HiddenTextState extends State<HiddenText> {
 
   // How long the text is now is said once the typing rests.
   void _type() {
+    _standIn?.value = _covered;
     final text = widget.controller.text;
     if (text == _text) return;
     _text = text;
@@ -223,10 +273,28 @@ class _HiddenTextState extends State<HiddenText> {
     focusNode: widget.focusNode,
     obscuringCharacter: widget.obscuringCharacter,
     textDirection: Directionality.of(context),
-    child: widget.builder(
-      context,
-      _standIn ?? widget.controller,
-      waits: _standIn != null,
+    child: Actions(
+      // To go back to would be bullets.
+      actions: {
+        if (_standIn != null) ...{
+          UndoTextIntent: DoNothingAction(),
+          RedoTextIntent: DoNothingAction(),
+        },
+      },
+      child: widget.builder(context, switch (_standIn) {
+        null => (
+          controller: widget.controller,
+          formatters: widget.formatters,
+          onChanged: widget.onChanged,
+          onSubmitted: widget.onSubmitted,
+        ),
+        final standIn => (
+          controller: standIn,
+          formatters: [TextInputFormatter.withFunction(_takeOver)],
+          onChanged: null,
+          onSubmitted: (_) => widget.onSubmitted?.call(widget.controller.text),
+        ),
+      }),
     ),
   );
 }
