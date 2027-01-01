@@ -527,6 +527,54 @@ void main() {
     variant: _mac,
   );
 
+  for (final web in [false, true]) {
+    for (final platform in TargetPlatform.values) {
+      final apple =
+          platform == TargetPlatform.macOS || platform == TargetPlatform.iOS;
+      testWidgets(
+        'Command with Up and Down goes to the ends, ${web ? 'in a browser, ' : ''}'
+        '${apple ? 'on' : 'not on'} ${platform.name}',
+        (tester) async {
+          final list = _controller();
+          final page = RawPageKeys(
+            child: Column(
+              children: [
+                _button('Done'),
+                Expanded(child: _list(list)),
+              ],
+            ),
+          );
+          web
+              ? await _showInBrowser(tester, page)
+              : await tester.pumpWidget(harness(page));
+          Future<void> held(LogicalKeyboardKey key) async {
+            await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+            await _press(tester, key);
+            await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+          }
+
+          // With the keyboard nowhere, then on a button.
+          for (var i = 0; i < 2; i++) {
+            if (i == 1) await _press(tester, LogicalKeyboardKey.tab);
+            await held(LogicalKeyboardKey.arrowDown);
+            expect(
+              list.offset,
+              apple ? list.position.maxScrollExtent : 0,
+              reason: 'down, $i',
+            );
+            list.jumpTo(1000);
+            await tester.pump();
+            await held(LogicalKeyboardKey.arrowUp);
+            expect(list.offset, apple ? 0 : 1000, reason: 'up, $i');
+            list.jumpTo(0);
+            await tester.pump();
+          }
+        },
+        variant: TargetPlatformVariant.only(platform),
+      );
+    }
+  }
+
   testWidgets('a shortcut with Control, Command or Alt scrolls nothing', (
     tester,
   ) async {
