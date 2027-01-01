@@ -131,6 +131,52 @@ void main() {
     }
   }
 
+  for (final dark in [false, true]) {
+    testWidgets(
+      "with more contrast the red of a choice of actions reads on ${dark ? 'dark' : 'light'} glass over any page",
+      (t) async {
+        await ready(t, size: size);
+        for (final colour in [0xFFFFFFFF, 0xFF808080, 0xFF000000]) {
+          await t.pumpWidget(
+            page(
+              Center(
+                child: GlassConfirmationDialog(
+                  open: true,
+                  title: 'Delete?',
+                  actions: [
+                    GlassAlertAction(label: 'No', onPressed: () {}),
+                    GlassAlertAction(
+                      label: 'Go',
+                      isDestructiveAction: true,
+                      onPressed: () {},
+                    ),
+                  ],
+                  child: const SizedBox.square(dimension: 20),
+                ),
+              ),
+              desk: false,
+              dark: dark,
+              contrast: true,
+              colour: colour,
+            ),
+          );
+          await t.pumpAndSettle();
+          final seen = await see(t),
+              word = t.getRect(find.text('Go')).centerLeft;
+          expect(
+            contrast(
+              seen.colour(word + const Offset(5, 0)),
+              seen.colour(word - const Offset(8, 0)),
+            ),
+            greaterThanOrEqualTo(4.5),
+            reason: 'over ${colour.toRadixString(16)}',
+          );
+          await t.pumpWidget(const SizedBox());
+        }
+      },
+    );
+  }
+
   testWidgets("where a Mac's words stand", (t) async {
     await ready(t, size: size);
     for (final (why, alert, align) in [

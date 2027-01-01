@@ -251,6 +251,10 @@ class _Answer extends StatelessWidget {
   // 125 high at accessibility sizes 2 and 5, a dialog's 68 and 108); never under 48 high.
   final double pad;
 
+  // How pale the red is in the dark with more contrast, to have 4.5 to 1 on the fill (ours): of 58 to 82 in an alert, which dims the page, and of up to
+  // 103 in a confirmation dialog, which doesn't.
+  double get _white => pad < .6 ? .85 : .74;
+
   @override
   Widget build(BuildContext context) {
     final off = action.onPressed == null,
@@ -315,7 +319,7 @@ class _Answer extends StatelessWidget {
                   child: action.isDestructiveAction && !filled
                       ? ColourOnGlass(
                           colour: _red,
-                          reads: true,
+                          reads: _white,
                           opacity: off ? .3 : 1,
                           // At rest, its fill is at its strongest: on a style's pane the step comes to this share.
                           over: fill.withValues(
