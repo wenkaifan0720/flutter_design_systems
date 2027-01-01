@@ -44,6 +44,7 @@
 - **A row that is put in order in a `GlassReorderableSection` scrolls its page before the finger is under a bar**, at the pace of iOS's lists. It did
   only at the edge of the screen.
 - **New: `GlassDraggable.enabled`.** With `false` nothing carries it off, as while rows are being chosen, and what it shows goes on from what it was.
+- The checkmark of a `GlassCheckCircle` is as thin and small as in iOS's lists; ours was a third bolder and a quarter wider.
 - A thing in a `GlassContextMenu` that got its rows later is now carried off out of that menu, too. The hold opened the menu and took the thing
   along behind it.
 
