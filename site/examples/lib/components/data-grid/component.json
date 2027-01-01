@@ -1,0 +1,10 @@
+{
+  "order": 64,
+  "group": "Containers",
+  "title": "Data grid",
+  "previewHeight": 380,
+  "phonePreviewHeight": 380,
+  "examples": {
+    "copy-hours": "Copy hours into a spreadsheet"
+  }
+}

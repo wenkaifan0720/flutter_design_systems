@@ -6,6 +6,7 @@ A data table is a table whose rows people can sort.
 
 **Use instead:**
 
+- [`MinimalDataGrid`](data-grid.md) for thousands of rows, or for cells to copy into a spreadsheet.
 - [`MinimalTable`](table.md) for figures people only read.
 - [`MinimalListTile`](list-row.md) for items people open one by one.
 

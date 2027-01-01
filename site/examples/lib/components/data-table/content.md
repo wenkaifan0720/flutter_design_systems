@@ -6,6 +6,7 @@ A data table is a table whose rows people can sort.
 
 **Use instead:**
 
+- [Data grid](../data-grid/) for thousands of rows, or for cells to copy into a spreadsheet.
 - [Table](../table/) for figures people only read.
 - [List row](../list-row/) for items people open one by one.
 
