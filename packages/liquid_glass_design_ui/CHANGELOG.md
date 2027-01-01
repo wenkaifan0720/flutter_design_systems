@@ -6,6 +6,9 @@
   Page Down go there, and Escape in a submenu closes all of the menu, not the submenu alone.
 - **Changed: Escape leaves an alert alone when none of its answers is a Cancel**, on every device with keys, as on a Mac. It closed the alert, and
   `showGlassAlert` ended without an answer. Give the answer that Escape should choose `cancel: true`. Android's back closes such an alert as before.
+- **A double click on the edge of a Mac's sidebar makes it as wide as its longest row**, as a Mac's does, between the least and the largest width. It
+  gave back the width the app had set; a sidebar that is no `GlassSidebar` still gets that one.
+- **Page Up and Page Down take a slider with a Mac's sizes to its ends**, as AppKit's. They went by a tenth.
 
 ## 1.9.0
 
