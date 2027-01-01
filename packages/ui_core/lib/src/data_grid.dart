@@ -17,12 +17,14 @@ import 'filter.dart' show RawFilterWords;
 import 'internal/announce.dart';
 import 'internal/browser_focus.dart';
 import 'internal/caret_past_edge.dart';
+import 'internal/cell_reason.dart';
 import 'internal/cell_text.dart';
 import 'internal/column_handling.dart';
 import 'internal/dates.dart';
 import 'internal/decimal.dart' show decimalsOf;
 import 'internal/edge_scroll.dart';
 import 'internal/grid_loads.dart';
+import 'internal/grid_saves.dart';
 import 'internal/grid_viewport.dart';
 import 'localizations.dart';
 import 'money.dart';
@@ -416,6 +418,13 @@ class RawDataGridColumn<R extends Object> extends RawDataColumn<R> {
     return isSame ? row : _with!(row, value);
   }
 
+  // The row [onto] with what [from] has in this column.
+  R _carry(R onto, R from) {
+    if (_sharedOf(onto) == _sharedOf(from)) return onto;
+    if (_with case final withValue?) return withValue(onto, valueOf!(from));
+    return _withValue!(onto, _textOf?.call(from) ?? '${valueOf!(from) ?? ''}');
+  }
+
   String _copyOf(R row, BuildContext context) =>
       switch ((_copy, valueOf?.call(row))) {
         (final copy?, final value?) => copy(value, context),
@@ -701,9 +710,10 @@ class _Absent {
 
 // Those of rows that are loaded as people come to them.
 class _LoadedLines<R extends Object> extends _Lines<R> {
-  _LoadedLines(this._loads, this._keyOf);
+  _LoadedLines(this._loads, this._saves, this._keyOf);
 
   final GridLoads<R> _loads;
+  final GridSaves<R>? _saves;
   final Object Function(R row) _keyOf;
 
   @override
@@ -711,7 +721,7 @@ class _LoadedLines<R extends Object> extends _Lines<R> {
 
   @override
   _Line<R> operator [](int index) => switch (_loads.rowAt(index)) {
-    final row? => _Line(_keyOf(row), row: row),
+    final row? => _Line(_keyOf(row), row: _saves?.shown(row) ?? row),
     null => _Line(_Absent(index)),
   };
 
@@ -801,6 +811,12 @@ class RawDataGridController<R extends Object>
   ///     );
   ///     return RawDataGridResponse(rows: servers, rowCount: total);
   ///   },
+  ///   save: (changes) async {
+  ///     final refused = await saveServers([
+  ///       for (final change in changes) change.after,
+  ///     ]);
+  ///     return RawDataGridSaved(refused: refused);
+  ///   },
   ///   columns: columns,
   /// )
   /// ```
@@ -814,6 +830,13 @@ class RawDataGridController<R extends Object>
   /// come back to them. It shows no text of what was thrown. It doesn't repeat a
   /// request by itself: [load] can.
   ///
+  /// With [save] people can change the rows, in columns with a `withValue`. What they
+  /// type is shown at once, and then saved; further changes of a row wait until the
+  /// one before is. If the server refuses one, or [save] throws, the old value comes
+  /// back and the cell is marked ([RawDataGridCell.errorText]). Enter opens it with what
+  /// people had typed. Changes find their row by its key, also when people have sorted
+  /// or searched since.
+  ///
   /// A database on the device, for an app that works offline, is loaded from in the
   /// same way. Where answers take a few milliseconds, the rows that people see stay
   /// until the next ones are there, also while people drag the scroll bar over a
@@ -823,6 +846,8 @@ class RawDataGridController<R extends Object>
       RawDataGridRequest<R> request,
     )
     load,
+    FutureOr<RawDataGridSaved<R>> Function(List<RawDataGridChange<R>> changes)?
+    save,
     required Object Function(R row) super.rowKey,
     required List<RawDataGridColumn<R>> super.columns,
     int rowsPerLoad = 100,
@@ -833,7 +858,7 @@ class RawDataGridController<R extends Object>
        _childrenOf = null,
        _groupBy = const [],
        super(rows: const []) {
-    _loads = GridLoads(
+    final loads = _loads = GridLoads(
       load: (first, count, after) {
         ({List<R> rows, int? total}) read(RawDataGridResponse<R> answer) =>
             (rows: answer.rows, total: answer.rowCount);
@@ -855,9 +880,45 @@ class RawDataGridController<R extends Object>
       perPart: rowsPerLoad,
       changed: _loaded,
     );
+    if (save == null) return;
+    _saves = GridSaves(
+      save: (changes) {
+        ({List<R> rows, Map<Object, String> refused}) read(
+          RawDataGridSaved<R> answer,
+        ) => (rows: answer.rows, refused: answer.refused);
+        final answer = save([
+          for (final (:before, :after) in changes)
+            RawDataGridChange(before: before, after: after),
+        ]);
+        return answer is Future<RawDataGridSaved<R>>
+            ? answer.then(read)
+            : read(answer);
+      },
+      keyOf: _keyOf,
+      columnsOf: (a, b) => {
+        for (final column in columns)
+          if (column.isEditable && column._sharedOf(a) != column._sharedOf(b))
+            column.id,
+      },
+      carry: (onto, from, ids) =>
+          [for (final id in ids) _columnOf(id)]
+              .fold(onto, (row, column) => column._carry(row, from)),
+      loaded: (key) => switch (loads.placeOf(key)) {
+        final place? => loads.rowAt(place),
+        null => null,
+      },
+      replace: loads.replace,
+      changed: _loaded,
+      tell: (refused) => _grid?._wereRefused(refused),
+    );
   }
 
   GridLoads<R>? _loads;
+  GridSaves<R>? _saves;
+
+  /// Whether it saves what people change: a [RawDataGridController.lazy] with a
+  /// `save`.
+  bool get savesChanges => _saves != null;
 
   final Object Function(R row) _keyOf;
   final bool _isKeyed;
@@ -925,7 +986,7 @@ class RawDataGridController<R extends Object>
   /// How many lines the grid shows: rows, the groups they are in, and the one
   /// with the totals. [filteredRows] has the rows alone. In a
   /// [RawDataGridController.lazy] these are all there are, as far as the answers
-  /// have said.
+  /// have said. Before the first one there are [rows] to none of them, and it is a guess.
   int get rowCount => _lines.length;
 
   /// The row in the line at [index]; null in that of a group and in the totals, and
@@ -950,7 +1011,9 @@ class RawDataGridController<R extends Object>
   List<R>? _arranged, _ordered;
 
   _Lines<R> get _lines {
-    if (_loads case final loads?) return _open ??= _LoadedLines(loads, _keyOf);
+    if (_loads case final loads?) {
+      return _open ??= _LoadedLines(loads, _saves, _keyOf);
+    }
     _arrange();
     if (_open case final open?) return open;
     final lines = <_Line<R>>[];
@@ -1219,7 +1282,10 @@ class RawDataGridController<R extends Object>
 
   /// All rows; in a [RawDataGridController.lazy] those that are loaded.
   @override
-  List<R> get rows => _loads?.rows ?? super.rows;
+  List<R> get rows => switch (_loads?.rows) {
+    null => super.rows,
+    final rows => [for (final row in rows) _saves?.shown(row) ?? row],
+  };
 
   @override
   set rows(List<R> rows) {
@@ -1237,8 +1303,38 @@ class RawDataGridController<R extends Object>
     fromTop ? _startOver() : _loads?.again();
   }
 
-  /// Asks once more for the rows that couldn't be loaded.
-  void retry() => _loads?.retry();
+  /// Tries again what failed in a [RawDataGridController.lazy], such as when the
+  /// connection is back: loads the rows and saves the changes that couldn't be. What
+  /// the server refused stays with people.
+  void retry() {
+    _loads?.retry();
+    _saves?.retry();
+  }
+
+  /// Puts [rows] in the places of those with the same keys, such as when somebody else
+  /// has changed them. Those that aren't loaded are passed over. What people are typing
+  /// stays, and so does what isn't saved yet.
+  void update(Iterable<R> rows) {
+    if (_loads case final loads?) {
+      rows.forEach(loads.replace);
+      return _loaded();
+    }
+    assert(_childrenOf == null, 'Give a tree its new roots.');
+    final now = {for (final row in rows) _keyOf(row): row};
+    _replace([for (final row in this.rows) now[_keyOf(row)] ?? row]);
+  }
+
+  /// Makes [changes] in a [RawDataGridController.lazy] with a `save`, as if people had
+  /// typed them, and saves them: for a menu of your own, or to undo what
+  /// [RawDataGrid.onRowsChanged] was called with, each `after` back to its `before`.
+  /// That isn't called for these.
+  void change(Iterable<RawDataGridChange<R>> changes) {
+    assert(_saves != null, 'Only a lazy controller with a save saves changes.');
+    _saves?.change([
+      for (final RawDataGridChange(:before, :after) in changes)
+        (before: before, after: after),
+    ]);
+  }
 
   // Other rows, or in another order.
   void _startOver({bool waits = false}) {
@@ -1453,6 +1549,7 @@ class RawDataGridController<R extends Object>
   void dispose() {
     _isDisposed = true;
     _loads?.dispose();
+    _saves?.dispose();
     _range.dispose();
     super.dispose();
   }
@@ -1470,6 +1567,7 @@ class RawDataGridCell<R extends Object> {
     required this.column,
     required this.text,
     required this.states,
+    this.errorText,
     this.onChanged,
     this.depth,
     this.isOpen = false,
@@ -1492,9 +1590,16 @@ class RawDataGridCell<R extends Object> {
   /// [WidgetState.focused] in the cell with the keyboard, [WidgetState.selected]
   /// in a selected row and in each of several selected cells,
   /// [WidgetState.dragged] while the column is moved, when the cell lies over
-  /// others, and [WidgetState.scrolledUnder] in the pinned column that others
-  /// scroll away under, for a line between them.
+  /// others, [WidgetState.scrolledUnder] in the pinned column that others
+  /// scroll away under, for a line between them, and [WidgetState.error] with an
+  /// [errorText].
   final Set<WidgetState> states;
+
+  /// Why what people typed last isn't saved; null if nothing is wrong. Mark the cell,
+  /// and put a tooltip of your design system with these words round what is in it: it
+  /// shows for a mouse, and also while the keyboard is in the cell or a finger has chosen
+  /// it. The [text] is the old one, and Enter opens the cell with what was typed.
+  final String? errorText;
 
   /// Puts another value into the cell, for a check box or a switch in it: a
   /// [bool] in a column with yes or no. Null where people can't change it. Such a
@@ -1721,6 +1826,7 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
     this.onRowsChanged,
     this.onLeftOut,
     this.onFetch,
+    this.onRefused,
     this.editorBuilder,
     this.focusNode,
     this.autofocus = false,
@@ -1820,6 +1926,9 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
   /// To undo a call, put each `before` there again. An action for
   /// [UndoTextIntent] in an [Actions] around the grid is called for Ctrl+Z, while
   /// no cell is edited. Null: the grid is only to read.
+  ///
+  /// A [RawDataGridController.lazy] with a `save` puts and saves the rows itself. Then
+  /// you need this only to undo ([RawDataGridController.change]).
   final ValueChanged<List<RawDataGridChange<R>>>? onRowsChanged;
 
   /// Called with how many values didn't fit in what people pasted: words in a
@@ -1836,6 +1945,12 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
   /// spreadsheet too early pastes what they had copied before. Null: only a screen
   /// reader hears it.
   final ValueChanged<RawDataGridFetch>? onFetch;
+
+  /// Called with the changes that weren't saved, after they have been taken back
+  /// ([RawDataGridController.lazy]). Tell people, such as in a toast that a screen
+  /// reader reads: by now they may be elsewhere. Null: only a screen reader hears why,
+  /// and the cells are marked.
+  final ValueChanged<List<RawDataGridRefusal<R>>>? onRefused;
 
   /// Draws the cell while people change it, as large as the cell or higher. Null
   /// shows only the text.
@@ -1956,6 +2071,12 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
         ObjectFlagProperty<ValueChanged<RawDataGridFetch>?>.has(
           'onFetch',
           onFetch,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<List<RawDataGridRefusal<R>>>?>.has(
+          'onRefused',
+          onRefused,
         ),
       )
       ..add(
@@ -2300,7 +2421,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
       if (_editKey(event) case final result?) return result;
     } else if (_toggleKey(event)) {
       return KeyEventResult.handled;
-    } else if (widget.onRowsChanged != null) {
+    } else if (_isEditable) {
       if (_changeKey(event) case final result?) return result;
     }
     final range = controller.range.value!;
@@ -2514,8 +2635,58 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   // Whether Tab goes on to the next cell, from a yes or no that it came to.
   bool _passing = false;
 
+  bool get _isEditable =>
+      widget.onRowsChanged != null || widget.controller.savesChanges;
+
   bool _canChange(RawDataGridColumn<R> column) =>
-      widget.onRowsChanged != null && column.isEditable;
+      _isEditable && column.isEditable;
+
+  // Why what was typed last in a cell isn't saved.
+  String? _errorOf(Object key, String column) =>
+      switch (widget.controller._saves?.refusalOf(key, column)) {
+        null => null,
+        (change: _, :final reason, error: _) =>
+          reason ?? RawWidgetsLocalizations.of(context).saveFailedMessage,
+      };
+
+  void _wereRefused(
+    List<(Object key, String? column, GridRefusal<R> refusal)> refused,
+  ) {
+    final words = RawWidgetsLocalizations.of(context),
+        controller = widget.controller;
+    final refusals = [
+      for (final (key, column, refusal && (:change, :reason, :error))
+          in refused)
+        RawDataGridRefusal(
+          settled: controller._saves!.untilOver(key, refusal),
+          change: RawDataGridChange(before: change.before, after: change.after),
+          errorText: reason ?? words.saveFailedMessage,
+          error: error,
+          edit:
+              controller._ids.contains(column) &&
+                  controller._lines.placeOf(key) != null
+              ? () => _editAt(key, column!)
+              : null,
+        ),
+    ];
+    if (widget.onRefused case final tell?) return tell(refusals);
+    rawAnnounce(
+      context,
+      {for (final refusal in refusals) refusal.errorText}
+          .join(words.listSeparator),
+    );
+  }
+
+  void _editAt(Object key, String column) {
+    final controller = widget.controller,
+        place = controller._lines.placeOf(key);
+    if (!mounted || place == null || !controller._ids.contains(column)) return;
+    controller.selectCell(place, column);
+    _focus.requestFocus();
+    // What was refused is a yes or a no, and there is nothing to type.
+    controller.columns[_placeOf(column)]._isYesNo ? _reveal() : _open();
+    _sayAgain();
+  }
 
   // The text as the grid left it.
   String _written = '';
@@ -2609,13 +2780,24 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
       return true;
     }
     _reveal();
-    final before = typed ? null : column._plainOf(row, context);
-    if (before != null) _write(before, isSelected: selectsAll);
+    final key = controller._keys.first,
+        before = typed ? null : column._plainOf(row, context);
+    if (before != null) {
+      // What was refused is there again, to be mended.
+      final refused = controller._saves?.refusalOf(key, range.column);
+      _write(
+        refused == null
+            ? before
+            : column._plainOf(refused.change.after, context),
+        isSelected: selectsAll,
+      );
+    }
     _wasEmpty = false;
     _edit.value = _Edit(
-      row: controller._keys.first,
+      row: key,
       column: range.column,
       before: before,
+      errorText: typed ? null : _errorOf(key, range.column),
     );
     _chose();
     return true;
@@ -2645,6 +2827,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
         return false;
       }
     }
+    controller._saves?.forget(edit.row, edit.column);
     _close();
     if (all) {
       _changeAll((row, column, _, _) => column._put(row, text, context));
@@ -2661,6 +2844,10 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   }
 
   void _cancel() {
+    if (_edit.value case final edit?) {
+      // People have seen why, and leave it as it was.
+      widget.controller._saves?.forget(edit.row, edit.column);
+    }
     _close();
     _sayAgain();
   }
@@ -2722,7 +2909,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     final now = controller.columns[_placeOf(range.column)].valueOf!(row);
     _changeAll(
       (row, column, _, _) =>
-          column._isYesNo ? column._change(row, now != true, context) : row,
+          column._isYesNo ? column._change(row, now != true, context) : null,
     );
     _sayAgain();
   }
@@ -2857,7 +3044,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   void _paste(String text, [RawDataGridRange? into]) {
     final controller = widget.controller,
         range = into ?? controller.range.value;
-    if (range == null || widget.onRowsChanged == null) return;
+    if (range == null || !_isEditable) return;
     final cells = readCells(text);
     if (_copied case (text: final copied, :final summaries)
         when copied == text) {
@@ -2915,7 +3102,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     }
     _change(
       (row, column, y, x) =>
-          x < cells[y].length ? column._put(row, cells[y][x], context) : row,
+          x < cells[y].length ? column._put(row, cells[y][x], context) : null,
       first: lines.first,
       last: lines.last,
       columns: ids.sublist(start, start + columns),
@@ -2930,7 +3117,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
 
   // Changes all cells in [range], or all that are selected.
   void _changeAll(
-    R Function(R row, RawDataGridColumn<R> column, int y, int x) change, {
+    R? Function(R row, RawDataGridColumn<R> column, int y, int x) change, {
     RawDataGridRange? range,
   }) {
     final cells = range ?? widget.controller.range.value;
@@ -2949,10 +3136,11 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   }
 
   // Changes cells at once: [change] gets each row, as the cells before have left
-  // it, and the place among the rows and columns. It tells how many values couldn't be
+  // it, and the place among the rows and columns, and gives null for a cell that it
+  // leaves alone. It tells how many values couldn't be
   // put, with those that were [beyond] the last row or column.
   void _change(
-    R Function(R row, RawDataGridColumn<R> column, int y, int x) change, {
+    R? Function(R row, RawDataGridColumn<R> column, int y, int x) change, {
     required int first,
     required int last,
     required List<String> columns,
@@ -2972,7 +3160,10 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
       for (final (x, column) in changed.indexed) {
         if (!_canChange(column)) continue;
         try {
-          after = change(after, column, y, x);
+          final changed = change(after, column, y, x);
+          if (changed == null) continue;
+          after = changed;
+          controller._saves?.forget(controller._keyOf(before), column.id);
         } on FormatException {
           left++;
         }
@@ -2992,8 +3183,11 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
 
   void _send(List<RawDataGridChange<R>> changes) {
     if (changes.isEmpty) return;
-    widget.controller._hold([for (final change in changes) change.before]);
-    widget.onRowsChanged!(changes);
+    final controller = widget.controller;
+    controller.savesChanges
+        ? controller.change(changes)
+        : controller._hold([for (final change in changes) change.before]);
+    widget.onRowsChanged?.call(changes);
   }
 
   // The rows that were changed go to their places, once no mouse is drawing. The
@@ -3389,6 +3583,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
         if (row != null || line.sumsUp && column.hasTotal) ...[
           if (at.column != before?.column) column.label,
           say(at.column),
+          ?_errorOf(line.key, at.column),
         ],
         if (otherRow && line.holds)
           controller._isOpen(line) ? words.expandedLabel : words.collapsedLabel,
@@ -3809,6 +4004,7 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
               grid._grid?.covered.firstOrNull != widget.column))
         WidgetState.scrolledUnder,
       if (grid._keyboard.value && _isCurrent) WidgetState.focused,
+      if (grid._errorOf(widget.line.key, _column.id) != null) WidgetState.error,
       if (row != null && grid.widget.controller.isSelected(row) ||
           range != null &&
               (range.first != range.last || range.columns.length > 1) &&
@@ -3836,7 +4032,11 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
 
   void _look() {
     final now = _now, current = _isCurrent;
-    if (setEquals(now, _states) && current == _current) return;
+    if (setEquals(now, _states) &&
+        current == _current &&
+        !now.contains(WidgetState.error)) {
+      return;
+    }
     setState(() {
       _states = now;
       _current = current;
@@ -3891,8 +4091,10 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
         canChange = row != null && grid._canChange(_column),
         isFirst = _column.id == controller._ids.first,
         isOpen = controller._isOpen(line),
-        toggle = isFirst && line.holds ? _toggle : null;
-    return Semantics(
+        toggle = isFirst && line.holds ? _toggle : null,
+        error = grid._errorOf(line.key, _column.id);
+    final cell = Semantics(
+      hint: error,
       selected: _states.contains(WidgetState.selected) || _current
           ? true
           : null,
@@ -3932,6 +4134,7 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
                 column: _column,
                 text: _column.textOf(row, context),
                 states: _states,
+                errorText: error,
                 onChanged: canChange ? _put : null,
                 depth: controller._childrenOf != null && isFirst
                     ? line.depth
@@ -3941,6 +4144,16 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
               ),
             ),
     );
+    return error == null
+        ? cell
+        // One thing for a screen reader, also with a tooltip in it.
+        : MergeSemantics(
+            child: CellReason(
+              isAt:
+                  _current && grid._keyboard.value && grid._edit.value == null,
+              child: cell,
+            ),
+          );
   }
 
   // A row that isn't there yet, or that couldn't be loaded.
@@ -4040,8 +4253,7 @@ class _Field<R extends Object> extends StatelessWidget {
             controller: grid._shown = grid._text,
             focusNode: grid._focus,
             autofocus: grid.widget.autofocus,
-            readOnly:
-                grid.widget.onRowsChanged == null || touch && edit == null,
+            readOnly: !grid._isEditable || touch && edit == null,
             showCursor: edit != null,
             contextMenuBuilder: edit == null
                 ? null

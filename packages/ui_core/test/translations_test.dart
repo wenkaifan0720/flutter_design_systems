@@ -226,6 +226,7 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
   'removeForLabel': (l) => l.removeForLabel('Milk'),
   'backToLabel': (l) => l.backToLabel('Milk'),
   'rowLimitLabel': (l) => l.rowLimitLabel(10000),
+  'saveFailedMessage': (l) => l.saveFailedMessage,
   'pageNumberLabel': (l) => l.pageNumberLabel(4),
   'rateLabel': (l) => l.rateLabel(3, 5),
   'selectRowLabel': (l) => l.selectRowLabel,

@@ -132,6 +132,11 @@
   row that isn't there yet, and `failureBuilder` that loading failed, with a way to try again. `reload()` asks for all rows anew.
   Copying, emptying and pasting over rows that aren't there loads them first, up to 10,000, so that a copy is never less than what was
   selected. `onFetch` tells your app to show it, and how it went. `rowLimitLabel` says in all languages that there are too many.
+  With a `save` people change the rows: a change is shown at once, and one that the server refuses comes back with the reason at its
+  cell, where Enter opens what was typed, and a tooltip in the cell shows for the keyboard and a finger too. `onRefused` tells your app,
+  `retry()` saves what was lost without a connection, `change()` saves what your app or an undo changes, and `update()` puts in rows that
+  somebody else has changed. `saveFailedMessage` is its text in all languages.
+- `RawToastController.isReplaced` says whether another toast with the same id has taken its place.
 - **`RawDockView` shows panels side by side, in groups with tabs, as an editor does.** People drag a tab to another group, to a side of a panel,
   which splits it, or to an edge of the window, with a mouse or with a finger that holds it. With the keyboard Alt+Enter (Option+Return on a Mac)
   takes it and the arrow keys go from place to place, and a screen reader has actions for it. They also make the groups wider, close a side to its
