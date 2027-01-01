@@ -49,7 +49,103 @@
     </div>
   </div>
 </section>
+<section class="example" id="ask-once-more" data-example="ask-once-more">
+  <div class="section-title"><h2>Stop asking</h2><a class="permalink" href="#ask-once-more" aria-label="Link to Stop asking">#</a></div>
+  <p>Choose Delete photo, tick Don’t ask again and choose Delete. The next photo goes without a question. With a Mac’s sizes, as in a browser on a computer, the question mark in the corner opens help and the alert stays open.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Stop asking example">
+      <button type="button" role="tab" id="ask-once-more-preview-tab" aria-selected="true" aria-controls="ask-once-more-preview">Preview</button>
+      <button type="button" role="tab" id="ask-once-more-code-tab" aria-selected="false" aria-controls="ask-once-more-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="ask-once-more-preview" aria-labelledby="ask-once-more-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Liquid Glass Dialog interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="ask-once-more-code" aria-labelledby="ask-once-more-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;dialog&#47;liquid_glass&#47;</span>ask_once_more.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">AskOnceMore</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> AskOnceMore({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;AskOnceMore&gt; createState() =&gt; _AskOnceMoreState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_AskOnceMoreState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">AskOnceMore</span>&gt; </span>{
+  <span class="hljs-built_in">int</span> photos = <span class="hljs-number">12</span>;
+  <span class="hljs-built_in">bool</span> asks = <span class="hljs-keyword">true</span>;
+
+  <span class="hljs-keyword">void</span> delete() =&gt; setState(() =&gt; photos--);
+
+  <span class="hljs-keyword">void</span> ask() {
+    <span class="hljs-keyword">var</span> never = <span class="hljs-keyword">false</span>;
+    showGlassAlert(
+      context,
+      title: <span class="hljs-string">'Delete this photo?'</span>,
+      message: <span class="hljs-string">'It stays in Recently Deleted for 30 days, where you can bring it back.'</span>,
+      <span class="hljs-comment">// Kept only once Delete is chosen: Cancel leaves everything as it was.</span>
+      onDontAskAgainChanged: (ticked) =&gt; never = ticked,
+      onHelp: help,
+      actions: [
+        GlassAlertAction(label: <span class="hljs-string">'Cancel'</span>, cancel: <span class="hljs-keyword">true</span>, onPressed: () {}),
+        GlassAlertAction(
+          label: <span class="hljs-string">'Delete'</span>,
+          isDestructiveAction: <span class="hljs-keyword">true</span>,
+          onPressed: () {
+            <span class="hljs-keyword">if</span> (never) asks = <span class="hljs-keyword">false</span>;
+            delete();
+          },
+        ),
+      ],
+    );
+  }
+
+  <span class="hljs-keyword">void</span> help() =&gt; showGlassAlert(
+    context,
+    title: <span class="hljs-string">'Recently Deleted'</span>,
+    message: <span class="hljs-string">'This album has your deleted photos.'</span>,
+    actions: [GlassAlertAction(label: <span class="hljs-string">'OK'</span>, onPressed: () {})],
+  );
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      GlassButton(
+        onPressed: photos == <span class="hljs-number">0</span> ? <span class="hljs-keyword">null</span> : (asks ? ask : delete),
+        child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Delete photo'</span>),
+      ),
+      <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+      Text(<span class="hljs-string">'Photos: <span class="hljs-subst">$photos</span>'</span>, textAlign: TextAlign.center),
+      Text(
+        asks ? <span class="hljs-string">'Asks before it deletes'</span> : <span class="hljs-string">'Deletes without asking'</span>,
+        textAlign: TextAlign.center,
+      ),
+    ],
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlassApp(
+    home: Center(child: AskOnceMore()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;showGlassAlert.html">showGlassAlert API ↗</a></div>
-  <dl><div><dt><code>title</code></dt><dd>The title of the alert.</dd></div><div><dt><code>message</code></dt><dd>A text below the title.</dd></div><div><dt><code>actions</code></dt><dd>The buttons. Each closes the alert and then does what it does.</dd></div><div><dt><code>Glass<wbr>Alert<wbr>Action</code></dt><dd>An answer: its label, what it does, and whether it destroys something.</dd></div><div><dt><code>Glass<wbr>Confirmation<wbr>Dialog</code></dt><dd>A question with a few answers beside the button that asks it.</dd></div></dl>
+  <dl><div><dt><code>title</code></dt><dd>The title of the alert.</dd></div><div><dt><code>message</code></dt><dd>A text below the title.</dd></div><div><dt><code>content</code></dt><dd>What lies under the message, such as a field to type a name in.</dd></div><div><dt><code>on<wbr>Dont<wbr>Ask<wbr>Again<wbr>Changed</code></dt><dd>Puts a “Don’t ask again” checkbox above the answers, and is called with whether it is ticked each time that changes.</dd></div><div><dt><code>dont<wbr>Ask<wbr>Again<wbr>Label</code></dt><dd>Other words for that checkbox. By default they are in the app’s language.</dd></div><div><dt><code>on<wbr>Help</code></dt><dd>With a Mac’s sizes, puts a round question mark in the corner of the alert, and is called when it is pressed. The alert stays open.</dd></div><div><dt><code>actions</code></dt><dd>The buttons. Each closes the alert and then does what it does.</dd></div><div><dt><code>Glass<wbr>Alert<wbr>Action</code></dt><dd>An answer: its label, what it does, and whether it destroys something.</dd></div><div><dt><code>Glass<wbr>Confirmation<wbr>Dialog</code></dt><dd>A question with a few answers beside the button that asks it. With a Mac’s sizes it is an alert in the middle of the window, with a Cancel.</dd></div></dl>
 </section>

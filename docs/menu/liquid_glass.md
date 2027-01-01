@@ -166,6 +166,7 @@ API: [GlassContextMenu](https://pub.dev/documentation/liquid_glass_design_ui/lat
 
 - `data`: What a `DragTarget` gets.
 - `child`: What can be carried off.
+- `enabled`: Whether it can be carried off now: not while a list is edited, for one.
 - `feedback`: What goes with the finger; `child` in its own size, with a shadow round `shape`, when null.
 - `childWhenDragging`: What stands in the place of `child` meanwhile; nothing, and the place stays as large as it is, when null.
 - `axis`: The way it can go, as `Draggable.axis`; any when null.

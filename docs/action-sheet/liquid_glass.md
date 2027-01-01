@@ -14,7 +14,7 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Choose a file action
 
-As on iOS, it opens from the button and has no Cancel: a tap outside, Escape or the system’s back closes it.
+As on iOS, it opens from the button and has no Cancel: a tap outside, Escape or the system’s back closes it. With a Mac’s sizes it is an alert in the middle of the window, with a Cancel.
 
 ```dart
 import 'package:flutter/widgets.dart';

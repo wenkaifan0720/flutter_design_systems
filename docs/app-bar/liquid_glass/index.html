@@ -13,7 +13,7 @@
   <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="app-bar" data-default-look="ant" data-fixed-look="" data-build="8c578ab9576a">
+<body tabindex="-1" data-root="../../" data-page="app-bar" data-default-look="ant" data-fixed-look="" data-build="5989f836eedd">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -195,12 +195,119 @@
     </div>
   </div>
 </section>
+<section class="example" id="find-tree" data-example="find-tree">
+  <div class="section-title"><h2>Keep a search in sight</h2><a class="permalink" href="#find-tree" aria-label="Link to Keep a search in sight">#</a></div>
+  <p>Scroll the list: the title goes small, the search stays under it, and the bar keeps the grey of the page. Type some letters to see the trees that have them.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Keep a search in sight example">
+      <button type="button" role="tab" id="find-tree-preview-tab" aria-selected="true" aria-controls="find-tree-preview">Preview</button>
+      <button type="button" role="tab" id="find-tree-code-tab" aria-selected="false" aria-controls="find-tree-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="find-tree-preview" aria-labelledby="find-tree-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="420" data-phone-height="420"><div class="frame"><iframe loading="lazy" title="Liquid Glass App bar interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="find-tree-code" aria-labelledby="find-tree-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;app-bar&#47;liquid_glass&#47;</span>find_tree.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">FindTree</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> FindTree({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;FindTree&gt; createState() =&gt; _FindTreeState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_FindTreeState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">FindTree</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> trees = [
+    <span class="hljs-string">'Alder'</span>,
+    <span class="hljs-string">'Ash'</span>,
+    <span class="hljs-string">'Beech'</span>,
+    <span class="hljs-string">'Birch'</span>,
+    <span class="hljs-string">'Cedar'</span>,
+    <span class="hljs-string">'Elm'</span>,
+    <span class="hljs-string">'Hazel'</span>,
+    <span class="hljs-string">'Larch'</span>,
+    <span class="hljs-string">'Lime'</span>,
+    <span class="hljs-string">'Maple'</span>,
+    <span class="hljs-string">'Oak'</span>,
+    <span class="hljs-string">'Pine'</span>,
+    <span class="hljs-string">'Rowan'</span>,
+    <span class="hljs-string">'Spruce'</span>,
+    <span class="hljs-string">'Willow'</span>,
+    <span class="hljs-string">'Yew'</span>,
+  ];
+  <span class="hljs-built_in">String</span> words = <span class="hljs-string">''</span>;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> found = [
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> tree <span class="hljs-keyword">in</span> trees)
+        <span class="hljs-keyword">if</span> (tree.toLowerCase().contains(words.trim().toLowerCase())) tree,
+    ];
+    <span class="hljs-comment">// As on a phone. With a Mac's sizes the search stands beside the title.</span>
+    <span class="hljs-keyword">return</span> GlassSizes.touch(
+      child: ConstrainedBox(
+        constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+        child: SizedBox(
+          height: <span class="hljs-number">380</span>,
+          child: GlassBarRoom(
+            bar: GlassNavigationBar(
+              title: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Trees'</span>),
+              large: <span class="hljs-keyword">true</span>,
+              search: GlassToolbarSearch(
+                onChanged: (next) =&gt; setState(() =&gt; words = next),
+              ),
+              searchStays: <span class="hljs-keyword">true</span>,
+            ),
+            builder: (context, top) =&gt; GlassList(
+              padding: EdgeInsets.only(top: top, bottom: <span class="hljs-number">20</span>),
+              children: [
+                <span class="hljs-keyword">if</span> (found.isEmpty)
+                  GlassEmptyState.search(text: words)
+                <span class="hljs-keyword">else</span>
+                  GlassListSection(
+                    children: [
+                      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> tree <span class="hljs-keyword">in</span> found) GlassListRow(title: Text(tree)),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlassApp(
+    home: Center(child: FindTree()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassNavigationBar-class.html">GlassNavigationBar API ↗</a></div>
-  <dl><div><dt><code>title</code></dt><dd>The title, mostly a <code>Text</code>: 17 points semibold, or 15 over a <code>subtitle</code>; 34 points bold when <code>large</code>, or 22 over a <code>subtitle</code> with <code>titleInRow</code>.</dd></div><div><dt><code>subtitle</code></dt><dd>A small grey text under the title, on one line.</dd></div><div><dt><code>leading</code></dt><dd>What is at the start: groups of buttons.</dd></div><div><dt><code>trailing</code></dt><dd>What is at the end: groups of buttons.</dd></div><div><dt><code>large</code></dt><dd>Whether the title stands large under the buttons, or with <code>titleInRow</code> beside them.</dd></div><div><dt><code>small<wbr>Title</code></dt><dd>Whether the small title shows in the middle of the bar; with <code>large</code>, once the large one has gone under the buttons.</dd></div><div><dt><code>controller</code></dt><dd>What scrolls under the bar, for a <code>large</code> title to go up with it, and for the soft edge to come once something is under the bar.</dd></div><div><dt><code>scroll<wbr>Edge</code></dt><dd>Whether the content that scrolls under the bar is blurred, so that the bar stays easy to read, as on iOS.</dd></div><div><dt><code>title<wbr>Menu</code></dt><dd>What can be done with what the <code>title</code> names, a document or a project, in a menu that the title opens: a disc with an arrow stands after it.</dd></div><div><dt><code>rename</code></dt><dd>Lets the title be renamed where it stands, by a row Rename at the head of its menu.</dd></div></dl>
+  <dl><div><dt><code>title</code></dt><dd>The title, mostly a <code>Text</code>: 17 points semibold, or 15 over a <code>subtitle</code>; 34 points bold when <code>large</code>, or 22 over a <code>subtitle</code> with <code>titleInRow</code>.</dd></div><div><dt><code>subtitle</code></dt><dd>A small grey text under the title, on one line.</dd></div><div><dt><code>leading</code></dt><dd>What is at the start: groups of buttons.</dd></div><div><dt><code>trailing</code></dt><dd>What is at the end: groups of buttons.</dd></div><div><dt><code>large</code></dt><dd>Whether the title stands large under the buttons, or with <code>titleInRow</code> beside them.</dd></div><div><dt><code>small<wbr>Title</code></dt><dd>Whether the small title shows in the middle of the bar; with <code>large</code>, once the large one has gone under the buttons.</dd></div><div><dt><code>controller</code></dt><dd>What scrolls under the bar, for a <code>large</code> title to go up with it, and for the soft edge to come once something is under the bar.</dd></div><div><dt><code>scroll<wbr>Edge</code></dt><dd>Whether the content that scrolls under the bar is blurred, so that the bar stays easy to read, as on iOS.</dd></div><div><dt><code>scroll<wbr>Edge<wbr>Style</code></dt><dd>How what scrolls under the bar is veiled.</dd></div><div><dt><code>scroll<wbr>Edge<wbr>Color</code></dt><dd>The colour of the page under the bar. In a <code>GlassBarRoom</code> the bar finds it by itself; give it where a picture or a part of your own fills the page.</dd></div><div><dt><code>search</code></dt><dd>A <code>GlassToolbarSearch</code> under the title, which comes as the page is pulled down.</dd></div><div><dt><code>search<wbr>Stays</code></dt><dd>Whether the search is there without a pull, and stays while the page scrolls. The bar then keeps the colour of the page.</dd></div><div><dt><code>title<wbr>Menu</code></dt><dd>What can be done with what the <code>title</code> names, a document or a project, in a menu that the title opens: a disc with an arrow stands after it.</dd></div><div><dt><code>rename</code></dt><dd>Lets the title be renamed where it stands, by a row Rename at the head of its menu.</dd></div></dl>
 </section><section class="reference" id="parameters-2">
   <div class="section-title"><h2>Parameters of GlassRename</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassRename-class.html">GlassRename API ↗</a></div>
   <dl><div><dt><code>name</code></dt><dd>What the field starts with: the title in words, as the bar&#39;s own title can be any widget.</dd></div><div><dt><code>on<wbr>Renamed</code></dt><dd>Called once with the new name as the field goes, but not where the name is the same or empty.</dd></div></dl>
+</section><section class="reference" id="parameters-3">
+  <div class="section-title"><h2>Parameters of GlassBarRoom</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassBarRoom-class.html">GlassBarRoom API ↗</a></div>
+  <dl><div><dt><code>bar</code></dt><dd>The bar over the page.</dd></div><div><dt><code>builder</code></dt><dd>Builds the page.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> The bar takes no focus of its own. Its actions are Tab stops, in reading order.</li>

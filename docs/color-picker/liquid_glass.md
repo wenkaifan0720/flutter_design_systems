@@ -12,6 +12,8 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Choose a colour
 
+A screen reader hears the plain name of a colour before its code, such as “Light blue, #87CEEB”.
+
 ```dart
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';

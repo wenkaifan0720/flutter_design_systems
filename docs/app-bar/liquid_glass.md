@@ -109,6 +109,88 @@ void main() => runApp(
 );
 ```
 
+## Keep a search in sight
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class FindTree extends StatefulWidget {
+  const FindTree({super.key});
+
+  @override
+  State<FindTree> createState() => _FindTreeState();
+}
+
+class _FindTreeState extends State<FindTree> {
+  static const trees = [
+    'Alder',
+    'Ash',
+    'Beech',
+    'Birch',
+    'Cedar',
+    'Elm',
+    'Hazel',
+    'Larch',
+    'Lime',
+    'Maple',
+    'Oak',
+    'Pine',
+    'Rowan',
+    'Spruce',
+    'Willow',
+    'Yew',
+  ];
+  String words = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final found = [
+      for (final tree in trees)
+        if (tree.toLowerCase().contains(words.trim().toLowerCase())) tree,
+    ];
+    // As on a phone. With a Mac's sizes the search stands beside the title.
+    return GlassSizes.touch(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: SizedBox(
+          height: 380,
+          child: GlassBarRoom(
+            bar: GlassNavigationBar(
+              title: const Text('Trees'),
+              large: true,
+              search: GlassToolbarSearch(
+                onChanged: (next) => setState(() => words = next),
+              ),
+              searchStays: true,
+            ),
+            builder: (context, top) => GlassList(
+              padding: EdgeInsets.only(top: top, bottom: 20),
+              children: [
+                if (found.isEmpty)
+                  GlassEmptyState.search(text: words)
+                else
+                  GlassListSection(
+                    children: [
+                      for (final tree in found) GlassListRow(title: Text(tree)),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: FindTree()),
+  ),
+);
+```
+
 ## Parameters
 
 - `title`: The title, mostly a `Text`: 17 points semibold, or 15 over a `subtitle`; 34 points bold when `large`, or 22 over a `subtitle` with `titleInRow`.
@@ -119,6 +201,10 @@ void main() => runApp(
 - `smallTitle`: Whether the small title shows in the middle of the bar; with `large`, once the large one has gone under the buttons.
 - `controller`: What scrolls under the bar, for a `large` title to go up with it, and for the soft edge to come once something is under the bar.
 - `scrollEdge`: Whether the content that scrolls under the bar is blurred, so that the bar stays easy to read, as on iOS.
+- `scrollEdgeStyle`: How what scrolls under the bar is veiled.
+- `scrollEdgeColor`: The colour of the page under the bar. In a `GlassBarRoom` the bar finds it by itself; give it where a picture or a part of your own fills the page.
+- `search`: A `GlassToolbarSearch` under the title, which comes as the page is pulled down.
+- `searchStays`: Whether the search is there without a pull, and stays while the page scrolls. The bar then keeps the colour of the page.
 - `titleMenu`: What can be done with what the `title` names, a document or a project, in a menu that the title opens: a disc with an arrow stands after it.
 - `rename`: Lets the title be renamed where it stands, by a row Rename at the head of its menu.
 
@@ -130,6 +216,13 @@ API: [GlassNavigationBar](https://pub.dev/documentation/liquid_glass_design_ui/l
 - `onRenamed`: Called once with the new name as the field goes, but not where the name is the same or empty.
 
 API: [GlassRename](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassRename-class.html)
+
+## Parameters of GlassBarRoom
+
+- `bar`: The bar over the page.
+- `builder`: Builds the page.
+
+API: [GlassBarRoom](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassBarRoom-class.html)
 
 ## Shared behaviour
 
