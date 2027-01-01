@@ -1,7 +1,20 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../styled.dart';
+
+/// [child], the heading [title] of a section, which the contents of a page also
+/// lists when [title] is a text.
+Widget fluent2InContents(Widget title, Widget child) =>
+    switch (fluent2PlainText(title)) {
+      final label? => RawContentsHeading(
+        label: label,
+        includeSemantics: false,
+        child: child,
+      ),
+      null => child,
+    };
 
 /// A component's text: [content] with [style] and the other settings as its defaults, so a plain `Text` takes them all.
 Widget fluent2Text(

@@ -931,9 +931,12 @@ class Fluent2FormSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (head != null)
-                  Semantics(
-                    header: true,
-                    child: fluent2Text(head, style: t.subtitle2),
+                  fluent2InContents(
+                    head,
+                    Semantics(
+                      header: true,
+                      child: fluent2Text(head, style: t.subtitle2),
+                    ),
                   ),
                 if (description != null)
                   Padding(
