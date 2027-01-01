@@ -4,6 +4,9 @@
   "title": "Data table",
   "phonePreviewHeight": 280,
   "examplePreviewHeights": {
+    "liquid_glass/arrange-columns": {
+      "previewHeight": 320
+    },
     "liquid_glass/open-order": {
       "previewHeight": 304,
       "phonePreviewHeight": 304
@@ -14,6 +17,12 @@
   },
   "examples": {
     "sort-stock": "Sort the stock list",
-    "open-order": "Open a row"
+    "open-order": "Open a row",
+    "arrange-columns": "Arrange the columns"
+  },
+  "examplesIn": {
+    "arrange-columns": [
+      "liquid_glass"
+    ]
   }
 }

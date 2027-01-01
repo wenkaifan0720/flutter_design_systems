@@ -12,7 +12,7 @@ All in [app-and-page.md](parts/app-and-page.md).
 - `GlassTabBar`: The app's places at a phone's foot. Needs `tabs`, `index`, `onChanged`. Takes `onChosenAgain`, `kind`, `brightness`, `color`, `tint`, `controller`, `shrinksOnScroll`, `backOnScrollUp` and 3 more.
 - `GlassSplitView`: A sidebar, a list and a page beside each other, for a wide window. Needs `sidebar`, `detail`. Takes `content`, `columns`, `onColumnsChanged`, `showSidebarLabel`, `hideSidebarLabel`, `backLabel`, `sidebarWidth`, `minSidebarWidth` and 2 more.
 - `GlassSidebar`: The app's places down the side of a wide window. Needs `sections`, `value`. Takes `title`, `onChanged`, `actions`, `brightness`.
-- `GlassList`: Groups one under another, scrolling, on the grouped page colour. Needs `children`. Takes `background`, `controller`, `padding`, `shrinkWrap`, `brightness`.
+- `GlassList`: Groups one under another, scrolling, on the grouped page colour. Needs `children`. Takes `style`, `background`, `controller`, `padding`, `shrinkWrap`, `brightness`.
 - `GlassSizes`: A finger's sizes or a computer's, for a part of the app. Needs `child`.
 - `GlassSource`: Marks a card, a picture or a row that a page or a sheet grows out of. Needs `key`, `child`. Takes `shape`.
 
@@ -53,7 +53,7 @@ All in [bars.md](parts/bars.md).
 All in [rows-and-forms.md](parts/rows-and-forms.md).
 
 - `GlassRowAccessory`: The arrow or the tick at the end of a row.
-- `GlassSliverListSection`: A group for hundreds of rows. Needs `items`, `itemBuilder`. Takes `header`, `footer`, `keyOf`, `indexLabel`, `margin`, `brightness`.
+- `GlassSliverListSection`: A group for hundreds of rows. Needs `items`, `itemBuilder`. Takes `header`, `footer`, `keyOf`, `indexLabel`, `style`, `margin`, `brightness`.
 - `GlassListIndex`: The letters at the side of a long list, which go to its groups. A GlassList has them by itself once its groups have an indexLabel. Needs `child`. Takes `padding`, `brightness`.
 - `GlassStepper`: A count to step up and down. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `semanticFormatterCallback`, `brightness`.
 - `GlassHoldToConfirm`: A button that fills while it is held, for what can't be undone. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `size`, `isDestructiveAction`, `onError`, `brightness`.
@@ -142,8 +142,8 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Section header](parts/section-header.md), `GlassListSection`: A section header names the part of the page below it. Use it where a page has several parts, such as the days of an agenda. Needs `children`. Takes `header`, `footer`, `expanded`, `onExpansionChanged`, `indexLabel`, `margin`, `brightness`.
 - [Disclosure](parts/disclosure.md), `GlassDisclosure`: A disclosure hides a detail under a line that opens it. Use it for something only some people need, such as pickup instructions. Needs `title`, `children`. Takes `initiallyExpanded`, `onExpansionChanged`, `controller`, `enabled`, `brightness`.
 - [Accordion](parts/accordion.md), `GlassDisclosure`: An accordion is a stack of headings that each open their own text. Use it for questions and answers, or groups of settings. Needs `title`, `children`. Takes `initiallyExpanded`, `onExpansionChanged`, `controller`, `enabled`, `brightness`.
-- [Table](parts/table.md), `GlassTable`: A table sets the same facts of several items side by side. Use it for comparing a few items, such as the prices of three plans. Needs `columns`, `rows`. Takes `sortColumnIndex`, `sortAscending`, `selected`, `onSelectionChanged`, `multipleSelection`, `enabled`, `background`, `controller` and 1 more.
-- [Data table](parts/data-table.md), `GlassTable`: A data table is a table whose rows people can sort. Use it for records people work with, such as stock or invoices. Needs `columns`, `rows`. Takes `sortColumnIndex`, `sortAscending`, `selected`, `onSelectionChanged`, `multipleSelection`, `enabled`, `background`, `controller` and 1 more.
+- [Table](parts/table.md), `GlassTable`: A table sets the same facts of several items side by side. Use it for comparing a few items, such as the prices of three plans. Needs `columns`, `rows`. Takes `sortColumnIndex`, `sortAscending`, `selected`, `onSelectionChanged`, `multipleSelection`, `layout`, `onLayoutChanged`, `enabled` and 3 more.
+- [Data table](parts/data-table.md), `GlassTable`: A data table is a table whose rows people can sort. Use it for records people work with, such as stock or invoices. Needs `columns`, `rows`. Takes `sortColumnIndex`, `sortAscending`, `selected`, `onSelectionChanged`, `multipleSelection`, `layout`, `onLayoutChanged`, `enabled` and 3 more.
 - No divider: Liquid Glass draws the lines between rows itself, inset as iOS insets them; it has no divider to place by hand.
 - No scroll area: Liquid Glass scrolls with the platform’s own bars and bounce, set once by GlassApp; there is no separate scroll area.
 - No resizable panels: On a desktop the edge of the sidebar in Liquid Glass’s split view can be dragged (see Navigation drawer). Its other columns keep the system’s widths.

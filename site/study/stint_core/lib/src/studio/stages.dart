@@ -137,9 +137,9 @@ class _StagesState extends State<Stages> {
   }
 
   Widget _liftable(Task task) {
-    if (host.c.selecting) return TaskRow(host, task);
     return Builder(
       builder: (anchor) {
+        final picking = host.c.selecting;
         final name = host.w.text(task.title);
         void lift() => setState(() {
           lifted = task;
@@ -150,12 +150,14 @@ class _StagesState extends State<Stages> {
           anchor,
           data: task,
           label: name,
+          still: picking,
           choices: taskChoices(host, task),
           onLifted: lift,
           onLetGo: letGo,
           child: TaskRow(host, task, hasMenu: false),
         );
         if (held != null) return held;
+        if (picking) return TaskRow(host, task);
         void menu() => openTaskMenu(host, anchor, task, name);
         final row = TaskRow(host, task, onHold: menu);
         return LongPressDraggable<Task>(
@@ -240,7 +242,7 @@ class _StagePageState extends State<_StagePage> {
     Widget told(Widget list) => done ? kit.settled(list) : list;
     // Not a [ListView]: where the list got shorter meanwhile, this one stands at its
     // end from the first frame.
-    return SingleChildScrollView(
+    final list = SingleChildScrollView(
       padding: kit
           .margins(context)
           .copyWith(
@@ -294,6 +296,20 @@ class _StagePageState extends State<_StagePage> {
           );
         },
       ),
+    );
+    final order = [
+      for (final tasks in groups.values)
+        for (final task in tasks) task,
+    ];
+    return kit.pickingList(
+      context,
+      ids: [for (final task in order) task.id],
+      picked: c.selected,
+      picking: c.selecting,
+      onPicking: (_) => c.toggleSelection(),
+      onPicked: c.pickOnly,
+      nameOf: (id) => w.text(order.firstWhere((task) => task.id == id).title),
+      child: list,
     );
   }
 }

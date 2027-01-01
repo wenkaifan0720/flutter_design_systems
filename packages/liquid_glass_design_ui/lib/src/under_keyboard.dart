@@ -20,6 +20,7 @@ class KeyboardList extends ListView {
     super.controller,
     super.padding,
     super.shrinkWrap,
+    super.addRepaintBoundaries,
     super.children,
     this.ground,
     this.indexLabels = const {},

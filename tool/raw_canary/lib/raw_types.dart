@@ -373,6 +373,7 @@ const List<Type> rawTypes = [
   RawScaleTick,
   RawScrollArea,
   RawScrollAreaFrameBuilder,
+  RawScrollPadding,
   RawScrollbarThumbBuilder,
   RawScrollbarThumbDetails,
   RawScrollbarVisibility,

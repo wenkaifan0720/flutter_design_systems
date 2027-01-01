@@ -1,3 +1,41 @@
+## 1.6.0
+
+- **Several rows are chosen by drawing a finger along their circles**, as in Mail on an iPhone. Put the list in a `RawListSelection` with
+  `editing` and each row in a `RawListSelectionItem`, which both come with this package now: while it is edited a `GlassListRow` moves its words
+  aside for a circle, a tap turns a row over, and a finger along the circles does so with each row it comes to, back again too. Near the bars
+  the list scrolls on. Two fingers on the rows begin it where your app gives `onEditingChanged`. A `GlassSwipeRow` answers no swipe meanwhile.
+- **A `GlassRefreshControl` and a `GlassListIndex` under a `GlassBarRoom` know its bar by themselves.** Without an `edgeOffset` the spinner stood
+  behind the bar. For lists of your own, `RawScrollPadding` of `ui_core` says how much the bar covers.
+- **A row that is put in order in a `GlassReorderableSection` scrolls its page before the finger is under a bar**, at the pace of iOS's lists. It did
+  only at the edge of the screen.
+- **New: `GlassSelectionFrame`, the frame that a mouse draws round cards to choose them**, as on a Mac. Give it to the `frameBuilder` of a
+  `RawListSelection` round your grid: each card is chosen as the frame touches it, Shift and Command turn cards over, and near a bar
+  the page scrolls on. With its `grid` the arrow keys go to the card above, below and beside.
+- **New: a plain list, `GlassListStyle.plain`**, as iOS's Mail and Contacts have it: rows from one side of the page to the other on white, black in
+  the dark, where a `GlassList` or a `GlassSliverListSection` had cards alone. Set it as the `style` of either; a `GlassReorderableSection` and
+  a `GlassSwipeRow` in the list follow. A chosen row is grey on a phone and in the accent on an iPad.
+  Under a `GlassBarRoom` the header of the section that shows stays under the bar until the next one pushes it out, and the bar's edge
+  reaches round it, with a line under it. With a Mac's sizes the headers go along with their rows: we haven't compared that with a Mac yet.
+- Two chosen rows beside each other have no lighter hairline between them any more where a row ends between two pixels.
+- **Under a large title with a search that stays, the page has no edge until the title has gone**, as on iOS. It came with the first scroll.
+- **New: people change the columns of a `GlassTable`.** With `onLayoutChanged` they make one wider or narrower and move it, as in Apple's
+  apps: with a Mac's sizes by the line after a title and by the title itself, on an iPad by a grip and by a title that is held first. A double click
+  on the line fits a column to its words. On a title that has the keyboard, Option with the left or right arrow moves the column and Shift with
+  them changes its width; a screen reader has the same as actions, and Escape puts back what is held. The other columns keep their widths, and
+  where there is no room for all, the table scrolls sideways, on a desktop with a bar. Your app keeps the `GlassTableLayout` and can save it
+  as JSON. A `GlassTableColumn` has a `width`, a `minWidth` and a `maxWidth`, and `resizable` and `movable` hold one in place.
+- **New: `GlassSegmentedControl.tooltips` and `menus`**, by the keys of its `children`. A tooltip says what a segment is for, to a pointer that rests
+  on it and to a screen reader. With a Mac's sizes a segment can have a menu besides what it stands for, as AppKit's: a small arrow after its words
+  says so, a click still chooses the segment, and a press that is held opens the menu under it. A secondary click and the arrow down open it too.
+- **New: `GlassMenuItem.alternate`**, what a row of a desktop's menu is while Option is held, Alt on other systems, as Close Window is Close All
+  Windows in a Mac's menus: its name, its shortcut and what it does change in their place.
+- **New: `GlassSlider.axis`.** Upright the slider has its largest value at the top and its marks beside the line, as a Mac's, and is as high as it is
+  given room.
+- **A control is as high with Arabic words as with English ones**, also in an app with a font of its own: a medium `GlassButton` was 50 points
+  high in place of 34 and a large one 66 in place of 50, a `GlassSegmentedControl` and a `GlassToggleGroup` 39 in place of 32, and 28 with a
+  Mac's sizes. A `GlassTag`, a `GlassBreadcrumb`, a `GlassSplitButton`, a `GlassHoldToConfirm`, a `GlassMenuPicker` and the rows of a menu grew,
+  too. With Thai words it was up to three points.
+
 ## 1.5.2
 
 - **Every place on the glass of a `GlassButtonGroup` presses a button**, the nearest one, as on Apple's bars. Between two buttons and along the edge of

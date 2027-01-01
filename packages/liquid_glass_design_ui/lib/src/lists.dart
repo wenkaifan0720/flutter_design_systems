@@ -9,9 +9,10 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'app.dart' show PageOver;
+import 'app.dart' show PageOver, SidewaysBar;
 import 'built_in_words.dart';
 import 'card_shape.dart';
+import 'check_circle.dart' show CheckFace;
 import 'check_mark.dart';
 import 'choice.dart' show OverLens;
 import 'concentric.dart';
@@ -37,6 +38,8 @@ import 'row_exit.dart';
 import 'run.dart';
 import 'sizes.dart';
 import 'squircle.dart';
+import 'plain_rows.dart';
+import 'stuck_heads.dart' show HeadRoom, HeadedBox, HeadedSection;
 import 'tab_bar.dart' show GlassTabBar;
 import 'thumb.dart';
 import 'tone.dart';
@@ -383,6 +386,7 @@ class GlassList extends StatelessWidget {
   const GlassList({
     super.key,
     required this.children,
+    this.style = GlassListStyle.grouped,
     this.background = true,
     this.controller,
     this.padding,
@@ -393,7 +397,11 @@ class GlassList extends StatelessWidget {
   /// The sections.
   final List<Widget> children;
 
-  /// Whether it paints the grouped page colour under the cards. On a sheet that is [GlassSheet.grouped] it never does: that has the colour
+  /// Sections on cards, or rows from one side of the page to the other. A [GlassListSection] and a [GlassReorderableSection] in it take it on;
+  /// a [GlassListSection.column] stays as it is.
+  final GlassListStyle style;
+
+  /// Whether it paints the page's colour, the grouped one under cards. On a sheet that is [GlassSheet.grouped] it never does: that has the colour
   /// itself.
   final bool background;
 
@@ -416,13 +424,16 @@ class GlassList extends StatelessWidget {
       for (final (i, child) in children.indexed)
         if (child case GlassListSection(indexLabel: final label?)) i: label,
     };
+    final plain = style == GlassListStyle.plain;
     Widget list([Color? ground]) {
-      final list = KeyboardList(
+      final Widget list = KeyboardList(
         controller: controller,
         padding: padding,
         shrinkWrap: shrinkWrap,
         ground: ground,
         indexLabels: labels,
+        // A head that sticks is painted anew at each step of the page; the rows under it have layers of their own.
+        addRepaintBoundaries: !plain,
         children: children,
       );
       return labels.isEmpty
@@ -435,17 +446,21 @@ class GlassList extends StatelessWidget {
     }
 
     // A grouped sheet has that colour itself, and is glass short of its full height.
-    if (!background || OnSheet.groundOf(context) != null) return list();
-    return TonesChange(
-      brightness: brightness,
-      builder: (context, dark, strong) {
-        final ground = (OnSheet.of(context) ? _sheetPage : _page).at(
-          dark,
-          strong,
-        );
-        return ColoredBox(color: ground, child: list(ground));
-      },
-    );
+    final bare = !background || OnSheet.groundOf(context) != null;
+    final page = bare
+        ? list()
+        : TonesChange(
+            brightness: brightness,
+            builder: (context, dark, strong) {
+              final ground = switch ((plain, OnSheet.of(context))) {
+                (true, final sheet) => _plainGround(sheet),
+                (_, true) => _sheetPage,
+                _ => _page,
+              }.at(dark, strong);
+              return ColoredBox(color: ground, child: list(ground));
+            },
+          );
+    return plain ? PlainRows(ground: !bare, child: page) : page;
   }
 }
 
@@ -566,11 +581,14 @@ class GlassListSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final column = _onCard ? null : ColumnRows.of(context),
-        edge = column?.words ?? Sizes.of(context).inset;
+        plain = _onCard && PlainRows.of(context),
+        edge = column?.words ?? PlainRows.insetOf(context);
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
-        final ground = column == null
+        final ground = plain
+            ? _plainColor(context, dark, strong)
+            : column == null
             ? _cardColor(context, dark, strong)
             : null;
         // Whatever lies in its rows lies as it does in a list: a menu picker there opens over itself, stacked under its name or not.
@@ -578,11 +596,13 @@ class GlassListSection extends StatelessWidget {
           child: RowGround(
             color: ground,
             child: FormRows(
-              form: _onCard,
+              form: _onCard && !plain,
               child: _Card(
                 column: column,
                 color: ground,
-                step: column == null ? _cardStep(context, dark, strong) : null,
+                step: column == null && !plain
+                    ? _cardStep(context, dark, strong)
+                    : null,
                 children: children,
               ),
             ),
@@ -597,10 +617,31 @@ class GlassListSection extends StatelessWidget {
           ),
           null => null,
         };
+        if (plain && onExpansionChanged == null) {
+          return _plainSection(
+            context,
+            margin: margin,
+            header: switch (header) {
+              final header? => _Header(
+                edge: edge,
+                plain: true,
+                dark: dark,
+                strong: strong,
+                child: header,
+              ),
+              null => null,
+            },
+            rows: rows,
+            under: under,
+            rule: _FirstRule(edge: edge),
+          );
+        }
         return Padding(
           padding:
               margin ??
-              _marginOf(context, column?.inset ?? sideMargin(context)),
+              (plain
+                  ? EdgeInsets.zero
+                  : _marginOf(context, column?.inset ?? sideMargin(context))),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -617,6 +658,7 @@ class GlassListSection extends StatelessWidget {
                       }) => _Header(
                         edge: edge,
                         onCard: _onCard,
+                        plain: plain,
                         dark: dark,
                         strong: strong,
                         turn: turn,
@@ -630,7 +672,9 @@ class GlassListSection extends StatelessWidget {
                   ),
                 ),
                 // The room to what comes next stays; a footer brings its own, so it comes as that goes.
-                if (_onCard)
+                if (plain)
+                  const SizedBox(height: _plainGap)
+                else if (_onCard)
                   Eased(
                     to: under != null && expanded ? 0 : _cardGap(context),
                     seconds: Moves.of(context) == Moves.all ? .3 : 0,
@@ -660,6 +704,96 @@ class GlassListSection extends StatelessWidget {
       },
     );
   }
+}
+
+/// How a list is drawn, as SwiftUI's `listStyle`.
+enum GlassListStyle {
+  /// Sections on cards, on the grouped page colour.
+  grouped,
+
+  /// Rows from one side of the page to the other on a white ground, black in the dark, as in iOS's Mail and Contacts.
+  ///
+  /// Under the bar of a [GlassBarRoom] the header of the section that shows there stays, until the next one pushes it out; the bar's edge
+  /// reaches round it. A header that folds its section goes along with the rows, as all do with a Mac's sizes ([GlassSizes.desktop]) and
+  /// without a [GlassBarRoom]. Of two such lists side by side under one bar, the bar's edge is as deep as the higher header over both.
+  ///
+  /// A chosen row ([GlassListRow.selected]) is grey on a phone and in the accent on an iPad.
+  plain,
+}
+
+/// The parts of a plain list's section, one under another, with a [header] that stays under a bar.
+Widget _plainSection(
+  BuildContext context, {
+  required EdgeInsetsGeometry? margin,
+  required Widget? header,
+  required Widget rows,
+  required Widget? under,
+  required Widget rule,
+}) {
+  final body = Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (header == null) rule,
+      rows,
+      ?under,
+      const SizedBox(height: _plainGap),
+    ],
+  );
+  final section = header == null
+      ? body
+      : HeadedBox(
+          sticks: !GlassSizes.isDesktopOf(context),
+          head: header,
+          body: body,
+        );
+  return margin == null ? section : Padding(padding: margin, child: section);
+}
+
+// Between two sections of a plain list.
+const _plainGap = 22.0;
+
+// A plain list's page: white, black in the dark, and there on a sheet raised as that is.
+Tones _plainGround(bool sheet) => sheet
+    ? const Tones(
+        Color(0xFFFFFFFF),
+        Color(0xFF1C1C1E),
+        Color(0xFFFFFFFF),
+        Color(0xFF242426),
+      )
+    : const Tones(
+        Color(0xFFFFFFFF),
+        Color(0xFF000000),
+        Color(0xFFFFFFFF),
+        Color(0xFF000000),
+      );
+
+// The same under its rows, null where something else shows through them.
+Color? _plainColor(BuildContext context, double dark, double strong) =>
+    PlainRows.groundOf(context) &&
+        !OnGlass.of(context) &&
+        OnSheet.groundOf(context) == null
+    ? _plainGround(OnSheet.of(context)).at(dark, strong)
+    : null;
+
+// The line over a plain list's rows that have no header above them.
+class _FirstRule extends StatelessWidget {
+  const _FirstRule({required this.edge});
+
+  final double edge;
+
+  @override
+  Widget build(BuildContext context) => TonesChange(
+    brightness: null,
+    builder: (context, dark, strong) => CustomPaint(
+      size: const Size(double.infinity, 1),
+      painter: _RulePainter(
+        _Place.of(context).rules(context, dark, strong),
+        _WordsAt(edge),
+        edge,
+        Directionality.of(context),
+      ),
+    ),
+  );
 }
 
 /// A [GlassListSection] for a [CustomScrollView] that builds only the rows on the screen: the one to take from about 200 rows on, where a
@@ -698,9 +832,13 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
     required this.itemBuilder,
     this.keyOf,
     this.indexLabel,
+    this.style = GlassListStyle.grouped,
     this.margin,
     this.brightness,
   });
+
+  /// Cards, or rows from one side of the page to the other; the page's colour is yours then: white, black in the dark.
+  final GlassListStyle style;
 
   /// A short title above the rows, as a [GlassListSection]'s.
   final Widget? header;
@@ -728,6 +866,12 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (style == GlassListStyle.plain || PlainRows.of(context)) {
+      return PlainRows(
+        ground: PlainRows.groundOf(context),
+        child: Builder(builder: _buildPlain),
+      );
+    }
     final edge = Sizes.of(context).inset;
     return TonesChange(
       brightness: brightness,
@@ -760,6 +904,59 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildPlain(BuildContext context) {
+    final edge = PlainRows.insetOf(context),
+        sticks = !GlassSizes.isDesktopOf(context);
+    return TonesChange(
+      brightness: brightness,
+      builder: (context, dark, strong) {
+        final ground = _plainColor(context, dark, strong),
+            head = switch (header) {
+              final header? => _Header(
+                edge: edge,
+                plain: true,
+                dark: dark,
+                strong: strong,
+                child: header,
+              ),
+              null => null,
+            };
+        final rows = RowGround(
+          color: ground,
+          child: _SliverCard<T>(
+            section: this,
+            color: ground,
+            step: null,
+            above: head == null
+                ? _FirstRule(edge: edge)
+                : sticks
+                ? const HeadRoom()
+                : head,
+            under: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (footer case final footer?)
+                  _Footer(
+                    edge: edge,
+                    dark: dark,
+                    strong: strong,
+                    child: footer,
+                  ),
+                const SizedBox(height: _plainGap),
+              ],
+            ),
+          ),
+        );
+        final section = head == null || !sticks
+            ? rows
+            : HeadedSection(head: head, body: rows);
+        return margin == null
+            ? section
+            : SliverPadding(padding: margin!, sliver: section);
+      },
     );
   }
 }
@@ -840,87 +1037,115 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sizes = Sizes.of(context);
+    final plain = PlainRows.of(context),
+        corner = PlainRows.cornerOf(context),
+        edge = PlainRows.insetOf(context);
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
-        final card = _cardColor(context, dark, strong),
-            step = _cardStep(context, dark, strong);
-        final corners = BorderRadius.circular(sizes.corner);
-        return Padding(
-          padding: margin ?? _marginOf(context, sideMargin(context)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (header case final header?)
-                _Header(
-                  edge: sizes.inset,
-                  dark: dark,
-                  strong: strong,
-                  child: header,
-                )
-              else
-                SizedBox(height: _cardGap(context)),
-              GlassStepFill(
-                toned: step != null,
-                painter: _StepCard(
-                  step ?? (levels: 0, tint: card, over: null),
-                  corners,
-                  null,
-                  tinted: step == null,
+        final card = plain
+                ? _plainColor(context, dark, strong) ??
+                      _plainGround(OnSheet.of(context)).at(dark, strong)
+                : _cardColor(context, dark, strong),
+            step = plain ? null : _cardStep(context, dark, strong);
+        final corners = BorderRadius.circular(corner);
+        // A list on glass or over a picture has no ground of its own.
+        final bare = plain && _plainColor(context, dark, strong) == null;
+        final rows = GlassStepFill(
+          toned: step != null,
+          painter: _StepCard(
+            step ??
+                (
+                  levels: 0,
+                  tint: bare ? const Color(0x00000000) : card,
+                  over: null,
                 ),
-                child: ShapeCut(
-                  shape: CardShape(GlassShape.rounded(sizes.corner)),
-                  child: _Noted(
-                    places: items.length,
-                    builder: (context, notes) => RawReorderableList<T>(
-                      items: items,
-                      onReorder: onReorder,
-                      labelOf: labelOf,
-                      keyOf: keyOf,
-                      dragWithMouse: true,
-                      shrinkWrap: true,
-                      padding: EdgeInsets.zero,
-                      proxyDecorator: (child, index, animation) => _Lifted(
-                        animation: animation,
-                        color: Color.lerp(
-                          card,
-                          const Color(0xFF000000),
-                          .21 * dark,
-                        )!,
-                        child: child,
-                      ),
-                      itemBuilder: (context, item, reorder) => _Standing(
-                        first: reorder.index == 0,
-                        last: reorder.index == reorder.count - 1,
-                        note: notes.elementAtOrNull(reorder.index),
-                        next: notes.elementAtOrNull(reorder.index + 1),
-                        child: itemBuilder(
-                          context,
-                          item,
-                          reorder.buildHandle(
-                            (context, states, _) => _Grabber(
-                              label:
-                                  grabberLabel ??
-                                  BuiltInWords.of(context).reorder,
-                              focused: states.contains(WidgetState.focused),
-                            ),
-                          ),
-                        ),
+            corners,
+            null,
+            tinted: step == null,
+          ),
+          child: ShapeCut(
+            shape: CardShape(GlassShape.rounded(corner)),
+            child: _Noted(
+              places: items.length,
+              builder: (context, notes) => RawReorderableList<T>(
+                items: items,
+                onReorder: onReorder,
+                labelOf: labelOf,
+                keyOf: keyOf,
+                dragWithMouse: true,
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                proxyDecorator: (child, index, animation) {
+                  final lifted = _Lifted(
+                    animation: animation,
+                    plain: plain,
+                    color: Color.lerp(
+                      card,
+                      const Color(0xFF000000),
+                      .21 * dark,
+                    )!,
+                    child: child,
+                  );
+                  return plain ? PlainRows(child: lifted) : lifted;
+                },
+                itemBuilder: (context, item, reorder) => _Standing(
+                  first: reorder.index == 0,
+                  last: reorder.index == reorder.count - 1,
+                  note: notes.elementAtOrNull(reorder.index),
+                  next: notes.elementAtOrNull(reorder.index + 1),
+                  child: itemBuilder(
+                    context,
+                    item,
+                    reorder.buildHandle(
+                      (context, states, _) => _Grabber(
+                        label: grabberLabel ?? BuiltInWords.of(context).reorder,
+                        focused: states.contains(WidgetState.focused),
                       ),
                     ),
                   ),
                 ),
               ),
-              if (footer case final footer?)
-                _Footer(
-                  edge: sizes.inset,
-                  dark: dark,
-                  strong: strong,
-                  child: footer,
-                )
-              else
-                SizedBox(height: _cardGap(context)),
+            ),
+          ),
+        );
+        final head = switch (header) {
+              final header? => _Header(
+                edge: edge,
+                plain: plain,
+                dark: dark,
+                strong: strong,
+                child: header,
+              ),
+              null => null,
+            },
+            under = switch (footer) {
+              final footer? => _Footer(
+                edge: edge,
+                dark: dark,
+                strong: strong,
+                child: footer,
+              ),
+              null => null,
+            };
+        if (plain) {
+          return _plainSection(
+            context,
+            margin: margin,
+            header: head,
+            rows: rows,
+            under: under,
+            rule: _FirstRule(edge: edge),
+          );
+        }
+        return Padding(
+          padding: margin ?? _marginOf(context, sideMargin(context)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              head ?? SizedBox(height: _cardGap(context)),
+              rows,
+              under ?? SizedBox(height: _cardGap(context)),
             ],
           ),
         );
@@ -1018,10 +1243,11 @@ class _Standing extends StatelessWidget {
   Widget build(BuildContext context) {
     final lifted =
             context.dependOnInheritedWidgetOfExactType<_LiftedMark>() != null,
-        corner = Sizes.of(context).corner;
+        corner = PlainRows.cornerOf(context);
     return _Place(
       first: first || lifted,
       last: last || lifted,
+      rule: PlainRows.of(context) && !lifted ? 1 : null,
       note: lifted ? null : note,
       next: lifted ? null : next,
       child: ShapeHolder(
@@ -1043,15 +1269,17 @@ class _LiftedMark extends InheritedWidget {
 }
 
 // A row as it is dragged, as measured on iPhone: on the card's colour (a fifth darker in dark), square, grown 3.4 % about its grabber,
-// where the finger holds it, its words at 81 %, over a wide soft shadow and a close one, which come as it lifts.
+// where the finger holds it, in a plain list as wide as that, its words at 81 %, over a wide soft shadow and a close one, which come as it lifts.
 class _Lifted extends StatelessWidget {
   const _Lifted({
     required this.animation,
+    required this.plain,
     required this.color,
     required this.child,
   });
 
   final Animation<double> animation;
+  final bool plain;
   final Color color;
   final Widget child;
 
@@ -1068,7 +1296,7 @@ class _Lifted extends StatelessWidget {
               ? 1 - 2 * 32.3 / box.maxWidth
               : 1.0;
           return Transform.scale(
-            scale: 1 + .034 * t,
+            scale: plain ? 1 : 1 + .034 * t,
             alignment: Alignment(rtl ? -x : x, 0),
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -1164,6 +1392,7 @@ class _Header extends StatelessWidget {
   const _Header({
     required this.edge,
     this.onCard = true,
+    this.plain = false,
     required this.dark,
     required this.strong,
     this.turn,
@@ -1173,7 +1402,7 @@ class _Header extends StatelessWidget {
   });
 
   final double edge, dark, strong;
-  final bool onCard;
+  final bool onCard, plain;
 
   // Where it folds its section: how far that is open, whether its chevron shows, and whether the keyboard is on it.
   final Animation<double>? turn;
@@ -1188,7 +1417,9 @@ class _Header extends StatelessWidget {
         lift = clampDouble(.1 * (body - 17), 0, 1.67);
     // Apple's: the header's line 9.4 points under what is above it, 8.9 over the card; at the larger sizes up to 1.7 points of the first go
     // to the second. In a column 39 over the line and 17.5 under it. A Mac's stands 24 under the card above it, 8 over its own: ours.
+    // A plain list's 10 and 8 at every size.
     final (above, under) = switch ((desk, onCard)) {
+      _ when plain => (10.0, desk ? 4.0 : 8.0),
       (true, true) => (_deskGap + 4, 8.0),
       (true, false) => (20.0, 6.0),
       (false, true) => (
@@ -1399,7 +1630,8 @@ class _Place extends InheritedWidget {
   bool get onCard => column == null;
 
   // How far a row's words stand in from its sides.
-  double edge(BuildContext context) => column?.words ?? Sizes.of(context).inset;
+  double edge(BuildContext context) =>
+      column?.words ?? PlainRows.insetOf(context);
 
   // The separators' colour, a tint of the card wherever that is known, so that a row on a colour of its own shows through. On a grouped
   // sheet's glass it turns into the opaque card's as that comes.
@@ -1420,9 +1652,22 @@ class _Place extends InheritedWidget {
       context.dependOnInheritedWidgetOfExactType<_Place>() ??
       const _Place(first: true, last: true, child: SizedBox());
 
+  // The same place with the words [by] further in.
+  _Place further(double by, {required Widget child}) => _Place(
+    first: first,
+    last: last,
+    column: column,
+    indent: indent + by,
+    rule: rule,
+    round: round,
+    note: note,
+    next: next,
+    child: child,
+  );
+
   // The outline of the row: the card's round corners where it has them, and in a column corners of its own.
   GlassShape shape(BuildContext context) {
-    final corner = Sizes.of(context).corner;
+    final corner = PlainRows.cornerOf(context);
     return CardShape(switch (column) {
       final column? => GlassShape.rounded(column.round),
       null => GlassShape.rounded(first ? corner : 0, bottom: last ? corner : 0),
@@ -1892,14 +2137,19 @@ mixin _Passing<W extends StatefulWidget>
     ColumnRows? column,
     Widget Function(Widget child)? wrap,
   }) {
-    final e = _entries[i], above = _past(i, -1), below = _past(i, 1);
+    final e = _entries[i],
+        above = _past(i, -1),
+        below = _past(i, 1),
+            // A plain list has a separator under its last row too.
+            lined =
+            column != null || PlainRows.of(context);
     if (!e.going) {
       e
         ..first = i == _entries.indexWhere((e) => !e.going)
         ..last = i == _entries.lastIndexWhere((e) => !e.going)
         // The separator under it: whole when a row that stands follows it, none under a card's last, as strong as the rows after it show
         // while they come or go.
-        ..rule = column != null || below.stands ? 1 : 1 - below.round;
+        ..rule = lined || below.stands ? 1 : 1 - below.round;
     }
     // As the card is drawn there: a row that comes or goes has its own slice of it.
     double round(_Beyond beyond) => beyond.stands || column != null
@@ -1980,14 +2230,21 @@ class _CardState extends State<_Card>
     final look = (
       color: widget.color,
       step: widget.step,
-      radius: Sizes.of(context).corner,
+      radius: PlainRows.cornerOf(context),
       way: Directionality.maybeOf(context),
     );
+    final plain = widget.column == null && PlainRows.of(context);
     return _CardBody(
       look: look,
       children: [
         for (final (i, e) in _entries.indexed)
-          _slot(i, e.widget!, look, column: widget.column),
+          _slot(
+            i,
+            e.widget!,
+            look,
+            column: widget.column,
+            wrap: plain ? (row) => RepaintBoundary(child: row) : null,
+          ),
       ],
     );
   }
@@ -2004,7 +2261,7 @@ class _SliverCard<T extends Object> extends StatefulWidget {
   });
 
   final GlassSliverListSection<T> section;
-  final Color color;
+  final Color? color;
   final _CardStep? step;
   final Widget above, under;
 
@@ -2077,7 +2334,7 @@ class _SliverCardState<T extends Object> extends State<_SliverCard<T>>
     final look = (
       color: widget.color,
       step: widget.step,
-      radius: Sizes.of(context).corner,
+      radius: PlainRows.cornerOf(context),
       way: Directionality.maybeOf(context),
     );
     return _SliverCardBody(
@@ -2097,7 +2354,9 @@ class _SliverCardState<T extends Object> extends State<_SliverCard<T>>
             wrap: (row) => IndexedSemantics(
               index: e.at,
               child: RepaintBoundary(
-                child: RowEnd(child: FormRows(child: row)),
+                child: RowEnd(
+                  child: PlainRows.of(context) ? row : FormRows(child: row),
+                ),
               ),
             ),
           );
@@ -2808,6 +3067,20 @@ class _RulePainter extends CustomPainter {
 /// end [additionalInfo] in grey, a [trailing] control (a [GlassSwitch], for one) and an [accessory]. With [onTap] the whole row is a button: grey
 /// while held, a ring for the keyboard. At the accessibility text sizes [additionalInfo] goes under the title, as Apple's does.
 ///
+/// In a [RawListSelectionItem] whose list is edited ([RawListSelection.editing]) the row makes room for a circle, which says whether it is
+/// chosen, and a finger drawn along the circles chooses the rows it comes to:
+///
+/// ```dart
+/// RawListSelectionItem<String>(
+///   value: mail.id,
+///   builder: (context, row) => GlassListRow(
+///     title: Text(mail.subject),
+///     focusNode: row.focusNode,
+///     onTap: row.editing ? row.press : () => open(mail),
+///   ),
+/// )
+/// ```
+///
 /// ```dart
 /// GlassListRow(
 ///   leading: const Icon(Symbols.wifi),
@@ -2879,7 +3152,7 @@ class GlassListRow extends StatefulWidget {
   /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
-  /// Its focus, while [onTap] is set. In a list whose rows the arrow keys choose, give it the one of its `RawListSelectionItem` of ui_core.
+  /// Its focus, while [onTap] is set. In a list whose rows the arrow keys choose, give it the one of its [RawListSelectionItem].
   final FocusNode? focusNode;
 
   /// Light or dark; null follows the platform.
@@ -3056,7 +3329,11 @@ class _GlassListRowState extends State<GlassListRow>
   @override
   Widget build(BuildContext context) {
     final widget = this.widget, tap = widget.enabled ? widget.onTap : null;
-    final row = _Row(
+    final item = RawListSelectionItem.maybeOf(context),
+        editing = item?.editing ?? false,
+        chosen = widget.selected || editing && item!.selected,
+        lit = PlainRows.litOf(context);
+    Widget row = _Row(
       off: !widget.enabled,
       leading: widget.leading,
       title: widget.title,
@@ -3067,7 +3344,9 @@ class _GlassListRowState extends State<GlassListRow>
       trailing: widget.trailing,
       accessory: widget.accessory,
       role: widget.role,
-      selected: widget.selected,
+      selected: chosen,
+      // While a list is edited the circle has the accent, and the row is grey; in an iPad's plain list the row has the accent.
+      choice: editing && !lit ? _Choice.grey : _Choice.list,
       held: switch (context
           .dependOnInheritedWidgetOfExactType<RowHeld>()
           ?.held) {
@@ -3077,8 +3356,10 @@ class _GlassListRowState extends State<GlassListRow>
       focused: _focused,
       brightness: widget.brightness,
     );
-    final selected =
-        widget.selected || widget.accessory == GlassRowAccessory.checkmark;
+    if (item != null) {
+      row = _Edited(item: item, brightness: widget.brightness, child: row);
+    }
+    final selected = chosen || widget.accessory == GlassRowAccessory.checkmark;
     final body = widget.onTap == null
         ? MergeSemantics(
             child: Semantics(
@@ -3106,13 +3387,120 @@ class _GlassListRowState extends State<GlassListRow>
           );
     // Apple's: a link or a plain row at half its strength; an action's words in a faint grey, the rest as it is.
     return _Told(
-      chosen: widget.selected,
+      // UIKit's: in a list that is edited the line under a clear row stays over a grey one.
+      chosen: chosen && !(editing ? !lit : PlainRows.greyOf(context)),
       child: Faint(
         off: !widget.enabled && widget.role == GlassRowRole.plain,
         child: body,
       ),
     );
   }
+}
+
+// A row of a list that can be edited: while it is, the words stand further in and a circle before them says whether the row is chosen.
+class _Edited extends StatefulWidget {
+  const _Edited({
+    required this.item,
+    required this.brightness,
+    required this.child,
+  });
+
+  final RawListSelectionItemDetails item;
+  final Brightness? brightness;
+  final Widget child;
+
+  // Measured on Apple's (iOS and iPadOS 27.2, a finger along the circles of UIKit's table): one 80 points across the screen chooses, at 90 the
+  // list scrolls. The card begins at 16.
+  static const _handle = 64.0;
+
+  @override
+  State<_Edited> createState() => _EditedState();
+}
+
+class _EditedState extends State<_Edited> {
+  // As its circle goes the row shows what it was, as UIKit's does, though the app has let all go.
+  late bool _checked = widget.item.selected;
+
+  @override
+  void didUpdateWidget(_Edited old) {
+    super.didUpdateWidget(old);
+    if (widget.item.editing) _checked = widget.item.selected;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.item;
+    final place = _Place.of(context),
+        desk = GlassSizes.isDesktopOf(context),
+        across = CheckFace.acrossOf(context),
+            // Apple's: a circle of 22 stands 21 in, and the words move 40 to make room. A Mac's list has none; there it's ours.
+            room =
+            across + (desk ? 9 : 18);
+    return Eased(
+      to: item.editing ? 1 : 0,
+      seconds: Moves.of(context) == Moves.none ? 0 : _Folds.seconds,
+      curve: const _Folds(),
+      builder: (context, there, child) => Stack(
+        fit: StackFit.passthrough,
+        children: [
+          place.further(room * there, child: child!),
+          if (there > 0) ...[
+            // It comes from the card's edge with the words.
+            PositionedDirectional(
+              start:
+                  place.indent + place.edge(context) + 1 - room * (1 - there),
+              top: 0,
+              bottom: 0,
+              width: across,
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: clampDouble(there, 0, 1),
+                  child: Center(
+                    child: CheckFace(
+                      value: _checked,
+                      onAccent:
+                          item.selected &&
+                          PlainRows.litOf(context) &&
+                          GlassSplitView.activeOf(context),
+                      brightness: widget.brightness,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            PositionedDirectional(
+              start: 0,
+              top: 0,
+              bottom: 0,
+              width: _Edited._handle,
+              child: item.handle(const SizedBox.expand()),
+            ),
+          ],
+        ],
+      ),
+      child: widget.child,
+    );
+  }
+}
+
+// [foldSpring] as a curve.
+class _Folds extends Curve {
+  const _Folds();
+
+  static const seconds = .5;
+  static final _run = SpringSimulation(
+    SpringDescription.withDampingRatio(
+      mass: 1,
+      stiffness: foldStiffness,
+      ratio: 1,
+    ),
+    0,
+    1,
+    0,
+  );
+
+  @override
+  double transformInternal(double t) => _run.x(t * seconds);
 }
 
 // Words keep the direction of their first letter, as Apple's do ('Stops show on the map in this order.' stays so on a right-to-left
@@ -3790,10 +4178,12 @@ class _Row extends StatelessWidget {
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
-        // On the accent all its words are white, as in UIKit's own list.
-        final lit =
+        // On the accent all its words are white, as in UIKit's own list. A phone's plain list has a chosen row grey, with its separators.
+        final grey = PlainRows.greyOf(context),
+            lit =
                 selected &&
                 choice != _Choice.grey &&
+                !grey &&
                 GlassSplitView.activeOf(context),
             onLit = lit ? _white : null,
             // What is grey elsewhere (a subtitle, a value, a badge, the chevron) is white at .8 on the accent, as in UIKit's lists on an iPad
@@ -4059,7 +4449,7 @@ class _Row extends StatelessWidget {
           );
         }
         final line = place.rules(context, dark, strong);
-        final rule = selected || place.rule == 0
+        final rule = selected && !grey || place.rule == 0
             ? null
             : _RulePainter(
                 place.rule < 1
@@ -4263,8 +4653,8 @@ class _HeldPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    rule?.paint(canvas, size);
     final t = clampDouble(held.value, 0, 1), chosen = this.chosen;
+    if (chosen == null) rule?.paint(canvas, size);
     if (t == 0 && chosen == null) return;
     final grey = Paint()
       ..color = chosen ?? color.withValues(alpha: color.a * t);
@@ -4274,11 +4664,31 @@ class _HeldPainter extends CustomPainter {
       size.width,
       size.height,
     );
-    if (shape.radius == 0 && shape.bottom == 0) {
-      canvas.drawRect(area, grey);
+    // Where a row ends between two pixels, the ground of each goes to the same one, so that no line shows between two: the straight sides are
+    // cut there, the round ones are soft.
+    final head = shape.radius == 0, foot = shape.bottom == 0;
+    if (head && foot) {
+      canvas.drawRect(area, grey..isAntiAlias = false);
+    } else if (head || foot) {
+      canvas
+        ..save()
+        ..clipRect(area, doAntiAlias: false)
+        ..drawPath(
+          shape.path(
+            Rect.fromLTRB(
+              area.left,
+              area.top - (head ? 1 : 0),
+              area.right,
+              area.bottom + (foot ? 1 : 0),
+            ),
+          ),
+          grey,
+        )
+        ..restore();
     } else {
       canvas.drawPath(shape.path(area), grey);
     }
+    if (chosen != null) rule?.paint(canvas, size);
   }
 
   @override
@@ -4627,6 +5037,9 @@ const _deskSide = 10.0;
 /// How a [GlassTableColumn] sorts: called with the column's index and whether the rows should now go up.
 typedef GlassTableSort = void Function(int columnIndex, bool ascending);
 
+/// The widths and the order that people gave the columns of a [GlassTable]. The app keeps it, and can write it down with `toJson`.
+typedef GlassTableLayout = RawTableLayout;
+
 /// A column of a [GlassTable]: its title in the header and what a tap on the title does.
 ///
 /// ```dart
@@ -4635,7 +5048,20 @@ typedef GlassTableSort = void Function(int columnIndex, bool ascending);
 @immutable
 class GlassTableColumn {
   /// Creates a column titled [label].
-  const GlassTableColumn({required this.label, this.onSort});
+  const GlassTableColumn({
+    this.id,
+    required this.label,
+    this.onSort,
+    this.width,
+    this.minWidth = 40,
+    this.maxWidth = double.infinity,
+    this.resizable = true,
+    this.movable = true,
+  }) : assert(minWidth >= 0 && minWidth <= maxWidth);
+
+  /// Its name in a [GlassTableLayout], for a table with [GlassTable.onLayoutChanged]. Keep it from one version of the app to the next, so
+  /// that a layout someone saved still fits.
+  final String? id;
 
   /// The title, usually a [Text]; in the accent colour, semibold.
   final Widget label;
@@ -4643,6 +5069,21 @@ class GlassTableColumn {
   /// Called when the title is tapped: with this column's index and true, or the other way round when the table is already sorted by it.
   /// Null when the column doesn't sort.
   final GlassTableSort? onSort;
+
+  /// The width it has at first. The columns without one share what the others leave, all the same width.
+  final double? width;
+
+  /// The least and the greatest width.
+  final double minWidth;
+
+  /// See [minWidth].
+  final double maxWidth;
+
+  /// Whether people can change its width, in a table with [GlassTable.onLayoutChanged].
+  final bool resizable;
+
+  /// Whether people can move it, in a table with [GlassTable.onLayoutChanged]. One that they can't keeps its place: no other goes past it.
+  final bool movable;
 }
 
 /// A row of a [GlassTable]: a cell for each column.
@@ -4718,6 +5159,25 @@ class GlassTableRow {
 /// it, a little further in, as the rows under it move down. The right arrow key opens the row that has the keyboard and the left one closes
 /// it, the other way round where the page runs right to left. The app keeps which are open, as it keeps which is chosen.
 ///
+/// With [onLayoutChanged] people make columns wider and narrower and move them. With a Mac's sizes they drag the line after a title, or the
+/// title itself, and a double click on the line fits the column to its words. With a finger's sizes a grip stands after each title, and a
+/// title is held before it moves. On a title that has the keyboard, Option with the left or right arrow moves its column and Shift with them
+/// makes it 10 wider or narrower; a screen reader has the same as actions. The other columns keep their widths: where there is no room for
+/// all, the table scrolls sideways. The app hears once, when the pointer lets go, and gives the table what it heard as its [layout]. Escape
+/// puts back what is held, and the app hears nothing.
+///
+/// ```dart
+/// GlassTable(
+///   columns: const [
+///     GlassTableColumn(id: 'name', label: Text('Name'), movable: false),
+///     GlassTableColumn(id: 'size', label: Text('Size'), width: 90),
+///   ],
+///   rows: rows,
+///   layout: layout,
+///   onLayoutChanged: (now) => setState(() => layout = now),
+/// )
+/// ```
+///
 /// ```dart
 /// GlassTable(
 ///   columns: [
@@ -4743,6 +5203,8 @@ class GlassTable extends StatelessWidget {
     this.selected,
     this.onSelectionChanged,
     this.multipleSelection = false,
+    this.layout = const GlassTableLayout(),
+    this.onLayoutChanged,
     this.enabled = true,
     this.background,
     this.controller,
@@ -4769,6 +5231,14 @@ class GlassTable extends StatelessWidget {
 
   /// Whether several rows can be chosen.
   final bool multipleSelection;
+
+  /// The widths and the order people gave the columns, as [onLayoutChanged] told them; none at first. A new one that comes while a column is
+  /// held waits until it is let go. The cells of a row and [sortColumnIndex] stay in the order of [columns].
+  final GlassTableLayout layout;
+
+  /// Called with the new layout when someone has changed a column's width or place. Null: they can't. In a table whose rows open, the first
+  /// column stays first, with the arrows.
+  final ValueChanged<GlassTableLayout>? onLayoutChanged;
 
   /// Whether titles and rows take taps. Where it can't be used the titles turn a faint grey; the rows look as they do.
   final bool enabled;
@@ -4799,6 +5269,20 @@ class GlassTable extends StatelessWidget {
               chosen = accentRow(context, dark, strong);
           // Where one row opens, the words of all stand clear of its arrow.
           final opens = rows.any((row) => row.onExpansionChanged != null);
+          // Columns of their own width, which people can change; else all are as wide.
+          final change = enabled ? onLayoutChanged : null;
+          final laid =
+              !compact &&
+              (onLayoutChanged != null ||
+                  layout != const GlassTableLayout() ||
+                  columns.any((column) => column.width != null));
+          assert(
+            !laid ||
+                onLayoutChanged == null ||
+                columns.every((column) => column.id != null),
+            'The columns of a table with onLayoutChanged have ids.',
+          );
+          String idOf(int i) => columns[i].id ?? '$i';
           final own = selected != null || onSelectionChanged != null;
           assert(
             !own || rows.every((row) => row.key != null),
@@ -4830,6 +5314,7 @@ class GlassTable extends StatelessWidget {
               press: press,
               node: node,
               compact: compact,
+              laid: laid,
               s: s,
               // A chosen row hides the separator above it too; a list has none under its last row.
               ruled:
@@ -4915,60 +5400,134 @@ class GlassTable extends StatelessWidget {
               child: list,
             );
           }
-          final Widget table = compact
+          Widget title(int i) => _TableTitle(
+            column: columns[i],
+            index: i,
+            last: i == columns.length - 1,
+            sorted: sortColumnIndex == i,
+            ascending: sortAscending,
+            enabled: enabled,
+            laid: laid ? idOf(i) : null,
+            changes:
+                change != null && (columns[i].resizable || columns[i].movable),
+            s: s,
+            color: !enabled
+                ? _titleOff.at(dark, strong)
+                : desk
+                ? macInk.at(dark, strong)
+                : tint,
+            dark: dark,
+            strong: strong,
+          );
+          final sheet = (desk ? _deskSheet : _sheet).at(dark, strong),
+              rule = _tableRule.at(dark, strong);
+          Widget table = compact
               ? list
               : Column(
                   mainAxisSize: fits ? MainAxisSize.min : MainAxisSize.max,
                   children: [
-                    Padding(
-                      // Apple's words take 400 of a phone's 440 points at most (a line 399.3 wide).
-                      padding: EdgeInsets.symmetric(
-                        horizontal: desk ? _deskSide : sizes.inset,
+                    if (laid)
+                      RawTableLine(
+                        child: Padding(
+                          padding: _columnsSide(sizes, desk: desk),
+                          child: RawTableHeadings(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            // A Mac's takes the pointer from 3 before the line to 2 after it. Files' on an iPad is a grip 4 by 29, grey, and in the
+                            // accent while it is dragged; its area is 44 wide, ours ends where the next words begin.
+                            edgeBefore: desk ? 3 : 22,
+                            edgeAfter: desk ? 2 : 14,
+                            edgeBuilder: desk
+                                ? null
+                                : (context, states) => SizedBox(
+                                    width: 4,
+                                    height: 29,
+                                    child: ColoredBox(
+                                      color:
+                                          states.contains(WidgetState.dragged)
+                                          ? tint
+                                          : rule,
+                                    ),
+                                  ),
+                            children: [
+                              for (var i = 0; i < columns.length; i++) title(i),
+                            ],
+                          ),
+                        ),
+                      )
+                    else
+                      Padding(
+                        // Apple's words take 400 of a phone's 440 points at most (a line 399.3 wide).
+                        padding: EdgeInsets.symmetric(
+                          horizontal: desk ? _deskSide : sizes.inset,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (var i = 0; i < columns.length; i++)
+                              Expanded(child: title(i)),
+                          ],
+                        ),
                       ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (var i = 0; i < columns.length; i++)
-                            Expanded(
-                              child: _TableTitle(
-                                column: columns[i],
-                                index: i,
-                                last: i == columns.length - 1,
-                                sorted: sortColumnIndex == i,
-                                ascending: sortAscending,
-                                enabled: enabled,
-                                s: s,
-                                color: !enabled
-                                    ? _titleOff.at(dark, strong)
-                                    : desk
-                                    ? macInk.at(dark, strong)
-                                    : tint,
-                                dark: dark,
-                                strong: strong,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
                     if (desk)
                       SizedBox(
                         height: 1,
                         width: double.infinity,
-                        child: ColoredBox(color: _tableRule.at(dark, strong)),
+                        child: ColoredBox(color: rule),
                       ),
                     if (fits) list else Expanded(child: list),
                   ],
                 );
+          if (laid) {
+            table = RawTableColumns(
+              columns: [
+                for (final (i, column) in columns.indexed)
+                  RawTableColumn(
+                    id: idOf(i),
+                    label: _words(column.label),
+                    width: column.width,
+                    minWidth: column.minWidth,
+                    maxWidth: column.maxWidth,
+                    resizable: column.resizable,
+                    movable: column.movable && !(opens && i == 0),
+                  ),
+              ],
+              layout: opens && layout.order.isNotEmpty
+                  ? GlassTableLayout(
+                      order: [idOf(0), ...layout.order],
+                      widths: layout.widths,
+                      room: layout.room,
+                    )
+                  : layout,
+              onLayoutChanged: change,
+              padding: _columnsSide(sizes, desk: desk),
+              // A Mac's goes at half strength between two lines, the others showing through; Files' is lifted as a card.
+              moveAfterHold: !desk,
+              heldOpacity: desk ? .5 : 1,
+              heldOffset: desk ? Offset.zero : const Offset(0, -8),
+              heldDecoration: BoxDecoration(
+                color: desk ? null : sheet,
+                border: Border.symmetric(vertical: BorderSide(color: rule)),
+              ),
+              child: table,
+            );
+            table = SidewaysBar(child: table);
+          }
           if (!(background ?? !desk)) return table;
-          return ColoredBox(
-            color: (desk ? _deskSheet : _sheet).at(dark, strong),
-            child: table,
-          );
+          return ColoredBox(color: sheet, child: table);
         },
       ),
     ),
   );
 }
+
+// Where the columns that people can change begin and end: their lines stand 3 before a Mac's next cell, and Files' grips so that the words after
+// one begin 14 from its middle. The words of the first column stay where they are in a table of equal columns.
+EdgeInsetsDirectional _columnsSide(Sizes sizes, {required bool desk}) {
+  final side = desk ? _deskSide : sizes.inset, by = _before(desk: desk);
+  return EdgeInsetsDirectional.only(start: side - by, end: side + by);
+}
+
+double _before({required bool desk}) => desk ? 3 : 6;
 
 // A column's title: semibold in the accent colour, a chevron after it where the rows are sorted by it. Apple's: 15 points at 17 (the
 // subheadline), its line at the top of a header 30 points high, 4 points into a cell as wide as a quarter of the row (20 to 814 on the
@@ -4977,6 +5536,9 @@ class GlassTable extends StatelessWidget {
 // A Mac's: 11 points in the ink, in the middle of a header 28 high with its line, from 8 into its cell; an upright line 16 high 3 before the
 // next cell; the sorted title semibold, its grey chevron 7 wide and 7 from that line. Held down, all between the lines is grey and the words
 // semibold, at once; let go, at once as it was.
+//
+// Of a column that people can change: a Mac's line stands at its end, after the last too; Files' words are in the middle of a header 42 high,
+// beside its grips.
 class _TableTitle extends StatefulWidget {
   const _TableTitle({
     required this.column,
@@ -4985,6 +5547,8 @@ class _TableTitle extends StatefulWidget {
     required this.sorted,
     required this.ascending,
     required this.enabled,
+    required this.laid,
+    required this.changes,
     required this.s,
     required this.color,
     required this.dark,
@@ -4992,6 +5556,9 @@ class _TableTitle extends StatefulWidget {
   });
 
   final GlassTableColumn column;
+  // Its name where columns have their own width; whether people can change it.
+  final String? laid;
+  final bool changes;
   final int index;
   final bool last, sorted, ascending, enabled;
   final double s, dark, strong;
@@ -5065,13 +5632,16 @@ class _TableTitleState extends State<_TableTitle>
     final s = widget.s, h = _subheadline(s);
     // Apple's: the title's line 0.2 points under the header's top at 17, 1.65 from accessibility size 3; the header 10.1 + .07 (size - 17)
     // higher than the line.
+    final laid = widget.laid != null;
     return Container(
-      height: _line(h) + 10.1 + .07 * (s - 17),
-      alignment: AlignmentDirectional.topStart,
+      height: laid ? _line(h) + 22 : _line(h) + 10.1 + .07 * (s - 17),
+      alignment: laid
+          ? AlignmentDirectional.centerStart
+          : AlignmentDirectional.topStart,
       padding: EdgeInsetsDirectional.only(
-        start: 4,
-        end: 4,
-        top: math.min(1.65, .2 + .06 * (s - 17)),
+        start: laid ? 8 + _before(desk: false) : 4,
+        end: laid ? 8 : 4,
+        top: laid ? 0 : math.min(1.65, .2 + .06 * (s - 17)),
       ),
       child: FadeTransition(
         opacity: _ink,
@@ -5094,8 +5664,10 @@ class _TableTitleState extends State<_TableTitle>
   Widget _desk({required bool pressed}) {
     final _TableTitle(:s, :dark, :strong) = widget;
     final sizes = Sizes.of(context), h = s * sizes.second / sizes.body;
+    final laid = widget.laid != null, by = laid ? _before(desk: true) : 0.0;
     return CustomPaint(
       painter: _DeskTitlePainter(
+        laid: laid,
         fill: pressed ? _deskHeld.at(dark, strong) : null,
         rule: _tableRule.at(dark, strong),
         first: widget.index == 0,
@@ -5104,7 +5676,7 @@ class _TableTitleState extends State<_TableTitle>
       ),
       child: Container(
         height: h * 14 / 11 + 13,
-        padding: const EdgeInsetsDirectional.only(start: 8, end: 10),
+        padding: EdgeInsetsDirectional.only(start: 8 + by, end: 10 - by),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -5127,9 +5699,31 @@ class _TableTitleState extends State<_TableTitle>
 
   @override
   Widget build(BuildContext context) {
+    if (widget.laid case final id?) {
+      final moving = RawTableColumns.movingOf(context);
+      return ListenableBuilder(
+        listenable: moving,
+        builder: (context, _) => _title(context, moving: moving.value == id),
+      );
+    }
+    return _title(context, moving: false);
+  }
+
+  Widget _title(BuildContext context, {required bool moving}) {
     final desk = GlassSizes.isDesktopOf(context), sort = widget.column.onSort;
-    final Widget cell = sort == null || !widget.enabled
-        ? (desk ? _desk(pressed: false) : _touch())
+    final sorts = sort != null && widget.enabled;
+    final Widget cell = !sorts && !widget.changes
+        ? (desk ? _desk(pressed: moving) : _touch())
+        : !sorts
+        // It takes the keyboard for its width and its place alone.
+        ? Focus(
+            onFocusChange: (focused) => setState(() => _focused = focused),
+            child: Ring(
+              shown: _focused,
+              shape: GlassShape.rounded(desk ? 5 : 10),
+              child: desk ? _desk(pressed: moving) : _touch(),
+            ),
+          )
         : RawButton(
             reach: rowReach,
             onPressed: () =>
@@ -5139,7 +5733,9 @@ class _TableTitleState extends State<_TableTitle>
               shown: _focused,
               shape: GlassShape.rounded(desk ? 5 : 10),
               child: desk
-                  ? _desk(pressed: states.contains(WidgetState.pressed))
+                  ? _desk(
+                      pressed: moving || states.contains(WidgetState.pressed),
+                    )
                   : _touch(),
             ),
           );
@@ -5164,6 +5760,7 @@ class _TableTitleState extends State<_TableTitle>
 // high as it.
 class _DeskTitlePainter extends CustomPainter {
   const _DeskTitlePainter({
+    required this.laid,
     required this.fill,
     required this.rule,
     required this.first,
@@ -5171,6 +5768,8 @@ class _DeskTitlePainter extends CustomPainter {
     required this.rtl,
   });
 
+  // Whether its line is at its end.
+  final bool laid;
   final Color? fill;
   final Color rule;
   final bool first, last, rtl;
@@ -5183,8 +5782,8 @@ class _DeskTitlePainter extends CustomPainter {
         ..scale(-1, 1);
     }
     final line = Paint()..color = rule,
-        start = first ? 0.0 : -3.0,
-        end = last ? size.width : size.width - 3;
+        start = first || laid ? 0.0 : -3.0,
+        end = last || laid ? size.width : size.width - 3;
     if (fill case final fill?) {
       canvas
         ..drawRect(
@@ -5193,9 +5792,11 @@ class _DeskTitlePainter extends CustomPainter {
         )
         ..drawRect(Rect.fromLTWH(start, 0, 1, size.height), line)
         ..drawRect(
-          Rect.fromLTWH(last ? end - 1 : end, 0, 1, size.height),
+          Rect.fromLTWH(last && !laid ? end - 1 : end, 0, 1, size.height),
           line,
         );
+    } else if (laid) {
+      canvas.drawRect(Rect.fromLTRB(end, 6, end + 1, size.height - 5), line);
     } else if (!first) {
       canvas.drawRect(
         Rect.fromLTRB(start, 6, start + 1, size.height - 5),
@@ -5206,6 +5807,7 @@ class _DeskTitlePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DeskTitlePainter old) =>
+      old.laid != laid ||
       old.fill != fill ||
       old.rule != rule ||
       old.first != first ||
@@ -5268,6 +5870,7 @@ class _TableRow extends StatefulWidget {
     required this.press,
     required this.node,
     required this.compact,
+    required this.laid,
     required this.s,
     required this.ruled,
     required this.enabled,
@@ -5286,6 +5889,8 @@ class _TableRow extends StatefulWidget {
   final VoidCallback? press;
   final FocusNode? node;
   final bool compact, ruled, enabled;
+  // Whether the columns have their own widths.
+  final bool laid;
   // Whether a row of the table opens: the words of each leave room for an arrow.
   final bool opens;
   final double s, dark, strong;
@@ -5344,7 +5949,19 @@ class _TableRowState extends State<_TableRow>
   @override
   Widget build(BuildContext context) {
     final row = widget.row, line = _face(context);
-    if (row.onExpansionChanged == null && row.detail == null) return line;
+    // What is inside the row stays in view where the columns scroll sideways.
+    Widget along(Widget line) => widget.laid
+        ? RawTableLine(
+            // A lifted column's card has the chosen row's colour in it.
+            heldDecoration: widget.chosen && !GlassSizes.isDesktopOf(context)
+                ? BoxDecoration(color: widget.tint)
+                : null,
+            child: line,
+          )
+        : line;
+    if (row.onExpansionChanged == null && row.detail == null) {
+      return along(line);
+    }
     final desk = GlassSizes.isDesktopOf(context),
         rtl = Directionality.of(context) == TextDirection.rtl,
         sizes = Sizes.of(context),
@@ -5436,18 +6053,20 @@ class _TableRowState extends State<_TableRow>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Stack(
-          children: [
-            if (arrow == null || alone)
-              line
-            else
-              _Beside(
-                left: compact == rtl ? reach : 0,
-                right: compact == rtl ? 0 : reach,
-                child: line,
-              ),
-            ?arrow,
-          ],
+        along(
+          Stack(
+            children: [
+              if (arrow == null || alone)
+                line
+              else
+                _Beside(
+                  left: compact == rtl ? reach : 0,
+                  right: compact == rtl ? 0 : reach,
+                  child: line,
+                ),
+              ?arrow,
+            ],
+          ),
         ),
         if (row.detail case final detail? when row.expanded || _out.value > 0)
           AnimatedBuilder(
@@ -5582,53 +6201,82 @@ class _TableRowState extends State<_TableRow>
             )
           : const StadiumBorder();
       // The keyboard ring round the capsule.
+      Widget capsule(Widget child) => Padding(
+        padding: EdgeInsets.symmetric(horizontal: side),
+        child: Ring(
+          shown: _focused && w.ringed,
+          shape: GlassShape.rounded(desk ? 8 : height / 2),
+          lap: Ring.wide,
+          child: child,
+        ),
+      );
+      final before = _before(desk: desk);
       content = SizedBox(
         height: height,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: side),
-          child: Ring(
-            shown: _focused && w.ringed,
-            shape: GlassShape.rounded(desk ? 8 : height / 2),
-            lap: Ring.wide,
-            child: desk
-                ? Row(
-                    children: [
-                      for (var i = 0; i < row.cells.length; i++)
-                        Expanded(
-                          child: Padding(
+        child: w.laid
+            ? Stack(
+                fit: StackFit.expand,
+                children: [
+                  capsule(const SizedBox.expand()),
+                  Padding(
+                    padding: _columnsSide(sizes, desk: desk),
+                    child: RawTableCells(
+                      children: [
+                        for (var i = 0; i < row.cells.length; i++)
+                          Padding(
                             padding: EdgeInsetsDirectional.only(
-                              start: i == 0 && w.opens
-                                  ? 8 + _arrowRoom(context)
-                                  : 8,
-                              end: 8,
+                              start:
+                                  8 +
+                                  before +
+                                  (i == 0 && w.opens ? _arrowRoom(context) : 0),
+                              end: desk ? 8 - before : 8,
                             ),
                             child: cell(i, row.cells[i]),
                           ),
-                        ),
-                    ],
-                  )
-                : Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Row(
-                      children: [
-                        for (var i = 0; i < row.cells.length; i++) ...[
-                          if (i > 0) const SizedBox(width: 8),
-                          Expanded(
-                            child: i == 0 && w.opens
-                                ? Padding(
-                                    padding: EdgeInsetsDirectional.only(
-                                      start: _arrowRoom(context),
-                                    ),
-                                    child: cell(i, row.cells[i]),
-                                  )
-                                : cell(i, row.cells[i]),
-                          ),
-                        ],
                       ],
                     ),
                   ),
-          ),
-        ),
+                ],
+              )
+            : capsule(
+                desk
+                    ? Row(
+                        children: [
+                          for (var i = 0; i < row.cells.length; i++)
+                            Expanded(
+                              child: Padding(
+                                padding: EdgeInsetsDirectional.only(
+                                  start: i == 0 && w.opens
+                                      ? 8 + _arrowRoom(context)
+                                      : 8,
+                                  end: 8,
+                                ),
+                                child: cell(i, row.cells[i]),
+                              ),
+                            ),
+                        ],
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < row.cells.length; i++) ...[
+                              if (i > 0) const SizedBox(width: 8),
+                              Expanded(
+                                child: i == 0 && w.opens
+                                    ? Padding(
+                                        padding: EdgeInsetsDirectional.only(
+                                          start: _arrowRoom(context),
+                                        ),
+                                        child: cell(i, row.cells[i]),
+                                      )
+                                    : cell(i, row.cells[i]),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+              ),
       );
     }
     final painted = CustomPaint(

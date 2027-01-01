@@ -30,6 +30,7 @@ import 'mac_bezel.dart';
 import 'menu_panels.dart' show wideMenus;
 import 'motion.dart';
 import 'over_all.dart' show navigatorOver;
+import 'plain_rows.dart';
 import 'return_presses.dart';
 import 'ring.dart';
 import 'row_picture.dart';
@@ -494,7 +495,9 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
               ) -
               EdgeInsets.only(bottom: low)
         : EdgeInsets.symmetric(
-                horizontal: plain ? sizes.inset : (desk ? 12 : 16),
+                horizontal: plain
+                    ? PlainRows.insetOf(context)
+                    : (desk ? 12 : 16),
                 vertical: single
                     ? 0
                     : (plain ? (desk ? 8 : 15) : (desk ? 10 : 13.8)),
@@ -2576,7 +2579,9 @@ class GlassNumberField extends StatelessWidget {
           fontSize: Sizes.of(context).body,
           color: (on ? pageInk(context) : _hint).at(dark, strong),
         ),
-        child: named == null ? label : ExcludeSemantics(child: label),
+        child: SystemLine.own(
+          child: named == null ? label : ExcludeSemantics(child: label),
+        ),
       ),
     );
     return told(

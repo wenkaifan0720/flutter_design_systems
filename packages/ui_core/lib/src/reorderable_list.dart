@@ -13,6 +13,7 @@ import 'focus_shown.dart';
 import 'internal/announce.dart';
 import 'internal/cancel_key.dart';
 import 'internal/drags.dart' show SlopDragRecognizer;
+import 'internal/reorder_drag.dart';
 import 'internal/row_actions.dart';
 import 'internal/row_ends.dart';
 import 'localizations.dart';
@@ -392,11 +393,13 @@ class _HandleDragStart extends ReorderableDragStartListener {
   const _HandleDragStart({
     required super.index,
     required this.started,
+    required this.held,
     required super.child,
   });
 
   final void Function(MultiDragGestureRecognizer recognizer, int pointer)
   started;
+  final bool Function() held;
 
   @override
   Widget build(BuildContext context) => Listener(
@@ -410,6 +413,7 @@ class _HandleDragStart extends ReorderableDragStartListener {
         event: event,
         recognizer: recognizer,
       );
+      scrollAtEdges(recognizer, context, held: held);
       started(recognizer, event.pointer);
     },
     child: child,
@@ -422,11 +426,13 @@ class _ItemDragStart extends StatelessWidget {
     required this.index,
     required this.longPress,
     required this.mouse,
+    required this.held,
     required this.child,
   });
 
   final int index;
   final bool longPress, mouse;
+  final bool Function() held;
   final Widget child;
 
   @override
@@ -448,6 +454,7 @@ class _ItemDragStart extends StatelessWidget {
         recognizer: recognizer
           ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context),
       );
+      scrollAtEdges(recognizer, context, held: held);
     },
     child: child,
   );
@@ -654,6 +661,7 @@ class _RawReorderableListState<T extends Object>
         child: _HandleDragStart(
           index: index,
           started: _handleStarted,
+          held: _isHeld,
           child: handle is _ReorderHandle
               ? handle
               : _ReorderHandle(
@@ -673,6 +681,7 @@ class _RawReorderableListState<T extends Object>
         index: index,
         longPress: widget.longPressToDrag,
         mouse: widget.dragWithMouse,
+        held: _isHeld,
         child: child,
       );
     }
@@ -780,6 +789,8 @@ class _RawReorderableListState<T extends Object>
 
   @override
   Widget build(BuildContext context) {
+    if (_dragging.value && widget.items.length != _count) _lost = _drag;
+    _count = widget.items.length;
     final keys = {for (final item in widget.items) _keyOf(item)};
     final gone = [
       for (final e in _groups.entries)
@@ -805,6 +816,13 @@ class _RawReorderableListState<T extends Object>
   // Counts the drags, so that one that is gone doesn't end the next.
   int _drag = 0;
 
+  // The drag that Flutter's list has let go of: it does so without a word when
+  // the number of items changes, and mustn't be told of the drag any more.
+  int? _lost;
+  // How many items it was last built with; the app may change its list in place.
+  int _count = 0;
+  bool _isHeld() => _dragging.value && _lost != _drag;
+
   // Flutter's list, while it holds an item.
   SliverReorderableListState? _holds;
 
@@ -829,6 +847,12 @@ class _RawReorderableListState<T extends Object>
     if (mounted && drag == _drag && _dragging.value) _ended(0);
   }
 
+  static DragBoundaryDelegate<Rect> _inView(BuildContext context) =>
+      StaysInView(
+        Scrollable.maybeOf(context),
+        DragBoundary.forRectMaybeOf(context),
+      );
+
   Widget _list(BuildContext context) {
     Widget scrolling() => ReorderableList(
       itemCount: widget.items.length,
@@ -836,6 +860,7 @@ class _RawReorderableListState<T extends Object>
       controller: widget.controller,
       padding: widget.padding,
       proxyDecorator: _proxy,
+      dragBoundaryProvider: _inView,
       onReorderStart: _started,
       onReorderEnd: _ended,
       // The new place counted after the item left, as onReorder's is.
@@ -861,6 +886,7 @@ class _RawReorderableListState<T extends Object>
                   sliver: SliverReorderableList(
                     itemCount: widget.items.length,
                     proxyDecorator: _proxy,
+                    dragBoundaryProvider: _inView,
                     onReorderStart: _started,
                     onReorderEnd: _ended,
                     onReorderItem: _move,

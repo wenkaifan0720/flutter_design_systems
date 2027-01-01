@@ -280,29 +280,38 @@ class _GlassKit extends StudioKit {
   );
 
   @override
-  Widget arrowsList(
+  Widget pickingList(
     BuildContext context, {
     required List<String> ids,
-    required String? open,
-    required ValueChanged<String> onOpen,
+    required Set<String> picked,
+    required bool picking,
+    required ValueChanged<bool> onPicking,
+    required ValueChanged<Set<String>> onPicked,
+    String? open,
+    ValueChanged<String>? onOpen,
     required String Function(String id) nameOf,
     required Widget child,
-  }) => _ArrowsList(
-    child: RawListSelection<String>(
-      values: ids,
-      selected: {?open},
-      onChanged: (chosen) => onOpen(chosen.single),
-      labelOf: nameOf,
-      child: child,
-    ),
+  }) => _PickingList(
+    ids: ids,
+    picked: picked,
+    picking: picking,
+    onPicking: onPicking,
+    onPicked: onPicked,
+    open: open,
+    onOpen: onOpen,
+    nameOf: nameOf,
+    child: child,
   );
 
   @override
-  Widget arrowsRow(BuildContext context, String id, Widget row) => context.dependOnInheritedWidgetOfExactType<_ArrowsList>() == null
+  bool get rowsShowPicked => true;
+
+  @override
+  Widget listedRow(BuildContext context, String id, Widget row) => context.dependOnInheritedWidgetOfExactType<_Listed>() == null
       ? row
       : RawListSelectionItem<String>(
           value: id,
-          builder: (_, on) => _ArrowsRow(on, child: row),
+          builder: (_, on) => _ListedRow(on, child: row),
         );
 
   @override
@@ -982,14 +991,15 @@ class _GlassKit extends StudioKit {
     BuildContext context, {
     required T data,
     required String label,
+    bool still = false,
     required List<StudioChoice<VoidCallback>> choices,
     required VoidCallback onLifted,
     required VoidCallback onLetGo,
     required Widget child,
   }) => GlassContextMenu(
     semanticLabel: label,
-    items: _menuItems(choices, (act) => act()),
-    child: GlassDraggable<T>(data: data, onDragStarted: onLifted, onDragEnd: (_) => onLetGo(), child: child),
+    items: still ? const [] : _menuItems(choices, (act) => act()),
+    child: GlassDraggable<T>(data: data, enabled: !still, onDragStarted: onLifted, onDragEnd: (_) => onLetGo(), child: child),
   );
 
   @override

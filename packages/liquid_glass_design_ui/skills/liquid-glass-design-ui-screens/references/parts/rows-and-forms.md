@@ -18,6 +18,7 @@ A group for hundreds of rows.
 - `required Widget Function(BuildContext, T) itemBuilder`: Builds an item's row, mostly a `GlassListRow`.
 - `Object Function(T)? keyOf`: Tells items apart as they come and go; the item itself when null.
 - `String? indexLabel`: Its letter in the `GlassListIndex` around the scroll view, as a `GlassListSection.indexLabel`.
+- `GlassListStyle style = GlassListStyle.grouped`: Cards, or rows from one side of the page to the other; the page's colour is yours then: white, black in the dark.
 - `EdgeInsetsGeometry? margin`: The room beside the rows, as a `GlassListSection`'s.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
@@ -27,7 +28,7 @@ The letters at the side of a long list, which go to its groups. A GlassList has 
 
 `GlassListIndex(…)`
 
-- `EdgeInsetsGeometry? padding`: The room at the top and the bottom of `child` that bars take, which the letters keep clear of: what the list itself leaves there, such as the `top` of a `GlassBarRoom`.
+- `EdgeInsetsGeometry? padding`: The room at the top and the bottom of `child` that bars take, which the letters keep clear of: what the list itself leaves there.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `required Widget child`: The scroll view.
 
@@ -75,3 +76,5 @@ A button that fills while it is held, for what can't be undone.
 
 - `required double text`: The size of its words.
 - `required EdgeInsetsGeometry padding`: The room around what is on it.
+
+`GlassListStyle`: `grouped`, `plain`

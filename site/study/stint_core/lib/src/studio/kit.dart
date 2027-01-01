@@ -590,21 +590,32 @@ abstract class StudioKit {
     ],
   );
 
-  /// [child], a list whose rows open beside it, where a system's arrow keys
-  /// choose a row of such a list: the [ids] of its rows from the top, the one
-  /// that is [open], what opens another, and what a row is called. Each row is an
-  /// [arrowsRow].
-  Widget arrowsList(
+  /// [child], a list of which several rows can be picked: the [ids] of its rows
+  /// from the top, the ones that are [picked], and whether they are being picked.
+  /// A look whose lists are drawn over to pick rows begins it with [onPicking]
+  /// and tells with [onPicked] which they are now. Each row is a [listedRow].
+  ///
+  /// Where its rows open beside it, [onOpen] opens one, [open] is the one that is,
+  /// and a system's arrow keys and letters may go from row to row ([nameOf]).
+  Widget pickingList(
     BuildContext context, {
     required List<String> ids,
-    required String? open,
-    required ValueChanged<String> onOpen,
+    required Set<String> picked,
+    required bool picking,
+    required ValueChanged<bool> onPicking,
+    required ValueChanged<Set<String>> onPicked,
+    String? open,
+    ValueChanged<String>? onOpen,
     required String Function(String id) nameOf,
     required Widget child,
   }) => child;
 
-  /// The [row] of [id] in an [arrowsList], and [row] itself anywhere else.
-  Widget arrowsRow(BuildContext context, String id, Widget row) => row;
+  /// Whether the rows of a [pickingList] show by themselves that they are picked,
+  /// rather than with a sign in the place of their mark.
+  bool get rowsShowPicked => false;
+
+  /// The [row] of [id] in a [pickingList], and [row] itself anywhere else.
+  Widget listedRow(BuildContext context, String id, Widget row) => row;
 
   /// A list of what is done, for a look that tells it apart from what is still
   /// to do.
@@ -1450,10 +1461,14 @@ abstract class StudioKit {
   /// goes on, the menu closes and [child] goes along, to a place that takes
   /// [data]. Null where a hold carries it off at once, and its menu opens when
   /// it is let go on the spot.
+  ///
+  /// While it is [still], as rows are being picked, neither happens, and what
+  /// [child] shows can go on from what it was.
   Widget? held<T extends Object>(
     BuildContext context, {
     required T data,
     required String label,
+    bool still = false,
     required List<StudioChoice<VoidCallback>> choices,
     required VoidCallback onLifted,
     required VoidCallback onLetGo,

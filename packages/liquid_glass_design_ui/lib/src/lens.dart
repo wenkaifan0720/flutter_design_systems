@@ -419,8 +419,8 @@ class LensRoom {
     this.axis = Axis.horizontal,
     this.ends,
   }) : assert(
-         axis == Axis.horizontal || (widths == null && !rtl),
-         'Places one under another are of one height, from the top down.',
+         axis == Axis.horizontal || widths == null,
+         'Places one under another are of one height.',
        );
 
   /// All of it.
@@ -450,10 +450,10 @@ class LensRoom {
   /// How the lens behaves here.
   final LensFeel feel;
 
-  /// Whether the first place is on the right.
+  /// Whether the first place is on the right, or at the foot of places one under another.
   final bool rtl;
 
-  /// Which way the places follow each other: side by side, or one under another from the top.
+  /// Which way the places follow each other: side by side, or one under another.
   final Axis axis;
 
   /// How far past the ends of the room the lens reaches at most: there it presses against the end, shorter along the room and wider across it.

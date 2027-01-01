@@ -9,6 +9,7 @@ import 'package:ui_core/ui_core.dart'
 import 'faint.dart';
 import 'glass.dart';
 import 'hover.dart';
+import 'line.dart';
 import 'reach.dart';
 import 'ring.dart';
 import 'run.dart';
@@ -197,7 +198,7 @@ class _GlassTagState extends State<GlassTag>
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          child: widget.label,
+                          child: SystemLine.own(child: widget.label),
                         ),
                       ),
                       if (deletes)

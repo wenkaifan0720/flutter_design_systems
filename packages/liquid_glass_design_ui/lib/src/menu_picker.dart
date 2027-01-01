@@ -8,6 +8,7 @@ import 'dim.dart' show Tinted, greyed;
 import 'field_error.dart';
 import 'glass.dart';
 import 'laws.dart';
+import 'line.dart';
 import 'lists.dart' show RowEnd;
 import 'mac_bezel.dart';
 import 'menu.dart';
@@ -208,11 +209,13 @@ class GlassMenuPicker<T> extends StatelessWidget {
                 spacing: 7 / 17 * s,
                 children: [
                   Flexible(
-                    child: Text(
-                      shown,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: sizes.body, color: ink),
+                    child: SystemLine.own(
+                      child: Text(
+                        shown,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: sizes.body, color: ink),
+                      ),
                     ),
                   ),
                   CustomPaint(
@@ -226,11 +229,13 @@ class GlassMenuPicker<T> extends StatelessWidget {
         },
       );
     }
-    final words = Text(
-      shown,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(fontSize: sizes.body),
+    final words = SystemLine.own(
+      child: Text(
+        shown,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontSize: sizes.body),
+      ),
     );
     return Faint(
       off: onChanged == null,
@@ -326,11 +331,13 @@ class _MacPopUpState extends State<_MacPopUp> {
                         : macGround)
                     .at(dark, strong);
         Widget words(String text) => RawCapCenter(
-          child: Text(
-            text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: widget.size, color: ink),
+          child: SystemLine.own(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: widget.size, color: ink),
+            ),
           ),
         );
         final chevrons = MacPopUpChevrons(color: ink);

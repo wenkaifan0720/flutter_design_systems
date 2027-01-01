@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'haptics.dart';
 import 'internal/list_index_lists.dart';
 import 'localizations.dart';
+import 'scroll_padding.dart';
 import 'sliver_list.dart';
 
 /// One mark of a [RawListIndex], for its [RawListIndex.markBuilder].
@@ -95,14 +96,15 @@ class RawListIndex extends StatefulWidget {
   /// How wide the index is at least, from the side: where a finger finds it.
   final double minWidth;
 
-  /// The room at the top and the bottom that bars take of the scroll view; the
-  /// safe area's when null, [MediaQueryData.padding]. The on-screen keyboard's
-  /// is left free as well, as far as it lies over it.
+  /// The room at the top and the bottom that bars take of the scroll view. When
+  /// null, what the [RawScrollPadding] round it says, and without one the safe
+  /// area's, [MediaQueryData.padding]. The on-screen keyboard's is left free as
+  /// well, as far as it lies over it.
   final EdgeInsetsGeometry? padding;
 
   /// How far under the top of the scroll view a section begins that was jumped
-  /// to; the top of [padding] when null. Less than that where a bar over the
-  /// list is lower once the list is scrolled.
+  /// to. When null, the top of [padding], or [RawScrollPadding.scrolled] where
+  /// that is less: a bar over the list may be lower once the list is scrolled.
   final double? landing;
 
   /// Whether it is there. Without it the scroll view keeps its scrollbar.
@@ -192,10 +194,16 @@ class _MarksState extends State<_Marks> {
   List<ListIndexSection> _sections = const [];
   double _top = 0, _height = 0;
 
-  double get _landing => widget.index.landing ?? _bars.top;
+  double get _landing =>
+      widget.index.landing ??
+      math.min(
+        RawScrollPadding.maybeOf(context)?.scrolled.top ?? double.infinity,
+        _bars.top,
+      );
 
   EdgeInsets get _bars =>
       (widget.index.padding ??
+              RawScrollPadding.maybeOf(context)?.padding ??
               MediaQuery.maybePaddingOf(context) ??
               EdgeInsets.zero)
           .resolve(Directionality.of(context));

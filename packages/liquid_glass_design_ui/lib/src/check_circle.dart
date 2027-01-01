@@ -113,10 +113,7 @@ class GlassCheckCircle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onChanged = this.onChanged, sizes = Sizes.of(context);
-    final size =
-        _acrossFor(MediaQuery.textScalerOf(context).scale(17)) *
-        sizes.check /
-        diameter;
+    final size = CheckFace.acrossOf(context);
     return RawButton(
       onPressed: onChanged == null ? null : () => onChanged(!value),
       role: RawButtonRole.checkbox,
@@ -124,37 +121,23 @@ class GlassCheckCircle extends StatelessWidget {
       semanticLabel: semanticLabel,
       focusNode: focusNode,
       autofocus: autofocus,
-      builder: (context, states, _) => TonesChange(
-        brightness: brightness,
-        builder: (context, dark, strong) => Faint(
-          off: onChanged == null,
-          child: RawTapTargetPadding(
-            minSize: Size.square(sizes.checkRoom),
-            child: SizedBox.square(
-              dimension: size + 2 * _clear,
-              // The ring lies round the disc, clear of it: drawn on the disc it would vanish into the accent.
-              child: Ring(
-                shown: states.contains(WidgetState.focused),
-                lap: _clear,
-                child: Padding(
-                  padding: const EdgeInsets.all(_clear),
-                  child: Eased(
-                    to: value ? 1 : 0,
-                    seconds: Moves.of(context) == Moves.none ? 0 : .2,
-                    curve: Curves.easeOut,
-                    builder: (context, on, _) => CustomPaint(
-                      size: Size.square(size),
-                      painter: _CirclePainter(
-                        on: on,
-                        done: style == GlassCheckCircleStyle.completion,
-                        ring: _ring.at(dark, strong),
-                        fill: controlTone(context, dark, strong),
-                        held: states.contains(WidgetState.pressed)
-                            ? _held.at(dark, strong)
-                            : null,
-                      ),
-                    ),
-                  ),
+      builder: (context, states, _) => Faint(
+        off: onChanged == null,
+        child: RawTapTargetPadding(
+          minSize: Size.square(sizes.checkRoom),
+          child: SizedBox.square(
+            dimension: size + 2 * _clear,
+            // The ring lies round the disc, clear of it: drawn on the disc it would vanish into the accent.
+            child: Ring(
+              shown: states.contains(WidgetState.focused),
+              lap: _clear,
+              child: Padding(
+                padding: const EdgeInsets.all(_clear),
+                child: CheckFace(
+                  value: value,
+                  style: style,
+                  held: states.contains(WidgetState.pressed),
+                  brightness: brightness,
                 ),
               ),
             ),
@@ -190,12 +173,70 @@ class GlassCheckCircle extends StatelessWidget {
   }
 }
 
+/// The circle of a [GlassCheckCircle] alone, for a row that is itself what one taps. Not exported.
+class CheckFace extends StatelessWidget {
+  /// Draws it checked or clear.
+  const CheckFace({
+    super.key,
+    required this.value,
+    this.style = GlassCheckCircleStyle.selection,
+    this.held = false,
+    this.onAccent = false,
+    this.brightness,
+  });
+
+  /// Whether it is checked.
+  final bool value;
+
+  /// How it shows that it is checked.
+  final GlassCheckCircleStyle style;
+
+  /// Whether it is held down.
+  final bool held;
+
+  /// Whether it lies on the accent: checked it is white there, its checkmark in the accent.
+  final bool onAccent;
+
+  /// Light or dark; null follows the platform.
+  final Brightness? brightness;
+
+  /// How wide it is at [context]'s size of text.
+  static double acrossOf(BuildContext context) =>
+      GlassCheckCircle._acrossFor(MediaQuery.textScalerOf(context).scale(17)) *
+      Sizes.of(context).check /
+      GlassCheckCircle.diameter;
+
+  @override
+  Widget build(BuildContext context) => TonesChange(
+    brightness: brightness,
+    builder: (context, dark, strong) => Eased(
+      to: value ? 1 : 0,
+      seconds: Moves.of(context) == Moves.none ? 0 : .2,
+      curve: Curves.easeOut,
+      builder: (context, on, _) => CustomPaint(
+        size: Size.square(acrossOf(context)),
+        painter: _CirclePainter(
+          on: on,
+          done: style == GlassCheckCircleStyle.completion,
+          ring: _ring.at(dark, strong),
+          fill: onAccent ? _white : controlTone(context, dark, strong),
+          check: onAccent ? controlTone(context, dark, strong) : _white,
+          held: held ? _held.at(dark, strong) : null,
+        ),
+      ),
+    ),
+  );
+}
+
+const _white = Color(0xFFFFFFFF);
+
 class _CirclePainter extends CustomPainter {
   const _CirclePainter({
     required this.on,
     required this.done,
     required this.ring,
     required this.fill,
+    required this.check,
     this.held,
   });
 
@@ -203,7 +244,7 @@ class _CirclePainter extends CustomPainter {
   final double on;
   // Reminders' ring and dot, rather than a disc and a checkmark.
   final bool done;
-  final Color ring, fill;
+  final Color ring, fill, check;
   final Color? held;
 
   @override
@@ -255,7 +296,7 @@ class _CirclePainter extends CustomPainter {
     canvas.drawPath(
       path,
       Paint()
-        ..color = const Color(0xFFFFFFFF).withValues(alpha: mark)
+        ..color = check.withValues(alpha: check.a * mark)
         ..style = PaintingStyle.stroke
         ..strokeWidth = .068 * s
         ..strokeCap = StrokeCap.round
@@ -269,5 +310,6 @@ class _CirclePainter extends CustomPainter {
       old.done != done ||
       old.ring != ring ||
       old.fill != fill ||
+      old.check != check ||
       old.held != held;
 }

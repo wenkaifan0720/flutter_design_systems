@@ -11,6 +11,7 @@ import 'assistant.dart';
 import 'bars.dart' show menuOnly;
 import 'input.dart';
 import 'larger.dart';
+import 'photographs.dart';
 import 'styles.dart';
 
 /// Every part of the look on one page, in groups, each live with its main variants and states, over photographs or the plain page.
@@ -395,6 +396,26 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
   ];
   var _mail = [..._letters];
   int _fetched = 0;
+
+  static const _packed = [
+    'Boots',
+    'Tent',
+    'Stove',
+    'Gas',
+    'Map',
+    'Lamp',
+    'Rope',
+    'Cup',
+    'Socks',
+    'Soap',
+    'Towel',
+    'Matches',
+    'Knife',
+    'Whistle',
+    'Tape',
+  ];
+  bool _packing = false;
+  Set<String> _inBag = const {};
 
   String _stay = 'Kyoto';
   bool _remind = true, _up = true;
@@ -4263,6 +4284,79 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                   ),
               ],
             ),
+          ),
+          _Tile(
+            'Choosing several rows',
+            'Tap Edit and draw a finger along the circles, back and forth and past the end; or go over the rows with two fingers.',
+            (photo) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _inBag.isEmpty
+                              ? 'Nothing chosen'
+                              : '${_inBag.length} chosen',
+                        ),
+                      ),
+                      GlassButton(
+                        onPressed: () => setState(() {
+                          _packing = !_packing;
+                          if (!_packing) _inBag = const {};
+                        }),
+                        brightness: b,
+                        child: Text(_packing ? 'Done' : 'Edit'),
+                      ),
+                    ],
+                  ),
+                ),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(26),
+                  child: SizedBox(
+                    height: 340,
+                    child: RawListSelection<String>(
+                      values: _packed,
+                      selected: _inBag,
+                      multiple: true,
+                      editing: _packing,
+                      onEditingChanged: (on) => setState(() => _packing = on),
+                      onChanged: (now) => setState(() => _inBag = now),
+                      child: ListView(
+                        padding: EdgeInsets.zero,
+                        children: [
+                          GlassListSection(
+                            margin: EdgeInsets.zero,
+                            brightness: b,
+                            children: [
+                              for (final thing in _packed)
+                                RawListSelectionItem<String>(
+                                  key: ValueKey(thing),
+                                  value: thing,
+                                  builder: (context, row) => GlassListRow(
+                                    title: Text(thing),
+                                    focusNode: row.focusNode,
+                                    onTap: row.editing ? row.press : () {},
+                                    brightness: b,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _Tile(
+            'A frame round cards',
+            'With a mouse, press beside a photograph and draw a frame over some; with Shift or Command it adds and takes away. The arrow keys go from one to the next.',
+            wide: true,
+            (photo) => PhotographsTrial(brightness: b),
           ),
           _Tile(
             'Pull to refresh',

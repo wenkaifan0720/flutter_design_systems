@@ -22,6 +22,7 @@ import 'faint.dart' show Strength;
 import 'float.dart' show menuPad, menuUp, tallestMenu;
 import 'glass.dart';
 import 'laws.dart';
+import 'line.dart';
 import 'menu_item.dart';
 import 'menu_panels.dart';
 import 'opened_by.dart' show clicked;
@@ -84,7 +85,9 @@ class GlassMenu extends StatefulWidget {
        onGone = null,
        keys = false,
        onStayed = null,
-       melts = false;
+       melts = false,
+       holds = null,
+       onHeld = null;
 
   /// The same, with what only this package's own parts set.
   @internal
@@ -112,6 +115,8 @@ class GlassMenu extends StatefulWidget {
     this.onGone,
     this.onStayed,
     this.melts = false,
+    this.holds,
+    this.onHeld,
     required this.child,
   });
 
@@ -204,6 +209,15 @@ class GlassMenu extends StatefulWidget {
   @internal
   final bool melts;
 
+  /// With [button] off, how long a press rests on [child] until it opens the menu, for a [child] that does something else on a click. It goes on
+  /// from there as on a button: moved on to a row, letting go chooses it. Null: a press never does.
+  @internal
+  final Duration? holds;
+
+  /// Told as the menu opens by [holds], so that [child] gives up the press.
+  @internal
+  final VoidCallback? onHeld;
+
   /// What is on the button.
   final Widget child;
 
@@ -244,6 +258,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
   final _held = DeskHeld();
   Offset? _heldAt;
   bool _heldMoved = false;
+  Timer? _holding;
   final _side = UnfoldSide();
   final _over = OverlayPortalController(debugLabel: 'GlassMenu submenu');
 
@@ -363,7 +378,8 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
   // there chooses it; let go where it pressed, as a click, the menu stays.
   void _down(PointerDownEvent e) {
     _kind = e.kind;
-    if (!widget.button ||
+    final holds = widget.holds;
+    if (!widget.button && holds == null ||
         widget.items.isEmpty ||
         _deskAt != null ||
         e.buttons != kPrimaryButton ||
@@ -372,13 +388,28 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
     }
     _heldAt = e.position;
     _heldMoved = false;
-    _openDesk(keys: false);
+    if (holds == null) return _openDesk(keys: false);
+    _holding?.cancel();
+    _holding = Timer(holds, () {
+      if (!mounted || _deskAt != null) return;
+      widget.onHeld?.call();
+      _openDesk(keys: false);
+    });
+  }
+
+  // A press that goes, or moves on, before it has rested long enough is the child's alone.
+  bool _stillWaits() {
+    if (!(_holding?.isActive ?? false)) return false;
+    _holding!.cancel();
+    _heldAt = null;
+    return true;
   }
 
   @override
   void dispose() {
     // The pointer goes on telling the button where it is when an app takes that away.
     _heldAt = null;
+    _holding?.cancel();
     _held.dispose();
     super.dispose();
   }
@@ -440,15 +471,18 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
           onPointerDown: _down,
           onPointerMove: (e) {
             if (_heldAt case final at? when (e.position - at).distance > 4) {
-              _heldMoved = true;
+              if (!_stillWaits()) _heldMoved = true;
             }
           },
           onPointerUp: (_) {
-            if (_heldAt == null) return;
+            if (_heldAt == null || _stillWaits()) return;
             _heldAt = null;
             _held.lift(moved: _heldMoved);
           },
-          onPointerCancel: (_) => _heldAt = null,
+          onPointerCancel: (_) {
+            _stillWaits();
+            _heldAt = null;
+          },
           child: _unfold(context, wide),
         ),
       ),
@@ -831,13 +865,15 @@ class MenuWords extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = inked(
-      (ink) => Text(
-        this.label,
-        style: TextStyle(
-          fontSize: size,
-          color: ink,
-          fontWeight: weight,
-          decoration: TextDecoration.none,
+      (ink) => SystemLine.own(
+        child: Text(
+          this.label,
+          style: TextStyle(
+            fontSize: size,
+            color: ink,
+            fontWeight: weight,
+            decoration: TextDecoration.none,
+          ),
         ),
       ),
     );

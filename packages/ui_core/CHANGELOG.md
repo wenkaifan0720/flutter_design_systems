@@ -15,6 +15,21 @@
   chooses the item.
 - `accessKey` of a `RawMenuEntry` is the letter that chooses it in its open menu. In a `RawMenuBar`, Alt with the letter opens the menu, and Alt
   alone or F10 goes to the bar and back. On Windows and Linux, and with `usesAccessKeys` elsewhere, too.
+- `RawScrollPadding` tells the lists of a page how much of them its bars cover: at the top of the page, once it has scrolled, and now, while a
+  large title goes. `RawScrollPadding.freeOf` is the part of a list that is free. A `RawListIndex` under one needs no `padding`.
+- **`RawListSelection.editing` and `onEditingChanged`: several rows are chosen by drawing over them**, as in Mail on a phone. While `editing` a
+  tap adds a row or takes it away, and a finger drawn along the rows' `RawListSelectionItemDetails.handle`s does so with each row it comes to;
+  near the ends of the list the list scrolls. With `onEditingChanged` two fingers on the rows begin it. `RawListSelectionItem.maybeOf` gives a
+  design system's own row what it needs to draw the circle.
+- In an app on macOS and iOS Shift+Cmd+A in a `RawListSelection` with `multiple` chooses none, as in Apple's lists. In a browser it does what
+  the browser has it for, as before.
+- **`RawListSelection.frameBuilder`: a mouse draws a frame round cards to choose them**, as on the desktop of a Mac. Each card is chosen as the
+  frame touches it and let go as it leaves it, with Shift or Cmd (Ctrl) it turns cards over, and near an edge the page scrolls.
+- `RawListSelection.grid` is for cards side by side: Up and Down go to the card above and below, Left and Right along the row.
+- `RawTableColumns` round a table lets people make its columns wider and narrower by their edge, fit one to its words with a double click, and
+  move one by its heading, with the keyboard and a screen reader too. Where the columns need more room than there is, the table scrolls
+  sideways, its headings with it. No cell is built again while a hand drags. `RawTableLine`, `RawTableHeadings` and `RawTableCells` lay out
+  the table's lines, and a design system says how an edge and a held column look. Your app keeps the `RawTableLayout` and can save it as JSON.
 
 ### Fixed
 
@@ -35,6 +50,13 @@
 - The shadow of a side sheet and of a bottom sheet leaves the window with the sheet. It stood at the window's edge for a moment and vanished.
 - In a menu that the app opens in answer to a press, such as a right click, Down goes to the first item and Up to the last, as in
   one that its own button opens. The first item had the focus unseen, so that Down went past it.
+- A press on a `RawButton` within a tenth of a second of the last tap shows and lets go like any other. Slid off the button
+  and let go there, it still acted.
+- **A `RawReorderableList` scrolls while the pointer is near the end of what its page's bars leave free**, faster the nearer it is, as a list on
+  iOS. It did only once the item was past the list's edge, so under a bar. The item stays in sight meanwhile.
+- When the number of items changes while one is dragged, the drag ends. Lifting the finger then threw an exception in a debug build.
+- On macOS and iOS Command with Up or Down scrolls a page to its top or its end, as in Safari and in a Mac's own pages of text. It scrolled by
+  one line while a control had the focus, and not at all before that.
 
 ## 3.25.0
 

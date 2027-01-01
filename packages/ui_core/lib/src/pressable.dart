@@ -818,7 +818,8 @@ class RawButtonState extends State<RawButton> {
   // than kPressTimeout and anything else wants the pointer (a scroll view,
   // a long press): the face would never be built pressed.
   void _down(PointerDownEvent event) {
-    if (_pointer != null || !_presses || !_enabled) return;
+    // The one before, lifted and still shown for its least time, gives way.
+    if (_pointer != null && !_lifted || !_presses || !_enabled) return;
     if (event.kind == PointerDeviceKind.mouse &&
         event.buttons != kPrimaryMouseButton) {
       return;

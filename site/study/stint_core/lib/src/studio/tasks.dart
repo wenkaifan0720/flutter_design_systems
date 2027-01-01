@@ -482,18 +482,21 @@ class _ListPage extends StatelessWidget {
       (groups[byDue ? Due.of(task) : null] ??= []).add(task);
     }
     // Where a task opens beside the list, the arrow keys may open the next.
-    Widget arrows(Widget lists) {
-      if (!wide || c.selecting) return lists;
+    Widget choosing(Widget lists) {
       final shown = {
         for (final tasks in groups.values)
           for (final task in tasks) task.id: task,
       };
       final open = c.draft?.task.id;
-      return kit.arrowsList(
+      return kit.pickingList(
         context,
         ids: [...shown.keys],
+        picked: c.selected,
+        picking: c.selecting,
+        onPicking: (_) => c.toggleSelection(),
+        onPicked: c.pickOnly,
         open: shown.containsKey(open) ? open : null,
-        onOpen: (id) => host.open(shown[id]!),
+        onOpen: wide ? (id) => host.open(shown[id]!) : null,
         nameOf: (id) => w.text(shown[id]!.title),
         child: lists,
       );
@@ -521,7 +524,7 @@ class _ListPage extends StatelessWidget {
                 onAct: narrowed ? host.resetFilters : null,
               )
             else
-              arrows(
+              choosing(
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: kit.apart(16),
@@ -603,7 +606,7 @@ class TaskRow extends StatelessWidget {
     final row = SaysHowFar(
       task.id,
       // The row's own context: a kit may ask it what the row is of.
-      builder: (_) => kit.arrowsRow(
+      builder: (_) => kit.listedRow(
         context,
         task.id,
         kit.row(
@@ -621,7 +624,7 @@ class TaskRow extends StatelessWidget {
             else if (task.due != studyToday || c.filters.sort != TaskSort.due)
               w.shortDate(task.due).replaceAll(' ', '\u00a0'),
           ].join(w.dot),
-          leading: c.selecting
+          leading: c.selecting && !kit.rowsShowPicked
               ? kit.sign(picked ? StudioSign.picked : StudioSign.notPicked)
               : kit.projectMark(context, task.project, small: true),
           selected: picked || c.draft?.task.id == task.id,

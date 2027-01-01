@@ -1,9 +1,11 @@
 // Liquid Glass's table shows its first column alone on a phone. Its examples
 // put what the other columns say under the name there, and sort by a menu.
+import 'package:design_system_examples/components/data-table/liquid_glass/arrange_columns.dart';
 import 'package:design_system_examples/components/data-table/liquid_glass/open_order.dart';
 import 'package:design_system_examples/components/data-table/liquid_glass/sort_stock.dart';
 import 'package:design_system_examples/components/table/liquid_glass/compare_costs.dart';
 import 'package:design_system_examples/liquid_glass/theme.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -79,4 +81,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(top(tester, 'Paper'), lessThan(top(tester, 'Ink')));
   }, variant: mac);
+
+  testWidgets('on a Mac the columns move, and Reset brings them back', (
+    tester,
+  ) async {
+    double left(String words) => tester.getTopLeft(find.text(words)).dx;
+    for (final width in [1000.0, 358.0]) {
+      await show(tester, const ArrangeColumns(), width);
+      final size = left('Size'), kind = left('Kind');
+      expect(kind, greaterThan(size));
+      await tester.drag(
+        find.text('Size'),
+        const Offset(120, 0),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pumpAndSettle();
+      expect(left('Kind'), lessThan(left('Size')));
+      expect(left('Sheet'), left('Kind'));
+      await tester.tap(find.text('Reset columns'));
+      await tester.pumpAndSettle();
+      expect((left('Size'), left('Kind')), (size, kind));
+      await tester.pumpWidget(const SizedBox());
+    }
+  }, variant: mac);
+
+  testWidgets('on a phone a file shows its date and size under its name', (
+    tester,
+  ) async {
+    await show(tester, const ArrangeColumns(), 358);
+    expect(top(tester, '12 May, 48 KB'), greaterThan(top(tester, 'Budget')));
+    expect(find.text('Reset columns'), findsNothing);
+  }, variant: phone);
 }

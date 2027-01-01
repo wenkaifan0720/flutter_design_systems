@@ -747,6 +747,32 @@ final Map<String, DocExample> _examples = {
   ),
   'RawCommandShortcut': (context) =>
       RawCommandShortcut(onOpen: () {}, child: const SizedBox()),
+  'RawTableColumns': (context) {
+    var layout = const RawTableLayout();
+    void keepLayout(RawTableLayout now) => layout = now;
+    const files = [(name: 'Report.pdf', size: '2 MB')];
+    return RawTableColumns(
+      columns: const [
+        RawTableColumn(id: 'name'),
+        RawTableColumn(id: 'size', width: 80),
+      ],
+      layout: layout,
+      onLayoutChanged: keepLayout,
+      child: Column(
+        children: [
+          const RawTableLine(
+            child: RawTableHeadings(children: [Text('Name'), Text('Size')]),
+          ),
+          for (final file in files)
+            RawTableLine(
+              child: RawTableCells(
+                children: [Text(file.name), Text(file.size)],
+              ),
+            ),
+        ],
+      ),
+    );
+  },
   'RawDataTable': (context) {
     final controller = _own(
       RawDataTableController<String>(
@@ -1185,6 +1211,13 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
+  'RawScrollPadding': (context) => RawScrollPadding(
+    padding: const EdgeInsets.only(top: 56),
+    child: ListView(
+      padding: const EdgeInsets.only(top: 56),
+      children: const [Text('First'), Text('Second')],
+    ),
+  ),
   'RawListIndex': (context) {
     const people = [
       ('A', ['Ada', 'Ann']),
@@ -1234,6 +1267,53 @@ final Map<String, DocExample> _examples = {
             ),
           ),
       ],
+    ),
+  ),
+  'RawListSelection.frameBuilder': (context) => RawListSelection<int>(
+    values: [for (var i = 0; i < 20; i++) i],
+    selected: const {},
+    multiple: true,
+    onChanged: (photos) {},
+    grid: true,
+    frameBuilder: (context) => const ColoredBox(color: Color(0x1A000000)),
+    child: GridView.count(
+      crossAxisCount: 4,
+      mainAxisSpacing: 16,
+      crossAxisSpacing: 16,
+      children: [
+        for (var i = 0; i < 20; i++)
+          RawListSelectionItem<int>(
+            value: i,
+            builder: (context, card) => RawButton(
+              focusNode: card.focusNode,
+              onPressed: card.press,
+              builder: (context, states, _) => Text('Photo $i'),
+            ),
+          ),
+      ],
+    ),
+  ),
+  'RawListSelectionItemDetails.handle': (context) => RawListSelection<String>(
+    values: const ['Lima'],
+    selected: const {},
+    multiple: true,
+    editing: true,
+    onChanged: (cities) {},
+    child: RawListSelectionItem<String>(
+      value: 'Lima',
+      builder: (context, row) => RawButton(
+        focusNode: row.focusNode,
+        onPressed: row.press,
+        builder: (context, states, _) => Row(
+          children: [
+            if (row.editing)
+              row.handle(
+                SizedBox(width: 48, child: Text(row.selected ? '●' : '○')),
+              ),
+            const Text('Lima'),
+          ],
+        ),
+      ),
     ),
   ),
   'RawListSelectionItem': (context) => RawListSelection<String>(

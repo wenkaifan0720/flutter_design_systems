@@ -744,8 +744,8 @@ class TitleSearch extends StatefulWidget {
     required this.ground,
   });
 
-  /// How the page is veiled while the search is open, and the colour that fills it, where that is known.
-  final GlassScrollEdgeStyle edge;
+  /// How an app wants the page veiled while the search is open, and the colour that fills it, where that is known.
+  final GlassScrollEdgeStyle? edge;
 
   /// See [edge].
   final Color? Function() ground;
@@ -801,6 +801,9 @@ class TitleSearch extends StatefulWidget {
     _ => 0,
   };
 
+  /// How far the page is scrolled as it comes to stand under the bar's buttons: a large title has gone then.
+  double get docks => math.max(rest - top - GlassScrollEdge.foot, 0);
+
   // How far down it stands: it goes with the page as far as the bar's buttons, and up with a bar that hides on scroll.
   double get _stands =>
       math.max(rest - _at, top + GlassScrollEdge.foot) - field.ridden;
@@ -844,7 +847,8 @@ class TitleEdge extends StatelessWidget {
               return const SizedBox.shrink();
             }
             final flat = dense || contrast,
-                soft = search.edge == GlassScrollEdgeStyle.soft && !flat,
+                style = search.edge ?? GlassScrollEdgeStyle.soft,
+                soft = style == GlassScrollEdgeStyle.soft && !flat,
                 scopes = field.searching ? field.scopes : 0.0,
                     // Measured on Apple's: the page goes on as it is behind the field, and is veiled by three quarters under the status bar alone.
                     above =
@@ -864,7 +868,8 @@ class TitleEdge extends StatelessWidget {
                 ground: search.ground,
                 flat: flat,
                 lift: contrast && !dense,
-                style: search.edge,
+                style: style,
+                alone: search.edge == null,
               ),
             );
           },

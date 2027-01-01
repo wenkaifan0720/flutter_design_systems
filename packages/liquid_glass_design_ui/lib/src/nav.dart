@@ -42,6 +42,7 @@ import 'package:ui_core/ui_core.dart'
         RawPageItem,
         RawPageWindow,
         RawPressAction,
+        RawScrollPadding,
         RawSwipeAction,
         RawSwipeActionDetails,
         RawSwipeActions,
@@ -67,6 +68,7 @@ import 'faint.dart' show Strength;
 import 'fold_section.dart';
 import 'button.dart' show GlassButton;
 import 'choice.dart' show GlassChoice;
+import 'line.dart';
 import 'menu.dart' show GlassMenu;
 import 'card_shape.dart';
 import 'hover.dart' show hoverShown;
@@ -313,7 +315,7 @@ class GlassSwipeAction {
 /// the action at the edge shows and the row stays open, its actions 10 points apart. Pulled on past them, the action at the edge stretches
 /// after the card and the others fade to half; pulled on past three quarters of the row, letting go runs it ([fullSwipe]). A tap on the
 /// open row closes it, as do scrolling and opening another row of the list; so does a tap on another row of the list, which does nothing
-/// else.
+/// else. In a `RawListSelectionItem` of ui_core whose list is edited there is no swipe.
 ///
 /// A screen reader gets the actions on the row; the arrow keys open a side and Escape closes it, as [RawSwipeActions] does.
 ///
@@ -438,6 +440,13 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Seen on Apple's: while a list is edited its rows answer no swipe. One that is open closes.
+    _edited = RawListSelectionItem.maybeOf(context)?.editing ?? false;
+    if (_edited && _open) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _edited && _open) _controller.close();
+      });
+    }
     final list = Scrollable.maybeOf(context);
     final group = list == null ? null : (_openRows[list] ??= _OpenRow(list));
     if (group == _list) return;
@@ -459,7 +468,8 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
       _let = false,
       _swept = false,
       _staying = false,
-      _two = false;
+      _two = false,
+      _edited = false;
   int? _tapped; // which of the side's actions takes the row out
 
   // The row's size as of its last swipe: what the actions have room for.
@@ -649,6 +659,8 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
     final note = _note?..removeListener(_noted);
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (_out == 0) note?.aside = null;
+      // Once closed it answers no swipe while its list is edited.
+      if (mounted && _edited) setState(() {});
     });
     if (!mounted) return;
     _closing = false;
@@ -677,7 +689,8 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
             // How far the row has gone on from its rest by then.
             further =
             taken * math.max((_row?.width ?? 0) - fit.from(0) - _gap, 0),
-        calm = Moves.of(context) == Moves.none;
+        calm = Moves.of(context) == Moves.none,
+        still = _edited && !_open && !_closing;
     // Its side goes with it: the same action may be on both.
     RawSwipeAction raw(GlassSwipeAction a, bool start) => RawSwipeAction(
       label: a.label,
@@ -699,8 +712,14 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
       onPointerCancel: (_) => _lift(false),
       child: RawSwipeActions(
         controller: _controller,
-        startActions: [for (final a in widget.startActions) raw(a, true)],
-        endActions: [for (final a in widget.endActions) raw(a, false)],
+        startActions: [
+          if (!still)
+            for (final a in widget.startActions) raw(a, true),
+        ],
+        endActions: [
+          if (!still)
+            for (final a in widget.endActions) raw(a, false),
+        ],
         actionExtent: extent,
         fullSwipe: widget.fullSwipe,
         fullSwipeFraction: .75,
@@ -1675,7 +1694,10 @@ class _Platter extends StatelessWidget {
 // is turned into iOS's. All of it goes by the list's height: on lists of 956, 874, 1210 and 834 points the refresh starts a fifth of the
 // height down (191, 175, 242 and 167 points; 335, 310, 455 and 290 of finger). The spokes start at the shares below and are full as the refresh
 // starts (each within 11 of 255 of an ease in and out).
-const _gapToSpinner = 40.0,
+// The spinner's middle is 146 down an iPhone 17 Pro (iOS 27.2), 30 under where a page begins below a small title: the gap opens at the foot of
+// the bar's buttons, [_barFoot] over that.
+const _barFoot = 10.0,
+    _gapToSpinner = 40.0,
     _spinAcross = 30.0,
     _spokeIn = 5.3,
     _spokeWide = 10 / 3,
@@ -1705,15 +1727,17 @@ const _trail = [.365, .318, .282, .231, .188, .149, .118, .059];
 /// Pull to refresh for a scroll view that bounces, as iOS lists have it: pulled down far enough, [child] holds its place a little way down
 /// with a spinner over it until [onRefresh] completes.
 ///
-/// [child] is a vertical scroll view that bounces, as [GlassBouncingScrollPhysics] does. The spinner shows in the gap that opens above the list, [edgeOffset] under the
-/// top of [child]; under a [GlassNavigationBar], set [edgeOffset] to the bar's height without its large title, and give the bar the list's
-/// controller so the large title moves down with the list.
+/// [child] is a vertical scroll view that bounces, as [GlassBouncingScrollPhysics] does. The spinner shows in the gap that opens above the list: in a [GlassBarRoom]
+/// right under the bar's buttons, over a large title, which moves down with the list. Under a [GlassNavigationBar] that you lay over the list
+/// yourself, say where with [edgeOffset] and give the bar the list's controller.
 ///
 /// ```dart
-/// GlassRefreshControl(
-///   edgeOffset: MediaQuery.paddingOf(context).top + GlassBarPlace.top.height,
-///   onRefresh: () => mail.fetch(),
-///   child: ListView(controller: scroll, physics: const GlassBouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()), children: rows),
+/// GlassBarRoom(
+///   bar: GlassNavigationBar(title: const Text('Mail'), large: true),
+///   builder: (context, top) => GlassRefreshControl(
+///     onRefresh: () => mail.fetch(),
+///     child: ListView(padding: EdgeInsets.only(top: top), physics: const GlassBouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()), children: rows),
+///   ),
 /// )
 /// ```
 ///
@@ -1736,7 +1760,8 @@ class GlassRefreshControl extends StatefulWidget {
   /// The scroll view, vertical and bouncing.
   final Widget child;
 
-  /// How far under the top of [child] the gap above the list opens: the safe area's top when null.
+  /// How far under the top of [child] the gap above the list opens. When null, where the bar's buttons end that a [GlassBarRoom] lays over
+  /// the page ([RawScrollPadding.scrolled]), and without one at the safe area's top.
   final double? edgeOffset;
 
   /// Light or dark, for the spinner; the platform's when null.
@@ -1992,7 +2017,12 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
 
   @override
   Widget build(BuildContext context) {
-    final edge = widget.edgeOffset ?? MediaQuery.paddingOf(context).top,
+    final bar = RawScrollPadding.maybeOf(context),
+        edge =
+            widget.edgeOffset ??
+            (bar == null
+                ? MediaQuery.paddingOf(context).top
+                : bar.scrolled.top - _barFoot),
         words = RawWidgetsLocalizations.of(context);
     return Semantics(
       container: true,
@@ -6566,11 +6596,13 @@ class GlassBreadcrumb extends StatelessWidget {
           : PlainPress(
               semanticLabel: named,
               onPressed: onPressed,
-              child: Text(
-                label,
-                maxLines: 1,
-                style: style.copyWith(
-                  color: pick == null ? _offWords.at(dark, strong) : accent,
+              child: SystemLine.own(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: style.copyWith(
+                    color: pick == null ? _offWords.at(dark, strong) : accent,
+                  ),
                 ),
               ),
             );
@@ -6579,13 +6611,15 @@ class GlassBreadcrumb extends StatelessWidget {
           return Flexible(
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: pad, vertical: 4),
-              child: Text(
-                items[i],
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: style.copyWith(
-                  fontWeight: here,
-                  color: desk ? grey : ink,
+              child: SystemLine.own(
+                child: Text(
+                  items[i],
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: style.copyWith(
+                    fontWeight: here,
+                    color: desk ? grey : ink,
+                  ),
                 ),
               ),
             ),
@@ -6714,10 +6748,12 @@ class _PathPlace extends StatelessWidget {
               lap: 1,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: _pathPad),
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: style.copyWith(color: color),
+                child: SystemLine.own(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: style.copyWith(color: color),
+                  ),
                 ),
               ),
             ),
