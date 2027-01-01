@@ -1,9 +1,10 @@
 /// A field's hint as its name, said once. Not exported.
 library;
 
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'field_words.dart';
 import 'semantics_proxy.dart';
 
 /// Adds [hint] to the name of the node that [child] is a part of, unless the
@@ -43,14 +44,37 @@ class _RenderHintName extends RenderSemanticsProxy {
     markNeedsSemanticsUpdate();
   }
 
-  // Whoever names the node, the field's design or a label round it, does it
-  // further out.
+  // Whoever names the node does it further out: the field's design, a label or a
+  // field round it. Each is asked for its words, never to describe itself: a
+  // field does that by what is in it, and so asks this one.
   bool _isSaid(String hint) {
+    // Whether the node has ended, and whether one beyond it says the hint.
+    // Something further out may take them all in as one.
+    var isApart = false;
+    var isSaidApart = false;
     for (var outer = parent; outer != null; outer = outer.parent) {
-      final config = SemanticsConfiguration();
-      outer.describeSemanticsConfiguration(config);
-      if (config.label == hint) return true;
-      if (config.isSemanticBoundary) break;
+      switch (outer) {
+        case final RawFieldSays field:
+          final says = field.saysLabel;
+          if ((says == hint || isSaidApart) &&
+              field.takesIn(isApart: isApart)) {
+            return true;
+          }
+          isApart = isApart || says != null;
+        case RenderFieldWordsEntry(:final name):
+          if (name == hint) return true;
+        case RenderMergeSemantics():
+          if (isSaidApart) return true;
+          isApart = true;
+        case RenderSemanticsAnnotations(:final properties):
+          isApart = isApart || outer.explicitChildNodes;
+          if ((properties.label ?? properties.attributedLabel?.string) ==
+              hint) {
+            if (!isApart) return true;
+            isSaidApart = true;
+          }
+          isApart = isApart || outer.container;
+      }
     }
     return false;
   }
