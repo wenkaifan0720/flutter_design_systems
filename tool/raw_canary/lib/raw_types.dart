@@ -680,6 +680,7 @@ const List<Type> rawTypes = [
   RawTypeface,
   RawTypefaceScope,
   RawValueHandle,
+  RawValueSemantics,
   RawViewerImage,
   RawWebSemanticsActions,
   RawWholeInView,
