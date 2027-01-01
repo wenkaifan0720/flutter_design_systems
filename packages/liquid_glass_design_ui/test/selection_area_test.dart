@@ -216,6 +216,41 @@ void main() {
         );
         expect(glass.topLeft, offsetMoreOrLessEquals(there, epsilon: .01));
         expect(glass.width, 250);
+        await t.tapAt(const Offset(900, 40));
+        await t.pumpAndSettle();
+        expect(find.byType(GlassEditMenu), findsNothing);
+        // Also where a finger has just opened the capsule.
+        await t.longPressAt(at(t, first, 'moor'));
+        await t.pumpAndSettle();
+        expect(
+          t
+              .getSize(
+                find.descendant(
+                  of: find.byType(GlassEditMenu),
+                  matching: find.byType(Glass),
+                ),
+              )
+              .height,
+          lessThan(50),
+        );
+        final again = at(t, first, 'August'),
+            other = await t.startGesture(
+              again,
+              kind: PointerDeviceKind.mouse,
+              buttons: 2,
+            );
+        await other.up();
+        await t.pumpAndSettle();
+        expect(now(), 'August');
+        expect(
+          t.getTopLeft(
+            find.descendant(
+              of: find.byType(GlassEditMenu),
+              matching: find.byType(Glass),
+            ),
+          ),
+          offsetMoreOrLessEquals(again, epsilon: .01),
+        );
       },
       variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     );

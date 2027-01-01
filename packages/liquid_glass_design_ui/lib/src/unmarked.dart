@@ -1,8 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-/// The words of a control, [child]: where the page's words can be marked ([GlassSelectionArea]) they stay out of it, as a button's do. Not exported.
-///
-/// [GlassSelectionArea]: selection_area.dart
+// Out of a GlassSelectionArea's words, as a button's are on Apple's pages.
+/// The words of a control, [child]: where the page's words can be marked they stay out of it. Not exported.
 Widget unmarked(BuildContext context, Widget child) =>
     SelectionContainer.maybeOf(context) == null
     ? child

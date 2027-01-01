@@ -2,7 +2,8 @@ import 'dart:async' show unawaited;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart' show PointerDeviceKind, kTouchSlop;
+import 'package:flutter/gestures.dart'
+    show PointerDeviceKind, kSecondaryMouseButton, kTouchSlop;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter/widgets.dart';
@@ -104,7 +105,20 @@ class _GlassSelectionAreaState extends State<GlassSelectionArea> {
   PointerDownEvent? _finger;
   bool _held = false;
 
+  // Where the other button of a mouse was pressed. Flutter tells it once, and the menu may be built again; what isn't asked for it tells for the
+  // next menu.
+  Offset? _clicked;
+
+  TextSelectionToolbarAnchors _anchors(SelectableRegionState region) {
+    final told = region.contextMenuAnchors;
+    return switch (_clicked) {
+      final at? => TextSelectionToolbarAnchors(primaryAnchor: at),
+      null => told,
+    };
+  }
+
   void _came(PointerDownEvent down) {
+    _clicked = down.buttons & kSecondaryMouseButton == 0 ? null : down.position;
     if (_finger != null || down.kind != PointerDeviceKind.touch) return;
     _finger = down;
     _held = false;
@@ -232,7 +246,7 @@ class _GlassSelectionAreaState extends State<GlassSelectionArea> {
             magnifierConfiguration: glassMagnifier(widget.brightness),
             contextMenuBuilder: (context, region) => GlassEditMenu.region(
               region: region,
-              anchors: region.contextMenuAnchors,
+              anchors: _anchors(region),
               items: [
                 for (final b in [
                   ...region.contextMenuButtonItems,
