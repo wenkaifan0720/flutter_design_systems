@@ -2,12 +2,15 @@
 /// with their legend, readout, loading and empty states.
 library;
 
+import 'dart:math' as math;
+
 import 'package:minimal_ui/minimal_ui.dart';
 
 import '../kit.dart';
 
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
+const _year = [..._months, 'Sep', 'Oct', 'Nov', 'Dec'];
 
 Widget kitSeriesChartsDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
@@ -23,6 +26,16 @@ Widget kitSeriesChartsDemo(Brightness brightness) => kitScreen(
       ],
     ),
     kitSection('Area chart', children: [kitSpecimenAreaChartRevenue()]),
+    kitSection(
+      'A year to zoom in',
+      children: [
+        const _YearOfVisits(),
+        kitNote(
+          'Drag over a few days with the mouse, or zoom with two fingers. The '
+          'small chart below moves both.',
+        ),
+      ],
+    ),
     kitSection('Donut', children: [kitSpecimenPieChartHours()]),
     // Each state named under it, so a held place never reads as a gap; each
     // at the loaded chart's own height, the place it holds.
@@ -44,6 +57,75 @@ Widget kitSeriesChartsDemo(Brightness brightness) => kitScreen(
     ),
   ],
 );
+
+/// The visits and sign-ups of a year, in two charts with the same range.
+class _YearOfVisits extends StatefulWidget {
+  const _YearOfVisits();
+
+  @override
+  State<_YearOfVisits> createState() => _YearOfVisitsState();
+}
+
+class _YearOfVisitsState extends State<_YearOfVisits> {
+  final RawChartRangeController _range = RawChartRangeController(
+    const RawChartRange.last(90),
+  );
+
+  static final List<String> _dates = [
+    for (var i = 0; i < 365; i++)
+      switch (DateTime(2026, 1, 1 + i)) {
+        final day => '${day.day} ${_year[day.month - 1]}',
+      },
+  ];
+
+  // Quiet weekends, and more from month to month.
+  static final List<double> _visits = [
+    for (var i = 0; i < 365; i++)
+      ((700 + i * 2 + 90 * math.sin(i * 1.7)) *
+              (DateTime(2026, 1, 1 + i).weekday > 5 ? 0.55 : 1))
+          .roundToDouble(),
+  ];
+
+  static final List<double> _signups = [
+    for (final (i, v) in _visits.indexed)
+      (v * (0.03 + 0.01 * math.sin(i * 2.3))).roundToDouble(),
+  ];
+
+  @override
+  void dispose() {
+    _range.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final visits = [MinimalChartSeries('Visits', _visits)];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: MinimalSpacing.s16,
+      children: [
+        MinimalLineChart(
+          range: _range,
+          series: visits,
+          labels: _dates,
+          semanticLabel: 'Visits',
+        ),
+        MinimalBarChart(
+          _signups,
+          range: _range,
+          labels: _dates,
+          semanticLabel: 'Sign-ups',
+        ),
+        MinimalChartOverview(
+          range: _range,
+          series: visits,
+          labels: _dates,
+          semanticLabel: 'Visits, the whole year',
+        ),
+      ],
+    );
+  }
+}
 
 /// A donut with nothing logged, standing where the full donut above stands:
 /// at the start of a column wide enough for that one's legend beside it,

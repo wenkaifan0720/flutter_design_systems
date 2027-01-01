@@ -22,7 +22,8 @@ class RawChartOverviewDetails {
   /// Made by the overview.
   const RawChartOverviewDetails({required this.chart, required this.window});
 
-  /// The chart of everything, as in [RawChart.builder].
+  /// The chart of everything, as in [RawChart.builder]. It stays the same object
+  /// while only the window moves, so a design can keep its lines.
   final RawChartDetails chart;
 
   /// What the other charts show, across the whole [RawChartDetails.plotArea].
@@ -167,13 +168,16 @@ class RawChartOverview extends StatefulWidget {
 class _RawChartOverviewState extends State<RawChartOverview>
     with TickerProviderStateMixin {
   late _Points _points = _pointsOf(widget);
+  // Rings as the window moves, which the chart below it has no part in.
+  final _Bell _moved = _Bell();
   late final _Sight _sight = _Sight(
     this,
-    () => setState(() {}),
+    _moved.ring,
     edges: _points.edgesOf(widget.range.value),
     goalHeights: const (0, 1),
   );
   RawChartDetails? _details;
+  Widget? _chart;
   RawChartOverviewPart? _dragged;
 
   static _Points _pointsOf(RawChartOverview w) => _Points(
@@ -194,6 +198,7 @@ class _RawChartOverviewState extends State<RawChartOverview>
   void didUpdateWidget(RawChartOverview oldWidget) {
     super.didUpdateWidget(oldWidget);
     _points = _pointsOf(widget);
+    _chart = null;
     if (oldWidget.range != widget.range) {
       oldWidget.range.removeListener(_look);
       widget.range.addListener(_look);
@@ -207,6 +212,7 @@ class _RawChartOverviewState extends State<RawChartOverview>
     range.removeListener(_look);
     if (_dragged != null) range._letGoLater();
     _sight.dispose();
+    _moved.dispose();
     super.dispose();
   }
 
@@ -273,6 +279,10 @@ class _RawChartOverviewState extends State<RawChartOverview>
   void _set(_Edges edges, {bool rests = true}) =>
       widget.range.value = _points.rangeOf(edges, rests: rests);
 
+  // Where the window was, and the value under the hand, as it took hold.
+  _Edges _before = (0, 0);
+  double _grabbed = 0;
+
   void _dragStart(PointerDeviceKind? kind, Offset at) {
     final part = _partAt(at.dx, kind);
     final range = widget.range;
@@ -281,6 +291,8 @@ class _RawChartOverviewState extends State<RawChartOverview>
     _set(_sight.edges, rests: false);
     // Beside the window it comes to the pointer.
     if (part == null) _bring(at.dx, rests: false);
+    _before = _goal;
+    _grabbed = _valueAt(at.dx);
   }
 
   void _bring(double position, {bool rests = true}) {
@@ -291,22 +303,16 @@ class _RawChartOverviewState extends State<RawChartOverview>
     );
   }
 
-  double _last = 0;
-
   void _dragTo(double position) {
     final part = _dragged;
     if (part == null) return;
-    final way = _valueAt(position) - _valueAt(_last);
-    final (from, to) = _goal;
-    switch (part) {
-      case RawChartOverviewPart.window:
-        _set(_points.moved(_goal, way), rests: false);
-      case RawChartOverviewPart.start:
-        _set((_start(_valueAt(position)), to), rests: false);
-      case RawChartOverviewPart.end:
-        _set((from, _end(_valueAt(position))), rests: false);
-    }
-    _last = position;
+    final way = _valueAt(position) - _grabbed;
+    final (from, to) = _before;
+    _set(switch (part) {
+      RawChartOverviewPart.window => _points.moved(_before, way),
+      RawChartOverviewPart.start => (_start(from + way), to),
+      RawChartOverviewPart.end => (from, _end(to + way)),
+    }, rests: false);
   }
 
   void _letGo() {
@@ -427,7 +433,7 @@ class _RawChartOverviewState extends State<RawChartOverview>
 
   @override
   Widget build(BuildContext context) {
-    final chart = ExcludeSemantics(
+    final chart = _chart ??= ExcludeSemantics(
       child: ExcludeFocus(
         child: IgnorePointer(
           child: RawChart(
@@ -441,9 +447,12 @@ class _RawChartOverviewState extends State<RawChartOverview>
             motion: widget.motion,
             builder: (context, details) {
               _details = details;
-              return widget.builder(
-                context,
-                RawChartOverviewDetails(chart: details, window: _window),
+              return ListenableBuilder(
+                listenable: _moved,
+                builder: (context, _) => widget.builder(
+                  context,
+                  RawChartOverviewDetails(chart: details, window: _window),
+                ),
               );
             },
           ),
@@ -472,10 +481,7 @@ class _RawChartOverviewState extends State<RawChartOverview>
                   supportedDevices: controlDragDevices,
                 ),
                 (drag) => drag
-                  ..onStart = ((details) {
-                    _last = drag.from.dx;
-                    _dragStart(details.kind, drag.from);
-                  })
+                  ..onStart = ((details) => _dragStart(details.kind, drag.from))
                   ..onUpdate = ((details) => _dragTo(details.localPosition.dx))
                   ..onEnd = ((_) => _letGo())
                   ..onCancel = _letGo,
@@ -488,16 +494,19 @@ class _RawChartOverviewState extends State<RawChartOverview>
             chart,
             // The details are those of the chart's own layout.
             LayoutBuilder(
-              builder: (context, _) => Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  for (final part in const [
-                    RawChartOverviewPart.window,
-                    RawChartOverviewPart.start,
-                    RawChartOverviewPart.end,
-                  ])
-                    _part(part, _window),
-                ],
+              builder: (context, _) => ListenableBuilder(
+                listenable: _moved,
+                builder: (context, _) => Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    for (final part in const [
+                      RawChartOverviewPart.window,
+                      RawChartOverviewPart.start,
+                      RawChartOverviewPart.end,
+                    ])
+                      _part(part, _window),
+                  ],
+                ),
               ),
             ),
           ],
@@ -515,4 +524,8 @@ class _RawChartOverviewState extends State<RawChartOverview>
     final a = inside(_placeOf(from)), b = inside(_placeOf(to));
     return Rect.fromLTRB(math.min(a, b), plot.top, math.max(a, b), plot.bottom);
   }
+}
+
+class _Bell extends ChangeNotifier {
+  void ring() => notifyListeners();
 }

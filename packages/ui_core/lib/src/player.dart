@@ -35,6 +35,50 @@ import 'slider.dart';
 /// );
 /// ```
 ///
+/// From the `VideoPlayerValue` of video_player, which a
+/// [ValueListenableBuilder] gives you:
+///
+/// ```text
+/// RawPlayback(
+///   position: value.position,
+///   duration: value.duration,
+///   loaded: value.buffered.lastOrNull?.end,
+///   isPlaying: value.isPlaying,
+///   isWaiting: value.isBuffering || !value.isInitialized,
+///   speed: value.playbackSpeed,
+///   volume: value.volume,
+/// )
+/// ```
+///
+/// From an `AudioPlayer` of just_audio, built again by its `playerStateStream`
+/// and its `positionStream`:
+///
+/// ```text
+/// RawPlayback(
+///   position: player.position,
+///   duration: player.duration ?? Duration.zero,
+///   loaded: player.bufferedPosition,
+///   isPlaying: player.playing && player.processingState != ProcessingState.completed,
+///   isWaiting: player.processingState == ProcessingState.buffering,
+///   speed: player.speed,
+///   volume: player.volume,
+/// )
+/// ```
+///
+/// From the `PlayerState` of media_kit:
+///
+/// ```text
+/// RawPlayback(
+///   position: state.position,
+///   duration: state.duration,
+///   loaded: state.buffer,
+///   isPlaying: state.playing,
+///   isWaiting: state.buffering,
+///   speed: state.rate,
+///   volume: state.volume / 100,
+/// )
+/// ```
+///
 /// {@category Data display}
 @immutable
 class RawPlayback {
@@ -293,7 +337,10 @@ class RawPlayerDetails {
   /// Goes to a position.
   ValueChanged<Duration>? get seek => _state._canSeek ? _state._seek : null;
 
-  /// Plays at another speed, one of [RawPlayerControls.speeds].
+  /// The speeds to choose from ([RawPlayerControls.speeds]).
+  List<double> get speeds => _widget.speeds;
+
+  /// Plays at another speed, one of [speeds].
   ValueChanged<double>? get setSpeed =>
       playback.isLive ? null : _widget.onSpeedChanged;
 
@@ -1353,6 +1400,16 @@ class _RawPlayerControlsState extends State<RawPlayerControls> {
     );
   }
 
+  // A click on a button gives the player its keys too, as in a browser, unless
+  // somebody is writing.
+  void _pressed(PointerDownEvent event) {
+    if (event.kind == PointerDeviceKind.mouse &&
+        !_node.hasFocus &&
+        !isTextFocused) {
+      _node.requestFocus();
+    }
+  }
+
   void _clickPicture() {
     _node.requestFocus();
     if (!_canFill) return _playOrPause();
@@ -1728,7 +1785,7 @@ class _RawPlayerControlsState extends State<RawPlayerControls> {
         includeSemantics: false,
         onKeyEvent: _key,
         onFocusChange: _focusChanged,
-        child: controls,
+        child: Listener(onPointerDown: _pressed, child: controls),
       ),
     );
   }

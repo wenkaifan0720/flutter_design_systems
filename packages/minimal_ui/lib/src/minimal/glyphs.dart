@@ -20,6 +20,48 @@ abstract final class MinimalGlyphs {
   /// Mirrors an image left to right, in a `MinimalImageCropper`.
   static const RawGlyph mirror = RawGlyph('minimal.mirror');
 
+  /// Plays, in the controls of a player. So are the ones that follow.
+  static const RawGlyph play = RawGlyph('minimal.play');
+
+  /// Pauses.
+  static const RawGlyph pause = RawGlyph('minimal.pause');
+
+  /// Plays from the beginning, once it has ended.
+  static const RawGlyph playAgain = RawGlyph('minimal.playAgain');
+
+  /// Goes some seconds back. Their number stands in the middle of it.
+  static const RawGlyph skipBack = RawGlyph('minimal.skipBack');
+
+  /// Goes some seconds on. Their number stands in the middle of it.
+  static const RawGlyph skipForward = RawGlyph('minimal.skipForward');
+
+  /// The one before, such as a song.
+  static const RawGlyph previous = RawGlyph('minimal.previous');
+
+  /// The next one, such as a song.
+  static const RawGlyph next = RawGlyph('minimal.next');
+
+  /// The sound is on.
+  static const RawGlyph sound = RawGlyph('minimal.sound');
+
+  /// The sound is off.
+  static const RawGlyph muted = RawGlyph('minimal.muted');
+
+  /// How fast it plays.
+  static const RawGlyph speed = RawGlyph('minimal.speed');
+
+  /// Subtitles.
+  static const RawGlyph subtitles = RawGlyph('minimal.subtitles');
+
+  /// Chapters.
+  static const RawGlyph chapters = RawGlyph('minimal.chapters');
+
+  /// Fills the window.
+  static const RawGlyph fullScreen = RawGlyph('minimal.fullScreen');
+
+  /// Goes back from the whole window.
+  static const RawGlyph exitFullScreen = RawGlyph('minimal.exitFullScreen');
+
   /// Lucide's icons, the default.
   static const RawGlyphs lucide = RawGlyphs({
     RawGlyph.back: _back,
@@ -54,6 +96,20 @@ abstract final class MinimalGlyphs {
     RawGlyph.error: _error,
     turnLeft: _turnLeft,
     mirror: _mirror,
+    play: _play,
+    pause: _pause,
+    playAgain: _playAgain,
+    skipBack: _skipBack,
+    skipForward: _skipForward,
+    previous: _previous,
+    next: _next,
+    sound: _sound,
+    muted: _muted,
+    speed: _speed,
+    subtitles: _subtitles,
+    chapters: _chapters,
+    fullScreen: _fullScreen,
+    exitFullScreen: _exitFullScreen,
   });
 }
 
@@ -108,6 +164,27 @@ Widget _turnLeft(BuildContext context) =>
     _lucide(context, LucideIcons.rotateCcwSquare);
 Widget _mirror(BuildContext context) =>
     _lucide(context, LucideIcons.flipVertical2);
+Widget _play(BuildContext context) => _lucide(context, LucideIcons.play);
+Widget _pause(BuildContext context) => _lucide(context, LucideIcons.pause);
+Widget _playAgain(BuildContext context) =>
+    _lucide(context, LucideIcons.rotateCcw);
+Widget _skipBack(BuildContext context) =>
+    _lucide(context, LucideIcons.rotateCcw);
+Widget _skipForward(BuildContext context) =>
+    _lucide(context, LucideIcons.rotateCw);
+Widget _previous(BuildContext context) =>
+    _lucide(context, LucideIcons.skipBack);
+Widget _next(BuildContext context) => _lucide(context, LucideIcons.skipForward);
+Widget _sound(BuildContext context) => _lucide(context, LucideIcons.volume2);
+Widget _muted(BuildContext context) => _lucide(context, LucideIcons.volumeX);
+Widget _speed(BuildContext context) => _lucide(context, LucideIcons.gauge);
+Widget _subtitles(BuildContext context) =>
+    _lucide(context, LucideIcons.captions);
+Widget _chapters(BuildContext context) => _lucide(context, LucideIcons.list);
+Widget _fullScreen(BuildContext context) =>
+    _lucide(context, LucideIcons.maximize);
+Widget _exitFullScreen(BuildContext context) =>
+    _lucide(context, LucideIcons.minimize);
 
 // A Lucide glyph in the ambient icon size and ink, drawn as MinimalIcon
 // draws it: on the cut nearest the theme's stroke.
