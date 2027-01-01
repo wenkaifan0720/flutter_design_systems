@@ -265,6 +265,10 @@ class _RawPartsMeterState extends State<RawPartsMeter>
   @override
   void clearPick() => _setActive(null, null);
 
+  @override
+  void pickAt(Offset local, PointerDeviceKind kind) =>
+      _setActive(_partAt(local), kind);
+
   // Coming by keyboard picks the first part, leaving takes the pick back.
   @override
   void focusShownChanged() {
@@ -514,7 +518,6 @@ class _RawPartsMeterState extends State<RawPartsMeter>
                 if (_live(i)) _said(i, l),
             ].join(l.listSeparator),
       autofocus: widget.autofocus,
-      pick: (at, kind) => _setActive(_partAt(at), kind),
       onKey: _onKey,
       onNext: pickedBy(next),
       onPrevious: pickedBy(previous),

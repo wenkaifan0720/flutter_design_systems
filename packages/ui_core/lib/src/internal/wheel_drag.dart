@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 
 /// Drags to the side with two fingers on a trackpad in a browser, or with a
 /// wheel that tilts. A browser sends them as scrolling; elsewhere two fingers
@@ -49,7 +50,7 @@ class WheelDrag {
   /// would go a page back, while it drags.
   void handle(PointerSignalEvent event) {
     if (event is! PointerScrollEvent) return;
-    final way = event.scrollDelta;
+    final way = _way(event);
     // Aslant by half a right angle counts as to the side, as on an iPad, but
     // doesn't take what already scrolls.
     final dx = way.dx.abs(), dy = way.dy.abs();
@@ -67,6 +68,14 @@ class WheelDrag {
     GestureBinding.instance.pointerSignalResolver.register(event, _move);
   }
 
+  // Shift turns a wheel to the side. A Mac does it by itself.
+  static Offset _way(PointerScrollEvent event) {
+    final way = event.scrollDelta;
+    return way.dx == 0 && HardwareKeyboard.instance.isShiftPressed
+        ? Offset(way.dy, 0)
+        : way;
+  }
+
   void _is(_Run run) {
     _run = run;
     _over?.cancel();
@@ -74,7 +83,7 @@ class WheelDrag {
   }
 
   void _move(PointerSignalEvent event) {
-    final way = -(event as PointerScrollEvent).scrollDelta.dx,
+    final way = -_way(event as PointerScrollEvent).dx,
         fast = way.abs(),
         time = (event.timeStamp - _since).inMicroseconds / 1e6;
     event.respond(allowPlatformDefault: false);
