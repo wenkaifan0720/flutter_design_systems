@@ -56,9 +56,6 @@
 - **A card of a `GlassBoard` with `menuOf` is there once as a finger takes it along.** Where the finger went on before the menu was open, a second one
   stayed in the card's place for some .4 s.
 - **The hint of a `GlassTextField` and of the command palette goes with the first letter**, as an iPhone's does. For a frame or two it stood under it.
-- **A field that an on-screen keyboard would cover is scrolled over it**, in any list on a `GlassApp` or a `GlassHost`, as on an iPhone, and the
-  list's last row can be scrolled over the keyboard too. Both stayed behind the keyboard unless the app left room for it. Room that your app leaves
-  by itself counts, so nothing is left twice, and you can take yours out. A page that doesn't scroll stays as it is.
   On a sheet that goes up for the keyboard the last field stood partly behind it until the first letter; it is over it at once. A keyboard that
   only a part of your page is told of, as a phone's drawn in its frame, moves nothing round that part.
 - **Tab passes a row that is on its way out of a `GlassListSection` or a `GlassSliverListSection`**, and a row that had the keyboard gives it up
