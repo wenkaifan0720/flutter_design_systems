@@ -30,17 +30,13 @@ const double _row = 32;
 /// A table of thousands of rows that scrolls down under its headings and
 /// sideways. For some dozens of rows use a [MinimalDataTable].
 ///
-/// Give it a height. The [controller] holds the rows and the columns, and a press
-/// on a heading sorts. With [onLayoutChanged] people arrange the columns, also in
-/// the menu of a heading. They select cells and copy them for a spreadsheet. With
+/// Give it a height. A press on a heading sorts, and with [onLayoutChanged] people
+/// arrange the columns. They select cells and copy them for a spreadsheet. With
 /// [onRowsChanged] they type over cells and paste.
 ///
-/// The controller's `groupBy` puts the rows in groups, each with the totals of its
-/// columns, and [RawDataGridController.tree] shows things that hold others.
-///
-/// [RawDataGridController.lazy] loads rows from a server or a database as people
-/// come to them. Those on their way are grey bars, and where they couldn't be
-/// loaded there is a button to try again.
+/// The controller's `groupBy` makes groups with totals,
+/// [RawDataGridController.tree] shows things that hold others, and
+/// [RawDataGridController.lazy] loads rows from a server as people come to them.
 ///
 /// ```dart
 /// MinimalDataGrid<({String task, double hours})>(controller: entries, semanticLabel: 'Time entries')

@@ -62,8 +62,7 @@ class RawDataGridResponse<R extends Object> {
   final List<R> rows;
 
   /// How many rows there are in all. Leave it out if the server doesn't know:
-  /// then the grid asks for one part after the other, and fewer rows than it
-  /// asked for are the last ones.
+  /// then the grid asks for more until fewer rows come than it asked for.
   final int? rowCount;
 
   @override

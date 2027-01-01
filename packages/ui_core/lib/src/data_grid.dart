@@ -805,19 +805,11 @@ class RawDataGridController<R extends Object>
   /// )
   /// ```
   ///
-  /// The grid is as long as the answers say from the first one on. Rows that people
-  /// scroll past aren't asked for, unless answers come at once. An answer that
-  /// comes after people have sorted or searched again isn't used.
+  /// If [load] throws, [RawDataGrid.failureBuilder] is in the place of these rows.
+  /// The grid asks again when people want it to or come back to them.
   ///
-  /// If [load] throws, the grid says in the place of the rows that they couldn't be
-  /// loaded ([RawDataGrid.failureBuilder]), and asks again when people want it to or
-  /// come back to them. It shows no text of what was thrown. It doesn't repeat a
-  /// request by itself: [load] can.
-  ///
-  /// A database on the device, for an app that works offline, is loaded from in the
-  /// same way. Where answers take a few milliseconds, the rows that people see stay
-  /// until the next ones are there, also while people drag the scroll bar over a
-  /// million of them, and nothing flickers. [load] may answer without a [Future] too.
+  /// A database on the device is loaded from in the same way, and [load] may answer
+  /// without a [Future].
   RawDataGridController.lazy({
     required FutureOr<RawDataGridResponse<R>> Function(
       RawDataGridRequest<R> request,
