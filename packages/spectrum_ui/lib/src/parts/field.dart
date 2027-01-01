@@ -734,9 +734,12 @@ class SpectrumFieldKey extends StatelessWidget {
     final c = part.colors;
     final (:box, :gap, :end) = spectrumFieldKeys(part);
     final ink = part.isDisabled ? c.disabled : part.inkOwn;
+    // It grows with the text, as the field does.
+    final height = part.heightOf(context);
+    final side = box + height - part.height;
     return SizedBox(
-      width: box + math.min(gap / 2, end) * 2,
-      height: part.height - 4,
+      width: side + math.min(gap / 2, end) * 2,
+      height: height - 4,
       child: Center(
         child: SpectrumSink(
           pressed: part.isPressed,
@@ -747,13 +750,13 @@ class SpectrumFieldKey extends StatelessWidget {
               focus: part.isFocused,
             ),
             child: SizedBox.square(
-              dimension: box,
+              dimension: side,
               child: Center(
                 child: IconTheme.merge(
                   data: IconThemeData(
                     color: ink,
                     size: part.px(14),
-                    applyTextScaling: false,
+                    applyTextScaling: true,
                   ),
                   child: sign,
                 ),

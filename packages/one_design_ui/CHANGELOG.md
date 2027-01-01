@@ -15,6 +15,18 @@
   once.
 - Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
   dialog, and the value stayed where the pointer was.
+- Enter goes through a `OneTour` from step to step: the focus stays on Next. It was lost after the first step.
+- The page number that you choose in a `OnePagination` goes straight to its colour, as does everything else that gets a
+  ground where it had none. It went through a dark grey.
+- The page comes back behind a picture that closes in `showOneImageViewer`. The ground turned black first.
+- The focus ring of a row in a `OneListGroup` is round from first to last. Its corners were square while it came and
+  went.
+- With larger text a `OneIconButton` grows with its icon, which reached the edge of the button. The arrow of a
+  `OneSelect` grows too, and the count on a place in the bar keeps off its icon.
+- The number of the day that you choose in a date picker turns white together with its ground. For a moment it was white
+  on white.
+- Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
+  jumped.
 
 ## 1.3.0
 

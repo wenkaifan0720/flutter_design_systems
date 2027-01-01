@@ -1049,6 +1049,7 @@ class BrutalToaster extends StatelessWidget {
       style,
       BrutalTheme.of(context).toastStyle,
     ], const {}).boxOf(const BoxConstraints(maxWidth: 480)),
+    gap: BrutalSpacing.medium,
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
   );

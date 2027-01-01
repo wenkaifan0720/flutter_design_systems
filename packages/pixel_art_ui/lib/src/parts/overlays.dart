@@ -1772,10 +1772,13 @@ class _TourCard extends StatelessWidget {
                   ),
                 if (back != null)
                   PixelButton(
+                    key: const ValueKey('back'),
                     onPressed: back,
                     child: Text(words.backButtonTooltip),
                   ),
                 PixelButton.primary(
+                  // Keyed, so that it keeps the focus as Back comes before it.
+                  key: const ValueKey('next'),
                   autofocus: true,
                   onPressed: details.next,
                   child: Text(

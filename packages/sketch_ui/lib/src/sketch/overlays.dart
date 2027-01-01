@@ -1010,6 +1010,7 @@ class SketchToaster extends StatelessWidget {
       constraints: BoxConstraints(
         maxWidth: layered.fixedSize?.width ?? layered.maximumSize?.width ?? 440,
       ),
+      gap: SketchSpacing.medium,
       toastBuilder: (context, details) => _Toast(details, style),
       child: child,
     );

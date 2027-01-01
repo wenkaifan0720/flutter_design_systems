@@ -145,8 +145,7 @@ class SpectrumPagination extends StatelessWidget {
         child: SizedBox.fromSize(
           size: size,
           child: Center(
-            child: Text(
-              written,
+            child: SpectrumWords(
               maxLines: 1,
               style: part.text(
                 figures,
@@ -160,6 +159,7 @@ class SpectrumPagination extends StatelessWidget {
                       : c.subdued,
                 ),
               ),
+              child: Text(written),
             ),
           ),
         ),

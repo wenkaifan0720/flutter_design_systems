@@ -12,6 +12,9 @@
   at once.
 - Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
   dialog, and the value stayed where the pointer was.
+- Enter goes through a `PixelTour` from step to step: the focus stays on Next. It was lost after the first step.
+- Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
+  jumped.
 
 ## 5.10.0
 

@@ -213,6 +213,7 @@ class RawToaster extends StatefulWidget {
     required this.child,
     required this.toastBuilder,
     this.stackBuilder,
+    this.gap = 0,
     this.maxVisible = 3,
     this.alignment = AlignmentDirectional.bottomCenter,
     this.padding = const EdgeInsets.all(16),
@@ -232,7 +233,8 @@ class RawToaster extends StatefulWidget {
     this.stiffness = 700,
     this.regionLabel,
   }) : assert(dampingRatio > 0 && stiffness > 0),
-       assert(maxVisible > 0);
+       assert(maxVisible > 0),
+       assert(gap >= 0);
 
   /// The app.
   final Widget child;
@@ -242,6 +244,10 @@ class RawToaster extends StatefulWidget {
 
   /// Lays out the visible toasts; null puts them in a column, oldest first.
   final RawToastStackBuilder? stackBuilder;
+
+  /// The space between two toasts. It opens and closes with the toast that
+  /// comes or goes. A [stackBuilder] leaves its own.
+  final double gap;
 
   /// How many are visible at once; the others wait.
   final int maxVisible;
@@ -327,6 +333,7 @@ class RawToaster extends StatefulWidget {
           stackBuilder,
         ),
       )
+      ..add(DoubleProperty('gap', gap, defaultValue: 0))
       ..add(IntProperty('maxVisible', maxVisible, defaultValue: 3))
       ..add(
         DiagnosticsProperty<AlignmentGeometry>(
@@ -942,15 +949,15 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
     ];
     Widget stack =
         widget.stackBuilder?.call(context, toasts) ??
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: switch (alignment.x) {
-            < 0 => CrossAxisAlignment.start,
-            > 0 => CrossAxisAlignment.end,
-            _ => CrossAxisAlignment.center,
-          },
-          // The alignment is resolved: its start is the left.
-          textDirection: TextDirection.ltr,
+        _ToastColumn(
+          gap: widget.gap,
+          alignment: alignment,
+          presences: [
+            for (final record in _shown)
+              RawMotionPolicy.of(context).reduceMotion
+                  ? kAlwaysCompleteAnimation
+                  : record.presence!,
+          ],
           children: [
             for (final toast in toasts)
               ConstrainedBox(
@@ -1678,6 +1685,167 @@ class _RenderToastPlace extends RenderShiftedBox {
       ..add(DiagnosticsProperty<Alignment>('alignment', alignment))
       ..add(IterableProperty<Rect>('floating', floating))
       ..add(DiagnosticsProperty<EdgeInsets>('padding', padding));
+  }
+}
+
+// The toasts below one another, oldest first.
+//
+// It is as high as all of them from the start, so that it stands clear of the
+// same parts of the page while one opens. Within it a toast that opens or
+// closes takes as much room as it has appeared, and the others move over with
+// it instead of jumping to their places.
+class _ToastColumn extends MultiChildRenderObjectWidget {
+  const _ToastColumn({
+    required this.gap,
+    required this.alignment,
+    required this.presences,
+    required super.children,
+  });
+
+  final double gap;
+  final Alignment alignment;
+  final List<Animation<double>> presences;
+
+  @override
+  _RenderToastColumn createRenderObject(BuildContext context) =>
+      _RenderToastColumn(gap: gap, alignment: alignment, presences: presences);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderToastColumn renderObject,
+  ) {
+    renderObject
+      ..gap = gap
+      ..alignment = alignment
+      ..presences = presences;
+  }
+}
+
+class _ToastColumnData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderToastColumn extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _ToastColumnData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _ToastColumnData> {
+  _RenderToastColumn({
+    required this._gap,
+    required this._alignment,
+    required this._presences,
+  });
+
+  double get gap => _gap;
+  double _gap;
+  set gap(double value) {
+    if (value == _gap) return;
+    _gap = value;
+    markNeedsLayout();
+  }
+
+  Alignment get alignment => _alignment;
+  Alignment _alignment;
+  set alignment(Alignment value) {
+    if (value == _alignment) return;
+    _alignment = value;
+    markNeedsLayout();
+  }
+
+  List<Animation<double>> get presences => _presences;
+  List<Animation<double>> _presences;
+  set presences(List<Animation<double>> value) {
+    if (listEquals(value, _presences)) return;
+    if (attached) _listen(false);
+    _presences = value;
+    if (attached) _listen(true);
+    markNeedsLayout();
+  }
+
+  void _listen(bool on) {
+    for (final presence in _presences) {
+      on
+          ? presence.addListener(markNeedsLayout)
+          : presence.removeListener(markNeedsLayout);
+    }
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _listen(true);
+  }
+
+  @override
+  void detach() {
+    _listen(false);
+    super.detach();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _ToastColumnData) {
+      child.parentData = _ToastColumnData();
+    }
+  }
+
+  // A toast that is swiped away gets lower than the gap, and the gap with it.
+  double _gapOf(double height) => math.min(gap, height);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _layOut(constraints, ChildLayoutHelper.dryLayoutChild);
+
+  Size _layOut(BoxConstraints constraints, ChildLayouter layoutChild) {
+    final inner = BoxConstraints(maxWidth: constraints.maxWidth);
+    var width = 0.0, height = 0.0, gaps = 0.0;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      final size = layoutChild(child, inner);
+      width = math.max(width, size.width);
+      height += size.height;
+      gaps += _gapOf(size.height);
+    }
+    return constraints.constrain(Size(width, height + math.max(0, gaps - gap)));
+  }
+
+  @override
+  void performLayout() {
+    size = _layOut(constraints, ChildLayoutHelper.layoutChild);
+    final rooms = [
+      for (final presence in presences) presence.value.clamp(0.0, 1.0),
+    ];
+    final across = (alignment.x.sign + 1) / 2, along = (alignment.y + 1) / 2;
+    // Where each stands from the top of the room they take together.
+    final tops = <double>[];
+    var height = 0.0, gaps = 0.0, i = 0;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      final room = rooms[i++], own = child.size.height;
+      gaps += _gapOf(own) * room;
+      tops.add(height + math.max(0, gaps - gap) - along * own * (1 - room));
+      height += own * room;
+    }
+    final start = along * (size.height - height - math.max(0, gaps - gap));
+    i = 0;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      (child.parentData! as _ToastColumnData).offset = Offset(
+        across * (size.width - child.size.width),
+        start + tops[i++],
+      );
+    }
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('gap', gap))
+      ..add(DiagnosticsProperty<Alignment>('alignment', alignment));
   }
 }
 

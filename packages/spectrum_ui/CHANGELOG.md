@@ -12,6 +12,12 @@
   and gone at once.
 - Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
   dialog, and the value stayed where the pointer was.
+- With larger text the count of a `SpectrumNotificationBadge` and the buttons in a field, such as the plus and the minus
+  of a `SpectrumNumberField`, grow too. They kept their size and were hard to read.
+- The number of the day or the page that you choose and the icon of a `SpectrumToggleButton` turn white together with
+  their ground. For a moment they were white on white.
+- Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
+  jumped.
 
 ## 1.4.0
 

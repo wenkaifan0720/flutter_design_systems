@@ -625,12 +625,7 @@ Widget oneChoiceField(
                   ),
                 ),
                 const SizedBox(width: 10),
-                OneIcon(
-                  icon,
-                  size: 20,
-                  color: part.iconInk(c.inkMuted),
-                  applyTextScaling: false,
-                ),
+                OneIcon(icon, size: 20, color: part.iconInk(c.inkMuted)),
               ],
             ),
           ),

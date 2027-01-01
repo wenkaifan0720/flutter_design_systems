@@ -152,10 +152,32 @@ class _Numbers extends ChangeNotifier {
   Color from = const Color(0x00000000);
   Color fill = const Color(0x00000000);
 
-  late final List<_Value> all = [mix, wash, opacity, line, edge, radius, sink];
+  late final List<_Value> all = [
+    mix,
+    wash,
+    opacity,
+    line,
+    edge,
+    radius,
+    sink,
+    ring,
+  ];
 
-  Color get color =>
-      mix.x == 1 ? fill : Color.lerp(from, fill, mix.x.clamp(0.0, 1.0))!;
+  // The focus ring: its corners are its own, as a row is round only while it has the focus.
+  final _Value ring = _Value(0);
+  OneRoundedCorners ringCorners = OneRoundedCorners.all;
+  double ringSmooth = 0, ringGap = 0;
+
+  // As in a browser, each colour counts for as much as it is seen. With Color.lerp the black in a grey that one sees
+  // through would show on the way.
+  Color get color {
+    final t = mix.x.clamp(0.0, 1.0);
+    if (mix.x == 1) return fill;
+    if (from.a == fill.a) return Color.lerp(from, fill, t)!;
+    final seen = ui.lerpDouble(from.a, fill.a, t)!;
+    if (seen <= 0) return fill.withValues(alpha: 0);
+    return Color.lerp(from, fill, fill.a * t / seen)!.withValues(alpha: seen);
+  }
 
   bool get moves => all.any((value) => value.moves);
 
@@ -242,6 +264,18 @@ class _OneSurfaceState extends State<OneSurface>
     final sink = widget.sinks && _pressed && mode == RawMotionMode.full
         ? math.min(_feel.press!, 4.0)
         : 0.0;
+    if (face.line > 0) {
+      // It keeps them until it has faded.
+      if (first || mode == RawMotionMode.off || _n.line.x < 0.01) {
+        _n.ring.land(face.radius);
+      } else {
+        _n.ring.aim(face.radius, effect(OneMotion.pressIn), _now);
+      }
+      _n
+        ..ringCorners = widget.corners
+        ..ringSmooth = face.smooth
+        ..ringGap = face.lineGap;
+    }
     if (first || mode == RawMotionMode.off) {
       _n
         ..fill = face.fill
@@ -622,8 +656,13 @@ class RenderOneSurface extends RenderProxyBox {
       );
     }
     if (n.line.x > 0.01) {
-      outline
-          .deflate(-face.lineGap - 1)
+      OneOutline(
+            outline.rect,
+            math.max(0, n.ring.x),
+            smooth: n.ringSmooth,
+            corners: n.ringCorners,
+          )
+          .deflate(-n.ringGap - 1)
           .draw(
             context.canvas,
             Paint()

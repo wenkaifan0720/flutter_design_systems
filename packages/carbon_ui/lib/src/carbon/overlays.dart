@@ -1305,6 +1305,7 @@ class CarbonToaster extends StatelessWidget {
       constraints: BoxConstraints(
         maxWidth: layered.fixedSize?.width ?? layered.maximumSize?.width ?? 352,
       ),
+      gap: CarbonSpacing.spacing03,
       toastBuilder: (context, details) => _Toast(details, style),
       child: child,
     );

@@ -10,6 +10,7 @@
   there and gone at once.
 - Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
   dialog, and the value stayed where the pointer was.
+- The first toast makes room for the second with a movement. It jumped.
 
 ## 5.13.0
 

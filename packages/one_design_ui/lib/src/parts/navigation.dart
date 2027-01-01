@@ -980,6 +980,7 @@ class _Place extends StatelessWidget {
     final glyph = open
         ? destination.selectedIcon ?? destination.icon
         : destination.icon;
+    final size = part.look.iconSize ?? 20.5;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
@@ -987,7 +988,7 @@ class _Place extends StatelessWidget {
         child: OneWords(
           style: style,
           textAlign: TextAlign.center,
-          iconSize: part.look.iconSize ?? 20.5,
+          iconSize: size,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
@@ -998,7 +999,8 @@ class _Place extends StatelessWidget {
                   children: [
                     glyph,
                     PositionedDirectional(
-                      start: 14,
+                      // At the corner of the icon, which grows with the text.
+                      start: MediaQuery.textScalerOf(context).scale(size) - 6.5,
                       top: -5,
                       child: _Count(badge, part.colors),
                     ),

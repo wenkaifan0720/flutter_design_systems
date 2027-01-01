@@ -428,8 +428,10 @@ Widget spectrumLabel(
   final size = part.look.iconSize ?? part.line;
   final sign = icon == null
       ? null
-      : IconTheme.merge(
-          data: IconThemeData(color: iconColor, size: size),
+      : SpectrumWords(
+          style: style,
+          icon: iconColor,
+          iconSize: size,
           child: icon,
         );
   final Widget content;

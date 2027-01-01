@@ -5,6 +5,7 @@
 - `constraints` of a `RawBottomSheetRoute` and a `RawBottomSheetPage`, such as `BoxConstraints(maxWidth: 560)`, are the
   smallest and the largest size of the sheet, as in Flutter's `showModalBottomSheet`. In a wide window it stands in the
   middle, and a press beside it closes it.
+- `RawToaster.gap` is the space between two toasts. It opens and closes with the toast that comes or goes.
 
 ### Fixed
 
@@ -17,6 +18,7 @@
   control shows the tooltip as before.
 - Page Up and Page Down scroll the page on a tablet with a keyboard, also when a sidebar beside it is a list, too. Flutter's own action threw
   an error there.
+- A toast makes room for the next one with a movement, and the others close up with one as it leaves. They jumped.
 
 ## 3.25.0
 

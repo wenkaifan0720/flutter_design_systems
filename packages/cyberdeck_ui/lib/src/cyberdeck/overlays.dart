@@ -700,6 +700,7 @@ class CyberdeckToaster extends StatelessWidget {
         toast,
         maxWidth: math.max(440, least?.width ?? 0),
       ),
+      gap: CyberdeckSpacing.small,
       toastBuilder: (context, details) => _Toast(details, style),
       child: child,
     );

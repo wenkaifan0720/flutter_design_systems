@@ -29,6 +29,7 @@ class HyperToaster extends StatelessWidget {
     motion: hyperOpeningMotion,
     padding: const EdgeInsets.fromLTRB(12, 12, 12, 28),
     constraints: const BoxConstraints(maxWidth: 420),
+    gap: 8,
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
   );

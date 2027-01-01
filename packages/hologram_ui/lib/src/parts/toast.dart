@@ -31,6 +31,7 @@ class HologramToaster extends StatelessWidget {
       motion: theme.motion.materialize,
       padding: const EdgeInsets.all(16),
       constraints: const BoxConstraints(maxWidth: 440),
+      gap: 8,
       toastBuilder: (context, details) => _Toast(details, style),
       child: child,
     );

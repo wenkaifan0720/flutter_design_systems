@@ -15,6 +15,7 @@
   the sheet. The same goes for `showFluent2ActionSheet` with `dialogFrom: null`. It needs ui_core 3.26.0.
 - Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
   dialog, and the value stayed where the pointer was.
+- The first toast makes room for the second with a movement. It jumped.
 
 ## 5.12.0
 

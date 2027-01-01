@@ -1533,6 +1533,7 @@ class GlossToaster extends StatelessWidget {
       GlossSpacing.regular,
       GlossSpacing.large,
     ),
+    gap: GlossSpacing.medium,
     toastBuilder: (context, details) => _Toast(details),
     child: child,
   );

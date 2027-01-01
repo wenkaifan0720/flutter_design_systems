@@ -557,7 +557,18 @@ class OneIconButton extends StatelessWidget {
           );
           ink = part.iconInk(c.ink);
         }
-        final own = Size.square(OneInField.heightOf(context, part.height(40)));
+        // The icon grows with the text, and the button keeps its room around it.
+        final glyph = part.look.iconSize ?? 22;
+        final larger = math.max(
+          0.0,
+          MediaQuery.textScalerOf(context)
+                  .clamp(maxScaleFactor: bar == null ? double.infinity : 1.3)
+                  .scale(glyph) -
+              glyph,
+        );
+        final own = Size.square(
+          OneInField.heightOf(context, part.height(40) + larger),
+        );
         final size = part.look.minimumSize ?? own;
         final button = part.surface(
           face,
@@ -574,10 +585,7 @@ class OneIconButton extends StatelessWidget {
               child: loading
                   ? OneTurning(color: ink)
                   : IconTheme.merge(
-                      data: IconThemeData(
-                        color: ink,
-                        size: part.look.iconSize ?? 22,
-                      ),
+                      data: IconThemeData(color: ink, size: glyph),
                       // A letter in place of an icon.
                       child: DefaultTextStyle.merge(
                         style: TextStyle(color: ink),

@@ -1488,10 +1488,13 @@ class _TourCard extends StatelessWidget {
                   ),
                 if (back != null)
                   StreamlineButton(
+                    key: const ValueKey('back'),
                     onPressed: back,
                     child: Text(words.backButtonTooltip),
                   ),
                 StreamlineButton.primary(
+                  // Keyed, so that it keeps the focus as Back comes before it.
+                  key: const ValueKey('next'),
                   autofocus: true,
                   onPressed: details.next,
                   child: Text(

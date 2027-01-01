@@ -33,6 +33,7 @@ class NothingToaster extends StatelessWidget {
         ? const EdgeInsets.fromLTRB(20, 20, 20, 32)
         : const EdgeInsets.all(20),
     constraints: const BoxConstraints(maxWidth: 440),
+    gap: 8,
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
   );

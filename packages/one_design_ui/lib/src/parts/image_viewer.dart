@@ -512,7 +512,8 @@ class _BackdropState extends State<_Backdrop> {
       // through.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || widget.details.showsControls) return;
-        if (widget.details.presence.value >= 1) setState(() => _bare = true);
+        // Nor does it turn black as it begins to close.
+        if (widget.details.presence.isCompleted) setState(() => _bare = true);
       });
     }
   }

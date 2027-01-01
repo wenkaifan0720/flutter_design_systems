@@ -34,6 +34,7 @@ class StreamlineToaster extends StatelessWidget {
   Widget build(BuildContext context) => RawToaster(
     padding: const EdgeInsets.all(16),
     constraints: const BoxConstraints(maxWidth: 440),
+    gap: 12,
     toastBuilder: (context, details) => dressed(context, [
       style,
       StreamlineTheme.of(context).toastStyle,

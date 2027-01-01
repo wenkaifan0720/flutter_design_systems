@@ -73,6 +73,7 @@ class SpectrumToaster extends StatelessWidget {
     constraints: BoxConstraints(
       maxWidth: 336 * SpectrumTheme.of(context).textTheme.scale.factor,
     ),
+    gap: 8,
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
   );

@@ -30,6 +30,7 @@ class OneToaster extends StatelessWidget {
     motion: OneMotion.fade,
     padding: const EdgeInsets.fromLTRB(31, 12, 31, 32),
     constraints: const BoxConstraints(maxWidth: 420),
+    gap: 8,
     toastBuilder: (context, details) => _Toast(details, style),
     child: Builder(
       builder: (context) =>
