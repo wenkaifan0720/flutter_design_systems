@@ -661,6 +661,19 @@ abstract final class Fluent2WinMetrics {
   /// The greatest width of a menu (`FlyoutThemeMaxWidth`).
   static const double menuMaxWidth = 456;
 
+  /// The background of a letter shown while Alt is held (`KeyTipBackground`),
+  /// in the light and in the dark.
+  static const Color keyTipFill = Color(0xFF767676);
+
+  /// The letter on it (`KeyTipForeground`).
+  static const Color keyTipInk = Color(0xFFFFFFFF);
+
+  /// The space round that letter.
+  static const double keyTipPadding = 4;
+
+  /// The clear border round its background.
+  static const double keyTipBorder = 1;
+
   /// The space round a name in a menu bar.
   static const double menuBarItemMargin = 4;
 

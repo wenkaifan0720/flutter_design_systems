@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/src/fluent2_design/components/menu/menu.dart'
     show Fluent2MenuRowSurface;
+import 'package:fluent2_design_ui/src/fluent2_design/parts/key_tip.dart';
 import 'package:fluent2_design_ui/src/fluent2_design/parts/menu_surface.dart';
 import 'package:fluent2_design_ui/src/fluent2_design/parts/windows.dart'
     show Fluent2WinColors;
@@ -59,6 +60,7 @@ Future<void> _pump(
   Fluent2Device device = Fluent2Device.windows,
   Brightness brightness = Brightness.light,
   TextDirection direction = TextDirection.ltr,
+  List<RawMenuEntry>? menus,
   Size window = const Size(1000, 600),
   double scale = 1,
   Fluent2Style? style,
@@ -82,7 +84,7 @@ Future<void> _pump(
             textDirection: direction,
             child: Align(
               alignment: AlignmentDirectional.topStart,
-              child: Fluent2MenuBar(menus: _menus, style: style),
+              child: Fluent2MenuBar(menus: menus ?? _menus, style: style),
             ),
           ),
         ),
@@ -306,6 +308,116 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
     await tester.pumpAndSettle();
     expect(find.text('Save'), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  for (final direction in TextDirection.values) {
+    testWidgets('the letters are shown with Alt, those of the open menu alone, '
+        '${direction.name}', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      RawMenuEntry keyed(
+        String label, [
+        List<RawMenuEntry>? menu,
+        bool on = true,
+      ]) => RawMenuEntry(
+        label: label,
+        accessKey: label[0].toLowerCase(),
+        onPressed: menu == null && on ? () {} : null,
+        children: menu,
+      );
+      await _pump(
+        tester,
+        direction: direction,
+        menus: [
+          keyed('File', [
+            keyed('New', [keyed('Plain text')]),
+            keyed('Save'),
+            keyed('Close', null, false),
+          ]),
+          keyed('Edit', [keyed('Undo')]),
+          _entry('Help'),
+        ],
+      );
+      final ltr = direction == TextDirection.ltr;
+      // The background of the letter on the name or the row.
+      Rect tip(String letter) => tester.getRect(
+        find.ancestor(
+          of: find.text(letter),
+          matching: find.byWidgetPredicate(
+            (w) => w is ColoredBox && w.color == const Color(0xFF767676),
+          ),
+        ),
+      );
+      Rect holder(String label) => tester.getRect(
+        find
+            .ancestor(
+              of: find.text(label),
+              matching: find.byType(Fluent2KeyTip),
+            )
+            .first,
+      );
+      Set<String> shown() => {
+        for (final letter in 'CEFHNPSU'.split(''))
+          if (find.text(letter).evaluate().isNotEmpty) letter,
+      };
+      Future<void> press(LogicalKeyboardKey key) async {
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+      }
+
+      expect(shown(), isEmpty);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await tester.pumpAndSettle();
+      expect(shown(), {'F', 'E'});
+      expect(_ink(tester, 'F'), const Color(0xFFFFFFFF));
+      // 12 on 16 with 4 round it, 1 under the middle of the name.
+      expect(tip('F').height, 24);
+      expect(tip('F').top, holder('File').bottom + 1);
+      expect(tip('F').center.dx, holder('File').center.dx);
+
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await press(LogicalKeyboardKey.keyF);
+      // At the window's edge there is no room before the menu.
+      expect(shown(), {'N', 'S'});
+      expect(tip('S').center.dy, holder('Save').center.dy);
+      if (ltr) {
+        expect(tip('S').left, holder('Save').right + 1);
+      } else {
+        expect(tip('S').right, holder('Save').left - 1);
+      }
+
+      await press(LogicalKeyboardKey.keyN);
+      expect(shown(), {'P'});
+      if (ltr) {
+        expect(tip('P').left, holder('Plain text').right + 1);
+      } else {
+        expect(tip('P').right, holder('Plain text').left - 1);
+      }
+      await press(LogicalKeyboardKey.escape);
+      expect(shown(), {'N', 'S'});
+      await press(LogicalKeyboardKey.escape);
+      expect(shown(), {'F', 'E'});
+
+      await press(LogicalKeyboardKey.keyE);
+      expect(shown(), {'U'});
+      if (ltr) {
+        expect(tip('U').right, holder('Undo').left - 1);
+      } else {
+        expect(tip('U').left, holder('Undo').right + 1);
+      }
+      await press(LogicalKeyboardKey.keyU);
+      expect(shown(), isEmpty);
+      debugDefaultTargetPlatformOverride = null;
+    });
+  }
+
+  testWidgets('the letters stay in the window', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    await _pump(tester, window: const Size(1000, 40));
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.text('F')).bottom, 35);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
     debugDefaultTargetPlatformOverride = null;
   });
 

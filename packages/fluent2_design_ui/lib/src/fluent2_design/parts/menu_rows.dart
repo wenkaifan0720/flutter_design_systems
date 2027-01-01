@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 import '../components/menu/menu.dart' show Fluent2MenuRowSurface;
 import '../styled.dart';
 import '../theme.dart';
+import 'key_tip.dart';
 import 'menu_surface.dart';
 import 'windows.dart';
 
@@ -75,7 +76,9 @@ class Fluent2MenuRows {
 
   /// The panel round [rows].
   Widget panel(BuildContext context, RawPopoverInfo info, List<Widget> rows) {
-    final panel = Fluent2MenuSurface(info: info, items: rows, style: style);
+    final panel = Fluent2KeyTipLevel(
+      child: Fluent2MenuSurface(info: info, items: rows, style: style),
+    );
     final over = switch (info.side) {
       RawPopoverSide.end => -Fluent2WinMetrics.submenuShift,
       RawPopoverSide.start => Fluent2WinMetrics.submenuShift,
