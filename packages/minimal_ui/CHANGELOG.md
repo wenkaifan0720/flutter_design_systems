@@ -82,6 +82,7 @@
 
 ### Fixed
 
+- Pointing along a line of more than 200 values is up to twice as fast.
 - The circles of a `MinimalStepProgress` with `onStepPressed` stay where they are when a step is done. On a phone they moved apart.
 - The page of `MinimalPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
