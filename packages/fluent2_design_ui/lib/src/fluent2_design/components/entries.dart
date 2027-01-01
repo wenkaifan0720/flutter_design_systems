@@ -919,7 +919,7 @@ class Fluent2DateRangePicker extends StatelessWidget {
             previous: header.index == 0,
             next: header.index == count - 1,
           ),
-          weekBuilder: (context, states, days) => Fluent2CalendarWeek(
+          weekBuilder: (context, week, states, days) => Fluent2CalendarWeek(
             states.difference(const {WidgetState.selected}),
             height: _RangeDay.discOf(cell),
             days: days,
