@@ -282,32 +282,26 @@ Future<void> showAntActionSheet({
           semanticLabel: semanticLabel,
           coversNavigationBar: true,
           useSafeArea: true,
+          constraints: const BoxConstraints(maxWidth: 600),
           dialogFrom: dialogFrom,
           builder: (context, details) => dressed(
-            Align(
-              alignment: Alignment.bottomCenter,
-              heightFactor: 1,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 600),
-                child: AntActionSheet(
-                  extra: extra,
-                  cancelLabel: cancelLabel,
-                  onCancel: details.close,
-                  style: style,
-                  actions: [
-                    for (final action in actions)
-                      AntAction(
-                        action.label,
-                        description: action.description,
-                        danger: action.danger,
-                        chosen: action.chosen,
-                        onPressed: action.onPressed == null
-                            ? null
-                            : () => Navigator.of(context).pop(action),
-                      ),
-                  ],
-                ),
-              ),
+            AntActionSheet(
+              extra: extra,
+              cancelLabel: cancelLabel,
+              onCancel: details.close,
+              style: style,
+              actions: [
+                for (final action in actions)
+                  AntAction(
+                    action.label,
+                    description: action.description,
+                    danger: action.danger,
+                    chosen: action.chosen,
+                    onPressed: action.onPressed == null
+                        ? null
+                        : () => Navigator.of(context).pop(action),
+                  ),
+              ],
             ),
           ),
         ),

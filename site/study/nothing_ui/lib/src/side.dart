@@ -2,7 +2,7 @@ part of '../stint_nothing.dart';
 
 /// Everything there is to open, beside the page of a wide window: the places,
 /// the projects and the chats, each with what is new in it. At the foot stands
-/// what runs, on every page but Today, and Maya.
+/// Maya.
 class _SideList extends StatefulWidget {
   const _SideList();
 
@@ -172,19 +172,12 @@ class _SideListState extends State<_SideList> {
             ),
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 8,
-                children: [
-                  if (c.place != Place.today) const _Running(),
-                  _SideRow(
-                    c.personName('maya'),
-                    said: '${w.settings}, ${c.personName('maya')}',
-                    sign: kit.face(context, 'maya', size: 28),
-                    isOpen: c.place == Place.settings,
-                    onPressed: () => host.go(Place.settings),
-                  ),
-                ],
+              child: _SideRow(
+                c.personName('maya'),
+                said: '${w.settings}, ${c.personName('maya')}',
+                sign: kit.face(context, 'maya', size: 28),
+                isOpen: c.place == Place.settings,
+                onPressed: () => host.go(Place.settings),
               ),
             ),
           ],
@@ -379,61 +372,6 @@ class _SearchPill extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-/// The timer that runs, small, for every page but Today.
-class _Running extends StatelessWidget {
-  const _Running();
-
-  @override
-  Widget build(BuildContext context) {
-    final host = context.host, c = context.crew.c, w = c.words;
-    final timer = c.data.timer, task = host.timer.task;
-    if (timer == null || task == null) return const SizedBox.shrink();
-    final type = context.look.textTheme, text = w.text(task.title);
-    return NothingCard(
-      onTap: () => host.showTimer(),
-      semanticLabel: [w.runningTimer, text].join(w.listSeparator),
-      style: const NothingStyle(
-        padding: WidgetStatePropertyAll(EdgeInsets.all(12)),
-      ),
-      child: ExcludeSemantics(
-        child: Row(
-          spacing: 12,
-          children: [
-            _Ticks(
-              builder: (now) => NothingGauge.dial(
-                value: now.difference(timer.start).inSeconds / 60 % 60,
-                max: 60,
-                size: 48,
-              ),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _Ticks(
-                    builder: (now) => Text(
-                      w.elapsed(now.difference(timer.start)),
-                      textDirection: TextDirection.ltr,
-                      style: NothingTextTheme.sized(type.clock, 19),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    text,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.secondary,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

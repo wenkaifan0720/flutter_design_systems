@@ -298,9 +298,6 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
     c.navigate(place);
   }
 
-  /// Leads to the timer that runs, which Today begins with.
-  Future<void> showTimer() => go(Place.today, anew: true);
-
   /// Leads to this week's hours.
   Future<void> showThisWeek() async {
     await go(Place.time, anew: true);

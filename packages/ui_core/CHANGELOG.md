@@ -51,6 +51,10 @@
   move one by its heading, with the keyboard and a screen reader too. Where the columns need more room than there is, the table scrolls
   sideways, its headings with it. No cell is built again while a hand drags. `RawTableLine`, `RawTableHeadings` and `RawTableCells` lay out
   the table's lines, and a design system says how an edge and a held column look. Your app keeps the `RawTableLayout` and can save it as JSON.
+- `placement` of a `RawMenuBar` says where its menus open, such as right below their names with a `gap` of 0.
+- `rawDisposeShader(shader)` is for a render object that paints with a `FragmentShader` of its own: call it in `dispose` in place of
+  `shader.dispose()`. The list of a `RawCombobox` or a `RawTagInput` and a column of a `RawBoard` close as their last picture, and on
+  the web that picture reads the shader's numbers as long as it is shown. With the shader gone it was drawn in a wrong place.
 
 ### Fixed
 
@@ -82,6 +86,9 @@
   own menu each of these taps opened it again.
 - On an iPhone a hold that puts the caret into some words shows no menu when the finger lifts. A tap on the caret does, and in an empty field
   the hold still does, to paste.
+- A button in a `RawOpener`, or one that opens a popover, drawn as selected while that is open says only that it is
+  open or closed. A screen reader heard both, as "collapsed, not selected" on the calendar button of a date and time
+  field.
 
 ## 3.25.0
 

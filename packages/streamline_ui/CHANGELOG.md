@@ -15,6 +15,14 @@
 - Enter goes through a `StreamlineTour` from step to step: the focus stays on Next. It was lost after the first step.
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
+- With `dialogFrom: null`, a press beside a sheet of `showStreamlineBottomSheet` or `showStreamlineActionSheet` in a
+  wide window closes it. It did nothing, and a drag there moved the sheet. It needs ui_core 3.26.0.
+- A menu, the list of a select or another field, a popover, a tooltip, the command palette and a toast fade as they
+  leave, as a dialog does. They stood there whole until the end and were gone in one frame, the command palette over a
+  page that was bright again.
+- A row taken up in a `StreamlineReorderableList` hides the rows it passes over. Their words were read through its own.
+- A row taken up in a `StreamlineReorderableList` leaves the line under it in the list. It went along on the row's lower
+  edge.
 
 ## 5.11.0
 

@@ -12,6 +12,8 @@
   dialog, and the value stayed where the pointer was.
 - The README's table names only components the package has. It also listed a floating action button, a multi-select, a
   wheel picker, a command palette, a carousel, swipe actions, pull to refresh and a hover card.
+- Between two rows of a `RetroDesktopReorderableListView` is one line, also when the rows are `RetroDesktopListTile`s.
+  Each tile drew a second one.
 
 ## 5.13.0
 

@@ -601,8 +601,9 @@ class _Row extends StatelessWidget {
     );
     return StintRow(
       reach: const EdgeInsets.symmetric(horizontal: reach),
-      // A face ends where the row does; a sign, not the room round it.
-      past: act is GiveTo ? 0 : _ToEdge.by,
+      // A face and a button with words end where the row does; a sign, not the
+      // room round it.
+      past: act is GiveTo || act is SketchButton ? 0 : _ToEdge.by,
       control: act,
       row: onPressed == null
           ? MergeSemantics(child: line)

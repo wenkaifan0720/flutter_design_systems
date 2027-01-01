@@ -30,7 +30,7 @@ class _Dark extends StatelessWidget {
 }
 
 /// Carbon's header over the whole window: the side navigation's key, the name,
-/// the search, what runs, New, and Maya.
+/// the search, New, and Maya.
 class _Header extends StatelessWidget {
   const _Header({required this.folded});
 
@@ -42,8 +42,6 @@ class _Header extends StatelessWidget {
     final host = context.workspace, c = context.crew.c, w = c.words;
     final said = RawWidgetsLocalizations.of(context);
     final wide = host.wide;
-    // The timer is large on Today.
-    final runs = c.place != Place.today && c.data.timer != null;
     return _Dark(
       child: Builder(
         builder: (context) => DecoratedBox(
@@ -97,7 +95,6 @@ class _Header extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (runs) const _HeaderTimer(),
                   Builder(
                     builder: (anchor) => _HeaderKey(
                       CarbonIcons.add,
@@ -229,71 +226,14 @@ class _HeaderSearch extends StatelessWidget {
   }
 }
 
-/// What runs, on every page but Today, which has it large: a press leads there.
-class _HeaderTimer extends StatelessWidget {
-  const _HeaderTimer();
-
-  @override
-  Widget build(BuildContext context) {
-    final host = context.workspace, c = context.crew.c, w = c.words;
-    final task = host.timer.task;
-    if (task == null) return const SizedBox.shrink();
-    final title = w.text(task.title);
-    return _HeaderAction(
-      label: [w.runningTimer, title].join(w.listSeparator),
-      onPressed: () => host.showTimer(),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 8,
-          children: [
-            CarbonIcon(
-              CarbonIcons.timer,
-              size: 16,
-              color: context.colors.interactive,
-            ),
-            _Ticks(
-              builder: (now) => Text(
-                w.elapsed(now.difference(c.data.timer?.start ?? now)),
-                textDirection: TextDirection.ltr,
-                style: context.type.headingCompact01.copyWith(
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ),
-            // A narrower window has room for the time alone, and so have large
-            // letters.
-            if (MediaQuery.sizeOf(context).width >= 800 && !largeText(context))
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 200),
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.type.bodyCompact01.copyWith(
-                    color: context.colors.textSecondary,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// What runs, in a line under a phone's header, as a console shows a job: a press
-/// leads to the timer.
+/// What runs, in a line under a phone's header on Today, as a console shows a job:
+/// a press leads to the timer, which stands under what waits for Maya.
 class _RunningLine extends StatelessWidget {
   const _RunningLine();
 
-  Future<void> _show(_WorkspaceState host) async {
-    await host.showTimer();
-    await WidgetsBinding.instance.endOfFrame;
+  void _show(_WorkspaceState host) {
     if (host.timerSpot.currentContext case final spot?) {
-      if (!spot.mounted) return;
-      await Scrollable.ensureVisible(
+      Scrollable.ensureVisible(
         spot,
         alignment: .1,
         duration: rawReduceMotionOf(spot)

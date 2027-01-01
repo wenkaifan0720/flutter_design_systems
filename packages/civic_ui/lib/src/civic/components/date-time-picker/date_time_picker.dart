@@ -24,7 +24,7 @@ import '../calendar/calendar.dart';
 /// [firstDate] and [lastDate] shows an error.
 ///
 /// ```dart
-/// CivicDateTimePicker(labelText: 'When does the call start?', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2026, 12, 31), onChanged: (when) {})
+/// CivicDateTimePicker(labelText: 'When does the call start?', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2030), onChanged: (when) {})
 /// ```
 ///
 /// {@category Forms}

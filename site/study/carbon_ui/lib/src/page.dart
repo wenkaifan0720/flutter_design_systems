@@ -64,7 +64,7 @@ class _Page extends StatelessWidget {
       children: [
         if (phone) ...[
           _bar(context),
-          if (_isPlace(context)) const _RunningLine(),
+          if (_isToday(context)) const _RunningLine(),
         ] else
           _head(context, margins),
         Expanded(
@@ -123,11 +123,11 @@ class _Page extends StatelessWidget {
     );
   }
 
-  /// Whether it is one of the places, and not a page over it or beside it.
-  bool _isPlace(BuildContext context) =>
+  /// Whether it is Today, and not a page over it.
+  bool _isToday(BuildContext context) =>
       back == null &&
       mark == null &&
-      title != context.words.settings &&
+      title == context.words.today &&
       context.findAncestorWidgetOfExactType<TaskPage>() == null;
 
   /// A phone's: the console's dark header with the page's name.

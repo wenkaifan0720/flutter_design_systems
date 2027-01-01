@@ -20,6 +20,8 @@
   jumped.
 - The check mark of a `SpectrumCheckbox` shrinks as it goes and grows as it comes, as in Spectrum's own components. It
   was there and gone at once.
+- With `dialogFrom: null`, a press beside a sheet of `showSpectrumBottomSheet` or `showSpectrumActionSheet` in a wide
+  window closes it. It did nothing, and a drag there moved the sheet. It needs ui_core 3.26.0.
 
 ## 1.4.0
 

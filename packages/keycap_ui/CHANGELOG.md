@@ -27,6 +27,8 @@
 - A `KeycapTabBar` in a window under 600 wide reaches from edge to edge also where a word is too long for an equal share
   of it. It stopped short of the edge.
 - The README's table names only components the package has. It also listed a floating action button.
+- With `dialogFrom: null`, a drag beside a sheet of `showKeycapBottomSheet` or `showKeycapActionSheet` in a wide window
+  doesn't move the sheet any more. It needs ui_core 3.26.0.
 
 ## 5.12.0
 

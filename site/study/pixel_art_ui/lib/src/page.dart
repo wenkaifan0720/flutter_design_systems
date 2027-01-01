@@ -177,10 +177,11 @@ class _Page extends StatelessWidget {
                 child: footer,
               ),
             ),
-          // A phone's status bar stands on a place's first page: a page opened from
-          // it covers both. It makes room for the keyboard.
+          // A phone's status bar stands on the first page of Today and Time: a page
+          // opened from it covers both. It makes room for the keyboard.
           if (phone &&
               back == null &&
+              _Status.timedIn(context) &&
               MediaQuery.viewInsetsOf(context).bottom == 0)
             const _Status(),
         ],

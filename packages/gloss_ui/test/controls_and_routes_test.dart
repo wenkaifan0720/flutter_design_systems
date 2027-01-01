@@ -401,7 +401,11 @@ void main() {
       );
       await tester.tap(find.text('Open'));
       await tester.pump();
-      final gone = tester.getRect(mark);
+      // A sheet begins 56 under the window's edge, where its shadow is out of sight
+      // too, and is at that edge soon after.
+      final gone = tester
+          .getRect(mark)
+          .translate(0, kind.endsWith('sheet') ? -56 : 0);
       // Opening time in milliseconds, panel presence, scrim and opacity.
       final samples = switch (kind) {
         'dialog' => const [

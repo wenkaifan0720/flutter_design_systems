@@ -58,6 +58,7 @@ class SeatTile extends StatelessWidget {
 - `WidgetStatesController? statesController`: Its states, to watch or set from outside.
 - `FocusNode? focusNode`: Its focus node, to move the focus from outside.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `bool focusOnClick = false`: Whether a press of the mouse gives it the focus, which then shows, as on Windows.
 - `MouseCursor? mouseCursor`: The mouse cursor.
 - `Size minimumSize = Size.zero`: The smallest area that takes a tap, with what is drawn in its centre.
 - `Map<ShortcutActivator, Intent>? shortcuts`: More keyboard shortcuts while it has the focus, beside Enter and Space.
@@ -88,7 +89,7 @@ role replaces button, link, tab, toggled and inMutuallyExclusiveGroup: give role
 - `HologramTone? tone`: The status whose colour it takes.
 - `Color? color`: Its colour, instead of the theme's or that of `tone`.
 - `HologramEffects? effects`: Its effects, instead of the theme's.
-- `double? radius`: The corner radius; null uses that of `kind`.
+- `double? radius`: The corner radius; null uses that of `light`, or of `kind`.
 - `HologramLight? light`: The light itself, instead of the one for `kind` and `states`, for a component of your own.
 - `Animation<double>? build`: How much of it has appeared, 0 to 1; null shows all of it.
 - `bool buildDown = false`: Whether it appears from the top down, as a menu below its button, instead of from the bottom up.

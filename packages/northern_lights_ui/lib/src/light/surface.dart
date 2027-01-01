@@ -477,9 +477,9 @@ class RenderAuroraSurface extends RenderProxyBox {
 
   @override
   void dispose() {
-    _shader?.dispose();
+    if (_shader case final shader?) rawDisposeShader(shader);
     _shader = null;
-    _shade?.dispose();
+    if (_shade case final shader?) rawDisposeShader(shader);
     _shade = null;
     _picture = null;
     super.dispose();

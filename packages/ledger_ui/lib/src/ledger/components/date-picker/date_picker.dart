@@ -453,7 +453,7 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
 /// A field for a day and a time, to type in or to pick in a sheet.
 ///
 /// ```dart
-/// LedgerDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// LedgerDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (next) => setState(() => callAt = next))
 /// ```
 class LedgerDateTimePicker extends StatelessWidget {
   /// A field showing [value].
@@ -1458,7 +1458,7 @@ class _Wheel extends StatelessWidget {
 /// A form field for a day; pressing it opens a calendar.
 ///
 /// ```dart
-/// LedgerDateField(labelText: 'Due date', value: due, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (d) => setState(() => due = d))
+/// LedgerDateField(labelText: 'Due date', value: due, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (d) => setState(() => due = d))
 /// ```
 class LedgerDateField extends StatefulWidget {
   /// A field showing [value].
@@ -1652,7 +1652,7 @@ class _LedgerDateFieldState extends State<LedgerDateField> {
 /// A form field for a range of days; pressing it opens a calendar.
 ///
 /// ```dart
-/// LedgerDateRangeField(labelText: 'Statement period', value: period, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (span) => setState(() => period = span))
+/// LedgerDateRangeField(labelText: 'Statement period', value: period, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (span) => setState(() => period = span))
 /// ```
 class LedgerDateRangeField extends StatefulWidget {
   /// A field showing [value].

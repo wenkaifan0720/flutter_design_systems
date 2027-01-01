@@ -70,7 +70,7 @@ typedef CarbonTime = RawTimeOfDay;
 /// [CarbonDateRangePicker].
 ///
 /// ```dart
-/// CarbonCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: day, onDateChanged: setDay)
+/// CarbonCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), selectedDate: day, onDateChanged: setDay)
 /// ```
 ///
 /// {@category Forms}
@@ -682,7 +682,7 @@ class CarbonDatePicker extends StatelessWidget {
 /// A field that opens a [CarbonCalendar] to choose a range of days.
 ///
 /// ```dart
-/// CarbonDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: setAway)
+/// CarbonDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: setAway)
 /// ```
 ///
 /// {@category Forms}

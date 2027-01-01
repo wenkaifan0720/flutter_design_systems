@@ -756,13 +756,15 @@ class _Row extends StatelessWidget {
           ? null
           : Padding(
               // Dots end where the words would, their button past them; a face
-              // is all there is of it.
+              // is all there is of it, and a button with words keeps to the
+              // card.
               padding: EdgeInsetsDirectional.only(
-                end: act is GiveTo
-                    ? 16
-                    : context.isPhone
-                    ? 10
-                    : .5,
+                end: switch (act) {
+                  GiveTo() => 16,
+                  _ when context.isPhone => 10,
+                  MergeSemantics() => 8,
+                  _ => .5,
+                },
               ),
               child: act,
             ),

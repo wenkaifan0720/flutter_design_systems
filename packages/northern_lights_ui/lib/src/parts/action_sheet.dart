@@ -308,31 +308,29 @@ Future<void> showAuroraActionSheet({
           // Clear of a phone's status bar, and over its navigation bar.
           useSafeArea: true,
           coversNavigationBar: true,
+          // Its card is at most 480 wide, with 12 at each side.
+          constraints: const BoxConstraints(maxWidth: 504),
           dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           builder: (context, details) => dressed(
-            Align(
-              alignment: Alignment.bottomCenter,
-              heightFactor: 1,
-              child: AuroraActionSheet(
-                title: title,
-                message: message,
-                cancelLabel: cancelLabel,
-                onCancel: details.close,
-                style: style,
-                actions: [
-                  for (final action in actions)
-                    AuroraSheetAction(
-                      action.label,
-                      icon: action.icon,
-                      isDestructiveAction: action.isDestructiveAction,
-                      onPressed: action.onPressed == null
-                          ? null
-                          : () => Navigator.of(context).pop(action),
-                    ),
-                ],
-              ),
+            AuroraActionSheet(
+              title: title,
+              message: message,
+              cancelLabel: cancelLabel,
+              onCancel: details.close,
+              style: style,
+              actions: [
+                for (final action in actions)
+                  AuroraSheetAction(
+                    action.label,
+                    icon: action.icon,
+                    isDestructiveAction: action.isDestructiveAction,
+                    onPressed: action.onPressed == null
+                        ? null
+                        : () => Navigator.of(context).pop(action),
+                  ),
+              ],
             ),
           ),
         ),

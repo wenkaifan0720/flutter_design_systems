@@ -781,14 +781,14 @@ void checkPages({
     tester,
   ) async {
     const latest = 'Check the evening lighting';
-    // Not the task under the timer, which a look may show on every page.
+    // Not the task under the timer, which stands over the week.
     const first = 'Edit the walking route';
     await studio.open(tester, 'page=time', height: 2400);
     expect(words(tester), contains(latest));
     expect(words(tester), isNot(contains(first)));
     await press(tester, starting(w.dayHeading(DateTime(2026, 11, 16))));
     expect(words(tester), allOf(contains(first), contains(latest)));
-    await studio.open(tester, 'page=time', width: desktop);
+    await studio.open(tester, 'page=time', width: desktop, height: 2400);
     expect(words(tester), allOf(contains(first), contains(latest)));
   });
 

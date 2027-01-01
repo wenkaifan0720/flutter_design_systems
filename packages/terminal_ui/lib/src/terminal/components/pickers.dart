@@ -364,7 +364,7 @@ class TermCalendar extends StatelessWidget {
 ///   labelText: 'freeze from',
 ///   value: freeze,
 ///   firstDate: DateTime(2026),
-///   lastDate: DateTime(2027),
+///   lastDate: DateTime(2030),
 ///   onChanged: (d) => setState(() => freeze = d),
 /// )
 /// ```
@@ -497,7 +497,7 @@ class _TermDatePickerState extends State<TermDatePicker> {
 ///   labelText: 'window',
 ///   value: window,
 ///   firstDate: DateTime(2026),
-///   lastDate: DateTime(2027),
+///   lastDate: DateTime(2030),
 ///   onChanged: (r) => setState(() => window = r),
 /// )
 /// ```
@@ -1146,7 +1146,7 @@ class _TermTimeFieldState extends State<TermTimeField> {
 /// calendar.
 ///
 /// ```dart
-/// TermDateTimePicker(labelText: 'call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// TermDateTimePicker(labelText: 'call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (next) => setState(() => callAt = next))
 /// ```
 class TermDateTimePicker extends StatelessWidget {
   /// A field for [value].

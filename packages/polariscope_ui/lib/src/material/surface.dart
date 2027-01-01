@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show rawDisposeShader;
 
 import '../theme/bands.dart';
 import '../theme/dye.dart';
@@ -1171,7 +1172,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
 
   @override
   void dispose() {
-    _shader?.dispose();
+    if (_shader case final shader?) rawDisposeShader(shader);
     _shader = null;
     super.dispose();
   }

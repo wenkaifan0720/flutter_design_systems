@@ -157,12 +157,9 @@ class _Now extends StatelessWidget {
 /// How long the timer has run, in the thin figures of HyperOS's clock and
 /// weather.
 class _Elapsed extends StatelessWidget {
-  const _Elapsed({this.size = 92, this.small = false});
+  const _Elapsed({required this.size});
 
   final double size;
-
-  /// Whether it is a word among others: the island's.
-  final bool small;
 
   @override
   Widget build(BuildContext context) {
@@ -173,11 +170,10 @@ class _Elapsed extends StatelessWidget {
         final value = w.elapsed(
           active ? now.difference(timer.start) : Duration.zero,
         );
-        // Its digits read left to right in every language.
-        if (small) return Text(value, textDirection: TextDirection.ltr);
         final figure = context.look.textTheme.figure;
         final digits = Text(
           value,
+          // Its digits read left to right in every language.
           textDirection: TextDirection.ltr,
           maxLines: 1,
           style: figure.copyWith(

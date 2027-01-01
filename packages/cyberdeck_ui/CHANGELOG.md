@@ -10,6 +10,12 @@
   theme.
 - The skill `cyberdeck-ui-screens` has a page on making a component of your own, with a whole example.
 
+### Changed
+
+- In the open list of a `CyberdeckSelect`, a `CyberdeckCombobox` and a `CyberdeckTagInput` only the row where the pointer or the keys
+  are is yellow. The chosen one has its tick and bold words, as in a `CyberdeckMenu`; both were yellow, and looked the same. A row
+  that your `itemBuilder` makes has a light shade of the yellow when it is chosen. A chosen `CyberdeckListTile` stays filled.
+
 ### Fixed
 
 - Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the

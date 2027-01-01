@@ -67,7 +67,7 @@ typedef RawDateTimePickerBuilder = Widget Function(
 /// RawDateTimePicker(
 ///   initialValue: DateTime(2026, 12, 10, 9, 30),
 ///   firstDate: DateTime(2026),
-///   lastDate: DateTime(2027),
+///   lastDate: DateTime(2030),
 ///   onCommit: (when) {},
 ///   builder: (context, picker) => Column(
 ///     mainAxisSize: MainAxisSize.min,

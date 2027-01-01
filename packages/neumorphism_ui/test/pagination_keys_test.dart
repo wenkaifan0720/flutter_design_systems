@@ -191,6 +191,24 @@ void main() {
     );
   }
 
+  testWidgets('a screen reader hears which page is the current one', (
+    tester,
+  ) async {
+    await _pump(tester, width: 1440, count: 9, page: 3);
+    for (final (page, current) in [('4 of 9', true), ('5 of 9', false)]) {
+      expect(
+        tester.getSemantics(_key(page)),
+        isSemantics(
+          label: page,
+          isButton: true,
+          hasSelectedState: true,
+          isSelected: current,
+          isInMutuallyExclusiveGroup: false,
+        ),
+      );
+    }
+  });
+
   testWidgets('keyboard focus lifts a page key and never sinks it', (
     tester,
   ) async {

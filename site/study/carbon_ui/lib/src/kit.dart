@@ -543,8 +543,11 @@ class _CarbonKit extends StudioKit {
     required List<Widget> rows,
   }) {
     final group = _Group(rows);
-    if (rows.firstOrNull case TaskRow(:final host, :final task)
-        when !context.isPhone) {
+    final first = switch (rows.firstOrNull) {
+      KeyedSubtree(:final child) => child,
+      final row => row,
+    };
+    if (first case TaskRow(:final host, :final task) when !context.isPhone) {
       return LayoutBuilder(
         builder: (context, box) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

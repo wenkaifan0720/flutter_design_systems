@@ -204,18 +204,20 @@ class _Line extends StatelessWidget {
     return _whole(
       runs
           ? _Shaped(_Relief.out, child: pressed)
-          : !selected
-          ? pressed
+          // Chosen or not, the row keeps its place here and with it the focus.
           : Stack(
               clipBehavior: Clip.none,
               children: [
-                const Positioned(
-                  left: -12,
-                  right: -12,
-                  top: 0,
-                  bottom: 0,
-                  child: NeumorphicSurface(cast: NeumorphicSurfaceLevel.groove),
-                ),
+                if (selected)
+                  const Positioned(
+                    left: -12,
+                    right: -12,
+                    top: 0,
+                    bottom: 0,
+                    child: NeumorphicSurface(
+                      cast: NeumorphicSurfaceLevel.groove,
+                    ),
+                  ),
                 pressed,
               ],
             ),

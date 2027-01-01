@@ -1,5 +1,4 @@
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey, SystemChrome;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
@@ -88,32 +87,6 @@ void main() {
           reason: '$first before $name on $page',
         );
       }
-    }
-  });
-
-  testWidgets('the timer that runs is stopped from any page, and leads to '
-      'Today', (tester) async {
-    await studio.open(tester, 'page=time', width: 1440);
-    await press(tester, starting(w.runningTimer));
-    expect(words(tester), contains(w.todaysPlan));
-    await studio.open(tester, 'page=settings', width: 1440);
-    await press(tester, w.stopTimer);
-    expect(control(w.stopTimer), findsNothing);
-    expect(control(starting(w.runningTimer)), findsNothing);
-  });
-
-  testWidgets("the timer's task is named in full where the bar has room", (
-    tester,
-  ) async {
-    for (final width in [1440.0, 2560.0]) {
-      await studio.open(tester, 'page=time', width: width);
-      final name = tester.renderObject<RenderParagraph>(
-        find.descendant(
-          of: find.bySemanticsLabel(starting(w.runningTimer)),
-          matching: find.text('Proof the studio map', findRichText: true),
-        ),
-      );
-      expect(name.didExceedMaxLines, isFalse, reason: 'at $width');
     }
   });
 

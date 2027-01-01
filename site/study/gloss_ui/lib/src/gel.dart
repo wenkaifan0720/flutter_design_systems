@@ -52,12 +52,9 @@ class _Tube extends StatelessWidget {
 }
 
 /// The task that runs: its name, the time it has taken and how much of its
-/// estimate that is, and the keys that stop it or begin another; [small] at the
-/// source list's foot on every other page.
+/// estimate that is, and the keys that stop it or begin another.
 class _RunningTask extends StatelessWidget {
-  const _RunningTask({this.small = false});
-
-  final bool small;
+  const _RunningTask();
 
   // What a key keeps free beside its words on a phone.
   static const _side = 14.0;
@@ -102,13 +99,9 @@ class _RunningTask extends StatelessWidget {
             value,
             textDirection: TextDirection.ltr,
             style: t.textTheme.display.copyWith(
-              fontSize: small
-                  ? 24
-                  : phone
-                  ? 52
-                  : 62,
+              fontSize: phone ? 52 : 62,
               height: 1.1,
-              letterSpacing: small ? 0 : -1,
+              letterSpacing: -1,
               color: active ? t.colors.jadeText : t.colors.textSecondary,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
@@ -134,36 +127,6 @@ class _RunningTask extends StatelessWidget {
           ? null
           : () => c.track(next.id),
     );
-
-    if (small) {
-      return _Well(
-        vertical: 8,
-        child: Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: _small(t),
-                  ),
-                  elapsed,
-                ],
-              ),
-            ),
-            GlossIconButton(
-              icon: Icon(stop.$2),
-              tooltip: stop.$1,
-              onPressed: stop.$3,
-            ),
-          ],
-        ),
-      );
-    }
 
     final keys = [
       GlossButton.filled(

@@ -23,6 +23,8 @@
   it has `divisions`, so one press took a volume of 50 % to 100 %.
 - A focused part whose surface comes or goes, such as a row of a `StudioTree` that Enter or an arrow key opens,
   keeps its light round it or behind its words. For a moment it was orange all over.
+- With `dialogFrom: null`, a drag beside a sheet of `showStudioBottomSheet` or `showStudioActionSheet` in a wide window
+  doesn't move the sheet any more. It needs ui_core 3.26.0.
 
 ## 5.11.0
 

@@ -314,11 +314,9 @@ Future<_Seen> _visit(WidgetTester tester, {bool drawn = false}) async {
     )) {
       final said = words.text.toPlainText();
       if (words.didExceedMaxLines) cut.add('${place.name}: $said');
-      if (_letters.allMatches(said).length < 3 || words.size.isEmpty) continue;
-      final at = MatrixUtils.transformRect(
-        words.getTransformTo(null),
-        Offset.zero & words.size,
-      );
+      if (_letters.allMatches(said).length < 3) continue;
+      final at = _inSight(words);
+      if (at == null) continue;
       if (before case (final other, final rect)) {
         arranged.putIfAbsent(
           '${place.name}: $other | $said',
@@ -341,6 +339,21 @@ Future<_Seen> _visit(WidgetTester tester, {bool drawn = false}) async {
     );
   }
   return (pictures: pictures, cut: cut, arranged: arranged);
+}
+
+/// Where the words are in the window, or null for those that are partly under the edge
+/// of their list: what stands at the window's foot isn't beside a row further down.
+Rect? _inSight(RenderBox words) {
+  Rect of(RenderBox box) => MatrixUtils.transformRect(
+    box.getTransformTo(null),
+    Offset.zero & box.size,
+  );
+  final rect = of(words);
+  for (var at = words.parent; at != null; at = at.parent) {
+    if (at is! RenderAbstractViewport || at is! RenderBox) continue;
+    if (rect.intersect(of(at as RenderBox)) != rect) return null;
+  }
+  return rect.isEmpty ? null : rect;
 }
 
 final _letters = RegExp(r'[\p{L}\d]', unicode: true);

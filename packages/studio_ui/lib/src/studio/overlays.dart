@@ -300,6 +300,8 @@ Future<T?> showStudioBottomSheet<T>({
       // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
       coversNavigationBar: true,
+      // No wider than what it shows: a press beside it is one on the page.
+      constraints: const BoxConstraints(),
       dialogFrom: dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: _drawerSpring(context).dampingRatio,
@@ -309,8 +311,9 @@ Future<T?> showStudioBottomSheet<T>({
       barrierDismissible: barrierDismissible,
       semanticLabel: title,
       builder: (context, details) => dressed(
-        _AtTheFoot(
-          onTap: barrierDismissible ? details.close : null,
+        // A press between its parts is none beside it.
+        Listener(
+          behavior: HitTestBehavior.opaque,
           child: StudioSheet(
             title: switch (title) {
               final v? => Text(v),
@@ -331,38 +334,6 @@ RawSpringMotion _drawerSpring(BuildContext context) {
   return RawSpringMotion(
     dampingRatio: overlay.dampingRatio,
     stiffness: overlay.stiffness * 0.8,
-  );
-}
-
-// A sheet at the foot's middle of a panel the screen's width (ui_core's
-// sheet spans the screen): a tap beside it is a tap on the scrim ([onTap],
-// null when the scrim does not close).
-class _AtTheFoot extends StatelessWidget {
-  const _AtTheFoot({required this.child, this.onTap, this.fill = false});
-
-  final Widget child;
-  final VoidCallback? onTap;
-
-  // Whether the sheet stands the panel's whole height (a page) rather than
-  // its own.
-  final bool fill;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.translucent,
-    excludeFromSemantics: true,
-    onTap: onTap,
-    child: Align(
-      alignment: Alignment.bottomCenter,
-      heightFactor: fill ? null : 1,
-      // The sheet keeps its own taps.
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: onTap == null ? null : () {},
-        child: child,
-      ),
-    ),
   );
 }
 
@@ -468,12 +439,13 @@ class StudioSheetPage<T> extends Page<T> {
       snapSizes: drawer ? null : const [0.9],
       // Clear of a phone's status bar, however tall its content.
       useSafeArea: drawer,
+      // No wider than what it shows: a press beside it is one on the page.
+      constraints: const BoxConstraints(),
       dialogFrom: dialogFrom,
       barrierColor: theme.colors.scrim,
       builder: (context, details) => scoped(
-        _AtTheFoot(
-          onTap: details.close,
-          fill: !drawer,
+        Listener(
+          behavior: HitTestBehavior.opaque,
           child: StudioSheet(
             style: const StudioStyle(
               padding: WidgetStatePropertyAll(

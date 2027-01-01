@@ -548,14 +548,11 @@ Future<T?> showGlossSheet<T>({
         _Fade(
           sheet: details,
           ms: 380,
-          child: _TapBeside(
-            close: details.close,
-            child: _Sheet(
-              title: title,
-              builder: builder,
-              footer: footerBuilder,
-              scrollController: details.scrollController,
-            ),
+          child: _Sheet(
+            title: title,
+            builder: builder,
+            footer: footerBuilder,
+            scrollController: details.scrollController,
           ),
         ),
       ),
@@ -692,7 +689,7 @@ class _ArrivalState extends State<_Arrival>
 class _SheetRoute<T> extends RawBottomSheetRoute<T> {
   _SheetRoute({
     super.settings,
-    required super.builder,
+    required RawBottomSheetBuilder builder,
     required String super.barrierLabel,
     required super.barrierBuilder,
     super.semanticLabel,
@@ -702,8 +699,15 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> {
     required GlossMotion motion,
     int ms = 380,
   }) : super(
+         // A press between its parts is none beside it.
+         builder: (context, details) => Listener(
+           behavior: HitTestBehavior.opaque,
+           child: builder(context, details),
+         ),
          // As on every phone: the navigation bar can't be used under it.
          coversNavigationBar: true,
+         // No wider than what it shows: a press beside it is one on the page.
+         constraints: const BoxConstraints(),
          motion: RawMotion.spring(
            dampingRatio: motion.panelSpring.dampingRatio,
            stiffness: motion.panel == GlossMotion.standard.panel
@@ -723,32 +727,6 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> {
 // How far a panel on the screen's bottom is painted on under it, its rim and its
 // shadow there out of sight.
 const double _extendBelow = 16;
-
-/// Closes a sheet narrower than the window when the page beside it is pressed.
-class _TapBeside extends StatelessWidget {
-  const _TapBeside({required this.close, required this.child});
-
-  final VoidCallback close;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    excludeFromSemantics: true,
-    onTap: close,
-    child: Align(
-      alignment: Alignment.bottomCenter,
-      // The route sets a dialog in the middle by its own height.
-      heightFactor: RawBottomSheetRoute.isDialogOf(context) ? 1 : null,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: () {},
-        child: child,
-      ),
-    ),
-  );
-}
 
 // The grip: a short slot pressed into a panel's top. The whole panel drags (the
 // route's); its close bead closes it for keys and screen readers.
@@ -1002,12 +980,9 @@ class GlossSheetPage<T> extends Page<T> {
         _Fade(
           sheet: details,
           ms: 300,
-          child: _TapBeside(
-            close: details.close,
-            child: _PageSheet(
-              drawer: drawer,
-              child: Builder(builder: current),
-            ),
+          child: _PageSheet(
+            drawer: drawer,
+            child: Builder(builder: current),
           ),
         ),
       ),
@@ -1315,15 +1290,12 @@ Future<T?> showGlossActionSheet<T>({
         _Fade(
           sheet: details,
           ms: 340,
-          child: _TapBeside(
-            close: details.close,
-            child: _ActionSheet<T>(
-              title: title,
-              message: message,
-              actions: actions,
-              cancelLabel: cancelLabel ?? Text(words.cancelButtonLabel),
-              scrollController: details.scrollController,
-            ),
+          child: _ActionSheet<T>(
+            title: title,
+            message: message,
+            actions: actions,
+            cancelLabel: cancelLabel ?? Text(words.cancelButtonLabel),
+            scrollController: details.scrollController,
           ),
         ),
       ),

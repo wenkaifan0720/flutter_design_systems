@@ -63,6 +63,7 @@ Future<T?> showCivicBottomSheet<T>({
     RawBottomSheetRoute<T>(
       // Over the navigation bar, as on every phone.
       coversNavigationBar: true,
+      constraints: BoxConstraints(maxWidth: t.measure),
       dialogFrom: dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: civicSpringOf(context.civicTheme.motion.panel)
@@ -517,12 +518,9 @@ class _BottomPanel extends StatelessWidget {
     );
     return Align(
       alignment: Alignment.bottomCenter,
-      // As tall as the sheet: a press over it is a press on the scrim.
+      // In the middle it is as tall as what it holds, also with sizes to stop at.
       heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: context.civicTheme.measure),
-        child: sheet,
-      ),
+      child: sheet,
     );
   }
 }

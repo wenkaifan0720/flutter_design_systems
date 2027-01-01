@@ -280,24 +280,16 @@ class _KeyPanel extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: ApplianceSpacing.small,
-                  children: [
-                    // Today has the large one.
-                    if (c.place != Place.today) const _RunningTask(small: true),
-                    _SideRow(
-                      c.personName('maya'),
-                      spoken: '${w.settings}, ${c.personName('maya')}',
-                      end: Icon(
-                        LucideIcons.slidersHorizontal,
-                        size: 18,
-                        color: t.colors.textMuted,
-                      ),
-                      selected: c.place == Place.settings,
-                      onPressed: () => host.go(Place.settings),
-                    ),
-                  ],
+                child: _SideRow(
+                  c.personName('maya'),
+                  spoken: '${w.settings}, ${c.personName('maya')}',
+                  end: Icon(
+                    LucideIcons.slidersHorizontal,
+                    size: 18,
+                    color: t.colors.textMuted,
+                  ),
+                  selected: c.place == Place.settings,
+                  onPressed: () => host.go(Place.settings),
                 ),
               ),
             ],

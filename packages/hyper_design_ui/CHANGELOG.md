@@ -27,6 +27,8 @@
   went.
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
+- On the web the rows of a `HyperCombobox` or a `HyperTagInput` keep their look to the end as the list closes. Their shaders were disposed
+  before. It needs ui_core 3.26.0.
 
 ## 1.3.0
 

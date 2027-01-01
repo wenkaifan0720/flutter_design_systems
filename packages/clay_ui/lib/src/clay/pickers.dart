@@ -104,7 +104,7 @@ ClaySurfaceDecoration _dayFace(
 /// arrow keys move between the days.
 ///
 /// ```dart
-/// ClayCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: DateTime(2026, 11, 19), onDateChanged: (day) {})
+/// ClayCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), selectedDate: DateTime(2026, 11, 19), onDateChanged: (day) {})
 /// ```
 class ClayCalendar extends StatefulWidget {
   /// A calendar to choose one day in.
@@ -776,7 +776,7 @@ Widget _calendarPanel(
 /// A field that shows a date and opens a calendar to choose it.
 ///
 /// ```dart
-/// ClayDatePicker(labelText: 'Starts on', value: DateTime(2026, 11, 23), firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (day) {})
+/// ClayDatePicker(labelText: 'Starts on', value: DateTime(2026, 11, 23), firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (day) {})
 /// ```
 class ClayDatePicker extends StatelessWidget {
   /// A field with [value].
@@ -928,7 +928,7 @@ class ClayDatePicker extends StatelessWidget {
 /// enough space it shows two months.
 ///
 /// ```dart
-/// ClayDateRangePicker(labelText: 'Break', value: null, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (range) {})
+/// ClayDateRangePicker(labelText: 'Break', value: null, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (range) {})
 /// ```
 class ClayDateRangePicker extends StatelessWidget {
   /// A field with [value].

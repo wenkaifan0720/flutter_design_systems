@@ -206,10 +206,7 @@ class _NetList extends StatelessWidget {
 
 /// How long the timer has run.
 class _Elapsed extends StatelessWidget {
-  const _Elapsed({this.small = false});
-
-  /// Whether it is a word among others: the bar's.
-  final bool small;
+  const _Elapsed();
 
   @override
   Widget build(BuildContext context) {
@@ -220,8 +217,6 @@ class _Elapsed extends StatelessWidget {
         final value = w.elapsed(
           active ? now.difference(timer.start) : Duration.zero,
         );
-        // Its digits read left to right in every language.
-        if (small) return Text(value, textDirection: TextDirection.ltr);
         final figure = context.look.textTheme.figure;
         return Semantics(
           container: true,
@@ -233,6 +228,7 @@ class _Elapsed extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: Text(
               value,
+              // Its digits read left to right in every language.
               textDirection: TextDirection.ltr,
               maxLines: 1,
               style: figure.copyWith(

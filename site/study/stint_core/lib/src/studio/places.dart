@@ -3,17 +3,30 @@ import 'package:flutter/widgets.dart';
 import '../../stint_core.dart';
 import '../page_turn.dart';
 import 'studio.dart';
+import 'timer_row.dart';
 
 /// What a page shows once the studio's work is there: until then that it is
 /// being fetched, and when that failed, the way to try again.
 class WhenReady extends StatelessWidget {
-  const WhenReady(this.host, {super.key, required this.builder});
+  const WhenReady(
+    this.host, {
+    super.key,
+    this.timed = false,
+    required this.builder,
+  });
 
   final StudioHost host;
+
+  /// Whether it begins with the timer that runs ([TimerRow]), as Time does.
+  final bool timed;
   final WidgetBuilder builder;
 
   @override
   Widget build(BuildContext context) => switch (host.c.state) {
+    DataState.ready when timed => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [const TimerRow(), builder(context)],
+    ),
     DataState.ready => builder(context),
     DataState.error => host.kit.failed(
       context,

@@ -23,16 +23,8 @@ import 'theme.dart';
 import 'tokens.dart';
 import 'parts/glyph.dart';
 import 'parts/words.dart';
+import 'first_row.dart';
 import 'row_ground.dart';
-
-/// Tells a list's first row that it needs no line above it.
-class _FirstRow extends InheritedWidget {
-  const _FirstRow({required super.child});
-  @override
-  bool updateShouldNotify(_FirstRow old) => false;
-  static bool here(BuildContext context) =>
-      context.getInheritedWidgetOfExactType<_FirstRow>() != null;
-}
 
 /// A row's background and the line above it.
 class _RowFrame extends StatelessWidget {
@@ -66,7 +58,7 @@ class _RowFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
-    final top = isFirst || _FirstRow.here(context);
+    final top = isFirst || RetroDesktopFirstRow.here(context);
     final shape = retroDesktopRowShape(context, kind: kind);
     Widget draw(Set<WidgetState> states) {
       // Held, a row shows the press as the appearance's buttons do: Platinum a
@@ -189,7 +181,7 @@ class RetroDesktopList extends StatelessWidget {
     Widget rowAt(int i, Widget row) => RetroDesktopRowPlace(
       first: (outer?.first ?? true) && i == 0,
       last: (outer?.last ?? true) && i == children.length - 1,
-      child: i == 0 ? _FirstRow(child: row) : row,
+      child: i == 0 ? RetroDesktopFirstRow(child: row) : row,
     );
     return RetroDesktopColumn(
       children: [

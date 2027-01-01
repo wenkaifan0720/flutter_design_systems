@@ -1,5 +1,12 @@
 import 'package:appliance_ui/appliance_ui.dart'
-    show ApplianceButton, ApplianceSelect, applianceLoadFonts;
+    show
+        ApplianceButton,
+        ApplianceCombobox,
+        ApplianceLamp,
+        ApplianceSelect,
+        ApplianceSurface,
+        applianceLoadFonts;
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,20 +65,62 @@ void main() {
     expect(box.right, greaterThan(note.right));
   });
 
-  testWidgets(
-    'one display shows the running task, on every page of a desktop',
-    (tester) async {
-      for (final page in ['today', 'tasks', 'time', 'projects', 'settings']) {
-        await studio.open(tester, 'page=$page', width: 1440);
-        expect(find.text('01:42:00'), findsOne, reason: page);
-      }
-      // A phone has it on Today alone.
-      await studio.open(tester, 'page=today', width: 402);
-      expect(find.text('01:42:00'), findsOne);
-      await studio.open(tester, 'page=tasks', width: 402);
-      expect(find.text('01:42:00'), findsNothing);
-    },
-  );
+  // In a tablet's window and beside the list the stage and the estimate ended
+  // before the fields between them.
+  testWidgets("a task's fields are as wide as each other", (tester) async {
+    for (final width in [700.0, 1440.0]) {
+      await studio.open(
+        tester,
+        'page=detail&layout=list',
+        width: width,
+        height: 1400,
+      );
+      final edges = {
+        for (final field
+            in find
+                .byWidgetPredicate(
+                  (widget) =>
+                      widget is ApplianceSelect || widget is ApplianceCombobox,
+                )
+                .evaluate())
+          for (final box
+              in find
+                  .descendant(
+                    of: find.byWidget(field.widget),
+                    matching: find.byType(ApplianceSurface),
+                  )
+                  .evaluate()
+                  .take(1))
+            (box.renderObject! as RenderBox).size.width.round(),
+      };
+      expect(edges, hasLength(lessThan(2)), reason: 'at $width: $edges');
+    }
+  });
+
+  // With large text the lamp stood between the two lines of the name.
+  testWidgets('the lamp of the running task is on its first line', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=today&scale=2', width: 402, height: 1400);
+    final name = find.text('Proof the studio map').first;
+    final words = tester.renderObject<RenderParagraph>(
+      find.descendant(of: name, matching: find.byType(RichText)),
+    );
+    final lines = words.getBoxesForSelection(
+      const TextSelection(baseOffset: 0, extentOffset: 20),
+    );
+    expect(lines.map((line) => line.top.round()).toSet(), hasLength(2));
+    final first = words.localToGlobal(lines.first.toRect().center);
+    final lamp = tester.getCenter(
+      find
+          .descendant(
+            of: find.ancestor(of: name, matching: find.byType(Row)).first,
+            matching: find.byType(ApplianceLamp),
+          )
+          .first,
+    );
+    expect(lamp.dy, moreOrLessEquals(first.dy, epsilon: 3));
+  });
 
   testWidgets('a slip adds up what stands on it', (tester) async {
     int minutes(String text) {

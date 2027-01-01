@@ -120,7 +120,7 @@ void main() {
     }
   });
 
-  testWidgets('the timer stands in the status bar on every page', (
+  testWidgets('the timer stands in the status bar on Today and on Time', (
     tester,
   ) async {
     final stop = find.byWidgetPredicate(
@@ -131,9 +131,11 @@ void main() {
       await studio.open(tester, 'page=today', width: width);
       final at = tester.getRect(stop);
       expect(at.top, greaterThan(874 * .7), reason: 'at ${width.round()}');
-      for (final place in ['tasks', 'projects', 'time', 'chats']) {
+      await studio.open(tester, 'page=time', width: width);
+      expect(tester.getRect(stop), at, reason: 'Time at ${width.round()}');
+      for (final place in ['tasks', 'projects', 'chats']) {
         await studio.open(tester, 'page=$place', width: width);
-        expect(tester.getRect(stop), at, reason: '$place at ${width.round()}');
+        expect(stop, findsNothing, reason: '$place at ${width.round()}');
       }
     }
   });

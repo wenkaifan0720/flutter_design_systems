@@ -114,6 +114,17 @@ void main() {
           );
           expect(_risen(tester, name), isFalse, reason: 'its list is up');
           await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          if (name != 'a select') {
+            for (var i = 0; i < 4; i++) {
+              await tester.pump(const Duration(milliseconds: 16));
+            }
+            expect(
+              _panel(name).evaluate().where((e) => !before.contains(e)),
+              isNotEmpty,
+              reason: 'the list is on its way out',
+            );
+            expect(_risen(tester, name), isTrue, reason: 'the keys are back');
+          }
           await tester.pumpAndSettle();
           expect(
             _panel(name).evaluate().where((e) => !before.contains(e)),

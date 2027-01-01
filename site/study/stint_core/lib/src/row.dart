@@ -119,8 +119,8 @@ class _RenderRow extends RenderBox
     markNeedsLayout();
   }
 
-  // The room the row keeps for the control, and how wide that is.
-  _RenderRowSpace? _space;
+  // The rooms the row keeps for the control, and how wide each is.
+  final _spaces = <_RenderRowSpace>{};
   double? _controlWidth;
   double get _controlExtent => math.max(
     0,
@@ -221,9 +221,12 @@ class _RenderRow extends RenderBox
   void _keepRoom(double width) {
     if (_controlWidth == width) return;
     _controlWidth = width;
-    if (_space case final space?) {
-      invokeLayoutCallback<BoxConstraints>((_) => space.markNeedsLayout());
-    }
+    if (_spaces.isEmpty) return;
+    invokeLayoutCallback<BoxConstraints>((_) {
+      for (final space in _spaces) {
+        space.markNeedsLayout();
+      }
+    });
   }
 
   void _place(RenderBox child, Offset offset) =>
@@ -312,8 +315,8 @@ class _RenderRoom extends RenderPadding {
 }
 
 /// The room of the control that stands on a [StintRow]'s end, as wide as the
-/// control is: in the row's own slot at its end, it keeps the row's words
-/// clear of it.
+/// control is: in the row's own slot at its end, or at the end of each of its
+/// lines, it keeps the row's words clear of it.
 class StintRowSpace extends LeafRenderObjectWidget {
   /// Creates a [StintRowSpace].
   const StintRowSpace({super.key});
@@ -334,12 +337,12 @@ class _RenderRowSpace extends RenderBox {
     while (above != null && above is! _RenderRow) {
       above = above.parent;
     }
-    _row = (above as _RenderRow?)?.._space = this;
+    _row = (above as _RenderRow?)?.._spaces.add(this);
   }
 
   @override
   void detach() {
-    if (_row?._space == this) _row?._space = null;
+    _row?._spaces.remove(this);
     _row = null;
     super.detach();
   }

@@ -31,4 +31,5 @@ export 'src/studio/talk.dart';
 export 'src/studio/task.dart';
 export 'src/studio/tasks.dart';
 export 'src/studio/team_faces.dart';
+export 'src/studio/timer_row.dart';
 export 'src/studio/under_views.dart';

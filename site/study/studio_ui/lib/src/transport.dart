@@ -1,7 +1,8 @@
 part of '../stint_studio.dart';
 
 /// The desk's upper edge over every page of a wide window: the app's name, the
-/// transport, and the ways to Search and to something new.
+/// transport on Today and Time, and the ways to Search, on the display of every
+/// other page, and to something new.
 class _Console extends StatelessWidget {
   const _Console();
 
@@ -10,6 +11,10 @@ class _Console extends StatelessWidget {
     final t = context.studioTheme, desk = context.desk;
     final side = desk.beside ? _Session.widthIn(context) : _PlaceBank.railWidth;
     final named = MediaQuery.sizeOf(context).width >= 720;
+    final timed = switch (context.crew.c.place) {
+      Place.today || Place.time => true,
+      _ => false,
+    };
     return StudioSurface(
       decoration: StudioDecoration(
         fill: t.colors.bar,
@@ -58,27 +63,40 @@ class _Console extends StatelessWidget {
                           _Page.sideOf(context),
                           10,
                         ),
-                        child: Row(
-                          spacing: StudioSpacing.medium,
-                          children: [
-                            Expanded(
-                              child: KeyedSubtree(
-                                key: desk.timerSpot,
-                                child: const _Transport(),
+                        // As high with Search as with the transport: every page
+                        // begins on one line.
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 56),
+                          child: Row(
+                            spacing: StudioSpacing.medium,
+                            children: [
+                              if (timed) ...[
+                                Expanded(
+                                  child: KeyedSubtree(
+                                    key: desk.timerSpot,
+                                    child: const _Transport(),
+                                  ),
+                                ),
+                                KeyedSubtree(
+                                  key: desk.commandSpot,
+                                  child: desk.searchKey(context),
+                                ),
+                              ] else
+                                Expanded(
+                                  child: KeyedSubtree(
+                                    key: desk.commandSpot,
+                                    child: const _SearchDisplay(),
+                                  ),
+                                ),
+                              Builder(
+                                builder: (anchor) => StudioIconButton(
+                                  icon: const Icon(LucideIcons.plus),
+                                  tooltip: context.words.startNew,
+                                  onPressed: () => desk.startNew(anchor),
+                                ),
                               ),
-                            ),
-                            KeyedSubtree(
-                              key: desk.commandSpot,
-                              child: desk.searchKey(context),
-                            ),
-                            Builder(
-                              builder: (anchor) => StudioIconButton(
-                                icon: const Icon(LucideIcons.plus),
-                                tooltip: context.words.startNew,
-                                onPressed: () => desk.startNew(anchor),
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -89,6 +107,42 @@ class _Console extends StatelessWidget {
           ),
           const StudioGroove(),
         ],
+      ),
+    );
+  }
+}
+
+/// The console's display where no transport stands on it: a press opens Search.
+class _SearchDisplay extends StatelessWidget {
+  const _SearchDisplay();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.studioTheme, w = context.words;
+    final keys = stintShortcut(context, LogicalKeyboardKey.keyK);
+    final style = t.textTheme.body.copyWith(color: t.colors.onDisplayMuted);
+    return StudioDisplay(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      semanticLabel: stintSearchTip(context, w, keys: keys),
+      onTap: context.desk.openSearch,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: t.controlHeight),
+        child: Row(
+          spacing: StudioSpacing.medium,
+          children: [
+            Icon(LucideIcons.search, size: 20, color: t.colors.onDisplayMuted),
+            Expanded(
+              child: Text(
+                w.searchOrAsk,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: style,
+              ),
+            ),
+            if (context.desk.beside)
+              Text(keys, textDirection: TextDirection.ltr, style: style),
+          ],
+        ),
       ),
     );
   }

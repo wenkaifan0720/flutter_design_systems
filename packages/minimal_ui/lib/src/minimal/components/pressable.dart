@@ -332,7 +332,11 @@ class _MinimalPressableState extends State<MinimalPressable> {
           : null,
       link: widget.link && !isItem,
       enabled: enabled,
-      selected: isItem ? null : widget.selected ?? tab?.selected,
+      // A button that looks selected while what it opens is open says that it
+      // is open, and not both.
+      selected: isItem || open != null && widget.selected == open
+          ? null
+          : widget.selected ?? tab?.selected,
       toggled: isItem ? null : widget.toggled,
       checked: isItem ? itemChecked : widget.checked,
       mixed: widget.mixed ? true : null,

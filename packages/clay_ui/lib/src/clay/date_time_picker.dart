@@ -25,7 +25,7 @@ import 'theme.dart';
 /// There OK sets both, and Cancel or Escape keeps the old value.
 ///
 /// ```dart
-/// ClayDateTimePicker(labelText: 'Call starts', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2026, 12, 31), onChanged: (when) {})
+/// ClayDateTimePicker(labelText: 'Call starts', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2030), onChanged: (when) {})
 /// ```
 class ClayDateTimePicker extends StatelessWidget {
   /// A field with [value].

@@ -25,6 +25,7 @@ extension _Time on _WorkspaceState {
       ),
       body: WhenReady(
         this,
+        timed: true,
         builder: (_) => LayoutBuilder(
           builder: (context, box) {
             final wide = _Page.roomOf(context, box) >= 760;

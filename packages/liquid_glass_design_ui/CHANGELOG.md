@@ -81,6 +81,8 @@
   high in place of 34 and a large one 66 in place of 50, a `GlassSegmentedControl` and a `GlassToggleGroup` 39 in place of 32, and 28 with a
   Mac's sizes. A `GlassTag`, a `GlassBreadcrumb`, a `GlassSplitButton`, a `GlassHoldToConfirm`, a `GlassMenuPicker` and the rows of a menu grew,
   too. With Thai words it was up to three points.
+- **A card in a `GlassContextMenu` stays in sight while a finger holds it, also after the menu had no items for a while**, as when several cards
+  are picked. With a Mac's sizes it was gone until the menu opened.
 - **A field that an on-screen keyboard would cover is scrolled over it**, in any list on a `GlassApp` or a `GlassHost`, as on an iPhone, and the
   list's last row can be scrolled over the keyboard too. Both stayed behind the keyboard unless the app left room for it. Room that your app leaves
   by itself counts, so nothing is left twice, and you can take yours out. A page that doesn't scroll stays as it is.
@@ -101,11 +103,9 @@
   or a `GlassBarRoom`. With a Mac's sizes a click there does nothing. A drag or a wheel that begins on the bar doesn't scroll the page any more.
 - **A card of a `GlassBoard` with `menuOf` is there once as a finger takes it along.** Where the finger went on before the menu was open, a second one
   stayed in the card's place for some .4 s.
-- **A card in a `GlassContextMenu` stays in sight while a finger holds it, also after the menu had no items for a while**, as when several cards
-  are picked. With a Mac's sizes it was gone until the menu opened.
+- **The hint of a `GlassTextField` and of the command palette goes with the first letter**, as an iPhone's does. For a frame or two it stood under it.
 - **Tab passes a row that is on its way out of a `GlassListSection` or a `GlassSliverListSection`**, and a row that had the keyboard gives it up
   as it goes. Until it was gone it could still be reached, and Tab went back to it.
-- **The hint of a `GlassTextField` and of the command palette goes with the first letter**, as an iPhone's does. For a frame or two it stood under it.
 
 ## 1.5.3
 

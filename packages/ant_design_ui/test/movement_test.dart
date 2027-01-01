@@ -1,4 +1,6 @@
 // What opens and closes keeps to the original's times and curves.
+import 'dart:math' as math;
+
 import 'package:ant_design_ui/ant_design_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -121,7 +123,15 @@ void main() {
     await follows(tester, 300, Curves.ease.transform, way);
     await tester.pumpAndSettle();
     Navigator.of(page).pop();
-    await follows(tester, 300, (t) => 1 - Curves.ease.transform(t), way);
+    // In the last part of its way it goes further, until its shadow is out of the
+    // window too.
+    double closes(double t) {
+      final left = 1 - Curves.ease.transform(t);
+      final end = math.max(0, 1 - left / 0.15);
+      return left - 56 * end * end / 378;
+    }
+
+    await follows(tester, 300, closes, way);
     await tester.pump(_ms(80));
     await tester.pump();
     expect(find.byType(AntDrawer), findsNothing);
