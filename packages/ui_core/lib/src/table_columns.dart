@@ -227,9 +227,9 @@ class RawTableColumns extends StatefulWidget {
   /// iPad.
   final bool moveAfterHold;
 
-  /// Painted behind the cells of a column while it is moved, as high as each
-  /// line: the ground of a card, or the lines at a column's sides. A line on
-  /// another ground can have its own ([RawTableLine.heldDecoration]).
+  /// Painted behind the cells of a column while it is moved, in each line and on
+  /// to the table's foot: the ground of a card, or the lines at a column's sides.
+  /// A line on another ground can have its own ([RawTableLine.heldDecoration]).
   final Decoration? heldDecoration;
 
   /// How opaque a column is while it is moved: 1 for a card, less where the
@@ -682,11 +682,7 @@ class _Columns extends ChangeNotifier {
 
   // How far a column is from where it starts, while it is moved or on its way; the one that is moved, and how much of its look it has. The
   // lines hear of these from [moves] and only paint.
-  ({Decoration? behind, double opacity, Offset offset}) look = (
-    behind: null,
-    opacity: 1,
-    offset: Offset.zero,
-  );
+  _Look look = (behind: null, opacity: 1, offset: Offset.zero);
   final shifts = <int, double>{};
   int? held;
   double strength = 0;
@@ -714,7 +710,7 @@ class _Columns extends ChangeNotifier {
     super.dispose();
   }
 
-  final lines = <_RenderCells>{};
+  final lines = <_RenderCells>{}, whole = <_RenderLine>{};
 
   RawTableLayout get now => RawTableLayout(
     order: [for (final i in order) columns[i].id],
@@ -844,6 +840,43 @@ class _Columns extends ChangeNotifier {
   }
 }
 
+// How a held column looks.
+typedef _Look = ({Decoration? behind, double opacity, Offset offset});
+
+extension on _Look {
+  // For a layer of it, with [strength] of the way from its place in the table.
+  Paint paintAt(double strength) => Paint()
+    ..color = Color.from(
+      alpha: 1 - (1 - opacity) * strength,
+      red: 0,
+      green: 0,
+      blue: 0,
+    );
+}
+
+// Paints a decoration, for as long as it is the same with one painter.
+class _Behind {
+  _Behind(this.changed);
+
+  final VoidCallback changed;
+  BoxPainter? _painter;
+  Decoration? _of;
+
+  void paint(Canvas canvas, Decoration of, Rect box, TextDirection way) {
+    if (of != _of) {
+      _painter?.dispose();
+      _painter = (_of = of).createBoxPainter(changed);
+    }
+    _painter!.paint(
+      canvas,
+      box.topLeft,
+      ImageConfiguration(size: box.size, textDirection: way),
+    );
+  }
+
+  void dispose() => _painter?.dispose();
+}
+
 class _Moves extends ChangeNotifier {
   void tell() => notifyListeners();
 }
@@ -904,12 +937,16 @@ class _RenderView extends RenderProxyBox implements RenderAbstractViewport {
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _columns.addListener(markNeedsLayout);
+    _columns
+      ..addListener(markNeedsLayout)
+      ..moves.addListener(markNeedsPaint);
   }
 
   @override
   void detach() {
-    _columns.removeListener(markNeedsLayout);
+    _columns
+      ..removeListener(markNeedsLayout)
+      ..moves.removeListener(markNeedsPaint);
     super.detach();
   }
 
@@ -926,24 +963,62 @@ class _RenderView extends RenderProxyBox implements RenderAbstractViewport {
   }
 
   final _clip = LayerHandle<ClipRectLayer>();
+  late final _behind = _Behind(markNeedsPaint);
 
   @override
   void dispose() {
     _clip.layer = null;
+    _behind.dispose();
     super.dispose();
+  }
+
+  // A held column's ground between the lines and under the last one, to the table's foot.
+  void _paintBetween(Canvas canvas, Offset offset) {
+    final _Columns(:held, :strength, :look) = _columns;
+    if (held == null || look.behind == null) return;
+    final start =
+            _columns.starts[held] +
+            (_columns.shifts[held] ?? 0) -
+            _offset.pixels,
+        width = _columns.widths[held],
+        left = _way == TextDirection.ltr
+            ? _padding.left + start
+            : size.width - _padding.right - start - width;
+    final lines = [
+      for (final line in _columns.whole)
+        MatrixUtils.transformRect(
+          line.getTransformTo(this),
+          Offset.zero & line.size,
+        ),
+    ]..sort((a, b) => a.top.compareTo(b.top));
+    var at = 0.0;
+    for (final line in [...lines, Rect.fromLTWH(0, size.height, 0, 0)]) {
+      final to = math.min(line.top, size.height);
+      if (to > at) {
+        final box = Rect.fromLTRB(left, at, left + width, to).shift(offset);
+        canvas.saveLayer(box, look.paintAt(strength));
+        _behind.paint(canvas, look.behind!, box, _way);
+        canvas.restore();
+      }
+      at = math.max(at, line.bottom);
+    }
   }
 
   @override
   void paint(PaintingContext context, Offset offset) {
     if (_wide <= size.width) {
       _clip.layer = null;
+      _paintBetween(context.canvas, offset);
       return super.paint(context, offset);
     }
     _clip.layer = context.pushClipRect(
       needsCompositing,
       offset,
       Offset.zero & size,
-      super.paint,
+      (context, offset) {
+        _paintBetween(context.canvas, offset);
+        super.paint(context, offset);
+      },
       oldLayer: _clip.layer,
     );
   }
@@ -1122,13 +1197,17 @@ class _RenderLine extends RenderShiftedBox {
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _columns.addListener(markNeedsLayout);
+    _columns
+      ..addListener(markNeedsLayout)
+      ..whole.add(this);
     _offset.addListener(_scrolled);
   }
 
   @override
   void detach() {
-    _columns.removeListener(markNeedsLayout);
+    _columns
+      ..removeListener(markNeedsLayout)
+      ..whole.remove(this);
     _offset.removeListener(_scrolled);
     super.detach();
   }
@@ -1764,12 +1843,11 @@ class _RenderCells extends RenderBox
     if (held != null && _edges == null) _paintHeld(context, offset, held);
   }
 
-  BoxPainter? _behind;
-  Decoration? _painted;
+  late final _behind = _Behind(markNeedsPaint);
 
   @override
   void dispose() {
-    _behind?.dispose();
+    _behind.dispose();
     super.dispose();
   }
 
@@ -1796,21 +1874,12 @@ class _RenderCells extends RenderBox
     );
     void draw(PaintingContext context, Offset _) {
       if (line?.behind ?? look.behind case final behind?) {
-        if (behind != _painted) {
-          _behind?.dispose();
-          _behind = (_painted = behind).createBoxPainter(markNeedsPaint);
-        }
-        _behind!.paint(
-          context.canvas,
-          box.topLeft,
-          ImageConfiguration(size: box.size, textDirection: _way),
-        );
+        _behind.paint(context.canvas, behind, box, _way);
       }
       context.paintChild(child, at);
     }
 
-    final opacity = 1 - (1 - look.opacity) * strength,
-        alpha = (255 * opacity).round();
+    final paint = look.paintAt(strength), alpha = (255 * paint.color.a).round();
     if (alpha == 255) return draw(context, offset);
     if (child.needsCompositing) {
       context.pushOpacity(offset, alpha, draw);
@@ -1818,7 +1887,7 @@ class _RenderCells extends RenderBox
     }
     context.canvas.saveLayer(
       box.expandToInclude(at & child.size).inflate(box.height),
-      Paint()..color = Color.fromARGB(alpha, 0, 0, 0),
+      paint,
     );
     draw(context, offset);
     context.canvas.restore();
