@@ -1,3 +1,9 @@
+## 1.7.0
+
+- **With a Mac's sizes the chosen place of a `GlassSidebar`, and the chosen row of a list in a `GlassSplitView`, stays in the accent for as long as it
+  has the keyboard**, as on a Mac. It turned grey as a menu opened, and stayed so after a click had shut it, while the arrow keys still moved it. In
+  a sidebar of tabs it was grey after a click too. A click on a button or a menu leaves the keyboard where it is; Tab and a field take it.
+
 ## 1.6.0
 
 - **Several rows are chosen by drawing a finger along their circles**, as in Mail on an iPhone. Put the list in a `RawListSelection` with

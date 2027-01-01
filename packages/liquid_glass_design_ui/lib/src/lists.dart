@@ -29,7 +29,8 @@ import 'margin.dart';
 import 'menu_picker.dart' show GlassMenuPicker;
 import 'bar.dart' show ColumnRows, RenderBadgeRoom, inGlassBar;
 import 'fonts.dart';
-import 'nav.dart' show GlassSplitView, GlassSwipeRow, columnIdle, columnRule;
+import 'nav.dart'
+    show GlassSplitView, GlassSwipeRow, columnIdle, columnRule, useColumn;
 import 'on_glass.dart';
 import 'pickers.dart' show GlassDatePicker;
 import 'press_reach.dart';
@@ -3274,6 +3275,7 @@ class _GlassListRowState extends State<GlassListRow>
   void _tap() {
     final tap = widget.onTap!, touched = _lifted;
     _lifted = false;
+    useColumn(context);
     // On a Mac a row that opens a page shows its press alone.
     if (!touched || GlassSizes.isDesktopOf(context)) return tap();
     _leavePage();

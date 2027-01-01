@@ -5,8 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
-// The chosen place of a tab view's sidebar lies on the accent only while the keyboard brought it there. A menu that shuts after a click
-// gives the keyboard back to what had it, a place clicked before it opened: that is no key coming to the sidebar, and the place stays grey.
+// On an iPad the chosen place of a tab view's sidebar lies on the accent only while the keyboard brought it there. A menu that shuts after a
+// tap gives the keyboard back to what had it, a place tapped before it opened: that is no key coming to the sidebar, and the place stays grey.
+// (On a Mac a click gives it the keyboard: mac_keeps_keyboard_test.)
 late WidgetTester t0;
 
 void main() {
@@ -71,43 +72,39 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  for (final (device, platform, kind) in [
-    ('a Mac', TargetPlatform.macOS, PointerDeviceKind.mouse),
-    ('an iPad', TargetPlatform.iOS, PointerDeviceKind.touch),
+  const platform = TargetPlatform.iOS, kind = PointerDeviceKind.touch;
+  for (final (from, menu) in [
+    ("the sidebar's head", 'More'),
+    ('the page', 'Page'),
   ]) {
-    for (final (from, menu) in [
-      ("the sidebar's head", 'More'),
-      ('the page', 'Page'),
-    ]) {
-      testWidgets(
-        'on $device a menu from $from that shuts after a click leaves the clicked place grey',
-        (t) async {
-          await show(t, platform);
-          await t.tap(find.text('Tasks'), kind: kind);
+    testWidgets(
+      'on an iPad a menu from $from that shuts after a tap leaves the tapped place grey',
+      (t) async {
+        await show(t, platform);
+        await t.tap(find.text('Tasks'), kind: kind);
+        await t.pumpAndSettle();
+        expect(accent('Tasks'), isFalse);
+        // Shut by a row of it, and by a click beside it.
+        for (final shut in [find.text('$menu two'), null]) {
+          await t.tap(find.bySemanticsLabel(menu).first, kind: kind);
           await t.pumpAndSettle();
+          expect(find.text('$menu one'), findsOneWidget);
+          shut == null
+              ? await t.tapAt(const Offset(1300, 860), kind: kind)
+              : await t.tap(shut, kind: kind);
+          await t.pumpAndSettle();
+          expect(find.text('$menu one'), findsNothing);
           expect(accent('Tasks'), isFalse);
-          // Shut by a row of it, and by a click beside it.
-          for (final shut in [find.text('$menu two'), null]) {
-            await t.tap(find.bySemanticsLabel(menu).first, kind: kind);
-            await t.pumpAndSettle();
-            expect(find.text('$menu one'), findsOneWidget);
-            shut == null
-                ? await t.tapAt(const Offset(1300, 860), kind: kind)
-                : await t.tap(shut, kind: kind);
-            await t.pumpAndSettle();
-            expect(find.text('$menu one'), findsNothing);
-            expect(accent('Tasks'), isFalse);
-          }
-          // The keyboard still brings it to the accent.
-          await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-          for (var i = 0; i < 8 && !accent('Tasks'); i++) {
-            await t.sendKeyEvent(LogicalKeyboardKey.tab);
-            await t.pumpAndSettle();
-          }
-          await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-          expect(accent('Tasks'), isTrue);
-        },
-      );
-    }
+        }
+        // The keyboard still brings it to the accent.
+        await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        for (var i = 0; i < 8 && !accent('Tasks'); i++) {
+          await t.sendKeyEvent(LogicalKeyboardKey.tab);
+          await t.pumpAndSettle();
+        }
+        await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        expect(accent('Tasks'), isTrue);
+      },
+    );
   }
 }
