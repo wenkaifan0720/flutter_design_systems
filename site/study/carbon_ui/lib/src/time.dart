@@ -20,6 +20,7 @@ extension _Time on _WorkspaceState {
         ),
         body: WhenReady(
           this,
+          timed: true,
           builder: (_) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -370,7 +371,8 @@ class _WeekTableState extends State<_WeekTable> {
                           shares: const [5, 6, 0, 2],
                           [
                             Row(
-                              spacing: 16,
+                              // As in a list's row: the timer stands over it.
+                              spacing: 14,
                               children: [
                                 // Where the marks of its entries stand.
                                 SizedBox(
@@ -416,7 +418,7 @@ class _WeekTableState extends State<_WeekTable> {
                             MergeSemantics(
                               child: row([
                                 Row(
-                                  spacing: 16,
+                                  spacing: 14,
                                   children: [
                                     ExcludeSemantics(
                                       child: _ProjectMark(
