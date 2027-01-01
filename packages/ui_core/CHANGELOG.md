@@ -39,7 +39,13 @@
   `RawTreeItem.isTarget` marks the folder that a node goes into.
 - In a `RawDragArea` the cards of a `RawBoard` go into the other targets of the page too, such as a bin or a folder, and the `selected` cards go
   together. `onMove` is called once for each. A board alone works as before.
-- `boardPickUpLabel` of `RawWidgetsLocalizations` is the word for taking a thing to move it, in all languages.
+- **`RawDragPlaces` has many places in one widget, such as the times of a schedule.** A place is a value of your app: you say which one is at a point,
+  which one comes next and where it is. The arrow keys and a screen reader go from one to the next and say each one, the schedule scrolls near its
+  edges, and `onTurnPage` turns to the next week while something rests there.
+- **`RawDragHandle` is a grip that a finger drags without holding first.** With an `edge` it makes the thing longer or shorter, such as an event by
+  its end. With the keyboard Shift with an arrow key does that, and a screen reader has "Move the start" and "Move the end" (`RawDraggable.edges`).
+  `startDrag` with an `edge` draws a new event.
+- `boardPickUpLabel`, `dragStartLabel` and `dragEndLabel` of `RawWidgetsLocalizations` are the words for it, in all languages.
 - **`RawMoneyField` is a field for it.** It parts the thousands while one types, with the caret behind the digit it was behind, fills in the cents
   as the focus leaves, and reads a pasted "€1.234,50" or "1 234,50". A full stop or a comma works as the decimal sign on any keyboard, so that
   "1.5" typed in a German app is one and a half and not fifteen. With more than one currency your design system puts a list beside it, and

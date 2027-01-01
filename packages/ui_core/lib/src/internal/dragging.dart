@@ -41,6 +41,12 @@ abstract class DraggedThing {
   /// What is taken: the thing itself, and what goes along with it.
   List<Object> get items;
 
+  /// The one of [items] that was taken itself.
+  Object? get taken => items.firstOrNull;
+
+  /// The cursor while a mouse holds it.
+  MouseCursor get cursor => SystemMouseCursors.grabbing;
+
   /// How it moves to its place.
   RawMotion get motion;
 
@@ -186,7 +192,8 @@ class Dragging {
   // -- The pointer -----------------------------------------------------
 
   /// A pointer went down on the thing [key]. A mouse picks it up as it moves, a
-  /// finger after it has rested for [rest]; null leaves a finger to [pickUp].
+  /// finger after it has rested for [rest]: zero picks it up as the finger moves
+  /// too, and null leaves a finger to [pickUp].
   /// [take] picks it up with [takeAt].
   void pointerDown(
     PointerDownEvent event, {
@@ -205,7 +212,7 @@ class Dragging {
     if (!mouse && rest == null) return;
     final context = _state.context;
     _recognizer =
-        (mouse
+        (mouse || rest == Duration.zero
               ? SlopDragRecognizer(debugOwner: _state)
               : DelayedMultiDragGestureRecognizer(
                   debugOwner: _state,
@@ -214,7 +221,9 @@ class Dragging {
           ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context)
           ..onStart = ((position) {
             final drag = take(position);
-            if (drag != null && event.kind == PointerDeviceKind.touch) {
+            if (drag != null &&
+                event.kind == PointerDeviceKind.touch &&
+                rest != Duration.zero) {
               RawHaptics.of(context).longPress?.call();
             }
             return drag == null ? null : _AtPointer(drag, down);
@@ -405,6 +414,15 @@ class Dragging {
     _flying.value = Offset.lerp(_landedFrom, _home, _landing.value)!;
   }
 
+  /// Brings a thing that is on its way home there at once: the next one is taken.
+  void land() {
+    final held = _held;
+    if (held == null || !held.landing) return;
+    _held = null;
+    held.changed();
+    _stopFlying();
+  }
+
   /// Ends a hold with nothing more to show. Rebuild the widget after it, unless
   /// that is being built.
   void letGo() {
@@ -510,7 +528,7 @@ class DragLayer extends StatelessWidget {
     if (held == null) return const SizedBox.shrink();
     return Positioned.fill(
       child: MouseRegion(
-        cursor: held.landing ? MouseCursor.defer : SystemMouseCursors.grabbing,
+        cursor: held.landing ? MouseCursor.defer : held.cursor,
         hitTestBehavior: HitTestBehavior.translucent,
         child: IgnorePointer(
           child: ExcludeSemantics(

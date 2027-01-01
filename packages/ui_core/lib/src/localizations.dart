@@ -864,6 +864,14 @@ abstract class RawWidgetsLocalizations {
   /// A screen reader's action that picks up something to move it ("Pick up").
   String get boardPickUpLabel => 'Pick up';
 
+  /// A screen reader's action that moves only the start of a thing, such as of an
+  /// event on a schedule ("Move the start").
+  String get dragStartLabel => 'Move the start';
+
+  /// A screen reader's action that moves only the end of a thing, which makes it
+  /// longer or shorter ("Move the end").
+  String get dragEndLabel => 'Move the end';
+
   /// Said when a card of a board is picked up with the keyboard ("Picked up").
   String get boardPickedUpLabel => 'Picked up';
 
@@ -1643,6 +1651,12 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get boardPickUpLabel => _translated?.boardPickUpLabel ?? 'Pick up';
+
+  @override
+  String get dragStartLabel => _translated?.dragStartLabel ?? 'Move the start';
+
+  @override
+  String get dragEndLabel => _translated?.dragEndLabel ?? 'Move the end';
 
   @override
   String get boardPickedUpLabel =>
@@ -3655,6 +3669,12 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String get boardPickUpLabel =>
       _word('boardPickUpLabel', super.boardPickUpLabel);
+
+  @override
+  String get dragStartLabel => _word('dragStartLabel', super.dragStartLabel);
+
+  @override
+  String get dragEndLabel => _word('dragEndLabel', super.dragEndLabel);
 
   @override
   String get boardPickedUpLabel =>

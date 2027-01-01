@@ -120,6 +120,7 @@ value that is dragged or changed with the keyboard.
 | A picture that opens out of its small one | `RawThumbnail`, `RawImageViewerRoute` | `Hero`, `InteractiveViewer` |
 | A board of cards in columns | `RawBoard` | `Draggable`, `DragTarget` |
 | Dragging from any place of a page to another, such as a card into a folder, also with the keyboard and a screen reader | `RawDragArea`, `RawDraggable`, `RawDragTarget` | `Draggable`, `DragTarget` |
+| Places for things that are moved or made longer, such as the events of a schedule | `RawDragPlaces`, `RawDragHandle` | (none) |
 | A meter with several colours | `RawPartsMeter` | (none) |
 | Chips and tags under the minimum tap target | `RawChipGroup` | `Wrap` |
 | A palette's colours (readable tones, a filled control's colour and foreground, tinted backgrounds) | `RawPalette`, `RawAccentRule`, `RawNeutralTones`, `RawHct` | `ColorScheme.fromSeed` |

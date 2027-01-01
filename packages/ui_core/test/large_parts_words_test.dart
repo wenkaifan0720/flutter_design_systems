@@ -20,6 +20,8 @@ Map<String, String> _said(RawWidgetsLocalizations words) => {
   'zoomOut': words.zoomOutTooltip,
   'image': words.imageErrorLabel,
   'pickUp': words.boardPickUpLabel,
+  'start': words.dragStartLabel,
+  'end': words.dragEndLabel,
   'up': words.boardPickedUpLabel,
   'down': words.boardPutDownLabel,
   'back': words.boardPutBackLabel,

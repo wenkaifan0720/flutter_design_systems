@@ -454,6 +454,9 @@ class _HeldNodes<T extends Object> extends DraggedThing implements NearSpot {
   final _RawTreeState<T> tree;
   final DragPage page;
 
+  @override
+  Object get taken => node;
+
   // The one that was taken; [items] go along with it.
   final T node;
   final WidgetBuilder face;
@@ -1211,10 +1214,10 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
   }
 
   @override
-  RenderBox? get placeBox => _rows[_shown?.$1]?.box;
+  Rect? get placeRect => rectInView(_rows[_shown?.$1]?.box);
 
   @override
-  void reveal() => bringIntoView(placeBox);
+  void reveal() => bringIntoView(_rows[_shown?.$1]?.box);
 
   @override
   bool? get hasScrolled => null;

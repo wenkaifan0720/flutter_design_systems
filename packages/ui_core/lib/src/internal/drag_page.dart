@@ -63,8 +63,8 @@ abstract interface class DragSpot implements DropTarget {
   /// The name of the place for a screen reader.
   String get placeLabel;
 
-  /// Where the place is.
-  RenderBox? get placeBox;
+  /// Where the place is, in the view.
+  Rect? get placeRect;
 
   /// Brings the place into view, for the keyboard.
   void reveal();
@@ -73,6 +73,22 @@ abstract interface class DragSpot implements DropTarget {
   /// leaves that to the page.
   bool? get hasScrolled;
 }
+
+/// A [DragSpot] in which a thing can become longer or shorter.
+abstract interface class StretchSpot implements DragSpot {
+  /// The keyboard moves only the end of [thing], or its start if that is all
+  /// that moves. Returns false if it doesn't.
+  bool stretch(DraggedThing thing, DragStep step);
+}
+
+/// Where [box] is in the view, or [rect] in it; null if it isn't laid out.
+Rect? rectInView(RenderBox? box, [Rect? rect]) =>
+    box != null && box.attached && box.hasSize
+    ? MatrixUtils.transformRect(
+        box.getTransformTo(null),
+        rect ?? Offset.zero & box.size,
+      )
+    : null;
 
 /// Brings [box] into view, if it is there.
 void bringIntoView(RenderBox? box) {
@@ -258,6 +274,12 @@ class DragPage extends ChangeNotifier implements DropTarget {
     return false;
   }
 
+  /// Whether something under the pointer scrolls by itself along [axis] now.
+  bool scrollsAlong(Axis axis) => switch (_edge) {
+    final edge? => edge.goes && edge.list.position.axis == axis,
+    null => false,
+  };
+
   // Of the lists under the pointer the innermost that still goes on scrolls.
   void _scrollAt(Offset at, List<RenderObject> path) {
     for (final object in path) {
@@ -285,8 +307,14 @@ class DragPage extends ChangeNotifier implements DropTarget {
   // -- With keys and a screen reader -------------------------------------
 
   /// Takes [thing] with the keyboard. [label] is what a screen reader calls it;
-  /// it is in [at], if that has a place for it from the start.
-  void take(DraggedThing thing, {required String label, DragSpot? at}) {
+  /// it is in [at], if that has a place for it from the start. [said] is what
+  /// happens to it, if it isn't picked up.
+  void take(
+    DraggedThing thing, {
+    required String label,
+    DragSpot? at,
+    String? said,
+  }) {
     _placedAt = null;
     _spot = at;
     dragging.take(thing);
@@ -295,7 +323,7 @@ class DragPage extends ChangeNotifier implements DropTarget {
     final words = RawWidgetsLocalizations.of(state.context);
     dragging.say(
       [
-        words.boardPickedUpLabel,
+        said ?? words.boardPickedUpLabel,
         if (thing.items.length > 1)
           words.selectedRowCountTitle(thing.items.length)
         else
@@ -314,6 +342,7 @@ class DragPage extends ChangeNotifier implements DropTarget {
         keys.isMetaPressed) {
       return KeyEventResult.ignored;
     }
+    final stretches = keys.isShiftPressed;
     switch (event.logicalKey) {
       case LogicalKeyboardKey.space ||
           LogicalKeyboardKey.enter ||
@@ -323,23 +352,29 @@ class DragPage extends ChangeNotifier implements DropTarget {
       case LogicalKeyboardKey.escape:
         dragging.put(held, commit: false);
       case LogicalKeyboardKey.arrowUp:
-        carry(DragStep.up);
+        carry(DragStep.up, stretches: stretches);
       case LogicalKeyboardKey.arrowDown:
-        carry(DragStep.down);
+        carry(DragStep.down, stretches: stretches);
       case LogicalKeyboardKey.arrowLeft:
-        carry(DragStep.left);
+        carry(DragStep.left, stretches: stretches);
       case LogicalKeyboardKey.arrowRight:
-        carry(DragStep.right);
+        carry(DragStep.right, stretches: stretches);
     }
     return KeyEventResult.handled;
   }
 
   /// Brings what the keyboard holds to the next place with [step], if there is
-  /// one.
-  void carry(DragStep step) {
+  /// one. If it [stretches], the thing stays and becomes longer or shorter.
+  void carry(DragStep step, {bool stretches = false}) {
     final held = dragging.held;
     if (held == null || held.landing) return;
-    if (!(_spot?.step(held, step) ?? false)) {
+    if (stretches) {
+      final isLonger = switch (_spot) {
+        final StretchSpot spot => spot.stretch(held, step),
+        _ => false,
+      };
+      if (!isLonger) return;
+    } else if (!(_spot?.step(held, step) ?? false)) {
       final to = _spotBeside(held, step);
       if (to == null) return;
       _go(held, to);
@@ -387,8 +422,7 @@ class DragPage extends ChangeNotifier implements DropTarget {
   DragSpot? _spotBeside(DraggedThing held, DragStep step) {
     final now = _spot;
     final here =
-        _rectOfBox(now?.placeBox) ??
-        _rectOfBox(sourceOf(held.items.first)?.box);
+        now?.placeRect ?? rectInView(sourceOf(held.taken ?? held)?.box);
     final places = <(DragSpot, Rect)>[
       for (final spot in spots)
         if (!identical(spot, now) && spot.takes(held))
@@ -473,18 +507,10 @@ class DragPage extends ChangeNotifier implements DropTarget {
   }
 
   static Rect? _rectOf(BuildContext context) => context.mounted
-      ? _rectOfBox(switch (context.findRenderObject()) {
+      ? rectInView(switch (context.findRenderObject()) {
           final RenderBox box => box,
           _ => null,
         })
-      : null;
-
-  static Rect? _rectOfBox(RenderBox? box) =>
-      box != null && box.attached && box.hasSize
-      ? MatrixUtils.transformRect(
-          box.getTransformTo(null),
-          Offset.zero & box.size,
-        )
       : null;
 }
 

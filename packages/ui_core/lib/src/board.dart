@@ -441,6 +441,9 @@ class _Held<T extends Object> extends DraggedThing implements NearSpot {
   @override
   final List<Object> items;
 
+  @override
+  Object get taken => item;
+
   // The cards that go along, this one too.
   final Set<Object> keys;
 
@@ -1143,8 +1146,8 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
   };
 
   @override
-  RenderBox? get placeBox => switch (_held) {
-    final held? => _boxOf((held.to ?? held.from).column, held.key),
+  Rect? get placeRect => switch (_held) {
+    final held? => rectInView(_boxOf((held.to ?? held.from).column, held.key)),
     null => null,
   };
 
