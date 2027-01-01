@@ -499,7 +499,9 @@ void main() {
                           icon: Builder(
                             builder: (context) => SizedBox.square(
                               key: ValueKey('icon $id'),
-                              dimension: IconTheme.of(context).size,
+                              // As an icon that grows with the text.
+                              dimension: MediaQuery.textScalerOf(context)
+                                  .scale(IconTheme.of(context).size!),
                             ),
                           ),
                           semanticLabel: id,

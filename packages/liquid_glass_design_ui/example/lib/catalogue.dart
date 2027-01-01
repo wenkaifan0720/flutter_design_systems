@@ -428,6 +428,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
   double _sheetHeight = .5;
   bool _pageAnswers = false, _sheetStays = false;
   String _order = 'Name'; // what Sort by is set to
+  var _tools = ['Edit', 'Share', 'Like', 'Delete']; // in the bar, in order
   final _shown = {'Names'}; // what is checked under Show in the menu
   int _toasts = 0;
 
@@ -1933,6 +1934,58 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                   ],
                 ),
               ],
+            ),
+          ),
+          _Tile(
+            'Toolbar each person arranges',
+            'As on a Mac: drag a tool with Command held, or right-click the bar. Customize opens all tools.',
+            (photo) => GlassDeviceScope(
+              device: GlassDevice.desktop,
+              child: Column(
+                spacing: 18,
+                children: [
+                  GlassToolbar(
+                    semanticLabel: 'Tools',
+                    children: [
+                      GlassCustomizableGroup(
+                        kind: k,
+                        brightness: look.over(photo),
+                        order: _tools,
+                        onOrderChanged: (ids) => setState(() => _tools = ids),
+                        items: [
+                          for (final (i, (glyph, name)) in const [
+                            (_Glyph.pen, 'Edit'),
+                            (_Glyph.share, 'Share'),
+                            (_Glyph.star, 'Like'),
+                            (_Glyph.trash, 'Delete'),
+                            (_Glyph.photo, 'Photo'),
+                            (_Glyph.folder, 'Move'),
+                            (_Glyph.list, 'List'),
+                          ].indexed)
+                            GlassCustomizableItem(
+                              id: name,
+                              shownAtFirst: i < 4,
+                              item: GlassBarItem(
+                                icon: _Icon(glyph),
+                                semanticLabel: name,
+                                onPressed: () {},
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  Builder(
+                    builder: (context) => GlassButton(
+                      kind: k,
+                      brightness: look.over(photo),
+                      onPressed: () =>
+                          GlassCustomizableGroup.customize(context),
+                      child: const Text('Customize'),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           _Tile(

@@ -1430,7 +1430,10 @@ class _Tile extends StatelessWidget {
                                   ),
                                   child: item.item.label,
                                 )
-                              : item.item.icon!,
+                              // One that grows with the text by itself would do so twice.
+                              : MediaQuery.withNoTextScaling(
+                                  child: item.item.icon!,
+                                ),
                         ),
                       ),
                     ),
@@ -1498,7 +1501,13 @@ class _Rows extends StatelessWidget {
                 width: side * 1.3,
                 // As high as the rows that can't be moved.
                 height: macSizesAt(context) ? math.max(side, 22) : side,
-                child: Center(heightFactor: 1, child: item.item.icon),
+                child: Center(
+                  heightFactor: 1,
+                  child: switch (item.item.icon) {
+                    final icon? => MediaQuery.withNoTextScaling(child: icon),
+                    null => null,
+                  },
+                ),
               ),
             ),
           ),
