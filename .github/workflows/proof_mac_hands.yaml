@@ -11,7 +11,7 @@ permissions:
 jobs:
   hands:
     runs-on: macos-26
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -25,9 +25,13 @@ jobs:
           defaults write com.apple.dock autohide -bool true
           killall Dock || true
           sleep 3
-      - name: Menus by the mouse
-        timeout-minutes: 4
-        run: bash .github/proof_hands/run.sh menus
+      # Each ends by itself; the next is taken whatever came of it.
+      - name: A menu's keys, sheets and alerts, a bar, a list, what is dragged
+        timeout-minutes: 18
+        run: |
+          all=0
+          for part in menukeys over bar lists drags; do bash .github/proof_hands/run.sh $part || all=1; done
+          exit $all
       # Words and numbers alone.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
