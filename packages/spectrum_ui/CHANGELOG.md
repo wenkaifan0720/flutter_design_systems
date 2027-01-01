@@ -6,6 +6,8 @@
   of a `SpectrumNumberField`, grow too. They kept their size and were hard to read.
 - The number of the day or the page that you choose and the icon of a `SpectrumToggleButton` turn white together with
   their ground. For a moment they were white on white.
+- Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
+  jumped.
 
 ## 1.4.0
 

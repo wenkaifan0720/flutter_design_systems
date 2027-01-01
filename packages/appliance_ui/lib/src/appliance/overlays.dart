@@ -667,6 +667,7 @@ class ApplianceToaster extends StatelessWidget {
       style,
       ApplianceTheme.of(context).toastStyle,
     ], const {}).boxOf(const BoxConstraints(maxWidth: 440)),
+    gap: ApplianceSpacing.small,
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
   );

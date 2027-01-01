@@ -789,6 +789,7 @@ class StudioToaster extends StatelessWidget {
       style,
       StudioTheme.of(context).components.toast,
     ], const {}).within(const BoxConstraints(maxWidth: 480)),
+    gap: StudioSpacing.small,
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
   );

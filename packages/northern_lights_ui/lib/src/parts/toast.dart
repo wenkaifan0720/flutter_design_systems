@@ -29,6 +29,7 @@ class AuroraToaster extends StatelessWidget {
     motion: auroraOpeningMotion,
     padding: const EdgeInsets.all(20),
     constraints: const BoxConstraints(maxWidth: 440),
+    gap: 12,
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
   );

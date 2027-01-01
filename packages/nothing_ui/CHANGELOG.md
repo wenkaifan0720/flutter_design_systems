@@ -1,5 +1,10 @@
 ## 1.4.0
 
+### Fixed
+
+- Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
+  jumped.
+
 ## 1.3.0
 
 ### Fixed

@@ -12,6 +12,8 @@
   `OneSelect` grows too, and the count on a place in the bar keeps off its icon.
 - The number of the day that you choose in a date picker turns white together with its ground. For a moment it was white
   on white.
+- Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
+  jumped.
 
 ## 1.3.0
 

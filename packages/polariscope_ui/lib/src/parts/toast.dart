@@ -33,6 +33,7 @@ class PolariscopeToaster extends StatelessWidget {
   Widget build(BuildContext context) => RawToaster(
     padding: const EdgeInsets.all(16),
     constraints: const BoxConstraints(maxWidth: 420),
+    gap: 12,
     toastBuilder: (context, details) => dressed(
       context,
       [style, PolariscopeTheme.of(context).toastStyle],

@@ -1,5 +1,9 @@
 ## 5.15.0
 
+### Fixed
+
+- The first toast makes room for the second with a movement. It jumped.
+
 ## 5.14.0
 
 ### Added

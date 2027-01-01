@@ -1159,6 +1159,7 @@ class LacquerToaster extends StatelessWidget {
       stiffness: LacquerMotion.of(context).panelSpring.stiffness,
     ),
     constraints: const BoxConstraints(maxWidth: 440),
+    gap: LacquerSpacing.medium,
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
   );

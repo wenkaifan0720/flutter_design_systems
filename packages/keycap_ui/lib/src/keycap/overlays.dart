@@ -560,6 +560,7 @@ class KeycapToaster extends StatelessWidget {
       RawStyleOf([style, KeycapTheme.of(context).toastStyle], const {}),
       maxWidth: 440,
     ),
+    gap: KeycapSpacing.medium,
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
   );

@@ -9,6 +9,8 @@
 - The page comes back behind a picture that closes in `showHyperImageViewer`. The ground turned black first.
 - The focus ring of a row in a `HyperListGroup` is round from first to last. Its corners were square while it came and
   went.
+- Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
+  jumped.
 
 ## 1.3.0
 

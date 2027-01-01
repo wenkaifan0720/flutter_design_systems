@@ -1182,6 +1182,7 @@ class ClayToaster extends StatelessWidget {
       ClaySpacing.regular,
       ClaySpacing.large,
     ),
+    gap: ClaySpacing.medium,
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
   );

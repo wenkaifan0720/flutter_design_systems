@@ -3,6 +3,8 @@
 ### Fixed
 
 - Enter goes through a `StreamlineTour` from step to step: the focus stays on Next. It was lost after the first step.
+- Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
+  jumped.
 
 ## 5.11.0
 

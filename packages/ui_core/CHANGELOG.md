@@ -1,5 +1,13 @@
 ## 3.26.0
 
+### Added
+
+- `RawToaster.gap` is the space between two toasts. It opens and closes with the toast that comes or goes.
+
+### Fixed
+
+- A toast makes room for the next one with a movement, and the others close up with one as it leaves. They jumped.
+
 ## 3.25.0
 
 ### Added

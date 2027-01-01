@@ -39,6 +39,7 @@ class PixelToaster extends StatelessWidget {
       motion: PixelTheme.of(context).motion.travel(3),
       padding: EdgeInsets.all(grid.art(8)),
       constraints: BoxConstraints(maxWidth: grid.art(220)),
+      gap: grid.art(4),
       toastBuilder: (context, details) => _Toast(details, style),
       child: child,
     );
