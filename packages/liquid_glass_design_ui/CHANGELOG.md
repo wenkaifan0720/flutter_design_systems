@@ -38,6 +38,7 @@
 - **A field that an on-screen keyboard would cover is scrolled over it**, in any list on a `GlassApp` or a `GlassHost`, as on an iPhone, and the
   list's last row can be scrolled over the keyboard too. Both stayed behind the keyboard unless the app left room for it. Room that your app leaves
   by itself counts, so nothing is left twice, and you can take yours out. A page that doesn't scroll stays as it is.
+  On a sheet that goes up for the keyboard the last field stood partly behind it until the first letter; it is over it at once.
 - **A `GlassTextField` for plain words begins each sentence with a capital**, as an iPhone's fields do. One for mail and web addresses, numbers, a
   password or the name of an account doesn't, as its `keyboardType`, `obscureText` and `autofillHints` say. Your own `textCapitalization`
   goes: `TextCapitalization.none` gives what was there.

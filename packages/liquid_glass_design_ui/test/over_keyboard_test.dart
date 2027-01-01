@@ -352,4 +352,91 @@ void main() {
     expect(scroll.offset, 0);
     expect(foot(t, 'field 3'), lessThanOrEqualTo(line));
   }, variant: phones);
+
+  // A sheet as high as what is on it goes up for a keyboard, and only then there is less room than its rows need.
+  for (final (how, comes) in [
+    ('bit by bit', (WidgetTester t) => keys(t, keyboard)),
+    // As a browser tells of it.
+    (
+      'at once',
+      (WidgetTester t) async {
+        t.view
+          ..viewInsets = const FakeViewPadding(bottom: keyboard)
+          ..padding = const FakeViewPadding(top: 62);
+        await t.pumpAndSettle();
+      },
+    ),
+  ]) {
+    for (final most in [1, 3]) {
+      testWidgets(
+        'the last field of a sheet, ${most == 1 ? 'a line' : 'some lines'}, is over a keyboard that comes $how',
+        (t) async {
+          await open(
+            t,
+            GlassApp(
+              home: GlassSheet(
+                open: true,
+                onOpenChanged: (_) {},
+                content: (_) => GlassList(
+                  shrinkWrap: true,
+                  children: form({13}, count: 14, most: most),
+                ),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          );
+          final field = find.byKey(const Key('field 13'));
+          await t.tap(field);
+          await comes(t);
+          final there = t.getRect(field);
+          // As far over it as on a page.
+          expect(there.bottom, inInclusiveRange(line - 20, line));
+          expect(t.testTextInput.isVisible, isTrue);
+          await t.enterText(field, 'Word');
+          await t.pumpAndSettle();
+          expect(t.getRect(field).bottom, moreOrLessEquals(there.bottom));
+        },
+        variant: phones,
+      );
+    }
+  }
+
+  testWidgets('a finger scrolls a sheet while the keyboard still raises it', (
+    t,
+  ) async {
+    await open(
+      t,
+      GlassApp(
+        home: GlassSheet(
+          open: true,
+          onOpenChanged: (_) {},
+          content: (_) => GlassList(
+            controller: scroll,
+            shrinkWrap: true,
+            children: form({13}, count: 14),
+          ),
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+    await t.tap(find.byKey(const Key('field 13')));
+    t.view
+      ..viewInsets = const FakeViewPadding(bottom: keyboard)
+      ..padding = const FakeViewPadding(top: 62);
+    for (var i = 0; i < 24; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    final was = scroll.offset;
+    expect(was, greaterThan(0));
+    final finger = await t.startGesture(const Offset(200, 300));
+    await finger.moveBy(const Offset(0, 30));
+    await t.pump(const Duration(milliseconds: 16));
+    await finger.moveBy(Offset(0, was + 30));
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    expect(scroll.offset, lessThanOrEqualTo(0));
+    await finger.up();
+    await t.pumpAndSettle();
+  }, variant: phones);
 }
