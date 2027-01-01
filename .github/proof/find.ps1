@@ -1,4 +1,4 @@
-# How long each shader of Liquid Glass 1.6.1 takes, and its page for a minute, with a menu and with a sheet.
+# How long Polariscope's shader takes, and its gallery for a minute.
 $ErrorActionPreference = 'Continue'
 $out = "$env:GITHUB_WORKSPACE\pictures"; New-Item -ItemType Directory -Force $out | Out-Null
 $log = "$out\log.txt"; $env:PROOF_LOG = $log
@@ -63,35 +63,7 @@ function Watch($exe, $proof, $name, $at, $limit) {
   Get-Content "$out\stderr.txt" -ErrorAction SilentlyContinue | Select-Object -First 8 | ForEach-Object { Say "stderr $_" }
   Start-Sleep 2
 }
-Say "== Direct3D's compiler: $((Get-Item C:\Windows\System32\d3dcompiler_47.dll).VersionInfo.FileVersion); beside the app: $(Get-ChildItem (Split-Path $gallery) -Filter *.dll | ForEach-Object Name)"
-$env:PROOF_SHADERS = 'packages/liquid_glass_design_ui/shaders/blur.frag;packages/liquid_glass_design_ui/shaders/words.frag;packages/liquid_glass_design_ui/shaders/ramp.frag;packages/liquid_glass_design_ui/shaders/still.frag;packages/liquid_glass_design_ui/shaders/bar.frag;packages/liquid_glass_design_ui/shaders/glass.frag;packages/liquid_glass_design_ui/shaders/tail.frag;packages/liquid_glass_design_ui/shaders/group.frag;packages/liquid_glass_design_ui/shaders/lens.frag'
-$from = 0
-foreach ($try in 1..12) {
-  $env:PROOF = "shaders,light,desktop,$from"; $ready = (Select-String -Path $log -CaseSensitive -Pattern 'READY' | Measure-Object).Count
-  Say "== shaders from $from"; $p = Start-Process $gallery -PassThru -RedirectStandardError "$out\stderr.txt"; $null = $p.Handle
-  $lines = 0; $since = Get-Date; $done = $false
-  while (!$p.HasExited) {
-    Start-Sleep -Milliseconds 200
-    $now = (Get-Content $log | Measure-Object).Count; if ($now -ne $lines) { $lines = $now; $since = Get-Date }
-    if ((Select-String -Path $log -CaseSensitive -Pattern 'READY' | Measure-Object).Count -gt $ready) { $done = $true; break }
-    if (((Get-Date) - $since).TotalSeconds -gt 90) { Say '== nothing for 90 s'; break }
-  }
-  if ($p.HasExited) { Say "== ended with $('0x{0:X8}' -f $p.ExitCode)" } else { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
-  Start-Sleep 1
-  if ($done) { break }
-  $last = Select-String -Path $log -CaseSensitive -Pattern ' DRAW (\d+) ' | Select-Object -Last 1
-  if (!$last) { break }
-  $next = [int]$last.Matches[0].Groups[1].Value + 1; if ($next -le $from) { break }; $from = $next
-}
-
-# The page with them.
-Remove-Item Env:PROOF_SHADERS
-Watch $gallery 'buttons,light,desktop' 'page_light' @(5, 20, 60) 90
-Watch $gallery 'menu,light,desktop' 'menu_light' @(12) 40
-Watch $gallery 'sheet,light,desktop' 'sheet_light' @(12) 40
-
-# What somebody can try by a double click.
-$give = "$env:GITHUB_WORKSPACE\try\Liquid Glass 1.6.1"; $from = Split-Path $gallery
-New-Item -ItemType Directory -Force $give | Out-Null; Copy-Item "$from\*" $give -Recurse
-foreach ($l in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') { Copy-Item "C:\Windows\System32\$l" $give -ErrorAction SilentlyContinue }
+$gallery = "$env:GITHUB_WORKSPACE\packages\polariscope_ui\example\build\windows\x64\runner\Release\polariscope_ui_example.exe"
+Watch $gallery 'shader' 'shader' @(20) 60
+Watch $gallery 'gallery' 'gallery' @(5, 20, 60) 90
 exit 0

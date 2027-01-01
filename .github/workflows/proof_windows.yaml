@@ -42,15 +42,11 @@ jobs:
           "$env:RUNNER_TEMP\flutter\bin" | Out-File $env:GITHUB_PATH -Append
       - name: Resolve the workspace
         run: flutter pub get
-      - name: Build the gallery's page
+      - name: Build Polariscope's gallery
         shell: pwsh
-        working-directory: packages/liquid_glass_design_ui/example
+        working-directory: packages/polariscope_ui/example
         run: |
-          flutter create --platforms=windows --project-name liquid_glass_design_ui_example .
-          # From a folder with "skia" in its name it starts without Impeller.
-          $main = 'windows/runner/main.cpp'; $line = '  project.set_dart_entrypoint_arguments'
-          $with = "  if (::wcsstr(::GetCommandLineW(), L`"skia`") != nullptr) {`n    project.set_impeller_switch(flutter::ImpellerSwitch::Disabled);`n  }`n" + $line
-          (Get-Content $main -Raw).Replace($line, $with) | Set-Content $main -NoNewline
+          flutter create --platforms=windows --project-name polariscope_ui_example .
           flutter build windows --release -t lib/proof.dart
       - name: A larger screen, where the machine allows it
         continue-on-error: true
@@ -66,12 +62,6 @@ jobs:
           name: pictures-windows
           path: pictures
           retention-days: 7
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: liquid-glass-windows
-          path: try
-          retention-days: 14
 
   linux:
     if: false
