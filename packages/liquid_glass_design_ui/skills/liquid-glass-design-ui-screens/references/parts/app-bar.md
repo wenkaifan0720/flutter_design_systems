@@ -37,6 +37,8 @@ An app bar names the current page and holds its main actions.
 
 ## Its pieces
 
+`GlassDevice`: `mobile`, `desktop`
+
 `GlassRename(…)`: Lets the title of a `GlassNavigationBar` be renamed where it stands, as a document's on iOS.
 
 - `required String name`: What the field starts with: the title in words, as the bar's own title can be any widget.
@@ -66,7 +68,7 @@ An app bar names the current page and holds its main actions.
 
 `GlassToolbarSearch.button(…)`: A round button with a lens, that the field comes out of and goes back into.
 
-Used with it: [`GlassBarItem`](bars.md), [`GlassBarRoom`](app-and-page.md), [`GlassButtonGroup`](button-group.md), [`GlassEmptyState`](empty-state.md), [`GlassList`](app-and-page.md), [`GlassListRow`](list-row.md), [`GlassListSection`](grouped-list.md), [`GlassMenuItem`](over-the-page.md), [`GlassSizes`](app-and-page.md).
+Used with it: [`GlassBarItem`](bars.md), [`GlassBarRoom`](app-and-page.md), [`GlassButtonGroup`](button-group.md), [`GlassDeviceScope`](app-and-page.md), [`GlassEmptyState`](empty-state.md), [`GlassList`](app-and-page.md), [`GlassListRow`](list-row.md), [`GlassListSection`](grouped-list.md), [`GlassMenuItem`](over-the-page.md).
 
 ## Save a note from the app bar
 
@@ -200,7 +202,8 @@ class _FindTreeState extends State<FindTree> {
         if (tree.toLowerCase().contains(words.trim().toLowerCase())) tree,
     ];
     // As on a phone. With a Mac's sizes the search stands beside the title.
-    return GlassSizes.touch(
+    return GlassDeviceScope(
+      device: GlassDevice.mobile,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
         child: SizedBox(

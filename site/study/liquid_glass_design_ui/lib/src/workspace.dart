@@ -21,7 +21,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   @override
   StintController get c => widget.c;
   @override
-  StudioKit get kit => _GlassKit(desk: GlassSizes.isDesktopOf(context));
+  StudioKit get kit => _GlassKit(desk: GlassDevice.of(context) == GlassDevice.desktop);
 
   /// The page shown, and a phone's bar: under one key each keeps what it is at as the page round it changes.
   final _pane = GlobalKey(), _foot = GlobalKey(), _tasks = GlobalKey();
@@ -55,7 +55,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   _Frame frameOf(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     // A Mac without its sidebar keeps its bar; on an iPad the places come back to the top.
-    if (width >= 1024) return sidebarShown || GlassSizes.isDesktopOf(context) ? _Frame.side : _Frame.strip;
+    if (width >= 1024) return sidebarShown || GlassDevice.of(context) == GlassDevice.desktop ? _Frame.side : _Frame.strip;
     return width >= 744 && !largeText(context) ? _Frame.strip : _Frame.foot;
   }
 
@@ -270,7 +270,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
 
   /// How far over the foot of the page a notice stands, clear of what floats there.
   double _noticesOver(BuildContext context) {
-    final desk = GlassSizes.isDesktopOf(context);
+    final desk = GlassDevice.of(context) == GlassDevice.desktop;
     if (!opened) {
       return switch (frameOf(context)) {
         _Frame.foot => _Foot.roomOf(context, timed: plays) - MediaQuery.paddingOf(context).bottom + 8,

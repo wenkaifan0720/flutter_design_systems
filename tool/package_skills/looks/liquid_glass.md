@@ -375,7 +375,7 @@ textStyle: const TextStyle(fontFamily: 'Roboto'),
 - GlassSplitView: A sidebar, a list and a page beside each other, for a wide window.
 - GlassSidebar: The app's places down the side of a wide window.
 - GlassList: Groups one under another, scrolling, on the grouped page colour.
-- GlassSizes: A finger's sizes or a computer's, for a part of the app.
+- GlassDeviceScope: A phone's design or a Mac's, for a part of the app; `device:` of `GlassApp` is for all of it.
 - GlassSource: Marks a card, a picture or a row that a page or a sheet grows out of.
 
 ### Glass

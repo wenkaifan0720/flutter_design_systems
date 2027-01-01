@@ -1271,7 +1271,7 @@ part Apple doesn't make, from our own sketches.
 
 ## A Mac's sizes
 
-What `GlassSizes.desktop` gives. "AppKit" is what its own controls answer by public API (`controlSize`, `fittingSize`, `cellSize`, an
+What `GlassDevice.desktop` gives. "AppKit" is what its own controls answer by public API (`controlSize`, `fittingSize`, `cellSize`, an
 `NSAlert` laid out and never shown) on macOS 27.3, 21 and 22 December 2026. "HIG" is the macOS table on the Typography page of Apple's Human
 Interface Guidelines. The glass itself, its colours and its motion are the same at both sizes.
 

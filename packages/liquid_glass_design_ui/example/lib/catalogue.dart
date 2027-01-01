@@ -116,7 +116,7 @@ class _CatalogueState extends State<Catalogue> {
             photos: widget.photos,
             bar: widget.bar,
             strong: media.highContrast,
-            desk: GlassSizes.isDesktopOf(context),
+            desk: GlassDevice.of(context) == GlassDevice.desktop,
             change: _change,
             style: _style,
             pick: (style) => setState(() => _style = style),
@@ -6216,7 +6216,8 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
         context: context,
         removeTop: true,
         removeBottom: true,
-        child: GlassSizes.touch(
+        child: GlassDeviceScope(
+          device: GlassDevice.mobile,
           child: ColoredBox(
             color: look.page,
             child: _FrameKeys(

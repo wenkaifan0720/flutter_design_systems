@@ -37,7 +37,9 @@ class _ShowPricesState extends State<ShowPrices> {
           Padding(
             // Half a thumb: each bar stands above its own prices.
             padding: EdgeInsets.symmetric(
-              horizontal: GlassSizes.isDesktopOf(context) ? 10 : 19,
+              horizontal: GlassDevice.of(context) == GlassDevice.desktop
+                  ? 10
+                  : 19,
             ),
             child: SizedBox(
               height: 64,

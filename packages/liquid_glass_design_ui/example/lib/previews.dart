@@ -255,7 +255,7 @@ class _ThingsState extends State<_Things> {
     return GlassBarRoom(
       bar: GlassNavigationBar(
         title: Text(
-          GlassSizes.isDesktopOf(context)
+          GlassDevice.of(context) == GlassDevice.desktop
               ? 'Right-click something'
               : 'Hold something',
         ),

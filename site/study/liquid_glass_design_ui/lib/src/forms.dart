@@ -59,7 +59,7 @@ class _Field extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final desk = GlassSizes.isDesktopOf(context), name = Text(label, style: context.kit.text(context).row);
+    final desk = GlassDevice.of(context) == GlassDevice.desktop, name = Text(label, style: context.kit.text(context).row);
     final row = largeText(context)
         ? Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 8, children: [name, control])
         : ConstrainedBox(
@@ -97,12 +97,12 @@ class _Under extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = context.kit.text(context), name = Text(label, style: text.row);
     // Beyond a phone a switch is as wide as its words, and has room at the end of the line.
-    if (control case _Switch(:final control) when !context.isPhone && !GlassSizes.isDesktopOf(context)) return _Field(label, control);
+    if (control case _Switch(:final control) when !context.isPhone && GlassDevice.of(context) != GlassDevice.desktop) return _Field(label, control);
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: GlassSizes.isDesktopOf(context) ? 6 : 12),
+      padding: EdgeInsets.symmetric(vertical: GlassDevice.of(context) == GlassDevice.desktop ? 6 : 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: GlassSizes.isDesktopOf(context) ? 6 : 10,
+        spacing: GlassDevice.of(context) == GlassDevice.desktop ? 6 : 10,
         children: [name, if (control case _Switch(:final control)) Align(alignment: AlignmentDirectional.centerStart, child: control) else control],
       ),
     );

@@ -58,7 +58,7 @@ class MembersPage extends StatelessWidget {
     return _says('mac')
         ? RawPlatformScope(
             platform: TargetPlatform.macOS,
-            child: GlassSizes.desktop(child: page),
+            child: GlassDeviceScope(device: GlassDevice.desktop, child: page),
           )
         : page;
   }
@@ -149,7 +149,7 @@ class _MembersState extends State<_Members> {
         safe = media.viewPadding.bottom,
         keyboard = media.viewInsets.bottom,
         // On a Mac the rows stay short enough to read in a wide window.
-        beside = GlassSizes.isDesktopOf(context)
+        beside = GlassDevice.of(context) == GlassDevice.desktop
             ? (media.size.width - 720) / 2
             : 0.0,
         side = GlassListSection.marginOf(context).left,

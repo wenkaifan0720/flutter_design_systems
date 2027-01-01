@@ -54,7 +54,7 @@ class FindPage extends StatelessWidget {
     return _says('mac')
         ? RawPlatformScope(
             platform: TargetPlatform.macOS,
-            child: GlassSizes.desktop(child: page),
+            child: GlassDeviceScope(device: GlassDevice.desktop, child: page),
           )
         : page;
   }
@@ -121,7 +121,7 @@ class _WalkState extends State<_Walk> {
 
   @override
   Widget build(BuildContext context) {
-    final desk = GlassSizes.isDesktopOf(context),
+    final desk = GlassDevice.of(context) == GlassDevice.desktop,
         body = desk ? 15.0 : 17.0,
         safe = MediaQuery.viewPaddingOf(context),
         find = GlassButtonGroup(
