@@ -7,6 +7,8 @@
   `ApplianceApp`, on an `ApplianceHost` or in `ApplianceThemeData`. Without it the device decides, as before. With
   `mobile` a mouse gets the room of a finger too, for a till or a screen on a wall. A `density` still sets the sizes
   whatever the device is.
+- `ApplianceContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them.
+  On a phone a button above the page opens the list.
 
 ### Fixed
 

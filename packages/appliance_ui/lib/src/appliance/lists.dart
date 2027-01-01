@@ -178,7 +178,7 @@ class ApplianceSectionHeader extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
       ),
     );
-    return layered.constrain(
+    final header = layered.constrain(
       Padding(
         padding:
             layered.padding(Directionality.of(context)) ??
@@ -199,6 +199,15 @@ class ApplianceSectionHeader extends StatelessWidget {
               ),
       ),
     );
+    // For the contents of a page.
+    final name = applianceTextOf(text);
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 
   @override
