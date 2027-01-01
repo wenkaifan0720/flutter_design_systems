@@ -2,7 +2,7 @@ name: cyberdeck_ui
 description: >-
   A cyberpunk design system for Flutter: flat boxes with their corners cut off, thin cyan lines, narrow capitals and
   one block of yellow.
-version: 5.15.0
+version: 5.16.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/cyberdeck/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/cyberdeck_ui
@@ -32,7 +32,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.26.0
+  ui_core: ^3.28.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:

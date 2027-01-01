@@ -13,6 +13,18 @@
 - Two texts in all languages: `skippedLabel` and `actionFailedMessage`.
 - `onChanged` of a `RawForm` is called when the value of a field changes, as Flutter's `Form` has it. `RawFormState.validate()` checks the
   fields and leaves the focus where it is, and `focusFirstError()` goes to the first field that is wrong, such as after a server's answer.
+- `RawTooltipContent` keeps what a tooltip shows as it was while the tooltip goes away. Put it round what the
+  `tooltipBuilder` of a `RawTooltip` builds.
+- `transitionBuilder` of a `RawBottomSheetRoute` and a `RawBottomSheetPage` draws how a sheet comes and goes where it
+  stands in the middle of a wide window (`dialogFrom`), in place of the fade from a little below.
+
+### Fixed
+
+- The numbers of a `RawPicker` stay whole when you pull it past its end on the web. A fade round the wheel cut them off.
+- On a Mac whose screen has one pixel for each logical one, the caret of a `RawTextField` stands after the last letter.
+  It covered half of it.
+- In a browser with a screen reader on, the field of a `RawCombobox` or a `RawTagInput` keeps the keyboard while you
+  type. It lost it at the first letter that changed the list.
 
 ## 3.27.0
 

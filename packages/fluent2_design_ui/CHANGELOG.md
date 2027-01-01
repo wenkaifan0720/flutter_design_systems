@@ -1,3 +1,12 @@
+## 5.15.0
+
+### Fixed
+
+- The page of `Fluent2Pagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
+  showed another number.
+- A `Fluent2Tooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
+  showed the new ones.
+
 ## 5.14.0
 
 ### Added
