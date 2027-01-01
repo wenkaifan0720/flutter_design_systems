@@ -1,3 +1,9 @@
+## 1.7.0
+
+- **`GlassSelectionArea`: words on a page that can be marked and copied**, across several texts. A finger marks with the knobs, the magnifier and the
+  menu of a field, a mouse as it is pulled, and Command-C copies. Each text is copied on a line of its own. The page scrolls as before, the swipes
+  of a list stay, and buttons and links in it answer. What a control says isn't marked.
+
 ## 1.6.0
 
 - **Several rows are chosen by drawing a finger along their circles**, as in Mail on an iPhone. Put the list in a `RawListSelection` with

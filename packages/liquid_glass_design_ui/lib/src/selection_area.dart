@@ -80,10 +80,16 @@ class GlassSelectionArea extends StatefulWidget {
 class _GlassSelectionAreaState extends State<GlassSelectionArea> {
   final _region = GlobalKey<SelectableRegionState>();
   late final _words = _Words(() => context.findRenderObject());
+  // The Tab key goes past it: words are no control.
+  final _focus = FocusNode(
+    debugLabel: 'GlassSelectionArea',
+    skipTraversal: true,
+  );
 
   @override
   void dispose() {
     _words.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -122,7 +128,7 @@ class _GlassSelectionAreaState extends State<GlassSelectionArea> {
         selectionColor: accent.withValues(alpha: .25),
         child: SelectableRegion(
           key: _region,
-          focusNode: widget.focusNode,
+          focusNode: widget.focusNode ?? _focus,
           onSelectionChanged: widget.onSelectionChanged,
           selectionControls: fieldKnobs(context, accent),
           magnifierConfiguration: glassMagnifier(widget.brightness),

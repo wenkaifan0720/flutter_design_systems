@@ -419,4 +419,5 @@ textStyle: const TextStyle(fontFamily: 'Roboto'),
 - GlassMenuItem: One row of a menu, a submenu, a heading, a line between groups, or a few acts side by side.
 - GlassToastAnchor: The button a toast comes out of.
 - GlassContextMenu: Commands on a right click or a long press.
+- GlassSelectionArea: Words on a page that can be marked and copied, across several texts.
 - GlassDraggable: A thing a finger holds and carries off, by itself or out of its GlassContextMenu.

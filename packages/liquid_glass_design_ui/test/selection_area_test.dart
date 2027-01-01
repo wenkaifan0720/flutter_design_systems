@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawChatSide;
 
 // Words on a page that can be marked: by a finger with the knobs, the magnifier and the menu of a field, by a mouse across several texts. What the
 // page does besides goes on: it scrolls, a list's row is swiped, a button and a link answer.
@@ -290,5 +291,151 @@ void main() {
         ),
       );
     }, variant: mac);
+  });
+
+  // A page of its own round what [child] is.
+  Future<void> showIn(WidgetTester t, Widget child) => t.pumpWidget(
+    GlassApp(
+      home: GlassSelectionArea(
+        onSelectionChanged: (now) => marked.add(now?.plainText),
+        child: child,
+      ),
+    ),
+  );
+
+  testWidgets(
+    'round a list that builds its rows as they come, each is a line',
+    (t) async {
+      await showIn(
+        t,
+        ListView.builder(
+          controller: page,
+          itemExtent: 60,
+          itemBuilder: (_, i) => Text('Row number $i'),
+        ),
+      );
+      final mouse = await t.startGesture(
+        at(t, 'Row number 1', 'Row'),
+        kind: PointerDeviceKind.mouse,
+      );
+      await t.pump();
+      await mouse.moveTo(at(t, 'Row number 3', 'number') + const Offset(50, 0));
+      await t.pump();
+      await mouse.up();
+      await t.pumpAndSettle();
+      expect(now(), contains('number 1\nRow number 2\nRow number'));
+      await t.drag(find.text('Row number 5'), const Offset(0, -200));
+      await t.pumpAndSettle();
+      expect(page.offset, greaterThan(100));
+    },
+    variant: mac,
+  );
+
+  testWidgets("a row's swipe and a tap on a row stay", (t) async {
+    await showIn(
+      t,
+      GlassList(
+        children: [
+          GlassListSection(
+            children: [
+              GlassSwipeRow(
+                endActions: [
+                  GlassSwipeAction(
+                    label: 'Flag',
+                    icon: const SizedBox(),
+                    onPressed: () => did.add('flag'),
+                  ),
+                ],
+                child: GlassListRow(
+                  title: const Text('Lower moor'),
+                  onTap: () => did.add('row'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    await t.tap(find.text('Lower moor'));
+    await t.pumpAndSettle();
+    expect(did, ['row']);
+    await t.pump(kDoubleTapTimeout);
+    await t.drag(find.text('Lower moor'), const Offset(-110, 0));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Flag'));
+    await t.pumpAndSettle();
+    expect(did, ['row', 'flag']);
+    expect(now(), isNull);
+  }, variant: touch);
+
+  testWidgets('a sheet with words goes as it is pulled down', (t) async {
+    final open = ValueNotifier(true);
+    addTearDown(open.dispose);
+    await t.pumpWidget(
+      GlassApp(
+        home: ValueListenableBuilder(
+          valueListenable: open,
+          builder: (_, up, _) => GlassSheet(
+            open: up,
+            onOpenChanged: (now) => open.value = now,
+            content: (_) => const SizedBox(
+              height: 300,
+              child: GlassSelectionArea(
+                child: Padding(padding: EdgeInsets.all(40), child: Text(first)),
+              ),
+            ),
+            child: const SizedBox.expand(),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.longPressAt(at(t, first, 'moor'));
+    await t.pumpAndSettle();
+    expect(find.byType(GlassEditMenu), findsOneWidget);
+    expect(open.value, isTrue);
+    await t.fling(find.text(first), const Offset(0, 260), 1500);
+    await t.pumpAndSettle();
+    expect(open.value, isFalse);
+  }, variant: touch);
+
+  testWidgets('the Tab key goes past the words to what is in them', (t) async {
+    final button = FocusNode();
+    addTearDown(button.dispose);
+    await showIn(
+      t,
+      Column(
+        children: [
+          const Text(first),
+          GlassButton(
+            focusNode: button,
+            onPressed: () {},
+            child: const Text('Save it'),
+          ),
+        ],
+      ),
+    );
+    await t.sendKeyEvent(LogicalKeyboardKey.tab);
+    await t.pump();
+    expect(button.hasPrimaryFocus, isTrue);
+  }, variant: mac);
+
+  testWidgets("what is marked shows in a message of one's own too", (t) async {
+    Color wash(String text) => t
+        .renderObject<RenderParagraph>(
+          find.descendant(of: find.text(text), matching: find.byType(RichText)),
+        )
+        .selectionColor!;
+    await showIn(
+      t,
+      const Column(
+        children: [
+          GlassChatBubble(side: RawChatSide.outgoing, text: first),
+          GlassChatBubble(side: RawChatSide.incoming, text: second),
+        ],
+      ),
+    );
+    expect(wash(first), const Color(0xFFFFFFFF).withValues(alpha: .35));
+    expect(wash(second).b, greaterThan(wash(second).r));
   });
 }
