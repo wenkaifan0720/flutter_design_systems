@@ -4690,7 +4690,7 @@ class _Row extends StatelessWidget {
                 note: place.note,
                 own: true,
               );
-        final held = this.held;
+        final held = this.held, asked = MenuAsked._ofRow(context);
         return Ring(
           // In a list whose rows the arrow keys choose, the accent says it, as in a sidebar.
           shown: focused && !(lit && _byArrows(context)),
@@ -4707,11 +4707,13 @@ class _Row extends StatelessWidget {
                     place.shape(context),
                     chosen: chosen,
                     over: place.onCard && !place.first,
+                    within: asked && lit ? _AskedPainter.apart : 0,
                   ),
-            foregroundPainter: !selected && MenuAsked._ofRow(context)
+            foregroundPainter: asked
                 ? _AskedPainter(
                     accentRow(context, dark, strong),
                     place.shape(context),
+                    width: lit ? 1 : 2,
                   )
                 : null,
             child: content,
@@ -4722,8 +4724,8 @@ class _Row extends StatelessWidget {
   }
 }
 
-/// Around what a context menu belongs to: whether it is open by a right click on a Mac. A [GlassListRow] that is all of that, and isn't
-/// chosen, has a ring in the accent meanwhile, as the menu is for it and not for the chosen ones. Not exported.
+/// Around what a context menu belongs to: whether it is open by a right click on a Mac. A [GlassListRow] that is all of that has a ring in the
+/// accent meanwhile, chosen or not. Not exported.
 class MenuAsked extends InheritedWidget {
   /// Tells [child] whether the menu is open.
   const MenuAsked({super.key, required this.asked, required super.child});
@@ -4748,14 +4750,16 @@ class MenuAsked extends InheritedWidget {
   bool updateShouldNotify(MenuAsked old) => asked != old.asked;
 }
 
-// The ring of a row whose context menu is open, along its edge within it.
+// The ring of a row whose context menu is open, along its edge within it: 2 points wide as AppKit's, and 1 round a row that is chosen in the
+// accent, which begins 2 clear points further in.
 class _AskedPainter extends CustomPainter {
-  const _AskedPainter(this.color, this.shape);
+  const _AskedPainter(this.color, this.shape, {required this.width});
 
-  static const _wide = 2.0;
+  static const apart = 3.0;
 
   final Color color;
   final GlassShape shape;
+  final double width;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -4768,7 +4772,7 @@ class _AskedPainter extends CustomPainter {
         path,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 2 * _wide
+          ..strokeWidth = 2 * width
           ..color = color,
       )
       ..restore();
@@ -4776,7 +4780,7 @@ class _AskedPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_AskedPainter old) =>
-      color != old.color || shape != old.shape;
+      color != old.color || shape != old.shape || width != old.width;
 }
 
 /// Holds the [GlassListRow]s under it grey as far as [held] goes, beside a finger's own hold: the place whose page a narrow split view has
@@ -4917,7 +4921,7 @@ class _RenderPicture extends RenderShiftedBox {
 }
 
 // A held row's grey over the whole row, and [over] the separator above it; its own separator under that. A chosen row keeps the colour of its
-// choice, held or not.
+// choice, held or not, and leaves as much clear along its edge as [within].
 class _HeldPainter extends CustomPainter {
   _HeldPainter(
     this.held,
@@ -4926,6 +4930,7 @@ class _HeldPainter extends CustomPainter {
     this.shape, {
     required this.chosen,
     required this.over,
+    this.within = 0,
   }) : super(repaint: Listenable.merge([held, rule]));
 
   final Animation<double> held;
@@ -4936,9 +4941,26 @@ class _HeldPainter extends CustomPainter {
   final GlassShape shape;
   final Color? chosen;
   final bool over;
+  final double within;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (within == 0) return _fill(canvas, size);
+    final all = Offset.zero & size;
+    canvas.saveLayer(all, Paint());
+    _fill(canvas, size);
+    canvas
+      ..drawPath(
+        shape.path(all),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2 * within
+          ..blendMode = BlendMode.clear,
+      )
+      ..restore();
+  }
+
+  void _fill(Canvas canvas, Size size) {
     final t = clampDouble(held.value, 0, 1), chosen = this.chosen;
     if (chosen == null) rule?.paint(canvas, size);
     if (t == 0 && chosen == null) return;
@@ -4984,6 +5006,7 @@ class _HeldPainter extends CustomPainter {
       old.shape != shape ||
       old.chosen != chosen ||
       old.over != over ||
+      old.within != within ||
       (old.rule == null) != (rule == null) ||
       (rule != null && rule!.shouldRepaint(old.rule!));
 }

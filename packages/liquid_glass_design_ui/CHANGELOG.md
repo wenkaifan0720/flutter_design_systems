@@ -4,6 +4,8 @@
   `isDefaultAction`, that is the first that is neither red nor Cancel, and it is filled with the accent; so in `GlassConfirmationDialog` too. Where there are
   only red ones and Cancel, Return does nothing. The arrows no longer go from answer to answer: Tab does, and Space presses the one it is on. Before,
   two arrows and Return could delete.
+- **A chosen row has a ring in the accent, too, while a right click has its menu open**, as on a Mac. Only a row that wasn't chosen had it. Round a row
+  that is filled with the accent it is thinner and stands a little off the fill.
 
 ## 1.10.0
 
