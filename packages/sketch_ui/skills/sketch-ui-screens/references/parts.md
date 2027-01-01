@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `SketchApp`: The app itself: Sketch in light and dark mode, page motion, toasts. Takes `navigatorKey`, `home`, `theme`, `darkTheme`, `brightness`, `effects`, `routes`, `initialRoute` and 21 more.
+- `SketchApp`: The app itself: Sketch in light and dark mode, page motion, toasts. Takes `navigatorKey`, `home`, `theme`, `darkTheme`, `brightness`, `device`, `effects`, `routes` and 22 more.
 - `SketchScreen`: Every page: its top bar, its scrolling body, its footer for a form's Save. Needs `body`. Takes `topBar`, `footer`, `scroll`, `fullBleed`, `maxWidth`, `alignment`, `scrollController`.
 - `SketchPageRoute`: Pushes a page. Needs `builder`. Takes `maintainState`, `settings`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`, `barrierDismissible`.
 - `SketchDestination`: One place of the app shell. Needs `icon`, `label`.
