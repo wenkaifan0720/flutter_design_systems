@@ -1,7 +1,8 @@
 // Stint in a window wider than 1440: every page of every edition stands in the
 // middle of the room beside the side list, about as it does at 1440 and at most
 // 1200 wide; a list beside its detail stays at its edge, and so do the bar and
-// the tabs over the team. Left to right and right to left.
+// the tabs over the team. Liquid Glass's bar goes with the page under it. Left
+// to right and right to left.
 import 'dart:math' as math;
 
 import 'package:design_system_examples/generated/studies.dart' as studies;
@@ -71,8 +72,7 @@ const windows = {
 };
 
 /// The bars that Liquid Glass sets over its pages along the whole window, as a
-/// Mac's toolbar is: what is on one keeps to the window's edges or its middle.
-/// Other looks have parts of these names, too.
+/// Mac's toolbar is. Other looks have parts of these names, too.
 const windowBars = {'GlassNavigationBar', '_Pill'};
 
 bool _onWindowBar(Element element, String look) {
@@ -83,6 +83,37 @@ bool _onWindowBar(Element element, String look) {
     return !found;
   });
   return found;
+}
+
+/// Where a page of Liquid Glass starts and ends in [room], counted from the
+/// window's start as [room] is: 20 from its ends, in the middle of it and at most
+/// 1200 wide, a [form] 760.
+(double, double) _column((double, double) room, {required bool form}) {
+  final (start, end) = room;
+  final wide = math.min(end - start - 40, form ? 760 : 1200);
+  return ((start + end - wide) / 2, (start + end + wide) / 2);
+}
+
+/// How far what stands at [place] on Liquid Glass's bar goes as its room gets
+/// wider: a title goes with the start of the page's column, the search and the
+/// keys with its end, the switch between them with its middle, so that each is as
+/// far from there as before. What stands over the sidebar or an inspector goes
+/// with the window's edge.
+double _goes(
+  double place,
+  (double, double) room,
+  (double, double) was,
+  (double, double) now, {
+  required double more,
+}) {
+  if (place < room.$1) return 0;
+  if (place > room.$2) return more;
+  final ends = [
+    (was.$1, now.$1),
+    ((was.$1 + was.$2) / 2, (now.$1 + now.$2) / 2),
+    (was.$2, now.$2),
+  ]..sort((a, b) => (place - a.$1).abs().compareTo((place - b.$1).abs()));
+  return ends.first.$2 - ends.first.$1;
 }
 
 /// Where each text of a page stands, by its words and its turn among the same
@@ -201,7 +232,40 @@ void main() {
 
             final rtl = language == StintLanguage.ar;
             double start(Rect text) => rtl ? -text.right : text.left;
+            // The room the page has, beside the lists and what belongs to it.
+            Rect roomNow() {
+              Finder panes(StintPaneKind kind) => find.byWidgetPredicate(
+                (pane) => pane is StintPane && pane.kind == kind,
+              );
+              final detail = panes(StintPaneKind.detail);
+              var room = tester.getRect(
+                (name == 'a task' || name == 'a project') &&
+                        detail.evaluate().isNotEmpty
+                    ? detail.last
+                    : panes(StintPaneKind.body).last,
+              );
+              // What belongs to the page may stand in the room itself, at its end.
+              for (final side in panes(StintPaneKind.side).evaluate()) {
+                final box = tester.getRect(find.byWidget(side.widget));
+                if (!room.contains(box.center)) continue;
+                room = rtl
+                    ? Rect.fromLTRB(
+                        box.right,
+                        room.top,
+                        room.right,
+                        room.bottom,
+                      )
+                    : Rect.fromLTRB(room.left, room.top, box.left, room.bottom);
+              }
+              return room;
+            }
+
+            // The same, counted from the window's start.
+            (double, double) span(Rect room, double width) => rtl
+                ? (width - room.right, width - room.left)
+                : (room.left, room.right);
             final before = await at(1440);
+            final roomWas = span(roomNow(), 1440);
             // Whether the running clock is on the bar: it moves what stands
             // beside it there when a digit gets wider.
             final clocked = before.entries.any(
@@ -220,6 +284,8 @@ void main() {
               // 1440, counted from the middle of its room.
               final off = <String, double>{};
               var page = Rect.zero, first = Rect.zero;
+              // What stands on the bar, and how far from where it was.
+              final onBar = <String, (Rect, double)>{};
               for (final MapEntry(key: text, value: (was, pane))
                   in before.entries) {
                 final now = after[text]?.$1;
@@ -251,6 +317,9 @@ void main() {
                 bool near(double place) => (by - place).abs() <= give;
                 switch (pane) {
                   // The app's own bars keep to the window's edges or its middle.
+                  // Liquid Glass's goes with the page, once that is known.
+                  case null when look == 'liquid_glass':
+                    onBar[text] = (was, by);
                   case null:
                     if (!near(0) && !near(more) && !near(more / 2)) {
                       wrong.add('$text stands ${by.round()} on');
@@ -280,28 +349,39 @@ void main() {
               }
               // A page narrower than its room starts at its edge at 1440 and is
               // in the middle of a wider window.
-              Finder panes(StintPaneKind kind) => find.byWidgetPredicate(
-                (pane) => pane is StintPane && pane.kind == kind,
-              );
-              final detail = panes(StintPaneKind.detail);
-              var room = tester.getRect(
-                (name == 'a task' || name == 'a project') &&
-                        detail.evaluate().isNotEmpty
-                    ? detail.last
-                    : panes(StintPaneKind.body).last,
-              );
-              // What belongs to the page may stand in the room itself, at its end.
-              for (final side in panes(StintPaneKind.side).evaluate()) {
-                final box = tester.getRect(find.byWidget(side.widget));
-                if (!room.contains(box.center)) continue;
-                room = rtl
-                    ? Rect.fromLTRB(
-                        box.right,
-                        room.top,
-                        room.right,
-                        room.bottom,
-                      )
-                    : Rect.fromLTRB(room.left, room.top, box.left, room.bottom);
+              final room = roomNow();
+              if (look == 'liquid_glass') {
+                final form = first.width <= 760;
+                final was = _column(roomWas, form: form);
+                final now = _column(span(room, width), form: form);
+                for (final (texts, column, wide) in [
+                  (first, was, 1440.0),
+                  (page, now, width),
+                ]) {
+                  final (from, to) = span(texts, wide);
+                  if (from < column.$1 - 1 || to > column.$2 + 1) {
+                    wrong.add(
+                      'the page goes from ${from.round()} to ${to.round()} at '
+                      '${wide.round()}, not ${column.$1.round()} to '
+                      '${column.$2.round()}',
+                    );
+                  }
+                }
+                for (final MapEntry(key: text, value: (place, by))
+                    in onBar.entries) {
+                  final goes = _goes(
+                    span(place, 1440).$1 + place.width / 2,
+                    roomWas,
+                    was,
+                    now,
+                    more: more,
+                  );
+                  if ((by - goes).abs() > (clocked ? 8 : 1)) {
+                    wrong.add(
+                      '$text stands ${by.round()} on, not ${goes.round()}',
+                    );
+                  }
+                }
               }
               // The team's rows are 720 wide, their words shorter.
               final middle = name == 'the team'
@@ -326,11 +406,10 @@ void main() {
                 wrong.add('the page is ${page.width.round()} wide');
               }
               problems.addAll([
-                for (final line in wrong.take(3))
+                for (final line in wrong)
                   '$name, ${language.name}, ${width.round()}: $line',
                 if (wrong.length > 3)
-                  '  and ${wrong.length - 3} more; it stands '
-                      '${(page.left - room.left).round()} from the left, '
+                  '  it stands ${(page.left - room.left).round()} from the left, '
                       '${(room.right - page.right).round()} from the right',
               ]);
             }
