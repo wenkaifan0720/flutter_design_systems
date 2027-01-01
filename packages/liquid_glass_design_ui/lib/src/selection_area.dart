@@ -3,12 +3,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart'
-    show PointerDeviceKind, kSecondaryMouseButton, kTouchSlop;
+    show GestureBinding, PointerDeviceKind, kSecondaryMouseButton, kTouchSlop;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
+import 'edge_scroll.dart' show MovedList, SelfScroll;
 import 'edit_menu.dart' show GlassEditMenu, GlassEditMenuItem;
 import 'fields.dart' show fieldKnobs, markedWash;
 import 'glass.dart' show GlassScope;
@@ -20,6 +21,8 @@ import 'magnifier.dart' show glassMagnifier;
 /// double tap marks a word too, and a tap beside the words ends it. A mouse marks as it is pulled, a word with a double click and a paragraph with a
 /// third; Command-C copies, or Control-C where that is the key, and a right click opens the menu. On iOS the menu has Look Up and Search Web too,
 /// and Share on an iPhone. Scrolling, the swipes of a list and the taps on buttons and links in it stay as they are.
+///
+/// Where more is marked than the page shows, the page scrolls on while the finger rests near its edge, or the mouse past it.
 ///
 /// What is marked has a wash of the page's accent ([GlassScope.accentOf]). Put it round the words of one page or one sheet, inside what scrolls or
 /// round it. Words that shouldn't be marked go in a [SelectionContainer.disabled], as a picture's caption might.
@@ -82,7 +85,7 @@ class GlassSelectionArea extends StatefulWidget {
 
 class _GlassSelectionAreaState extends State<GlassSelectionArea> {
   final _region = GlobalKey<SelectableRegionState>();
-  late final _words = _Words(() => context.findRenderObject());
+  late final _words = _Words(() => context.findRenderObject(), _marking);
   // The Tab key goes past it: words are no control.
   final _focus = FocusNode(
     debugLabel: 'GlassSelectionArea',
@@ -91,6 +94,8 @@ class _GlassSelectionAreaState extends State<GlassSelectionArea> {
 
   @override
   void dispose() {
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_press);
+    _page.dispose();
     _magnifier.hide();
     _seen.dispose();
     _words.dispose();
@@ -98,11 +103,86 @@ class _GlassSelectionAreaState extends State<GlassSelectionArea> {
     super.dispose();
   }
 
+  @override
+  void initState() {
+    super.initState();
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_press);
+  }
+
+  // What marks words, on them or on a knob over them, and where it marks to. While it rests near an edge of the page round the words, the page goes
+  // on and what comes is marked too.
+  PointerDownEvent? _marker;
+  SelectionEdgeUpdateEvent? _edge;
+  late final _page = SelfScroll(_speed, _markOn);
+
+  void _press(PointerEvent event) {
+    switch (event) {
+      case PointerDownEvent():
+        _marker ??= event;
+      case PointerUpEvent() || PointerCancelEvent()
+          when event.pointer == _marker?.pointer:
+        _marker = _edge = null;
+        _page.rest();
+    }
+  }
+
+  void _marking(SelectionEdgeUpdateEvent edge) {
+    if (_marker == null || identical(edge, _edge)) return;
+    _edge = edge;
+    _page.follow(_around(), edge.globalPosition);
+  }
+
+  // The list the words are in, or null where they are round it: then it is Flutter's that goes on.
+  MovedList? _around() {
+    var at = context.findAncestorStateOfType<ScrollableState>();
+    while (at != null) {
+      if (at.context.findRenderObject() case final RenderBox box
+          when box.hasSize && at.position.axis == Axis.vertical) {
+        final list = MovedList(at.position, box);
+        if (list.moves) return list;
+      }
+      at = at.context.findAncestorStateOfType<ScrollableState>();
+    }
+    return null;
+  }
+
+  // Apple's for a finger, on an iPhone 874 high under a bar that ends at 116 (iOS 27.2): nothing 56 points from the bar or from the screen's foot, 60 a
+  // second at 48, 120 at 40, 240 at 30, 360 at 23, 600 at 6, 740 two points over the bar. A knob counts by its line. For a mouse a Mac's: nothing
+  // before the edge, and past it as far as the mouse is from it ten times a second.
+  double _speed(MovedList list) {
+    final at = _edge!.globalPosition.dy, edges = list.edges;
+    if (_marker!.kind != PointerDeviceKind.touch) {
+      return 10 *
+          (math.max(at - edges.bottom, 0) - math.max(edges.top - at, 0));
+    }
+    final view = View.of(context),
+        safe =
+            (view.physicalSize.height - view.viewPadding.bottom) /
+            view.devicePixelRatio,
+        foot = edges.bottom < safe - 1 ? edges.bottom : list.whole.bottom,
+        // Ours: a low list leaves half of itself between its ends.
+        reach = math.min(
+          56.0,
+          (foot - edges.top) / 4,
+        );
+    double by(double far) =>
+        810 * math.pow(clampDouble((reach - far) / 62, 0, 1), 1.4).toDouble();
+    return by(foot - at) - by(at - edges.top);
+  }
+
+  void _markOn(double way) {
+    final edge = _edge;
+    if (edge == null) return;
+    _words.movedOn(way, edge);
+    if (_last case final move?) _pulled(move);
+  }
+
   // Flutter shows the magnifier only while a knob is pulled. Apple's is there as well while a finger that was held on a word pulls on from it.
   final _magnifier = MagnifierController();
   final _seen = ValueNotifier(MagnifierInfo.empty);
   // The finger on the words, and whether it has marked some.
   PointerDownEvent? _finger;
+  PointerMoveEvent? _last;
   bool _held = false;
 
   // Where the other button of a mouse was pressed. Flutter tells it once, and the menu may be built again; what isn't asked for it tells for the
@@ -127,6 +207,7 @@ class _GlassSelectionAreaState extends State<GlassSelectionArea> {
   void _pulled(PointerMoveEvent move) {
     final down = _finger;
     if (!_held || move.pointer != down?.pointer) return;
+    _last = move;
     // The end that goes with the finger.
     final end = _words.value.endSelectionPoint;
     if (end == null) return;
@@ -160,7 +241,7 @@ class _GlassSelectionAreaState extends State<GlassSelectionArea> {
 
   void _left(PointerEvent event) {
     if (event.pointer != _finger?.pointer) return;
-    _finger = null;
+    _finger = _last = null;
     _held = false;
     _magnifier.hide();
   }
@@ -270,9 +351,47 @@ typedef _Part = ({String text, Rect start, Rect end});
 // The marked words of several texts as one, each text on a line of its own as it is on the page: Flutter's own puts the next one right behind the
 // last letter.
 class _Words extends StaticSelectionContainerDelegate {
-  _Words(this.page);
+  _Words(this.page, this.marking);
 
   final RenderObject? Function() page;
+
+  // Told where the words are marked to.
+  final ValueChanged<SelectionEdgeUpdateEvent> marking;
+
+  // Where the two ends were last on the screen, by whether it is the second.
+  final _ends = <bool, Offset>{};
+
+  @override
+  void updateLastSelectionEdgeLocation({
+    required Offset globalSelectionEdgeLocation,
+    required bool forEnd,
+  }) {
+    _ends[forEnd] = globalSelectionEdgeLocation;
+    super.updateLastSelectionEdgeLocation(
+      globalSelectionEdgeLocation: globalSelectionEdgeLocation,
+      forEnd: forEnd,
+    );
+  }
+
+  // What the finger or the mouse does comes here. Flutter tells new texts of the same ends by itself, past this.
+  @override
+  SelectionResult dispatchSelectionEvent(SelectionEvent event) {
+    final result = super.dispatchSelectionEvent(event);
+    if (event is SelectionEdgeUpdateEvent) marking(event);
+    return result;
+  }
+
+  // The page has gone on by [way] under [edge]. The other end went with the page.
+  void movedOn(double way, SelectionEdgeUpdateEvent edge) {
+    final other = edge.type == SelectionEventType.startEdgeUpdate;
+    if (_ends[other] case final was?) {
+      updateLastSelectionEdgeLocation(
+        globalSelectionEdgeLocation: was - Offset(0, way),
+        forEnd: other,
+      );
+    }
+    dispatchSelectionEvent(edge);
+  }
 
   @override
   SelectedContent? getSelectedContent() {
