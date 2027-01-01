@@ -1,6 +1,7 @@
 /// Fluent 2's tab list in its four appearances and three sizes, with
 /// glyphs, scrolling when its tabs outrun the width, standing vertical
-/// and with a disabled tab; and the breadcrumb at its sizes, collapsing
+/// and with a disabled tab; the tabs of open documents, also in a window's
+/// title bar; and the breadcrumb at its sizes, collapsing
 /// its middle into a menu.
 library;
 
@@ -42,6 +43,20 @@ Widget kitTabsDemo(Brightness brightness) => kitScreen(
       ),
     kitSection('Scrolling', children: [kitSpecimenTabsScroll()]),
     kitSection('Vertical', children: [_tabs(vertical: true)]),
+    kitSection('Documents', children: [kitSpecimenTabView()]),
+    kitSection(
+      'Documents in a title bar',
+      children: [
+        Fluent2TitleBar(
+          icon: const Fluent2Icon(Fluent2Icons.note),
+          tabs: const _Documents(),
+          onMove: () {},
+          onMinimize: () {},
+          onMaximize: () {},
+          onClose: () {},
+        ),
+      ],
+    ),
     kitSection('Breadcrumb', children: [kitSpecimenBreadcrumb()]),
     kitSection(
       'Breadcrumb collapsed',
@@ -109,6 +124,50 @@ Widget _tabs({
   ),
 );
 
+/// The notes of a trip, which open, close and move.
+class _Documents extends StatefulWidget {
+  const _Documents({this.hasPage = false});
+
+  final bool hasPage;
+
+  @override
+  State<_Documents> createState() => _DocumentsState();
+}
+
+class _DocumentsState extends State<_Documents> {
+  final _open = ['Packing list', 'Route', 'Costs'];
+  String? _shown = 'Packing list';
+  int _made = 0;
+
+  @override
+  Widget build(BuildContext context) => Fluent2TabView<String>(
+    semanticLabel: 'Open notes',
+    tabs: [
+      for (final name in _open)
+        Fluent2TabViewItem(
+          name,
+          name,
+          icon: const Fluent2Icon(Fluent2Icons.document),
+        ),
+    ],
+    selected: _shown,
+    onChanged: (name) => setState(() => _shown = name),
+    onClose: (name, next) => setState(() {
+      _open.remove(name);
+      _shown = next;
+    }),
+    onReorder: (from, to) =>
+        setState(() => _open.insert(to, _open.removeAt(from))),
+    onAdd: () => setState(() {
+      _shown = 'Note ${++_made}';
+      _open.add(_shown!);
+    }),
+    child: widget.hasPage
+        ? Center(child: Text(_shown ?? 'Nothing open'))
+        : null,
+  );
+}
+
 // --- Specimens --------------------------------------------------------------
 
 Widget kitSpecimenTabsFit() => _Live<int>(
@@ -141,6 +200,9 @@ Widget kitSpecimenTabsCircular() => _Live<int>(
     items: _pages(),
   ),
 );
+
+Widget kitSpecimenTabView() =>
+    const SizedBox(height: 160, child: _Documents(hasPage: true));
 
 Widget kitSpecimenBreadcrumb() => Fluent2Breadcrumb(
   items: [

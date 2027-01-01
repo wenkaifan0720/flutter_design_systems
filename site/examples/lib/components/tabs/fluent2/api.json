@@ -9,5 +9,25 @@
     "size",
     "semanticLabel",
     "style"
+  ],
+  "also": [
+    {
+      "widget": "Fluent2TabView",
+      "parameters": [
+        "tabs",
+        "selected",
+        "onChanged",
+        "onClose",
+        "onReorder",
+        "onAccept",
+        "onAdd",
+        "equalWidths",
+        "leading",
+        "trailing",
+        "semanticLabel",
+        "style",
+        "child"
+      ]
+    }
   ]
 }

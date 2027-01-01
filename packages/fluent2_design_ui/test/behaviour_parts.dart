@@ -552,6 +552,17 @@ final behaviourParts = <String, LawPart>{
     ),
     keys: false,
   ),
+  'Fluent2TabView': LawPart(
+    (hit) => Fluent2TabView<String>(
+      tabs: const [
+        Fluent2TabViewItem('a', 'Plan'),
+        Fluent2TabViewItem('b', 'Route'),
+      ],
+      selected: 'a',
+      onChanged: lawOn(hit),
+    ),
+    keys: false,
+  ),
   'Fluent2Table': LawPart(
     (hit) => Fluent2Table(
       columns: const [Fluent2TableColumn('Name', sortable: true)],

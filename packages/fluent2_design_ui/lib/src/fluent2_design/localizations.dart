@@ -285,6 +285,12 @@ abstract class Fluent2Localizations {
   /// "Restore down", for the button of a [Fluent2TitleBar] whose window fills the screen.
   String get restoreWindow => 'Restore down';
 
+  /// "Add new tab", for the button of a [Fluent2TabView].
+  String get addTab => 'Add new tab';
+
+  /// "Close tab", for the button of a tab in a [Fluent2TabView].
+  String get closeTab => 'Close tab';
+
   /// "Got it", for the button of a teaching popover.
   String get gotIt;
 
@@ -598,6 +604,10 @@ class Fluent2LocalizationsEn extends Fluent2Localizations {
   @override
   String get restoreWindow => _translated?.restoreWindow ?? 'Restore down';
   @override
+  String get addTab => _translated?.addTab ?? 'Add new tab';
+  @override
+  String get closeTab => _translated?.closeTab ?? 'Close tab';
+  @override
   String get gotIt => _translated?.gotIt ?? 'Got it';
   @override
   String get teachingTip => _translated?.teachingTip ?? 'Teaching tip';
@@ -831,6 +841,12 @@ class _Fluent2LocalizationsShared extends Fluent2LocalizationsEn {
 
   @override
   String get restoreWindow => _own.text('restoreWindow', super.restoreWindow);
+
+  @override
+  String get addTab => _own.text('addTab', super.addTab);
+
+  @override
+  String get closeTab => _own.text('closeTab', super.closeTab);
 
   @override
   String get progress => _own.text('progress', super.progress);

@@ -73,6 +73,28 @@ Fluent2App(
 )
 ```
 
+### Documents in tabs
+
+[`Fluent2TabView`](../../tabs/fluent2/#document-tabs) shows the documents that are open as tabs, in the sizes and colours
+of Windows 11. Microsoft has such tabs only there: on the web and on a phone they have the same shape in Fluent's own
+colours. Without a `child` they go into the title bar, as in Notepad:
+
+```dart
+Fluent2TitleBar(
+  tabs: Fluent2TabView<String>(
+    tabs: [for (final file in files) Fluent2TabViewItem(file.id, file.name)],
+    selected: shown,
+    onChanged: show,
+    onClose: close,
+    onAdd: create,
+  ),
+  onMove: windowManager.startDragging,
+  onClose: windowManager.close,
+)
+```
+
+Put a `RawDragArea` round two of them and give both an `onAccept`, and a tab can be dragged from one to the other.
+
 ### Menus
 
 [`Fluent2MenuBar`](../../menu-bar/fluent2/) has the sizes and colours of Windows 11. Microsoft has a menu bar only
