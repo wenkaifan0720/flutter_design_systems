@@ -15,18 +15,17 @@ Widget cyberdeckErrorField({
   bool enabled = true,
   bool? mergeSemantics,
 }) => RawInputDecorator(
-  errorText:
-      errorText ??
-      (error == null ? null : cyberdeckSemanticLabelOf(error) ?? ''),
+  errorText: errorText ?? cyberdeckSemanticLabelOf(error),
   isError: errorText != null || error != null,
   enabled: enabled,
   mergeSemantics: mergeSemantics,
   builder: (context, parts) => MessageUnder(
     control: parts.control,
-    // The field says its error; the drawn line is silent.
-    message: parts.errorText == null
+    // The field says its words; an error without any is read itself.
+    message: parts.errorText == null && error == null
         ? null
         : ExcludeSemantics(
+            excluding: parts.errorText != null,
             child: cyberdeckMessageLine(
               context,
               errorText: parts.errorText,

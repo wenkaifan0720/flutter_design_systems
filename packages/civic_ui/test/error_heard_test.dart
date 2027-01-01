@@ -141,4 +141,39 @@ void main() => testErrorHeard(
       errorText: error,
     ),
   },
+  errorWidgets: {
+    'a date input': (error) => CivicDateInput(
+      labelText: 'City',
+      dayLabel: 'Day',
+      monthLabel: 'Month',
+      yearLabel: 'Year',
+      error: error,
+    ),
+    'a text area': (error) =>
+        CivicTextArea(labelText: 'City', error: error, onChanged: (_) {}),
+    'a file upload': (error) => CivicFileUpload(
+      chooseLabel: 'City',
+      emptyLabel: 'City',
+      onChoose: null,
+      labelText: 'City',
+      error: error,
+    ),
+    'a fieldset': (error) => CivicFieldset(
+      labelText: 'City',
+      error: error,
+      children: const [Text('Lima')],
+    ),
+    'a text field': (error) =>
+        CivicTextField(labelText: 'City', error: error, onChanged: (_) {}),
+    'a select': (error) => CivicSelect<String>(
+      value: null,
+      onChanged: (_) {},
+      items: const [
+        CivicSelectItem(value: 'Lima', label: 'Lima'),
+        CivicSelectItem(value: 'Oslo', label: 'Oslo'),
+      ],
+      labelText: 'City',
+      error: error,
+    ),
+  },
 );

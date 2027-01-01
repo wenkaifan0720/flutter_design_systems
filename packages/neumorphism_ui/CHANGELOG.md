@@ -11,6 +11,7 @@
 
 ### Fixed
 
+- A screen reader finds the words of an `error` widget once, with its field. It read them a second time under it.
 - A `NeumorphicTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin",
   it showed the new ones.
 - A screen reader hears the error of a `NeumorphicTextField`, a one-time code, a `NeumorphicRadioGroup`, a

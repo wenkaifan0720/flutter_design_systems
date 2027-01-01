@@ -2,6 +2,7 @@
 
 ### Added
 
+- `testErrorHeard` has `errorWidgets` for fields whose error is a widget of the app's: a screen reader has to find it once, whether it is a `Text` or not.
 - `opens_heard.dart` with `testOpensHeard` checks that a screen reader hears the name of a dialog, a sheet or a popover
   as it opens, and that on a computer the focus goes into it.
 - `arrows_heard.dart` with `testArrowsHeard` checks that it hears the row that the arrow keys go to in a menu, a select,

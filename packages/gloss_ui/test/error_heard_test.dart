@@ -85,4 +85,67 @@ void main() => testErrorHeard(
     'a text field': (error) =>
         GlossTextField(labelText: 'City', errorText: error, onChanged: (_) {}),
   },
+  errorWidgets: {
+    'a form field': (error) => GlossFormField(
+      labelText: 'City',
+      error: error,
+      child: RawButton(
+        onPressed: () {},
+        builder: (context, states, child) => const Text('Lima'),
+      ),
+    ),
+    'a text area': (error) =>
+        GlossTextArea(labelText: 'City', error: error, onChanged: (_) {}),
+    'a password field': (error) =>
+        GlossPasswordField(labelText: 'City', error: error, onChanged: (_) {}),
+    'an input group': (error) =>
+        GlossInputGroup(labelText: 'City', error: error, onChanged: (_) {}),
+    'a combobox': (error) => GlossCombobox<String>(
+      onSelected: (_) {},
+      labelText: 'City',
+      error: error,
+    ),
+    'a tag input': (error) => GlossTagInput<String>(
+      values: const ['Lima', 'Oslo'],
+      onChanged: (_) {},
+      labelText: 'City',
+      error: error,
+    ),
+    'a date picker': (error) => GlossDatePicker(
+      value: null,
+      onChanged: (_) {},
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2030),
+      labelText: 'City',
+      error: error,
+    ),
+    'a date range picker': (error) => GlossDateRangePicker(
+      value: null,
+      onChanged: (_) {},
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2030),
+      labelText: 'City',
+      error: error,
+    ),
+    'a date and time picker': (error) => GlossDateTimePicker(
+      value: null,
+      onChanged: (_) {},
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2030),
+      labelText: 'City',
+      error: error,
+    ),
+    'a select': (error) => GlossSelect<String>(
+      items: const [
+        GlossSelectItem(value: 'Lima', label: Text('Lima')),
+        GlossSelectItem(value: 'Oslo', label: Text('Oslo')),
+      ],
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      error: error,
+    ),
+    'a text field': (error) =>
+        GlossTextField(labelText: 'City', error: error, onChanged: (_) {}),
+  },
 );

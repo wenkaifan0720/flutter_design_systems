@@ -84,4 +84,73 @@ void main() => testErrorHeard(
     'a text field': (error) =>
         ClayTextField(labelText: 'City', errorText: error, onChanged: (_) {}),
   },
+  errorWidgets: {
+    'a form field': (error) => ClayFormField(
+      labelText: 'City',
+      error: error,
+      child: RawButton(
+        onPressed: () {},
+        builder: (context, states, child) => const Text('Lima'),
+      ),
+    ),
+    'a date and time picker': (error) => ClayDateTimePicker(
+      value: null,
+      onChanged: (_) {},
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2030),
+      labelText: 'City',
+      error: error,
+    ),
+    'a text area': (error) =>
+        ClayTextArea(labelText: 'City', error: error, onChanged: (_) {}),
+    'a password field': (error) =>
+        ClayPasswordField(labelText: 'City', error: error, onChanged: (_) {}),
+    'an input group': (error) =>
+        ClayInputGroup(labelText: 'City', error: error, onChanged: (_) {}),
+    'a combobox': (error) => ClayCombobox<String>(
+      onSelected: (_) {},
+      labelText: 'City',
+      error: error,
+    ),
+    'a tag input': (error) => ClayTagInput<String>(
+      values: const ['Lima', 'Oslo'],
+      onChanged: (_) {},
+      labelText: 'City',
+      error: error,
+    ),
+    'a date picker': (error) => ClayDatePicker(
+      value: null,
+      onChanged: (_) {},
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2030),
+      labelText: 'City',
+      error: error,
+    ),
+    'a date range picker': (error) => ClayDateRangePicker(
+      value: null,
+      onChanged: (_) {},
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2030),
+      labelText: 'City',
+      error: error,
+    ),
+    'a time field': (error) => ClayTimeField(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      error: error,
+    ),
+    'a select': (error) => ClaySelect<String>(
+      items: const [
+        ClaySelectItem(value: 'Lima', label: Text('Lima')),
+        ClaySelectItem(value: 'Oslo', label: Text('Oslo')),
+      ],
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      error: error,
+    ),
+    'a text field': (error) =>
+        ClayTextField(labelText: 'City', error: error, onChanged: (_) {}),
+  },
 );

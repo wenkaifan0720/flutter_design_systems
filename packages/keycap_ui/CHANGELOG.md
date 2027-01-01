@@ -11,6 +11,7 @@
 
 ### Fixed
 
+- A screen reader finds the words of an `error` widget once, with its field. It read them a second time under it.
 - The page of `KeycapPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A `KeycapTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it

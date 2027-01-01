@@ -11,6 +11,7 @@
 
 ### Fixed
 
+- A screen reader finds the words of an `error` widget once, with its field. It read them a second time under it.
 - A row that is lifted out of a `LacquerReorderableList` leaves the line above it in the list. It took the line along.
 - The page of `LacquerPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.

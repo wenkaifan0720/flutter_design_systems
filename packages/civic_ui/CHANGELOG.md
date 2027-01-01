@@ -11,6 +11,7 @@
 
 ### Fixed
 
+- A screen reader reads an `error` of your own that isn't a `Text` on a field without an `errorText`. It said nothing of it.
 - The page of `CivicPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A `CivicTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it

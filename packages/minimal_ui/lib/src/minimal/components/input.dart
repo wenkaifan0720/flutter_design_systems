@@ -407,10 +407,8 @@ class _MinimalTextFieldState extends State<MinimalTextField>
     // Words that name the field: its label or its hint.
     final named =
         (label?.isNotEmpty ?? false) || (hintWords?.isNotEmpty ?? false);
-    final error =
-        widget.errorText ??
-        minimalSlotText(widget.error) ??
-        (widget.error == null ? null : '');
+    final error = widget.errorText ?? minimalSlotText(widget.error);
+    final failed = error != null || widget.error != null;
     final helper = widget.helperText ?? minimalSlotText(widget.helper);
     final icon = widget.icon;
     final suffix = widget.suffix;
@@ -509,7 +507,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
           !widget.readOnly;
       final trailing = widget.trailing;
       final inError =
-          error != null || widget.invalid || MinimalFieldErrorScope.of(context);
+          failed || widget.invalid || MinimalFieldErrorScope.of(context);
       final ruleColor = inError
           ? t.destructive
           : focused
@@ -702,7 +700,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
         labelText: label,
         helperText: helper,
         errorText: error,
-        isError: widget.invalid,
+        isError: failed || widget.invalid,
         required: widget.required,
         requiredHint: MinimalLocalizations.of(context).required,
         enabled: widget.enabled,
@@ -721,14 +719,18 @@ class _MinimalTextFieldState extends State<MinimalTextField>
             final label? => ExcludeSemantics(child: label),
             null => parts.label,
           };
-          final message = parts.error == null
-              ? (widget.helper == null
-                    ? parts.helper
-                    : ExcludeSemantics(child: widget.helper))
-              : switch (widget.error) {
-                  final error? => ExcludeSemantics(child: error),
-                  null => parts.error,
-                };
+          final message = switch (widget.error) {
+            // The field says its words; until it has any, it is read itself.
+            final own? => ExcludeSemantics(
+              excluding: error != null,
+              child: own,
+            ),
+            null =>
+              parts.error ??
+                  (widget.helper == null
+                      ? parts.helper
+                      : ExcludeSemantics(child: widget.helper)),
+          };
           return Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -755,7 +757,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
               parts.control,
               // The line grows open and fades in (and out), never jumps.
               MinimalMessageReveal(
-                id: parts.errorText,
+                id: parts.errorText ?? (failed ? '' : null),
                 child: !(message != null)
                     ? const SizedBox(width: double.infinity)
                     : Padding(
@@ -764,9 +766,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
                         ),
                         child: DefaultTextStyle.merge(
                           style: t.caption.c(
-                            parts.errorText != null
-                                ? t.destructiveText
-                                : t.mutedForeground,
+                            failed ? t.destructiveText : t.mutedForeground,
                           ),
                           child: message,
                         ),

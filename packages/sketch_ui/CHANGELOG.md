@@ -11,6 +11,7 @@
 
 ### Fixed
 
+- A screen reader finds the words of an `error` widget once, with its field. It read them a second time under it.
 - A `SketchBadge` with one figure is round in large text. It was higher than wide.
 - The count of a tab or a segment keeps its distance from the words in large text. It touched them.
 - A screen reader reads a toggle button, such as Bold in a toolbar, as a button that is on or off. It read it as a

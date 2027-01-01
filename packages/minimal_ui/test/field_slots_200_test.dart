@@ -2,6 +2,7 @@
 // take widgets beside the strings (a screen reader hears the strings, else
 // the widgets' words); `style` dresses the box and `textStyle` the bare
 // register's words.
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -56,7 +57,16 @@ void main() {
       ),
     );
     expect(find.text('Enter an email'), findsOneWidget);
-    expect(find.bySemanticsLabel('Enter an email'), findsOneWidget);
+    // The field says it, once.
+    expect(
+      tester.getSemantics(find.byType(EditableText)),
+      isSemantics(
+        label: 'Email',
+        hint: 'Enter an email',
+        validationResult: SemanticsValidationResult.invalid,
+      ),
+    );
+    expect(find.bySemanticsLabel('Enter an email'), findsNothing);
     final face = tester.widget(
       find
           .descendant(

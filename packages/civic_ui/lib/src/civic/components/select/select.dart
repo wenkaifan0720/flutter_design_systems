@@ -195,6 +195,7 @@ class _CivicSelectState<T> extends State<CivicSelect<T>> {
       labelText: said.label,
       helperText: said.helper,
       errorText: said.error,
+      isError: widget.error != null,
       enabled: enabled,
       focusNode: _focus,
       builder: (context, parts) => CivicFieldFrame(

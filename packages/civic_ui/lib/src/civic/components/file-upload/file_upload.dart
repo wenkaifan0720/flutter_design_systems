@@ -139,6 +139,7 @@ class CivicFileUpload extends StatelessWidget {
         labelText: said.label,
         helperText: said.helper,
         errorText: said.error,
+        isError: error != null,
         builder: (context, parts) {
           // The error's frame round the control: an app's side, else red.
           final stateSide = civicSignalSide(t, so);

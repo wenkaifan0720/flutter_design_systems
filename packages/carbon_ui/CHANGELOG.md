@@ -11,6 +11,7 @@
 
 ### Fixed
 
+- A screen reader finds the words of an `error` widget once, with its field. It read them a second time under it.
 - A row that is lifted out of a `CarbonReorderableList` leaves the line above it in the list. It took the line along.
 - A screen reader reads a toggle button, such as Bold in a toolbar, as a button that is on or off. It read it as a
   switch.

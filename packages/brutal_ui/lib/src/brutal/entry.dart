@@ -2311,11 +2311,12 @@ class BrutalFormField extends StatelessWidget {
     final labelStyle = style == null && formFieldStyle == null
         ? null
         : BrutalStyle.layered([style, formFieldStyle]);
+    final errorWords = errorText ?? brutalTextOf(error);
     return RawInputDecorator(
       labelText: labelText ?? brutalTextOf(label),
       helperText: helperText ?? brutalTextOf(helper),
-      errorText:
-          errorText ?? (error == null ? null : brutalTextOf(error) ?? ''),
+      errorText: errorWords,
+      isError: error != null,
       required: required,
       enabled: enabled,
       mergeSemantics: mergeSemantics,
@@ -2346,7 +2347,9 @@ class BrutalFormField extends StatelessWidget {
               ),
             ),
           parts.control,
+          // The field says its words; an error without any is read itself.
           ExcludeSemantics(
+            excluding: error == null || errorWords != null,
             child: BrutalFieldMessage(
               helperText: helperText,
               errorText: errorText,

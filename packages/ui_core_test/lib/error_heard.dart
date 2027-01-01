@@ -7,6 +7,10 @@
 ///     'a text field': (error) =>
 ///         PlannerTextField(hintText: 'City', errorText: error),
 ///   },
+///   errorWidgets: {
+///     'a text field': (error) =>
+///         PlannerTextField(hintText: 'City', error: error),
+///   },
 /// );
 /// ```
 library;
@@ -22,12 +26,78 @@ import 'src/internal/opened.dart';
 /// An error often comes while one types. A field that puts another widget round itself for it is a new one for a screen
 /// reader, which then reads its name in the middle of a word.
 ///
+/// Each of [errorWidgets] is a field whose error is a widget of the app's. A screen reader has to find it once: the field says
+/// the words of a [Text], and any other widget is read itself as long as the field has no words for it.
+///
 /// [app] puts a home page in the design system's app. Each of [fields] builds a field with the error text it is given, or
-/// null for none.
+/// null for none, and each of [errorWidgets] the same with a widget.
 void testErrorHeard({
   required Widget Function(Widget home) app,
   required Map<String, Widget Function(String? error)> fields,
+  Map<String, Widget Function(Widget? error)> errorWidgets = const {},
 }) {
+  for (final MapEntry(key: name, value: field) in errorWidgets.entries) {
+    testWidgets('a screen reader hears an error of your own on $name once', (
+      tester,
+    ) async {
+      const words = 'Pick a city';
+      final error = ValueNotifier<Widget?>(null);
+      addTearDown(error.dispose);
+      tester.view
+        ..physicalSize = const Size(1000, 1400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final semantics = tester.ensureSemantics();
+      final announced = hear(tester);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(supportsAnnounce: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.pumpWidget(
+        app(
+          Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: 480,
+              child: ValueListenableBuilder(
+                valueListenable: error,
+                builder: (context, error, _) => field(error),
+              ),
+            ),
+          ),
+        ),
+      );
+      await restOf(tester);
+      announced.clear();
+      error.value = const Text(words);
+      await restOf(tester);
+      expect(announced, [words], reason: 'What it is told as a Text comes.');
+      expect(
+        timesSaidOn(tester, words),
+        1,
+        reason: 'How often it finds the words of a Text on the page.',
+      );
+      error.value = null;
+      await restOf(tester);
+      announced.clear();
+      error.value = const Row(
+        children: [SizedBox.square(dimension: 8), Text(words)],
+      );
+      await restOf(tester);
+      expect(
+        timesSaidOn(tester, words),
+        1,
+        reason:
+            'How often it finds the words of an error that is no Text on the '
+            'page.',
+      );
+      expect(announced, isNot(contains('')), reason: 'It is told nothing.');
+      await tester.pumpWidget(const SizedBox());
+      await restOf(tester);
+      semantics.dispose();
+    });
+  }
   for (final MapEntry(key: name, value: field) in fields.entries) {
     testWidgets('a screen reader hears the error of $name as it comes', (
       tester,

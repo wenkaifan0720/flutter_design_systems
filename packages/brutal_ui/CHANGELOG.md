@@ -11,6 +11,7 @@
 
 ### Fixed
 
+- A screen reader reads an `error` of your own that isn't a `Text` on a field without an `errorText`. It said nothing of it.
 - The page of `BrutalPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A screen reader reads the number of a page in `BrutalPagination` once. It read it twice.
