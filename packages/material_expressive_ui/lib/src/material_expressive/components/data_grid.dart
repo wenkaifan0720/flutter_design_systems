@@ -16,6 +16,7 @@ import '../elevation.dart';
 import '../glyphs.dart';
 import '../internal/tokens/keys.g.dart';
 import '../motion.dart';
+import '../parts/cap_label.dart';
 import '../parts/change.dart';
 import '../parts/corners.dart';
 import '../parts/part_style.dart';
@@ -313,10 +314,12 @@ class _ExpressiveDataGridState<R extends Object>
                   Flexible(
                     child:
                         column.labelWidget ??
-                        Text(
-                          column.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        _centred(
+                          Text(
+                            column.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                   ),
                   if (!column.numeric) _sortMark(column, sort, words, over),
@@ -339,8 +342,14 @@ class _ExpressiveDataGridState<R extends Object>
     }
     return Padding(
       padding: column.numeric
-          ? const EdgeInsetsDirectional.only(end: ExpressiveSpacing.s4)
-          : const EdgeInsetsDirectional.only(start: ExpressiveSpacing.s4),
+          ? const EdgeInsetsDirectional.only(
+              end: ExpressiveSpacing.s4,
+              bottom: 1,
+            )
+          : const EdgeInsetsDirectional.only(
+              start: ExpressiveSpacing.s4,
+              bottom: 1,
+            ),
       child: ExpressiveGlyph(
         sort == RawSortDirection.descending
             ? RawGlyph.sortDescending
@@ -458,14 +467,13 @@ class _ExpressiveDataGridState<R extends Object>
       ),
     };
     if (onTap == null) return SizedBox(width: whole);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      excludeFromSemantics: true,
-      onTap: onTap,
-      child: Padding(
+    return _opens(
+      onTap,
+      Padding(
         padding: EdgeInsetsDirectional.only(
           start: before,
           end: math.max(0, whole - before - _arrowSize),
+          bottom: 1,
         ),
         child: Center(
           widthFactor: 1,
@@ -484,6 +492,25 @@ class _ExpressiveDataGridState<R extends Object>
       ),
     );
   }
+
+  // One line of words on the middle of its row by its capitals, as in the other
+  // tables, above the [_line] at the bottom.
+  Widget _centred(Widget words, {bool hasLine = true}) => Padding(
+    padding: EdgeInsets.only(bottom: hasLine ? 1 : 0),
+    child: expressiveCapLabel(words),
+  );
+
+  // What opens and closes at a press, for a mouse or a finger. The grid has the
+  // keys, and tells a screen reader.
+  Widget _opens(VoidCallback onTap, Widget child) => MouseRegion(
+    cursor: SystemMouseCursors.click,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: onTap,
+      child: child,
+    ),
+  );
 
   Widget _cell(BuildContext context, RawDataGridCell<R> cell) {
     final RawDataGridCell(:column, :states, :text, :depth, :isRowSelected) =
@@ -512,17 +539,22 @@ class _ExpressiveDataGridState<R extends Object>
             semanticLabel: text,
           ),
           false => Semantics(label: text),
-          _ => Text(
-            text,
-            style: style,
-            textAlign: column.numeric ? TextAlign.end : null,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          _ => _centred(
+            Text(
+              text,
+              style: style,
+              textAlign: column.numeric ? TextAlign.end : null,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         };
     if (error != null) {
       // Also for those who don't see the red. Numbers still end in a line.
-      final sign = _alert();
+      final sign = Padding(
+        padding: const EdgeInsets.only(bottom: 1),
+        child: _alert(),
+      );
       child = Row(
         spacing: ExpressiveSpacing.s8,
         children: [
@@ -583,13 +615,17 @@ class _ExpressiveDataGridState<R extends Object>
     final words = RawWidgetsLocalizations.of(context),
         c = _colors,
         isFoot = summary.groupedBy == null;
-    Widget line(String text, TextStyle style, {String? semanticsLabel}) => Text(
-      text,
-      style: style,
-      semanticsLabel: semanticsLabel,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    );
+    Widget line(String text, TextStyle style, {String? semanticsLabel}) =>
+        _centred(
+          Text(
+            text,
+            style: style,
+            semanticsLabel: semanticsLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          hasLine: !isFoot,
+        );
     // A sum that is wider than its column is smaller, never cut.
     final total = text.isEmpty
         ? null
@@ -646,14 +682,10 @@ class _ExpressiveDataGridState<R extends Object>
       padding: name == null ? _sides : EdgeInsetsDirectional.only(end: _end),
       child: name ?? total,
     );
-    return summary.onToggle == null
-        ? cell
-        : GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onTap: summary.onToggle,
-            child: cell,
-          );
+    return switch (summary.onToggle) {
+      null => cell,
+      final toggle => _opens(toggle, cell),
+    };
   }
 
   // A cell whose row isn't there yet. The bar stands still: dozens of them that
@@ -754,7 +786,7 @@ class _ExpressiveDataGridState<R extends Object>
                   padding: const EdgeInsets.symmetric(vertical: 3),
                   child: DefaultTextStyle.merge(
                     style: _type(column, _words),
-                    child: editor.field,
+                    child: _centred(editor.field),
                   ),
                 ),
               ),

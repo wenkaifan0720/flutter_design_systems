@@ -200,6 +200,12 @@ class _HoursState extends State<_Hours> {
         minWidth: 120,
         valueOf: (work) => work.task,
       ),
+      RawDataGridColumn<_Work>.text(
+        id: 'client',
+        label: 'Client',
+        width: 140,
+        valueOf: (work) => work.client,
+      ),
       RawDataGridColumn<_Work>.number(
         id: 'hours',
         label: 'Hours',

@@ -77,9 +77,13 @@ void main() {
 
   Rect areaOf(WidgetTester tester) =>
       tester.getRect(find.byType(ExpressiveDataGrid<_Work>));
+  // Words are painted on fractions of a pixel.
   double stepOf(WidgetTester tester) =>
-      tester.getTopLeft(find.text('Task 2')).dy -
-      tester.getTopLeft(find.text('Task 1')).dy;
+      ((tester.getTopLeft(find.text('Task 2')).dy -
+                  tester.getTopLeft(find.text('Task 1')).dy) *
+              100)
+          .round() /
+      100;
 
   for (final (density, row, heading) in [
     (ExpressiveDensity.standard, 52.0, 56.0),
