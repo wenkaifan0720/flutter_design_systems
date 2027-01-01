@@ -29,14 +29,14 @@ class _PlaceKey extends StatelessWidget {
               // A bar has no answer to a pointer that only rests on it.
               named ? states.difference({WidgetState.hovered}) : states,
               on: open,
-              child: Stack(
+              builder: (context, ink) => Stack(
                 clipBehavior: Clip.none,
                 children: [
                   Center(
                     child: context.kit.sign(
                       signOfPlace(place),
                       size: 21,
-                      color: open ? c.onLacquer : c.text,
+                      color: ink,
                     ),
                   ),
                   if (waits > 0)
@@ -287,7 +287,6 @@ class _SidePlace extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.lacquerTheme, w = context.words, host = context.desk;
     final open = host.c.place == place;
-    final ink = open ? t.colors.onLacquer : t.colors.text;
     return RawButton(
       onPressed: () => host.go(place),
       selected: open,
@@ -300,7 +299,7 @@ class _SidePlace extends StatelessWidget {
       builder: (context, states, _) => _Plaque(
         states,
         on: open,
-        child: ConstrainedBox(
+        builder: (context, ink) => ConstrainedBox(
           constraints: BoxConstraints(minHeight: t.density.height(40)),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -499,7 +498,7 @@ class _Hole extends StatelessWidget {
           child: _Plaque(
             states,
             on: selected,
-            child: Stack(
+            builder: (context, ink) => Stack(
               children: [
                 PositionedDirectional(
                   top: 8,
@@ -536,7 +535,7 @@ class _Hole extends StatelessWidget {
                     style: t.textTheme.secondary.copyWith(
                       height: 18 / 13.5,
                       fontWeight: FontWeight.w500,
-                      color: selected ? t.colors.onLacquer : t.colors.text,
+                      color: ink,
                     ),
                   ),
                 ),

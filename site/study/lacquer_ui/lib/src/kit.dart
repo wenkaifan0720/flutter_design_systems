@@ -1550,7 +1550,7 @@ class _DeskKit extends StudioKit {
       child: _Plaque(
         const {},
         on: over,
-        child: Center(
+        builder: (context, ink) => Center(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: FittedBox(
@@ -1558,13 +1558,7 @@ class _DeskKit extends StudioKit {
               child: Text(
                 label,
                 softWrap: false,
-                style: _name(t).copyWith(
-                  color: shut
-                      ? c.textDisabled
-                      : over
-                      ? c.onLacquer
-                      : null,
-                ),
+                style: _name(t).copyWith(color: shut ? c.textDisabled : ink),
               ),
             ),
           ),
