@@ -509,7 +509,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
         .fold(0, (sum, i) => sum + widths[i]);
     final before = wide(-1), after = wide(1);
     final start = before <= width / 2;
-    _pins = (start: start, end: (start ? before : 0) + after <= width / 2);
+    _pins = (start: start, end: start && before + after <= width / 2);
     _before = _pins.start ? _snap(before) : 0;
     _after = _pins.end ? _snap(after) : 0;
     _end = math.min(width, _snap(total));
