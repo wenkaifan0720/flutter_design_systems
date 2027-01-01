@@ -32,6 +32,17 @@ void main() {
   checkOneSize(studio);
   checkPicks(studio);
 
+  testWidgets('the list at the side says how many questions wait', (
+    tester,
+  ) async {
+    for (final width in [1024.0, 1440.0]) {
+      await studio.open(tester, 'page=tasks', width: width);
+      final today = tester.getRect(find.text(w.today).first);
+      final count = tester.getRect(find.text('3').first);
+      expect(count.center.dy, closeTo(today.center.dy, 2), reason: '$width');
+    }
+  });
+
   testWidgets('the tasks to switch to stand under their own name', (
     tester,
   ) async {
