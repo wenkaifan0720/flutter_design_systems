@@ -341,8 +341,18 @@ class _HyperTextFieldState extends State<HyperTextField> {
     final end = button ? hyperKeySide(context) : null;
     final room = part.padding(
       shape == null
-          ? EdgeInsetsDirectional.fromSTEB(16, 15, end ?? 16, 15)
-          : EdgeInsetsDirectional.fromSTEB(14, 9, end ?? 14, 9),
+          ? EdgeInsetsDirectional.fromSTEB(
+              16,
+              part.room(15),
+              end ?? 16,
+              part.room(15),
+            )
+          : EdgeInsetsDirectional.fromSTEB(
+              14,
+              part.room(9),
+              end ?? 14,
+              part.room(9),
+            ),
     );
     final line = hyperLineHeight(context, words);
     // One line fills a field for several as it does a field for one, so that

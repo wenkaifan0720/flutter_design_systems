@@ -162,7 +162,9 @@ class WeDataTable<R> extends StatelessWidget {
               _detail(context, layers, detail, animation),
           mouseCursor: WePart.cursor(layers),
           headerRowBuilder: (context, cells) => ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
+            constraints: BoxConstraints(
+              minHeight: WePart(context, layers, const {}).headHeight,
+            ),
             child: Row(
               children: [
                 if (detailBuilder != null) const SizedBox(width: _arrow),
@@ -436,7 +438,7 @@ class _RowArrowState extends State<_RowArrow> {
           onTapCancel: () => setState(() => _down = false),
           onTap: widget.onTap,
           child: SizedBox(
-            height: 44,
+            height: part.headHeight,
             child: Center(
               child: part.surface(
                 WeFace(veil: part.veil, radius: part.corners.control),

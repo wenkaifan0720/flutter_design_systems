@@ -39,6 +39,7 @@ class OneApp extends StatefulWidget {
     this.color,
     this.theme,
     this.darkTheme,
+    this.device,
     this.brightness,
     this.feel,
     this.locale,
@@ -75,6 +76,7 @@ class OneApp extends StatefulWidget {
     this.color,
     this.theme,
     this.darkTheme,
+    this.device,
     this.brightness,
     this.feel,
     this.locale,
@@ -163,6 +165,13 @@ class OneApp extends StatefulWidget {
   /// The dark theme; null takes [OneThemeData.dark].
   final OneThemeData? darkTheme;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `OneDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page put a [OneTheme] around it, with `device` in its theme.
+  final OneDevice? device;
+
   /// Whether the app is light or dark; null follows the device.
   final Brightness? brightness;
 
@@ -214,6 +223,7 @@ class OneApp extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('title', title))
+      ..add(EnumProperty<OneDevice>('device', device, defaultValue: null))
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
@@ -235,6 +245,7 @@ class _OneAppState extends State<OneApp> {
     return OneHost(
       theme: widget.theme,
       darkTheme: widget.darkTheme,
+      device: widget.device,
       brightness: widget.brightness,
       feel: widget.feel,
       scrollBehavior: widget.scrollBehavior,
@@ -338,6 +349,7 @@ class OneHost extends StatefulWidget {
     required this.child,
     this.theme,
     this.darkTheme,
+    this.device,
     this.brightness,
     this.feel,
     this.scrollBehavior = const OneScrollBehavior(),
@@ -351,6 +363,13 @@ class OneHost extends StatefulWidget {
 
   /// The dark theme; null takes [OneThemeData.dark].
   final OneThemeData? darkTheme;
+
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `OneDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page put a [OneTheme] around it, with `device` in its theme.
+  final OneDevice? device;
 
   /// Whether it is light or dark; null follows the device.
   final Brightness? brightness;
@@ -369,6 +388,7 @@ class OneHost extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(EnumProperty<OneDevice>('device', device, defaultValue: null))
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
@@ -415,8 +435,14 @@ class _OneHostState extends State<OneHost> {
     final data = wanted == Brightness.dark
         ? widget.darkTheme ?? OneThemeData.dark()
         : widget.theme ?? OneThemeData.light();
+    final device = widget.device;
     final feel = widget.feel;
-    return feel == null ? data : data.copyWith(feel: data.feel.merge(feel));
+    return device == null && feel == null
+        ? data
+        : data.copyWith(
+            device: device,
+            feel: feel == null ? null : data.feel.merge(feel),
+          );
   }
 
   @override

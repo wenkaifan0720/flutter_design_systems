@@ -159,9 +159,12 @@ class _Named extends StatelessWidget {
       explicitChildNodes: true,
       label: name,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
+        constraints: BoxConstraints(minHeight: context.isDesktop ? 44 : 56),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: _side, vertical: 8),
+          padding: EdgeInsets.symmetric(
+            horizontal: _side,
+            vertical: context.isDesktop ? 4 : 8,
+          ),
           child: over
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -199,7 +202,7 @@ class _Lines extends StatelessWidget {
       for (final (i, line) in lines.indexed) ...[
         if (i > 0) const _Rule(),
         ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
+          constraints: BoxConstraints(minHeight: context.isDesktop ? 44 : 56),
           child: line,
         ),
       ],

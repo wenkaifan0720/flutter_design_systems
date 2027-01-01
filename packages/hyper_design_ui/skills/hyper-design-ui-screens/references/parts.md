@@ -6,11 +6,11 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `HyperApp`: The whole app, with light and dark mode and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
+- `HyperApp`: The whole app, with light and dark mode and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
 - `HyperSliverPage`: The content below that bar: one column in the middle, with the margins of the page. Needs `sliver`. Takes `maxWidth`, `padding`.
 - `HyperPageRoute`: Opens a page with the `Navigator`. Needs `builder`. Takes `settings`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`, `maintainState`.
 - `HyperPage`: A page in a router's list. Needs `child`. Takes `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `canPop`, `onPopInvoked`, `name`, `arguments`.
-- `HyperHost`: HyperOS in a MaterialApp or another app widget, in its builder. Needs `child`. Takes `theme`, `darkTheme`, `brightness`, `feel`, `scrollBehavior`.
+- `HyperHost`: HyperOS in a MaterialApp or another app widget, in its builder. Needs `child`. Takes `theme`, `darkTheme`, `device`, `brightness`, `feel`, `scrollBehavior`.
 - `HyperScene`: A page with a picture behind it; all components on it are of glass. Needs `backdrop`, `child`.
 - `HyperBackdrop`: The picture and the deep colour of a HyperScene. Takes `shade`, `picture`.
 - `HyperFeel`: The accent colour, the corners, the press, the shadows and the glass, for the app or for one component. Takes `accent`, `onAccent`, `corners`, `smooth`, `give`, `press`, `lift`, `glass`.

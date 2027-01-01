@@ -139,7 +139,12 @@ class WeChip extends StatelessWidget {
         ),
         child: Padding(
           padding: part.padding(
-            EdgeInsetsDirectional.fromSTEB(12, 6, room == null ? 12 : 2, 6),
+            EdgeInsetsDirectional.fromSTEB(
+              12,
+              part.smallRoom,
+              room == null ? 12 : 2,
+              part.smallRoom,
+            ),
           ),
           child: Center(
             widthFactor: 1,

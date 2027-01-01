@@ -43,6 +43,7 @@ class HyperApp extends StatefulWidget {
     this.color,
     this.theme,
     this.darkTheme,
+    this.device,
     this.brightness,
     this.feel,
     this.locale,
@@ -79,6 +80,7 @@ class HyperApp extends StatefulWidget {
     this.color,
     this.theme,
     this.darkTheme,
+    this.device,
     this.brightness,
     this.feel,
     this.locale,
@@ -167,6 +169,13 @@ class HyperApp extends StatefulWidget {
   /// The dark theme; null takes [HyperThemeData.dark].
   final HyperThemeData? darkTheme;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `HyperDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page put a [HyperTheme] around it, with `device` in its theme.
+  final HyperDevice? device;
+
   /// Whether the app is light or dark; null follows the device.
   final Brightness? brightness;
 
@@ -218,6 +227,7 @@ class HyperApp extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('title', title))
+      ..add(EnumProperty<HyperDevice>('device', device, defaultValue: null))
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
@@ -239,6 +249,7 @@ class _HyperAppState extends State<HyperApp> {
     return HyperHost(
       theme: widget.theme,
       darkTheme: widget.darkTheme,
+      device: widget.device,
       brightness: widget.brightness,
       feel: widget.feel,
       scrollBehavior: widget.scrollBehavior,
@@ -342,6 +353,7 @@ class HyperHost extends StatefulWidget {
     required this.child,
     this.theme,
     this.darkTheme,
+    this.device,
     this.brightness,
     this.feel,
     this.scrollBehavior = const HyperScrollBehavior(),
@@ -355,6 +367,13 @@ class HyperHost extends StatefulWidget {
 
   /// The dark theme; null takes [HyperThemeData.dark].
   final HyperThemeData? darkTheme;
+
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `HyperDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page put a [HyperTheme] around it, with `device` in its theme.
+  final HyperDevice? device;
 
   /// Whether it is light or dark; null follows the device.
   final Brightness? brightness;
@@ -373,6 +392,7 @@ class HyperHost extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(EnumProperty<HyperDevice>('device', device, defaultValue: null))
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
@@ -436,8 +456,14 @@ class _HyperHostState extends State<HyperHost> {
     final data = wanted == Brightness.dark
         ? widget.darkTheme ?? HyperThemeData.dark()
         : widget.theme ?? HyperThemeData.light();
+    final device = widget.device;
     final feel = widget.feel;
-    return feel == null ? data : data.copyWith(feel: data.feel.merge(feel));
+    return device == null && feel == null
+        ? data
+        : data.copyWith(
+            device: device,
+            feel: feel == null ? null : data.feel.merge(feel),
+          );
   }
 
   @override

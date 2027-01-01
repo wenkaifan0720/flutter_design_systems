@@ -6,6 +6,7 @@ import '../icons/icon_data.dart';
 import '../icons/icons.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'common.dart' show WePart;
 import 'field.dart';
 import 'well.dart';
 
@@ -114,6 +115,7 @@ class WeNumberField extends StatelessWidget {
     final layers = [style, theme.textFieldStyle];
     final enabled = onChanged != null;
     final line = theme.textTheme.body;
+    final room = WePart(context, layers, const {}).fieldRoom;
     return weField(
       labelText: labelText,
       helperText: helperText,
@@ -148,9 +150,9 @@ class WeNumberField extends StatelessWidget {
           // As high as the row, so that a press anywhere in it writes.
           padding: EdgeInsetsDirectional.fromSTEB(
             0,
-            weNameIsOver(context) ? 4 : 16,
+            weNameIsOver(context) ? 4 : room,
             8,
-            16,
+            room,
           ),
           suffix: suffixText == null
               ? null

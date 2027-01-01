@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `WeApp`: The app itself: the look in light and dark mode, page motion, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 20 more.
+- `WeApp`: The app itself: the look in light and dark mode, page motion, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
 - `WeSliverAppBar`: The bar of a page that scrolls, with a large name under it if wanted. Needs `title`. Takes `largeTitle`, `leading`, `actions`, `automaticallyImplyLeading`, `maxWidth`.
 - `WeSliverPage`: What a page holds, in the middle of a wide window. Needs `sliver`. Takes `maxWidth`, `padding`.
 - `WeSliverListGroup`: A group for hundreds of rows. Needs `itemCount`, `itemBuilder`. Takes `findChildIndexCallback`, `inset`.

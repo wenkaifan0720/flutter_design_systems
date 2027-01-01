@@ -355,8 +355,18 @@ class _OneTextFieldState extends State<OneTextField> {
       onLine
           ? EdgeInsets.symmetric(vertical: 6, horizontal: part.fieldInset)
           : widget.isFloating
-          ? EdgeInsetsDirectional.fromSTEB(19, 13, button ? 8 : 19, 13)
-          : EdgeInsetsDirectional.fromSTEB(17, 12, button ? 8 : 17, 12),
+          ? EdgeInsetsDirectional.fromSTEB(
+              19,
+              part.room(13),
+              button ? 8 : 19,
+              part.room(13),
+            )
+          : EdgeInsetsDirectional.fromSTEB(
+              17,
+              part.room(12),
+              button ? 8 : 17,
+              part.room(12),
+            ),
     );
     final size = BoxConstraints(
       minWidth: least?.width ?? 0,

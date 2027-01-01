@@ -8,6 +8,7 @@ export 'package:ui_core/ui_core.dart'
         DefaultRawWidgetsLocalizations,
         RawButton,
         RawButtonRole,
+        RawDensity,
         RawListController,
         RawMotion,
         RawMotionMode,

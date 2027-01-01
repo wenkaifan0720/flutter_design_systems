@@ -4626,6 +4626,7 @@
       "accent": "the main colour: the one button a page is for, the open place and what is on. Green by default.",
       "care": "WeUI’s care mode, for people who read with difficulty: stronger colours and heavier words. A reader whose device asks for more contrast gets it anyway.",
       "corners": "how round each kind of part is: controls, blocks, sheets, menus and the rest.",
+      "device": "whether the parts have the size for a computer or the larger one for a phone and a tablet. Without it they have the larger one everywhere.",
       "typeface": "the typeface of every word. The device’s own by default.",
       "glyphs": "the small icons that the parts draw themselves: arrows, ticks, crosses.",
       "buttonStyle": "the colours, corners, edge, padding and text of every button. Each other kind of part has such a style too, such as cardStyle and menuStyle."

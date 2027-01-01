@@ -155,7 +155,7 @@ class OneTable extends StatelessWidget {
     TextStyle style,
   ) => Padding(
     padding: part.padding(
-      const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+      EdgeInsets.symmetric(horizontal: 12, vertical: part.room(13)),
     ),
     child: Align(
       alignment: column.numeric

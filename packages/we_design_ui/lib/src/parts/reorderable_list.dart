@@ -153,7 +153,7 @@ class WeReorderableList<T extends Object> extends StatelessWidget {
         weRowFace(part, radius: part.corners.control),
         rim: false,
         child: SizedBox.square(
-          dimension: 44,
+          dimension: part.isDesktop ? 32 : 44,
           child: Center(
             child: WeIcon(
               WeIcons.dragHandle,

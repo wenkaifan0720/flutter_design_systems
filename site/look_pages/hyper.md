@@ -63,6 +63,19 @@ HyperScene(
 
 `shade` is a dark colour from the picture: the glass takes that colour, and text is white. Without a `shade` the page stays in light or dark mode.
 
+## On a computer, a tablet and a phone
+
+The controls have two sizes: fields 46 and buttons 42 high on a computer, and fields 54 and buttons 50 high on a phone and a tablet. Say once that each device gets its own. Without it they have the larger size everywhere:
+
+```dart
+HyperApp(
+  device: HyperDevice.adaptive(context),
+  home: const HomePage(),
+)
+```
+
+A phone's browser is a phone, and a narrow window on a computer is still a computer's. `HyperDevice.mobile` on a computer is for a till or a screen on a wall: a mouse gets the larger sizes too. A `density` in the theme sets the sizes whatever the device is. Whether the main pages are in a bar or at the side depends on the width of the window alone.
+
 ## Change colours, corners and glass
 
 `HyperFeel` holds the values below. Set it for the whole app, for one kind of component or for one component. `asStyle()` makes a component's `style` of it. The nearest value wins.
@@ -114,7 +127,7 @@ HyperCard(
 | `bend` | How far the edge of a card bends the picture behind it: 0 is a flat edge. |
 | `bendDepth` | How wide that edge is. |
 
-The theme also takes a `density`, which makes rows and controls lower, and a `typeface` of your own. For other greys, change the colours and give the text the same ones:
+The theme also takes a `typeface` of your own. For other greys, change the colours and give the text the same ones:
 
 ```dart
 final colors = HyperColors.light.copyWith(

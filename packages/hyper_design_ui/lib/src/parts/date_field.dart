@@ -294,7 +294,8 @@ Widget hyperSegmentWell(
     line + 4,
     if (icon != null) hyperKeyExtent(context),
   ].reduce(math.max);
-  final above = math.max(4.0, (line + 30 - tallest) / 2);
+  final room = HyperPart(context, layers, const {}).room(15);
+  final above = math.max(4.0, (line + room * 2 - tallest) / 2);
   return HyperWell(
     layers: layers,
     enabled: enabled,

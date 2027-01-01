@@ -8,6 +8,7 @@ import '../icons/icon_data.dart';
 import '../icons/icons.dart';
 import '../surface/face.dart';
 import '../surface/surface.dart';
+import '../theme/device.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -295,7 +296,7 @@ class WeMonths extends StatelessWidget {
 
   /// The width and the height of a day.
   static double dayOf(BuildContext context) =>
-      44 +
+      (WeTheme.of(context).device == WeDevice.desktop ? 36 : 44) +
       // Seven days have to fit a phone, so past 130 % the figures stay as they
       // are.
       math.max(
@@ -345,7 +346,9 @@ class WeMonths extends StatelessWidget {
             headerBuilder: (context, header) {
               final place = _placeOf(header.month);
               return ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
+                constraints: BoxConstraints(
+                  minHeight: part.isDesktop ? 40 : 48,
+                ),
                 // Months side by side share one pair of arrows, each over the
                 // middle of a column of days: back over the first month, on over
                 // the last.
@@ -491,7 +494,7 @@ class WeMonths extends StatelessWidget {
             // Today: a dot under its figure.
             if (day.isToday)
               Positioned(
-                bottom: 6,
+                bottom: part.isDesktop ? 3 : 6,
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(

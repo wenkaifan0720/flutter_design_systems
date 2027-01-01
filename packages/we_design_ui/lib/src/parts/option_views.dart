@@ -3,7 +3,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
 import '../theme/theme.dart';
-import 'common.dart' show weSide;
+import 'common.dart' show WePart, weSide;
 import 'ring.dart';
 import 'select.dart';
 
@@ -11,7 +11,10 @@ import 'select.dart';
 Widget weOptionsLoading(BuildContext context) {
   final theme = WeTheme.of(context);
   return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: weSide, vertical: 12),
+    padding: EdgeInsets.symmetric(
+      horizontal: weSide,
+      vertical: WePart(context, const [], const {}).rowRoom,
+    ),
     child: Row(
       children: [
         ExcludeSemantics(child: WeRing(size: 20, color: theme.colors.inkMuted)),
@@ -40,7 +43,10 @@ Widget weOptionsFailed(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: weSide, vertical: 12),
+        padding: EdgeInsets.symmetric(
+          horizontal: weSide,
+          vertical: WePart(context, const [], const {}).rowRoom,
+        ),
         child: Text(
           words.searchFailedMessage,
           style: theme.textTheme.body.copyWith(color: theme.colors.inkMuted),

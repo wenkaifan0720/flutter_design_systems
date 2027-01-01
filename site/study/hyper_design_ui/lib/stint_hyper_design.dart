@@ -66,7 +66,7 @@ class _StintHyperDesignState extends State<StintHyperDesign> {
     builder: (context, _) {
       final prefs = model.settings;
       HyperThemeData themed(Brightness brightness) =>
-          siteTheme(prefs.preset, prefs.accent, brightness);
+          siteThemeOn(context, prefs.preset, prefs.accent, brightness);
       return HyperApp(
         theme: themed(Brightness.light),
         darkTheme: themed(Brightness.dark),

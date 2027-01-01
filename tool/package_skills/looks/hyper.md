@@ -194,6 +194,8 @@ class _SleepPageState extends State<SleepPage> {
   at the top from 760 wide, and a sidebar from 1180. From 760 wide `floatingAction:` isn't shown: put the same action into
   the page's bar, as above. `HyperScaffold.branches` takes the first page of each destination in place of `body:`, and each
   destination keeps the pages opened in it.
+- On a computer the parts are lower with `device: HyperDevice.adaptive(context)` on `HyperApp`: fields 46 high, buttons 42. A phone and a tablet
+  keep the larger ones. Without it a computer gets them too.
 - Every page is a `CustomScrollView`: first a `HyperSliverAppBar`, whose large title moves into the bar, then one
   `HyperSliverPage` with all the rest. It has the margins, is at most 1200 wide, and leaves space for the bar at the bottom.
   A page with one form needs `maxWidth: 760` on both. A long list is a `SliverList.builder` as its `sliver:`.
