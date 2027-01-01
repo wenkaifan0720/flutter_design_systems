@@ -1476,10 +1476,7 @@ class _PickerCardState extends State<_PickerCard> {
           padding: EdgeInsets.only(bottom: tall ? widget.spare : 0),
           duration: motion.base,
           curve: motion.curve,
-          child: Semantics(
-            scopesRoute: true,
-            namesRoute: true,
-            explicitChildNodes: true,
+          child: RawPageSemantics(
             label:
                 widget.title ?? RawWidgetsLocalizations.of(context).dialogLabel,
             child: ConstrainedBox(

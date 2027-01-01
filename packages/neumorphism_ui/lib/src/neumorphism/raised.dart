@@ -238,7 +238,9 @@ class _RaisedRoute<T> extends PopupRoute<T>
     Animation<double> secondaryAnimation,
   ) => carried.wrap(
     kind == _RaisedKind.sheet
-        ? _SheetHost(child: Builder(builder: builder))
+        ? RawPageSemantics(
+            child: _SheetHost(child: Builder(builder: builder)),
+          )
         : Builder(builder: builder),
   );
   @override
@@ -405,13 +407,7 @@ class NeumorphicDialog extends StatelessWidget {
             ),
             child: SingleChildScrollView(
               clipBehavior: Clip.none,
-              child: Semantics(
-                // On ui_core's dialog route the route is the dialog (its role and scope) and the title names it;
-                // elsewhere (a specimen on a page) the slab scopes its own.
-                scopesRoute: ModalRoute.of(context) is RawModalDialogRoute
-                    ? null
-                    : true,
-                explicitChildNodes: true,
+              child: RawPageSemantics(
                 child: NeumorphicSurface(
                   cast: NeumorphicSurfaceLevel.slab,
                   style: style,
@@ -859,10 +855,11 @@ class NeumorphicBottomSheet extends StatelessWidget {
         : runsOn
         ? null
         : const SizedBox(height: 20);
-    return Semantics(
-      scopesRoute: !inPlace,
-      explicitChildNodes: true,
-      child: NeumorphicSurface(
+    Widget scope(Widget sheet) => inPlace
+        ? Semantics(explicitChildNodes: true, child: sheet)
+        : RawPageSemantics(child: sheet);
+    return scope(
+      NeumorphicSurface(
         cast: NeumorphicSurfaceLevel.slab,
         style: style,
         themeStyle: t.sheetStyle,

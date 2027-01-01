@@ -71,10 +71,7 @@ class KeycapSideSheet extends StatelessWidget {
     final radius = atLeft
         ? BorderRadius.horizontal(right: r)
         : BorderRadius.horizontal(left: r);
-    return Semantics(
-      scopesRoute: true,
-      namesRoute: true,
-      explicitChildNodes: true,
+    return RawPageSemantics(
       label: semanticLabel ?? keycapTextOf(title),
       child: keycapSized(
         layered,

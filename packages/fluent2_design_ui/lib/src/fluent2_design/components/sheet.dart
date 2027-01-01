@@ -414,10 +414,7 @@ class Fluent2Sheet extends StatelessWidget {
   Widget build(BuildContext context) =>
       Fluent2Styled(layers: [style], child: _buildPart(context));
 
-  Widget _buildPart(BuildContext context) => Semantics(
-    scopesRoute: true,
-    namesRoute: true,
-    explicitChildNodes: true,
+  Widget _buildPart(BuildContext context) => RawPageSemantics(
     label: fluent2PlainText(title),
     child: Fluent2SheetCard.side(
       child: SafeArea(

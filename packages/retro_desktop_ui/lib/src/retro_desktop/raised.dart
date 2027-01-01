@@ -241,7 +241,9 @@ class _RaisedRoute<T> extends PopupRoute<T>
         requestFocusCallback: FocusTraversalGroup.maybeOf(context)
             ?.requestFocusCallback,
       ),
-      child: Builder(builder: builder),
+      child: modal
+          ? RawPageSemantics(child: Builder(builder: builder))
+          : Builder(builder: builder),
     ),
   );
   @override
@@ -623,9 +625,7 @@ class RetroDesktopDialog extends StatelessWidget {
             // A window taller than the screen (twice the text size on a phone) scrolls whole, its frame with it, as a
             // page does: scrolled inside its frame, its buttons' row stood off its own line in a short window.
             child: SingleChildScrollView(
-              child: Semantics(
-                scopesRoute: true,
-                explicitChildNodes: true,
+              child: RawPageSemantics(
                 child: _RaisedSurface(
                   componentTheme: t.dialogTheme,
                   scale: RetroDesktopSurfaceScale.window,
@@ -900,12 +900,11 @@ class RetroDesktopBottomSheet extends StatelessWidget {
         );
       },
     );
-    final panel = Semantics(
-      scopesRoute: !inPlace,
-      explicitChildNodes: !inPlace,
-      namesRoute: !inPlace,
-      label: retroDesktopPlainText(inPlace ? null : title),
-      child: _RaisedSurface(
+    Widget scope(Widget sheet) => inPlace
+        ? sheet
+        : RawPageSemantics(label: retroDesktopPlainText(title), child: sheet);
+    final panel = scope(
+      _RaisedSurface(
         componentTheme: t.sheetTheme,
         scale: RetroDesktopSurfaceScale.window,
         // A sheet at the foot stands on the foot: on a phone across it, from

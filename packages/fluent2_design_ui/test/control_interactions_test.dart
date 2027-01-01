@@ -279,10 +279,8 @@ void main() {
       expect(find.text('Delete Q3 plan.docx?'), findsOneWidget);
       expect(opener.hasFocus, isFalse);
       expect(
-        find.byWidgetPredicate(
-          (w) => w is Semantics && (w.properties.namesRoute ?? false),
-        ),
-        findsWidgets,
+        t.getSemantics(find.bySemanticsLabel('Delete Q3 plan.docx?').first),
+        isSemantics(scopesRoute: true, namesRoute: true),
       );
       await t.tap(find.text('Cancel'));
       await t.pumpAndSettle();

@@ -164,13 +164,8 @@ class Fluent2Dialog extends StatelessWidget {
           ),
           // The route round it is the dialog a screen reader hears; its
           // title names it.
-          child: Semantics(
-            namesRoute: true,
-            explicitChildNodes: true,
-            label: switch (fluent2PlainText(title)) {
-              final words? when words.isNotEmpty => words,
-              _ => RawWidgetsLocalizations.of(context).dialogLabel,
-            },
+          child: RawPageSemantics(
+            label: fluent2PlainText(title),
             child: DefaultTextStyle(
               // What an app puts here reads Fluent 2's typeface.
               style: fluent2MaterialBodyStyle(context.fluent2Theme),
@@ -271,13 +266,8 @@ class Fluent2Dialog extends StatelessWidget {
             minWidth: math.min(Fluent2WinMetrics.dialogMinWidth, room),
             maxWidth: Fluent2WinMetrics.dialogMaxWidth,
           ),
-          child: Semantics(
-            namesRoute: true,
-            explicitChildNodes: true,
-            label: switch (fluent2PlainText(title)) {
-              final words? when words.isNotEmpty => words,
-              _ => RawWidgetsLocalizations.of(context).dialogLabel,
-            },
+          child: RawPageSemantics(
+            label: fluent2PlainText(title),
             child: DefaultTextStyle(
               // What an app puts here reads Fluent 2's typeface.
               style: fluent2MaterialBodyStyle(context.fluent2Theme),

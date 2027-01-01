@@ -168,7 +168,9 @@ class _ComicRoute<T> extends PopupRoute<T>
     context,
     Builder(
       builder: (context) => drawer
-          ? _DrawerFrame(child: Builder(builder: builder))
+          ? RawPageSemantics(
+              child: _DrawerFrame(child: Builder(builder: builder)),
+            )
           : builder(context),
     ),
   );
@@ -434,9 +436,7 @@ class _ModalPanel extends StatelessWidget {
                     32,
               ),
             ),
-            child: Semantics(
-              scopesRoute: true,
-              explicitChildNodes: true,
+            child: RawPageSemantics(
               child: SingleChildScrollView(
                 // The panel stands on its print, which the scroll view would clip: the print's room is inside it.
                 padding: EdgeInsetsDirectional.only(
@@ -806,9 +806,7 @@ class ComicBottomSheet extends StatelessWidget {
           3,
         );
     final own = controller ?? _SheetScope.scrollOf(context);
-    return Semantics(
-      scopesRoute: true,
-      explicitChildNodes: true,
+    return RawPageSemantics(
       child: comicSized(
         look,
         AnimatedComicShape(

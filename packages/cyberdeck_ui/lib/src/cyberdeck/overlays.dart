@@ -117,10 +117,7 @@ class CyberdeckDialog extends StatelessWidget {
         layered,
         maxWidth: math.max(480, least?.width ?? 0),
       ),
-      child: Semantics(
-        scopesRoute: true,
-        namesRoute: true,
-        explicitChildNodes: true,
+      child: RawPageSemantics(
         label: semanticLabel ?? cyberdeckSemanticLabelOf(title),
         child: DecoratedBox(
           decoration: ShapeDecoration(

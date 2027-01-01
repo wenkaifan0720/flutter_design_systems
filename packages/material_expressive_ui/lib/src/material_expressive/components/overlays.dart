@@ -476,14 +476,7 @@ class ExpressiveDialog extends StatelessWidget {
         minWidth: ExpressiveAlertDialogBehavior.minWidth,
         maxWidth: ExpressiveAlertDialogBehavior.maxWidth,
       ),
-      // Raised by showExpressiveDialog, the route's node is the dialog (its
-      // role, and the title names it); laid out in place, the dialog scopes
-      // its own words.
-      child: Semantics(
-        scopesRoute: ModalRoute.of(context) is RawModalDialogRoute
-            ? null
-            : true,
-        explicitChildNodes: true,
+      child: RawPageSemantics(
         child: ExpressiveSurface(
           style: style,
           componentStyle: t.dialogTheme,

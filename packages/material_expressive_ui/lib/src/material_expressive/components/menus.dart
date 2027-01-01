@@ -2165,37 +2165,48 @@ class _MenuPopupState extends State<_MenuPopup>
     return _popupFrame(context, child);
   }
 
-  Widget _popupFrame(BuildContext context, Widget child) => Semantics(
-    scopesRoute: widget.closing == null,
-    namesRoute: widget.closing == null,
-    explicitChildNodes: true,
-    label: widget.label ?? RawWidgetsLocalizations.of(context).popupMenuLabel,
-    child: Shortcuts(
-      shortcuts: const <ShortcutActivator, Intent>{
-        SingleActivator(LogicalKeyboardKey.arrowDown): DirectionalFocusIntent(
-          TraversalDirection.down,
-        ),
-        SingleActivator(LogicalKeyboardKey.arrowUp): DirectionalFocusIntent(
-          TraversalDirection.up,
-        ),
-      },
-      child: FocusTraversalGroup(
-        policy: ReadingOrderTraversalPolicy(
-          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
-              ?.requestFocusCallback,
-        ),
-        child: _MenuPlacement(
-          anchor: widget.anchor,
-          position: widget.position,
-          scale: _scale,
-          textDirection: widget.textDirection,
-          matchAnchorWidth: widget.matchAnchorWidth,
-          maxHeight: widget.maxHeight,
-          clearOfAnchor: widget.clearOfAnchor,
-          isWhole: widget.isWhole,
-          keyboard: MediaQuery.viewInsetsOf(context).bottom,
-          child: child,
-        ),
+  Widget _popupFrame(BuildContext context, Widget child) {
+    final label =
+        widget.label ?? RawWidgetsLocalizations.of(context).popupMenuLabel;
+    final popup = _popup(context, child);
+    // A menu gives its first row the focus.
+    if (widget.closing == null && !widget.listKeys) {
+      return RawPageSemantics(label: label, child: popup);
+    }
+    return Semantics(
+      scopesRoute: widget.closing == null,
+      namesRoute: widget.closing == null,
+      explicitChildNodes: true,
+      label: label,
+      child: popup,
+    );
+  }
+
+  Widget _popup(BuildContext context, Widget child) => Shortcuts(
+    shortcuts: const <ShortcutActivator, Intent>{
+      SingleActivator(LogicalKeyboardKey.arrowDown): DirectionalFocusIntent(
+        TraversalDirection.down,
+      ),
+      SingleActivator(LogicalKeyboardKey.arrowUp): DirectionalFocusIntent(
+        TraversalDirection.up,
+      ),
+    },
+    child: FocusTraversalGroup(
+      policy: ReadingOrderTraversalPolicy(
+        requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+            ?.requestFocusCallback,
+      ),
+      child: _MenuPlacement(
+        anchor: widget.anchor,
+        position: widget.position,
+        scale: _scale,
+        textDirection: widget.textDirection,
+        matchAnchorWidth: widget.matchAnchorWidth,
+        maxHeight: widget.maxHeight,
+        clearOfAnchor: widget.clearOfAnchor,
+        isWhole: widget.isWhole,
+        keyboard: MediaQuery.viewInsetsOf(context).bottom,
+        child: child,
       ),
     ),
   );

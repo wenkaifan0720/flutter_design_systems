@@ -376,10 +376,7 @@ class LedgerDialog extends StatelessWidget {
         ],
       );
     }
-    return Semantics(
-      scopesRoute: !raised,
-      namesRoute: !raised,
-      explicitChildNodes: true,
+    return RawPageSemantics(
       label: raised ? null : ledgerTextOf(title),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: _margin),
