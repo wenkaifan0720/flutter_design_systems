@@ -44,7 +44,7 @@ All in [boxes-pictures-and-gradients-of-your-own.md](parts/boxes-pictures-and-gr
 
 All in [bars.md](parts/bars.md).
 
-- `GlassBarItem`: One button of a bar. Needs `onPressed`. Takes `icon`, `label`, `selected`, `tag`, `priority`.
+- `GlassBarItem`: One button of a bar. Needs `onPressed`. Takes `icon`, `label`, `selected`, `tag`, `isDefaultAction`, `priority`.
 - `GlassToolbar`: The bar at the foot of an opened page. Needs `children`.
 - `GlassBarSpacer`: Pushes the groups of a bar apart.
 
