@@ -1,7 +1,3 @@
-## 1.9.0
-
-- **Escape closes a field's menu alone**, with a keyboard at an iPad or a phone. In a `GlassSearchField` it took what had been typed away with it.
-
 ## 1.8.0
 
 - **With a Mac's design an app goes calm while another window is in use**, as a Mac's own do. Buttons in the accent or another colour are as plain
@@ -49,6 +45,7 @@
 - **A finger that rests on segments, a switch or a slider's knob for a moment keeps hold of it when it goes on down the page**, as on an iPhone. The
   page scrolled and nothing was chosen.
 - **F3 and Shift+F3 go to the next and the previous match in a `GlassFindBar`** on Windows and Linux, beside Ctrl+G.
+- **Escape closes a field's menu alone**, with a keyboard at an iPad or a phone. In a `GlassSearchField` it took what had been typed away with it.
 - **A screen reader is told more.** The error that comes under a field is read at once; only a second one was. With a Mac's design the arrow keys in a menu
   go from name to name, and were silent. The command palette says how many commands it found and which one the arrows mark. A sheet and a popover
   are read by their name as they open. A search field keeps its name once something is typed, and the grabber of a row that can be moved says so as the keys
