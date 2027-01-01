@@ -75,7 +75,7 @@ class MacReader {
   /// Ends it.
   void dispose() {
     _timer?.cancel();
-    system?.leave();
+    _leave();
     _fields = const {};
     _untold.clear();
     _texts = const {};
@@ -130,7 +130,7 @@ class MacReader {
   /// VoiceOver is to go to [node], and to nothing it was to go to before. Where
   /// that can't be, [otherwise] is called.
   void goTo(SemanticsNode? node, {void Function()? otherwise}) {
-    system?.leave();
+    _leave();
     _goal = _place = hasVoiceOver ? node : null;
     _otherwise = otherwise;
     if (_goal case final goal?) {
@@ -224,6 +224,26 @@ class MacReader {
     return rest > soon ? rest : soon;
   }
 
+  static Timer? _answering;
+
+  // The app answers for all its windows with one element. So that ends as another
+  // one has the keyboard: Flutter doesn't hear of an open panel.
+  static void _goTo(MacElements mac, Object element) {
+    final window = mac.window, most = _answers.inMilliseconds ~/ 16;
+    mac.goTo(element);
+    _answering?.cancel();
+    _answering = Timer.periodic(const Duration(milliseconds: 16), (timer) {
+      if (timer.tick >= most || mac.window != window) _leave();
+    });
+  }
+
+  static void _leave() {
+    if (_answering == null) return;
+    _answering?.cancel();
+    _answering = null;
+    system?.leave();
+  }
+
   void _tell({required bool isLast}) {
     final mac = system;
     final root = _owner.rootSemanticsNode;
@@ -260,7 +280,7 @@ class MacReader {
         final element = _follow(mac, way, page);
         if (element == null) continue;
         _goal = null;
-        return mac.goTo(element, answers: _answers);
+        return _goTo(mac, element);
       }
     }
   }

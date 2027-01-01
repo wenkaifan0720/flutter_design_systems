@@ -35,11 +35,14 @@ abstract interface class MacElements {
   void fill(Object element, String text);
 
   /// Tells VoiceOver that the keyboard has come to [element]. Whoever asks the app
-  /// is told so too, for as long as [answers].
-  void goTo(Object element, {required Duration answers});
+  /// is told so too, until [leave].
+  void goTo(Object element);
 
-  /// Ends what [goTo] says to whoever asks.
+  /// Lets the system answer again for where the keyboard is.
   void leave();
+
+  /// The window that has the keyboard, of any kind, or null.
+  Object? get window;
 
   /// The element of the text field that the view for what is being typed belongs
   /// to, or null: as long as nothing is typed in the next field, that is the last

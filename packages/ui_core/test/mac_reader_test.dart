@@ -143,23 +143,20 @@ class _Mac implements MacElements {
   void name(Object element, String name) => (element as _Element).name = name;
 
   @override
-  void goTo(Object element, {required Duration answers}) {
+  void goTo(Object element) {
     _told.add((element as _Element).label);
     wentTo = nameOf(element);
-    leave();
     answer = element;
-    _answers = Timer(answers, leave);
   }
 
   @override
-  void leave() {
-    _answers?.cancel();
-    _answers = answer = null;
-  }
+  void leave() => answer = null;
 
   /// What the app says has the keyboard, in the place of the system.
   _Element? answer;
-  Timer? _answers;
+
+  @override
+  Object? window = 'The first';
 
   /// The name of what VoiceOver went to last.
   String? wentTo;
@@ -271,6 +268,7 @@ Widget _field(
   bool isHidden = false,
   bool isReadOnly = false,
   TextEditingController? controller,
+  FocusNode? focusNode,
   bool autofocus = false,
 }) => MergeSemantics(
   child: Semantics(
@@ -279,6 +277,7 @@ Widget _field(
       obscureText: isHidden,
       readOnly: isReadOnly,
       controller: controller,
+      focusNode: focusNode,
       autofocus: autofocus,
     ),
   ),
@@ -1366,6 +1365,72 @@ void main() {
     expect(mac.nameOf(mac.answer!), 'Title');
     await _rest(tester, 21000);
     expect(mac.answer, isNull);
+  });
+
+  for (final (what, next) in [
+    ('another window', 'The second'),
+    ('an open panel', 'A panel'),
+    ('no window', null),
+  ]) {
+    test('the answer ends at once as the keyboard goes to $what', (
+      tester,
+    ) async {
+      mac.hasVoiceOver = false;
+      await tester.pumpWidget(page([_button('Save'), _button('Send')]));
+      await _rest(tester);
+      MacReader.hasVoiceOver;
+      mac.hasVoiceOver = true;
+      await tab(tester);
+      await _rest(tester, 1000);
+      expect(mac.answer?.label, 'Save');
+      // Nothing tells Flutter of it.
+      mac.window = next;
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(mac.answer, isNull);
+      // And it doesn't come back with the first one: the system answers.
+      mac.window = 'The first';
+      await _rest(tester, 1000);
+      expect(mac.answer, isNull);
+    });
+  }
+
+  test('letters that are still put together stay as the keyboard moves on', (
+    tester,
+  ) async {
+    mac.hasVoiceOver = false;
+    final title = text(''), nodes = [FocusNode(), FocusNode()];
+    for (final node in nodes) {
+      addTearDown(node.dispose);
+    }
+    await tester.pumpWidget(
+      page([
+        _field('Title', controller: title, focusNode: nodes[0]),
+        _field('City', controller: text('Oslo'), focusNode: nodes[1]),
+      ]),
+    );
+    nodes[0].requestFocus();
+    await _rest(tester);
+    mac.follow();
+    mac.typed('に');
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'に',
+        selection: TextSelection.collapsed(offset: 1),
+        composing: TextRange(start: 0, end: 1),
+      ),
+    );
+    await tester.pump();
+    mac.follow();
+    await _rest(tester);
+    // As with a click: the keyboard goes before they are committed.
+    nodes[1].requestFocus();
+    await tester.pump();
+    mac.came();
+    await _rest(tester);
+    expect(title.text, 'に');
+    expect(title.value.composing, TextRange.empty);
+    expect(mac.elementOf('Title').text, 'に');
+    expect(mac.elementOf('City').text, 'Oslo');
   });
 
   test('an answer does not stand in the way later', (tester) async {

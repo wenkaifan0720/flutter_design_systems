@@ -1,7 +1,6 @@
 /// A Mac's elements, asked with AppKit's own public calls. Not exported.
 library;
 
-import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
 
@@ -39,8 +38,6 @@ final DynamicLibrary _app = DynamicLibrary.process();
 class _Elements implements MacElements {
   const _Elements();
 
-  static Timer? _answers;
-
   @override
   bool get hasVoiceOver {
     final workspace = _ask(_workspace, 'sharedWorkspace');
@@ -54,12 +51,8 @@ class _Elements implements MacElements {
   List<Object> get pages => _pagesIn(_windows);
 
   @override
-  List<Object> get frontPages => _pagesIn(
-    () => [
-      if (_ask(_nsApp, 'keyWindow') case final window when window != nullptr)
-        window,
-    ],
-  );
+  List<Object> get frontPages =>
+      _pagesIn(() => [if (window case final _Id window) window]);
 
   static List<_Id> _windows() => _all(_ask(_nsApp, 'windows'));
 
@@ -129,10 +122,9 @@ class _Elements implements MacElements {
   }
 
   // VoiceOver hears the notification and then asks the app what has the
-  // keyboard. So the app answers with the element, for as long as that takes:
-  // later the answer would stand in the way of another window's.
+  // keyboard. So the app answers with the element.
   @override
-  void goTo(Object element, {required Duration answers}) {
+  void goTo(Object element) {
     _give(_nsApp, _focus, element as _Id);
     _app.lookupFunction<Void Function(_Id, _Id), void Function(_Id, _Id)>(
       'NSAccessibilityPostNotification',
@@ -142,17 +134,16 @@ class _Elements implements MacElements {
           .lookup<_Id>('NSAccessibilityFocusedUIElementChangedNotification')
           .value,
     );
-    _answers?.cancel();
-    _answers = Timer(answers, leave);
   }
 
   @override
-  void leave() {
-    if (_answers == null) return;
-    _answers?.cancel();
-    _answers = null;
-    _give(_nsApp, _focus, nullptr);
-  }
+  void leave() => _give(_nsApp, _focus, nullptr);
+
+  @override
+  Object? get window => switch (_ask(_nsApp, 'keyWindow')) {
+    final window when window != nullptr => window,
+    _ => null,
+  };
 
   static const _focus = 'setAccessibilityApplicationFocusedUIElement:';
 
