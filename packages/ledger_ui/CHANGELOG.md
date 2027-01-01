@@ -1,5 +1,10 @@
 ## 5.13.0
 
+### Fixed
+
+- A screen reader reads a toggle button, such as Bold in a toolbar, as a button that is on or off. It read it as a
+  switch.
+
 ## 5.12.0
 
 ### Added

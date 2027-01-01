@@ -3,6 +3,8 @@
 ### Fixed
 
 - A row that is lifted out of a `CarbonReorderableList` leaves the line above it in the list. It took the line along.
+- A screen reader reads a toggle button, such as Bold in a toolbar, as a button that is on or off. It read it as a
+  switch.
 
 ## 5.13.0
 

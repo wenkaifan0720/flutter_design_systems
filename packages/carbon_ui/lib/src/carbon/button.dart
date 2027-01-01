@@ -472,10 +472,7 @@ class CarbonIconButton extends StatelessWidget {
       onPressed: onPressed,
       focusNode: focusNode,
       selected: selected ?? false,
-      role: selected != null
-          ? RawButtonRole.toggleSwitch
-          : RawButtonRole.button,
-      checked: selected,
+      semanticSelected: selected,
       semanticLabel: semanticLabel,
       excludeSemantics: true,
       mouseCursor: carbonCursor([style, theme.iconButtonStyle]),
