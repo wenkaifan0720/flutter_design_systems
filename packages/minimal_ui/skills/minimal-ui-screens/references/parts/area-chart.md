@@ -15,7 +15,7 @@ An area chart is a line chart with the space below the line filled.
 
 - `required List<MinimalChartSeries> series`: The series.
 - `List<String>? labels`: A short label for each value.
-- `RawChartRangeController? range`: Which part is in view, for a chart that people can zoom in; null always shows everything.
+- `RawChartRangeController? range`: What is in view, for a chart that people can zoom in; null always shows everything.
 - `double? height`: The height of the chart without its labels; null uses the style's size, or 180.
 - `bool loading = false`: Whether the data is still loading: it shows a placeholder.
 - `String? emptyLabel`: Shown when there are no values; "No data" when null.

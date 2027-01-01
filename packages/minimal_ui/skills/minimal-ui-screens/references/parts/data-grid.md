@@ -54,7 +54,7 @@ A data grid is a table of thousands of rows whose cells people can select, copy 
 
 `RawDataGridController<R>.tree(…)`: A grid of things that hold others, such as projects and their tasks: those at the top are `roots`, and `childrenOf` gives what is in one. Also takes `required List<R> roots`, `required Iterable<R> Function(R) childrenOf`. Without `rows`, `groupBy`.
 
-`RawDataGridController<R>.lazy(…)`: A grid of rows that a server or a database has: `load` is called for some of them, `rowsPerLoad` at a time, as people come to them, sort or search. Also takes `required FutureOr<RawDataGridResponse<R>> Function(RawDataGridRequest<R>) load`, `FutureOr<RawDataGridSaved<R>> Function(List<RawDataGridChange<R>>)? save`, `int rowsPerLoad = 100`. Needs `rowKey`. Without `rows`, `filter`, `groupBy`.
+`RawDataGridController<R>.lazy(…)`: A grid of rows that a server or a database has: `load` is called for some of them, `rowsPerLoad` at a time, as people come to them, sort or search. Also takes `required FutureOr<RawDataGridResponse<R>> Function(RawDataGridRequest<R>) load`, `FutureOr<RawDataGridSaved<R>> Function(List<RawDataGridChange<R>>)? save`, `int rowsPerLoad = 100`. Needs `rowKey`. Without `rows`, `filter`.
 
 `RawTableLayout(…)`: The widths and the order that people gave the columns of a table, and which of them they hid.
 
@@ -408,6 +408,127 @@ class _OpenProjectsState extends State<OpenProjects> {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 480, maxHeight: 340),
     child: MinimalDataGrid(controller: projects, semanticLabel: 'Projects'),
+  );
+}
+```
+
+## Load entries from a server
+
+Here are 20,000 entries on a pretended server, which takes half a second to answer. Drag the scroll bar: grey bars stand for rows on their way, as high as the rows, so that nothing moves when they come. Sort by Hours, and the server sorts. Then type 13 into Hours: the server refuses it, the old value comes back, and a tooltip at the cell says why. Enter opens it again with the 13.
+
+Your app writes `load`, which answers with some of the rows and how many there are, and `save`, if people may change them. The grid asks for the rows that people stop at and for those a screen further on. It uses no answer that comes after another sort or search, and shows a button to try again where `load` fails.
+
+```dart
+import 'package:minimal_ui/minimal_ui.dart';
+
+typedef Entry = ({int id, String task, double hours});
+
+/// In place of your server: it has 20,000 entries and takes half a second.
+class Server {
+  static const tasks = ['Draw the map', 'Press check', 'Write captions'];
+  static const pause = Duration(milliseconds: 500);
+
+  final all = <Entry>[
+    for (var i = 0; i < 20000; i++)
+      (id: i, task: tasks[i % 3], hours: (i * 7 % 15 + 1) / 4),
+  ];
+
+  Future<(List<Entry>, int)> entries({
+    required int from,
+    required int count,
+    required String? sortBy,
+    required bool descending,
+  }) async {
+    await Future<void>.delayed(pause);
+    final sorted = [...all];
+    if (sortBy != null) {
+      sorted.sort((a, b) {
+        final order = sortBy == 'task'
+            ? a.task.compareTo(b.task)
+            : a.hours.compareTo(b.hours);
+        if (order == 0) return a.id.compareTo(b.id);
+        return descending ? -order : order;
+      });
+    }
+    return (sorted.skip(from).take(count).toList(), all.length);
+  }
+
+  /// Gives the reasons for those it refuses.
+  Future<Map<int, String>> save(Iterable<Entry> entries) async {
+    await Future<void>.delayed(pause);
+    final refused = <int, String>{};
+    for (final entry in entries) {
+      if (entry.hours > 12) {
+        refused[entry.id] = '12 hours at most';
+      } else {
+        all[entry.id] = entry;
+      }
+    }
+    return refused;
+  }
+}
+
+class LoadEntries extends StatefulWidget {
+  const LoadEntries({super.key});
+  @override
+  State<LoadEntries> createState() => _LoadEntriesState();
+}
+
+class _LoadEntriesState extends State<LoadEntries> {
+  final server = Server();
+
+  late final entries = RawDataGridController<Entry>.lazy(
+    rowKey: (entry) => entry.id,
+    load: (request) async {
+      final (rows, count) = await server.entries(
+        from: request.first,
+        count: request.count,
+        sortBy: request.sortColumn,
+        descending: request.sortDirection == RawSortDirection.descending,
+      );
+      return RawDataGridResponse(rows: rows, rowCount: count);
+    },
+    save: (changes) async {
+      final refused = await server.save([
+        for (final change in changes) change.after,
+      ]);
+      return RawDataGridSaved(refused: refused);
+    },
+    columns: [
+      RawDataGridColumn.number(
+        id: 'id',
+        label: 'No.',
+        width: 90,
+        valueOf: (entry) => entry.id + 1,
+      ),
+      RawDataGridColumn.text(
+        id: 'task',
+        label: 'Task',
+        minWidth: 150,
+        valueOf: (entry) => entry.task,
+      ),
+      RawDataGridColumn.number(
+        id: 'hours',
+        label: 'Hours',
+        width: 90,
+        fractionDigits: 2,
+        valueOf: (entry) => entry.hours,
+        withValue: (entry, hours) =>
+            (id: entry.id, task: entry.task, hours: hours?.toDouble() ?? 0),
+      ),
+    ],
+  );
+
+  @override
+  void dispose() {
+    entries.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 480, maxHeight: 340),
+    child: MinimalDataGrid(controller: entries, semanticLabel: 'Time entries'),
   );
 }
 ```

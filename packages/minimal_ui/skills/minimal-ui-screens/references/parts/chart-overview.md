@@ -13,7 +13,7 @@ A chart overview is a small chart of everything, with a window on the part that 
 
 `MinimalChartOverview(…)`
 
-- `required RawChartRangeController range`: Which part is in view, as the charts have it.
+- `required RawChartRangeController range`: What is in view, as the charts have it.
 - `required List<MinimalChartSeries> series`: The series.
 - `List<String>? labels`: A label for each value, as the charts have them.
 - `double height = 40`: The height.
