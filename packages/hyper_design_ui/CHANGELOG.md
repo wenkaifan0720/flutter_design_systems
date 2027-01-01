@@ -20,7 +20,6 @@
 - An icon button or a chip that is turned on by a key, or under a pointer, goes straight from its one colour to the other. On a picture and in
   the dark theme it was dark for a moment in between.
 - Enter goes through a `HyperTour` from step to step: the focus stays on Next. It was lost after the first step.
-- A `HyperIconButton` that turns on over a picture goes straight to its colour. It got darker first.
 - The page number that you choose in a `HyperPagination` goes straight to its colour, as does everything else that gets
   a ground where it had none. It went through a dark grey.
 - The page comes back behind a picture that closes in `showHyperImageViewer`. The ground turned black first.
