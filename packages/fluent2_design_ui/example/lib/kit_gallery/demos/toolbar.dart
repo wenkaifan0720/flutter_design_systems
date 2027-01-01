@@ -1,5 +1,6 @@
 /// Fluent 2's toolbar: a file's commands with a divider and toggles,
-/// labelled commands, its groups (commands that belong together, toggles
+/// labelled commands, a button with a menu and what is always under More,
+/// its groups (commands that belong together, toggles
 /// of one choice and of any number), its three sizes, the overflow menu
 /// when the row runs out, and standing vertical; and the divider in its
 /// appearances, with a label at its three alignments and standing
@@ -36,6 +37,10 @@ Widget kitToolbarDemo(Brightness brightness) => kitScreen(
   sections: [
     kitSection('A file\'s commands', children: [kitSpecimenToolbarFile()]),
     kitSection('Labelled', children: [kitSpecimenToolbarLabelled()]),
+    kitSection(
+      'A menu, shortcuts and what is always under More',
+      children: [kitSpecimenToolbarMenus()],
+    ),
     kitSection('A group of commands', children: [kitSpecimenToolbarGroup()]),
     kitSection(
       'One choice of several',
@@ -184,6 +189,52 @@ Widget kitSpecimenToolbarLabelled() => _Live<_Marks>(
   (marks, set) => Fluent2Toolbar(
     semanticLabel: 'File commands',
     items: _commands(marks, set, labels: true),
+  ),
+);
+
+Widget kitSpecimenToolbarMenus() => _Live<bool>(
+  true,
+  (byName, set) => Fluent2Toolbar(
+    semanticLabel: 'Files',
+    items: [
+      Fluent2ToolbarItem.menu(
+        icon: Fluent2Icon(Fluent2Icons.add),
+        label: 'New',
+        showLabel: true,
+        entries: [
+          RawMenuEntry(label: 'Folder', onPressed: () {}),
+          RawMenuEntry(label: 'Document', onPressed: () {}),
+        ],
+      ),
+      const Fluent2ToolbarItem.divider(),
+      Fluent2ToolbarItem.button(
+        icon: Fluent2Icon(Fluent2Icons.copy),
+        label: 'Copy',
+        shortcut: 'Ctrl+C',
+        onPressed: () {},
+      ),
+      Fluent2ToolbarItem.button(
+        icon: Fluent2Icon(Fluent2Icons.delete),
+        label: 'Delete',
+        shortcut: 'Del',
+        onPressed: () {},
+      ),
+    ],
+    moreEntries: [
+      RawMenuEntry(
+        label: 'Sort by',
+        leading: Fluent2Icon(Fluent2Icons.arrowSort),
+        children: [
+          for (final name in [true, false])
+            RawMenuEntry(
+              label: name ? 'Name' : 'Date',
+              checked: byName == name,
+              isRadio: true,
+              onPressed: () => set(name),
+            ),
+        ],
+      ),
+    ],
   ),
 );
 

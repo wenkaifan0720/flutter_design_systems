@@ -13,7 +13,7 @@ import '../styled.dart';
 import '../theme.dart';
 import 'icon/icon.dart';
 import 'pressable/pressable.dart';
-import 'tooltip/tooltip.dart';
+import '../parts/named.dart';
 
 /// The title bar of a window on Windows, for an app that draws its own: its icon and name, what you put beside them,
 /// and the window's buttons.
@@ -413,12 +413,6 @@ class _BarLayout extends MultiChildLayoutDelegate {
       direction != oldDelegate.direction;
 }
 
-/// The name of a button in a tooltip, where there is an overlay for it.
-Widget _named(BuildContext context, String label, Widget button) =>
-    Overlay.maybeOf(context) == null
-    ? button
-    : Fluent2Tooltip(message: label, child: button);
-
 /// The back button and the menu button.
 class _BarButton extends StatelessWidget {
   const _BarButton({
@@ -434,7 +428,7 @@ class _BarButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => _named(
+  Widget build(BuildContext context) => fluent2Named(
     context,
     label,
     Padding(
@@ -511,7 +505,7 @@ class _WindowButton extends StatelessWidget {
       _Glyph.restore => own.restoreWindow,
       _Glyph.close => RawWidgetsLocalizations.of(context).closeButtonLabel,
     };
-    return _named(
+    return fluent2Named(
       context,
       label,
       Fluent2Pressable(

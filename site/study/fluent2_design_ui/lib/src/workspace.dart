@@ -561,7 +561,7 @@ class _Layer extends StatelessWidget {
 }
 
 /// The one bar over every page: what can be begun, what the open place begins
-/// first. What has no room for its name goes under the dots.
+/// first. What has no room goes under the dots.
 class _Commands extends StatelessWidget {
   const _Commands(this.host);
 
@@ -571,7 +571,8 @@ class _Commands extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final all = host._begun, colors = context.colors;
+    final colors = context.colors;
+    final [first, ...rest] = host._begun;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.neutralBackground1,
@@ -580,75 +581,36 @@ class _Commands extends StatelessWidget {
       child: SizedBox(
         height: height,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: LayoutBuilder(
-            builder: (context, box) {
-              var room = box.maxWidth - 44;
-              var shown = 0;
-              for (final one in all) {
-                room -=
-                    58 +
-                    widthOfAll(context, [
-                      TextSpan(text: one.name),
-                    ], context.t.body1Strong);
-                if (room < 0 && shown > 0) break;
-                shown++;
-              }
-              return Row(
-                spacing: 4,
-                children: [
-                  for (final (i, one) in all.take(shown).indexed)
-                    Fluent2Button(
-                      appearance: i == 0
-                          ? Fluent2ButtonAppearance.primary
-                          : Fluent2ButtonAppearance.subtle,
-                      icon: ExcludeSemantics(
-                        child: i == 0
-                            ? const Fluent2Icon(Fluent2Icons.add)
-                            : host.kit.sign(one.sign),
+          padding: const EdgeInsetsDirectional.only(start: 16),
+          child: Row(
+            children: [
+              Fluent2Button(
+                appearance: Fluent2ButtonAppearance.primary,
+                icon: const ExcludeSemantics(
+                  child: Fluent2Icon(Fluent2Icons.add),
+                ),
+                onPressed: first.act,
+                child: Text(first.name, maxLines: 1),
+              ),
+              Expanded(
+                child: Fluent2Toolbar(
+                  semanticLabel: host.w.startNew,
+                  items: [
+                    for (final one in rest)
+                      Fluent2ToolbarItem.button(
+                        icon: host.kit.sign(one.sign),
+                        label: one.name,
+                        showLabel: true,
+                        onPressed: one.act,
                       ),
-                      onPressed: one.act,
-                      child: Text(one.name, maxLines: 1),
-                    ),
-                  if (shown < all.length)
-                    Builder(
-                      builder: (anchor) => host.kit.signButton(
-                        context,
-                        StudioSign.more,
-                        host.w.startNew,
-                        () => _more(anchor, all.skip(shown).toList()),
-                      ),
-                    ),
-                ],
-              );
-            },
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
-  }
-
-  Future<void> _more(
-    BuildContext anchor,
-    List<
-      ({
-        StudioSign sign,
-        String short,
-        String name,
-        Future<void> Function() act,
-      })
-    >
-    rest,
-  ) async {
-    final chosen = await host.kit.menu<int>(
-      anchor,
-      label: host.w.startNew,
-      choices: [
-        for (final (i, one) in rest.indexed)
-          StudioChoice(i, one.name, leading: host.kit.sign(one.sign)),
-      ],
-    );
-    if (host.mounted && chosen != null) await rest[chosen].act();
   }
 }
 

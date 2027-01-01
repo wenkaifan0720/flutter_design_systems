@@ -7,34 +7,41 @@ import 'package:flutter/widgets.dart';
 import '../../icons.dart';
 import '../../localizations.dart';
 import '../../parts/cap_label.dart';
+import '../../parts/named.dart';
 import '../../parts/well.dart';
+import '../../parts/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../menu/menu.dart';
 import '../pressable/pressable.dart';
+import '../tooltip/tooltip.dart';
 
 import 'package:ui_core/ui_core.dart';
 
 import '../icon/icon.dart';
 import '../../parts/words.dart';
 
-/// The space around the buttons of a toolbar. The buttons are always 32 tall.
+/// The space around the buttons of a toolbar. The buttons are always 32 tall,
+/// and 36 on Windows.
 enum Fluent2ToolbarSize {
-  /// 4 at the sides, none above and below.
+  /// 4 at the sides, none above and below. On Windows 40 tall in all.
   small,
 
-  /// 8 at the sides, 4 above and below; the default.
+  /// 8 at the sides, 4 above and below; the default. On Windows 48 tall in all,
+  /// as its command bar.
   medium,
 
-  /// 20 at the sides, 4 above and below.
+  /// 20 at the sides, 4 above and below. On Windows 48 tall in all.
   large,
 }
 
-enum _ToolbarKind { button, toggle, divider }
+enum _ToolbarKind { button, toggle, menu, divider }
 
-/// A button, a toggle or a divider in a [Fluent2Toolbar] or a
-/// [Fluent2ToolbarGroup].
+/// A button, a toggle, a button with a menu or a divider in a [Fluent2Toolbar]
+/// or a [Fluent2ToolbarGroup].
+///
+/// An item that shows only its icon has its [label] in a tooltip.
 ///
 /// ```dart
 /// Fluent2ToolbarItem.button(icon: Fluent2Icon(Fluent2Icons.share), label: 'Share', onPressed: share)
@@ -48,10 +55,13 @@ class Fluent2ToolbarItem {
     required String this.label,
     required this.onPressed,
     this.showLabel = false,
+    this.shortcut,
+    this.tooltip,
   }) : _kind = _ToolbarKind.button,
        checked = false,
        onChanged = null,
-       checkedIcon = null;
+       checkedIcon = null,
+       entries = const [];
 
   /// A button that is on or off, with [icon]. [label] is its name, shown only
   /// with [showLabel].
@@ -63,8 +73,31 @@ class Fluent2ToolbarItem {
     required this.onChanged,
     this.checkedIcon,
     this.showLabel = false,
+    this.shortcut,
+    this.tooltip,
   }) : _kind = _ToolbarKind.toggle,
-       onPressed = null;
+       onPressed = null,
+       entries = const [];
+
+  /// A button that opens a menu with [entries], with [icon]. [label] is its
+  /// name, shown only with [showLabel].
+  ///
+  /// ```dart
+  /// Fluent2ToolbarItem.menu(icon: Fluent2Icon(Fluent2Icons.add), label: 'New', showLabel: true, entries: [RawMenuEntry(label: 'Folder', onPressed: addFolder), RawMenuEntry(label: 'Document', onPressed: addDocument)])
+  /// ```
+  const Fluent2ToolbarItem.menu({
+    this.labelWidget,
+    required Widget this.icon,
+    required String this.label,
+    required this.entries,
+    this.showLabel = false,
+    this.tooltip,
+  }) : _kind = _ToolbarKind.menu,
+       onPressed = null,
+       checked = false,
+       onChanged = null,
+       checkedIcon = null,
+       shortcut = null;
 
   /// A line between two groups of buttons.
   const Fluent2ToolbarItem.divider({this.labelWidget})
@@ -75,7 +108,10 @@ class Fluent2ToolbarItem {
       checked = false,
       onChanged = null,
       checkedIcon = null,
-      showLabel = false;
+      showLabel = false,
+      shortcut = null,
+      tooltip = null,
+      entries = const [];
 
   final _ToolbarKind _kind;
 
@@ -104,11 +140,62 @@ class Fluent2ToolbarItem {
   /// Whether the label is shown after the icon.
   final bool showLabel;
 
+  /// Its keyboard shortcut as text, such as "Ctrl+S", shown in the tooltip and
+  /// in the menu of a toolbar without room for the button. Set it up with
+  /// [Shortcuts] or [CallbackShortcuts].
+  final String? shortcut;
+
+  /// The tooltip, for more than the [label] says; null shows the label of an
+  /// item that shows only its icon, and the [shortcut].
+  final String? tooltip;
+
+  /// What is in the menu of a button that opens one, in order;
+  /// [RawMenuEntry.divider] is a line between them. When empty, the button is
+  /// disabled.
+  final List<RawMenuEntry> entries;
+
   bool get _isDivider => _kind == _ToolbarKind.divider;
+
+  // As WinUI writes one: "Save (Ctrl+S)".
+  String? get _tip {
+    final shortcut = this.shortcut;
+    final says = tooltip ?? (showLabel && shortcut == null ? null : label);
+    return shortcut == null || says == null ? says : '$says ($shortcut)';
+  }
+
+  // The same in the menu of a toolbar without room for it.
+  RawMenuEntry get _entry => switch (_kind) {
+    _ToolbarKind.divider => const RawMenuEntry.divider(),
+    _ToolbarKind.menu => RawMenuEntry(
+      label: label!,
+      labelWidget: labelWidget,
+      leading: icon,
+      children: entries,
+    ),
+    _ToolbarKind.button => RawMenuEntry(
+      label: label!,
+      labelWidget: labelWidget,
+      leading: icon,
+      shortcut: shortcut,
+      onPressed: onPressed,
+    ),
+    _ToolbarKind.toggle => RawMenuEntry(
+      label: label!,
+      labelWidget: labelWidget,
+      leading: icon,
+      shortcut: shortcut,
+      checked: checked,
+      onPressed: switch (onChanged) {
+        final change? => () => change(!checked),
+        null => null,
+      },
+    ),
+  };
 }
 
-/// A row of buttons for a page or an editor. The ones that don't fit move into
-/// a menu at the end.
+/// A row of buttons for a page or an editor, such as the command bar of an app
+/// on Windows. The ones that don't fit move into a menu at the end, where
+/// [moreEntries] always are.
 ///
 /// For a few buttons inside other content, use [Fluent2ToolbarGroup].
 ///
@@ -119,6 +206,7 @@ class Fluent2Toolbar extends StatelessWidget {
   /// A toolbar with [items].
   const Fluent2Toolbar({
     required this.items,
+    this.moreEntries = const [],
     this.size = Fluent2ToolbarSize.medium,
     this.vertical = false,
     this.semanticLabel,
@@ -129,6 +217,11 @@ class Fluent2Toolbar extends StatelessWidget {
   /// The buttons, toggles and dividers, in order.
   final List<Fluent2ToolbarItem> items;
 
+  /// What is always in the menu of the More button at the end, for commands
+  /// that are used less. Without any the button is there only when [items]
+  /// don't fit.
+  final List<RawMenuEntry> moreEntries;
+
   /// The space around the buttons.
   final Fluent2ToolbarSize size;
 
@@ -138,29 +231,36 @@ class Fluent2Toolbar extends StatelessWidget {
   /// The name for a screen reader; "Toolbar" in the app's language when null.
   final String? semanticLabel;
 
-  Fluent2ButtonSize get _buttonSize => _toolbarButtonSize;
+  double _sides(Fluent2ThemeData t) => switch (size) {
+    Fluent2ToolbarSize.small when fluent2OnWindows(t) => 0,
+    Fluent2ToolbarSize.medium when fluent2OnWindows(t) =>
+      Fluent2WinMetrics.commandBarEdge,
+    Fluent2ToolbarSize.small => Fluent2Spacing.xs,
+    Fluent2ToolbarSize.medium => Fluent2Spacing.s,
+    Fluent2ToolbarSize.large => Fluent2Spacing.xl,
+  };
 
-  EdgeInsets _padding(
-    BuildContext context,
-    bool wide,
-    bool touch,
-    double floor,
-  ) {
-    final side = switch (size) {
-      Fluent2ToolbarSize.small => Fluent2Spacing.xs,
-      Fluent2ToolbarSize.medium => Fluent2Spacing.s,
-      Fluent2ToolbarSize.large => Fluent2Spacing.xl,
-    };
-    final m = Fluent2ButtonMetrics.of(_buttonSize, context.fluent2Theme);
-    final base = size == Fluent2ToolbarSize.small ? 0.0 : Fluent2Spacing.xs;
+  double _over(BuildContext context) {
+    final t = context.fluent2Theme;
+    final small = size == Fluent2ToolbarSize.small;
+    final windows = fluent2OnWindows(t);
+    final height = windows
+        ? Fluent2WinMetrics.commandButton
+        : Fluent2ButtonMetrics.of(_toolbarButtonSize, t).height;
+    final base = windows
+        ? small
+              ? Fluent2WinMetrics.commandMargin
+              : (Fluent2WinMetrics.commandBar - height) / 2
+        : small
+        ? 0.0
+        : Fluent2Spacing.xs;
     // A narrow toolbar is a touch row: its commands' targets (the floor)
     // fit in it. Under a finger the commands stand in their own already.
-    final over = wide || touch ? base : math.max(base, (floor - m.height) / 2);
-    return EdgeInsets.symmetric(horizontal: side, vertical: over);
+    if (Fluent2Layout.isWide(context) || Fluent2Layout.padded(context)) {
+      return base;
+    }
+    return math.max(base, (Fluent2Layout.hitTargetOf(context) - height) / 2);
   }
-
-  Widget _part(Fluent2ToolbarItem item) =>
-      _toolbarPart(item, vertical: vertical);
 
   /// Its style, over [Fluent2ComponentThemes.toolbar], around the whole
   /// component; see [Fluent2Styled].
@@ -173,10 +273,8 @@ class Fluent2Toolbar extends StatelessWidget {
   );
 
   Widget _buildPart(BuildContext context) {
-    final wide = Fluent2Layout.isWide(context);
-    final touch = Fluent2Layout.padded(context);
-    final floor = Fluent2Layout.hitTargetOf(context);
-    final padding = _padding(context, wide, touch, floor);
+    final over = _over(context);
+    final always = moreEntries.isNotEmpty;
     final label = semanticLabel ?? Fluent2Localizations.of(context).toolbar;
     // One Tab stop; the arrows, Home and End move between the commands.
     if (vertical) {
@@ -184,10 +282,13 @@ class Fluent2Toolbar extends StatelessWidget {
         orientation: Axis.vertical,
         semanticLabel: label,
         child: Padding(
-          padding: EdgeInsets.all(padding.top),
+          padding: EdgeInsets.all(over),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: [for (final item in items) _part(item)],
+            children: [
+              for (final item in items) _Tool(item, vertical: true),
+              if (always) _More(entries: moreEntries, vertical: true),
+            ],
           ),
         ),
       );
@@ -197,14 +298,21 @@ class Fluent2Toolbar extends StatelessWidget {
     return RawToolbar(
       semanticLabel: label,
       child: Padding(
-        padding: padding,
+        padding: EdgeInsets.symmetric(
+          horizontal: _sides(context.fluent2Theme),
+          vertical: over,
+        ),
         child: RawToolbarOverflow(
           isSeparator: (i) => items[i]._isDivider,
+          alwaysShowsOverflow: always,
           overflowBuilder: (context, hidden) => _More(
-            items: [for (final i in hidden) items[i]],
-            size: _buttonSize,
+            entries: [
+              for (final i in hidden) items[i]._entry,
+              const RawMenuEntry.divider(),
+              ...moreEntries,
+            ],
           ),
-          children: [for (final item in items) _part(item)],
+          children: [for (final item in items) _Tool(item)],
         ),
       ),
     );
@@ -218,6 +326,13 @@ class Fluent2Toolbar extends StatelessWidget {
     );
     properties
       ..add(IterableProperty<Fluent2ToolbarItem>('items', items))
+      ..add(
+        IterableProperty<RawMenuEntry>(
+          'moreEntries',
+          moreEntries,
+          defaultValue: const <RawMenuEntry>[],
+        ),
+      )
       ..add(
         EnumProperty<Fluent2ToolbarSize>(
           'size',
@@ -233,52 +348,159 @@ class Fluent2Toolbar extends StatelessWidget {
 // Fluent's ToolbarButton is a medium button at every toolbar size.
 const _toolbarButtonSize = Fluent2ButtonSize.medium;
 
-/// A button, a toggle or a divider.
-Widget _toolbarPart(Fluent2ToolbarItem item, {required bool vertical}) {
-  if (item._isDivider) {
-    return vertical
-        ? const _ToolbarDivider(vertical: false)
-        : const _ToolbarDivider(vertical: true);
-  }
-  final label = item.label!;
-  final icon = item.icon!;
-  if (item._kind == _ToolbarKind.toggle) {
+/// What a button of a toolbar has on Windows, or null.
+Fluent2Style? _commandStyle(
+  Fluent2ThemeData t, {
+  bool labelled = false,
+  bool open = false,
+}) {
+  if (!fluent2OnWindows(t)) return null;
+  final height = t.density.height(Fluent2WinMetrics.commandButton, least: 20);
+  return Fluent2Style(
+    minimumSize: WidgetStatePropertyAll(Size.square(height)),
+    iconSize: const WidgetStatePropertyAll(Fluent2WinMetrics.commandGlyph),
+    padding: labelled
+        ? const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: Fluent2WinMetrics.commandPadding),
+          )
+        : null,
+    backgroundColor: open
+        ? WidgetStatePropertyAll(
+            Fluent2WinColors.of(t).subtleFillColorSecondary,
+          )
+        : null,
+  );
+}
+
+/// The appearance of a button of a toolbar: one that is on is filled on
+/// Windows.
+Fluent2ButtonAppearance _commandAppearance(
+  Fluent2ThemeData t, {
+  required bool on,
+}) => on && fluent2OnWindows(t)
+    ? Fluent2ButtonAppearance.primary
+    : Fluent2ButtonAppearance.subtle;
+
+/// [button] with [tip] and its place in the toolbar.
+Widget _placed(
+  BuildContext context,
+  Widget button, {
+  required bool vertical,
+  String? tip,
+  bool excludeFromSemantics = false,
+}) {
+  final child = tip == null
+      ? button
+      : fluent2Named(
+          context,
+          tip,
+          button,
+          position: vertical
+              ? Fluent2TooltipPosition.after
+              : Fluent2TooltipPosition.above,
+          excludeFromSemantics: excludeFromSemantics,
+        );
+  if (!fluent2OnWindows(context.fluent2Theme)) return child;
+  const margin = Fluent2WinMetrics.commandMargin;
+  return Padding(
+    padding: vertical
+        ? const EdgeInsets.symmetric(vertical: margin)
+        : const EdgeInsets.symmetric(horizontal: margin),
+    child: child,
+  );
+}
+
+/// A button, a toggle, a button with a menu or a divider.
+class _Tool extends StatelessWidget {
+  const _Tool(this.item, {this.vertical = false});
+
+  final Fluent2ToolbarItem item;
+  final bool vertical;
+
+  @override
+  Widget build(BuildContext context) {
+    if (item._isDivider) return _ToolbarDivider(vertical: !vertical);
+    final t = context.fluent2Theme;
+    final label = item.label!;
+    final labelled = item.showLabel;
+    final style = _commandStyle(t, labelled: labelled);
+    final icon = labelled && fluent2OnWindows(t)
+        ? Padding(
+            padding: EdgeInsetsDirectional.only(
+              end:
+                  Fluent2WinMetrics.commandGap -
+                  Fluent2ButtonMetrics.of(_toolbarButtonSize, t).gap,
+            ),
+            child: item.icon,
+          )
+        : item.icon!;
+    final words = item.labelWidget ?? Text(label);
+    final appearance = _commandAppearance(t, on: item.checked);
     final change = item.onChanged;
-    if (item.showLabel) {
-      return Fluent2ToggleButton(
+    var button = switch (item._kind) {
+      _ToolbarKind.toggle when labelled => Fluent2ToggleButton(
         value: item.checked,
-        appearance: Fluent2ButtonAppearance.subtle,
+        appearance: appearance,
         size: _toolbarButtonSize,
         icon: icon,
         checkedIcon: item.checkedIcon,
+        style: style,
         onChanged: change,
-        child: item.labelWidget ?? Text(label),
+        child: words,
+      ),
+      _ToolbarKind.toggle => Fluent2IconButton(
+        icon,
+        semanticLabel: label,
+        appearance: appearance,
+        size: _toolbarButtonSize,
+        selected: item.checked,
+        filled: item.checkedIcon,
+        style: style,
+        onPressed: change == null ? null : () => change(!item.checked),
+      ),
+      _ToolbarKind.menu => _MenuOpener(
+        entries: item.entries,
+        builder: (context, isOpen, open) => Fluent2MenuButton(
+          icon: icon,
+          semanticLabel: label,
+          appearance: Fluent2ButtonAppearance.subtle,
+          size: _toolbarButtonSize,
+          style: _commandStyle(t, labelled: true, open: isOpen),
+          onPressed: open,
+          child: labelled ? words : null,
+        ),
+      ),
+      _ when labelled => Fluent2Button(
+        icon: icon,
+        appearance: Fluent2ButtonAppearance.subtle,
+        size: _toolbarButtonSize,
+        style: style,
+        onPressed: item.onPressed,
+        child: words,
+      ),
+      _ => Fluent2IconButton(
+        icon,
+        semanticLabel: label,
+        size: _toolbarButtonSize,
+        style: style,
+        onPressed: item.onPressed,
+      ),
+    };
+    // A screen reader says the shortcut after the name, and not both again.
+    final named = item.tooltip == null;
+    if (named && item.shortcut != null) {
+      button = RawTooltipSemantics(
+        child: Semantics(tooltip: item.shortcut, child: button),
       );
     }
-    return Fluent2IconButton(
-      icon,
-      semanticLabel: label,
-      size: _toolbarButtonSize,
-      selected: item.checked,
-      filled: item.checkedIcon,
-      onPressed: change == null ? null : () => change(!item.checked),
+    return _placed(
+      context,
+      button,
+      vertical: vertical,
+      tip: item._tip,
+      excludeFromSemantics: named,
     );
   }
-  if (item.showLabel) {
-    return Fluent2Button(
-      icon: icon,
-      appearance: Fluent2ButtonAppearance.subtle,
-      size: _toolbarButtonSize,
-      onPressed: item.onPressed,
-      child: item.labelWidget ?? Text(label),
-    );
-  }
-  return Fluent2IconButton(
-    icon,
-    semanticLabel: label,
-    size: _toolbarButtonSize,
-    onPressed: item.onPressed,
-  );
 }
 
 /// A few buttons that belong together, without the space around them that a
@@ -324,9 +546,7 @@ class Fluent2ToolbarGroup extends StatelessWidget {
       child: Wrap(
         direction: vertical ? Axis.vertical : Axis.horizontal,
         crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          for (final item in items) _toolbarPart(item, vertical: vertical),
-        ],
+        children: [for (final item in items) _Tool(item, vertical: vertical)],
       ),
     ),
   );
@@ -446,7 +666,16 @@ class Fluent2ToolbarToggleGroup<T> extends StatelessWidget {
     Widget layout(BuildContext context, List<Widget> items) => Wrap(
       direction: axis,
       crossAxisAlignment: WrapCrossAlignment.center,
-      children: items,
+      children: [
+        for (final (i, item) in items.indexed)
+          _placed(
+            context,
+            item,
+            vertical: vertical,
+            tip: toggles[i].showLabel ? null : toggles[i].label,
+            excludeFromSemantics: true,
+          ),
+      ],
     );
     Widget face(T value, Set<WidgetState> states) =>
         _ToggleFace(toggle: byValue[value]!, states: states, touch: touch);
@@ -683,10 +912,12 @@ class _ToggleFace<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final on = states.contains(WidgetState.selected);
+    final t = context.fluent2Theme;
     final look = Fluent2ButtonLook(
-      context.fluent2Theme,
-      appearance: Fluent2ButtonAppearance.subtle,
+      t,
+      appearance: _commandAppearance(t, on: on),
       size: _toolbarButtonSize,
+      style: _commandStyle(t, labelled: toggle.showLabel),
       icon: !toggle.showLabel,
       touch: touch,
     );
@@ -715,7 +946,9 @@ class _ToggleFace<T> extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: look.sidePadding),
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            spacing: look.metrics.gap,
+            spacing: fluent2OnWindows(t)
+                ? Fluent2WinMetrics.commandGap
+                : look.metrics.gap,
             children: [
               glyph,
               Flexible(
@@ -753,74 +986,107 @@ class _ToggleFace<T> extends StatelessWidget {
 }
 
 /// The button that opens the menu with the other buttons.
-class _More extends StatefulWidget {
-  const _More({required this.items, required this.size});
+class _More extends StatelessWidget {
+  const _More({required this.entries, this.vertical = false});
 
-  final List<Fluent2ToolbarItem> items;
-  final Fluent2ButtonSize size;
+  final List<RawMenuEntry> entries;
+  final bool vertical;
 
   @override
-  State<_More> createState() => _MoreState();
+  Widget build(BuildContext context) => _MenuOpener(
+    // Built while nothing is folded too (the row measures it), out of use.
+    entries: entries.every((entry) => entry.divider) ? const [] : entries,
+    builder: (context, isOpen, open) {
+      final name = RawWidgetsLocalizations.of(context).moreButtonTooltip;
+      return _placed(
+        context,
+        Fluent2IconButton(
+          const Fluent2Icon(Fluent2Icons.moreHorizontal),
+          semanticLabel: name,
+          size: _toolbarButtonSize,
+          style: _commandStyle(context.fluent2Theme, open: isOpen),
+          onPressed: open,
+        ),
+        vertical: vertical,
+        tip: name,
+        excludeFromSemantics: true,
+      );
+    },
+  );
 }
 
-class _MoreState extends State<_More> {
-  bool _open = false;
+/// Opens a menu with [entries] under the button that [builder] builds, which
+/// gets null for its `open` when there are none.
+class _MenuOpener extends StatefulWidget {
+  const _MenuOpener({required this.entries, required this.builder});
+
+  final List<RawMenuEntry> entries;
+  final Widget Function(BuildContext context, bool isOpen, VoidCallback? open)
+  builder;
 
   @override
-  Widget build(BuildContext context) {
-    final items = widget.items;
-    return RawOpener(
-      isOpen: _open,
-      child: Builder(
-        builder: (anchor) => Fluent2IconButton(
-          const Fluent2Icon(Fluent2Icons.moreHorizontal),
-          semanticLabel: RawWidgetsLocalizations.of(anchor).moreButtonTooltip,
-          size: widget.size,
-          // Built while nothing is folded too (the row measures it), out of use.
-          onPressed: items.isEmpty
-              ? null
-              : () async {
-                  final menu = <Fluent2MenuItem<int>>[];
-                  var divider = false;
-                  for (final (i, item) in items.indexed) {
-                    if (item._isDivider) {
-                      divider = menu.isNotEmpty;
-                      continue;
-                    }
-                    final toggle = item._kind == _ToolbarKind.toggle;
-                    menu.add(
-                      Fluent2MenuItem(
-                        i,
-                        item.label!,
-                        labelWidget: item.labelWidget,
-                        icon: item.icon,
-                        checked: toggle ? item.checked : null,
-                        divider: divider,
-                        enabled: toggle
-                            ? item.onChanged != null
-                            : item.onPressed != null,
-                      ),
-                    );
-                    divider = false;
-                  }
-                  setState(() => _open = true);
-                  final picked = await Fluent2Menu.show<int>(
-                    anchor,
-                    items: menu,
-                  );
-                  if (mounted) setState(() => _open = false);
-                  if (picked == null) return;
-                  final item = items[picked];
-                  if (item._kind == _ToolbarKind.toggle) {
-                    item.onChanged?.call(!item.checked);
-                  } else {
-                    item.onPressed?.call();
-                  }
-                },
-        ),
-      ),
+  State<_MenuOpener> createState() => _MenuOpenerState();
+}
+
+class _MenuOpenerState extends State<_MenuOpener> {
+  bool _open = false;
+
+  Future<void> _show(BuildContext anchor) async {
+    setState(() => _open = true);
+    final picked = await Fluent2Menu.show<VoidCallback>(
+      anchor,
+      items: _rows(widget.entries),
     );
+    if (mounted) setState(() => _open = false);
+    picked?.call();
   }
+
+  static List<Fluent2MenuItem<VoidCallback>> _rows(List<RawMenuEntry> entries) {
+    final rows = <Fluent2MenuItem<VoidCallback>>[];
+    var divider = false;
+    for (final entry in entries) {
+      if (entry.divider) {
+        divider = rows.isNotEmpty;
+        continue;
+      }
+      rows.add(
+        Fluent2MenuItem(
+          entry.onPressed ?? () {},
+          entry.label,
+          key: switch (entry.data) {
+            final Key key => key,
+            _ => null,
+          },
+          labelWidget: entry.labelWidget,
+          icon: entry.leading,
+          secondary: entry.shortcut,
+          checked: entry.checked,
+          isRadio: entry.isRadio,
+          danger: entry.isDestructiveAction,
+          divider: divider,
+          enabled: entry.enabled,
+          children: switch (entry.children) {
+            final children? => _rows(children),
+            null => null,
+          },
+        ),
+      );
+      divider = false;
+    }
+    return rows;
+  }
+
+  @override
+  Widget build(BuildContext context) => RawOpener(
+    isOpen: _open,
+    child: Builder(
+      builder: (anchor) => widget.builder(
+        anchor,
+        _open,
+        widget.entries.isEmpty ? null : () => _show(anchor),
+      ),
+    ),
+  );
 }
 
 /// A line between two groups of buttons.
@@ -832,6 +1098,22 @@ class _ToolbarDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
+    if (fluent2OnWindows(t)) {
+      const long = Fluent2WinMetrics.commandLine;
+      const margin = EdgeInsets.all(Fluent2WinMetrics.commandMargin);
+      return Padding(
+        padding: vertical
+            ? margin.copyWith(top: 0, bottom: 0)
+            : margin.copyWith(left: 0, right: 0),
+        child: SizedBox(
+          width: vertical ? 1 : long,
+          height: vertical ? long : 1,
+          child: ColoredBox(
+            color: Fluent2WinColors.of(t).dividerStrokeColorDefault,
+          ),
+        ),
+      );
+    }
     final line = ColoredBox(color: fluent2Step(t, t.colors.neutralStroke2));
     return vertical
         ? Padding(
