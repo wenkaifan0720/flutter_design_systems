@@ -9,6 +9,8 @@
 
 ### Fixed
 
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
 - A screen reader hears the name of a `MinimalDataGrid` where it opens the menu of its cells.
 - The button of `MinimalContents` no longer cuts "On this page" when there is room for it.
 - A screen reader hears the name, the help and the error of a `MinimalInputGroup`, `MinimalMoneyField` or `MinimalPhoneField` with a

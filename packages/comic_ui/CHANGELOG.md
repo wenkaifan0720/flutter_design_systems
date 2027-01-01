@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
 - On a Mac, VoiceOver reads the value of `ComicSparkline`, `ComicPageDots`, `ComicStepProgress`, `ComicTimeline`, `ComicMeter` and
   `ComicBadge` after the name, such as "Storage, 70%". It read the name alone.
 
