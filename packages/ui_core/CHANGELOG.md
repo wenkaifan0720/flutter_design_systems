@@ -88,6 +88,28 @@
   a widget when one changes.
   The keyboard goes from cell to cell, and Shift, a mouse or a finger selects several (`RawDataGridController.range`),
   which Ctrl+C copies for a spreadsheet. A screen reader hears where people go.
+- `boardPickUpLabel` of `RawWidgetsLocalizations` is the word for taking a thing to move it, in all languages.
+- **`RawDataGrid` is a table of thousands of rows** that scrolls down under its headings and sideways. It builds only
+  the cells on the screen, so 10,000 rows scroll as easily as 100. Columns can stay at either side
+  (`RawDataGridColumn.pinned`), and people make them wider, move them and hide them as in `RawTableColumns`, with the
+  same `RawTableLayout`. `RawDataGridColumn.number`, `.money` and `.date` write their values in the app's language.
+- **`RawDragPlaces` has many places in one widget, such as the times of a schedule.** A place is a value of your app: you say which one is at a point,
+  which one comes next and where it is. The arrow keys and a screen reader go from one to the next and say each one, the schedule scrolls near its
+  edges, and `onTurnPage` turns to the next week while something rests there. `onWillAccept` refuses what doesn't belong there.
+  The keyboard goes from cell to cell, and Shift, a mouse or a finger selects several (`RawDataGridController.range`),
+  which Ctrl+C copies for a spreadsheet. A screen reader hears where people go.
+- **A calendar selects whole weeks, months, quarters or years too**: `RawCalendarController(unit: RawCalendarUnit.month)`, one, several or a range of
+  them. A month is the `DateTime` of its first day, and a range runs to the last day of its last month. A year stands on one page, as many months
+  in a row as their names have room for, and the keyboard, a screen reader and `selectable` work as they do for days.
+- **The name of the month leads to the other months and years**, so that a date of birth is a few presses away. `RawCalendarHeaderDetails.zoomOut`
+  is the press for it, and `previousLabel` and `nextLabel` name the two arrows there. A `headerBuilder` of your own works as before without them.
+- `showWeekNumbers` of a `RawCalendarDatePicker` puts the number of each week beside it. `rawWeekOf` counts them, as in ISO 8601 where weeks begin
+  on Monday. `weekBuilder` draws round a week that is selected as a whole.
+- **`RawTimeRange` is a range of times, such as 9:00 to 17:30**, and `RawTimeRangeField` a field in which people type or paste one. An end before the
+  start is on the next day, as for a night shift, and a start that passes the end takes it along.
+- `showDay: false` makes a `RawDateField` a field for a month, such as the 11/2029 of a bank card.
+- `RawPeriodWords` names a quarter, a week and a length of time in 30 languages, such as "Q4 2026", "Week 53 of 2026" and "8 hr 30 min".
+- `RawNamedDateRange.lastMonth()` and the others have their name in the app's language when you give none. It is the one that `RawFilterWords` has.
 
 ### Changed
 
@@ -115,6 +137,7 @@
 - Ctrl+Y in a `RawTextField` does again what was undone, in apps on Windows and Linux. Only Ctrl+Shift+Z did.
 - **On a folding phone a popover stands in the half that its button is in**, held like a book and half open on a table, and so do menus, context
   menus, hover cards, tooltips, the list of a `RawSelect` and the card of a `RawTour`. They lay across the fold.
+- A `RawDateTimeField` shows a value that your app sets before anybody typed in it. It kept the one it began with.
 
 ## 3.27.0
 

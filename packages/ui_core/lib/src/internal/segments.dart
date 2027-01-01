@@ -1,6 +1,8 @@
 // Date and time patterns (CLDR's, as RawLocaleData holds them): read
 // into the segments a field types in and the text between, and written out
 // for a date or a time in a locale's names and digits.
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 
 import '../date_field.dart' show RawDateSegmentType;
@@ -131,6 +133,17 @@ List<PatternPart> parsePattern(String pattern) {
     }
   }, text);
   return parts;
+}
+
+/// [parts] without the day and the text between it and the rest: "16.11.2026" is
+/// "11.2026", and "11/16/2026" is "11/2026".
+List<PatternPart> withoutDay(List<PatternPart> parts) {
+  final i = parts.indexWhere((part) => part.type == RawDateSegmentType.day);
+  if (i < 0) return parts;
+  return [...parts]..removeRange(
+    i == 0 ? 0 : i - 1,
+    i == 0 ? math.min(2, parts.length) : i + 1,
+  );
 }
 
 /// [n] with at least [width] digits, in the digits that start at [zero].

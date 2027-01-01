@@ -16,6 +16,7 @@ import 'internal/announce.dart';
 import 'internal/dates.dart';
 import 'internal/filter_texts.dart';
 import 'internal/key_owner.dart';
+import 'internal/period_names.dart';
 import 'internal/templates.dart';
 import 'localizations.dart' show RawTranslations, RawWidgetsLocalizations;
 import 'money.dart';
@@ -591,19 +592,19 @@ final class RawFilterDate {
       _Period.last => RawDateRange(day(1 - _count), today),
       _Period.next => RawDateRange(today, day(_count - 1)),
       _Period.week => named(
-        const RawNamedDateRange.thisWeek(''),
+        const RawNamedDateRange.thisWeek(),
         day(7 * _count),
       ),
       _Period.month => named(
-        const RawNamedDateRange.thisMonth(''),
+        const RawNamedDateRange.thisMonth(),
         month(_count),
       ),
       _Period.quarter => named(
-        const RawNamedDateRange.thisQuarter(''),
+        const RawNamedDateRange.thisQuarter(),
         month(3 * _count),
       ),
       _Period.year => named(
-        const RawNamedDateRange.thisYear(''),
+        const RawNamedDateRange.thisYear(),
         month(12 * _count, 1),
       ),
     };
