@@ -66,7 +66,11 @@ class FrostedScaffold extends StatefulWidget {
   /// Whether the page scrolls.
   final bool scroll;
 
-  /// The padding of the content, when the page scrolls; null uses the default.
+  /// The space around the content; null uses the default.
+  ///
+  /// Use [EdgeInsets.zero] for a [body] that scrolls by itself, and put the
+  /// space inside the scroll view: its scroll bar is then at the edge of the
+  /// window, not beside the text. The bar and the footer keep their space.
   final EdgeInsetsGeometry? padding;
 
   /// Whether the theme's backdrop is behind the page; false uses its plain
@@ -236,9 +240,11 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
                           FrostedScaffold.footerInsets.bottom,
                           mq.viewPadding.bottom,
                         ));
-    final room =
-        widget.padding?.resolve(Directionality.of(context)) ??
-        (wide ? FrostedInsets.screenWide : FrostedInsets.screen);
+    final usual = wide ? FrostedInsets.screenWide : FrostedInsets.screen;
+    final room = widget.padding?.resolve(Directionality.of(context)) ?? usual;
+    // The room of the bar and the footer: the body's, but for a body that goes
+    // to the edges of the window.
+    final edges = room.horizontal == 0 ? usual : room;
     // A phone's bar is pinned over the page; the desktop's stands in it.
     final pinned = !wide && bar != null;
     // Until the bar is measured (a page's first frame), its room is the
@@ -258,7 +264,16 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
     // bar's room on a phone, after the bar in the column on the desktop.
     final barGap = bar == null ? 0.0 : FrostedBreakpoints.gap(context);
     final head = <Widget>[
-      if (!pinned && bar != null) ...[bar, SizedBox(height: barGap)],
+      if (!pinned && bar != null) ...[
+        if (edges == room)
+          bar
+        else
+          Padding(
+            padding: EdgeInsets.only(left: edges.left, right: edges.right),
+            child: bar,
+          ),
+        SizedBox(height: barGap),
+      ],
     ];
 
     // The sidebar stands at the reading start: the left, right to left the
@@ -283,8 +298,8 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
             child: page(
               Padding(
                 padding: EdgeInsets.only(
-                  left: room.left,
-                  right: room.right,
+                  left: edges.left,
+                  right: edges.right,
                 ).add(past),
                 child: bar!,
               ),
@@ -348,7 +363,11 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
               FrostedBleedArea(
                 child: Padding(
                   padding: EdgeInsets.only(
-                    top: barRoom + room.top + (pinned ? barGap : 0),
+                    // A body to the edges goes up to the bar, too.
+                    top:
+                        barRoom +
+                        room.top +
+                        (pinned && edges == room ? barGap : 0),
                     left: room.left,
                     right: room.right,
                   ).add(past),
@@ -400,10 +419,10 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
               padding: FrostedScaffold.footerInsets.copyWith(
                 left:
                     outside.left +
-                    (wide ? room.left : FrostedScaffold.footerInsets.left),
+                    (wide ? edges.left : FrostedScaffold.footerInsets.left),
                 right:
                     outside.right +
-                    (wide ? room.right : FrostedScaffold.footerInsets.right),
+                    (wide ? edges.right : FrostedScaffold.footerInsets.right),
                 bottom: math.max(FrostedScaffold.footerInsets.bottom, safe),
               ),
               child: foot(footer),
@@ -429,10 +448,10 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
               padding: EdgeInsets.only(
                 left:
                     outside.left +
-                    (wide ? room.left : FrostedChromeMetrics.tabBarSide),
+                    (wide ? edges.left : FrostedChromeMetrics.tabBarSide),
                 right:
                     outside.right +
-                    (wide ? room.right : FrostedChromeMetrics.tabBarSide),
+                    (wide ? edges.right : FrostedChromeMetrics.tabBarSide),
                 bottom: slabFoot,
               ),
               child: FrostedFootSlab(child: foot(footer)),
