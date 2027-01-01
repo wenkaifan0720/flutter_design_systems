@@ -217,6 +217,17 @@ class FilterFields extends StatelessWidget {
           labels,
         ]);
       }
+      if (live) {
+        final own = kit.filterGroups(
+          context,
+          status: board ? null : status,
+          sort: board ? null : sort,
+          project: project,
+          assignee: assignee,
+          labels: labels,
+        );
+        if (own != null) return own;
+      }
       return Row(
         key: columns,
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -674,6 +674,29 @@ class _GlassKit extends StudioKit {
   bool get talkBarRunsOn => true;
 
   @override
+  bool get newTaskInBar => true;
+
+  /// Groups of as many choices beside each other, and everybody under them in pairs, so that all of it ends at one height.
+  @override
+  Widget filterGroups(BuildContext context, {Widget? status, Widget? sort, required Widget project, required Widget assignee, required Widget labels}) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 16,
+    children: [
+      Row(
+        key: FilterFields.columns,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 16,
+        children: [
+          Expanded(child: _Form([?status, project])),
+          Expanded(child: _Form([?sort, labels])),
+        ],
+      ),
+      _Form([if (assignee case final _Choices choices) choices.inPairs else assignee]),
+    ],
+  );
+
+  @override
   Widget talkFrame(BuildContext context, {required bool beside, required Widget talk, required Widget field}) => _TalkFrame(talk: talk, field: field);
 
   @override

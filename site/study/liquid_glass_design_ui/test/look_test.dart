@@ -21,7 +21,7 @@ void main() {
   final studio = StudioTester(stint, loadFonts: loadFaces);
 
   checkEnds(studio);
-  checkFacesAtEnds(studio);
+  checkFacesAtEnds(studio, card: find.byType(GlassListSection));
   checkBoard(studio);
 
   Future<void> sheet(WidgetTester tester) async {
@@ -219,17 +219,19 @@ void main() {
 
   testWidgets('a Mac\'s inspector goes and comes back with its key', (tester) async {
     await studio.open(tester, 'page=project&id=guide', width: 1440, height: 900);
-    expect(words(tester), contains(w.aboutIt));
+    // Its name, which its sign has too.
+    final title = find.text(w.aboutIt);
+    expect(title, findsOneWidget);
     expect(words(tester), contains(w.editProject));
     // The sign stays where it is: pressed again it does the other thing.
     Offset sign() => tester.getCenter(find.byIcon(CupertinoIcons.sidebar_right));
     final at = sign();
-    await press(tester, w.details);
-    expect(words(tester), isNot(contains(w.aboutIt)));
+    await press(tester, w.aboutIt);
+    expect(title, findsNothing);
     expect(words(tester), isNot(contains(w.editProject)));
     expect(sign(), offsetMoreOrLessEquals(at, epsilon: .5));
-    await press(tester, w.details);
-    expect(words(tester), contains(w.aboutIt));
+    await press(tester, w.aboutIt);
+    expect(title, findsOneWidget);
     expect(sign(), offsetMoreOrLessEquals(at, epsilon: .5));
   });
 
@@ -366,7 +368,10 @@ void main() {
     final number = find.byElementPredicate(
       (e) => e.renderObject is RenderParagraph && (e.renderObject! as RenderParagraph).text.toPlainText() == '2' && (tester.getRect(find.byElementPredicate((o) => o == e)).center.dy - side.center.dy).abs() < 4,
     );
-    expect(tester.getRect(find.textContaining(w.openTaskCount(0).substring(2)).first).left, moreOrLessEquals(side.left, epsilon: 1));
+    // The key for a new one is in the bar, before the search, and no line stands over them.
+    expect(find.textContaining(w.openTaskCount(0).substring(2)), findsNothing);
+    final keys = tester.widgetList<GlassButtonGroup>(find.descendant(of: find.byType(GlassNavigationBar).first, matching: find.byType(GlassButtonGroup)));
+    expect([for (final key in keys) for (final item in key.items) item.semanticLabel], [w.newTask, w.searchOrAsk]);
     expect(tester.getRect(find.byType(GiveTo).first).right, moreOrLessEquals(tester.getRect(number.last).right, epsilon: 1));
   }, variant: deviceAt(1440));
 

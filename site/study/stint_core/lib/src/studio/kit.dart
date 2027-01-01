@@ -1188,6 +1188,21 @@ abstract class StudioKit {
   /// words and the talk to [PageColumn.widthOf] itself.
   bool get talkBarRunsOn => false;
 
+  /// Whether a project's tasks have the key for a new one in the bar of its page, and no
+  /// line of their own over them.
+  bool get newTaskInBar => false;
+
+  /// The groups of the filters as the look lays them out where there is room for two
+  /// columns, the board's without [status] and [sort]. Null leaves them to [FilterFields].
+  Widget? filterGroups(
+    BuildContext context, {
+    Widget? status,
+    Widget? sort,
+    required Widget project,
+    required Widget assignee,
+    required Widget labels,
+  }) => null;
+
   /// The [talk] over its [field]. [beside] something it stops short at its end.
   Widget talkFrame(
     BuildContext context, {

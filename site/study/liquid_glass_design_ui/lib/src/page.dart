@@ -398,14 +398,16 @@ class _PageState extends State<_Page> {
             final views? => _Views(views, wide: false, inBar: true),
             null => null,
           };
+    // With a Mac's sizes the page has its own ground under the bar, which is the same over a list and a talk then: its switch stays.
+    final edge = page.overPhotograph(context) || !GlassSizes.isDesktopOf(context);
     return _InBar(
       child: GlassNavigationBar(
         title: frame == _Frame.side || frame == _Frame.strip && first ? middle : Text(page.title),
         subtitle: frame == _Frame.side ? null : stintText(_said(room)),
         large: large,
         titleInRow: large,
-        controller: page.scroll ? _scroll : null,
-        scrollEdge: page.scroll && page.views == null && (page.overPhotograph(context) || !GlassSizes.isDesktopOf(context)),
+        controller: page.scroll && edge ? _scroll : null,
+        scrollEdge: page.scroll && page.views == null && edge,
         leading: [
           if (page.back ?? cross?.onPressed case final back?)
             GlassButtonGroup(

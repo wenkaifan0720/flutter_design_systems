@@ -295,7 +295,7 @@ class _SidedState extends State<_Sided> {
           GlassInspector(
             open: open,
             onOpenChanged: (_) => context.workspace.inspect(),
-            semanticLabel: context.words.details,
+            semanticLabel: widget.title,
             inspector: StintPane.side(
               child: _Inspected(widget.title, _last ?? const SizedBox.shrink()),
             ),
@@ -307,22 +307,24 @@ class _SidedState extends State<_Sided> {
               top: 0,
               end: 0,
               width: 180,
-              child: _InBar(
-                child: GlassNavigationBar(
-                  scrollEdge: false,
-                  trailing: [
-                    GlassButtonGroup(
-                      items: [
-                        if (widget.act case final act? when open)
-                          act.item(context),
-                        _SignKey(
-                          CupertinoIcons.sidebar_right,
-                          label: context.words.details,
-                          onPressed: context.workspace.inspect,
-                        ).item(context),
-                      ],
-                    ),
-                  ],
+              child: StintPane.side(
+                child: _InBar(
+                  child: GlassNavigationBar(
+                    scrollEdge: false,
+                    trailing: [
+                      GlassButtonGroup(
+                        items: [
+                          if (widget.act case final act? when open)
+                            act.item(context),
+                          _SignKey(
+                            CupertinoIcons.sidebar_right,
+                            label: widget.title,
+                            onPressed: context.workspace.inspect,
+                          ).item(context),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

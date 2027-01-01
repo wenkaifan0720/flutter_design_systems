@@ -8,11 +8,9 @@ void main() => checkPages(
   filterStopsUnless: 'the options are rows with a checkmark, each a button',
   fieldInset: const {402: (12, 'Messages\' own stands 28 from an iPhone\'s sides, its cards and its talk 16')},
   roles: (width) => width < 1024 ? _touch : _mac,
-  // `look_test.dart` holds what stands under the bar to the middle of its page.
   columnsUnless: const {
-    'begins at 16, what stands under it': 'a Mac\'s toolbar belongs to the window and goes from edge to edge; the page stands in the middle under it',
-    'the talk under "': 'the same',
     'the filters': 'a popover points with its tail at the middle of its key',
+    'the dots of a chat': 'a Mac\'s menu opens in line with the start of its key',
   },
   sizesUnless: const {
     '("Send") and 41 ("Cancel")': 'Messages\' own: the key beside the field is as high as the field, the send key lies in it',
@@ -38,8 +36,8 @@ const _touch = {
 };
 const _mac = {
   'a report\'s figure': (26.0, {600}),
-  'a heading of its own, a stage of the board': (17.0, {600, 700}),
-  'a page\'s title': (15.0, {600, 700}),
+  'a page\'s title': (22.0, {700}),
+  'the name of its panel, a heading of its own': (17.0, {600, 700}),
   'a heading, a name': (13.0, {500, 600, 700}),
   'a row, what somebody says': (13.0, {400}),
   'a row\'s second line, a button, small': (11.0, {400, 500, 600}),

@@ -73,8 +73,10 @@ void checkEnds(StudioTester studio, {String design = ''}) {
 }
 
 /// A face one presses at the end of a row ends as far from the edge as the row
-/// begins: dots may reach over the edge with their slot, a face is all drawn.
-void checkFacesAtEnds(StudioTester studio) {
+/// begins: dots may reach over the edge with their slot, a face is all drawn. The edges
+/// are those of the line over the tasks, or of the [card] of a look that has none
+/// (`newTaskInBar`).
+void checkFacesAtEnds(StudioTester studio, {Finder? card}) {
   const w = StintWords();
   for (final width in [402.0, 834.0, 1440.0]) {
     testWidgets('a face at the end of a row keeps off the edge at '
@@ -91,10 +93,23 @@ void checkFacesAtEnds(StudioTester studio) {
       // What hears the press may run past what is drawn.
       final past = tester.element(find.byType(GiveTo).first).kit.faceInset;
       final face = slot.topLeft & Size(slot.width - past, slot.height);
-      final edge = placeOf(control(starting(w.newTask)).evaluate().last).right;
-      final start = tester
-          .getRect(find.textContaining(w.openTaskCount(0).substring(2)).first)
-          .left;
+      final on = card == null
+          ? null
+          : tester.getRect(
+              find
+                  .ancestor(of: find.byType(GiveTo).first, matching: card)
+                  .first,
+            );
+      final edge =
+          on?.right ??
+          placeOf(control(starting(w.newTask)).evaluate().last).right;
+      final start =
+          on?.left ??
+          tester
+              .getRect(
+                find.textContaining(w.openTaskCount(0).substring(2)).first,
+              )
+              .left;
       final marks = [
         for (final box in tester.allRenderObjects.whereType<RenderBox>())
           if (box.attached && box.hasSize && box.size.width <= 48)
