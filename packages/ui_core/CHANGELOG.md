@@ -30,6 +30,8 @@
   into a dialog is in the upper half there, as every dialog.
 - A mouse that marks words in a field and rests past its edge scrolls the field on, faster the farther away it is, as on a Mac. Before, the
   field went on only while the mouse moved.
+- In an app on Windows, a `RawDateField`, a `RawTimeField` and a `RawDateTimeField` no longer throw a `PlatformException` as the keyboard
+  focus comes to them. It left them without a connection to the touch keyboard.
 
 ## 3.26.0
 

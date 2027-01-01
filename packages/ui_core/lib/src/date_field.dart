@@ -1532,6 +1532,8 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
   // ---- A phone's keyboard: one text input while a segment has the focus.
 
   TextInputConfiguration get _configuration => TextInputConfiguration(
+    // Windows throws without it, and connects nothing.
+    viewId: View.of(context).viewId,
     inputType: _focused == RawDateSegmentType.dayPeriod
         ? TextInputType.text
         : TextInputType.number,
