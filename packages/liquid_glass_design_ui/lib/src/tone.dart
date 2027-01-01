@@ -343,6 +343,9 @@ const glassTertiaryStep = _thirdStep;
 // and 117, as a grey of 32 at .62 over the glass and white at .46 would leave it.
 const _shadeLight = (32 / 255, .62), _shadeDark = (1.0, .46);
 
+// How light plain glass is over a white page in the light, and over a black one in the dark.
+const _plainGlass = (254 / 255, 32 / 255);
+
 // A colour's shade, as the colour blend reads it.
 double _shadeOf(Color c) => .3 * c.r + .59 * c.g + .11 * c.b;
 
@@ -420,8 +423,7 @@ class ColourOnGlass extends StatelessWidget {
               strong,
             ),
             alpha = lerp(lerp(_shadeLight.$2, _shadeDark.$2, dark), 1, strong);
-        // The glass over a white page in the light, and a black one in the dark.
-        final page = lerp(254 / 255, 32 / 255, dark),
+        final page = lerp(_plainGlass.$1, _plainGlass.$2, dark),
             plain = _withShade(c, level * alpha + page * (1 - alpha));
         return Toned(
           on: true,
@@ -654,10 +656,37 @@ class GlassToned extends RenderProxyBox implements RawPaintsNothing {
     if (_pane == null || child == null) return super.paint(context, offset);
     context.pushLayer(
       (_layer.layer ??= GlassToneLayer())
-        ..itself = itself && _onlySteps(child!),
+        ..itself = itself && _onlySteps(child!)
+        ..plain = _plain,
       super.paint,
       offset,
     );
+  }
+
+  // Apart from the glass there is nothing for the words to be a step from: they show in the shade that the step comes to over plain glass, a share
+  // of black in the light and of white in the dark, as coloured words do. Beside them nothing else may be in it, which would take that shade too.
+  ui.ColorFilter? _plain() {
+    final child = this.child;
+    if (child == null || !_onlySteps(child)) return null;
+    final ink = _inkOf(child);
+    if (ink == null) return null;
+    final (ground, to) = switch (ink.blendMode) {
+      BlendMode.difference => (_plainGlass.$1, 0.0),
+      BlendMode.plus => (1 - _plainGlass.$2, 255.0),
+      _ => (0.0, 0.0),
+    };
+    if (ground == 0) return null;
+    return ui.ColorFilter.matrix([
+      for (var i = 0; i < 3; i++) ...[0, 0, 0, 0, to],
+      0, 0, 0, ink.color.r / ground, 0, //
+    ]);
+  }
+
+  static Paint? _inkOf(RenderObject it) {
+    if (it is RenderParagraph) return it.text.style?.foreground;
+    Paint? ink;
+    it.visitChildren((inner) => ink ??= _inkOf(inner));
+    return ink;
   }
 }
 
@@ -854,6 +883,9 @@ class GlassToneLayer extends ContainerLayer with OneFrame {
   /// Whether its words fade by themselves ([WordsWay]).
   bool itself = false;
 
+  /// What turns its words into their shade on plain glass, for where they are drawn apart from the glass ([ColourOnGlass.apart]).
+  ValueGetter<ui.ColorFilter?>? plain;
+
   /// How much of [strength] such words give themselves, 0 to 1.
   static double way = 1;
 
@@ -869,7 +901,10 @@ class GlassToneLayer extends ContainerLayer with OneFrame {
     if (faded) {
       forOneFrame(builder, builder.pushOpacity((255 * there).round()));
     }
+    final plain = ColourOnGlass.apart ? this.plain?.call() : null;
+    if (plain != null) forOneFrame(builder, builder.pushColorFilter(plain));
     addChildrenToScene(builder);
+    if (plain != null) builder.pop();
     if (faded) builder.pop();
   }
 }

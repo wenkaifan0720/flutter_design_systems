@@ -57,8 +57,10 @@ class GlassListIndex extends StatelessWidget {
   final Widget child;
 
   // Measured on Apple's (iOS 27.2, public frames and ink): the letters are 11 points semibold, 7.75 high, and the dots 6, always 6 apart; the
-  // touch reaches 15 from the side, and further for longer words.
+  // touch reaches 15 from the side, and further for longer words. On an iPad the same letters stand 24 from one to the next, and the touch
+  // reaches 30.
   static const _letter = 13.75, _dot = 12.0, _wide = 15.0, _beside = 2.0;
+  static const _padLetter = 24.0, _padWide = 30.0;
   // A line of 11 points as high as this has its letters on a whole point, 10 under its top, and them in its middle.
   static const _words = SystemTextStyle(
     fontSize: 11,
@@ -70,16 +72,17 @@ class GlassListIndex extends StatelessWidget {
   Widget build(BuildContext context) {
     final way = Directionality.of(context);
     final bars = (padding ?? MediaQuery.paddingOf(context)).resolve(way);
-    final bar = UnderBar.of(context)?.reaches;
+    final bar = UnderBar.of(context)?.reaches,
+        pad = MediaQuery.sizeOf(context).shortestSide >= 600;
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
         final ink = accentTone(context, dark, strong);
         return RawListIndex(
           enabled: !GlassSizes.isDesktopOf(context),
-          markExtent: _letter,
-          dotExtent: _dot,
-          minWidth: _wide,
+          markExtent: pad ? _padLetter : _letter,
+          dotExtent: pad ? _padLetter - _letter + _dot : _dot,
+          minWidth: pad ? _padWide : _wide,
           padding: bars,
           // Under a large title the list has more room at first than the bar takes once it is scrolled.
           landing: bar == null ? null : math.min(bar, bars.top),

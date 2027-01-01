@@ -50,9 +50,6 @@ part. Put no other app widget around it. For a brand colour give it two themes: 
 Icons are `FrostedGlyphs.add`, `FrostedGlyphs.settings` and so on. For one it lacks, import
 `package:lucide_icons_flutter/lucide_icons.dart` and use `LucideIcons`.
 
-To write a day or a number in the reader's language, use `RawWidgetsLocalizations.of(context).formatMediumDate(…)` or its
-`formatDecimal`; it comes with the package.
-
 ## A page
 
 ```dart
@@ -225,6 +222,10 @@ for all other code.
   bars see to it, and a page without them stands in a `SafeArea`.
 - **Languages.** Name the languages the app speaks in `supportedLocales:` of `FrostedApp`. The parts' own words and the
   direction of reading then follow the device; without it a reader of Arabic gets the page from left to right.
+- **Days and numbers** are written by `RawWidgetsLocalizations.of(context)` in the reader's language:
+  `formatMediumDate(…)` ("Nov 26, 2026"), `formatNarrowWeekday(…)` and `formatShortWeekday(…)` for the letters over a
+  week, `relativeDayLabel(…)` ("Today") and `formatDecimal(…)`. A screen reader gets `formatFullDate(…)`, with the day of
+  the week.
 - **The hand.** A mouse shows it over everything that can be pressed. The parts do so by themselves; over a press area
   of your own set `SystemMouseCursors.click`.
 - **The app's own colours** (a brand's, a project's, a person's) stay as they are given: not tinted, not darkened.

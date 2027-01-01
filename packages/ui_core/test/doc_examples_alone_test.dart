@@ -75,6 +75,8 @@ Set<String> undefinedNames(String output) => {
     if (line.split('|') case final p when p.length >= 8)
       if (RegExp(
         r'^UNDEFINED_(IDENTIFIER|FUNCTION|CLASS|METHOD)$|'
+        // From Dart 3.15.
+        r'^UNDEFINED_UNQUALIFIED_NAME_READ$|'
         r'^CREATION_WITH_NON_TYPE$|^CONST_WITH_NON_TYPE$',
       ).hasMatch(p[2]))
         if (RegExp(r"'([A-Za-z_]\w*)'").firstMatch(p.skip(7).join('|'))

@@ -32,6 +32,7 @@ import 'run.dart' show Eased;
 import 'source.dart' show Source;
 import 'stay_route.dart';
 import 'submenu.dart';
+import 'tone.dart' show Toned;
 import 'tones.dart';
 import 'unfold.dart';
 import 'web_focus.dart';
@@ -846,18 +847,21 @@ class MenuWords extends StatelessWidget {
               padding:
                   const EdgeInsets.only(top: .87, bottom: .58) *
                   (MediaQuery.textScalerOf(context).scale(17) / 17),
-              child: Text(
-                subtitle,
-                // The last line ends with its letters: what it would have under them stands over the first, as in Apple's row.
-                textHeightBehavior: const TextHeightBehavior(
-                  applyHeightToLastDescent: false,
+              child: Toned(
+                on: true,
+                child: Text(
+                  subtitle,
+                  // The last line ends with its letters: what it would have under them stands over the first, as in Apple's row.
+                  textHeightBehavior: const TextHeightBehavior(
+                    applyHeightToLastDescent: false,
+                  ),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    height: 18.2 / 13,
+                    leadingDistribution: TextLeadingDistribution.even,
+                    decoration: TextDecoration.none,
+                  ).merge(grey),
                 ),
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 18.2 / 13,
-                  leadingDistribution: TextLeadingDistribution.even,
-                  decoration: TextDecoration.none,
-                ).merge(grey),
               ),
             ),
           ],

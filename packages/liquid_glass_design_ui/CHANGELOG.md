@@ -55,6 +55,8 @@
   opened as the button was let go. **A click with Control opens it too**, and a field's menu; it pressed what was under it.
 - **With a Mac's sizes a menu closes as a Mac's.** The row chosen blinks once and the menu fades where it is, after Escape and a click beside it
   at once. It was gone from one frame to the next. What the row does still happens at once, and the page is in use while the menu fades.
+- **The second line of a menu's row has its grey from the first moment.** It was too dark while the menu opened, in the dark too dim, and jumped to
+  its right grey as the menu came to rest.
 - A click on a `GlassDraggable` no longer lifts it. With a mouse it was carried off as soon as the button came down; now the pointer has to go three
   points first, as on a Mac.
 - On an iPad two fingers on a trackpad take a page back from 550 points a second on, as on Apple's; it was 750, as for a finger.
@@ -73,7 +75,7 @@
 - **New: an index of letters at the side of a long list**, as beside an iPhone's contacts. Give the sections of a `GlassList` an `indexLabel`, or put
   a `GlassListIndex` round a `CustomScrollView` whose `GlassSliverListSection`s have one. A touch on a letter shows its section at once, however far
   away, and a finger that slides along the letters goes from section to section. It stands above the keyboard, a screen reader steps through it,
-  and with a Mac's sizes there is none, as on a Mac.
+  and with a Mac's sizes there is none, as on a Mac. On an iPad the letters stand as far apart as on Apple's.
 - **A `GlassNavigationBar` with `large: true` shows its small title as soon as the page stands under the small bar**, as Apple's: 10 points
   sooner on a phone. A page that came to rest there kept the large title over the Back button. The two titles also fade as Apple's do, the large
   one twice as fast as before.

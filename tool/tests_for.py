@@ -3,6 +3,7 @@
 
   python3 tool/tests_for.py --since <commit>       of what was changed since then
   python3 tool/tests_for.py packages/ui_core_test/lib/field_line.dart ...
+  python3 tool/tests_for.py --checks               those that call a shared check, whatever was changed
 
 It prints the folders of the workspace that have something to run, each with its test files or with "all". The answer for a
 changed file:
@@ -20,7 +21,7 @@ What was changed are declarations, such as a function or a class, compared witho
 name, in a declaration that somebody else may use in turn. Where this can't be read from the code, the answer is more tests,
 never fewer.
 
-tool/ci_pick.py asks tests_for(), and tool/test_package.dart runs only such files with --files.
+tool/ci_pick.py asks tests_for() and callers(), and tool/test_package.dart runs only such files with --files.
 """
 import functools
 import os
@@ -31,6 +32,9 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 CHECKS = 'packages/ui_core_test'
+
+# What the name of a shared check begins with: a function there that tests a component in every design system.
+CHECK = re.compile(r'test[A-Z]')
 
 # What the tests in tool/ read besides the packages, and what every package reads.
 TOOLS_READ = re.compile(r'site/(examples/lib/components/|looks\.json$)')
@@ -60,6 +64,11 @@ def tests_for(folder, files, root=ROOT, before=None):
     return _choice(tuple(files), root, before).found.get(folder, set())
 
 
+def callers(folder, root=ROOT):
+    """The test files in [folder] that call a shared check, themselves or through a helper."""
+    return _callers(root).found.get(folder) or set()
+
+
 def coverage(folder, root=ROOT):
     """Which test files in [folder] run a file of a package's lib/, by the names of those files, from a map that a run with
     coverage makes; None while there is none. Whoever makes the first one has it read here. It has to know every test that is
@@ -80,6 +89,14 @@ def _code(root):
 @functools.lru_cache(maxsize=None)
 def _choice(files, root, before):
     return _Choice(_code(root), files, before)
+
+
+@functools.lru_cache(maxsize=None)
+def _callers(root):
+    code = _code(root)
+    return _Choice(code, (), None, [
+        (code.library_of(file), name) for file in sorted(code.files) if file.startswith(CHECKS + '/lib/')
+        for declaration in code.declarations(file) for name in declaration.names or () if CHECK.match(name)])
 
 
 class _Code:
@@ -270,13 +287,13 @@ def _value_end(code, at):
 
 
 class _Choice:
-    """The tests that changed files need, in every folder."""
+    """The tests that changed files need, in every folder, and those that use what [asked] names."""
 
-    def __init__(self, code, files, before):
+    def __init__(self, code, files, before, asked=()):
         self.code, self.before = code, before
         self.found = {}  # The tests by folder, None for all.
         self.used = set()  # The declarations that use what was changed.
-        self.left = []  # What was changed and not looked for yet: the library, and a name or None for all of it.
+        self.left = [*asked]  # What was changed and not looked for yet: the library, and a name or None for all of it.
         for file in files:
             folder = code.folder(file)
             place = file[len(folder) + 1:] if folder else file
@@ -392,14 +409,17 @@ class _Choice:
 
 def main():
     files, before = sys.argv[1:], None
-    if files[:1] == ['--since'] and len(files) == 2:
+    checks = files == ['--checks']
+    if checks:
+        files = []
+    elif files[:1] == ['--since'] and len(files) == 2:
         before = files[1]
         files = subprocess.run(['git', '-C', ROOT, 'diff', '--name-only', before, '--'], check=True, capture_output=True,
                                text=True).stdout.splitlines()
     elif not files or files[0].startswith('--'):
         sys.exit(__doc__)
     for folder in _code(ROOT).folders:
-        tests = tests_for(folder, files, before=before)
+        tests = callers(folder) if checks else tests_for(folder, files, before=before)
         if tests is None:
             print(f'{folder}: all')
         elif tests:

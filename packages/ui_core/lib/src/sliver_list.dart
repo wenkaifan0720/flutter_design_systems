@@ -12,10 +12,9 @@ import 'list_index.dart' show RawListIndex;
 /// entered anywhere without the rows in between being built.
 ///
 /// Flutter's [SliverList] builds every row that it is scrolled past, so that a
-/// jump over a thousand of them takes seconds. This one keeps the height it had
-/// when it was last on the screen, or a guess from the rows seen so far, and
-/// starts with the rows that show. When the real heights are known, it moves
-/// the scroll offset along, and what is on the screen stays where it is.
+/// jump over a thousand of them takes seconds. This one starts with the rows
+/// that show, and once it knows their real heights it moves the scroll offset
+/// along: what is on the screen stays where it is.
 ///
 /// ```dart
 /// CustomScrollView(

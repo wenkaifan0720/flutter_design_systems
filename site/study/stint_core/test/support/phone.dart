@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart' show StudioScope, TaskPage, UnderViews;
+import 'package:ui_core/ui_core.dart' show RawButton;
 
 import 'ready.dart';
 import 'screen.dart' show letWork, settle;
@@ -118,21 +119,24 @@ void checkPhone({
           .currentState!;
       final page = find.byType(PageTurn).first;
 
-      // How far down the names of the places at the foot stand, also below the
-      // window; null where there are none.
+      // How far down the places at the foot stand, by the names they show or by
+      // what a screen reader calls their signs, also below the window; null where
+      // there are none.
       final names = {for (final p in Place.bar) w.place(p).toLowerCase()};
       double? bar() {
         final tops = [
-          for (final element in find.byType(RichText).evaluate())
-            if ((element.renderObject!, element.widget)
-                case (final RenderBox box, final RichText words)
-                when box.hasSize &&
-                    names.contains(
-                      words.text.toPlainText().trim().toLowerCase(),
-                    ))
-              if (box.localToGlobal(Offset.zero).dy case final top
-                  when top > window.height - 120)
-                top,
+          for (final element in tester.allElements)
+            if (switch (element.widget) {
+                  final RichText words => words.text.toPlainText(),
+                  final RawButton sign => sign.semanticLabel?.split(',').first,
+                  _ => null,
+                }
+                case final name? when names.contains(name.trim().toLowerCase()))
+              if (element.renderObject case final RenderBox box
+                  when box.hasSize)
+                if (box.localToGlobal(Offset.zero).dy case final top
+                    when top > window.height - 120)
+                  top,
         ];
         return tops.isEmpty ? null : tops.reduce(math.max);
       }

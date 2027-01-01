@@ -160,6 +160,29 @@ void main() {
     }
   });
 
+  test('the skill says how a day is written', () async {
+    final page = LookPage.read(workspace, 'one_ui');
+    final files = await buildSkill(
+      workspace,
+      page,
+      await PackageLibrary.open(workspace, page.package),
+    );
+    expect(files['SKILL.md'], contains('formatNarrowWeekday'));
+  });
+
+  test("the screens' test draws shadows soft", () async {
+    final page = LookPage.read(workspace, 'frosted');
+    final files = await buildSkill(
+      workspace,
+      page,
+      await PackageLibrary.open(workspace, page.package),
+    );
+    expect(
+      files['assets/screens_test.dart'],
+      contains('debugDisableShadows = false'),
+    );
+  });
+
   group('the check finds', () {
     final page = LookPage.read(workspace, 'frosted');
     late final PackageLibrary library;

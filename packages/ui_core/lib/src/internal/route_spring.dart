@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import '../motion.dart';
 import 'cancel_key.dart';
+import 'gesture_focus.dart';
 import 'held_key.dart';
 import 'quiet_focus.dart';
 
@@ -161,12 +162,17 @@ class RouteFocusReturn {
   /// Remembers the widget that has the focus now.
   void capture() => _opener = FocusManager.instance.primaryFocus;
 
-  /// Gives the focus back, if the widget can still take it.
-  void giveBack() {
+  /// Gives the focus back, if the widget can still take it. When a gesture
+  /// closed the route, [after] gives it back once the gesture is over.
+  void giveBack({GestureFocus? after}) {
     final node = _opener;
     _opener = null;
-    if (node == null || node.context == null || !node.canRequestFocus) return;
-    RawQuietFocus.restore(node);
+    if (node == null || node.context == null) return;
+    if (node.canRequestFocus) {
+      RawQuietFocus.restore(node);
+    } else {
+      after?.giveTo(node);
+    }
   }
 }
 

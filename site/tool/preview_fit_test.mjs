@@ -194,7 +194,8 @@ async function show(at, item, width, height, {anew = false, top = false} = {}) {
 }
 
 // The example's own nodes: label, bottom, and whether a scroll view holds it (a node that moves into a scroll view
-// in a smaller frame is still there to scroll to).
+// in a smaller frame is still there to scroll to). Flutter gives a scroll view an element of its content's size; its
+// overflow would not tell, as Flutter hides it for half a second after each touch (restFinger).
 function nodesOf(tab, specimen) {
   return tab.evaluate(s => {
     const root = document.querySelector(s);
@@ -205,8 +206,7 @@ function nodesOf(tab, specimen) {
       if (!rect.width || !rect.height || rect.height >= box.height - 2) continue;
       let scrolls = false;
       for (let up = node.parentElement; up && up !== root; up = up.parentElement) {
-        const overflow = getComputedStyle(up).overflowY;
-        if (overflow === 'scroll' || overflow === 'auto') {
+        if (up.querySelector(':scope > flt-semantics-scroll-overflow')) {
           scrolls = true;
           break;
         }
