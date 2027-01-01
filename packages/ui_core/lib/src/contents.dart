@@ -995,8 +995,8 @@ class RawContentsMenu extends StatelessWidget {
   }
 }
 
-/// "On this page" and the name of the section that is read, in one line: the
-/// text in the button of a [RawContentsMenu].
+/// The words "On this page" and the name of the section that is read, in one
+/// line: the text in the button of a [RawContentsMenu].
 ///
 /// In a short line the name of the section has half of it at least.
 ///
