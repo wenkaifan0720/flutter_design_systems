@@ -26,7 +26,7 @@ jobs:
       - name: VoiceOver starts
         timeout-minutes: 3
         run: |
-          sw_vers; system_profiler SPDisplaysDataType | grep -iE "resolution|chipset"
+          system_profiler SPDisplaysDataType || true
           node .github/proof/voice.mjs
       - name: Flutter 3.47.0
         run: |
