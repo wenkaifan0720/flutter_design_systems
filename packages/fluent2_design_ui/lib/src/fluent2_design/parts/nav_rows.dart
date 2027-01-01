@@ -2,6 +2,7 @@
 /// [Fluent2AppShell], with their headings, lines and groups.
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -19,6 +20,7 @@ import 'nav_faces.dart';
 import 'relief.dart';
 import 'rise.dart';
 import 'windows.dart';
+import 'words.dart';
 
 /// The destinations in [items] and in their groups, from the top.
 List<Fluent2NavItem> fluent2Destinations(Iterable<Fluent2NavItem> items) => [
@@ -69,6 +71,16 @@ class Fluent2PanePlace extends InheritedWidget {
       position != old.position ||
       depth != old.depth ||
       badge != old.badge;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<FocusNode>('focusNode', focusNode))
+      ..add(StringProperty('position', position))
+      ..add(IntProperty('depth', depth, defaultValue: 0))
+      ..add(fluent2WidgetProperty('badge', badge, defaultValue: null));
+  }
 }
 
 /// The rows of a navigation: [items], which scroll, and [footer] below them.
@@ -116,6 +128,28 @@ class Fluent2NavRows extends StatefulWidget {
 
   @override
   State<Fluent2NavRows> createState() => _Fluent2NavRowsState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<Fluent2NavItem>('items', items))
+      ..add(
+        IterableProperty<Fluent2NavItem>(
+          'footer',
+          footer,
+          defaultValue: const [],
+        ),
+      )
+      ..add(IntProperty('selectedIndex', selectedIndex, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int>?>.has('onSelected', onSelected),
+      )
+      ..add(FlagProperty('collapsed', value: collapsed, ifTrue: 'collapsed'))
+      ..add(IntProperty('first', first, defaultValue: 0))
+      ..add(IntProperty('count', count, defaultValue: null))
+      ..add(FlagProperty('inFlyout', value: inFlyout, ifTrue: 'in a flyout'));
+  }
 }
 
 class _Fluent2NavRowsState extends State<Fluent2NavRows> {
@@ -729,6 +763,18 @@ class Fluent2NavTabs extends StatelessWidget {
 
   /// The text scale of all labels.
   final double scale;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<Fluent2NavItem>('items', items))
+      ..add(IntProperty('selectedIndex', selectedIndex, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int>?>.has('onSelected', onSelected),
+      )
+      ..add(DoubleProperty('scale', scale));
+  }
 
   @override
   Widget build(BuildContext context) {

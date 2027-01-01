@@ -499,7 +499,17 @@ class Fluent2PaneItemSurface extends StatelessWidget {
       ..add(IterableProperty<WidgetState>('states', states))
       ..add(DiagnosticsProperty<bool>('collapsed', collapsed))
       ..add(IntProperty('depth', depth, defaultValue: 0))
-      ..add(DiagnosticsProperty<bool>('open', open, defaultValue: null));
+      ..add(DiagnosticsProperty<bool>('open', open, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'holdsSelected',
+          value: holdsSelected,
+          ifTrue: 'holds the selected one',
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<bool>('marked', marked, defaultValue: selected),
+      );
   }
 }
 
@@ -557,6 +567,14 @@ class Fluent2PaneTrack extends StatefulWidget {
 
   @override
   State<Fluent2PaneTrack> createState() => _PaneTrackState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Object>('mark', mark, defaultValue: null),
+    );
+  }
 }
 
 class _PaneTrackState extends State<Fluent2PaneTrack> {
