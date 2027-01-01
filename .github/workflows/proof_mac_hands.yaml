@@ -1,0 +1,37 @@
+name: proof-mac-hands
+
+# What a Mac's own controls do under a mouse and keys, in a window of our own that is in front. Only on its own branch.
+on:
+  push:
+    branches: [proof/mac-hands]
+
+permissions:
+  contents: read
+
+jobs:
+  hands:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the window and the driver
+        run: bash .github/proof_hands/build.sh
+      # GitHub's screen has 768 lines, and the window wants nearly all of them.
+      - name: The system, and its Dock out of the way
+        run: |
+          sw_vers
+          defaults write com.apple.dock autohide -bool true
+          killall Dock || true
+          sleep 3
+      - name: Menus by the mouse
+        timeout-minutes: 4
+        run: bash .github/proof_hands/run.sh menus
+      # Words and numbers alone.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: hands
+          path: .github/proof_hands/out/**/*.txt
+          retention-days: 7
