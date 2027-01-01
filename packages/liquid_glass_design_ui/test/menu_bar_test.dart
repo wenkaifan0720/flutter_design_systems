@@ -283,6 +283,54 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Alt by itself takes the keys to the bar and back, on Windows and Linux',
+    (t) async {
+      const alt = LogicalKeyboardKey.altLeft;
+      bool atPage() =>
+          Focus.of(t.element(find.byKey(const Key('page')))).hasPrimaryFocus;
+      for (final platform in [TargetPlatform.windows, TargetPlatform.linux]) {
+        await show(t, platform: platform);
+        await t.sendKeyDownEvent(alt);
+        await t.pump();
+        expect(capsules(), findsNothing, reason: 'as it is let go');
+        await t.sendKeyUpEvent(alt);
+        await t.pump();
+        expect(t.getRect(capsules()).left, words(t, 'File').left - 15);
+        await t.sendKeyEvent(alt);
+        await t.pump();
+        expect(capsules(), findsNothing);
+        expect(atPage(), isTrue);
+      }
+      // With another key, or round a click, it is no press of its own.
+      await t.sendKeyDownEvent(alt);
+      await t.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await t.sendKeyUpEvent(alt);
+      await t.pump();
+      expect(capsules(), findsNothing);
+      await t.sendKeyDownEvent(alt);
+      await t.tapAt(const Offset(700, 500));
+      await t.sendKeyUpEvent(alt);
+      await t.pump();
+      expect(capsules(), findsNothing);
+      // In an open menu it shows what the rows do with it, and the menu stays.
+      await t.sendKeyEvent(LogicalKeyboardKey.f10);
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      await t.pump();
+      await t.pump();
+      await t.sendKeyEvent(alt);
+      await t.pump();
+      expect(find.byType(DeskMenu), findsOneWidget);
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await t.pumpAndSettle();
+
+      await show(t, platform: TargetPlatform.iOS);
+      await t.sendKeyEvent(alt);
+      await t.pump();
+      expect(capsules(), findsNothing);
+    },
+  );
+
   testWidgets('Escape in an open menu closes it', (t) async {
     await show(t);
     await t.sendKeyEvent(LogicalKeyboardKey.f10);
