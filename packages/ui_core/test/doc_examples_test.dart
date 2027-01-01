@@ -35,6 +35,8 @@ typedef _Message = ({List<double> levels, Duration length});
 
 typedef Task = ({String title, DateTime due});
 
+final List<Uri> servers = [Uri.parse('http://localhost:8080')];
+
 class _Player {
   Duration position = Duration.zero;
 
@@ -847,6 +849,36 @@ final Map<String, DocExample> _examples = {
       rows: const ['a', 'b'],
       columns: [
         RawDataColumn<String>(id: 'name', label: 'Name', sortKey: (row) => row),
+      ],
+    ),
+  ),
+  'RawDataGrid': (context) {
+    final controller = _own(
+      RawDataGridController<Uri>(rows: servers, columns: const []),
+    );
+    return RawDataGrid<Uri>(
+      controller: controller,
+      semanticLabel: 'Servers',
+      rowExtent: 32,
+      headingBuilder: (context, heading) => Text(heading.column.label),
+      cellBuilder: (context, cell) => Text(cell.text),
+    );
+  },
+  'RawDataGridController': (context) => _own(
+    RawDataGridController<Uri>(
+      rows: servers,
+      columns: [
+        RawDataGridColumn.text(
+          id: 'host',
+          label: 'Host',
+          valueOf: (server) => server.host,
+        ),
+        RawDataGridColumn.number(
+          id: 'port',
+          label: 'Port',
+          width: 80,
+          valueOf: (server) => server.port,
+        ),
       ],
     ),
   ),

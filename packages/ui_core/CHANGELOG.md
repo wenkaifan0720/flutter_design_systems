@@ -29,6 +29,10 @@
 - **`RawFilterEditor` lets people put such conditions together**, as a bar with a chip for each, or as a panel with groups
   (`RawFilterEditor.panel`). A chip opens in a popover, or in a sheet on a phone. The keyboard and a screen reader reach all of it, and your app
   only gets conditions that are whole. `RawFilterWords` says a condition in 30 languages, each in its own order, and names a saved filter.
+- **`RawDataGrid` is a table of thousands of rows** that scrolls down under its headings and sideways. It builds only
+  the cells on the screen, so 10,000 rows scroll as easily as 100. Columns can stay at either side
+  (`RawDataGridColumn.pinned`), and people make them wider, move them and hide them as in `RawTableColumns`, with the
+  same `RawTableLayout`. `RawDataGridColumn.number`, `.money` and `.date` write their values in the app's language.
 
 ### Fixed
 

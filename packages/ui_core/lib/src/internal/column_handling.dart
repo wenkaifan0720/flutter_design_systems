@@ -28,6 +28,12 @@ mixin ColumnHandling<W extends StatefulWidget>
   /// See [columns].
   ValueChanged<RawTableLayout>? get onLayoutChanged;
 
+  /// Which of the [columns] stay at a side, as in [ColumnLayout.zones].
+  List<int> get zones => const [];
+
+  /// Whether the column [i] moves as the table scrolls sideways.
+  bool scrolls(int i) => true;
+
   /// See [columns].
   bool get moveAfterHold;
 
@@ -38,7 +44,7 @@ mixin ColumnHandling<W extends StatefulWidget>
   ScrollController get sideways;
 
   /// The widths, the order and the places of the columns now.
-  late final model = ColumnLayout(columns, layout);
+  late final model = ColumnLayout(columns, layout, zones: zones);
 
   /// The column whose edge is held; null for none.
   final dragging = ValueNotifier<int?>(null);
@@ -65,7 +71,7 @@ mixin ColumnHandling<W extends StatefulWidget>
       _still();
     }
     // What is held stays under the pointer, whatever layout the app gives meanwhile.
-    _hiding(() => model.set(columns, _held ? null : layout));
+    _hiding(() => model.set(columns, _held ? null : layout, zones: zones));
   }
 
   // The others make room for a column that [change] shows, and take that of one it hides.
@@ -158,12 +164,15 @@ mixin ColumnHandling<W extends StatefulWidget>
 
   bool _canMove(int i) => onLayoutChanged != null && model.columns[i].movable;
 
-  double _along(double x) =>
+  double _along(int i, double x) =>
       (Directionality.of(context) == TextDirection.rtl ? -x : x) +
-      (sideways.hasClients ? sideways.position.pixels : 0);
+      (scrolls(i) && sideways.hasClients ? sideways.position.pixels : 0);
+
+  // A column that stays at the end grows towards the start.
+  int _way(int i) => model.zoneOf(i) > 0 && !scrolls(i) ? -1 : 1;
 
   void _take(int i, double x) {
-    _from = _along(x);
+    _from = _along(i, x);
     _was = model.widths[i];
     dragging.value = i;
   }
@@ -171,7 +180,7 @@ mixin ColumnHandling<W extends StatefulWidget>
   void _lift(int i, double x) {
     // One that is still on its way is there.
     _home(i);
-    _from = _along(x);
+    _from = _along(i, x);
     _was = model.starts[i];
     _moving = i;
     movingId.value = model.columns[i].id;
@@ -185,13 +194,13 @@ mixin ColumnHandling<W extends StatefulWidget>
     _x = x;
     final edge = dragging.value, held = _moving;
     if (edge != null) {
-      model.size(edge, _was + _along(x) - _from);
+      model.size(edge, _was + (_along(edge, x) - _from) * _way(edge));
     } else if (held != null) {
-      _shift(held, _was + _along(x) - _from);
+      _shift(held, _was + _along(held, x) - _from);
     } else {
       return;
     }
-    if (_past == 0) {
+    if (_past == 0 || !scrolls(edge ?? held!)) {
       _on.stop();
     } else if (!_on.isActive) {
       _last = Duration.zero;
@@ -206,7 +215,10 @@ mixin ColumnHandling<W extends StatefulWidget>
       final place = columns.order.indexOf(i) + by;
       if (place < 0 || place >= columns.order.length) return false;
       final next = columns.order[place];
-      if (!columns.columns[next].movable) return false;
+      if (!columns.columns[next].movable ||
+          columns.zoneOf(next) != columns.zoneOf(i)) {
+        return false;
+      }
       final middle = columns.starts[next] + columns.widths[next] / 2;
       return by > 0 ? end > middle : start < middle;
     }
@@ -252,7 +264,8 @@ mixin ColumnHandling<W extends StatefulWidget>
     return _canMove(i) &&
         place >= 0 &&
         place < columns.order.length &&
-        columns.columns[columns.order[place]].movable;
+        columns.columns[columns.order[place]].movable &&
+        columns.zoneOf(columns.order[place]) == columns.zoneOf(i);
   }
 
   void _step(int i, int by) {
@@ -361,7 +374,7 @@ mixin ColumnHandling<W extends StatefulWidget>
   void _putBack() {
     final from = model.places;
     _drop();
-    model.set(columns, layout);
+    model.set(columns, layout, zones: zones);
     _glideAll(from);
   }
 
@@ -381,7 +394,7 @@ mixin ColumnHandling<W extends StatefulWidget>
     onLayoutChanged?.call(model.told);
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
-        if (mounted && !_held) model.set(columns, layout);
+        if (mounted && !_held) model.set(columns, layout, zones: zones);
       })
       ..ensureVisualUpdate();
   }
@@ -391,7 +404,8 @@ mixin ColumnHandling<W extends StatefulWidget>
     _tell();
   }
 
-  /// At a limit the pointer leaves the edge and keeps its look.
+  /// Over the whole table while an edge is held: at a limit the pointer leaves the
+  /// edge, and its cursor stays the same.
   Widget cursorOverAll() => ValueListenableBuilder(
     valueListenable: dragging,
     builder: (context, i, _) => i == null
@@ -402,7 +416,8 @@ mixin ColumnHandling<W extends StatefulWidget>
   MouseCursor _cursor(int i) {
     final column = model.columns[i],
         width = model.widths[i],
-        rtl = Directionality.of(context) == TextDirection.rtl;
+        rtl =
+            (Directionality.of(context) == TextDirection.rtl) == (_way(i) > 0);
     if (width <= column.minWidth) {
       return rtl
           ? SystemMouseCursors.resizeLeft
@@ -439,7 +454,8 @@ class ColumnScope extends InheritedWidget {
   bool updateShouldNotify(ColumnScope old) => false;
 }
 
-/// A heading that people move, with the keys and the actions for its column.
+/// A heading that people move by dragging, by the keyboard and by the actions of
+/// a screen reader.
 class ColumnHeading extends StatefulWidget {
   /// Round the heading [child] of the column [index].
   const ColumnHeading({

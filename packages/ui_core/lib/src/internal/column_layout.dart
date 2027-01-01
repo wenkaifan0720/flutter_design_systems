@@ -15,7 +15,7 @@ extension on RawTableColumn {
 /// changes.
 class ColumnLayout extends ChangeNotifier {
   /// The [columns] with the layout that people gave them.
-  ColumnLayout(this.columns, this._layout) {
+  ColumnLayout(this.columns, this._layout, {this.zones = const []}) {
     assert(_named(columns));
     _resolve();
   }
@@ -32,6 +32,13 @@ class ColumnLayout extends ChangeNotifier {
   List<RawTableColumn> columns;
   RawTableLayout _layout;
   double _room = 0;
+
+  /// Where each of the [columns] belongs: below 0 before the others, and above 0
+  /// after them. No column leaves its zone. Without them all are one.
+  List<int> zones;
+
+  /// See [zones].
+  int zoneOf(int i) => zones.isEmpty ? 0 : zones[i];
 
   /// All columns in their order, the hidden ones too. A column is its place in
   /// [columns].
@@ -84,7 +91,7 @@ class ColumnLayout extends ChangeNotifier {
   /// Whether nothing differs from [layout], such as after a press that moved
   /// nothing.
   bool settled(RawTableLayout layout) {
-    final other = ColumnLayout(columns, layout)..room(_room);
+    final other = ColumnLayout(columns, layout, zones: zones)..room(_room);
     final same =
         listEquals(other.all, all) &&
         setEquals(other.hidden.value, hidden.value) &&
@@ -132,14 +139,20 @@ class ColumnLayout extends ChangeNotifier {
   }
 
   /// Takes other columns and another layout; null keeps the one that is.
-  void set(List<RawTableColumn> columns, RawTableLayout? layout) {
-    final same = listEquals(columns, this.columns);
+  void set(
+    List<RawTableColumn> columns,
+    RawTableLayout? layout, {
+    List<int> zones = const [],
+  }) {
+    final same =
+        listEquals(columns, this.columns) && listEquals(zones, this.zones);
     if (same && (layout == null || layout == _layout)) return;
     assert(_named(columns));
     final before = (order, widths, hidden.value);
     // Columns that change while one is dragged keep the widths they have.
     _layout = layout ?? now;
     this.columns = columns;
+    this.zones = zones;
     _resolve();
     if (!same ||
         !listEquals(order, before.$1) ||
@@ -278,9 +291,15 @@ class ColumnLayout extends ChangeNotifier {
         to.insert(i == 0 ? 0 : to.indexOf(i - 1) + 1, i);
       }
     }
-    all = to;
+    all = zones.isEmpty
+        ? to
+        : [
+            for (final side in const [-1, 0, 1])
+              for (final i in to)
+                if (zoneOf(i).sign == side) i,
+          ];
     order = [
-      for (final i in to)
+      for (final i in all)
         if (!hidden.value.contains(i)) i,
     ];
     starts = List.filled(columns.length, 0);
