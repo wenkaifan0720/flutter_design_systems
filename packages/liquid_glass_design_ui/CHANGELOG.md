@@ -1,3 +1,19 @@
+## 1.9.0
+
+- **A Mac's menu shows a row's second line** (`GlassMenuItem.subtitle`): in 11 points under the label, the row 12 higher, as an NSMenuItem's.
+  It left the line out, for a screen reader too.
+- **New: `GlassBarItem.isDefaultAction`.** Return presses that button of a bar wherever the keyboard is in its sheet or popover, as a sheet's Done on a
+  Mac and on an iPad with a keyboard, also while it is in the bar's menu. As with `GlassButton.isDefaultAction`, a field of several lines keeps Return.
+- **Return doesn't press the button of a page that another one lies over**, in a sheet with pages of its own. It pressed the Done of the page under it.
+- **A `GlassConfirmationDialog` opened by a key starts on its first answer that isn't red**, or on none. Return pressed twice chose the first one, a
+  Delete too.
+- **A plain list's headings stay with a Mac's sizes too**, as in a list on a Mac: under a bar, and without one at the top of the list. The next
+  heading goes in under the one that stands and then takes its place.
+- **With a Mac's design a `GlassSplitView` hides its sidebar by itself in a window too narrow for all its columns**, and shows it again with the room,
+  as a Mac's does. It went by whether the window was wider than high: a page beside a list could be 156 points wide, and a large window higher than
+  wide had no sidebar. One hidden by hand stays hidden. On an iPad the page of a narrow window keeps at least 320 points too.
+- **The keys bring no row under a heading that stands**: with an arrow up or Shift-Tab, on an iPad as well, the row went in under it.
+
 ## 1.8.0
 
 - **With a Mac's design an app goes calm while another window is in use**, as a Mac's own do. Buttons in the accent or another colour are as plain

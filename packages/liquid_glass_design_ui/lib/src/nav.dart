@@ -4520,7 +4520,11 @@ class _PageKeys extends StatelessWidget {
 /// Which columns of a [GlassSplitView] show.
 enum GlassSplitColumns {
   /// As iPadOS chooses for the screen: in landscape all of them. Upright the sidebar and the page, or, where there is a list between them,
-  /// the list and the page, a small iPad's page alone. A sidebar of tabs starts hidden upright.
+  /// the list and the page, a small iPad's page alone. A sidebar of tabs starts hidden upright. In a window too narrow for all of them they are
+  /// as upright.
+  ///
+  /// On a desktop all of them while they fit, whatever the window's height. In a narrower one the sidebar goes by itself and comes back with
+  /// the room, as a Mac's does, unless it was hidden by hand.
   automatic,
 
   /// The sidebar, the list and the page.
@@ -4793,6 +4797,8 @@ class _GlassSplitViewState extends State<GlassSplitView>
   bool _placed = false;
   // Whether the columns have stood side by side: narrowed after that, the stack starts on the page.
   bool _wide = false;
+  // Whether the sidebar had room beside the page in the window as it was last seen.
+  bool? _roomy;
   final _stack = GlobalKey<NavigatorState>();
 
   bool get _three => widget.content != null;
@@ -5129,17 +5135,29 @@ class _GlassSplitViewState extends State<GlassSplitView>
     );
   }
 
+  // Whether the sidebar has room beside the page. On a desktop it folds without it and comes back with it, whatever the window's height, as a
+  // Mac's does once its columns no longer fit. In a window of an iPad without it the columns are those of an upright one as wide.
+  bool _roomFor(Size size) {
+    final side = _deskRows(context)
+        ? widget.minSidebarWidth
+        : _three
+        ? _sideNarrow
+        : _sideWide;
+    return size.width - (_three ? _listWide : 0) - side >= _pageLeast;
+  }
+
   // Which columns show for these columns on this screen: the sidebar, the list.
   (bool, bool) _shows(GlassSplitColumns columns, Size size) =>
       switch (columns) {
+        GlassSplitColumns.automatic when !_overs(size) && _deskRows(context) =>
+          (_roomFor(size), _three),
         GlassSplitColumns.automatic when widget._tabs =>
           size.width >= size.height && !_overs(size)
               ? (true, _three)
               : (false, false),
-        GlassSplitColumns.automatic when size.width >= size.height => (
-          true,
-          _three,
-        ),
+        GlassSplitColumns.automatic
+            when size.width >= size.height && _roomFor(size) =>
+          (true, _three),
         GlassSplitColumns.automatic => (
           !_three && size.width >= _sideUpright,
           _three && size.width >= _listUpright,
@@ -5244,6 +5262,17 @@ class _GlassSplitViewState extends State<GlassSplitView>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Shown by hand, it folds and comes back by itself again once the window has passed the width where it does; hidden by hand it stays away.
+    final roomy = _roomFor(MediaQuery.sizeOf(context));
+    if (roomy != _roomy) {
+      if (_roomy != null &&
+          widget.columns == GlassSplitColumns.automatic &&
+          _columns == GlassSplitColumns.all &&
+          _deskRows(context)) {
+        _columns = GlassSplitColumns.automatic;
+      }
+      _roomy = roomy;
+    }
     _aim();
   }
 

@@ -42,6 +42,7 @@ import 'menu_item.dart';
 import 'motion.dart';
 import 'page_follow.dart';
 import 'press_reach.dart';
+import 'return_presses.dart' show ReturnButton;
 import 'ring.dart';
 import 'run.dart';
 import 'scroll_edge.dart';
@@ -49,7 +50,8 @@ import 'shade.dart';
 import 'sizes.dart';
 import 'source.dart' show WordsSource, fillOf;
 import 'status_bar.dart';
-import 'stuck_heads.dart' show BarHeads, BarHeadsScope, HeadsOver;
+import 'stuck_heads.dart'
+    show BarHeads, BarHeadsScope, HeadsOver, coveredByHead;
 import 'swap.dart';
 import 'title_menu.dart';
 import 'toggle_group.dart';
@@ -165,6 +167,7 @@ class GlassBarItem {
     this.tag,
     this.focusNode,
     this.autofocus = false,
+    this.isDefaultAction = false,
     this.priority = GlassBarItemPriority.standard,
   }) : menu = null,
        _ownLabel = null,
@@ -193,6 +196,7 @@ class GlassBarItem {
        label = null,
        menu = null,
        selected = false,
+       isDefaultAction = false,
        priority = GlassBarItemPriority.high,
        tag = null,
        _toggles = false,
@@ -209,6 +213,7 @@ class GlassBarItem {
        label = null,
        menu = null,
        selected = false,
+       isDefaultAction = false,
        priority = GlassBarItemPriority.high,
        tag = null,
        _toggles = false,
@@ -229,6 +234,7 @@ class GlassBarItem {
   }) : label = null,
        onPressed = null,
        selected = false,
+       isDefaultAction = false,
        priority = GlassBarItemPriority.high,
        _pages = false,
        _toggles = false,
@@ -246,6 +252,7 @@ class GlassBarItem {
        tag = null,
        focusNode = null,
        autofocus = false,
+       isDefaultAction = false,
        priority = GlassBarItemPriority.standard,
        _ownLabel = null,
        _pages = false,
@@ -321,6 +328,11 @@ class GlassBarItem {
 
   /// {@macro design.autofocus}
   final bool autofocus;
+
+  /// Whether Return presses it wherever the keyboard is in the [GlassSheet] or [GlassPopover] its bar lies in, as a sheet's Done on a Mac and on
+  /// an iPad with a keyboard, also while it is in the ··· menu. Return stays with a field where it has a use there, as with
+  /// [GlassButton.isDefaultAction]. Of several the last one; it doesn't look different, so mostly give its group a tint.
+  final bool isDefaultAction;
 
   BarSignId get _sign => BarSignId(
     tag: tag,
@@ -1161,7 +1173,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
         child: group,
       );
     }
-    return _capped(
+    final whole = _capped(
       context,
       apart
           ? _Apart(
@@ -1186,6 +1198,14 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
             )
           : group,
     );
+    // Round the group rather than the button, which isn't there while it is in the menu.
+    final suggested = items.where((item) => item.isDefaultAction).lastOrNull;
+    return suggested == null
+        ? whole
+        : ReturnButton(
+            onPressed: widget.shown ? suggested.onPressed : null,
+            child: whole,
+          );
   }
 }
 
@@ -3162,7 +3182,11 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
       final foot = (context.findRenderObject()! as RenderBox)
               .localToGlobal(Offset(0, _foot + 8))
               .dy,
-          hidden = foot - box.localToGlobal(Offset.zero).dy;
+          // A plain list's head may stand under the bar.
+          hidden = math.max(
+            foot - box.localToGlobal(Offset.zero).dy,
+            coveredByHead(box),
+          );
       if (hidden <= 0 || foot + box.size.height > page.viewportDimension) {
         return;
       }

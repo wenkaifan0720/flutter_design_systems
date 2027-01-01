@@ -4,8 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawFocusShown;
 
 /// Gives the keyboard's focus to what opens now, at [inside], once it is there and [may] still have it: to a field in it that asks for it
-/// (EditableText.autofocus); else to its first stop where a key opened it ([keyed]); else to all of it, so that no ring shows for a finger or before
-/// anything was pressed.
+/// (EditableText.autofocus); else to its first stop where a key opened it ([keyed]), or the first that isn't in a [NeverFirst]; else to all of it,
+/// so that no ring shows for a finger or before anything was pressed.
 ///
 /// A field that comes first in it isn't given it unasked on a phone or an iPad, where that would bring the on-screen keyboard up; on a Mac
 /// ([desk]) it is, as in AppKit. Told before ui_core's popover opens, which gives it to the first stop when nothing inside has it by then.
@@ -32,9 +32,14 @@ void enter(
       if (_field(node)?.widget.autofocus ?? false) return node.requestFocus();
     }
     // As Tab would find it, in reading order.
-    final first =
+    var first =
         (FocusTraversalGroup.maybeOf(context) ?? ReadingOrderTraversalPolicy())
             .findFirstFocus(inside, ignoreCurrentFocus: true);
+    if (NeverFirst._has(first)) {
+      first = inside.traversalDescendants
+          .where((node) => !NeverFirst._has(node))
+          .firstOrNull;
+    }
     (first != null &&
                 first.ancestors.contains(inside) &&
                 (keyed || desk && isField(first))
@@ -44,6 +49,19 @@ void enter(
     FocusManager.instance.applyFocusChangesIfNeeded();
   })
   ..ensureVisualUpdate();
+
+/// Round a stop that the keyboard never starts on ([enter]), as a red answer: a key that opens what it lies in and is pressed once more would
+/// do it. Tab and the arrows reach it.
+class NeverFirst extends InheritedWidget {
+  /// Round [child].
+  const NeverFirst({super.key, required super.child});
+
+  static bool _has(FocusNode? node) =>
+      node?.context?.getInheritedWidgetOfExactType<NeverFirst>() != null;
+
+  @override
+  bool updateShouldNotify(NeverFirst old) => false;
+}
 
 /// Hears whether what was pressed last was a key: `value` says. A press gives the focus to a button too, so that what has it doesn't tell.
 RawFocusShown hearKeys() => RawFocusShown((_) {})..onFocusChange(true);
