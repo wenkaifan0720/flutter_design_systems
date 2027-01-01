@@ -45,6 +45,10 @@
 
 ### Fixed
 
+- VoiceOver on a Mac comes to the button in a text field: the one that clears a `Fluent2SearchBox`, shows a password or is
+  the `trailing` of a `Fluent2TextField`. This needs ui_core 3.28.0.
+- A `Fluent2SearchBox` in a `Fluent2FormField` has the field's label for a screen reader also while it has text. It was
+  "Search" then.
 - The page of `Fluent2Pagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A `Fluent2Tooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it

@@ -1157,7 +1157,10 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
       if (!widget.textNode || Fluent2FieldScope.maybeOf(context) != null) {
         return tappable;
       }
-      return Semantics(container: true, child: tappable);
+      return RawInputDecorator(
+        builder: (context, parts) => parts.control,
+        child: tappable,
+      );
     });
   }
 }
