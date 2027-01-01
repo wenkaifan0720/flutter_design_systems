@@ -304,6 +304,7 @@ const List<Type> rawTypes = [
   RawMentionTrigger,
   RawMentions,
   RawMentionsController,
+  RawMentionsEditor,
   RawMenuBar,
   RawMenuBarOverlayBuilder,
   RawMenuEntry,

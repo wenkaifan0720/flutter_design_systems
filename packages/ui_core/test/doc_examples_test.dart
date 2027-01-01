@@ -219,6 +219,19 @@ final Map<String, DocExample> _examples = {
     label: 'People',
     search: (words) async => const [],
   ),
+  'RawMentionsEditor': (context) {
+    final note = _own(TextEditingController());
+    final focusNode = _own(FocusNode());
+    Rect? rectOf(TextRange range) => null;
+    void replace(TextRange range, RawMention? mention) {}
+    return RawMentionsEditor(
+      changes: note,
+      focusNode: focusNode,
+      value: () => note.value,
+      rectOf: rectOf,
+      replace: replace,
+    );
+  },
   'RawMentions': (context) {
     final comment = _own(RawMentionsController());
     return RawMentions(

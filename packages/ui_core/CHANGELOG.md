@@ -203,6 +203,8 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   rests on one of them or turns elsewhere. So it is in every menu with submenus, unless `submenuDelay` is set.
 - `consumeOutsideTaps` of a `RawMenuBar`: the tap that closes its menu does nothing else, as on a Mac. Another menu of the bar still opens with
   one tap. A `RawPopover`, a `RawContextMenu` and a `RawSelect` have it already.
+- **`RawMentions` works in any text editor**, such as one for formatted text: give it a `RawMentionsEditor` with the editor's text, its focus
+  node, where a word is and how a mention goes in. Lists, search, commands, keys and screen readers work as in a `RawTextField`.
 
 ### Changed
 
