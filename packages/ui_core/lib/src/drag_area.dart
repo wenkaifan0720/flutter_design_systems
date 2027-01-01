@@ -398,6 +398,7 @@ class _Taken extends _Edged {
 /// that works everywhere.
 ///
 /// A [RawDragHandle] in it is a grip, which a finger drags without holding first.
+/// A [RawTooltip] in it opens for a mouse and the keyboard, not for a finger.
 ///
 /// ```dart
 /// RawDraggable<String>(
@@ -661,6 +662,7 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
     if (page == null || event.buttons != kPrimaryButton || _isBusy) return;
     page.dragging.pointerDown(
       event,
+      context: context,
       key: this,
       rest: rest,
       take: (position) {

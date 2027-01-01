@@ -122,6 +122,7 @@ final Map<String, List<Object>> _expected = {
     'has tabBuilder',
     'has dividerBuilder',
     'has targetBuilder',
+    'has trailingBuilder',
   ],
   'RawSwipeActions': ['has actionBuilder'],
   'RawTagInput': [
@@ -603,6 +604,7 @@ Map<String, Widget> _parts() {
       tabBuilder: (_, _, _) => _box,
       dividerBuilder: _b3,
       targetBuilder: (_) => _box,
+      trailingBuilder: (_, _) => null,
     ),
     'RawListRow': RawListRow(control: _box, builder: (_, room) => room),
     'RawMenuRow': RawMenuRow(

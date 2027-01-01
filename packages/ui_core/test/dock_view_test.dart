@@ -88,6 +88,7 @@ class _App extends StatefulWidget {
     this.gone = const {},
     this.takes = true,
     this.textScale = 1,
+    this.onAdd,
   });
 
   final RawDockLayout layout;
@@ -95,6 +96,7 @@ class _App extends StatefulWidget {
   final Set<String> gone;
   final bool takes;
   final double textScale;
+  final ValueChanged<RawDockGroup>? onAdd;
 
   @override
   State<_App> createState() => _AppState();
@@ -160,6 +162,13 @@ class _AppState extends State<_App> {
             color: Color(0x332266FF),
           ),
           maxTabWidth: 1000,
+          trailingBuilder: (context, group) => switch (widget.onAdd) {
+            final onAdd? when group.id != null => GestureDetector(
+              onTap: () => onAdd(group),
+              child: const Text('+'),
+            ),
+            _ => null,
+          },
           emptyBuilder: (context, group) => Text('nothing in ${group.id}'),
         ),
       ),
@@ -491,6 +500,27 @@ void main() {
       await tester.pump();
       expect(_panel('one'), findsNothing);
       expect(_panel('two'), findsOneWidget);
+    });
+
+    testWidgets('a button stands after the last tab', (tester) async {
+      final added = <RawDockGroup>[];
+      final app = await _open(tester, _App(onAdd: added.add));
+      // For the group with an id alone.
+      final add = find.text('+');
+      expect(add, findsOneWidget);
+      double gap(String id) =>
+          tester.getRect(add).left - tester.getRect(find.text('x $id')).right;
+      // In sight at the end, as the tabs are wider than the group.
+      expect(tester.getRect(add).right, 759);
+      await tester.tap(add);
+      expect(added.single.panels, ['one', 'two', 'three']);
+      app.go((now) => now.remove('three'));
+      await tester.pumpAndSettle();
+      expect(gap('two'), 8);
+      await _resize(tester, 300);
+      await tester.pumpAndSettle();
+      await tester.tap(add);
+      expect(added.last.id, 'middle');
     });
 
     testWidgets('a group with an id stays', (tester) async {

@@ -818,6 +818,7 @@ class _RawReorderableListState<T extends Object>
     if (!atOnce && !widget.longPressToDrag) return;
     _dragging.pointerDown(
       event,
+      context: _rows[key]?.context,
       key: key,
       rest: byHandle ? Duration.zero : kLongPressTimeout,
       mouseRests: !atOnce,

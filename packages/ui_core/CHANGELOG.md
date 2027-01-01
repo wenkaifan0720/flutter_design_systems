@@ -120,14 +120,14 @@
   button is under it. The mouse, a finger and the keyboard move a tab, also out of the row to another one or to any target in the same
   `RawDragArea`, and `onWillAccept` refuses what doesn't belong in a row. Ctrl+Tab, Ctrl+W and Ctrl+T work from anywhere on the page.
   `trailing` is the place for a button after the tabs.
+- Seven texts in all languages for the places of a panel, such as `dockLeftOfLabel` ("Left of Files") and `dockBottomEdgeLabel`.
 - **`RawDockView` shows panels side by side, in groups with tabs, as an editor does.** People drag a tab to another group, to a side of a panel,
   which splits it, or to an edge of the window, with a mouse or with a finger that holds it. With the keyboard Alt+Enter (Option+Return on a Mac)
   takes it and the arrow keys go from place to place, and a screen reader has actions for it. They also make the groups wider, close a side to its
   tabs, with all groups in it, and close panels. `RawDockLayout` says where each panel is: `put` opens or moves one, as a tab, beside a group or at
   the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes: words half typed, how far it is scrolled, a video or a web page in it. Behind another
-  tab it isn't built again or laid out, and `TickerMode` tells it. In a narrow window all panels are tabs of one group, and with room again they are
+  tab it isn't built again or laid out, and `TickerMode` tells it. `trailingBuilder` puts a button after the last tab. In a narrow window all panels are tabs of one group, and with room again they are
   where they were. F6 goes from group to group.
-- Seven texts in all languages for the places of a panel, such as `dockLeftOfLabel` ("Left of Files") and `dockBottomEdgeLabel`.
 
 ### Changed
 
@@ -175,6 +175,8 @@
   focus comes to them. It left them without a connection to the touch keyboard.
 - The divider of a `RawSplitView` in a browser goes on with the mouse over an iframe or a video, and so does a held card of a `RawBoard` or an
   item of a `RawReorderableList`. They took the mouse, and the divider or the card stood still.
+- A finger that holds something with a tooltip drags it, where it can be dragged: an item of a `RawReorderableList` or its handle, and the same
+  for a `RawTree`, a `RawTabStrip` and a `RawDraggable`. The tooltip opened in its place. A mouse and the keyboard show it as before.
 
 ## 3.27.0
 
