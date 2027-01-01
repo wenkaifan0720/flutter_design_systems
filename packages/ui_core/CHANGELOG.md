@@ -6,9 +6,11 @@
   smallest and the largest size of the sheet, as in Flutter's `showModalBottomSheet`. In a wide window it stands in the
   middle, and a press beside it closes it.
 - `RawToaster.gap` is the space between two toasts. It opens and closes with the toast that comes or goes.
+- `closeMotion` of a `RawTour` says how it ends, as on the other overlays.
 
 ### Fixed
 
+- A `RawTour` is gone as soon as nothing more of its going can be seen. Its card stood there until its spring had come to rest.
 - The list of a `RawMentions` keeps its heading while it closes. Once an option was chosen or the field had lost the
   focus, a list with a `closeMotion` or a `motion` went on without it and got shorter at once.
 - Escape while you drag a `RawDialPicker`, a `RawColorArea`, a `RawColorSlider` or the divider of a `RawSplitView` puts it back where the
