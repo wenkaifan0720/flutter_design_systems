@@ -120,6 +120,10 @@
   shows the hours of other time zones beside (`RawScheduleZone`). On a phone a month stands over the list of its chosen day, and folds to one week
   as people scroll that list. Put `RawScheduleText` round what you write in an event, and its name stays in sight while the hours scroll on.
 - `repeatSteps` of a `RawNumberField` lets a button that is held take several steps at once, such as five after two seconds.
+- **`RawTabStrip` is a row of tabs that open, close and move**, such as the documents of an app. The tabs share the width, and the row
+  scrolls where they don't fit. After a close with the mouse they keep their width until it leaves the row, so that the next close
+  button is under it. The mouse, a finger and the keyboard move a tab, also out of the row to another one or to any target in the same
+  `RawDragArea`. Ctrl+Tab, Ctrl+W and Ctrl+T work from anywhere on the page. `trailing` is the place for a button after the tabs.
 
 ### Changed
 
@@ -199,6 +203,8 @@
   into a dialog is in the upper half there, as every dialog.
 - A mouse that marks words in a field and rests past its edge scrolls the field on, faster the farther away it is, as on a Mac. Before, the
   field went on only while the mouse moved.
+- In an app on Windows, a `RawDateField`, a `RawTimeField` and a `RawDateTimeField` no longer throw a `PlatformException` as the keyboard
+  focus comes to them. It left them without a connection to the touch keyboard.
 
 ## 3.26.0
 

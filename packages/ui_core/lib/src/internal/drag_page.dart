@@ -74,6 +74,20 @@ abstract interface class DragSpot implements DropTarget {
   bool? get hasScrolled;
 }
 
+/// Room beside a [DragSpot] that belongs to it, as the data of a [MetaData].
+class DragSpotRoom {
+  /// Room for the widget with the key [_of].
+  const DragSpotRoom(this._of);
+
+  final GlobalKey _of;
+
+  /// The spot.
+  DragSpot? get spot => switch (_of.currentState) {
+    final DragSpot spot => spot,
+    _ => null,
+  };
+}
+
 /// A [DragSpot] in which a thing can become longer or shorter.
 abstract interface class StretchSpot implements DragSpot {
   /// The keyboard moves only the end of [thing], or its start if that is all
@@ -264,9 +278,13 @@ class DragPage extends ChangeNotifier implements DropTarget {
   // The innermost one that takes it.
   DragSpot? _spotIn(List<RenderObject> path, DraggedThing thing) {
     for (final object in path) {
-      if (object case RenderMetaData(:final DragSpot metaData)
-          when spots.contains(metaData) && metaData.takes(thing)) {
-        return metaData;
+      final spot = switch (object) {
+        RenderMetaData(:final DragSpot metaData) => metaData,
+        RenderMetaData(:final DragSpotRoom metaData) => metaData.spot,
+        _ => null,
+      };
+      if (spot != null && spots.contains(spot) && spot.takes(thing)) {
+        return spot;
       }
     }
     return null;

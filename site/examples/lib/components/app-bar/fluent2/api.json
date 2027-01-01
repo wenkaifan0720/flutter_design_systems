@@ -16,6 +16,7 @@
         "onToggle",
         "leading",
         "content",
+        "tabs",
         "actions",
         "onMove",
         "onMinimize",

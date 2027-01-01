@@ -73,6 +73,39 @@ void main() {
     }
   });
 
+  testWidgets('the signs of its buttons have lines of 1, on any screen', (
+    tester,
+  ) async {
+    for (final maximized in [false, true]) {
+      await _pump(
+        tester,
+        Fluent2TitleBar(
+          onMinimize: () {},
+          onMaximize: () {},
+          maximized: maximized,
+          onClose: () {},
+        ),
+      );
+      for (final name in [
+        'Minimize',
+        if (maximized) 'Restore down' else 'Maximize',
+        'Close',
+      ]) {
+        final sign = find.descendant(
+          of: _button(name),
+          matching: find.byType(CustomPaint),
+        );
+        expect(
+          tester.renderObject(sign.last),
+          name == 'Minimize' || name == 'Close'
+              ? (paints..line(strokeWidth: 1))
+              : (paints..rrect(strokeWidth: 1)),
+          reason: name,
+        );
+      }
+    }
+  });
+
   testWidgets('is taller with a control in it', (tester) async {
     await _pump(
       tester,

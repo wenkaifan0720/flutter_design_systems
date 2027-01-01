@@ -9,6 +9,8 @@
 - A `Fluent2Toolbar` can be the command bar of an app. `moreEntries` are always in the menu of its More button,
   `Fluent2ToolbarItem.menu` is a button with a menu, and `shortcut` and `tooltip` say more about a button or a toggle.
 - `Fluent2MenuButton.iconOnly` is a menu button that shows only its icon.
+- `Fluent2TabView` shows the open documents of an app as tabs that close, move and scroll, with a button for a new one.
+  `Fluent2TitleBar.tabs` puts them in the title bar of a window.
 
 ### Changed
 
@@ -28,6 +30,8 @@
 - A context menu leaves room for icons only in the menu that has icons. A submenu without any was indented as well.
 - The phone design's `Fluent2Switch` draws its shadow without a blur, as all other components do. In a browser the first
   switch held the page up.
+- The signs on the window's buttons in a `Fluent2TitleBar`, and in high contrast the line round the arrow of a popover or a
+  tooltip, are as dark on a sharp screen as on any other. They were a single pixel of the screen wide there.
 
 ## 5.14.0
 

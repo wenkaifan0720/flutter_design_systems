@@ -72,6 +72,8 @@ final class Fluent2WinColors {
     required this.focusStrokeColorInner,
     required this.subtleFillColorTransparent,
     required this.controlAltFillColorDisabled,
+    required this.layerOnMicaBaseAltFillColorDefault,
+    required this.layerOnMicaBaseAltFillColorSecondary,
   });
 
   /// `TextFillColorPrimary`.
@@ -227,6 +229,12 @@ final class Fluent2WinColors {
   /// `ControlAltFillColorDisabled`.
   final Color controlAltFillColorDisabled;
 
+  /// `LayerOnMicaBaseAltFillColorDefault`.
+  final Color layerOnMicaBaseAltFillColorDefault;
+
+  /// `LayerOnMicaBaseAltFillColorSecondary`.
+  final Color layerOnMicaBaseAltFillColorSecondary;
+
   /// The colours in light mode.
   static const Fluent2WinColors light = Fluent2WinColors._(
     textFillColorPrimary: Color(0xE4000000),
@@ -280,6 +288,8 @@ final class Fluent2WinColors {
     focusStrokeColorInner: Color(0xB3FFFFFF),
     subtleFillColorTransparent: Color(0x00FFFFFF),
     controlAltFillColorDisabled: Color(0x00FFFFFF),
+    layerOnMicaBaseAltFillColorDefault: Color(0xB3FFFFFF),
+    layerOnMicaBaseAltFillColorSecondary: Color(0x0A000000),
   );
 
   /// The colours in dark mode.
@@ -335,6 +345,8 @@ final class Fluent2WinColors {
     focusStrokeColorInner: Color(0xB3000000),
     subtleFillColorTransparent: Color(0x00FFFFFF),
     controlAltFillColorDisabled: Color(0x00FFFFFF),
+    layerOnMicaBaseAltFillColorDefault: Color(0x733A3A3A),
+    layerOnMicaBaseAltFillColorSecondary: Color(0x0FFFFFFF),
   );
 
   /// The colours in high contrast.
@@ -390,6 +402,8 @@ final class Fluent2WinColors {
     focusStrokeColorInner: fluent2ContrastPage,
     subtleFillColorTransparent: Color(0x00000000),
     controlAltFillColorDisabled: Color(0x00000000),
+    layerOnMicaBaseAltFillColorDefault: fluent2ContrastPointed,
+    layerOnMicaBaseAltFillColorSecondary: fluent2ContrastPointed,
   );
 
   /// The colours for [t].
@@ -533,6 +547,9 @@ abstract final class Fluent2WinMetrics {
   /// The height of a title bar with controls in it.
   static const double titleBarTall = 48;
 
+  /// The height of a title bar with tabs in it.
+  static const double titleBarTabs = tabViewTop + tabViewItem;
+
   /// The height of a line of words in a title bar.
   static const double titleBarLine = 16;
 
@@ -567,6 +584,39 @@ abstract final class Fluent2WinMetrics {
 
   /// The close button of a window while hovered.
   static const Color closeButton = Color(0xFFC42B1C);
+
+  /// The space over the tabs of open documents.
+  static const double tabViewTop = 8;
+
+  /// The height of a tab.
+  static const double tabViewItem = 32;
+
+  /// The corners at the top of a tab, and those where the selected one runs out
+  /// into the page.
+  static const double tabViewCorner = 8, tabViewFoot = 4;
+
+  /// The space in a tab, without and with a close button.
+  static const EdgeInsetsDirectional tabViewPadding =
+          EdgeInsetsDirectional.only(start: 9, end: 9),
+      tabViewClosePadding = EdgeInsetsDirectional.only(start: 9, end: 5);
+
+  /// The icon of a tab, and the space after it.
+  static const double tabViewIcon = 16, tabViewIconGap = 10;
+
+  /// The buttons in the row of tabs, and the sign in them.
+  static const Size tabViewButton = Size(32, 24);
+
+  /// The sign in those buttons.
+  static const double tabViewGlyph = 12;
+
+  /// The space between a tab's text and its close button.
+  static const double tabViewCloseGap = 4;
+
+  /// The space between the tabs and the buttons beside them, and round these.
+  static const double tabViewButtonGap = 3, tabViewEdge = 8;
+
+  /// How far a line between two tabs stays from their top and bottom.
+  static const double tabViewLineInset = 8;
 
   /// The width of the arrow's column on a group in the navigation pane.
   static const double paneChevron = 40;
