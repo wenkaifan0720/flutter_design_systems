@@ -23,6 +23,7 @@ import 'check.dart';
 import 'button.dart';
 import 'menu.dart';
 import 'toast.dart';
+import 'tooltip.dart';
 
 const double _header = 30;
 const double _row = 32;
@@ -40,7 +41,8 @@ const double _row = 32;
 ///
 /// [RawDataGridController.lazy] loads rows from a server or a database as people
 /// come to them. Those on their way are grey bars, and where they couldn't be
-/// loaded there is a button to try again.
+/// loaded there is a button to try again. With its `save` people change them: a cell
+/// that the server refuses is marked, and a tooltip and a message say why.
 ///
 /// ```dart
 /// MinimalDataGrid<({String task, double hours})>(controller: entries, semanticLabel: 'Time entries')
@@ -76,7 +78,8 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
   /// Called with the rows that people have changed, all at once for what they
   /// paste. Keep each `after` in the place of its `before` and give the
   /// controller the new rows, which needs a `rowKey` for it. Null: the grid is
-  /// only to read. See [RawDataGrid.onRowsChanged].
+  /// only to read, unless the controller saves the changes itself
+  /// ([RawDataGridController.savesChanges]). See [RawDataGrid.onRowsChanged].
   final ValueChanged<List<RawDataGridChange<R>>>? onRowsChanged;
 
   /// Builds a cell in place of its text, such as a status badge; return null for
@@ -563,7 +566,10 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
     final t = context.minimalTheme;
     final RawDataGridCell(:column, :states, :text, :depth) = cell;
     final so = _styleAt(t, states), room = _room(context, so);
-    final ground = so.backgroundColor ?? minimalBackgroundColor(context);
+    final error = cell.errorText;
+    final ground = error != null
+        ? t.destructiveSubtle
+        : so.backgroundColor ?? minimalBackgroundColor(context);
     final ink = so.foregroundColor ?? t.foreground;
     final isLeft = Directionality.of(context) == TextDirection.ltr;
     final child =
@@ -592,7 +598,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
             ),
           ),
         };
-    return Container(
+    final box = Container(
       decoration: _ground(
         t,
         column.pinned,
@@ -629,6 +635,46 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
               ],
             ),
     );
+    return error == null
+        ? box
+        : MinimalTooltip(
+            message: error,
+            child: CustomPaint(
+              foregroundPainter: _Corner(t.destructive, atRight: isLeft),
+              child: box,
+            ),
+          );
+  }
+
+  // Unless there is another by now.
+  static void _takeAway(RawToastController? message) {
+    if (message != null && !message.isReplaced) message.dismiss();
+  }
+
+  // Says that changes weren't saved: by now people may be elsewhere.
+  void _refused(BuildContext context, List<RawDataGridRefusal<R>> refusals) {
+    final words = RawWidgetsLocalizations.of(context), first = refusals.first;
+    final isLost = first.error != null;
+    final message = showMinimalSnackBar(
+      context,
+      [
+        words.saveFailedMessage,
+        if (refusals.length > 1)
+          words.rowCountLabel(refusals.length)
+        else if (!isLost)
+          first.errorText,
+      ].join(': '),
+      actionLabel: isLost
+          ? MinimalLocalizations.of(context).tryAgain
+          : first.edit == null
+          ? null
+          : words.editButtonLabel,
+      onAction: isLost ? controller.retry : first.edit,
+    );
+    unawaited(
+      Future.wait([for (final refusal in refusals) refusal.settled])
+          .then((_) => _takeAway(message)),
+    );
   }
 
   // Says that rows are loaded for what people do, and then how it went.
@@ -654,7 +700,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
       case RawDataGridFetchResult.done when fetch.copies:
         say(words.copiedLabel);
       case RawDataGridFetchResult.done || RawDataGridFetchResult.cancelled:
-        busy?.dismiss();
+        _takeAway(busy);
       case RawDataGridFetchResult.late:
         // The press on the button is what the browser asks for.
         say(rows ?? words.loadingLabel, words.copyButtonLabel);
@@ -716,6 +762,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     SingleActivator? command(LogicalKeyboardKey key) =>
         finger ? null : SingleActivator(key, meta: apple, control: !apple);
+    final canChange = onRowsChanged != null || controller.savesChanges;
     final grid = RawDataGrid<R>(
       controller: controller,
       semanticLabel: semanticLabel,
@@ -770,6 +817,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
       onLeftOut: (count) =>
           showMinimalSnackBar(context, words.valuesLeftOutLabel(count)),
       onFetch: (fetch) => unawaited(_fetching(context, fetch)),
+      onRefused: (refusals) => _refused(context, refusals),
       editorBuilder: (context, editor) => _editor(context, editor, row),
       focusNode: focusNode,
       autofocus: autofocus,
@@ -777,7 +825,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
     return minimalContextMenuOf(
       label: semanticLabel ?? MinimalLocalizations.of(context).moreActions,
       items: [
-        if (onRowsChanged != null)
+        if (canChange)
           MinimalMenuItem(
             words.cutButtonLabel,
             onPressed: () => unawaited(controller.cut()),
@@ -788,7 +836,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
           onPressed: () => unawaited(controller.copy()),
           shortcut: command(LogicalKeyboardKey.keyC),
         ),
-        if (onRowsChanged != null) ...[
+        if (canChange) ...[
           MinimalMenuItem(
             words.pasteButtonLabel,
             onPressed: () => unawaited(controller.paste()),
@@ -829,4 +877,32 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
       ),
     );
   }
+}
+
+// The mark of a cell with something wrong, as in a spreadsheet: also for those who
+// don't see the red.
+class _Corner extends CustomPainter {
+  const _Corner(this.color, {required this.atRight});
+
+  final Color color;
+  final bool atRight;
+
+  static const double _side = 8;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final edge = atRight ? size.width : 0.0, to = atRight ? -_side : _side;
+    canvas.drawPath(
+      Path()
+        ..moveTo(edge, 0)
+        ..lineTo(edge + to, 0)
+        ..lineTo(edge, _side)
+        ..close(),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Corner old) =>
+      color != old.color || atRight != old.atRight;
 }

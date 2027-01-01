@@ -199,6 +199,93 @@ void main() {
     await t.pumpAndSettle(const Duration(seconds: 1));
   });
 
+  testWidgets('a change that is refused is marked, with a way to mend it', (
+    t,
+  ) async {
+    final saves =
+        <
+          Completer<
+            RawDataGridSaved<({String task, double hours, bool isBilled})>
+          >
+        >[];
+    final rows = [
+      for (var i = 0; i < 40; i++)
+        (task: 'Task $i', hours: i % 8 + .5, isBilled: i.isEven),
+    ];
+    entries = RawDataGridController.lazy(
+      rowKey: (entry) => entry.task,
+      load: (request) => RawDataGridResponse(
+        rows: rows.skip(request.first).take(request.count).toList(),
+        rowCount: rows.length,
+      ),
+      save: (changes) {
+        saves.add(Completer());
+        return saves.last.future;
+      },
+      columns: [
+        entries.columns.first,
+        RawDataGridColumn.number(
+          id: 'hours',
+          label: 'Hours',
+          width: 100,
+          valueOf: (entry) => entry.hours,
+          withValue: (entry, hours) => (
+            task: entry.task,
+            hours: (hours ?? 0).toDouble(),
+            isBilled: entry.isBilled,
+          ),
+        ),
+      ],
+    );
+    addTearDown(entries.dispose);
+    await show(t);
+    await t.pump();
+    Future<void> type(int row, String text) async {
+      entries
+        ..selectCell(row, 'hours')
+        ..edit();
+      await t.pump();
+      await t.pump();
+      t.testTextInput.enterText(text);
+      await t.pump();
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      await t.pump();
+    }
+
+    await type(1, '30');
+    expect(find.text('30'), findsOneWidget);
+    saves[0].complete(
+      const RawDataGridSaved(refused: {'Task 1': 'At most 24'}),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('30'), findsNothing);
+    expect(find.text('Not saved: At most 24'), findsOneWidget);
+    expect(find.byType(MinimalTooltip), findsOneWidget);
+    await t.tap(find.text('Edit'));
+    await t.pumpAndSettle();
+    expect(
+      t.widget<EditableText>(find.byType(EditableText)).controller.text,
+      '30',
+    );
+    expect(find.text('At most 24'), findsOneWidget);
+    t.testTextInput.enterText('3');
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.pump();
+    // The message about it goes.
+    await t.pumpAndSettle();
+    expect(find.text('Not saved: At most 24'), findsNothing);
+    saves[1].completeError(Exception('offline'));
+    await t.pumpAndSettle();
+    expect(find.text('Not saved'), findsOneWidget);
+    await t.tap(find.text('Try again'));
+    await t.pump();
+    expect(entries.rowAt(1)!.hours, 3);
+    saves[2].complete(const RawDataGridSaved());
+    await t.pumpAndSettle(const Duration(seconds: 1));
+    expect(find.byType(MinimalTooltip), findsNothing);
+    expect(entries.rowAt(1)!.hours, 3);
+  });
+
   testWidgets('a yes is a check mark, which a screen reader reads', (t) async {
     await show(t);
     await t.pumpAndSettle();
