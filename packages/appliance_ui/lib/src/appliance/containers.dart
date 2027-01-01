@@ -1542,7 +1542,7 @@ class ApplianceSwipeActions extends StatelessWidget {
     return RawSwipeActions(
       startActions: [for (final a in startActions) wrap(a)],
       endActions: [for (final a in endActions) wrap(a)],
-      actionExtent: 88,
+      actionExtent: _SwipedWords.width,
       actionBuilder: (context, action, details) {
         final pressed = details.states.contains(WidgetState.pressed);
         final destructive = action.isDestructiveAction;
@@ -1574,7 +1574,7 @@ class ApplianceSwipeActions extends StatelessWidget {
             ),
             look,
           ),
-          child: Center(
+          child: _SwipedWords(
             child: applianceSlot(
               action.labelWidget ?? Text(action.label),
               look
@@ -1591,6 +1591,34 @@ class ApplianceSwipeActions extends StatelessWidget {
       child: child,
     );
   }
+}
+
+/// The words of an action behind a row. They have the place they will have when
+/// the row is open, and the row uncovers them: in the room that shows they would
+/// be broken letter by letter. Words too long for it are set smaller.
+class _SwipedWords extends StatelessWidget {
+  const _SwipedWords({required this.child});
+
+  /// The width of an action.
+  static const double width = 88;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+    child: OverflowBox(
+      minWidth: width,
+      maxWidth: width,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: ApplianceSpacing.tight,
+          ),
+          child: FittedBox(fit: BoxFit.scaleDown, child: child),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Refreshes a list when it is pulled down. A ring shows how far, and turns
@@ -1636,34 +1664,44 @@ class ApplianceRefresh extends StatelessWidget {
         final turning =
             mode == RawRefreshIndicatorMode.refresh ||
             mode == RawRefreshIndicatorMode.done;
+        // It grows with the pull, whole: in less than its height it would be
+        // pressed flat.
         return Center(
-          child: SizedBox.square(
-            dimension: 40,
-            child: ApplianceSurface(
-              // Round, until a style gives the dial a shape.
-              decoration: look.on(
-                ApplianceSurfaceDecoration.key(c, circle: true),
-              ),
-              child: Center(
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    ApplianceProgressRing(
-                      value: turning ? null : details.progress.clamp(0.0, 1.0),
-                      size: 26,
-                      stroke: 3,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.all(ApplianceSpacing.small),
+              child: SizedBox.square(
+                dimension: 40,
+                child: ApplianceSurface(
+                  // Round, until a style gives the dial a shape.
+                  decoration: look.on(
+                    ApplianceSurfaceDecoration.key(c, circle: true),
+                  ),
+                  child: Center(
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        ApplianceProgressRing(
+                          value: turning
+                              ? null
+                              : details.progress.clamp(0.0, 1.0),
+                          size: 26,
+                          stroke: 3,
+                        ),
+                        // A pill or a bar keeps within the ring.
+                        ApplianceLamp(
+                          lit: mode == RawRefreshIndicatorMode.armed || turning,
+                          size: applianceLampFit(
+                            theme.lamp.form,
+                            6,
+                            26 - 2 * 3 - 2 * ApplianceSpacing.tight,
+                          ),
+                          color: look.foregroundColor,
+                        ),
+                      ],
                     ),
-                    // A pill or a bar keeps within the ring.
-                    ApplianceLamp(
-                      lit: mode == RawRefreshIndicatorMode.armed || turning,
-                      size: applianceLampFit(
-                        theme.lamp.form,
-                        6,
-                        26 - 2 * 3 - 2 * ApplianceSpacing.tight,
-                      ),
-                      color: look.foregroundColor,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

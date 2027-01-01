@@ -1370,30 +1370,33 @@ class _TabStripState<T> extends State<_TabStrip<T>>
   @override
   Widget build(BuildContext context) {
     if (widget.hug) return _strip(context, true);
-    // Sharing the row cuts no legend short: past its share, each hugs.
+    // Sharing the row cuts no legend short: past its share, each has the room of
+    // its own, and as much of what is left as the others.
     return LayoutBuilder(
       builder: (context, box) {
         final theme = KeycapTheme.of(context);
-        final share =
-            (box.maxWidth - widget.gap * (widget.tabs.length - 1)) /
-            widget.tabs.length;
-        final fits = widget.tabs.every(
-          (s) =>
-              _rowKeyWidth(
-                context,
-                theme,
-                s,
-                widget.style,
-                tray: widget.tray,
-              ) <=
-              share,
+        final n = widget.tabs.length;
+        final room = box.maxWidth - widget.gap * (n - 1);
+        final need = [
+          for (final s in widget.tabs)
+            _rowKeyWidth(context, theme, s, widget.style, tray: widget.tray),
+        ];
+        if (need.every((width) => width <= room / n)) {
+          return _strip(context, false);
+        }
+        final left = room - need.fold(0.0, (a, b) => a + b);
+        return _strip(
+          context,
+          true,
+          widths: left > 0
+              ? [for (final width in need) width + left / n]
+              : null,
         );
-        return _strip(context, !fits);
       },
     );
   }
 
-  Widget _strip(BuildContext context, bool hug) {
+  Widget _strip(BuildContext context, bool hug, {List<double>? widths}) {
     final theme = KeycapTheme.of(context);
     final bar = RawTabBar(
       controller: _controller,
@@ -1411,13 +1414,16 @@ class _TabStripState<T> extends State<_TabStrip<T>>
           start: details.index == 0 ? 0 : widget.gap / 2,
           end: details.index == details.count - 1 ? 0 : widget.gap / 2,
         ),
-        child: KeycapRowKey(
-          theme: theme,
-          states: details.states,
-          latched: details.index == _controller.index,
-          segment: widget.tabs[details.index],
-          tray: widget.tray,
-          style: widget.style,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minWidth: widths?[details.index] ?? 0),
+          child: KeycapRowKey(
+            theme: theme,
+            states: details.states,
+            latched: details.index == _controller.index,
+            segment: widget.tabs[details.index],
+            tray: widget.tray,
+            style: widget.style,
+          ),
         ),
       ),
     );

@@ -6,6 +6,7 @@
   smallest and the largest size of the sheet, as in Flutter's `showModalBottomSheet`. In a wide window it stands in the
   middle, and a press beside it closes it.
 - `RawToaster.gap` is the space between two toasts. It opens and closes with the toast that comes or goes.
+- `closeMotion` of a `RawTour` says how it ends, as on the other overlays.
 
 ### Fixed
 
@@ -22,6 +23,7 @@
 - A menu that a key opens starts on its first item also where the mouse rests over another one, and a key that scrolls a
   menu keeps its place. The item under the mouse took the focus, so that Enter chose the wrong one. It waits for the
   mouse to move now, and so does a submenu.
+- A `RawTour` is gone as soon as nothing more of its going can be seen. Its card stood there until its spring had come to rest.
 
 ## 3.25.0
 

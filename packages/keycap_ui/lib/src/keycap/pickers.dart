@@ -374,6 +374,7 @@ class _KeycapComboboxState<T extends Object> extends State<KeycapCombobox<T>> {
             widget.labelText ??
             keycapTextOf(widget.label),
         motion: _listMotion(context),
+        closeMotion: keycapListCloses(context),
         surfaceBuilder: _panel,
         emptyBuilder: (context) => _nothing(
           context,
@@ -656,6 +657,7 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
               keycapTextOf(widget.label),
           deleteLabel: remove,
           motion: _listMotion(context),
+          closeMotion: keycapListCloses(context),
           surfaceBuilder: _panel,
           optionBuilder: (context, option, states) => _row(
             context,

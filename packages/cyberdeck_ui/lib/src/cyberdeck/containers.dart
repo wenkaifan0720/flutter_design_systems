@@ -1488,6 +1488,7 @@ class CyberdeckSwipeActions extends StatelessWidget {
     return RawSwipeActions(
       startActions: startActions,
       endActions: endActions,
+      actionExtent: _SwipedWords.width,
       actionBuilder: (context, action, details) {
         final fill = action.isDestructiveAction
             ? c.danger
@@ -1497,7 +1498,7 @@ class CyberdeckSwipeActions extends StatelessWidget {
             : layered.foregroundColor ?? c.onFill;
         return ColoredBox(
           color: fill,
-          child: Center(
+          child: _SwipedWords(
             child: DefaultTextStyle(
               style: cyberdeckTextOf(
                 cyberdeckLabelStyle(
@@ -1517,6 +1518,34 @@ class CyberdeckSwipeActions extends StatelessWidget {
       child: child,
     );
   }
+}
+
+/// The words of an action behind a row. They have the place they will have when
+/// the row is open, and the row uncovers them: in the room that shows they would
+/// be broken letter by letter. Words too long for it are set smaller.
+class _SwipedWords extends StatelessWidget {
+  const _SwipedWords({required this.child});
+
+  /// The width of an action.
+  static const double width = 80;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+    child: OverflowBox(
+      minWidth: width,
+      maxWidth: width,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: CyberdeckSpacing.tight,
+          ),
+          child: FittedBox(fit: BoxFit.scaleDown, child: child),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Refreshes a list when somebody pulls it down at its top.
@@ -1556,12 +1585,15 @@ class CyberdeckRefreshIndicator extends StatelessWidget {
     return RawRefreshIndicator(
       onRefresh: onRefresh,
       indicatorBuilder: (context, details) => Center(
-        child: details.extent > 4
-            ? cyberdeckSized(
-                RawStyleOf([spinner], const {}),
-                CyberdeckSpinner(size: size, style: spinner),
-              )
-            : const SizedBox.shrink(),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: details.extent > 4
+              ? cyberdeckSized(
+                  RawStyleOf([spinner], const {}),
+                  CyberdeckSpinner(size: size, style: spinner),
+                )
+              : const SizedBox.shrink(),
+        ),
       ),
       child: child,
     );

@@ -143,6 +143,7 @@ class KeycapMenu extends StatelessWidget {
       dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
       stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
     ),
+    closeMotion: keycapListCloses(context),
     arrowKeyNavigation: true,
     semanticLabel: semanticLabel,
     // It keeps inside the page's margin, as the page's own rows do.
@@ -245,6 +246,7 @@ class KeycapContextMenu extends StatelessWidget {
       dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
       stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
     ),
+    closeMotion: keycapListCloses(context),
     menuChildren: entries,
     semanticLabel: semanticLabel,
     regionLabel: regionLabel,
@@ -314,6 +316,7 @@ class KeycapMenuBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     return RawMenuBar(
+      closeMotion: keycapListCloses(context),
       menus: menus,
       semanticLabel: semanticLabel,
       barBuilder: (context, items) => Row(
@@ -703,6 +706,7 @@ class KeycapPopover extends StatelessWidget {
       dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
       stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
     ),
+    closeMotion: keycapListCloses(context),
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
       align: align,
@@ -821,6 +825,7 @@ class KeycapHoverCard extends StatelessWidget {
       dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
       stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
     ),
+    closeMotion: keycapListCloses(context),
     controller: controller,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,

@@ -1364,38 +1364,46 @@ class BrutalPullToRefresh extends StatelessWidget {
         return SizedBox(
           height: details.extent,
           child: ClipRect(
+            // It grows with the pull, whole: in less than its height it would be
+            // pressed flat.
             child: Center(
-              child: SizedBox.square(
-                dimension: layered.squareOf(40),
-                child: BrutalSurface(
-                  decoration: layered.form(
-                    BrutalSurfaceDecoration(
-                      fill: solid ? c.foreground : c.surface,
-                      border:
-                          layered.side?.color ??
-                          layered.sideColor ??
-                          theme.ruleColor,
-                      foreground: c.foreground,
-                      shadow: theme.shadowColor,
-                    ),
-                  ),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      if (!solid &&
-                          details.mode == RawRefreshIndicatorMode.drag)
-                        Align(
-                          alignment: Alignment.bottomCenter,
-                          child: FractionallySizedBox(
-                            heightFactor: details.progress.clamp(0.0, 1.0),
-                            widthFactor: 1,
-                            child: ColoredBox(
-                              color: layered.backgroundColor ?? c.lead,
-                            ),
-                          ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.all(BrutalSpacing.small),
+                  child: SizedBox.square(
+                    dimension: layered.squareOf(40),
+                    child: BrutalSurface(
+                      decoration: layered.form(
+                        BrutalSurfaceDecoration(
+                          fill: solid ? c.foreground : c.surface,
+                          border:
+                              layered.side?.color ??
+                              layered.sideColor ??
+                              theme.ruleColor,
+                          foreground: c.foreground,
+                          shadow: theme.shadowColor,
                         ),
-                      mark,
-                    ],
+                      ),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          if (!solid &&
+                              details.mode == RawRefreshIndicatorMode.drag)
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: FractionallySizedBox(
+                                heightFactor: details.progress.clamp(0.0, 1.0),
+                                widthFactor: 1,
+                                child: ColoredBox(
+                                  color: layered.backgroundColor ?? c.lead,
+                                ),
+                              ),
+                            ),
+                          mark,
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),

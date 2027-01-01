@@ -20,6 +20,8 @@
   jumped.
 - A list, a menu, a popover or a calendar is gone as soon as it has shrunk. It stood there small for a moment and then
   vanished, so that it seemed stuck.
+- The mark of a `ClayPullToRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
+- The card of a `ClayTour` is gone with its dark ground. It stood there for a moment longer.
 
 ## 5.12.0
 

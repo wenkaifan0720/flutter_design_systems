@@ -347,6 +347,7 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
                   .dampingRatio,
               stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
             ),
+            closeMotion: keycapListCloses(context),
             arrowKeyNavigation: true,
             semanticLabel:
                 widget.semanticLabel ?? labelText ?? keycapTextOf(widget.label),
@@ -542,6 +543,13 @@ class KeycapListArrow extends StatelessWidget {
     );
   }
 }
+
+/// How a list, a menu or a popover closes: in half the time it opens in. As a
+/// key isn't see-through it doesn't fade; once it has moved it has to go.
+RawMotion keycapListCloses(BuildContext context) => RawMotion.spring(
+  dampingRatio: 1,
+  stiffness: 4 * KeycapTheme.of(context).motion.panelSpring.stiffness,
+);
 
 /// Shows the open list of a menu: it moves a little from its button. For a menu
 /// of your own.

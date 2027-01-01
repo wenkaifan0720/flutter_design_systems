@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'anchored_overlay.dart';
 import 'internal/announce.dart';
 import 'localizations.dart';
+import 'internal/way_left.dart';
 import 'motion.dart';
 
 /// A step of a [RawTour]: a widget to point at, and where the card with the
@@ -163,6 +164,7 @@ class RawTour extends StatefulWidget {
     required this.child,
     this.barrierBuilder,
     this.motion,
+    this.closeMotion,
     this.onFinish,
     this.onSkip,
   });
@@ -193,6 +195,9 @@ class RawTour extends StatefulWidget {
   /// only the dark area fades by itself: animate the card with
   /// [RawTourDetails.animation].
   final RawMotion? motion;
+
+  /// How the tour ends; null uses [motion].
+  final RawMotion? closeMotion;
 
   /// The screen with the widgets.
   final Widget child;
@@ -225,6 +230,13 @@ class RawTour extends StatefulWidget {
       )
       ..add(
         DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'closeMotion',
+          closeMotion,
+          defaultValue: null,
+        ),
       );
   }
 }
@@ -233,6 +245,8 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
   final OverlayPortalController _portal = OverlayPortalController();
   // The tour coming, and going as it ends.
   late final AnimationController _seen;
+  // Its going, while it ends.
+  RawWayLeft? _left;
   // What shows, as it was built last: a tour that ends fades out as this.
   Widget? _layers;
   // From one step to the next: the spotlight and the card go over together.
@@ -266,6 +280,7 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
     );
     _along = CurvedAnimation(parent: _way, curve: Curves.easeInOut);
     _seen = AnimationController.unbounded(vsync: this)
+      ..addListener(_letGo)
       ..addStatusListener((status) {
         if (status.isDismissed && _step == null) _gone();
       });
@@ -316,7 +331,9 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
     // From step to step.
     if (target == 1 && _seen.value == 1 && !_seen.isAnimating) return;
     final policy = RawMotionPolicy.of(context);
-    final motion = widget.motion;
+    final motion = target == 0
+        ? widget.closeMotion ?? widget.motion
+        : widget.motion;
     if (motion is RawNoMotion ||
         policy.mode == RawMotionMode.off ||
         !TickerMode.valuesOf(context).enabled) {
@@ -332,13 +349,32 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
       // Under reduced motion a short fade, whatever the look's own.
       effects: motion == null || policy.reduceMotion,
     );
+    _left = target == 0 ? RawWayLeft(simulation, presence: _seen.value) : null;
     target == 0
         ? _seen.animateBackWith(simulation)
         : _seen.animateWith(simulation);
   }
 
+  // Ending: once nothing more can be seen of its going, it is gone. It doesn't
+  // stand there until its spring has ended.
+  void _letGo() {
+    final elapsed = _seen.lastElapsedDuration;
+    if (elapsed == null ||
+        !(_left?.isOver(
+              _scope.context?.findRenderObject(),
+              presence: _seen.value,
+              elapsed: elapsed,
+            ) ??
+            false)) {
+      return;
+    }
+    _seen.value = 0;
+    _gone();
+  }
+
   // The tour has ended, and faded out.
   void _gone() {
+    _left = null;
     if (_portal.isShowing) _portal.hide();
     _holeFrom = _target = _cardFrom = _cardAt = _layers = null;
   }

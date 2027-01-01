@@ -9,7 +9,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'cap.dart';
-import 'select.dart' show KeycapMenuPanel, KeycapMenuReveal;
+import 'select.dart' show KeycapMenuPanel, KeycapMenuReveal, keycapListCloses;
 import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawPopoverSide;
@@ -128,6 +128,7 @@ class KeycapTour extends StatelessWidget {
         dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
         stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
       ),
+      closeMotion: keycapListCloses(context),
       barrierBuilder: (context, hole, radius) =>
           RawTourBarrier(hole: hole, radius: radius, color: theme.colors.scrim),
       cardBuilder: (context, tour) => KeycapMenuReveal(

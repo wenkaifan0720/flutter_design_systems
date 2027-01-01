@@ -1338,29 +1338,40 @@ class GlossPullToRefresh extends StatelessWidget {
         return SizedBox(
           height: details.extent,
           child: ClipRect(
+            // It grows with the pull, whole: in less than its height it would be
+            // pressed flat.
             child: Center(
-              child: SizedBox.square(
-                dimension: 40,
-                child: turning
-                    ? GlossSurface(
-                        decoration: GlossSurfaceDecoration.pearl(c),
-                        child: const Center(child: GlossSpinner(size: 24)),
-                      )
-                    : AnimatedGlossSurface(
-                        decoration: face,
-                        child: Center(
-                          child: Transform.rotate(
-                            angle: done
-                                ? 0
-                                : 3.14159 * details.progress.clamp(0.0, 1.0),
-                            child: Icon(
-                              done ? LucideIcons.check : LucideIcons.arrowDown,
-                              size: 20,
-                              color: face.foreground,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.all(GlossSpacing.small),
+                  child: SizedBox.square(
+                    dimension: 40,
+                    child: turning
+                        ? GlossSurface(
+                            decoration: GlossSurfaceDecoration.pearl(c),
+                            child: const Center(child: GlossSpinner(size: 24)),
+                          )
+                        : AnimatedGlossSurface(
+                            decoration: face,
+                            child: Center(
+                              child: Transform.rotate(
+                                angle: done
+                                    ? 0
+                                    : 3.14159 *
+                                          details.progress.clamp(0.0, 1.0),
+                                child: Icon(
+                                  done
+                                      ? LucideIcons.check
+                                      : LucideIcons.arrowDown,
+                                  size: 20,
+                                  color: face.foreground,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
+                  ),
+                ),
               ),
             ),
           ),

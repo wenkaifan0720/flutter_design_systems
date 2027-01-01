@@ -20,6 +20,7 @@
   dull grey on the way.
 - The page behind a sheet no longer turns dark again for a moment as a sheet that was pulled down is let go, or as one is
   closed while it still opens.
+- The mark of a `GlossPullToRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
 
 ## 5.11.0
 
