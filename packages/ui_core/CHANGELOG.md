@@ -28,6 +28,8 @@
   reading starts, and a `RawSideSheetRoute` in the half at its edge, narrower where that half is narrow. `dialogFrom` counts the half's width.
   On a table a sheet still lies over the fold, and keeps to one half only where a hinge hides a strip of the screen. One that `dialogFrom` turns
   into a dialog is in the upper half there, as every dialog.
+- A mouse that marks words in a field and rests past its edge scrolls the field on, faster the farther away it is, as on a Mac. Before, the
+  field went on only while the mouse moved.
 
 ## 3.26.0
 
