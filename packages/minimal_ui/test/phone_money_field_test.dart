@@ -128,6 +128,45 @@ void main() {
     }
   }, variant: TargetPlatformVariant.desktop());
 
+  testWidgets('Enter in a list that has just opened changes nothing', (
+    t,
+  ) async {
+    RawPhoneNumber? phone = london;
+    RawMoney? rate = const RawMoney(8500, 'USD');
+    await show(
+      t,
+      (setState) => Column(
+        children: [
+          MinimalPhoneField(
+            value: phone,
+            onChanged: (value) => setState(() => phone = value),
+          ),
+          MinimalMoneyField(
+            value: rate,
+            currencies: const ['EUR', 'GBP', 'USD'],
+            onChanged: (value) => setState(() => rate = value),
+          ),
+        ],
+      ),
+    );
+    for (final button in ['GB +44', r'$']) {
+      Focus.of(t.element(text(button))).requestFocus();
+      await t.pumpAndSettle();
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      await t.pumpAndSettle();
+      expect(text(button), findsOneWidget);
+      if (button == 'GB +44') {
+        // The search takes Enter from the keyboard's own action.
+        await t.testTextInput.receiveAction(TextInputAction.done);
+      } else {
+        await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      }
+      await t.pumpAndSettle();
+    }
+    expect(phone, london);
+    expect(rate, const RawMoney(8500, 'USD'));
+  });
+
   testWidgets('the card is as high as the countries found, and its top stays', (
     t,
   ) async {
@@ -510,8 +549,10 @@ void main() {
       await show(t, fields);
       await t.enterText(find.byType(EditableText).first, '2079460018');
       final amount = find.byType(EditableText).last;
-      await t.enterText(amount, '1.23');
-      t.testTextInput.enterText('1.234');
+      await t.enterText(amount, '1');
+      for (final typed in ['1.', '1.2', '1.23', '1.234']) {
+        t.testTextInput.enterText(typed);
+      }
       await t.pumpAndSettle();
       expect(value(t, 1).text, '1.234');
       expect(MinimalForm.submit(form), isFalse);
