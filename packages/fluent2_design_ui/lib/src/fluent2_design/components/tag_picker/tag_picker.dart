@@ -307,28 +307,15 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
           ),
         ),
       ),
-      optionBuilder: (context, o, states) => Padding(
-        padding: fluent2OptionGap(t),
-        child: Fluent2OptionSurface(
-          content: o.labelWidget,
-          label: o.label,
-          icon: o.icon,
-          secondary: o.secondary,
-          selected: false,
-          // The keys' ring shows after a key, not on a list a press opened.
-          highlighted:
-              states.contains(WidgetState.focused) && Fluent2KeysShown.shown,
-          states: states,
-        ),
+      optionBuilder: (context, o, states) => fluent2OptionRow(
+        context,
+        states,
+        label: o.label,
+        labelWidget: o.labelWidget,
+        icon: o.icon,
+        secondary: o.secondary,
       ),
-      surfaceBuilder: (context, list) => Padding(
-        // On both sides: the list may open upwards.
-        padding: EdgeInsets.symmetric(vertical: t.spacing.xs),
-        child: Fluent2PopoverSurface(
-          padding: EdgeInsets.all(t.spacing.xs) - fluent2OptionGap(t),
-          child: list,
-        ),
-      ),
+      surfaceBuilder: fluent2OptionsSurface,
       tagBuilder: (context, o, tag) => LayoutBuilder(
         builder: (context, box) => _Tag(
           label: o.label,

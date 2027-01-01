@@ -221,6 +221,20 @@ Widget kitSpecimenSearchBox() => Column(
         onClear: () => set(''),
       ),
     ),
+    _Live<String>(
+      '',
+      (v, set) => Fluent2SearchBox(
+        hintText: 'Find a room',
+        value: v,
+        onChanged: set,
+        suggestions: (text) => [
+          for (final room in _rooms)
+            if (text.isNotEmpty &&
+                room.label.toLowerCase().contains(text.toLowerCase()))
+              Fluent2SearchSuggestion(room.label, icon: room.icon),
+        ],
+      ),
+    ),
   ],
 );
 
@@ -300,6 +314,20 @@ Widget kitSpecimenCombobox() => Column(
         value: v,
         invalid: true,
         onChanged: set,
+      ),
+    ),
+    _Live<double>(
+      12,
+      (v, set) => Fluent2Combobox<double>(
+        semanticLabel: 'Font size',
+        options: const [
+          Fluent2Option(10, '10'),
+          Fluent2Option(12, '12'),
+          Fluent2Option(14, '14'),
+        ],
+        value: v,
+        onChanged: set,
+        onCreate: double.tryParse,
       ),
     ),
   ],

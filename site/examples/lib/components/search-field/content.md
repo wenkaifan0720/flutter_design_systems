@@ -14,6 +14,10 @@ A search field narrows a list to what matches the words typed into it.
 
 Type “field” to find two titles, then “travel” to find one. Clear the field to see all three again.
 
+## Suggest while people type
+
+Type “b” and choose one of the settings, or press Enter to search for the text.
+
 ## Shared behaviour
 
 - **Keyboard and focus.** The focus stays in the field while the list under it gets shorter. Where a design system folds the field into a button, Enter opens it.

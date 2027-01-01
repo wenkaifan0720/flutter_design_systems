@@ -69,6 +69,8 @@ final _notPlaced = <String>{
   'Fluent2FieldPopover',
   'Fluent2KeyFocus',
   'Fluent2OptionRow',
+  // A suggestion of a search box, which its list draws.
+  'Fluent2SearchSuggestion',
   'Fluent2SheetShell',
   // A split button's menu choice, data the button lays out (the button is in the table).
   'Fluent2SplitAction',

@@ -17,6 +17,10 @@
   some are checked.
 - `Fluent2Tree.onLoad` gets the children of an item with `loadsChildren` as the user opens it. A spinner takes the place
   of its arrow meanwhile.
+- `Fluent2Combobox.onCreate` takes a value that isn't in the list, such as a font size of 11. It is called when the user
+  presses Enter or leaves the field.
+- `Fluent2SearchBox.suggestions` shows a list under the field while the user types: at once, or from a server. Enter
+  searches for the text, or takes the suggestion that an arrow key has gone to.
 - A `Fluent2Tree` can be opened from code with `expanded` and `onExpansionChanged`, and with `selectsBranches` an item
   that has children can be selected.
 
