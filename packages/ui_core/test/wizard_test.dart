@@ -1,6 +1,7 @@
 // RawWizard: from step to step, what is checked on the way, the ways back and
 // out, and where the focus goes.
 import 'dart:async';
+import 'dart:ui' show SemanticsAction, SemanticsActionEvent;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -872,6 +873,33 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
       expect(_focused, 'Client');
+    });
+
+    testWidgets('is in the field of the next step after a screen reader in a '
+        'browser', (tester) async {
+      debugRawWebSemanticsOverride = true;
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTouch;
+      addTearDown(() {
+        debugRawWebSemanticsOverride = null;
+        FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic;
+      });
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(_home(_plain()));
+      await _type(tester, 'Project', 'Website');
+      final next = tester.getSemantics(find.text('Next'));
+      tester.platformDispatcher.onSemanticsActionEvent!(
+        SemanticsActionEvent(
+          type: SemanticsAction.tap,
+          viewId: tester.view.viewId,
+          nodeId: next.id,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(_wizard.index, 1);
+      expect(_focused, 'Client');
+      semantics.dispose();
     });
   });
 

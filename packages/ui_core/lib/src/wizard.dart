@@ -13,9 +13,11 @@ import 'package:flutter/widgets.dart';
 import 'form_field.dart';
 import 'internal/announce.dart';
 import 'internal/dialog_head.dart';
+import 'internal/focus_visible.dart';
 import 'internal/quiet_focus.dart';
 import 'internal/real_keys.dart';
 import 'internal/route_requests.dart';
+import 'internal/web_semantics.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'open_request.dart';
@@ -708,9 +710,12 @@ class RawWizardState extends State<RawWizard>
   }
 
   void _focus(_Page page, {required bool back}) {
-    // After a finger no keyboard jumps up.
+    // After a finger no keyboard jumps up. In a browser Flutter takes a screen
+    // reader for a finger too; there the button that was pressed is gone, and
+    // the reader would be back at the top of the page.
     final controls =
-        FocusManager.instance.highlightMode == FocusHighlightMode.traditional
+        FocusManager.instance.highlightMode == FocusHighlightMode.traditional ||
+            (RawWebSemantics.inBrowser && !RawFocusVisible.pressedLast)
         ? ReadingOrderTraversalPolicy.sort(page.area.traversalDescendants)
         : const <FocusNode>[];
     // A last step without fields is a look over the answers: what follows is
