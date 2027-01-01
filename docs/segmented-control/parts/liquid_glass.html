@@ -101,7 +101,8 @@
 
   <span class="hljs-comment">// Only with a Mac's sizes has a segment a menu.</span>
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; GlassSizes.desktop(
+  Widget build(BuildContext context) =&gt; GlassDeviceScope(
+    device: GlassDevice.desktop,
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [

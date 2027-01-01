@@ -16,19 +16,19 @@ class Fluent2Palette {
   /// The brand colour, at shade 80 of its ramp; null is Fluent 2's own.
   final Color? brand;
 
-  /// The theme in [brightness], drawing [flavor]'s Fluent 2.
+  /// The theme in [brightness], drawing [device]'s Fluent 2.
   Fluent2ThemeData theme(
     Brightness brightness, [
-    Fluent2Flavor flavor = Fluent2Flavor.web,
+    Fluent2Device device = Fluent2Device.web,
   ]) {
     final brand = this.brand;
     return brand == null
-        ? Fluent2ThemeData.lapis(brightness, flavor)
+        ? Fluent2ThemeData.lapis(brightness, device)
         : Fluent2ThemeData.from(
             brand: brand,
             brightness: brightness,
             id: id,
-            flavor: flavor,
+            device: device,
           );
   }
 

@@ -143,19 +143,25 @@
               <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> place <span class="hljs-keyword">in</span> places)
                 RawListSelectionItem&lt;<span class="hljs-built_in">String</span>&gt;(
                   value: place,
-                  builder: (context, card) =&gt; GlassCard(
-                    focusNode: card.focusNode,
-                    onPressed: card.press,
-                    child: Row(
-                      children: [
-                        Expanded(child: Text(place)),
-                        <span class="hljs-keyword">if</span> (card.selected)
-                          Icon(
-                            CupertinoIcons.check_mark_circled_solid,
-                            size: <span class="hljs-number">20</span>,
-                            color: GlassScope.accentOf(context),
-                          ),
-                      ],
+                  <span class="hljs-comment">// A screen reader hears which are chosen.</span>
+                  builder: (context, card) =&gt; MergeSemantics(
+                    child: Semantics(
+                      selected: card.selected,
+                      child: GlassCard(
+                        focusNode: card.focusNode,
+                        onPressed: card.press,
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(place)),
+                            <span class="hljs-keyword">if</span> (card.selected)
+                              Icon(
+                                CupertinoIcons.check_mark_circled_solid,
+                                size: <span class="hljs-number">20</span>,
+                                color: GlassScope.accentOf(context),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -178,7 +184,7 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassCard-class.html">GlassCard API ↗</a></div>
-  <dl><div><dt><code>child</code></dt><dd>What it holds.</dd></div><div><dt><code>on<wbr>Pressed</code></dt><dd>Called after a tap, Enter or Space; the card is a button when it is set, and only a surface when it is null.</dd></div><div><dt><code>enabled</code></dt><dd>Whether it can be used: its content at half its strength when not, and it takes no press.</dd></div><div><dt><code>padding</code></dt><dd>The room between its edge and <code>child</code>; 16 all round when null, and 12 with a Mac&#39;s sizes (<code>GlassSizes</code>).</dd></div><div><dt><code>shape</code></dt><dd>Its outline; corners of 26 points when null, and of 12 with a Mac&#39;s sizes (<code>GlassSizes</code>).</dd></div><div><dt><code>shadow</code></dt><dd>Whether the soft shadow lies under it.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader says for a card that presses, in place of its words.</dd></div><div><dt><code>focus<wbr>Node</code></dt><dd>The focus node; null creates one.</dd></div></dl>
+  <dl><div><dt><code>child</code></dt><dd>What it holds.</dd></div><div><dt><code>on<wbr>Pressed</code></dt><dd>Called after a tap, Enter or Space; the card is a button when it is set, and only a surface when it is null.</dd></div><div><dt><code>enabled</code></dt><dd>Whether it can be used: its content at half its strength when not, and it takes no press.</dd></div><div><dt><code>padding</code></dt><dd>The room between its edge and <code>child</code>; 16 all round when null, and 12 with a Mac&#39;s sizes (<code>GlassDevice</code>).</dd></div><div><dt><code>shape</code></dt><dd>Its outline; corners of 26 points when null, and of 12 with a Mac&#39;s sizes (<code>GlassDevice</code>).</dd></div><div><dt><code>shadow</code></dt><dd>Whether the soft shadow lies under it.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader says for a card that presses, in place of its words.</dd></div><div><dt><code>focus<wbr>Node</code></dt><dd>The focus node; null creates one.</dd></div></dl>
 </section><section class="reference" id="parameters-2">
   <div class="section-title"><h2>Parameters of GlassSelectionFrame</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassSelectionFrame-class.html">GlassSelectionFrame API ↗</a></div>
   <dl><div><dt><code>brightness</code></dt><dd>Light or dark; null follows the platform.</dd></div></dl>

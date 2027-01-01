@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/liquid_glass" data-default-look="ant" data-fixed-look="liquid_glass" data-build="5084776d0f96">
+<body tabindex="-1" data-root="../../" data-page="looks/liquid_glass" data-default-look="ant" data-fixed-look="liquid_glass" data-build="bd5209fb7620">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -546,10 +546,19 @@ Cross-Origin-Embedder-Policy: require-corp
 <pre tabindex="0"><code>GlassApp(tintAmount: <span class="hljs-number">-.5</span>, home: <span class="hljs-keyword">const</span> Home())</code></pre><p><code>GlassSettings</code> sets the <code>style</code> or the <code>tintAmount</code> for a part of the app, or turns its glass off:</p>
 <pre tabindex="0"><code>GlassSettings(glass: <span class="hljs-keyword">false</span>, child: GlassTabBar(index: tab, onChanged: choose, tabs: tabs))</code></pre>
 </section>
-<section class="look-facts look-words"><h2>Sizes for touch and for a mouse</h2>
-<p>On a phone and a tablet controls have the sizes for touch. On macOS, Windows and Linux, and in a browser there, they have a Mac's sizes and menus. <code>GlassSizes<wbr>.touch</code> and <code>GlassSizes<wbr>.desktop</code> choose for the app or a part of it:</p>
+<section class="look-facts look-words"><h2>A phone's design or a Mac's</h2>
+<p>On a phone and a tablet controls have the sizes for touch. On macOS, Windows and Linux, and in a browser there, they have a Mac's sizes and menus. <code>device</code> chooses for the whole app:</p>
 <pre tabindex="0"><code><span class="hljs-comment">// The sizes for touch everywhere, such as for a touch screen in a shop.</span>
-GlassSizes.touch(child: GlassApp(home: <span class="hljs-keyword">const</span> Home()))</code></pre><p><code>GlassSizes<wbr>.isDesktopOf(context)</code> tells your own widgets which it is.</p>
+GlassApp(device: GlassDevice.mobile, home: <span class="hljs-keyword">const</span> Home())</code></pre><p><code>GlassDeviceScope</code> chooses for a part of it:</p>
+<pre tabindex="0"><code>GlassDeviceScope(device: GlassDevice.desktop, child: <span class="hljs-keyword">const</span> Costs())</code></pre><p>What a mouse marks as it passes stays with the computer the app runs on. To show a whole iPhone there, such as in a preview, give its platform and its size too:</p>
+<pre tabindex="0"><code>RawPlatformScope(
+  platform: TargetPlatform.iOS,
+  child: MediaQuery(
+    data: MediaQuery.of(context).copyWith(size: <span class="hljs-keyword">const</span> Size(<span class="hljs-number">402</span>, <span class="hljs-number">874</span>)),
+    child: GlassDeviceScope(device: GlassDevice.mobile, child: <span class="hljs-keyword">const</span> OrderPreview()),
+  ),
+)</code></pre><p>The third line is for an app that sets a <code>device</code> of its own.</p>
+<p><code>GlassDevice.of(context)</code> tells your own widgets which it is.</p>
 </section>
 <section class="look-facts look-words"><h2>Ask a question</h2>
 <p><code>showGlassSheet</code>, <code>showGlassAlert</code> and <code>showGlassMenu</code> open from code. An alert returns the <code>value</code> of the action that was pressed, and a sheet what it was closed with:</p>

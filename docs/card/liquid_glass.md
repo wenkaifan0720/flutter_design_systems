@@ -116,19 +116,25 @@ class _ChoosePlacesState extends State<ChoosePlaces> {
               for (final place in places)
                 RawListSelectionItem<String>(
                   value: place,
-                  builder: (context, card) => GlassCard(
-                    focusNode: card.focusNode,
-                    onPressed: card.press,
-                    child: Row(
-                      children: [
-                        Expanded(child: Text(place)),
-                        if (card.selected)
-                          Icon(
-                            CupertinoIcons.check_mark_circled_solid,
-                            size: 20,
-                            color: GlassScope.accentOf(context),
-                          ),
-                      ],
+                  // A screen reader hears which are chosen.
+                  builder: (context, card) => MergeSemantics(
+                    child: Semantics(
+                      selected: card.selected,
+                      child: GlassCard(
+                        focusNode: card.focusNode,
+                        onPressed: card.press,
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(place)),
+                            if (card.selected)
+                              Icon(
+                                CupertinoIcons.check_mark_circled_solid,
+                                size: 20,
+                                color: GlassScope.accentOf(context),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -153,8 +159,8 @@ void main() => runApp(
 - `child`: What it holds.
 - `onPressed`: Called after a tap, Enter or Space; the card is a button when it is set, and only a surface when it is null.
 - `enabled`: Whether it can be used: its content at half its strength when not, and it takes no press.
-- `padding`: The room between its edge and `child`; 16 all round when null, and 12 with a Mac's sizes (`GlassSizes`).
-- `shape`: Its outline; corners of 26 points when null, and of 12 with a Mac's sizes (`GlassSizes`).
+- `padding`: The room between its edge and `child`; 16 all round when null, and 12 with a Mac's sizes (`GlassDevice`).
+- `shape`: Its outline; corners of 26 points when null, and of 12 with a Mac's sizes (`GlassDevice`).
 - `shadow`: Whether the soft shadow lies under it.
 - `semanticLabel`: What a screen reader says for a card that presses, in place of its words.
 - `focusNode`: The focus node; null creates one.

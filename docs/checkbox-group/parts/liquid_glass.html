@@ -72,7 +72,9 @@
                   Padding(
                     <span class="hljs-comment">// Each box begins under the words of the one they belong to.</span>
                     padding: EdgeInsetsDirectional.only(
-                      start: GlassSizes.isDesktopOf(context) ? <span class="hljs-number">21</span> : <span class="hljs-number">30</span>,
+                      start: GlassDevice.of(context) == GlassDevice.desktop
+                          ? <span class="hljs-number">21</span>
+                          : <span class="hljs-number">30</span>,
                     ),
                     child: GlassCheckbox(
                       label: Text(option),

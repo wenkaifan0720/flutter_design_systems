@@ -13,7 +13,7 @@
   <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="app-bar" data-default-look="ant" data-fixed-look="" data-build="5084776d0f96">
+<body tabindex="-1" data-root="../../" data-page="app-bar" data-default-look="ant" data-fixed-look="" data-build="bd5209fb7620">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -116,9 +116,82 @@
     </div>
   </div>
 </section>
+<section class="example" id="window-title-bar" data-example="window-title-bar">
+  <div class="section-title"><h2>Draw a window&#39;s title bar</h2><a class="permalink" href="#window-title-bar" aria-label="Link to Draw a window&#39;s title bar">#</a></div>
+  <p>For an app on Windows that draws its own title bar. Drag the bar, double-click it or press its buttons: the line below says what the window is asked to do. In an app, a plugin such as <code>window_manager</code> does it. Put the bar over the app's pages, in the app's <code>builder</code>, so that the window can be closed while a dialog is open.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Draw a window&#39;s title bar example">
+      <button type="button" role="tab" id="window-title-bar-preview-tab" aria-selected="true" aria-controls="window-title-bar-preview">Preview</button>
+      <button type="button" role="tab" id="window-title-bar-code-tab" aria-selected="false" aria-controls="window-title-bar-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="window-title-bar-preview" aria-labelledby="window-title-bar-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Fluent App bar interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="window-title-bar-code" aria-labelledby="window-title-bar-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;app-bar&#47;fluent2&#47;</span>window_title_bar.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">WindowTitleBar</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> WindowTitleBar({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;WindowTitleBar&gt; createState() =&gt; _WindowTitleBarState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_WindowTitleBarState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">WindowTitleBar</span>&gt; </span>{
+  <span class="hljs-built_in">bool</span> maximized = <span class="hljs-keyword">false</span>;
+  <span class="hljs-built_in">String</span> asked = <span class="hljs-string">'Nothing yet'</span>;
+
+  <span class="hljs-keyword">void</span> ask(<span class="hljs-built_in">String</span> what) =&gt; setState(() =&gt; asked = what);
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Fluent2TitleBar(
+        icon: <span class="hljs-keyword">const</span> Icon(Fluent2Icons.mail),
+        title: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Northwind Mail'</span>),
+        content: Fluent2SearchBox(onChanged: (_) {}),
+        <span class="hljs-comment">// In an app: the functions of a plugin, such as window_manager.</span>
+        onMove: () =&gt; ask(<span class="hljs-string">'Move the window'</span>),
+        onMinimize: () =&gt; ask(<span class="hljs-string">'Minimize the window'</span>),
+        onMaximize: () {
+          maximized = !maximized;
+          ask(maximized ? <span class="hljs-string">'Fill the screen'</span> : <span class="hljs-string">'Give the window its size back'</span>);
+        },
+        maximized: maximized,
+        onClose: () =&gt; ask(<span class="hljs-string">'Close the window'</span>),
+      ),
+      <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+      Text(asked),
+    ],
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: WindowTitleBar()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2AppBar-class.html">Fluent2AppBar API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>The title.</dd></div><div><dt><code>actions</code></dt><dd>Buttons at the end, at most three, usually <code>Fluent2IconButton</code>s.</dd></div></dl>
+</section><section class="reference" id="parameters-2">
+  <div class="section-title"><h2>Parameters of Fluent2TitleBar</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2TitleBar-class.html">Fluent2TitleBar API ↗</a></div>
+  <dl><div><dt><code>icon</code></dt><dd>The app&#39;s icon, 16 wide and tall.</dd></div><div><dt><code>title</code></dt><dd>The app&#39;s name, or that of what is open in the window.</dd></div><div><dt><code>subtitle</code></dt><dd>A second, grey text after <code>title</code>, such as &quot;Preview&quot;.</dd></div><div><dt><code>on<wbr>Back</code></dt><dd>Called when the back button is pressed; null for no such button.</dd></div><div><dt><code>can<wbr>Go<wbr>Back</code></dt><dd>Whether there is a page to go back to.</dd></div><div><dt><code>on<wbr>Toggle</code></dt><dd>Called when the menu button is pressed, to open and close a <code>Fluent2NavigationDrawer</code>; null for no such button.</dd></div><div><dt><code>leading</code></dt><dd>Shown before <code>icon</code>.</dd></div><div><dt><code>content</code></dt><dd>Shown in the middle of the window, such as a <code>Fluent2SearchBox</code>.</dd></div><div><dt><code>actions</code></dt><dd>Shown before the window&#39;s buttons, such as the <code>Fluent2Avatar</code> of the account.</dd></div><div><dt><code>on<wbr>Move</code></dt><dd>Called when a drag begins where the bar is empty or on the title, to move the window.</dd></div><div><dt><code>on<wbr>Minimize</code></dt><dd>Called when the minimize button is pressed; null for no such button.</dd></div><div><dt><code>on<wbr>Maximize</code></dt><dd>Called when the maximize button is pressed, or the bar is double-clicked; null for no such button.</dd></div><div><dt><code>maximized</code></dt><dd>Whether the window fills the screen.</dd></div><div><dt><code>on<wbr>Close</code></dt><dd>Called when the close button is pressed; null for no such button.</dd></div><div><dt><code>on<wbr>Window<wbr>Menu</code></dt><dd>Called on a right click or a long press on the bar, to open the window&#39;s menu.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> The bar takes no focus of its own. Its actions are Tab stops, in reading order.</li>

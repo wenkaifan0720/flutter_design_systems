@@ -129,7 +129,9 @@
           Padding(
             <span class="hljs-comment">// Half a thumb: each bar stands above its own prices.</span>
             padding: EdgeInsets.symmetric(
-              horizontal: GlassSizes.isDesktopOf(context) ? <span class="hljs-number">10</span> : <span class="hljs-number">19</span>,
+              horizontal: GlassDevice.of(context) == GlassDevice.desktop
+                  ? <span class="hljs-number">10</span>
+                  : <span class="hljs-number">19</span>,
             ),
             child: SizedBox(
               height: <span class="hljs-number">64</span>,

@@ -57,7 +57,9 @@ class _CompareCostsState extends State<CompareCosts> {
     constraints: const BoxConstraints(maxWidth: 760),
     child: LayoutBuilder(
       builder: (context, box) {
-        final phone = box.maxWidth < 600 && !GlassSizes.isDesktopOf(context);
+        final phone =
+            box.maxWidth < 600 &&
+            GlassDevice.of(context) != GlassDevice.desktop;
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -96,7 +98,7 @@ void main() => runApp(
 - `rows`: The rows, in the order they show.
 - `sortColumnIndex`: The column the rows are sorted by, which shows a chevron; none when null.
 - `sortAscending`: Whether the rows go up (the chevron points up) or down.
-- `background`: Whether it paints its page under the rows, white or black, dark grey with a Mac's sizes (`GlassSizes`).
+- `background`: Whether it paints its page under the rows, white or black, dark grey with a Mac's sizes (`GlassDevice`).
 - `GlassTableColumn`: A column of a `GlassTable`: its title in the header and what a tap on the title does.
 - `GlassTableRow`: A row of a `GlassTable`: a cell for each column.
 

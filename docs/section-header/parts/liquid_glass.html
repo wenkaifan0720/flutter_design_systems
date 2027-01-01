@@ -117,7 +117,8 @@
 
   <span class="hljs-comment">// As on a phone. With a Mac's sizes the headers go along with their rows.</span>
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; GlassSizes.touch(
+  Widget build(BuildContext context) =&gt; GlassDeviceScope(
+    device: GlassDevice.mobile,
     child: ConstrainedBox(
       constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
       child: SizedBox(

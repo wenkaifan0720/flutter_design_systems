@@ -111,7 +111,115 @@
     </div>
   </div>
 </section>
+<section class="example" id="arrange-tools" data-example="arrange-tools">
+  <div class="section-title"><h2>Let people arrange the tools</h2><a class="permalink" href="#arrange-tools" aria-label="Link to Let people arrange the tools">#</a></div>
+  <p>Press Customize toolbar, then drag a tool into the bar, along it or out of it, or press it. Show as List does the same with the keyboard. The order is your app's to keep: save the list that <code>onOrderChanged</code> gives, and pass it back as <code>order</code> at the next start.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Let people arrange the tools example">
+      <button type="button" role="tab" id="arrange-tools-preview-tab" aria-selected="true" aria-controls="arrange-tools-preview">Preview</button>
+      <button type="button" role="tab" id="arrange-tools-code-tab" aria-selected="false" aria-controls="arrange-tools-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="arrange-tools-preview" aria-labelledby="arrange-tools-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="420" data-phone-height="420"><div class="frame"><iframe loading="lazy" title="Liquid Glass Toolbar interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="arrange-tools-code" aria-labelledby="arrange-tools-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;toolbar&#47;liquid_glass&#47;</span>arrange_tools.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cupertino_ui/cupertino_ui.dart'</span> <span class="hljs-keyword">show</span> CupertinoIcons;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ArrangeTools</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ArrangeTools({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;ArrangeTools&gt; createState() =&gt; _ArrangeToolsState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ArrangeToolsState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ArrangeTools</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> tools = {
+    <span class="hljs-string">'Bold'</span>: CupertinoIcons.bold,
+    <span class="hljs-string">'Italic'</span>: CupertinoIcons.italic,
+    <span class="hljs-string">'List'</span>: CupertinoIcons.list_bullet,
+    <span class="hljs-string">'Link'</span>: CupertinoIcons.link,
+    <span class="hljs-string">'Photo'</span>: CupertinoIcons.photo,
+    <span class="hljs-string">'Table'</span>: CupertinoIcons.table,
+  };
+  <span class="hljs-comment">// Your app saves this list and starts with it the next time.</span>
+  <span class="hljs-built_in">List</span>&lt;<span class="hljs-built_in">String</span>&gt;? order;
+  <span class="hljs-built_in">String</span> used = <span class="hljs-string">'none'</span>;
+
+  <span class="hljs-comment">// A phone's toolbar can't be arranged, as on an iPhone.</span>
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; GlassDeviceScope(
+    device: GlassDevice.desktop,
+    child: SizedBox(
+      height: <span class="hljs-number">380</span>,
+      child: Column(
+        children: [
+          GlassToolbar(
+            semanticLabel: <span class="hljs-string">'Note tools'</span>,
+            children: [
+              GlassCustomizableGroup(
+                order: order,
+                onOrderChanged: (ids) =&gt; setState(() =&gt; order = ids),
+                items: [
+                  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> MapEntry(key: name, value: icon) <span class="hljs-keyword">in</span> tools.entries)
+                    GlassCustomizableItem(
+                      id: name,
+                      removable: name != <span class="hljs-string">'Bold'</span>,
+                      shownAtFirst: name != <span class="hljs-string">'Photo'</span> &amp;&amp; name != <span class="hljs-string">'Table'</span>,
+                      item: GlassBarItem(
+                        icon: Icon(icon),
+                        semanticLabel: name,
+                        onPressed: () =&gt; setState(() =&gt; used = name),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+          <span class="hljs-keyword">const</span> Spacer(),
+          Text(<span class="hljs-string">'Last used: <span class="hljs-subst">$used</span>'</span>),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">16</span>),
+          Builder(
+            builder: (context) =&gt; GlassButton(
+              onPressed: () =&gt; GlassCustomizableGroup.customize(context),
+              child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Customize toolbar'</span>),
+            ),
+          ),
+          <span class="hljs-keyword">const</span> Spacer(),
+        ],
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlassApp(
+    home: Center(child: ArrangeTools()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassToolbar-class.html">GlassToolbar API ↗</a></div>
   <dl><div><dt><code>children</code></dt><dd>The groups of buttons, texts and spacers, in reading order.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>Glass<wbr>Button<wbr>Group</code></dt><dd>Buttons on one piece of glass.</dd></div><div><dt><code>Glass<wbr>Bar<wbr>Spacer</code></dt><dd>Room that grows in a <code>GlassToolbar</code>, to push the groups on either side of it apart.</dd></div></dl>
+</section><section class="reference" id="parameters-2">
+  <div class="section-title"><h2>Parameters of GlassCustomizableGroup</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassCustomizableGroup-class.html">GlassCustomizableGroup API ↗</a></div>
+  <dl><div><dt><code>items</code></dt><dd>Every item there is, in the bar or not.</dd></div><div><dt><code>order</code></dt><dd>The ids of the tools in the bar, in reading order: the list your app saved. Null is the first set.</dd></div><div><dt><code>on<wbr>Order<wbr>Changed</code></dt><dd>Called with the new order after each change, for your app to save.</dd></div><div><dt><code>overflow</code></dt><dd>See <code>GlassButtonGroup<wbr>.overflow</code>.</dd></div></dl>
+</section><section class="reference" id="parameters-3">
+  <div class="section-title"><h2>Parameters of GlassCustomizableItem</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassCustomizableItem-class.html">GlassCustomizableItem API ↗</a></div>
+  <dl><div><dt><code>id</code></dt><dd>What it is known by in the saved order: the same in every version of the app, and another for each item of the group.</dd></div><div><dt><code>item</code></dt><dd>The button.</dd></div><div><dt><code>removable</code></dt><dd>Whether it may be taken out of the bar.</dd></div><div><dt><code>shown<wbr>At<wbr>First</code></dt><dd>Whether it is in the bar before the person has arranged it.</dd></div></dl>
 </section>

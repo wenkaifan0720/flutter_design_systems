@@ -60,7 +60,7 @@ void main() => runApp(
 - `child`: What it points at.
 - `place`: Your own function for where the popover goes.
 - `kind`: Regular or clear.
-- `shape`: The outline of the glass without its tail; corners of 34 when null, and of 20 with a Mac's sizes (`GlassSizes`).
+- `shape`: The outline of the glass without its tail; corners of 34 when null, and of 20 with a Mac's sizes (`GlassDevice`).
 - `semanticLabel`: The name for a screen reader.
 
 API: [GlassPopover](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassPopover-class.html)

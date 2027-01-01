@@ -195,7 +195,8 @@
 
   <span class="hljs-comment">// The index is for a finger: with a Mac's sizes a list has none.</span>
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; GlassSizes.touch(
+  Widget build(BuildContext context) =&gt; GlassDeviceScope(
+    device: GlassDevice.mobile,
     child: ConstrainedBox(
       constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
       child: SizedBox(
@@ -279,7 +280,8 @@
 
   <span class="hljs-comment">// As on a phone. A finger and the mouse both draw along the circles.</span>
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; GlassSizes.touch(
+  Widget build(BuildContext context) =&gt; GlassDeviceScope(
+    device: GlassDevice.mobile,
     child: ConstrainedBox(
       constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
       child: SizedBox(

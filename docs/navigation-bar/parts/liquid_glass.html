@@ -119,7 +119,8 @@
 
   <span class="hljs-comment">// More is for a phone's bar: with a Mac's sizes all the tabs are in it.</span>
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; GlassSizes.touch(
+  Widget build(BuildContext context) =&gt; GlassDeviceScope(
+    device: GlassDevice.mobile,
     child: ConstrainedBox(
       constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">400</span>),
       child: Column(

@@ -84,7 +84,8 @@ class _SortStockState extends State<SortStock> {
     constraints: const BoxConstraints(maxWidth: 620),
     child: LayoutBuilder(
       builder: (context, box) {
-        if (box.maxWidth >= 600 || GlassSizes.isDesktopOf(context)) {
+        if (box.maxWidth >= 600 ||
+            GlassDevice.of(context) == GlassDevice.desktop) {
           return SizedBox(height: 220, child: table(phone: false));
         }
         return Column(
@@ -162,7 +163,9 @@ class _OpenOrderState extends State<OpenOrder> {
     constraints: const BoxConstraints(maxWidth: 620, maxHeight: 260),
     child: LayoutBuilder(
       builder: (context, box) {
-        final phone = box.maxWidth < 600 && !GlassSizes.isDesktopOf(context);
+        final phone =
+            box.maxWidth < 600 &&
+            GlassDevice.of(context) != GlassDevice.desktop;
         return GlassTable(
           sortColumnIndex: column,
           sortAscending: ascending,
@@ -214,7 +217,7 @@ void main() => runApp(
 
 ## Arrange the columns
 
-With the keyboard on a heading, Alt (Option on a Mac) with the left or right arrow moves the column, and Shift with them makes it narrower or wider. Escape puts back what is held. Where there is no room for all columns the table scrolls sideways. On a phone it shows the first one alone, and there is nothing to arrange.
+With the keyboard on a heading, Alt (Option on a Mac) with the left or right arrow moves the column, and Shift with them makes it narrower or wider. Escape puts back what is held. Shift+F10 or the menu key opens the menu with the columns. Where there is no room for all columns the table scrolls sideways. On a phone it shows the first one alone, and there is nothing to arrange.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -229,9 +232,9 @@ class ArrangeColumns extends StatefulWidget {
 
 class _ArrangeColumnsState extends State<ArrangeColumns> {
   static const files = [
-    ('Budget', '12 May', '48 KB', 'Sheet'),
-    ('Notes of the spring meeting', '3 May', '16 KB', 'Text'),
-    ('Floor plan', '28 April', '2.1 MB', 'Picture'),
+    ('Budget', '12 May', '48 KB', 'Sheet', 'Work'),
+    ('Notes of the spring meeting', '3 May', '16 KB', 'Text', 'Work'),
+    ('Floor plan', '28 April', '2.1 MB', 'Picture', 'Home'),
   ];
 
   // Keep it where your app keeps its settings: toJson writes it down.
@@ -256,7 +259,8 @@ class _ArrangeColumnsState extends State<ArrangeColumns> {
     constraints: const BoxConstraints(maxWidth: 620),
     child: LayoutBuilder(
       builder: (context, box) {
-        final phone = box.maxWidth < 600 && !GlassSizes.isDesktopOf(context);
+        final phone =
+            box.maxWidth < 600 && GlassDevice.of(context) == GlassDevice.mobile;
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -268,6 +272,7 @@ class _ArrangeColumnsState extends State<ArrangeColumns> {
                   id: 'name',
                   label: Text('Name'),
                   minWidth: 120,
+                  hideable: false,
                 ),
                 GlassTableColumn(
                   id: 'changed',
@@ -276,15 +281,22 @@ class _ArrangeColumnsState extends State<ArrangeColumns> {
                 ),
                 GlassTableColumn(id: 'size', label: Text('Size'), width: 100),
                 GlassTableColumn(id: 'kind', label: Text('Kind'), width: 110),
+                GlassTableColumn(
+                  id: 'folder',
+                  label: Text('Folder'),
+                  width: 110,
+                  startsHidden: true,
+                ),
               ],
               rows: [
-                for (final (file, changed, size, kind) in files)
+                for (final (file, changed, size, kind, folder) in files)
                   GlassTableRow(
                     cells: [
                       phone ? name(file, '$changed, $size') : Text(file),
                       Text(changed),
                       Text(size),
                       Text(kind),
+                      Text(folder),
                     ],
                   ),
               ],
@@ -318,16 +330,18 @@ void main() => runApp(
 - `rows`: The rows, in the order they show.
 - `sortColumnIndex`: The column the rows are sorted by, which shows a chevron; none when null.
 - `sortAscending`: Whether the rows go up (the chevron points up) or down.
-- `layout`: The widths and the order people gave the columns, as `onLayoutChanged` told them; none at first.
-- `onLayoutChanged`: Called with the new layout when someone has changed a column's width or place.
+- `layout`: The widths and the order people gave the columns, and which they hid, as `onLayoutChanged` told them; none at first.
+- `onLayoutChanged`: Called with the new layout when someone has changed a column's width or place, or has hidden or shown one.
 - `enabled`: Whether titles and rows take taps.
-- `background`: Whether it paints its page under the rows, white or black, dark grey with a Mac's sizes (`GlassSizes`).
+- `background`: Whether it paints its page under the rows, white or black, dark grey with a Mac's sizes (`GlassDevice`).
 - `GlassTableColumn`: A column of a `GlassTable`: its title in the header and what a tap on the title does.
 - `GlassTableColumn.id`: Its name in a `GlassTableLayout`, for a table with `GlassTable.onLayoutChanged`.
 - `GlassTableColumn.width`: The width it has at first.
 - `GlassTableColumn.minWidth`: The least and the greatest width.
 - `GlassTableColumn.resizable`: Whether people can change its width, in a table with `GlassTable.onLayoutChanged`.
 - `GlassTableColumn.movable`: Whether people can move it, in a table with `GlassTable.onLayoutChanged`.
+- `GlassTableColumn.hideable`: Whether people can hide it, in a table with `GlassTable.onLayoutChanged`.
+- `GlassTableColumn.startsHidden`: Whether it is hidden until somebody shows it: people in the table's menu, or the app with the `withColumn` of the `GlassTable.layout`.
 - `GlassTableRow`: A row of a `GlassTable`: a cell for each column.
 
 API: [GlassTable](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassTable-class.html)
