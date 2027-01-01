@@ -555,7 +555,7 @@ abstract final class Fluent2WinMetrics {
   /// Microsoft's WinUI Gallery.
   static const double titleBarContent = 580;
 
-  /// Below it a title bar with controls in the middle has no words.
+  /// Below it a title bar with controls in the middle shows no title.
   static const double titleBarNarrow = 640;
 
   /// The minimize, maximize and close buttons of a window, from Windows
