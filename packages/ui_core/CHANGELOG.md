@@ -1,5 +1,10 @@
 ## 3.26.0
 
+### Fixed
+
+- The list of a `RawMentions` keeps its heading while it closes. Once an option was chosen or the field had lost the
+  focus, a list with a `closeMotion` or a `motion` went on without it and got shorter at once.
+
 ## 3.25.0
 
 ### Added

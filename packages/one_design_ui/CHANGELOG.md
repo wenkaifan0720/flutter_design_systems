@@ -1,5 +1,10 @@
 ## 1.4.0
 
+### Fixed
+
+- The list of a `OneMentions` opens and closes with a movement, as that of a `OneSelect` does. It was there and gone at
+  once.
+
 ## 1.3.0
 
 ### Added

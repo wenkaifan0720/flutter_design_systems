@@ -1,5 +1,10 @@
 ## 1.4.0
 
+### Fixed
+
+- The list of a `WeMentions` opens and closes with a movement, as that of a `WeSelect` does. It was there and gone at
+  once.
+
 ## 1.3.0
 
 ### Fixed

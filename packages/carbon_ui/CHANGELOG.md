@@ -1,5 +1,10 @@
 ## 5.13.0
 
+### Fixed
+
+- The list of a `CarbonMentions` opens and closes with a movement, as that of a `CarbonSelect` does. It was there and
+  gone at once.
+
 ## 5.12.0
 
 ### Added

@@ -1,5 +1,10 @@
 ## 5.12.0
 
+### Fixed
+
+- The list of a `GlossMentions` opens and closes with a movement, as that of a `GlossSelect` does. It was there and gone
+  at once.
+
 ## 5.11.0
 
 ### Fixed

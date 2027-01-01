@@ -1,5 +1,10 @@
 ## 5.15.0
 
+### Fixed
+
+- The list of a `ComicMentions` opens and closes with a movement, as that of a `ComicSelect` does. It was there and gone
+  at once.
+
 ## 5.14.0
 
 ### Deprecated

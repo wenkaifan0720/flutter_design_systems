@@ -1,5 +1,10 @@
 ## 5.11.0
 
+### Fixed
+
+- The list of a `PixelMentions` opens and closes with a movement, as that of a `PixelSelect` does. It was there and gone
+  at once.
+
 ## 5.10.0
 
 ### Fixed
