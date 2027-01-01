@@ -106,7 +106,9 @@ STINT = 12
 WORKSPACE = re.compile(r'(pubspec\.yaml|analysis_options\.yaml)$')
 
 # What a package's tests read besides its own folder. None reads the pictures of a README.
-SHARED = ['packages/ui_core', 'packages/ui_core_test', 'pubspec.yaml', 'analysis_options.yaml']
+# Nor what ui_core and ui_core_test have for themselves (CORE_ALONE).
+SHARED = ['packages/ui_core', 'packages/ui_core_test', 'pubspec.yaml', 'analysis_options.yaml',
+          *(f':(exclude,glob)packages/ui_core*/{own}' for own in ('test/**', 'example/**', 'doc/**', '*.md'))]
 PICTURES = ':(exclude,glob)packages/*/screenshots/**'
 
 # What the documentation and Stint are built from.
