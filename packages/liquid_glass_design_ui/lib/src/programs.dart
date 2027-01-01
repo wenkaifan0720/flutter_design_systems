@@ -20,11 +20,11 @@ enum GlassProgram {
   /// One pane that is touched or tinted, or of a style with optics of its own.
   glass(2),
 
-  /// Panes that flow together.
-  group(2),
-
   /// One pane with a tail.
   tail(2),
+
+  /// Panes that flow together.
+  group(2),
 
   /// What lies on glass that opens or closes.
   words(1),
