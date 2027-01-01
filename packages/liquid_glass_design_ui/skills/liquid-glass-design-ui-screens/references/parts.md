@@ -62,7 +62,7 @@ All in [rows-and-forms.md](parts/rows-and-forms.md).
 
 All in [over-the-page.md](parts/over-the-page.md).
 
-- `showGlassAlert`: Asks a question in the middle of the screen. First `context`, without its name. Needs `title`, `actions`. Takes `message`, `content`, `brightness`.
+- `showGlassAlert`: Asks a question in the middle of the screen. First `context`, without its name. Needs `title`, `actions`. Takes `message`, `content`, `onDontAskAgainChanged`, `dontAskAgainLabel`, `onHelp`, `brightness`.
 - `GlassAlertAction`: One answer of an alert. Needs `label`, `onPressed`. Takes `isDestructiveAction`, `cancel`, `isDefaultAction`, `value`.
 - `showGlassSheet`: Brings a sheet up from code and hands back its answer. First `context`, without its name. Needs `builder`. Takes `from`, `heights`, `cardSize`, `margin`, `barrierColor`, `dismissible`, `grabber`, `grouped` and 1 more.
 - `GlassSheet`: What rises from the foot of a phone, and stands in the middle of a computer's window. Needs `open`, `content`, `child`. Takes `onOpenChanged`, `from`, `kind`, `shape`, `brightness`, `touch`, `margin`, `cardSize` and 8 more.
@@ -170,7 +170,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 
 ## Overlays
 
-- [Dialog](parts/dialog.md), `showGlassAlert`: A dialog puts one message or decision in front of the screen, which waits until it is closed. Use it when the app needs an answer before anything else, such as before deleting a file. First `context`, without its name. Needs `title`, `actions`. Takes `message`, `content`, `brightness`.
+- [Dialog](parts/dialog.md), `showGlassAlert`: A dialog puts one message or decision in front of the screen, which waits until it is closed. Use it when the app needs an answer before anything else, such as before deleting a file. First `context`, without its name. Needs `title`, `actions`. Takes `message`, `content`, `onDontAskAgainChanged`, `dontAskAgainLabel`, `onHelp`, `brightness`.
 - [Bottom sheet](parts/bottom-sheet.md), `GlassSheet`: A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it. Use it for a short task or a few details that belong to the page, above all on a phone. Needs `open`, `content`, `child`. Takes `onOpenChanged`, `from`, `kind`, `shape`, `brightness`, `touch`, `margin`, `cardSize` and 8 more.
 - [Side sheet](parts/side-sheet.md), `GlassInspector`: A side sheet opens at the side of the window and keeps the page in place beside it. Use it on a wide window, for the details of an item or a short form. Needs `open`, `inspector`, `child`. Takes `onOpenChanged`, `brightness`.
 - [Action sheet](parts/action-sheet.md), `GlassConfirmationDialog`: An action sheet lists a few commands for one item, with a way to cancel. Use it on a phone, for two to five commands. Needs `open`, `actions`, `child`. Takes `onOpenChanged`, `title`, `message`, `brightness`.

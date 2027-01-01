@@ -10,6 +10,25 @@
   all of it fitted, down to 2 or 3 points. Now, as on an iPhone, its letters are set a little closer, and what has no room then is cut off with an
   ellipsis; a strip's name is at most 200 wide, as on an iPad. With a Mac's sizes a mouse that rests on a cut name shows all of it, and a screen
   reader reads all of it everywhere.
+- **A sheet's grabber says how high the sheet stands in words**, "Half screen", as Apple's, or "Full screen", in the app's language. A screen
+  reader heard "50%" and "100%". Of another height it still says the share.
+- **A colour has a name for a screen reader**: "Light blue" and then its code, "#87CEEB", where it heard the code alone, in the colour picker's grid,
+  among saved colours, on a `GlassColorWell` and under the eyedropper. 22 plain names, in the app's language. A test of your app that finds a
+  colour by its code finds it as the button's `semanticValue` now, no longer as its label.
+- **New: `onDontAskAgainChanged`, `dontAskAgainLabel` and `onHelp` on `GlassAlert` and `showGlassAlert`.** The first puts a checkbox above the answers,
+  "Don't ask again" in the app's language or in words of your own, and tells your app when it is ticked. With `onHelp` an alert with a Mac's sizes has a
+  round question mark in its corner. Both stand where a Mac's alert has them.
+- **With a Mac's sizes a `GlassConfirmationDialog` is an alert in the middle of the window**, as a Mac's is, and always has a Cancel: beside a single
+  action, under several, in your words or in the app's language. It came out of the button that asked, with no Cancel. A phone's and an iPad's are as
+  they were. For actions on one thing of the page, at that thing, there is `GlassMenu`.
+- **An alert is as large as the page that asks**, where that page has a `GlassSizes` of its own, further in than the app's navigator: with a Mac's sizes
+  there, `showGlassAlert` showed an iPhone's alert.
+- **An alert's message is easier to read.** On an iPhone and an iPad its grey is darker in light mode and lighter in dark mode, 4.5 to 1 on the glass
+  and more, where it was about 3 to 1; a `GlassConfirmationDialog`'s too. With a Mac's sizes it is in the same ink as the title, as a Mac's.
+- **With a Mac's sizes an alert looks more like a Mac's**: a title and a message that take a line each stand in the middle, and an answer that destroys
+  something lies on a red wash.
+- **With Increase Contrast the red words of an answer that destroys something can be read**, in an alert and in a `GlassConfirmationDialog`: deeper in
+  light mode, paler in dark mode, 4.5 to 1 on the answer's fill and more, where they had 2 to 5.
 
 ## 1.4.0
 

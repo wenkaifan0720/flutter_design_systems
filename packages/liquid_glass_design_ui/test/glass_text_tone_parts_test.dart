@@ -31,9 +31,9 @@ void main() {
       ?.color;
 
   // Light glass, the usual contrast: 102 darker than the glass, 76 for the tertiary.
-  void secondary(Paint? tone) {
+  void secondary(Paint? tone, [int step = 0xFF666666]) {
     expect(tone?.blendMode, BlendMode.difference);
-    expect(tone?.color.toARGB32(), 0xFF666666);
+    expect(tone?.color.toARGB32(), step);
   }
 
   testWidgets("a tour's message", (t) async {
@@ -98,7 +98,8 @@ void main() {
     );
     await t.tap(find.byKey(const Key('source')));
     await t.pumpAndSettle();
-    secondary(toneOf(t, 'It is removed from every album.'));
+    // As with more contrast, so that it can be read: 137 darker than the glass.
+    secondary(toneOf(t, 'It is removed from every album.'), 0xFF898989);
   });
 
   testWidgets("a search field's placeholder", (t) async {

@@ -178,7 +178,7 @@ void main() {
         closeTo(topAt(.5), .5),
         reason: 'at its lowest, as without Reduce Motion',
       );
-      expect(t.getSemantics(grabber()).value, '50%');
+      expect(t.getSemantics(grabber()).value, 'Half screen');
       await t.tap(grabber());
       await t.pump();
       await t.pump();
@@ -233,7 +233,7 @@ void main() {
   );
 
   testWidgets(
-    'a screen reader hears a button with the share it takes, and can make it larger and smaller',
+    'a screen reader hears a button with the height it stands at, and can make it larger and smaller',
     (t) async {
       final s = t.ensureSemantics();
       await show(t, const [.3, .5, 1]);
@@ -243,7 +243,7 @@ void main() {
         matchesSemantics(
           label: 'Drag handle',
           value: '30%',
-          increasedValue: '50%',
+          increasedValue: 'Half screen',
           isButton: true,
           isFocusable: true,
           hasEnabledState: true,
@@ -261,7 +261,8 @@ void main() {
       await t.pumpAndSettle();
       expect(top(t), closeTo(topAt(.5), .5));
       final up = t.getSemantics(grabber());
-      expect(up.value, '50%');
+      expect(up.value, 'Half screen');
+      expect(up.increasedValue, 'Full screen');
       expect(up.getSemanticsData().hasAction(SemanticsAction.decrease), isTrue);
       t
           .renderObject(grabber())

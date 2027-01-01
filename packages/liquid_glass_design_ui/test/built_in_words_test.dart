@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 // ignore: implementation_imports
 import 'package:liquid_glass_design_ui/src/built_in_words.dart';
+import 'package:liquid_glass_design_ui/src/plain_colour.dart';
 
 // The words the parts have on their own come in the app's language, unless the app gives them.
 void main() {
@@ -72,7 +73,13 @@ void main() {
     w.replaceAll,
     w.resultOf('3', '14'),
     w.tabs('4'),
+    w.dontAskAgain,
+    w.help,
+    w.halfScreen,
+    w.fullScreen,
   ];
+
+  List<String> colours(BuildContext at) => BuiltInWords.of(at).colours;
 
   testWidgets('every language of ui_core has words of its own', (t) async {
     final english = all(
@@ -86,6 +93,11 @@ void main() {
       );
       expect(words, everyElement(isNotEmpty), reason: '$locale');
       expect(words[3], contains('Oslo'), reason: '$locale');
+      expect(
+        colours(await show(t, locale, const SizedBox())).toSet(),
+        hasLength(PlainColour.values.length),
+        reason: '$locale: a name for each colour, none twice',
+      );
       expect(seen.add(words.join()), isTrue, reason: '$locale repeats another');
       // A word or two may be the same in both, as "Grid" in Malay.
       final same = [

@@ -86,8 +86,12 @@ class SoftGlassTextTone extends StatelessWidget {
     this.blur = 0,
     this.ground,
     this.icons = false,
+    this.reads = false,
     required this.child,
   });
+
+  /// Whether the tone is as with more contrast, at least 4.5 to 1 on the glass, for words that have to be read before one answers.
+  final bool reads;
 
   /// The tone of the words.
   final GlassTextTone tone;
@@ -140,7 +144,7 @@ class SoftGlassTextTone extends StatelessWidget {
           style: glassTextStyle(
             tone,
             dark,
-            strong,
+            reads ? 1 : strong,
             opacity: opacity,
             blur: blur,
             ground: ground,
@@ -339,6 +343,10 @@ const glassTertiaryStep = _thirdStep;
 // and 117, as a grey of 32 at .62 over the glass and white at .46 would leave it.
 const _shadeLight = (32 / 255, .62), _shadeDark = (1.0, .46);
 
+// With more contrast, where words have to read on an answer's fill (ours): this much of black in the light, .22 of the glass's shade. On fills of 160
+// to 224, which pages from black to white make, that is 4.7 to 1 and more; Apple's red for more contrast, 220, 13, 36, has 2 to 3.9 there.
+const _readsLight = .78;
+
 // How light plain glass is over a white page in the light, and over a black one in the dark.
 const _plainGlass = (254 / 255, 32 / 255);
 
@@ -384,8 +392,13 @@ class ColourOnGlass extends StatelessWidget {
     required this.colour,
     this.opacity = 1,
     this.over,
+    this.reads,
     required this.builder,
   });
+
+  /// How much white takes the shade up in the dark with more contrast, from 0 to 1, where the words have to read on an answer's fill whatever is
+  /// under it: the shade goes on following the glass then, deeper in the light and paler in the dark. Null: they are in the colour itself, as Apple's.
+  final double? reads;
 
   /// The colour, in light and dark mode and with more contrast.
   final Tones colour;
@@ -413,12 +426,18 @@ class ColourOnGlass extends StatelessWidget {
         final c = onPane(context, colour.at(dark, strong), dark, over);
         if (words == null) return builder(c.withValues(alpha: c.a * opacity));
         double lerp(double a, double b, double t) => a + (b - a) * t;
+        // A style's pane has a colour of its own that reads.
+        final white = words.panel ? null : reads;
         final level = lerp(
               lerp(_shadeLight.$1, _shadeDark.$1, dark),
-              _shadeOf(c),
+              white == null ? _shadeOf(c) : dark,
               strong,
             ),
-            alpha = lerp(lerp(_shadeLight.$2, _shadeDark.$2, dark), 1, strong);
+            alpha = lerp(
+              lerp(_shadeLight.$2, _shadeDark.$2, dark),
+              white == null ? 1 : lerp(_readsLight, white, dark),
+              strong,
+            );
         final page = lerp(_plainGlass.$1, _plainGlass.$2, dark),
             plain = _withShade(c, level * alpha + page * (1 - alpha));
         return Toned(

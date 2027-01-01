@@ -10,6 +10,9 @@ Asks a question in the middle of the screen.
 - `required String title`: A screen reader hears an alert called by `title`.
 - `String? message`: The text below the title.
 - `Widget? content`: `content` lies under the message, such as a field to type a name in.
+- `ValueChanged<bool>? onDontAskAgainChanged`
+- `String? dontAskAgainLabel`
+- `VoidCallback? onHelp`
 - `required List<GlassAlertAction> actions`: The actions.
 - `Brightness? brightness`: `brightness` is light or dark glass; the platform's when null.
 

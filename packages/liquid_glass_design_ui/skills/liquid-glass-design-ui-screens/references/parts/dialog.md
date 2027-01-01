@@ -18,6 +18,9 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - `required String title`: The title of the alert.
 - `String? message`: A text below the title.
 - `Widget? content`: `content` lies under the message, such as a field to type a name in.
+- `ValueChanged<bool>? onDontAskAgainChanged`
+- `String? dontAskAgainLabel`
+- `VoidCallback? onHelp`
 - `required List<GlassAlertAction> actions`: The buttons. Each closes the alert and then does what it does.
 - `Brightness? brightness`: `brightness` is light or dark glass; the platform's when null.
 
