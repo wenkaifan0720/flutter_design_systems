@@ -175,8 +175,7 @@ String writeMoneyPlain(RawMoney money, RawWidgetsLocalizations words) {
       '${writeDigits(digits.substring(0, whole), digits.substring(whole), symbols, pattern: '0')}';
 }
 
-/// Whether [text] says yes or no: as a spreadsheet does, or with one of the words
-/// [yes] and [no].
+/// Whether [text] says yes or no: as a spreadsheet does, or as [yes] and [no] do.
 bool? readYesNo(String text, {required String yes, required String no}) {
   final said = text.trim().toLowerCase();
   if ({'true', '1', yes.toLowerCase()}.contains(said)) return true;

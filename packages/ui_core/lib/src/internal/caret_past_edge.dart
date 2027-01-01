@@ -11,10 +11,10 @@ import '../backdrop_blur.dart';
 
 /// [EditableText] keeps the caret's width and a pixel free at its right edge.
 /// Left to right that is past the end of a full line. Right to left it is where
-/// the words begin: they stood that far in from a hint and a label, and the caret
+/// the text begins: it stood that far in from a hint and a label, and the caret
 /// of an empty field stood in the hint's first letter. The editable is [room]
-/// wider than the box then, so that its words begin at the box's edge, and the
-/// caret before the first of them stands past it.
+/// wider than the box then, so that its text begins at the box's edge, and the
+/// caret before its first letter stands past it.
 class CaretPastEdge extends SingleChildRenderObjectWidget {
   /// [child], [room] wider than the box that is given.
   const CaretPastEdge({super.key, required this.room, required super.child});

@@ -29,22 +29,11 @@ const double _row = 32;
 /// A table of thousands of rows that scrolls down under its headings and
 /// sideways. For some dozens of rows use a [MinimalDataTable].
 ///
-/// The [controller] holds the rows and the columns. A press on a heading sorts.
-/// With [onLayoutChanged] people make columns wider, move them and hide them: a
-/// right click on a heading, or a finger that holds it, opens the menu of
-/// columns.
-///
-/// Tab reaches the grid once, and the arrows go from cell to cell. Shift with
-/// the arrows selects several, as a mouse does that is dragged over them and as
-/// the two dots do that a finger finds after a tap. Ctrl+C (Command+C on a Mac)
-/// copies them for a spreadsheet, as does Copy in the menu of a right click or
-/// of a held finger.
-///
-/// With [onRowsChanged] people change the columns that have `withValue`: they
-/// type over a cell, open it with Enter, a double click or a second tap, and
-/// paste from a spreadsheet. A message says how many values didn't fit.
-///
-/// It is as large as it may be, so give it a height.
+/// Give it a height. The [controller] holds the rows and the columns, and a press
+/// on a heading sorts. With [onLayoutChanged] people arrange the columns, also in
+/// the menu of a heading. They select cells with the arrow keys and Shift, a
+/// mouse or a finger, and copy them for a spreadsheet. With [onRowsChanged] they
+/// type over cells and paste, and a message counts what didn't fit.
 ///
 /// ```dart
 /// MinimalDataGrid<({String task, double hours})>(controller: entries, semanticLabel: 'Time entries')
