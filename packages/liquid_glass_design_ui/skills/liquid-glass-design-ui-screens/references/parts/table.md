@@ -20,6 +20,8 @@ A table sets the same facts of several items side by side.
 - `Set<LocalKey>? selected`: The keys of the chosen rows; null where the rows say it themselves (`GlassTableRow.selected`).
 - `ValueChanged<Set<LocalKey>>? onSelectionChanged`: Called with the keys of the rows chosen by a click or a key.
 - `bool multipleSelection = false`: Whether several rows can be chosen.
+- `GlassTableLayout layout = const GlassTableLayout()`: The widths and the order people gave the columns, as `onLayoutChanged` told them; none at first.
+- `ValueChanged<GlassTableLayout>? onLayoutChanged`: Called with the new layout when someone has changed a column's width or place.
 - `bool enabled = true`: Whether titles and rows take taps.
 - `bool? background`: Whether it paints its page under the rows, white or black, dark grey with a Mac's sizes (`GlassSizes`).
 - `ScrollController? controller`: Scrolls the rows from outside.
@@ -31,8 +33,16 @@ Has to be true: `sortColumnIndex == null || sortColumnIndex < columns.length`.
 
 `GlassTableColumn(…)`: A column of a `GlassTable`: its title in the header and what a tap on the title does.
 
+- `String? id`: Its name in a `GlassTableLayout`, for a table with `GlassTable.onLayoutChanged`.
 - `required Widget label`: The title, usually a `Text`; in the accent colour, semibold.
 - `GlassTableSort? onSort`: Called when the title is tapped: with this column's index and true, or the other way round when the table is already sorted by it.
+- `double? width`: The width it has at first.
+- `double minWidth = 40`: The least and the greatest width.
+- `double maxWidth = double.infinity`: See `minWidth`.
+- `bool resizable = true`: Whether people can change its width, in a table with `GlassTable.onLayoutChanged`.
+- `bool movable = true`: Whether people can move it, in a table with `GlassTable.onLayoutChanged`.
+
+Has to be true: `minWidth >= 0 && minWidth <= maxWidth`.
 
 `GlassTableRow(…)`: A row of a `GlassTable`: a cell for each column.
 
