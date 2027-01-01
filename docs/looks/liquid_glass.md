@@ -16,7 +16,7 @@ Not affiliated with or endorsed by Apple.
 flutter pub add liquid_glass_design_ui
 ```
 
-It needs Flutter 3.47.0 or later and runs on Android, iOS, macOS and the web. It is untested on Windows and Linux.
+It needs Flutter 3.47.0 or later and runs on Android, iOS, macOS, Windows, Linux and the web. Windows and Linux are tested on computers without a graphics card only. On such a computer with Windows the first window comes after about 4 seconds, where an empty Flutter app needs 2.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
