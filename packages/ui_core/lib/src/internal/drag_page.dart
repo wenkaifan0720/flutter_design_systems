@@ -139,6 +139,20 @@ class DragPage extends ChangeNotifier implements DropTarget {
   DragSpot? get spot => _spot;
   DragSpot? _spot;
 
+  /// Whether what is held is over [widget], or over a spot in it. If the page is
+  /// that widget's own, it always is.
+  bool isOver(State widget) {
+    if (identical(state, widget) || identical(_spot, widget)) return true;
+    var isIn = false;
+    if (_spot case DragSpot(:final context) when context.mounted) {
+      context.visitAncestorElements((element) {
+        isIn = element is StatefulElement && identical(element.state, widget);
+        return !isIn;
+      });
+    }
+    return isIn;
+  }
+
   /// The name of the place where the last thing was put; null if it was put
   /// back.
   String? get placedAt => _placedAt;
@@ -532,32 +546,6 @@ abstract interface class NearSpot {
   DragSpot? spotNear(Offset at);
 }
 
-/// What goes along with the pointer in place of the thing itself: a smaller
-/// [child] is held where the pointer held the thing.
-class HeldWhere extends StatelessWidget {
-  /// Places [child] in the room of what [page] carries.
-  const HeldWhere({super.key, required this.page, required this.child});
-
-  /// The page that carries the thing.
-  final DragPage page;
-
-  /// What goes along.
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final held = page.dragging.held;
-    final box = held?.size ?? Size.zero, grab = held?.grab ?? Offset.zero;
-    return Align(
-      alignment: FractionalOffset(
-        box.width > 0 ? grab.dx / box.width : 0,
-        box.height > 0 ? grab.dy / box.height : 0,
-      ),
-      child: child,
-    );
-  }
-}
-
 /// How long something rests on what is closed until that opens.
 const Duration dragOpensAfter = Duration(milliseconds: 500);
 
@@ -660,6 +648,7 @@ class DragPageLayer extends StatelessWidget {
         onNotification: page.scrolled,
         child: DragLayer(
           dragging: page.dragging,
+          changes: page,
           useRootOverlay: useRootOverlay,
           child: child,
         ),

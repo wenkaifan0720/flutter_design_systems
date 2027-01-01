@@ -47,13 +47,6 @@
   shows the hours of other time zones beside (`RawScheduleZone`).
 - Seven texts in all languages: `allDayLabel`, `freeTimeLabel`, `weekLabel`, `agendaLabel`, `eventCountLabel`, `moreCountLabel` and
   `dayCountLabel`.
-- **Things are dragged from any place of a page to another**, such as a card from a list into a folder of a tree. Put a `RawDragArea` round both, a
-  `RawDraggable` round each card and a `RawDragTarget` round each folder. A mouse takes a card as it moves, a finger after it has held it, and with the
-  keyboard Space takes it, the arrow keys go to the targets, Enter puts it there and Escape puts it back. A screen reader has "Pick up" as an
-  action and says each place. What is `selected` goes along, a closed folder opens as a card rests on it, and the page scrolls near its edges.
-  `RawDragArea.of(context).startDrag` begins a drag of your own, such as of files from another app.
-- In a `RawDragArea` the cards of a `RawBoard` go into the other targets of the page too, such as a bin or a folder, and the `selected` cards go
-  together. `onMove` is called once for each. A board alone works as before.
 - **`RawTree.onMove`: people put the nodes of a tree in another order and into one another**, by mouse, by a finger that holds a row, and with
   Alt+Enter (Option+Return on a Mac) and the arrow keys. `canMove` refuses a place, `lineBuilder` draws the line between two rows,
   `RawTreeItem.isTarget` marks the folder that a node goes into, and `feedbackBuilder` draws what goes along under the pointer.
@@ -95,6 +88,17 @@
 - `showDay: false` makes a `RawDateField` a field for a month, such as the 11/2029 of a bank card.
 - `RawPeriodWords` names a quarter, a week and a length of time in 30 languages, such as "Q4 2026", "Week 53 of 2026" and "8 hr 30 min".
 - `RawNamedDateRange.lastMonth()` and the others have their name in the app's language when you give none. It is the one that `RawFilterWords` has.
+- **Things are dragged from any place of a page to another**, such as a card from a list into a folder of a tree. Put a `RawDragArea` round both, a
+  `RawDraggable` round each card and a `RawDragTarget` round each folder. A mouse takes a card as it moves, a finger after it has held it, and with the
+  keyboard Space takes it, the arrow keys go to the targets, Enter puts it there and Escape puts it back. A screen reader has "Pick up" as an
+  action and says each place. What is `selected` goes along, a closed folder opens as a card rests on it, and the page scrolls near its edges.
+  What goes along stands beside a mouse and above a finger, so that the name of the folder there can be read. `RawDragArea.of(context).startDrag`
+  begins a drag of your own, such as of files from another app.
+- In a `RawDragArea` the cards of a `RawBoard` go into the other targets of the page too, such as a bin or a folder, and the `selected` cards go
+  together. `onMove` is called once for each. A board alone works as before, and `feedbackBuilder` draws what goes along under the pointer.
+- The items of a `RawReorderableList` go to the other targets of a `RawDragArea` too, and the `selected` ones together. With the keyboard Alt+Enter
+  takes an item, or Space on its handle, and a screen reader has "Pick up". A list alone is used as before. What drags an item is `reorder.handle`:
+  Flutter's own `ReorderableDragStartListener` in an item does nothing any more. `feedbackBuilder` draws what goes along under the pointer.
 
 ### Changed
 
