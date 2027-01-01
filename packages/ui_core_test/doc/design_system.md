@@ -12,7 +12,7 @@ sizes for a finger and for a mouse.
 | `status_bar.dart` | `testStatusBar`, `testStatusBarTap` | The phone's status bar can be read over the page in light and dark mode, and a tap on an iPhone's takes the page to its top. |
 | `reading_order.dart` | `testBarReadFirst` | A screen reader reads the title and the buttons of an app bar before the page, on a phone, a tablet and a computer. |
 | `page_keyboard.dart` | `testPageKeyboard`, `testSheetKeyboard` | A field at the bottom of a page or a sheet, and the page's footer, stay above the on-screen keyboard. Tab goes through a long page before it goes to the footer. |
-| `sheet.dart` | `testSheetPlace`, `testActionSheetPlace`, `testSheetOverBar` | A sheet comes from the bottom of a narrow window and opens in the middle of a wide one. Escape and a press beside it close it, and a field in it keeps its text as the width changes. On a phone it covers the navigation bar. |
+| `sheet.dart` | `testSheetPlace`, `testActionSheetPlace`, `testBesideSheet`, `testSheetOverBar` | A sheet comes from the bottom of a narrow window and opens in the middle of a wide one. Escape and a press beside it close it, also at the bottom of a wide window, and a field in it keeps its text as the width changes. On a phone it covers the navigation bar. |
 | `swipe_back.dart` | `testSwipeBack` | An iPhone's swipe from the edge takes a page back, and a page that may not be left stays. |
 | `page_time.dart` | `testPageTime` | With Reduce Motion a page comes and goes within 100 ms. |
 | `action_sheet.dart` | `testActionSheet`, `testMenuSheet` | A sheet with more actions than fit scrolls, below the status bar and above the home indicator. |

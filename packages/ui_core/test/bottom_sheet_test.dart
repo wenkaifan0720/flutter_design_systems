@@ -1036,6 +1036,90 @@ void main() {
     expect(find.byKey(_panel), findsNothing);
   });
 
+  testWidgets('with constraints it stands in the middle of a wide window, and '
+      'a press or a drag beside it is not for it', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(1440, 900);
+    addTearDown(tester.view.reset);
+    for (final (sizes, rect) in [
+      (null, const Rect.fromLTRB(440, 600, 1000, 900)),
+      // Its height is the size it rests at.
+      (const [0.5, 1.0], const Rect.fromLTRB(440, 450, 1000, 900)),
+    ]) {
+      await tester.pumpWidget(
+        _app(
+          () => RawBottomSheetRoute<void>(
+            snapSizes: sizes,
+            constraints: const BoxConstraints(maxWidth: 560, maxHeight: 300),
+            builder: (context, d) => SizedBox.expand(
+              key: _panel,
+              child: RawBottomSheetDragHandle(
+                builder: (context, states) => const SizedBox(height: 4),
+              ),
+            ),
+          ),
+        ),
+      );
+      for (final x in [400.0, 1040.0]) {
+        await _open(tester);
+        expect(_rect(tester), rect);
+        final finger = await tester.startGesture(Offset(x, 700));
+        for (var i = 0; i < 10; i++) {
+          await finger.moveBy(const Offset(0, 15));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(_rect(tester), rect);
+        await finger.up();
+        await tester.pumpAndSettle();
+        expect(_rect(tester), rect);
+        await tester.tapAt(Offset(x, 700));
+        await tester.pumpAndSettle();
+        expect(find.byKey(_panel), findsNothing);
+      }
+    }
+  });
+
+  testWidgets('with constraints it is as wide as its content, and only as far '
+      'as it reaches under a notch does its content keep clear', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    for (final (window, width, left) in [
+      (const Size(844, 390), 400.0, 0.0),
+      (const Size(600, 390), 560.0, 27.0),
+      (const Size(560, 390), 560.0, 47.0),
+    ]) {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = window
+        ..padding = const FakeViewPadding(left: 47, right: 47, bottom: 21)
+        ..viewPadding = const FakeViewPadding(left: 47, right: 47, bottom: 21);
+      late MediaQueryData inside;
+      await tester.pumpWidget(
+        KeyedSubtree(
+          key: UniqueKey(),
+          child: _app(
+            () => RawBottomSheetRoute<void>(
+              constraints: const BoxConstraints(maxWidth: 560),
+              builder: (context, d) {
+                inside = MediaQuery.of(context);
+                return SizedBox(key: _panel, width: width, height: 200);
+              },
+            ),
+          ),
+        ),
+      );
+      await _open(tester);
+      final sheet = _rect(tester);
+      expect(sheet.width, width, reason: '$window');
+      expect(sheet.center.dx, window.width / 2, reason: '$window');
+      final insets = EdgeInsets.fromLTRB(left, 0, left, 21);
+      expect(inside.padding, insets, reason: '$window');
+      expect(inside.viewPadding, insets, reason: '$window');
+    }
+  });
+
   testWidgets('one drag down past its smallest size and back up: it comes '
       'back in, then grows', (tester) async {
     await tester.pumpWidget(

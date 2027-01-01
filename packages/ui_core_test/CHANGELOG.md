@@ -1,5 +1,10 @@
 ## 2.16.0
 
+### Added
+
+- `testBesideSheet` in `sheet.dart` checks that a sheet at the bottom of a wide window ends at its sides: a press beside
+  it closes it, and a drag there doesn't move it. It needs ui_core 3.26.0.
+
 ## 2.15.0
 
 ### Added
