@@ -23,7 +23,7 @@ class _PageState extends State<_Page> {
   List<String> selected = const [];
   final bin = <String>[];
   final moves = <(int, int)>[];
-  bool isOpen = true, hasList = true, reorders = true;
+  bool isOpen = true, hasList = true, reorders = true, hasCard = false;
   int drops = 0, builds = 0;
 
   void change(VoidCallback to) => setState(to);
@@ -41,6 +41,13 @@ class _PageState extends State<_Page> {
       },
       proxyDecorator: (child, index, animation) =>
           Semantics(label: 'lifted', child: child),
+      feedbackBuilder: !hasCard
+          ? null
+          : (context, drag) => SizedBox(
+              width: 80,
+              height: 30,
+              child: Text('${drag.taken} +${drag.items.length}'),
+            ),
       itemBuilder: (context, item, reorder) => SizedBox(
         height: 50,
         child: Row(
@@ -230,6 +237,55 @@ void main() {
       expect(_drawn(tester), page.items);
     },
   );
+
+  testWidgets('outside the list it is narrower, and the pointer stays on it', (
+    tester,
+  ) async {
+    await _open(tester);
+    double wide() => tester
+        .getSize(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is Semantics && widget.properties.label == 'lifted',
+          ),
+        )
+        .width;
+    final pointer = await _take(tester, '=b');
+    expect(wide(), 300);
+    await _to(tester, pointer, bin);
+    expect(wide(), 240);
+    expect(tester.getRect(find.text('=b')).inflate(10).contains(bin), isTrue);
+    await _to(tester, pointer, const Offset(250, 125));
+    expect(wide(), 300);
+    await pointer.up();
+    await tester.pumpAndSettle();
+  });
+
+  for (final isInArea in [true, false]) {
+    testWidgets('a card of its own goes along, in an area: $isInArea', (
+      tester,
+    ) async {
+      final page = await _open(tester, isInArea: isInArea);
+      page.change(() {
+        page.hasCard = true;
+        if (isInArea) page.selected = ['b', 'c'];
+      });
+      await tester.pump();
+      final pointer = await _take(tester, 'b');
+      await _to(tester, pointer, const Offset(100, 175));
+      final card = find.text(isInArea ? 'b +2' : 'b +1');
+      expect(
+        tester.getRect(card).inflate(30).contains(const Offset(100, 175)),
+        isTrue,
+      );
+      expect(find.text('open b'), findsNothing);
+      await pointer.up();
+      await tester.pumpAndSettle();
+      expect(card, findsNothing);
+      expect(page.moves, isNotEmpty);
+      expect(_drawn(tester), page.items);
+    });
+  }
 
   testWidgets(
     'where nothing takes it, it goes home, and the others make room',

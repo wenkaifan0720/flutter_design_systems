@@ -822,7 +822,7 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
         feedback == null
             ? Builder(builder: (context) => build(context, item))
             : HeldWhere(
-                page: page,
+                dragging: page.dragging,
                 child: Builder(
                   builder: (context) =>
                       feedback(context, RawDrag(taken: node, items: items)),

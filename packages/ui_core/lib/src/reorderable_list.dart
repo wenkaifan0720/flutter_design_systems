@@ -117,6 +117,7 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
     required this.labelOf,
     this.keyOf,
     this.proxyDecorator,
+    this.feedbackBuilder,
     this.longPressToDrag = true,
     this.dragWithMouse = false,
     this.shrinkWrap = false,
@@ -155,6 +156,13 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
   /// as it is.
   final Widget Function(Widget child, int index, Animation<double> animation)?
   proxyDecorator;
+
+  /// Builds what goes along under the pointer as an item is moved, at most as large
+  /// as the item, such as a small card with its name.
+  ///
+  /// Null shows the item itself in its [proxyDecorator]. Outside the list, in a
+  /// [RawDragArea], it is no wider than 240, so that a folder under it is seen.
+  final Widget Function(BuildContext context, RawDrag<T> drag)? feedbackBuilder;
 
   /// Whether a long press anywhere on an item drags it. When false, only its
   /// handle does.
@@ -216,6 +224,7 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
           Widget Function(Widget child, int index, Animation<double> animation)
         >.has('proxyDecorator', proxyDecorator),
       )
+      ..add(ObjectFlagProperty.has('feedbackBuilder', feedbackBuilder))
       ..add(
         FlagProperty(
           'longPressToDrag',
@@ -523,24 +532,58 @@ class _HeldItem<T extends Object> extends DraggedThing implements NearSpot {
 
   @override
   Widget build(BuildContext context, Animation<double> lift) {
-    final item = MediaQuery.removePadding(
-      context: context,
-      removeTop: true,
-      child: _HeldByHandle(
-        isHovered: isHovered,
-        child: OverflowBox(
-          minWidth: constraints.minWidth,
-          maxWidth: constraints.maxWidth,
-          minHeight: constraints.minHeight,
-          maxHeight: constraints.maxHeight,
-          alignment: Alignment.topCenter,
-          child: Builder(
-            builder: (context) => list._lifted(context, this, lift),
-          ),
-        ),
-      ),
+    final feedback = list.widget.feedbackBuilder;
+    final shown = feedback == null
+        ? MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: _HeldByHandle(
+              isHovered: isHovered,
+              child: _withWidth(
+                Builder(
+                  builder: (context) => list._lifted(context, this, lift),
+                ),
+              ),
+            ),
+          )
+        : HeldWhere(
+            dragging: list._dragging,
+            child: Builder(
+              builder: (context) => feedback(
+                context,
+                RawDrag(taken: item, items: [...items.whereType<T>()]),
+              ),
+            ),
+          );
+    return themes?.wrap(shown) ?? shown;
+  }
+
+  // As wide as in the list, and narrower outside it: a folder under it is seen.
+  // The pointer stays on what it holds.
+  Widget _withWidth(Widget child) {
+    Widget wide(double width, Widget child) => OverflowBox(
+      minWidth: width,
+      maxWidth: width,
+      minHeight: constraints.minHeight,
+      maxHeight: constraints.maxHeight,
+      alignment: FractionalOffset(size.width > 0 ? grab.dx / size.width : 0, 0),
+      child: child,
     );
-    return themes?.wrap(item) ?? item;
+    final page = list._page, whole = size.width;
+    if (page == null || whole <= _narrow) return wide(whole, child);
+    return ListenableBuilder(
+      listenable: page,
+      builder: (context, child) => TweenAnimationBuilder(
+        tween: Tween(end: landing || list._hasSpot ? whole : _narrow),
+        duration: RawMotionScope.of(context) == RawMotionMode.full
+            ? const Duration(milliseconds: 150)
+            : Duration.zero,
+        curve: Curves.easeOut,
+        builder: (context, width, child) => wide(width, child!),
+        child: child,
+      ),
+      child: child,
+    );
   }
 
   @override
@@ -572,6 +615,9 @@ class _HeldItem<T extends Object> extends DraggedThing implements NearSpot {
 
 // How long the items take to make room for a held one.
 const Duration _glides = Duration(milliseconds: 250);
+
+// How wide an item goes along outside the list.
+const double _narrow = 240;
 
 // How far beside the list a held item still goes into it, in a page where nothing
 // else is there.
@@ -975,16 +1021,19 @@ class _RawReorderableListState<T extends Object>
       setState(() => held.to = held.index);
       return;
     }
-    // A place in the list itself would move away from under the pointer.
-    final isWithin = switch (_page?.spot?.context) {
-      final there? when there.mounted => identical(
-        there.findAncestorStateOfType<_RawReorderableListState<T>>(),
-        this,
-      ),
-      _ => false,
-    };
-    if (!isWithin) _goTo(held, null);
+    if (!_hasSpot) _goTo(held, null);
   }
+
+  // Whether the held item is over the list, or a place in the list itself: that
+  // would move away from under the pointer if the items closed up.
+  bool get _hasSpot => switch (_page?.spot) {
+    final spot? when identical(spot, this) => true,
+    DragSpot(:final context) when context.mounted => identical(
+      context.findAncestorStateOfType<_RawReorderableListState<T>>(),
+      this,
+    ),
+    _ => false,
+  };
 
   int? _stepFrom(_HeldItem<T> held, DragStep step) {
     final to = switch (step) {

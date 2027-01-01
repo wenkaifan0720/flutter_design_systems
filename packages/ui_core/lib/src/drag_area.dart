@@ -581,7 +581,7 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
         build == null
             ? Builder(builder: (context) => face(context, const {}))
             : HeldWhere(
-                page: page,
+                dragging: page.dragging,
                 child: Builder(
                   builder: (context) => build(
                     context,

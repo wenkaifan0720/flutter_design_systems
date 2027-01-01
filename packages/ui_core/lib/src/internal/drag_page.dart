@@ -535,18 +535,18 @@ abstract interface class NearSpot {
 /// What goes along with the pointer in place of the thing itself: a smaller
 /// [child] is held where the pointer held the thing.
 class HeldWhere extends StatelessWidget {
-  /// Places [child] in the room of what [page] carries.
-  const HeldWhere({super.key, required this.page, required this.child});
+  /// Places [child] in the room of what [dragging] carries.
+  const HeldWhere({super.key, required this.dragging, required this.child});
 
-  /// The page that carries the thing.
-  final DragPage page;
+  /// What carries the thing.
+  final Dragging dragging;
 
   /// What goes along.
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final held = page.dragging.held;
+    final held = dragging.held;
     final box = held?.size ?? Size.zero, grab = held?.grab ?? Offset.zero;
     return Align(
       alignment: FractionalOffset(

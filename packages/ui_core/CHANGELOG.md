@@ -38,7 +38,7 @@
   together. `onMove` is called once for each. A board alone works as before.
 - The items of a `RawReorderableList` go to the other targets of a `RawDragArea` too, and the `selected` ones together. With the keyboard Alt+Enter
   takes an item, or Space on its handle, and a screen reader has "Pick up". A list alone is used as before. What drags an item is `reorder.handle`:
-  Flutter's own `ReorderableDragStartListener` in an item does nothing any more.
+  Flutter's own `ReorderableDragStartListener` in an item does nothing any more. `feedbackBuilder` draws what goes along under the pointer.
 - **`RawDragPlaces` has many places in one widget, such as the times of a schedule.** A place is a value of your app: you say which one is at a point,
   which one comes next and where it is. The arrow keys and a screen reader go from one to the next and say each one, the schedule scrolls near its
   edges, and `onTurnPage` turns to the next week while something rests there. `onWillAccept` refuses what doesn't belong there.
