@@ -383,12 +383,17 @@ void main() {
         testWidgets('$name, ${d.name}: $label', (tester) async {
           // A code's boxes read left to right in any language.
           final r = name == 'ApplianceOtpField' ? TextDirection.ltr : d;
+          // A calendar's style is that of its days; the name of the month over
+          // them is a longer key.
+          final outer = name == 'ApplianceCalendar'
+              ? (List<_Face> faces) => faces.last
+              : _outer;
           final plain = _reading(
-            _outer(await _show(tester, build(null), d)).$2,
+            outer(await _show(tester, build(null), d)).$2,
             r,
           );
           final got = _reading(
-            _outer(await _show(tester, build(_with(asked)), d)).$2,
+            outer(await _show(tester, build(_with(asked)), d)).$2,
             r,
           );
           final steps = _steps(asked);
