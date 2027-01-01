@@ -193,6 +193,8 @@
   there itself, take that out, or it is heard twice. What changes many times a second is read once it rests.
 - A `RawCombobox` or a `RawTagInput` that searches no longer says "Search results found" while it still searches, when the search failed, or
   when it found nothing.
+- On an iPad the frame that a mouse draws round cards (`frameBuilder` of a `RawListSelection`) adds the cards it touches to the chosen ones while
+  Shift is held, as iPadOS does. It took out those that were chosen. With Cmd it still turns them over.
 
 ## 3.27.0
 
