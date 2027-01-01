@@ -236,6 +236,59 @@ void main() {
     expect(_heard(tester).names, ['Two of two, the last']);
   });
 
+  testWidgets('a page has a name when a part of it goes back to another page', (
+    tester,
+  ) async {
+    // As a card that a finger held over the page.
+    final card = GlobalKey();
+    Widget app({required bool isHeld}) {
+      final held = KeyedSubtree(key: card, child: _title('Delivery'));
+      return harness(
+        Column(
+          children: [
+            if (!isHeld) held,
+            RawPageSemantics(
+              child: Column(
+                children: [
+                  _AlwaysHolds(child: isHeld ? held : const SizedBox()),
+                  _title('When'),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    await tester.pumpWidget(app(isHeld: true));
+    expect(_heard(tester).names, ['Delivery']);
+    await tester.pumpWidget(app(isHeld: false));
+    expect(_heard(tester).names, ['When']);
+    await tester.pumpWidget(app(isHeld: true));
+    expect(_heard(tester).names, ['Delivery']);
+  });
+
+  testWidgets('a page has the new name as its heading says other words', (
+    tester,
+  ) async {
+    final words = ValueNotifier('One of two');
+    addTearDown(words.dispose);
+    await tester.pumpWidget(
+      harness(
+        RawPageSemantics(
+          child: ValueListenableBuilder(
+            valueListenable: words,
+            builder: (context, words, _) => _title(words),
+          ),
+        ),
+      ),
+    );
+    expect(_heard(tester).names, ['One of two']);
+    words.value = 'Two of two';
+    await tester.pump();
+    expect(_heard(tester).names, ['Two of two']);
+  });
+
   group('a popover', () {
     Future<void> openPopover(
       WidgetTester tester,
@@ -288,4 +341,18 @@ void main() {
       expect(_heard(tester).names, isEmpty);
     });
   });
+}
+
+// Has a child after every frame, and asks it without looking, as a widget may.
+class _AlwaysHolds extends SingleChildRenderObjectWidget {
+  const _AlwaysHolds({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderHolds();
+}
+
+class _RenderHolds extends RenderProxyBox {
+  @override
+  void visitChildrenForSemantics(RenderObjectVisitor visitor) =>
+      visitor(child!);
 }
