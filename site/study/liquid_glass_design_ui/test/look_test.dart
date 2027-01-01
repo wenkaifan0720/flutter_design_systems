@@ -19,7 +19,7 @@ import 'support/stint.dart';
 
 void main() {
   const w = StintWords();
-  // None of these looks at a picture; the first sheet is drawn with its glass all the same.
+  // Few of these look at a picture or at the glass itself: those are drawn with it, and the first sheet all the same.
   final studio = StudioTester(stintPlain, loadFonts: loadFaces), drawn = StudioTester(stint, loadFonts: loadFaces);
 
   checkEnds(studio);
@@ -452,7 +452,7 @@ void main() {
     double? mark() => pane.evaluate().isEmpty ? null : tester.getRect(pane.first).left + tester.widget<LensPane>(pane.first).motion.middle;
     for (final name in names) {
       final from = mark()!, way = <double?>[];
-      await tester.tap(find.descendant(of: bar, matching: find.text(name)).first);
+      await tester.tap(find.descendant(of: bar, matching: find.text(name)).first, warnIfMissed: false);
       for (var i = 0; i < 50; i++) {
         await tester.pump(const Duration(milliseconds: 16));
         way.add(mark());
@@ -467,7 +467,7 @@ void main() {
 
   for (final width in [402.0, 834.0]) {
     testWidgets('the mark of the places runs from one to the next at ${width.round()}, with the timer over them or without', (tester) async {
-      await studio.open(tester, 'page=today', width: width, height: width == 402 ? 874 : 1194);
+      await drawn.open(tester, 'page=today', width: width, height: width == 402 ? 874 : 1194);
       await marksRun(tester, find.byType(GlassTabBar), [for (final place in [Place.tasks, Place.today, Place.time, Place.projects, Place.chats]) w.nameOf(place)]);
     });
   }
@@ -492,13 +492,13 @@ void main() {
 
   testWidgets('the mark of the switch in a Mac\'s bar runs from one view to the next', (tester) async {
     final bar = find.descendant(of: find.byType(GlassNavigationBar).first, matching: find.byWidgetPredicate((part) => part is GlassSegmentedControl));
-    await studio.open(tester, 'page=project&id=guide', width: 1440, height: 900);
+    await drawn.open(tester, 'page=project&id=guide', width: 1440, height: 900);
     await marksRun(tester, bar, [w.tasks, w.files, w.talk]);
-    await studio.open(tester, 'page=tasks', width: 1440, height: 900);
+    await drawn.open(tester, 'page=tasks', width: 1440, height: 900);
     await marksRun(tester, bar, [w.arrangementName(Arrangement.list), w.arrangementName(Arrangement.board)]);
-    await studio.open(tester, 'page=time', width: 1440, height: 900);
+    await drawn.open(tester, 'page=time', width: 1440, height: 900);
     await marksRun(tester, bar, [w.report, w.timesheet]);
-    await studio.open(tester, 'page=projects', width: 1440, height: 900);
+    await drawn.open(tester, 'page=projects', width: 1440, height: 900);
     await marksRun(tester, bar, [w.team, w.projects]);
   }, variant: deviceAt(1440));
 
@@ -542,7 +542,7 @@ void main() {
 
   testWidgets('with a Mac\'s sizes nothing shows through a page\'s title as the page scrolls', (tester) async {
     for (final page in ['tasks&layout=list', 'today', 'time', 'project&id=guide']) {
-      await studio.open(tester, 'page=$page', width: 1440, height: 500);
+      await drawn.open(tester, 'page=$page', width: 1440, height: 500);
       await tester.sendEventToBinding(const PointerScrollEvent(position: Offset(800, 300), scrollDelta: Offset(0, 147)));
       await settle(tester);
       // Over the second line, and well clear of the switch, which has a shadow of its own.
