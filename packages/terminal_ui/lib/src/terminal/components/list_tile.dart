@@ -1177,7 +1177,7 @@ class TermSectionHeader extends StatelessWidget {
     final grid = context.termGrid;
     final cw = grid.cellWidth;
     final own = RawStyleOf([style, theme.components.sectionHeader], const {});
-    return termSized(
+    final header = termSized(
       own,
       SizedBox(
         height: grid.lineHeight,
@@ -1234,6 +1234,15 @@ class TermSectionHeader extends StatelessWidget {
         ),
       ),
     );
+    // For the contents of a page.
+    final name = termTextOf(title);
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 
   @override
