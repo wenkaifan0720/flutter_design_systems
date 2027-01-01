@@ -7,7 +7,7 @@ library;
 // read. So while a field hides its text it is no text field there: it is heard
 // by its name, by what the system calls a field for a password and by its
 // length, and the view is kept out of VoiceOver's sight. While VoiceOver is off
-// the field is Flutter's own, for a password manager that fills it in. It can go
+// the field is Flutter's own, for another program that looks for it. It can go
 // once the engine has a field of its own for a hidden text.
 
 import 'dart:async';

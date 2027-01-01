@@ -217,9 +217,13 @@ class _Mac implements MacElements {
 
   @override
   void fill(Object element, String text) {
+    filled.add(text);
     if (element == typedIn) filledTyped = true;
     (element as _Element).text = text;
   }
+
+  /// Every text that a field was given.
+  final List<String> filled = [];
 
   /// Whether the field that is being typed in was given a text.
   bool filledTyped = false;
@@ -1173,6 +1177,46 @@ void main() {
     await _rest(tester);
     expect(mac.elementOf('Title').text, 'figs');
     expect(mac.elementOf('Word').text, '•••');
+  });
+
+  test('the system is never given a letter of a hidden text', (tester) async {
+    mac.hasVoiceOver = false;
+    final word = text('plum');
+    await tester.pumpWidget(
+      page([
+        _field('Title', controller: text('fig')),
+        _field('Word', isHidden: true, controller: word),
+      ]),
+    );
+    await _rest(tester);
+    Future<void> change(String now) async {
+      mac.follow();
+      word.text = now;
+      await tester.pump();
+      mac.follow();
+      await _rest(tester);
+    }
+
+    // Changed by the app, typed in, left, and with VoiceOver on and off.
+    await change('plums');
+    await tab(tester);
+    await tab(tester);
+    await change('plumsy');
+    mac.client = null;
+    await change('plumsyx');
+    mac.hasVoiceOver = true;
+    await _rest(tester);
+    await change('plum');
+    await tab(tester);
+    await change('plump');
+    mac.hasVoiceOver = false;
+    await _rest(tester);
+    mac.client = null;
+    await change('plum');
+    await _rest(tester);
+    expect(mac.elementOf('Word').text, '••••');
+    expect(mac.filled.toSet().difference({'fig', ''}), isNotEmpty);
+    expect(mac.filled, everyElement(anyOf('fig', matches(r'^•*$'))));
   });
 
   test('a field that the app changes while another is typed in has its text', (
