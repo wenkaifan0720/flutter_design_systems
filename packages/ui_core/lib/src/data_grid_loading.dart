@@ -62,8 +62,7 @@ class RawDataGridResponse<R extends Object> {
   final List<R> rows;
 
   /// How many rows there are in all. Leave it out if the server doesn't know:
-  /// then the grid asks for one part after the other, and fewer rows than it
-  /// asked for are the last ones.
+  /// then the grid asks for more until fewer rows come than it asked for.
   final int? rowCount;
 
   @override
@@ -141,8 +140,7 @@ class RawDataGridSaved<R extends Object> {
   const RawDataGridSaved({this.rows = const [], this.refused = const {}});
 
   /// The rows as the server has them now, where that isn't what people typed, such as
-  /// with a new amount, or with others that changed along with them. The grid puts
-  /// them in by their keys.
+  /// with a new amount. Others that changed along with them can be here too.
   final List<R> rows;
 
   /// The changes that weren't saved, by the `rowKey` of their row, each with the

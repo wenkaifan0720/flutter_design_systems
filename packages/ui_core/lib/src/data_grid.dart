@@ -821,26 +821,16 @@ class RawDataGridController<R extends Object>
   /// )
   /// ```
   ///
-  /// The grid is as long as the answers say from the first one on. Rows that people
-  /// scroll past aren't asked for, unless answers come at once. An answer that
-  /// comes after people have sorted or searched again isn't used.
+  /// If [load] throws, [RawDataGrid.failureBuilder] is in the place of these rows.
+  /// The grid asks again when people want it to or come back to them.
   ///
-  /// If [load] throws, the grid says in the place of the rows that they couldn't be
-  /// loaded ([RawDataGrid.failureBuilder]), and asks again when people want it to or
-  /// come back to them. It shows no text of what was thrown. It doesn't repeat a
-  /// request by itself: [load] can.
+  /// With [save] people change the rows, in columns with a `withValue`. A change is
+  /// shown at once. If the server refuses it, or [save] throws, the old value comes back
+  /// and the cell is marked ([RawDataGridCell.errorText]); Enter opens it with what
+  /// people had typed.
   ///
-  /// With [save] people can change the rows, in columns with a `withValue`. What they
-  /// type is shown at once, and then saved; further changes of a row wait until the
-  /// one before is. If the server refuses one, or [save] throws, the old value comes
-  /// back and the cell is marked ([RawDataGridCell.errorText]). Enter opens it with what
-  /// people had typed. Changes find their row by its key, also when people have sorted
-  /// or searched since.
-  ///
-  /// A database on the device, for an app that works offline, is loaded from in the
-  /// same way. Where answers take a few milliseconds, the rows that people see stay
-  /// until the next ones are there, also while people drag the scroll bar over a
-  /// million of them, and nothing flickers. [load] may answer without a [Future] too.
+  /// A database on the device is loaded from in the same way, and [load] may answer
+  /// without a [Future].
   RawDataGridController.lazy({
     required FutureOr<RawDataGridResponse<R>> Function(
       RawDataGridRequest<R> request,
@@ -986,7 +976,7 @@ class RawDataGridController<R extends Object>
   /// How many lines the grid shows: rows, the groups they are in, and the one
   /// with the totals. [filteredRows] has the rows alone. In a
   /// [RawDataGridController.lazy] these are all there are, as far as the answers
-  /// have said. Before the first one there are [rows] to none of them, and it is a guess.
+  /// have said; before the first one it is a guess, and [rows] is empty.
   int get rowCount => _lines.length;
 
   /// The row in the line at [index]; null in that of a group and in the totals, and
@@ -1303,17 +1293,15 @@ class RawDataGridController<R extends Object>
     fromTop ? _startOver() : _loads?.again();
   }
 
-  /// Tries again what failed in a [RawDataGridController.lazy], such as when the
-  /// connection is back: loads the rows and saves the changes that couldn't be. What
-  /// the server refused stays with people.
+  /// Loads and saves again what couldn't be in a [RawDataGridController.lazy], such as
+  /// when the connection is back. What the server refused stays with people.
   void retry() {
     _loads?.retry();
     _saves?.retry();
   }
 
   /// Puts [rows] in the places of those with the same keys, such as when somebody else
-  /// has changed them. Those that aren't loaded are passed over. What people are typing
-  /// stays, and so does what isn't saved yet.
+  /// has changed them. What people are typing stays, and so does what isn't saved yet.
   void update(Iterable<R> rows) {
     if (_loads case final loads?) {
       rows.forEach(loads.replace);
@@ -1324,10 +1312,9 @@ class RawDataGridController<R extends Object>
     _replace([for (final row in this.rows) now[_keyOf(row)] ?? row]);
   }
 
-  /// Makes [changes] in a [RawDataGridController.lazy] with a `save`, as if people had
-  /// typed them, and saves them: for a menu of your own, or to undo what
-  /// [RawDataGrid.onRowsChanged] was called with, each `after` back to its `before`.
-  /// That isn't called for these.
+  /// Shows and saves [changes] in a [RawDataGridController.lazy] with a `save`, such as
+  /// to undo what [RawDataGrid.onRowsChanged] was called with, which isn't called for
+  /// these.
   void change(Iterable<RawDataGridChange<R>> changes) {
     assert(_saves != null, 'Only a lazy controller with a save saves changes.');
     _saves?.change([
@@ -1596,9 +1583,8 @@ class RawDataGridCell<R extends Object> {
   final Set<WidgetState> states;
 
   /// Why what people typed last isn't saved; null if nothing is wrong. Mark the cell,
-  /// and put a tooltip of your design system with these words round what is in it: it
-  /// shows for a mouse, and also while the keyboard is in the cell or a finger has chosen
-  /// it. The [text] is the old one, and Enter opens the cell with what was typed.
+  /// and put a tooltip with these words round what is in it: it also shows while the
+  /// keyboard is in the cell or a finger has chosen it. The [text] is the old one.
   final String? errorText;
 
   /// Puts another value into the cell, for a check box or a switch in it: a

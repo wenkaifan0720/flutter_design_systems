@@ -125,18 +125,6 @@
   Enter closes. `hasTotal` of a column adds it up in each of these lines and in one that stays at the foot, amounts in several currencies
   apart. `RawDataGridController.tree` shows things that hold others, such as projects and their parts, with the same keys, copying and editing.
   `summaryBuilder` draws the lines of groups and totals. `expandedLabel` and `collapsedLabel` are the words for a screen reader, in all languages.
-- **Rows from a server or a database in a `RawDataGrid`.** With `RawDataGridController.lazy` your app writes one function that answers a
-  `RawDataGridRequest`: which rows, sorted and searched by what. The grid is as long as the first answer says, asks for the rows that
-  people stop at and a screen further on, and uses no answer that comes after another search. A database on the device may answer in a
-  few milliseconds: then nothing flickers, not even while people drag the scroll bar over a million rows. `placeholderBuilder` draws a
-  row that isn't there yet, and `failureBuilder` that loading failed, with a way to try again. `reload()` asks for all rows anew.
-  Copying, emptying and pasting over rows that aren't there loads them first, up to 10,000, so that a copy is never less than what was
-  selected. `onFetch` tells your app to show it, and how it went. `rowLimitLabel` says in all languages that there are too many.
-  With a `save` people change the rows: a change is shown at once, and one that the server refuses comes back with the reason at its
-  cell, where Enter opens what was typed, and a tooltip in the cell shows for the keyboard and a finger too. `onRefused` tells your app,
-  `retry()` saves what was lost without a connection, `change()` saves what your app or an undo changes, and `update()` puts in rows that
-  somebody else has changed. `saveFailedMessage` is its text in all languages.
-- `RawToastController.isReplaced` says whether another toast with the same id has taken its place.
 - **`RawDockView` shows panels side by side, in groups with tabs, as an editor does.** People drag a tab to another group, to a side of a panel,
   which splits it, or to an edge of the window, with a mouse or with a finger that holds it. With the keyboard Alt+Enter (Option+Return on a Mac)
   takes it and the arrow keys go from place to place, and a screen reader has actions for it. They also make the groups wider, close a side to its
@@ -156,11 +144,24 @@
 the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes: words half typed, how far it is scrolled, a video or a web page in it. Behind another
   tab it isn't built again or laid out, and `TickerMode` tells it. In a narrow window all panels are tabs of one group, and with room again they are
   where they were. F6 goes from group to group.
+- `RawSliverList.builder` is a list by its number of rows, as `SliverList.builder` is. A `RawSliverList` can be reversed now, and run sideways.
+- **Rows from a server or a database in a `RawDataGrid`.** With `RawDataGridController.lazy` your app writes one function that answers a
+  `RawDataGridRequest`: which rows, sorted and searched by what. The grid is as long as the first answer says, asks for the rows that
+  people stop at and a screen further on, and uses no answer that comes after another search. A database on the device may answer in a
+  few milliseconds: then nothing flickers, not even while people drag the scroll bar over a million rows. `placeholderBuilder` draws a
+  row that isn't there yet, and `failureBuilder` that loading failed, with a way to try again. `reload()` asks for all rows anew.
+  Copying, emptying and pasting over rows that aren't there loads them first, up to 10,000, so that a copy is never less than what was
+  selected. `onFetch` tells your app to show it, and how it went. `rowLimitLabel` says in all languages that there are too many.
+  With a `save` people change the rows: a change is shown at once, and one that the server refuses comes back with the reason at its
+  cell, where Enter opens what was typed, and a tooltip in the cell shows for the keyboard and a finger too. `onRefused` tells your app,
+  `retry()` saves what was lost without a connection, `change()` saves what your app or an undo changes, and `update()` puts in rows that
+  somebody else has changed. `saveFailedMessage` is its text in all languages.
+- `RawToastController.isReplaced` says whether another toast with the same id has taken its place.
 - **`RawListController` scrolls a `RawSliverList` to a row by its index**, at once or in some time, and builds none of the rows in between:
   `rows.show(560)`. `initialIndex` opens the list there in its first frame, such as a chat at the first unread message. `alignment` puts the row
   at the top, in the middle or at the bottom, below the bars of the page; a row that is already in sight isn't moved without one.
-  `firstVisible` and `lastVisible` are the rows in sight, for a button such as "3 new messages".
-- `RawSliverList.builder` is a list by its number of rows, as `SliverList.builder` is. A `RawSliverList` can be reversed now, and run sideways.
+  `firstVisible` and `lastVisible` are the rows in sight, for a button such as "3 new messages". In a `NestedScrollView` the head folds
+  on the way.
 
 ### Changed
 
@@ -231,6 +232,8 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   part of the field's name then, and couldn't be removed.
 - What is read in a `RawSliverList` stays where it is when a row above it gets higher, such as with a picture that has loaded, and when rows come
   or go above it, if they have keys and the delegate has a `findChildIndexCallback`.
+- **A `RawSliverList` in a tab comes back at the rows that were read**, if its scroll view has a `PageStorageKey`. With rows of different
+  heights it came back some rows further on.
 
 ## 3.27.0
 

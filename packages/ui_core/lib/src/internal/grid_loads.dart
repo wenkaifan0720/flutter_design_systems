@@ -13,7 +13,7 @@ typedef GridLoad<R> = FutureOr<({List<R> rows, int? total})> Function(
   R? after,
 );
 
-/// Rows that are loaded in parts, as people come to them.
+/// Rows that are loaded a few at a time, as people come to them.
 class GridLoads<R extends Object> {
   /// Asks with [_load], and calls [_changed] when something else is to be shown.
   GridLoads({
@@ -68,7 +68,7 @@ class GridLoads<R extends Object> {
   bool _repeats = false;
   bool _isQuick = false;
 
-  /// How many rows there are, as far as anybody knows: with one part more than
+  /// How many rows there are, as far as anybody knows: with more than
   /// have come, if there may be others.
   int get length => _length;
   late int _length = perPart;
