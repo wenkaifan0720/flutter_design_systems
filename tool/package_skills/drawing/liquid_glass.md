@@ -121,7 +121,7 @@ class DayStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final edge = GlassDevice.of(context) == GlassDevice.desktop ? 12.0 : 18.0;
+    final edge = GlassSizes.isDesktopOf(context) ? 12.0 : 18.0;
     const high = 30.0;
     // Under the figure: drawing, gaps, scale.
     final room = high + 12 + MediaQuery.textScalerOf(context).scale(15);

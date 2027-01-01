@@ -22,11 +22,16 @@
 
 - A press on the row of a submenu that is open leaves it open, as on Windows and on a Mac. The mouse opens a submenu as it
   comes over the row, and the press that followed closed it again. Another row or a press outside the menu closes it.
-- **A sheet no longer lies across the hinge of a folding phone that is held like a book.** A `RawBottomSheetRoute` stands in the half where
-  reading starts, and a `RawSideSheetRoute` in the half at its edge, narrower where that half is narrow. `dialogFrom` counts the half's width.
-  On a table a sheet still lies over the fold, and keeps to one half only where a hinge hides a strip of the screen.
 - **A tap on the status bar takes a list in a `RawFollowEnd` to its top while more comes in**, such as an answer that is being written. The list went
   on to its end. It is the same for any other scroll of your app's own, such as `animateTo`.
+- **A sheet no longer lies across the hinge of a folding phone that is held like a book.** A `RawBottomSheetRoute` stands in the half where
+  reading starts, and a `RawSideSheetRoute` in the half at its edge, narrower where that half is narrow. `dialogFrom` counts the half's width.
+  On a table a sheet still lies over the fold, and keeps to one half only where a hinge hides a strip of the screen. One that `dialogFrom` turns
+  into a dialog is in the upper half there, as every dialog.
+- A mouse that marks words in a field and rests past its edge scrolls the field on, faster the farther away it is, as on a Mac. Before, the
+  field went on only while the mouse moved.
+- In an app on Windows, a `RawDateField`, a `RawTimeField` and a `RawDateTimeField` no longer throw a `PlatformException` as the keyboard
+  focus comes to them. It left them without a connection to the touch keyboard.
 
 ## 3.26.0
 

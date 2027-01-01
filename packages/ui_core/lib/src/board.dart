@@ -7,14 +7,12 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'backdrop_blur.dart' show RawPaintsNothing;
 import 'haptics.dart';
-import 'internal/announce.dart';
-import 'internal/drags.dart' show SlopDragRecognizer;
+import 'internal/dragging.dart';
 import 'internal/option_list.dart' show RawRowReveal;
 import 'internal/own_place.dart';
 import 'last_picture.dart';
@@ -207,8 +205,6 @@ typedef RawBoardColumnBuilder<T extends Object> = Widget Function(
 const Duration _rest = Duration(milliseconds: 230);
 const double _columnEdge = 44, _columnSpeed = 660;
 const double _boardEdge = 46, _boardSpeed = 720;
-// How long the place is still looked for once nothing moves.
-const Duration _settles = Duration(milliseconds: 500);
 
 /// A board with columns of cards, which people can move in a column or to
 /// another one.
@@ -414,11 +410,12 @@ class RawBoard<T extends Object> extends StatefulWidget {
 }
 
 // A card that is picked up.
-class _Held<T extends Object> {
-  _Held(this.item, this.key, this.origin, {required this.byKeys})
+class _Held<T extends Object> extends DraggedThing {
+  _Held(this.board, this.item, this.key, this.origin, {required super.byKeys})
     : from = origin,
       to = origin;
 
+  final _RawBoardState<T> board;
   final T item;
   final Object key;
 
@@ -429,36 +426,44 @@ class _Held<T extends Object> {
   // Where it would go; null over a place that is refused.
   RawBoardPlace? to;
 
-  // Picked up with the keyboard: it stands in the column, and no copy of it
-  // follows a pointer.
-  final bool byKeys;
+  // Where it was let go of.
+  RawBoardPlace? asked;
 
-  // Let go of, on its way to its place.
-  bool landing = false;
+  @override
+  RawMotion get motion => board.widget.motion;
 
-  // Under a pointer: its size, where the pointer took it, and the pointer.
-  Size size = Size.zero;
-  Offset grab = Offset.zero;
-  Offset pointer = Offset.zero;
-}
+  @override
+  RenderBox? get home => switch (to) {
+    final to? => board._boxOf(to.column, key),
+    null => null,
+  };
 
-// A pointer that is down on a card, from there until it is up: a gesture of the
-// design system's own can pick the card up with it.
-class _Down {
-  _Down(this.key, PointerDownEvent event)
-    : pointer = event.pointer,
-      kind = event.kind,
-      start = event.position,
-      now = event.position;
+  @override
+  Widget build(BuildContext context, Animation<double> lift) =>
+      board.widget.itemBuilder(
+        context,
+        item,
+        RawBoardItemDetails(
+          place: to ?? from,
+          states: const {WidgetState.dragged},
+          lift: lift,
+        ),
+      );
 
-  final Object key;
-  final int pointer;
-  final PointerDeviceKind kind;
-  final Offset start;
-  Offset now;
+  @override
+  Offset stepped(Offset at, {Offset? home}) => board._stepped(at, home);
 
-  // The card it has picked up.
-  Drag? drag;
+  @override
+  void changed() => board._rebuild();
+
+  @override
+  void putBack() => board._putBack(this);
+
+  @override
+  bool settle({required bool putBack}) => board._settle(this, putBack: putBack);
+
+  @override
+  void reveal() => board._revealHeld(this);
 }
 
 // A column as it is laid out: its scrolling, and the cards built in it.
@@ -539,7 +544,8 @@ class _Slot {
 }
 
 class _RawBoardState<T extends Object> extends State<RawBoard<T>>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin
+    implements DropTarget {
   final Map<Object, _Strip> _strips = {};
   // The columns' places in reading order, those that close too.
   List<_Slot> _slots = [];
@@ -552,39 +558,17 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
   _Slot? _anchor;
   double _anchorFrom = 0;
   final Map<Object, FocusNode> _nodes = {};
-  final OverlayPortalController _overlay = OverlayPortalController();
   ScrollController? _ownController;
 
   // The card the board's tab stop is on.
   Object? _current;
-  _Held<T>? _held;
-  MultiDragGestureRecognizer? _recognizer;
-  _Down? _down;
+  late final Dragging _dragging = Dragging(
+    this,
+    vsync: this,
+    targetAt: (_) => this,
+  );
   // Raised as the order of the cards changes: they glide to their new places.
   int _order = 0;
-  // What a screen reader is told, where the platform takes no announcements.
-  String _said = '';
-
-  // Where a pointer's card is drawn: its top left corner in the view.
-  final ValueNotifier<Offset> _flying = ValueNotifier(Offset.zero);
-  // The card whose lift runs, held or just put down.
-  Object? _lifted;
-  late final AnimationController _lift = AnimationController(vsync: this)
-    ..addStatusListener((status) {
-      if (status.isDismissed && _held == null && mounted) {
-        setState(() => _lifted = null);
-      }
-    });
-  late final AnimationController _landing = AnimationController(vsync: this)
-    ..addListener(_flyHome);
-  Offset _landedFrom = Offset.zero;
-  // Where a card let go of goes, in the view.
-  Offset _home = Offset.zero;
-  // Runs while a held card moves or moves something on, and a moment longer:
-  // the cards still glide to their places. The time of its last frame, and of
-  // the last one in which something moved.
-  late final Ticker _ticker = createTicker(_tick);
-  Duration _last = Duration.zero, _stirred = Duration.zero;
 
   // The width of a column and whether the board stops at them, as laid out.
   double _width = 0;
@@ -597,6 +581,16 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       ));
 
   RawWidgetsLocalizations get _words => RawWidgetsLocalizations.of(context);
+
+  // The card that is picked up.
+  _Held<T>? get _held => switch (_dragging.held) {
+    final _Held<T> held when identical(held.board, this) => held,
+    _ => null,
+  };
+
+  void _rebuild() {
+    if (mounted) setState(() {});
+  }
 
   Object _keyOf(T item) => widget.keyOf?.call(item) ?? item;
 
@@ -773,7 +767,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
         // Moved as it was laid out, which saves no place to come back to.
         _across.position.didEndScroll();
       }
-      if (!_stops || _follows || !_across.hasClients) return;
+      if (!_stops || _dragging.follows || !_across.hasClients) return;
       if (_across.position.isScrollingNotifier.value) return;
       final step = _width + widget.columnSpacing;
       if (step > 0) _showColumn((_across.position.pixels / step).round());
@@ -782,7 +776,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
 
   // The columns glide under a card that a pointer holds.
   void _columnsMoved() {
-    if (_follows) _follow();
+    if (_dragging.follows) _dragging.follow();
   }
 
   @override
@@ -812,7 +806,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       final place = _placeOf(held.key);
       if (place == null) {
         // The app took the card away.
-        _letGo();
+        _dragging.letGo();
       } else {
         held.from = place;
         if (held.landing) held.to = place;
@@ -825,13 +819,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
 
   @override
   void dispose() {
-    HardwareKeyboard.instance.removeHandler(_escape);
-    _recognizer?.dispose();
-    _up();
-    _ticker.dispose();
-    _lift.dispose();
-    _landing.dispose();
-    _flying.dispose();
+    _dragging.dispose();
     _change.dispose();
     for (final slot in _slots) {
       slot.dispose();
@@ -879,14 +867,6 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     });
   }
 
-  void _say(String message) {
-    if (MediaQuery.maybeSupportsAnnounceOf(context) ?? false) {
-      rawAnnounce(context, message);
-    } else {
-      setState(() => _said = message);
-    }
-  }
-
   // "To do, 2 of 5": where [place] is, of the cards shown.
   String _where(RawBoardPlace place) {
     final column = _column(place.column);
@@ -905,48 +885,17 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
           ) ??
           true);
 
-  void _driveLift(double to) => widget.motion.drive(
-    _lift,
-    to,
-    mode: RawMotionScope.of(context),
-    effects: true,
-  );
-
-  // Hidden with a card in hand or on its way home (another tab in front of
-  // the board's): nothing moves there, so the card would stay over the app.
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final hidden = !TickerMode.valuesOf(context).enabled;
-    if (!hidden || _held == null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _held != null) setState(_letGo);
-    });
+    _dragging.letGoIfHidden();
   }
 
-  // Ends a hold with nothing more to show.
-  void _letGo() {
-    _held = null;
-    _stopFlying();
-    _driveLift(0);
-  }
-
-  void _stopFlying() {
-    _ticker.stop();
-    _landing.stop();
-    HardwareKeyboard.instance.removeHandler(_escape);
-    // The overlay is built by the frame under way.
-    if (_overlay.isShowing) {
-      if (SchedulerBinding.instance.schedulerPhase ==
-          SchedulerPhase.persistentCallbacks) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && _held == null && _overlay.isShowing) _overlay.hide();
-        });
-      } else {
-        _overlay.hide();
-      }
-    }
-  }
+  RenderBox? _boxOf(Object column, Object key) =>
+      switch (_strip(column).items[key]?.context.findRenderObject()) {
+        final RenderBox box when box.attached && box.hasSize => box,
+        _ => null,
+      };
 
   // A pointer.
 
@@ -954,147 +903,42 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     if (event.buttons != kPrimaryButton) return;
     final key = _keyOf(item);
     if (_current != key) setState(() => _current = key);
-    if (widget.onMove == null || _held != null) return;
-    _up();
-    _down = _Down(key, event);
-    GestureBinding.instance.pointerRouter.addRoute(event.pointer, _goesOn);
-    _recognizer?.dispose();
-    _recognizer = null;
-    final mouse =
-        event.kind == PointerDeviceKind.mouse ||
-        event.kind == PointerDeviceKind.trackpad;
-    if (!mouse && !widget.touchDrags) return;
-    _recognizer =
-        (mouse
-              ? SlopDragRecognizer(debugOwner: this)
-              : DelayedMultiDragGestureRecognizer(
-                  debugOwner: this,
-                  delay: _rest,
-                ))
-          ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context)
-          ..onStart = ((position) {
-            final drag = _pickUpAt(key, position);
-            if (drag != null && event.kind == PointerDeviceKind.touch) {
-              RawHaptics.of(context).longPress?.call();
-            }
-            return drag;
-          })
-          ..addPointer(event);
-  }
-
-  // The design system's own gesture picks a card up. The board follows the
-  // pointer from here on: in another column the card is a new widget, and the
-  // gesture is gone with the old one.
-  void _pickUpDown(Object key) {
-    final down = _down;
-    if (down == null || down.key != key || down.drag != null) return;
-    down.drag = _pickUpAt(key, down.start)
-      ?..update(DragUpdateDetails(globalPosition: down.now));
-  }
-
-  void _goesOn(PointerEvent event) {
-    final down = _down;
-    if (down == null) return;
-    down.now = event.position;
-    switch (event) {
-      case PointerMoveEvent():
-        down.drag?.update(DragUpdateDetails(globalPosition: event.position));
-      case PointerUpEvent():
-        _up();
-        down.drag?.end(DragEndDetails());
-      case PointerCancelEvent():
-        _up();
-        down.drag?.cancel();
-    }
-  }
-
-  void _up() {
-    final down = _down;
-    _down = null;
-    if (down == null) return;
-    GestureBinding.instance.pointerRouter.removeRoute(down.pointer, _goesOn);
+    if (widget.onMove == null || _dragging.held != null) return;
+    _dragging.pointerDown(
+      event,
+      key: key,
+      rest: widget.touchDrags ? _rest : null,
+      take: (position) => _pickUpAt(key, position),
+    );
   }
 
   Drag? _pickUpAt(Object key, Offset position) {
     final from = _placeOf(key);
     final column = from == null ? null : _column(from.column);
-    final box = column == null
-        ? null
-        : _strip(column.id).items[key]?.context.findRenderObject();
-    if (!mounted ||
-        _held != null ||
-        from == null ||
-        box is! RenderBox ||
-        !box.hasSize) {
+    final box = column == null ? null : _boxOf(column.id, key);
+    if (!mounted || _dragging.held != null || from == null || box == null) {
       return null;
     }
-    final corner = box.localToGlobal(Offset.zero);
-    final held = _Held<T>(column!.items[from.index], key, from, byKeys: false)
-      ..size = Size(box.size.width, box.size.height)
-      ..grab = position - corner
-      ..pointer = position;
-    _flying.value = corner;
-    _landing.value = 0;
-    setState(() {
-      _held = held;
-      _lifted = key;
-    });
-    _driveLift(1);
-    _overlay.show();
-    HardwareKeyboard.instance.addHandler(_escape);
-    _follow();
-    return _BoardDrag(
-      onUpdate: (details) {
-        if (!identical(_held, held) || held.landing) return;
-        held.pointer = details.globalPosition;
-        _flying.value = held.pointer - held.grab;
-        _follow();
-      },
-      onEnd: () => _put(held, commit: true),
-      onCancel: () => _put(held, commit: false),
+    return _dragging.takeAt(
+      _Held<T>(this, column!.items[from.index], key, from, byKeys: false)
+        ..size = Size(box.size.width, box.size.height),
+      corner: box.localToGlobal(Offset.zero),
+      pointer: position,
     );
   }
 
-  // Escape puts back a card a pointer holds, wherever the focus is.
-  bool _escape(KeyEvent event) {
-    final held = _held;
-    if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.escape ||
-        held == null ||
-        held.landing) {
-      return false;
-    }
-    _put(held, commit: false);
-    return true;
-  }
-
-  // The card under a pointer has moved, or what is under it.
-  void _follow() {
-    _stirred = _last;
-    if (_ticker.isActive) return;
-    _last = _stirred = Duration.zero;
-    _ticker.start();
-  }
-
-  // Whether a pointer holds a card.
-  bool get _follows => switch (_held) {
-    final held? => !held.byKeys && !held.landing,
-    null => false,
-  };
-
   bool _scrolled(ScrollUpdateNotification notification) {
-    if (_follows) _follow();
+    if (_dragging.follows) _dragging.follow();
     return false;
   }
 
-  // Each frame of a drag: the column and the board move on near their edges,
-  // and the place opens under the card.
-  void _tick(Duration elapsed) {
+  // The column and the board scroll near their edges, and the place opens under
+  // the card.
+  @override
+  void aim(DraggedThing thing, double seconds) {
     final held = _held;
-    if (held == null || held.landing) return;
-    final seconds = (elapsed - _last).inMicroseconds / 1e6;
-    _last = elapsed;
-    final at = held.pointer;
+    if (!identical(held, thing)) return;
+    final at = thing.pointer;
     RawBoardColumn<T>? nearest;
     var least = double.infinity;
     final opening = {
@@ -1117,9 +961,9 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     final strip = _strip(nearest.id);
     final list = _Strip.rectOf(strip.list);
     if (list != null) {
-      _scroll(
+      scrollOn(
         strip.reveal.controller,
-        _edge(at.dy, list.top, list.bottom, _columnEdge) *
+        pastEdge(at.dy, list.top, list.bottom, _columnEdge) *
             _columnSpeed *
             seconds,
       );
@@ -1128,38 +972,18 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     if (board is RenderBox && board.hasSize) {
       final left = board.localToGlobal(Offset.zero).dx;
       final by =
-          _edge(at.dx, left, left + board.size.width, _boardEdge) *
+          pastEdge(at.dx, left, left + board.size.width, _boardEdge) *
           _boardSpeed *
           seconds;
       final rtl = Directionality.of(context) == TextDirection.rtl;
-      _scroll(_across, rtl ? -by : by);
+      scrollOn(_across, rtl ? -by : by);
     }
-    _aim(held, nearest, strip);
-    if (elapsed - _stirred > _settles) _ticker.stop();
-  }
-
-  // How far past the start (below 0) or the end (above) of a strip [reach]
-  // wide [at] is, as a share of it.
-  static double _edge(double at, double start, double end, double reach) =>
-      at < start + reach
-      ? -math.min(1.0, (start + reach - at) / reach)
-      : at > end - reach
-      ? math.min(1.0, (at - end + reach) / reach)
-      : 0;
-
-  static void _scroll(ScrollController controller, double by) {
-    if (by == 0 || !controller.hasClients) return;
-    final position = controller.position;
-    final to = (position.pixels + by).clamp(
-      position.minScrollExtent,
-      position.maxScrollExtent,
-    );
-    if (to != position.pixels) position.jumpTo(to);
+    _aim(held!, nearest, strip);
   }
 
   // The place is before the first card whose middle lies below the held one's.
   void _aim(_Held<T> held, RawBoardColumn<T> column, _Strip strip) {
-    final middle = _flying.value.dy + held.size.height / 2;
+    final middle = _dragging.corner.dy + held.size.height / 2;
     final cards = [
       for (final item in _shown(column))
         if (_keyOf(item) != held.key) _keyOf(item),
@@ -1185,97 +1009,65 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     });
   }
 
-  // Lets go of a card under a pointer: the app moves it or not, and it goes to
-  // where the app's lists then have it.
-  void _put(_Held<T> held, {required bool commit}) {
-    if (!mounted || !identical(_held, held) || held.landing) return;
-    _ticker.stop();
-    held.landing = true;
-    final to = commit ? held.to : null;
-    final moves = to != null && to != held.from;
-    if (moves) {
+  @override
+  bool put(DraggedThing thing) {
+    final held = _held;
+    final to = held?.to;
+    if (!identical(held, thing) || held == null || to == null) return false;
+    held.asked = to;
+    if (to != held.from) {
       widget.onMove?.call(
         RawBoardMove(item: held.item, from: held.from, to: to),
       );
+    } else {
+      _order++;
     }
-    setState(() {
-      if (!moves) {
-        held.to = held.from;
+    _rebuild();
+    return true;
+  }
+
+  void _putBack(_Held<T> held) => setState(() {
+    held.asked = held.to = held.from;
+    _order++;
+  });
+
+  // Once the app has built with a move or let it be: says where the card is.
+  bool _settle(_Held<T> held, {required bool putBack}) {
+    final place = _placeOf(held.key);
+    if (place == null) return false;
+    if (place != held.to) {
+      setState(() {
+        held.to = place;
         _order++;
-      }
-    });
-    _afterMove(held, putBack: !commit || to == null, () {
-      _landedFrom = _flying.value;
-      _landing.value = 0;
-      _driveLift(0);
-      widget.motion
-          .drive(
-            _landing,
-            1,
-            // Under Reduce Motion it is there at once.
-            mode: RawMotionScope.of(context) == RawMotionMode.full
-                ? RawMotionMode.full
-                : RawMotionMode.off,
-          )
-          .whenComplete(() {
-            if (!mounted || !identical(_held, held)) return;
-            setState(() => _held = null);
-            _stopFlying();
-          });
-      // On a phone the board stops at the column the card went to.
-      final column = widget.columns.indexWhere((c) => c.id == held.to?.column);
-      if (_stops && column >= 0) _showColumn(column);
-    });
+      });
+    }
+    final words = _words;
+    _dragging.say(
+      putBack || place == held.origin && held.asked != held.origin
+          ? words.boardPutBackLabel
+          : [words.boardPutDownLabel, _where(place)].join(words.listSeparator),
+    );
+    return true;
   }
 
-  // Once the app has built with a move or let it be: says where the card is and
-  // runs [then]. [putBack]: nobody asked for a move.
-  void _afterMove(_Held<T> held, VoidCallback then, {required bool putBack}) {
-    final asked = held.to;
-    WidgetsBinding.instance
-      ..addPostFrameCallback((_) {
-        if (!mounted || !identical(_held, held)) return;
-        final place = _placeOf(held.key);
-        if (place == null) return setState(_letGo);
-        if (place != held.to) {
-          setState(() {
-            held.to = place;
-            _order++;
-          });
-        }
-        final words = _words;
-        _say(
-          putBack || place == held.origin && asked != held.origin
-              ? words.boardPutBackLabel
-              : [
-                  words.boardPutDownLabel,
-                  _where(place),
-                ].join(words.listSeparator),
-        );
-        then();
-      })
-      ..ensureVisualUpdate();
-  }
-
-  // Draws a card let go of on its way to its place, wherever that scrolls to.
-  void _flyHome() {
-    final held = _held;
-    final to = held?.to;
-    if (held == null || to == null || !held.landing) return;
-    final box = _strip(to.column).items[held.key]?.context.findRenderObject();
-    if (box is! RenderBox || !box.attached || !box.hasSize) return;
-    _home = box.localToGlobal(Offset.zero);
-    _flying.value = Offset.lerp(_landedFrom, _home, _landing.value)!;
+  void _revealHeld(_Held<T> held) {
+    if (held.byKeys) {
+      if (_placeOf(held.key) case final place?) _reveal(place);
+      return;
+    }
+    // On a phone the board stops at the column the card went to.
+    final column = widget.columns.indexWhere((c) => c.id == held.to?.column);
+    if (_stops && column >= 0) _showColumn(column);
   }
 
   // Where a card at [at] is drawn: there, or at the nearest of its steps. They
   // are counted from the board's corner, and on its way home from there, so that
   // the last one is its place.
-  Offset _stepped(Offset at, {required bool landing}) {
+  Offset _stepped(Offset at, Offset? home) {
     final step = widget.moveStep;
     final board = context.findRenderObject();
     if (step == null || step.isEmpty || board is! RenderBox) return at;
-    final from = landing ? _home : board.localToGlobal(Offset.zero);
+    final from = home ?? board.localToGlobal(Offset.zero);
     final way = at - from;
     return from +
         Offset(
@@ -1333,7 +1125,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
           held.byKeys &&
           held.key == key &&
           !node.hasFocus) {
-        _putDown(held, commit: true);
+        _dragging.put(held, commit: true);
       }
     });
   }
@@ -1352,7 +1144,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     if (!_node(key).hasPrimaryFocus) return KeyEventResult.ignored;
     final held = _held;
     final holds = held != null && held.byKeys && held.key == key;
-    if (held != null && !holds) return KeyEventResult.ignored;
+    if (_dragging.held != null && !holds) return KeyEventResult.ignored;
     final pressed = event.logicalKey;
     final enter =
         pressed == LogicalKeyboardKey.enter ||
@@ -1362,12 +1154,12 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       if (widget.onMove == null) return KeyEventResult.ignored;
       // A key held down does not pick it up and put it down again.
       if (event is KeyDownEvent) {
-        holds ? _putDown(held, commit: true) : _pickUp(item, key);
+        holds ? _dragging.put(held, commit: true) : _pickUp(item, key);
       }
       return KeyEventResult.handled;
     }
     if (pressed == LogicalKeyboardKey.escape && holds) {
-      _putDown(held, commit: false);
+      _dragging.put(held, commit: false);
       return KeyEventResult.handled;
     }
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -1415,13 +1207,9 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
   void _pickUp(T item, Object key) {
     final from = _placeOf(key);
     if (from == null) return;
-    setState(() {
-      _held = _Held<T>(item, key, from, byKeys: true);
-      _lifted = key;
-    });
-    _driveLift(1);
+    _dragging.take(_Held<T>(this, item, key, from, byKeys: true));
     final words = _words;
-    _say(
+    _dragging.say(
       [
         words.boardPickedUpLabel,
         widget.labelOf(item),
@@ -1456,30 +1244,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       _order++;
     });
     _reveal(to);
-    _say(_where(to));
-  }
-
-  // Puts down a card picked up with the keyboard, or back.
-  void _putDown(_Held<T> held, {required bool commit}) {
-    if (held.landing) return;
-    held.landing = true;
-    final to = held.to!;
-    final moves = commit && to != held.from;
-    if (moves) {
-      widget.onMove?.call(
-        RawBoardMove(item: held.item, from: held.from, to: to),
-      );
-    } else {
-      setState(() {
-        held.to = held.from;
-        _order++;
-      });
-    }
-    _afterMove(held, putBack: !commit, () {
-      setState(() => _held = null);
-      _driveLift(0);
-      if (_placeOf(held.key) case final place?) _reveal(place);
-    });
+    _dragging.say(_where(to));
   }
 
   // A screen reader's: to the top of another column, and the app's own.
@@ -1503,7 +1268,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
             CustomSemanticsAction(
               label: words.boardMoveToLabel(column.label),
             ): () {
-              if (_held != null) return;
+              if (_dragging.held != null) return;
               onMove(move);
               WidgetsBinding.instance
                 ..addPostFrameCallback((_) {
@@ -1511,7 +1276,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
                   final place = _placeOf(key);
                   if (place != null && place != from) {
                     _reveal(place);
-                    _say(
+                    _dragging.say(
                       [
                         widget.labelOf(item),
                         _where(place),
@@ -1529,6 +1294,10 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     final key = _keyOf(item);
     final held = _held;
     final isHeld = held != null && held.key == key;
+    final lifted = switch (_dragging.lifted) {
+      final _Held<T> lifted => lifted.key,
+      _ => null,
+    };
     // Under a pointer: its place stands empty, or as the design system has it.
     final isSlot = isHeld && !held.byKeys;
     final place = RawBoardPlace(column.id, i);
@@ -1571,10 +1340,12 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
                 ...states.difference(const {WidgetState.disabled}),
                 if (isHeld) WidgetState.dragged,
               },
-              lift: key == _lifted && !isSlot
-                  ? _lift
+              lift: key == lifted && !isSlot
+                  ? _dragging.lift
                   : kAlwaysDismissedAnimation,
-              pickUp: widget.onMove == null ? null : () => _pickUpDown(key),
+              pickUp: widget.onMove == null
+                  ? null
+                  : () => _dragging.pickUp(key),
             ),
           ),
         ),
@@ -1648,62 +1419,6 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     );
   }
 
-  // The card under the pointer, over everything, with a cursor that holds it
-  // wherever it goes.
-  Widget _flyingCard(BuildContext context) {
-    final held = _held;
-    if (held == null) return const SizedBox.shrink();
-    return Positioned.fill(
-      child: MouseRegion(
-        cursor: held.landing ? MouseCursor.defer : SystemMouseCursors.grabbing,
-        hitTestBehavior: HitTestBehavior.translucent,
-        child: IgnorePointer(
-          child: ExcludeSemantics(
-            child: ExcludeFocus(
-              child: Stack(
-                children: [
-                  Positioned(
-                    left: 0,
-                    top: 0,
-                    width: held.size.width,
-                    height: held.size.height,
-                    child: ValueListenableBuilder(
-                      valueListenable: _flying,
-                      builder: (context, at, child) {
-                        final overlay = Overlay.of(
-                          this.context,
-                          rootOverlay: widget.useRootOverlay,
-                        ).context.findRenderObject();
-                        final shown = _stepped(at, landing: held.landing);
-                        return Transform.translate(
-                          offset: overlay is RenderBox && overlay.hasSize
-                              ? overlay.globalToLocal(shown)
-                              : shown,
-                          child: child,
-                        );
-                      },
-                      child: RepaintBoundary(
-                        child: widget.itemBuilder(
-                          context,
-                          held.item,
-                          RawBoardItemDetails(
-                            place: held.to ?? held.from,
-                            states: const {WidgetState.dragged},
-                            lift: _lift,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   // How the app brings what Tab reaches into view.
   TraversalRequestFocusCallback? get _requestFocus =>
       FocusTraversalGroup.maybeOf(context)?.requestFocusCallback;
@@ -1723,29 +1438,10 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       container: true,
       explicitChildNodes: true,
       label: widget.semanticLabel,
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          OverlayPortal(
-            controller: _overlay,
-            overlayLocation: widget.useRootOverlay
-                ? OverlayChildLocation.rootOverlay
-                : OverlayChildLocation.nearestOverlay,
-            overlayChildBuilder: _flyingCard,
-            child: LayoutBuilder(builder: _columns),
-          ),
-          if (_said.isNotEmpty)
-            Positioned(
-              width: 1,
-              height: 1,
-              child: Semantics(
-                container: true,
-                liveRegion: true,
-                label: _said,
-                child: const SizedBox.expand(),
-              ),
-            ),
-        ],
+      child: DragLayer(
+        dragging: _dragging,
+        useRootOverlay: widget.useRootOverlay,
+        child: LayoutBuilder(builder: _columns),
       ),
     );
   }
@@ -1786,7 +1482,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
               step: () => _width + widget.columnSpacing,
               // While a card moves it on, or columns come and go, it stops
               // nowhere.
-              rests: () => !_follows && !_change.isAnimating,
+              rests: () => !_dragging.follows && !_change.isAnimating,
             )
           : null,
       child: SizedBox(
@@ -2265,27 +1961,6 @@ class _RenderGlide extends RenderProxyBox {
   @override
   void applyPaintTransform(RenderObject child, Matrix4 transform) =>
       transform.translateByDouble(0, _shown, 0, 1);
-}
-
-class _BoardDrag extends Drag {
-  _BoardDrag({
-    required this.onUpdate,
-    required this.onEnd,
-    required this.onCancel,
-  });
-
-  final ValueChanged<DragUpdateDetails> onUpdate;
-  final VoidCallback onEnd;
-  final VoidCallback onCancel;
-
-  @override
-  void update(DragUpdateDetails details) => onUpdate(details);
-
-  @override
-  void end(DragEndDetails details) => onEnd();
-
-  @override
-  void cancel() => onCancel();
 }
 
 // Comes to rest at the start of a column, where it [rests] at all. Both are

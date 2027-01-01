@@ -482,7 +482,9 @@ class GlassToasterState extends State<GlassToaster>
     key: _raw,
     maxVisible: 1,
     padding: widget.padding,
-    constraints: BoxConstraints(maxWidth: macSizesAt(context) ? 340 : 440),
+    constraints: BoxConstraints(
+      maxWidth: GlassSizes.isDesktopOf(context) ? 340 : 440,
+    ),
     alignment: widget.alignment,
     swipeDirection: widget.alignment.y < 0
         ? DismissDirection.up
@@ -635,7 +637,7 @@ class _Inside extends StatelessWidget {
             ? toast.actionWidget ?? Text(toast.actionLabel!)
             : null;
     // On a Mac as high as a bar's glass, words of 13: ours.
-    final desk = macSizesAt(context), side = desk ? 14.0 : 22.0;
+    final desk = GlassSizes.isDesktopOf(context), side = desk ? 14.0 : 22.0;
     final size = desk ? 13.0 : 15.0,
         line =
             MediaQuery.textScalerOf(context).scale(size) *
@@ -859,7 +861,7 @@ class _ActionState extends State<_Action> {
                         : const Color(0xFF000000))
                     .withValues(alpha: hoverShown(context, states) ? .07 : 0),
           ),
-          padding: macSizesAt(context)
+          padding: GlassSizes.isDesktopOf(context)
               ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6)
               : const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           child: DefaultTextStyle.merge(

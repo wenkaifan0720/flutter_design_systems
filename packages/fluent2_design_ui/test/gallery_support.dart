@@ -30,14 +30,24 @@ final touchFloorGuideline = DesignTapTargetGuideline(
 );
 
 /// Fluent2 Text, the bundled face drawn to Segoe UI's measures, under the
-/// desktop flavour's Segoe UI Variable families, which a test can't load: the
-/// options and presets tests draw that flavour in its stand-in.
-Future<void> loadDesktopStandInFonts() async {
-  for (final family in const [
-    'Segoe UI Variable Small',
-    'Segoe UI Variable Text',
-    'Segoe UI Variable Display',
-  ]) {
+/// Windows version's Segoe UI Variable families, which a test can't load: the
+/// options and presets tests draw that version in its stand-in.
+Future<void> loadDesktopStandInFonts() => _loadStandIn(const [
+  'Segoe UI Variable Small',
+  'Segoe UI Variable Text',
+  'Segoe UI Variable Display',
+]);
+
+/// The same face under the families of the phone's design, San Francisco and
+/// Roboto.
+Future<void> loadPhoneStandInFonts() => _loadStandIn(const [
+  'CupertinoSystemText',
+  'CupertinoSystemDisplay',
+  'Roboto',
+]);
+
+Future<void> _loadStandIn(List<String> families) async {
+  for (final family in families) {
     final loader = FontLoader(family);
     for (final weight in const ['Regular', 'Semibold', 'Bold']) {
       loader.addFont(
@@ -110,12 +120,13 @@ Future<void> pumpGalleryPage(
   String preset,
   Brightness brightness, {
   double devicePixelRatio = 1,
+  Fluent2Device device = Fluent2Device.web,
 }) async {
   kitShownPreset = preset;
   addTearDown(() => kitShownPreset = kitPreset);
   // The package's gallery draws Fluent 2's own theme; the palettes come in
   // through the shown theme, as an app's own would.
-  kitShownTheme = (b) => testTheme(preset, b);
+  kitShownTheme = (b) => testTheme(preset, b, device);
   addTearDown(() => kitShownTheme = null);
   tester.view.devicePixelRatio = devicePixelRatio;
   tester.view.physicalSize = const Size(galleryWidth, 844) * devicePixelRatio;

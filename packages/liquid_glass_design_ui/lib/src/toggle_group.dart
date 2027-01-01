@@ -15,9 +15,7 @@ import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
 import 'tones.dart';
-import 'unmarked.dart';
 import 'whole.dart';
-import 'window_active.dart' show calmAt, calmToggle;
 
 /// A few side by side, of which any number can be on, as a toolbar's bold, italic and underline: a press turns one on or off.
 ///
@@ -26,7 +24,7 @@ import 'window_active.dart' show calmAt, calmToggle;
 /// Enter turns one on or off. A screen reader hears each place as a button that is selected or not. Needs a [GlassScope] above it.
 ///
 /// On a page it is a trough as high as a [GlassSegmentedControl], 32, whose places are of one width, that of the widest one's words. With a
-/// Mac's sizes ([GlassDevice]) it is a Mac's segmented control that lets several be chosen, 28 high, with each place as wide as its own words:
+/// Mac's sizes ([GlassSizes]) it is a Mac's segmented control that lets several be chosen, 28 high, with each place as wide as its own words:
 /// neighbours that are on lie on one shape, up to the trough's edge, and hairlines stand between those that are off.
 ///
 /// In a [GlassNavigationBar] or a [GlassToolbar] it has no trough: it lies on the bar's glass as other buttons do, each as wide as what is on
@@ -151,10 +149,9 @@ class _GlassToggleGroupState<T extends Object>
     required bool mac,
     required Color fill,
     required Color ink,
-    Color? onInk,
     required bool still,
   }) {
-    onInk ??=
+    final onInk =
         widget.color == null ||
             RawPalette.contrastRatio(_white, fill) >=
                 RawPalette.contrastRatio(_black, fill)
@@ -282,8 +279,8 @@ class _GlassToggleGroupState<T extends Object>
     final values = widget.children.keys.toList(),
         change = widget.onChanged,
         sizes = Sizes.of(context),
-        bar = macSizesAt(context) && inGlassBar(context),
-        mac = macSizesAt(context) && !bar,
+        bar = GlassSizes.isDesktopOf(context) && inGlassBar(context),
+        mac = GlassSizes.isDesktopOf(context) && !bar,
         still = Moves.of(context) == Moves.none;
     assert(values.isNotEmpty, 'There must be something to turn on.');
     assert(
@@ -307,12 +304,7 @@ class _GlassToggleGroupState<T extends Object>
       brightness: widget.brightness,
       builder: (context, dark, strong) {
         final ink = (bar ? fullInk : pageInk(context)).at(dark, strong),
-            calm = widget.color == null && calmAt(context),
-            fill =
-                widget.color ??
-                (calm
-                    ? calmToggle.at(dark, strong)
-                    : accentUnderWhite(context, dark, strong));
+            fill = widget.color ?? accentUnderWhite(context, dark, strong);
         return DecoratedBox(
           decoration: ShapeDecoration(
             shape: const StadiumBorder(),
@@ -390,7 +382,6 @@ class _GlassToggleGroupState<T extends Object>
                   mac: mac,
                   fill: fill,
                   ink: ink,
-                  onInk: calm ? ink : null,
                   still: still,
                 ),
               ),
@@ -400,10 +391,7 @@ class _GlassToggleGroupState<T extends Object>
       },
     );
     return Reach(
-      child: unmarked(
-        context,
-        Faint(off: change == null, child: mac ? tones : even(tones)),
-      ),
+      child: Faint(off: change == null, child: mac ? tones : even(tones)),
     );
   }
 }

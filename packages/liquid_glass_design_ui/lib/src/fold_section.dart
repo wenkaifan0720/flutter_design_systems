@@ -73,7 +73,8 @@ class _FoldSectionState extends State<FoldSection> {
 
   @override
   Widget build(BuildContext context) {
-    final desk = macSizesAt(context), still = Moves.of(context) == Moves.none;
+    final desk = GlassSizes.isDesktopOf(context),
+        still = Moves.of(context) == Moves.none;
     return RawDisclosure(
       expanded: widget.expanded,
       onExpansionChanged: widget.onExpansionChanged,

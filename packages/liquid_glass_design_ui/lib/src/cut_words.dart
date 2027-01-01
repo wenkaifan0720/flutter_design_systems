@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'over_all.dart' show maybeOverlayOver, sameLook;
-import 'sizes.dart' show macSizesAt;
+import 'sizes.dart' show GlassSizes;
 import 'tooltip.dart' show GlassTooltip, TipPlate;
 
 // What AppKit leaves on either side of the words, asked of its text field.
@@ -68,7 +68,7 @@ class _CutWordsState extends State<CutWords> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!macSizesAt(context)) _rest?.end(atOnce: true);
+    if (!GlassSizes.isDesktopOf(context)) _rest?.end(atOnce: true);
   }
 
   @override
@@ -80,7 +80,7 @@ class _CutWordsState extends State<CutWords> {
 
   @override
   Widget build(BuildContext context) {
-    final desk = macSizesAt(context);
+    final desk = GlassSizes.isDesktopOf(context);
     return MouseRegion(
       // Where the words take a pointer, and no further.
       hitTestBehavior: HitTestBehavior.deferToChild,

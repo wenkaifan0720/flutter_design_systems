@@ -3,6 +3,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 /// What the parts below are shown as: the device decides how they look at rest.
 enum ShownAs {

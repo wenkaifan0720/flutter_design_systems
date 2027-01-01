@@ -69,8 +69,8 @@ void main() {
     expect(came, [
       GlassProgram.lens,
       GlassProgram.glass,
-      GlassProgram.tail,
       GlassProgram.group,
+      GlassProgram.tail,
       GlassProgram.words,
       GlassProgram.bar,
     ]);

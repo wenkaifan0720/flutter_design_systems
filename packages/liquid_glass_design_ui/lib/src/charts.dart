@@ -903,7 +903,7 @@ typedef GlassChartCalloutBuilder = Widget Function(
 
 /// The callout over a chart's picked value: [title] in the secondary grey over [value] in bold, on a light grey, dark in dark mode, with corners of 4.
 ///
-/// With a Mac's sizes ([GlassDevice]) its words are 11 and 15 points, not 12 and 20, and its corners 8.
+/// With a Mac's sizes ([GlassSizes]) its words are 11 and 15 points, not 12 and 20, and its corners 8.
 ///
 /// Apple's charts draw no callout of their own; this is the one Apple's sample charts put in a RuleMark's annotation (caption and title3
 /// bold, padded 6). It is not glass: glass in an annotation renders broken on iOS 27.2.
@@ -941,7 +941,7 @@ class GlassChartCallout extends StatelessWidget {
       final style = DefaultTextStyle.of(context).style
           .merge(const TextStyle(decoration: TextDecoration.none));
       final (:small, :smallLine, :large, :largeLine, :round, :room) =
-          macSizesAt(context) ? _calloutDesktop : _calloutTouch;
+          GlassSizes.isDesktopOf(context) ? _calloutDesktop : _calloutTouch;
       return DecoratedBox(
         decoration: BoxDecoration(
           color: _calloutFill.at(dark, strong),

@@ -143,8 +143,7 @@ void main() {
             actions: {},
             child: Directionality(
               textDirection: TextDirection.ltr,
-              child: GlassDeviceScope(
-                device: GlassDevice.desktop,
+              child: GlassSizes.desktop(
                 child: FocusScope(autofocus: true, child: SearchPage()),
               ),
             ),

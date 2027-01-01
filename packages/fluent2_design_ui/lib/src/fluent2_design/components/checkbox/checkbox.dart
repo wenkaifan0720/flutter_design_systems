@@ -9,6 +9,7 @@ import '../../parts/choice_face.dart';
 import '../../parts/corners.dart';
 import '../../parts/sizes.dart';
 import '../../parts/well.dart';
+import '../../parts/mobile.dart';
 import '../../parts/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
@@ -92,8 +93,17 @@ class _Indicator extends StatelessWidget {
     final t = context.fluent2Theme;
     if (fluent2OnWindows(t)) return _windows(context, t);
     final c = t.colors;
-    final large = size == Fluent2CheckboxSize.large;
-    final box = _boxOf(look, large ? 20.0 : 16.0);
+    // On a phone the box is 20 and the large one 24 (CheckBoxTokens.kt and a
+    // selected row of ListItemTokenSet.swift; iOS's kit has no box of its
+    // own), with a line of 1.5.
+    final mobile = fluent2OnMobile(t);
+    final large = size == Fluent2CheckboxSize.large || mobile;
+    final box = _boxOf(
+      look,
+      (large ? 20.0 : 16.0) +
+          (mobile && size == Fluent2CheckboxSize.large ? 4 : 0),
+    );
+    final line = mobile ? 1.5 * t.strokes.thin : t.strokes.thin;
     final side = box.shortestSide;
     final glyph = look?.iconSize ?? (large ? 16.0 : 12.0);
     final off = press == Fluent2Press.disabled;
@@ -138,16 +148,22 @@ class _Indicator extends StatelessWidget {
       final circular = shape == Fluent2CheckboxShape.circular;
       final styled = look?.outline(
         t,
-        circular ? RawCorner.full : RawCorner.extraSmall,
+        circular
+            ? RawCorner.full
+            : mobile
+            ? RawCorner.small
+            : RawCorner.extraSmall,
       );
       final boxFill = look?.backgroundColor ?? fill;
       final mine = look?.foregroundColor ?? ink;
       final rim = switch (look) {
-        final look? => fluent2StateBorder(look, stroke, t.strokes.thin),
-        null => BorderSide(color: stroke, width: t.strokes.thin),
+        final look? => fluent2StateBorder(look, stroke, line),
+        null => BorderSide(color: stroke, width: line),
       };
       // Fluent's small corner, at most half the box (a disc).
-      final corner = t.radiusSmall.clamp(0, side / 2).toDouble();
+      final corner = (mobile ? t.radiusMedium : t.radiusSmall)
+          .clamp(0, side / 2)
+          .toDouble();
       final Widget? mark = switch (value) {
         true => Icon(
           large
@@ -192,7 +208,7 @@ class _Indicator extends StatelessWidget {
     });
   }
 
-  /// The box in the Windows flavor.
+  /// The box on Windows.
   Widget _windows(BuildContext context, Fluent2ThemeData t) {
     final w = Fluent2WinColors.of(t);
     final a = Fluent2WinAccent.of(t);
@@ -420,7 +436,13 @@ class Fluent2Checkbox extends StatelessWidget {
               // into the box's 8 above and under (Fluent's negative margin).
               // The box's side less the label's 20 line (a Windows box is
               // 20 at either size).
-              final lift = (large || win != null ? 20 : 16) - 20;
+              final lift =
+                  (fluent2OnMobile(t)
+                      ? (large ? 24 : 20)
+                      : large || win != null
+                      ? 20
+                      : 16) -
+                  20;
               // Fluent React's label: 8 round, 4 on the box's side; the box
               // 8 in from the start when it comes first.
               final type = t.body1.merge(look.textStyle);

@@ -1,10 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-
-import 'keys.dart';
 
 /// More parts on one page, as a walking app shows a day out: who is coming, the day's figures, the trails to choose from with
 /// the facts and tags of the chosen one, the plan down a line, the group's messages, notes with links, and the keyboard's shortcuts, which
@@ -92,6 +91,14 @@ class _PeoplePageState extends State<PeoplePage> {
   var _tags = [..._allTags];
 
   bool get _dark => widget.brightness == Brightness.dark;
+  bool get _apple =>
+      defaultTargetPlatform == TargetPlatform.macOS ||
+      defaultTargetPlatform == TargetPlatform.iOS;
+
+  // The platform's own modifier: Command on Apple's systems, Control elsewhere.
+  SingleActivator _keys(LogicalKeyboardKey key) =>
+      SingleActivator(key, meta: _apple, control: !_apple);
+
   void _next() => setState(() => _now = (_now + 1) % (_plan.length + 1));
 
   void _sendAgain() => setState(() {
@@ -183,8 +190,8 @@ class _PeoplePageState extends State<PeoplePage> {
 
     return CallbackShortcuts(
       bindings: {
-        commandWith(LogicalKeyboardKey.arrowRight): _next,
-        commandWith(LogicalKeyboardKey.keyR): _sendAgain,
+        _keys(LogicalKeyboardKey.arrowRight): _next,
+        _keys(LogicalKeyboardKey.keyR): _sendAgain,
         const SingleActivator(LogicalKeyboardKey.escape): widget.onClose,
       },
       child: Focus(
@@ -539,7 +546,7 @@ class _PeoplePageState extends State<PeoplePage> {
                                 shortcut(
                                   'Next stop',
                                   GlassShortcut(
-                                    activator: commandWith(
+                                    activator: _keys(
                                       LogicalKeyboardKey.arrowRight,
                                     ),
                                     brightness: b,
@@ -548,9 +555,7 @@ class _PeoplePageState extends State<PeoplePage> {
                                 shortcut(
                                   'Send again',
                                   GlassShortcut(
-                                    activator: commandWith(
-                                      LogicalKeyboardKey.keyR,
-                                    ),
+                                    activator: _keys(LogicalKeyboardKey.keyR),
                                     brightness: b,
                                   ),
                                 ),

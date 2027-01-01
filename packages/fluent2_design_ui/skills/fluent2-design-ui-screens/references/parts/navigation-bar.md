@@ -27,7 +27,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 - `Widget icon`: The icon.
 - `String label`: The label, also the name for a screen reader.
-- `Widget? selectedIcon`: The icon while selected; when null, `icon` is drawn filled.
+- `Widget? selectedIcon`: The icon while selected; when null, `icon` is drawn filled, or on Windows as it is.
 - `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
 
 Used with it: [`Fluent2ShellAction`](page.md).

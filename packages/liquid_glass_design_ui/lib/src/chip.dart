@@ -6,14 +6,11 @@ import 'faint.dart';
 import 'glass.dart';
 import 'hover.dart';
 import 'motion.dart';
-import 'near_tap.dart' show NearTap;
 import 'ring.dart';
 import 'run.dart';
 import 'shade.dart';
 import 'sizes.dart';
 import 'tones.dart';
-import 'unmarked.dart';
-import 'window_active.dart' show calmAt, calmToggle;
 
 /// A filter that is on or off. Off it lies plain on the page; chosen it becomes glass in its own place, dyed in [tint], so that what is on is
 /// seen at a glance. Nothing around it moves.
@@ -110,10 +107,7 @@ class _GlassChipState extends State<GlassChip>
 
   Widget _face(BuildContext context) {
     final choose = widget.onSelected,
-            // In a window of a Mac's that isn't in use one in the accent is as what is on in a group of toggles: ours.
-            grey =
-            widget.selected && widget.tint == null && calmAt(context),
-        on = widget.selected && !grey,
+        on = widget.selected,
         dark =
             (widget.brightness ?? MediaQuery.platformBrightnessOf(context)) ==
             Brightness.dark;
@@ -133,7 +127,7 @@ class _GlassChipState extends State<GlassChip>
                 : const Color(0xFF000000)),
         calm = Moves.of(context) == Moves.none;
     // On a Mac 24 high, words of 12 (Callout) 10 in: ours.
-    final desk = macSizesAt(context), side = desk ? 10.0 : 14.0;
+    final desk = GlassSizes.isDesktopOf(context), side = desk ? 10.0 : 14.0;
     final pressed = _states.contains(WidgetState.pressed),
         hovered = hoverShown(context, _states);
     const shape = GlassShape.capsule(), time = Duration(milliseconds: 200);
@@ -151,12 +145,7 @@ class _GlassChipState extends State<GlassChip>
                 ? .04
                 : 0,
           ),
-          grey
-              ? Color.alphaBlend(
-                  calmToggle.at(dark ? 1 : 0, 0),
-                  _ground.at(dark ? 1 : 0, contrast ? 1 : 0),
-                )
-              : _ground.at(dark ? 1 : 0, contrast ? 1 : 0),
+          _ground.at(dark ? 1 : 0, contrast ? 1 : 0),
         ),
       ),
     );
@@ -275,18 +264,15 @@ class _GlassChipState extends State<GlassChip>
   @override
   Widget build(BuildContext context) {
     final choose = widget.onSelected;
-    return NearTap(
-      on: choose != null,
-      child: RawTapTargetPadding(
-        child: RawButton(
-          onPressed: choose == null ? null : () => choose(!widget.selected),
-          selected: widget.selected,
-          semanticSelected: widget.selected,
-          focusNode: widget.focusNode,
-          autofocus: widget.autofocus,
-          onStatesChanged: _changed,
-          builder: (context, states, _) => unmarked(context, _face(context)),
-        ),
+    return RawTapTargetPadding(
+      child: RawButton(
+        onPressed: choose == null ? null : () => choose(!widget.selected),
+        selected: widget.selected,
+        semanticSelected: widget.selected,
+        focusNode: widget.focusNode,
+        autofocus: widget.autofocus,
+        onStatesChanged: _changed,
+        builder: (context, states, _) => _face(context),
       ),
     );
   }

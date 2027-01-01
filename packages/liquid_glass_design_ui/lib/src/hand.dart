@@ -1,11 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart'
-    show
-        GestureVelocityTrackerBuilder,
-        MultitouchDragStrategy,
-        PointerDeviceKind;
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 
 import 'app.dart' show GlassBouncingScrollPhysics;
@@ -57,42 +52,20 @@ abstract class ListHand {
   }
 }
 
-/// The scrolling of [inner], for one that changes a part of it.
-abstract class OtherScrolling extends ScrollBehavior {
+/// Lets the lists under it hand their finger over to [hand].
+class HandOver extends ScrollBehavior {
   /// On top of [inner].
-  const OtherScrolling(this.inner);
+  const HandOver(this.inner, this.hand);
 
-  /// How what is under it scrolls else.
+  /// How they scroll else.
   final ScrollBehavior inner;
 
-  @override
-  TargetPlatform getPlatform(BuildContext context) =>
-      inner.getPlatform(context);
+  /// What their finger moves.
+  final ListHand hand;
 
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) =>
-      inner.getScrollPhysics(context);
-
-  // How fast a finger left: on an iPhone also where it rested for a moment before it did.
-  @override
-  GestureVelocityTrackerBuilder velocityTrackerBuilder(BuildContext context) =>
-      inner.velocityTrackerBuilder(context);
-
-  @override
-  MultitouchDragStrategy getMultitouchDragStrategy(BuildContext context) =>
-      inner.getMultitouchDragStrategy(context);
-
-  @override
-  Set<PointerDeviceKind> get dragDevices => inner.dragDevices;
-
-  @override
-  Set<LogicalKeyboardKey> get pointerAxisModifiers =>
-      inner.pointerAxisModifiers;
-
-  @override
-  ScrollViewKeyboardDismissBehavior getKeyboardDismissBehavior(
-    BuildContext context,
-  ) => inner.getKeyboardDismissBehavior(context);
+      _HandPhysics(hand, parent: inner.getScrollPhysics(context));
 
   @override
   Widget buildScrollbar(
@@ -109,25 +82,10 @@ abstract class OtherScrolling extends ScrollBehavior {
   ) => inner.buildOverscrollIndicator(context, child, details);
 
   @override
-  bool shouldNotify(OtherScrolling old) =>
-      old.runtimeType != runtimeType || inner != old.inner;
-}
-
-/// Lets the lists under it hand their finger over to [hand].
-class HandOver extends OtherScrolling {
-  /// On top of [inner].
-  const HandOver(super.inner, this.hand);
-
-  /// What their finger moves.
-  final ListHand hand;
+  Set<PointerDeviceKind> get dragDevices => inner.dragDevices;
 
   @override
-  ScrollPhysics getScrollPhysics(BuildContext context) =>
-      _HandPhysics(hand, parent: super.getScrollPhysics(context));
-
-  @override
-  bool shouldNotify(HandOver old) =>
-      super.shouldNotify(old) || hand != old.hand;
+  bool shouldNotify(HandOver old) => inner != old.inner || hand != old.hand;
 }
 
 // A list on a sheet, or on a page that a finger can pull away: a finger that pulls the list down at its top pulls that instead, and pushes it

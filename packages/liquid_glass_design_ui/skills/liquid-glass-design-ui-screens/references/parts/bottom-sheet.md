@@ -24,7 +24,6 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - `double margin = 8`: How far it stays away from the sides of the overlay.
 - `Size cardSize = const Size(580, 660)`: The room it has in the middle of a screen that is wider.
 - `Color? barrierColor`: What lies over the page under it.
-- `Offset? anchorPoint`: On a folding screen held like a book, the sheet stands in the half nearest to this point; null uses the half where reading starts, as Apple's does.
 - `String? semanticLabel`: The name for a screen reader.
 - `List<double>? heights`: The heights the sheet can stop at: up to 1 as a fraction of the room on the screen, and from 40 in points.
 - `double? height`: The one of `heights` it is at.

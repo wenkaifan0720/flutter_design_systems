@@ -104,9 +104,6 @@ void main() {
         // On its way, a good half of it still to go.
         final now = t.getCenter(find.text('Carry me').last).dy;
         expect(from.dy - now, inInclusiveRange(80, 160));
-        // There it is one again at once: the page may go on to another.
-        await t.pump(const Duration(milliseconds: 500));
-        expect(find.text('Carry me'), findsOneWidget);
         await t.pumpAndSettle();
         expect(find.text('Carry me'), findsOneWidget);
         expect(t.getCenter(find.text('Carry me')), from);

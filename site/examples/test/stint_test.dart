@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'look_settings_checks.dart' as look_settings;
 import 'stint_accent_checks.dart' as accent;
 import 'stint_between_widths_checks.dart' as between_widths;
-import 'stint_chosen_menu_checks.dart' as chosen_menu;
 import 'stint_comment_keys_checks.dart' as comment_keys;
 import 'stint_count_checks.dart' as count;
 import 'stint_day_bars_checks.dart' as day_bars;
@@ -53,7 +52,6 @@ void main() {
   group('look settings:', look_settings.main);
   group('accent:', accent.main);
   group('between widths:', between_widths.main);
-  group('chosen menu:', chosen_menu.main);
   group('comment keys:', comment_keys.main);
   group('count:', count.main);
   group('day bars:', day_bars.main);

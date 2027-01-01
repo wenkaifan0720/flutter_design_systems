@@ -117,10 +117,11 @@ class _PageColour extends CustomPainter {
   bool shouldRepaint(_PageColour old) => old.color != color;
 }
 
-/// The colour of what holds content on a page with a Mac's sizes ([GlassDevice]), a list's card, a card and a board's: a light grey on a white
+/// The colour of what holds content on a page with a Mac's sizes ([GlassSizes]), a list's card, a card and a board's: a light grey on a white
 /// page, also where the app gives no [GlassHost.pageColor] and so has the white one, white on a page of another colour or with a picture, and
 /// in the dark a step lighter than a window's grey. Null with the larger sizes, where each part has its own. Not exported.
-Color? macCard(BuildContext context, double dark) => !macSizesAt(context)
+Color? macCard(BuildContext context, double dark) =>
+    !GlassSizes.isDesktopOf(context)
     ? null
     : Color.lerp(
         (Ground.of(context) ?? Ground.laysAt(context)) ==
@@ -130,17 +131,6 @@ Color? macCard(BuildContext context, double dark) => !macSizesAt(context)
         const Color(0xFF252525),
         dark,
       );
-
-/// [ink] for words, as it looks on what the part at [context] lies on, in a page from right to left: opaque, where the ground is known. Flutter
-/// draws the letters of Arabic one by one, and a colour to see through is darker where two of them overlap, at every join; Apple's text has one
-/// grey there. Not exported.
-Color joinedInk(BuildContext context, Color ink) =>
-    ink.a < 1 && Directionality.maybeOf(context) == TextDirection.rtl
-    ? switch (Ground.of(context)) {
-        final ground? => Color.alphaBlend(ink, ground),
-        null => ink,
-      }
-    : ink;
 
 /// Whether the page is known to be white. Not exported.
 bool onWhitePage(BuildContext context) =>

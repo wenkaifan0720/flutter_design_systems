@@ -22,7 +22,7 @@ class PlainRows extends InheritedWidget {
 
   /// How far a row's words stand in from the end of what the row lies on.
   static double insetOf(BuildContext context) =>
-      of(context) && !macSizesAt(context)
+      of(context) && !GlassSizes.isDesktopOf(context)
       ? sideMargin(context)
       : Sizes.of(context).inset;
 
@@ -33,13 +33,13 @@ class PlainRows extends InheritedWidget {
   /// Whether a chosen row is grey, as on a phone, and not in the accent.
   static bool greyOf(BuildContext context) =>
       of(context) &&
-      !macSizesAt(context) &&
+      !GlassSizes.isDesktopOf(context) &&
       (MediaQuery.maybeSizeOf(context)?.shortestSide ?? 0) < 600;
 
   /// Whether a chosen row is in the accent while the list is edited too, as in an iPad's plain list. Measured on Apple's, as the grey of a
   /// phone's.
   static bool litOf(BuildContext context) =>
-      of(context) && !macSizesAt(context) && !greyOf(context);
+      of(context) && !GlassSizes.isDesktopOf(context) && !greyOf(context);
 
   @override
   bool updateShouldNotify(PlainRows old) => old.ground != ground;

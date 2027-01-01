@@ -25,7 +25,6 @@ import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
 import 'tones.dart';
-import 'window_active.dart' show calmAt, calmProgress;
 
 // Apple's secondary words: #3C3C43 and, in the dark, #EBEBF5 at 60 %; 80 % and 70 % with more contrast ('Loading' and '60 %': 133, 141,
 // 96 and 164 on the page).
@@ -213,9 +212,7 @@ class _GlassProgressBarState extends State<GlassProgressBar>
                   painter: _BarPainter(
                     _shown,
                     _thin.at(dark, strong),
-                    calmAt(context)
-                        ? calmProgress
-                        : controlTone(context, dark, strong),
+                    controlTone(context, dark, strong),
                     Directionality.of(context),
                   ),
                 ),
@@ -1175,7 +1172,7 @@ class GlassMeter extends StatefulWidget {
   /// ```
   ///
   /// It is the bar of an iPhone's storage: the parts side by side, 21 high, their names under it ([legend]), and in what is left how much
-  /// that is. With a Mac's sizes ([GlassDevice]) it is the Finder's for a phone that is plugged in. A part has the colour the app gives it,
+  /// that is. With a Mac's sizes ([GlassSizes]) it is the Finder's for a phone that is plugged in. A part has the colour the app gives it,
   /// or one of the system's in turn.
   ///
   /// A pointer over a part or its name, a tap or a finger along the bar picks it: a callout of glass over it says its name and how much it
@@ -1460,7 +1457,8 @@ class GlassStepProgress extends StatefulWidget {
 }
 
 // A step's circle, 28 points across (20 on a Mac), and the line between two, 2 points high, through the circles' middles.
-double _stepCircle(BuildContext context) => macSizesAt(context) ? 20 : 28;
+double _stepCircle(BuildContext context) =>
+    GlassSizes.isDesktopOf(context) ? 20 : 28;
 const _stepLine = 2.0;
 
 // The least length of the line between two steps whose names are shown.

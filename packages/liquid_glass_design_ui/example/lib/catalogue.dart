@@ -10,7 +10,6 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'assistant.dart';
 import 'bars.dart' show menuOnly;
 import 'input.dart';
-import 'keys.dart';
 import 'larger.dart';
 import 'photographs.dart';
 import 'styles.dart';
@@ -117,7 +116,7 @@ class _CatalogueState extends State<Catalogue> {
             photos: widget.photos,
             bar: widget.bar,
             strong: media.highContrast,
-            desk: GlassDevice.of(context) == GlassDevice.desktop,
+            desk: GlassSizes.isDesktopOf(context),
             change: _change,
             style: _style,
             pick: (style) => setState(() => _style = style),
@@ -192,17 +191,10 @@ class _Look extends InheritedWidget {
     (true, true) => const Color(0xB3EBEBF5),
   };
   Color get page => dark ? const Color(0xFF000000) : const Color(0xFFF2F2F7);
-  Color get card => switch (dark) {
-    true when desk => const Color(0xFF252525),
-    true => const Color(0xFF1C1C1E),
-    false => const Color(0xFFFFFFFF),
-  };
+  Color get card => dark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF);
 
   // How large a note under a title is.
   double get note => desk ? 11 : 15;
-
-  // How round a list's cards are: where a list is cut off in a card, it ends as round as they are.
-  double get corner => desk ? 12 : 26;
 
   // Words an app puts on clear glass over a photograph are light, as on Apple's, and the photograph is a little darker for them.
   bool lightOn(bool photo) => !dark && clear && photo;
@@ -436,7 +428,6 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
   double _sheetHeight = .5;
   bool _pageAnswers = false, _sheetStays = false;
   String _order = 'Name'; // what Sort by is set to
-  var _tools = ['Edit', 'Share', 'Like', 'Delete']; // in the bar, in order
   final _shown = {'Names'}; // what is checked under Show in the menu
   int _toasts = 0;
 
@@ -975,7 +966,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
   }) => DecoratedBox(
     decoration: BoxDecoration(
       color: look.card,
-      borderRadius: BorderRadius.circular(look.corner),
+      borderRadius: BorderRadius.circular(26),
     ),
     child: Padding(padding: padding, child: child),
   );
@@ -1942,58 +1933,6 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                   ],
                 ),
               ],
-            ),
-          ),
-          _Tile(
-            'Toolbar each person arranges',
-            'As on a Mac: drag a tool with Command held, or right-click the bar. Customize opens all tools.',
-            (photo) => GlassDeviceScope(
-              device: GlassDevice.desktop,
-              child: Column(
-                spacing: 18,
-                children: [
-                  GlassToolbar(
-                    semanticLabel: 'Tools',
-                    children: [
-                      GlassCustomizableGroup(
-                        kind: k,
-                        brightness: look.over(photo),
-                        order: _tools,
-                        onOrderChanged: (ids) => setState(() => _tools = ids),
-                        items: [
-                          for (final (i, (glyph, name)) in const [
-                            (_Glyph.pen, 'Edit'),
-                            (_Glyph.share, 'Share'),
-                            (_Glyph.star, 'Like'),
-                            (_Glyph.trash, 'Delete'),
-                            (_Glyph.photo, 'Photo'),
-                            (_Glyph.folder, 'Move'),
-                            (_Glyph.list, 'List'),
-                          ].indexed)
-                            GlassCustomizableItem(
-                              id: name,
-                              shownAtFirst: i < 4,
-                              item: GlassBarItem(
-                                icon: _Icon(glyph),
-                                semanticLabel: name,
-                                onPressed: () {},
-                              ),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  Builder(
-                    builder: (context) => GlassButton(
-                      kind: k,
-                      brightness: look.over(photo),
-                      onPressed: () =>
-                          GlassCustomizableGroup.customize(context),
-                      child: const Text('Customize'),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
           _Tile(
@@ -2998,7 +2937,10 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                           GlassCommand(
                             label: 'New Album',
                             icon: const _Icon(_Glyph.plus),
-                            shortcut: commandWith(LogicalKeyboardKey.keyN),
+                            shortcut: const SingleActivator(
+                              LogicalKeyboardKey.keyN,
+                              meta: true,
+                            ),
                             onPressed: () => did('A new album.'),
                           ),
                           GlassCommand(
@@ -3015,11 +2957,12 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                                   : 'No longer liked.';
                             }),
                           ),
-                          GlassCommand(
+                          const GlassCommand(
                             label: 'Share…',
-                            icon: const _Icon(_Glyph.share),
-                            shortcut: commandWith(
+                            icon: _Icon(_Glyph.share),
+                            shortcut: SingleActivator(
                               LogicalKeyboardKey.keyS,
+                              meta: true,
                               shift: true,
                             ),
                             onPressed: null,
@@ -3028,25 +2971,30 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                             label: 'Show as Grid',
                             icon: const _Icon(_Glyph.grid),
                             keywords: const ['view'],
-                            shortcut: commandWith(LogicalKeyboardKey.digit1),
+                            shortcut: const SingleActivator(
+                              LogicalKeyboardKey.digit1,
+                              meta: true,
+                            ),
                             onPressed: () => did('Shown as a grid.'),
                           ),
                           GlassCommand(
                             label: 'Show as List',
                             icon: const _Icon(_Glyph.list),
                             keywords: const ['view'],
-                            shortcut: commandWith(LogicalKeyboardKey.digit2),
+                            shortcut: const SingleActivator(
+                              LogicalKeyboardKey.digit2,
+                              meta: true,
+                            ),
                             onPressed: () => did('Shown as a list.'),
                           ),
                           GlassCommand(
                             label: 'Delete Album',
                             icon: const _Icon(_Glyph.trash),
                             isDestructiveAction: true,
-                            shortcut: onApple
-                                ? commandWith(LogicalKeyboardKey.backspace)
-                                : const SingleActivator(
-                                    LogicalKeyboardKey.delete,
-                                  ),
+                            shortcut: const SingleActivator(
+                              LogicalKeyboardKey.backspace,
+                              meta: true,
+                            ),
                             onPressed: () => did('The album would be gone.'),
                           ),
                         ],
@@ -4365,8 +4313,8 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                     ],
                   ),
                 ),
-                GlassClipRSuperellipse(
-                  borderRadius: BorderRadius.circular(look.corner),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(26),
                   child: SizedBox(
                     height: 340,
                     child: RawListSelection<String>(
@@ -4405,16 +4353,16 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
             ),
           ),
           _Tile(
-            'Choosing photographs',
-            'With a mouse, press beside a photograph and draw a frame over some; with Shift or Command it adds and takes away. With a finger, tap Select and go sideways over them. The arrow keys go from one to the next.',
+            'A frame round cards',
+            'With a mouse, press beside a photograph and draw a frame over some; with Shift or Command it adds and takes away. The arrow keys go from one to the next.',
             wide: true,
             (photo) => PhotographsTrial(brightness: b),
           ),
           _Tile(
             'Pull to refresh',
             'Pull the list down past its top until the spinner turns, and it fetches.',
-            (photo) => GlassClipRSuperellipse(
-              borderRadius: BorderRadius.circular(look.corner),
+            (photo) => ClipRRect(
+              borderRadius: BorderRadius.circular(26),
               child: SizedBox(
                 height: 280,
                 child: GlassRefreshControl(
@@ -4822,6 +4770,11 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
         final green = look.dark
             ? const Color(0xFF30D158)
             : const Color(0xFF34C759);
+        final apple =
+            defaultTargetPlatform == TargetPlatform.macOS ||
+            defaultTargetPlatform == TargetPlatform.iOS;
+        SingleActivator keys(LogicalKeyboardKey key, {bool shift = false}) =>
+            SingleActivator(key, meta: apple, control: !apple, shift: shift);
         final menu = [
           GlassMenuItem(label: 'Copy', onPressed: () {}),
           GlassMenuItem(label: 'Reply', onPressed: () {}),
@@ -4974,12 +4927,9 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                 spacing: 12,
                 children: [
                   for (final (words, shortcut) in [
-                    ('Search', commandWith(LogicalKeyboardKey.keyK)),
-                    ('New note', commandWith(LogicalKeyboardKey.keyN)),
-                    (
-                      'Close all',
-                      commandWith(LogicalKeyboardKey.keyW, shift: true),
-                    ),
+                    ('Search', keys(LogicalKeyboardKey.keyK)),
+                    ('New note', keys(LogicalKeyboardKey.keyN)),
+                    ('Close all', keys(LogicalKeyboardKey.keyW, shift: true)),
                   ])
                     Row(
                       spacing: 12,
@@ -6266,8 +6216,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
         context: context,
         removeTop: true,
         removeBottom: true,
-        child: GlassDeviceScope(
-          device: GlassDevice.mobile,
+        child: GlassSizes.touch(
           child: ColoredBox(
             color: look.page,
             child: _FrameKeys(

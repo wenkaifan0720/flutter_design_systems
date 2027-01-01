@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/glass.dart' show GlassPane;
 import 'package:liquid_glass_design_ui/src/lens.dart' show LensMotion, LensPane;
+import 'package:ui_core/ui_core.dart' show RawPlatformScope, RawRangeValues;
 
 import 'scene.dart';
 

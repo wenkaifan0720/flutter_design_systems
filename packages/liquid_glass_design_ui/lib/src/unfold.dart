@@ -1,4 +1,4 @@
-import 'dart:async' show Timer, scheduleMicrotask;
+import 'dart:async' show scheduleMicrotask;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -26,7 +26,6 @@ import 'beside_open.dart';
 import 'change.dart';
 import 'concentric.dart';
 import 'faint.dart';
-import 'fold.dart' show halfAt;
 import 'glass.dart';
 import 'group.dart';
 import 'hover.dart';
@@ -34,11 +33,10 @@ import 'keyboard_gate.dart';
 import 'laws.dart';
 import 'menu_press.dart';
 import 'motion.dart';
-import 'near_tap.dart' show NearTap;
 import 'over_all.dart';
 import 'page.dart';
 import 'passage.dart';
-import 'popover.dart' show overlayOrigin, popoverShapeAt, roomFrom;
+import 'popover.dart' show overlayOrigin, popoverShapeAt;
 import 'programs.dart';
 import 'resize.dart';
 import 'ring.dart';
@@ -916,7 +914,6 @@ class GlassUnfold extends StatefulWidget {
     required this.child,
   }) : _asPopover = false,
        button = true,
-       near = true,
        pressed = false,
        pane = false,
        bare = false,
@@ -969,7 +966,6 @@ class GlassUnfold extends StatefulWidget {
   }) : openShape = openShape ?? const GlassShape.rounded(34),
        _asPopover = openShape == null,
        button = false,
-       near = false,
        pressed = false,
        pane = true,
        bare = false,
@@ -1003,7 +999,6 @@ class GlassUnfold extends StatefulWidget {
     this.margin = 14,
     this.semanticLabel,
     this.button = true,
-    this.near = false,
     this.pressed = false,
     this.pane = false,
     this.bare = false,
@@ -1078,7 +1073,7 @@ class GlassUnfold extends StatefulWidget {
   final GlassShape shape;
 
   /// The outline of the glass that opens. [GlassUnfold.pane] without one has a popover's corners there: 34, and 20 with a Mac's sizes
-  /// ([GlassDevice]).
+  /// ([GlassSizes]).
   final GlassShape openShape;
 
   // Whether nobody gave a pane an openShape.
@@ -1100,10 +1095,6 @@ class GlassUnfold extends StatefulWidget {
   /// focus, and a screen reader's button. Off, it is only glass under [child], whose own buttons act, and [GlassUnfold.ask] opens it.
   @internal
   final bool button;
-
-  /// Whether a finger beside the [button] opens it too, as a [GlassButton] answers. A menu doesn't, as on an iPhone.
-  @internal
-  final bool near;
 
   /// Whether a mouse opens it as it presses the [button], not only as it lets go.
   @internal
@@ -1241,7 +1232,6 @@ class _GlassUnfoldState extends State<GlassUnfold>
   FocusNode? _before; // what had the focus as it opened, which gets it back after a finger or a pointer
   bool _escaped = false; // whether Escape closes it
   Offset _inset = Offset.zero; // where the safe area starts, which is where the open glass is laid out
-  Rect? _half; // of a screen that folds, which the button is in
   bool _ringed = false;
   late final _focus = RawFocusShown((shown) => setState(() => _ringed = shown));
   late UnfoldMotion _motion = UnfoldMotion(this)..addListener(_moved);
@@ -1253,8 +1243,6 @@ class _GlassUnfoldState extends State<GlassUnfold>
   Offset? _from; // the finger that opens it, where it came down
   bool _slides = false; // it has gone on from there, and is now at
   Offset _at = Offset.zero;
-  Timer? _resting; // until it has rested over the open menu long enough to choose the row under it
-  bool _rested = false;
   GlassChange? _change, _paneChange;
   GlassLook? _look, _paneLook;
   late bool _away = widget.open;
@@ -1337,13 +1325,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
   (Rect, Offset) _measured(RenderBox box) {
     final safe = paddingOver(context) + insetsOver(context),
         more = RawPopoverPadding.of(context),
-        at = placeOf(box, context),
-        half = _half = halfAt(context, at.center),
-        inset = Offset(
-          math.max(safe.left + more.left, half?.left ?? 0),
-          math.max(safe.top + more.top, half?.top ?? 0),
-        );
-    return (at.shift(-inset), inset);
+        inset = Offset(safe.left + more.left, safe.top + more.top);
+    return (placeOf(box, context).shift(-inset), inset);
   }
 
   @override
@@ -1507,7 +1490,6 @@ class _GlassUnfoldState extends State<GlassUnfold>
 
   @override
   void dispose() {
-    _resting?.cancel();
     _inside.dispose();
     _button.dispose();
     _focus.dispose();
@@ -1522,16 +1504,6 @@ class _GlassUnfoldState extends State<GlassUnfold>
   void _hold(Offset at) {
     _from = at;
     _askFor(keys: false);
-  }
-
-  // The same where the menu comes under a finger that has long been there. As on an iPhone, lifted soon it leaves the menu open, and after a
-  // rest it chooses the row that has come under it: held .6 s Back's menu stays, held .8 s one is on the page before.
-  void _holdLate(Offset at) {
-    _hold(_at = at);
-    _resting = Timer(
-      const Duration(milliseconds: 300),
-      () => _rested = _from != null,
-    );
   }
 
   // Asks the app to open it. The overlay opens at once, outside a build, so that the glass can go over to it in the frame that the app opens
@@ -1678,7 +1650,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
   }
 
   void _letGo(Offset at) {
-    final slid = (_slides || _rested) && widget.open;
+    final slid = _slides && widget.open;
     _lose();
     if (slid) _rows.choose(at);
   }
@@ -1686,8 +1658,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
   void _lose() {
     if (_from == null) return;
     _from = null;
-    _slides = _rested = false;
-    _resting?.cancel();
+    _slides = false;
     _rows.leave();
     _pulled.release(-1);
   }
@@ -1897,7 +1868,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
                   ),
                 // The glass is laid out where the safe area of its button starts.
                 Positioned.fromRect(
-                  rect: roomFrom(_inset, overlayOrigin(context), room, _half),
+                  rect: (_inset - overlayOrigin(context)) & room,
                   child: GoesWith(
                     motion: _motion,
                     piece: () => _goesInto,
@@ -1956,12 +1927,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
         );
 
   @override
-  Widget build(BuildContext context) => NearTap(
-    on: widget.near && !widget.open && widget.onOpenChanged != null,
-    child: _built(context),
-  );
-
-  Widget _built(BuildContext context) => placedGlass(
+  Widget build(BuildContext context) => placedGlass(
     context,
     widget.shape,
     builder: (shape) {
@@ -2022,11 +1988,9 @@ class _GlassUnfoldState extends State<GlassUnfold>
       arrowKeyNavigation: !widget.pane,
       // Until it is measured what Tab does in a menu of Apple's, it goes from row to row.
       tabCloses: false,
-      // Android's back closes what lies over the page first; elsewhere the page has its own way back beside a pane. As it folds back the page
-      // can go again at once.
+      // Android's back closes what lies over the page first; elsewhere the page has its own way back beside a pane.
       holdsBack:
-          !(_away && !widget.open) &&
-          (!widget.pane || defaultTargetPlatform == TargetPlatform.android),
+          !widget.pane || defaultTargetPlatform == TargetPlatform.android,
       loopsFocus: !widget.pane,
       // Its scope takes the keyboard only so; where in it is said in [_enter].
       focusOnOpen: widget.pane,
@@ -2876,34 +2840,22 @@ Duration _rests(BuildContext context) => Duration(
       : 330,
 );
 
-// The same where a tap does something else. Apple's Back (iOS 27.2): held .31 s it goes back, from .42 s on its menu comes.
-const _lateRest = Duration(milliseconds: 400);
-
 /// Round a button in the child of a [GlassUnfold] whose glass is no button ([GlassUnfold.button]), which opens it with [GlassUnfold.ask] when
 /// it is tapped: a finger that rests on the button opens it too, and can go on from there to a row and choose it by letting go. A mouse does
 /// so from its press on, with either of its buttons.
 class UnfoldHold extends StatelessWidget {
   /// Creates it. [mouse] is off where a mouse gets another menu.
   const UnfoldHold({super.key, this.mouse = true, required this.child})
-    : _asks = true,
-      _late = false;
+    : _asks = true;
 
   /// The same round a button that does something else when it is tapped: only a mouse's second button opens the menu.
   const UnfoldHold.second({super.key, this.mouse = true, required this.child})
-    : _asks = false,
-      _late = false;
-
-  /// The same round a button that does something else when it is tapped, and opens the menu when a finger or a mouse rests on it for longer, or
-  /// a mouse's second button presses it.
-  const UnfoldHold.late({super.key, required this.child})
-    : mouse = true,
-      _asks = false,
-      _late = true;
+    : _asks = false;
 
   /// Whether a mouse's press opens it.
   final bool mouse;
 
-  final bool _asks, _late;
+  final bool _asks;
 
   /// The button.
   final Widget child;
@@ -2932,21 +2884,19 @@ class UnfoldHold extends StatelessWidget {
                   GlassUnfold._asked(context, () => unfold()?._hold(at)),
               unfold: unfold,
             ),
-          if (_asks || _late)
+          if (_asks)
             LongPressGestureRecognizer:
                 GestureRecognizerFactoryWithHandlers<
                   LongPressGestureRecognizer
                 >(
                   () => LongPressGestureRecognizer(
-                    duration: _late ? _lateRest : _rests(context),
-                    supportedDevices: _late ? null : _fingers,
+                    duration: _rests(context),
+                    supportedDevices: _fingers,
                   ),
                   (r) => r
                     ..onLongPressStart = ((e) => GlassUnfold._asked(
                       context,
-                      () => _late
-                          ? unfold()?._holdLate(e.globalPosition)
-                          : unfold()?._hold(e.globalPosition),
+                      () => unfold()?._hold(e.globalPosition),
                     ))
                     ..onLongPressMoveUpdate = ((e) =>
                         unfold()?._slide(e.globalPosition))

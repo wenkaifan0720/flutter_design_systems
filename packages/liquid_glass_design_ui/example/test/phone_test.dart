@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui_example/catalogue.dart';
 import 'package:liquid_glass_design_ui_example/main.dart' show PhoneAsIPhone;
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import 'support/bring.dart';
 

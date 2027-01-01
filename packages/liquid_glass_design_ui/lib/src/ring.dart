@@ -131,7 +131,7 @@ class _RingState extends State<Ring> with SingleTickerProviderStateMixin {
 
   // Whether the ring lies round the part.
   static bool _roundAt(BuildContext context) =>
-      macSizesAt(context) || MacScaled.isOver(context);
+      GlassSizes.isDesktopOf(context) || MacScaled.isOver(context);
 
   void _follow() {
     if (widget.shown == _shown) return;

@@ -106,6 +106,7 @@ export 'fluent2_design/components/table/table.dart';
 export 'fluent2_design/components/tabs/tabs.dart';
 export 'fluent2_design/components/tag/tag.dart' hide Fluent2TagColors;
 export 'fluent2_design/components/tag_picker/tag_picker.dart';
+export 'fluent2_design/components/title_bar.dart';
 export 'fluent2_design/components/toast.dart';
 export 'fluent2_design/components/toolbar/toolbar.dart';
 export 'fluent2_design/components/tooltip/arrow_placement.dart';

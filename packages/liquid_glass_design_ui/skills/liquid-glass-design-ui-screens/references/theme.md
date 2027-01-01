@@ -7,7 +7,7 @@
 
 ## `GlassTextStyles`: `GlassTextStyles.of(context).body`
 
-- `of(context)`: Those for the parts at `context`: a Mac's where they have a Mac's sizes (`GlassDevice`).
+- `of(context)`: Those for the parts at `context`: a Mac's where they have a Mac's sizes (`GlassSizes`).
 
 ## `GlassStyle`: `GlassStyle.standard`
 

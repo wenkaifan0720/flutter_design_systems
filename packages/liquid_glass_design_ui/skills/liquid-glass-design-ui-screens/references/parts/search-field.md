@@ -24,7 +24,6 @@ A search field narrows a list to what matches the words typed into it.
 - `String? clearLabel`: What a screen reader calls the button that clears the words; "Clear text", in the app's language, when null.
 - `bool enabled = true`: Whether it can be used; it is faint when not.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `TextCapitalization textCapitalization = TextCapitalization.sentences`: How the keyboard begins words: with a capital first, as in the searches of Apple's apps, when nothing is said.
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 

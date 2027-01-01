@@ -30,6 +30,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'الحالة غير معروفة',
     'ratingsCount': 'التقييمات: {count}',
     'markedDay': '{day}، عليه علامة',
+    'minimizeWindow': 'تصغير',
+    'maximizeWindow': 'تكبير',
+    'restoreWindow': 'استعادة',
   },
   'bn': {
     'emoji': 'ইমোজি',
@@ -60,6 +63,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'স্ট্যাটাস অজানা',
     'ratingsCount': '{count}টি রেটিং',
     'markedDay': '{day}, চিহ্নিত',
+    'minimizeWindow': 'মিনিমাইজ করুন',
+    'maximizeWindow': 'ম্যাক্সিমাইজ করুন',
+    'restoreWindow': 'আগের আকারে ফেরান',
   },
   'cs': {
     'emoji': 'Emoji',
@@ -90,6 +96,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'neznámý stav',
     'ratingsCount': 'Počet hodnocení: {count}',
     'markedDay': '{day}, označeno',
+    'minimizeWindow': 'Minimalizovat',
+    'maximizeWindow': 'Maximalizovat',
+    'restoreWindow': 'Obnovit',
   },
   'de': {
     'emoji': 'Emoji',
@@ -120,6 +129,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'Status unbekannt',
     'ratingsCount': 'Bewertungen: {count}',
     'markedDay': '{day}, markiert',
+    'minimizeWindow': 'Minimieren',
+    'maximizeWindow': 'Maximieren',
+    'restoreWindow': 'Verkleinern',
   },
   'el': {
     'emoji': 'Emoji',
@@ -150,6 +162,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'άγνωστη κατάσταση',
     'ratingsCount': 'Αξιολογήσεις: {count}',
     'markedDay': '{day}, με σήμανση',
+    'minimizeWindow': 'Ελαχιστοποίηση',
+    'maximizeWindow': 'Μεγιστοποίηση',
+    'restoreWindow': 'Επαναφορά',
   },
   'es': {
     'emoji': 'Emoji',
@@ -180,6 +195,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'estado desconocido',
     'ratingsCount': 'Valoraciones: {count}',
     'markedDay': '{day}, marcado',
+    'minimizeWindow': 'Minimizar',
+    'maximizeWindow': 'Maximizar',
+    'restoreWindow': 'Restaurar',
   },
   'fa': {
     'emoji': 'ایموجی',
@@ -210,6 +228,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'وضعیت نامشخص',
     'ratingsCount': 'امتیازها: {count}',
     'markedDay': '{day}، علامت‌دار',
+    'minimizeWindow': 'کوچک کردن',
+    'maximizeWindow': 'بزرگ کردن',
+    'restoreWindow': 'بازگرداندن',
   },
   'fil': {
     'emoji': 'Emoji',
@@ -240,6 +261,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'hindi alam ang status',
     'ratingsCount': 'Mga rating: {count}',
     'markedDay': '{day}, may marka',
+    'minimizeWindow': 'I-minimize',
+    'maximizeWindow': 'I-maximize',
+    'restoreWindow': 'I-restore',
   },
   'fr': {
     'emoji': 'Emoji',
@@ -270,6 +294,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'statut inconnu',
     'ratingsCount': 'Évaluations : {count}',
     'markedDay': '{day}, marqué',
+    'minimizeWindow': 'Réduire',
+    'maximizeWindow': 'Agrandir',
+    'restoreWindow': 'Restaurer',
   },
   'he': {
     'emoji': 'אמוג׳י',
@@ -300,6 +327,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'סטטוס לא ידוע',
     'ratingsCount': 'דירוגים: {count}',
     'markedDay': '{day}, עם סימון',
+    'minimizeWindow': 'מזעור',
+    'maximizeWindow': 'הגדלה',
+    'restoreWindow': 'שחזור',
   },
   'hi': {
     'emoji': 'इमोजी',
@@ -330,6 +360,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'स्थिति की जानकारी नहीं',
     'ratingsCount': '{count} रेटिंग',
     'markedDay': '{day}, निशान लगा है',
+    'minimizeWindow': 'छोटा करें',
+    'maximizeWindow': 'बड़ा करें',
+    'restoreWindow': 'पुनर्स्थापित करें',
   },
   'id': {
     'emoji': 'Emoji',
@@ -360,6 +393,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'status tidak diketahui',
     'ratingsCount': '{count} rating',
     'markedDay': '{day}, ditandai',
+    'minimizeWindow': 'Kecilkan',
+    'maximizeWindow': 'Besarkan',
+    'restoreWindow': 'Pulihkan',
   },
   'it': {
     'emoji': 'Emoji',
@@ -390,6 +426,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'stato sconosciuto',
     'ratingsCount': 'Valutazioni: {count}',
     'markedDay': '{day}, contrassegnato',
+    'minimizeWindow': 'Riduci a icona',
+    'maximizeWindow': 'Ingrandisci',
+    'restoreWindow': 'Ripristina',
   },
   'ja': {
     'emoji': '絵文字',
@@ -420,6 +459,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': '状態不明',
     'ratingsCount': '評価: {count} 件',
     'markedDay': '{day}、マークあり',
+    'minimizeWindow': '最小化',
+    'maximizeWindow': '最大化',
+    'restoreWindow': '元に戻す (縮小)',
   },
   'ko': {
     'emoji': '이모티콘',
@@ -450,6 +492,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': '상태 알 수 없음',
     'ratingsCount': '평점 {count}개',
     'markedDay': '{day}, 표시됨',
+    'minimizeWindow': '최소화',
+    'maximizeWindow': '최대화',
+    'restoreWindow': '이전 크기로 복원',
   },
   'ms': {
     'emoji': 'Emoji',
@@ -480,6 +525,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'status tidak diketahui',
     'ratingsCount': '{count} penilaian',
     'markedDay': '{day}, ditandai',
+    'minimizeWindow': 'Minimumkan',
+    'maximizeWindow': 'Maksimumkan',
+    'restoreWindow': 'Pulihkan',
   },
   'nl': {
     'emoji': 'Emoji',
@@ -510,6 +558,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'status onbekend',
     'ratingsCount': 'Beoordelingen: {count}',
     'markedDay': '{day}, gemarkeerd',
+    'minimizeWindow': 'Minimaliseren',
+    'maximizeWindow': 'Maximaliseren',
+    'restoreWindow': 'Vorig formaat',
   },
   'pl': {
     'emoji': 'Emoji',
@@ -540,6 +591,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'status nieznany',
     'ratingsCount': 'Oceny: {count}',
     'markedDay': '{day}, oznaczony',
+    'minimizeWindow': 'Minimalizuj',
+    'maximizeWindow': 'Maksymalizuj',
+    'restoreWindow': 'Przywróć',
   },
   'pt': {
     'emoji': 'Emoji',
@@ -570,6 +624,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'status desconhecido',
     'ratingsCount': 'Avaliações: {count}',
     'markedDay': '{day}, marcado',
+    'minimizeWindow': 'Minimizar',
+    'maximizeWindow': 'Maximizar',
+    'restoreWindow': 'Restaurar',
   },
   'ro': {
     'emoji': 'Emoji',
@@ -600,6 +657,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'stare necunoscută',
     'ratingsCount': 'Evaluări: {count}',
     'markedDay': '{day}, marcat',
+    'minimizeWindow': 'Minimizare',
+    'maximizeWindow': 'Maximizare',
+    'restoreWindow': 'Restabilire',
   },
   'ru': {
     'emoji': 'Эмодзи',
@@ -630,6 +690,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'статус неизвестен',
     'ratingsCount': 'Оценок: {count}',
     'markedDay': '{day}, с отметкой',
+    'minimizeWindow': 'Свернуть',
+    'maximizeWindow': 'Развернуть',
+    'restoreWindow': 'Свернуть в окно',
   },
   'sv': {
     'emoji': 'Emoji',
@@ -660,6 +723,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'okänd status',
     'ratingsCount': 'Antal betyg: {count}',
     'markedDay': '{day}, markerad',
+    'minimizeWindow': 'Minimera',
+    'maximizeWindow': 'Maximera',
+    'restoreWindow': 'Återställ',
   },
   'th': {
     'emoji': 'อีโมจิ',
@@ -690,6 +756,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'ไม่ทราบสถานะ',
     'ratingsCount': 'จำนวนการให้คะแนน: {count}',
     'markedDay': '{day} มีเครื่องหมาย',
+    'minimizeWindow': 'ย่อเล็กสุด',
+    'maximizeWindow': 'ขยายใหญ่สุด',
+    'restoreWindow': 'คืนค่า',
   },
   'tr': {
     'emoji': 'Emoji',
@@ -720,6 +789,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'durum bilinmiyor',
     'ratingsCount': 'Değerlendirme sayısı: {count}',
     'markedDay': '{day}, işaretli',
+    'minimizeWindow': 'Simge durumuna küçült',
+    'maximizeWindow': 'Ekranı kapla',
+    'restoreWindow': 'Önceki boyut',
   },
   'uk': {
     'emoji': 'Емодзі',
@@ -750,6 +822,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'статус невідомий',
     'ratingsCount': 'Оцінок: {count}',
     'markedDay': '{day}, з позначкою',
+    'minimizeWindow': 'Згорнути',
+    'maximizeWindow': 'Розгорнути',
+    'restoreWindow': 'Відновити',
   },
   'ur': {
     'emoji': 'ایموجی',
@@ -780,6 +855,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'حالت معلوم نہیں',
     'ratingsCount': 'ریٹنگز: {count}',
     'markedDay': '{day}، نشان زد',
+    'minimizeWindow': 'چھوٹا کریں',
+    'maximizeWindow': 'بڑا کریں',
+    'restoreWindow': 'بحال کریں',
   },
   'vi': {
     'emoji': 'Biểu tượng cảm xúc',
@@ -810,6 +888,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': 'không rõ trạng thái',
     'ratingsCount': 'Lượt đánh giá: {count}',
     'markedDay': '{day}, đã đánh dấu',
+    'minimizeWindow': 'Thu nhỏ',
+    'maximizeWindow': 'Phóng to',
+    'restoreWindow': 'Khôi phục',
   },
   'zh': {
     'emoji': '表情',
@@ -840,6 +921,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': '状态未知',
     'ratingsCount': '{count} 个评分',
     'markedDay': '{day}，已标记',
+    'minimizeWindow': '最小化',
+    'maximizeWindow': '最大化',
+    'restoreWindow': '向下还原',
   },
   'zh_TW': {
     'emoji': '表情符號',
@@ -870,5 +954,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'presenceUnknown': '狀態不明',
     'ratingsCount': '{count} 則評分',
     'markedDay': '{day}，已標記',
+    'minimizeWindow': '最小化',
+    'maximizeWindow': '最大化',
+    'restoreWindow': '往下還原',
   },
 };

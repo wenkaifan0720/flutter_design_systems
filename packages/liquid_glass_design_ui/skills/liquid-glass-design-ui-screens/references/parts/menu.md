@@ -24,8 +24,6 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Its pieces
 
-`GlassDevice`: `mobile`, `desktop`
-
 `GlassKind`: `regular`, `clear`
 
 `GlassShape.capsule()`: The outline of a `Glass`.
@@ -34,7 +32,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `GlassShape.concentric(…)`: Corners that follow those of what holds the part, as a button in the corner of a card has them: each is as round as the container's there less the distance to the container's sides, the larger of the two. Also takes `double? minimum`, `bool uniform = false`.
 
-Used with it: [`GlassDeviceScope`](app-and-page.md), [`GlassMenuItem`](over-the-page.md).
+Used with it: [`GlassMenuItem`](over-the-page.md), [`GlassSizes`](app-and-page.md).
 
 ## Choose a sort order
 
@@ -168,8 +166,7 @@ class _CopyPathState extends State<CopyPath> {
 
   // Only with a Mac's sizes does a menu follow the Option key.
   @override
-  Widget build(BuildContext context) => GlassDeviceScope(
-    device: GlassDevice.desktop,
+  Widget build(BuildContext context) => GlassSizes.desktop(
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [

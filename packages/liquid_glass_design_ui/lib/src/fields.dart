@@ -44,7 +44,6 @@ import 'step_pane.dart';
 import 'style.dart' show pageStyle;
 import 'tone.dart';
 import 'tones.dart';
-import 'window_active.dart';
 
 // Sizes and colours are measured on Apple's own fields and steppers, iOS 27.2.
 
@@ -150,7 +149,7 @@ GlassTextFieldStyle fieldStyleOf(
   GlassTextFieldStyle? asked,
 ) =>
     asked ??
-    (macSizesAt(context)
+    (GlassSizes.isDesktopOf(context)
         ? GlassTextFieldStyle.bordered
         : GlassTextFieldStyle.filled);
 
@@ -253,7 +252,7 @@ mixin _KeyRing<T extends StatefulWidget> on State<T> {
 /// A field to type in: one line, several ([maxLines]), or a password ([obscureText]).
 ///
 /// What is typed lies on a plain surface, as on Apple's: on a phone and a tablet a soft grey capsule that reads on glass and on a page
-/// ([GlassTextFieldStyle.filled]), with a Mac's sizes ([GlassDevice]) a white box with a hairline ([GlassTextFieldStyle.bordered]).
+/// ([GlassTextFieldStyle.filled]), with a Mac's sizes ([GlassSizes]) a white box with a hairline ([GlassTextFieldStyle.bordered]).
 /// [GlassTextFieldStyle.glass] is glass, as Messages' field is. The caret and the selection take the page's accent ([GlassScope.accentOf]).
 /// The ring shows only when the keyboard brought the focus; with a Mac's sizes it is round every field that is typed in but one in a row.
 /// Needs a [GlassScope] above it.
@@ -489,7 +488,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
     final composer =
         context.getInheritedWidgetOfExactType<ComposerField>() != null;
     final sizes = Sizes.of(context),
-        desk = macSizesAt(context),
+        desk = GlassSizes.isDesktopOf(context),
         // In a Mac's bar as high as the keys beside it, and so is a capsule that grows with its lines. A message's at the foot of a
         // conversation is Messages' own: 40.7 high with a line on a phone, 28 on a Mac.
         high = composer
@@ -637,12 +636,12 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
             leadingDistribution: TextLeadingDistribution.even,
           ),
           cursorColor: accent,
-          selectionControls: fieldKnobs(context, accent),
+          selectionControls: _knobs(context, accent),
           contextMenuBuilder: _editMenu(widget.brightness),
           magnifierConfiguration: glassMagnifier(widget.brightness),
           cursorWidth: _caret,
           cursorRadius: const Radius.circular(1),
-          selectionColor: markedWash(context, accent, dark),
+          selectionColor: accent.withValues(alpha: .25),
           keyboardAppearance: dark > .5 ? Brightness.dark : Brightness.light,
           // Off, a filled field's words go faint and its steps half as far, as Faint eases (a layer of its own round the fill would hide
           // from it what lies behind it).
@@ -1165,7 +1164,7 @@ Widget findCloseGlyph(Color color, double size) =>
 /// presses like a button until it has the keyboard. As Apple's search bar, it keeps its height at every text size and its words grow only
 /// a little: to 20.6 points at most. Put it where the keyboard leaves it seen (an app's own padding by [MediaQueryData.viewInsets]). In a
 /// [GlassNavigationBar] it is as high as the bar's buttons, 44 points, as an iPad's search field in the bar. With a Mac's sizes
-/// ([GlassDevice]) it is 28 high, 36 in a bar, and has a ring round it while it is typed in. Needs a [GlassScope] above it.
+/// ([GlassSizes]) it is 28 high, 36 in a bar, and has a ring round it while it is typed in. Needs a [GlassScope] above it.
 ///
 /// ```dart
 /// GlassSearchField(onChanged: (words) => setState(() => query = words), onClose: () => setState(() => query = ''))
@@ -1184,7 +1183,6 @@ class GlassSearchField extends StatefulWidget {
     this.clearLabel,
     this.enabled = true,
     this.autofocus = false,
-    this.textCapitalization = TextCapitalization.sentences,
     this.kind = GlassKind.regular,
     this.brightness,
   }) : opened = false,
@@ -1204,7 +1202,6 @@ class GlassSearchField extends StatefulWidget {
     this.clearLabel,
     this.enabled = true,
     this.autofocus = false,
-    this.textCapitalization = TextCapitalization.sentences,
     this.kind = GlassKind.regular,
     this.brightness,
     this.opened = false,
@@ -1241,9 +1238,6 @@ class GlassSearchField extends StatefulWidget {
 
   /// {@macro design.autofocus}
   final bool autofocus;
-
-  /// How the keyboard begins words: with a capital first, as in the searches of Apple's apps, when nothing is said.
-  final TextCapitalization textCapitalization;
 
   /// Regular or clear glass.
   final GlassKind kind;
@@ -1376,7 +1370,9 @@ class _GlassSearchFieldState extends State<GlassSearchField> {
                               builder: (context) => _glyph(
                                 _Glyph.cross,
                                 IconTheme.of(context).color ?? _black,
-                                macSizesAt(context) ? 24 * high / 44 : 24,
+                                GlassSizes.isDesktopOf(context)
+                                    ? 24 * high / 44
+                                    : 24,
                               ),
                             ),
                           ),
@@ -1400,7 +1396,6 @@ class _GlassSearchFieldState extends State<GlassSearchField> {
     clearLabel: widget.clearLabel,
     enabled: widget.enabled,
     autofocus: widget.autofocus,
-    textCapitalization: widget.textCapitalization,
     kind: widget.kind,
     brightness: widget.brightness,
     onChanged: widget.onChanged,
@@ -1439,7 +1434,6 @@ class SearchPill extends StatefulWidget {
     this.note,
     this.clears = true,
     this.finds = false,
-    this.textCapitalization = TextCapitalization.sentences,
     this.action = TextInputAction.search,
     this.onEditingComplete,
     this.hintWay,
@@ -1461,9 +1455,6 @@ class SearchPill extends StatefulWidget {
 
   /// See [GlassSearchField.clearLabel].
   final String? clearLabel;
-
-  /// See [GlassSearchField.textCapitalization]. Words to find on the page begin as they are typed.
-  final TextCapitalization textCapitalization;
 
   /// See [GlassSearchField.enabled].
   final bool enabled;
@@ -1558,7 +1549,8 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
   }
 
   // With a Mac's sizes a second Escape leaves the field: there no tap beside it does.
-  void _escape() => macSizesAt(context) && widget.controller.text.isEmpty
+  void _escape() =>
+      GlassSizes.isDesktopOf(context) && widget.controller.text.isEmpty
       ? widget.focusNode.unfocus()
       : _clear();
 
@@ -1598,7 +1590,7 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
       final light = shade ? 1.0 : dark,
           ink = Color.lerp(_black, _white, light)!,
           accent = GlassScope.accentOf(context);
-      final desk = macSizesAt(context),
+      final desk = GlassSizes.isDesktopOf(context),
           body = Sizes.of(context).body,
           size = MediaQuery.textScalerOf(context).scale(body),
           grow = size / 17,
@@ -1720,7 +1712,7 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                   // As the keyboard of iOS's search.
                                   textCapitalization: widget.finds
                                       ? TextCapitalization.none
-                                      : widget.textCapitalization,
+                                      : TextCapitalization.sentences,
                                   onEditingComplete: keys.complete,
                                   onChanged: _changed,
                                   onSubmitted: keys.submitted,
@@ -1731,10 +1723,7 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                       : widget.finds
                                       ? ink
                                       : accent,
-                                  selectionControls: fieldKnobs(
-                                    context,
-                                    accent,
-                                  ),
+                                  selectionControls: _knobs(context, accent),
                                   contextMenuBuilder: _editMenu(
                                     widget.brightness,
                                   ),
@@ -1743,11 +1732,7 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                   ),
                                   cursorWidth: 2,
                                   cursorRadius: const Radius.circular(1),
-                                  selectionColor: markedWash(
-                                    context,
-                                    accent,
-                                    dark,
-                                  ),
+                                  selectionColor: accent.withValues(alpha: .25),
                                   keyboardAppearance: light > .5
                                       ? Brightness.dark
                                       : Brightness.light,
@@ -1890,7 +1875,7 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
       onTap: widget.enabled
           ? () {
               widget.focusNode.requestFocus();
-              if (!macSizesAt(context)) return;
+              if (!GlassSizes.isDesktopOf(context)) return;
               widget.controller.selection = TextSelection(
                 baseOffset: 0,
                 extentOffset: widget.controller.text.length,
@@ -1949,7 +1934,8 @@ class BarNameField extends StatefulWidget {
   final Brightness? brightness;
 
   /// How high it is: 34 on a phone and an iPad as Apple's, and 24 with a Mac's sizes.
-  static double heightOf(BuildContext context) => macSizesAt(context) ? 24 : 34;
+  static double heightOf(BuildContext context) =>
+      GlassSizes.isDesktopOf(context) ? 24 : 34;
 
   @override
   State<BarNameField> createState() => BarNameFieldState();
@@ -2016,7 +2002,7 @@ class BarNameFieldState extends State<BarNameField> {
   Widget build(BuildContext context) => TonesChange(
     brightness: widget.brightness,
     builder: (context, dark, strong) {
-      final desk = macSizesAt(context),
+      final desk = GlassSizes.isDesktopOf(context),
           high = BarNameField.heightOf(context),
           size = desk ? 15.0 : 17.0,
           ink = pageInk(context).at(dark, strong),
@@ -2065,14 +2051,14 @@ class BarNameFieldState extends State<BarNameField> {
                             size,
                           ).copyWith(fontWeight: FontWeight.w600),
                           cursorColor: accent,
-                          selectionControls: fieldKnobs(context, accent),
+                          selectionControls: _knobs(context, accent),
                           contextMenuBuilder: _editMenu(widget.brightness),
                           magnifierConfiguration: glassMagnifier(
                             widget.brightness,
                           ),
                           cursorWidth: 2,
                           cursorRadius: const Radius.circular(1),
-                          selectionColor: markedWash(context, accent, dark),
+                          selectionColor: accent.withValues(alpha: .25),
                           keyboardAppearance: dark > .5
                               ? Brightness.dark
                               : Brightness.light,
@@ -2250,7 +2236,7 @@ class _ClearMarkState extends State<_ClearMark> {
   }
 }
 
-/// A count to step up and down, as Apple's stepper: a grey capsule with a minus and a plus; with a Mac's sizes ([GlassDevice]) AppKit's, a
+/// A count to step up and down, as Apple's stepper: a grey capsule with a minus and a plus; with a Mac's sizes ([GlassSizes]) AppKit's, a
 /// pair of arrows one over the other, 20 by 24, greyed where it can't be used.
 ///
 /// One keyboard stop: the arrows step it, Home and End go to the ends; a screen reader hears its value and can raise or lower it. A finger
@@ -2351,7 +2337,7 @@ class _GlassStepperState extends State<GlassStepper> {
   Widget build(BuildContext context) {
     // Apple's keeps its size at every text size.
     final change = widget.onChanged,
-        desk = macSizesAt(context),
+        desk = GlassSizes.isDesktopOf(context),
         size = desk ? macStepper : _size;
     // Off, an iPhone's looks as it does on: its stepper shows no change when disabled; a Mac's greys, as AppKit's does.
     return RawValueHandle(
@@ -2408,7 +2394,7 @@ class _GlassStepperState extends State<GlassStepper> {
 ///
 /// The number lies at the end of a soft grey capsule as wide as the widest number it can hold ([width]), the stepper is Apple's grey one
 /// with a minus and a plus. With a [label] it is a row: the label at the start, the field and the stepper at the end. With a Mac's sizes
-/// ([GlassDevice]) the field is AppKit's white box with a line, 24 high, with the accent's ring while it has the keyboard, and the stepper the
+/// ([GlassSizes]) the field is AppKit's white box with a line, 24 high, with the accent's ring while it has the keyboard, and the stepper the
 /// Mac's small upright one, 20 by 24; [fieldStyle] asks for the grey capsule there. The number is written in the reader's digits
 /// and separators; one that is typed is taken with Enter or when the field is left, kept within [min] and [max], and one that doesn't read
 /// puts the last back. In the field Up and Down step it, Page Up and Page Down by [pageStep]. Held, a half of the stepper steps again and
@@ -2554,7 +2540,7 @@ class GlassNumberField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final desk = macSizesAt(context), on = onChanged != null;
+    final desk = GlassSizes.isDesktopOf(context), on = onChanged != null;
     final label = this.label,
         named = semanticLabel ?? (label is Text ? label.data : null),
         style = fieldStyleOf(context, fieldStyle),
@@ -2927,9 +2913,10 @@ class _StepClip extends CustomClipper<Path> {
   bool shouldReclip(_StepClip old) => old.room != room || old.rtl != rtl;
 }
 
-// Apple's selection knobs on a phone or tablet (iOS 27.2), in the accent: a dot 16 points across on a bar 2 points wide along the selection's
-// edge, through its line; the dot's middle 5.33 points past the line, so that it covers 2.67 of it; the dot's shadow, black at .31, 2 points
-// down and blurred by a sigma of 8, lies on the bar too. Like iOS's they take no tap. A mouse's systems keep ui_core's (none).
+// Apple's selection knobs on a phone or tablet (iOS 26.2): a dot 16 points across on a bar 2 points wide along the selection's edge,
+// through its line; the dot's middle 5.33 points past the line, so that it covers 2.67 of it; round the dot a black shadow at .275,
+// blurred by a sigma of 8 (fitted to the shot: rms 1.5 of 255). With the system's blue the dot is #146FE1 and the bar #136BD9, in light
+// and dark alike; with an app's accent, the accent. Like iOS's they take no tap. A mouse's systems keep ui_core's (none).
 const _knob = 16.0, _knobPast = 16 / 3;
 
 // A field's edit menu: the system's where the field can show it (iOS), the glass one everywhere else.
@@ -2944,44 +2931,20 @@ EditableTextContextMenuBuilder _editMenu(Brightness? brightness) =>
         brightness: brightness,
       );
 
-/// What lies under marked words, in a field and on a page, as the page is [dark], from 0 to 1. Not exported.
-//
-// Apple's: on iOS the accent at .2, in the dark at .35. A Mac's is solid: the accent at .3 over white, in the dark over a grey.
-Color markedWash(BuildContext context, Color accent, double dark) {
-  if (!macSizesAt(context)) {
-    return accent.withValues(alpha: .2 + .15 * dark);
-  }
-  if (calmAt(context)) return calmChosen.at(dark, 0);
-  final wash = accent.withValues(alpha: .3);
-  return Color.lerp(
-    wash,
-    Color.alphaBlend(wash, const Color(0xFF5A5A5A)),
-    dark,
-  )!;
-}
-
-/// The knobs at the ends of marked words, in a field and on a page. Not exported.
-//
 // The knob with its dot on top stands at the selection's start, on the right in right-to-left words, and Flutter calls
 // the start's handle the right one there; the field's direction says which is which. The platform in force (a phone's
 // look in a desktop's browser is a phone's), as ui_core's text field's own handles are. With a Mac's sizes there are none, whatever it is.
-TextSelectionControls fieldKnobs(BuildContext context, Color accent) =>
+TextSelectionControls _knobs(BuildContext context, Color accent) =>
     switch (RawPlatformScope.of(context)) {
-      _ when macSizesAt(context) => RawTextSelectionControls.platform(
-        TargetPlatform.macOS,
-      ),
-      TargetPlatform.iOS ||
-      TargetPlatform.android ||
-      TargetPlatform.fuchsia => _Knobs.of(
-        context,
-        accent,
-        rtl: Directionality.of(context) == TextDirection.rtl,
-      ),
+      _ when GlassSizes.isDesktopOf(context) =>
+        RawTextSelectionControls.platform(TargetPlatform.macOS),
+      TargetPlatform.iOS || TargetPlatform.android || TargetPlatform.fuchsia =>
+        _Knobs.of(accent, Directionality.of(context) == TextDirection.rtl),
       final other => RawTextSelectionControls.platform(other),
     };
 
 class _Knobs extends RawTextSelectionControls {
-  _Knobs(BuildContext words, this.accent, {required this.rtl})
+  _Knobs(Color dot, Color bar, {required bool rtl})
     : super(
         handleSize: (line) => Size(_knob, line + _knob / 2 + _knobPast),
         handleAnchor: (type, line) => switch (type) {
@@ -3000,30 +2963,29 @@ class _Knobs extends RawTextSelectionControls {
         handleBuilder: (context, type, line) => switch (type) {
           // The caret has none on iOS; an empty box, so that the caret can still be dragged.
           TextSelectionHandleType.collapsed => const SizedBox.expand(),
-          _ => _UnderBars(
-            words: words,
-            top: (type == TextSelectionHandleType.left) != rtl,
-            child: CustomPaint(
-              painter: _KnobPainter(
-                accent,
-                top: (type == TextSelectionHandleType.left) != rtl,
-              ),
+          _ => CustomPaint(
+            painter: _KnobPainter(
+              dot,
+              bar,
+              top: (type == TextSelectionHandleType.left) != rtl,
             ),
           ),
         },
       );
 
-  final Color accent;
-  final bool rtl;
+  static final _made = <(Color, bool), _Knobs>{};
 
-  // Flutter builds the knobs again when it is given others, so the words keep theirs.
-  static final _made = Expando<_Knobs>();
-
-  static _Knobs of(BuildContext words, Color accent, {required bool rtl}) {
-    final last = _made[words];
-    if (last != null && last.accent == accent && last.rtl == rtl) return last;
-    return _made[words] = _Knobs(words, accent, rtl: rtl);
-  }
+  static _Knobs of(Color accent, bool rtl) =>
+      _made.putIfAbsent((accent, rtl), () {
+        final system =
+            accent == const Color(0xFF0088FF) ||
+            accent == const Color(0xFF0091FF);
+        return _Knobs(
+          system ? const Color(0xFF146FE1) : accent,
+          system ? const Color(0xFF136BD9) : accent,
+          rtl: rtl,
+        );
+      });
 
   @override
   Widget buildHandle(
@@ -3034,86 +2996,10 @@ class _Knobs extends RawTextSelectionControls {
   ]) => super.buildHandle(context, type, textLineHeight);
 }
 
-// A knob is drawn over the page, its bars too. An iPhone's goes under a bar with its line: this one fades as the bar comes over the line.
-class _UnderBars extends StatefulWidget {
-  const _UnderBars({
-    required this.words,
-    required this.top,
-    required this.child,
-  });
-
-  // The field or the page that the marked words are in.
-  final BuildContext words;
-
-  // Whether the dot stands over the line, not under it.
-  final bool top;
-
-  final Widget child;
-
-  @override
-  State<_UnderBars> createState() => _UnderBarsState();
-}
-
-class _UnderBarsState extends State<_UnderBars> {
-  double _shows = 1;
-
-  @override
-  void initState() {
-    super.initState();
-    _look();
-  }
-
-  // After each frame there is, as where a knob is is known only then: it follows its line without being built or painted again.
-  void _look() => SchedulerBinding.instance.addPostFrameCallback((_) {
-    if (!mounted) return;
-    final shows = _free();
-    if (shows != _shows) setState(() => _shows = shows);
-    _look();
-  });
-
-  // How much of its line no bar covers.
-  double _free() {
-    final words = widget.words,
-        page = words.mounted
-            ? words.getElementForInheritedWidgetOfExactType<RawScrollPadding>()
-            : null;
-    if (page == null) return 1;
-    final box = context.findRenderObject()! as RenderBox,
-        dot = _knob / 2 + _knobPast,
-        line = MatrixUtils.transformRect(
-          box.getTransformTo(null),
-          widget.top
-              ? Rect.fromLTRB(0, dot, box.size.width, box.size.height)
-              : Rect.fromLTRB(0, 0, box.size.width, box.size.height - dot),
-        ),
-        view = View.of(context),
-        safe = EdgeInsets.fromViewPadding(
-          view.viewPadding,
-          view.devicePixelRatio,
-        ),
-        screen = view.physicalSize.height / view.devicePixelRatio,
-        free = RawScrollPadding.freeOf(page);
-    // Nothing to see on a page that is still as small as nothing.
-    if (line.isEmpty) return _shows;
-    // The clock and the line at the screen's foot cover nothing.
-    final over = free.top > safe.top + 1 ? free.top - line.top : 0.0,
-        under = free.bottom < screen - safe.bottom - 1
-            ? line.bottom - free.bottom
-            : 0.0;
-    final shows = 1 - math.max(over, under) / line.height;
-    // In steps, so that a hair over the line isn't a layer of its own.
-    return clampDouble((shows * 100).roundToDouble() / 100, 0, 1);
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      Opacity(opacity: _shows, child: widget.child);
-}
-
 class _KnobPainter extends CustomPainter {
-  _KnobPainter(this.accent, {required this.top});
+  _KnobPainter(this.dot, this.bar, {required this.top});
 
-  final Color accent;
+  final Color dot, bar;
   final bool top;
 
   @override
@@ -3123,6 +3009,13 @@ class _KnobPainter extends CustomPainter {
       top ? _knob / 2 : size.height - _knob / 2,
     );
     canvas
+      ..drawCircle(
+        middle,
+        _knob / 2,
+        Paint()
+          ..color = const Color(0x46000000)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+      )
       ..drawRect(
         Rect.fromLTRB(
           middle.dx - 1,
@@ -3130,27 +3023,20 @@ class _KnobPainter extends CustomPainter {
           middle.dx + 1,
           top ? size.height : middle.dy,
         ),
-        Paint()..color = accent,
+        Paint()..color = bar,
       )
-      ..drawCircle(
-        middle + const Offset(0, 2),
-        _knob / 2,
-        Paint()
-          ..color = const Color(0x4F000000)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
-      )
-      ..drawCircle(middle, _knob / 2, Paint()..color = accent);
+      ..drawCircle(middle, _knob / 2, Paint()..color = dot);
   }
 
   @override
   bool shouldRepaint(_KnobPainter old) =>
-      old.accent != accent || old.top != top;
+      old.dot != dot || old.bar != bar || old.top != top;
 }
 
 // Checkboxes and radio buttons, as macOS 27.3 draws SwiftUI's (Toggle with the checkbox style, Picker with the radio group style;
 // every number in [_macMarks] is measured on Apple's).
 
-/// How large a [GlassCheckbox] or a [GlassRadio] is drawn: the sizes of a Mac's controls, and with a phone's sizes ([GlassDevice]) larger
+/// How large a [GlassCheckbox] or a [GlassRadio] is drawn: the sizes of a Mac's controls, and with a phone's sizes ([GlassSizes]) larger
 /// ones, with words as large as an iPhone's.
 enum GlassControlSize {
   /// A box of 12 points and words of 9; on a phone and an iPad 18 and 13.
@@ -3209,7 +3095,7 @@ class _Mark {
   }
 
   static _Mark of(BuildContext context, GlassControlSize size) =>
-      (macSizesAt(context) ? _macMarks : _touchMarks)[size]!;
+      (GlassSizes.isDesktopOf(context) ? _macMarks : _touchMarks)[size]!;
 }
 
 // Ours: Apple has neither on an iPhone or an iPad. The words are iOS's Footnote, Subheadline and Body, and a box is as high as their line, as
@@ -3342,13 +3228,42 @@ const _labelOff = Tones(
 
 // A chosen box. A Mac's blue stays deep enough for its white mark with more contrast too.
 Color _chosen(BuildContext context, double dark, double strong) =>
-    systemBlue(context) && macSizesAt(context)
+    systemBlue(context) && GlassSizes.isDesktopOf(context)
     ? accentUnderWhite(context, dark, strong)
     : controlTone(context, dark, strong);
 
+// Whether the window is not the key one: a Mac greys its chosen boxes then. Only a Mac's own app; a web page or a phone keeps its colours.
+mixin _KeyWindow<T extends StatefulWidget> on State<T>, WidgetsBindingObserver {
+  bool _away = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _away =
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.inactive;
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final away = state == AppLifecycleState.inactive;
+    if (away != _away) setState(() => _away = away);
+  }
+
+  bool get away => GlassCheckbox.debugKeyWindow == null
+      ? _away && !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS
+      : !GlassCheckbox.debugKeyWindow!;
+}
+
 /// A checkbox with its words beside it, as a Mac draws SwiftUI's `Toggle` in the checkbox style: a small rounded box, grey when clear,
 /// in the accent colour with a white check when checked, or with a white bar when mixed. On a phone and an iPad, where Apple has none, it is
-/// larger and its words are as large as those round it; [GlassDevice] chooses.
+/// larger and its words are as large as those round it; [GlassSizes] chooses.
 ///
 /// A tap anywhere on the box or its words, or Space, checks or clears it. A mixed box ([value] null, with [tristate]) is checked by a tap,
 /// as Apple's is: the user never makes a box mixed, the app does (a box that stands for several others, some of them checked). With
@@ -3399,11 +3314,18 @@ class GlassCheckbox extends StatefulWidget {
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
+  /// Draws every checkbox and radio button as in a key window (true) or not (false), whatever the platform says; null: the platform's.
+  /// For tests and for pictures of the inactive state.
+  @visibleForTesting
+  @internal
+  static bool? debugKeyWindow;
+
   @override
   State<GlassCheckbox> createState() => _GlassCheckboxState();
 }
 
-class _GlassCheckboxState extends State<GlassCheckbox> {
+class _GlassCheckboxState extends State<GlassCheckbox>
+    with WidgetsBindingObserver, _KeyWindow {
   bool _focused = false;
 
   @override
@@ -3453,11 +3375,11 @@ class _GlassCheckboxState extends State<GlassCheckbox> {
                       context,
                       value != false,
                       onChanged == null,
-                      calmAt(context),
+                      away,
                       dark,
                       strong,
                     ),
-                    ink: _ink(onChanged == null, calmAt(context), dark, strong),
+                    ink: _ink(onChanged == null, away, dark, strong),
                     held: states.contains(WidgetState.pressed)
                         ? _held.at(dark, strong)
                         : null,
@@ -3495,7 +3417,7 @@ Color _ink(bool off, bool away, double dark, double strong) => off
 
 /// A radio button with its words beside it, as a Mac draws one of SwiftUI's `Picker` in the radio group style: a small grey circle, in the
 /// accent colour with a white dot when chosen. On a phone and an iPad, where Apple has none, it is larger and its words are as large as those
-/// round it; [GlassDevice] chooses.
+/// round it; [GlassSizes] chooses.
 ///
 /// It is one of the [RadioGroup] round it (a [GlassRadioGroup] lays several out as Apple's do): a tap anywhere on the circle or its words
 /// chooses [value]; the arrow keys move the choice along the group. Off ([enabled] false, or its group off) it greys; in a window that is
@@ -3542,7 +3464,8 @@ class GlassRadio<T> extends StatefulWidget {
   State<GlassRadio<T>> createState() => _GlassRadioState<T>();
 }
 
-class _GlassRadioState<T> extends State<GlassRadio<T>> {
+class _GlassRadioState<T> extends State<GlassRadio<T>>
+    with WidgetsBindingObserver, _KeyWindow {
   FocusNode? _own;
 
   FocusNode get _node =>
@@ -3606,11 +3529,11 @@ class _GlassRadioState<T> extends State<GlassRadio<T>> {
                             context,
                             chosen,
                             !enabled,
-                            calmAt(context),
+                            away,
                             dark,
                             strong,
                           ),
-                          ink: _ink(!enabled, calmAt(context), dark, strong),
+                          ink: _ink(!enabled, away, dark, strong),
                           held: radio.downPosition != null && enabled
                               ? _held.at(dark, strong)
                               : null,
@@ -4215,8 +4138,8 @@ class GlassCommand {
   /// Comes before the [label].
   final Widget? icon;
 
-  /// The keys that do it too, shown at the end of its row as the system writes them (⇧⌘N on a Mac, Ctrl Shift N on Windows), and told to a
-  /// screen reader. Only shown: binding them is the app's.
+  /// The keys that do it too, shown at the end of its row as a Mac shows them (⇧⌘N), and told to a screen reader. Only shown:
+  /// binding them is the app's.
   final SingleActivator? shortcut;
 
   /// Other words it is found by.
@@ -4260,49 +4183,31 @@ List<GlassCommand> _bySection(List<GlassCommand> all) {
   return [for (final commands in sections.values) ...commands];
 }
 
-// Keys as a Mac's menus show them, the modifiers in the Mac's order, then the key; or in the words of another system, as its menus have them.
-List<String> _keysShown(BuildContext context, SingleActivator keys) {
-  final platform = RawPlatformScope.of(context);
-  if (!_apple(platform)) {
-    return rawShortcutKeys(context, keys, platform: platform);
-  }
-  return [
-    if (keys.control) '⌃',
-    if (keys.alt) '⌥',
-    if (keys.shift) '⇧',
-    if (keys.meta) '⌘',
-    switch (keys.trigger) {
-      LogicalKeyboardKey.backspace => '⌫',
-      LogicalKeyboardKey.delete => '⌦',
-      LogicalKeyboardKey.enter => '↩',
-      LogicalKeyboardKey.escape => '⎋',
-      LogicalKeyboardKey.tab => '⇥',
-      LogicalKeyboardKey.space => RawWidgetsLocalizations.of(
-        context,
-      ).keyboardKeySpace,
-      LogicalKeyboardKey.arrowLeft => '←',
-      LogicalKeyboardKey.arrowUp => '↑',
-      LogicalKeyboardKey.arrowRight => '→',
-      LogicalKeyboardKey.arrowDown => '↓',
-      final key => key.keyLabel.toUpperCase(),
-    },
-  ];
-}
-
-bool _apple(TargetPlatform platform) =>
-    platform == TargetPlatform.macOS || platform == TargetPlatform.iOS;
+// Keys as a Mac's menus show them: the modifiers in the Mac's order, then the key.
+List<String> _keysShown(BuildContext context, SingleActivator keys) => [
+  if (keys.control) '⌃',
+  if (keys.alt) '⌥',
+  if (keys.shift) '⇧',
+  if (keys.meta) '⌘',
+  switch (keys.trigger) {
+    LogicalKeyboardKey.backspace => '⌫',
+    LogicalKeyboardKey.delete => '⌦',
+    LogicalKeyboardKey.enter => '↩',
+    LogicalKeyboardKey.escape => '⎋',
+    LogicalKeyboardKey.tab => '⇥',
+    LogicalKeyboardKey.space => RawWidgetsLocalizations.of(
+      context,
+    ).keyboardKeySpace,
+    LogicalKeyboardKey.arrowLeft => '←',
+    LogicalKeyboardKey.arrowUp => '↑',
+    LogicalKeyboardKey.arrowRight => '→',
+    LogicalKeyboardKey.arrowDown => '↓',
+    final key => key.keyLabel.toUpperCase(),
+  },
+];
 
 // Keys as a screen reader says them.
 String _keysSaid(BuildContext context, SingleActivator keys) {
-  final platform = RawPlatformScope.of(context);
-  if (!_apple(platform)) {
-    return rawShortcutKeys(
-      context,
-      keys,
-      platform: platform,
-      appleSymbols: false,
-    ).join(' ');
-  }
   final own = BuiltInWords.of(context),
       words = RawWidgetsLocalizations.of(context);
   return [
@@ -4354,7 +4259,6 @@ class GlassCommandPalette extends StatefulWidget {
     this.hintText,
     this.emptyText,
     this.autofocus = true,
-    this.textCapitalization = TextCapitalization.sentences,
     this.brightness,
   });
 
@@ -4372,9 +4276,6 @@ class GlassCommandPalette extends StatefulWidget {
 
   /// {@macro design.autofocus}
   final bool autofocus;
-
-  /// How the keyboard begins words: with a capital first, as in the searches of Apple's apps, when nothing is said.
-  final TextCapitalization textCapitalization;
 
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
@@ -4473,37 +4374,12 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
     if (i != null) _shown[i].onPressed?.call();
   }
 
-  // The keys of [c] beside or under its [words].
-  Widget _keysOf(GlassCommand c, double words) {
-    final platform = RawPlatformScope.of(context),
-        side = MediaQuery.textScalerOf(context).scale(words * 11 / 13);
-    return ExcludeSemantics(
-      child: DefaultGlassTextTone(
-        tone: GlassTextTone.secondary,
-        opacity: c.onPressed == null ? .5 : 1,
-        child: DefaultTextStyle.merge(
-          style: TextStyle(fontSize: words),
-          // They read left to right in every language, as a Mac shows them. Signs stand close, words a little apart.
-          child: Wrap(
-            textDirection: TextDirection.ltr,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: _apple(platform) ? 1 : 3,
-            children: [
-              for (final key in _keysShown(context, c.shortcut!))
-                ShortcutKeySign(key, platform: platform, side: side),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     // A menu's sizes: on a phone its words are 17 points and its rows 42 high, 10 in from glass rounded by 34; on a wide screen 15, 38, 8
     // and 28; and with a Mac's sizes 13, 28, 6 and 20 (ours).
     final scaler = MediaQuery.textScalerOf(context),
-        sizes = macSizesAt(context)
+        sizes = GlassSizes.isDesktopOf(context)
             ? _paletteDesktop
             : MediaQuery.sizeOf(context).shortestSide >= 600
             ? _paletteWide
@@ -4522,10 +4398,7 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
       :head,
     ) = sizes;
     final room = scaler.scale(box),
-        icons = widget.commands.any((c) => c.icon != null),
-            // Ours: in words the keys take the room of the command's own where the text is as large as in an accessibility size, and go under it.
-            keysUnder =
-            !_apple(RawPlatformScope.of(context)) && scaler.scale(17) >= 28;
+        icons = widget.commands.any((c) => c.icon != null);
     return TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) {
@@ -4592,24 +4465,43 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 6,
                                 ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      c.label,
-                                      style: TextStyle(
-                                        fontSize: words,
-                                        color: color,
-                                      ),
-                                    ),
-                                    if (keys != null && keysUnder)
-                                      _keysOf(c, words),
-                                  ],
+                                child: Text(
+                                  c.label,
+                                  style: TextStyle(
+                                    fontSize: words,
+                                    color: color,
+                                  ),
                                 ),
                               ),
                             ),
-                            if (keys != null && !keysUnder) _keysOf(c, words),
+                            if (keys != null)
+                              ExcludeSemantics(
+                                // Keys read left to right in every language, as a Mac shows them.
+                                child: DefaultGlassTextTone(
+                                  tone: GlassTextTone.secondary,
+                                  opacity: act == null ? .5 : 1,
+                                  child: DefaultTextStyle.merge(
+                                    style: TextStyle(fontSize: words),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      textDirection: TextDirection.ltr,
+                                      spacing: 1,
+                                      children: [
+                                        for (final key in _keysShown(
+                                          context,
+                                          keys,
+                                        ))
+                                          ShortcutKeySign(
+                                            key,
+                                            side: MediaQuery.textScalerOf(
+                                              context,
+                                            ).scale(words * 11 / 13),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -4687,7 +4579,6 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                         autofocus: widget.autofocus,
                         keyboardType: TextInputType.text,
                         textInputAction: TextInputAction.go,
-                        textCapitalization: widget.textCapitalization,
                         onChanged: (_) => _find(),
                         // Enter chooses; the keyboard stays in the field.
                         onEditingComplete: () {},
@@ -4698,14 +4589,14 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                           decoration: TextDecoration.none,
                         ),
                         cursorColor: accent,
-                        selectionControls: fieldKnobs(context, accent),
+                        selectionControls: _knobs(context, accent),
                         contextMenuBuilder: _editMenu(widget.brightness),
                         magnifierConfiguration: glassMagnifier(
                           widget.brightness,
                         ),
                         cursorWidth: 2,
                         cursorRadius: const Radius.circular(1),
-                        selectionColor: markedWash(context, accent, dark),
+                        selectionColor: accent.withValues(alpha: .25),
                         keyboardAppearance: dark > .5
                             ? Brightness.dark
                             : Brightness.light,
@@ -4872,7 +4763,7 @@ double _paletteLeast(
   required bool icons,
   required bool sections,
 }) {
-  final sizes = macSizesAt(context)
+  final sizes = GlassSizes.isDesktopOf(context)
       ? _paletteDesktop
       : MediaQuery.sizeOf(context).shortestSide >= 600
       ? _paletteWide
@@ -4995,7 +4886,6 @@ Future<void> showGlassCommandPalette(
   String? hintText,
   String? emptyText,
   String? semanticLabel,
-  TextCapitalization textCapitalization = TextCapitalization.sentences,
   Brightness? brightness,
 }) async {
   final (navigator, look) = navigatorOver(context);
@@ -5042,7 +4932,7 @@ Future<void> showGlassCommandPalette(
               builder: (context, room) {
                 // Under the top bar's row: 44 high on a phone, 64 on a wide screen and 52 with a Mac's sizes, and 12 or 8 under it; 16 over
                 // the keyboard.
-                var top = macSizesAt(context)
+                var top = GlassSizes.isDesktopOf(context)
                         ? 60.0
                         : wide
                         ? 72.0
@@ -5084,7 +4974,7 @@ Future<void> showGlassCommandPalette(
                           wide ? 520.0 : 440.0,
                         ),
                       );
-                      final desk = macSizesAt(context),
+                      final desk = GlassSizes.isDesktopOf(context),
                           larger =
                               MediaQuery.textScalerOf(context).scale(17) / 17;
                       return Align(
@@ -5104,7 +4994,6 @@ Future<void> showGlassCommandPalette(
                               onClose: details.close,
                               hintText: hintText,
                               emptyText: emptyText,
-                              textCapitalization: textCapitalization,
                               brightness: brightness,
                             ),
                           ),

@@ -226,7 +226,7 @@ const _facts = <String, List<_Fact>>{
     _Fact('typeface.family', 'Typeface', as: _As.font),
     _Fact('motion.durations', 'Motion', as: _As.motion),
     _Fact(
-      'flavor',
+      'device',
       'Based on',
       words: {'web': 'Fluent on the web', 'windows': 'Windows'},
     ),

@@ -52,7 +52,7 @@ const _second = Tones(
 /// ```
 ///
 /// The list is a menu of glass, under the line or, where there is no room, over it: on a phone and an iPad rows for a finger, of which four
-/// and a half show, and with a Mac's sizes ([GlassDevice]) those of the suggestions under a Mac's field, the one Return would take on the
+/// and a half show, and with a Mac's sizes ([GlassSizes]) those of the suggestions under a Mac's field, the one Return would take on the
 /// accent. Typing narrows it; the arrows go through it, Return, Tab or a tap takes a row, and Escape closes it and leaves the text. A
 /// [RawMentionTrigger.search] may answer later: the list turns a spinner until it does, and offers to try again where it fails.
 ///
@@ -92,7 +92,7 @@ class GlassMentions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final desk = macSizesAt(context),
+    final desk = GlassSizes.isDesktopOf(context),
         scaler = MediaQuery.textScalerOf(context),
         size = Sizes.of(context).body,
         grown = scaler.scale(size) - size;
@@ -152,7 +152,7 @@ class _PanelState extends State<_Panel> {
 
   @override
   Widget build(BuildContext context) {
-    final desk = macSizesAt(context),
+    final desk = GlassSizes.isDesktopOf(context),
         round = desk ? 10.0 : 26.0,
             // Wider with larger words, and never wider than the screen.
             grown =
@@ -203,7 +203,7 @@ class _Heading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final desk = macSizesAt(context);
+    final desk = GlassSizes.isDesktopOf(context);
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) => Padding(
@@ -240,7 +240,7 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) => TonesChange(
     brightness: brightness,
     builder: (context, dark, strong) {
-      final desk = macSizesAt(context),
+      final desk = GlassSizes.isDesktopOf(context),
           scaler = MediaQuery.textScalerOf(context),
           size = Sizes.of(context).body,
           two = option.subtitle != null;

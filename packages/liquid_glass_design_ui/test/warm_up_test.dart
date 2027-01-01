@@ -146,14 +146,12 @@ void main() {
           ...GlassProgram.values,
         });
         // What a touch needs, then the edge under a bar for the first scroll, then the rest.
-        // A popover's tail comes before what flows from one page to the next.
-        expect(drawings.take(7).map((d) => d.program), [
+        expect(drawings.take(6).map((d) => d.program), [
           GlassProgram.lens,
           GlassProgram.glass,
           null,
           null,
           null,
-          GlassProgram.tail,
           GlassProgram.group,
         ]);
         for (final (i, (:program, :draw, onPage: _)) in drawings.indexed) {

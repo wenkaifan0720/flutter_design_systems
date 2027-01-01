@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/desk_menu.dart' show DeskMenu;
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 // A field's menu on a Mac, as AppKit's own for the same text on macOS 27.3 (an NSTextField's, an NSTextView's, a selectable label's and an
 // NSSecureTextField's, read in a window that was never shown), and on an iPad with a mouse, as UIKit's documentation says: there a

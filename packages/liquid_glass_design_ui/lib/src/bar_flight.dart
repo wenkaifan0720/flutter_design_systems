@@ -104,17 +104,14 @@ mixin _InTree<T extends StatefulWidget> on State<T> {
 
 /// The groups of buttons in the bars of one page.
 class BarPage {
-  /// Of the page that [shown] says is on a [navigator], over [before], which [comeBack] goes back to.
-  BarPage(this.navigator, {this.before, this.comeBack});
+  /// Of the page that [shown] says is on a [navigator], over [before].
+  BarPage(this.navigator, {this.before});
 
   /// The navigator the page is on; null when it isn't on one any more.
   final NavigatorState? Function() navigator;
 
   /// The page that Back goes to; null where that is none of glass's.
   final BarPage? Function()? before;
-
-  /// Goes back to this page from whatever lies over it.
-  final VoidCallback? comeBack;
 
   final _named = <NamedBar<StatefulWidget>>{};
   String? _name;
@@ -135,24 +132,6 @@ class BarPage {
   /// The title of the page that Back goes to from the one around [context]; null where there is none.
   static String? titleBefore(BuildContext context) =>
       _PageScope.of(context)?.before?.call()?._title;
-
-  /// The pages one can go back to from the one around [context], the nearest first: what each is called, where it has a title, and how one
-  /// goes there.
-  static List<({String? title, VoidCallback comeBack})> allBefore(
-    BuildContext context,
-  ) {
-    final pages = <({String? title, VoidCallback comeBack})>[];
-    for (
-      var page = _PageScope.of(context)?.before?.call();
-      page != null;
-      page = page.before?.call()
-    ) {
-      if (page.comeBack case final comeBack?) {
-        pages.add((title: page._title, comeBack: comeBack));
-      }
-    }
-    return pages;
-  }
 
   final _pieces = <_BarPieceState>{};
   final _titles = <_BarTitleState>{};

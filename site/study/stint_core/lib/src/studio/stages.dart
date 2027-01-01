@@ -308,7 +308,6 @@ class _StagePageState extends State<_StagePage> {
       picking: c.selecting,
       onPicking: (_) => c.toggleSelection(),
       onPicked: c.pickOnly,
-      onMarked: c.mark,
       nameOf: (id) => w.text(order.firstWhere((task) => task.id == id).title),
       child: list,
     );

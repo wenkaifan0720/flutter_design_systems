@@ -24,7 +24,7 @@ class SystemLine extends SingleChildRenderObjectWidget {
   final bool _own;
 
   double? _density(BuildContext context) =>
-      !_own && inSystemFont(context) && !macSizesAt(context)
+      !_own && inSystemFont(context) && !GlassSizes.isDesktopOf(context)
       ? MediaQuery.devicePixelRatioOf(context)
       : null;
 

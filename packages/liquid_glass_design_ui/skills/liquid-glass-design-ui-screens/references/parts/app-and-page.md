@@ -19,8 +19,6 @@ The app itself: the page's colour under the glass, page motion, toasts.
 - `String title = ''`: The app's name for the platform.
 - `GenerateAppTitle? onGenerateTitle`: The app's name in the language in force; `title` when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
-- `GlassDevice? device`: See `GlassHost.device`.
-- `bool? windowActive`: See `GlassHost.windowActive`.
 - `GlassAccent? accent`: See `GlassHost.accent`.
 - `double? tintAmount`: See `GlassHost.tintAmount`.
 - `Color? pageColor`: See `GlassHost.pageColor`.
@@ -111,7 +109,7 @@ A sidebar, a list and a page beside each other, for a wide window.
 - `String? showSidebarLabel`: What a screen reader says for Show Sidebar; the words of the app's language when null.
 - `String? hideSidebarLabel`: What a screen reader says for Hide Sidebar; the words of the app's language when null.
 - `String? backLabel`: What a screen reader says for Back, which goes back a column where the columns are a stack; the word of the app's language when null.
-- `double sidebarWidth`: How wide the sidebar is with a Mac's sizes (`GlassDevice`) until its edge is dragged, and again after a double click on the edge.
+- `double sidebarWidth`: How wide the sidebar is with a Mac's sizes (`GlassSizes`) until its edge is dragged, and again after a double click on the edge.
 - `double minSidebarWidth`: The least width the sidebar can be dragged to with a Mac's sizes.
 - `double maxSidebarWidth`: The largest width the sidebar can be dragged to with a Mac's sizes.
 - `ValueChanged<double>? onSidebarWidthChanged`: Called with the sidebar's new width as its edge is dragged or moved by a key.
@@ -154,14 +152,15 @@ Groups one under another, scrolling, on the grouped page colour.
 - `bool shrinkWrap = false`: Whether it is as high as its sections, up to the room there is, as a `ListView.shrinkWrap`: for a `GlassSheet` that is no higher than the form on it.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
-## `GlassDeviceScope`
+## `GlassSizes`
 
-A phone's design or a Mac's, for a part of the app; `device:` of `GlassApp` is for all of it.
+A finger's sizes or a computer's, for a part of the app.
 
-`GlassDeviceScope(…)`
+`GlassSizes.touch(…)`
 
-- `required GlassDevice? device`: Whose design the parts have; as without this scope when null.
-- `required Widget child`: What has those parts.
+- `required Widget child`: The widget below this widget in the tree.
+
+`GlassSizes.desktop(…)`: A Mac's sizes for `child`.
 
 ## `GlassSource`
 
@@ -174,8 +173,6 @@ Marks a card, a picture or a row that a page or a sheet grows out of.
 - `required Widget child`: What is marked.
 
 ## Its pieces
-
-`GlassDevice`: `mobile`, `desktop`
 
 `GlassKind`: `regular`, `clear`
 

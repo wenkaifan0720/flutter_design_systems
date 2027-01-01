@@ -10,6 +10,7 @@ import 'component_themes.dart';
 import 'fonts.dart';
 import 'knobs.dart';
 import 'parts/high_contrast.dart';
+import 'parts/mobile_type.dart';
 import 'parts/presets.g.dart';
 import 'tokens.dart';
 
@@ -637,7 +638,8 @@ final class Fluent2ThemeData with Diagnosticable {
     bool solidAcrylic = false,
     bool? tintedBackground,
     List<String> fontFamilyFallback = const [],
-    Fluent2Flavor flavor = Fluent2Flavor.web,
+    Fluent2Device? device,
+    @Deprecated('Use device. It goes in 6.0.') Fluent2Device? flavor,
     RawShapeScheme shapeScheme = defaultShapeScheme,
     Fluent2TypeRamp? typeRamp,
     Fluent2Typeface? monoTypeface,
@@ -674,7 +676,7 @@ final class Fluent2ThemeData with Diagnosticable {
          solidAcrylic: solidAcrylic,
          tintedBackground: tintedBackground ?? false,
          fontFamilyFallback: fontFamilyFallback,
-         flavor: flavor,
+         device: device ?? flavor ?? Fluent2Device.web,
          shapeScheme: shapeScheme,
          typeRamp: typeRamp,
          monoTypeface: monoTypeface,
@@ -701,8 +703,9 @@ final class Fluent2ThemeData with Diagnosticable {
     this.solidAcrylic = false,
     this.tintedBackground = false,
     this.fontFamilyFallback = const [],
-    this.flavor = Fluent2Flavor.web,
+    this.device = Fluent2Device.web,
     Color? webGround,
+    bool? apple,
     this.shapeScheme = defaultShapeScheme,
     Fluent2TypeRamp? typeRamp,
     this.monoTypeface,
@@ -714,19 +717,54 @@ final class Fluent2ThemeData with Diagnosticable {
   }) : assert(brandVariants.length == 16, 'a brand ramp of sixteen shades'),
        _webGround =
            webGround ??
-           (tintedBackground && flavor == Fluent2Flavor.web
+           (tintedBackground && device == Fluent2Device.web
                ? _neutralGround(brightness, colors)
                : background),
+       // ignore: prefer_initializing_formals
+       _apple = apple,
        // A private field takes the public name of its parameter.
        // ignore: prefer_initializing_formals
        _typeRamp = typeRamp;
 
-  /// Fluent's own theme, in its web blue. [flavor] chooses between the web and
-  /// the Windows version.
+  // The same theme with iOS's or Android's sizes.
+  Fluent2ThemeData._on(Fluent2ThemeData t, {required bool apple})
+    : this._(
+        id: t.id,
+        brightness: t.brightness,
+        colors: t.colors,
+        sharedColors: t.sharedColors,
+        brandVariants: t.brandVariants,
+        background: t.background,
+        webGround: t._webGround,
+        acrylic: t.acrylic,
+        shadows: t.shadows,
+        brandShadows: t.brandShadows,
+        components: t.components,
+        density: t.density,
+        typeface: t.typeface == Fluent2Typeface.mobile
+            ? fluent2MobileTypeface(apple: apple)
+            : t.typeface,
+        solidAcrylic: t.solidAcrylic,
+        tintedBackground: t.tintedBackground,
+        fontFamilyFallback: t.fontFamilyFallback,
+        device: t.device,
+        apple: apple,
+        shapeScheme: t.shapeScheme,
+        typeRamp: t._typeRamp,
+        monoTypeface: t.monoTypeface,
+        strokes: t.strokes,
+        spacing: t.spacing,
+        motion: t.motion,
+        iconFill: t.iconFill,
+        tapTargets: t.tapTargets,
+      );
+
+  /// Fluent's own theme, in its web blue. [device] chooses between the web's,
+  /// the Windows and the phone's version.
   factory Fluent2ThemeData.lapis([
     Brightness brightness = Brightness.light,
-    Fluent2Flavor flavor = Fluent2Flavor.web,
-  ]) => _preset('lapis', brightness, flavor: flavor);
+    Fluent2Device device = Fluent2Device.web,
+  ]) => _preset('lapis', brightness, device: device);
 
   /// The theme's name: `lapis` for Fluent's own.
   final String id;
@@ -756,13 +794,40 @@ final class Fluent2ThemeData with Diagnosticable {
   final Color background;
 
   /// The web version's page colour, for [copyWith] when the theme goes back to
-  /// [Fluent2Flavor.web].
+  /// [Fluent2Device.web].
   final Color _webGround;
 
-  /// Which Fluent 2 the components follow: the web's (the default) or Windows
-  /// 11's. Changing it also changes the page colour, the font and the corners,
+  /// Which Fluent 2 the components follow: the web's (the default), Windows
+  /// 11's or the phone's. Changing it also changes the page colour, the font and the corners,
   /// unless you have set those.
-  final Fluent2Flavor flavor;
+  final Fluent2Device device;
+
+  /// The old name of [device].
+  @Deprecated('Use device. It goes in 6.0.')
+  Fluent2Device get flavor => device;
+
+  /// Whether a phone's design has iOS's sizes; null until [forPlatform].
+  final bool? _apple;
+
+  /// Whether [Fluent2Device.mobile] has iOS's sizes, not Android's.
+  @internal
+  bool get onApple => _apple ?? fluent2IsApple(defaultTargetPlatform);
+
+  /// This theme with the sizes of [platform] where [device] is
+  /// [Fluent2Device.mobile]. [Fluent2Theme] asks for it.
+  @internal
+  Fluent2ThemeData forPlatform(TargetPlatform platform) {
+    if (device != Fluent2Device.mobile) return this;
+    final apple = fluent2IsApple(platform);
+    if (_apple == apple) return this;
+    return apple ? _onIos : _onAndroid;
+  }
+
+  late final Fluent2ThemeData _onIos = Fluent2ThemeData._on(this, apple: true);
+  late final Fluent2ThemeData _onAndroid = Fluent2ThemeData._on(
+    this,
+    apple: false,
+  );
 
   /// The acrylic of bars and other floating surfaces.
   final Fluent2AcrylicRecipe acrylic;
@@ -780,7 +845,7 @@ final class Fluent2ThemeData with Diagnosticable {
   final Fluent2Density density;
 
   /// The font of all text; Fluent2 Text by default, Segoe UI Variable with
-  /// [Fluent2Flavor.windows].
+  /// [Fluent2Device.windows] and the phone's own with [Fluent2Device.mobile].
   final Fluent2Typeface typeface;
 
   /// Fonts for characters that [typeface] lacks, for every text style. Empty by
@@ -798,7 +863,7 @@ final class Fluent2ThemeData with Diagnosticable {
   final bool solidAcrylic;
 
   /// Whether the page colour is tinted with the brand colour. False by default.
-  /// No effect with [Fluent2Flavor.windows].
+  /// No effect with [Fluent2Device.windows].
   ///
   /// ```dart
   /// Fluent2ThemeData.lapis().copyWith(tintedBackground: true)
@@ -814,7 +879,10 @@ final class Fluent2ThemeData with Diagnosticable {
   /// )
   /// ```
   late final Fluent2TypeRamp typeRamp =
-      _typeRamp ?? Fluent2TypeRamp.from(typeface);
+      _typeRamp ??
+      (device == Fluent2Device.mobile
+          ? fluent2MobileRamp(typeface, apple: onApple)
+          : Fluent2TypeRamp.from(typeface));
   final Fluent2TypeRamp? _typeRamp;
 
   /// The font for numbers in tables, charts, stats and dates. When null they
@@ -1197,7 +1265,7 @@ final class Fluent2ThemeData with Diagnosticable {
       // stays a filled bar there rather than an empty frame.
       tint:
           tintedBackground &&
-              flavor == Fluent2Flavor.web &&
+              device == Fluent2Device.web &&
               brightness == Brightness.light
           ? const Color(0x0A000000)
           : colors.neutralBackground3,
@@ -1249,19 +1317,16 @@ final class Fluent2ThemeData with Diagnosticable {
   static Fluent2ThemeData _preset(
     String id,
     Brightness brightness, {
-    Fluent2Flavor flavor = Fluent2Flavor.web,
+    Fluent2Device device = Fluent2Device.web,
   }) {
     final dark = brightness == Brightness.dark;
-    if (flavor == Fluent2Flavor.windows) {
-      final made = (dark ? _windowsDark : _windowsLight)[id];
-      if (made != null) return made;
-      return (dark ? _windowsDark : _windowsLight)[id] = _preset(
+    if (_presets[(id, brightness, device)] case final made?) return made;
+    if (device != Fluent2Device.web) {
+      return _presets[(id, brightness, device)] = _preset(
         id,
         brightness,
-      ).copyWith(flavor: flavor);
+      ).copyWith(device: device);
     }
-    final cached = (dark ? _dark : _light)[id];
-    if (cached != null) return cached;
     final built = switch (id) {
       'lapis' => _build(
         id,
@@ -1275,13 +1340,11 @@ final class Fluent2ThemeData with Diagnosticable {
         "not one of Fluent 2's palettes",
       ),
     };
-    return (dark ? _dark : _light)[id] = built;
+    return _presets[(id, brightness, device)] = built;
   }
 
-  static final Map<String, Fluent2ThemeData> _light = {};
-  static final Map<String, Fluent2ThemeData> _dark = {};
-  static final Map<String, Fluent2ThemeData> _windowsLight = {};
-  static final Map<String, Fluent2ThemeData> _windowsDark = {};
+  static final Map<(String, Brightness, Fluent2Device), Fluent2ThemeData>
+  _presets = {};
 
   /// The page colour of the Windows version.
   static Color _micaFallback(Brightness brightness) =>
@@ -1289,22 +1352,23 @@ final class Fluent2ThemeData with Diagnosticable {
       ? const Color(0xFF202020)
       : const Color(0xFFF3F3F3);
 
-  /// The page colour of [flavor], tinted with the brand colour on the web when
-  /// [tinted].
-  Color _groundOf(Fluent2Flavor flavor, bool tinted) =>
-      flavor == Fluent2Flavor.windows
+  /// The page colour of [device], tinted with the brand colour when [tinted],
+  /// but never on Windows.
+  Color _groundOf(Fluent2Device device, bool tinted) =>
+      device == Fluent2Device.windows
       ? _micaFallback(brightness)
       : tinted
       ? _ground(brightness, colors, brandVariants)
       : _webGround;
 
-  static Fluent2Typeface _typefaceOf(Fluent2Flavor flavor) =>
-      flavor == Fluent2Flavor.windows
-      ? Fluent2Typeface.windows
-      : Fluent2Typeface.look;
+  static Fluent2Typeface _typefaceOf(Fluent2Device device) => switch (device) {
+    Fluent2Device.web => Fluent2Typeface.look,
+    Fluent2Device.windows => Fluent2Typeface.windows,
+    Fluent2Device.mobile => Fluent2Typeface.mobile,
+  };
 
-  static RawShapeScheme _shapeSchemeOf(Fluent2Flavor flavor) =>
-      flavor == Fluent2Flavor.windows ? windowsShapeScheme : defaultShapeScheme;
+  static RawShapeScheme _shapeSchemeOf(Fluent2Device device) =>
+      device == Fluent2Device.windows ? windowsShapeScheme : defaultShapeScheme;
 
   /// The family name of the bundled Fluent2 Text.
   static const String face = fluent2FontPackage == null
@@ -1402,7 +1466,8 @@ final class Fluent2ThemeData with Diagnosticable {
     Fluent2ComponentThemes? components,
     List<String>? fontFamilyFallback,
     RawShapeScheme? shapeScheme,
-    Fluent2Flavor? flavor,
+    Fluent2Device? device,
+    @Deprecated('Use device. It goes in 6.0.') Fluent2Device? flavor,
     Fluent2TypeRamp? typeRamp,
     bool? tintedBackground,
   }) {
@@ -1436,7 +1501,7 @@ final class Fluent2ThemeData with Diagnosticable {
       components: components,
       fontFamilyFallback: fontFamilyFallback,
       shapeScheme: shapeScheme,
-      flavor: flavor,
+      device: device ?? flavor,
       typeRamp: typeRamp,
       tintedBackground: tintedBackground,
     );
@@ -1459,7 +1524,8 @@ final class Fluent2ThemeData with Diagnosticable {
     sharedColors: fluent2ContrastShared,
     brandVariants: _contrastRamp,
     background: fluent2ContrastPage,
-    flavor: flavor,
+    device: device,
+    apple: _apple,
     acrylic: _acrylicDark.copyWith(fallback: fluent2ContrastPage),
     shadows: Fluent2Shadows.flat,
     brandShadows: Fluent2Shadows.flat,
@@ -1500,10 +1566,11 @@ final class Fluent2ThemeData with Diagnosticable {
   /// A copy with the given values replaced. Component styles can be replaced
   /// all at once ([components]) or one by one.
   ///
-  /// A new [flavor] or [tintedBackground] also changes the page colour, and a
-  /// new [flavor] the font and the corners, unless you have set those.
+  /// A new [device] or [tintedBackground] also changes the page colour, and a
+  /// new [device] the font and the corners, unless you have set those.
   Fluent2ThemeData copyWith({
-    Fluent2Flavor? flavor,
+    Fluent2Device? device,
+    @Deprecated('Use device. It goes in 6.0.') Fluent2Device? flavor,
     Fluent2AcrylicRecipe? acrylic,
     Fluent2Shadows? shadows,
     Fluent2Shadows? brandShadows,
@@ -1553,10 +1620,10 @@ final class Fluent2ThemeData with Diagnosticable {
       brandVariants == null || brandVariants.length == 16,
       'a brand ramp of sixteen shades',
     );
-    final was = this.flavor;
-    final now = flavor ?? was;
-    // What still stands at the old flavour's default moves to the new one's.
-    T moved<T>(T? given, T current, T Function(Fluent2Flavor) own) =>
+    final was = this.device;
+    final now = device ?? flavor ?? was;
+    // What still stands at the old device's default moves to the new one's.
+    T moved<T>(T? given, T current, T Function(Fluent2Device) own) =>
         given ?? (now != was && current == own(was) ? own(now) : current);
     final wasTinted = this.tintedBackground;
     final nowTinted = tintedBackground ?? wasTinted;
@@ -1574,7 +1641,8 @@ final class Fluent2ThemeData with Diagnosticable {
       brandVariants: brandVariants ?? this.brandVariants,
       background: ground,
       webGround: _webGround,
-      flavor: now,
+      device: now,
+      apple: _apple,
       acrylic: acrylic ?? this.acrylic,
       shadows: shadows ?? this.shadows,
       brandShadows: brandShadows ?? this.brandShadows,
@@ -1620,7 +1688,7 @@ final class Fluent2ThemeData with Diagnosticable {
   }
 
   /// Between this theme and [other]. Colours, sizes, shadows and component
-  /// styles blend; what can't blend, such as the font and the flavor, changes
+  /// styles blend; what can't blend, such as the font and the device, changes
   /// at the middle.
   Fluent2ThemeData lerp(Fluent2ThemeData? other, double t) {
     if (other == null || identical(this, other) || t == 0) return this;
@@ -1641,7 +1709,8 @@ final class Fluent2ThemeData with Diagnosticable {
       ],
       background: Color.lerp(background, other.background, t)!,
       webGround: Color.lerp(_webGround, other._webGround, t),
-      flavor: near.flavor,
+      device: near.device,
+      apple: near._apple,
       acrylic: Fluent2AcrylicRecipe.lerp(acrylic, other.acrylic, t),
       shadows: Fluent2Shadows.lerp(shadows, other.shadows, t),
       brandShadows: Fluent2Shadows.lerp(brandShadows, other.brandShadows, t),
@@ -1684,7 +1753,8 @@ final class Fluent2ThemeData with Diagnosticable {
           other.tintedBackground == tintedBackground &&
           listEquals(other.fontFamilyFallback, fontFamilyFallback) &&
           other.shapeScheme == shapeScheme &&
-          other.flavor == flavor &&
+          other.device == device &&
+          other._apple == _apple &&
           other._webGround == _webGround &&
           other._typeRamp == _typeRamp &&
           other.monoTypeface == monoTypeface &&
@@ -1712,7 +1782,8 @@ final class Fluent2ThemeData with Diagnosticable {
     tintedBackground,
     Object.hashAll(fontFamilyFallback),
     shapeScheme,
-    flavor,
+    device,
+    _apple,
     _webGround,
     _typeRamp,
     monoTypeface,
@@ -1729,10 +1800,10 @@ final class Fluent2ThemeData with Diagnosticable {
     properties.add(StringProperty('id', id));
     properties.add(EnumProperty<Brightness>('brightness', brightness));
     properties.add(
-      EnumProperty<Fluent2Flavor>(
-        'flavor',
-        flavor,
-        defaultValue: Fluent2Flavor.web,
+      EnumProperty<Fluent2Device>(
+        'device',
+        device,
+        defaultValue: Fluent2Device.web,
       ),
     );
     properties.add(ColorProperty('brand', brand(80)));
@@ -1772,14 +1843,14 @@ final class Fluent2ThemeData with Diagnosticable {
       DiagnosticsProperty<RawShapeScheme>(
         'shapeScheme',
         shapeScheme,
-        defaultValue: _shapeSchemeOf(flavor),
+        defaultValue: _shapeSchemeOf(device),
       ),
     );
     properties.add(
       DiagnosticsProperty<Fluent2Typeface>(
         'typeface',
         typeface,
-        defaultValue: _typefaceOf(flavor),
+        defaultValue: _typefaceOf(device),
       ),
     );
     properties.add(
@@ -1931,14 +2002,16 @@ class Fluent2Theme extends StatelessWidget {
 
   static Fluent2ThemeData _darkFor(Fluent2ThemeData data) {
     if (data.isDark) return data;
-    return Fluent2ThemeData.lapis(Brightness.dark, data.flavor);
+    return Fluent2ThemeData.lapis(Brightness.dark, data.device);
   }
 
   @override
   Widget build(BuildContext context) {
     final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
-    final data = contrast ? this.data.highContrast : this.data;
-    final dark = darkData ?? _darkFor(this.data);
+    final platform = RawPlatformScope.of(context);
+    final own = this.data.forPlatform(platform);
+    final data = contrast ? own.highContrast : own;
+    final dark = (darkData ?? _darkFor(own)).forPlatform(platform);
     return _Fluent2Scope(
       data: data,
       dark: contrast ? dark.highContrast : dark,

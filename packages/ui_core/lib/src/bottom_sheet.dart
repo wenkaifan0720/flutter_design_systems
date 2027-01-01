@@ -288,7 +288,8 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   ///
   /// Half open on a table, the sheet lies over the fold. Only where a hinge hides
   /// a strip of the screen does it stand in one half there too: the lower, or the
-  /// upper while the keyboard is open.
+  /// upper while the keyboard is open. As a dialog ([dialogFrom]) it is in the
+  /// upper half.
   final Offset? anchorPoint;
 
   /// How it opens, settles and closes; with Reduce Motion it fades. Null is
@@ -872,11 +873,21 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
 
   bool _standsInMiddle(BuildContext context) {
     final from = dialogFrom;
-    return from != null && _partOf(context).width >= from;
+    return from != null && _partOfSheet(context).width >= from;
   }
 
+  // As a dialog it stands where the dialogs do: on a table in the upper half.
+  Rect _partOf(BuildContext context) => _standsInMiddle(context)
+      ? screenPartOf(
+          context,
+          toward: AlignmentDirectional.topStart,
+          anchorPoint: anchorPoint,
+          lieOverFold: false,
+        )
+      : _partOfSheet(context);
+
   // Over a hinge on a table the keyboard takes the lower part.
-  Rect _partOf(BuildContext context) => screenPartOf(
+  Rect _partOfSheet(BuildContext context) => screenPartOf(
     context,
     toward: MediaQuery.viewInsetsOf(context).bottom > 0
         ? AlignmentDirectional.topStart
