@@ -1,4 +1,6 @@
 // A list that stays at its end until its reader looks elsewhere.
+import 'dart:async' show unawaited;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -158,6 +160,46 @@ void main() {
     await tester.pumpWidget(list(12));
     await tester.pumpAndSettle();
     expect(left(), 0);
+  });
+
+  testWidgets('a tap on the status bar leads up while more comes in', (
+    tester,
+  ) async {
+    await tester.pumpWidget(list(10));
+    await tester.pump();
+    var rows = 10;
+    Future<void> comeIn(int frames) async {
+      for (var i = 0; i < frames; i++) {
+        if (i % 6 == 0) await tester.pumpWidget(list(++rows));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    }
+
+    await comeIn(20);
+    expect(left(), greaterThan(0), reason: 'on its way to the end');
+    // As [RawStatusBarScrollToTop] does.
+    final up = scroll.animateTo(
+      0,
+      duration: const Duration(seconds: 1),
+      curve: Curves.easeOutCirc,
+    );
+    await comeIn(70);
+    await up;
+    expect(scroll.offset, 0);
+    expect(told, [false]);
+    // And down again by the app, it follows from there.
+    unawaited(
+      scroll.animateTo(
+        rows * 50 - 200,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(list(rows + 4));
+    await tester.pumpAndSettle();
+    expect(left(), 0);
+    expect(told, [false, true]);
   });
 
   testWidgets('a finger on the list holds it still', (tester) async {
