@@ -3,6 +3,8 @@
 ### Added
 
 - `CyberdeckRangeSlider.valueText`: what a screen reader says for a value, such as a price with its currency.
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
 
 ### Fixed
 

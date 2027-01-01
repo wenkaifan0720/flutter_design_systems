@@ -11,6 +11,8 @@
 - `Fluent2MenuButton.iconOnly` is a menu button that shows only its icon.
 - `Fluent2TabView` shows the open documents of an app as tabs that close, move and scroll, with a button for a new one.
   `Fluent2TitleBar.tabs` puts them in the title bar of a window.
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
 
 ### Changed
 

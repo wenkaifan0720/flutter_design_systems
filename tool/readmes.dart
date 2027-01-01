@@ -50,13 +50,13 @@ const _others = {
 
 /// What a component is, where its name alone doesn't say it. The table has it in brackets behind the name.
 const _notes = {
-  'arriving text': 'text that streams in',
+  'arriving text': 'as it streams in',
   'docked panels': 'arranged by dragging, as in an editor',
   'followed list': 'stays at its end',
   'schedule': 'events by days and hours',
-  'swap': 'one thing changes into another',
+  'swap': 'one for another',
   'wizard': 'a form in steps',
-  'work mark': 'the state of a task',
+  'work mark': "a task's state",
 };
 
 const _mostWords = 450;

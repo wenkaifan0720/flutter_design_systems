@@ -107,6 +107,7 @@ export 'package:ui_core/ui_core.dart'
         RawSortDirection,
         RawTimeOfDay;
 export 'package:ui_core/ui_core.dart' show RawForm;
+export 'package:ui_core/ui_core.dart' show RawListController, RawSliverList;
 export 'package:ui_core/ui_core.dart' show RawMenuEntry;
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
 export 'package:ui_core/ui_core.dart' show RawNamedPalette;

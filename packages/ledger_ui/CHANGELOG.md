@@ -1,5 +1,10 @@
 ## 5.13.0
 
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
 ### Fixed
 
 - A screen reader reads a toggle button, such as Bold in a toolbar, as a button that is on or off. It read it as a

@@ -134,6 +134,7 @@ export 'fluent2_design/theme.dart' hide fluent2CssShadow;
 // a menu bar's entries, a command, where a flyout opens, a toast's handle,
 // iOS's swipe back round a page's push, a window's size
 // class, and the corners a theme holds.
+export 'package:ui_core/ui_core.dart' show RawListController, RawSliverList;
 export 'package:ui_core/ui_core.dart' show RawStatGroup;
 export 'package:ui_core/ui_core.dart' show RawWindowSizeClass;
 export 'package:ui_core/ui_core.dart' show RawPopoverSide, RawPopoverAlign;

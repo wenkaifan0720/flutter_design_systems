@@ -47,6 +47,8 @@
   you give: a ratio, a square, a circle or any. It is a page on a phone and a dialog in a wider window; `MinimalImageCropper` is the
   same in a page of your own. Your app gets a `RawImageCrop`, shows it with a `RawCroppedImage`, also in a `MinimalAvatar`, and can
   cut the image itself with `toImage`. It needs ui_core 3.28.0.
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
 
 ### Changed
 

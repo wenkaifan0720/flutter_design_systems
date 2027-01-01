@@ -1,5 +1,10 @@
 ## 5.14.0
 
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
 ### Fixed
 
 - A row that is lifted out of a `ClayReorderableList` leaves the line above it in the list. It took the line along.
