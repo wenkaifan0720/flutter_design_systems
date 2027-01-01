@@ -4,7 +4,7 @@ import ApplicationServices
 // Moves the pointer and presses the keys over our own test window, by CGEvent, and writes down when. Only for GitHub's Mac: it takes the
 // mouse and the keyboard. Before every step it asks whether the window under the pointer is ours, and it stops at once when it is not, when
 // another mouse or keyboard says anything, or when the time is up.
-// driver <menus|menukeys|over|bar|lists|drags> <folder> [rehearse]
+// driver <menus|menukeys|over|bar|lists|drags|front|behind> <folder> [rehearse]
 // A rehearsal goes through the same steps with the window behind all others and posts nothing: no pointer, no key. It asks at every place
 // what of ours is there, and says how long the part takes.
 
@@ -154,7 +154,11 @@ func key(_ code: CGKeyCode, _ flags: CGEventFlags = [], hold: Double = 0.05) {
     note("key \(code) \(flags.rawValue) \(d ? "down" : "up")"); e.post(tap: .cgSessionEventTap); if d { wait(hold) }
   }
 }
-func type(_ s: String) { if rehearsing { return }; for c in s.utf16 { look(); guard frontIsOurs() else { stop("another app has the keyboard", 3) }
+func type(_ s: String) { if rehearsing { return }
+  // As on an American keyboard.
+  let codes: [String: CGKeyCode] = ["b": 11, "d": 2, "e": 14, "p": 35, "s": 1]
+  if let k = codes[s] { key(k); note("typed \(s)"); return }
+  for c in s.utf16 { look(); guard frontIsOurs() else { stop("another app has the keyboard", 3) }
   for d in [true, false] { let e = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: d)!; var u = c; e.keyboardSetUnicodeString(stringLength: 1, unicodeString: &u); e.post(tap: .cgSessionEventTap); usleep(20000) } } ; note("typed \(s)") }
 func frontIsOurs() -> Bool {
   var v: CFTypeRef?
@@ -231,7 +235,7 @@ func tap(_ n: Int64 = 1) { for i in 1...n { down(i); wait(0.06); up(i); wait(0.0
 func open(_ name: String, _ time: Double = 0.5) { guard let r = find(name) else { return }; jump(spot(r)); wait(0.15); tap(); wait(time) }
 func over(_ r: CGRect?, _ time: Double = 0.2) { guard let r else { wait(time); return }; glide(spot(r), time) }
 func tidy() { key(53); wait(0.3); win.tell("tidy"); wait(0.35); fresh() }
-func local(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: win.frame.minX + x, y: win.frame.maxY - 700 + y) }
+func local(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: win.frame.minX + x, y: win.frame.maxY - 650 + y) }
 /// A click with a key held.
 func click(at p: CGPoint, _ flags: CGEventFlags = []) {
   jump(p); wait(0.15); ours(at); if rehearsing { return }
@@ -270,10 +274,10 @@ func menukeys() {
   say("Command-Period"); focus("popup"); press([49], 0.5); key(47, .maskCommand); wait(0.5); tidy()
   say("Tab in a menu"); focus("popup"); press([49], 0.5); press([48], 0.4); tidy()
   say("Return on a closed one"); focus("popup"); press([36], 0.5); tidy(); say("Down on a closed one"); focus("popup"); press([125], 0.5); tidy()
-  say("a letter on a closed one, then Down, then Return"); focus("popup"); who(); type("b"); wait(0.7); who(); press([125], 0.5); who(); press([36], 0.6); who(); tidy()
   say("Space chooses a row"); focus("popup"); press([49], 0.5); press([125]); press([49], 0.5); tidy()
   say("combo box: Down twice, Return"); focus("combo"); press([125], 0.5); who(); press([125], 0.4); who(); press([36], 0.5); who(); say("combo box: Return once more"); press([36], 0.4); who(); tidy()
   say("combo box: b typed, Down, Return"); focus("combo"); type("b"); wait(0.3); press([125, 125], 0.4); who(); press([36], 0.5); who(); tidy()
+  say("a letter on a closed one, then Down, then Return"); focus("popup"); who(); type("b"); wait(0.7); who(); press([125], 0.5); who(); press([36], 0.6); who(); tidy()
 }
 
 /// A sheet, an alert and a popover by the keys, and a click beside them.
@@ -360,7 +364,72 @@ func check() {
   stop(gone.count > 20 ? "no part of the window can be found, as while the screen is locked" : "not found: " + gone.joined(separator: ", "), 4)
 }
 
-func play() { switch run { case "check": check(); case "menus": menus(); case "menukeys": menukeys(); case "over": overs(); case "bar": bar(); case "lists": lists(); case "drags": drags(); default: stop("no such part", 9) } }
+/// What needs a window in front, and another one of ours beside it.
+func inFront() {
+  func first(_ what: String, _ f: () -> Void) { say("the other window is in front; " + what); win.tell("second"); wait(0.8); f(); wait(0.6); who() }
+  first("a click on a button of the page") { click("other") }
+  first("a click on a button of the bar") { click("bar one") }
+  first("a click on a row of the list") { click("Meadow") }
+  first("a click on the switch") { click("switch") }
+  say("a field with three letters chosen, away and back"); win.tell("main"); win.tell("focus field"); win.tell("caret 3,4"); wait(0.3); win.tell("second"); wait(0.8); who(); win.tell("main"); wait(0.5); who()
+  say("the same with the caret alone"); win.tell("caret 5,0"); wait(0.3); win.tell("second"); wait(0.8); win.tell("main"); wait(0.5); who(); win.tell("away"); wait(0.3)
+  say("Control-Command-Space in a field"); win.tell("focus field"); wait(0.3); key(49, [.maskControl, .maskCommand]); wait(2); who(); key(53); wait(0.8); who()
+  if let r = find("bar both") { for t in [0.08, 0.2, 0.3, 0.4, 0.5, 0.8] { say("a button of the bar with an action and a menu, held \(t)"); jump(spot(r)); wait(0.4); down(); wait(t); up(); wait(0.7); key(53); wait(0.4) } }
+  for n in ["popup", "pull", "other", "bar both", "bar one"] { say("right click on \(n)"); if let r = find(n) { jump(spot(r)); wait(0.3); rightDown(); wait(0.1); rightUp(); wait(0.7); key(53); wait(0.5) } }
+  if let r = find("pull") {
+    for i in 1...3 { say("how long a submenu waits, \(i)"); jump(spot(r)); wait(0.2); tap(); wait(0.6); if let e = find("Export"), let n = find("New") { jump(spot(n)); wait(0.5); jump(spot(e)); wait(0.9); jump(spot(n)); wait(0.9) }; key(53); key(53); wait(0.5); fresh() }
+    say("pressed on a row, let go outside"); jump(spot(r)); wait(0.2); tap(); wait(0.6); if let e = find("Open") { jump(spot(e)); wait(0.3); down(); wait(0.3); glide(quiet, 0.4); wait(0.2); up(); wait(0.7) }; key(53); wait(0.5); fresh()
+    say("two quick clicks on a pull-down button"); jump(spot(r)); wait(0.3); tap(); wait(0.07); tap(); wait(0.9); key(53); wait(0.5)
+    say("the wheel over the page while a menu is open"); jump(spot(r)); wait(0.2); tap(); wait(0.6); if let p = find("page text") { jump(spot(p)); wait(0.3); for _ in 0..<4 { wheel(-30) }; wait(0.6) }; key(53); wait(0.5)
+  }
+  if let r = find("long") {
+    say("a long menu: what fits"); let before = things(); jump(spot(r)); wait(0.2); tap(); wait(0.9); let m = opened(before)
+    if let m { say("the pointer at its lower edge"); jump(CGPoint(x: m.midX, y: m.midY)); wait(0.3); glide(CGPoint(x: m.midX, y: m.maxY - 5), 0.3); wait(1.6); say("the pointer at its upper edge"); glide(CGPoint(x: m.midX, y: m.minY + 5), 0.3); wait(1.6); say("the wheel over it"); jump(CGPoint(x: m.midX, y: m.midY)); wait(0.3); for _ in 0..<4 { wheel(-30) }; wait(0.5) }
+    say("its keys: End, Up, Home, Down"); for k in [119, 126, 115, 125] as [CGKeyCode] { key(k); wait(0.4) }; key(53); wait(0.5)
+  }
+  say("a context menu, then a click on a button beside it"); if let a = find("area"), let o = find("other") { jump(spot(a)); wait(0.2); rightDown(); wait(0.1); rightUp(); wait(0.7); jump(spot(o)); wait(0.2); tap(); wait(0.8); key(53); wait(0.5) }
+  say("a right click on a row that isn't chosen, its edge and its middle"); win.tell("choose 1,2"); wait(0.3)
+  for n in ["Ferns", "Meadow"] { if let c = find(n), let t = find("table") { let y = c.midY - win.frame.minY, x = t.minX - win.frame.minX; win.tell("watch edge|\(x + 11)|\(y - 8)|2|16"); win.tell("also middle|\(x + 150)|\(y - 6)|40|12"); win.tell("also top|\(x + 40)|\(y - 12)|60|2"); wait(0.3); jump(spot(c)); wait(0.2); say("right click on \(n)"); rightDown(); wait(0.1); rightUp(); wait(0.8); key(53); wait(0.6) } }
+  win.tell("watch")
+}
+
+/// What goes grey in a window that isn't in front, and how fast: another window of ours takes its place, and back.
+func left() {
+  for mode in ["light", "dark"] {
+    win.tell(mode); win.tell("choose 2"); win.tell("focus table"); rest(); wait(0.5); win.tell("watch")
+    for n in ["glass", "accent", "glass accent", "other", "switch", "slider", "bar one", "bar tinted", "popup", "segments", "check a", "Meadow"] {
+      guard let r = find(n) else { continue }; let i = r.insetBy(dx: min(8, r.width / 5), dy: r.height / 4)
+      win.tell("also \(n)|\(i.minX - win.frame.minX)|\(i.minY - win.frame.minY)|\(i.width)|\(i.height)") }
+    if let t = find("table"), let m = find("Meadow") { win.tell("also row|\(t.minX - win.frame.minX + 200)|\(m.midY - win.frame.minY - 5)|60|10") }
+    click("switch"); rest(); wait(0.6)
+    say("\(mode): the list has the keyboard; the other window comes"); win.tell("second"); wait(1.4); say("\(mode): back"); win.tell("main"); wait(1.4)
+    if let f = find("field") {
+      say("\(mode): a field has the keyboard"); win.tell("watch ring|\(f.minX - win.frame.minX + 20)|\(f.minY - win.frame.minY - 3)|100|2"); win.tell("also words|\(f.minX - win.frame.minX + 4)|\(f.minY - win.frame.minY + 4)|60|14"); win.tell("focus field"); wait(1.2)
+      say("\(mode): the other window comes"); win.tell("second"); wait(1.4); say("\(mode): back"); win.tell("main"); wait(1.4) }
+    win.tell("away"); wait(0.3); click("switch")
+  }
+}
+
+func play() { switch run { case "front": inFront(); case "behind": left(); case "check": check(); case "menus": menus(); case "menukeys": menukeys(); case "over": overs(); case "bar": bar(); case "lists": lists(); case "drags": drags(); default: stop("no such part", 9) } }
+
+/// Notes each window as it comes and goes: a menu, a tooltip, a sheet. Of other programs only that one came, and whose.
+func notice() {
+  Thread.detachNewThread {
+    var known: [Int: String] = [:]
+    while true {
+      let all = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+      var now: [Int: String] = [:]
+      for w in all {
+        guard let id = w[kCGWindowNumber as String] as? Int, let b = w[kCGWindowBounds as String] as? [String: Double], win != nil else { continue }
+        let mine = (w[kCGWindowOwnerPID as String] as? Int32) == win.task.processIdentifier, x = (b["X"] ?? 0) - win.frame.minX, y = (b["Y"] ?? 0) - win.frame.minY
+        now[id] = mine ? "window layer \(w[kCGWindowLayer as String] ?? 0) at \(x) \(y) size \(b["Width"] ?? 0) \(b["Height"] ?? 0)" : "another program's window, \(w[kCGWindowOwnerName as String] as? String ?? "?"), size \(b["Width"] ?? 0) \(b["Height"] ?? 0)"
+      }
+      for (id, s) in now where known[id] == nil { note("comes \(id) \(s)") }
+      for (id, _) in known where now[id] == nil { note("goes \(id)") }
+      known = now; usleep(8000)
+    }
+  }
+}
 
 func main() {
     signal(SIGTERM) { _ in if held { post(.leftMouseUp, at) }; win?.task.terminate(); _exit(143) }
@@ -394,7 +463,7 @@ func main() {
     // Our own moves should not count as the mouse's; if they do, only the pointer's place tells of the user's hand.
     let h1 = hands(); counts = h1[2] == h0[2] && h1[0] &- h0[0] < 3; before = h1; note("hardware counts apart: \(counts) \(h0) \(h1)")
     guard frontIsOurs() else { stop("the window did not take the keyboard", 3) }
-    known = things()
+    known = things(); notice()
     play()
     stop("done in \(Int(now() - began)) s", 0)
 }

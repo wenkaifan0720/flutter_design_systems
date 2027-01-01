@@ -1,4 +1,5 @@
 import AppKit
+import ScreenCaptureKit
 import SwiftUI
 
 // A window of our own with AppKit's public controls: menus, sheets, alerts, popovers, a bar, lists, what is dragged. It writes down what each
@@ -39,6 +40,8 @@ final class Rows: NSObject, NSTableViewDataSource, NSTableViewDelegate {
     table.dataSource = self; table.delegate = self; table.allowsMultipleSelection = true; table.setAccessibilityIdentifier("table"); table.columnAutoresizingStyle = .noColumnAutoresizing
     table.menu = menus.make("row", ["Open", "Rename", "-", "Delete"]); table.registerForDraggedTypes([kind]); table.target = self; table.doubleAction = #selector(twice)
     scroll.documentView = table; scroll.hasVerticalScroller = true; scroll.scrollerStyle = .legacy; table.reloadData()
+    scroll.contentView.postsBoundsChangedNotifications = true
+    NotificationCenter.default.addObserver(forName: NSView.boundsDidChangeNotification, object: scroll.contentView, queue: nil) { [scroll] _ in act("list at \(Int(scroll.contentView.bounds.minY))") }
   }
   @objc func twice() { act("double click row \(table.clickedRow)") }
   func numberOfRows(in t: NSTableView) -> Int { rows.count }
@@ -76,6 +79,8 @@ final class Main: NSViewController, NSPopoverDelegate, NSTextFieldDelegate, NSSp
     button("other", 360, 30); put("field", field, NSRect(x: 30, y: 80, width: 180, height: 22)); put("second", second, NSRect(x: 230, y: 80, width: 140, height: 22))
     combo.addItems(withObjectValues: ["Apples", "Bananas", "Berries", "Dates"]); put("combo", combo, NSRect(x: 390, y: 78, width: 150, height: 26))
     let area = NSBox(frame: .zero); area.title = "area"; area.menu = menus.make("area", ["Cut", "Copy", "Share", "-", "Delete"], sub: "Share"); put("area", area, NSRect(x: 30, y: 120, width: 340, height: 90))
+    for (i, n) in ["glass", "accent", "glass accent"].enumerated() { button(n, 390, 114 + CGFloat(i) * 32); let b = named[n] as! NSButton; if n != "accent" { b.bezelStyle = .glass }; if n != "glass" { b.bezelColor = .controlAccentColor } }
+    let long = NSPopUpButton(); long.pullsDown = true; long.menu = menus.make("long", (0...70).map { $0 == 0 ? "Long" : "Number \($0)" }); put("long", long, NSRect(x: 390, y: 360, width: 110, height: 24))
     for (i, n) in ["sheet", "sheet without cancel", "alert", "alert without cancel", "popover", "semitransient"].enumerated() { button(n, 30 + CGFloat(i % 3) * 170, 230 + CGFloat(i / 3) * 34, 160) }
     put("slider", slider, NSRect(x: 30, y: 320, width: 300, height: 24)); let step = NSStepper(); step.maxValue = 100; step.doubleValue = 50; put("stepper", step, NSRect(x: 350, y: 316, width: 20, height: 28))
     let seg = NSSegmentedControl(labels: ["One", "Two", "Three", "Four"], trackingMode: .selectOne, target: nil, action: nil); seg.selectedSegment = 0; put("segments", seg, NSRect(x: 30, y: 360, width: 300, height: 24))
@@ -119,25 +124,71 @@ final class Main: NSViewController, NSPopoverDelegate, NSTextFieldDelegate, NSSp
   func tidy() { pop.close(); semi.close(); if let s = view.window?.attachedSheet { act("still there: a sheet or an alert"); view.window!.endSheet(s, returnCode: .abort) } }
 }
 
+// Writes down how the colour of a place in the window changes, as the average of its pixels: numbers alone, no picture is kept. Only this app's
+// own windows are in what it sees.
+final class Look: NSObject, SCStreamOutput {
+  private var stream: SCStream?, places: [String: CGRect] = [:], last: [String: [Int]] = [:]
+  private let queue = DispatchQueue(label: "look"), lock = NSLock()
+  @MainActor func start(_ window: NSWindow) async throws {
+    let all = try await SCShareableContent.currentProcess
+    guard let app = all.applications.first(where: { $0.processID == getpid() }), let screen = window.screen,
+          let id = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID,
+          let display = all.displays.first(where: { $0.displayID == id }) else { throw NSError(domain: "no screen", code: 1) }
+    let c = SCStreamConfiguration()
+    c.sourceRect = CGRect(x: window.frame.minX - screen.frame.minX, y: screen.frame.maxY - window.frame.maxY, width: window.frame.width, height: window.frame.height)
+    c.width = Int(window.frame.width); c.height = Int(window.frame.height)
+    c.minimumFrameInterval = CMTime(value: 1, timescale: 60); c.pixelFormat = kCVPixelFormatType_32BGRA; c.colorSpaceName = CGColorSpace.sRGB; c.showsCursor = false
+    let s = SCStream(filter: SCContentFilter(display: display, including: [app], exceptingWindows: []), configuration: c, delegate: nil)
+    try s.addStreamOutput(self, type: .screen, sampleHandlerQueue: queue); stream = s
+    try await s.startCapture()
+  }
+  /// "name|x|y|width|height", from the window's top left corner; nothing else is watched any more where [only].
+  func watch(_ words: String, only: Bool) {
+    let w = words.split(separator: "|").map(String.init), n = w.dropFirst().compactMap { Double($0) }; lock.lock()
+    if only { places = [:] }; if n.count == 4 { places[w[0]] = CGRect(x: n[0], y: n[1], width: n[2], height: n[3]) }; last = [:]; lock.unlock()
+  }
+  func stream(_ s: SCStream, didOutputSampleBuffer b: CMSampleBuffer, of type: SCStreamOutputType) {
+    guard let p = CMSampleBufferGetImageBuffer(b) else { return }
+    let at = CMSampleBufferGetPresentationTimeStamp(b).seconds
+    lock.lock(); let all = places; lock.unlock()
+    guard !all.isEmpty, CVPixelBufferLockBaseAddress(p, .readOnly) == kCVReturnSuccess else { return }
+    defer { CVPixelBufferUnlockBaseAddress(p, .readOnly) }
+    let base = CVPixelBufferGetBaseAddress(p)!.assumingMemoryBound(to: UInt8.self), row = CVPixelBufferGetBytesPerRow(p), wide = CVPixelBufferGetWidth(p), high = CVPixelBufferGetHeight(p)
+    for (name, r) in all.sorted(by: { $0.key < $1.key }) {
+      var sum = [0, 0, 0], n = 0
+      for y in max(0, Int(r.minY))..<min(high, max(Int(r.minY) + 1, Int(r.maxY))) { for x in max(0, Int(r.minX))..<min(wide, max(Int(r.minX) + 1, Int(r.maxX))) { let q = y * row + x * 4; for k in 0..<3 { sum[k] += Int(base[q + 2 - k]) }; n += 1 } }
+      guard n > 0 else { continue }
+      let now = sum.map { ($0 + n / 2) / n }
+      lock.lock(); let was = last[name]; if was == nil || zip(was!, now).contains(where: { abs($0 - $1) > 1 }) { last[name] = now; lock.unlock(); act("look \(name) \(now[0]) \(now[1]) \(now[2]) at \(at)") } else { lock.unlock() }
+    }
+  }
+}
+
 final class Bar: NSObject, NSToolbarDelegate {
-  let ids = ["one", "two", "three", "off", "alone"].map { NSToolbarItem.Identifier($0) }
-  func toolbarDefaultItemIdentifiers(_ t: NSToolbar) -> [NSToolbarItem.Identifier] { [ids[0], ids[1], ids[2], .space, ids[3], .flexibleSpace, ids[4]] }
+  let menus = Menus()
+  let ids = ["one", "two", "three", "off", "alone", "both", "tinted"].map { NSToolbarItem.Identifier($0) }
+  func toolbarDefaultItemIdentifiers(_ t: NSToolbar) -> [NSToolbarItem.Identifier] { [ids[0], ids[1], ids[2], .space, ids[3], .flexibleSpace, ids[5], .space, ids[6], .space, ids[4]] }
   func toolbarAllowedItemIdentifiers(_ t: NSToolbar) -> [NSToolbarItem.Identifier] { toolbarDefaultItemIdentifiers(t) }
   func toolbar(_ t: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier, willBeInsertedIntoToolbar f: Bool) -> NSToolbarItem? {
-    let i = NSToolbarItem(itemIdentifier: id); i.label = id.rawValue; i.toolTip = "Tooltip of \(id.rawValue)"; i.isBordered = true; i.autovalidates = false; i.isEnabled = id.rawValue != "off"
-    i.image = NSImage(systemSymbolName: ["one": "star", "two": "bell", "three": "tray", "off": "lock", "alone": "square.and.arrow.up"][id.rawValue]!, accessibilityDescription: "bar " + id.rawValue); i.target = self; i.action = #selector(go(_:)); return i }
+    let i: NSToolbarItem
+    if id.rawValue == "both" { let m = NSMenuToolbarItem(itemIdentifier: id); m.menu = menus.make("both", ["First", "Second"]); m.showsIndicator = false; i = m } else { i = NSToolbarItem(itemIdentifier: id) }
+    if id.rawValue == "tinted" { i.style = .prominent }
+    i.label = id.rawValue; i.toolTip = "Tooltip of \(id.rawValue)"; i.isBordered = true; i.autovalidates = false; i.isEnabled = id.rawValue != "off"
+    i.image = NSImage(systemSymbolName: ["one": "star", "two": "bell", "three": "tray", "off": "lock", "alone": "square.and.arrow.up", "both": "plus", "tinted": "checkmark"][id.rawValue]!, accessibilityDescription: "bar " + id.rawValue); i.target = self; i.action = #selector(go(_:)); return i }
   @objc func go(_ i: NSToolbarItem) { act("bar \(i.itemIdentifier.rawValue)") }
 }
 
 final class Delegate: NSObject, NSApplicationDelegate {
-  var window: Win!; let main = Main(), bar = Bar()
+  var window: Win!, other: Win?; let main = Main(), bar = Bar(), look = Look()
   func applicationDidFinishLaunching(_ n: Notification) {
     let screen = NSScreen.screens[0].visibleFrame, size = NSSize(width: 960, height: 650)
     window = Win(contentRect: NSRect(x: screen.minX + 30, y: screen.maxY - 90 - size.height, width: size.width, height: size.height), styleMask: [.titled, .closable], backing: .buffered, defer: false)
     window.title = "A test of ours"; window.appearance = NSAppearance(named: .aqua); window.contentViewController = main; window.setContentSize(size)
     let t = NSToolbar(identifier: "hands"); t.delegate = bar; t.displayMode = .iconOnly; window.toolbar = t; window.toolbarStyle = .unified; window.layoutIfNeeded(); window.isMovable = false
     if behind { window.level = NSWindow.Level(rawValue: -1); window.orderBack(nil) } else { window.level = .floating; window.orderFrontRegardless(); window.makeKey(); NSApp.activate() }
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [self] in
+    NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil, queue: nil) { n in act("in front: \((n.object as? NSWindow)?.title ?? "")") }
+    Task { [self] in do { try await look.start(window) } catch { act("cannot look: \(error.localizedDescription)") } }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [self] in
       let f = window.frame, high = NSScreen.screens[0].frame.height
       print("ready \(f.minX) \(high - f.maxY) \(f.width) \(f.height) \(window.windowNumber)"); fflush(stdout)
     }
@@ -151,6 +202,20 @@ final class Delegate: NSObject, NSApplicationDelegate {
     case "tidy": main.tidy()
     case "focus": window.makeFirstResponder(w[1] == "table" ? main.rows.table : w[1] == "nothing" ? nil : main.named[w[1]]); main.who()
     case "choose": main.rows.table.selectRowIndexes(IndexSet(w[1].split(separator: ",").compactMap { Int($0) }), byExtendingSelection: false)
+    case "watch": look.watch(w.count > 1 ? w[1] : "", only: true)
+    case "also": look.watch(w[1], only: false)
+    case "caret": let n = w[1].split(separator: ",").compactMap { Int($0) }; main.field.currentEditor()?.selectedRange = NSRange(location: n[0], length: n[1]); main.who()
+    case "light", "dark": for x in [window, other] { x?.appearance = NSAppearance(named: w[0] == "dark" ? .darkAqua : .aqua) }
+    case "second":
+      guard !behind else { return }
+      if other == nil {
+        let o = Win(contentRect: NSRect(x: window.frame.minX + 620, y: window.frame.minY + 20, width: 300, height: 150), styleMask: [.titled], backing: .buffered, defer: false)
+        o.title = "Another"; o.level = window.level; o.isReleasedWhenClosed = false; o.appearance = window.appearance
+        let f = NSTextField(string: "Elsewhere"); f.frame = NSRect(x: 20, y: 60, width: 200, height: 22); o.contentView!.addSubview(f); o.initialFirstResponder = f; other = o
+      }
+      other!.makeKeyAndOrderFront(nil)
+    case "main": guard !behind else { return }; window.makeKeyAndOrderFront(nil); main.who()
+    case "away": other?.orderOut(nil); if !behind { window.makeKey() }
     case "end": exit(0)
     default: break
     }

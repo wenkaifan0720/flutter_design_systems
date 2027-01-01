@@ -26,11 +26,11 @@ jobs:
           killall Dock || true
           sleep 3
       # Each ends by itself; the next is taken whatever came of it.
-      - name: A menu's keys, sheets and alerts, a bar, a list, what is dragged
+      - name: A window in front and one behind, a menu's keys, a bar, a list, what is dragged
         timeout-minutes: 18
         run: |
           all=0
-          for part in menukeys over bar lists drags; do bash .github/proof_hands/run.sh $part || all=1; done
+          for part in front behind menukeys bar lists drags; do bash .github/proof_hands/run.sh $part || all=1; done
           exit $all
       # Words and numbers alone.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
