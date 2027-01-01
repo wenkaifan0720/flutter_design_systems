@@ -51,6 +51,12 @@ void testFieldMenu({
         };
       },
     );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
     text = TextEditingController(text: chosen.text);
     addTearDown(text.dispose);
     await tester.pumpWidget(
