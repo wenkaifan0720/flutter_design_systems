@@ -11,11 +11,19 @@
 - `Fluent2MenuButton.iconOnly` is a menu button that shows only its icon.
 - `Fluent2TabView` shows the open documents of an app as tabs that close, move and scroll, with a button for a new one.
   `Fluent2TitleBar.tabs` puts them in the title bar of a window.
+- `Fluent2Tree.selected` puts a check box on each item. That of an item with children checks all of them and shows when only
+  some are checked.
+- `Fluent2Tree.onLoad` gets the children of an item with `loadsChildren` as the user opens it. A spinner takes the place
+  of its arrow meanwhile.
+- A `Fluent2Tree` can be opened from code with `expanded` and `onExpansionChanged`, and with `selectsBranches` an item
+  that has children can be selected.
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
   which rows are in sight. They need ui_core 3.28.0.
 
 ### Changed
 
+- On Windows a `Fluent2Tree` has the sizes of Windows 11: 16 further in for each level, and a line at the start of the
+  selected item in place of bold text. In the phone's design its rows are 48 tall.
 - On Windows a menu has the sizes of Windows 11: it is 96 to 456 wide, its words stand in columns after the mark and the
   icon, and a submenu covers the edge of its menu. An entry that is on has only its mark, a dot for one of several. It
   was filled, with a blue bar at its start.
@@ -27,6 +35,8 @@
 
 - The page of `Fluent2Pagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
+- A `Fluent2Tree` keeps its open items and the focus when it gets new `items`. Enter opens an item with children, and a
+  screen reader hears which item is selected.
 - A `Fluent2Tooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
 - A context menu leaves room for icons only in the menu that has icons. A submenu without any was indented as well.

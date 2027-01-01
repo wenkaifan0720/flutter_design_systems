@@ -541,6 +541,24 @@ abstract final class Fluent2WinMetrics {
   /// The space around a line in the navigation pane.
   static const EdgeInsets paneLineMargin = EdgeInsets.only(top: 3, bottom: 4);
 
+  /// The background of an item in a tree lies this far inside its row.
+  static const EdgeInsets treeMargin = EdgeInsets.symmetric(
+    horizontal: 4,
+    vertical: 2,
+  );
+
+  /// The space over and under the line of an item in a tree, which is 20.
+  static const EdgeInsets treePadding = EdgeInsets.only(top: 3, bottom: 5);
+
+  /// How far an item of a tree is set in, for each level.
+  static const double treeIndent = 16;
+
+  /// The space at the sides of an item's arrow, which is 12.
+  static const double treeArrowGap = 14;
+
+  /// The space before the check box of an item, and after it.
+  static const double treeCheckStart = 10, treeCheckEnd = 12;
+
   /// The height of a title bar with no more than an icon and words.
   static const double titleBar = 32;
 
