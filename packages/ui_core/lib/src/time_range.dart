@@ -115,6 +115,7 @@ class RawTimeRangeField extends StatefulWidget {
     required this.segmentBuilder,
     this.literalBuilder,
     this.separatorBuilder,
+    this.timeBuilder,
     this.frameBuilder,
     this.showSeconds = false,
     this.alwaysUse24HourFormat,
@@ -142,6 +143,16 @@ class RawTimeRangeField extends StatefulWidget {
 
   /// Builds what stands between the two times; null uses a dash.
   final WidgetBuilder? separatorBuilder;
+
+  /// Builds what is round each of the two times, such as a line below the one that
+  /// people type in. The states are those of that time. Null shows only the time.
+  final Widget Function(
+    BuildContext context,
+    bool isEnd,
+    Set<WidgetState> states,
+    Widget time,
+  )?
+  timeBuilder;
 
   /// Builds the box round the two times; null draws none.
   final RawDateFieldFrameBuilder? frameBuilder;
@@ -200,6 +211,7 @@ class RawTimeRangeField extends StatefulWidget {
           separatorBuilder,
         ),
       )
+      ..add(ObjectFlagProperty.has('timeBuilder', timeBuilder))
       ..add(
         ObjectFlagProperty<RawDateFieldFrameBuilder>.has(
           'frameBuilder',
@@ -326,6 +338,15 @@ class _RawTimeRangeFieldState extends State<RawTimeRangeField> {
             : null,
         segmentBuilder: widget.segmentBuilder,
         literalBuilder: widget.literalBuilder,
+        frameBuilder: switch (widget.timeBuilder) {
+          null => null,
+          final round => (context, states, segments) => round(
+            context,
+            place == 1,
+            states,
+            segments,
+          ),
+        },
         showSeconds: widget.showSeconds,
         alwaysUse24HourFormat: widget.alwaysUse24HourFormat,
         semanticLabel: label,

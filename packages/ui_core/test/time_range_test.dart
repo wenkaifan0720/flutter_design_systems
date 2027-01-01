@@ -42,6 +42,7 @@ class _HostState extends State<_Host> {
   };
   final List<String> sent = [];
   Set<WidgetState> frame = {};
+  final Map<String, Set<WidgetState>> times = {};
 
   void set(String text) => setState(() => value = _range(text));
 
@@ -59,6 +60,10 @@ class _HostState extends State<_Host> {
             })
           : null,
       segmentBuilder: (context, segment) => Text(segment.text),
+      timeBuilder: (context, isEnd, states, time) {
+        times[isEnd ? 'end' : 'start'] = states;
+        return time;
+      },
       frameBuilder: (context, states, segments) {
         frame = states;
         return segments;
@@ -166,6 +171,19 @@ void main() {
       await t.pump();
       expect(host(t).sent.last, '');
       expect(drawn(t), '09:00 – 17:––');
+    });
+
+    testWidgets('what is round a time has its states', (t) async {
+      await t.pumpWidget(harness(const _Host()));
+      bool isTyped(String time) =>
+          host(t).times[time]!.contains(WidgetState.focused);
+      await t.tap(find.byType(RawTimeField).first);
+      await t.pump();
+      expect((isTyped('start'), isTyped('end')), (true, false));
+      await type(t, '0900');
+      expect((isTyped('start'), isTyped('end')), (false, true));
+      await leave(t);
+      expect((isTyped('start'), isTyped('end')), (false, false));
     });
 
     testWidgets('a range is pasted as people write it', (t) async {
