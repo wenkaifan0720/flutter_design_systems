@@ -69,7 +69,8 @@ export 'src/list_detail.dart';
 export 'src/list_index.dart';
 export 'src/list_row.dart';
 export 'src/list_selection.dart';
-export 'src/localizations.dart' hide currencySignOf, decimalSymbolsOf;
+export 'src/localizations.dart'
+    hide currencySignOf, decimalSymbolsOf, languageKeyOf;
 export 'src/loop.dart';
 export 'src/loop_builder.dart';
 export 'src/marks.dart';
@@ -81,6 +82,7 @@ export 'src/menubar.dart';
 export 'src/money.dart';
 export 'src/money_field.dart';
 export 'src/motion.dart';
+export 'src/names.dart' show RawCurrencyNames;
 export 'src/navigation_group.dart';
 export 'src/number_field.dart';
 export 'src/open_request.dart';

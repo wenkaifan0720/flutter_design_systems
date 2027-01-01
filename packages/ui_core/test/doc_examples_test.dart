@@ -12,6 +12,8 @@ import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/names.dart';
+import 'package:ui_core/phone.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'behaviour_harness.dart';
@@ -1800,12 +1802,37 @@ final Map<String, DocExample> _examples = {
     onChanged: (time) {},
     segmentBuilder: (context, details) => Text(details.text),
   ),
-  'RawMoney': (context) {
-    const rate = RawMoney(8500, 'EUR'); // €85.00
-    const hours = 12;
-    final total = RawMoney(rate.minorUnits * hours, rate.currency);
-    return Text('$total');
+  'RawPhoneNumber': (context) {
+    final number = RawPhoneNumber.tryParse('020 7946 0018', country: 'GB');
+    final toStore = number?.number; // +442079460018
+    final toShow = number?.formatted; // +44 20 7946 0018
+    return Text('$toShow $toStore');
   },
+  'RawPhoneField': (context) => RawPhoneField(
+    value: const RawPhoneNumber('+442079460018'),
+    onChanged: (number) {},
+    fieldBuilder: (context, field) => EditableText(
+      controller: field.controller,
+      focusNode: field.focusNode,
+      keyboardType: field.keyboardType,
+      inputFormatters: field.inputFormatters,
+      autofillHints: field.autofillHints,
+      textDirection: TextDirection.ltr,
+      style: const TextStyle(),
+      cursorColor: const Color(0xFF000000),
+      backgroundCursorColor: const Color(0xFF808080),
+    ),
+  ),
+  'RawCountryNamesDelegate': (context) => WidgetsApp(
+    color: const Color(0xFF000000),
+    localizationsDelegates: const [
+      ...RawWidgetsLocalizations.delegates,
+      RawCountryNamesDelegate(),
+      RawCurrencyNamesDelegate(),
+    ],
+    supportedLocales: RawWidgetsLocalizations.supportedLocales,
+    builder: (context, child) => const Placeholder(),
+  ),
   'RawMoneyField': (context) => RawMoneyField(
     value: const RawMoney(8500, 'EUR'),
     currencies: const ['EUR'],

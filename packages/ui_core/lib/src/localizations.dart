@@ -16,6 +16,10 @@ import 'money.dart';
 import 'platform.dart' show RawPlatformScope;
 import 'work_mark.dart' show RawWorkState;
 
+/// The name of the language of [locale] in the tables, for the other parts of
+/// ui_core.
+String languageKeyOf(Locale locale) => RawWidgetsLocalizations._key(locale);
+
 /// The digits and separators of [words], for the other parts of ui_core.
 decimal.DecimalSymbols decimalSymbolsOf(RawWidgetsLocalizations words) =>
     _defaultsOf(words)._symbols;
@@ -962,6 +966,28 @@ abstract class RawWidgetsLocalizations {
   /// is one in another currency ("Can't read the pasted amount").
   String get amountUnreadableLabel => "Can't read the pasted amount";
 
+  /// Says that digits are missing in a phone number ("This phone number is too
+  /// short").
+  String get phoneTooShortLabel => 'This phone number is too short';
+
+  /// Says that a phone number has too many digits ("This phone number is too
+  /// long").
+  String get phoneTooLongLabel => 'This phone number is too long';
+
+  /// Says that no phone number is like this one ("Check this phone number").
+  String get phoneUnknownLabel => 'Check this phone number';
+
+  /// Says that a text that was pasted into a field for a phone number isn't one
+  /// ("Can't read the pasted phone number").
+  String get phoneUnreadableLabel => "Can't read the pasted phone number";
+
+  /// The name of the list of countries of a field for a phone number
+  /// ("Country").
+  String get countryLabel => 'Country';
+
+  /// The name of the list of currencies of a field for money ("Currency").
+  String get currencyLabel => 'Currency';
+
   /// The label of a button that raises the number called [name] ("Increase
   /// Guests").
   String increaseForLabel(String name) => 'Increase $name';
@@ -1686,6 +1712,28 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   @override
   String get amountUnreadableLabel =>
       _translated?.amountUnreadableLabel ?? "Can't read the pasted amount";
+
+  @override
+  String get phoneTooShortLabel =>
+      _translated?.phoneTooShortLabel ?? 'This phone number is too short';
+
+  @override
+  String get phoneTooLongLabel =>
+      _translated?.phoneTooLongLabel ?? 'This phone number is too long';
+
+  @override
+  String get phoneUnknownLabel =>
+      _translated?.phoneUnknownLabel ?? 'Check this phone number';
+
+  @override
+  String get phoneUnreadableLabel =>
+      _translated?.phoneUnreadableLabel ?? "Can't read the pasted phone number";
+
+  @override
+  String get countryLabel => _translated?.countryLabel ?? 'Country';
+
+  @override
+  String get currencyLabel => _translated?.currencyLabel ?? 'Currency';
 
   @override
   String increaseForLabel(String name) =>
@@ -3691,6 +3739,28 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String get amountUnreadableLabel =>
       _word('amountUnreadableLabel', super.amountUnreadableLabel);
+
+  @override
+  String get phoneTooShortLabel =>
+      _word('phoneTooShortLabel', super.phoneTooShortLabel);
+
+  @override
+  String get phoneTooLongLabel =>
+      _word('phoneTooLongLabel', super.phoneTooLongLabel);
+
+  @override
+  String get phoneUnknownLabel =>
+      _word('phoneUnknownLabel', super.phoneUnknownLabel);
+
+  @override
+  String get phoneUnreadableLabel =>
+      _word('phoneUnreadableLabel', super.phoneUnreadableLabel);
+
+  @override
+  String get countryLabel => _word('countryLabel', super.countryLabel);
+
+  @override
+  String get currencyLabel => _word('currencyLabel', super.currencyLabel);
 
   @override
   String increaseForLabel(String name) => _message(

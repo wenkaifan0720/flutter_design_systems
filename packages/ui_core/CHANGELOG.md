@@ -4,6 +4,18 @@
 
 - **`RawMoney` is an amount of money in whole cents**, or in the smallest coin of any other currency, so that adding amounts up loses none.
   `RawWidgetsLocalizations.formatMoney` writes it as people do in the app's language, such as "€85.00" or "85,00 €".
+- **`RawMoneyField` is a field for it.** It parts the thousands while one types, with the caret behind the digit it was behind, fills in the cents
+  as the focus leaves, and reads a pasted "€1.234,50" or "1 234,50". A full stop or a comma works as the decimal sign on any keyboard, so that
+  "1.5" typed in a German app is one and a half and not fifteen. With more than one currency your design system puts a list beside it, and
+  `min` and `max` bring their own error texts in all 30 languages.
+- **`RawPhoneField` is a field for a phone number**, in `package:ui_core/phone.dart`. It writes the number as its country does while one types,
+  for 245 countries, and a number that begins with +49 changes the country. The value is a `RawPhoneNumber`, always with its calling code, which
+  also reads a number from a text, writes it out for people and says whether it is too short or too long.
+- `package:ui_core/names.dart` has the names of countries and currencies in 30 languages, for the lists beside these fields. Without its two
+  delegates they are English. `RawCountryNames` and `RawCurrencyNames` give them to you.
+- **`RawFormattedField` writes what is typed in a format**, such as a card number in fours: `RawMaskFormat('#### #### #### ####')`. The caret stays
+  behind the character it was behind, and a pasted number may have other marks. For a format that a mask can't describe, extend `RawFieldFormat`;
+  its `formatter` writes the text of any other text field.
 - `rawCloseRoute` closes the dialog or the sheet around a button, as `RawBottomSheetDetails.close` does, where the details aren't at hand.
   A `Navigator.maybePop` in its place is a step back in a wizard.
 - Two texts in all languages: `skippedLabel` and `actionFailedMessage`.
