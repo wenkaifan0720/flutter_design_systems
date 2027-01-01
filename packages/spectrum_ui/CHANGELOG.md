@@ -1,5 +1,10 @@
 ## 1.6.0
 
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
 ### Fixed
 
 - A submenu of a `SpectrumMenu` has its own width on a phone, and lies over its menu where there is no room beside it. It

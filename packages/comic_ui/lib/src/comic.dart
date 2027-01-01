@@ -123,6 +123,7 @@ export 'comic/image_viewer.dart';
 export 'comic/mentions.dart';
 
 // ui_core's value types a Comic row takes or gives.
+export 'package:ui_core/ui_core.dart' show RawListController, RawSliverList;
 export 'package:ui_core/ui_core.dart'
     show RawPopoverAlign, RawOverlayAnchor, RawPopoverSide;
 export 'package:ui_core/ui_core.dart'
