@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart' show GestureBinding, kTouchSlop;
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
@@ -492,6 +493,7 @@ class _GlassEditMenuState extends State<GlassEditMenu>
     if (_desk!) return;
     if (_came) return;
     _came = true;
+    FocusManager.instance.addEarlyKeyEventHandler(_escape);
     if (_moves == Moves.none) {
       _come.value = 1;
     } else {
@@ -504,8 +506,19 @@ class _GlassEditMenuState extends State<GlassEditMenu>
     }
   }
 
+  // Escape closes the menu alone, before anything round the field hears of it: it took the words out of a search with it.
+  KeyEventResult _escape(KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape) {
+      return KeyEventResult.ignored;
+    }
+    _hide();
+    return KeyEventResult.handled;
+  }
+
   @override
   void dispose() {
+    FocusManager.instance.removeEarlyKeyEventHandler(_escape);
     if (!_ghost()) _fingers.dispose();
     _come.dispose();
     _clock.dispose();

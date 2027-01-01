@@ -1,3 +1,7 @@
+## 1.9.0
+
+- **Escape closes a field's menu alone**, with a keyboard at an iPad or a phone. In a `GlassSearchField` it took what had been typed away with it.
+
 ## 1.8.0
 
 - **With a Mac's design an app goes calm while another window is in use**, as a Mac's own do. Buttons in the accent or another colour are as plain
