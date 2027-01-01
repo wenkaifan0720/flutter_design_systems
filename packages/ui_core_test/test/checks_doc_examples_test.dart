@@ -41,6 +41,7 @@ import 'package:ui_core_test/opens_heard.dart';
 import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/page_keys.dart';
 import 'package:ui_core_test/page_time.dart';
+import 'package:ui_core_test/period_pickers.dart';
 import 'package:ui_core_test/panel_theme.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/pull_mark.dart';
@@ -766,6 +767,60 @@ void _namedDateRanges() {
       onChanged: tested.onChanged,
       namedRanges: tested.namedRanges,
     ),
+  );
+}
+
+/// A date picker that takes a whole week, month, quarter or year.
+class PlannerDatePicker extends StatelessWidget {
+  /// A picker with [value] chosen.
+  const PlannerDatePicker({
+    super.key,
+    required this.unit,
+    required this.firstDate,
+    required this.lastDate,
+    required this.currentDate,
+    required this.firstWeekday,
+    required this.value,
+    required this.onChanged,
+  });
+
+  /// What it takes.
+  final RawCalendarUnit unit;
+
+  /// The first and the last day on offer, and today.
+  final DateTime firstDate, lastDate, currentDate;
+
+  /// The first day of a week.
+  final int firstWeekday;
+
+  /// The first day of what is chosen.
+  final DateTime? value;
+
+  /// Told the first day of what people choose.
+  final ValueChanged<DateTime> onChanged;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
+/// The period pickers library's example.
+void _periodPickers() {
+  testPeriodPickers(
+    app: (child, direction) => PlannerApp(
+      home: child,
+      builder: (context, app) =>
+          Directionality(textDirection: direction, child: app!),
+    ),
+    picker: (tested) => PlannerDatePicker(
+      unit: tested.unit,
+      firstDate: tested.firstDate,
+      lastDate: tested.lastDate,
+      currentDate: tested.currentDate,
+      firstWeekday: tested.firstWeekday,
+      value: tested.value,
+      onChanged: tested.onChanged,
+    ),
+    confirm: 'Done',
   );
 }
 
@@ -2459,6 +2514,7 @@ void main() {
     expect(_largeParts, isNotNull);
     expect(_avatarGroup, isNotNull);
     expect(_namedDateRanges, isNotNull);
+    expect(_periodPickers, isNotNull);
     expect(_statusBar, isNotNull);
     expect(_statusBarTap, isNotNull);
     expect(_figures, isNotNull);
