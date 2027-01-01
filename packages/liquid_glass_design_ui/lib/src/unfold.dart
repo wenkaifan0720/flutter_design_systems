@@ -2,7 +2,8 @@ import 'dart:async' show scheduleMicrotask;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, internal;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, internal, kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -2807,15 +2808,23 @@ class _WordsLayer extends OwnWordsLayer {
   }
 }
 
-// A mouse's press on a menu's button: it opens the menu, as a finger does that rests there, and can go on to a row in the same way.
+// A mouse's press on a menu's button: it opens the menu, as a finger does that rests there, and can go on to a row in the same way. So does
+// the second button's; with [first] off that alone. A browser that shows its own menu there keeps it.
 GestureRecognizerFactory _press({
+  bool first = true,
   required bool Function() opens,
   required ValueChanged<Offset> hold,
   required _GlassUnfoldState? Function() unfold,
 }) => GestureRecognizerFactoryWithHandlers<MenuPress>(
   MenuPress.new,
   (r) => r
-    ..opens = ((event) => event.buttons == kPrimaryButton && opens())
+    ..opens = ((event) =>
+        switch (event.buttons) {
+          kPrimaryButton => first,
+          kSecondaryButton => !kIsWeb || !BrowserContextMenu.enabled,
+          _ => false,
+        } &&
+        opens())
     ..onPress = hold
     ..onMove = ((Offset at) => unfold()?._slide(at))
     ..onUp = ((Offset at) => unfold()?._letGo(at))
@@ -2833,13 +2842,20 @@ Duration _rests(BuildContext context) => Duration(
 
 /// Round a button in the child of a [GlassUnfold] whose glass is no button ([GlassUnfold.button]), which opens it with [GlassUnfold.ask] when
 /// it is tapped: a finger that rests on the button opens it too, and can go on from there to a row and choose it by letting go. A mouse does
-/// so from its press on.
+/// so from its press on, with either of its buttons.
 class UnfoldHold extends StatelessWidget {
   /// Creates it. [mouse] is off where a mouse gets another menu.
-  const UnfoldHold({super.key, this.mouse = true, required this.child});
+  const UnfoldHold({super.key, this.mouse = true, required this.child})
+    : _asks = true;
+
+  /// The same round a button that does something else when it is tapped: only a mouse's second button opens the menu.
+  const UnfoldHold.second({super.key, this.mouse = true, required this.child})
+    : _asks = false;
 
   /// Whether a mouse's press opens it.
   final bool mouse;
+
+  final bool _asks;
 
   /// The button.
   final Widget child;
@@ -2862,27 +2878,31 @@ class UnfoldHold extends StatelessWidget {
         gestures: {
           if (mouse)
             MenuPress: _press(
+              first: _asks,
               opens: () => unfold()?.widget.onOpenChanged != null,
               hold: (at) =>
                   GlassUnfold._asked(context, () => unfold()?._hold(at)),
               unfold: unfold,
             ),
-          LongPressGestureRecognizer:
-              GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
-                () => LongPressGestureRecognizer(
-                  duration: _rests(context),
-                  supportedDevices: _fingers,
+          if (_asks)
+            LongPressGestureRecognizer:
+                GestureRecognizerFactoryWithHandlers<
+                  LongPressGestureRecognizer
+                >(
+                  () => LongPressGestureRecognizer(
+                    duration: _rests(context),
+                    supportedDevices: _fingers,
+                  ),
+                  (r) => r
+                    ..onLongPressStart = ((e) => GlassUnfold._asked(
+                      context,
+                      () => unfold()?._hold(e.globalPosition),
+                    ))
+                    ..onLongPressMoveUpdate = ((e) =>
+                        unfold()?._slide(e.globalPosition))
+                    ..onLongPressEnd = ((e) =>
+                        unfold()?._letGo(e.globalPosition)),
                 ),
-                (r) => r
-                  ..onLongPressStart = ((e) => GlassUnfold._asked(
-                    context,
-                    () => unfold()?._hold(e.globalPosition),
-                  ))
-                  ..onLongPressMoveUpdate = ((e) =>
-                      unfold()?._slide(e.globalPosition))
-                  ..onLongPressEnd = ((e) =>
-                      unfold()?._letGo(e.globalPosition)),
-              ),
         },
         child: child,
       ),

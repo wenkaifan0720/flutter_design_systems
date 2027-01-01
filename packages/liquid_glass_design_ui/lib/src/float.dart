@@ -2055,8 +2055,9 @@ const _splitInk = Tones(
 /// parted by a hairline, the menu unfolding out of the whole capsule.
 ///
 /// The action and the arrow are two buttons: a tap, Enter or Space runs the action; the arrow, or Down on either, opens the menu, whose rows
-/// the arrows go through, Enter chooses and Escape closes. A screen reader hears the action by [semanticLabel] (else its words) and the arrow
-/// as [menuLabel] (by default "More options", localised). Off when [onPressed] is null, the action shows so and the arrow still opens the menu.
+/// the arrows go through, Enter chooses and Escape closes. With an iPad's sizes a mouse's second button opens it on either too. A screen reader
+/// hears the action by [semanticLabel] (else its words) and the arrow as [menuLabel] (by default "More options", localised). Off when
+/// [onPressed] is null, the action shows so and the arrow still opens the menu.
 ///
 /// ```dart
 /// GlassSplitButton(
@@ -2292,7 +2293,7 @@ class _GlassSplitButtonState extends State<GlassSplitButton> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  action,
+                  UnfoldHold.second(mouse: !desk, child: action),
                   Center(
                     child: SizedBox(
                       width: 1,

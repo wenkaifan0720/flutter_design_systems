@@ -1,3 +1,9 @@
+## 1.5.1
+
+- **With an iPad's sizes the second button of a mouse or a trackpad opens the menu of a button**, as on an iPad: of a `GlassMenu`, of a
+  `GlassBarItem.menu` in a bar and of a `GlassSplitButton`, there on its words too. It did nothing. In a browser it does so where your app has turned
+  the browser's own menu off, with `BrowserContextMenu.disableContextMenu`.
+
 ## 1.5.0
 
 - **With a Mac's sizes the system's blue is a Mac's own, #007AFF in light and dark mode**, for every part and for `GlassScope.accentOf`: a switch, a
