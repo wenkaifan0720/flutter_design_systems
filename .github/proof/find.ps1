@@ -1,4 +1,4 @@
-# How long Polariscope's shader takes, and its gallery for a minute.
+# What the first window of a Liquid Glass app waits for on Windows: each kind of start three times, by turns.
 $ErrorActionPreference = 'Continue'
 $out = "$env:GITHUB_WORKSPACE\pictures"; New-Item -ItemType Directory -Force $out | Out-Null
 $log = "$out\log.txt"; $env:PROOF_LOG = $log
@@ -63,7 +63,33 @@ function Watch($exe, $proof, $name, $at, $limit) {
   Get-Content "$out\stderr.txt" -ErrorAction SilentlyContinue | Select-Object -First 8 | ForEach-Object { Say "stderr $_" }
   Start-Sleep 2
 }
-$gallery = "$env:GITHUB_WORKSPACE\packages\polariscope_ui\example\build\windows\x64\runner\Release\polariscope_ui_example.exe"
-Watch $gallery 'shader' 'shader' @(20) 60
-Watch $gallery 'gallery' 'gallery' @(5, 20, 60) 90
+function Look($exe, $name, $proof, $first, $load, $at) {
+  $env:PROOF = $proof; $env:PROOF_NAME = $name; $env:PROOF_FIRST = $first; $env:PROOF_LOAD = $load; $env:PROOF_AT = $at
+  if (!$first) { Remove-Item Env:PROOF_FIRST -ErrorAction SilentlyContinue }
+  $w = [Diagnostics.Stopwatch]::StartNew(); $from = [DateTimeOffset]::Now.ToUnixTimeMilliseconds(); $p = Start-Process $exe -PassThru -RedirectStandardError "$out\stderr.txt"; $null = $p.Handle; $seen = $false
+  Say "$from $($name): START"
+  while ($w.Elapsed.TotalSeconds -lt 12 -and !$p.HasExited) {
+    $p.Refresh(); if (!$seen -and $p.MainWindowHandle -ne 0) { $seen = $true; Say "$([DateTimeOffset]::Now.ToUnixTimeMilliseconds()) $($name): WINDOW" }
+    Start-Sleep -Milliseconds 20
+  }
+  if ($p.HasExited) { Say "0 $($name): ENDED $('0x{0:X8}' -f $p.ExitCode)" } else { Say "0 $($name): CPU $([int]$p.TotalProcessorTime.TotalMilliseconds) ms"; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+  Start-Sleep 1
+}
+$skia = "$env:RUNNER_TEMP\skia"; Copy-Item (Split-Path $gallery) $skia -Recurse; $skia = "$skia\$(Split-Path $gallery -Leaf)"
+# Once without counting: Windows reads the files for the first time.
+Look $gallery 'warm' 'empty,light,desktop' '' '' '2500'
+foreach ($i in 1..3) {
+  Look $gallery 'empty' 'empty,light,desktop' '' '' '2500'
+  Look $gallery 'words, all first' 'words,light,desktop' '' '' '2500'
+  Look $gallery 'page, all first' 'buttons,light,desktop' '' '' '2500'
+  Look $gallery 'page, all first, no loadGlass' 'buttons,light,desktop' '' 'no' '2500'
+  Look $gallery 'page, as on a Mac' 'buttons,light,desktop' 'blur' '' '2500'
+  Look $gallery 'words, as on a Mac' 'words,light,desktop' 'blur' '' '2500'
+  Look $gallery 'menu at once, as on a Mac' 'menu,light,desktop' 'blur' '' '200'
+  Look $gallery 'menu at 5 s, as on a Mac' 'menu,light,desktop' 'blur' '' '5000'
+  Look $gallery 'menu at once, all first' 'menu,light,desktop' '' '' '200'
+  Look $skia 'empty, skia' 'empty,light,desktop' '' '' '2500'
+  Look $skia 'page, skia' 'buttons,light,desktop' '' '' '2500'
+}
+Photograph 'end'
 exit 0

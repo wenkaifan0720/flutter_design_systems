@@ -42,11 +42,15 @@ jobs:
           "$env:RUNNER_TEMP\flutter\bin" | Out-File $env:GITHUB_PATH -Append
       - name: Resolve the workspace
         run: flutter pub get
-      - name: Build Polariscope's gallery
+      - name: Build the gallery's page
         shell: pwsh
-        working-directory: packages/polariscope_ui/example
+        working-directory: packages/liquid_glass_design_ui/example
         run: |
-          flutter create --platforms=windows --project-name polariscope_ui_example .
+          flutter create --platforms=windows --project-name liquid_glass_design_ui_example .
+          # From a folder with "skia" in its name it starts without Impeller.
+          $main = 'windows/runner/main.cpp'; $line = '  project.set_dart_entrypoint_arguments'
+          $with = "  if (::wcsstr(::GetCommandLineW(), L`"skia`") != nullptr) {`n    project.set_impeller_switch(flutter::ImpellerSwitch::Disabled);`n  }`n" + $line
+          (Get-Content $main -Raw).Replace($line, $with) | Set-Content $main -NoNewline
           flutter build windows --release -t lib/proof.dart
       - name: A larger screen, where the machine allows it
         continue-on-error: true
