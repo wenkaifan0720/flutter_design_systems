@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 
 import 'form_field.dart';
 import 'internal/announce.dart';
+import 'internal/dialog_head.dart';
 import 'internal/quiet_focus.dart';
 import 'internal/real_keys.dart';
 import 'internal/route_requests.dart';
@@ -424,6 +425,7 @@ class RawWizardState extends State<RawWizard>
       });
     _id = widget.steps.first.id;
     _place(widget.step);
+    DialogHead.keep(context);
   }
 
   @override
