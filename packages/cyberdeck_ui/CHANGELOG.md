@@ -12,6 +12,7 @@
 
 ### Fixed
 
+- The tabs of a `CyberdeckTabBar` change from one to the other in their own colour. On the way both were olive and grey.
 - The calendar that a `CyberdeckDatePicker` and a `CyberdeckDateRangePicker` open is raised, with a dark edge, as their menus are. It had
   the colour and the thin line of a card, and didn't stand out from the form it covers.
 - The mark of a `CyberdeckRefreshIndicator` grows with the pull and keeps its shape. As the pull began it was pressed flat.
