@@ -443,10 +443,12 @@ mixin _Ranging
     if (heights == null) return;
     if (!held) return sight.fit(heights, _spring);
     final (low, high) = sight.goalHeights;
-    sight.fit((
+    final y = _RawChartState._niceY(
+      widget,
       math.min(low, heights.$1),
       math.max(high, heights.$2),
-    ), rawReduceMotionOf(context) ? null : _growth);
+    );
+    sight.fit((y.min, y.max), rawReduceMotionOf(context) ? null : _growth);
   }
 
   static final _growth = SpringDescription.withDurationAndBounce(
