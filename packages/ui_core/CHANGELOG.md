@@ -37,6 +37,8 @@
 - **`RawTree.onMove`: people put the nodes of a tree in another order and into one another**, by mouse, by a finger that holds a row, and with
   Alt+Enter (Option+Return on a Mac) and the arrow keys. `canMove` refuses a place, `lineBuilder` draws the line between two rows, and
   `RawTreeItem.isTarget` marks the folder that a node goes into.
+- In a `RawDragArea` the cards of a `RawBoard` go into the other targets of the page too, such as a bin or a folder, and the `selected` cards go
+  together. `onMove` is called once for each. A board alone works as before.
 - `boardPickUpLabel` of `RawWidgetsLocalizations` is the word for taking a thing to move it, in all languages.
 
 ### Fixed

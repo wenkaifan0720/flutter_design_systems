@@ -695,6 +695,12 @@ class _RawDragTargetState<T extends Object> extends State<RawDragTarget<T>>
       mounted ? context.findRenderObject() as RenderBox? : null;
 
   @override
+  void reveal() => bringIntoView(placeBox);
+
+  @override
+  bool? get hasScrolled => null;
+
+  @override
   bool takes(DraggedThing thing) {
     final drag = _dragOf(thing);
     return drag != null && (widget.onWillAccept?.call(drag) ?? true);

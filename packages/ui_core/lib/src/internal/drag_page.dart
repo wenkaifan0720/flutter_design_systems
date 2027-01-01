@@ -63,8 +63,20 @@ abstract interface class DragSpot implements DropTarget {
   /// The name of the place for a screen reader.
   String get placeLabel;
 
-  /// What is brought into view with the place.
+  /// Where the place is.
   RenderBox? get placeBox;
+
+  /// Brings the place into view, for the keyboard.
+  void reveal();
+
+  /// Whether the widget scrolled as it looked for the place last; null if it
+  /// leaves that to the page.
+  bool? get hasScrolled;
+}
+
+/// Brings [box] into view, if it is there.
+void bringIntoView(RenderBox? box) {
+  if (box != null && box.attached && box.hasSize) box.showOnScreen();
 }
 
 /// A widget in a [DragPage] that something is taken from.
@@ -178,7 +190,6 @@ class DragPage extends ChangeNotifier implements DropTarget {
   @override
   void aim(DraggedThing thing, double seconds) {
     final at = thing.pointer, path = _pathAt(at);
-    _scrollAt(at, path);
     final isOver = _rectOf(state.context)?.contains(at) ?? false;
     final spot =
         (isOver ? _spotIn(path, thing) : null) ??
@@ -189,7 +200,16 @@ class DragPage extends ChangeNotifier implements DropTarget {
         };
     _go(thing, spot);
     spot?.aim(thing, seconds);
+    _scrollAt(at, switch (spot?.hasScrolled) {
+      null => path,
+      true => const [],
+      // Nothing left to scroll in it: what is round it goes on.
+      false => [...path.skipWhile((object) => !_isOf(object, spot!)).skip(1)],
+    });
   }
+
+  static bool _isOf(RenderObject object, DragSpot spot) =>
+      object is RenderMetaData && identical(object.metaData, spot);
 
   // What lies under [at], the innermost first. Past the edge of the page it is
   // what lies at the edge, so that a list there scrolls on.
@@ -270,6 +290,7 @@ class DragPage extends ChangeNotifier implements DropTarget {
     _placedAt = null;
     _spot = at;
     dragging.take(thing);
+    _lookAround(thing);
     _tell();
     final words = RawWidgetsLocalizations.of(state.context);
     dragging.say(
@@ -325,27 +346,41 @@ class DragPage extends ChangeNotifier implements DropTarget {
       to.enter(held, step);
     }
     held.changed();
+    _lookAround(held);
     dragging.say(_spot!.placeLabel);
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
         if (_isGone || !identical(dragging.held, held)) return;
-        _bringIntoView(_spot?.placeBox);
+        _spot?.reveal();
       })
       ..ensureVisualUpdate();
   }
 
-  /// The name of the place to which [step] would bring what the keyboard holds;
-  /// null if there is none that way.
-  String? labelAfter(DragStep step) {
+  /// The names of the places before and behind that of what the keyboard holds;
+  /// null where there is none, and until they are found.
+  (String?, String?) get around => _around;
+  (String?, String?) _around = (null, null);
+
+  // Finds them once everything is laid out, for a screen reader.
+  void _lookAround(DraggedThing held) {
+    _around = (null, null);
+    if (!WidgetsBinding.instance.semanticsEnabled) return;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (_isGone || !identical(dragging.held, held) || held.landing) return;
+        final found = (_labelAfter(DragStep.last), _labelAfter(DragStep.next));
+        if (found == _around) return;
+        _around = found;
+        held.changed();
+      })
+      ..ensureVisualUpdate();
+  }
+
+  String? _labelAfter(DragStep step) {
     final held = dragging.held;
     if (held == null) return null;
     return _spot?.labelAfter(held, step, enters: false) ??
         _spotBeside(held, step)?.labelAfter(held, step, enters: true);
-  }
-
-  static void _bringIntoView(RenderBox? box) {
-    if (box == null || !box.attached || !box.hasSize) return;
-    box.showOnScreen();
   }
 
   // The nearest spot on that side, or the next in reading order.
@@ -521,8 +556,8 @@ class HeldSemantics extends StatelessWidget {
           ? RawWidgetsLocalizations.of(context).boardPickedUpLabel
           : place;
       now = orHeld(page.spot?.placeLabel);
-      next = page.labelAfter(DragStep.next) ?? now;
-      last = page.labelAfter(DragStep.last) ?? now;
+      next = page.around.$2 ?? now;
+      last = page.around.$1 ?? now;
     }
     return Semantics(
       customSemanticsActions: actions,

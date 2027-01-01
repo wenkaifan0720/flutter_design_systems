@@ -530,7 +530,6 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _findPage();
-    _own?.dragging.letGoIfHidden();
   }
 
   @override
@@ -718,6 +717,7 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
     final page =
         DragPageScope.maybeOf(context) ??
         (widget.onMove == null ? null : _own ??= DragPage(this, vsync: this));
+    _own?.dragging.letGoIfHidden();
     if (identical(page, _page)) return;
     _page
       ?..removeListener(_carried)
@@ -1212,6 +1212,12 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
 
   @override
   RenderBox? get placeBox => _rows[_shown?.$1]?.box;
+
+  @override
+  void reveal() => bringIntoView(placeBox);
+
+  @override
+  bool? get hasScrolled => null;
 
   // Something in the page was taken, goes on or was let go of: a node that opened
   // for it closes again.
