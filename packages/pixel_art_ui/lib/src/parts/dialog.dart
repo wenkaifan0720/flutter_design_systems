@@ -236,9 +236,7 @@ class PixelScrim extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: animation,
     builder: (context, _) {
-      final level =
-          (const PixelSteps(4).transform(animation.value.clamp(0.0, 1.0)) * 8)
-              .round();
+      final level = (pixelOpening(4, animation.value) * 8).round();
       return PixelPaint(
         painter: (canvas) => canvas.dither(
           0,

@@ -4,6 +4,8 @@
 
 - A row that is lifted out of a `PixelReorderableList` leaves the dots under it in the list. They went along below its
   frame.
+- Menus, selects, pop-ups, calendars, tooltips and the dots behind a dialog open in even steps. Two steps came at once
+  and the last one late.
 
 ## 5.11.0
 

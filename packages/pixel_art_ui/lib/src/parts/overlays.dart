@@ -136,8 +136,7 @@ class PixelPopoverWindow extends StatelessWidget {
       animation: travel,
       child: inside,
       builder: (context, inside) {
-        final shown = const PixelSteps(3)
-            .transform(travel.value.clamp(0.0, 1.0));
+        final shown = pixelOpening(3, travel.value);
         return window(
           shown,
           _Unrolled(fraction: shown, fromFoot: fromFoot, child: inside),
@@ -326,8 +325,7 @@ class PixelTooltip extends StatelessWidget {
             child: AnimatedBuilder(
               animation: animation,
               builder: (context, child) => PixelReveal(
-                fraction: const PixelSteps(2)
-                    .transform(animation.value.clamp(0.0, 1.0)),
+                fraction: pixelOpening(2, animation.value),
                 child: child,
               ),
               child: PixelPaint(
