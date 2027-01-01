@@ -810,6 +810,32 @@ class _Flick extends IOSScrollViewFlingVelocityTracker {
   };
 }
 
+/// A Mac's list on its way back from past its end: quickest at first, half of the way in .05 s, and there in .3 to .4 (SwiftUI's, macOS 27.3). Not
+/// exported.
+class MacReturn extends Simulation {
+  /// The way from [from] to [to].
+  MacReturn(this.from, this.to);
+
+  /// Where the list is let go.
+  final double from;
+
+  /// Where it rests.
+  final double to;
+
+  static const _rate = 13.8;
+
+  double _left(double time) => (from - to) * math.exp(-_rate * time);
+
+  @override
+  double x(double time) => isDone(time) ? to : to + _left(time);
+
+  @override
+  double dx(double time) => isDone(time) ? 0 : -_rate * _left(time);
+
+  @override
+  bool isDone(double time) => _left(time).abs() < .25;
+}
+
 /// How far iOS's list under a large title, [length] high, lies past its top once a finger has moved it by [finger].
 double iosPull(double finger, double length) =>
     GlassBouncingScrollPhysics._past(finger, length, true);
@@ -966,13 +992,17 @@ class GlassBouncingScrollPhysics extends ScrollPhysics implements GoesFurther {
   Simulation? createBallisticSimulation(
     ScrollMetrics position,
     double velocity,
-  ) => _Pull.letGo(
-    _list,
-    position,
-    velocity,
-    _flutters.createBallisticSimulation,
-    gives: true,
-  );
+  ) => _Pull.letGo(_list, position, velocity, _ballistic, gives: true);
+
+  Simulation? _ballistic(ScrollMetrics position, double velocity) =>
+      position.outOfRange && _onMac
+      ? MacReturn(
+          position.pixels,
+          position.pixels < position.minScrollExtent
+              ? position.minScrollExtent
+              : position.maxScrollExtent,
+        )
+      : _flutters.createBallisticSimulation(position, velocity);
 
   @override
   double applyPhysicsToUserOffset(ScrollMetrics position, double offset) =>

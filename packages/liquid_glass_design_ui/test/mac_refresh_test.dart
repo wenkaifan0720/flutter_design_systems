@@ -115,6 +115,12 @@ void main() {
     await rest(t);
     expect(list.offset, moreOrLessEquals(-65, epsilon: .1));
     runs.single.complete();
+    await t.pump();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 140));
+    expect(list.offset, moreOrLessEquals(-32.5, epsilon: 3));
+    await t.pump(const Duration(milliseconds: 160));
+    expect(list.offset, 0);
     await t.pumpAndSettle();
     expect(list.offset, 0);
   }, variant: mac);
@@ -122,6 +128,15 @@ void main() {
   testWidgets('less, or thrown, it goes back', (t) async {
     await page(t);
     await (await fingers(t, const Offset(0, 400))).panZoomEnd();
+    // Half of the way in .05 s, there within .4.
+    await t.pump();
+    final from = list.offset;
+    await t.pump(const Duration(milliseconds: 50));
+    expect(list.offset / from, moreOrLessEquals(.5, epsilon: .02));
+    await t.pump(const Duration(milliseconds: 100));
+    expect(list.offset / from, moreOrLessEquals(.126, epsilon: .02));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(list.offset, 0);
     await t.pumpAndSettle();
     expect(list.offset, 0);
     final hand = await t.createGesture(kind: PointerDeviceKind.trackpad);

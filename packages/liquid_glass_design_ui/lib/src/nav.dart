@@ -55,7 +55,7 @@ import 'package:ui_core/ui_core.dart'
         RawWidgetsLocalizations,
         rawFocusInView;
 
-import 'app.dart' show GlassPageRoute, iosPull, markRefreshed;
+import 'app.dart' show GlassPageRoute, MacReturn, iosPull, markRefreshed;
 import 'badge_said.dart';
 import 'bar.dart';
 import 'beside.dart';
@@ -1712,12 +1712,15 @@ const _barFoot = 10.0,
     _refreshHold = 60.0,
     _fullSpoke = .576;
 // A Mac's, pulled by two fingers (SwiftUI's ScrollView, macOS 27.3): the spinner is 24 across, 32.5 under where the page begins, and its spokes darken
-// all together with the list's way down, to 55 % at 105 points, where the refresh starts. The list holds 65 down.
+// all together with the list's way down, to 55 % at 105 points, where the refresh starts. The list holds 65 down, and done goes up in .28 s, slowly at
+// both ends. The seven spokes behind the darkest are lighter by turns, down to 25 %.
 const _gapToSpinnerMac = 32.5,
     _spinAcrossMac = 24.0,
     _refreshAtMac = 105.0,
     _refreshHoldMac = 65.0,
-    _fullSpokeMac = .55;
+    _fullSpokeMac = .55,
+    _trailMac = [.55, .51, .46, .42, .38, .33, .29, .25];
+const _upMac = Duration(milliseconds: 280);
 const _spokeFrom = [.018, .061, .097, .116, .128, .135, .141, .146];
 
 // Let go, the list comes back to its hold quickest at first, settled in .5 s: a spring of no overshoot at ω0 17.
@@ -1937,7 +1940,25 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
         );
         final position = _position;
         if (position is ScrollActivityDelegate && (_held?.on ?? false)) {
-          (position as ScrollActivityDelegate).goBallistic(0);
+          final delegate = position as ScrollActivityDelegate;
+          if (_mac && Moves.of(context) != Moves.none) {
+            position!.beginActivity(
+              _Holding(
+                delegate,
+                vsync: this,
+                from: position.pixels,
+                to: position.minScrollExtent,
+                by: (move, to) => move.animateTo(
+                  to,
+                  duration: _upMac,
+                  curve: Curves.easeInOut,
+                ),
+                arrived: () => delegate.goBallistic(0),
+              ),
+            );
+          } else {
+            delegate.goBallistic(0);
+          }
         }
       }
     }
@@ -1959,6 +1980,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
         vsync: this,
         from: from,
         to: to,
+        by: _mac ? (move, to) => move.animateWith(MacReturn(from, to)) : null,
         arrived: () => (_held?.on ?? false) ? still() : null,
       ),
     );
@@ -2121,7 +2143,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   }
 }
 
-// Holds a list's position where a refresh shows: one comes there on a spring and calls [arrived], one stays. A finger, or the list's own
+// Holds a list's position where a refresh shows: one comes there on a spring, or by [by], and calls [arrived], one stays. A finger, or the list's own
 // physics once the refresh is done, take over.
 class _Holding extends ScrollActivity {
   _Holding(
@@ -2129,13 +2151,14 @@ class _Holding extends ScrollActivity {
     required TickerProvider vsync,
     required double from,
     required double to,
+    TickerFuture Function(AnimationController move, double to)? by,
     VoidCallback? arrived,
   }) : _moving = from != to {
     _move = AnimationController.unbounded(vsync: vsync, value: from)
       ..addListener(() => delegate.setPixels(_move.value));
     if (_moving) {
-      _move
-          .animateWith(SpringSimulation(_toHold, from, to, 0))
+      (by?.call(_move, to) ??
+              _move.animateWith(SpringSimulation(_toHold, from, to, 0)))
           .whenCompleteOrCancel(() => arrived?.call());
     }
   }
@@ -2219,7 +2242,7 @@ class _RefreshPainter extends CustomPainter {
         mix = Curves.easeInOut.transform(shade.value.clamp(0.0, 1.0));
     for (var i = 0; i < 8; i++) {
       final shown = refreshing || shade.value > 0
-          ? full + (_trail[(head - i) % 8] - full) * mix
+          ? full + ((mac ? _trailMac : _trail)[(head - i) % 8] - full) * mix
           : _revealed(i, opened.value);
       if (shown <= 0) continue;
       final angle = turn.value + i * math.pi / 4,
