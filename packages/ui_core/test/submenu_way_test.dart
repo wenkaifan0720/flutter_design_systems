@@ -148,7 +148,7 @@ void main() {
     expect(lit.now, {'A'});
     await tester.pump(const Duration(milliseconds: 60));
     expect(lit.ever, contains('C'));
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
     expect(find.text('C 5'), findsOneWidget);
     expect(find.text('A 5'), findsNothing);
   });
