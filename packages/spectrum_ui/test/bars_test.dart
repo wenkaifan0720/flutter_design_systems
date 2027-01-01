@@ -28,7 +28,7 @@ void main() {
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
           SpectrumApp(
-            theme: SpectrumThemeData.light(scale: SpectrumScale.medium),
+            theme: SpectrumThemeData.light(device: SpectrumDevice.desktop),
             home: Align(alignment: Alignment.topCenter, child: bar),
           ),
         );
@@ -82,7 +82,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       SpectrumApp(
-        theme: SpectrumThemeData.light(scale: SpectrumScale.large),
+        theme: SpectrumThemeData.light(device: SpectrumDevice.mobile),
         home: const CustomScrollView(
           slivers: [
             SpectrumSliverAppBar(title: 'Tasks', actions: [action]),
@@ -113,7 +113,7 @@ void main() {
     addTearDown(page.dispose);
     await tester.pumpWidget(
       SpectrumApp(
-        theme: SpectrumThemeData.light(scale: SpectrumScale.large),
+        theme: SpectrumThemeData.light(device: SpectrumDevice.mobile),
         home: CustomScrollView(
           controller: page,
           slivers: [
@@ -161,7 +161,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       SpectrumApp(
-        theme: SpectrumThemeData.light(scale: SpectrumScale.medium),
+        theme: SpectrumThemeData.light(device: SpectrumDevice.desktop),
         home: Column(
           children: [
             const SpectrumButton(onPressed: _none, child: Text('Over it')),
@@ -218,15 +218,15 @@ void main() {
     expect(back.reversed, there);
   });
 
-  for (final density in [SpectrumScale.medium, SpectrumScale.large]) {
+  for (final device in SpectrumDevice.values) {
     testWidgets('what stands over the places is on the line of the page\'s '
-        'name, ${density.name}', (tester) async {
+        'name, ${device.name}', (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(1280, 800);
       addTearDown(tester.view.reset);
       Future<void> show(double scale) => tester.pumpWidget(
         SpectrumApp(
-          theme: SpectrumThemeData.light(scale: density),
+          theme: SpectrumThemeData.light(device: device),
           home: Builder(
             builder: (context) => MediaQuery(
               data: MediaQuery.of(context)
@@ -285,7 +285,7 @@ void main() {
       tester.view.physicalSize = Size(width, 800);
       await tester.pumpWidget(
         SpectrumApp(
-          theme: SpectrumThemeData.light(scale: SpectrumScale.large),
+          theme: SpectrumThemeData.light(device: SpectrumDevice.mobile),
           home: const Center(
             child: SpectrumCommandPalette(
               commands: [

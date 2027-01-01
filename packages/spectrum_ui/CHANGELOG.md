@@ -1,3 +1,16 @@
+## 1.7.0
+
+### Added
+
+- `SpectrumDevice` says which device the components have the size for: `desktop`, or `mobile` for a phone and a tablet.
+  Set `device` on `SpectrumApp`, on a `SpectrumHost` or in `SpectrumThemeData`. `SpectrumDevice.adaptive(context)` asks
+  the device. Without it the size fits the device as before.
+
+### Changed
+
+- The `scale` of `SpectrumThemeData` is deprecated for `device`. It goes in 2.0. `SpectrumScale` stays: it is the size
+  that a device has.
+
 ## 1.6.0
 
 ### Added

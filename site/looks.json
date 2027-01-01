@@ -4112,7 +4112,7 @@
     "settings": {
       "accent": "one of eighteen hues for the button a page is for, links, progress and the ring of the keyboard focus. Blue by default.",
       "accentColor": "a colour of your own in place of a hue. The package makes its lighter and darker steps and chooses black or white words for it.",
-      "scale": "how large everything is. SpectrumScale.medium is drawn for a pointer, large for a finger. Without it a phone and a tablet get the second.",
+      "device": "whether the parts have the size for a computer or the larger one for a phone and a tablet. Without it the device decides.",
       "corners": "how round each kind of part is: controls, cards, menus, dialogs, panels and the rest.",
       "typeface": "the typeface of every word. Frame Sans by default, made from Source Sans 3.",
       "glyphs": "the small icons that the parts draw themselves: arrows, ticks, crosses.",

@@ -47,13 +47,13 @@ void main() {
     });
   }
 
-  for (final density in SpectrumScale.values) {
+  for (final device in SpectrumDevice.values) {
     testWidgets('a button at the end of one line stands in its middle, '
-        '${density.name}', (tester) async {
+        '${device.name}', (tester) async {
       await show(
         tester,
         const SizedBox(width: 280, child: SpectrumPasswordField()),
-        theme: SpectrumThemeData.light(scale: density),
+        theme: SpectrumThemeData.light(device: device),
       );
       expect(
         tester.getCenter(find.byType(SpectrumFieldButton)).dy,
@@ -62,14 +62,14 @@ void main() {
     });
 
     testWidgets('an hour of one figure stands at its colon under a pointer, '
-        '${density.name}', (tester) async {
+        '${device.name}', (tester) async {
       await show(
         tester,
         SpectrumTimeField(
           value: const SpectrumTimeOfDay(hour: 9, minute: 30),
           onChanged: (_) {},
         ),
-        theme: SpectrumThemeData.light(scale: density),
+        theme: SpectrumThemeData.light(device: device),
       );
       final hour = tester.getRect(find.text('9'));
       final colon = tester.getRect(find.text(':'));
