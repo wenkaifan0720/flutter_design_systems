@@ -189,6 +189,8 @@ const _pages = <String, List<(Widget, double, double)>>{
   'raw': [(_Raw(), 420, 420)],
   'beside': [(_Beside(), 420, 420)],
   'filled': [(_Filled(), 420, 420)],
+  'systembar': [(_Beside(), 420, 420)],
+  'worth': [(_Worth(), 420, 420)],
   'states': [(StatesPage(), 420, 620)],
   'values': [(ValuesPage(), 420, 420)],
   'mixed_box': [(MixedPage(isButton: false), 420, 240)],
@@ -210,7 +212,8 @@ void _sayElements() {
     'SECOND semantics ${SemanticsBinding.instance.semanticsEnabled}, system ${mac != null}, '
     'keys ${FocusManager.instance.primaryFocus}\n'
     '  pages ${[for (final page in mac?.pages ?? const []) told(page, 0)].join(' | ')}\n'
-    '  in front ${[for (final page in mac?.frontPages ?? const []) told(page, 0)].join(' | ')}',
+    '  in front ${[if (mac?.view case final view?)
+      for (final page in mac!.pagesIn(view)) told(page, 0)].join(' | ')}',
   );
 }
 
@@ -562,6 +565,70 @@ String _tree() {
     if (root != null) walk(root, 0);
   }
   return '$out';
+}
+
+// Parts that have a value beside their name.
+class _Worth extends StatefulWidget {
+  const _Worth();
+
+  @override
+  State<_Worth> createState() => _WorthState();
+}
+
+class _WorthState extends State<_Worth> {
+  final _title = TextEditingController(text: 'fig');
+  double _volume = .4;
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 20,
+    children: [
+      MergeSemantics(
+        child: Semantics(
+          button: true,
+          label: 'City',
+          value: 'Berlin',
+          child: FocusableActionDetector(
+            child: GestureDetector(
+              onTap: () {},
+              child: const SizedBox(width: 120, height: 32),
+            ),
+          ),
+        ),
+      ),
+      SizedBox(
+        width: 300,
+        child: GlassSlider(
+          value: _volume,
+          onChanged: (next) => setState(() => _volume = next),
+          semanticLabel: 'Volume',
+        ),
+      ),
+      GlassTabBar(
+        index: _tab,
+        onChanged: (next) => setState(() => _tab = next),
+        tabs: const [
+          GlassTab(
+            label: 'Today',
+            icon: GlassBadge(
+              count: 3,
+              semanticLabel: '3 questions',
+              place: GlassBadgePlace.icon,
+              child: SizedBox.square(dimension: 24),
+            ),
+          ),
+          GlassTab(label: 'Notes', icon: SizedBox.square(dimension: 24)),
+        ],
+      ),
+      SizedBox(
+        width: 300,
+        child: GlassTextField(semanticLabel: 'Title', controller: _title),
+      ),
+    ],
+  );
 }
 
 // The same parts, out of use.

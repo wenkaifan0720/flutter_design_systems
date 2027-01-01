@@ -144,7 +144,7 @@ class _Heard {
       timer.cancel();
       return true;
     });
-    if (!isHere) return;
+    if (!isHere) return _mac?.keyboardAt(null);
     // The first heading of each page that came without a name, or null before
     // one: a page that is still empty isn't in it.
     final headings = <SemanticsNode, SemanticsNode?>{};
@@ -212,12 +212,12 @@ class _Heard {
     if (mac == null || _first) return;
     final name = _opening[page];
     if (name != null && _opens(page!) && focus != name && focus != page) {
-      if (isNewHere) return mac.goTo(null);
+      if (isNewHere) return mac.keyboardAt(focus, isHeard: false);
       // The keyboard goes on before the name was read.
       _next.remove(name)?.cancel();
       _opening.remove(page);
     }
-    mac.goTo(focus);
+    mac.keyboardAt(focus);
   }
 
   // Whether the name of [page] comes before what has the keyboard in it. Of an
@@ -266,7 +266,7 @@ class _Heard {
     if (!_holds(page, _hasFocus)) return _isAlone(name);
     if (page.role == SemanticsRole.alertDialog) return false;
     if (_opens(page)) {
-      _mac?.goTo(
+      _mac?.visit(
         name,
         otherwise: () {
           if (!_isAlone(name)) _say(name, name.label);

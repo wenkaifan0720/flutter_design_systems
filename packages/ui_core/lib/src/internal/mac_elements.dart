@@ -16,8 +16,12 @@ abstract interface class MacElements {
   /// The first element of each of Flutter's views, in every window of the app.
   List<Object> get pages;
 
-  /// Those of them in the window that has the keyboard.
-  List<Object> get frontPages;
+  /// Flutter's view that has the keyboard. Null while something else has it: another
+  /// window, a menu, or a part of the page that isn't Flutter's.
+  Object? get view;
+
+  /// The first elements in [view].
+  List<Object> pagesIn(Object view);
 
   /// What is in [element].
   List<Object> childrenOf(Object element);
@@ -34,12 +38,17 @@ abstract interface class MacElements {
   /// Gives the text field [element] its text, if it has another one.
   void fill(Object element, String text);
 
-  /// Tells VoiceOver that the keyboard has come to [element]. Whoever asks the app
-  /// is told so too, for as long as [answers].
-  void goTo(Object element, {required Duration answers});
+  /// Tells VoiceOver that the keyboard has come to [element].
+  void goTo(Object element);
 
-  /// Ends what [goTo] says to whoever asks.
-  void leave();
+  /// Has the app say that the keyboard is at [element], to whoever asks.
+  ///
+  /// Null is what the system would say by itself at this moment. Once an app was
+  /// given an answer, the system has none of its own any more.
+  void answer(Object? element);
+
+  /// Whether the app was ever given one, also before a hot restart.
+  bool get hasAnswered;
 
   /// The element of the text field that the view for what is being typed belongs
   /// to, or null: as long as nothing is typed in the next field, that is the last

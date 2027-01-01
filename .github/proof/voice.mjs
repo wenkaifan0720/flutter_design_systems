@@ -21,9 +21,9 @@ const STEPS = {
   buttons: ['walk 3', 'act', 'key space', 'fast 5', 'next 2', 'walk 1', 'act'],
   toggles: ['walk 3', 'key space', 'act', 'next 1', 'walk 1', 'act'],
   fields: ['walk 4', 'type a', 'walk 3', 'type li', 'key left', 'key escape', 'walk 2', 'key shift+tab', 'tree'],
-  menus: ['walk 1', 'key enter', 'key down', 'act', 'wait 800', 'key enter', 'key escape', 'wait 800'],
-  alert: ['walk 1', 'key enter', 'wait 2500', 'walk 2', 'act', 'wait 800'],
-  sheet: ['walk 1', 'key enter', 'wait 1500', 'act', 'wait 800'],
+  menus: ['walk 1', 'key enter', 'keys', 'key down', 'keys', 'act', 'wait 800', 'keys', 'key enter', 'key escape', 'wait 800'],
+  alert: ['walk 1', 'key enter', 'wait 2500', 'keys', 'walk 2', 'keys', 'act', 'wait 800', 'keys'],
+  sheet: ['walk 1', 'key enter', 'wait 1500', 'keys', 'act', 'wait 800', 'keys'],
   palette: ['walk 1', 'key enter', 'wait 1000', 'key down', 'type res', 'key escape', 'wait 800'],
   lists: ['walk 3', 'key down', 'next 1', 'walk 1'],
   tables: ['walk 4', 'act', 'next 1'],
@@ -33,8 +33,8 @@ const STEPS = {
   typed: ['walk 1', 'type plum pie', 'key left', 'key left', 'key option+left', 'key shift+right', 'key shift+right', 'key option+shift+right', 'key command+a', 'key right', 'key back', 'walk 2', 'type plum pie', 'key left', 'key left', 'key option+left', 'key shift+right', 'key shift+right', 'key option+shift+right', 'key command+a', 'key right', 'key back'],
   secret: ['walk 1', 'type plum', 'key left', 'key command+a', 'walk 1', 'key shift+tab', 'away', 'type s', 'key command+z', 'walk 1', 'next 2', 'act'],
   shown: ['walk 1', 'type plum', 'walk 1', 'key space', 'key shift+tab', 'key left', 'type x', 'walk 1', 'key space', 'key shift+tab', 'key right', 'type y', 'key left', 'tree'],
-  panel: ['walk 1', 'key space', 'wait 2500', 'walk 3', 'key escape', 'wait 800', 'walk 2'],
-  window: ['walk 1', 'key space', 'wait 1500', 'type plum', 'key left', 'key command+a', 'key right', 'key back', 'walk 1', 'type fig', 'key shift+tab', 'wait 20000', 'walk 2'],
+  panel: ['walk 1', 'keys', 'key space', 'wait 2500', 'keys', 'walk 3', 'keys', 'key escape', 'wait 800', 'keys', 'walk 2', 'keys'],
+  window: ['walk 1', 'key space', 'wait 1500', 'keys', 'type plum', 'walk 1', 'keys', 'type fig', 'wait 26000', 'keys', 'walk 2', 'keys'],
   second: ['walk 1', 'key space', 'wait 2500', 'walk 3', 'wait 9000', 'walk 2'],
   ready: ['key left', 'key command+a', 'type s', 'tree'],
   raw: ['walk 1', 'type plum', 'key back', 'key command+a', 'walk 1', 'key shift+tab', 'next 1', 'act', 'tree'],
@@ -50,13 +50,19 @@ const STEPS = {
   filled: ['next 2', 'act', 'next 1', 'tree'],
   states: ['walk 1', 'next 1', 'act', 'next 1', 'act', 'next 1', 'act', 'act', 'next 6', 'given', 'tree'],
   values: ['walk 1', 'next 4', 'given', 'tree'],
+  worth: ['walk 2', 'keys', 'key right', 'keys', 'walk 1', 'keys', 'key right', 'keys', 'walk 1', 'keys', 'given', 'tree'],
+  systembar: ['walk 1', 'keys', 'type fig', 'key control+option+m', 'keys', 'key right', 'key down', 'keys', 'key escape', 'key escape', 'wait 800', 'keys', 'type s', 'walk 1', 'keys', 'tree'],
   mixed_box: ['walk 1', 'next 1', 'act', 'act', 'next 1', 'given', 'tree'],
   mixed_button: ['walk 1', 'next 1', 'act', 'act', 'next 1', 'given', 'tree'],
   code: ['walk 1', 'type 42', 'key left'],
   own: ['next 6', 'walk 3', 'act', 'walk 1', 'type fig', 'next 2', 'act', 'walk 1', 'tree'],
   buttoned: ['next 6', 'walk 3', 'act', 'walk 1', 'type fig', 'next 2', 'act', 'walk 1', 'tree'],
 };
-const KEYS = { tab: 48, space: 49, enter: 36, escape: 53, left: 123, right: 124, down: 125, up: 126, back: 51, a: 0, z: 6 };
+// What has to be heard of a page, in this order.
+const WORDS = {
+  worth: [/City.*Berlin|Berlin.*City/, /Volume.*40|40.*Volume/, /4[1-9]|50/, /Today.*3 questions/, /Title.*fig|fig.*Title/],
+};
+const KEYS = { m: 46, tab: 48, space: 49, enter: 36, escape: 53, left: 123, right: 124, down: 125, up: 126, back: 51, a: 0, z: 6 };
 
 const script = (text, limit = 15000) => run('/usr/bin/osascript', ['-e', text], { timeout: limit }).then((o) => o.stdout.trim());
 const events = (text) => script(`tell application "System Events" to ${text}`);
@@ -156,6 +162,23 @@ on error fault_
 end try
 return all_`, limit).catch((fault) => `NOT ANSWERED ${fault.message.split('\n').slice(-3).join(' ')}`);
 
+// What the app says has the keyboard, to any program that asks.
+const keysOf = (pid) => script(`tell application "System Events"
+  set line_ to ""
+  try
+    set on_ to value of attribute "AXFocusedUIElement" of (first process whose unix id is ${pid})
+    repeat with what_ in {"AXRole", "AXSubrole", "AXDescription", "AXTitle", "AXValue"}
+      try
+        set is_ to value of attribute what_ of on_
+        if is_ is not missing value then set line_ to line_ & what_ & " " & (is_ as text) & ", "
+      end try
+    end repeat
+  on error fault_
+    set line_ to "NOWHERE " & fault_
+  end try
+  return line_
+end tell`).catch((fault) => `NOT ANSWERED ${fault.message.split('\n').slice(-3).join(' ')}`);
+
 const picture = (to) => run('/usr/sbin/screencapture', ['-x', '-t', 'jpg', to], { timeout: 15000 }).catch((e) => console.log('no picture:', e.message));
 
 async function page(app, name, folder) {
@@ -199,6 +222,7 @@ async function page(app, name, folder) {
     for (const until = Date.now() + 20000; (await events(`count of windows of (first process whose unix id is ${program.pid})`).catch(() => '0')) === '0' && Date.now() < until; ) await pause(300);
     const [x, y, , high] = (await events(`get {position, size} of window 1 of (first process whose unix id is ${program.pid})`)).split(',').map(Number);
     await picture(path.join(folder, `${name}_1.jpg`));
+    let last = '';
     for (const step of STEPS[name.split('+')[0]]) {
       const verb = step.split(' ')[0];
       const what = step.slice(verb.length + 1);
@@ -206,6 +230,13 @@ async function page(app, name, folder) {
         say(`\n----- the app's own\n${await own()}`);
         continue;
       }
+      if (verb === 'keys') {
+        const keys = await keysOf(program.pid);
+        say(`  with the keys: ${keys}`);
+        if (!keys.startsWith('AXRole')) faults.push(`${name}: the app says that the keyboard is nowhere, after "${last}"`);
+        continue;
+      }
+      last = step;
       if (verb === 'ax') {
         say(`\n  ${(await fieldsOf(program.pid)).replaceAll('\n', '\n  ')}`);
         continue;
@@ -256,6 +287,12 @@ async function page(app, name, folder) {
         }
         await listened(from, 1300, 7000, sound);
       }
+    }
+    let at = before;
+    for (const words of WORDS[name] ?? []) {
+      const found = heard.findIndex((one, i) => i >= at && words.test(one.words));
+      if (found < 0) faults.push(`${name}: ${words} was not heard`), say(`FAULT ${words} was not heard`);
+      else at = found + 1;
     }
     await picture(path.join(folder, `${name}_2.jpg`));
     say(`\n----- log\n${log()}`);
@@ -308,13 +345,14 @@ class Scene {
     return JSON.parse(fs.readFileSync(answer, 'utf8'));
   }
   // The fields in the order in which they are read, in both. [expected]: what the app's own texts have to be by now.
-  async compared(when, expected) {
+  async compared(when, expected, on) {
     const given = await fieldsOf(this.program.pid, ['AXRole', 'AXSubrole', 'AXDescription', 'AXValue'], ['AXTextField'], 'window 1 of app_', 60000);
     const [all, keys = ''] = given.split('with the keys: ');
     const own = await this.own();
     this.say(`${when}: isVoiceOverEnabled ${await runs()}; in front ${await events('get name of first process whose frontmost is true')}`);
     const values = all.split('\n').filter((line) => line.startsWith('AXRole')).map((line) => line.match(/AXValue (.*?), *$/)?.[1] ?? '');
     this.lines.push(`          AppKit: ${all.trim().replaceAll('\n', '\n                  ')}`, `          with the keys: ${keys.trim()}`, `          own: ${JSON.stringify(own)}`);
+    if (on && !keys.includes(on)) this.fault(`${when}: the app says that the keyboard is in "${keys.trim()}", not in ${on}`);
     if (values.length !== own.length) return this.fault(`${when}: ${values.length} fields for AppKit, ${own.length} of the app`);
     own.forEach(([label, text], i) => {
       if (expected && expected[i] !== undefined && expected[i] !== text) this.fault(`${when}: the app's own text of "${label}" is "${text}", not "${expected[i]}": the scene didn't type as it should`);
@@ -400,9 +438,9 @@ const into = (isOn) => async (made) => {
   for (const [to, count, held] of [['the password', 2, BACK], ['Name', 1, BACK], ['the password', 1, ''], ['City', 2, ''], ['the password', 2, BACK], ['City', 2, '']]) {
     for (let i = 0; i < count; i++) await events(`key code ${KEYS.tab}${held}`);
     made.say(`-> ${to}`);
-    await made.compared(`on ${to}, at once`, texts);
+    await made.compared(`on ${to}, at once`, texts, isOn && to.replace('the password', 'Password'));
     await pause(1200);
-    await made.compared(`on ${to}, at rest`, texts);
+    await made.compared(`on ${to}, at rest`, texts, isOn && to.replace('the password', 'Password'));
   }
   // Each letter of it that stood in a field of another name, from the app's own log, and for how long.
   const states = [...made.log().matchAll(/(\d{13}) SYSTEM \{(.*)\}/g)].map(([, at, all]) => [Number(at), all]);
@@ -438,28 +476,119 @@ const back = async (made) => {
   if (wrong.length) made.fault(`a field was heard with another one's text: ${wrong.join(' | ')}`);
 };
 
+// Every window on the screen that lies over the app's, twice a second, each time it is another list.
+function windowsOver(made) {
+  const one = spawn('/usr/bin/osascript', ['-l', 'JavaScript', '-e', `ObjC.import('CoreGraphics');
+let had = '';
+while (true) {
+  const over = [];
+  for (const one of ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo(1, 0)))) {
+    if (one.kCGWindowOwnerPID === ${made.program.pid}) { over.push('the app'); break; }
+    over.push(one.kCGWindowOwnerName + ' ' + one.kCGWindowNumber + ' on ' + one.kCGWindowLayer);
+  }
+  const now = over.join(', ');
+  if (now !== had) console.log(had = now);
+  delay(.5);
+}`]);
+  one.stderr.setEncoding('utf8');
+  one.stderr.on('data', (text) => text.trim().split('\n').forEach((line) => made.say(`OVER IT ${line}`)));
+  return one;
+}
+
+// The same plain fields with both versions: the reader begins while the keyboard is in a password with a text.
+const table = [];
+const begun = (isOurs, to) => async (made) => {
+  await asks(made);
+  await made.key('tab');
+  await made.type('fig');
+  for (let i = 0; i < 4; i++) await made.key('tab');
+  await made.type('plum');
+  await made.compared('before', ['fig', '', '', '••••']);
+  const over = windowsOver(made), began = Date.now(), from = heard.length;
+  made.say('NOW');
+  const since = () => heard.slice(from).map((one) => ({ at: one.at - began, words: one.words.replaceAll(/[\r\n]+/g, ' / ') }));
+  const windows = () => [...made.log().matchAll(/(\d{13}) KEY WINDOW (.*)/g)].map(([, at, what]) => ({ at: Number(at) - began, what })).filter(({ at }) => at > 0);
+  try {
+    await voiceOver.start({ capture: false, restoreUserScreenReader: false });
+    made.say('STARTED');
+    listen();
+    for (const until = Date.now() + 25000; !since().some(({ words }) => /edit text|Password|plum|not responding/.test(words)) && Date.now() < until; ) await pause(200);
+    await pause(3000);
+    made.say(`with the keys: ${await keysOf(made.program.pid)}`);
+    const window = made.log().match(/KEY WINDOW .*/g)?.at(-1) ?? 'KEY WINDOW never said';
+    const isLost = !/Flutter.*in front$/.test(window) || /not in front/.test(window);
+    if (isLost) {
+      made.say(`LOST: ${window}`);
+      const answer = path.join(made.folder, 'own.txt');
+      fs.rmSync(answer, { force: true });
+      fs.writeFileSync(made.ask + '.new', `${answer}\nwhere`);
+      fs.renameSync(made.ask + '.new', made.ask);
+      for (const until = Date.now() + 5000; fs.existsSync(made.ask) && Date.now() < until; ) await pause(30);
+      const [left, top, view] = fs.readFileSync(answer, 'utf8').split(' ').map(Number);
+      const [x, y, , high] = (await events(`get {position, size} of window 1 of ${made.one}`)).split(',').map(Number);
+      await mouse(Math.round(x + left), Math.round(y + high - view + top));
+      await pause(2500);
+    }
+    made.say('S');
+    const typed = heard.length;
+    await made.type('s');
+    await pause(1000);
+    const afterS = heard.slice(typed).map((one) => one.words);
+    await made.compared('with s', ['fig', '', '']);
+    await made.key('tab', BACK);
+    await pause(1500);
+    made.say(`with the keys: ${await keysOf(made.program.pid)}`);
+    const still = [...made.log().matchAll(/(\d{13}) STOOD STILL (\d+)/g)].filter(([, at]) => Number(at) > began).map(([, , ms]) => Number(ms));
+    const first = since().find(({ words }) => /edit text|Password|plum/.test(words));
+    table.push([
+      to,
+      `the password first heard ${first ? `after ${first.at} ms: "${first.words}"` : 'never'}`,
+      `"not responding" ${since().filter(({ words }) => /not responding/.test(words)).length} times`,
+      `window ${isLost ? 'LOST' : 'kept'}, ${windows().length} changes`,
+      `stood still ${still.join(' + ') || '0'} ms`,
+      `"s": ${afterS.join(' | ') || 'nothing'}`,
+    ].join('; '));
+    const letters = since().filter(({ words }) => /(^|[^a-z'])(p|l|u|m|s|pl|plu|plum|plums|lu|um|lum|ms|ums)($|[^a-z'])/i.test(words)).map(({ words }) => words);
+    if (letters.length) made.fault(`letters of the password were heard: ${letters.join(' | ')}`);
+    if (!first) made.fault('the password was never heard as the reader began');
+    if (isLost) made.fault(`the window lost the keyboard: ${window}`);
+  } finally {
+    over.kill();
+    asking?.kill();
+    asking = undefined;
+    await voiceOver.stop().catch(() => {});
+    await switchedOff();
+    await pause(3000);
+  }
+};
+
 const [app, folder, names, ...others] = process.argv.slice(2);
-if (names.startsWith('texts')) {
+if (names.startsWith('begins')) {
   const where = path.resolve(folder), to = Object.fromEntries(others.map((one) => one.split('=')));
   fs.mkdirSync(where, { recursive: true });
-  await scene(new Scene(path.resolve(to.before), 'plain_secret', where, 'unread_before', false), unread);
-  await scene(new Scene(path.resolve(to.after), 'plain_secret', where, 'unread_after'), unread);
-  await scene(new Scene(path.resolve(app), 'stands', where, 'into_off'), into(false));
-  await scene(new Scene(path.resolve(app), 'stands', where, 'begins'), begins);
-  if (!asking) {
-    await voiceOver.start({ capture: false, restoreUserScreenReader: false });
-    listen();
+  const told = () => {
+    fs.writeFileSync(path.join(where, 'TABLE.txt'), table.join('\n'));
+    fs.writeFileSync(path.join(where, 'FAULTS.txt'), faults.join('\n') || 'none');
+  };
+  for (const turn of [1, 2, 3]) {
+    for (const which of ['before', 'after']) {
+      const name = `begins_${which}_${turn}`;
+      await scene(new Scene(path.resolve(to[which]), 'plain_secret', where, name, which === 'after'), begun(which === 'after', name));
+      told();
+    }
   }
-  for (const turn of [1, 2]) await scene(new Scene(path.resolve(app), 'stands', where, `into_on_${turn}`), into(true));
-  for (const turn of [1, 2]) {
-    await scene(new Scene(path.resolve(to.after), 'plain', where, `back_after_${turn}`), back);
-    await scene(new Scene(path.resolve(to.before), 'plain', where, `back_before_${turn}`, false), back);
+  await voiceOver.start({ capture: false, restoreUserScreenReader: false });
+  listen();
+  await scene(new Scene(path.resolve(app), 'stands', where, 'into_on'), into(true));
+  told();
+  for (const name of names.split(',').slice(1)) {
+    await page(path.resolve(app), name, where);
+    console.log(name, 'ended');
+    told();
   }
-  for (const name of names.split(',').slice(1)) await page(path.resolve(app), name, where);
   asking?.kill();
   await voiceOver.stop().catch(() => {});
-  fs.writeFileSync(path.join(where, 'FAULTS.txt'), faults.join('\n') || 'none');
-  console.log(faults.length ? `FAULTS\n${faults.join('\n')}` : 'no fault');
+  console.log(table.join('\n'), faults.length ? `\nFAULTS\n${faults.join('\n')}` : '\nno fault');
   process.exit(faults.length ? 1 : 0);
 }
 await voiceOver.start({ capture: false, restoreUserScreenReader: false });

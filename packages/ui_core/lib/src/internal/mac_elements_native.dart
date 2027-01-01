@@ -1,7 +1,6 @@
 /// A Mac's elements, asked with AppKit's own public calls. Not exported.
 library;
 
-import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
 
@@ -25,6 +24,7 @@ MacElements? macElements() =>
           'NSAccessibilityRoleDescription',
           'NSAccessibilityPostNotification',
           'NSAccessibilityFocusedUIElementChangedNotification',
+          'NSEventTrackingRunLoopMode',
         ].every(_app.providesSymbol) &&
         _app.lookup<_Id>('NSApp').value != nullptr
     ? const _Elements()
@@ -39,8 +39,6 @@ final DynamicLibrary _app = DynamicLibrary.process();
 class _Elements implements MacElements {
   const _Elements();
 
-  static Timer? _answers;
-
   @override
   bool get hasVoiceOver {
     final workspace = _ask(_workspace, 'sharedWorkspace');
@@ -54,12 +52,27 @@ class _Elements implements MacElements {
   List<Object> get pages => _pagesIn(_windows);
 
   @override
-  List<Object> get frontPages => _pagesIn(
-    () => [
-      if (_ask(_nsApp, 'keyWindow') case final window when window != nullptr)
-        window,
-    ],
-  );
+  Object? get view {
+    if (!_isMainThread || _isInMenu) return null;
+    var on = _ask(_ask(_nsApp, 'keyWindow'), 'firstResponder');
+    while (on != nullptr && !_isOf(on, _isKind, _foreign)) {
+      final next = _ask(on, 'nextResponder');
+      if (next != nullptr && _isOf(next, _isKind, _controller)) return on;
+      on = next;
+    }
+    return null;
+  }
+
+  // A menu has a mode of its own for the loop that this is called from.
+  static bool get _isInMenu =>
+      _read(_ask(_ask(_class('NSRunLoop'), 'currentRunLoop'), 'currentMode')) ==
+      _read(_app.lookup<_Id>('NSEventTrackingRunLoopMode').value);
+
+  static bool get _isMainThread =>
+      _isTrue(_class('NSThread'), _selector('isMainThread'));
+
+  @override
+  List<Object> pagesIn(Object view) => _pagesOf(view as _Id);
 
   static List<_Id> _windows() => _all(_ask(_nsApp, 'windows'));
 
@@ -79,9 +92,7 @@ class _Elements implements MacElements {
   // Flutter's views. AppKit is the main thread's alone: Dart runs on it, unless
   // an app turns that off.
   static List<_Id> _viewsIn(List<_Id> Function() windows) {
-    if (!_isTrue(_class('NSThread'), _selector('isMainThread'))) {
-      return const [];
-    }
+    if (!_isMainThread) return const [];
     final views = <_Id>[];
     // Its view has the controller for the next responder. No other is asked:
     // the system's own panels are none of ours.
@@ -128,33 +139,48 @@ class _Elements implements MacElements {
     _give(field, 'setStringValue:', _write(text));
   }
 
-  // VoiceOver hears the notification and then asks the app what has the
-  // keyboard. So the app answers with the element, for as long as that takes:
-  // later the answer would stand in the way of another window's.
   @override
-  void goTo(Object element, {required Duration answers}) {
-    _give(_nsApp, _focus, element as _Id);
-    _app.lookupFunction<Void Function(_Id, _Id), void Function(_Id, _Id)>(
-      'NSAccessibilityPostNotification',
-    )(
-      element,
-      _app
-          .lookup<_Id>('NSAccessibilityFocusedUIElementChangedNotification')
-          .value,
-    );
-    _answers?.cancel();
-    _answers = Timer(answers, leave);
-  }
+  void goTo(Object element) =>
+      _app.lookupFunction<Void Function(_Id, _Id), void Function(_Id, _Id)>(
+        'NSAccessibilityPostNotification',
+      )(
+        element as _Id,
+        _app
+            .lookup<_Id>('NSAccessibilityFocusedUIElementChangedNotification')
+            .value,
+      );
 
   @override
-  void leave() {
-    if (_answers == null) return;
-    _answers?.cancel();
-    _answers = null;
-    _give(_nsApp, _focus, nullptr);
+  void answer(Object? element) {
+    if (!_isMainThread) return;
+    final it = switch (element) {
+      final _Id element => element,
+      _ when _isInMenu => nullptr,
+      _ => _ask(_ask(_nsApp, 'keyWindow'), 'accessibilityFocusedUIElement'),
+    };
+    // The app holds what it was given last, so nothing else is at that address.
+    if (_given == it) return;
+    _given = it;
+    _give(_nsApp, 'setAccessibilityApplicationFocusedUIElement:', it);
+    final notes = _notes;
+    if (notes != nullptr) {
+      _setTo(notes, _selector('setObject:forKey:'), _mark, _mark);
+    }
   }
 
-  static const _focus = 'setAccessibilityApplicationFocusedUIElement:';
+  static _Id? _given;
+
+  @override
+  bool get hasAnswered =>
+      _given != null ||
+      _notes != nullptr &&
+          _askOf(_notes, _selector('objectForKey:'), _mark) != nullptr;
+
+  // What belongs to a thread for as long as the app runs. Dart begins anew with a
+  // hot restart, and knows nothing of what it told the app.
+  static _Id get _notes =>
+      _ask(_ask(_class('NSThread'), 'mainThread'), 'threadDictionary');
+  static _Id get _mark => _write('ui_core.hasAnswered');
 
   // All of an app's text fields have one view for what is typed, and each field's
   // cell knows it.
@@ -238,6 +264,8 @@ _Id get _nsApp => _app.lookup<_Id>('NSApp').value;
 final _Id _view = _class('NSView');
 final _Id _field = _class('NSTextField');
 final _Id _controller = _class('FlutterViewController');
+// What another system's view on the page lies in.
+final _Id _foreign = _class('FlutterMutatorView');
 final _Id _string = _class('NSString');
 final _Id _workspace = _class('NSWorkspace');
 final _Id _isKind = _selector('isKindOfClass:');
@@ -265,6 +293,11 @@ final _set = _app
     .lookupFunction<Void Function(_Id, _Id, _Id), void Function(_Id, _Id, _Id)>(
       'objc_msgSend',
     );
+final _setTo = _app
+    .lookupFunction<
+      Void Function(_Id, _Id, _Id, _Id),
+      void Function(_Id, _Id, _Id, _Id)
+    >('objc_msgSend');
 final _askOf = _app
     .lookupFunction<_Id Function(_Id, _Id, _Id), _Id Function(_Id, _Id, _Id)>(
       'objc_msgSend',

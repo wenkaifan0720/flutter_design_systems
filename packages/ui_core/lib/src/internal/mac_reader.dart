@@ -35,13 +35,18 @@ import 'mac_elements_none.dart'
 /// Tells it for one window's semantics.
 class MacReader {
   /// Tells it for the semantics of [_owner].
-  MacReader(this._owner);
+  MacReader(this._owner) {
+    _keepUp();
+  }
 
   /// The elements a test puts in the place of a Mac's.
   @visibleForTesting
   static set elements(MacElements? elements) {
+    _watch?.cancel();
+    _watch = null;
+    _view = _last = null;
+    _isSaid = false;
     _elements = elements;
-    _had = _sinceBegun = null;
   }
 
   static MacElements? _elements;
@@ -63,8 +68,16 @@ class MacReader {
   // What each was called.
   final Expando<String> _names = Expando();
 
-  // Where VoiceOver is still to go, and where it was to go last.
-  SemanticsNode? _goal, _place;
+  // Where the keyboard is, whether its element is still to be found, and whether
+  // VoiceOver has been there.
+  SemanticsNode? _place;
+  bool _isSought = false;
+  bool _hasBeen = false;
+
+  // Where VoiceOver goes before that, whether it is there, and what to do if it
+  // can't.
+  SemanticsNode? _visit;
+  bool _isVisiting = false;
   void Function()? _otherwise;
 
   // The name that the field typed in last has for the moment.
@@ -75,11 +88,10 @@ class MacReader {
   /// Ends it.
   void dispose() {
     _timer?.cancel();
-    system?.leave();
+    _leave();
     _fields = const {};
     _untold.clear();
     _texts = const {};
-    _goal = _place = null;
   }
 
   /// What the text fields on the screen are now. To be called each time the
@@ -115,7 +127,8 @@ class MacReader {
     // The system writes the text of the field that the keyboard comes to, and the
     // first letter typed there, into the field it has left.
     if (_typed != typed) _untold.addAll(_fields.keys);
-    if (_fields.isNotEmpty) _begin();
+    _isSought = _place != null;
+    if (_fields.isNotEmpty || _isSought) _begin();
   }
 
   static bool _hasKeyboard(SemanticsNode field) =>
@@ -127,16 +140,39 @@ class MacReader {
           ?.findAncestorStateOfType<EditableTextState>() !=
       null;
 
-  /// VoiceOver is to go to [node], and to nothing it was to go to before. Where
-  /// that can't be, [otherwise] is called.
-  void goTo(SemanticsNode? node, {void Function()? otherwise}) {
-    system?.leave();
-    _goal = _place = hasVoiceOver ? node : null;
-    _otherwise = otherwise;
-    if (_goal case final goal?) {
-      if (_isTyping) _lend(goal);
-      _begin();
+  /// The keyboard is at [node] now, or nowhere. VoiceOver goes there, if it
+  /// [isHeard].
+  void keyboardAt(SemanticsNode? node, {bool isHeard = true}) {
+    _leave();
+    // Once the app was told where the keyboard is, it has to go on, for other
+    // programs as well.
+    final mac = system;
+    if (node == null || mac == null || !mac.hasVoiceOver && !mac.hasAnswered) {
+      return;
     }
+    _last = this;
+    _place = node;
+    _isSought = true;
+    _hasBeen = !isHeard;
+    if (isHeard && _isTyping && mac.hasVoiceOver) _lend(node);
+    _begin();
+  }
+
+  /// VoiceOver goes to [node] first, while the keyboard stays where it is. Where
+  /// that can't be, [otherwise] is called.
+  void visit(SemanticsNode node, {required void Function() otherwise}) {
+    if (!hasVoiceOver) return;
+    _visit = node;
+    _otherwise = otherwise;
+    _begin();
+  }
+
+  // The keyboard is in none of this window's nodes, or somewhere else in them.
+  void _leave() {
+    _place = _visit = _otherwise = null;
+    _isSought = _isVisiting = false;
+    if (_last == this) _last = null;
+    _rest();
   }
 
   // VoiceOver also asks the view for what is being typed, which still belongs to
@@ -182,11 +218,18 @@ class MacReader {
     void after(int milliseconds) {
       _timer = Timer(Duration(milliseconds: milliseconds), () {
         final isLast = milliseconds == 128;
-        if (isLast) _untold.addAll(_fields.keys);
-        if (_hasTaken && !_isTyping && (system?.takeKeyboard() ?? false)) {
-          _goal ??= _place;
+        if (isLast) {
+          _untold.addAll(_fields.keys);
+          _isVisiting = false;
+          _isSought = _place != null;
         }
-        if (_untold.isNotEmpty || _goal != null) _tell(isLast: isLast);
+        if (_hasTaken && !_isTyping && (system?.takeKeyboard() ?? false)) {
+          _isSought = _place != null;
+          _hasBeen = false;
+        }
+        if (_untold.isNotEmpty || _isSought || _visit != null) {
+          _tell(isLast: isLast);
+        }
         isLast ? _end() : after(milliseconds * 2);
       });
     }
@@ -198,42 +241,66 @@ class MacReader {
     _untold.clear();
     _hasTaken = false;
     _lent = null;
-    if (_goal == null) return;
-    _goal = null;
-    _otherwise?.call();
+    final otherwise = _otherwise;
+    _visit = _otherwise = null;
+    otherwise?.call();
   }
 
   /// The elements of the Mac the app runs on; null in any other place.
   static MacElements? get system => _elements ?? native.macElements();
 
   /// Whether VoiceOver runs. True where that can't be asked.
-  static bool get hasVoiceOver {
-    final has = system?.hasVoiceOver ?? true;
-    if (has && _had == false) _sinceBegun = Stopwatch()..start();
-    return _had = has;
+  static bool get hasVoiceOver => system?.hasVoiceOver ?? true;
+
+  // The window whose node has the keyboard, Flutter's view that had it as it was
+  // asked last, and whether the app says the element of that node.
+  static MacReader? _last;
+  static Object? _view;
+  static bool _isSaid = false;
+  static Timer? _watch;
+
+  // VoiceOver asks the app what has the keyboard, as it hears of it or some
+  // seconds later, and other programs ask at any time. There is one answer for
+  // the whole app: what the system would say by itself while anything but Flutter
+  // has the keyboard.
+  //
+  // Nothing tells Flutter of an open panel or of a menu, so this looks. The
+  // system's own notices would need a function of Dart's that it calls, and that
+  // isn't there any more after a hot restart.
+  static void _keepUp() {
+    if (!(system?.hasAnswered ?? false)) return;
+    _watch ??= Timer.periodic(const Duration(milliseconds: 16), (_) {
+      final mac = system;
+      if (mac == null) return;
+      final view = mac.view;
+      if (view != _view) {
+        _view = view;
+        _isSaid = false;
+        if (view != null) _last?._return();
+      }
+      if (!_isSaid) mac.answer(null);
+    });
   }
 
-  static bool? _had;
-  static Stopwatch? _sinceBegun;
+  static void _rest() {
+    _isSaid = false;
+    final mac = system;
+    if (mac != null && mac.hasAnswered) mac.answer(null);
+  }
 
-  // VoiceOver takes some seconds to begin, and hears nothing until it asks where
-  // the keyboard is.
-  static Duration get _answers {
-    const soon = Duration(milliseconds: 250), late = Duration(seconds: 20);
-    final rest = late - (_sinceBegun?.elapsed ?? late);
-    return rest > soon ? rest : soon;
+  // The keyboard is back where it was, and VoiceOver with it.
+  void _return() {
+    _isSought = true;
+    _hasBeen = false;
+    _begin();
   }
 
   void _tell({required bool isLast}) {
     final mac = system;
     final root = _owner.rootSemanticsNode;
     if (mac == null || root == null) return;
-    bool isGone(SemanticsNode node) => _owner.getSemanticsNode(node.id) != node;
     _untold.removeWhere((field) => !_fields.containsKey(field));
-    if (_goal case final goal? when isGone(goal)) _goal = null;
-    final ways = {
-      for (final node in {?_goal, ..._untold}) node: _wayTo(node, root),
-    };
+    final ways = {for (final node in _untold) node: _wayTo(node, root)};
     if (_untold.isNotEmpty) {
       final typedIn = mac.typedIn;
       for (final page in mac.pages) {
@@ -255,14 +322,36 @@ class MacReader {
         });
       }
     }
-    if (ways[_goal] case final way?) {
-      for (final page in mac.frontPages) {
-        final element = _follow(mac, way, page);
-        if (element == null) continue;
-        _goal = null;
-        return mac.goTo(element, answers: _answers);
-      }
+    if (_visit case final node?) {
+      if (!_say(mac, _wayTo(node, root), isHeard: true)) return;
+      _visit = _otherwise = null;
+      _isVisiting = true;
+    } else if (_place case final place? when _isSought && !_isVisiting) {
+      if (!_say(mac, _wayTo(place, root), isHeard: !_hasBeen)) return _rest();
+      _isSought = false;
+      _hasBeen = true;
     }
+  }
+
+  // Has the app say the element at the end of [way], if there is one.
+  bool _say(
+    MacElements mac,
+    List<(int, int, SemanticsNode)>? way, {
+    required bool isHeard,
+  }) {
+    final view = mac.view;
+    if (view == null) return false;
+    for (final page in mac.pagesIn(view)) {
+      final element = _follow(mac, way, page);
+      if (element == null) continue;
+      _view = view;
+      _isSaid = true;
+      mac.answer(element);
+      if (isHeard) mac.goTo(element);
+      _keepUp();
+      return true;
+    }
+    return false;
   }
 
   void _tellOf(SemanticsNode field, MacElements mac, Object element) {
