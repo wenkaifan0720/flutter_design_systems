@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPressAction;
 
 import 'hover.dart' show presentsAsDesktop, presentsAsPhone;
+import 'reader.dart';
 import 'run.dart';
 
 /// The mark of a row under a finger, on glass whose words are in [ink], [share] of it.
@@ -333,7 +334,7 @@ class _GlassRowState extends State<GlassRow> {
         menu = context.dependOnInheritedWidgetOfExactType<RowsScope>() != null;
     return MergeSemantics(
       child: Semantics(
-        button: !menu,
+        button: !menu || knowsFlagsAlone && widget.checked == null,
         role: !menu
             ? null
             : widget.checked == null

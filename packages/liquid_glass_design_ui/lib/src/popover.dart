@@ -29,6 +29,7 @@ import 'laws.dart';
 import 'motion.dart';
 import 'over_all.dart';
 import 'passage.dart' show GoesWith;
+import 'reader.dart';
 import 'resize.dart';
 import 'return_presses.dart';
 import 'run.dart';
@@ -585,7 +586,6 @@ class _GlassPopoverState extends State<GlassPopover>
     // A tap beside it only closes it, wherever it lands, as on an iPad: a place in the sidebar is not chosen. On its way back one counts again.
     // With a Mac's sizes a click closes it and does what it does there, as on a Mac.
     consumeOutsideTaps: widget.open && !covered && !macSizesAt(context),
-    semanticLabel: widget.semanticLabel,
     placement: const RawPopoverPlacement(
       matchAnchorWidth: false,
       margin: 0,
@@ -616,7 +616,10 @@ class _GlassPopoverState extends State<GlassPopover>
     },
     overlayBuilder: (context, info) => !_there
         ? const SizedBox.shrink()
-        : OverScreen(builder: (context) => _stage(context, info)),
+        : OpenedPage(
+            name: widget.semanticLabel,
+            child: OverScreen(builder: (context) => _stage(context, info)),
+          ),
     anchorBuilder: (context, _) => Focus(
       focusNode: _anchor,
       includeSemantics: false,
