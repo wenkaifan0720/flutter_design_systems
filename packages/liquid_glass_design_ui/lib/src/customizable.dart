@@ -297,8 +297,10 @@ class _GlassCustomizableGroupState extends State<GlassCustomizableGroup>
     if (_palette != null || widget.onOrderChanged == null) return;
     final (navigator, look) = navigatorOver(context);
     _list = openedByKeys(context) || MediaQuery.accessibleNavigationOf(context);
+    // As large as the bar, where that has its device from further in than the navigator.
+    final device = GlassDevice.of(context);
     final route = StayRoute<void>(
-      look: look,
+      look: (part) => look(GlassDeviceScope(device: device, child: part)),
       bars: false,
       goes: const Duration(milliseconds: 300),
       builder: (open, onOpenChanged) =>
@@ -1358,7 +1360,10 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     final id = item.id,
         desk = macSizesAt(context),
-        side = desk ? 36.0 : 44.0,
+        // The signs grow with the words under them, as in the list.
+        text = MediaQuery.textScalerOf(context)
+            .clamp(maxScaleFactor: 1.6),
+        side = text.scale(desk ? 36 : 44),
         carried = id == of._carried && of._taken,
         shown = (of._live ?? of._saved).contains(id),
         name = of._nameOf(item),
@@ -1416,7 +1421,10 @@ class _Tile extends StatelessWidget {
                         widthFactor: 1,
                         heightFactor: 1,
                         child: IconTheme.merge(
-                          data: IconThemeData(size: desk ? 20 : 26, color: ink),
+                          data: IconThemeData(
+                            size: text.scale(desk ? 20 : 26),
+                            color: ink,
+                          ),
                           child: words
                               ? Padding(
                                   padding: const EdgeInsets.symmetric(
@@ -1483,15 +1491,16 @@ class _Rows extends StatelessWidget {
     return Row(
       spacing: 10,
       children: [
-        if (item.item.icon case final icon?)
+        // One without a sign stands under the others' names.
+        if (of.widget.items.any((item) => item.item.icon != null))
           IconTheme.merge(
             data: IconThemeData(size: side, color: ink),
             child: ExcludeSemantics(
               child: SizedBox(
                 width: side * 1.3,
                 // As high as the rows that can't be moved.
-                height: macSizesAt(context) ? math.max(side, 22) : null,
-                child: Center(heightFactor: 1, child: icon),
+                height: macSizesAt(context) ? math.max(side, 22) : side,
+                child: Center(heightFactor: 1, child: item.item.icon),
               ),
             ),
           ),

@@ -26,40 +26,44 @@ class _ArrangeToolsState extends State<ArrangeTools> {
   @override
   Widget build(BuildContext context) => GlassDeviceScope(
     device: GlassDevice.desktop,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 16,
-      children: [
-        GlassToolbar(
-          semanticLabel: 'Note tools',
-          children: [
-            GlassCustomizableGroup(
-              order: order,
-              onOrderChanged: (ids) => setState(() => order = ids),
-              items: [
-                for (final MapEntry(key: name, value: icon) in tools.entries)
-                  GlassCustomizableItem(
-                    id: name,
-                    removable: name != 'Bold',
-                    shownAtFirst: name != 'Photo' && name != 'Table',
-                    item: GlassBarItem(
-                      icon: Icon(icon),
-                      semanticLabel: name,
-                      onPressed: () => setState(() => used = name),
+    child: SizedBox(
+      height: 380,
+      child: Column(
+        children: [
+          GlassToolbar(
+            semanticLabel: 'Note tools',
+            children: [
+              GlassCustomizableGroup(
+                order: order,
+                onOrderChanged: (ids) => setState(() => order = ids),
+                items: [
+                  for (final MapEntry(key: name, value: icon) in tools.entries)
+                    GlassCustomizableItem(
+                      id: name,
+                      removable: name != 'Bold',
+                      shownAtFirst: name != 'Photo' && name != 'Table',
+                      item: GlassBarItem(
+                        icon: Icon(icon),
+                        semanticLabel: name,
+                        onPressed: () => setState(() => used = name),
+                      ),
                     ),
-                  ),
-              ],
-            ),
-          ],
-        ),
-        Text('Last used: $used'),
-        Builder(
-          builder: (context) => GlassButton(
-            onPressed: () => GlassCustomizableGroup.customize(context),
-            child: const Text('Customize toolbar'),
+                ],
+              ),
+            ],
           ),
-        ),
-      ],
+          const Spacer(),
+          Text('Last used: $used'),
+          const SizedBox(height: 16),
+          Builder(
+            builder: (context) => GlassButton(
+              onPressed: () => GlassCustomizableGroup.customize(context),
+              child: const Text('Customize toolbar'),
+            ),
+          ),
+          const Spacer(),
+        ],
+      ),
     ),
   );
 }

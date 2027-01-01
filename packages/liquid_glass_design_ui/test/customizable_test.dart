@@ -472,6 +472,126 @@ void main() {
     }
   }, variant: mac);
 
+  testWidgets('the palette is as large as the bar, and its signs grow with the '
+      'words', (tester) async {
+    // A part of the page with a device of its own, and a size of text.
+    Widget part(double scale) => GlassApp(
+      device: GlassDevice.mobile,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(scale)),
+        child: child!,
+      ),
+      home: GlassDeviceScope(
+        device: GlassDevice.desktop,
+        child: Column(
+          children: [
+            GlassToolbar(
+              children: [
+                GlassCustomizableGroup(
+                  order: const ['a'],
+                  onOrderChanged: (_) {},
+                  items: [
+                    for (final id in ['a', 'b'])
+                      GlassCustomizableItem(
+                        id: id,
+                        item: GlassBarItem(
+                          icon: Builder(
+                            builder: (context) => SizedBox.square(
+                              key: ValueKey('icon $id'),
+                              dimension: IconTheme.of(context).size,
+                            ),
+                          ),
+                          semanticLabel: id,
+                          onPressed: () {},
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+            Builder(
+              builder: (context) => GlassButton(
+                onPressed: () => GlassCustomizableGroup.customize(context),
+                child: const Text('View menu'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    Future<double> sign(double scale) async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(part(scale));
+      await tester.tap(find.text('View menu'));
+      await tester.pumpAndSettle();
+      // Only the palette has the one that isn't in the bar.
+      return tester.getSize(_icon('b')).width;
+    }
+
+    expect(await sign(1), 20);
+    expect(await sign(1.5), 30);
+    expect(await sign(2), 32);
+  });
+
+  testWidgets('in the list an item without a sign is in line with the others', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      GlassApp(
+        device: GlassDevice.desktop,
+        home: Builder(
+          builder: (context) => Column(
+            children: [
+              GlassToolbar(
+                children: [
+                  GlassCustomizableGroup(
+                    order: const ['a'],
+                    onOrderChanged: (_) {},
+                    items: [
+                      for (final id in ['a', 'b', 'c'])
+                        GlassCustomizableItem(
+                          id: id,
+                          item: GlassBarItem(
+                            icon: id == 'b'
+                                ? null
+                                : const SizedBox.square(dimension: 18),
+                            label: id == 'b' ? const Text('Share') : null,
+                            semanticLabel: id == 'b' ? null : 'Tool $id',
+                            onPressed: () {},
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+              GlassButton(
+                onPressed: () => GlassCustomizableGroup.customize(context),
+                child: const Text('View menu'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('View menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show as List'));
+    await tester.pumpAndSettle();
+    final without = tester.getRect(find.text('Share')),
+        other = tester.getRect(find.text('Tool c'));
+    expect(without.left, other.left);
+    double high(String name) => tester
+        .getSize(
+          find.ancestor(
+            of: find.text(name),
+            matching: find.byType(GlassListRow),
+          ),
+        )
+        .height;
+    expect(high('Share'), high('Tool c'));
+  });
+
   testWidgets('the last one stays', (tester) async {
     _order = ['b'];
     await tester.pumpWidget(_app());
