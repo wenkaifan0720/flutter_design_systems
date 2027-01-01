@@ -158,6 +158,12 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - `RawPlayerLine` is the line to move along, with what is loaded, the chapters and the time over the pointer. The player goes there once, when
   people let go. A screen reader doesn't say every second.
 - `formatPlaybackTime`, `timeLeftLabel` and `secondCountLabel` write a time as a player does, in all languages.
+- **`RawContents` shows the headings of a long page in a list**, marks the one that is read and goes to any of them, as "On this page" does
+  beside an article. It finds each `RawContentsHeading` by itself. In a page that is built as it is read, `headings` of a `RawSliverList` names
+  them by their row, and the list goes to row 4000 without building the rows before it. Where the page is too narrow for a list at its side,
+  `topBuilder` draws a button or tabs above it. `RawContentsList` draws the entries, with a mark that slides, and takes the focus along with the
+  keyboard or a screen reader. `RawContentsController` opens the page at a heading, such as for a link that ends with `#install`.
+- `contentsLabel` is "On this page" in all languages.
 - **People zoom in a `RawChart`** when you give it a `range`: with two fingers, with Control or Command and the wheel, or by marking a part with the
   mouse. Then one finger or a sideways wheel moves it, and at its end goes on to the page or the pager around it. + and - zoom, 0 or a
   double click shows all, and Shift with an arrow moves it. The heights follow what is in view: they grow at once and shrink when the hand lets go.

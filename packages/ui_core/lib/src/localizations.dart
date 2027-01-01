@@ -1314,6 +1314,9 @@ abstract class RawWidgetsLocalizations {
   /// The name of the index of letters at a list's side ("Section index").
   String get sectionIndexLabel => 'Section index';
 
+  /// The name of the contents of a page, the list of its headings ("On this page").
+  String get contentsLabel => 'On this page';
+
   /// Says that pulling further refreshes the list ("Pull to refresh").
   String get pullToRefreshLabel => 'Pull to refresh';
 
@@ -2300,6 +2303,9 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   @override
   String get sectionIndexLabel =>
       _translated?.sectionIndexLabel ?? 'Section index';
+
+  @override
+  String get contentsLabel => _translated?.contentsLabel ?? 'On this page';
 
   @override
   String get pullToRefreshLabel =>
@@ -4563,6 +4569,9 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String get sectionIndexLabel =>
       _word('sectionIndexLabel', super.sectionIndexLabel);
+
+  @override
+  String get contentsLabel => _word('contentsLabel', super.contentsLabel);
 
   @override
   String get pullToRefreshLabel =>
