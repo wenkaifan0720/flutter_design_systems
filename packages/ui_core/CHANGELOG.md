@@ -250,6 +250,9 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - A dialog without a button has the keyboard on its name there, where a screen reader begins. It was nowhere.
 - A tab and a `RawButton` with `RawButtonRole.menuItem` are buttons for a screen reader on a Mac, Windows and Linux, which know no such roles from
   Flutter. They were texts that nobody could press.
+- **VoiceOver on a Mac comes to the buttons in a field**: the one that shows a password, clears a search or opens a list. A Mac's text field
+  passes on nothing that is in it, so there the text stands beside them, in a group without a name. Elsewhere all is as it was. A test that runs
+  as a Mac and reads a field with `getSemantics` gets that group: look for the flag `isTextField`.
 - The hint of a `RawTextField` that is the field's name as well is read once, and not as "Email, Email".
 - The days of a calendar have the name of their month for a screen reader, also where the header with the month is a button.
 - **A screen reader says what the cells of a `RawDataTable` are**: "A-104, Total $48, State Paid", and not "A-104, $48, Paid". The first column is
