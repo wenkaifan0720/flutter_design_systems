@@ -17,6 +17,7 @@
   dialog, and the value stayed where the pointer was.
 - The first toast makes room for the second with a movement. It jumped.
 - The mark of a `Fluent2RefreshIndicator` grows with the pull and keeps its shape. As the pull began it was pressed flat.
+- The README's table no longer names a menu bar and a command palette, which the package doesn't have.
 
 ## 5.12.0
 
