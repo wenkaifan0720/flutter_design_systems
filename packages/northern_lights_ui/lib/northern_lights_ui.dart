@@ -131,6 +131,7 @@ export 'src/parts/tree.dart';
 export 'src/parts/well.dart' show AuroraFieldButton;
 export 'src/parts/work_mark.dart';
 export 'src/theme/colors.dart';
+export 'src/theme/device.dart';
 export 'src/theme/effects.dart' show AuroraEffects;
 export 'src/theme/style.dart';
 export 'src/theme/text_theme.dart';

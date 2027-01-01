@@ -270,6 +270,8 @@ class _RendersPageState extends State<RendersPage> {
   its Save button below the last field.
 - Two to five main pages: `AuroraScaffold.branches` with a page for each. It is a bar on a phone, a rail on a tablet and
   a sidebar on a desktop.
+- On a computer buttons are 38 high and fields 42; on a phone and a tablet buttons are 44 high and fields 46. That comes by itself. Set `device: AuroraDevice.mobile` on `AuroraApp` only for a till
+  or a screen on a wall.
 - Another page: `Navigator.of(context).push(AuroraPageRoute<void>(builder: (context) => const RendersPage()))`. The back
   button comes by itself.
 - A form is checked when it is sent: `AuroraTextField` takes a `validator:`, the fields are in Flutter's `Form` with a

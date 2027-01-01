@@ -1,5 +1,12 @@
 ## 1.6.0
 
+### Added
+
+- `AuroraDevice` says which device the components are made for. With `desktop` buttons are 38 high and fields 42. With
+  `mobile`, for a phone and a tablet, buttons are 44 high and fields 46. Set `device` on `AuroraApp`, on an
+  `AuroraHost` or in `AuroraThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the room
+  of a finger too, for a till or a screen on a wall.
+
 ## 1.5.0
 
 ### Added
