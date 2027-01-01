@@ -115,10 +115,7 @@ void checkFieldEdges(
           height: task ? 2400 : 900,
         );
         final field = task
-            ? find.descendant(
-                of: find.bySemanticsLabel(starting(w.writeComment)).last,
-                matching: find.byType(EditableText),
-              )
+            ? entryNamed(tester, w.writeComment)
             : find.byType(EditableText).last;
         final column = task
             ? tester.getRect(find.byWidgetPredicate((w) => w is TaskThread))

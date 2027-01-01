@@ -941,7 +941,7 @@ class _ToggleFace<T> extends StatelessWidget {
           on ? (toggle.checkedIcon ?? toggle.icon) : toggle.icon,
           size: look.glyph(states),
           color: face.glyph,
-          active: on || fluent2IconActiveOn(states),
+          active: on || fluent2IconActiveOn(states, t),
         );
         if (!toggle.showLabel) {
           return look.box(

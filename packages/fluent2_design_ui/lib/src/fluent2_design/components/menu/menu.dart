@@ -564,7 +564,9 @@ class Fluent2MenuRowSurface extends StatelessWidget {
           mark: quiet ?? ink,
           arrow: quiet ?? glyph,
           second: quiet ?? t.textTertiary,
-          active: press == Fluent2Press.hover || press == Fluent2Press.pressed,
+          active:
+              !fluent2OnWindows(t) &&
+              (press == Fluent2Press.hover || press == Fluent2Press.pressed),
         );
         if (!ring || !states.focused) return _pointed(context, lead, row);
         return _pointed(

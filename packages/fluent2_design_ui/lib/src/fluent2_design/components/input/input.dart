@@ -373,27 +373,13 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
       if (_hasReveal && reveal.hasButton)
         RawPasswordPeek(
           password: reveal,
-          child: Fluent2IconButton(
+          child: fluent2FieldButton(
+            t,
             Fluent2Icon(
               peeks || reveal.obscured ? Fluent2Icons.eye : Fluent2Icons.eyeOff,
             ),
             semanticLabel: reveal.toggleLabel,
-            appearance: peeks
-                ? Fluent2ButtonAppearance.subtle
-                : Fluent2ButtonAppearance.transparent,
-            // `TextControlButtonForeground*`.
-            style: peeks
-                ? Fluent2Style(
-                    foregroundColor: WidgetStateProperty.resolveWith(
-                      (states) => states.contains(WidgetState.pressed)
-                          ? Fluent2WinColors.of(t).textFillColorTertiary
-                          : Fluent2WinColors.of(t).textFillColorSecondary,
-                    ),
-                  )
-                : null,
-            size: widget.size == Fluent2InputSize.large
-                ? Fluent2ButtonSize.medium
-                : Fluent2ButtonSize.small,
+            size: widget.size,
             onPressed: !enabled
                 ? null
                 : peeks
@@ -1008,7 +994,7 @@ class _Fluent2SearchBoxState extends State<Fluent2SearchBox>
         : t.colors.neutralForegroundDisabled;
     final filled = fieldController.text.isNotEmpty;
     final hint = _hint(context);
-    final frame = Fluent2FieldFrame(
+    return Fluent2FieldFrame(
       appearance: appearance,
       style: widget.style,
       focused: fieldFocus.hasFocus,
@@ -1071,12 +1057,6 @@ class _Fluent2SearchBoxState extends State<Fluent2SearchBox>
         ],
       ),
     );
-    // Under a Fluent2FormField the frame leaves its node to the field; with
-    // the clear button beside the query the field keeps each control's own
-    // node, and the entry's is still the frame's size.
-    return filled && Fluent2FieldScope.maybeOf(context) != null
-        ? Semantics(container: true, child: frame)
-        : frame;
   }
 }
 

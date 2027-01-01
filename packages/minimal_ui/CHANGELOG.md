@@ -64,6 +64,10 @@
   together, and your own buttons set it, such as `RawChartRange.last(30)`. The bars have a scale then. It needs ui_core 3.28.0.
 - **`MinimalChartOverview` is a small chart of everything for below them.** People drag its window, or one of its two ends.
 - A `MinimalSegmentedButton` with a `value` of null has no segment selected.
+- **`MinimalContents` lists the headings of a long page**, as "On this page" beside an article: it marks the one that is read and goes to
+  any of them. In a narrow window a button above the page opens the list. It finds the titles of the sections by itself, and a heading
+  of your own in a `RawContentsHeading`. `RawContentsController` opens the page at one, such as for a link. In a wide window the page and
+  its list stand in the middle, 720 wide without the list; `maxPageWidth` changes that. It needs ui_core 3.28.0.
 
 ### Changed
 

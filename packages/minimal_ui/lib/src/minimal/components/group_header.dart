@@ -76,7 +76,13 @@ class MinimalSectionHeader extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => RawContentsHeading(
+    label: label,
+    includeSemantics: false,
+    child: _heading(context),
+  );
+
+  Widget _heading(BuildContext context) {
     final t = context.minimalTheme;
     final so = RawStyleOf(
       [style, t.components.sectionHeader],

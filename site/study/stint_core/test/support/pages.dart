@@ -411,10 +411,7 @@ void checkPages({
         await studio.open(tester, page, width: width, height: 2400);
         final field = page.startsWith('page=chat')
             ? find.byType(EditableText).last
-            : find.descendant(
-                of: find.bySemanticsLabel(starting(w.writeComment)).last,
-                matching: find.byType(EditableText),
-              );
+            : entryNamed(tester, w.writeComment);
         await tester.enterText(field, said);
         await tester.pump();
         await goTo(w.today);

@@ -1333,6 +1333,10 @@ void _errorHeard() {
       'a text field': (error) =>
           PlannerTextField(hintText: 'City', errorText: error),
     },
+    errorWidgets: {
+      'a text field': (error) =>
+          PlannerTextField(hintText: 'City', error: error),
+    },
   );
 }
 
@@ -2267,6 +2271,7 @@ class PlannerTextField extends StatelessWidget {
     this.controller,
     this.hintText,
     this.errorText,
+    this.error,
     this.minLines,
     this.maxLines = 1,
     this.trailing,
@@ -2280,6 +2285,9 @@ class PlannerTextField extends StatelessWidget {
 
   /// What is wrong in it.
   final String? errorText;
+
+  /// A widget in place of [errorText].
+  final Widget? error;
 
   /// What stands at its end.
   final Widget? trailing;
