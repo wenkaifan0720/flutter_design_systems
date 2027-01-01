@@ -181,8 +181,6 @@
   item of a `RawReorderableList`. They took the mouse, and the divider or the card stood still.
 - A finger that holds something with a tooltip drags it, where it can be dragged: an item of a `RawReorderableList` or its handle, and the same
   for a `RawTree`, a `RawTabStrip` and a `RawDraggable`. The tooltip opened in its place. A mouse and the keyboard show it as before.
-- **A screen reader on a Mac, Windows or Linux hears what comes up by itself**: a toast, a message in a live region, and an alert with its
-  question. Flutter passes none of it on there, so ui_core announces it. What changes many times a second is read once it rests.
 - A dialog without a button has the keyboard on its name there, where a screen reader begins. It was nowhere.
 - A tab and a `RawButton` with `RawButtonRole.menuItem` are buttons for a screen reader on a Mac, Windows and Linux, which know no such roles from
   Flutter. They were texts that nobody could press.
@@ -190,6 +188,11 @@
 - The days of a calendar have the name of their month for a screen reader, also where the header with the month is a button.
 - **A screen reader says what the cells of a `RawDataTable` are**: "A-104, Total $48, State Paid", and not "A-104, $48, Paid". The first column is
   the name of the row, and an empty cell is left out. In a browser the table itself says it, as before.
+- **A screen reader on a Mac, Windows or Linux hears what comes up by itself**: a toast, a message in a live region, and an alert with its
+  question. Flutter passes none of it on there, so ui_core announces it, also for live regions of your own. If your app announces the same text
+  there itself, take that out, or it is heard twice. What changes many times a second is read once it rests.
+- A `RawCombobox` or a `RawTagInput` that searches no longer says "Search results found" while it still searches, when the search failed, or
+  when it found nothing.
 
 ## 3.27.0
 

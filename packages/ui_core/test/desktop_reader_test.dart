@@ -43,6 +43,39 @@ Widget _page(Widget child) => harness(
 Widget _region(String words) =>
     Semantics(container: true, liveRegion: true, child: Text(words));
 
+// A toaster, a navigator and a live region that comes with [_SwitchState.turn].
+Widget _everything() => harness(
+  const _Switch(),
+  wrap: (context, navigator) => RawToaster(
+    toastBuilder: (context, toast) => Text(toast.toast.message),
+    child: navigator!,
+  ),
+);
+
+class _Switch extends StatefulWidget {
+  const _Switch();
+
+  @override
+  State<_Switch> createState() => _SwitchState();
+}
+
+class _SwitchState extends State<_Switch> {
+  bool _on = false;
+
+  void turn() => setState(() => _on = true);
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      RawButton(
+        onPressed: () {},
+        builder: (context, states, _) => const Text('Save'),
+      ),
+      if (_on) _region('Saved'),
+    ],
+  );
+}
+
 void main() {
   const desktops = TargetPlatformVariant({
     TargetPlatform.macOS,
@@ -83,52 +116,6 @@ void main() {
       expect(_said(tester), isEmpty);
     }, variant: desktops);
 
-    testWidgets('of a part that announces by itself is read once', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        harness(
-          Align(
-            alignment: Alignment.topCenter,
-            child: RawCombobox<String>(
-              search: (query) => throw StateError('offline'),
-              semanticLabel: 'Fruit',
-              fieldBuilder: (context, field) => SizedBox(
-                width: 200,
-                child: EditableText(
-                  controller: field.controller,
-                  focusNode: field.focusNode,
-                  style: const TextStyle(fontSize: 14),
-                  cursorColor: const Color(0xFF000000),
-                  backgroundCursorColor: const Color(0xFF808080),
-                ),
-              ),
-              optionBuilder: (context, option, states) => Text(option),
-              errorBuilder: (context, error) =>
-                  const ExcludeSemantics(child: Text('Offline')),
-            ),
-          ),
-        ),
-      );
-      await _pass(tester);
-      _said(tester);
-      await tester.enterText(find.byType(EditableText), 'fi');
-      await _pass(tester);
-      await _pass(tester);
-      expect(tester.takeException(), anyOf(isNull, isStateError));
-      expect(_said(tester).where((words) => words.contains('load')), [
-        "Couldn't load results",
-      ]);
-    }, variant: desktops);
-
-    testWidgets('leaves no timer to a test that ends before it is read', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_page(const SizedBox()));
-      await tester.pumpWidget(_page(_region('Saved')));
-      await tester.pump();
-    }, variant: desktops);
-
     testWidgets('is the engine\'s own on a phone', (tester) async {
       await tester.pumpWidget(_page(const SizedBox()));
       await tester.pumpWidget(_page(_region('Saved')));
@@ -155,6 +142,123 @@ void main() {
       expect(_said(tester), isEmpty);
     }, variant: desktops);
   });
+
+  // A test may end at any time: nothing may be left that waits to be read.
+  for (final (what, show) in <(String, void Function(WidgetTester))>[
+    (
+      'a toast',
+      (tester) => tester
+          .state<RawToasterState>(find.byType(RawToaster))
+          .show(const RawToast(message: 'Saved')),
+    ),
+    (
+      'an alert',
+      (tester) => tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .push(
+            RawModalDialogRoute<void>(
+              isAlert: true,
+              builder: (context, details) => const RawAlertDialog(
+                title: 'Delete?',
+                content: Text('For good.'),
+              ),
+            ),
+          ),
+    ),
+    (
+      'a live region',
+      (tester) => tester.state<_SwitchState>(find.byType(_Switch)).turn(),
+    ),
+  ]) {
+    for (final frames in [1, 2, 6]) {
+      testWidgets('$what leaves no timer after $frames frames', (tester) async {
+        await tester.pumpWidget(_everything());
+        await tester.pump();
+        show(tester);
+        for (var i = 0; i < frames; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+      }, variant: desktops);
+    }
+
+    testWidgets(
+      '$what leaves no timer where the test turns semantics off',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await tester.pumpWidget(_everything());
+        await tester.pump();
+        show(tester);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 16));
+        semantics.dispose();
+        await tester.pump(const Duration(milliseconds: 16));
+      },
+      semanticsEnabled: false,
+      variant: desktops,
+    );
+  }
+
+  testWidgets('a search says what it does and finds, and nothing twice', (
+    tester,
+  ) async {
+    final answers = <String, Completer<List<String>>>{};
+    await tester.pumpWidget(
+      harness(
+        Align(
+          alignment: Alignment.topCenter,
+          child: RawCombobox<String>(
+            search: (query) => query.isEmpty
+                ? const <String>[]
+                : (answers[query] = Completer()).future,
+            semanticLabel: 'Fruit',
+            fieldBuilder: (context, field) => SizedBox(
+              width: 200,
+              child: EditableText(
+                controller: field.controller,
+                focusNode: field.focusNode,
+                style: const TextStyle(fontSize: 14),
+                cursorColor: const Color(0xFF000000),
+                backgroundCursorColor: const Color(0xFF808080),
+              ),
+            ),
+            optionBuilder: (context, option, states) => Text(option),
+            loadingBuilder: (context) => const Text('…'),
+            emptyBuilder: (context) => const Text('No such fruit'),
+            errorBuilder: (context, error) =>
+                const ExcludeSemantics(child: Text('Offline')),
+          ),
+        ),
+      ),
+    );
+    Future<List<String>> type(String text) async {
+      await tester.enterText(find.byType(EditableText), text);
+      await _pass(tester);
+      return _said(tester);
+    }
+
+    Future<List<String>> then(void Function() answer) async {
+      answer();
+      await _pass(tester);
+      await _pass(tester);
+      return _said(tester);
+    }
+
+    await type('');
+    expect(await type('f'), ['Loading']);
+    expect(await then(() => answers['f']!.complete(['Fig', 'Kiwi'])), [
+      'Search results found',
+    ]);
+    expect(await type('fx'), ['Loading']);
+    expect(await then(() => answers['fx']!.complete([])), ['No such fruit']);
+    expect(await type('fi'), ['Loading']);
+    expect(await then(() => answers['fi']!.completeError('offline')), [
+      "Couldn't load results",
+    ]);
+    expect(await type('fig'), ['Loading']);
+    expect(await then(() => answers['fig']!.complete(['Fig'])), [
+      'Search results found',
+    ]);
+  }, variant: desktops);
 
   testWidgets('an alert is read as it opens', (tester) async {
     await tester.pumpWidget(_page(const SizedBox()));
