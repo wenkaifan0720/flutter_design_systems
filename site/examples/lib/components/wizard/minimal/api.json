@@ -1,0 +1,16 @@
+{
+  "widget": "MinimalWizard",
+  "parameters": [
+    "steps",
+    "onFinished",
+    "finishLabel",
+    "step",
+    "onStepChanged",
+    "errorMessage",
+    "confirmLeave",
+    "onLeave",
+    { "MinimalWizardStep.isOptional": "Whether the step can be skipped." },
+    { "MinimalWizardStep.onNext": "Called before the next step opens, such as to ask a server; the button is busy until it is done." },
+    { "MinimalWizardStep.onSkip": "Called when the step is skipped, such as to empty its fields." }
+  ]
+}

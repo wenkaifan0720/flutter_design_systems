@@ -1,0 +1,13 @@
+{
+  "order": 44,
+  "group": "Inputs",
+  "title": "Wizard",
+  "previewHeight": 320,
+  "phonePreviewHeight": 360,
+  "lookPreviewHeights": {
+    "material": { "previewHeight": 500, "phonePreviewHeight": 520 }
+  },
+  "examples": {
+    "create-project": "Create a project"
+  }
+}
