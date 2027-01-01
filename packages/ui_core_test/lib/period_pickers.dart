@@ -64,7 +64,8 @@ typedef TimeRangePickerCase = ({
 ///
 /// [app] puts a page in the design system's app. A press on [opener] opens the picker, or else on its last button. The
 /// button with the label [confirm] takes what is chosen, where there is one. Set [isInPage] where the calendar stands
-/// in the page. Set [hasWheels] where a phone has wheels in place of the calendar.
+/// in the page. Set [hasWheels] where a phone has wheels in place of the calendar, and [hasMonthWheels] where a press on
+/// the month's name opens wheels for the month and the year.
 void testPeriodPickers({
   required Widget Function(Widget child, TextDirection direction) app,
   required Widget Function(PeriodPickerCase tested) picker,
@@ -73,6 +74,7 @@ void testPeriodPickers({
   String? confirm,
   bool isInPage = false,
   bool hasWheels = false,
+  bool hasMonthWheels = false,
 }) {
   Future<void> show(
     WidgetTester tester,
@@ -153,22 +155,30 @@ void testPeriodPickers({
     semantics.dispose();
   }, variant: _computers);
 
-  testWidgets("the month's name leads to the months and the years", (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    final told = <DateTime>[];
-    await show(tester, one(RawCalendarUnit.day, told));
-    for (final name in const ['November 2026', '2026', '2024', 'March 2024']) {
-      await _press(tester, name);
-      expect(tester.takeException(), isNull);
-      expect(told, isEmpty, reason: 'Only a day is a choice.');
-    }
-    await _press(tester, 'March 12, 2024');
-    await _take(tester, confirm);
-    expect(told, [DateTime(2024, 3, 12)]);
-    semantics.dispose();
-  }, variant: _computers);
+  testWidgets(
+    "the month's name leads to the months and the years",
+    skip: hasMonthWheels,
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      final told = <DateTime>[];
+      await show(tester, one(RawCalendarUnit.day, told));
+      for (final name in const [
+        'November 2026',
+        '2026',
+        '2024',
+        'March 2024',
+      ]) {
+        await _press(tester, name);
+        expect(tester.takeException(), isNull);
+        expect(told, isEmpty, reason: 'Only a day is a choice.');
+      }
+      await _press(tester, 'March 12, 2024');
+      await _take(tester, confirm);
+      expect(told, [DateTime(2024, 3, 12)]);
+      semantics.dispose();
+    },
+    variant: _computers,
+  );
 
   testWidgets('the keyboard chooses a month', (tester) async {
     final semantics = tester.ensureSemantics();
