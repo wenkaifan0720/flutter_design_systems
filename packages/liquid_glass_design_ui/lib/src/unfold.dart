@@ -917,6 +917,7 @@ class GlassUnfold extends StatefulWidget {
        pane = false,
        bare = false,
        framed = false,
+       ringRoom = 0,
        below = null,
        past = null,
        side = null,
@@ -968,6 +969,7 @@ class GlassUnfold extends StatefulWidget {
        pane = true,
        bare = false,
        framed = false,
+       ringRoom = 0,
        below = null,
        past = null,
        side = null,
@@ -1000,6 +1002,7 @@ class GlassUnfold extends StatefulWidget {
     this.pane = false,
     this.bare = false,
     this.framed = false,
+    this.ringRoom = 0,
     this.below,
     this.past,
     this.side,
@@ -1109,6 +1112,11 @@ class GlassUnfold extends StatefulWidget {
   /// keyboard's ring lies round its edge.
   @internal
   final bool framed;
+
+  /// With [bare], how far the keyboard's ring goes out over and under [child] where it is drawn inwards, as on a phone: for words with no room
+  /// of their own there.
+  @internal
+  final double ringRoom;
 
   /// Where set, the glass opens under the button rather than over it, its top this many points under the button's middle and its end 13.6
   /// points past the button's, where there is room for it there; as a `.menu` Picker's menu does standing alone on a page, under its words.
@@ -1819,8 +1827,10 @@ class _GlassUnfoldState extends State<GlassUnfold>
             outline: (size, {required round}) => _shape.path(
               widget.framed
                   ? Offset.zero & size
-                  : EdgeInsets.symmetric(horizontal: round ? 5 : 8)
-                        .inflateRect(Offset.zero & size),
+                  : EdgeInsets.symmetric(
+                      horizontal: round ? 5 : 8,
+                      vertical: round ? 0 : widget.ringRoom,
+                    ).inflateRect(Offset.zero & size),
             ),
             child: Strength(
               strength: _down && !widget.framed ? .3 : 1,
