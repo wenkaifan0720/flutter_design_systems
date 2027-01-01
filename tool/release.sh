@@ -3,10 +3,10 @@
 # have yet. Each goes out from its stage (tool/stage.sh): the archive pub builds, without the workspace lines, checked
 # to resolve and analyze on its own. A tag `<package>-v<version>` marks each.
 #
-#   tool/release.sh [--no-push] [--staged <dir>] [<package>...]
+#   tool/release.sh [--no-push [--jobs <n>]] [--staged <dir>] [<package>...]
 #
-#   --no-push   every check, and every stage (each package beside the stages of the ones before it), on the current
-#               commit; nothing is published, tagged or pushed.
+#   --no-push   every check, and every stage (each package beside the stages of the ones before it, <n> at a time), on
+#               the current commit; nothing is published, tagged or pushed.
 #   --staged <dir>
 #               takes each stage from <dir>, where tool/stage.sh made it from the same code within the last day, and
 #               stages nothing anew. All are looked at before anything is published: one of other code, made with
@@ -34,21 +34,22 @@ if [[ -n "${RELEASE_LOCK:-}" && -z "${RELEASE_LOCK_HELD:-}" ]]; then
 fi
 
 push=1
+jobs=1
 staged=""
 only=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --no-push) push=0 ;;
-    --staged)
+    --jobs | --staged)
       [[ -n "${2:-}" ]] || {
-        echo "release: --staged needs a folder" >&2
+        echo "release: $1 needs a value" >&2
         exit 2
       }
-      staged="$2"
+      if [[ "$1" == --jobs ]]; then jobs="$2"; else staged="$2"; fi
       shift
       ;;
     -*)
-      echo "usage: tool/release.sh [--no-push] [--staged <dir>] [<package>...]" >&2
+      echo "usage: tool/release.sh [--no-push [--jobs <n>]] [--staged <dir>] [<package>...]" >&2
       exit 2
       ;;
     *) only+=("$1") ;;
@@ -154,7 +155,7 @@ if [[ -n "$staged" ]]; then
   bash "$root/tool/stage.sh" --made "$staged" --out "$out" "${release[@]}"
 fi
 if [[ $push == 0 ]]; then
-  [[ -n "$staged" ]] || bash "$root/tool/stage.sh" --coming --out "$out" "${release[@]}"
+  [[ -n "$staged" ]] || bash "$root/tool/stage.sh" --coming --jobs "$jobs" --out "$out" "${release[@]}"
   echo "== --no-push: would wait for ci.yaml on $sha, then publish and tag each, in that order"
   exit 0
 fi

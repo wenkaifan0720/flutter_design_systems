@@ -214,6 +214,10 @@ class StagesMadeBefore(unittest.TestCase):
             'analyze ui_core', 'publish ui_core 1.1.0', 'analyze a_ui', 'publish a_ui 2.0.0', 'analyze b_ui', 'publish b_ui 3.0.0'])
         self.assertEqual(self.called('resolve').count('resolve ui_core 1.1.0'), 8)
 
+    def test_a_rehearsal_can_stage_some_at_a_time(self):
+        self.run_tool('release.sh', '--no-push', '--jobs', '2')
+        self.assertEqual(sorted(self.called('publish', 'analyze')), ['analyze a_ui', 'analyze b_ui', 'analyze ui_core'])
+
 
 if __name__ == '__main__':
     unittest.main()
