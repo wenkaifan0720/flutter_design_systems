@@ -210,6 +210,41 @@ void main() {
       expect(_ran, ['Letter']);
     });
 
+    testWidgets('a press on the row of an open submenu leaves it open', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_page());
+      // With the mouse, which opens it as it comes over the row.
+      final mouse = await _press(tester, 'File');
+      await mouse.up();
+      await tester.pumpAndSettle();
+      await mouse.moveTo(tester.getCenter(find.text('Recent')));
+      await tester.pumpAndSettle();
+      expect(find.text('Letter'), findsOneWidget);
+      await mouse.down(tester.getCenter(find.text('Recent')));
+      await mouse.up();
+      await tester.pumpAndSettle();
+      expect(find.text('Letter'), findsOneWidget);
+      await mouse.moveTo(tester.getCenter(find.text('Letter')));
+      await mouse.down(tester.getCenter(find.text('Letter')));
+      await mouse.up();
+      await tester.pumpAndSettle();
+      expect(_ran, ['Letter']);
+      await mouse.removePointer();
+
+      // With a finger, which opens it with its first tap.
+      await tester.tap(find.text('File'));
+      await tester.pumpAndSettle();
+      for (var taps = 0; taps < 2; taps++) {
+        await tester.tap(find.text('Recent'));
+        await tester.pumpAndSettle();
+        expect(find.text('Letter'), findsOneWidget);
+      }
+      await tester.tapAt(const Offset(500, 500));
+      await tester.pumpAndSettle();
+      expect(find.text('Letter'), findsNothing);
+    });
+
     testWidgets('a command gives the focus back to where it was', (
       tester,
     ) async {

@@ -1,3 +1,10 @@
+## 3.27.0
+
+### Fixed
+
+- A press on the row of a submenu that is open leaves it open, as on Windows and on a Mac. The mouse opens a submenu as it
+  comes over the row, and the press that followed closed it again. Another row or a press outside the menu closes it.
+
 ## 3.26.0
 
 ### Added

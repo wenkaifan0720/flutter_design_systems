@@ -343,7 +343,13 @@ class _SubmenuState extends State<_Submenu> {
         anchorBuilder: (context, anchor) => RawMenuRow(
           focusNode: _node,
           highlightFollowsPointer: painters.highlightFollowsPointer,
-          onPressed: e.enabled ? anchor.toggle : null,
+          // It stays open under a second press: another row, or a press outside the
+          // menu, closes it.
+          onPressed: !e.enabled
+              ? null
+              : () {
+                  if (!anchor.isOpen) anchor.open();
+                },
           selected: anchor.isOpen,
           expanded: anchor.isOpen,
           semanticLabel: e.label,
