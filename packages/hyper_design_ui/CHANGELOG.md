@@ -1,5 +1,12 @@
 ## 1.4.0
 
+### Fixed
+
+- Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
+  dialog, and the value stayed where the pointer was.
+- An icon button or a chip that is turned on by a key, or under a pointer, goes straight from its one colour to the other. On a picture and in
+  the dark theme it was dark for a moment in between.
+
 ## 1.3.0
 
 ### Fixed

@@ -1,5 +1,10 @@
 ## 1.5.0
 
+### Fixed
+
+- Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
+  dialog, and the value stayed where the pointer was.
+
 ## 1.4.0
 
 ### Fixed

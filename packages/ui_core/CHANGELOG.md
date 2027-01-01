@@ -1,5 +1,13 @@
 ## 3.26.0
 
+### Fixed
+
+- Escape while you drag a `RawDialPicker`, a `RawColorArea`, a `RawColorSlider` or the divider of a `RawSplitView` puts it back where the
+  drag began, as it does for a `RawSlider`, and a dialog round it stays open.
+- A `RawRefreshIndicator` round a short list refreshes: the pull it asks for is a quarter of the list's height at the most.
+- Page Up and Page Down scroll the page on a tablet with a keyboard, also when a sidebar beside it is a list, too. Flutter's own action threw
+  an error there.
+
 ## 3.25.0
 
 ### Added
