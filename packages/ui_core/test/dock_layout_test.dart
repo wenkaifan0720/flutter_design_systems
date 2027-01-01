@@ -19,10 +19,11 @@ const _layout = RawDockLayout(
       RawDockGroup(['time'], extent: 200, expanded: false),
     ],
   ),
+  front: 'two',
 );
 
-RawDockLayout _row(List<RawDockNode> parts) =>
-    RawDockLayout(RawDockSplit(children: parts));
+RawDockLayout _row(List<RawDockNode> parts, {String? front}) =>
+    RawDockLayout(RawDockSplit(children: parts), front: front);
 
 void main() {
   test('tells what is open, and where', () {
@@ -125,7 +126,7 @@ void main() {
           RawDockGroup(['b'], extent: 150),
           RawDockGroup(['a'], extent: 150),
           RawDockGroup(['c'], flex: 2),
-        ]),
+        ], front: 'b'),
       );
       expect(
         beside.put('b', near: 'c', side: RawDockSide.end, extent: 90),
@@ -133,7 +134,7 @@ void main() {
           RawDockGroup(['a'], extent: 150),
           RawDockGroup(['c'], flex: 2),
           RawDockGroup(['b'], extent: 90),
-        ]),
+        ], front: 'b'),
       );
     });
 
@@ -174,10 +175,10 @@ void main() {
     test('a panel that is alone there stays', () {
       for (final side in RawDockSide.values) {
         expect(
-          _layout.put('comments', near: 'comments', side: side),
-          same(_layout),
+          _layout.put('comments', near: 'comments', side: side).root,
+          _layout.root,
         );
-        const alone = RawDockLayout(RawDockGroup(['a']));
+        const alone = RawDockLayout(RawDockGroup(['a']), front: 'a');
         expect(alone.put('a', side: side), same(alone));
       }
       expect(_layout.put('two'), same(_layout));
@@ -217,6 +218,20 @@ void main() {
     const none = RawDockLayout(RawDockGroup(['a']));
     expect(none.remove('a').root, const RawDockGroup([]));
     expect(none.remove('a').put('b').panels, {'b'});
+  });
+
+  test('the front one is the last that was opened or selected', () {
+    expect(_layout.put('four', near: 'time').front, 'four');
+    expect(_layout.put('one', side: RawDockSide.end).front, 'one');
+    final one = _layout.select('one');
+    expect(one.front, 'one');
+    // Selected already, but another one is in front.
+    expect(one.select('comments'), isNot(one));
+    expect(one.select('comments').root, one.root);
+    expect(one.remove('comments').front, 'one');
+    expect(one.remove('one').front, 'two');
+    expect(one.collapse('middle').front, isNull);
+    expect(one.collapse('tasks').front, 'one');
   });
 
   test('a split of one part is that part, as large as the split', () {
@@ -272,6 +287,7 @@ void main() {
     test('passes over what it does not know', () {
       final layout = RawDockLayout.fromJson(const {
         'version': 9,
+        'front': 'window',
         'root': {
           'axis': 'diagonal',
           'children': [

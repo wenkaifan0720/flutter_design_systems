@@ -113,6 +113,11 @@
 - Words in all languages for it: `numberUnreadableLabel`, `dateUnreadableLabel`, `editButtonLabel` and `valuesLeftOutLabel`.
 - `RawNamedDateRange.lastMonth()` and the others have their name in the app's language when you give none, such as "Letzter Monat" in German.
   A filter says it in a sentence, "Fällig: letzten Monat".
+- **`RawDockView` shows panels side by side, in groups with tabs, as an editor does.** People make the groups wider, close one at a side to its tabs,
+  and close panels. `RawDockLayout` says where each panel is: `put` opens or moves one, as a tab, beside a group or at the edge, and `toJson`
+  saves it all. A panel keeps what it has wherever it goes: words half typed, how far it is scrolled, a video or a web page in it. Behind another
+  tab it isn't built again or laid out, and `TickerMode` tells it. In a narrow window all panels are tabs of one group, and with room again they are
+  where they were. F6 goes from group to group.
 
 ### Changed
 
@@ -127,6 +132,7 @@
 
 - Better words in some languages: the Spanish for picking up a card is no longer one that is vulgar in Latin America, a date out of range no longer
   says in Romanian and Turkish that the phone has no coverage, and the start of a range of dates no longer says "date of payment" in Hindi.
+- The divider of a `RawSplitView` in a browser goes on with the mouse over an iframe or a video. They took the mouse, and the divider stood still.
 - The numbers of a `RawPicker` stay whole when you pull it past its end on the web. A fade round the wheel cut them off.
 - On a Mac whose screen has one pixel for each logical one, the caret of a `RawTextField` stands after the last letter.
   It covered half of it.

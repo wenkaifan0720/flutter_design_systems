@@ -272,6 +272,22 @@ final Map<String, DocExample> _examples = {
     final saved = jsonEncode(opened);
     return Text(saved, textDirection: TextDirection.ltr);
   },
+  'RawDockView': (context) {
+    var layout = const RawDockLayout(RawDockGroup(['readme', 'licence']));
+    void setState(VoidCallback change) => change();
+    return RawDockView(
+      layout: layout,
+      onChanged: (next) => setState(() => layout = next),
+      panelOf: (id) => RawDockPanel(
+        label: id,
+        closable: true,
+        builder: (context) => Center(child: Text(id)),
+      ),
+      tabBuilder: (context, panel, details) => Text(panel.label),
+      dividerBuilder: (context, states, axis) =>
+          const ColoredBox(color: Color(0xFFDDDDDD)),
+    );
+  },
   'RawDragArea': (context) => RawDragArea(
     child: Column(
       children: [
@@ -1375,7 +1391,7 @@ final Map<String, DocExample> _examples = {
     first: const SizedBox(),
     second: const SizedBox(),
     dividerBuilder: (context, states, axis) =>
-        const ColoredBox(color: Color(0xFFDDDDDD)),
+        const ColoredBox(color: Color(0xFFDDDDDD), child: SizedBox.expand()),
   ),
   'RawSwipeActionsSemantics': (context) => RawSwipeActions(
     endActions: [RawSwipeAction(label: 'Delete', onPressed: () {})],

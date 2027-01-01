@@ -228,18 +228,26 @@ class RawDockGroup extends RawDockNode {
 @immutable
 class RawDockLayout {
   /// The panels as [root] has them.
-  const RawDockLayout(this.root);
+  const RawDockLayout(this.root, {this.front});
 
   /// The layout that [toJson] wrote. What it doesn't know it passes over, and it
   /// throws a [FormatException] if [json] is no layout at all.
   factory RawDockLayout.fromJson(Map<String, Object?> json) {
     final root = _read(json['root'], {});
     if (root == null) throw FormatException('No layout of panels', json);
-    return RawDockLayout(_tidy(root) ?? const RawDockGroup([]));
+    return const RawDockLayout(RawDockGroup([]))
+        ._to(root, switch (json['front']) {
+          final String front => front,
+          _ => null,
+        });
   }
 
   /// All of it: one group, or a split.
   final RawDockNode root;
+
+  /// The panel that was opened or selected last. A window that is too narrow for
+  /// more than one group shows this one; null is the first.
+  final String? front;
 
   /// The ids of the panels that are open, in reading order, with those behind
   /// another tab or in a closed group.
@@ -310,6 +318,7 @@ class RawDockLayout {
               expanded: true,
             )
           : group._without(panel),
+      front: panel,
     );
   }
 
@@ -334,26 +343,33 @@ class RawDockLayout {
     if (isAlone(beside == null ? _groups : [beside])) return select(panel);
     if (beside == null) {
       final rest = _mapped(root, (group) => group._without(panel));
-      return RawDockLayout(_tidy(split(rest._sized(null, 3), null, 1))!);
+      return _to(split(rest._sized(null, 3), null, 1), panel);
     }
     return _changed((group) {
       final rest = group._without(panel);
       return identical(group, beside)
           ? split(rest._sized(null, 1), group.extent, group.flex)
           : rest;
-    });
+    }, front: panel);
   }
 
   /// Closes [panel]. The tab behind it is shown then, or the one before.
-  RawDockLayout remove(String panel) => groupOf(panel) == null
-      ? this
-      : _changed((group) => group._without(panel));
+  RawDockLayout remove(String panel) {
+    final group = groupOf(panel);
+    return group == null
+        ? this
+        : _changed(
+            (group) => group._without(panel),
+            front: front == panel ? group._without(panel)._shown : front,
+          );
+  }
 
   /// Shows [panel]: selects its tab, and opens its group if that is closed.
   RawDockLayout select(String panel) => _changed(
     (group) => group.panels.contains(panel)
         ? group._with(selected: panel, expanded: true)
         : group,
+    front: panel,
   );
 
   /// Closes the group of [panel], or the one with that [RawDockGroup.id], to its
@@ -363,28 +379,39 @@ class RawDockLayout {
     return _changed(
       (group) =>
           identical(group, closed) ? group._with(expanded: false) : group,
+      front: (closed?.panels.contains(front) ?? false) ? null : front,
     );
   }
 
-  RawDockLayout _changed(RawDockNode Function(RawDockGroup group) change) {
-    final to = RawDockLayout(
-      _tidy(_mapped(root, change)) ?? const RawDockGroup([]),
-    );
+  RawDockLayout _changed(
+    RawDockNode Function(RawDockGroup group) change, {
+    required String? front,
+  }) => _to(_mapped(root, change), front);
+
+  // The layout with [root] and [front], or this one if it is the same.
+  RawDockLayout _to(RawDockNode root, String? front) {
+    final tidy = _tidy(root) ?? const RawDockGroup([]);
+    final isOpen = _groupsIn(tidy).any((group) => group.panels.contains(front));
+    final to = RawDockLayout(tidy, front: isOpen ? front : null);
     return to == this ? this : to;
   }
 
   /// The layout as JSON, for `jsonEncode`.
-  Map<String, Object?> toJson() => {'version': 1, 'root': root._toJson()};
+  Map<String, Object?> toJson() => {
+    'version': 1,
+    'root': root._toJson(),
+    'front': ?front,
+  };
 
   @override
   bool operator ==(Object other) =>
-      other is RawDockLayout && other.root == root;
+      other is RawDockLayout && other.root == root && other.front == front;
 
   @override
-  int get hashCode => root.hashCode;
+  int get hashCode => Object.hash(root, front);
 
   @override
-  String toString() => 'RawDockLayout($root)';
+  String toString() => 'RawDockLayout($root, front: $front)';
 }
 
 Iterable<RawDockGroup> _groupsIn(RawDockNode node) => switch (node) {
