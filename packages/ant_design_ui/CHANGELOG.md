@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- A submenu of an `AntDropdown` has its own width in a narrow window too, and lies over its menu where there is no room
+  beside it. It was squeezed into what was left there. It needs ui_core 3.28.0.
 - An `AntTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
 
