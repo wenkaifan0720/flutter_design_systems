@@ -800,7 +800,7 @@ void main() {
       }
 
       // A filter says them in a sentence, in which some languages have another form.
-      const cased = {'de', 'pl', 'ru', 'uk'};
+      const cased = {'de', 'el', 'fil', 'he', 'pl', 'ru', 'uk'};
       for (final locale in RawWidgetsLocalizations.supportedLocales) {
         if (cased.contains(locale.languageCode)) continue;
         final words = RawFilterWords.forLocale(locale);
@@ -810,6 +810,7 @@ void main() {
         ], reason: '$locale');
       }
       expect((await names(const Locale('en')))[1], 'Last 7 days');
+      expect((await names(const Locale('he')))[4], 'החודש שעבר');
       expect(await names(const Locale('de')), [
         'Heute',
         'Letzte 7 Tage',
