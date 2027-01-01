@@ -30,7 +30,7 @@ jobs:
         timeout-minutes: 18
         run: |
           all=0
-          for part in front bar drags; do bash .github/proof_hands/run.sh $part || all=1; done
+          for part in one front bar drags; do bash .github/proof_hands/run.sh $part || all=1; done
           exit $all
       # Words and numbers alone.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

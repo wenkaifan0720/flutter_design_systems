@@ -216,6 +216,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
       other!.makeKeyAndOrderFront(nil)
     case "main": guard !behind else { return }; window.makeKeyAndOrderFront(nil); main.who()
     case "away": other?.orderOut(nil); if !behind { window.makeKey() }
+    case "one": let a = NSAlert(); a.messageText = "It is done."; a.addButton(withTitle: w.count > 1 ? w[1] : "OK"); act("alert shown"); a.beginSheetModal(for: window) { r in act("alert ends \(r.rawValue)") }
     case "end": exit(0)
     default: break
     }

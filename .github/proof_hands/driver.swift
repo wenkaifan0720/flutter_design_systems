@@ -4,7 +4,7 @@ import ApplicationServices
 // Moves the pointer and presses the keys over our own test window, by CGEvent, and writes down when. Only for GitHub's Mac: it takes the
 // mouse and the keyboard. Before every step it asks whether the window under the pointer is ours, and it stops at once when it is not, when
 // another mouse or keyboard says anything, or when the time is up.
-// driver <menus|menukeys|over|bar|lists|drags|front|behind> <folder> [rehearse]
+// driver <menus|menukeys|over|one|bar|lists|drags|front|behind> <folder> [rehearse]
 // A rehearsal goes through the same steps with the window behind all others and posts nothing: no pointer, no key. It asks at every place
 // what of ours is there, and says how long the part takes.
 
@@ -295,6 +295,11 @@ func overs() {
   }
 }
 
+/// An alert with one answer alone.
+func one() {
+  for title in ["OK", "Understood"] { for (word, k, f) in [("Escape", CGKeyCode(53), CGEventFlags()), ("Command-Period", 47, .maskCommand), ("Return", 36, [])] { say("one answer, \(title): \(word)"); win.tell("one " + title); wait(0.9); key(k, f); wait(0.6); win.tell("tidy"); wait(0.5) } }
+}
+
 /// The buttons of a bar: rested on, gone between, held, one that is off.
 func bar() {
   // The bar's buttons come a moment after the window.
@@ -423,7 +428,7 @@ func left() {
   }
 }
 
-func play() { switch run { case "front": inFront(); case "behind": left(); case "check": check(); case "menus": menus(); case "menukeys": menukeys(); case "over": overs(); case "bar": bar(); case "lists": lists(); case "drags": drags(); default: stop("no such part", 9) } }
+func play() { switch run { case "one": one(); case "front": inFront(); case "behind": left(); case "check": check(); case "menus": menus(); case "menukeys": menukeys(); case "over": overs(); case "bar": bar(); case "lists": lists(); case "drags": drags(); default: stop("no such part", 9) } }
 
 /// Notes each window as it comes and goes: a menu, a tooltip, a sheet. Of other programs only that one came, and whose.
 func notice() {
