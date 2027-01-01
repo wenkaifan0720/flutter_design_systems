@@ -168,7 +168,13 @@ const _alike = {
   'cs': {'agendaLabel'},
   'de': {'tabBarLabel', 'informationLabel'},
   'es': {'totalLabel', 'agendaLabel'},
-  'fil': {'breadcrumbLabel', 'iconLabel', 'agendaLabel', 'scheduleViewLabel'},
+  'fil': {
+    'breadcrumbLabel',
+    'currencyLabel',
+    'iconLabel',
+    'agendaLabel',
+    'scheduleViewLabel',
+  },
   'fr': {
     'paginationLabel',
     'pauseButtonLabel',
@@ -179,7 +185,7 @@ const _alike = {
   'id': {'editButtonLabel', 'totalLabel', 'agendaLabel'},
   'it': {'agendaLabel'},
   'ms': {'editButtonLabel', 'agendaLabel'},
-  'nl': {'filtersButtonLabel', 'weekLabel', 'agendaLabel'},
+  'nl': {'filtersButtonLabel', 'weekLabel'},
   'pt': {'totalLabel', 'agendaLabel'},
   'ro': {'totalLabel'},
   'sv': {'informationLabel', 'agendaLabel'},
