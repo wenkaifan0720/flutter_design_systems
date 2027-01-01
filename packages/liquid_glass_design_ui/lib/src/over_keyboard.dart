@@ -2,9 +2,13 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart'
+    show GestureBinding, PointerPanZoomStartEvent, PointerSignalEvent;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+
+import 'under_keyboard.dart' show KeyboardRoom;
 
 // How much further than its own end each list scrolls now, so that its last row can be over the keyboard.
 final _further = Expando<double>('further, over the keyboard');
@@ -52,12 +56,14 @@ double _hidden(Element list) {
       0;
   if (high <= 0) return null;
   final screen = context.findAncestorRenderObjectOfType<_RenderOver>();
-  // Glass that fills only a part of the screen can't tell where the keyboard is on it.
+  // Glass that fills only a part of the screen can't tell where the keyboard is on it, and one that only a part of the page is told of, as a
+  // drawn one in a phone's frame, doesn't cover the screen's foot.
   return screen == null ||
           !screen.hasSize ||
+          screen.keyboard <= 0 ||
           (screen.size.height - screen.whole).abs() > 1
       ? null
-      : (screen, screen.size.height - high);
+      : (screen, screen.size.height - math.min(high, screen.keyboard));
 }
 
 RenderObject? _viewportIn(RenderObject box) {
@@ -125,7 +131,88 @@ class OverKeyboard extends StatefulWidget {
 }
 
 class _OverKeyboardState extends State<OverKeyboard> {
+  // How long after the keyboard has come further the field is seen to: a sheet goes on up for it for a while, and has less room for its rows
+  // only then.
+  static const _settles = Duration(seconds: 1);
+
   double _high = 0;
+  // Until when; null while nothing is seen to.
+  Duration? _until;
+  // Where a list is on its way to, in a browser.
+  static (ScrollPosition, double)? _going;
+
+  void _follow(Duration now) {
+    final until = _until;
+    if (until == null) return;
+    if (!mounted || now > until) return _stop();
+    _reveal(Duration.zero, Curves.easeOut);
+    _revealOnSheet();
+    SchedulerBinding.instance.addPostFrameCallback(
+      _follow,
+      debugLabel: 'OverKeyboard',
+    );
+  }
+
+  // The list of a sheet ends at the keyboard itself. Flutter brings a caret over its end as the keyboard comes further, which is before the sheet
+  // is at rest.
+  static void _revealOnSheet() {
+    final field = FocusManager.instance.primaryFocus?.context
+        ?.findAncestorStateOfType<EditableTextState>();
+    final list = field == null
+        ? null
+        : Scrollable.maybeOf(field.context, axis: Axis.vertical);
+    final sheet = list?.context.findAncestorRenderObjectOfType<KeyboardRoom>();
+    if (field == null || list == null || sheet == null || sheet.under == 0) {
+      return;
+    }
+    final words = field.renderEditable,
+        at = field.textEditingValue.selection,
+        position = list.position,
+        viewport = RenderAbstractViewport.maybeOf(words);
+    if (viewport == null ||
+        !words.hasSize ||
+        !at.isValid ||
+        !position.physics.allowImplicitScrolling ||
+        position.axisDirection != AxisDirection.down) {
+      return;
+    }
+    final to = math.min(
+      viewport
+          .getOffsetToReveal(
+            words,
+            1,
+            rect: field.widget.scrollPadding.inflateRect(
+              words.getLocalRectForCaret(at.extent),
+            ),
+          )
+          .offset,
+      position.maxScrollExtent,
+    );
+    if (to > position.pixels) {
+      _go(position, to, Duration.zero, Curves.easeOut);
+    }
+  }
+
+  // A finger, a wheel and a trackpad scroll where they like.
+  void _touched(PointerEvent event) {
+    if (event is PointerDownEvent ||
+        event is PointerSignalEvent ||
+        event is PointerPanZoomStartEvent) {
+      _stop();
+    }
+  }
+
+  void _stop() {
+    if (_until == null) return;
+    _until = null;
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_touched);
+  }
+
+  @override
+  void dispose() {
+    _stop();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -133,13 +220,18 @@ class _OverKeyboardState extends State<OverKeyboard> {
     final high = MediaQuery.viewInsetsOf(context).bottom, was = _high;
     if (high == was) return;
     _high = high;
-    SchedulerBinding.instance.addPostFrameCallback((_) {
+    SchedulerBinding.instance.addPostFrameCallback((now) {
       if (!mounted) return;
-      if (high > was) {
-        _reveal(Duration.zero, Curves.easeOut);
-      } else {
+      if (high < was) {
+        _stop();
         [..._lists].forEach(_back);
+        return;
       }
+      final follows = _until != null;
+      _until = now + _settles;
+      if (follows) return;
+      GestureBinding.instance.pointerRouter.addGlobalRoute(_touched);
+      _follow(now);
     }, debugLabel: 'OverKeyboard');
   }
 
@@ -186,17 +278,30 @@ class _OverKeyboardState extends State<OverKeyboard> {
     double to,
     Duration time,
     Curve curve,
-  ) => time == Duration.zero && !kIsWeb
-      ? position.jumpTo(to)
-      : unawaited(
-          position.animateTo(
+  ) {
+    if (time == Duration.zero && !kIsWeb) return position.jumpTo(to);
+    // On its way there already.
+    if (_going case (final list, final end)
+        when list == position &&
+            (end - to).abs() < .5 &&
+            position.isScrollingNotifier.value) {
+      return;
+    }
+    _going = (position, to);
+    unawaited(
+      position
+          .animateTo(
             to,
             duration: time == Duration.zero
                 ? const Duration(milliseconds: 250)
                 : time,
             curve: curve,
-          ),
-        );
+          )
+          .whenComplete(() {
+            if (_going?.$1 == position && _going?.$2 == to) _going = null;
+          }),
+    );
+  }
 
   // Scrolls what the field typed in lies in, the innermost first, until its caret is over the keyboard.
   void _reveal(Duration time, Curve curve) {
@@ -215,10 +320,13 @@ class _OverKeyboardState extends State<OverKeyboard> {
         words.localToGlobal(Offset(0, caret), ancestor: top.$1).dy +
         field.widget.scrollPadding.bottom -
         top.$2;
+    // Those on this screen: where that is drawn in a page, as a phone in its frame, the page round it stays.
     final lists = [
       for (
         var list = Scrollable.maybeOf(field.context, axis: Axis.vertical);
-        list != null;
+        list != null &&
+            list.context.findAncestorRenderObjectOfType<_RenderOver>() ==
+                top.$1;
         list = Scrollable.maybeOf(list.context, axis: Axis.vertical)
       )
         list,
@@ -247,6 +355,7 @@ class _OverKeyboardState extends State<OverKeyboard> {
   Widget build(BuildContext context) => _Over(
     reveal: _reveal,
     whole: MediaQuery.heightOf(context),
+    keyboard: MediaQuery.viewInsetsOf(context).bottom,
     child: widget.child,
   );
 }
@@ -263,29 +372,35 @@ bool _asks(ScrollPosition position) {
 abstract interface class GoesFurther {}
 
 class _Over extends SingleChildRenderObjectWidget {
-  const _Over({required this.reveal, required this.whole, super.child});
+  const _Over({
+    required this.reveal,
+    required this.whole,
+    required this.keyboard,
+    super.child,
+  });
 
   final void Function(Duration time, Curve curve) reveal;
-  final double whole;
+  final double whole, keyboard;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderOver(reveal, whole);
+      _RenderOver(reveal, whole, keyboard);
 
   @override
   void updateRenderObject(BuildContext context, _RenderOver renderObject) =>
       renderObject
         ..reveal = reveal
-        ..whole = whole;
+        ..whole = whole
+        ..keyboard = keyboard;
 }
 
 class _RenderOver extends RenderProxyBox {
-  _RenderOver(this.reveal, this.whole);
+  _RenderOver(this.reveal, this.whole, this.keyboard);
 
   void Function(Duration time, Curve curve) reveal;
 
-  // How high the screen is.
-  double whole;
+  // How high the screen is, and how much of it the keyboard covers.
+  double whole, keyboard;
 
   // A field asks for it as it gets the focus and as it is typed in. The lists it is in have done what they know of by now; they don't know of
   // the keyboard.

@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui_example/catalogue.dart';
 
+import 'support/bring.dart';
+
 // The page of every part (example #/parts): it builds and scrolls from top to bottom on a phone and a desktop, with each of its switches,
 // and what its buttons open opens.
 
@@ -114,20 +116,14 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     await t.tap(find.text('Overlays', findRichText: true).first);
     await frames(t);
-    await Scrollable.ensureVisible(
-      t.element(find.text('Open a sheet', skipOffstage: false)),
-      alignment: .5,
-    );
+    await bring(t, find.text('Open a sheet', skipOffstage: false));
     await t.pump(const Duration(seconds: 1));
     await t.tap(find.text('Open a sheet', findRichText: true));
     await frames(t);
     expect(find.text('A sheet', findRichText: true), findsWidgets);
     await t.tap(find.text('Done', findRichText: true));
     await frames(t);
-    await Scrollable.ensureVisible(
-      t.element(find.text('With a tail', skipOffstage: false)),
-      alignment: .5,
-    );
+    await bring(t, find.text('With a tail', skipOffstage: false));
     await t.pump(const Duration(seconds: 1));
     await t.tap(find.text('With a tail', findRichText: true));
     await frames(t);
@@ -137,20 +133,14 @@ void main() {
     );
     await t.tapAt(const Offset(20, 400));
     await frames(t);
-    await Scrollable.ensureVisible(
-      t.element(find.text('Two actions', skipOffstage: false)),
-      alignment: .5,
-    );
+    await bring(t, find.text('Two actions', skipOffstage: false));
     await t.pump(const Duration(seconds: 1));
     await t.tap(find.text('Two actions', findRichText: true));
     await frames(t);
     expect(find.text('Clear the list?', findRichText: true), findsOneWidget);
     await t.tap(find.text('Cancel', findRichText: true));
     await frames(t);
-    await Scrollable.ensureVisible(
-      t.element(find.text('Meadow above the pass', skipOffstage: false)),
-      alignment: .5,
-    );
+    await bring(t, find.text('Meadow above the pass', skipOffstage: false));
     await t.pump(const Duration(seconds: 1));
     await t.tap(find.text('Meadow above the pass', findRichText: true));
     await frames(t);

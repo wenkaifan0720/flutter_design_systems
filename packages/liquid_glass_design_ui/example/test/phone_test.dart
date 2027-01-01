@@ -9,6 +9,8 @@ import 'package:liquid_glass_design_ui_example/catalogue.dart';
 import 'package:liquid_glass_design_ui_example/main.dart' show PhoneAsIPhone;
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
+import 'support/bring.dart';
+
 void main() {
   for (final (size, phone) in const [
     (Size(402, 874), true),
@@ -46,6 +48,7 @@ void main() {
           400,
           scrollable: find.byType(Scrollable).first,
         );
+        await bring(t, name);
         await t.pump(const Duration(milliseconds: 500));
         await t.pump(const Duration(milliseconds: 500));
         final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);

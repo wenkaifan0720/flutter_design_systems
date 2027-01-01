@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui_example/previews.dart';
 
+import 'support/bring.dart';
+
 // The page of things to hold, on a phone and on an iPad.
 void main() {
   for (final (name, size, way, text) in [
@@ -58,6 +60,7 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
+      await bring(t, photo);
       await t.pumpAndSettle();
       await hold(photo);
       expect(find.byType(AspectRatio), findsOneWidget);

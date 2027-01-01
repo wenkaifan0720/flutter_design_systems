@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui_example/people.dart';
 
+import 'support/bring.dart';
+
 void main() {
   final page = find.byType(Scrollable).first;
   Future<List<bool>> open(WidgetTester t) async {
@@ -90,12 +92,14 @@ void main() {
         300,
         scrollable: page,
       );
-      await t.ensureVisible(find.text('Coast walk'));
+      await bring(t, find.text('Coast walk'));
+      await t.pump();
       await t.tap(find.text('Coast walk'));
       await t.pumpAndSettle();
       expect(find.text('Sand and rock'), findsOneWidget);
       expect(find.text('9.2 km · 3 h · chosen'), findsOneWidget);
-      await t.ensureVisible(find.bySemanticsLabel('Remove Lakes'));
+      await bring(t, find.bySemanticsLabel('Remove Lakes'));
+      await t.pump();
       await t.tap(find.bySemanticsLabel('Remove Lakes'));
       await t.pumpAndSettle();
       expect(find.text('Lakes'), findsNothing);
