@@ -17,6 +17,7 @@ import 'rows.dart';
 import 'submenu.dart';
 import 'tone.dart' show GlassTextTone, glassTextStyle;
 import 'tones.dart';
+import 'too_soon.dart';
 import 'unfold.dart' show UnfoldSide;
 
 /// The colour of a menu's words: black and white.
@@ -56,7 +57,7 @@ double menuWidthOn(BuildContext context, List<GlassMenuItem> items) {
 ///
 /// [GlassMenu] and [GlassContextMenu] show their rows with it; the menu's own are the first [panel], those of its submenu the second. Needs a
 /// [RowsScope] above the rows.
-mixin MenuPanels<T extends StatefulWidget> on State<T> {
+mixin MenuPanels<T extends StatefulWidget> on State<T>, JustOpened<T> {
   /// Light or dark; the platform's when null.
   Brightness? get brightness;
 
@@ -134,6 +135,7 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
       subAt.length > depth ? subAt[depth] = sub : subAt.add(sub);
     });
     subComes();
+    opens();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !subs.contains(sub)) return;
       final keys = subKeys[depth],
@@ -173,6 +175,8 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
     });
   }
 
+  void _shutByTap([int from = 0]) => justOpened ? null : shutSubs(from);
+
   VoidCallback? _does(GlassMenuItem item) => switch (item.onPressed) {
     null => null,
     final act when item.closeOnActivate => () => choose(act),
@@ -192,7 +196,7 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
   }) {
     final more = item.opens;
     final act = heading
-        ? shutSubs
+        ? _shutByTap
         : more
         ? () => openSub(item, depth)
         : _does(item);
@@ -312,7 +316,7 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
     return GestureDetector(
       key: _panels[depth],
       excludeFromSemantics: true,
-      onTap: under ? () => shutSubs(depth) : null,
+      onTap: under ? () => _shutByTap(depth) : null,
       child: AbsorbPointer(
         absorbing: under,
         child: ExcludeFocus(

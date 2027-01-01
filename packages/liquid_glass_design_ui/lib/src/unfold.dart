@@ -52,6 +52,7 @@ import 'squircle.dart';
 import 'stays_under.dart';
 import 'strips.dart';
 import 'tone.dart';
+import 'too_soon.dart';
 import 'soft.dart';
 
 /// How what lies on a moving piece of glass looks.
@@ -722,6 +723,10 @@ class UnfoldMotion extends Passage {
 
   /// How what lies on it looks.
   WordsLook get words => _calm ? _plain : _mixedWords(_words, _was?.words);
+
+  /// Whether what lies on it can be read, half of it there.
+  bool get readable =>
+      _open && _due == null && (_calm ? _content.x : words.share) >= .5;
 
   @override
   Rect get goal => _to;
@@ -2103,6 +2108,11 @@ class _GlassUnfoldState extends State<GlassUnfold>
     );
   }
 
+  // Until it can be read a press on it does nothing.
+  Widget _unread({required bool on, required Widget child}) => !on
+      ? child
+      : TooSoon(when: () => !_motion.readable, rows: _rows, child: child);
+
   // What lies in the overlay while it is open, and while it folds back.
   Widget _stageOf(
     BuildContext context,
@@ -2118,69 +2128,84 @@ class _GlassUnfoldState extends State<GlassUnfold>
           key: _stageKey,
           child: IgnorePointer(
             ignoring: !widget.open,
-            child: SizedBox.expand(
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  if (!widget.pane)
-                    Positioned.fill(
-                      child: BesideOpen(
-                        onLeave: () => widget.onOpenChanged?.call(false),
-                      ),
-                    ),
-                  // The glass is laid out where the safe area of its button starts.
-                  Positioned.fromRect(
-                    rect: roomFrom(_inset, overlayOrigin(context), room, _half),
-                    child: GoesWith(
-                      motion: _motion,
-                      piece: () => _goesInto,
-                      from: () => _motion.from.topLeft,
-                      child: ListenableBuilder(
-                        listenable: _motion,
-                        builder: (context, content) => UnfoldStage(
-                          motion: _motion,
-                          margin: EdgeInsets.all(widget.margin),
-                          alike: switch (_lent) {
-                            GlassSourceBox(look: final its, :final share) =>
-                              share == null &&
-                                  its.kind == pane.kind &&
-                                  its.dark == pane.dark,
-                            _ => true,
-                          },
-                          source: switch (_lent) {
-                            final GlassSourceBox glass => () => UnfoldSource(
-                              motion: _motion,
-                              source: glass,
-                            ),
-                            _ when widget.bare || widget.from != null => null,
-                            _ => () => _source(look, dpr, moves),
-                          },
-                          drop: () => _drop(pane, dpr, moves, content),
+            // Beside a pane the page stays in use.
+            child: _unread(
+              on: !widget.pane,
+              child: SizedBox.expand(
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    if (!widget.pane)
+                      Positioned.fill(
+                        child: BesideOpen(
+                          open: widget.open,
+                          onLeave: () => widget.onOpenChanged?.call(false),
                         ),
-                        // Folding back, nothing in it takes the focus.
-                        child: ExcludeFocus(
-                          excluding: !widget.open,
-                          child: Focus(
-                            focusNode: _inside,
-                            includeSemantics: false,
-                            child: ExcludeSemantics(
-                              excluding: !widget.open,
-                              child: RepaintBoundary(
-                                child: RowsScope(
-                                  opened: _rows,
-                                  label: widget.semanticLabel,
-                                  // What opens takes the app's size of text, not the cap a bar puts on its own keys: a menu from a sidebar's head
-                                  // grows as the same menu does on a page.
-                                  child: MediaQuery(
-                                    data: MediaQuery.of(context).copyWith(
-                                      textScaler: glassScreenText(context),
-                                    ),
-                                    child: _OpenName(
-                                      name: widget.button
-                                          ? widget.semanticLabel
-                                          : null,
-                                      rows: _rows,
-                                      child: Builder(builder: widget.content),
+                      ),
+                    // The glass is laid out where the safe area of its button starts.
+                    Positioned.fromRect(
+                      rect: roomFrom(
+                        _inset,
+                        overlayOrigin(context),
+                        room,
+                        _half,
+                      ),
+                      child: GoesWith(
+                        motion: _motion,
+                        piece: () => _goesInto,
+                        from: () => _motion.from.topLeft,
+                        child: ListenableBuilder(
+                          listenable: _motion,
+                          builder: (context, content) => UnfoldStage(
+                            motion: _motion,
+                            margin: EdgeInsets.all(widget.margin),
+                            alike: switch (_lent) {
+                              GlassSourceBox(look: final its, :final share) =>
+                                share == null &&
+                                    its.kind == pane.kind &&
+                                    its.dark == pane.dark,
+                              _ => true,
+                            },
+                            source: switch (_lent) {
+                              final GlassSourceBox glass => () => UnfoldSource(
+                                motion: _motion,
+                                source: glass,
+                              ),
+                              _ when widget.bare || widget.from != null => null,
+                              _ => () => _source(look, dpr, moves),
+                            },
+                            drop: () => _drop(pane, dpr, moves, content),
+                          ),
+                          // Folding back, nothing in it takes the focus.
+                          child: ExcludeFocus(
+                            excluding: !widget.open,
+                            child: Focus(
+                              focusNode: _inside,
+                              includeSemantics: false,
+                              child: ExcludeSemantics(
+                                excluding: !widget.open,
+                                child: RepaintBoundary(
+                                  child: RowsScope(
+                                    opened: _rows,
+                                    label: widget.semanticLabel,
+                                    // What opens takes the app's size of text, not the cap a bar puts on its own keys: a menu from a sidebar's head
+                                    // grows as the same menu does on a page.
+                                    child: MediaQuery(
+                                      data: MediaQuery.of(context).copyWith(
+                                        textScaler: glassScreenText(context),
+                                      ),
+                                      child: _OpenName(
+                                        name: widget.button
+                                            ? widget.semanticLabel
+                                            : null,
+                                        rows: _rows,
+                                        child: _unread(
+                                          on: widget.pane,
+                                          child: Builder(
+                                            builder: widget.content,
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -2190,8 +2215,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
