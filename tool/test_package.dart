@@ -15,7 +15,8 @@
 // each file has one of its own. A file tagged `@Tags(['alone'])` keeps its own, too: it has to come first, as one that
 // reads whether a typeface has been loaded, or that waits for a shader, which an earlier test may have asked for with its
 // clock held. So does a file in a folder below test/ with a flutter_test_config.dart of its own. Files that load typefaces
-// and files that don't never share one, as a typeface, once loaded, stays.
+// and files that don't never share one, as a typeface, once loaded, stays. Nor do files that begin with a binding of their
+// own (`SceneBinding.instance;`) and files that don't, as a program has one binding.
 //
 // --part runs one of so many parts, which take about as long as each other: the files of all the folders together are
 // dealt out by tool/test_times.json. --record, in a run of all the files, writes there how long they took.
@@ -233,19 +234,19 @@ class _Folder {
     final whole = files.fold(0.0, (sum, file) => sum + time(file));
     // What flutter test is given, with how long it takes.
     final entries = <(double, String)>[];
-    final together = {true: <File>[], false: <File>[]};
+    final together = <(bool, String?), List<File>>{};
     for (final file in files) {
       if (!shared || _hasOwnConfig(file)) {
         entries.add((time(file), _name(file)));
       } else if (isAlone(file)) {
         entries.add(_entry(folder, entries.length + 1, [file], time));
       } else {
-        together[_loadsTypefaces(file.uri)]!.add(file);
+        final like = (_loadsTypefaces(file.uri), _bindingOf(file.uri));
+        (together[like] ??= []).add(file);
       }
     }
     final alone = entries.length;
     for (final files in together.values) {
-      if (files.isEmpty) continue;
       final part = files.fold(0.0, (sum, file) => sum + time(file)) / whole;
       final count = (part * wanted).round().clamp(1, files.length);
       for (final hand in _deal(files, count, time)) {
@@ -594,6 +595,12 @@ final _set = RegExp(
 bool _loadsTypefaces(Uri file) => _madeOf(
   file,
 ).any((part) => _textOf(part).contains(RegExp(r'FontLoader|[lL]oad\w*Font')));
+
+/// The binding that the tests in [file] begin with, where it isn't Flutter's own.
+String? _bindingOf(Uri file) => RegExp(
+  r'^  (\w+Binding)\.instance;$',
+  multiLine: true,
+).firstMatch(_textOf(file))?[1];
 
 /// [file] and those of the tests and the example that it is made of.
 Set<Uri> _madeOf(Uri file, [Set<Uri>? seen]) {
