@@ -247,8 +247,9 @@ class MacReader {
       if (parts.length != count) return null;
       on = parts[index];
       // VoiceOver presses what it stands on: rather nowhere than elsewhere.
-      if (!node.flagsCollection.isTextField &&
-          mac.nameOf(on) != node.getSemanticsData().label) {
+      if (node.flagsCollection.isTextField
+          ? !mac.isField(on)
+          : mac.nameOf(on) != node.getSemanticsData().label) {
         return null;
       }
     }

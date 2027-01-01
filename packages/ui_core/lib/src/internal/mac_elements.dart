@@ -19,6 +19,9 @@ abstract interface class MacElements {
   /// What [element] is called, or an empty text.
   String nameOf(Object element);
 
+  /// Whether [element] is a text field.
+  bool isField(Object element);
+
   /// Calls [element] so.
   void name(Object element, String name);
 

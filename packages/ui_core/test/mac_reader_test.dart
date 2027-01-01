@@ -95,9 +95,17 @@ class _Mac implements MacElements {
   List<Object> get pages {
     times++;
     if (keepsUp) catchUp();
-    // Another view's page comes first.
-    return [if (_page case final page?) _Element(page.node, ''), ?_page];
+    // Another view's pages come first: one that is empty, and one with as many
+    // parts.
+    return [
+      if (_page case final page?) ...[_Element(page.node, ''), _others(page)],
+      ?_page,
+    ];
   }
+
+  _Element _others(_Element like) =>
+      _Element(like.node, like.isField ? 'Another' : like.label)
+        ..children = [for (final part in like.children) _others(part)];
 
   @override
   List<Object> get frontPages => pages;
@@ -110,6 +118,9 @@ class _Mac implements MacElements {
     _Element(name: '', :final label) => label,
     _Element(:final name) => name,
   };
+
+  @override
+  bool isField(Object element) => (element as _Element).isField;
 
   @override
   void name(Object element, String name) => (element as _Element).name = name;
