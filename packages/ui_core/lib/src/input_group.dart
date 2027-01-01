@@ -3,6 +3,8 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show kPrimaryButton;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'form_field.dart' show RawInputDecorator;
@@ -178,6 +180,8 @@ class RawPasswordDetails {
     required this.obscured,
     required this.toggle,
     required this.toggleLabel,
+    this.hasButton = true,
+    this.onHold,
   });
 
   /// Whether the password is hidden, for the `obscureText` of the field.
@@ -189,10 +193,22 @@ class RawPasswordDetails {
   /// The name of the button for a screen reader, "Show password" or "Hide
   /// password". Also give the button `semanticSelected: !obscured`.
   final String toggleLabel;
+
+  /// Whether to draw the button. Only a [RawPasswordReveal.peek] has times
+  /// without one.
+  final bool hasButton;
+
+  /// Shows the password while the button of a [RawPasswordReveal.peek] is held,
+  /// and hides it. A [RawPasswordPeek] round the button calls it. Null in any
+  /// other field.
+  final ValueChanged<bool>? onHold;
 }
 
 /// Lets the user show and hide a password with a button. Your [builder] builds
 /// the text field and the button.
+///
+/// With [RawPasswordReveal.peek] the password shows only while the button is
+/// held, as on Windows.
 ///
 /// ```dart
 /// RawPasswordReveal(
@@ -211,7 +227,46 @@ class RawPasswordReveal extends StatefulWidget {
     this.hideOnBlur = false,
     this.showLabel,
     this.hideLabel,
-  });
+  }) : textController = null;
+
+  /// A password field whose button shows the password while it is held.
+  ///
+  /// The button is there only for a password that was typed since the focus came
+  /// to the field ([RawPasswordDetails.hasButton]), so that nobody can look at
+  /// one that is already in it. Put a [RawPasswordPeek] round it. It is no Tab
+  /// stop: Alt+F8, held down, shows the password.
+  ///
+  /// A screen reader shows the password until more is typed or the focus
+  /// leaves.
+  ///
+  /// ```dart
+  /// RawPasswordReveal.peek(
+  ///   textController: text,
+  ///   focusNode: focusNode,
+  ///   builder: (context, password) => Row(
+  ///     children: [
+  ///       Expanded(
+  ///         child: RawTextField(
+  ///           controller: text,
+  ///           focusNode: focusNode,
+  ///           obscureText: password.obscured,
+  ///         ),
+  ///       ),
+  ///       if (password.hasButton)
+  ///         RawPasswordPeek(password: password, child: const Text('Show')),
+  ///     ],
+  ///   ),
+  /// )
+  /// ```
+  const RawPasswordReveal.peek({
+    super.key,
+    required this.builder,
+    required TextEditingController this.textController,
+    required FocusNode this.focusNode,
+    this.controller,
+    this.showLabel,
+    this.hideLabel,
+  }) : hideOnBlur = true;
 
   /// Builds the text field with its button.
   final Widget Function(BuildContext context, RawPasswordDetails password)
@@ -219,6 +274,10 @@ class RawPasswordReveal extends StatefulWidget {
 
   /// The controller, which you dispose; null creates one.
   final RawPasswordController? controller;
+
+  /// The controller of the text field in a [RawPasswordReveal.peek]; null
+  /// otherwise.
+  final TextEditingController? textController;
 
   /// The focus node of the text field, which you dispose. Needed for
   /// [hideOnBlur], and to keep the focus in the field when the button is
@@ -257,6 +316,13 @@ class RawPasswordReveal extends StatefulWidget {
         ),
       )
       ..add(
+        DiagnosticsProperty<TextEditingController>(
+          'textController',
+          textController,
+          defaultValue: null,
+        ),
+      )
+      ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
           focusNode,
@@ -282,11 +348,22 @@ class _RawPasswordRevealState extends State<RawPasswordReveal> {
   RawPasswordController get _controller =>
       widget.controller ?? (_own ??= RawPasswordController());
 
+  // For a peek: whether the password was typed since the focus came, whether
+  // its button or its keys are held, and the text before a change.
+  bool _isNew = false;
+  bool _isHeld = false;
+  String _text = '';
+
+  bool get _peeks => widget.textController != null;
+  bool get _canPeek => _isNew && widget.focusNode!.hasFocus;
+
   @override
   void initState() {
     super.initState();
     _controller.addListener(_changed);
     widget.focusNode?.addListener(_focusChanged);
+    widget.textController?.addListener(_textChanged);
+    _text = widget.textController?.text ?? '';
   }
 
   @override
@@ -300,26 +377,63 @@ class _RawPasswordRevealState extends State<RawPasswordReveal> {
       oldWidget.focusNode?.removeListener(_focusChanged);
       widget.focusNode?.addListener(_focusChanged);
     }
+    if (oldWidget.textController != widget.textController) {
+      oldWidget.textController?.removeListener(_textChanged);
+      widget.textController?.addListener(_textChanged);
+      _text = widget.textController?.text ?? '';
+      _isNew = _isHeld = false;
+    }
   }
 
   @override
   void dispose() {
     _controller.removeListener(_changed);
     widget.focusNode?.removeListener(_focusChanged);
+    widget.textController?.removeListener(_textChanged);
     _own?.dispose();
     super.dispose();
   }
 
   void _changed() => setState(() {});
 
+  void _textChanged() {
+    final before = _text;
+    _text = widget.textController!.text;
+    if (_text == before) return;
+    final isNew = _text.isNotEmpty && (_isNew || before.isEmpty);
+    if (isNew != _isNew) setState(() => _isNew = isNew);
+    if (!_isHeld || !isNew) _controller.value = true;
+  }
+
+  void _hold(bool isHeld) {
+    _isHeld = isHeld && _canPeek;
+    _controller.value = !_isHeld;
+  }
+
+  KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
+    if (event.logicalKey != LogicalKeyboardKey.f8) {
+      return KeyEventResult.ignored;
+    }
+    if (event is KeyUpEvent) {
+      if (!_isHeld) return KeyEventResult.ignored;
+      _hold(false);
+      return KeyEventResult.handled;
+    }
+    if (!HardwareKeyboard.instance.isAltPressed) return KeyEventResult.ignored;
+    if (event is KeyDownEvent) _hold(true);
+    return KeyEventResult.handled;
+  }
+
   void _focusChanged() {
     final node = widget.focusNode!;
+    if (_peeks) setState(() => _isNew = _isHeld = false);
     if (widget.hideOnBlur && !node.hasFocus && !_controller.obscured) {
       _controller.value = true;
     }
   }
 
   void _toggle() {
+    if (_peeks && !_canPeek) return;
     final node = widget.focusNode;
     final had = node?.hasFocus ?? false;
     _controller.toggle();
@@ -329,7 +443,7 @@ class _RawPasswordRevealState extends State<RawPasswordReveal> {
   @override
   Widget build(BuildContext context) {
     final obscured = _controller.obscured;
-    return widget.builder(
+    final field = widget.builder(
       context,
       RawPasswordDetails(
         obscured: obscured,
@@ -339,6 +453,89 @@ class _RawPasswordRevealState extends State<RawPasswordReveal> {
                   RawWidgetsLocalizations.of(context).showPasswordLabel
             : widget.hideLabel ??
                   RawWidgetsLocalizations.of(context).hidePasswordLabel,
+        hasButton: !_peeks || _canPeek,
+        onHold: _peeks ? _hold : null,
+      ),
+    );
+    if (!_peeks) return field;
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onKeyEvent: _onKeyEvent,
+      child: field,
+    );
+  }
+}
+
+/// Goes round the button of a [RawPasswordReveal.peek]: the password shows while
+/// a finger or the mouse holds the button, and the focus stays in the field. A
+/// screen reader gets a button that shows and hides it.
+///
+/// In any other [RawPasswordReveal] it is only its [child].
+///
+/// ```dart
+/// RawPasswordPeek(password: password, child: const Text('Show'))
+/// ```
+///
+/// {@category Forms & fields}
+class RawPasswordPeek extends StatelessWidget {
+  /// Shows [password] while [child] is held.
+  const RawPasswordPeek({
+    super.key,
+    required this.password,
+    required this.child,
+  });
+
+  /// What the builder of the [RawPasswordReveal] got.
+  final RawPasswordDetails password;
+
+  /// The button, which needs no name and does nothing by itself.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final onHold = password.onHold;
+    if (onHold == null) return child;
+    return TextFieldTapRegion(
+      child: Semantics(
+        container: true,
+        button: true,
+        selected: !password.obscured,
+        label: password.toggleLabel,
+        onTap: password.toggle,
+        excludeSemantics: true,
+        child: ExcludeFocus(
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: (event) {
+              if (event.buttons == kPrimaryButton) onHold(true);
+            },
+            onPointerMove: (event) {
+              final box = context.findRenderObject()! as RenderBox;
+              // As any button, it is let go where the pointer leaves it.
+              if (!box.size.contains(box.globalToLocal(event.position))) {
+                onHold(false);
+              }
+            },
+            onPointerUp: (_) => onHold(false),
+            onPointerCancel: (_) => onHold(false),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      FlagProperty(
+        'password',
+        value: password.obscured,
+        ifTrue: 'hidden',
+        ifFalse: 'shown',
       ),
     );
   }

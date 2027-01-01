@@ -1218,6 +1218,31 @@ final Map<String, DocExample> _examples = {
   'RawPasswordReveal': (context) => RawPasswordReveal(
     builder: (context, password) => Text(password.toggleLabel),
   ),
+  'RawPasswordReveal.peek': (context) {
+    final text = _own(TextEditingController());
+    final focusNode = _own(FocusNode());
+    return RawPasswordReveal.peek(
+      textController: text,
+      focusNode: focusNode,
+      builder: (context, password) => Row(
+        children: [
+          Expanded(
+            child: RawTextField(
+              controller: text,
+              focusNode: focusNode,
+              obscureText: password.obscured,
+            ),
+          ),
+          if (password.hasButton)
+            RawPasswordPeek(password: password, child: const Text('Show')),
+        ],
+      ),
+    );
+  },
+  'RawPasswordPeek': (context) => RawPasswordReveal(
+    builder: (context, password) =>
+        RawPasswordPeek(password: password, child: const Text('Show')),
+  ),
   'RawPasswordController': (context) =>
       _own(RawPasswordController(obscured: false)),
   'rawSwipeBack': (context) => rawSwipeBack({
