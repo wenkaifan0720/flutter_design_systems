@@ -1197,6 +1197,10 @@ class StintWords {
     '已选择 $n 项',
     n == 1 ? '1 seleccionada' : '$n seleccionadas',
   );
+
+  /// What a menu does to [n] tasks at once: "Delete (3)".
+  String toSeveral(String act, int n) =>
+      language == StintLanguage.zh ? '$act（$n）' : '$act (${number(n)})';
   String totalTasks(int n) => _w(
     n == 1 ? '1 task' : '$n tasks',
     'عدد المهام: ${number(n)}',

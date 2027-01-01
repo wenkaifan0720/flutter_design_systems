@@ -13,7 +13,10 @@ const _icons = {
   StudioSign.complete: HyperIcons.success,
   StudioSign.selectSeveral: HyperIcons.checklistOutline,
   StudioSign.picked: HyperIcons.success,
-  StudioSign.notPicked: HyperIcons.busy,
+  // The circle of the one that is picked.
+  StudioSign.notPicked: HyperIconData(
+    'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0',
+  ),
   StudioSign.filters: HyperIcons.filter,
   StudioSign.play: HyperIcons.play,
   StudioSign.pause: HyperIcons.pause,

@@ -1,5 +1,5 @@
 // The menu of what is under the pointer: a right click, Control and a click on a Mac,
-// and the keys for it.
+// a finger that stays, and the keys for it.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -23,6 +23,7 @@ void main() {
     WidgetTester tester, {
     TextDirection direction = TextDirection.ltr,
     bool hasMenu = true,
+    bool held = false,
   }) => tester.pumpWidget(
     Directionality(
       textDirection: direction,
@@ -42,6 +43,7 @@ void main() {
                       opened.add(at);
                     }
                   : null,
+              held: held,
               child: GestureDetector(
                 onTap: () => pressed++,
                 child: Focus(
@@ -93,6 +95,32 @@ void main() {
       TargetPlatform.windows,
     }),
   );
+
+  testWidgets('a finger that stays opens it, a mouse or a tap does not', (
+    tester,
+  ) async {
+    Future<void> hold(PointerDeviceKind kind) async {
+      final finger = await tester.startGesture(
+        const Offset(130, 70),
+        kind: kind,
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+      await finger.up();
+      await tester.pump();
+    }
+
+    await show(tester, held: true);
+    await hold(PointerDeviceKind.touch);
+    expect(opened, const [Offset(130, 70)]);
+    expect(pressed, 0);
+    await hold(PointerDeviceKind.mouse);
+    await tester.tapAt(const Offset(130, 70));
+    await tester.pump();
+    expect((opened.length, pressed), (1, 2));
+    await show(tester);
+    await hold(PointerDeviceKind.touch);
+    expect((opened.length, pressed), (1, 3), reason: 'not asked for');
+  });
 
   testWidgets('the keys for it open it under what has the focus', (
     tester,

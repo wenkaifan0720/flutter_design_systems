@@ -307,6 +307,9 @@ class _GlassKit extends StudioKit {
   bool get rowsShowPicked => true;
 
   @override
+  bool get menusHaveHeadings => true;
+
+  @override
   Widget listedRow(BuildContext context, String id, Widget row) => context.dependOnInheritedWidgetOfExactType<_Listed>() == null
       ? row
       : RawListSelectionItem<String>(
@@ -998,7 +1001,7 @@ class _GlassKit extends StudioKit {
     required Widget child,
   }) => GlassContextMenu(
     semanticLabel: label,
-    items: still ? const [] : _menuItems(choices, (act) => act()),
+    items: _menuItems(choices, (act) => act()),
     child: GlassDraggable<T>(data: data, enabled: !still, onDragStarted: onLifted, onDragEnd: (_) => onLetGo(), child: child),
   );
 
