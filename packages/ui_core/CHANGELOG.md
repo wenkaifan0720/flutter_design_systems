@@ -14,6 +14,9 @@
   design system's own row what it needs to draw the circle.
 - In an app on macOS and iOS Shift+Cmd+A in a `RawListSelection` with `multiple` chooses none, as in Apple's lists. In a browser it does what
   the browser has it for, as before.
+- **`RawListSelection.frameBuilder`: a mouse draws a frame round cards to choose them**, as on the desktop of a Mac. Each card is chosen as the
+  frame touches it and let go as it leaves it, with Shift or Cmd (Ctrl) it turns cards over, and near an edge the page scrolls.
+- `RawListSelection.grid` is for cards side by side: Up and Down go to the card above and below, Left and Right along the row.
 
 ### Fixed
 

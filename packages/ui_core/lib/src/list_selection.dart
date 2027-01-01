@@ -1,5 +1,5 @@
-/// Choosing the rows of a list with the arrow keys, letters and clicks, and by
-/// drawing over them.
+/// Choosing the rows of a list or the cards of a grid with the arrow keys,
+/// letters and clicks, and by drawing over them.
 ///
 /// @docImport 'scroll_padding.dart';
 library;
@@ -13,6 +13,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'internal/browser_menu.dart';
+import 'internal/cards.dart';
+import 'internal/control_click.dart';
 import 'internal/double_click.dart';
 import 'internal/drags.dart' show controlDragDevices;
 import 'internal/draw_over.dart';
@@ -29,7 +31,8 @@ import 'type_to_find.dart' show RawTypedLetters;
 /// row that is chosen. Up and Down choose the row above or below and bring it
 /// into view, also one that isn't built yet. On macOS and iOS Option with an
 /// arrow goes to the first or the last row, and Home and End scroll without
-/// choosing. To choose several with a finger, as on a phone, see [editing].
+/// choosing. To choose several with a finger, as on a phone, see [editing]; for
+/// cards side by side, [grid] and [frameBuilder].
 ///
 /// ```dart
 /// RawListSelection<String>(
@@ -65,12 +68,18 @@ class RawListSelection<T extends Object> extends StatefulWidget {
     this.editing = false,
     this.onEditingChanged,
     this.arrowsSelect = true,
+    this.grid = false,
+    this.frameBuilder,
     this.labelOf,
     this.onActivate,
     required this.child,
   }) : assert(
          multiple || !editing && onEditingChanged == null,
          'Several rows are chosen while editing: set multiple.',
+       ),
+       assert(
+         multiple || frameBuilder == null,
+         'A frame chooses several cards: set multiple.',
        );
 
   /// The rows that can be chosen, from top to bottom, also those that aren't
@@ -115,6 +124,52 @@ class RawListSelection<T extends Object> extends StatefulWidget {
   /// Turn it off when it takes time or can't be undone to choose a row.
   final bool arrowsSelect;
 
+  /// Whether the items stand side by side in rows, as the cards of a grid.
+  ///
+  /// Up and Down then go to the nearest card of the next row, and Left and Right
+  /// along a row as far as its ends. Shift with them chooses all cards from the
+  /// first one to there, in the order of [values].
+  final bool grid;
+
+  /// Builds the frame that a mouse draws round cards to choose them, as on the
+  /// desktop of a Mac; null when it draws none. Needs [multiple].
+  ///
+  /// It begins on the background between the cards. A press there lets go of what
+  /// was chosen, and each card that the frame touches is chosen at once. With
+  /// Shift, or Cmd, on Windows and Linux Ctrl, what was chosen stays and the
+  /// frame turns each card over. Near an edge the page scrolls.
+  ///
+  /// The frame lies behind [child], so give the page its colour outside of this
+  /// list. A finger scrolls as ever.
+  ///
+  /// ```dart
+  /// RawListSelection<int>(
+  ///   values: [for (var i = 0; i < 20; i++) i],
+  ///   selected: const {},
+  ///   multiple: true,
+  ///   onChanged: (photos) {},
+  ///   grid: true,
+  ///   frameBuilder: (context) => const ColoredBox(color: Color(0x1A000000)),
+  ///   child: GridView.count(
+  ///     crossAxisCount: 4,
+  ///     mainAxisSpacing: 16,
+  ///     crossAxisSpacing: 16,
+  ///     children: [
+  ///       for (var i = 0; i < 20; i++)
+  ///         RawListSelectionItem<int>(
+  ///           value: i,
+  ///           builder: (context, card) => RawButton(
+  ///             focusNode: card.focusNode,
+  ///             onPressed: card.press,
+  ///             builder: (context, states, _) => Text('Photo $i'),
+  ///           ),
+  ///         ),
+  ///     ],
+  ///   ),
+  /// )
+  /// ```
+  final WidgetBuilder? frameBuilder;
+
   /// The text by which a typed letter finds a row; null when letters do
   /// nothing.
   final String Function(T value)? labelOf;
@@ -149,6 +204,8 @@ class RawListSelection<T extends Object> extends StatefulWidget {
           ifFalse: 'the arrow keys only move',
         ),
       )
+      ..add(FlagProperty('grid', value: grid, ifTrue: 'grid'))
+      ..add(ObjectFlagProperty.has('frameBuilder', frameBuilder))
       ..add(
         FlagProperty(
           'onChanged',
@@ -187,6 +244,10 @@ class _RawListSelectionState<T extends Object>
       _anchor = _lead = null;
     }
     if (old.editing && !widget.editing || widget.onChanged == null) _lift();
+    if (widget.frameBuilder == null) _dropFrame();
+    if (!listEquals(old.values, widget.values)) {
+      _framing?.frame.keep(widget.values);
+    }
   }
 
   @override
@@ -194,6 +255,8 @@ class _RawListSelectionState<T extends Object>
     _lift();
     _handles.dispose();
     _fingers.dispose();
+    _mouse.dispose();
+    _frame.dispose();
     _hear(false);
     _letters.dispose();
     _between.dispose();
@@ -312,7 +375,8 @@ class _RawListSelectionState<T extends Object>
     _handles.addPointer(down);
   }
 
-  void _fingerDown(PointerDownEvent down, T row) {
+  void _rowDown(PointerDownEvent down, T row) {
+    _rowPointer = down.pointer;
     if (widget.onEditingChanged == null || widget.onChanged == null) return;
     if (_drawing == null) _downOn = row;
     _fingers.addPointer(down);
@@ -377,6 +441,180 @@ class _RawListSelectionState<T extends Object>
   void _lift() {
     _drawing?.edges?.stop();
     _drawing = null;
+    _dropFrame();
+  }
+
+  // A mouse that draws a frame round cards.
+  late final _mouse =
+      PanGestureRecognizer(
+          debugOwner: this,
+          supportedDevices: const {PointerDeviceKind.mouse},
+        )
+        ..dragStartBehavior = DragStartBehavior.down
+        ..onUpdate = ((move) => _frameTo(move.globalPosition))
+        ..onEnd = ((_) {
+          _dropFrame();
+          // The keys go on from the first card.
+          if (_rows[_current] case final row? when row._laidOut) {
+            row._node.requestFocus();
+          }
+        })
+        ..onCancel = _dropFrame;
+  // Hears the presses on the background.
+  final GlobalKey _background = GlobalKey();
+  // Keeps the child as it is when the app gives a frame or takes it away.
+  final GlobalKey _child = GlobalKey();
+  // The pointer that pressed a row last.
+  int? _rowPointer;
+  _Framing<T>? _framing;
+  // Where the frame is; null without one.
+  final ValueNotifier<Rect?> _frame = ValueNotifier(null);
+
+  void _backgroundDown(PointerDownEvent down) {
+    final background =
+        _background.currentContext!.findRenderObject()! as RenderBox;
+    if (widget.onChanged == null ||
+        down.kind != PointerDeviceKind.mouse ||
+        down.buttons != kPrimaryButton ||
+        ControlClickGestureRecognizer.begins(down) ||
+        down.pointer == _rowPointer ||
+        !isOnBackground(down, [
+          for (final row in _rows.values)
+            if (row._laidOut) row.context.findRenderObject()!,
+        ])) {
+      return;
+    }
+    _clicks.cancel();
+    _dropFrame();
+    final turns =
+        widget.editing ||
+        _commandPressed ||
+        HardwareKeyboard.instance.isShiftPressed;
+    final list = _scrolls();
+    final framing = _framing = _Framing(
+      turns
+          ? DrawnChoice.turning({...widget.selected})
+          : DrawnChoice(const {}, adds: true),
+      told: widget.selected,
+      frame: CardFrame(background, list: list, from: down.position),
+      position: list?.position,
+      onScrolled: _frameScrolled,
+    );
+    if (list != null) {
+      framing.edges = EdgeScroll(
+        list,
+        pull: EdgePull.frames,
+        held: () => _framing == framing,
+      );
+    }
+    _mouse.addPointer(down);
+    _tellFrame();
+    _between.requestFocus();
+  }
+
+  // What scrolls the cards: the nearest list round them that can.
+  ScrollableState? _scrolls() {
+    final row = _rows.values.where((row) => row._laidOut).firstOrNull;
+    final nearest = row == null ? null : Scrollable.maybeOf(row.context);
+    for (var at = nearest; at != null; at = Scrollable.maybeOf(at.context)) {
+      if (at.position.physics.shouldAcceptUserOffset(at.position)) return at;
+    }
+    return nearest;
+  }
+
+  void _frameTo(Offset at) {
+    final framing = _framing;
+    if (framing == null) return;
+    framing.frame.to(at);
+    _frame.value = framing.frame.rect;
+    framing.edges?.follow(at);
+    _tellFrame();
+  }
+
+  void _frameScrolled() {
+    if (_frame.value == null) return;
+    _frame.value = _framing!.frame.rect;
+    // Once the cards lie where they are now.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _tellFrame());
+  }
+
+  // Chooses what the frame touches now.
+  void _tellFrame() {
+    final framing = _framing;
+    if (framing == null || !mounted) return;
+    framing.frame.see(_places(), widget.values);
+    final now = framing.choice.over(framing.frame.touched);
+    if (setEquals(now, framing.told)) return;
+    _anchor = _lead = null;
+    _chose = true;
+    widget.onChanged?.call(framing.told = now);
+  }
+
+  void _dropFrame() {
+    _framing?.end();
+    _framing = null;
+    _frame.value = null;
+  }
+
+  // Where the rows lie in the list, those that have a place now.
+  Map<T, Rect> _places() {
+    final list = context.findRenderObject()!, values = {...widget.values};
+    return {
+      for (final MapEntry(key: value, value: row) in _rows.entries)
+        if (values.contains(value) && row._laidOut)
+          value: MatrixUtils.transformRect(
+            row.context.findRenderObject()!.getTransformTo(list),
+            Offset.zero & (row.context.findRenderObject()! as RenderBox).size,
+          ),
+    };
+  }
+
+  // The card that Down and Right go on from: the last one that a key or a click
+  // went to. After a frame it is the first chosen one in the last row with one.
+  T _firstInLastRow() {
+    if (_lead case final lead? when widget.selected.contains(lead)) return lead;
+    final chosen = _places()
+      ..removeWhere((card, _) => !widget.selected.contains(card));
+    var card = widget.values.lastWhere(widget.selected.contains);
+    while (chosen.containsKey(card)) {
+      final before = cardNextTo(
+        chosen,
+        card,
+        Directionality.of(context) == TextDirection.ltr
+            ? TraversalDirection.left
+            : TraversalDirection.right,
+      );
+      if (before == null) break;
+      card = before;
+    }
+    return card;
+  }
+
+  // The card that an arrow key goes to from [at]; [at] itself where none is.
+  T _cardNextTo(T at, TraversalDirection way) {
+    final places = _places(), values = widget.values;
+    if (places.containsKey(at)) {
+      if (cardNextTo(places, at, way) case final next?) return next;
+    }
+    final sideways =
+        way == TraversalDirection.left || way == TraversalDirection.right;
+    if (sideways && places.containsKey(at)) return at;
+    // The next row isn't built: by the number of cards in a row.
+    final across = cardsInRow(places.values),
+        from = values.indexOf(at),
+        last = values.length - 1;
+    final to = switch (way) {
+      TraversalDirection.up => from - across,
+      TraversalDirection.down => from + across,
+      _ =>
+        (way == TraversalDirection.right) ==
+                (Directionality.of(context) == TextDirection.ltr)
+            ? from + 1
+            : from - 1,
+    };
+    if (to >= 0 && to <= last) return values[to];
+    // Under a card of the last row but one there may be none.
+    return to > last && from ~/ across < last ~/ across ? values[last] : at;
   }
 
   // The row at [y] on the screen. Between two rows, and past the last one, it is
@@ -566,15 +804,28 @@ class _RawListSelectionState<T extends Object>
         shift = keys.isShiftPressed,
         other = _apple ? keys.isControlPressed : keys.isMetaPressed;
     if (other) return KeyEventResult.ignored;
-    if (key == LogicalKeyboardKey.arrowDown ||
-        key == LogicalKeyboardKey.arrowUp) {
+    final way = switch (key) {
+      LogicalKeyboardKey.arrowUp => TraversalDirection.up,
+      LogicalKeyboardKey.arrowDown => TraversalDirection.down,
+      LogicalKeyboardKey.arrowLeft when widget.grid => TraversalDirection.left,
+      LogicalKeyboardKey.arrowRight when widget.grid =>
+        TraversalDirection.right,
+      _ => null,
+    };
+    if (way != null) {
       if (command || alt && !_apple || widget.onChanged == null) {
         return KeyEventResult.ignored;
       }
-      final down = key == LogicalKeyboardKey.arrowDown,
+      final down =
+              way == TraversalDirection.down || way == TraversalDirection.right,
           last = widget.values.length - 1;
       final current = _at,
           at = current == null ? -1 : widget.values.indexOf(current);
+      if (widget.grid && at >= 0) {
+        final from = _arrowsSelect && down ? _firstInLastRow() : current!;
+        _moveTo(_cardNextTo(from, way), extend: shift);
+        return KeyEventResult.handled;
+      }
       final to = alt
           ? (down ? last : 0)
           : at < 0
@@ -650,10 +901,95 @@ class _RawListSelectionState<T extends Object>
         selected: widget.selected,
         editing: widget.editing,
         entry: _current,
-        child: widget.child,
+        child: _onBackground(KeyedSubtree(key: _child, child: widget.child)),
       ),
     ),
   );
+
+  Widget _onBackground(Widget child) => switch (widget.frameBuilder) {
+    null => child,
+    final frame => Listener(
+      key: _background,
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: _backgroundDown,
+      child: Stack(
+        alignment: Alignment.topLeft,
+        fit: StackFit.passthrough,
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: RepaintBoundary(
+                  child: _FrameLayer(at: _frame, builder: frame),
+                ),
+              ),
+            ),
+          ),
+          child,
+        ],
+      ),
+    ),
+  };
+}
+
+// Draws the frame where it is, as much of it as is in the list.
+class _FrameLayer extends StatelessWidget {
+  const _FrameLayer({required this.at, required this.builder});
+
+  final ValueListenable<Rect?> at;
+  final WidgetBuilder builder;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: at,
+    child: Builder(builder: builder),
+    builder: (context, at, frame) => Stack(
+      alignment: Alignment.topLeft,
+      children: [
+        if (at != null)
+          Positioned.fromRect(rect: _snapped(at, context), child: frame!),
+      ],
+    ),
+  );
+
+  // To whole pixels of the screen, so that its lines are sharp.
+  static Rect _snapped(Rect at, BuildContext context) {
+    final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
+    double snap(double to) => (to * ratio).roundToDouble() / ratio;
+    return Rect.fromLTRB(
+      snap(at.left),
+      snap(at.top),
+      snap(at.right),
+      snap(at.bottom),
+    );
+  }
+}
+
+// A frame that a mouse draws.
+class _Framing<T extends Object> {
+  _Framing(
+    this.choice, {
+    required this.told,
+    required this.frame,
+    required this.position,
+    required this.onScrolled,
+  }) {
+    position?.addListener(onScrolled);
+  }
+
+  final DrawnChoice<T> choice;
+  final CardFrame<T> frame;
+  final ScrollPosition? position;
+  final VoidCallback onScrolled;
+  EdgeScroll? edges;
+
+  // What the app was told last. It may not have built with that yet.
+  Set<T> told;
+
+  void end() {
+    edges?.stop();
+    position?.removeListener(onScrolled);
+  }
 }
 
 // A drag over the rows.
@@ -907,7 +1243,7 @@ class _RawListSelectionItemState<T extends Object>
     return Listener(
       onPointerDown: (down) {
         _by = down.kind;
-        _list?._fingerDown(down, widget.value);
+        _list?._rowDown(down, widget.value);
       },
       // The press comes right after this, or not at all after a scroll.
       onPointerUp: (_) => scheduleMicrotask(() => _by = null),

@@ -42,7 +42,7 @@ value that is dragged or changed with the keyboard.
 | Reorderable list | `RawReorderableList` | `ReorderableListView` |
 | A list's row that presses, with a control of its own at its end | `RawListRow` | `ListTile` |
 | A row's text with a value or a control at its end, or under it where there is no room | `RawBesideOrUnder` | `OverflowBar` |
-| The rows of a list chosen by keys, letters and clicks, one or several, and by drawing over them (`editing`) | `RawListSelection`, `RawListSelectionItem`, `RawListSelectionItemDetails` | (none) |
+| The rows of a list or the cards of a grid chosen by keys, letters and clicks, one or several, by drawing over them (`editing`) and by a frame round them (`frameBuilder`) | `RawListSelection`, `RawListSelectionItem`, `RawListSelectionItemDetails` | (none) |
 | An index of letters at a list's side | `RawListIndex`, `RawListIndexMark` | (none) |
 | Rows of any height that a long jump doesn't build | `RawSliverList`, `RenderRawSliverList` | `SliverList` |
 | A label's letters drawn whole where it ends in an ellipsis | `RawWholeLetters` | `Text` |

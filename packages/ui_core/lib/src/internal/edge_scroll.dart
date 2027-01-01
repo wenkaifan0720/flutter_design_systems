@@ -14,13 +14,17 @@ import '../scroll_padding.dart';
 /// What a drag does near the end of a list, which says where the list begins to
 /// scroll and how fast it goes.
 ///
-/// Both as read of the lists of iOS 27.2.
+/// Both as read of the lists of iOS 27.2, and for a frame of the grids of macOS
+/// 27.3.
 enum EdgePull {
   /// It carries a row to another place.
   carries(49.3),
 
   /// It chooses the rows it goes over.
-  chooses(56);
+  chooses(56),
+
+  /// It draws a frame round cards, with a mouse that may leave the list.
+  frames(50);
 
   const EdgePull(this.reach);
 
@@ -33,6 +37,10 @@ enum EdgePull {
   double speed(double way) => switch (this) {
     carries => clampDouble(way * 19.3, 0, _most),
     chooses => _most * math.pow(clampDouble(way / 62, 0, 1), 1.4),
+    // Past the edge a Mac's begins again at 20, so for a moment it goes slower
+    // the farther the mouse is. Here it keeps its pace until it has caught up.
+    frames =>
+      way <= 0 ? 0 : math.max(math.min(way, reach) * 8, (way - reach) * 20),
   };
 
   static const _most = 1200.0;
@@ -47,7 +55,7 @@ class EdgeScroll {
     this.list, {
     required this.pull,
     required this.held,
-    required this.onScrolled,
+    this.onScrolled,
   });
 
   /// What scrolls.
@@ -60,7 +68,7 @@ class EdgeScroll {
   final bool Function() held;
 
   /// Called after each frame in which the list has moved.
-  final VoidCallback onScrolled;
+  final VoidCallback? onScrolled;
 
   Ticker? _clock;
   Offset _at = Offset.zero;
@@ -140,7 +148,7 @@ class EdgeScroll {
       ),
     );
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (_clock != null && held()) onScrolled();
+      if (_clock != null && held()) onScrolled?.call();
     });
   }
 }

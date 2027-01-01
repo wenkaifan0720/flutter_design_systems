@@ -1243,6 +1243,30 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
+  'RawListSelection.frameBuilder': (context) => RawListSelection<int>(
+    values: [for (var i = 0; i < 20; i++) i],
+    selected: const {},
+    multiple: true,
+    onChanged: (photos) {},
+    grid: true,
+    frameBuilder: (context) => const ColoredBox(color: Color(0x1A000000)),
+    child: GridView.count(
+      crossAxisCount: 4,
+      mainAxisSpacing: 16,
+      crossAxisSpacing: 16,
+      children: [
+        for (var i = 0; i < 20; i++)
+          RawListSelectionItem<int>(
+            value: i,
+            builder: (context, card) => RawButton(
+              focusNode: card.focusNode,
+              onPressed: card.press,
+              builder: (context, states, _) => Text('Photo $i'),
+            ),
+          ),
+      ],
+    ),
+  ),
   'RawListSelectionItemDetails.handle': (context) => RawListSelection<String>(
     values: const ['Lima'],
     selected: const {},
