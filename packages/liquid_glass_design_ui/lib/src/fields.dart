@@ -2968,13 +2968,18 @@ TextSelectionControls fieldKnobs(BuildContext context, Color accent) =>
       _ when macSizesAt(context) => RawTextSelectionControls.platform(
         TargetPlatform.macOS,
       ),
-      TargetPlatform.iOS || TargetPlatform.android || TargetPlatform.fuchsia =>
-        _Knobs.of(accent, Directionality.of(context) == TextDirection.rtl),
+      TargetPlatform.iOS ||
+      TargetPlatform.android ||
+      TargetPlatform.fuchsia => _Knobs.of(
+        context,
+        accent,
+        rtl: Directionality.of(context) == TextDirection.rtl,
+      ),
       final other => RawTextSelectionControls.platform(other),
     };
 
 class _Knobs extends RawTextSelectionControls {
-  _Knobs(Color accent, {required bool rtl})
+  _Knobs(BuildContext words, this.accent, {required this.rtl})
     : super(
         handleSize: (line) => Size(_knob, line + _knob / 2 + _knobPast),
         handleAnchor: (type, line) => switch (type) {
@@ -2993,19 +2998,30 @@ class _Knobs extends RawTextSelectionControls {
         handleBuilder: (context, type, line) => switch (type) {
           // The caret has none on iOS; an empty box, so that the caret can still be dragged.
           TextSelectionHandleType.collapsed => const SizedBox.expand(),
-          _ => CustomPaint(
-            painter: _KnobPainter(
-              accent,
-              top: (type == TextSelectionHandleType.left) != rtl,
+          _ => _UnderBars(
+            words: words,
+            top: (type == TextSelectionHandleType.left) != rtl,
+            child: CustomPaint(
+              painter: _KnobPainter(
+                accent,
+                top: (type == TextSelectionHandleType.left) != rtl,
+              ),
             ),
           ),
         },
       );
 
-  static final _made = <(Color, bool), _Knobs>{};
+  final Color accent;
+  final bool rtl;
 
-  static _Knobs of(Color accent, bool rtl) =>
-      _made.putIfAbsent((accent, rtl), () => _Knobs(accent, rtl: rtl));
+  // Flutter builds the knobs again when it is given others, so the words keep theirs.
+  static final _made = Expando<_Knobs>();
+
+  static _Knobs of(BuildContext words, Color accent, {required bool rtl}) {
+    final last = _made[words];
+    if (last != null && last.accent == accent && last.rtl == rtl) return last;
+    return _made[words] = _Knobs(words, accent, rtl: rtl);
+  }
 
   @override
   Widget buildHandle(
@@ -3014,6 +3030,82 @@ class _Knobs extends RawTextSelectionControls {
     double textLineHeight, [
     VoidCallback? onTap,
   ]) => super.buildHandle(context, type, textLineHeight);
+}
+
+// A knob is drawn over the page, its bars too. An iPhone's goes under a bar with its line: this one fades as the bar comes over the line.
+class _UnderBars extends StatefulWidget {
+  const _UnderBars({
+    required this.words,
+    required this.top,
+    required this.child,
+  });
+
+  // The field or the page that the marked words are in.
+  final BuildContext words;
+
+  // Whether the dot stands over the line, not under it.
+  final bool top;
+
+  final Widget child;
+
+  @override
+  State<_UnderBars> createState() => _UnderBarsState();
+}
+
+class _UnderBarsState extends State<_UnderBars> {
+  double _shows = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _look();
+  }
+
+  // After each frame there is, as where a knob is is known only then: it follows its line without being built or painted again.
+  void _look() => SchedulerBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    final shows = _free();
+    if (shows != _shows) setState(() => _shows = shows);
+    _look();
+  });
+
+  // How much of its line no bar covers.
+  double _free() {
+    final words = widget.words,
+        page = words.mounted
+            ? words.getElementForInheritedWidgetOfExactType<RawScrollPadding>()
+            : null;
+    if (page == null) return 1;
+    final box = context.findRenderObject()! as RenderBox,
+        dot = _knob / 2 + _knobPast,
+        line = MatrixUtils.transformRect(
+          box.getTransformTo(null),
+          widget.top
+              ? Rect.fromLTRB(0, dot, box.size.width, box.size.height)
+              : Rect.fromLTRB(0, 0, box.size.width, box.size.height - dot),
+        ),
+        view = View.of(context),
+        safe = EdgeInsets.fromViewPadding(
+          view.viewPadding,
+          view.devicePixelRatio,
+        ),
+        screen = view.physicalSize.height / view.devicePixelRatio,
+        free = RawScrollPadding.freeOf(page);
+    // Nothing to see on a page that is still as small as nothing.
+    if (line.isEmpty) return _shows;
+    // The clock and the line at the screen's foot cover nothing.
+    final over = free.top > safe.top + 1 ? free.top - line.top : 0.0,
+        under = free.bottom < screen - safe.bottom - 1
+            ? line.bottom - free.bottom
+            : 0.0;
+    final shows = 1 - math.max(over, under) / line.height;
+    // In steps, so that a hair over the line isn't a layer of its own.
+    return clampDouble((shows * 100).roundToDouble() / 100, 0, 1);
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      Opacity(opacity: _shows, child: widget.child);
 }
 
 class _KnobPainter extends CustomPainter {

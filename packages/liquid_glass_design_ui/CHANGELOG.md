@@ -1,3 +1,8 @@
+## 1.8.0
+
+- **A knob of marked words goes under a bar with its line**, in a field and in a `GlassSelectionArea`, as on an iPhone. It lay on the bar as the page
+  scrolled.
+
 ## 1.7.0
 
 - **New: `GlassDevice.mobile` and `.desktop` choose whose design the parts have**, a phone's or a Mac's: `device:` of `GlassApp` and `GlassHost` for
