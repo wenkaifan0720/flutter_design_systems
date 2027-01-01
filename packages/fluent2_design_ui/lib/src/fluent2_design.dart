@@ -109,6 +109,7 @@ export 'fluent2_design/components/tabs/tab_view.dart';
 export 'fluent2_design/components/tabs/tabs.dart';
 export 'fluent2_design/components/tag/tag.dart' hide Fluent2TagColors;
 export 'fluent2_design/components/tag_picker/tag_picker.dart';
+export 'fluent2_design/components/time_range_picker.dart';
 export 'fluent2_design/components/title_bar.dart';
 export 'fluent2_design/components/toast.dart';
 export 'fluent2_design/components/toolbar/toolbar.dart';
@@ -146,6 +147,7 @@ export 'package:ui_core/ui_core.dart'
         RawCalendarUnit,
         RawDateRange,
         RawNamedDateRange;
+export 'package:ui_core/ui_core.dart' show RawTimeOfDay, RawTimeRange;
 export 'package:ui_core/ui_core.dart' show RawCarouselController;
 export 'package:ui_core/ui_core.dart' show RawColorController;
 export 'package:ui_core/ui_core.dart'
