@@ -257,6 +257,15 @@ final behaviourParts = <String, LawPart>{
   'Fluent2FileUpload': LawPart(
     (hit) => Fluent2FileUpload(label: const Text('Files'), onPressed: hit),
   ),
+  'Fluent2FilterEditor': LawPart(
+    (hit) => Fluent2FilterEditor(
+      fields: const [RawFilterField.text('title', label: 'Title')],
+      filter: const RawFilterGroup.all([]),
+      onChanged: lawOn(hit),
+    ),
+    // Its button opens the list of fields.
+    keys: false,
+  ),
   'Fluent2FloatingActionButton': LawPart(
     (hit) => Fluent2FloatingActionButton(
       icon: const Fluent2Icon(Fluent2Icons.add),
