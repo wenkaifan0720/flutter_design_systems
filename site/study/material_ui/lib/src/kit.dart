@@ -320,8 +320,10 @@ class _MaterialKit extends StudioKit {
     // How far its ground stands out round its words.
     final out = context.isPhone ? 12.0 : 16.0;
     // In a window its dots end where the words do, their button past them; a face
-    // is all there is of it.
-    final past = context.isPhone || act is GiveTo ? 0.0 : out;
+    // and a button with words are all there is of them.
+    final past = context.isPhone || act is GiveTo || act is FilledButton
+        ? 0.0
+        : out;
     final end = [
       ?trailing,
       if (act != null)
