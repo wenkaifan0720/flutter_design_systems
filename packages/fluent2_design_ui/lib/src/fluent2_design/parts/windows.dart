@@ -623,6 +623,50 @@ abstract final class Fluent2WinMetrics {
   /// The height of a menu row.
   static const double menuItem = 32;
 
+  /// The room over and under the rows of a menu, inside its border.
+  static const EdgeInsets menuPadding = EdgeInsets.symmetric(vertical: 2);
+
+  /// The room round the background of a menu row.
+  static const EdgeInsets menuItemMargin = EdgeInsets.symmetric(
+    horizontal: 4,
+    vertical: 2,
+  );
+
+  /// The room over and under a line in a menu, which reaches its sides.
+  static const double menuLineMargin = 1;
+
+  /// The space at the sides of a menu row.
+  static const double menuItemPadding = 11;
+
+  /// The column of the check mark and that of the icon in a menu.
+  static const double menuItemColumn = 28;
+
+  /// The icon of a menu row.
+  static const double menuItemIcon = 16;
+
+  /// The space before a menu row's shortcut and before the arrow of a submenu.
+  static const double menuItemEndGap = 24;
+
+  /// The dot of the chosen one of several in a menu, as wide as in Microsoft's
+  /// picture of a `RadioMenuFlyoutItem`.
+  static const double menuItemDot = 6;
+
+  /// How far a submenu stands over the menu beside it, which its border
+  /// already covers by 1 (`c_subMenuOverlap` is 4).
+  static const double submenuShift = 3;
+
+  /// The least width of a menu (`FlyoutThemeMinWidth`).
+  static const double menuMinWidth = 96;
+
+  /// The greatest width of a menu (`FlyoutThemeMaxWidth`).
+  static const double menuMaxWidth = 456;
+
+  /// The space round a name in a menu bar.
+  static const double menuBarItemMargin = 4;
+
+  /// The space at the sides of a name in a menu bar.
+  static const double menuBarItemPadding = 10;
+
   /// The duration of a colour change.
   static const Duration faster = Duration(milliseconds: 83);
 

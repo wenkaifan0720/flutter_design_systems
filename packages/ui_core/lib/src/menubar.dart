@@ -38,6 +38,7 @@ class RawMenuEntry {
     this.labelWidget,
     this.leading,
     this.accessKey,
+    this.isRadio = false,
   }) : assert(accessKey == null || accessKey.length == 1),
        divider = false;
 
@@ -53,6 +54,7 @@ class RawMenuEntry {
       labelWidget = null,
       leading = null,
       accessKey = null,
+      isRadio = false,
       divider = true;
 
   /// The item's text, also its name for a screen reader and for typed letters.
@@ -86,6 +88,11 @@ class RawMenuEntry {
   /// Whether it has a check mark, for an item that is switched on and off; null
   /// for an item that isn't.
   final bool? checked;
+
+  /// Whether it is one of several of which one is [checked], such as the way a
+  /// list is sorted. A screen reader says so, and your builder can draw a dot
+  /// in place of the check mark.
+  final bool isRadio;
 
   /// Whether it can be selected: it has [onPressed] or [children].
   bool get enabled {

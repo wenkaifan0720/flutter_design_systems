@@ -764,7 +764,7 @@ what it already announces, and which keys it takes.
 | App shell, navigation bar, rail, drawer | `RawAdaptiveShell` (`extendBody` for navigation that floats over the page) |
 | Tabs | `RawTabBar`, `RawTabGroup` |
 | Menubar, command palette | `RawMenuBar`, `RawCommandPalette` |
-| Menu, context menu | `RawContextMenu`, `RawPopover` with `RawMenuRow`s, `RawMenuEntry` |
+| Menu, context menu | `RawContextMenu`, `RawPopover` with `RawMenuRow`s and `RawSubmenuRow`s, `RawMenuEntry` |
 | Data table | `RawDataTableController` |
 | Scroll area, resizable panels | `RawScrollArea`, `RawSplitView` |
 | Carousel | `RawCarousel`; `RawCarouselController` for an app's own pager |

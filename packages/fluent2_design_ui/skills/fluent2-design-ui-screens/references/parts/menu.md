@@ -32,6 +32,16 @@ Fluent2Menu.show takes the context of the control that opens it (a Builder round
 
 ## Its pieces
 
+`Fluent2MenuButton(…)`: A button with a chevron that opens a menu.
+
+- `required Widget child`: The label.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `Fluent2ButtonAppearance appearance = Fluent2ButtonAppearance.secondary`: How strongly it stands out.
+- `Fluent2ButtonSize size = Fluent2ButtonSize.medium`: The size.
+- `Widget? icon`: An icon before `child`.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+
 `Fluent2MenuItem<T>(value, label, …)`: An entry of a `Fluent2Menu`.
 
 - `T value`: The value that `Fluent2Menu.onSelected` gets.
@@ -40,9 +50,11 @@ Fluent2Menu.show takes the context of the control that opens it (a Builder round
 - `Widget? icon`: An icon before `label`.
 - `String? secondary`: A second, grey text at the end, such as a keyboard shortcut.
 - `bool? checked`: Whether it has a check mark; null when it can't have one.
+- `bool isRadio = false`: Whether it is one of several of which one is `checked`, such as the order of a list.
 - `bool danger = false`: Whether it deletes something, which makes it red.
 - `bool divider = false`: Whether there is a line above it.
 - `bool enabled = true`: Whether it can be chosen.
+- `List<Fluent2MenuItem<T>>? children`: The entries of a menu that opens beside it.
 
 `RawPopoverAlign`: `start`, `center`, `end`
 
@@ -86,6 +98,65 @@ class _SortFilesState extends State<SortFiles> {
       ),
       const SizedBox(height: 12),
       Text('Sort order: $order'),
+    ],
+  );
+}
+```
+
+## Open a menu in a menu
+
+Open View and go to Sort by: its menu opens beside it. Choose Date, and both menus close. Open them again: Date has the mark of the one chosen. Details goes on and off by itself.
+
+```dart
+import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+class SortInMenu extends StatefulWidget {
+  const SortInMenu({super.key});
+  @override
+  State<SortInMenu> createState() => _SortInMenuState();
+}
+
+class _SortInMenuState extends State<SortInMenu> {
+  String order = 'Name';
+  bool details = true;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Builder(
+        builder: (anchor) => Fluent2MenuButton(
+          onPressed: () async {
+            final choice = await Fluent2Menu.show<String>(
+              anchor,
+              semanticLabel: 'View',
+              items: [
+                Fluent2MenuItem('Details', 'Details', checked: details),
+                Fluent2MenuItem(
+                  'Sort by',
+                  'Sort by',
+                  children: [
+                    for (final sort in ['Name', 'Date', 'Size'])
+                      Fluent2MenuItem(
+                        sort,
+                        sort,
+                        checked: order == sort,
+                        isRadio: true,
+                      ),
+                  ],
+                ),
+              ],
+            );
+            if (!mounted || choice == null) return;
+            setState(
+              () => choice == 'Details' ? details = !details : order = choice,
+            );
+          },
+          child: const Text('View'),
+        ),
+      ),
+      const SizedBox(height: 12),
+      Text('Sorted by $order, ${details ? 'with' : 'without'} details'),
     ],
   );
 }

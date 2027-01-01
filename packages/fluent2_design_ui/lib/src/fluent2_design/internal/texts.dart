@@ -428,7 +428,7 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'markedDay': '{day}, contrassegnato',
     'minimizeWindow': 'Riduci a icona',
     'maximizeWindow': 'Ingrandisci',
-    'restoreWindow': 'Ripristina',
+    'restoreWindow': 'Ripristina in basso',
   },
   'ja': {
     'emoji': '絵文字',
@@ -626,7 +626,7 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'markedDay': '{day}, marcado',
     'minimizeWindow': 'Minimizar',
     'maximizeWindow': 'Maximizar',
-    'restoreWindow': 'Restaurar',
+    'restoreWindow': 'Restaurar Tamanho Original',
   },
   'ro': {
     'emoji': 'Emoji',
@@ -823,8 +823,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'ratingsCount': 'Оцінок: {count}',
     'markedDay': '{day}, з позначкою',
     'minimizeWindow': 'Згорнути',
-    'maximizeWindow': 'Розгорнути',
-    'restoreWindow': 'Відновити',
+    'maximizeWindow': 'Максимізувати',
+    'restoreWindow': 'Відновити вниз',
   },
   'ur': {
     'emoji': 'ایموجی',

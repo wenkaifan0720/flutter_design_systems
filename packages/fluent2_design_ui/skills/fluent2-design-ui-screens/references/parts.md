@@ -88,7 +88,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Pagination](parts/pagination.md), `Fluent2Pagination`: Pagination divides a long list into numbered pages. Use it for results people go through in order, or come back to. Needs `page`, `pages`. Takes `onChanged`.
 - [Step progress](parts/step-progress.md), `Fluent2StepProgress`: Step progress shows the steps of a task and which one people are at. Use it for a task of three to six steps in a fixed order, such as a checkout. Needs `count`, `currentStep`, `name`. Takes `phase`.
 - [Page indicator dots](parts/page-dots.md), `Fluent2PageDots`: Page dots show how many pages a short series has, and which is in view. Use them below a few pages people swipe through. Needs `count`, `selectedIndex`. Takes `onChanged`, `position`.
-- No menu bar: Fluent 2's web, iOS and Android kits have no menu bar: a window's commands are its toolbar and menu buttons (Fluent2Toolbar, Fluent2MenuButton)
+- [Menu bar](parts/menu-bar.md), `Fluent2MenuBar`: A menu bar holds all the commands of an app in a row of named menus. Use it on a desktop, for an app with many commands, such as an editor. Needs `menus`.
 - No command palette: No Fluent 2 platform has a command palette (WinUI's CommandBar is a toolbar: Fluent2Toolbar); a search is its SearchBox (Fluent2SearchBox)
 - [App shell](parts/app-shell.md), `Fluent2AppShell`: An app shell holds the main places of an app and shows the navigation that fits the window: a bar on a phone, a rail or a sidebar on a wider one. Use it around the whole app, so that each place keeps its page while people move between them. Needs `destinations`, `selectedIndex`, `onDestinationSelected`, `body`. Takes `footer`, `action`, `header`, `sidebarWidth`.
 

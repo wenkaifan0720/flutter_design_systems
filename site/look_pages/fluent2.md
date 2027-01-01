@@ -71,6 +71,13 @@ Fluent2App(
 )
 ```
 
+### Menus
+
+[`Fluent2MenuBar`](../../menu-bar/fluent2/) has the sizes and colours of Windows 11. Microsoft has a menu bar only
+there: on the web it is drawn like its buttons without a background, and its menus like the other menus. Give a menu an
+`accessKey`, and Alt with that letter opens it in an app on Windows. Windows shows the letters while you hold Alt; this
+bar doesn't.
+
 ## Change the rest
 
 `customize` changes the light and the dark theme at once:
