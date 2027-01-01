@@ -7,6 +7,8 @@ import 'package:ui_core/ui_core.dart' show RawCorner;
 
 import '../chrome_metrics.dart';
 import '../theme.dart';
+import 'relief.dart';
+import 'windows.dart';
 
 /// Whether [t] shows Fluent 2 for phones.
 bool fluent2OnMobile(Fluent2ThemeData t) => t.device == Fluent2Device.mobile;
@@ -57,16 +59,33 @@ abstract final class Fluent2Mobile {
   static double menuRow(Fluent2ThemeData t) =>
       !fluent2OnMobile(t) ? Fluent2ChromeMetrics.menuItem : pick(t, 52, 48);
 
+  /// The line round a menu. A phone's has none: its rows reach the sides.
+  static Color menuLine(Fluent2ThemeData t, List<BoxShadow>? shadows) =>
+      fluent2OnMobile(t)
+      ? t.colors.transparentStroke
+      : fluent2FloatingLine(t, shadows);
+
   /// The room round a menu's rows, which reach a phone's menu's sides.
-  static EdgeInsets menuPadding(Fluent2ThemeData t) => !fluent2OnMobile(t)
+  static EdgeInsets menuPadding(Fluent2ThemeData t) => fluent2OnWindows(t)
+      ? Fluent2WinMetrics.menuPadding +
+            const EdgeInsets.all(Fluent2ChromeMetrics.hairline)
+      : !fluent2OnMobile(t)
       ? const EdgeInsets.all(
           Fluent2ChromeMetrics.menuPadding + Fluent2ChromeMetrics.hairline,
         )
       : EdgeInsets.symmetric(vertical: pick(t, 0, Fluent2Spacing.s));
 
   /// The least width of a menu (PopupMenuController.swift).
-  static double menuMinWidth(Fluent2ThemeData t) =>
-      fluent2OnMobile(t) && t.onApple ? 250 : Fluent2ChromeMetrics.menuMinWidth;
+  static double menuMinWidth(Fluent2ThemeData t) => fluent2OnWindows(t)
+      ? Fluent2WinMetrics.menuMinWidth
+      : fluent2OnMobile(t) && t.onApple
+      ? 250
+      : Fluent2ChromeMetrics.menuMinWidth;
+
+  /// The greatest width of a menu.
+  static double menuMaxWidth(Fluent2ThemeData t) => fluent2OnWindows(t)
+      ? Fluent2WinMetrics.menuMaxWidth
+      : Fluent2ChromeMetrics.menuMaxWidth;
 
   /// Where a menu's corners are on the corner scale: 8 on a phone.
   static RawCorner menuCorner(Fluent2ThemeData t) =>

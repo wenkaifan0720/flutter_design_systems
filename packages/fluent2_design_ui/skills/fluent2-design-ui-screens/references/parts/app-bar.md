@@ -7,6 +7,7 @@ An app bar names the current page and holds its main actions.
 **Use instead:**
 
 - [`Fluent2Toolbar`](toolbar.md) for the tools that work on the content.
+- [`Fluent2MenuBar`](menu-bar.md) for all the commands of a desktop app.
 - [`Fluent2SectionHeader`](section-header.md) for the name of one part of a page.
 
 ## How it is made

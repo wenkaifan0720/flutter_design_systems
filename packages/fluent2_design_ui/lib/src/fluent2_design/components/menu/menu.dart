@@ -13,6 +13,7 @@ import '../../parts/corners.dart';
 import '../../parts/field_text.dart';
 import '../../parts/list_keys.dart';
 import '../../parts/menu_lead.dart';
+import '../../parts/menu_rows.dart';
 import '../../parts/relief.dart';
 import '../../parts/sizes.dart';
 import '../../parts/windows.dart';
@@ -39,9 +40,11 @@ class Fluent2MenuItem<T> {
     this.icon,
     this.secondary,
     this.checked,
+    this.isRadio = false,
     this.danger = false,
     this.divider = false,
     this.enabled = true,
+    this.children,
     this.key,
   });
 
@@ -63,6 +66,10 @@ class Fluent2MenuItem<T> {
   /// Whether it has a check mark; null when it can't have one.
   final bool? checked;
 
+  /// Whether it is one of several of which one is [checked], such as the order of a list. A screen reader says so, and on
+  /// Windows it has a dot in place of the check mark.
+  final bool isRadio;
+
   /// Whether it deletes something, which makes it red.
   final bool danger;
 
@@ -71,6 +78,10 @@ class Fluent2MenuItem<T> {
 
   /// Whether it can be chosen.
   final bool enabled;
+
+  /// The entries of a menu that opens beside it. [Fluent2Menu.onSelected] gets the value of the one chosen there, and not
+  /// this [value].
+  final List<Fluent2MenuItem<T>>? children;
 
   /// The key, as for a test.
   final Key? key;
@@ -231,7 +242,14 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
     final checks = items.any((i) => i.checked != null);
     // WinUI's MenuFlyout keeps the glyph column on every row once one row
     // has a glyph (`IconPlaceholder`, `MenuFlyoutItemPlaceholderThemeThickness`).
-    final icons = fluent2OnWindows(t) && items.any((i) => i.icon != null);
+    final windows = fluent2OnWindows(t);
+    final icons = windows && items.any((i) => i.icon != null);
+    final entries = [for (final item in items) _entry(item)];
+    final rows = Fluent2MenuRows(
+      entries,
+      keepsIconRoom: windows,
+      style: widget.style,
+    );
     return Semantics(
       scopesRoute: true,
       namesRoute: true,
@@ -248,7 +266,7 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
             constraints: fluent2Constraints(
               look,
               minWidth: Fluent2Mobile.menuMinWidth(t),
-              maxWidth: Fluent2ChromeMetrics.menuMaxWidth,
+              maxWidth: Fluent2Mobile.menuMaxWidth(t),
             ),
             child: IntrinsicWidth(
               child: fluent2MenuPlate(
@@ -258,7 +276,7 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
                 side: fluent2Border(
                   t,
                   look,
-                  fluent2FloatingLine(
+                  Fluent2Mobile.menuLine(
                     t,
                     fluent2Shadows(look, t.shadows.shadow16),
                   ),
@@ -286,9 +304,9 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
                           if (head != null)
                             Padding(
                               padding: EdgeInsets.fromLTRB(
-                                t.spacing.s,
+                                windows ? _headInset : t.spacing.s,
                                 t.spacing.sNudge,
-                                t.spacing.s,
+                                windows ? _headInset : t.spacing.s,
                                 t.spacing.xs,
                               ),
                               child: fluent2Text(
@@ -299,29 +317,28 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
                               ),
                             ),
                           for (final (i, item) in items.indexed) ...[
-                            if (item.divider)
-                              Padding(
-                                padding: EdgeInsets.symmetric(
-                                  vertical: t.spacing.xxs,
-                                ),
-                                child: SizedBox(
-                                  height: 1,
-                                  child: ColoredBox(
-                                    color: t.colors.neutralStroke2,
-                                  ),
-                                ),
+                            if (item.divider) const Fluent2MenuLine(),
+                            if (entries[i].isSubmenu)
+                              RawSubmenuRow(
+                                entry: entries[i],
+                                focusNode: _nodes[i],
+                                mouseCursor: fluent2PressCursor,
+                                itemBuilder: rows.row,
+                                dividerBuilder: rows.line,
+                                surfaceBuilder: rows.panel,
+                              )
+                            else
+                              _MenuRow<T>(
+                                key: item.key,
+                                item: item,
+                                checks: checks,
+                                icons: icons,
+                                textStyle: look.textStyle,
+                                focusNode: _nodes[i],
+                                onTap: item.enabled
+                                    ? () => widget.onSelected(item.value)
+                                    : null,
                               ),
-                            _MenuRow<T>(
-                              key: item.key,
-                              item: item,
-                              checks: checks,
-                              icons: icons,
-                              textStyle: look.textStyle,
-                              focusNode: _nodes[i],
-                              onTap: item.enabled
-                                  ? () => widget.onSelected(item.value)
-                                  : null,
-                            ),
                           ],
                         ],
                       ),
@@ -335,6 +352,33 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
       ),
     );
   }
+
+  // Where a row's words start on Windows.
+  static final double _headInset =
+      Fluent2WinMetrics.menuItemMargin.left + Fluent2WinMetrics.menuItemPadding;
+
+  // [item] and the menu beside it, for ui_core's [RawSubmenuRow].
+  RawMenuEntry _entry(Fluent2MenuItem<T> item) => RawMenuEntry(
+    label: item.label,
+    labelWidget: item.labelWidget,
+    leading: item.icon,
+    shortcut: item.secondary,
+    checked: item.checked,
+    isRadio: item.isRadio,
+    isDestructiveAction: item.danger,
+    data: item.key,
+    onPressed: item.enabled ? () => widget.onSelected(item.value) : null,
+    children: switch (item.children) {
+      final children? => [
+        if (item.enabled)
+          for (final child in children) ...[
+            if (child.divider) const RawMenuEntry.divider(),
+            _entry(child),
+          ],
+      ],
+      null => null,
+    },
+  );
 
   // Opened as a menu, one row current ([Fluent2MenuLead]); drawn in place,
   // each row draws its own states.
@@ -372,7 +416,9 @@ class _MenuRow<T> extends StatelessWidget {
       onPressed: onTap,
       semanticLabel: item.label,
       value: item.secondary,
-      selected: item.checked,
+      selected: item.isRadio ? null : item.checked,
+      checked: item.isRadio ? item.checked : null,
+      inGroup: item.isRadio,
       focusNode: focusNode,
       // The face rings itself, as the open menu's lead says.
       ring: false,
@@ -385,6 +431,7 @@ class _MenuRow<T> extends StatelessWidget {
         checks: checks,
         icons: icons,
         checked: item.checked == true,
+        radio: item.isRadio,
         danger: item.danger,
         ring: true,
         textStyle: textStyle,
@@ -406,6 +453,7 @@ class Fluent2MenuRowSurface extends StatelessWidget {
     this.checks = false,
     this.icons = false,
     this.checked = false,
+    this.radio = false,
     this.danger = false,
     this.submenu = false,
     this.ring = false,
@@ -440,6 +488,9 @@ class Fluent2MenuRowSurface extends StatelessWidget {
   /// Whether it has a check mark.
   final bool checked;
 
+  /// Whether its mark is that of one of several, on Windows a dot.
+  final bool radio;
+
   /// Whether it deletes something, which makes it red.
   final bool danger;
 
@@ -457,141 +508,63 @@ class Fluent2MenuRowSurface extends StatelessWidget {
     final t = context.fluent2Theme;
     final lead = Fluent2MenuLead.of(context);
     final states = lead?.shown(this.states) ?? this.states;
-    final press = states.press;
-    final ink = danger && press != Fluent2Press.disabled
+    // The row whose submenu is open stays as it is under the pointer.
+    final press =
+        submenu && states.selected && states.press == Fluent2Press.rest
+        ? Fluent2Press.hover
+        : states.press;
+    final win = fluent2OnWindows(t) ? Fluent2WinColors.of(t) : null;
+    final red = danger && press != Fluent2Press.disabled;
+    final off =
+        win?.textFillColorDisabled ?? t.colors.neutralForegroundDisabled;
+    final ink = red
         ? t.danger
         : press.pick(
-            t.colors.neutralForeground2,
-            t.colors.neutralForeground2Hover,
-            t.colors.neutralForeground2Pressed,
-            t.colors.neutralForegroundDisabled,
+            win?.textFillColorPrimary ?? t.colors.neutralForeground2,
+            win?.textFillColorPrimary ?? t.colors.neutralForeground2Hover,
+            win?.textFillColorPrimary ?? t.colors.neutralForeground2Pressed,
+            off,
           );
-    final glyph = danger && press != Fluent2Press.disabled
+    final glyph = red
         ? t.danger
         : press.pick(
-            t.colors.neutralForeground2,
-            t.colors.neutralForeground2BrandHover,
-            t.colors.neutralForeground2BrandPressed,
-            t.colors.neutralForegroundDisabled,
+            win?.textFillColorPrimary ?? t.colors.neutralForeground2,
+            win?.textFillColorPrimary ?? t.colors.neutralForeground2BrandHover,
+            win?.textFillColorPrimary ??
+                t.colors.neutralForeground2BrandPressed,
+            off,
           );
-    final chosen = checks && checked;
-    // A phone's row is a list's: 16 at its sides, the icon 24.
-    final phone = fluent2OnMobile(t);
-    final sign = phone ? 24.0 : 20.0;
-    final tick = phone ? 20.0 : 16.0;
-    final inset = phone ? 0.0 : Fluent2ChromeMetrics.menuItemTextInset;
+    // What stands beside the words on Windows.
+    final quiet = press == Fluent2Press.disabled
+        ? off
+        : win?.textFillColorSecondary;
     return fluent2EasedColors(
       [
         ink,
         glyph,
-        // Fluent React's checked menu item: the checkmark alone, the row
-        // stepping the neutral fill as any other. Windows keeps its
-        // selection fill and pill.
-        fluent2WinRowFill(t, press, chosen: chosen) ??
+        // Fluent React's checked menu item: the mark alone, the row stepping
+        // the neutral fill as any other. So do WinUI's ToggleMenuFlyoutItem
+        // and RadioMenuFlyoutItem.
+        fluent2WinRowFill(t, press, chosen: false) ??
             fluent2RowFill(
               t.colors,
               press,
-              chosen: chosen && fluent2OnWindows(t),
+              chosen: false,
               resting: t.colors.neutralBackground1,
             ),
       ],
       (context, inks) {
         final [ink, glyph, rowFill] = inks;
-        final face = Container(
-          constraints: BoxConstraints(
-            minHeight: Fluent2Layout.controlExtent(
-              context,
-              Fluent2Mobile.menuRow(t),
-            ),
-          ),
-          padding: EdgeInsets.symmetric(
-            horizontal: phone
-                ? t.spacing.l
-                : Fluent2ChromeMetrics.menuItemPadding,
-          ),
-          decoration: BoxDecoration(
-            color: rowFill,
-            borderRadius: phone ? null : BorderRadius.circular(t.radiusMedium),
-          ),
-          child: Row(
-            spacing: phone
-                ? Fluent2Mobile.pick(t, t.spacing.l, t.spacing.m)
-                : Fluent2ChromeMetrics.menuItemGap,
-            children: [
-              if (checks)
-                SizedBox(
-                  width: tick,
-                  child: checked
-                      ? Icon(
-                          phone
-                              ? Fluent2Icons.checkmark
-                              : Fluent2Icons.checkmark16,
-                          size: tick,
-                          // In the item's own ink, as Fluent's checkmark
-                          // (Windows keeps its accent).
-                          color: fluent2OnWindows(t)
-                              ? fluent2ChosenColor(t.colors, press)
-                              : press.pick(
-                                  t.colors.neutralForeground2,
-                                  t.colors.neutralForeground2Hover,
-                                  t.colors.neutralForeground2Pressed,
-                                  t.colors.neutralForegroundDisabled,
-                                ),
-                        )
-                      : null,
-                ),
-              if (icon != null)
-                fluent2IconSlot(
-                  icon!,
-                  size: sign,
-                  color: glyph,
-                  active:
-                      press == Fluent2Press.hover ||
-                      press == Fluent2Press.pressed,
-                )
-              else if (icons)
-                SizedBox(width: sign),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: inset),
-                  child: fluent2CapCentred(
-                    fluent2Text(
-                      content ?? Text(label),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: (emphasis ? t.body1Strong : t.body1)
-                          .merge(textStyle)
-                          .c(ink),
-                    ),
-                  ),
-                ),
-              ),
-              if (secondary != null)
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: inset),
-                  child: fluent2CapCentred(
-                    Text(
-                      secondary!,
-                      maxLines: 1,
-                      style: t.caption1.c(
-                        press == Fluent2Press.disabled
-                            ? t.colors.neutralForegroundDisabled
-                            : t.textTertiary,
-                      ),
-                    ),
-                  ),
-                ),
-              if (submenu)
-                // Mirrors itself right to left (matchTextDirection).
-                Icon(Fluent2Icons.chevronRight, size: 16, color: glyph),
-            ],
-          ),
-        );
-        final row = fluent2ChosenRow(
-          row: face,
-          chosen: chosen && fluent2OnWindows(t),
-          colors: t.colors,
-          press: press,
+        final row = _face(
+          context,
+          t,
+          fill: rowFill,
+          ink: ink,
+          glyph: glyph,
+          mark: quiet ?? ink,
+          arrow: quiet ?? glyph,
+          second: quiet ?? t.textTertiary,
+          active: press == Fluent2Press.hover || press == Fluent2Press.pressed,
         );
         if (!ring || !states.focused) return _pointed(context, lead, row);
         return _pointed(
@@ -601,13 +574,161 @@ class Fluent2MenuRowSurface extends StatelessWidget {
             fit: StackFit.passthrough,
             children: [
               row,
-              const Positioned.fill(
-                child: IgnorePointer(child: Fluent2FocusRing()),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Padding(
+                    padding: _margin(t),
+                    child: const Fluent2FocusRing(),
+                  ),
+                ),
               ),
             ],
           ),
         );
       },
+    );
+  }
+
+  static EdgeInsets _margin(Fluent2ThemeData t) =>
+      fluent2OnWindows(t) ? Fluent2WinMetrics.menuItemMargin : EdgeInsets.zero;
+
+  // The row: on Windows WinUI's MenuFlyoutItem, a column of 28 for the mark and
+  // one for the icon.
+  Widget _face(
+    BuildContext context,
+    Fluent2ThemeData t, {
+    required Color fill,
+    required Color ink,
+    required Color glyph,
+    required Color mark,
+    required Color arrow,
+    required Color second,
+    required bool active,
+  }) {
+    // A phone's row is a list's: 16 at its sides, the icon 24.
+    final phone = fluent2OnMobile(t);
+    final windows = fluent2OnWindows(t);
+    final sign = phone
+        ? 24.0
+        : windows
+        ? Fluent2WinMetrics.menuItemIcon
+        : 20.0;
+    final tick = phone
+        ? 20.0
+        : windows
+        ? Fluent2WinMetrics.checkGlyph
+        : 16.0;
+    final inset = phone || windows
+        ? 0.0
+        : Fluent2ChromeMetrics.menuItemTextInset;
+    final margin = _margin(t);
+    // The signs before the words start their columns.
+    Widget column(double size, Widget? child) => SizedBox(
+      width: windows ? Fluent2WinMetrics.menuItemColumn : size,
+      child: child == null || !windows
+          ? child
+          : Align(alignment: AlignmentDirectional.centerStart, child: child),
+    );
+    Widget end(Widget child) => Padding(
+      padding: windows
+          ? const EdgeInsetsDirectional.only(
+              start: Fluent2WinMetrics.menuItemEndGap,
+            )
+          : EdgeInsets.symmetric(horizontal: inset),
+      child: child,
+    );
+    return Container(
+      margin: margin,
+      constraints: BoxConstraints(
+        minHeight:
+            Fluent2Layout.controlExtent(context, Fluent2Mobile.menuRow(t)) -
+            margin.vertical,
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: phone
+            ? t.spacing.l
+            : windows
+            ? Fluent2WinMetrics.menuItemPadding
+            : Fluent2ChromeMetrics.menuItemPadding,
+      ),
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: phone ? null : BorderRadius.circular(t.radiusMedium),
+      ),
+      child: Row(
+        spacing: windows
+            ? 0
+            : phone
+            ? Fluent2Mobile.pick(t, t.spacing.l, t.spacing.m)
+            : Fluent2ChromeMetrics.menuItemGap,
+        children: [
+          if (checks)
+            column(
+              tick,
+              !checked
+                  ? null
+                  : radio && windows
+                  ? SizedBox(
+                      width: tick,
+                      child: Center(
+                        child: Container(
+                          width: Fluent2WinMetrics.menuItemDot,
+                          height: Fluent2WinMetrics.menuItemDot,
+                          decoration: BoxDecoration(
+                            color: mark,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                    )
+                  // In the item's own ink, as Fluent's checkmark.
+                  : Icon(
+                      phone ? Fluent2Icons.checkmark : Fluent2Icons.checkmark16,
+                      size: tick,
+                      color: mark,
+                    ),
+            ),
+          if (icon != null)
+            column(
+              sign,
+              fluent2IconSlot(icon!, size: sign, color: glyph, active: active),
+            )
+          else if (icons)
+            column(sign, null),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: inset),
+              child: fluent2CapCentred(
+                fluent2Text(
+                  content ?? Text(label),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: (emphasis ? t.body1Strong : t.body1)
+                      .merge(textStyle)
+                      .c(ink),
+                ),
+              ),
+            ),
+          ),
+          if (secondary != null)
+            end(
+              fluent2CapCentred(
+                Text(secondary!, maxLines: 1, style: t.caption1.c(second)),
+              ),
+            ),
+          if (submenu)
+            // Mirrors itself right to left (matchTextDirection).
+            windows
+                ? end(
+                    Icon(
+                      Fluent2Icons.chevronRight,
+                      size: Fluent2WinMetrics.checkGlyph,
+                      color: arrow,
+                    ),
+                  )
+                : Icon(Fluent2Icons.chevronRight, size: 16, color: arrow),
+        ],
+      ),
     );
   }
 
@@ -645,6 +766,7 @@ class Fluent2MenuRowSurface extends StatelessWidget {
       ..add(FlagProperty('checks', value: checks, ifTrue: 'checks'))
       ..add(FlagProperty('icons', value: icons, ifTrue: 'icons'))
       ..add(FlagProperty('checked', value: checked, ifTrue: 'checked'))
+      ..add(FlagProperty('radio', value: radio, ifTrue: 'radio'))
       ..add(FlagProperty('danger', value: danger, ifTrue: 'danger'))
       ..add(FlagProperty('submenu', value: submenu, ifTrue: 'submenu'))
       ..add(FlagProperty('ring', value: ring, ifTrue: 'ring'))

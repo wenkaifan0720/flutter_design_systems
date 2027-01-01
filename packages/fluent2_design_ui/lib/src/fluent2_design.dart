@@ -65,6 +65,7 @@ export 'fluent2_design/components/app_shell.dart';
 export 'fluent2_design/components/mentions/mentions.dart';
 export 'fluent2_design/components/menu/context_menu.dart';
 export 'fluent2_design/components/menu/menu.dart' hide Fluent2MenuRowSurface;
+export 'fluent2_design/components/menu/menu_bar.dart';
 export 'fluent2_design/components/message_bar/message_bar.dart';
 export 'fluent2_design/components/nav_bar.dart' hide fluent2BarAllowance;
 export 'fluent2_design/components/nav_pane.dart';
