@@ -1,5 +1,5 @@
 /// @docImport 'image_cropper.dart';
-/// The part of an image that people chose, as a value, and the image cut to it.
+/// The area of an image that people chose, as a value, and the image cut to it.
 library;
 
 import 'dart:async';
@@ -11,10 +11,10 @@ import 'package:flutter/widgets.dart';
 import 'internal/measured_image.dart';
 import 'localizations.dart';
 
-/// The part of an image that people chose in a [RawImageCropper], and how they
+/// The area of an image that people chose in a [RawImageCropper], and how they
 /// turned it.
 ///
-/// An app saves it beside the image, and shows the part with a
+/// An app saves it beside the image, and shows the area with a
 /// [RawCroppedImage].
 ///
 /// ```dart
@@ -29,7 +29,7 @@ import 'localizations.dart';
 /// {@category Media & data}
 @immutable
 class RawImageCrop {
-  /// The part [rect] of an image.
+  /// The area [rect] of an image.
   const RawImageCrop({
     required this.rect,
     this.angle = 0,
@@ -38,20 +38,20 @@ class RawImageCrop {
   }) : assert(angle >= -45 && angle <= 45),
        assert(quarterTurns >= 0 && quarterTurns < 4);
 
-  /// The part, in whole pixels of the image before it is turned.
+  /// The area, in whole pixels of the image before it is turned.
   final Rect rect;
 
   /// How far the image is turned clockwise under the rectangle, in degrees from
   /// -45 to 45, such as to level a horizon.
   final double angle;
 
-  /// How often the part is turned clockwise by 90 degrees, from 0 to 3.
+  /// How often the area is turned clockwise by 90 degrees, from 0 to 3.
   final int quarterTurns;
 
-  /// Whether the part is mirrored left to right, after it is turned.
+  /// Whether the area is mirrored left to right, after it is turned.
   final bool isMirrored;
 
-  /// The size of the part in pixels, as it is turned.
+  /// The size of the area in pixels, as it is turned.
   Size get size => quarterTurns.isOdd ? rect.size.flipped : rect.size;
 
   /// The crop that [toJson] wrote, or null for anything else.
@@ -94,10 +94,10 @@ class RawImageCrop {
   // A whole number without its ".0".
   static num _short(double n) => n == n.roundToDouble() ? n.toInt() : n;
 
-  /// Returns the part of [image] as an image [width] pixels wide, such as to
-  /// upload it. It is narrower when the part has fewer pixels.
+  /// Returns the area of [image] as an image [width] pixels wide, such as to
+  /// upload it. It is narrower when the area has fewer pixels.
   ///
-  /// You dispose the image. To only show the part, use a [RawCroppedImage].
+  /// You dispose the image. To only show the area, use a [RawCroppedImage].
   ///
   /// ```dart
   /// final cut = await crop.toImage(photo, width: 512);
@@ -141,7 +141,7 @@ class RawImageCrop {
         Offset.zero & own,
         Paint()
           ..filterQuality = FilterQuality.medium
-          // An edge of the image that is the edge of the part is not see-through.
+          // An edge of the image that is the edge of the area is not see-through.
           ..isAntiAlias = false,
       );
     final picture = recorder.endRecording();
@@ -167,7 +167,7 @@ class RawImageCrop {
   String toString() => 'RawImageCrop(${toJson()})';
 }
 
-/// The shape of the part that people choose in a [RawImageCropper].
+/// The shape of the area that people choose in a [RawImageCropper].
 ///
 /// {@category Media & data}
 @immutable
@@ -250,10 +250,10 @@ class RawImageCropShape {
   };
 }
 
-/// The part of an image that [crop] says, for an `Image`, an avatar or a
+/// The area of an image that [crop] says, for an `Image`, an avatar or a
 /// `DecorationImage`.
 ///
-/// It cuts the image when it is first shown and keeps only the part in Flutter's
+/// It cuts the image when it is first shown and keeps only the area in Flutter's
 /// image cache, as `ResizeImage` does with a smaller copy.
 ///
 /// ```dart
@@ -262,18 +262,18 @@ class RawImageCropShape {
 ///
 /// {@category Media & data}
 class RawCroppedImage extends ImageProvider<Object> {
-  /// The part [crop] of [image].
+  /// The area [crop] of [image].
   const RawCroppedImage(this.image, this.crop, {required this.width})
     : assert(width > 0);
 
   /// The whole image.
   final ImageProvider image;
 
-  /// The part.
+  /// The area.
   final RawImageCrop crop;
 
   /// The width in pixels: the width on the screen times the device pixel ratio.
-  /// It is narrower when the part has fewer pixels.
+  /// It is narrower when the area has fewer pixels.
   final int width;
 
   @override
