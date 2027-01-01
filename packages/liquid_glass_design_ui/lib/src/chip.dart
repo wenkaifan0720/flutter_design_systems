@@ -13,6 +13,7 @@ import 'shade.dart';
 import 'sizes.dart';
 import 'tones.dart';
 import 'unmarked.dart';
+import 'window_active.dart' show calmAt, calmToggle;
 
 /// A filter that is on or off. Off it lies plain on the page; chosen it becomes glass in its own place, dyed in [tint], so that what is on is
 /// seen at a glance. Nothing around it moves.
@@ -109,7 +110,10 @@ class _GlassChipState extends State<GlassChip>
 
   Widget _face(BuildContext context) {
     final choose = widget.onSelected,
-        on = widget.selected,
+            // In a window of a Mac's that isn't in use one in the accent is as what is on in a group of toggles: ours.
+            grey =
+            widget.selected && widget.tint == null && calmAt(context),
+        on = widget.selected && !grey,
         dark =
             (widget.brightness ?? MediaQuery.platformBrightnessOf(context)) ==
             Brightness.dark;
@@ -147,7 +151,12 @@ class _GlassChipState extends State<GlassChip>
                 ? .04
                 : 0,
           ),
-          _ground.at(dark ? 1 : 0, contrast ? 1 : 0),
+          grey
+              ? Color.alphaBlend(
+                  calmToggle.at(dark ? 1 : 0, 0),
+                  _ground.at(dark ? 1 : 0, contrast ? 1 : 0),
+                )
+              : _ground.at(dark ? 1 : 0, contrast ? 1 : 0),
         ),
       ),
     );

@@ -27,6 +27,7 @@ import 'change.dart' show clearTurnsDark, GlassPanel;
 import 'desk_menu.dart';
 import 'draggable.dart' show Carry, CarryScope;
 import 'enter.dart' show giveBack, keyboardNow;
+import 'fold.dart' show halfAt;
 import 'glass.dart';
 import 'hover.dart';
 import 'laws.dart' show GlassKind;
@@ -805,7 +806,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                         child: LiftAhead(
                           at: _rest.center,
                           most: _Place.mostOf(
-                            _Place.boundsOf(context),
+                            _Place.boundsOf(context, _rest.center),
                             wideMenus(context),
                           ),
                           child: ExcludeFocus(child: preview),
@@ -1382,7 +1383,7 @@ class _LiftedState extends State<_Lifted>
   Widget build(BuildContext context) {
     final size = MediaQuery.textScalerOf(context).scale(17),
         big = size >= 28,
-        bounds = _Place.boundsOf(context),
+        bounds = _Place.boundsOf(context, widget.point ?? widget.rest.center),
         wide = wideMenus(context)
             ? math.min(menuWidthOn(context, widget.items), bounds.width)
             : null,
@@ -1556,17 +1557,19 @@ class _Place extends MultiChildLayoutDelegate {
   // How far such a menu scrolls.
   final ScrollController scroll;
 
-  // Inside the screen's padding (and the keyboard), 20 from it.
-  static Rect boundsOf(BuildContext context) {
+  // Inside the screen's padding (and the keyboard), 20 from it, and inside the half of a folding screen that what is held, [at], is in.
+  static Rect boundsOf(BuildContext context, Offset at) {
     final media = MediaQuery.of(context),
         pad = media.padding,
-        size = media.size;
-    return Rect.fromLTRB(
-      pad.left + _margin,
-      pad.top + _margin,
-      size.width - pad.right - _margin,
-      size.height - math.max(pad.bottom, media.viewInsets.bottom) - _margin,
-    );
+        size = media.size,
+        room = Rect.fromLTRB(
+          pad.left,
+          pad.top,
+          size.width - pad.right,
+          size.height - math.max(pad.bottom, media.viewInsets.bottom),
+        ),
+        half = halfAt(context, at);
+    return (half == null ? room : room.intersect(half)).deflate(_margin);
   }
 
   // How much larger what is held is lifted: less than [lift] when that would not leave half the room for the menu.

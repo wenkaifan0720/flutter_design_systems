@@ -42,6 +42,7 @@ Brings a sheet up from code and hands back its answer.
 - `Size cardSize = const Size(580, 660)`: `cardSize` is its size in the middle of a wide screen.
 - `double margin = 8`: `margin` is how far it stays away from the sides.
 - `Color? barrierColor`: `barrierColor` lies over the page under it; null takes a black.
+- `Offset? anchorPoint`: `anchorPoint` chooses the half of a folding screen it stands in (`GlassSheet.anchorPoint`).
 - `bool? dismissible`: A tap beside it, a pull, Escape and the system's back close it with null, unless `dismissible` is false: then only a pop does.
 - `bool? grabber`: `grabber` is whether a grabber shows at its top; null shows one when it has several heights.
 - `bool grouped = false`: `grouped` is whether what lies on it is an inset grouped list.
@@ -64,6 +65,7 @@ What rises from the foot of a phone, and stands in the middle of a computer's wi
 - `double margin = 8`: How far it stays away from the sides of the overlay.
 - `Size cardSize = const Size(580, 660)`: The room it has in the middle of a screen that is wider.
 - `Color? barrierColor`: What lies over the page under it.
+- `Offset? anchorPoint`: On a folding screen held like a book, the sheet stands in the half nearest to this point; null uses the half where reading starts, as Apple's does.
 - `String? semanticLabel`: The name for a screen reader.
 - `List<double>? heights`: The heights it can rest at: up to 1 each is a share of the room above the safe area at the foot of the screen, as SwiftUI's `.fraction`, and from 40 it is that many points above it, as its `.height`; the safe area lies under them.
 - `double? height`: The one of `heights` it is at.
