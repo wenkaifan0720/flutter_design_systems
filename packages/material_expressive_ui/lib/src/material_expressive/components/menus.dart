@@ -3547,6 +3547,7 @@ Widget _optionFace(
   bool keyboard = true,
   bool resolved = false,
   bool loss = false,
+  bool checked = true,
 }) {
   final shown = resolved
       ? states
@@ -3573,7 +3574,8 @@ Widget _optionFace(
     last: true,
   ).shapes.shape;
   final glyph =
-      icon ?? (selectable && selected ? ExpressiveSymbols.check : null);
+      icon ??
+      (selectable && selected && checked ? ExpressiveSymbols.check : null);
   final text = expressiveTextChild(
     Text(label),
     style: t.type.labelLarge.copyWith(color: colors.text),
@@ -4260,7 +4262,7 @@ class ExpressiveMenuBar extends StatelessWidget {
         return _optionFace(
           context,
           // A check item's check is its own glyph; an open submenu wears
-          // the selected item's container.
+          // the selected item's container, without a check mark.
           states: <WidgetState>{
             ...states,
             if (entry.checked ?? false) WidgetState.selected,
@@ -4269,6 +4271,7 @@ class ExpressiveMenuBar extends StatelessWidget {
           loss: entry.isDestructiveAction,
           label: entry.label,
           selectable: entry.checked != null || entry.isSubmenu,
+          checked: !entry.isSubmenu,
           icon: entry.checked == null
               ? null
               : entry.checked!
