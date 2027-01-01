@@ -1296,10 +1296,14 @@ class _GlassUnfoldState extends State<GlassUnfold>
   // the same, over both pages.
   Completer<void>? _folds;
   void _stays() {
-    final inside = _inside.context;
-    if (_folds != null || inside == null) return;
-    RawPopover.stayOpenWhile(inside, (_folds = Completer()).future);
+    final surface = _surface;
+    if (_folds != null || !_menu.isOpen) return;
+    if (surface == null || !surface.mounted) return;
+    RawPopover.stayOpenWhile(surface, (_folds = Completer()).future);
   }
+
+  // A place on the popover.
+  BuildContext? _surface;
 
   void _stayed() {
     _sink();
@@ -2224,6 +2228,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
       },
       overlayBuilder: (_, info) => OverScreen(
         builder: (context) {
+          _surface = context;
           final all = inWindow(
             _stageOf(context, info.maxSize, look, pane, dpr, moves),
           );
