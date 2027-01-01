@@ -184,6 +184,9 @@ const _pages = <String, List<(Widget, double, double)>>{
   'worded': [(_Worded(), 420, 420)],
   'filled': [(_Filled(), 420, 420)],
   'states': [(StatesPage(), 420, 620)],
+  'values': [(ValuesPage(), 420, 420)],
+  'mixed_box': [(MixedPage(isButton: false), 420, 240)],
+  'mixed_button': [(MixedPage(isButton: true), 420, 240)],
   'code': [
     (GlassOtpField(length: 4, semanticLabel: 'Code from your phone'), 420, 200),
   ],
