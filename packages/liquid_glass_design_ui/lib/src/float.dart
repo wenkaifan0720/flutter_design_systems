@@ -1871,8 +1871,9 @@ class MenuRow extends StatelessWidget {
           destructive: destructive,
           off: onTap == null,
         );
-    return GlassRow(
+    return GlassRow.internal(
       onTap: onTap,
+      checked: checked,
       child: MenuCheck(
         checked: checked,
         marks: checks,

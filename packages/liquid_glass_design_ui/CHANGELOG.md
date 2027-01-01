@@ -4,6 +4,7 @@
   3 points. Now they go down to 11 points, 10 with a Mac's sizes, and what is still too long ends in an ellipsis, as on an iPhone.
 - **A field of an app that looks like an iPhone's or an iPad's keeps its cursor in a browser** as it gets the keyboard back, from a page that was opened
   out of a search, say. All its words were marked, and the next letter replaced them.
+- **A screen reader in a browser hears whether a row of a `GlassContextMenu` is checked**, as in a menu out of a button. It heard a row like any other.
 - **An open menu folds back into its button under an alert that comes by itself**, as on an iPhone. It was gone in one frame.
 
 ## 1.8.0
