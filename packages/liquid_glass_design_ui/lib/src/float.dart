@@ -880,11 +880,13 @@ class _GlassContextMenuState extends State<GlassContextMenu>
             child: region,
           ),
         );
-        if (enabled && deskMenuFor(context, PointerDeviceKind.mouse)) {
-          region = RawGestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            gestures: {
+        // Without rows too: what is held stays the same, with its state, as they come and go.
+        final desk = enabled && deskMenuFor(context, PointerDeviceKind.mouse);
+        region = RawGestureDetector(
+          behavior: desk ? HitTestBehavior.opaque : null,
+          excludeFromSemantics: true,
+          gestures: {
+            if (desk)
               MenuPress: GestureRecognizerFactoryWithHandlers<MenuPress>(
                 MenuPress.new,
                 (r) => r
@@ -894,10 +896,9 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                   ..onUp = _deskUp
                   ..onLost = () => _slides = false,
               ),
-            },
-            child: region,
-          );
-        }
+          },
+          child: region,
+        );
         region = Focus(
           canRequestFocus: false,
           skipTraversal: true,

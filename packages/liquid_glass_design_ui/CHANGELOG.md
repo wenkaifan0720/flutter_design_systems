@@ -35,6 +35,8 @@
   high in place of 34 and a large one 66 in place of 50, a `GlassSegmentedControl` and a `GlassToggleGroup` 39 in place of 32, and 28 with a
   Mac's sizes. A `GlassTag`, a `GlassBreadcrumb`, a `GlassSplitButton`, a `GlassHoldToConfirm`, a `GlassMenuPicker` and the rows of a menu grew,
   too. With Thai words it was up to three points.
+- **A card in a `GlassContextMenu` stays in sight while a finger holds it, also after the menu had no items for a while**, as when several cards
+  are picked. With a Mac's sizes it was gone until the menu opened.
 
 ## 1.5.2
 
