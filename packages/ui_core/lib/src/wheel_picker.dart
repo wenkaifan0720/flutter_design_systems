@@ -17,6 +17,7 @@ import 'internal/decimal.dart' show asciiDigits;
 import 'internal/key_owner.dart';
 import 'internal/web_semantics.dart';
 import 'motion.dart';
+import 'value_semantics.dart';
 
 /// A column of a [RawPicker]: its rows, and which of them can be selected.
 ///
@@ -889,7 +890,7 @@ class _RawWheelPickerState extends State<RawPicker> {
         ) ??
         wheel;
     String? say(int i) => column.itemLabel(i);
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: column.semanticLabel,
       value: say(row),

@@ -1455,6 +1455,16 @@ final Map<String, DocExample> _examples = {
       ),
     ),
   ),
+  'RawValueSemantics': (context) => const RawValueSemantics(
+    container: true,
+    label: 'Storage',
+    value: '70%',
+    child: SizedBox(
+      width: 80,
+      height: 4,
+      child: ColoredBox(color: Color(0xFF2563EB)),
+    ),
+  ),
   'RawProgressSemantics': (context) => const RawProgressSemantics(
     value: 0.4,
     semanticLabel: 'Upload',

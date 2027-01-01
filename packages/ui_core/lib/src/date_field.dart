@@ -17,6 +17,7 @@ import 'internal/key_owner.dart';
 import 'internal/web_semantics.dart';
 import 'internal/segments.dart';
 import 'localizations.dart';
+import 'value_semantics.dart';
 import 'tap_target.dart'
     show RawTapTargetPadding, RawTapTargetScope, RawTapTargets;
 
@@ -1763,7 +1764,7 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
     // The parts share one target, the field, so none has a width to keep.
     return RawTapTargetScope(
       targets: RawTapTargets.of(context).inLine,
-      child: Semantics(
+      child: RawValueSemantics(
         container: true,
         label: _label(type, l),
         value: value == null ? l.emptyValueLabel : say(value),

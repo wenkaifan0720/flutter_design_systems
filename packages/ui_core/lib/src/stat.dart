@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'backdrop_blur.dart';
 import 'chart_scale.dart' show RawChartValueFormat;
 import 'localizations.dart';
+import 'value_semantics.dart';
 
 /// Whether a [RawStat] went up or down.
 ///
@@ -296,7 +297,7 @@ class RawStat extends StatelessWidget {
       footnote: footnote,
       history: history ?? const [],
     );
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: label,
       value: heard,
