@@ -11,7 +11,7 @@ class ChooseView extends StatefulWidget {
 
 class _ChooseViewState extends State<ChooseView> {
   final shown = {'Names'};
-  String done = 'Nothing yet';
+  String done = 'none';
 
   void act(String what) => setState(() => done = what);
 
@@ -53,7 +53,7 @@ class _ChooseViewState extends State<ChooseView> {
       ),
       const SizedBox(height: 12),
       Text('Shown: ${shown.isEmpty ? 'nothing' : shown.join(', ')}'),
-      Text('Last action: $done'),
+      Text('Last action: $done', textAlign: TextAlign.center),
     ],
   );
 }

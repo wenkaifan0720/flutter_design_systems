@@ -35,7 +35,7 @@ class _HoldToZoomState extends State<HoldToZoom> {
           ),
         ],
       ),
-      Text('Zoom: $zoom %'),
+      Text('Zoom: $zoom%'),
     ],
   );
 }
