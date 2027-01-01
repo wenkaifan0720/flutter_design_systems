@@ -43,7 +43,7 @@ class _PlanWeekState extends State<PlanWeek> {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: MediaQuery.textScalerOf(context).scale(480),
+    height: MediaQuery.textScalerOf(context).scale(600),
     child: MinimalSchedule<Booking>(
       controller: schedule,
       events: bookings,
