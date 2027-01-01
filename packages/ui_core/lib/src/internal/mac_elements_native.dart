@@ -188,21 +188,6 @@ class _Elements implements MacElements {
   }
 
   @override
-  bool freeEditor() {
-    final letGo = _selector('setClient:');
-    for (final view in _viewsIn(_windows)) {
-      for (final editor in _editorsIn(view).take(1)) {
-        if (!_knows(editor, letGo) || _ask(editor, 'client') == nullptr) {
-          continue;
-        }
-        _give(editor, 'setClient:', nullptr);
-        return true;
-      }
-    }
-    return false;
-  }
-
-  @override
   String get secureField => _read(
     _app.lookupFunction<_Id Function(_Id, _Id), _Id Function(_Id, _Id)>(
       'NSAccessibilityRoleDescription',

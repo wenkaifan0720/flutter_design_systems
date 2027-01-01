@@ -189,13 +189,6 @@ class _Mac implements MacElements {
   }
 
   @override
-  bool freeEditor() {
-    final had = client != null;
-    client = null;
-    return had;
-  }
-
-  @override
   String get secureField => 'secure text field';
 }
 
@@ -535,50 +528,43 @@ void main() {
       expect(words.text, 'plumst');
     }, hasReader: false);
 
-    for (final (way, frees) in [('its own', false), ('none', true)]) {
-      test('leaves $way for the field that had the keyboard last', (
-        tester,
-      ) async {
-        HiddenText.freesEditor = frees;
-        addTearDown(() => HiddenText.freesEditor = false);
-        final name = text('');
-        await tester.pumpWidget(
-          page([
-            _field('Name', controller: name),
-            password(text('plum')),
-            password(text('')),
-          ]),
-        );
-        await _rest(tester);
-        mac.follow();
-        await tab(tester);
-        await tester.enterText(find.byType(EditableText).first, 'fig');
-        await tester.pump();
-        mac.follow();
-        expect(mac.client?.getSemanticsData().value, 'fig');
-        for (var i = 0; i < 2; i++) {
-          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-          final had = <String?>[];
-          for (var frame = 0; frame < 20; frame++) {
-            await tester.pump(const Duration(milliseconds: 16));
-            mac.follow();
-            had.add(mac.client?.getSemanticsData().value);
-          }
-          expect(had.last, isNull);
-          expect(
-            had,
-            frees ? everyElement(isNull) : contains(['••••', '•'][i]),
-          );
-          expect(tester.testTextInput.isVisible, isTrue);
-          expect(heard(tester), [
-            'Name [fig]',
-            'Password, secure text field, ••••',
-            'Password, secure text field',
-          ]);
+    test('leaves none for the field that had the keyboard last', (
+      tester,
+    ) async {
+      final name = text('');
+      await tester.pumpWidget(
+        page([
+          _field('Name', controller: name),
+          password(text('plum')),
+          password(text('')),
+        ]),
+      );
+      await _rest(tester);
+      mac.follow();
+      await tab(tester);
+      await tester.enterText(find.byType(EditableText).first, 'fig');
+      await tester.pump();
+      mac.follow();
+      expect(mac.client?.getSemanticsData().value, 'fig');
+      for (var i = 0; i < 2; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        final had = <String?>[];
+        for (var frame = 0; frame < 20; frame++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          mac.follow();
+          had.add(mac.client?.getSemanticsData().value);
         }
-        expect(sent(tester), isNot(contains('plum')));
-      });
-    }
+        expect(had.last, isNull);
+        expect(had, contains(['••••', '•'][i]));
+        expect(tester.testTextInput.isVisible, isTrue);
+        expect(heard(tester), [
+          'Name [fig]',
+          'Password, secure text field, ••••',
+          'Password, secure text field',
+        ]);
+      }
+      expect(sent(tester), isNot(contains('plum')));
+    });
 
     test('takes no keyboard where it is shown by the keyboard', (tester) async {
       final words = text('plum');
