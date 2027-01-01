@@ -17,6 +17,8 @@
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
 - The mark of a `BrutalPullToRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
+- With `dialogFrom: null`, a press beside a sheet of `showBrutalSheet` or `showBrutalActionSheet` in a wide window
+  closes it. It did nothing, and a drag there moved the sheet. It needs ui_core 3.26.0.
 
 ## 5.11.0
 

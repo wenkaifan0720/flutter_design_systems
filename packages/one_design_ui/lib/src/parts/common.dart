@@ -411,6 +411,7 @@ class OneBottomRoute<T> extends RawBottomSheetRoute<T> with OneRouteFade<T> {
     required super.builder,
     super.snapSizes,
     super.useSafeArea,
+    super.constraints,
     super.dialogFrom,
     super.barrierDismissible,
     super.barrierColor,

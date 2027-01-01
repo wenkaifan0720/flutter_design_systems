@@ -683,24 +683,23 @@ Future<T?> showPolariscopeBottomSheet<T>({
       // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
       coversNavigationBar: true,
+      constraints: BoxConstraints(maxWidth: maxWidth),
       dialogFrom: dialogFrom,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
       builder: (context, details) => dressed(
+        // Shorter than one of [snapSizes], it stays as high as its content.
         Align(
           alignment: Alignment.bottomCenter,
           heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
-            child: PolariscopeSheet(
-              title: title,
-              footer: footer,
-              onClose: details.close,
-              scrollController: details.scrollController,
-              child: Builder(builder: builder),
-            ),
+          child: PolariscopeSheet(
+            title: title,
+            footer: footer,
+            onClose: details.close,
+            scrollController: details.scrollController,
+            child: Builder(builder: builder),
           ),
         ),
       ),
@@ -1081,32 +1080,30 @@ Future<void> showPolariscopeActionSheet({
           // Clear of a phone's status bar, and over its navigation bar.
           useSafeArea: true,
           coversNavigationBar: true,
+          // Its card is at most 480 wide, with 12 at each side.
+          constraints: const BoxConstraints(maxWidth: 504),
           dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           builder: (context, details) => dressed(
-            Align(
-              alignment: Alignment.bottomCenter,
-              heightFactor: 1,
-              // The choices hand a drag at their top to the sheet.
-              child: PrimaryScrollController(
-                controller: details.scrollController,
-                automaticallyInheritForPlatforms: TargetPlatform.values.toSet(),
-                child: PolariscopeActionSheet(
-                  title: title,
-                  message: message,
-                  cancelLabel: cancelLabel,
-                  onCancel: details.close,
-                  actions: [
-                    for (final a in actions)
-                      PolariscopeSheetAction(
-                        a.label,
-                        icon: a.icon,
-                        isDestructiveAction: a.isDestructiveAction,
-                        onPressed: () => Navigator.of(context).pop(a),
-                      ),
-                  ],
-                ),
+            // The choices hand a drag at their top to the sheet.
+            PrimaryScrollController(
+              controller: details.scrollController,
+              automaticallyInheritForPlatforms: TargetPlatform.values.toSet(),
+              child: PolariscopeActionSheet(
+                title: title,
+                message: message,
+                cancelLabel: cancelLabel,
+                onCancel: details.close,
+                actions: [
+                  for (final a in actions)
+                    PolariscopeSheetAction(
+                      a.label,
+                      icon: a.icon,
+                      isDestructiveAction: a.isDestructiveAction,
+                      onPressed: () => Navigator.of(context).pop(a),
+                    ),
+                ],
               ),
             ),
           ),

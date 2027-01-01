@@ -287,6 +287,8 @@ Future<void> showMinimalActionSheet(
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
   return navigator.push<void>(
     RawBottomSheetRoute<void>(
+      // No wider than what it shows: a press beside it is one on the page.
+      constraints: const BoxConstraints(),
       dialogFrom: dialogFrom,
       motion: const RawMotion.spring(
         dampingRatio: MinimalChromeMetrics.routeDamping,
@@ -301,53 +303,48 @@ Future<void> showMinimalActionSheet(
       builder: (sheet, details) {
         void close() => Navigator.of(sheet).pop();
         return themes.wrap(
-          Align(
-            alignment: Alignment.bottomCenter,
-            heightFactor: 1,
-            child: ConstrainedBox(
-              constraints: MinimalBottomSheet.widthCap(
-                floating: !details.isDialog,
-              ),
-              child: Padding(
-                // Round a dialog the route leaves the room.
-                padding: details.isDialog
-                    ? EdgeInsets.zero
-                    : EdgeInsets.fromLTRB(
+          ConstrainedBox(
+            constraints: MinimalBottomSheet.widthCap(
+              floating: !details.isDialog,
+            ),
+            child: Padding(
+              // Round a dialog the route leaves the room.
+              padding: details.isDialog
+                  ? EdgeInsets.zero
+                  : EdgeInsets.fromLTRB(
+                      MinimalChromeMetrics.sheetInset,
+                      0,
+                      MinimalChromeMetrics.sheetInset,
+                      // Its rows run to the card's edge: it stands clear of
+                      // a phone's home bar.
+                      math.max(
                         MinimalChromeMetrics.sheetInset,
-                        0,
-                        MinimalChromeMetrics.sheetInset,
-                        // Its rows run to the card's edge: it stands clear of
-                        // a phone's home bar.
-                        math.max(
-                          MinimalChromeMetrics.sheetInset,
-                          MediaQuery.paddingOf(sheet).bottom,
-                        ),
+                        MediaQuery.paddingOf(sheet).bottom,
                       ),
-                // The actions hand a drag at their top to the sheet.
-                child: PrimaryScrollController(
-                  controller: details.scrollController,
-                  automaticallyInheritForPlatforms: TargetPlatform.values
-                      .toSet(),
-                  child: MinimalActionSheet(
-                    title: title,
-                    message: message,
-                    onCancel: close,
-                    style: style,
-                    actions: [
-                      for (final a in actions)
-                        MinimalActionSheetAction(
-                          a.label,
-                          icon: a.icon,
-                          destructive: a.destructive,
-                          onPressed: a.onPressed == null
-                              ? null
-                              : () {
-                                  close();
-                                  a.onPressed!();
-                                },
-                        ),
-                    ],
-                  ),
+                    ),
+              // The actions hand a drag at their top to the sheet.
+              child: PrimaryScrollController(
+                controller: details.scrollController,
+                automaticallyInheritForPlatforms: TargetPlatform.values.toSet(),
+                child: MinimalActionSheet(
+                  title: title,
+                  message: message,
+                  onCancel: close,
+                  style: style,
+                  actions: [
+                    for (final a in actions)
+                      MinimalActionSheetAction(
+                        a.label,
+                        icon: a.icon,
+                        destructive: a.destructive,
+                        onPressed: a.onPressed == null
+                            ? null
+                            : () {
+                                close();
+                                a.onPressed!();
+                              },
+                      ),
+                  ],
                 ),
               ),
             ),

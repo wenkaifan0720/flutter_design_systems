@@ -15,6 +15,8 @@
 - Enter goes through a `StreamlineTour` from step to step: the focus stays on Next. It was lost after the first step.
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
+- With `dialogFrom: null`, a press beside a sheet of `showStreamlineBottomSheet` or `showStreamlineActionSheet` in a
+  wide window closes it. It did nothing, and a drag there moved the sheet. It needs ui_core 3.26.0.
 
 ## 5.11.0
 

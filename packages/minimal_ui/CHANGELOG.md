@@ -13,6 +13,8 @@
 - The mark of a `MinimalRefreshIndicator` grows with the pull and keeps its shape. As the pull began it was pressed flat.
 - The README's table names only components the package has. It also listed a floating action button and a wheel
   picker.
+- With `dialogFrom: null`, a press beside a sheet of `showMinimalBottomSheet` or `showMinimalActionSheet` in a wide
+  window closes it. It did nothing, and a drag there moved the sheet. It needs ui_core 3.26.0.
 
 ## 5.11.0
 

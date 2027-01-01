@@ -14,6 +14,8 @@
   dialog, and the value stayed where the pointer was.
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
+- With `dialogFrom: null`, a press beside a sheet of `showAuroraBottomSheet` or `showAuroraActionSheet` in a wide window
+  closes it. It did nothing, and a drag there moved the sheet. It needs ui_core 3.26.0.
 
 ## 1.3.0
 
