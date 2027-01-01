@@ -2951,6 +2951,7 @@ Color markedWash(BuildContext context, Color accent, double dark) {
   if (!macSizesAt(context)) {
     return accent.withValues(alpha: .2 + .15 * dark);
   }
+  if (calmAt(context)) return calmChosen.at(dark, 0);
   final wash = accent.withValues(alpha: .3);
   return Color.lerp(
     wash,

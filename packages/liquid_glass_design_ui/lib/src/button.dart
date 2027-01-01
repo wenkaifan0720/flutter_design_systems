@@ -29,6 +29,7 @@ import 'tone.dart' show GlassStepFill, GlassWords, Toned;
 import 'tones.dart';
 import 'unmarked.dart';
 import 'whole.dart';
+import 'window_active.dart' show calmAt;
 
 /// How large a [GlassButton] is, at the usual size of text. The three here are a phone's and an iPad's, and smaller where the parts have a Mac's
 /// sizes ([GlassDevice]); one of an app's own is the same everywhere.
@@ -677,6 +678,10 @@ class _GlassButtonState extends State<GlassButton>
     required bool dark,
   }) {
     const white = Color(0xFFFFFFFF), black = Color(0xFF000000);
+    // In a window that isn't in use a Mac's loses its colour, and with it the words' own, which were chosen for that.
+    final calm = tint != null && !off && calmAt(context),
+        given = calm ? null : widget.color;
+    if (calm) tint = null;
     final mac = macSizesAt(context),
         contrast = GlassScope.highContrastOf(context),
         ground = Ground.of(context),
@@ -703,7 +708,7 @@ class _GlassButtonState extends State<GlassButton>
               : own,
           words = off
               ? const Color(0x80FFFFFF)
-              : widget.color ??
+              : given ??
                     (tint.a < 1 && rest.computeLuminance() > .179
                         ? black
                         : white);
@@ -736,7 +741,7 @@ class _GlassButtonState extends State<GlassButton>
                       .225,
                       rest,
                     )
-            : widget.color ??
+            : given ??
                   (mac
                       ? (dark ? white : black).withValues(
                           alpha: contrast ? 1 : .85,

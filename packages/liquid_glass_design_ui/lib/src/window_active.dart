@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'sizes.dart' show macSizesAt;
+import 'tones.dart' show Tones;
 
 /// Whether the app's window is the one in use, for the parts on it. `GlassHost` gives it.
 class WindowActive extends InheritedWidget {
@@ -23,3 +24,43 @@ class WindowActive extends InheritedWidget {
 /// accent; links, words, pictures and what an app coloured for its meaning keep their colour.
 bool calmAt(BuildContext context) =>
     !WindowActive.of(context) && macSizesAt(context);
+
+// What was in the accent is then a share of black in the light and of white in the dark, each part its own. Measured on a window of 255 and
+// of 30, macOS 27.3: a switch that is on 219 and 62, the filled part of a slider 197 and 81, what is on in a group 205 and 74 over its
+// trough, the filled part of a progress bar 170 in both. What is chosen in a list or marked in a field is 220 and 70. A prominent button, and
+// one in any other colour, is as a plain one.
+
+/// A switch that is on.
+const calmSwitch = Tones(
+  Color(0x24000000),
+  Color(0x24FFFFFF),
+  Color(0x24000000),
+  Color(0x24FFFFFF),
+);
+
+/// The filled part of a slider, over its line.
+const calmSlider = Tones(
+  Color(0x25000000),
+  Color(0x26FFFFFF),
+  Color(0x25000000),
+  Color(0x26FFFFFF),
+);
+
+/// What is on in a group of toggles, over its trough.
+const calmToggle = Tones(
+  Color(0x22000000),
+  Color(0x22FFFFFF),
+  Color(0x22000000),
+  Color(0x22FFFFFF),
+);
+
+/// The filled part of a progress bar.
+const calmProgress = Color(0xFFAAAAAA);
+
+/// What lies under a chosen row and under marked words.
+const calmChosen = Tones(
+  Color(0xFFDCDCDC),
+  Color(0xFF464646),
+  Color(0xFFDCDCDC),
+  Color(0xFF464646),
+);

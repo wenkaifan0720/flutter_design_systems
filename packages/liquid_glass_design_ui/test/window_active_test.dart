@@ -1,3 +1,4 @@
+// ignore_for_file: avoid_dynamic_calls
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -91,4 +92,165 @@ void main() {
       TargetPlatform.windows,
     }),
   );
+
+  group('behind another window', () {
+    // Apple's greys on a window of 255 and of 30, macOS 27.3.
+    for (final (name, brightness, ink, grey, words) in [
+      ('light', Brightness.light, 0x000000, 0xFFAAAAAA, 0xFFDCDCDC),
+      ('dark', Brightness.dark, 0xFFFFFF, 0xFFAAAAAA, 0xFF464646),
+    ]) {
+      Widget page(Widget child, {bool active = false}) => GlassApp(
+        windowActive: active,
+        device: GlassDevice.desktop,
+        brightness: brightness,
+        home: Center(child: SizedBox(width: 300, child: child)),
+      );
+      Color over(int alpha) => Color(alpha << 24 | ink);
+
+      dynamic painter(WidgetTester t, String name) => t
+          .widget<CustomPaint>(
+            find.byWidgetPredicate(
+              (w) => w is CustomPaint && '${w.painter.runtimeType}' == name,
+            ),
+          )
+          .painter;
+
+      testWidgets('a prominent and a red button are as a plain one, $name', (
+        t,
+      ) async {
+        ({Color face, Color? words}) look() => (
+          face: painter(t, '_Face').color as Color,
+          words: t
+              .widget<RichText>(
+                find.descendant(
+                  of: find.text('Save'),
+                  matching: find.byType(RichText),
+                ),
+              )
+              .text
+              .style!
+              .color,
+        );
+        Widget button({Color? tint, Color? color}) => GlassSettings(
+          glass: false,
+          child: GlassButton(
+            tint: tint,
+            color: color,
+            onPressed: () {},
+            child: const Text('Save'),
+          ),
+        );
+        await t.pumpWidget(page(button()));
+        await t.pumpAndSettle();
+        final plain = look();
+        for (final tint in [
+          brightness == Brightness.dark
+              ? GlassAccent.blue.dark
+              : GlassAccent.blue.light,
+          const Color(0xFFFF383C),
+        ]) {
+          await t.pumpWidget(page(button(tint: tint), active: true));
+          await t.pumpAndSettle();
+          expect(look(), isNot(plain));
+          await t.pumpWidget(page(button(tint: tint)));
+          await t.pumpAndSettle();
+          expect(look(), plain);
+          // White words are for the colour that is gone.
+          await t.pumpWidget(
+            page(button(tint: tint, color: const Color(0xFFFFFFFF))),
+          );
+          await t.pumpAndSettle();
+          expect(look(), plain);
+        }
+      });
+
+      testWidgets('a switch, a slider and a progress bar are grey, $name', (
+        t,
+      ) async {
+        await t.pumpWidget(
+          page(
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GlassSwitch(value: true, onChanged: (_) {}),
+                GlassSlider(value: .5, onChanged: (_) {}),
+                const GlassProgressBar(value: .5),
+              ],
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        expect(painter(t, '_SwitchTrack').color, over(0x24));
+        expect(
+          painter(t, '_SliderTrack').color,
+          over(brightness == Brightness.dark ? 0x26 : 0x25),
+        );
+        expect(painter(t, '_BarPainter').fill, Color(grey));
+      });
+
+      testWidgets(
+        'what is on in a toggle group is grey, its words dark, $name',
+        (t) async {
+          await t.pumpWidget(
+            page(
+              GlassToggleGroup<int>(
+                values: const {0},
+                onChanged: (_) {},
+                children: const {0: Text('Bold'), 1: Text('Italic')},
+              ),
+            ),
+          );
+          await t.pumpAndSettle();
+          final row = t.widget(
+            find.byWidgetPredicate((w) => '${w.runtimeType}' == '_MacRow'),
+          ) as dynamic;
+          expect(row.fill, over(0x22));
+          Color? of(String word) =>
+              DefaultTextStyle.of(t.element(find.text(word))).style.color;
+          expect(of('Bold'), of('Italic'));
+        },
+      );
+
+      testWidgets('marked words are grey, $name', (t) async {
+        await t.pumpWidget(page(const GlassTextField(autofocus: true)));
+        await t.pumpAndSettle();
+        expect(
+          t.widget<EditableText>(find.byType(EditableText)).selectionColor,
+          Color(words),
+        );
+      });
+    }
+
+    testWidgets("an app's own colour of a switch and a slider stays", (
+      t,
+    ) async {
+      const own = Color(0xFF8844CC);
+      await t.pumpWidget(
+        app(
+          SizedBox(
+            width: 300,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GlassSwitch(value: true, color: own, onChanged: (_) {}),
+                GlassSlider(value: .5, color: own, onChanged: (_) {}),
+              ],
+            ),
+          ),
+          active: false,
+        ),
+      );
+      await t.pumpAndSettle();
+      for (final name in ['_SwitchTrack', '_SliderTrack']) {
+        final dynamic track = t
+            .widget<CustomPaint>(
+              find.byWidgetPredicate(
+                (w) => w is CustomPaint && '${w.painter.runtimeType}' == name,
+              ),
+            )
+            .painter;
+        expect(track.color, own);
+      }
+    });
+  });
 }
