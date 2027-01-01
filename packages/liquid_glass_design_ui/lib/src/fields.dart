@@ -1575,11 +1575,14 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                   complete: widget.onEditingComplete,
                   submitted: submitted,
                 );
-      final lens = ExcludeSemantics(
-        child: _glyph(
-          widget.finds ? _Glyph.fineLens : _Glyph.lens,
-          ink,
-          20 * grow,
+      // A press on the lens is one beside the words.
+      final lens = IgnorePointer(
+        child: ExcludeSemantics(
+          child: _glyph(
+            widget.finds ? _Glyph.fineLens : _Glyph.lens,
+            ink,
+            20 * grow,
+          ),
         ),
       );
       Widget on({required Widget child}) => widget.filled
@@ -1598,6 +1601,7 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
         child: Stack(
           fit: StackFit.passthrough,
           children: [
+            Positioned.fill(child: _beside(context)),
             // Not round the button: that has a focus of its own.
             Focus(
               canRequestFocus: false,
@@ -1821,6 +1825,25 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
         ),
       );
     },
+  );
+
+  // Under the words: a press on the glass beside them, on the lens or at an end, begins to write, as in Apple's (iOS 27.2), and in a Mac's
+  // marks what is in the field (macOS 27.3).
+  Widget _beside(BuildContext context) => TextFieldTapRegion(
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: widget.enabled
+          ? () {
+              widget.focusNode.requestFocus();
+              if (!GlassSizes.isDesktopOf(context)) return;
+              widget.controller.selection = TextSelection(
+                baseOffset: 0,
+                extentOffset: widget.controller.text.length,
+              );
+            }
+          : null,
+    ),
   );
 
   Widget _arranged(
