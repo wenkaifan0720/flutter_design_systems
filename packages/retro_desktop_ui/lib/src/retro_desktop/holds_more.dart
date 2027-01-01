@@ -35,6 +35,7 @@ import 'chrome_metrics.dart';
 import 'component_themes.dart';
 import 'controls.dart';
 
+import 'first_row.dart';
 import 'glyphs.dart';
 import 'parts/face.dart';
 import 'parts/common.dart';
@@ -1226,7 +1227,10 @@ class _ReorderableListState<T extends Object>
                                   color: layered.foregroundColor ?? c.text,
                                 )
                                 .merge(layered.textStyle),
-                            child: widget.itemBuilder(context, item),
+                            // The line between two rows is the list's.
+                            child: RetroDesktopFirstRow(
+                              child: widget.itemBuilder(context, item),
+                            ),
                           ),
                         ),
                         Draggable<Object>(

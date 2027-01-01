@@ -12,6 +12,10 @@
   press beside it closes it, and a drag there doesn't move it; on a phone it closes when it is pulled down by more than
   half of its height. It needs ui_core 3.26.0.
 
+### Changed
+
+- `testOpenAndClosed` also checks that a button doesn't say that it is open and that it is selected too.
+
 ## 2.15.0
 
 ### Added

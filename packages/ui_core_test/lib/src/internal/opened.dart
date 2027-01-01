@@ -32,6 +32,21 @@ Map<Rect, bool> opensOn(WidgetTester tester) {
   return opens;
 }
 
+/// The names of the buttons that say that they are open or closed and also that they are selected or not, and mean the
+/// same: a screen reader says it twice.
+List<String> saidTwiceOn(WidgetTester tester) {
+  final twice = <String>[];
+  _visit(tester, (node, data, rect) {
+    final flags = data.flagsCollection;
+    if (flags.isButton &&
+        flags.isExpanded != Tristate.none &&
+        flags.isExpanded == flags.isSelected) {
+      twice.add(data.label);
+    }
+  });
+  return twice;
+}
+
 /// The names of the elements that say whether something is open but can't be pressed and are no text field: a screen
 /// reader finds them beside the control that they belong to.
 List<String> idleOpensOn(WidgetTester tester) {

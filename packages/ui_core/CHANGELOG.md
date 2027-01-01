@@ -62,6 +62,9 @@
   own menu each of these taps opened it again.
 - On an iPhone a hold that puts the caret into some words shows no menu when the finger lifts. A tap on the caret does, and in an empty field
   the hold still does, to paste.
+- A button in a `RawOpener`, or one that opens a popover, that looks selected while that is open says only that it is
+  open or closed. A screen reader heard both, as "collapsed, not selected" on the calendar button of a date and time
+  field.
 
 ## 3.25.0
 

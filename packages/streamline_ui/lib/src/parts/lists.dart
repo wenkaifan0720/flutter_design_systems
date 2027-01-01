@@ -353,11 +353,11 @@ class StreamlineReorderableList<T extends Object> extends StatelessWidget {
             ? SystemMouseCursors.grabbing
             : SystemMouseCursors.grab,
       ),
-      // The row taken up slides along the rail, the lamp behind it lit: no
-      // lift, no shadow.
+      // The row taken up is a plate which slides along the rail over the others,
+      // the lamp behind it lit: no lift, no shadow.
       proxyDecorator: (child, index, animation) => StreamlinePaint(
         painter: _HeldRowPainter(m, theme.shapes.row),
-        child: child,
+        child: _HeldRow(child: child),
       ),
       itemBuilder: (context, item, reorder) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -390,8 +390,7 @@ class StreamlineReorderableList<T extends Object> extends StatelessWidget {
                 ),
               ),
             ),
-            if (reorder.index < reorder.count - 1)
-              const StreamlineDivider(indent: 8, endIndent: 8),
+            if (reorder.index < reorder.count - 1) const _RowLine(),
           ],
         ),
       ),
@@ -466,6 +465,25 @@ class _Handle extends StatelessWidget {
   }
 }
 
+// The row that is taken up.
+class _HeldRow extends InheritedWidget {
+  const _HeldRow({required super.child});
+
+  @override
+  bool updateShouldNotify(_HeldRow old) => false;
+}
+
+// The line under a row. It stays behind as the row is taken up.
+class _RowLine extends StatelessWidget {
+  const _RowLine();
+
+  @override
+  Widget build(BuildContext context) => Visibility.maintain(
+    visible: context.dependOnInheritedWidgetOfExactType<_HeldRow>() == null,
+    child: const StreamlineDivider(indent: 8, endIndent: 8),
+  );
+}
+
 class _HeldRowPainter extends CustomPainter {
   _HeldRowPainter(this.m, this.radius);
 
@@ -473,8 +491,11 @@ class _HeldRowPainter extends CustomPainter {
   final double radius;
 
   @override
-  void paint(Canvas c, Size s) =>
-      m.flush(c, rr(Offset.zero & s, radius), PV.rest, lamp: 1);
+  void paint(Canvas c, Size s) {
+    final r = rr(Offset.zero & s, radius);
+    c.rrect(r, Ink(m.enamel));
+    m.flush(c, r, PV.rest, lamp: 1);
+  }
 
   @override
   bool shouldRepaint(_HeldRowPainter old) => old.m != m || old.radius != radius;

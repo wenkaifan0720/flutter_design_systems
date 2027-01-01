@@ -121,20 +121,32 @@ class _Links extends StatelessWidget {
           onPressed: () => host.openTalk(talk.id),
         ),
     ];
+    final open = c.place == Place.settings, colors = context.colors;
     final own = StintRowSemantics(
       label: [w.settings, c.personName('maya')].join(w.listSeparator),
       onTap: () => host.go(Place.settings),
-      child: StreamlineListTile(
-        // Its picture where the places' signs start, its name where their words do.
-        leading: const StintSideAvatar(
-          start: 6,
-          width: 19,
-          child: _Face('maya', size: 24),
+      child: _Latched(
+        open: open,
+        radius: context.look.shapes.row,
+        child: StreamlineListTile(
+          // Its picture where the places' signs start, its name where their words do.
+          leading: const StintSideAvatar(
+            start: 6,
+            width: 19,
+            child: _Face('maya', size: 24),
+          ),
+          title: Text(
+            c.personName('maya'),
+            style: open
+                ? TextStyle(color: colors.accent, fontWeight: FontWeight.w600)
+                : null,
+          ),
+          subtitle: Text(
+            w.settings,
+            style: open ? TextStyle(color: colors.ink) : null,
+          ),
+          onTap: () => host.go(Place.settings),
         ),
-        title: Text(c.personName('maya')),
-        subtitle: Text(w.settings),
-        selected: c.place == Place.settings,
-        onTap: () => host.go(Place.settings),
       ),
     );
     // They follow the places as far as there is room for them.
@@ -159,6 +171,59 @@ class _Links extends StatelessWidget {
             ),
           );
   }
+}
+
+/// The ground of a row whose place is open: it is pressed into the enamel, as
+/// the places over it are.
+class _Latched extends StatelessWidget {
+  const _Latched({
+    required this.open,
+    required this.radius,
+    required this.child,
+  });
+
+  final bool open;
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => StreamlinePaint(
+    painter: open
+        ? _LatchedPainter(radius, context.colors.enamel, dark: context.isDark)
+        : null,
+    child: child,
+  );
+}
+
+class _LatchedPainter extends CustomPainter {
+  const _LatchedPainter(this.radius, this.enamel, {required this.dark});
+
+  final double radius;
+  final Color enamel;
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final row = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(math.min(radius, size.height / 2)),
+    );
+    const black = Color(0xFF000000);
+    StreamlineCanvas(canvas)
+      ..box(row, color: Color.lerp(enamel, black, dark ? .24 : .07))
+      ..shade(
+        row,
+        BoxShadow(
+          color: black.withValues(alpha: dark ? .55 : .2),
+          offset: const Offset(0, 3.5),
+          blurRadius: 5,
+        ),
+      );
+  }
+
+  @override
+  bool shouldRepaint(_LatchedPainter old) =>
+      radius != old.radius || enamel != old.enamel || dark != old.dark;
 }
 
 class _LinksHead extends StatelessWidget {
@@ -202,6 +267,8 @@ class _Link extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors, w = context.words;
+    // As round as the places.
+    final radius = _along(context, context.look.shapes.key ?? 17);
     return StintOpenRow(
       open: isOpen,
       child: RawButton(
@@ -214,11 +281,10 @@ class _Link extends StatelessWidget {
         excludeSemantics: true,
         builder: (context, states, _) => _Lit(
           states,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: c.ink.withValues(alpha: isOpen ? .11 : 0),
-              borderRadius: BorderRadius.circular(context.look.shapes.row - 2),
-            ),
+          radius: radius,
+          child: _Latched(
+            open: isOpen,
+            radius: radius,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 34),
               child: Padding(

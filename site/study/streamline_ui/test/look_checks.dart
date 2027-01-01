@@ -50,6 +50,39 @@ void main() {
     }
   });
 
+  testWidgets('every open row at the side is pressed in', (tester) async {
+    for (final theme in ['light', 'dark']) {
+      final grounds = <String, Color>{};
+      for (final (page, name) in [
+        ('tasks', w.nameOf(Place.tasks)),
+        ('project&id=guide', 'Field guide'),
+        ('chat&id=pin', 'Pin'),
+        ('settings', w.settings),
+      ]) {
+        await studio.open(tester, 'page=$page&theme=$theme', width: 1440);
+        final row = [
+          for (final text in drawn(name).evaluate())
+            tester.getRect(find.byWidget(text.widget).first),
+        ].firstWhere((place) => place.left < 200);
+        // After the name, before a count.
+        grounds[page] = colorsIn(
+          await pictured(tester),
+          Rect.fromLTWH(200, row.center.dy, 1, 1),
+        ).single;
+      }
+      final first = grounds.values.first;
+      for (final MapEntry(key: page, value: ground) in grounds.entries) {
+        expect(
+          (ground.r - first.r).abs() +
+              (ground.g - first.g).abs() +
+              (ground.b - first.b).abs(),
+          lessThan(.04),
+          reason: '$page, $theme: $grounds',
+        );
+      }
+    }
+  });
+
   // Until all is still an agent would be through with its work.
   Future<void> moment(WidgetTester tester) async {
     await tester.pump();

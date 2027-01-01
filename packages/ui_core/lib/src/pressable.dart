@@ -549,7 +549,8 @@ class RawButton extends StatefulWidget {
 /// [RawButton.onPressed] is the popover's `RawOverlayAnchor.toggle`.
 ///
 /// A [RawButton] with an [RawButton.expanded] of its own keeps that. One without
-/// an [RawButton.onPressed], or inside another button, says nothing.
+/// an [RawButton.onPressed], or inside another button, says nothing. A button
+/// that looks selected while it is open doesn't say that it is selected too.
 ///
 /// {@category Controls}
 class RawOpener extends InheritedWidget {
@@ -1162,11 +1163,17 @@ class RawButtonState extends State<RawButton> {
         ? RawButtonRole.button
         : _role;
     final merges = !widget.excludeSemantics && widget.mergeSemantics;
-    // A tab says whether it is the chosen one.
+    // A tab says whether it is the chosen one. A button that looks selected
+    // while what it opens is open says that it is open, and not both.
     final selected =
-        widget.semanticSelected ??
-        tab?.selected ??
-        (role == RawButtonRole.tab ? widget.selected : null);
+        role == RawButtonRole.button &&
+            widget.expanded == null &&
+            expanded != null &&
+            widget.semanticSelected == expanded
+        ? null
+        : widget.semanticSelected ??
+              tab?.selected ??
+              (role == RawButtonRole.tab ? widget.selected : null);
     // A role given says off when unchecked; the old flags pass the flag as
     // given, as before the role.
     final checked =

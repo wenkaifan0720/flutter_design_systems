@@ -84,6 +84,9 @@ class _Count extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       NeumorphicBadge(count, semanticLabel: label, style: _countStyle);
+
+  double widthOf(BuildContext context) =>
+      NeumorphicBadge(count, style: _countStyle).plateSize(context).width;
 }
 
 const _countStyle = NeumorphicStyle(
@@ -548,6 +551,13 @@ class _ViewsState extends State<_Views> with TickerProviderStateMixin {
         final shown = n * (widest(counted) + 20) <= box.maxWidth
             ? counted
             : views.names;
+        // What a count takes beside a name. It grows with the text.
+        final beside = {
+          if (views.counts == null)
+            for (final MapEntry(key: i, value: (count, _))
+                in views.badges.entries)
+              i: 6 + _Count(count).widthOf(context),
+        };
         Widget strip(BuildContext context) {
           final height =
               40 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6);
@@ -621,10 +631,7 @@ class _ViewsState extends State<_Views> with TickerProviderStateMixin {
           names: shown,
           style: style,
           room: box.maxWidth / n - 12,
-          beside: {
-            if (views.counts == null)
-              for (final i in views.badges.keys) i: 30,
-          },
+          beside: beside,
           child: Builder(builder: strip),
         );
         return context.isPhone
@@ -636,12 +643,7 @@ class _ViewsState extends State<_Views> with TickerProviderStateMixin {
                 child: SizedBox(
                   width: math.min(
                     box.maxWidth,
-                    n *
-                        (widest(shown) +
-                            40 +
-                            (views.counts == null && views.badges.isNotEmpty
-                                ? 30
-                                : 0)),
+                    n * (widest(shown) + 40 + beside.values.fold(0, math.max)),
                   ),
                   child: evenly,
                 ),

@@ -69,11 +69,10 @@ class _Plate extends StatelessWidget {
       ),
     );
     final a = animation;
-    if (a != null && !rawReduceMotionOf(context)) {
-      plate = SlideTransition(
-        position: a.drive(
-          Tween(begin: Offset(0, above ? 0.03 : -0.03), end: Offset.zero),
-        ),
+    if (a != null) {
+      plate = SlidingPlate(
+        animation: a,
+        from: Offset(0, above ? 0.03 : -0.03),
         child: plate,
       );
     }
@@ -1211,7 +1210,6 @@ Future<void> showStreamlineCommandPalette(
   String? hintText,
 }) async {
   final theme = StreamlineTheme.of(context);
-  final reduce = rawReduceMotionOf(context);
   final dressed = streamlineRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<StreamlineCommand>(
@@ -1220,19 +1218,15 @@ Future<void> showStreamlineCommandPalette(
               .commandPaletteLabel,
           barrierColor: theme.colors.scrim,
           builder: (context, details) {
-            Widget palette = StreamlineCommandPalette(
-              commands: commands,
-              hintText: hintText,
-              onSelected: (c) => Navigator.of(context).pop(c),
+            final palette = SlidingPlate(
+              animation: details.animation,
+              from: const Offset(0, -0.04),
+              child: StreamlineCommandPalette(
+                commands: commands,
+                hintText: hintText,
+                onSelected: (c) => Navigator.of(context).pop(c),
+              ),
             );
-            if (!reduce) {
-              palette = SlideTransition(
-                position: details.animation.drive(
-                  Tween(begin: const Offset(0, -0.04), end: Offset.zero),
-                ),
-                child: palette,
-              );
-            }
             return dressed(
               RawAboveKeyboard(
                 child: SafeArea(

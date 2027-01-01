@@ -15,6 +15,8 @@
   picker.
 - With `dialogFrom: null`, a press beside a sheet of `showMinimalBottomSheet` or `showMinimalActionSheet` in a wide
   window closes it. It did nothing, and a drag there moved the sheet. It needs ui_core 3.26.0.
+- A screen reader hears of the button that opens a `MinimalDateTimePicker` only that it is open or closed. It said that
+  it was not selected as well.
 
 ## 5.11.0
 

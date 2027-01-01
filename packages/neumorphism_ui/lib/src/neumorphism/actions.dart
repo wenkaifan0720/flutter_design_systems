@@ -565,18 +565,22 @@ class NeumorphicSplitButton extends StatelessWidget {
             tween: Tween(end: faceStates.contains(WidgetState.pressed) ? 1 : 0),
             duration: NeumorphicMotion.of(context).press,
             curve: NeumorphicMotion.of(context).standard,
-            child: NeumorphicCellScope(
-              border: shape,
-              chosen: false,
-              child: NeumorphicTapSurface(
-                states: faceStates,
-                style: style,
-                themeStyle: themeStyle,
-                shape: shape,
-                pressRelief: false,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: height),
-                  child: content,
+            child: ClipPath(
+              clipper: isMain ? null : _BesideMain(dir),
+              clipBehavior: isMain ? Clip.none : Clip.antiAlias,
+              child: NeumorphicCellScope(
+                border: shape,
+                chosen: false,
+                child: NeumorphicTapSurface(
+                  states: faceStates,
+                  style: style,
+                  themeStyle: themeStyle,
+                  shape: shape,
+                  pressRelief: false,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: height),
+                    child: content,
+                  ),
                 ),
               ),
             ),
@@ -646,6 +650,28 @@ class NeumorphicSplitButton extends StatelessWidget {
         ),
       );
   }
+}
+
+// Keeps the light round the menu's button, which the keys or the mouse raise, off the first button: on its colour it
+// would be a white bar.
+class _BesideMain extends CustomClipper<Path> {
+  const _BesideMain(this.direction);
+  final TextDirection direction;
+
+  @override
+  Path getClip(Size size) {
+    const far = 400.0;
+    final main = direction == TextDirection.ltr
+        ? Rect.fromLTRB(-far, 0, 0, size.height)
+        : Rect.fromLTRB(size.width, 0, size.width + far, size.height);
+    return Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect((Offset.zero & size).inflate(far))
+      ..addRect(main);
+  }
+
+  @override
+  bool shouldReclip(_BesideMain old) => old.direction != direction;
 }
 
 /// Draws the shadow of a split button, below both halves.

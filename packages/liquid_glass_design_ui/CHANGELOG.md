@@ -35,6 +35,17 @@
   high in place of 34 and a large one 66 in place of 50, a `GlassSegmentedControl` and a `GlassToggleGroup` 39 in place of 32, and 28 with a
   Mac's sizes. A `GlassTag`, a `GlassBreadcrumb`, a `GlassSplitButton`, a `GlassHoldToConfirm`, a `GlassMenuPicker` and the rows of a menu grew,
   too. With Thai words it was up to three points.
+- **A card in a `GlassContextMenu` stays in sight while a finger holds it, also after the menu had no items for a while**, as when several cards
+  are picked. With a Mac's sizes it was gone until the menu opened.
+
+## 1.5.3
+
+- **In a browser a `GlassTabBar` with an `accessory`, or one that gets small as the page scrolls, hears every tap and slide on its tabs.** After a change
+  of tab the next one that began on the chosen tab was not heard, and neither was a quick tap back to the tab before.
+- **All of a tab bar's glass chooses a tab**, up to its rim and round its ends, as on an iPhone: a `GlassTabBar` along the bottom, a strip and a
+  rail, and the pages of a `GlassPagination`. A tap within 4 points of the edge did nothing.
+- **A tap anywhere on a search field begins to write**, on its lens and at both ends too, as on an iPhone and a Mac; with a Mac's sizes a click there
+  marks the words in it. The search of a bar, of a tab bar and of a find bar does the same. Before, only the words took it.
 
 ## 1.5.2
 

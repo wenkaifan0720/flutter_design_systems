@@ -13,6 +13,18 @@
 - The first toast makes room for the second with a movement. It jumped.
 - The README's table names only components the package has. It also listed a floating action button and pull to
   refresh.
+- A knob of a `NeumorphicRangeSlider` and of a `NeumorphicColorPicker` stays visible while you hold it. It lay flush
+  with the ground, so that the line had a gap where it was.
+- A sheet that you open with a key in a window of 1024 or wider has the focus on its first control, as on a phone.
+  Nothing in it had the focus.
+- With the keyboard focus on the menu of a `NeumorphicSplitButton` no light falls on its first button. A white bar lay
+  over its end.
+- A `NeumorphicCombobox` and a `NeumorphicMultiSelect` show the focus again as soon as their list closes. They waited
+  until it had faded.
+- A screen reader hears which page of a `NeumorphicPagination` is the current one. It heard of each page that it is not
+  chosen.
+- Between two rows of a `NeumorphicReorderableListView` is one line, also when the rows are `NeumorphicListTile`s, and a
+  lifted row has none. Each tile drew a second one.
 
 ## 5.13.0
 
