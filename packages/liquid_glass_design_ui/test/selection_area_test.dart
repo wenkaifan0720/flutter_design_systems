@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawChatSide;
+import 'package:ui_core/ui_core.dart' show RawChatSide, RawTextField;
 
 // Words on a page that can be marked: by a finger with the knobs, the magnifier and the menu of a field, by a mouse across several texts. What the
 // page does besides goes on: it scrolls, a list's row is swiped, a button and a link answer.
@@ -19,12 +19,15 @@ void main() {
 
   late List<String> did;
   late List<String?> marked;
+  // What the system was asked for.
+  late List<(String, Object?)> asked;
   late ScrollController page;
   String? copied;
 
   setUp(() {
     did = [];
     marked = [];
+    asked = [];
     page = ScrollController();
     copied = null;
   });
@@ -36,6 +39,9 @@ void main() {
       (call) async {
         if (call.method == 'Clipboard.setData') {
           copied = (call.arguments as Map)['text'] as String;
+        }
+        if (call.method.endsWith('.invoke')) {
+          asked.add((call.method, call.arguments));
         }
         return null;
       },
@@ -145,6 +151,57 @@ void main() {
       await t.pumpAndSettle();
       expect(copied, 'moor');
     }, variant: touch);
+
+    for (final (device, high, has) in [
+      ('an iPhone', 402.0, ['Look Up', 'Search Web', 'Share...']),
+      ('an iPad', 1032.0, ['Look Up', 'Search Web']),
+    ]) {
+      testWidgets("has iOS's own in its menu on $device, in Apple's order", (
+        t,
+      ) async {
+        t.view.display
+          ..devicePixelRatio = 1
+          ..size = Size(high, high * 1.5);
+        addTearDown(t.view.display.reset);
+        await show(t);
+        for (final (i, label) in has.indexed) {
+          await t.longPressAt(at(t, first, 'moor'));
+          await t.pumpAndSettle();
+          final menu = t.widget<GlassEditMenu>(find.byType(GlassEditMenu));
+          expect(
+            [for (final e in menu.items) e.button!.type.name],
+            [
+              'copy',
+              'selectAll',
+              'lookUp',
+              'searchWeb',
+              if (has.length > 2) 'share',
+            ],
+          );
+          menu.items[2 + i].button!.onPressed!();
+          await t.pumpAndSettle();
+          expect(asked.last, (
+            const ['LookUp.invoke', 'SearchWeb.invoke', 'Share.invoke'][i],
+            'moor',
+          ), reason: label);
+          expect(find.byType(GlassEditMenu), findsNothing);
+          expect(now(), 'moor');
+        }
+      }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+    }
+
+    testWidgets('has nothing in its menu that Android has no way to', (
+      t,
+    ) async {
+      await show(t);
+      await t.longPressAt(at(t, first, 'moor'));
+      await t.pumpAndSettle();
+      final menu = t.widget<GlassEditMenu>(find.byType(GlassEditMenu));
+      expect(
+        [for (final e in menu.items) e.button!.type.name],
+        ['copy', 'share', 'selectAll'],
+      );
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
     testWidgets('goes on marking as it is pulled, over several texts', (
       t,
@@ -438,4 +495,49 @@ void main() {
     expect(wash(first), const Color(0xFFFFFFFF).withValues(alpha: .35));
     expect(wash(second).b, greaterThan(wash(second).r));
   });
+
+  // As Apple's: on iOS 27 a share of the accent, on a Mac what AppKit has under marked words.
+  for (final (where, light, dark) in [
+    ('a phone', const Color(0x330088FF), const Color(0x590091FF)),
+    ('a Mac', const Color(0x4D007AFF), const Color(0xFF3F648C)),
+  ]) {
+    for (final bright in Brightness.values) {
+      testWidgets(
+        'the wash on $where, ${bright.name}, in a field too',
+        (t) async {
+          t.platformDispatcher.platformBrightnessTestValue = bright;
+          addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
+          await t.pumpWidget(
+            GlassApp(
+              home: Column(
+                children: const [
+                  GlassSelectionArea(child: Text(first)),
+                  GlassTextField(),
+                ],
+              ),
+            ),
+          );
+          final words = t.renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.text(first),
+              matching: find.byType(RichText),
+            ),
+          );
+          final field = t.widget<RawTextField>(find.byType(RawTextField));
+          for (final wash in [words.selectionColor!, field.selectionColor!]) {
+            expect(
+              wash,
+              isSameColorAs(
+                bright == Brightness.light ? light : dark,
+                threshold: .005,
+              ),
+            );
+          }
+        },
+        variant: where == 'a Mac'
+            ? mac
+            : TargetPlatformVariant.only(TargetPlatform.iOS),
+      );
+    }
+  }
 }

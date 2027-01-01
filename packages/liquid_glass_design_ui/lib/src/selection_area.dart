@@ -1,13 +1,15 @@
+import 'dart:async' show unawaited;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
-import 'edit_menu.dart' show GlassEditMenu;
-import 'fields.dart' show fieldKnobs;
+import 'edit_menu.dart' show GlassEditMenu, GlassEditMenuItem;
+import 'fields.dart' show fieldKnobs, markedWash;
 import 'glass.dart' show GlassScope;
 import 'magnifier.dart' show glassMagnifier;
 
@@ -15,8 +17,8 @@ import 'magnifier.dart' show glassMagnifier;
 ///
 /// A finger marks the word it is held on and pulls the knobs at its ends to mark more, with the magnifier and the menu of glass that a field has; a
 /// double tap marks a word too, and a tap beside the words ends it. A mouse marks as it is pulled, a word with a double click and a paragraph with a
-/// third; Command-C copies, or Control-C where that is the key, and a right click opens the menu. Scrolling, the swipes of a list and the taps
-/// on buttons and links in it stay as they are.
+/// third; Command-C copies, or Control-C where that is the key, and a right click opens the menu. On iOS the menu has Look Up and Search Web too,
+/// and Share on an iPhone. Scrolling, the swipes of a list and the taps on buttons and links in it stay as they are.
 ///
 /// What is marked has a wash of the page's accent ([GlassScope.accentOf]). Put it round the words of one page or one sheet, inside what scrolls or
 /// round it. Words that shouldn't be marked go in a [SelectionContainer.disabled], as a picture's caption might.
@@ -110,6 +112,32 @@ class _GlassSelectionAreaState extends State<GlassSelectionArea> {
       ..clearSelection();
   }
 
+  // What iOS does with marked words, as in its own texts' menu: Flutter offers it in fields alone. Its Translate isn't open to Flutter. An iPad's
+  // share sheet needs a place to point at, which Flutter takes from a field.
+  List<ContextMenuButtonItem> _ofSystem(SelectableRegionState region) {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return const [];
+    final words = _words.getSelectedContent()?.plainText ?? '';
+    if (words.trim().isEmpty) return const [];
+    final display = View.of(context).display,
+        phone = display.size.shortestSide / display.devicePixelRatio < 600;
+    return [
+      for (final (type, method) in [
+        (ContextMenuButtonType.lookUp, 'LookUp.invoke'),
+        (ContextMenuButtonType.searchWeb, 'SearchWeb.invoke'),
+        if (phone) (ContextMenuButtonType.share, 'Share.invoke'),
+      ])
+        ContextMenuButtonItem(
+          type: type,
+          onPressed: () {
+            region.hideToolbar(false);
+            unawaited(
+              SystemChannels.platform.invokeMethod<void>(method, words),
+            );
+          },
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final accent = GlassScope.accentOf(context);
@@ -125,18 +153,29 @@ class _GlassSelectionAreaState extends State<GlassSelectionArea> {
       onTapOutside: touch ? (down) => _beside = down : null,
       onTapUpOutside: touch ? _lifted : null,
       child: DefaultSelectionStyle.merge(
-        selectionColor: accent.withValues(alpha: .25),
+        selectionColor: markedWash(
+          context,
+          accent,
+          MediaQuery.platformBrightnessOf(context) == Brightness.dark ? 1 : 0,
+        ),
         child: SelectableRegion(
           key: _region,
           focusNode: widget.focusNode ?? _focus,
           onSelectionChanged: widget.onSelectionChanged,
           selectionControls: fieldKnobs(context, accent),
           magnifierConfiguration: glassMagnifier(widget.brightness),
-          contextMenuBuilder: (context, region) =>
-              GlassEditMenu.selectableRegion(
-                selectableRegionState: region,
-                brightness: widget.brightness,
-              ),
+          contextMenuBuilder: (context, region) => GlassEditMenu.region(
+            region: region,
+            anchors: region.contextMenuAnchors,
+            items: [
+              for (final b in [
+                ...region.contextMenuButtonItems,
+                ..._ofSystem(region),
+              ])
+                GlassEditMenuItem.button(b),
+            ],
+            brightness: widget.brightness,
+          ),
           child: SelectionContainer(delegate: _words, child: widget.child),
         ),
       ),

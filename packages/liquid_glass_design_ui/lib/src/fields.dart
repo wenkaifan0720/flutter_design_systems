@@ -641,7 +641,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
           magnifierConfiguration: glassMagnifier(widget.brightness),
           cursorWidth: _caret,
           cursorRadius: const Radius.circular(1),
-          selectionColor: accent.withValues(alpha: .25),
+          selectionColor: markedWash(context, accent, dark),
           keyboardAppearance: dark > .5 ? Brightness.dark : Brightness.light,
           // Off, a filled field's words go faint and its steps half as far, as Faint eases (a layer of its own round the fill would hide
           // from it what lies behind it).
@@ -1183,6 +1183,7 @@ class GlassSearchField extends StatefulWidget {
     this.clearLabel,
     this.enabled = true,
     this.autofocus = false,
+    this.textCapitalization = TextCapitalization.sentences,
     this.kind = GlassKind.regular,
     this.brightness,
   }) : opened = false,
@@ -1202,6 +1203,7 @@ class GlassSearchField extends StatefulWidget {
     this.clearLabel,
     this.enabled = true,
     this.autofocus = false,
+    this.textCapitalization = TextCapitalization.sentences,
     this.kind = GlassKind.regular,
     this.brightness,
     this.opened = false,
@@ -1238,6 +1240,9 @@ class GlassSearchField extends StatefulWidget {
 
   /// {@macro design.autofocus}
   final bool autofocus;
+
+  /// How the keyboard begins words: with a capital first, as in the searches of Apple's apps, when nothing is said.
+  final TextCapitalization textCapitalization;
 
   /// Regular or clear glass.
   final GlassKind kind;
@@ -1396,6 +1401,7 @@ class _GlassSearchFieldState extends State<GlassSearchField> {
     clearLabel: widget.clearLabel,
     enabled: widget.enabled,
     autofocus: widget.autofocus,
+    textCapitalization: widget.textCapitalization,
     kind: widget.kind,
     brightness: widget.brightness,
     onChanged: widget.onChanged,
@@ -1434,6 +1440,7 @@ class SearchPill extends StatefulWidget {
     this.note,
     this.clears = true,
     this.finds = false,
+    this.textCapitalization = TextCapitalization.sentences,
     this.action = TextInputAction.search,
     this.onEditingComplete,
     this.hintWay,
@@ -1455,6 +1462,9 @@ class SearchPill extends StatefulWidget {
 
   /// See [GlassSearchField.clearLabel].
   final String? clearLabel;
+
+  /// See [GlassSearchField.textCapitalization]. Words to find on the page begin as they are typed.
+  final TextCapitalization textCapitalization;
 
   /// See [GlassSearchField.enabled].
   final bool enabled;
@@ -1712,7 +1722,7 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                   // As the keyboard of iOS's search.
                                   textCapitalization: widget.finds
                                       ? TextCapitalization.none
-                                      : TextCapitalization.sentences,
+                                      : widget.textCapitalization,
                                   onEditingComplete: keys.complete,
                                   onChanged: _changed,
                                   onSubmitted: keys.submitted,
@@ -1735,7 +1745,11 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                   ),
                                   cursorWidth: 2,
                                   cursorRadius: const Radius.circular(1),
-                                  selectionColor: accent.withValues(alpha: .25),
+                                  selectionColor: markedWash(
+                                    context,
+                                    accent,
+                                    dark,
+                                  ),
                                   keyboardAppearance: light > .5
                                       ? Brightness.dark
                                       : Brightness.light,
@@ -2061,7 +2075,7 @@ class BarNameFieldState extends State<BarNameField> {
                           ),
                           cursorWidth: 2,
                           cursorRadius: const Radius.circular(1),
-                          selectionColor: accent.withValues(alpha: .25),
+                          selectionColor: markedWash(context, accent, dark),
                           keyboardAppearance: dark > .5
                               ? Brightness.dark
                               : Brightness.light,
@@ -2916,10 +2930,9 @@ class _StepClip extends CustomClipper<Path> {
   bool shouldReclip(_StepClip old) => old.room != room || old.rtl != rtl;
 }
 
-// Apple's selection knobs on a phone or tablet (iOS 26.2): a dot 16 points across on a bar 2 points wide along the selection's edge,
-// through its line; the dot's middle 5.33 points past the line, so that it covers 2.67 of it; round the dot a black shadow at .275,
-// blurred by a sigma of 8 (fitted to the shot: rms 1.5 of 255). With the system's blue the dot is #146FE1 and the bar #136BD9, in light
-// and dark alike; with an app's accent, the accent. Like iOS's they take no tap. A mouse's systems keep ui_core's (none).
+// Apple's selection knobs on a phone or tablet (iOS 27.2), in the accent: a dot 16 points across on a bar 2 points wide along the selection's
+// edge, through its line; the dot's middle 5.33 points past the line, so that it covers 2.67 of it; the dot's shadow, black at .31, 2 points
+// down and blurred by a sigma of 8, lies on the bar too. Like iOS's they take no tap. A mouse's systems keep ui_core's (none).
 const _knob = 16.0, _knobPast = 16 / 3;
 
 // A field's edit menu: the system's where the field can show it (iOS), the glass one everywhere else.
@@ -2933,6 +2946,21 @@ EditableTextContextMenuBuilder _editMenu(Brightness? brightness) =>
         editableTextState: state,
         brightness: brightness,
       );
+
+/// What lies under marked words, in a field and on a page, as the page is [dark], from 0 to 1. Not exported.
+//
+// Apple's: on iOS the accent at .2, in the dark at .35. A Mac's is solid: the accent at .3 over white, in the dark over a grey.
+Color markedWash(BuildContext context, Color accent, double dark) {
+  if (!GlassSizes.isDesktopOf(context)) {
+    return accent.withValues(alpha: .2 + .15 * dark);
+  }
+  final wash = accent.withValues(alpha: .3);
+  return Color.lerp(
+    wash,
+    Color.alphaBlend(wash, const Color(0xFF5A5A5A)),
+    dark,
+  )!;
+}
 
 /// The knobs at the ends of marked words, in a field and on a page. Not exported.
 //
@@ -2949,7 +2977,7 @@ TextSelectionControls fieldKnobs(BuildContext context, Color accent) =>
     };
 
 class _Knobs extends RawTextSelectionControls {
-  _Knobs(Color dot, Color bar, {required bool rtl})
+  _Knobs(Color accent, {required bool rtl})
     : super(
         handleSize: (line) => Size(_knob, line + _knob / 2 + _knobPast),
         handleAnchor: (type, line) => switch (type) {
@@ -2970,8 +2998,7 @@ class _Knobs extends RawTextSelectionControls {
           TextSelectionHandleType.collapsed => const SizedBox.expand(),
           _ => CustomPaint(
             painter: _KnobPainter(
-              dot,
-              bar,
+              accent,
               top: (type == TextSelectionHandleType.left) != rtl,
             ),
           ),
@@ -2981,16 +3008,7 @@ class _Knobs extends RawTextSelectionControls {
   static final _made = <(Color, bool), _Knobs>{};
 
   static _Knobs of(Color accent, bool rtl) =>
-      _made.putIfAbsent((accent, rtl), () {
-        final system =
-            accent == const Color(0xFF0088FF) ||
-            accent == const Color(0xFF0091FF);
-        return _Knobs(
-          system ? const Color(0xFF146FE1) : accent,
-          system ? const Color(0xFF136BD9) : accent,
-          rtl: rtl,
-        );
-      });
+      _made.putIfAbsent((accent, rtl), () => _Knobs(accent, rtl: rtl));
 
   @override
   Widget buildHandle(
@@ -3002,9 +3020,9 @@ class _Knobs extends RawTextSelectionControls {
 }
 
 class _KnobPainter extends CustomPainter {
-  _KnobPainter(this.dot, this.bar, {required this.top});
+  _KnobPainter(this.accent, {required this.top});
 
-  final Color dot, bar;
+  final Color accent;
   final bool top;
 
   @override
@@ -3014,13 +3032,6 @@ class _KnobPainter extends CustomPainter {
       top ? _knob / 2 : size.height - _knob / 2,
     );
     canvas
-      ..drawCircle(
-        middle,
-        _knob / 2,
-        Paint()
-          ..color = const Color(0x46000000)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
-      )
       ..drawRect(
         Rect.fromLTRB(
           middle.dx - 1,
@@ -3028,14 +3039,21 @@ class _KnobPainter extends CustomPainter {
           middle.dx + 1,
           top ? size.height : middle.dy,
         ),
-        Paint()..color = bar,
+        Paint()..color = accent,
       )
-      ..drawCircle(middle, _knob / 2, Paint()..color = dot);
+      ..drawCircle(
+        middle + const Offset(0, 2),
+        _knob / 2,
+        Paint()
+          ..color = const Color(0x4F000000)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+      )
+      ..drawCircle(middle, _knob / 2, Paint()..color = accent);
   }
 
   @override
   bool shouldRepaint(_KnobPainter old) =>
-      old.dot != dot || old.bar != bar || old.top != top;
+      old.accent != accent || old.top != top;
 }
 
 // Checkboxes and radio buttons, as macOS 27.3 draws SwiftUI's (Toggle with the checkbox style, Picker with the radio group style;
@@ -4264,6 +4282,7 @@ class GlassCommandPalette extends StatefulWidget {
     this.hintText,
     this.emptyText,
     this.autofocus = true,
+    this.textCapitalization = TextCapitalization.sentences,
     this.brightness,
   });
 
@@ -4281,6 +4300,9 @@ class GlassCommandPalette extends StatefulWidget {
 
   /// {@macro design.autofocus}
   final bool autofocus;
+
+  /// How the keyboard begins words: with a capital first, as in the searches of Apple's apps, when nothing is said.
+  final TextCapitalization textCapitalization;
 
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
@@ -4584,6 +4606,7 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                         autofocus: widget.autofocus,
                         keyboardType: TextInputType.text,
                         textInputAction: TextInputAction.go,
+                        textCapitalization: widget.textCapitalization,
                         onChanged: (_) => _find(),
                         // Enter chooses; the keyboard stays in the field.
                         onEditingComplete: () {},
@@ -4601,7 +4624,7 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                         ),
                         cursorWidth: 2,
                         cursorRadius: const Radius.circular(1),
-                        selectionColor: accent.withValues(alpha: .25),
+                        selectionColor: markedWash(context, accent, dark),
                         keyboardAppearance: dark > .5
                             ? Brightness.dark
                             : Brightness.light,
@@ -4891,6 +4914,7 @@ Future<void> showGlassCommandPalette(
   String? hintText,
   String? emptyText,
   String? semanticLabel,
+  TextCapitalization textCapitalization = TextCapitalization.sentences,
   Brightness? brightness,
 }) async {
   final (navigator, look) = navigatorOver(context);
@@ -4999,6 +5023,7 @@ Future<void> showGlassCommandPalette(
                               onClose: details.close,
                               hintText: hintText,
                               emptyText: emptyText,
+                              textCapitalization: textCapitalization,
                               brightness: brightness,
                             ),
                           ),

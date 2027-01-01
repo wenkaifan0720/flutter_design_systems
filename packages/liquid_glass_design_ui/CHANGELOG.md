@@ -2,7 +2,12 @@
 
 - **`GlassSelectionArea`: words on a page that can be marked and copied**, across several texts. A finger marks with the knobs, the magnifier and the
   menu of a field, a mouse as it is pulled, and Command-C copies. Each text is copied on a line of its own. The page scrolls as before, the swipes
-  of a list stay, and buttons and links in it answer. What a control says isn't marked.
+  of a list stay, and buttons and links in it answer. What a control says isn't marked. On iOS the menu has Look Up and Search Web too, and Share
+  on an iPhone.
+- **Marked words are as on iOS 27 and macOS 27.** The knobs are your accent itself, where they were a darker blue, and the wash under the words is a fifth
+  of it, in dark mode a third; with a Mac's sizes it is a Mac's. It was the same quarter of the accent everywhere.
+- **The command palette's keyboard begins with a capital**, as that of a `GlassSearchField` does and the searches of Apple's apps. Both have a
+  `textCapitalization` now: `TextCapitalization.none` gives what was there.
 
 ## 1.6.0
 

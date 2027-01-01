@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/gestures.dart' show GestureBinding, kTouchSlop;
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
@@ -211,6 +212,17 @@ class GlassEditMenu extends StatefulWidget {
        ],
        _field = null,
        _region = selectableRegionState;
+
+  /// The same with more [items] than Flutter's.
+  @internal
+  const GlassEditMenu.region({
+    super.key,
+    required SelectableRegionState region,
+    required this.anchors,
+    required this.items,
+    this.brightness,
+  }) : _field = null,
+       _region = region;
 
   /// Where the selection is, on the screen.
   final TextSelectionToolbarAnchors anchors;
