@@ -17,11 +17,8 @@ void main() => checkPages(
     'the filters': 'a popover points with its tail at the middle of its key',
     'the dots of a chat': 'a Mac\'s menu opens in line with the start of its key',
   },
-  // A project's tasks have the key for a new one in the bar, which its other views have not. Over an inspector the search beside it takes its
-  // place a picture late.
-  switchesUnless: {
-    for (final (sign, what) in [(CupertinoIcons.plus, 'is gone'), (CupertinoIcons.search, 'moves')]) '"${String.fromCharCode(sign.codePoint)}" $what': 'the key for a new task comes and goes',
-  },
+  // A project's tasks have the key for a new one in the bar, which its other views have not.
+  switchesUnless: {'"${String.fromCharCode(CupertinoIcons.plus.codePoint)}" is gone': 'the key for a new task comes and goes'},
   sizesUnless: const {
     '("Send") and 41 ("Cancel")': 'Messages\' own: the key beside the field is as high as the field, the send key lies in it',
     '("Make the introduction shorter")': 'what is offered floats over the talk, as high as the field under it; a card has a card\'s buttons',
