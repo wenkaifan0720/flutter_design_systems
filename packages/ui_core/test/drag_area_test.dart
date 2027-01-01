@@ -20,6 +20,21 @@ class _Folder {
   final List<String> tasks = [];
 }
 
+// A text with a state of its own.
+class _Counted extends StatefulWidget {
+  const _Counted(this.text);
+
+  final String text;
+
+  @override
+  State<_Counted> createState() => _CountedState();
+}
+
+class _CountedState extends State<_Counted> {
+  @override
+  Widget build(BuildContext context) => Text(widget.text);
+}
+
 // The page of an app: folders at the left, tasks at the right.
 class _Page extends StatefulWidget {
   const _Page({
@@ -705,6 +720,69 @@ void main() {
     expect(page.office.tasks, ['Task 1']);
     expect(page.pressed, isEmpty);
     handle.dispose();
+  });
+
+  testWidgets('a screen reader reaches a button in a thing as well', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    var opened = 0;
+    Widget page({required bool hasButton}) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: MediaQuery(
+        data: const MediaQueryData(size: Size(800, 600)),
+        child: RawDragArea(
+          child: RawDraggable<String>(
+            data: 'Plan',
+            label: 'Plan',
+            onPressed: () {},
+            builder: (context, states) => Row(
+              children: [
+                const Expanded(child: _Counted('Plan')),
+                if (hasButton)
+                  RawButton(
+                    onPressed: () => opened++,
+                    semanticLabel: 'Move to',
+                    builder: (context, states, _) =>
+                        const SizedBox.square(dimension: 48),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(page(hasButton: false));
+    await tester.pump();
+    final state = tester.state(find.byType(_Counted));
+    expect(
+      tester.getSemantics(find.text('Plan')),
+      isSemantics(label: 'Plan', isButton: true),
+    );
+
+    await tester.pumpWidget(page(hasButton: true));
+    await tester.pump();
+    final plan = find.semantics.byLabel('Plan');
+    expect(plan, findsOne);
+    expect(
+      plan.evaluate().single,
+      isSemantics(
+        label: 'Plan',
+        isButton: true,
+        hasTapAction: true,
+        customActions: const [CustomSemanticsAction(label: 'Pick up')],
+      ),
+    );
+    final button = find.semantics.byLabel('Move to');
+    expect(
+      button.evaluate().single,
+      isSemantics(label: 'Move to', isButton: true, hasTapAction: true),
+    );
+    tester.semantics.tap(button);
+    expect(opened, 1);
+    // What it looks like is the same as before.
+    expect(tester.state(find.byType(_Counted)), same(state));
+    semantics.dispose();
   });
 
   testWidgets('a screen reader comes from the last place of a list to what is '

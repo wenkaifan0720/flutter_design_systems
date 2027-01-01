@@ -4,6 +4,11 @@
   "title": "Split button",
   "opens": "click",
   "opener": "options",
+  "examplePreviewHeights": {
+    "turn-list-on": {
+      "phonePreviewHeight": 340
+    }
+  },
   "examples": {
     "save-options": "Choose how to save",
     "turn-list-on": "Turn a list on and off"

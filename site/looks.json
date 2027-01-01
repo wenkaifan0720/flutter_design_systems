@@ -575,7 +575,7 @@
     "group": "distinctive",
     "package": "civic_ui",
     "swatch": "#24784b",
-    "fontLoader": "loadCivicSiteFonts",
+    "fontLoader": "civicLoadFonts",
     "stintDensity": false,
     "theme": "CivicThemeData",
     "sheetOnBar": true,
@@ -1325,7 +1325,7 @@
     "group": "distinctive",
     "package": "gloss_ui",
     "swatch": "#0e7652",
-    "fontLoader": "loadGlossSiteFonts",
+    "fontLoader": "glossLoadFonts",
     "theme": "GlossThemeData",
     "sheetOnBar": true,
     "styles": {
@@ -1344,6 +1344,16 @@
       "tidepool": "Clear blue buttons with fully round corners, on a page with thin stripes.",
       "matte": "Without gloss: a warm brown on linen, flatter shapes and lighter text.",
       "grand_piano": "Like a grand piano: glossy black, ivory and brass, small corners, and red for what deletes."
+    },
+    "styleFonts": {
+      "instrument": [
+        {
+          "family": "IBM Plex Sans",
+          "sets": "everything",
+          "file": "IBMPlexSans.ttf",
+          "licence": "IBMPlexSans-OFL.txt"
+        }
+      ]
     },
     "stylePalettes": {
       "grand_piano": []
@@ -1814,7 +1824,7 @@
     "group": "distinctive",
     "package": "lacquer_ui",
     "swatch": "#c9a35b",
-    "fontLoader": "loadLacquerSiteFonts",
+    "fontLoader": "lacquerLoadFonts",
     "theme": "LacquerThemeData",
     "sheetOnBar": true,
     "sheetNote": "The sheet opens above the scaffold’s navigation bar on a phone; from 1024 px wide it opens as the dialog.",
@@ -2375,7 +2385,7 @@
     "group": "general",
     "package": "minimal_ui",
     "swatch": "#4f5c57",
-    "fontLoader": "loadMinimalSiteFonts",
+    "fontLoader": "minimalLoadFonts",
     "theme": "MinimalThemeData",
     "sheetOnBar": true,
     "styles": {

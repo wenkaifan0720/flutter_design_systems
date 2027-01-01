@@ -914,6 +914,7 @@ class CyberdeckScaffold extends StatelessWidget {
               direction: dir,
               showTicks: fx.rulerTicks,
               showBrackets: fx.frameBrackets,
+              showFootLine: sideFooter == null,
             ),
             child: RawNavigationSafeArea(
               child: SizedBox(
@@ -2136,6 +2137,7 @@ class _SidebarRailPainter extends CustomPainter {
     required this.direction,
     this.showTicks = true,
     this.showBrackets = true,
+    this.showFootLine = true,
   });
 
   final Color ruleColor;
@@ -2144,6 +2146,9 @@ class _SidebarRailPainter extends CustomPainter {
   final TextDirection direction;
   final bool showTicks;
   final bool showBrackets;
+
+  /// Whether there is a line at the bottom: with a footer it would cross it.
+  final bool showFootLine;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -2191,7 +2196,7 @@ class _SidebarRailPainter extends CustomPainter {
         bp,
       );
     }
-    if (size.width > 80) {
+    if (showFootLine && size.width > 80) {
       canvas.drawRect(
         Rect.fromLTRB(16, size.height - 26, size.width - 16, size.height - 25),
         Paint()..color = ruleColor,
@@ -2212,7 +2217,8 @@ class _SidebarRailPainter extends CustomPainter {
       old.accentColor != accentColor ||
       old.direction != direction ||
       old.showTicks != showTicks ||
-      old.showBrackets != showBrackets;
+      old.showBrackets != showBrackets ||
+      old.showFootLine != showFootLine;
 }
 
 class _DockTopRailPainter extends CustomPainter {

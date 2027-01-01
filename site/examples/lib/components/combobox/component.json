@@ -7,6 +7,7 @@
   "previewHeight": 300,
   "examplePreviewHeights": {
     "font-size": {
+      "previewHeight": 400,
       "phonePreviewHeight": 580
     }
   },

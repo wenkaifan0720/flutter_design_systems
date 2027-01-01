@@ -13,6 +13,7 @@ import 'forms.dart';
 import 'models.dart';
 import 'projects.dart';
 import 'repository.dart';
+import 'style_fonts.dart';
 import 'tap_targets.dart' show largerTouchFloor;
 import 'words.dart';
 import 'task_table.dart';
@@ -198,6 +199,10 @@ class StintSettings extends ChangeNotifier {
 
   /// The visual style selected in the running edition.
   String? preset;
+
+  /// The typefaces of the running edition's styles, where they have some: a host
+  /// loads a style's before it sets [preset] to it.
+  StyleFonts? styleFonts;
 
   /// The page open in the app, as a launch link names it (`page`), for a host
   /// that opens another look on it; null while no app has opened.

@@ -26,6 +26,7 @@
 - On a phone held sideways they keep clear of the notch. It lay over the icons.
 - A screen reader reads an `error` of your own that isn't a `Text` on a field without an `errorText`. It said nothing of it.
   The date and time picker said nothing of a `Text` either.
+- The line at the foot of the sidebar isn't drawn with a `sideFooter`. It ran across it.
 
 ## 5.15.0
 

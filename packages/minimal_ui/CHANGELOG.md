@@ -68,7 +68,6 @@
   any of them. In a narrow window a button above the page opens the list. It finds the titles of the sections by itself, and a heading
   of your own in a `RawContentsHeading`. `RawContentsController` opens the page at one, such as for a link. In a wide window the page and
   its list stand in the middle, 720 wide without the list; `maxPageWidth` changes that. It needs ui_core 3.28.0.
-- A `MinimalDataGrid` has check boxes that select rows, with a `RawDataGridColumn.selection()`.
 
 ### Changed
 
