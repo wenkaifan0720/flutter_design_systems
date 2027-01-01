@@ -11,6 +11,8 @@
 - `ExpressiveTimeRangePicker` is a field to type a start and an end, such as opening hours, also over midnight. It shows the
   length beside them.
 - `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+- **`ExpressiveDataGrid` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with
+  totals, trees, pinned columns and rows that a server loads. It is as tight as the theme's density.
 
 ### Changed
 
