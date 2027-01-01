@@ -1730,6 +1730,12 @@ final Map<String, DocExample> _examples = {
     cardBuilder: (context, tour) => Text(tour.stepLabel),
     child: const SizedBox(),
   ),
+  'RawMoney': (context) {
+    const rate = RawMoney(8500, 'EUR'); // €85.00
+    const hours = 12;
+    final total = RawMoney(rate.minorUnits * hours, rate.currency);
+    return Text('${total.minorUnits}', textDirection: TextDirection.ltr);
+  },
   'RawWizard': (context) => RawWizard(
     steps: const [
       RawWizardStep(id: 'name', title: 'Name', child: SizedBox()),
