@@ -43,7 +43,8 @@ class MinimalSegmentedButton<T> extends StatefulWidget {
   /// The segments, two to four.
   final List<MinimalButtonSegment<T>> segments;
 
-  /// The value of the selected segment. It has to be one of theirs.
+  /// The value of the selected segment. It has to be one of theirs, or null for
+  /// none, such as where people have set a span of time of their own.
   final T value;
 
   /// Called with the value of the segment pressed; null disables it.
@@ -136,7 +137,7 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
     _select(
       minimalSeekIndex(
         seek,
-        index: math.max(_index, 0),
+        index: _index,
         last: widget.segments.length - 1,
         rtl: rtl,
       ),
@@ -148,7 +149,7 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
     final segments = widget.segments;
     final index = _index;
     assert(segments.length >= 2 && segments.length <= 4, 'two to four views');
-    assert(index >= 0, 'value is none of the segments');
+    assert(index >= 0 || widget.value == null, 'value is none of the segments');
     final t = context.minimalTheme;
     final enabled = widget.onChanged != null;
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -360,10 +361,26 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(pad),
-                child: Stack(fit: StackFit.expand, children: [thumb]),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [if (index >= 0) thumb],
+                ),
               ),
             ),
           ),
+          // With none chosen the focus shows round the strip.
+          if (index < 0 && _focus && enabled)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: air),
+              child: DecoratedBox(
+                decoration: minimalRingFrame(
+                  outline,
+                  ring: t.ring,
+                  gapColor: ground,
+                  width: t.focusWidth,
+                ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: pad),
             child: Row(

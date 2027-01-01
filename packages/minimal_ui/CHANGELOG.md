@@ -14,6 +14,7 @@
   them open below each other, with groups of which all or any count. Your app gets a `RawFilterGroup`, tests its rows with it or reads
   it for a query, and can write it as JSON.
 - `search` of a `MinimalMultiSelect` finds its options as people type, and can take time and fail. `semanticLabel` names one without a label.
+- A `MinimalSegmentedButton` with a `value` of null has no segment selected.
 - `axis` of a `MinimalEdgeFade`, for a list that scrolls up and down.
 - **The items of a `MinimalTreeView` can be dragged to another place** (`onMove`, `canMove`), with a mouse, a finger or the keyboard. A closed
   folder opens as something rests on it, and a line shows where it goes between two others.
