@@ -22,6 +22,8 @@
   3 points. Now they go down to 11 points, 10 with a Mac's sizes, and what is still too long ends in an ellipsis, as on an iPhone.
 - **A field of an app that looks like an iPhone's or an iPad's keeps its cursor in a browser** as it gets the keyboard back, from a page that was opened
   out of a search, say. All its words were marked, and the next letter replaced them.
+- **VoiceOver on a Mac comes to the buttons in a field**: the one that shows a password, one you put at the end of a `GlassTextField`, and what goes
+  with a message in the field of a `GlassComposer`. A Mac's text field passes on nothing that is in it, so there the words stand beside them.
 - **A screen reader in a browser hears whether a row of a `GlassContextMenu` is checked**, as in a menu out of a button. It heard a row like any other.
 - **With a Mac's design Back has its menu of the pages before beside another button too**, such as Forward in the same group. It had it only alone.
 - **A screen reader has the menu of Back among its actions**, as "Show menu". It was only on a long press, which VoiceOver doesn't have.
