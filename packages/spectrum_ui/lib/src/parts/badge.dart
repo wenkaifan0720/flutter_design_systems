@@ -217,11 +217,18 @@ class SpectrumNotificationBadge extends StatelessWidget {
         : many > 99
         ? '99+'
         : RawWidgetsLocalizations.of(context).formatDecimal(many);
-    final height = part.px(switch (size) {
-      SpectrumSize.l => 16,
-      SpectrumSize.xl => 18,
-      _ => 12,
-    });
+    // It grows with the text, but not on an icon that doesn't.
+    final scaler =
+        host == null || (IconTheme.of(context).applyTextScaling ?? false)
+        ? MediaQuery.textScalerOf(context)
+        : TextScaler.noScaling;
+    final height = scaler.scale(
+      part.px(switch (size) {
+        SpectrumSize.l => 16,
+        SpectrumSize.xl => 18,
+        _ => 12,
+      }),
+    );
     final type = switch (size) {
       SpectrumSize.l => part.type.ui.s,
       SpectrumSize.xl => part.type.ui.m,
@@ -238,26 +245,25 @@ class SpectrumNotificationBadge extends StatelessWidget {
         ),
         child: words == null
             ? SizedBox.square(dimension: part.px(8))
-            : MediaQuery.withNoTextScaling(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth: height,
-                    minHeight: height,
-                    maxHeight: height,
+            : ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: height,
+                  minHeight: height,
+                  maxHeight: height,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: words.length == 1 ? 0 : height * 3 / 8,
                   ),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: words.length == 1 ? 0 : height * 3 / 8,
-                    ),
-                    child: Center(
-                      widthFactor: 1,
-                      child: Text(
-                        words,
-                        maxLines: 1,
-                        style: part
-                            .text(type, part.ink(const Color(0xFFFFFFFF)))
-                            .copyWith(height: 1),
-                      ),
+                  child: Center(
+                    widthFactor: 1,
+                    child: Text(
+                      words,
+                      maxLines: 1,
+                      textScaler: scaler,
+                      style: part
+                          .text(type, part.ink(const Color(0xFFFFFFFF)))
+                          .copyWith(height: 1),
                     ),
                   ),
                 ),
@@ -269,8 +275,8 @@ class SpectrumNotificationBadge extends StatelessWidget {
       direction: part.direction,
       // The badge's start is this far before the end of the icon, its top this
       // far over it.
-      inset: part.px(words == null ? 6 : 7),
-      rise: part.px(words == null ? 2 : 4),
+      inset: words == null ? part.px(6) : scaler.scale(part.px(7)),
+      rise: words == null ? part.px(2) : scaler.scale(part.px(4)),
       badge: badge,
       child: host,
     );

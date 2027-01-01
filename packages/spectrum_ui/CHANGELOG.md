@@ -1,5 +1,10 @@
 ## 1.5.0
 
+### Fixed
+
+- With larger text the count of a `SpectrumNotificationBadge` and the buttons in a field, such as the plus and the minus
+  of a `SpectrumNumberField`, grow too. They kept their size and were hard to read.
+
 ## 1.4.0
 
 ### Fixed
