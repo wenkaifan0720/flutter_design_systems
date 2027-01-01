@@ -6,6 +6,8 @@
     "labelOf",
     "itemBuilder",
     "keyOf",
+    "dragWithMouse",
+    "feedbackBuilder",
     "shrinkWrap",
     "controller"
   ]
