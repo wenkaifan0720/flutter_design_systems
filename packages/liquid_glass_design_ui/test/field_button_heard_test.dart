@@ -116,4 +116,43 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.macOS),
   );
+
+  testWidgets(
+    'a field that a list cuts off is outlined as far as it shows, on a Mac too',
+    (t) async {
+      final seeing = t.ensureSemantics();
+      await ready(t);
+      final place = ScrollController();
+      addTearDown(place.dispose);
+      await t.pumpWidget(
+        stage(
+          overlaid(
+            SizedBox(
+              width: 300,
+              height: 200,
+              child: ListView(
+                controller: place,
+                children: const [
+                  GlassPasswordField(semanticLabel: 'Password'),
+                  SizedBox(height: 400),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      final whole = field(t).rect.size;
+      place.jumpTo(10);
+      await t.pump();
+      expect(field(t).rect.size, Size(whole.width, whole.height - 10));
+      place.jumpTo(0);
+      await t.pump();
+      expect(field(t).rect.size, whole);
+      seeing.dispose();
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+    }),
+  );
 }

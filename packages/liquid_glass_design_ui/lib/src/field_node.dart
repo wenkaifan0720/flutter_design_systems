@@ -65,7 +65,8 @@ class _RenderFieldNode extends RenderSemanticsAnnotations {
     }
     // Also without a button: one that comes with the first letter would put another text field in the place of the one that is typed in.
     final words = _words ??= SemanticsNode(showOnScreen: showOnScreen);
-    words.rect = semanticBounds;
+    // As far as it shows: a list may cut it off.
+    words.rect = node.rect.isEmpty ? semanticBounds : node.rect;
     final group = SemanticsConfiguration()..isHidden = config.isHidden;
     if (config.sortKey case final order?) group.sortKey = order;
     node.updateWith(
