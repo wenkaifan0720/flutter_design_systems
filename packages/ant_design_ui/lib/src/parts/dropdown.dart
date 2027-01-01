@@ -457,6 +457,7 @@ class _SublistState extends State<_Sublist> {
       margin: 8,
       matchAnchorWidth: false,
       maxWidth: antDropdownWidth,
+      fit: RawPopoverFit.whole,
     ),
     anchorBuilder: (context, anchor) => Focus(
       canRequestFocus: false,

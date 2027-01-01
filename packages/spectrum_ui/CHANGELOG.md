@@ -1,5 +1,10 @@
 ## 1.6.0
 
+### Fixed
+
+- A submenu of a `SpectrumMenu` has its own width on a phone, and lies over its menu where there is no room beside it. It
+  was squeezed into what was left there. It needs ui_core 3.28.0.
+
 ## 1.5.0
 
 ### Added

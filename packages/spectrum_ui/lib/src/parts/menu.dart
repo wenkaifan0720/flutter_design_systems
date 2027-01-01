@@ -417,6 +417,7 @@ class _SubmenuState extends State<_Submenu> {
       margin: 12,
       matchAnchorWidth: false,
       maxWidth: spectrumMenuWidth,
+      fit: RawPopoverFit.whole,
     ),
     anchorBuilder: (context, anchor) => Focus(
       canRequestFocus: false,
