@@ -320,37 +320,6 @@ class _SheetScroll extends InheritedWidget {
       controller != oldWidget.controller;
 }
 
-// A sheet at the foot's middle of a panel the screen's width: a tap beside
-// it is a tap on the scrim ([onTap], null when the scrim does not close).
-class _AtTheFoot extends StatelessWidget {
-  const _AtTheFoot({required this.child, this.onTap, this.fill = false});
-
-  final Widget child;
-  final VoidCallback? onTap;
-
-  // Whether the sheet stands the panel's whole height (a page) rather than
-  // its own.
-  final bool fill;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.translucent,
-    excludeFromSemantics: true,
-    onTap: onTap,
-    child: Align(
-      alignment: Alignment.bottomCenter,
-      heightFactor: fill ? null : 1,
-      // The sheet keeps its own taps.
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: onTap == null ? null : () {},
-        child: child,
-      ),
-    ),
-  );
-}
-
 /// A sheet with a [title], a close button, a [child] and buttons in [footer].
 /// On a phone it has the width of the screen and a handle at its top; in a
 /// wider window it is 560 wide. Show it with [showApplianceSheet].
@@ -588,6 +557,8 @@ Future<T?> showApplianceSheet<T>({
       // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
       coversNavigationBar: true,
+      // No wider than what it shows: a press beside it is one on the page.
+      constraints: const BoxConstraints(),
       dialogFrom: dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
@@ -601,8 +572,9 @@ Future<T?> showApplianceSheet<T>({
       builder: (context, details) => dressed(
         _SheetScroll(
           controller: details.scrollController,
-          child: _AtTheFoot(
-            onTap: barrierDismissible ? details.close : null,
+          // A press between its parts is none beside it.
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
             child: Builder(builder: builder),
           ),
         ),
@@ -1375,6 +1347,7 @@ class ApplianceSheetPage<T> extends Page<T> {
       // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
       coversNavigationBar: true,
+      constraints: const BoxConstraints(maxWidth: ApplianceSheet.maxWidth),
       dialogFrom: size == ApplianceSheetSize.fullScreen ? null : dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
@@ -1399,9 +1372,8 @@ class ApplianceSheetPage<T> extends Page<T> {
         final media = MediaQuery.of(sheetContext);
         final width = math.min(media.size.width, ApplianceSheet.maxWidth);
         return dressed(
-          _AtTheFoot(
-            onTap: details.close,
-            fill: true,
+          Listener(
+            behavior: HitTestBehavior.opaque,
             child: LayoutBuilder(
               builder: (context, room) => SizedBox(
                 width: width,

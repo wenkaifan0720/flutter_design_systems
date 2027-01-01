@@ -20,6 +20,8 @@
 - The words of an action in an `ApplianceSwipeActions` stay whole while the row slides away. They were broken letter by letter,
   and with large text also in an open row.
 - The README's table names only components the package has. It also listed a floating action button.
+- With `dialogFrom: null`, a drag beside a sheet of `showApplianceSheet` or `showApplianceActionSheet` in a wide window
+  doesn't move the sheet any more. It needs ui_core 3.26.0.
 
 ## 5.12.0
 
