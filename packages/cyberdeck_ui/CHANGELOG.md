@@ -24,6 +24,7 @@
 - **The rail and the sidebar of a `CyberdeckScaffold` scroll in a low window, such as that of a phone held sideways.**
   The last destinations ran out of it, where nobody could reach them.
 - On a phone held sideways they keep clear of the notch. It lay over the icons.
+- The line at the foot of the sidebar isn't drawn with a `sideFooter`. It ran across it.
 
 ## 5.15.0
 
