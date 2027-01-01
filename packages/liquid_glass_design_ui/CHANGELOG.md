@@ -1,3 +1,8 @@
+## 1.5.2
+
+- **With a Mac's sizes the one or two answers of an alert with `onHelp` go from side to side however short its words are.** With a title and a message
+  of a line each they ended before the alert's edge.
+
 ## 1.5.1
 
 - **With an iPad's sizes the second button of a mouse or a trackpad opens the menu of a button**, as on an iPad: of a `GlassMenu`, of a

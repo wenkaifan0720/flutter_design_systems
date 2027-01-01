@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -273,4 +275,74 @@ void main() {
       expect(button('Hilfe'), findsOneWidget);
     },
   );
+
+  for (final (sizes, wide) in [('a Mac', 260.0), ("an iPad", 320.0)]) {
+    for (final way in TextDirection.values) {
+      testWidgets(
+        "short words leave the answers as wide as the alert with $sizes's sizes, ${way.name}",
+        (t) async {
+          addTearDown(() => t.binding.setSurfaceSize(null));
+          const labels = ['Go', 'On', 'No'];
+          for (final (high, help) in [
+            (768.0, true),
+            (768.0, false),
+            (460.0, true),
+            (460.0, false),
+          ]) {
+            await t.binding.setSurfaceSize(Size(1024, high));
+            for (final ask in [true, false]) {
+              for (var count = 1; count <= 3; count++) {
+                await t.pumpWidget(
+                  app(
+                    (_) => GlassAlert(
+                      title: 'Go?',
+                      message: 'Now.',
+                      onHelp: help ? () {} : null,
+                      onDontAskAgainChanged: ask ? (_) {} : null,
+                      dontAskAgainLabel: 'Do',
+                      actions: [
+                        for (final label in labels.take(count))
+                          GlassAlertAction(
+                            label: label,
+                            cancel: label == 'No',
+                            onPressed: () {},
+                          ),
+                      ],
+                    ),
+                    desk: sizes == 'a Mac',
+                    way: way,
+                  ),
+                );
+                await t.pumpAndSettle();
+                final all = t.getRect(glass.first),
+                    why =
+                        '$count answers, help: $help, checkbox: $ask, $high high',
+                    answers = [
+                      for (final label in labels.take(count))
+                        t.getRect(button(label)),
+                    ];
+                expect(all.width, wide, reason: why);
+                expect(
+                  answers.map((a) => a.left).reduce(math.min),
+                  closeTo(all.left + 16, .5),
+                  reason: why,
+                );
+                expect(
+                  answers.map((a) => a.right).reduce(math.max),
+                  closeTo(all.right - 16, .5),
+                  reason: why,
+                );
+                // Each of three has a line of its own.
+                if (count == 3) {
+                  for (final answer in answers) {
+                    expect(answer.width, closeTo(wide - 32, .5), reason: why);
+                  }
+                }
+              }
+            }
+          }
+        },
+      );
+    }
+  }
 }

@@ -1136,6 +1136,8 @@ Widget _withHelp(VoidCallback? help, Widget alert) => help == null
     : FocusTraversalGroup(
         policy: OrderedTraversalPolicy(requestFocusCallback: rawFocusInView),
         child: Stack(
+          // As wide as the alert, however short its words are.
+          fit: StackFit.passthrough,
           children: [
             FocusTraversalOrder(
               order: const NumericFocusOrder(0),
