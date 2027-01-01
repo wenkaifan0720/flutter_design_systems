@@ -32,7 +32,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `GlassShape.concentric(…)`: Corners that follow those of what holds the part, as a button in the corner of a card has them: each is as round as the container's there less the distance to the container's sides, the larger of the two. Also takes `double? minimum`, `bool uniform = false`.
 
-Used with it: [`GlassMenuItem`](over-the-page.md).
+Used with it: [`GlassMenuItem`](over-the-page.md), [`GlassSizes`](app-and-page.md).
 
 ## Choose a sort order
 
@@ -140,6 +140,65 @@ class _ChooseViewState extends State<ChooseView> {
       Text('Shown: ${shown.isEmpty ? 'nothing' : shown.join(', ')}'),
       Text('Last action: $done', textAlign: TextAlign.center),
     ],
+  );
+}
+```
+
+## Hold Option for another action
+
+Open File options and hold Option, on other systems than a Mac Alt: Open becomes Open in New Window, and Copy becomes Copy Path. Let go, and they are back.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class CopyPath extends StatefulWidget {
+  const CopyPath({super.key});
+
+  @override
+  State<CopyPath> createState() => _CopyPathState();
+}
+
+class _CopyPathState extends State<CopyPath> {
+  String done = 'none';
+
+  void act(String what) => setState(() => done = what);
+
+  // Only with a Mac's sizes does a menu follow the Option key.
+  @override
+  Widget build(BuildContext context) => GlassSizes.desktop(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GlassMenu(
+          semanticLabel: 'File options',
+          items: [
+            GlassMenuItem(
+              label: 'Open',
+              onPressed: () => act('Opened'),
+              alternate: GlassMenuItem(
+                label: 'Open in New Window',
+                onPressed: () => act('Opened in a new window'),
+              ),
+            ),
+            GlassMenuItem(
+              label: 'Copy',
+              onPressed: () => act('Copied'),
+              alternate: GlassMenuItem(
+                label: 'Copy Path',
+                onPressed: () => act('Copied the path'),
+              ),
+            ),
+          ],
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            child: Text('File options'),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text('Last action: $done'),
+      ],
+    ),
   );
 }
 ```

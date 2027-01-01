@@ -351,6 +351,11 @@ Read [references/form.md](references/form.md) before you write a page whose answ
 | A form over the page | `showGlassSheet`: from the foot of a phone, in the middle of a computer's window | `showGlassAlert` with fields |
 | A filter or an order for a list | `GlassBarItem.menu` in the `GlassButtonGroup` of the bar, the chosen `GlassMenuItem` with `checked: true`, and its name in the header of the list | a `GlassMenu` in the bar whose words change with the choice |
 | A list and the details of one item, from 600 wide | `GlassSplitView`, the list as its `content:` and the page as its `detail:` | two columns by hand |
+| Several rows to delete, move or mark at once | `RawListSelection` with `multiple: true` and `editing: true` round the list, each row in a `RawListSelectionItem`: a `GlassListRow` shows its circle by itself, and a finger draws along the circles | a `GlassCheckbox` in each row |
+| Several cards of a grid, chosen with a mouse | `RawListSelection` with `multiple: true`, `grid: true` and a `GlassSelectionFrame` from its `frameBuilder` | a box to tick on every card |
+| A table whose columns people widen and move | `GlassTable` with `layout:` and `onLayoutChanged:`; keep the `GlassTableLayout` with `toJson` | a menu of widths |
+| Kinds of one value, on a desktop | `menus:` of a `GlassSegmentedControl`, and the same rows in a menu of the bar on a phone | a second `GlassSegmentedControl` |
+| A second act beside a command, for those who know it | `alternate:` of a `GlassMenuItem`, shown while Option is held on a desktop; have it in a place of its own, too | a row more in every menu |
 | A control that is missing here: a player, a button held to record, a dock of tools, a price over a map | [references/components.md](references/components.md), on `Glass` with `touch:` | a half-clear `Container` |
 
 Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:
