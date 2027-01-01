@@ -8,6 +8,16 @@
     }
   },
   "examples": {
-    "browse-folders": "Browse folders"
+    "browse-folders": "Browse folders",
+    "choose-files": "Check several items",
+    "load-folders": "Load a folder as it opens"
+  },
+  "examplesIn": {
+    "choose-files": [
+      "fluent2"
+    ],
+    "load-folders": [
+      "fluent2"
+    ]
   }
 }

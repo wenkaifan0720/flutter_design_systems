@@ -176,6 +176,10 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - `RawChartDetails.linesOf(series)` gives the lines to draw: what is in view, in pieces where values are missing, and only the lowest and the
   highest for every two pixels. In Chrome with the processor slowed down six times, two charts of 10,000 points each move at 55 to 60 frames a
   second with it, and at 5 when every point is drawn. `inView` is the same for bars, and `marked` the part under a mouse that marks.
+- **A tree can have check boxes and load its folders as they open.** With `RawTreeController.selectsDescendants` a node is selected with everything
+  under it, and `RawTreeItem.partlySelected` while only some of it is. `loadChildren` gets the children of a node that is opened for the first time;
+  `RawTreeItem.loading` is true meanwhile. `selected` and `expanded` of the controller can be set from code, and `RawTree.onPressed` says what a
+  press on a row does.
 
 ### Changed
 

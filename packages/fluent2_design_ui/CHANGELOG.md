@@ -13,6 +13,12 @@
   `Fluent2TitleBar.tabs` puts them in the title bar of a window.
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
   which rows are in sight. They need ui_core 3.28.0.
+- `Fluent2Tree.selected` puts a check box on each item. That of an item with children checks all of them and shows when only
+  some are checked.
+- `Fluent2Tree.onLoad` gets the children of an item with `loadsChildren` as the user opens it. A spinner takes the place
+  of its arrow meanwhile.
+- A `Fluent2Tree` can be opened from code with `expanded` and `onExpansionChanged`, and with `selectsBranches` an item
+  that has children can be selected.
 
 ### Changed
 
@@ -23,6 +29,8 @@
   that is on is filled with the accent color.
 - A button or toggle in a toolbar that shows only its icon has its label in a tooltip.
 - Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+- On Windows a `Fluent2Tree` has the sizes of Windows 11: 16 further in for each level, and a line at the start of the
+  selected item in place of bold text. In the phone's design its rows are 48 tall.
 
 ### Fixed
 
@@ -36,6 +44,8 @@
 - The signs on the window's buttons in a `Fluent2TitleBar`, and in high contrast the line round the arrow of a popover or a
   tooltip, are as dark on a sharp screen as on any other. They were a single pixel of the screen wide there.
 - The back and menu buttons of a `Fluent2TitleBar` have the corners of the theme. They were always 4.
+- A `Fluent2Tree` keeps its open items and the focus when it gets new `items`. Enter opens an item with children, and a
+  screen reader hears which item is selected.
 
 ## 5.14.0
 

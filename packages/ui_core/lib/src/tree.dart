@@ -22,7 +22,8 @@ import 'type_to_find.dart';
 import 'web_semantics_actions.dart';
 
 /// Holds the nodes of a [RawTree], and which are open and selected. You create
-/// it and dispose it.
+/// it and dispose it, and listen to it to hear of what the user opens and
+/// selects.
 ///
 /// ```dart
 /// RawTreeController<String>(
@@ -37,20 +38,61 @@ class RawTreeController<T extends Object> extends ChangeNotifier {
   RawTreeController({
     required List<T> roots,
     required this.childrenOf,
+    this.hasChildrenToLoad,
+    this.loadChildren,
     Iterable<T> expanded = const [],
+    Iterable<T> selected = const [],
     this.multiSelectionEnabled = false,
-  }) : _roots = List.of(roots),
-       _expanded = {...expanded};
+    this.selectsDescendants = false,
+  }) : assert(
+         !selectsDescendants || multiSelectionEnabled,
+         'selectsDescendants needs multiSelectionEnabled.',
+       ),
+       assert(
+         (hasChildrenToLoad == null) == (loadChildren == null),
+         'hasChildrenToLoad and loadChildren belong together.',
+       ),
+       _roots = List.of(roots),
+       _expanded = {...expanded} {
+    _put(selected);
+    _expanded.toList().forEach(_load);
+  }
 
   /// The children of a node; empty when it has none.
   final List<T> Function(T node) childrenOf;
 
+  /// Whether a node has children that [childrenOf] doesn't know yet, such as a
+  /// folder on a server. It can be opened then, and [loadChildren] gets them.
+  final bool Function(T node)? hasChildrenToLoad;
+
+  /// Gets the children of a node that the user opens for the first time. Keep them
+  /// where [childrenOf] and [hasChildrenToLoad] find them.
+  ///
+  /// The node closes again if there are none, or if this fails. Catch the error
+  /// here to show it.
+  ///
+  /// ```dart
+  /// RawTreeController<String>(
+  ///   roots: const ['Photos'],
+  ///   childrenOf: (folder) => files[folder] ?? const [],
+  ///   hasChildrenToLoad: (folder) => !files.containsKey(folder),
+  ///   loadChildren: (folder) async => files[folder] = await list(folder),
+  /// )
+  /// ```
+  final Future<void> Function(T node)? loadChildren;
+
   /// Whether several nodes can be selected.
   final bool multiSelectionEnabled;
 
+  /// Whether a node is selected with everything under it, as in a tree with check
+  /// boxes: one is selected while all its children are, and [isPartlySelected]
+  /// while only some are. What is added under a selected node is selected too.
+  final bool selectsDescendants;
+
   List<T> _roots;
   final Set<T> _expanded;
-  final Set<T> _selected = {};
+  final Set<T> _selected = {}, _partly = {}, _loading = {};
+  bool _disposed = false;
   List<RawTreeRow<T>>? _rows;
 
   /// The nodes at the top.
@@ -64,31 +106,78 @@ class RawTreeController<T extends Object> extends ChangeNotifier {
 
   /// Reads the children of all nodes again. Call it after they have changed.
   void refresh() {
+    _spread();
+    _changed();
+  }
+
+  void _changed() {
     _rows = null;
     notifyListeners();
   }
 
-  /// Whether [node] has children.
-  bool hasChildren(T node) => childrenOf(node).isNotEmpty;
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  /// Whether [node] has children, also if they are still to load.
+  bool hasChildren(T node) => childrenOf(node).isNotEmpty || _isToLoad(node);
+
+  bool _isToLoad(T node) => hasChildrenToLoad?.call(node) ?? false;
+
+  /// Whether the children of [node] are on their way ([loadChildren]).
+  bool isLoading(T node) => _loading.contains(node);
+
+  Future<void> _load(T node) async {
+    if (!_isToLoad(node) || !_loading.add(node)) return;
+    try {
+      await loadChildren!(node);
+    } finally {
+      _loading.remove(node);
+      if (!_disposed) {
+        if (childrenOf(node).isEmpty) _expanded.remove(node);
+        refresh();
+      }
+    }
+  }
+
+  /// The nodes that are open, also those in a closed one.
+  Set<T> get expanded => Set.unmodifiable(_expanded);
+
+  /// Opens these nodes and closes all others.
+  set expanded(Set<T> nodes) {
+    final opened = nodes.difference(_expanded);
+    _expanded
+      ..clear()
+      ..addAll(nodes);
+    opened.forEach(_load);
+    _changed();
+  }
 
   /// Whether [node] is open.
   bool isExpanded(T node) => _expanded.contains(node);
 
   /// Opens [node]. Does nothing when it has no children.
   void expand(T node) {
-    if (hasChildren(node) && _expanded.add(node)) refresh();
+    if (!hasChildren(node) || !_expanded.add(node)) return;
+    _load(node);
+    _changed();
   }
 
   /// Closes [node].
   void collapse(T node) {
-    if (_expanded.remove(node)) refresh();
+    if (_expanded.remove(node)) _changed();
   }
 
   /// Opens [node], or closes it when it is open.
   void toggle(T node) => isExpanded(node) ? collapse(node) : expand(node);
 
-  /// Opens every node, or only [under] and every node under it.
+  /// Opens every node, or only [under] and every node under it. Of the nodes with
+  /// children to load it opens only [under].
   void expandAll({T? under}) {
+    if (under != null && childrenOf(under).isEmpty) return expand(under);
+
     void walk(List<T> nodes) {
       for (final n in nodes) {
         final children = childrenOf(n);
@@ -99,7 +188,7 @@ class RawTreeController<T extends Object> extends ChangeNotifier {
     }
 
     walk(under == null ? _roots : [under]);
-    refresh();
+    _changed();
   }
 
   /// Closes every node, or only [under] and every node under it.
@@ -110,26 +199,93 @@ class RawTreeController<T extends Object> extends ChangeNotifier {
     }
 
     under == null ? _expanded.clear() : walk(under);
-    refresh();
+    _changed();
   }
 
   /// The selected nodes.
   Set<T> get selected => Set.unmodifiable(_selected);
 
+  /// Selects these nodes in place of all others. With [selectsDescendants] also
+  /// everything under them.
+  set selected(Set<T> nodes) {
+    _put(nodes);
+    notifyListeners();
+  }
+
+  void _put(Iterable<T> nodes) {
+    _selected
+      ..clear()
+      ..addAll(nodes);
+    assert(
+      multiSelectionEnabled || _selected.length < 2,
+      'Set multiSelectionEnabled to select several nodes.',
+    );
+    _spread();
+  }
+
   /// Whether [node] is selected.
   bool isSelected(T node) => _selected.contains(node);
 
+  /// Whether some of what is under [node] is selected, but not all of it. Only with
+  /// [selectsDescendants].
+  bool isPartlySelected(T node) => _partly.contains(node);
+
   /// Selects [node] in place of any other. With [multiSelectionEnabled] it adds
-  /// or removes the node.
+  /// or removes the node, and with [selectsDescendants] everything under it.
   void select(T node) {
-    if (multiSelectionEnabled) {
-      if (!_selected.remove(node)) _selected.add(node);
-    } else {
+    if (!multiSelectionEnabled) {
       _selected
         ..clear()
         ..add(node);
+    } else if (selectsDescendants) {
+      _mark(node, selected: !isSelected(node));
+      _settle();
+    } else if (!_selected.remove(node)) {
+      _selected.add(node);
     }
     notifyListeners();
+  }
+
+  void _mark(T node, {required bool selected}) {
+    selected ? _selected.add(node) : _selected.remove(node);
+    for (final child in childrenOf(node)) {
+      _mark(child, selected: selected);
+    }
+  }
+
+  // Selects what is under a selected node.
+  void _spread() {
+    if (!selectsDescendants) return;
+    if (_selected.isEmpty) return _partly.clear();
+    void walk(T node) {
+      final children = childrenOf(node);
+      if (isSelected(node)) _selected.addAll(children);
+      children.forEach(walk);
+    }
+
+    _roots.forEach(walk);
+    _settle();
+  }
+
+  // Selects each node whose children are all selected, and no other one that has
+  // any.
+  void _settle() {
+    _partly.clear();
+    void walk(T node) {
+      final children = childrenOf(node);
+      if (children.isEmpty) return;
+      children.forEach(walk);
+      if (children.every(isSelected)) {
+        _selected.add(node);
+      } else {
+        _selected.remove(node);
+        if (children.any((c) => isSelected(c) || isPartlySelected(c))) {
+          _partly.add(node);
+        }
+      }
+    }
+
+    _roots.forEach(walk);
   }
 
   /// The rows shown, in order: the nodes whose parents are all open.
@@ -250,8 +406,13 @@ class RawTreeItem<T extends Object> {
     required this.selected,
     required this.states,
     required this.toggle,
+    this.partlySelected = false,
+    this.loading = false,
+    this.select = _nothing,
     this.isTarget = false,
   });
+
+  static void _nothing() {}
 
   /// The node and its place in the tree.
   final RawTreeRow<T> row;
@@ -265,12 +426,22 @@ class RawTreeItem<T extends Object> {
   /// Whether it is selected.
   final bool selected;
 
+  /// Whether only some of what is under it is selected, for a check box that shows
+  /// a line ([RawTreeController.selectsDescendants]).
+  final bool partlySelected;
+
+  /// Whether its children are on their way ([RawTreeController.loadChildren]).
+  final bool loading;
+
   /// The row's states; [WidgetState.focused] while the keyboard is on it, and
   /// [WidgetState.dragged] in its place while the node is moved.
   final Set<WidgetState> states;
 
   /// Opens or closes it, for a press on the arrow.
   final VoidCallback toggle;
+
+  /// Selects it as [RawTreeController.select] does, for a press on its check box.
+  final VoidCallback select;
 
   /// Whether the node that is moved goes into this one. Show it as on a folder
   /// that something is held over.
@@ -303,6 +474,7 @@ class RawTree<T extends Object> extends StatefulWidget {
     required this.controller,
     required this.rowBuilder,
     required this.labelOf,
+    this.onPressed,
     this.onActivate,
     this.onMove,
     this.canMove,
@@ -329,6 +501,31 @@ class RawTree<T extends Object> extends StatefulWidget {
 
   /// The name of a node for a screen reader.
   final String Function(T node) labelOf;
+
+  /// What a press on a row and Enter do, where that is something else than to select
+  /// the node and to open or close it. [onActivate] isn't called then.
+  ///
+  /// Space does the same, but selects the node with
+  /// [RawTreeController.multiSelectionEnabled]. In a tree with check boxes a row may
+  /// open on a press, and only its box select it:
+  ///
+  /// ```dart
+  /// RawTree<String>(
+  ///   controller: controller,
+  ///   labelOf: (node) => node,
+  ///   onPressed: (item) => item.hasChildren ? item.toggle() : item.select(),
+  ///   rowBuilder: (context, item) => Row(
+  ///     children: [
+  ///       GestureDetector(
+  ///         onTap: item.select,
+  ///         child: Text(item.selected ? '☑' : '☐'),
+  ///       ),
+  ///       Text(item.row.node),
+  ///     ],
+  ///   ),
+  /// )
+  /// ```
+  final ValueChanged<RawTreeItem<T>>? onPressed;
 
   /// Called when a node without children is pressed, such as to open a file,
   /// and for Enter on any node. Null makes Enter open and close.
@@ -399,6 +596,7 @@ class RawTree<T extends Object> extends StatefulWidget {
         >.has('rowBuilder', rowBuilder),
       )
       ..add(ObjectFlagProperty<String Function(T node)>.has('labelOf', labelOf))
+      ..add(ObjectFlagProperty.has('onPressed', onPressed))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onActivate', onActivate))
       ..add(
         ObjectFlagProperty<ValueChanged<RawTreeMove<T>>>.has('onMove', onMove),
@@ -631,6 +829,9 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
   void _press(RawTreeRow<T> row) {
     final c = widget.controller;
     setState(() => _current = row.node);
+    if (widget.onPressed case final pressed?) {
+      return pressed(_itemOf(row, const {}));
+    }
     c.select(row.node);
     if (c.hasChildren(row.node)) {
       _toggle(row.node);
@@ -683,8 +884,8 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
       if (!c.hasChildren(node)) return KeyEventResult.handled;
       if (!c.isExpanded(node)) {
         c.expand(node);
-      } else {
-        _focus(c.rows[index + 1].node);
+      } else if (c.childrenOf(node).firstOrNull case final first?) {
+        _focus(first);
       }
     } else if (key == out) {
       final parent = row.parent;
@@ -695,13 +896,20 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
       }
     } else if (key == LogicalKeyboardKey.enter) {
       if (event is! KeyDownEvent) return KeyEventResult.handled;
-      if (widget.onActivate != null) {
+      if (widget.onPressed != null) {
+        _press(row);
+      } else if (widget.onActivate != null) {
         widget.onActivate!(node);
       } else {
         c.toggle(node);
       }
     } else if (key == LogicalKeyboardKey.space) {
-      if (event is KeyDownEvent) c.select(node);
+      if (event is! KeyDownEvent) return KeyEventResult.handled;
+      if (widget.onPressed != null && !c.multiSelectionEnabled) {
+        _press(row);
+      } else {
+        c.select(node);
+      }
     } else if (event.character == '*') {
       final parent = row.parent;
       final siblings = parent == null ? c.roots : c.childrenOf(parent);
@@ -783,7 +991,8 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
       : widget.controller.childrenOf(parent);
 
   bool _isOpen(T node) =>
-      widget.controller.isExpanded(node) && widget.controller.hasChildren(node);
+      widget.controller.isExpanded(node) &&
+      widget.controller.childrenOf(node).isNotEmpty;
 
   // Whether [node] is [round] or lies under it.
   bool _isWithin(T? node, T round) {
@@ -846,8 +1055,11 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
       hasChildren: c.hasChildren(node),
       expanded: c.isExpanded(node),
       selected: c.isSelected(node),
+      partlySelected: c.isPartlySelected(node),
+      loading: c.isLoading(node),
       states: states,
       toggle: () => _toggle(node),
+      select: () => c.select(node),
       isTarget: switch (_shown) {
         (final target, _Shows.target, _) => target == node,
         _ => false,
@@ -1428,11 +1640,21 @@ class _TreeRowState<T extends Object> extends State<_TreeRow<T>> {
       final held? when held.node == node => held,
       _ => null,
     };
+    // What a press doesn't do any more, a screen reader has an action for.
+    final presses = tree.widget.onPressed != null;
     final actions = {
+      if (presses && c.multiSelectionEnabled)
+        CustomSemanticsAction(
+          label: words.selectForLabel(tree.widget.labelOf(node)),
+        ): () =>
+            c.select(node),
       if (moves && byKeys == null)
         CustomSemanticsAction(label: words.boardPickUpLabel): () =>
             tree._pickUp(node),
     };
+    final isSelected = c.isSelected(node), checks = c.selectsDescendants;
+    final expanded = c.hasChildren(node) ? c.isExpanded(node) : null;
+    void toggle() => tree._toggle(node);
     Widget face(BuildContext context, Set<WidgetState> states) =>
         tree.widget.rowBuilder(
           context,
@@ -1445,10 +1667,13 @@ class _TreeRowState<T extends Object> extends State<_TreeRow<T>> {
           : () => tree._page!.dragging.put(byKeys, commit: true),
       mouseCursor: tree.widget.mouseCursor,
       onKeyEvent: (_, event) => tree._key(row, widget.index, event),
-      selected: c.isSelected(node),
-      semanticSelected: c.isSelected(node),
-      expanded: c.hasChildren(node) ? c.isExpanded(node) : null,
+      selected: isSelected,
+      semanticSelected: checks ? null : isSelected,
+      checked: checks ? isSelected : null,
+      mixed: c.isPartlySelected(node),
+      expanded: presses ? null : expanded,
       semanticLabel: tree.widget.labelOf(node),
+      semanticValue: c.isLoading(node) ? words.loadingLabel : null,
       semanticHint: [
         (tree.widget.levelHint ?? words.treeLevelHint)(
           row.depth + 1,
@@ -1457,17 +1682,27 @@ class _TreeRowState<T extends Object> extends State<_TreeRow<T>> {
         ),
         if (moves) words.boardItemHint(altEnterLabel(context)),
       ].join(words.listSeparator),
-      excludeSemantics: !moves,
+      excludeSemantics: !moves && !presses,
       // In the button, so that the actions are its own.
-      builder: (context, states, _) => moves
-          ? HeldSemantics(
-              page: byKeys == null ? null : tree._page,
-              actions: actions,
-              child: ExcludeSemantics(child: face(context, states)),
-            )
-          : face(context, states),
+      builder: (context, states, _) {
+        Widget child = face(context, states);
+        if (!moves && !presses) return child;
+        child = HeldSemantics(
+          page: byKeys == null ? null : tree._page,
+          actions: actions,
+          child: ExcludeSemantics(child: child),
+        );
+        if (!presses || expanded == null) return child;
+        return Semantics(
+          expanded: expanded,
+          onExpand: expanded ? null : toggle,
+          onCollapse: expanded ? toggle : null,
+          child: child,
+        );
+      },
     );
-    if (!moves) return button;
+    if (!moves && !presses) return button;
+    if (!moves) return RawWebSemanticsActions(actions: actions, child: button);
     return RawWebSemanticsActions(
       actions: actions,
       child: Listener(

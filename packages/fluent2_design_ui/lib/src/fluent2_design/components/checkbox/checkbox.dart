@@ -61,26 +61,64 @@ Size _boxOf(Fluent2StyleOf? look, double own) => look == null
         least: false,
       );
 
-class _Indicator extends StatelessWidget {
-  const _Indicator({
+/// The box of a [Fluent2Checkbox] alone, for a row that is pressed as a whole.
+class Fluent2CheckboxFace extends StatelessWidget {
+  /// The box with [value] in the state [press].
+  const Fluent2CheckboxFace({
     required this.value,
     this.invalid = false,
     required this.press,
-    required this.shape,
-    required this.size,
+    this.shape = Fluent2CheckboxShape.square,
+    this.size = Fluent2CheckboxSize.medium,
     this.look,
+    super.key,
   });
 
+  /// Whether it is checked; null when only some are.
   final bool? value;
 
   /// Whether the border is red for an error.
   final bool invalid;
+
+  /// The state it is drawn in.
   final Fluent2Press press;
+
+  /// The shape.
   final Fluent2CheckboxShape shape;
+
+  /// The size.
   final Fluent2CheckboxSize size;
 
   /// The style for the box in its state.
   final Fluent2StyleOf? look;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<bool>('value', value, ifNull: 'some are checked'),
+      )
+      ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'))
+      ..add(EnumProperty<Fluent2Press>('press', press))
+      ..add(
+        EnumProperty<Fluent2CheckboxShape>(
+          'shape',
+          shape,
+          defaultValue: Fluent2CheckboxShape.square,
+        ),
+      )
+      ..add(
+        EnumProperty<Fluent2CheckboxSize>(
+          'size',
+          size,
+          defaultValue: Fluent2CheckboxSize.medium,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Fluent2StyleOf>('look', look, defaultValue: null),
+      );
+  }
 
   // An invalid box's stroke is the invalid input's red while it can be used.
   Color _edge(Fluent2ThemeData t, Color stroke) =>
@@ -422,7 +460,7 @@ class Fluent2Checkbox extends StatelessWidget {
                 padding:
                     look.padding(Directionality.of(context)) ??
                     EdgeInsets.all(t.spacing.s),
-                child: _Indicator(
+                child: Fluent2CheckboxFace(
                   value: value,
                   invalid: wrong,
                   press: press,
@@ -568,7 +606,7 @@ class Fluent2CompletionCheck extends StatelessWidget {
     final tap = change == null ? null : () => change(!value);
     Widget face(Fluent2Press press) => Padding(
       padding: const EdgeInsets.all(Fluent2Spacing.xxs),
-      child: _Indicator(
+      child: Fluent2CheckboxFace(
         value: value,
         press: press,
         shape: Fluent2CheckboxShape.circular,
