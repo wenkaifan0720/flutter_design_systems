@@ -24,6 +24,9 @@
   hides one from your own code. A `GlassTableLayout` saved before reads as it did.
 - **A tap beside a `GlassNavigationBar`'s title takes the page to its top without the bar's `controller`, too**, on a phone and a tablet: where the
   page scrolls by its `PrimaryScrollController`, as a `ListView` without a controller does there. In a split view it is the list under that bar alone.
+- **While cards in a grid are chosen, a finger goes sideways over them to choose each that it comes to**, as in Photos on an iPhone: in a
+  `RawListSelection` with `grid` and `editing`. A card that it leaves again is as it was. Up and down it scrolls the page as before, and near the bars
+  the page scrolls under it. Meanwhile the page is swiped back from its edge alone. It needs ui_core 3.27.0.
 
 ## 1.6.0
 

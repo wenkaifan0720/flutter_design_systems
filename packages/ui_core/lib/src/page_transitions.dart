@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/drags.dart' show swipeBackEdge;
 import 'internal/gesture_focus.dart';
 import 'internal/route_spring.dart';
 import 'internal/taken_pointer.dart';
@@ -95,9 +96,8 @@ class SwipeBackPageTransitionsBuilder extends PageTransitionsBuilder {
   int get hashCode => Object.hash(SwipeBackPageTransitionsBuilder, builder);
 }
 
-// iOS's: the edge a swipe starts in, a fling's least speed (screen widths a
-// second) and a dropped swipe's longest settle.
-const double _edge = 20;
+// iOS's: a fling's least speed (screen widths a second) and a dropped swipe's
+// longest settle.
 const double _fling = 1;
 const Duration _settleTime = Duration(milliseconds: 350);
 
@@ -277,7 +277,7 @@ class _SwipeBackState<T> extends State<_SwipeBack<T>>
         page,
         PositionedDirectional(
           start: 0,
-          width: math.max(rtl ? padding.right : padding.left, _edge),
+          width: math.max(rtl ? padding.right : padding.left, swipeBackEdge),
           top: 0,
           bottom: 0,
           child: Listener(

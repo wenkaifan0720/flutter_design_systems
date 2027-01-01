@@ -9,6 +9,10 @@
   hidden unless you say so; the last one that shows stays.
 - `RawTableLayout.shown` says which columns are hidden, and `withColumn` hides or shows one from your own code. A layout that an app saved with an
   earlier version reads as before, and its JSON has a new key only once somebody hid or showed a column.
+- **In a `RawListSelection` with `grid` a finger goes over the cards to choose them**, as in Photos on a phone. While `editing` a finger that goes
+  sideways turns over all cards from the first to where it is, in the order of `values`, and a card that it leaves again is as it was. Up and
+  down it scrolls the page as before, and near the top and the end the page scrolls under it. The cards need no `handle`. Meanwhile the page is
+  swiped back from its edge alone.
 
 ## 3.26.0
 

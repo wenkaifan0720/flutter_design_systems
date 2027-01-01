@@ -191,10 +191,17 @@ class _Look extends InheritedWidget {
     (true, true) => const Color(0xB3EBEBF5),
   };
   Color get page => dark ? const Color(0xFF000000) : const Color(0xFFF2F2F7);
-  Color get card => dark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF);
+  Color get card => switch (dark) {
+    true when desk => const Color(0xFF252525),
+    true => const Color(0xFF1C1C1E),
+    false => const Color(0xFFFFFFFF),
+  };
 
   // How large a note under a title is.
   double get note => desk ? 11 : 15;
+
+  // How round a list's cards are: where a list is cut off in a card, it ends as round as they are.
+  double get corner => desk ? 12 : 26;
 
   // Words an app puts on clear glass over a photograph are light, as on Apple's, and the photograph is a little darker for them.
   bool lightOn(bool photo) => !dark && clear && photo;
@@ -966,7 +973,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
   }) => DecoratedBox(
     decoration: BoxDecoration(
       color: look.card,
-      borderRadius: BorderRadius.circular(26),
+      borderRadius: BorderRadius.circular(look.corner),
     ),
     child: Padding(padding: padding, child: child),
   );
@@ -4313,8 +4320,8 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                     ],
                   ),
                 ),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(26),
+                GlassClipRSuperellipse(
+                  borderRadius: BorderRadius.circular(look.corner),
                   child: SizedBox(
                     height: 340,
                     child: RawListSelection<String>(
@@ -4353,16 +4360,16 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
             ),
           ),
           _Tile(
-            'A frame round cards',
-            'With a mouse, press beside a photograph and draw a frame over some; with Shift or Command it adds and takes away. The arrow keys go from one to the next.',
+            'Choosing photographs',
+            'With a mouse, press beside a photograph and draw a frame over some; with Shift or Command it adds and takes away. With a finger, tap Select and go sideways over them. The arrow keys go from one to the next.',
             wide: true,
             (photo) => PhotographsTrial(brightness: b),
           ),
           _Tile(
             'Pull to refresh',
             'Pull the list down past its top until the spinner turns, and it fetches.',
-            (photo) => ClipRRect(
-              borderRadius: BorderRadius.circular(26),
+            (photo) => GlassClipRSuperellipse(
+              borderRadius: BorderRadius.circular(look.corner),
               child: SizedBox(
                 height: 280,
                 child: GlassRefreshControl(

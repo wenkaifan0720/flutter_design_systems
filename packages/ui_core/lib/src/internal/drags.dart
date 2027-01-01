@@ -13,6 +13,10 @@ const Set<PointerDeviceKind> controlDragDevices = {
   PointerDeviceKind.unknown,
 };
 
+/// How wide the strip at a page's leading edge is from which a finger swipes
+/// back, as on iOS.
+const double swipeBackEdge = 20;
+
 /// A drag in any direction that starts at once, also in a page that scrolls.
 class PressPanRecognizer extends PanGestureRecognizer {
   /// Creates a drag for [debugOwner].

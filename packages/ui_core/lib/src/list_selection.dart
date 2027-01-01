@@ -5,6 +5,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -12,11 +13,12 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/across.dart';
 import 'internal/browser_menu.dart';
 import 'internal/cards.dart';
 import 'internal/control_click.dart';
 import 'internal/double_click.dart';
-import 'internal/drags.dart' show controlDragDevices;
+import 'internal/drags.dart' show controlDragDevices, swipeBackEdge;
 import 'internal/draw_over.dart';
 import 'internal/edge_scroll.dart';
 import 'internal/extend_range.dart';
@@ -108,7 +110,8 @@ class RawListSelection<T extends Object> extends StatefulWidget {
   /// the rows' [RawListSelectionItemDetails.handle]s turns over all rows from
   /// the first to where it is; a row that it leaves again is as it was before.
   /// Near its top and its end the list scrolls, as far as the bars of the page
-  /// leave it free ([RawScrollPadding]).
+  /// leave it free ([RawScrollPadding]). In a [grid] a finger draws over the
+  /// cards themselves.
   final bool editing;
 
   /// Called with true when two fingers tap a row or are drawn over some while
@@ -129,6 +132,9 @@ class RawListSelection<T extends Object> extends StatefulWidget {
   /// Up and Down then go to the nearest card of the next row, and Left and Right
   /// along a row as far as its ends. Shift with them chooses all cards from the
   /// first one to there, in the order of [values].
+  ///
+  /// While [editing] a finger that goes sideways turns over all cards from the
+  /// first to where it is, in that order too, and up and down it scrolls.
   final bool grid;
 
   /// Builds the frame that a mouse draws round cards to choose them, as on the
@@ -254,6 +260,7 @@ class _RawListSelectionState<T extends Object>
   void dispose() {
     _lift();
     _handles.dispose();
+    _across.dispose();
     _fingers.dispose();
     _mouse.dispose();
     _frame.dispose();
@@ -354,10 +361,22 @@ class _RawListSelectionState<T extends Object>
         ..onUpdate = ((move) => _drawTo(move.globalPosition))
         ..onEnd = ((_) => _lift())
         ..onCancel = _lift;
+  // A finger over the cards of a grid.
+  late final _across = AcrossRecognizer(
+    debugOwner: this,
+    onStart: (from) {
+      _comes = true;
+      _comeTo(from);
+    },
+    onUpdate: (at) => _comes ? _comeTo(at) : _drawTo(at),
+    onEnd: _lift,
+  );
+  // Whether that finger began beside the cards and is on its way to the first.
+  bool _comes = false;
   late final _fingers = TwoFingersRecognizer(
     debugOwner: this,
     onStart: (between) {
-      final row = _rowAt(between.dy) ?? _downOn;
+      final row = _under(between) ?? _downOn;
       if (widget.editing) return _draw(row);
       widget.onEditingChanged?.call(true);
       _draw(row, before: {});
@@ -370,9 +389,45 @@ class _RawListSelectionState<T extends Object>
   _Drawing<T>? _drawing;
 
   void _handleDown(PointerDownEvent down, T row) {
-    if (!widget.editing || widget.onChanged == null) return;
+    // A grid hears the finger itself.
+    if (!widget.editing || widget.grid || widget.onChanged == null) return;
     if (_drawing == null) _downOn = row;
     _handles.addPointer(down);
+  }
+
+  void _cardsDown(PointerDownEvent down) {
+    if (!widget.grid || !widget.editing || widget.onChanged == null) return;
+    if (!_isOnCards(down) || _swipesBack(down.position)) return;
+    _across
+      ..page = _scrolls()?.position.axis ?? Axis.vertical
+      ..addPointer(down);
+  }
+
+  // Whether a press goes to a card or to the background between them, and not to
+  // something else there.
+  bool _isOnCards(PointerDownEvent down) =>
+      down.pointer == _rowPointer || _isOnBackground(down);
+
+  // Whether a finger at [at] is where the page is swiped back.
+  bool _swipesBack(Offset at) {
+    final route = ModalRoute.of(context);
+    if (route == null || !route.popGestureEnabled) return false;
+    final inPage = route.subtreeContext, page = inPage?.findRenderObject();
+    if (inPage == null || page is! RenderBox || !page.hasSize) return false;
+    final x = page.globalToLocal(at).dx,
+        room = MediaQuery.maybePaddingOf(inPage) ?? EdgeInsets.zero;
+    return switch (Directionality.of(context)) {
+      TextDirection.ltr => x < math.max(room.left, swipeBackEdge),
+      TextDirection.rtl =>
+        page.size.width - x < math.max(room.right, swipeBackEdge),
+    };
+  }
+
+  void _comeTo(Offset at) {
+    final card = _cardAt(at);
+    if (card == null) return;
+    _draw(card);
+    _drawTo(at);
   }
 
   void _rowDown(PointerDownEvent down, T row) {
@@ -388,6 +443,7 @@ class _RawListSelectionState<T extends Object>
     if (first == null || !widget.values.contains(first)) return;
     before ??= {...widget.selected};
     final list = switch (_rows[first]) {
+      _ when widget.grid => _scrolls(),
       final row? => Scrollable.maybeOf(row.context, axis: Axis.vertical),
       null => null,
     };
@@ -419,7 +475,7 @@ class _RawListSelectionState<T extends Object>
   }
 
   void _reach(Offset at) {
-    final to = _rowAt(at.dy, from: _drawing!.first);
+    final to = _under(at, from: _drawing!.first);
     if (to != null && to != _drawing!.last) _cover(to);
   }
 
@@ -441,6 +497,7 @@ class _RawListSelectionState<T extends Object>
   void _lift() {
     _drawing?.edges?.stop();
     _drawing = null;
+    _comes = false;
     _dropFrame();
   }
 
@@ -474,14 +531,12 @@ class _RawListSelectionState<T extends Object>
     final background =
         _background.currentContext!.findRenderObject()! as RenderBox;
     if (widget.onChanged == null ||
+        widget.frameBuilder == null ||
         down.kind != PointerDeviceKind.mouse ||
         down.buttons != kPrimaryButton ||
         ControlClickGestureRecognizer.begins(down) ||
         down.pointer == _rowPointer ||
-        !isOnBackground(down, [
-          for (final row in _rows.values)
-            if (row._laidOut) row.context.findRenderObject()!,
-        ])) {
+        !_isOnBackground(down)) {
       return;
     }
     _clicks.cancel();
@@ -511,6 +566,11 @@ class _RawListSelectionState<T extends Object>
     _tellFrame();
     _between.requestFocus();
   }
+
+  bool _isOnBackground(PointerDownEvent down) => isOnBackground(down, [
+    for (final row in _rows.values)
+      if (row._laidOut) row.context.findRenderObject()!,
+  ]);
 
   // What scrolls the cards: the nearest list round them that can.
   ScrollableState? _scrolls() {
@@ -615,6 +675,22 @@ class _RawListSelectionState<T extends Object>
     if (to >= 0 && to <= last) return values[to];
     // Under a card of the last row but one there may be none.
     return to > last && from ~/ across < last ~/ across ? values[last] : at;
+  }
+
+  // What a drag from [from] has come to at [at].
+  T? _under(Offset at, {T? from}) =>
+      widget.grid ? _cardAt(at) : _rowAt(at.dy, from: from);
+
+  // The card at [at] on the screen; null beside the cards.
+  T? _cardAt(Offset at) {
+    for (final MapEntry(key: value, value: row) in _rows.entries) {
+      if (!row._laidOut) continue;
+      final box = row.context.findRenderObject()! as RenderBox;
+      if (box.size.contains(box.globalToLocal(at))) {
+        return widget.values.contains(value) ? value : null;
+      }
+    }
+    return null;
   }
 
   // The row at [y] on the screen. Between two rows, and past the last one, it is
@@ -906,30 +982,36 @@ class _RawListSelectionState<T extends Object>
     ),
   );
 
-  Widget _onBackground(Widget child) => switch (widget.frameBuilder) {
-    null => child,
-    final frame => Listener(
+  Widget _onBackground(Widget child) {
+    final frame = widget.frameBuilder;
+    if (frame == null && !widget.grid) return child;
+    return Listener(
       key: _background,
       behavior: HitTestBehavior.translucent,
-      onPointerDown: _backgroundDown,
-      child: Stack(
-        alignment: Alignment.topLeft,
-        fit: StackFit.passthrough,
-        children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              child: ExcludeSemantics(
-                child: RepaintBoundary(
-                  child: _FrameLayer(at: _frame, builder: frame),
+      onPointerDown: (down) {
+        _cardsDown(down);
+        _backgroundDown(down);
+      },
+      child: frame == null
+          ? child
+          : Stack(
+              alignment: Alignment.topLeft,
+              fit: StackFit.passthrough,
+              children: [
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: ExcludeSemantics(
+                      child: RepaintBoundary(
+                        child: _FrameLayer(at: _frame, builder: frame),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+                child,
+              ],
             ),
-          ),
-          child,
-        ],
-      ),
-    ),
-  };
+    );
+  }
 }
 
 // Draws the frame where it is, as much of it as is in the list.
@@ -1081,7 +1163,8 @@ class RawListSelectionItemDetails {
   /// [editing]. A press on it still goes to the row.
   ///
   /// Give it to the side of the row where the circle is, wide enough for a
-  /// finger: over the rest of the row a finger scrolls.
+  /// finger: over the rest of the row a finger scrolls. The cards of a
+  /// [RawListSelection.grid] need none.
   ///
   /// ```dart
   /// RawListSelectionItem<String>(
