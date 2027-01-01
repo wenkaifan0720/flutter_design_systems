@@ -9,6 +9,7 @@ void main() => checkPages(
   app: stintPlain,
   measured: stint,
   sleeps: true,
+  film: true,
   loadFonts: loadFaces,
   filterStopsUnless: 'the options are rows with a checkmark, each a button',
   fieldInset: const {402: (12, 'Messages\' own stands 28 from an iPhone\'s sides, its cards and its talk 16')},

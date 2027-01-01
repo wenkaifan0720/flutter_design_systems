@@ -1197,6 +1197,12 @@ class StintWords {
     '已选择 $n 项',
     n == 1 ? '1 seleccionada' : '$n seleccionadas',
   );
+  String tasksSelected(int n) => _w(
+    n == 1 ? '1 task selected' : '$n tasks selected',
+    'عدد المهام المحددة: ${number(n)}',
+    '已选择 $n 个任务',
+    n == 1 ? '1 tarea seleccionada' : '$n tareas seleccionadas',
+  );
   String totalTasks(int n) => _w(
     n == 1 ? '1 task' : '$n tasks',
     'عدد المهام: ${number(n)}',

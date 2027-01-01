@@ -18,6 +18,7 @@ import 'package:ui_core/ui_core.dart'
         RawPlatformScope,
         RawPopoverPadding,
         RawTypedLetters,
+        RawWidgetsLocalizations,
         rawShortcutKeys;
 
 import 'change.dart' show GlassPanel, ReadGlass;
@@ -27,6 +28,7 @@ import 'glass.dart';
 import 'key_cap.dart' show shortcutSign, signPen;
 import 'run.dart' show Moves;
 import 'over_all.dart' show maybeOverlayOver, sameLook;
+import 'reader.dart';
 import 'row_picture.dart';
 import 'rows.dart' show rowMark;
 import 'sizes.dart' show GlassDevice, macSizesAt;
@@ -746,6 +748,12 @@ class _DeskMenuState extends State<DeskMenu> {
     return KeyEventResult.handled;
   }
 
+  // The panel whose row the keys have marked: the last one with a mark, or the menu itself.
+  int get _keysAt {
+    final l = _levels.lastIndexWhere((level) => level.at != null);
+    return l < 0 ? 0 : l;
+  }
+
   @override
   Widget build(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
@@ -753,6 +761,8 @@ class _DeskMenuState extends State<DeskMenu> {
       focusNode: _focus,
       canRequestFocus: widget.takesFocus,
       onKeyEvent: _key,
+      // For a screen reader the keys are on the row they mark, or on the menu itself.
+      includeSemantics: false,
       child: TonesChange(
         brightness: widget.brightness,
         builder: (context, dark, strong) {
@@ -793,8 +803,11 @@ class _DeskMenuState extends State<DeskMenu> {
                         ink: ink,
                         brightness: widget.brightness,
                         label: l == 0
-                            ? widget.label
+                            ? widget.label ??
+                                  RawWidgetsLocalizations.of(context)
+                                      .popupMenuLabel
                             : _levels[l - 1].items[_levels[l - 1].at!].label,
+                        hasKeys: widget.takesFocus && l == _keysAt,
                         open: l + 1 < _levels.length ? _levels[l].at : null,
                         onHover: (i, at) => _hover(l, i, at),
                         onLeave: () => _leave(l),
@@ -903,6 +916,7 @@ class _GoingState extends State<_Going> with SingleTickerProviderStateMixin {
                         ink: _ink.at(dark, strong),
                         brightness: widget.brightness,
                         label: null,
+                        hasKeys: false,
                         open: l + 1 < widget.panels.length
                             ? panel.level.at
                             : null,
@@ -1011,6 +1025,7 @@ class _Panel extends StatelessWidget {
     required this.ink,
     required this.brightness,
     required this.label,
+    required this.hasKeys,
     required this.open,
     required this.onHover,
     required this.onLeave,
@@ -1023,6 +1038,7 @@ class _Panel extends StatelessWidget {
   final Color ink;
   final Brightness? brightness;
   final String? label;
+  final bool hasKeys; // whether a screen reader finds the keyboard in it
   final int? open;
   final void Function(int i, Offset at) onHover;
   final VoidCallback onLeave;
@@ -1128,6 +1144,8 @@ class _Panel extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       label: label,
+      focusable: hasKeys && level.at == null ? true : null,
+      focused: hasKeys && level.at == null ? true : null,
       child: ReadGlass(
         child: GlassPanel(
           thin: .75,
@@ -1167,6 +1185,7 @@ class _Panel extends StatelessWidget {
                                           key: level.keyOf(j),
                                           entry: items[j],
                                           marked: level.at == j,
+                                          hasKeys: hasKeys,
                                           enabled: level.canPoint(j),
                                           ink: ink,
                                           onHover: (at) => onHover(j, at),
@@ -1219,6 +1238,7 @@ class _Panel extends StatelessWidget {
                                 entry: items[i],
                                 shortcut: keys[i],
                                 marked: level.at == i,
+                                hasKeys: hasKeys,
                                 open: open == i,
                                 enabled: level.canPoint(i),
                                 high: rowHigh,
@@ -1253,6 +1273,7 @@ class _Icon extends StatelessWidget {
     super.key,
     required this.entry,
     required this.marked,
+    required this.hasKeys,
     required this.enabled,
     required this.ink,
     required this.onHover,
@@ -1260,7 +1281,7 @@ class _Icon extends StatelessWidget {
   });
 
   final GlassMenuItem entry;
-  final bool marked, enabled;
+  final bool marked, hasKeys, enabled;
   final Color ink;
   final ValueChanged<Offset> onHover;
   final VoidCallback onPress;
@@ -1273,6 +1294,9 @@ class _Icon extends StatelessWidget {
           ? SemanticsRole.menuItemCheckbox
           : SemanticsRole.menuItem,
       container: true,
+      button: knowsFlagsAlone && entry.checked == null ? true : null,
+      focusable: enabled ? true : null,
+      focused: enabled ? marked && hasKeys : null,
       enabled: enabled,
       checked: entry.checked,
       label: entry.label,
@@ -1346,6 +1370,7 @@ class _Row extends StatelessWidget {
     required this.entry,
     required this.shortcut,
     required this.marked,
+    required this.hasKeys,
     required this.open,
     required this.enabled,
     required this.high,
@@ -1363,7 +1388,7 @@ class _Row extends StatelessWidget {
 
   final GlassMenuItem entry;
   final List<String>? shortcut;
-  final bool marked, open, enabled, checks;
+  final bool marked, hasKeys, open, enabled, checks;
   final double high, labelAt, modsWidth, lastWidth, keyWide, signSide;
   final double? iconSide;
   final Color ink;
@@ -1394,6 +1419,9 @@ class _Row extends StatelessWidget {
           ? SemanticsRole.menuItemCheckbox
           : SemanticsRole.menuItem,
       container: true,
+      button: knowsFlagsAlone && entry.checked == null ? true : null,
+      focusable: enabled ? true : null,
+      focused: enabled ? marked && hasKeys : null,
       enabled: enabled,
       checked: entry.checked,
       expanded: more ? open : null,
@@ -1604,10 +1632,18 @@ bool _isLetter(String key, TargetPlatform platform) =>
 /// arrows and the delete keys), for a text face may not have those and a page's fallback for them comes late; otherwise in words.
 class ShortcutKeySign extends StatelessWidget {
   /// Shows the key called [name]: a sign such as ⌘ or ⌫, or a letter or word.
-  const ShortcutKeySign(this.name, {super.key, required this.side});
+  const ShortcutKeySign(
+    this.name, {
+    super.key,
+    required this.side,
+    this.platform = TargetPlatform.macOS,
+  });
 
   /// The key's sign or word.
   final String name;
+
+  /// Whose signs: the delete keys have one on Apple's systems only.
+  final TargetPlatform platform;
 
   /// How high a drawn sign is.
   final double side;
@@ -1622,7 +1658,7 @@ class ShortcutKeySign extends StatelessWidget {
         '↩' => '↵',
         _ => name,
       },
-      TargetPlatform.macOS,
+      platform,
       ink: words.foreground,
     );
     return drawn == null

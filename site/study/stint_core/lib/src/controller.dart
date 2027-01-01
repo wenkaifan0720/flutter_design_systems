@@ -900,6 +900,7 @@ class StintController extends ChangeNotifier {
 
   void filter(void Function(TaskFilters) change) {
     change(filters);
+    _unmark();
     notifyListeners();
   }
 
@@ -937,9 +938,25 @@ class StintController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Chooses [ids] without rows to pick from: the list only marks them, as a
+  /// desktop's does by Shift and a click.
+  void mark(Set<String> ids) {
+    selecting = false;
+    _selected
+      ..clear()
+      ..addAll(ids);
+    notifyListeners();
+  }
+
+  // Tasks that are only marked would be so unseen once the list shows others.
+  void _unmark() {
+    if (!selecting) _selected.clear();
+  }
+
   /// Shows Tasks as a board or a list.
   void arrange(Arrangement value) {
     arrangement = value;
+    _unmark();
     notifyListeners();
   }
 
@@ -1063,16 +1080,22 @@ class StintController extends ChangeNotifier {
       final updated = repository.put(t.copyWith(done: done, project: project));
       if (t.id == draft?.task.id) _setDraft(updated);
     }
-    _selected.clear();
-    selecting = false;
+    _donePicking(changing);
     _sync();
+  }
+
+  // What was done to all that are picked ends the picking; what was done to
+  // another one alone doesn't. One that is [gone] is no longer picked.
+  void _donePicking(Set<String> ids, {bool gone = false}) {
+    if (_selected.isEmpty) return;
+    if (gone || ids.containsAll(_selected)) _selected.removeAll(ids);
+    if (_selected.isEmpty) selecting = false;
   }
 
   List<Task> deleteTasks(Iterable<String> ids) {
     final removed = repository.remove(ids.toList());
     if (removed.any((t) => t.id == draft?.task.id)) _setDraft(null);
-    _selected.clear();
-    selecting = false;
+    _donePicking(ids.toSet(), gone: true);
     _sync();
     return removed;
   }
