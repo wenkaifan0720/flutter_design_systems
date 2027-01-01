@@ -26,10 +26,16 @@ class _KeyboardGateState extends State<KeyboardGate> {
   void didUpdateWidget(KeyboardGate old) {
     super.didUpdateWidget(old);
     if (!old.open || widget.open) return;
-    final focused = FocusManager.instance.primaryFocus;
-    if (focused?.context case final at? when at.mounted && _holds(at)) {
-      focused!.unfocus(disposition: UnfocusDisposition.previouslyFocusedChild);
-    }
+    // What has the keyboard may be leaving the tree in this same build, where nobody can ask what it lies in: so after the frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || widget.open) return;
+      final focused = FocusManager.instance.primaryFocus;
+      if (focused?.context case final at? when at.mounted && _holds(at)) {
+        focused!.unfocus(
+          disposition: UnfocusDisposition.previouslyFocusedChild,
+        );
+      }
+    });
   }
 
   bool _holds(BuildContext context) {

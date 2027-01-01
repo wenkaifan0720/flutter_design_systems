@@ -13,10 +13,13 @@ void main() {
   const size = Size(1440, 874), red = Color(0xFFE02020);
   const sign = SizedBox.square(dimension: 16, child: ColoredBox(color: red));
 
+  // [buttons] are asked for each time [bar] is built.
+  const bar = ValueKey('bar');
   // [moved] takes the whole page away from its place, as a page's way in does.
   Future<void> page(
     WidgetTester t, {
-    required Widget button,
+    Widget? button,
+    List<Widget> Function()? buttons,
     required TargetPlatform platform,
     bool open = true,
     Widget Function(Widget page)? round,
@@ -48,9 +51,12 @@ void main() {
                         left: 0,
                         right: 0,
                         top: 0,
-                        child: GlassNavigationBar(
-                          title: const Text('Coast'),
-                          trailing: [button],
+                        child: Builder(
+                          key: bar,
+                          builder: (context) => GlassNavigationBar(
+                            title: const Text('Coast'),
+                            trailing: buttons?.call() ?? [?button],
+                          ),
                         ),
                       ),
                     ],
@@ -182,6 +188,51 @@ void main() {
       closeTo(1440 - rest.center.dx, .5),
     );
   });
+
+  testWidgets(
+    'a button that comes or goes there has the others at their places in the same picture',
+    (t) async {
+      GlassButtonGroup group(int count) => GlassButtonGroup(
+        items: [
+          for (var i = 0; i < count; i++)
+            GlassBarItem(
+              icon: sign,
+              semanticLabel: 'Button $i',
+              onPressed: () {},
+            ),
+        ],
+      );
+      for (final apart in [true, false]) {
+        final films = <List<Rect>>[];
+        for (final open in [false, true]) {
+          var count = 1;
+          await t.pumpWidget(const SizedBox());
+          await page(
+            t,
+            platform: TargetPlatform.macOS,
+            open: open,
+            buttons: () => [
+              if (apart && count == 2)
+                KeyedSubtree(key: const ValueKey('beside'), child: group(1)),
+              group(apart ? 1 : count),
+            ],
+          );
+          await t.pumpAndSettle();
+          final seenReds = [reds(await see(t))];
+          for (count in [2, 1]) {
+            t.element(find.byKey(bar)).markNeedsBuild();
+            for (final seen in await film(t, 4)) {
+              seenReds.add(reds(seen));
+            }
+            await t.pumpAndSettle();
+            seenReds.add(reds(await see(t)));
+          }
+          films.add(seenReds);
+        }
+        expect(films.last, films.first, reason: apart ? 'apart' : 'in one');
+      }
+    },
+  );
 
   for (final (how, hide) in <(String, Widget Function(Widget page, bool on))>[
     ('offstage', (page, on) => Offstage(offstage: !on, child: page)),
