@@ -120,7 +120,7 @@
   button is under it. The mouse, a finger and the keyboard move a tab, also out of the row to another one or to any target in the same
   `RawDragArea`, and `onWillAccept` refuses what doesn't belong in a row. Ctrl+Tab, Ctrl+W and Ctrl+T work from anywhere on the page.
   `trailing` is the place for a button after the tabs.
-- Seven texts in all languages for the places of a panel, such as `dockLeftOfLabel` ("Left of Files") and `dockBottomEdgeLabel`.
+- Four texts in all languages for the places of a panel, such as `dockLeftOfLabel` ("Left of Files").
 - **Groups, totals and trees in a `RawDataGrid`.** `groupBy` of its controller puts the rows that share a value under a line with its name, which
   Enter closes. `hasTotal` of a column adds it up in each of these lines and in one that stays at the foot, amounts in several currencies
   apart. `RawDataGridController.tree` shows things that hold others, such as projects and their parts, with the same keys, copying and editing.
@@ -148,6 +148,14 @@
   a server that cuts. `toImage` cuts here, such as for an upload, and **`RawCroppedImage` shows the part in any `Image` or avatar**. A photo is cut
   as people see it, however the camera was held, and one of 48 megapixels takes about 30 MB on a phone while people crop it, not 195.
 - Words in all languages for it, such as `cropImageLabel`, `turnLeftTooltip`, `mirrorTooltip`, `straightenLabel` and `resetButtonLabel`.
+the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes: words half typed, how far it is scrolled, a video or a web page in it. Behind another
+  tab it isn't built again or laid out, and `TickerMode` tells it. In a narrow window all panels are tabs of one group, and with room again they are
+  where they were. F6 goes from group to group.
+- **`RawListController` scrolls a `RawSliverList` to a row by its index**, at once or in some time, and builds none of the rows in between:
+  `rows.show(560)`. `initialIndex` opens the list there in its first frame, such as a chat at the first unread message. `alignment` puts the row
+  at the top, in the middle or at the bottom, below the bars of the page; a row that is already in sight isn't moved without one.
+  `firstVisible` and `lastVisible` are the rows in sight, for a button such as "3 new messages".
+- `RawSliverList.builder` is a list by its number of rows, as `SliverList.builder` is. A `RawSliverList` can be reversed now, and run sideways.
 
 ### Changed
 
@@ -162,6 +170,7 @@
 
 - Better words in some languages: the Spanish for picking up a card is no longer one that is vulgar in Latin America, a date out of range no longer
   says in Romanian and Turkish that the phone has no coverage, and the start of a range of dates no longer says "date of payment" in Hindi.
+  In German a section opens and closes ("Aufklappen") where it was maximized, and "last quarter" is no longer the final one in Arabic and Hindi.
 - The numbers of a `RawPicker` stay whole when you pull it past its end on the web. A fade round the wheel cut them off.
 - On a Mac whose screen has one pixel for each logical one, the caret of a `RawTextField` stands after the last letter.
   It covered half of it.
@@ -211,6 +220,12 @@
   when it found nothing.
 - On an iPad the frame that a mouse draws round cards (`frameBuilder` of a `RawListSelection`) adds the cards it touches to the chosen ones while
   Shift is held, as iPadOS does. It took out those that were chosen. With Cmd it still turns them over.
+- A `RawTagInput` and a `RawNumberField` keep the keyboard as a `RawInputDecorator` comes round them, for an error say. Their text field was built
+  anew and lost it.
+- A tag input whose design lays the tags in its text field keeps them apart for a screen reader while the field shows an error. They were read as a
+  part of the field's name then, and couldn't be removed.
+- What is read in a `RawSliverList` stays where it is when a row above it gets higher, such as with a picture that has loaded, and when rows come
+  or go above it, if they have keys and the delegate has a `findChildIndexCallback`.
 
 ## 3.27.0
 

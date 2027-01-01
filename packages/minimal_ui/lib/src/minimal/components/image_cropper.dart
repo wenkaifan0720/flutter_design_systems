@@ -19,14 +19,14 @@ import 'segmented.dart';
 import 'sheet.dart';
 import 'top_bar.dart';
 
-/// Opens [image] for people to choose the part that your app uses, such as a
-/// portrait for their account. Returns the part, or null when they cancel.
+/// Opens [image] for people to choose the area that your app uses, such as a
+/// portrait for their account. Returns the area, or null when they cancel.
 ///
 /// It is a page on a phone and a dialog in a wider window. [shapes] are the
-/// shapes that the part can have: one, or up to four to choose from. Without them
-/// it has any shape. Pass the part that was chosen last time as [value].
+/// shapes that the area can have: one, or up to four to choose from. Without them
+/// it has any shape. Pass the area that was chosen last time as [value].
 ///
-/// Show the part with a [RawCroppedImage], or cut the image with
+/// Show the area with a [RawCroppedImage], or cut the image with
 /// [RawImageCrop.toImage].
 ///
 /// ```dart
@@ -129,7 +129,7 @@ class _CropPageState extends State<_CropPage> {
   );
 }
 
-/// Lets people choose the part of an image that your app uses, in a page of your
+/// Lets people choose the area of an image that your app uses, in a page of your
 /// own. [showMinimalImageCropper] opens one for you.
 ///
 /// People move the image under the frame and zoom with two fingers, the wheel or a
@@ -157,7 +157,7 @@ class MinimalImageCropper extends StatelessWidget {
   /// The image.
   final ImageProvider image;
 
-  /// The part that is chosen. Null is the largest part of the first shape, in the
+  /// The area that is chosen. Null is the largest part of the first shape, in the
   /// middle.
   final RawImageCrop? value;
 
@@ -165,7 +165,7 @@ class MinimalImageCropper extends StatelessWidget {
   /// loaded when [value] is null. Null disables it.
   final ValueChanged<RawImageCrop>? onChanged;
 
-  /// The shapes that the part can have: one, or up to four to choose from.
+  /// The shapes that the area can have: one, or up to four to choose from.
   final List<RawImageCropShape> shapes;
 
   /// The name for a screen reader; "Crop image" when null, in the app's language.

@@ -1,0 +1,18 @@
+{
+  "widget": "RawSliverList",
+  "parameters": [
+    "controller",
+    "itemCount",
+    "itemBuilder",
+    "findChildIndexCallback"
+  ],
+  "also": [
+    {
+      "widget": "RawListController",
+      "parameters": [
+        "initialIndex",
+        "initialAlignment"
+      ]
+    }
+  ]
+}

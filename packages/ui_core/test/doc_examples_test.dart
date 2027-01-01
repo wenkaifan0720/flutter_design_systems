@@ -467,7 +467,7 @@ final Map<String, DocExample> _examples = {
           Expanded(child: image),
           GestureDetector(
             onTap: details.turnRight,
-            child: const Text('Turn right'),
+            child: const Text('Rotate right'),
           ),
         ],
       ),
@@ -1570,16 +1570,46 @@ final Map<String, DocExample> _examples = {
       ),
     );
   },
-  'RawSliverList': (context) => CustomScrollView(
-    slivers: [
-      RawSliverList(
-        delegate: SliverChildBuilderDelegate(
-          (context, i) => Text('Row $i'),
-          childCount: 5000,
+  'RawSliverList': (context) {
+    final rows = _own(RawListController());
+    return CustomScrollView(
+      slivers: [
+        RawSliverList.builder(
+          controller: rows,
+          itemCount: 5000,
+          itemBuilder: (context, index) => Text('Row $index'),
         ),
-      ),
-    ],
-  ),
+      ],
+    );
+  },
+  'RawListController': (context) {
+    final rows = _own(RawListController(initialIndex: 1));
+    const messages = ['Are we still on for tonight?', 'Yes, see you at six.'];
+    return Column(
+      children: [
+        Expanded(
+          child: CustomScrollView(
+            slivers: [
+              RawSliverList.builder(
+                controller: rows,
+                itemCount: messages.length,
+                itemBuilder: (context, index) => Text(messages[index]),
+              ),
+            ],
+          ),
+        ),
+        ListenableBuilder(
+          listenable: rows,
+          builder: (context, _) => (rows.lastVisible ?? 0) < messages.length - 1
+              ? GestureDetector(
+                  onTap: () => rows.show(messages.length - 1),
+                  child: const Text('Newest'),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
+    );
+  },
   'RawListSelection': (context) => RawListSelection<String>(
     values: const ['Lima', 'Lisbon', 'Oslo'],
     selected: const {'Lima'},

@@ -158,7 +158,7 @@ void main() {
     );
     expect(_textButton(tester, 'Reset').onPressed, isNull);
     await tester.tap(find.text('Square'));
-    await tester.tap(_button('Turn left'));
+    await tester.tap(_button('Rotate left'));
     await tester.tap(_button('Mirror'));
     await tester.pumpAndSettle();
     tester
@@ -289,7 +289,7 @@ void main() {
       parts: [find.text('Circle'), find.text('Free')],
     );
     expect(
-      tester.getCenter(_button('Turn left')).dx,
+      tester.getCenter(_button('Rotate left')).dx,
       lessThan(tester.getCenter(_button('Mirror')).dx),
     );
     expect(crop, isNotNull);

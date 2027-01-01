@@ -273,6 +273,7 @@ const List<Type> rawTypes = [
   RawLineChange,
   RawLinearGradient,
   RawLinearScale,
+  RawListController,
   RawListDetail,
   RawListIndex,
   RawListIndexMark,

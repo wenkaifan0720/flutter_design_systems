@@ -1,4 +1,4 @@
-/// People choose the part of an image that an app uses, and turn it.
+/// People choose the area of an image that an app uses, and turn it.
 library;
 
 import 'dart:async';
@@ -54,10 +54,10 @@ class RawImageCropDetails {
     required this.onShapeChanged,
   });
 
-  /// The part that is chosen; null until the image has loaded.
+  /// The area that is chosen; null until the image has loaded.
   final RawImageCrop? crop;
 
-  /// The frame around the part, in the space that
+  /// The frame around the area, in the space that
   /// [RawImageCropper.frameBuilder] fills. It is only up to date there.
   final Rect frame;
 
@@ -68,7 +68,7 @@ class RawImageCropDetails {
   /// The handle that is held or has the keyboard's focus; null for none.
   final Alignment? activeHandle;
 
-  /// The shape of the part.
+  /// The shape of the area.
   final RawImageCropShape shape;
 
   /// The shapes to choose from.
@@ -96,10 +96,10 @@ class RawImageCropDetails {
   /// Mirrors the image left to right; null until it has loaded.
   final VoidCallback? mirror;
 
-  /// Zooms in; null when the part can't be smaller.
+  /// Zooms in; null when the area can't be smaller.
   final VoidCallback? zoomIn;
 
-  /// Zooms out; null when the part can't be larger.
+  /// Zooms out; null when the area can't be larger.
   final VoidCallback? zoomOut;
 
   /// Goes back to the largest part of the image as it was; null when it is that.
@@ -133,7 +133,7 @@ typedef RawImageCropLayoutBuilder = Widget Function(
   Widget image,
 );
 
-/// Lets people choose the part of an image that your app uses, such as a round
+/// Lets people choose the area of an image that your app uses, such as a round
 /// portrait for an account, a cover of 16:9 or a receipt without the table.
 ///
 /// The image moves under the frame: with one finger or the mouse, and larger with
@@ -141,7 +141,7 @@ typedef RawImageCropLayoutBuilder = Widget Function(
 /// degrees, and the frame is always full. With a ratio the frame has handles at its
 /// corners, and in a free shape also at its sides.
 ///
-/// [value] is the part. Cut the image with [RawImageCrop.toImage], or show the
+/// [value] is the area. Cut the image with [RawImageCrop.toImage], or show the
 /// part with a [RawCroppedImage].
 ///
 /// ```dart
@@ -171,7 +171,7 @@ typedef RawImageCropLayoutBuilder = Widget Function(
 ///       Expanded(child: image),
 ///       GestureDetector(
 ///         onTap: details.turnRight,
-///         child: const Text('Turn right'),
+///         child: const Text('Rotate right'),
 ///       ),
 ///     ],
 ///   ),
@@ -205,7 +205,7 @@ class RawImageCropper extends StatefulWidget {
   /// megapixels takes about 30 MB on a phone and not 195.
   final ImageProvider image;
 
-  /// The part that is chosen. Null is the largest part of the first shape, in the
+  /// The area that is chosen. Null is the largest part of the first shape, in the
   /// middle.
   final RawImageCrop? value;
 
@@ -216,7 +216,7 @@ class RawImageCropper extends StatefulWidget {
   /// {@macro design.nullDisables}
   final ValueChanged<RawImageCrop>? onChanged;
 
-  /// The shapes that the part can have, one or more to choose from.
+  /// The shapes that the area can have, one or more to choose from.
   final List<RawImageCropShape> shapes;
 
   /// Draws the frame.
@@ -423,11 +423,11 @@ class _RawImageCropperState extends State<RawImageCropper>
     if (mounted && identical(image, widget.image)) _load();
   }
 
-  // The part.
+  // The area.
 
   Size _size = Size.zero;
   late RawImageCropShape _shape;
-  // What people asked for. The part is smaller where the image, as it is turned,
+  // What people asked for. The area is smaller where the image, as it is turned,
   // has no room for it, and is this large again when it has.
   Offset _center = Offset.zero;
   Size _wanted = Size.zero;
@@ -552,7 +552,7 @@ class _RawImageCropperState extends State<RawImageCropper>
 
   void _stop() => _run.stop();
 
-  // Shows the part as it is, at once or on its way there.
+  // Shows the area as it is, at once or on its way there.
   void _show({bool animates = false, Offset velocity = Offset.zero}) {
     final to = _rest, from = _scene.view;
     _stop();
@@ -623,7 +623,7 @@ class _RawImageCropperState extends State<RawImageCropper>
     }, animates: animates);
   }
 
-  // Moves the part, or the image the other way.
+  // Moves the area, or the image the other way.
   void _panBy(Offset distance, {bool animates = false}) {
     _stir();
     _change(() {
@@ -1040,7 +1040,7 @@ class _RawImageCropperState extends State<RawImageCropper>
     _fillSoon();
   }
 
-  // For a screen reader: the part in the image as it is turned by 90 degrees,
+  // For a screen reader: the area in the image as it is turned by 90 degrees,
   // from 0 to 1.
   Rect get _share {
     final size = _turned(_size), part = _turned(_part);
@@ -1416,7 +1416,7 @@ class _RawImageCropperState extends State<RawImageCropper>
     );
   }
 
-  // The sides of a ratio don't move by themselves: the place of the part, and how
+  // The sides of a ratio don't move by themselves: the place of the area, and how
   // large the image is.
   List<Widget> _buildSliders(RawWidgetsLocalizations words) {
     final share = _share, zoom = _room.growth(_part);

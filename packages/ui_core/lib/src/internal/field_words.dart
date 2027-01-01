@@ -57,17 +57,36 @@ class RawFieldWords extends InheritedWidget {
 /// Marks [child] as the control that says the name and hint of its field, so
 /// that the field doesn't say them itself.
 class RawFieldWordsCarried extends SingleChildRenderObjectWidget {
-  /// Marks [child].
-  const RawFieldWordsCarried({super.key, required super.child});
+  /// Marks [child], if [isOn].
+  const RawFieldWordsCarried({
+    super.key,
+    this.isOn = true,
+    required super.child,
+  });
+
+  /// Whether it marks it: a field may come round the control later.
+  final bool isOn;
 
   @override
   RenderFieldWordsCarried createRenderObject(BuildContext context) =>
-      RenderFieldWordsCarried();
+      RenderFieldWordsCarried(isOn: isOn);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    RenderFieldWordsCarried renderObject,
+  ) => renderObject.isOn = isOn;
 }
 
 /// The render object of [RawFieldWordsCarried].
 class RenderFieldWordsCarried extends RenderProxyBox
-    implements RawPaintsNothing {}
+    implements RawPaintsNothing {
+  /// Marks its child, if [isOn].
+  RenderFieldWordsCarried({required this.isOn});
+
+  /// Whether it marks it. The field round it reads this as it is built.
+  bool isOn;
+}
 
 /// What a field tells a screen reader itself, so that it isn't said twice.
 abstract interface class RawFieldSays {
@@ -442,7 +461,8 @@ class RenderFieldWordsEntry extends RenderProxyBox implements RawPaintsNothing {
     void visit(RenderObject n) {
       if (found || (n is RenderExcludeSemantics && n.excluding)) return;
       if (n is RenderEditable) return;
-      if (_acts(n) && !holdsEntry(n)) {
+      // A design may lay the tags in the entry, before its words.
+      if (n is _RenderTag || _acts(n) && !holdsEntry(n)) {
         found = true;
         return;
       }

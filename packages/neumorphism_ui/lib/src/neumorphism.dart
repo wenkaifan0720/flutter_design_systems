@@ -88,6 +88,7 @@ export 'neumorphism/calendar.dart';
 export 'neumorphism/overlays.dart';
 
 // The ui_core vocabulary the parts above take, so a page needs only this import.
+export 'package:ui_core/ui_core.dart' show RawListController, RawSliverList;
 export 'package:ui_core/ui_core.dart' show RawPopoverSide, RawPopoverAlign;
 export 'package:ui_core/ui_core.dart'
     show RawCalendarController, RawCalendarMode, RawDateRange;

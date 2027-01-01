@@ -865,13 +865,13 @@ abstract class RawWidgetsLocalizations {
   /// there ("Crop image").
   String get cropImageLabel => 'Crop image';
 
-  /// The tooltip of a button that turns an image left by 90 degrees ("Turn
+  /// The tooltip of a button that turns an image left by 90 degrees ("Rotate
   /// left").
-  String get turnLeftTooltip => 'Turn left';
+  String get turnLeftTooltip => 'Rotate left';
 
-  /// The tooltip of a button that turns an image right by 90 degrees ("Turn
+  /// The tooltip of a button that turns an image right by 90 degrees ("Rotate
   /// right").
-  String get turnRightTooltip => 'Turn right';
+  String get turnRightTooltip => 'Rotate right';
 
   /// The tooltip of a button that mirrors an image left to right ("Mirror").
   String get mirrorTooltip => 'Mirror';
@@ -888,16 +888,16 @@ abstract class RawWidgetsLocalizations {
   /// The name of a round shape ("Circle").
   String get circleShapeLabel => 'Circle';
 
-  /// The name of the left edge of a part of an image ("Left edge").
+  /// The name of the left edge, such as of an image or a window ("Left edge").
   String get leftEdgeLabel => 'Left edge';
 
-  /// The name of the top edge of a part of an image ("Top edge").
+  /// The name of the top edge ("Top edge").
   String get topEdgeLabel => 'Top edge';
 
-  /// The name of the right edge of a part of an image ("Right edge").
+  /// The name of the right edge ("Right edge").
   String get rightEdgeLabel => 'Right edge';
 
-  /// The name of the bottom edge of a part of an image ("Bottom edge").
+  /// The name of the bottom edge ("Bottom edge").
   String get bottomEdgeLabel => 'Bottom edge';
 
   /// The name of how far to the right something is ("Horizontal position").
@@ -972,15 +972,6 @@ abstract class RawWidgetsLocalizations {
 
   /// The place below [panel] ("Below Comments").
   String dockBelowLabel(String panel) => 'Below $panel';
-
-  /// The place at the left of all panels of a window ("Left edge").
-  String get dockLeftEdgeLabel => 'Left edge';
-
-  /// The place at the right of all of them ("Right edge").
-  String get dockRightEdgeLabel => 'Right edge';
-
-  /// The place below all of them ("Bottom edge").
-  String get dockBottomEdgeLabel => 'Bottom edge';
 
   /// Said when a card of a board is picked up with the keyboard ("Picked up").
   String get boardPickedUpLabel => 'Picked up';
@@ -1761,10 +1752,11 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   String get cropImageLabel => _translated?.cropImageLabel ?? 'Crop image';
 
   @override
-  String get turnLeftTooltip => _translated?.turnLeftTooltip ?? 'Turn left';
+  String get turnLeftTooltip => _translated?.turnLeftTooltip ?? 'Rotate left';
 
   @override
-  String get turnRightTooltip => _translated?.turnRightTooltip ?? 'Turn right';
+  String get turnRightTooltip =>
+      _translated?.turnRightTooltip ?? 'Rotate right';
 
   @override
   String get mirrorTooltip => _translated?.mirrorTooltip ?? 'Mirror';
@@ -1871,17 +1863,6 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   @override
   String dockBelowLabel(String panel) =>
       _translated?.dockBelowLabel(panel) ?? 'Below $panel';
-
-  @override
-  String get dockLeftEdgeLabel => _translated?.dockLeftEdgeLabel ?? 'Left edge';
-
-  @override
-  String get dockRightEdgeLabel =>
-      _translated?.dockRightEdgeLabel ?? 'Right edge';
-
-  @override
-  String get dockBottomEdgeLabel =>
-      _translated?.dockBottomEdgeLabel ?? 'Bottom edge';
 
   @override
   String get boardPickedUpLabel =>
@@ -4025,18 +4006,6 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String dockBelowLabel(String panel) =>
       _message('dockBelowLabel', super.dockBelowLabel(panel), {'panel': panel});
-
-  @override
-  String get dockLeftEdgeLabel =>
-      _word('dockLeftEdgeLabel', super.dockLeftEdgeLabel);
-
-  @override
-  String get dockRightEdgeLabel =>
-      _word('dockRightEdgeLabel', super.dockRightEdgeLabel);
-
-  @override
-  String get dockBottomEdgeLabel =>
-      _word('dockBottomEdgeLabel', super.dockBottomEdgeLabel);
 
   @override
   String get boardPickedUpLabel =>

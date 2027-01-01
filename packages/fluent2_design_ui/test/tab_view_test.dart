@@ -705,4 +705,67 @@ void main() {
     await _click(tester, find.text('A longer name').last);
     expect(places(), before);
   });
+
+  test('the corners are those of the theme', (tester) async {
+    for (final scale in [1.0, 0.0, 3.0]) {
+      await _pump(
+        tester,
+        Builder(
+          builder: (context) {
+            final theme = context.fluent2Theme, shapes = theme.shapeScheme;
+            return Fluent2Theme(
+              data: theme.copyWith(
+                shapeScheme: shapes.copyWith(
+                  corners: shapes.corners.scaled(scale),
+                ),
+              ),
+              child: const _Editor(),
+            );
+          },
+        ),
+      );
+      // The selected tab is filled up to here from its corner.
+      final selected = find.descendant(
+        of: _tab('Plan'),
+        matching: find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter != null,
+        ),
+      );
+      const corner = Offset(-1 + 8 * .15, 8 * .15), foot = Offset(-1.5, 31.5);
+      expect(
+        selected.first,
+        paints..path(
+          includes: [if (scale == 0) corner else foot, const Offset(40, 16)],
+          excludes: [if (scale == 0) foot else corner],
+        ),
+        reason: '$scale',
+      );
+      List<BorderRadiusGeometry?> round(Finder of) => [
+        for (final box in tester.widgetList<DecoratedBox>(
+          find.descendant(of: of, matching: find.byType(DecoratedBox)),
+        ))
+          (box.decoration as BoxDecoration).borderRadius,
+      ];
+      expect(
+        round(_tab('Route')),
+        containsAll([
+          BorderRadius.vertical(top: Radius.circular(8 * scale)),
+          BorderRadius.circular(4 * scale),
+        ]),
+        reason: '$scale',
+      );
+      expect(
+        find.ancestor(
+          of: _add,
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is DecoratedBox &&
+                (w.decoration as BoxDecoration).borderRadius ==
+                    BorderRadius.circular(4 * scale),
+          ),
+        ),
+        findsOne,
+      );
+    }
+  });
 }

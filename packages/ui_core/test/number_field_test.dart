@@ -148,6 +148,33 @@ Future<void> _enter(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('the input keeps the keyboard as a field comes round the number '
+      'field', (tester) async {
+    final number = GlobalKey();
+    Widget page(String? error) {
+      final field = _Host(key: number, value: 2);
+      return harness(
+        error == null
+            ? field
+            : RawInputDecorator(
+                errorText: error,
+                builder: (context, parts) => parts.control,
+                child: field,
+              ),
+      );
+    }
+
+    await tester.pumpWidget(page(null));
+    await tester.showKeyboard(find.byType(EditableText));
+    final input = tester.state(find.byType(EditableText));
+    for (final error in ['Too many', null]) {
+      await tester.pumpWidget(page(error));
+      await tester.pump();
+      expect(tester.state(find.byType(EditableText)), input);
+      expect(tester.testTextInput.isVisible, isTrue);
+    }
+  });
+
   testWidgets('exposes the declared numeric bounds throughout the range', (
     tester,
   ) async {

@@ -1,0 +1,16 @@
+{
+  "order": 78.5,
+  "group": "Containers",
+  "title": "Go to a row",
+  "previewHeight": 460,
+  "phonePreviewHeight": 480,
+  "examples": {
+    "open-chat": "Open a chat at the first unread message",
+    "find-station": "Jump to what a search finds"
+  },
+  "parameters": {
+    "itemCount": "How many rows there are.",
+    "itemBuilder": "Builds the row at an index, as it comes into sight.",
+    "findChildIndexCallback": "Where the row with a key is now. With it, what is read stays at its place as rows come or go above it."
+  }
+}

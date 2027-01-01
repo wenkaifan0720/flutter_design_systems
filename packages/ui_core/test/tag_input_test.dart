@@ -113,6 +113,16 @@ class _HostState extends State<_Host> {
   }
 }
 
+// The tags, for the field to lay before its words.
+class _InField extends InheritedWidget {
+  const _InField({required this.tags, required super.child});
+
+  final List<Widget> tags;
+
+  @override
+  bool updateShouldNotify(_InField oldWidget) => true;
+}
+
 Widget _page(Widget child) =>
     harness(Align(alignment: Alignment.topLeft, child: child));
 
@@ -1006,6 +1016,87 @@ void main() {
       },
     );
   });
+
+  // Merged into the text field, they would be a part of its name and couldn't be
+  // removed.
+  testWidgets('tags that a design lays in its field keep their actions while '
+      'the field shows an error', (tester) async {
+    for (final error in [null, 'Too many']) {
+      await tester.pumpWidget(
+        _page(
+          RawInputDecorator(
+            labelText: 'Colours',
+            errorText: error,
+            builder: (context, parts) => parts.control,
+            child: RawTagInput<String>(
+              values: const ['Red', 'Blue'],
+              onChanged: (_) {},
+              layoutBuilder: (context, tags, entry) =>
+                  _InField(tags: tags, child: entry),
+              fieldBuilder: (context, field) => Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ...context
+                      .dependOnInheritedWidgetOfExactType<_InField>()!
+                      .tags,
+                  plainField(
+                    controller: field.controller,
+                    focusNode: field.focusNode,
+                    width: 120,
+                  ),
+                ],
+              ),
+              optionBuilder: (context, option, states) => Text(option),
+              tagBuilder: (context, value, tag) => Text(value),
+            ),
+          ),
+        ),
+      );
+      for (final name in ['Red', 'Blue']) {
+        final tag = tester.getSemantics(find.text(name));
+        expect(tag.isMergedIntoParent, isFalse);
+        expect(tag.label, name);
+        expect(tag.getSemanticsData().customSemanticsActionIds, hasLength(1));
+      }
+      final entry = tester.getSemantics(find.byType(EditableText));
+      expect(entry.label, 'Colours');
+      expect(entry.hint, error ?? '');
+    }
+  });
+
+  testWidgets(
+    'the text field keeps the keyboard as a field comes round the tag '
+    'input',
+    (tester) async {
+      final input = GlobalKey();
+      Widget page(String? error) {
+        final tags = KeyedSubtree(
+          key: input,
+          child: const _Host(initial: ['red']),
+        );
+        return _page(
+          error == null
+              ? tags
+              : RawInputDecorator(
+                  errorText: error,
+                  builder: (context, parts) => parts.control,
+                  child: tags,
+                ),
+        );
+      }
+
+      await tester.pumpWidget(page(null));
+      await tester.tap(find.byType(EditableText));
+      await tester.pump();
+      final text = tester.state(find.byType(EditableText));
+      for (final error in ['Too many', null]) {
+        await tester.pumpWidget(page(error));
+        await tester.pump();
+        expect(tester.state(find.byType(EditableText)), text);
+        expect(tester.testTextInput.isVisible, isTrue);
+      }
+    },
+  );
 
   testWidgets('the field\'s node is its frame, not the words or tags beside '
       'it', (tester) async {

@@ -1,4 +1,4 @@
-/// Where an image and the frame over it are, and which parts of a turned image a
+/// Where an image and the frame over it are, and which areas of a turned image a
 /// frame can hold. Inside ui_core; not exported.
 library;
 
@@ -88,10 +88,10 @@ class CropView {
   int get hashCode => Object.hash(frame, center, unit, turn, flip);
 }
 
-/// The parts of a turned image that a frame can hold without an empty corner.
+/// The areas of a turned image that a frame can hold without an empty corner.
 @immutable
 class CropRoom {
-  /// The parts of an image of [size] that is turned by `degrees`.
+  /// The areas of an image of [size] that is turned by `degrees`.
   CropRoom(this.size, double degrees)
     : _c = math.cos(degrees * math.pi / 180).abs(),
       _s = math.sin(degrees * math.pi / 180).abs();

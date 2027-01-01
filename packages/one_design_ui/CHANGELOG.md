@@ -1,5 +1,10 @@
 ## 1.5.0
 
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
 ### Fixed
 
 - A `OneTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
