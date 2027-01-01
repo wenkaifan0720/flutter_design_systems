@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'again.dart';
-import 'bar.dart' show bareInBar, glassBarText, inGlassBar;
+import 'bar.dart' show bareInBar, glassBarText, inGlassBar, isBarButton;
 import 'faint.dart';
 import 'style.dart' show isGlass;
 import 'change.dart';
@@ -29,7 +29,7 @@ import 'tone.dart' show GlassStepFill, GlassWords, Toned;
 import 'tones.dart';
 import 'unmarked.dart';
 import 'whole.dart';
-import 'window_active.dart' show calmAt;
+import 'window_active.dart' show calmAt, calmSign;
 
 /// How large a [GlassButton] is, at the usual size of text. The three here are a phone's and an iPad's, and smaller where the parts have a Mac's
 /// sizes ([GlassDevice]); one of an app's own is the same everywhere.
@@ -553,6 +553,13 @@ class _GlassButtonState extends State<GlassButton>
     final ink =
         bordered?.words ??
         words ??
+        // A sign in a bar goes with the bar's others.
+        (tint == null &&
+                !off &&
+                (inGlassBar(context) || isBarButton(context)) &&
+                calmAt(context)
+            ? calmSign.at(dark ? 1 : 0, contrast ? 1 : 0)
+            : null) ??
         (white ? const Color(0xFFFFFFFF) : const Color(0xFF000000)).withValues(
           alpha: off ? faint : 1,
         );

@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import 'sizes.dart' show macSizesAt;
-import 'tones.dart' show Tones;
+import 'tone.dart' show GlassWords;
+import 'tones.dart' show Tones, TonesChange;
 
 /// Whether the app's window is the one in use, for the parts on it. `GlassHost` gives it.
 class WindowActive extends InheritedWidget {
@@ -89,3 +90,27 @@ const calmTitle = Tones(
   Color(0x7A000000),
   Color(0x70FFFFFF),
 );
+
+/// Words and signs on a bar's glass, which are [calmSign] while the window isn't in use. One in a colour of its own keeps that.
+class CalmSigns extends StatelessWidget {
+  /// Holds [child].
+  const CalmSigns({super.key, required this.child});
+
+  /// What is on the glass.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TonesChange(
+    brightness: GlassWords.of(context)?.brightness,
+    builder: (context, dark, strong) {
+      final ink = calmAt(context) ? calmSign.at(dark, strong) : null;
+      return DefaultTextStyle.merge(
+        style: TextStyle(color: ink),
+        child: IconTheme.merge(
+          data: IconThemeData(color: ink),
+          child: child,
+        ),
+      );
+    },
+  );
+}

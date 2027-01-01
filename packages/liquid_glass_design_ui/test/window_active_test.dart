@@ -364,6 +364,74 @@ void main() {
         expect(sign(0x41), on);
       });
 
+      testWidgets("a bar's menu button and segments go with its signs, $name", (
+        t,
+      ) async {
+        await t.pumpWidget(
+          GlassApp(
+            windowActive: false,
+            device: GlassDevice.desktop,
+            brightness: brightness,
+            home: Align(
+              alignment: Alignment.topCenter,
+              child: GlassNavigationBar(
+                trailing: [
+                  GlassSegmentedControl<int>(
+                    value: 0,
+                    onChanged: (_) {},
+                    children: const {0: Text('Board'), 1: Text('List')},
+                  ),
+                  GlassMenu(
+                    semanticLabel: 'More',
+                    items: [GlassMenuItem(label: 'Open', onPressed: () {})],
+                    child: const Icon(IconData(0x41)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        final share = brightness == Brightness.dark ? 43 : 45;
+        int of(Color? c) => (c!.a * 100).round();
+        for (final word in ['Board', 'List']) {
+          for (final it in find.text(word).evaluate()) {
+            expect(
+              of(DefaultTextStyle.of(it).style.color),
+              share,
+              reason: word,
+            );
+          }
+        }
+        expect(
+          of(IconTheme.of(t.element(find.byType(Icon).last)).color),
+          share,
+        );
+      });
+
+      testWidgets('a chosen chip is grey, $name', (t) async {
+        await t.pumpWidget(
+          page(
+            GlassChip(
+              label: const Text('Plan'),
+              selected: true,
+              onSelected: (_) {},
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        final words = DefaultTextStyle.of(t.element(find.text('Plan').last))
+            .style
+            .color!;
+        expect(
+          words.computeLuminance(),
+          brightness == Brightness.dark ? greaterThan(.5) : lessThan(.1),
+        );
+        final glass =
+            t.widget(find.byWidgetPredicate((w) => w is Glass)) as dynamic;
+        expect(glass.shown, isFalse);
+      });
+
       testWidgets('marked words are grey, $name', (t) async {
         await t.pumpWidget(page(const GlassTextField(autofocus: true)));
         await t.pumpAndSettle();
