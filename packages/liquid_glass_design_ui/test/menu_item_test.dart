@@ -1,3 +1,6 @@
+import 'dart:ui' show CheckedState, SemanticsRole;
+
+import 'package:flutter/semantics.dart' show SemanticsData;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,6 +89,20 @@ void main() {
       },
     ),
   ]) {
+    testWidgets('$name says of a row with a check that it toggles', (t) async {
+      final heard = t.ensureSemantics();
+      await show(t, menu());
+      await open(t);
+      await t.pumpAndSettle();
+      SemanticsData said(Finder of) => t.getSemantics(of).getSemanticsData();
+      // A browser passes on that it is on only with this role.
+      final filters = said(find.textContaining('Filters'));
+      expect(filters.role, SemanticsRole.menuItemCheckbox);
+      expect(filters.flagsCollection.isChecked, CheckedState.isTrue);
+      expect(said(find.text('Copy')).role, SemanticsRole.menuItem);
+      heard.dispose();
+    });
+
     testWidgets('$name sets groups 21 apart', (t) async {
       await show(t, menu());
       await open(t);

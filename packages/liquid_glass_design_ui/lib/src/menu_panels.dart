@@ -273,7 +273,8 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
     );
     final words = MenuCheck(
       key: chosen ? chosenRow : null,
-      checked: item.checked,
+      checked: item.on,
+      mixed: item.mixed,
       marks: checks,
       places: places,
       ink: ink,
@@ -282,7 +283,7 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
     final row = GlassRow.internal(
       key: more && !heading ? _subRows.putIfAbsent(item, GlobalKey.new) : null,
       onTap: act,
-      checked: item.checked,
+      checked: item.on,
       // On a wider screen the row whose submenu is open stays marked.
       child: more && wide
           ? _Opened(
@@ -333,7 +334,7 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
         line = wide ? MenuLine.wide(ink: ink) : MenuLine(ink: ink),
         lines = menuLines(items, least: largeWords(context) ? 4 : 2),
         first = lines.indexWhere((item) => item.checked == true),
-        checks = lines.any((item) => item.checked != null);
+        checks = lines.any((item) => item.on != null);
     Widget row(GlassMenuItem item, {bool chosen = false}) => _row(
       context,
       item,

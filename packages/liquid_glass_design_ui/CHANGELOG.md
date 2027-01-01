@@ -1,5 +1,45 @@
 ## 1.9.0
 
+- **New: `onPressed` on `GlassMenu` and `GlassBarItem.menu`**, for a button that does one thing when it is tapped and has a menu for the rest: a new note,
+  and held, a new list or a new folder. The finger that holds it goes on to a row and chooses it by letting go. A mouse opens the menu by resting on the
+  button or with its second button, the keyboard with the arrow down, and a screen reader has it among the button's actions.
+- **New: `mixed` on `GlassMenuItem`** for a row that stands for several that are not all the same, as Bold does for words of which some are. A short line
+  stands in the place of the check, and a screen reader hears it mixed. It is in every menu, a Mac's too, but for the system's own menu bar there.
+- **A Mac's menu shows a row's second line** (`GlassMenuItem.subtitle`): in 11 points under the label, the row 12 higher, as an NSMenuItem's.
+  It left the line out, for a screen reader too.
+- **New: `GlassBarItem.isDefaultAction`.** Return presses that button of a bar wherever the keyboard is in its sheet or popover, as a sheet's Done on a
+  Mac and on an iPad with a keyboard, also while it is in the bar's menu. As with `GlassButton.isDefaultAction`, a field of several lines keeps Return.
+- **Return doesn't press the button of a page that another one lies over**, in a sheet with pages of its own. It pressed the Done of the page under it.
+- **A `GlassConfirmationDialog` opened by a key starts on its first answer that isn't red**, or on none. Return pressed twice chose the first one, a
+  Delete too.
+- **A plain list's headings stay with a Mac's sizes too**, as in a list on a Mac: under a bar, and without one at the top of the list. The next
+  heading goes in under the one that stands and then takes its place.
+- **With a Mac's design a `GlassSplitView` hides its sidebar by itself in a window too narrow for all its columns**, and shows it again with the room,
+  as a Mac's does. It went by whether the window was wider than high: a page beside a list could be 156 points wide, and a large window higher than
+  wide had no sidebar. One hidden by hand stays hidden. On an iPad the page of a narrow window keeps at least 320 points too.
+- **The keys bring no row under a heading that stands**: with an arrow up or Shift-Tab, on an iPad as well, the row went in under it.
+- **A field goes on by itself while a finger holds a knob of its marked words, or the cursor, past its edge**, as on an iPhone: through a long
+  text, or a line wider than its field, in one pull. It stood still under a finger that rested, and ran ahead under one that trembled.
+- **A finger that rests on the scroll indicator takes it**, as on an iPhone: it gets thicker and the list goes with it, through a long list in one pull.
+  Before, no finger could take it.
+- **The words of a `GlassSegmentedControl` with too many places can be read.** They got smaller until the longest one fitted, twelve months on a phone to
+  3 points. Now they go down to 11 points, 10 with a Mac's sizes, and what is still too long ends in an ellipsis, as on an iPhone.
+- **A field of an app that looks like an iPhone's or an iPad's keeps its cursor in a browser** as it gets the keyboard back, from a page that was opened
+  out of a search, say. All its words were marked, and the next letter replaced them.
+- **VoiceOver on a Mac comes to the buttons in a field**: the one that shows a password, one you put at the end of a `GlassTextField`, and what goes
+  with a message in the field of a `GlassComposer`. A Mac's text field passes on nothing that is in it, so there the words stand beside them.
+- **A screen reader in a browser hears whether a row of a `GlassContextMenu` is checked**, as in a menu out of a button. It heard a row like any other.
+- **With a Mac's design Back has its menu of the pages before beside another button too**, such as Forward in the same group. It had it only alone.
+- **A screen reader has the menu of Back among its actions**, as "Show menu". It was only on a long press, which VoiceOver doesn't have.
+- **An open menu folds back into its button under an alert that comes by itself**, as on an iPhone. It was gone in one frame.
+- **A chart with a `valueFormat` writes a negative number as one without does**, and as Apple's charts do: with a hyphen in English and German, with a
+  longer minus in Swedish. It had the longer one in every language.
+- **A screen reader stays on a field as its error comes**, and hears the error once. The field was a new one to it then. An error of
+  `GlassOtpField` is announced on an iPhone and a Mac too; only Android told it.
+- **In the command palette a screen reader hears the command that Return runs** as one types, after the number of results.
+- **A page in a `GlassUnfold` is called by its `semanticLabel` as it opens**, as a sheet is. Only a menu in it was.
+- **A sheet that `showGlassSheet` opens by a key starts with the keyboard on its first control**, as `GlassSheet` does.
+
 ## 1.8.0
 
 - **With a Mac's design an app goes calm while another window is in use**, as a Mac's own do. Buttons in the accent or another colour are as plain

@@ -10,7 +10,8 @@
 //   nothing of it may be below the frame's foot or gone, unless it scrolls.
 // - One that opens (a list, a dialog, a tooltip: "opens" in component.json, "opensIn" and "opensNotIn" where only some do) is
 //   pressed or hovered in a much taller window and in one of its frame's size. What opened in the first must be whole in
-//   the second, but for a long list that scrolls ("scrollsIn"). "opener" names the control where it is not the first.
+//   the second, but for a long list that scrolls ("scrollsIn"). "opener" names the control where it is not the first. In
+//   "opensHeld" are the examples whose control does something else on a tap, and opens its menu as it is held.
 // - A design system that needs WebAssembly runs in that build, as in every browser that has it, and a handful of its
 //   components (ALSO_JS) in the JavaScript one as well, which the others get.
 // - Nothing it does logs an error, and none has the browser build more than MOST_PROGRAMS shader programs: a first visit waits
@@ -63,8 +64,8 @@ const ALSO_JS = ['button', 'menu', 'select', 'slider', 'text-field'];
 
 const pages = Object.keys(manifests).filter(asked);
 for (const page of pages) {
-  const {opensIn = [], opensNotIn = [], scrollsIn = []} = manifests[page];
-  for (const name of [...opensIn, ...opensNotIn, ...scrollsIn]) {
+  const {opensIn = [], opensNotIn = [], opensHeld = [], scrollsIn = []} = manifests[page];
+  for (const name of [...opensIn, ...opensNotIn, ...opensHeld, ...scrollsIn]) {
     const [look, example] = name.split('/');
     if (!examplesOf(page, look).some(one => !example || one === example)) throw new Error(`${page}/component.json names ${name}, which it hasn't got`);
   }
@@ -383,8 +384,10 @@ async function open(at, item, width, height, top) {
   at.opened = item.page;
   // What has turned without an end until now is none of what opens.
   at.turns = false;
-  if (item.opens === 'hover') await tab.mouse.move(trigger.x, trigger.y);
+  if (item.opens === 'hover' || item.held) await tab.mouse.move(trigger.x, trigger.y);
   else await tab.mouse.click(trigger.x, trigger.y);
+  // Let go at the end, when what opened has been measured.
+  if (item.held) await tab.mouse.down();
   // What changed on screen, unless a dimming layer changed all of it. A tooltip has no node: it is seen only here.
   let box, past;
   const look = async () => {
@@ -392,7 +395,7 @@ async function open(at, item, width, height, top) {
     box = seen && !seen.whole ? seen : null;
     past = !!box && beyond(box);
   };
-  let there = await opens();
+  let there = await opens(item.held ? HOLD_MS : OPEN_MS);
   await look();
   // On a phone some looks open it as a finger rests on it, not under a pointer.
   if (!there && !past && item.opens === 'hover' && item.width === 'phone') {
@@ -506,11 +509,11 @@ for (const look of Object.keys(lookData)) {
       const tightest = (a, b) => at[a][example][1] - at[b][example][1] || at[a][example][0] - at[b][example][0];
       const [first] = Object.keys(WINDOWS).sort(tightest);
       const widths = args.widths === 'one' ? [first] : args.widths.split(',');
-      const {opens, opensIn, opensNotIn, scrollsIn, openText, opener} = manifests[page];
+      const {opens, opensIn, opensNotIn, opensHeld, scrollsIn, openText, opener} = manifests[page];
       const names = list => list?.some(name => name === look || name === `${look}/${example}`);
       for (const js of lookData[look].wasm && ALSO_JS.includes(page) ? [false, true] : [false]) {
         for (const width of widths) {
-          items.push({look, page, example, width, frame: at[width][example], tightest: width === first, scrolls: names(scrollsIn), openText, opener, js,
+          items.push({look, page, example, width, frame: at[width][example], tightest: width === first, scrolls: names(scrollsIn), held: names(opensHeld), openText, opener, js,
             ahead: !ahead.has(js) && !!ahead.add(js),
             opens: (opensIn && !names(opensIn)) || names(opensNotIn) ? null : opens});
         }
