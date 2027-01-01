@@ -374,11 +374,13 @@ const stands = async page => {
 };
 const settled = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
 
+// Until the app on Stint's page has named its palettes: their row comes then, and the settings under it make room.
+const answers = page => page.waitForFunction(() => document.querySelector('[data-set="accent"] [role="radio"]'), null, {timeout: PATIENCE_MS});
+
 async function open(tab, name, path) {
   await tab.goto(base + path, {waitUntil: 'load'});
   if (name.startsWith('stint')) {
-    // The palettes come with the running app.
-    await tab.waitForFunction(() => document.querySelector('[data-set="accent"] [role="radio"]'), null, {timeout: PATIENCE_MS});
+    await answers(tab);
   } else if (name.startsWith('component')) {
     await tab.waitForFunction(() => !document.querySelector('#specimens').hasAttribute('aria-busy'), null, {timeout: PATIENCE_MS});
   }
@@ -451,6 +453,7 @@ async function visit(name, path, width) {
         const shown = () => tab.evaluate(() => document.querySelector('#study iframe').clientWidth);
         const chosen = await shown() === across;
         await tab.reload();
+        await answers(tab);
         await settled(tab);
         check(name, width, [...(chosen ? [] : [device + ', chosen in a narrow window, is not shown']),
           ...(await shown() === across ? [] : [`a reload forgets the ${device} chosen in a narrow window`])]);

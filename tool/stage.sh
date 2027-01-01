@@ -2,6 +2,7 @@
 # Stages packages as pub.dev will serve them, and checks that each stage stands on its own.
 #
 #   tool/stage.sh [--out <dir>] [--coming] [--jobs <n>] <package>...
+#   tool/stage.sh [--out <dir>] --made <dir> <package>...
 #
 # For each package (packages/<package>):
 #   1. `dart pub publish --dry-run` reports 0 warnings (a hint, such as a version that is not the next one, is shown).
@@ -21,6 +22,14 @@
 # after a fault in another. <dir> defaults to $TMPDIR/fds-stage, outside the repository, so no analysis_options.yaml of the repository's
 # reaches a stage. A package whose pubspec names a Flutter floor above the Flutter on PATH fails before its dry run.
 #
+# Beside each stage that has passed, <dir>/<package>.stage says what it was made of: the git trees of the package and of
+# the packages of this repository that it names, the Flutter, the time, and a checksum over the stage's files. A package
+# staged with uncommitted changes under packages/ gets none.
+#
+# With --made <dir> nothing is staged: the stages that an earlier run left in <dir> are copied to --out, for a release
+# that was prepared the day before. One without that note, made of other code than HEAD's, with another Flutter than the
+# one on PATH or more than a day ago, or whose files have changed since, fails.
+#
 # pub.dev counts as having a version once the package's listing (/api/packages/<package>) has it and pub resolves it
 # (tool/pub_resolves.sh: pub can be served a listing without a version minutes after pub.dev's listing names it), and
 # the cached listings of the repository's packages are dropped before each resolve, so a stage never resolves from a
@@ -31,6 +40,7 @@ root="$(git rev-parse --show-toplevel)"
 out="${TMPDIR:-/tmp}/fds-stage"
 coming=0
 jobs=1
+made=""
 names=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -46,8 +56,12 @@ while [[ $# -gt 0 ]]; do
       jobs="$2"
       shift 2
       ;;
+    --made)
+      made="$2"
+      shift 2
+      ;;
     -*)
-      echo "usage: tool/stage.sh [--out <dir>] [--coming] [--jobs <n>] <package>..." >&2
+      echo "usage: tool/stage.sh [--out <dir>] [--coming] [--jobs <n>] [--made <dir>] <package>..." >&2
       exit 2
       ;;
     *)
@@ -57,7 +71,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 [[ ${#names[@]} -gt 0 ]] || {
-  echo "usage: tool/stage.sh [--out <dir>] [--coming] [--jobs <n>] <package>..." >&2
+  echo "usage: tool/stage.sh [--out <dir>] [--coming] [--jobs <n>] [--made <dir>] <package>..." >&2
   exit 2
 }
 mkdir -p "$out"
@@ -177,6 +191,49 @@ drop_dev_deps() {
   mv "$1/pubspec.yaml.tmp" "$1/pubspec.yaml"
 }
 
+# The package $1 and each package of this repository that it or its example names, with their git trees at HEAD.
+trees_of() {
+  local dir="$root/packages/$1" p
+  for p in $( (echo "$1" && deps_of "$dir" && deps_of "$dir/example") | sort -u); do
+    if in_repo "$p"; then echo "tree $p $(git -C "$root" rev-parse "HEAD:packages/$p")"; fi
+  done
+}
+
+# One checksum over the names and the content of all files in $1.
+sum_of() {
+  (cd "$1" && find . ! -type d -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256 | cut -d' ' -f1)
+}
+
+# Notes beside the stage of $1 what it was made of.
+note() {
+  local trees have sum
+  [[ -z "$(git -C "$root" status --porcelain -- packages)" ]] || return 0
+  trees="$(trees_of "$1")"
+  have="$(flutter_have)"
+  [[ -n "$have" ]] || fail "cannot read this Flutter's version (flutter --version --machine)"
+  sum="$(sum_of "$out/$1")"
+  printf '%s\nflutter %s\nmade %s\nfiles %s\n' "$trees" "$have" "$(date +%s)" "$sum" >"$out/$1.stage"
+}
+
+# Copies the stage of $1 from $made to $out, where its note says that it is this commit's and of the Flutter $have, and
+# checks the copy's files.
+take() {
+  local name="$1" note="$made/$1.stage" age
+  [[ -d "$made/$name" && -f "$note" ]] || fail "$name: $made has no stage of it with a note of what it was made of"
+  [[ "$(grep '^tree ' "$note")" == "$(trees_of "$name")" ]] || fail "$name: its stage in $made was made of other code than HEAD's"
+  [[ "$(sed -n 's/^flutter //p' "$note")" == "$have" ]] ||
+    fail "$name: its stage in $made was made with Flutter $(sed -n 's/^flutter //p' "$note"); this one is $have"
+  age=$(($(date +%s) - $(sed -n 's/^made //p' "$note")))
+  ((age <= 86400)) || fail "$name: its stage in $made is more than a day old"
+  rm -rf "${out:?}/${name:?}"
+  cp -R "$made/$name" "$out/$name"
+  [[ "$(sed -n 's/^files //p' "$note")" == "$(sum_of "$out/$name")" ]] || {
+    rm -rf "${out:?}/${name:?}"
+    fail "$name: the files of its stage in $made have changed since it was made"
+  }
+  echo "$name $(version_of "$out/$name"): the stage in $made, made $((age / 60)) minutes ago: $out/$name"
+}
+
 staged=" "
 stage() {
   local name="$1" dir="$root/packages/$1"
@@ -204,7 +261,7 @@ stage() {
 
   # 2. The archive, unpacked, without the workspace lines.
   local archive="$out/$name-$version.tar.gz" stage="$out/$name" log
-  rm -rf "${stage:?}" "${archive:?}"
+  rm -rf "${stage:?}" "${archive:?}" "${stage:?}.stage"
   log="$(dart pub publish --to-archive="$archive" --skip-validation --directory="$dir" 2>&1)" || {
     echo "$log"
     fail "$name: no archive"
@@ -262,9 +319,21 @@ stage() {
     fail "$name: the stage does not analyze clean"
   }
   rm -rf "${check:?}"
+  note "$name"
   staged+="$name "
   echo "$name $version: $files files, 0 warnings, resolves alone${note:+ (beside the stages of$note)}, analyzes clean${tests}${hints:+; pub hints: $hints}: $stage"
 }
+
+if [[ -n "$made" ]]; then
+  made="$(cd "$made" && pwd)" || fail "no folder $made"
+  [[ "$made" != "$out" ]] || fail "--made and --out are the same folder"
+  have="$(flutter_have)"
+  [[ -n "$have" ]] || fail "cannot read this Flutter's version (flutter --version --machine)"
+  for name in "${names[@]}"; do
+    take "$name"
+  done
+  exit 0
+fi
 
 if ((jobs == 1)); then
   for name in "${names[@]}"; do
