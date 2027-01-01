@@ -1063,7 +1063,7 @@ class _Panel extends StatelessWidget {
       for (final (i, e) in level.plain.indexed)
         if (e.isRow && !level.isIcon(i)) ...[e, ?e.alternate],
     ];
-    final checks = rows.any((e) => e.checked != null),
+    final checks = rows.any((e) => e.on != null),
         icons = rows.any((e) => e.icon != null);
     Fonts.follow(context);
     final iconSide = scaler.scale(16),
@@ -1290,15 +1290,16 @@ class _Icon extends StatelessWidget {
   Widget build(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
     return Semantics(
-      role: entry.checked != null
+      role: entry.on != null
           ? SemanticsRole.menuItemCheckbox
           : SemanticsRole.menuItem,
       container: true,
-      button: knowsFlagsAlone && entry.checked == null ? true : null,
+      button: knowsFlagsAlone && entry.on == null ? true : null,
       focusable: enabled ? true : null,
       focused: enabled ? marked && hasKeys : null,
       enabled: enabled,
-      checked: entry.checked,
+      checked: entry.on,
+      mixed: entry.mixed ? true : null,
       label: entry.label,
       onTap: enabled ? onPress : null,
       child: ExcludeSemantics(
@@ -1415,15 +1416,16 @@ class _Row extends StatelessWidget {
     );
     final inner = labelAt - _pad, end = _endAt - _pad;
     return Semantics(
-      role: entry.checked != null
+      role: entry.on != null
           ? SemanticsRole.menuItemCheckbox
           : SemanticsRole.menuItem,
       container: true,
-      button: knowsFlagsAlone && entry.checked == null ? true : null,
+      button: knowsFlagsAlone && entry.on == null ? true : null,
       focusable: enabled ? true : null,
       focused: enabled ? marked && hasKeys : null,
       enabled: enabled,
-      checked: entry.checked,
+      checked: entry.on,
+      mixed: entry.mixed ? true : null,
       expanded: more ? open : null,
       label: entry.label,
       hint: keys == null || keys.isEmpty
@@ -1453,7 +1455,7 @@ class _Row extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 1),
                   child: Stack(
                     children: [
-                      if (checks && entry.checked == true)
+                      if (checks && (entry.checked == true || entry.mixed))
                         PositionedDirectional(
                           start: _checkMid - _pad - 4.5,
                           top: 0,
@@ -1461,7 +1463,7 @@ class _Row extends StatelessWidget {
                           child: Center(
                             child: CustomPaint(
                               size: const Size(9, 8),
-                              painter: _Check(main),
+                              painter: _Check(main, mixed: entry.mixed),
                             ),
                           ),
                         ),
@@ -1562,16 +1564,23 @@ class _Row extends StatelessWidget {
 
 // A check as a menu draws it: 9 wide and 8 high, in lines of 1.6.
 class _Check extends CustomPainter {
-  const _Check(this.color);
+  const _Check(this.color, {required this.mixed});
   final Color color;
+
+  // A line in its place, a little narrower, as AppKit's own signs are to each other.
+  final bool mixed;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawPath(
-      Path()
-        ..moveTo(size.width * .05, size.height * .55)
-        ..lineTo(size.width * .38, size.height * .92)
-        ..lineTo(size.width * .95, size.height * .08),
+      mixed
+          ? (Path()
+              ..moveTo(size.width * .07, size.height / 2)
+              ..lineTo(size.width * .93, size.height / 2))
+          : (Path()
+              ..moveTo(size.width * .05, size.height * .55)
+              ..lineTo(size.width * .38, size.height * .92)
+              ..lineTo(size.width * .95, size.height * .08)),
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
@@ -1582,7 +1591,7 @@ class _Check extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Check old) => old.color != color;
+  bool shouldRepaint(_Check old) => old.color != color || old.mixed != mixed;
 }
 
 // Lets presses and the pointer through to what is under [hole] (a menu bar's titles): elsewhere [child] takes them.

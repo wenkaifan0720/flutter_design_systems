@@ -797,6 +797,7 @@ class MenuCheck extends StatelessWidget {
   const MenuCheck({
     super.key,
     required this.checked,
+    this.mixed = false,
     required this.marks,
     this.places = MenuPlaces.phone,
     required this.ink,
@@ -805,6 +806,9 @@ class MenuCheck extends StatelessWidget {
 
   /// Whether it is on; null for a row that doesn't toggle.
   final bool? checked;
+
+  /// Whether it is neither: a line in the check's place.
+  final bool mixed;
 
   /// Whether the check is drawn here, in the room the menu leaves for it.
   final bool marks;
@@ -822,15 +826,16 @@ class MenuCheck extends StatelessWidget {
   Widget build(BuildContext context) {
     if (checked == null && !marks) return child;
     final scale = MediaQuery.textScalerOf(context).scale(17) / 17,
-        mark = CheckMarkPainter.bold(ink, places.mark * scale);
+        mark = CheckMarkPainter.bold(ink, places.mark * scale, mixed: mixed);
     return Semantics(
       checked: checked,
+      mixed: mixed ? true : null,
       child: !marks
           ? child
           : Stack(
               children: [
                 child,
-                if (checked == true)
+                if (checked == true || mixed)
                   PositionedDirectional(
                     start: places.check(scale) - mark.side / 2,
                     top: 0,

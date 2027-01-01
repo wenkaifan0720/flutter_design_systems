@@ -41,10 +41,15 @@ class GlassMenuItem {
     required this.onPressed,
     this.isDestructiveAction = false,
     this.checked,
+    this.mixed = false,
     this.shortcut,
     this.closeOnActivate = true,
     this.alternate,
-  }) : items = null,
+  }) : assert(
+         !mixed || checked != true,
+         'A mixed row is neither on nor off: leave checked out.',
+       ),
+       items = null,
        _kind = _Kind.row;
 
   /// A row named [label] that opens [items]: over a phone's menu, under a heading of the same name; on a wider screen and on a desktop,
@@ -57,6 +62,7 @@ class GlassMenuItem {
   }) : onPressed = null,
        isDestructiveAction = false,
        checked = null,
+       mixed = false,
        shortcut = null,
        closeOnActivate = true,
        alternate = null,
@@ -75,6 +81,7 @@ class GlassMenuItem {
       onPressed = null,
       isDestructiveAction = false,
       checked = null,
+      mixed = false,
       shortcut = null,
       closeOnActivate = true,
       alternate = null,
@@ -89,6 +96,7 @@ class GlassMenuItem {
       isDestructiveAction = false,
       items = null,
       checked = null,
+      mixed = false,
       shortcut = null,
       closeOnActivate = true,
       alternate = null,
@@ -103,6 +111,7 @@ class GlassMenuItem {
       isDestructiveAction = false,
       items = null,
       checked = null,
+      mixed = false,
       shortcut = null,
       closeOnActivate = true,
       alternate = null,
@@ -117,6 +126,7 @@ class GlassMenuItem {
       isDestructiveAction = false,
       items = null,
       checked = null,
+      mixed = false,
       shortcut = null,
       closeOnActivate = true,
       alternate = null,
@@ -148,6 +158,12 @@ class GlassMenuItem {
   /// column for the check at the start of every row. Null: it doesn't toggle.
   final bool? checked;
 
+  /// Whether it stands for several that are not all the same, as Bold does for words of which some are: a short line in the place of the
+  /// check, and a screen reader hears it mixed. It toggles without a [checked], and never with one that is true.
+  ///
+  /// Chosen, it runs [onPressed] as any row, and the app says what it is from then on; mostly that is on.
+  final bool mixed;
+
   /// Its keys, which a desktop's menu shows at its end ("⌘ R" on a Mac). The menu shows them; the app makes them work, as with [Shortcuts]
   /// or [CallbackShortcuts].
   final MenuSerializableShortcut? shortcut;
@@ -178,6 +194,10 @@ class GlassMenuItem {
   final GlassMenuItem? alternate;
 
   final _Kind _kind;
+
+  /// Whether it is on: false for a [mixed] row, null for one that doesn't toggle.
+  @internal
+  bool? get on => mixed ? false : checked;
 
   /// Whether it is a row, with something to do or a submenu.
   @internal

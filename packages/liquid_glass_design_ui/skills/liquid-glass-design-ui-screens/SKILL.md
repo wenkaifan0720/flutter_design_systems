@@ -291,7 +291,7 @@ class _WalksPageState extends State<WalksPage> {
 - A long menu is in groups: `GlassMenuItem.heading` over each, which brings the line that sets it apart, and at the top the two to four
   acts it is opened for most, side by side in `GlassMenuItem.icons`, each with an `icon:` and a `label:`. A check that one may want to
   try out, or one of several to set at once, has `closeOnActivate: false`: the menu stays open and shows the new `checked:`. A menu
-  from `showGlassMenu` needs an `itemBuilder:` for that, in place of `items:`.
+  from `showGlassMenu` needs an `itemBuilder:` for that, in place of `items:`. A row whose things are only partly on has `mixed: true`.
 - A `GlassBarItem` is no widget and takes no key: a test finds its button with `find.bySemanticsLabel`.
 
 Read [references/form.md](references/form.md) before you write a page whose answers are sent together.

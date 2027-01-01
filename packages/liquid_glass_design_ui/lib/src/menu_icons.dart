@@ -117,9 +117,10 @@ class MenuIcons extends StatelessWidget {
       );
       final row = GlassRow.internal(
         onTap: tap,
-        checked: item.checked,
+        checked: item.on,
         child: Semantics(
-          checked: item.checked,
+          checked: item.on,
+          mixed: item.mixed ? true : null,
           label: labels ? null : item.label,
           child: DecoratedBox(
             decoration: BoxDecoration(

@@ -1238,7 +1238,8 @@ class _LiftedState extends State<_Lifted>
       label: e.label!,
       subtitle: e.subtitle,
       grey: grey(act == null ? .3 : 1),
-      checked: e.checked,
+      checked: e.on,
+      mixed: e.mixed,
       checks: checks,
       icon: icon,
       icons: icon != null,
@@ -1262,7 +1263,7 @@ class _LiftedState extends State<_Lifted>
     Key? key,
   }) {
     final lines = menuLines(items, least: big ? 4 : 2),
-        checks = lines.any((e) => e.checked != null);
+        checks = lines.any((e) => e.on != null);
     // The rows scroll with the room over and under them, so that a long menu's foot is what is cut off.
     final rows = RowsScope(
       opened: widget.rows,
@@ -1814,6 +1815,7 @@ class MenuRow extends StatelessWidget {
     this.subtitle,
     this.grey,
     this.checked,
+    this.mixed = false,
     this.checks = false,
     this.icon,
     this.icons = false,
@@ -1835,6 +1837,9 @@ class MenuRow extends StatelessWidget {
 
   /// Whether it is on, for a row that toggles.
   final bool? checked;
+
+  /// Whether it is neither: a line in the check's place.
+  final bool mixed;
 
   /// Whether the menu leaves room for a check before every row.
   final bool checks;
@@ -1876,6 +1881,7 @@ class MenuRow extends StatelessWidget {
       checked: checked,
       child: MenuCheck(
         checked: checked,
+        mixed: mixed,
         marks: checks,
         ink: shown,
         child: ConstrainedBox(
