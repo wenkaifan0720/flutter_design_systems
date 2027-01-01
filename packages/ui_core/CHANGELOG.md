@@ -22,6 +22,13 @@
   `RawContextMenu` had such rows already.
 - `isRadio` of a `RawMenuEntry` and a `RawMenuRow` is for a choice of one in a menu, such as the way a list is sorted. A screen reader
   says so, and the design can draw a dot in place of the check mark.
+- **`RawFilter`: conditions such as "Due date: before Friday", as a value of your app.** A `RawFilterCondition`, or a `RawFilterGroup` of several with
+  all or any, equal by its content. Name your fields once (`RawFilterField`), and `filter.matcher(fields)` tests a row. A `RawFilterDate` such as
+  Friday, the last 7 days or this week stays what it says. `toJson` and `RawFilterGroup.fromJson` write and read it, also for an address, and
+  `onLeftOut` tells your app of a condition that its fields no longer have.
+- **`RawFilterEditor` lets people put such conditions together**, as a bar with a chip for each, or as a panel with groups
+  (`RawFilterEditor.panel`). A chip opens in a popover, or in a sheet on a phone. The keyboard and a screen reader reach all of it, and your app
+  only gets conditions that are whole. `RawFilterWords` says a condition in 30 languages, each in its own order, and names a saved filter.
 
 ### Fixed
 
