@@ -16,8 +16,13 @@ typedef _Text = Pointer<Uint8>;
 /// An app may present itself as on another system than it runs on, and a test
 /// runs without an app.
 MacElements? macElements() =>
-    defaultTargetPlatform == TargetPlatform.macOS &&
-        const [
+    defaultTargetPlatform == TargetPlatform.macOS ? _here ??= _find() : null;
+
+// This is asked many times a second, and a symbol takes long to find.
+MacElements? _here;
+
+MacElements? _find() =>
+    const [
           'NSApp',
           'NSAccessibilityTextFieldRole',
           'NSAccessibilitySecureTextFieldSubrole',
@@ -26,7 +31,7 @@ MacElements? macElements() =>
           'NSAccessibilityFocusedUIElementChangedNotification',
           'NSEventTrackingRunLoopMode',
         ].every(_app.providesSymbol) &&
-        _app.lookup<_Id>('NSApp').value != nullptr
+        _nsApp != nullptr
     ? const _Elements()
     : null;
 
@@ -64,12 +69,23 @@ class _Elements implements MacElements {
   }
 
   // A menu has a mode of its own for the loop that this is called from.
-  static bool get _isInMenu =>
-      _read(_ask(_ask(_class('NSRunLoop'), 'currentRunLoop'), 'currentMode')) ==
-      _read(_app.lookup<_Id>('NSEventTrackingRunLoopMode').value);
+  static bool get _isInMenu {
+    final mode = _ask(_ask(_loop, 'currentRunLoop'), 'currentMode');
+    return mode != nullptr &&
+        _isOf(mode, _selector('isEqualToString:'), _inMenus);
+  }
 
-  static bool get _isMainThread =>
-      _isTrue(_class('NSThread'), _selector('isMainThread'));
+  static bool get _isMainThread => _isTrue(_thread, _selector('isMainThread'));
+
+  // The one with the keyboard. Behind other apps none has it, and the system
+  // answers for the foremost.
+  static _Id get _window {
+    for (final which in const ['keyWindow', 'mainWindow']) {
+      final window = _ask(_nsApp, which);
+      if (window != nullptr) return window;
+    }
+    return _all(_ask(_nsApp, 'orderedWindows')).firstOrNull ?? nullptr;
+  }
 
   @override
   List<Object> pagesIn(Object view) => _pagesOf(view as _Id);
@@ -155,8 +171,11 @@ class _Elements implements MacElements {
     if (!_isMainThread) return;
     final it = switch (element) {
       final _Id element => element,
-      _ when _isInMenu => nullptr,
-      _ => _ask(_ask(_nsApp, 'keyWindow'), 'accessibilityFocusedUIElement'),
+      _ when _isInMenu => _ask(
+        _ask(_nsApp, 'mainMenu'),
+        'accessibilityFocusedUIElement',
+      ),
+      _ => _ask(_window, 'accessibilityFocusedUIElement'),
     };
     // The app holds what it was given last, so nothing else is at that address.
     if (_given == it) return;
@@ -179,7 +198,7 @@ class _Elements implements MacElements {
   // What belongs to a thread for as long as the app runs. Dart begins anew with a
   // hot restart, and knows nothing of what it told the app.
   static _Id get _notes =>
-      _ask(_ask(_class('NSThread'), 'mainThread'), 'threadDictionary');
+      _ask(_ask(_thread, 'mainThread'), 'threadDictionary');
   static _Id get _mark => _write('ui_core.hasAnswered');
 
   // All of an app's text fields have one view for what is typed, and each field's
@@ -260,7 +279,11 @@ class _Elements implements MacElements {
 }
 
 // Objective-C's public runtime, as far as it is needed here.
-_Id get _nsApp => _app.lookup<_Id>('NSApp').value;
+final Pointer<_Id> _ofApp = _app.lookup('NSApp');
+_Id get _nsApp => _ofApp.value;
+final _Id _inMenus = _app.lookup<_Id>('NSEventTrackingRunLoopMode').value;
+final _Id _loop = _class('NSRunLoop');
+final _Id _thread = _class('NSThread');
 final _Id _view = _class('NSView');
 final _Id _field = _class('NSTextField');
 final _Id _controller = _class('FlutterViewController');

@@ -24,7 +24,9 @@ library;
 import 'dart:async';
 import 'dart:ui' show Tristate;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'mac_elements.dart';
@@ -43,8 +45,8 @@ class MacReader {
   @visibleForTesting
   static set elements(MacElements? elements) {
     _watch?.cancel();
-    _life?.dispose();
-    _life = null;
+    _unlisten();
+    _left = 0;
     _view = _last = null;
     _isSaid = false;
     _elements = elements;
@@ -260,14 +262,6 @@ class MacReader {
   static bool _isSaid = false;
   static Timer? _watch;
 
-  // Nobody asks an app that isn't in front.
-  static AppLifecycleListener? _life;
-  static bool get _isInFront =>
-      switch (WidgetsBinding.instance.lifecycleState) {
-        null || AppLifecycleState.resumed => true,
-        _ => false,
-      };
-
   // VoiceOver asks the app what has the keyboard, as it hears of it or some
   // seconds later, and other programs ask at any time. There is one answer for
   // the whole app: what the system would say by itself while anything but Flutter
@@ -275,19 +269,65 @@ class MacReader {
   //
   // Nothing tells Flutter of an open panel or of a menu, so this looks. The
   // system's own notices would need a function of Dart's that it calls, and that
-  // isn't there any more after a hot restart. Once VoiceOver has ended a look a
-  // second will do. It can't end: what the system would say is only true for a
-  // moment.
+  // isn't there any more after a hot restart. It looks often for a second after
+  // somebody did something, as that is when they open, seldom at rest, and once a
+  // second when VoiceOver has ended. It can't end then: what the system would say
+  // is only true for a moment. Behind other apps it stays the same.
+  static AppLifecycleListener? _life;
+  static const _often = Duration(milliseconds: 16);
+  static const _seldom = Duration(milliseconds: 100);
+  static int _left = 0;
+
+  static bool get _isInFront =>
+      switch (WidgetsBinding.instance.lifecycleState) {
+        null || AppLifecycleState.resumed => true,
+        _ => false,
+      };
+
+  static void _listen() {
+    // As it goes behind another app the system's answer changes once more.
+    _life = AppLifecycleListener(onStateChange: (_) => _soon());
+    HardwareKeyboard.instance.addHandler(_hearKey);
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_hearPointer);
+  }
+
+  static void _unlisten() {
+    if (_life == null) return;
+    _life!.dispose();
+    _life = null;
+    HardwareKeyboard.instance.removeHandler(_hearKey);
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_hearPointer);
+  }
+
+  static bool _hearKey(KeyEvent event) {
+    _soon();
+    return false;
+  }
+
+  static void _hearPointer(PointerEvent event) {
+    if (event is PointerDownEvent || event is PointerUpEvent) _soon();
+  }
+
+  // Something may open now.
+  static void _soon() {
+    final wasSeldom = _left == 0;
+    _left = 60;
+    if (wasSeldom) _keepUp();
+  }
+
   static void _keepUp() {
     _watch?.cancel();
     final mac = system;
     if (mac == null || !mac.hasAnswered) return;
-    _life ??= AppLifecycleListener(onStateChange: (_) => _look());
-    if (!_isInFront) return;
+    if (_life == null) _listen();
+    final isInFront = _isInFront;
+    if (!isInFront && _left == 0) return;
     _watch = Timer(
-      mac.hasVoiceOver
-          ? const Duration(milliseconds: 16)
-          : const Duration(seconds: 1),
+      isInFront && !mac.hasVoiceOver
+          ? const Duration(seconds: 1)
+          : _left > 0
+          ? _often
+          : _seldom,
       _look,
     );
   }
@@ -295,6 +335,7 @@ class MacReader {
   static void _look() {
     final mac = system;
     if (mac == null) return;
+    if (_left > 0) _left--;
     final view = mac.view;
     if (view != _view) {
       _view = view;
@@ -371,6 +412,7 @@ class MacReader {
       _isSaid = true;
       mac.answer(element);
       if (isHeard) mac.goTo(element);
+      _left = 60;
       _keepUp();
       return true;
     }

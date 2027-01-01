@@ -31,7 +31,7 @@ void main() {
   });
   var window = '';
   Timer.periodic(const Duration(milliseconds: 50), (_) {
-    final now = windowWithKeys();
+    final now = '${windowWithKeys()}; ${menuWithKeys()}';
     if (now == window) return;
     window = now;
     say('${DateTime.now().millisecondsSinceEpoch} KEY WINDOW $now');

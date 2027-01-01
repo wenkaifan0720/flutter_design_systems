@@ -45,6 +45,26 @@ String _read(_Id text) {
 
 String _kind(_Id object) => _read(_send(object, _selector('className')));
 
+// What an object of the system's says of itself.
+String _told(_Id object) {
+  if (object == nullptr) return 'none';
+  final title = _selector('title');
+  final knows = _app
+      .lookupFunction<
+        Bool Function(_Id, _Id, _Id),
+        bool Function(_Id, _Id, _Id)
+      >('objc_msgSend')(object, _selector('respondsToSelector:'), title);
+  return '${_kind(object)}${knows ? ' "${_read(_send(object, title))}"' : ''}';
+}
+
+/// What the menu bar says of the keyboard and of its open menu.
+String menuWithKeys() {
+  final menu = _send(_app.lookup<_Id>('NSApp').value, _selector('mainMenu'));
+  if (menu == nullptr) return 'no menu bar';
+  return 'focused ${_told(_send(menu, _selector('accessibilityFocusedUIElement')))}, '
+      'highlighted ${_told(_send(menu, _selector('highlightedItem')))}';
+}
+
 /// Its number, class and title, what in it has the keyboard, and whether the app is the one in front.
 String windowWithKeys() {
   final app = _app.lookup<_Id>('NSApp').value;

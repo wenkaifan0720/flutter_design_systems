@@ -46,6 +46,8 @@ const STEPS = {
   repeat: ['walk 1', 'type fig', 'walk 1', 'type plum', 'walk 2', 'type pear', 'key left', 'key shift+tab', 'key shift+tab', 'type s', 'tree'],
   cleared: ['walk 1', 'type fig', 'walk 2', 'key space', 'walk 1', 'key shift+tab', 'key shift+tab', 'key space', 'walk 1', 'key space', 'walk 1', 'tree'],
   plain: ['walk 1', 'type fig pie', 'key left', 'key shift+left', 'key option+left', 'key command+a', 'key back', 'type pear', 'walk 1', 'type elm', 'key shift+tab', 'walk 2', 'type one', 'key enter', 'type two', 'key up', 'key down', 'walk 1', 'key shift+tab', 'next 1', 'next 1', 'back 1', 'back 1', 'away'],
+  // The keyboard goes into the menu bar and comes back.
+  plain_menu: ['walk 2', 'type elm', 'keys', 'key control+option+m', 'keys', 'key right', 'keys', 'key down', 'keys', 'key down', 'keys', 'key escape', 'key escape', 'wait 800', 'keys', 'type s', 'key control+f2', 'keys', 'key right', 'key down', 'keys', 'key escape', 'key escape', 'wait 800', 'keys', 'walk 1', 'keys', 'away'],
   // Into the password and out of it, twice, with the keyboard; then VoiceOver goes through all of it by itself.
   plain_secret: ['walk 1', 'type fig', 'walk 1', 'type elm', 'walk 3', 'type plum', 'key left', 'key shift+tab', 'key shift+tab', 'key shift+tab', 'key shift+tab', 'walk 4', 'type s', 'key back', 'key command+a', 'key shift+tab', 'key shift+tab', 'key shift+tab', 'type s', 'key shift+tab', 'next 4', 'back 2', 'away'],
   filled: ['next 2', 'act', 'next 1', 'tree'],
@@ -63,7 +65,7 @@ const STEPS = {
 const WORDS = {
   worth: [/City.*Berlin|Berlin.*City/, /Volume.*40|40.*Volume/, /4[1-9]|50/, /Today.*3 questions/, /Title.*fig|fig.*Title/],
 };
-const KEYS = { m: 46, tab: 48, space: 49, enter: 36, escape: 53, left: 123, right: 124, down: 125, up: 126, back: 51, a: 0, z: 6 };
+const KEYS = { f2: 120, m: 46, tab: 48, space: 49, enter: 36, escape: 53, left: 123, right: 124, down: 125, up: 126, back: 51, a: 0, z: 6 };
 
 const script = (text, limit = 15000) => run('/usr/bin/osascript', ['-e', text], { timeout: limit }).then((o) => o.stdout.trim());
 const events = (text) => script(`tell application "System Events" to ${text}`);
@@ -605,6 +607,8 @@ if (names === 'three') {
   await voiceOver.start({ capture: false, restoreUserScreenReader: false });
   listen();
   const told = () => fs.writeFileSync(path.join(where, 'TABLE.txt'), table.join('\n'));
+  // What the system says by itself under an open menu and behind another app is what the app has to say.
+  const places = {};
   for (const which of Object.keys(to)) fs.mkdirSync(path.join(where, which), { recursive: true });
   for (const turn of [1, 2]) {
     for (const which of Object.keys(to)) {
@@ -617,15 +621,28 @@ if (names === 'three') {
         const all = ((await spent(made.program.pid)) - before) * 1000, time = Date.now() - began;
         table.push(`${which} ${turn}: ${all.toFixed(0)} ms of the processor in ${time} ms at rest, ${((all / time) * 100).toFixed(2)} %`);
         made.say(table.at(-1));
+        // What of it is ours, and what is VoiceOver asking.
+        if (turn === 1) await run('/usr/bin/sample', [String(made.program.pid), '5', '-file', path.join(where, which, 'sample.txt')], { timeout: 60000 }).catch((fault) => made.say(`no sample: ${fault.message}`));
       });
       told();
     }
   }
-  for (const name of ['plain_secret', 'plain']) {
+  for (const name of ['plain_secret', 'plain_menu']) {
     for (const which of Object.keys(to)) {
       await page(path.resolve(to[which]), name, path.join(where, which));
+      const text = fs.readFileSync(path.join(where, which, `said_${name}.txt`), 'utf8').split('-----')[0];
+      places[`${which} ${name}`] = [...text.matchAll(/^ {2}with the keys(.*?): (.*)$/gm)].map(([, when, keys]) => `${when} ${keys}`.trim());
       console.log(which, name, 'ended');
     }
+    const all = Object.keys(to).map((which) => places[`${which} ${name}`]);
+    for (let i = 0; i < Math.max(...all.map((one) => one.length)); i++) table.push('', ...Object.keys(to).map((which, k) => `${name} ${i + 1} ${which.padEnd(6)} ${all[k][i]}`));
+    told();
+  }
+  // Nowhere is a fault only where the system says something by itself.
+  faults.splice(0, faults.length, ...faults.filter((one) => !one.includes('nowhere')));
+  for (const [name, now] of Object.entries(places)) {
+    const was = places[name.replace(/^\S+/, 'before')];
+    now.forEach((one, i) => { if (/AXRole/.test(was[i] ?? '') && !/AXRole/.test(one)) faults.push(`${name} ${i + 1}: "${one}", where the system says "${was[i]}"`); });
   }
   asking?.kill();
   await voiceOver.stop().catch(() => {});
