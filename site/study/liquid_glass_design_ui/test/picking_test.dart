@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/gestures.dart' show PointerDeviceKind, kPrimaryButton, kSecondaryMouseButton;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -119,6 +120,28 @@ void main() {
       await close(tester);
     }
   });
+
+  testWidgets("on a Mac a chosen row's sign is white on the accent, and grey as the row is while another app is in use", (tester) async {
+    addTearDown(() => tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed));
+    await open(tester, 'page=tasks&layout=list', const Size(1440, 900));
+    final name = rows(tester).first.$1;
+    await tester.tap(find.text(name).first, kind: PointerDeviceKind.mouse);
+    await wait(tester, 1200);
+    // On the row, not in it.
+    Color sign() {
+      final row = tester.getRect(find.byWidgetPredicate((w) => w is GlassListRow && w.selected));
+      return IconTheme.of(
+        find.byIcon(CupertinoIcons.ellipsis).evaluate().firstWhere((e) => row.contains(tester.getCenter(find.byElementPredicate((it) => it == e)))),
+      ).color!;
+    }
+
+    const white = Color(0xFFFFFFFF);
+    expect(sign(), white);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await wait(tester, 400);
+    expect(sign(), isNot(white));
+    await close(tester);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('on a Mac Shift or Command and a click mark several tasks, without circles, until Escape or a click alone', (tester) async {
     await open(tester, 'page=tasks&layout=list', const Size(1440, 900));
