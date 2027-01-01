@@ -128,7 +128,7 @@ class OnePart {
   double height(double own) =>
       theme.density.height(own, least: math.min(own, 28));
 
-  /// The space [own] above and below the words in something with a [height],
+  /// The space [own] above and below the text in something with a [height],
   /// which loses as much of it as the height does.
   double room(double own) =>
       math.max(own / 3, own + theme.density.heightDelta / 2);
