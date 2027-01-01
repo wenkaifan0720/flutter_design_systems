@@ -6,6 +6,7 @@ A time picker takes a time of day.
 
 **Use instead:**
 
+- [`CivicTimeRangePicker`](time-range-picker.md) for a start and an end.
 - [`CivicDateTimePicker`](date-time-picker.md) for a time on a certain day.
 - [`CivicNumberField`](number-field.md) for a length of time, such as 45 minutes.
 

@@ -15,6 +15,8 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `required RawCalendarController controller`: The shown month, the selected days and the days that can be chosen.
 - `ValueChanged<DateTime>? onChanged`: Called with the day that was pressed, or the last day of a named range.
 - `int months = 1`: How many months are shown.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside or above the months.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

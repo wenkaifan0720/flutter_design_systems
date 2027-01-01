@@ -46,8 +46,11 @@ Asks for a day.
 - `DateTime? initialDate`: The day that is chosen at first.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: With `unit` it is for a whole week, month, quarter or year, and returns its first day.
 - `DateTime? currentDate`: Today; null takes the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all.
+- `int? firstWeekday`
+- `bool? showWeekNumbers`
 - `Widget? title`: The title.
 - `WeStyle? calendarStyle`: `calendarStyle` is the style of the calendar, over `WeThemeData.calendarStyle`.
 - `String? semanticLabel`: The name for a screen reader.
@@ -76,5 +79,7 @@ Commands on a right click or a long press.
 - `required Widget child`: The widget that the menu is for.
 
 ## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawSheetEdge`: `start`, `end`

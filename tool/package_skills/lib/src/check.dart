@@ -83,7 +83,7 @@ Future<List<String>> _words(
   final prefix = page.prefix;
   final function = prefix[0].toLowerCase() + prefix.substring(1);
   final own = RegExp(
-    '^($prefix[A-Z]|$function[A-Z]|show$prefix|Raw[A-Z]|theme\\.|context\\.|'
+    '^($prefix[A-Z]|$function[A-Z]|show$prefix[A-Z]|Raw[A-Z]|theme\\.|context\\.|'
     r'Color\.lerp\()',
   );
   final parameter = RegExp(r'^([a-z]\w*):(?: |$)');

@@ -15,12 +15,19 @@ A date picker takes one day, chosen from a calendar or typed.
 `FrostedDatePicker(…)`
 
 - `DateTime? value`: The selected day.
-- `ValueChanged<DateTime>? onChanged`: Called with the pressed day; null disables it.
+- `ValueChanged<DateTime>? onChanged`: Called with the pressed day, or with the first day of the pressed week, month, quarter or year; null disables it.
 - `DateTime? firstDate`: The first day that can be selected; null for no limit.
 - `DateTime? lastDate`: The last day that can be selected; null for no limit.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is selected: a day, or a whole week, month, quarter or year.
 - `DateTime? currentDate`: Today; null uses the clock.
-- `ValueChanged<DateTime>? onDisplayedMonthChanged`: Called with the first day of the month when an arrow shows another month.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the reader's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
+- `ValueChanged<DateTime>? onDisplayedMonthChanged`: Called with the first day of the month when another month is shown.
 - `String? errorText`: The error message below it; null for none.
+
+## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 ## Set a due date
 

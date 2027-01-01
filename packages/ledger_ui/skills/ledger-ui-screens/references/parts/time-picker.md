@@ -6,6 +6,7 @@ A time picker takes a time of day.
 
 **Use instead:**
 
+- [`LedgerTimeRangePicker`](time-range-picker.md) for a start and an end.
 - [`LedgerDateTimePicker`](date-time-picker.md) for a time on a certain day.
 - [`LedgerStepper`](number-field.md) for a length of time, such as 45 minutes.
 
@@ -21,15 +22,22 @@ A time picker takes a time of day.
 - `DateTime? firstDate`: The first day that can be chosen.
 - `DateTime? lastDate`: The last day that can be chosen.
 - `DateTime? currentDate`: The day marked as today; null marks none.
+- `RawCalendarUnit calendarUnit = RawCalendarUnit.day`: What is chosen: a day, or a whole week, month, quarter or year.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the user's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
 - `bool use24hFormat = false`: Whether to use the 24-hour clock where the app's language doesn't.
 - `VoidCallback? onClear`: Called when the date is cleared; null shows no button for it.
 - `String? errorText`: The error text under it.
+
+Wheels and times are for days.
 
 ## Its pieces
 
 `LedgerDatePickerMode`: `date`, `time`, `dateAndTime`
 
 `LedgerDatePickerPresentation`: `compact`, `inline`, `wheel`
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 ## Set a reminder time
 

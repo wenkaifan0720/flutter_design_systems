@@ -112,7 +112,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Range slider](parts/range-slider.md), `GlassRangeSlider`: A range slider sets a lowest and a highest value on one track. Use it for a filter with two ends, such as a price range. Needs `values`, `onChanged`. Takes `onChangeStart`, `onChangeEnd`, `min`, `max`, `minGap`, `step`, `ticks`, `color` and 5 more.
 - [Segmented control](parts/segmented-control.md), `GlassSegmentedControl`: A segmented control is a row of short options, one of which is always on. Use it for two to five options that take effect at once, such as day, week or month. Needs `value`, `onChanged`, `children`. Takes `color`, `trackColor`, `brightness`, `tabs`, `disabledChildren`, `tooltips`, `menus`.
 - [Chips](parts/chips.md), `GlassChip`: Chips are small labels that each turn a filter on or off. Use them above a list, for a few filters people switch often. Needs `label`, `selected`, `onSelected`. Takes `icon`, `tint`, `color`, `brightness`.
-- No filter editor: only Minimal has it so far; chips above a list turn a few filters on and off.
+- No filter editor: only Ant Design, Fluent and Minimal have it so far; chips above a list turn a few filters on and off.
 - [Rating](parts/rating.md), `GlassRating`: A rating gives a mark on a short scale, such as one to five stars. Use it for what people think of something, such as a guide or a stay. Needs `value`, `onChanged`. Takes `count`, `allowHalf`, `readOnly`, `labels`, `size`, `color`, `brightness`, `onChangeStart` and 2 more.
 - [File upload](parts/file-upload.md), `GlassFileDrop`: A file upload takes a file from someone’s device. Use it for a document or a picture that goes with a form. Needs `onChoose`. Takes `dragging`, `label`, `buttonLabel`, `brightness`.
 - No image cropper: only Minimal has it so far.
@@ -156,7 +156,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Accordion](parts/accordion.md), `GlassDisclosure`: An accordion is a stack of headings that each open their own text. Use it for questions and answers, or groups of settings. Needs `title`, `children`. Takes `initiallyExpanded`, `onExpansionChanged`, `controller`, `enabled`, `brightness`.
 - [Table](parts/table.md), `GlassTable`: A table sets the same facts of several items side by side. Use it for comparing a few items, such as the prices of three plans. Needs `columns`, `rows`. Takes `sortColumnIndex`, `sortAscending`, `selected`, `onSelectionChanged`, `multipleSelection`, `layout`, `onLayoutChanged`, `enabled` and 3 more.
 - [Data table](parts/data-table.md), `GlassTable`: A data table is a table whose rows people can sort. Use it for records people work with, such as stock or invoices. Needs `columns`, `rows`. Takes `sortColumnIndex`, `sortAscending`, `selected`, `onSelectionChanged`, `multipleSelection`, `layout`, `onLayoutChanged`, `enabled` and 3 more.
-- No data grid: only Ant Design and Minimal have one so far. A data table sorts and selects some dozens of rows.
+- No data grid: only Ant Design, Carbon, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
 - No divider: Liquid Glass draws the lines between rows itself, inset as iOS insets them; it has no divider to place by hand.
 - No scroll area: Liquid Glass scrolls with the platform’s own bars and bounce, set once by GlassApp; there is no separate scroll area.
 - No resizable panels: On a desktop the edge of the sidebar in Liquid Glass’s split view can be dragged (see Navigation drawer). Its other columns keep the system’s widths.

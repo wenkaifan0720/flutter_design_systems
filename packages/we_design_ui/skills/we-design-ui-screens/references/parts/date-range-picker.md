@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [`WeDatePicker`](date-picker.md) for a single day.
+- [`WeDatePicker`](month-picker.md) for a single month, quarter, year or week.
 - [`WeRangeSlider`](range-slider.md) for a lowest and a highest number.
 
 ## How it is made
@@ -17,6 +18,7 @@ A date range picker takes a first and a last day.
 - `required ValueChanged<WeDateRange>? onChanged`: Called with the range when both days are selected; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: days, or whole weeks, months, quarters or years.
 - `String? labelText`: The label.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
@@ -24,11 +26,15 @@ A date range picker takes a first and a last day.
 - `bool required = false`: Whether it must be filled in.
 - `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; all can when null.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it, and the field shows a week by its number.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside or above the calendar.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WeStyle? calendarStyle`: The style of the calendar, over `WeThemeData.calendarStyle`.
 
 ## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawNamedDateRange(label, rangeOf)`: A range of days with a name, such as "Last 7 days", for `RawNamedDateRanges`.
 

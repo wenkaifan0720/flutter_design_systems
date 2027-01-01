@@ -16,8 +16,11 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `required DateTime lastDate`: The last day that can be chosen.
 - `required ValueChanged<DateTime>? onDateChanged`: Called with the new day; null disables it.
 - `DateTime? selectedDate`: The chosen day.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: days, or whole weeks, months, quarters or years.
 - `DateTime? currentDate`: The day marked as today; null takes that of the device.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
 - `bool autofocus = false`: Whether a day takes the focus when it first appears.
 
 `HyperCalendar.range(…)`: A calendar for a range of days: press the first one and the last one. Also takes `required ValueChanged<HyperDateRange>? onRangeChanged`, `HyperDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
@@ -28,6 +31,8 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 - `required DateTime start`: The first day.
 - `required DateTime end`: The last day.
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawNamedDateRange(label, rangeOf)`: A range of days with a name, such as "Last 7 days", for `RawNamedDateRanges`.
 
