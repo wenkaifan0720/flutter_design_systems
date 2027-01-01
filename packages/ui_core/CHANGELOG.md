@@ -42,6 +42,8 @@
 - A mouse that marks words in a field and rests past its edge scrolls the field on, faster the farther away it is, as on a Mac. Before, the
   field went on only while the mouse moved.
 - The numbers of a `RawPicker` stay whole when you pull it past its end on the web. A fade round the wheel cut them off.
+- On a Mac whose screen has one pixel for each logical one, the caret of a `RawTextField` stands after the last letter.
+  It covered half of it.
 
 ## 3.26.0
 
