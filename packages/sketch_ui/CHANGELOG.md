@@ -3,6 +3,7 @@
 ### Fixed
 
 - A `SketchBadge` with one figure is round in large text. It was higher than wide.
+- The count of a tab or a segment keeps its distance from the words in large text. It touched them.
 
 ## 5.12.0
 
