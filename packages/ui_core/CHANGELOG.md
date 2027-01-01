@@ -216,6 +216,8 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 
 ### Fixed
 
+- **VoiceOver on a Mac no longer reads a password out.** A `RawTextField` or a `RawOtpField` with `obscureText` is a secure field there, and a
+  normal one while your app shows the text.
 - Better words in some languages: the Spanish for picking up a card is no longer one that is vulgar in Latin America, a date out of range no longer
   says in Romanian and Turkish that the phone has no coverage, and the start of a range of dates no longer says "date of payment" in Hindi.
   In German a section opens and closes ("Aufklappen") where it was maximized, and "last quarter" is no longer the final one in Arabic and Hindi.

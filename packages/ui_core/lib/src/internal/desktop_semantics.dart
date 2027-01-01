@@ -18,6 +18,7 @@ import 'dart:ui' show Tristate;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 
+import 'mac_reader.dart';
 import 'web_semantics.dart';
 
 /// Reads the app's semantics as they change, while a screen reader is on.
@@ -110,10 +111,13 @@ class _Heard {
   // that go on changing rest first.
   final Map<SemanticsNode, Timer> _next = {};
 
+  late final MacReader _mac = MacReader(owner);
+
   void dispose() {
     for (final timer in _next.values) {
       timer.cancel();
     }
+    _mac.dispose();
   }
 
   void _later(SemanticsNode node, String Function() words) {
@@ -137,8 +141,13 @@ class _Heard {
     // The first heading of each page that came without a name, or null before
     // one: a page that is still empty isn't in it.
     final headings = <SemanticsNode, SemanticsNode?>{};
+    final fields = <SemanticsNode>{};
+    SemanticsNode? whole;
     void visit(SemanticsNode node, SemanticsNode page, String around) {
       final flags = node.flagsCollection;
+      // What is merged is a part of the node that takes it in.
+      if (!node.isMergedIntoParent) whole = node;
+      if (flags.isTextField && !flags.isReadOnly) fields.add(whole!);
       if (flags.scopesRoute) page = node;
       if (page != root && node.label.isNotEmpty && _pages[page] == null) {
         headings[page] ??= flags.isHeader ? node : null;
@@ -171,6 +180,7 @@ class _Heard {
       _pages[page] = heading != null;
       if (heading != null) _later(heading, () => _wordsOf(page, heading));
     });
+    if (defaultTargetPlatform == TargetPlatform.macOS) _mac.fields(fields);
     _first = false;
   }
 

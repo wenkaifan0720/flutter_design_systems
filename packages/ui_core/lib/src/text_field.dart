@@ -17,6 +17,7 @@ import 'internal/browser_focus.dart';
 import 'internal/browser_menu.dart';
 import 'internal/caret_fade.dart';
 import 'internal/caret_past_edge.dart';
+import 'internal/desktop_semantics.dart';
 import 'internal/field_menu_keys.dart';
 import 'internal/hint_name.dart';
 import 'internal/key_owner.dart';
@@ -1772,6 +1773,7 @@ class _RawTextFieldState extends State<RawTextField>
   @override
   void initState() {
     super.initState();
+    RawDesktopSemantics.ensure();
     _selectionGestureDetectorBuilder =
         _RawTextFieldSelectionGestureDetectorBuilder(state: this);
     if (widget.controller == null) _createLocalController();
