@@ -26,7 +26,7 @@ A tree view shows items within items, which open and close in place.
 
 - `required List<T> roots`: The nodes at the top.
 - `required List<T> Function(T) childrenOf`: The children of a node; empty when it has none.
-- `Iterable<T> expanded = const []`: What is open at first.
+- `Iterable<T> expanded = const []`: The nodes that are open, also those in a closed one.
 
 ## Browse folders
 
