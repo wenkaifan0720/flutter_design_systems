@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_neumorphism/stint_neumorphism.dart';
+import 'package:ui_core/ui_core.dart' show RawTabBar;
 
 import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
@@ -47,6 +48,27 @@ void main() {
     );
     expect(under(tester, 'Check the plant names'), NeumorphicSurfaceLevel.well);
     expect(under(tester, 'Print attendance sheets'), isNull);
+  });
+
+  testWidgets('a view with a count keeps clear of its ends in large text', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=detail&scale=2', width: 402);
+    final bar = tester.getRect(find.byType(RawTabBar));
+    final name = tester.getRect(
+      find.descendant(
+        of: find.byType(RawTabBar),
+        matching: find.text(w.comments),
+      ),
+    );
+    final count = tester.getRect(
+      find.descendant(
+        of: find.byType(RawTabBar),
+        matching: find.byType(NeumorphicBadge),
+      ),
+    );
+    expect(name.left - bar.center.dx, greaterThan(4));
+    expect(bar.right - count.right, greaterThan(4));
   });
 
   testWidgets('a card is a hollow until its question is answered', (
