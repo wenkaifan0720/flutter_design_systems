@@ -3,6 +3,7 @@
 ### Fixed
 
 - Enter goes through a `HyperTour` from step to step: the focus stays on Next. It was lost after the first step.
+- A `HyperIconButton` that turns on over a picture goes straight to its colour. It got darker first.
 
 ## 1.3.0
 
