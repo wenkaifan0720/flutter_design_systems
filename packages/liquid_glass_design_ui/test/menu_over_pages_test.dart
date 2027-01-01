@@ -208,6 +208,28 @@ void main() {
     }
   });
 
+  testWidgets('open, it folds back under an alert that comes by itself', (
+    t,
+  ) async {
+    await start(t);
+    await more(t);
+    showGlassAlert(
+      t.element(find.text('This is page 1')),
+      title: 'By itself',
+      actions: [GlassAlertAction(label: 'OK', onPressed: () {})],
+    );
+    final there = <bool>[];
+    for (var i = 0; i < 40; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+      there.add(find.text('Leave').evaluate().isNotEmpty);
+      expect(t.takeException(), isNull);
+    }
+    expect(there.indexOf(false), inInclusiveRange(15, 30));
+    await t.pumpAndSettle();
+    expect(find.text('By itself'), findsOne);
+    expect(find.text('Leave'), findsNothing);
+  });
+
   testWidgets('with Reduce Motion it fades', (t) async {
     await ready(t, size: const Size(390, 800));
     await t.pumpWidget(
