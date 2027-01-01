@@ -126,8 +126,7 @@ class GlassMenuItem {
   final String? label;
 
   /// A second line under the [label], smaller and grey, as an iOS menu's subtitle: what the row stands for now, such as how many filters are
-  /// on. A screen reader hears it after the label. The row grows by its line (16 points on an iPad, 18 on a phone). A desktop's menu, one
-  /// line to a row, leaves it out.
+  /// on. A screen reader hears it after the label. The row grows by its line: 16 points on an iPad, 18 on a phone, 12 in a Mac's menu.
   final String? subtitle;
 
   /// Comes before the [label]. Left out at the largest text sizes, as Apple does. A Mac's menu shows it as well, though from macOS 27 on

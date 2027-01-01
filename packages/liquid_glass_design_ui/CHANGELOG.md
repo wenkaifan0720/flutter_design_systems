@@ -1,3 +1,8 @@
+## 1.9.0
+
+- **A Mac's menu shows a row's second line** (`GlassMenuItem.subtitle`): in 11 points under the label, the row 12 higher, as an NSMenuItem's.
+  It left the line out, for a screen reader too.
+
 ## 1.8.0
 
 - **With a Mac's design an app goes calm while another window is in use**, as a Mac's own do. Buttons in the accent or another colour are as plain
