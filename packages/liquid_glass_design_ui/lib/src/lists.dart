@@ -4516,7 +4516,10 @@ class MenuAsked extends InheritedWidget {
     final menu = context.getElementForInheritedWidgetOfExactType<MenuAsked>();
     if (menu == null) return false;
     context.dependOnInheritedElement(menu);
-    final place = context.getElementForInheritedWidgetOfExactType<_Place>();
+    // Where its list has it stand: in one that can be edited it gives itself another place, for its circle.
+    final row = context.findAncestorStateOfType<_GlassListRowState>()?.context,
+        place = (row ?? context)
+            .getElementForInheritedWidgetOfExactType<_Place>();
     return (menu.widget as MenuAsked).asked &&
         (place == null || place.depth < menu.depth);
   }

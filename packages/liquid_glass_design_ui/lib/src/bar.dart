@@ -3346,6 +3346,14 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                             ),
                           );
                         }
+                        // Its words are a part of the bar as what is beside them ([_ground]).
+                        if (!opens && !desk) {
+                          middle = GestureDetector(
+                            excludeFromSemantics: true,
+                            onTap: _toTop,
+                            child: middle,
+                          );
+                        }
                         // With a large title the small one is there only once the large one has gone; a screen reader hears the one that shows.
                         if (bar.large) {
                           middle = ListenableBuilder(

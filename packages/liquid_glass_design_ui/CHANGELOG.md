@@ -1,5 +1,10 @@
 ## 1.8.0
 
+- **Fixed: on Windows an app with Liquid Glass ended before its window came.** Direct3D, through which Flutter draws there, needed up to 7
+  seconds to compile one of our shaders and failed over the one for glass in groups. They are written anew: on a computer without a graphics
+  card each now takes less than a second, and the window is there after about 4. Glass looks the same as before, pixel for pixel. An app that
+  turned Impeller off on Windows for this can turn it on again.
+
 ## 1.7.0
 
 - **New: `GlassDevice.mobile` and `.desktop` choose whose design the parts have**, a phone's or a Mac's: `device:` of `GlassApp` and `GlassHost` for
