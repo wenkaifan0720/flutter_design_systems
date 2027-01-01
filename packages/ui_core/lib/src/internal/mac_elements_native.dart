@@ -118,14 +118,15 @@ class _Elements implements MacElements {
   }
 
   @override
-  void name(Object element, String name) => _give(
-    element as _Id,
-    'setAccessibilityLabel:',
-    _with(
-      name,
-      (text) => _make(_string, _selector('stringWithUTF8String:'), text),
-    ),
-  );
+  void name(Object element, String name) =>
+      _give(element as _Id, 'setAccessibilityLabel:', _write(name));
+
+  @override
+  void fill(Object element, String text) {
+    final field = element as _Id;
+    if (_read(_ask(field, 'stringValue')) == text) return;
+    _give(field, 'setStringValue:', _write(text));
+  }
 
   // VoiceOver hears the notification and then asks the app what has the
   // keyboard. So the app answers with the element, for as long as that takes:
@@ -297,6 +298,11 @@ List<_Id> _all(_Id array) => array == nullptr
         )
           _at(array, _selector('objectAtIndex:'), i),
       ];
+
+_Id _write(String text) => _with(
+  text,
+  (text) => _make(_string, _selector('stringWithUTF8String:'), text),
+);
 
 String _read(_Id text) {
   if (text == nullptr || !_isOf(text, _isKind, _string)) return '';

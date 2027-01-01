@@ -5,7 +5,8 @@
 - **VoiceOver on a Mac goes where the keyboard goes.** Tab, and the arrow keys in a menu or a list, said nothing. Now it reads what has the
   keyboard and stands on it, and its own key presses that. In a dialog or a sheet that opens it reads the name first. An app that announces these
   places itself has to leave that out.
-- **Text fields have their names for VoiceOver on a Mac.** Each was "edit text".
+- **Text fields have their names and their text for VoiceOver on a Mac.** Each was "edit text", and its text was there only once somebody had typed
+  in it.
 - `RawCalendarDatePicker.periodColumns` is how many months or years stand in a row, such as four.
 - `RawPeriodWords.dateLabel` is the text of a field for a day or for a whole week, month, quarter or year, and `rangeLabel`
   that of a range of them, such as "October – November 2026".

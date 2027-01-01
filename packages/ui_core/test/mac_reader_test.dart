@@ -23,6 +23,9 @@ class _Element {
   final String label;
   final bool isField;
   String name = '';
+
+  /// The text that the system has of a text field: none, until it is typed in.
+  String text = '';
   List<_Element> children = const [];
 }
 
@@ -205,7 +208,21 @@ class _Mac implements MacElements {
       if (before.containsKey(node) && before[node] != text) client = node;
     });
     if (!_texts.containsKey(client)) client = null;
+    _all[client]?.text = _texts[client]!;
   }
+
+  /// What the system does as [text] is typed: it writes it into the field that
+  /// was typed in last, until [follow] finds the change in another one.
+  void typed(String text) => _all[client]?.text = text;
+
+  @override
+  void fill(Object element, String text) {
+    if (element == typedIn) filledTyped = true;
+    (element as _Element).text = text;
+  }
+
+  /// Whether the field that is being typed in was given a text.
+  bool filledTyped = false;
 
   @override
   Object? get typedIn => _all[client];
@@ -1072,6 +1089,145 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
     expect(mac.take(), hasLength(1));
   });
+
+  for (final isOn in [true, false]) {
+    test('each field has its own text with VoiceOver ${isOn ? 'on' : 'off'}', (
+      tester,
+    ) async {
+      mac.hasVoiceOver = isOn;
+      final title = text('plum');
+      await tester.pumpWidget(
+        page([
+          _field('Title', controller: title),
+          _field('City'),
+          _field('Note', controller: text('fig')),
+        ]),
+      );
+      await _rest(tester);
+      // The system has nothing of a field that wasn't typed in yet.
+      expect(mac.elementOf('Title').text, 'plum');
+      expect(mac.elementOf('Note').text, 'fig');
+
+      await tab(tester);
+      mac.follow();
+      title.text = 'pear';
+      await tester.pump();
+      mac.follow();
+      await tab(tester);
+      // The first letter goes into the field before, too.
+      mac.typed('e');
+      expect(mac.elementOf('Title').text, 'e');
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: 'e',
+          selection: TextSelection.collapsed(offset: 1),
+        ),
+      );
+      await tester.pump();
+      mac.follow();
+      await _rest(tester);
+      expect(mac.elementOf('Title').text, 'pear');
+      expect(mac.elementOf('City').text, 'e');
+      expect(mac.filledTyped, isFalse);
+    });
+  }
+
+  test('the field before has no letter of a password while VoiceOver is off', (
+    tester,
+  ) async {
+    mac.hasVoiceOver = false;
+    final title = text('');
+    await tester.pumpWidget(
+      page([
+        _field('Title', controller: title),
+        _field('Word', isHidden: true),
+      ]),
+    );
+    await _rest(tester);
+    await tab(tester);
+    mac.follow();
+    title.text = 'fig';
+    await tester.pump();
+    mac.follow();
+    await tab(tester);
+    for (final typed in ['p', 'pl', 'plu']) {
+      mac.typed(typed);
+      if (typed == 'p') expect(mac.elementOf('Title').text, 'p');
+      tester.testTextInput.updateEditingValue(
+        TextEditingValue(
+          text: typed,
+          selection: TextSelection.collapsed(offset: typed.length),
+        ),
+      );
+      // Faster than the page comes to rest.
+      await tester.pump(const Duration(milliseconds: 16));
+      mac.follow();
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+    expect(mac.elementOf('Title').text, 'fig');
+    // And as the keyboard leaves it, the password is hidden there too.
+    await tab(tester);
+    mac.client = null;
+    await _rest(tester);
+    title.text = 'figs';
+    await _rest(tester);
+    expect(mac.elementOf('Title').text, 'figs');
+    expect(mac.elementOf('Word').text, '•••');
+  });
+
+  test('a field that the app changes while another is typed in has its text', (
+    tester,
+  ) async {
+    final title = text('plum'), city = text('');
+    await tester.pumpWidget(
+      page([
+        _field('Title', controller: title),
+        _field('City', controller: city),
+      ]),
+    );
+    await _rest(tester);
+    await tab(tester);
+    await tab(tester);
+    city.text = 'e';
+    await tester.pump();
+    mac.follow();
+    await _rest(tester);
+    title.text = 'pear';
+    await tester.pump();
+    await _rest(tester, 20);
+    expect(mac.elementOf('Title').text, 'pear');
+    expect(mac.elementOf('City').text, 'e');
+    expect(mac.filledTyped, isFalse);
+  });
+
+  test(
+    'the field being typed in is given no text, wherever the keyboard goes',
+    (tester) async {
+      final title = text('plum'), city = text('fig');
+      await tester.pumpWidget(
+        page([
+          _field('Title', controller: title),
+          _field('City', controller: city),
+        ]),
+      );
+      await _rest(tester);
+      await tab(tester);
+      // Back and forth, and never at rest in between.
+      for (var turn = 0; turn < 12; turn++) {
+        final typed = turn.isEven ? title : city;
+        typed.text = '${typed.text}s';
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump(const Duration(milliseconds: 7));
+        mac.follow();
+        await tester.pump(const Duration(milliseconds: 23));
+      }
+      expect(mac.filledTyped, isFalse);
+      await _rest(tester);
+      expect(mac.elementOf('Title').text, title.text);
+      expect(mac.elementOf('City').text, city.text);
+      expect(mac.filledTyped, isFalse);
+    },
+  );
 
   test('the field typed in before has the name of the next one until VoiceOver '
       'was told of that', (tester) async {
