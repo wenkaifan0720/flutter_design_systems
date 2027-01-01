@@ -575,6 +575,18 @@ void main() {
     expect(await added.closed, RawToastClosedReason.timeout);
   });
 
+  testWidgets('a toast knows that another has taken its place', (tester) async {
+    await tester.pumpWidget(_app());
+    final busy = _toaster.show(const RawToast(message: 'Saving', id: 1));
+    expect(busy.isReplaced, isFalse);
+    final done = _toaster.show(const RawToast(message: 'Saved', id: 1));
+    expect(busy.isReplaced, isTrue);
+    expect(done.isReplaced, isFalse);
+    done.dismiss();
+    await tester.pumpAndSettle();
+    expect(done.isReplaced, isFalse);
+  });
+
   testWidgets('a toast with a shown id replaces it in place', (tester) async {
     await tester.pumpWidget(_app());
     final first = _toaster.show(

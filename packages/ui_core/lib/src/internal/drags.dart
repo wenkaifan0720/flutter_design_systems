@@ -1,8 +1,9 @@
 // Drags that know when they are the control's and not the page's.
 import 'dart:async';
-import 'dart:ui' show Size;
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/widgets.dart';
 
 /// What drags a control: a finger, a pen or a mouse. Two fingers on a trackpad
 /// scroll the page, and a control they pass over keeps its value.
@@ -17,6 +18,22 @@ const Set<PointerDeviceKind> controlDragDevices = {
 /// How wide the strip at a page's leading edge is from which a finger swipes
 /// back, as on iOS.
 const double swipeBackEdge = 20;
+
+/// Whether a finger at [at], in the whole window, is where it swipes the page of
+/// [context] back.
+bool swipesBack(BuildContext context, Offset at) {
+  final route = ModalRoute.of(context);
+  if (route == null || !route.popGestureEnabled) return false;
+  final inPage = route.subtreeContext, page = inPage?.findRenderObject();
+  if (inPage == null || page is! RenderBox || !page.hasSize) return false;
+  final x = page.globalToLocal(at).dx,
+      room = MediaQuery.maybePaddingOf(inPage) ?? EdgeInsets.zero;
+  return switch (Directionality.of(context)) {
+    TextDirection.ltr => x < math.max(room.left, swipeBackEdge),
+    TextDirection.rtl =>
+      page.size.width - x < math.max(room.right, swipeBackEdge),
+  };
+}
 
 /// A drag in any direction that starts at once, also in a page that scrolls.
 class PressPanRecognizer extends PanGestureRecognizer {
@@ -91,6 +108,62 @@ class RingPanRecognizer extends PanGestureRecognizer {
 
   @override
   String get debugDescription => 'ring pan';
+}
+
+/// A drag along [axis], which is the control's only when it [canStart] that way.
+/// Otherwise it goes on to what scrolls round it.
+class AlongPanRecognizer extends PanGestureRecognizer {
+  /// Creates a drag for [debugOwner].
+  AlongPanRecognizer({super.debugOwner, super.supportedDevices}) {
+    onlyAcceptDragOnThreshold = true;
+  }
+
+  /// The direction it goes.
+  Axis axis = Axis.horizontal;
+
+  /// Whether a drag this way, less than 0 to the left or up, does something.
+  bool Function(double way, PointerDeviceKind kind)? canStart;
+
+  /// Where the pointer came down.
+  Offset get from => _from;
+  Offset _from = Offset.zero;
+  Offset _at = Offset.zero;
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    _from = _at = event.localPosition;
+    super.addAllowedPointer(event);
+  }
+
+  @override
+  void addAllowedPointerPanZoom(PointerPanZoomStartEvent event) {
+    _from = _at = Offset.zero;
+    super.addAllowedPointerPanZoom(event);
+  }
+
+  @override
+  void handleEvent(PointerEvent event) {
+    if (event is PointerMoveEvent) _at = event.localPosition;
+    if (event is PointerPanZoomUpdateEvent) _at = event.localPan;
+    super.handleEvent(event);
+  }
+
+  @override
+  bool hasSufficientGlobalDistanceToAccept(
+    PointerDeviceKind pointerDeviceKind,
+    double? deviceTouchSlop,
+  ) {
+    final way = _at - _from;
+    final (along, across) = axis == Axis.horizontal
+        ? (way.dx, way.dy)
+        : (way.dy, way.dx);
+    return along.abs() > computeHitSlop(pointerDeviceKind, gestureSettings) &&
+        along.abs() >= across.abs() &&
+        (canStart?.call(along, pointerDeviceKind) ?? true);
+  }
+
+  @override
+  String get debugDescription => 'pan along';
 }
 
 /// A mouse's drag, which starts a little later than Flutter's: a click that

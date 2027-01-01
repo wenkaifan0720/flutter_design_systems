@@ -49,6 +49,13 @@ class _RenderFieldNode extends RenderSemanticsAnnotations {
 
   SemanticsNode? _words;
 
+  // The words: an app's test that looks for the field by its name, as with `find.bySemanticsLabel`, finds the same node as on other systems.
+  @override
+  SemanticsNode? get debugSemantics {
+    final node = super.debugSemantics;
+    return node == null ? null : _words ?? node;
+  }
+
   @override
   void assembleSemanticsNode(
     SemanticsNode node,
@@ -57,7 +64,7 @@ class _RenderFieldNode extends RenderSemanticsAnnotations {
   ) {
     if (kIsWeb ||
         defaultTargetPlatform != TargetPlatform.macOS ||
-        !config.isTextField ||
+        !config.isTextField && config.isFocused == null ||
         node.isMergedIntoParent) {
       _words = null;
       super.assembleSemanticsNode(node, config, children);
@@ -65,7 +72,8 @@ class _RenderFieldNode extends RenderSemanticsAnnotations {
     }
     // Also without a button: one that comes with the first letter would put another text field in the place of the one that is typed in.
     final words = _words ??= SemanticsNode(showOnScreen: showOnScreen);
-    words.rect = semanticBounds;
+    // As far as it shows: a list may cut it off.
+    words.rect = node.rect.isEmpty ? semanticBounds : node.rect;
     final group = SemanticsConfiguration()..isHidden = config.isHidden;
     if (config.sortKey case final order?) group.sortKey = order;
     node.updateWith(

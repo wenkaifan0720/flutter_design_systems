@@ -1,3 +1,17 @@
+## 3.29.0
+
+### Added
+
+- **VoiceOver on a Mac goes where the keyboard goes.** Tab, and the arrow keys in a menu or a list, said nothing. Now it reads what has the
+  keyboard and stands on it, and its own key presses that. In a dialog or a sheet that opens it reads the name first. An app that announces these
+  places itself has to leave that out.
+- **Text fields have their names for VoiceOver on a Mac.** Each was "edit text".
+
+### Fixed
+
+- **VoiceOver on a Mac no longer reads a password out.** A field that hides its text (`obscureText`) was read letter by letter as it was typed.
+  It is heard by its name, as a secure text field, and by its length. While the text is shown, it is a text field like any other.
+
 ## 3.28.0
 
 ### Added
@@ -120,7 +134,7 @@
   button is under it. The mouse, a finger and the keyboard move a tab, also out of the row to another one or to any target in the same
   `RawDragArea`, and `onWillAccept` refuses what doesn't belong in a row. Ctrl+Tab, Ctrl+W and Ctrl+T work from anywhere on the page.
   `trailing` is the place for a button after the tabs.
-- Seven texts in all languages for the places of a panel, such as `dockLeftOfLabel` ("Left of Files") and `dockBottomEdgeLabel`.
+- Four texts in all languages for the places of a panel, such as `dockLeftOfLabel` ("Left of Files").
 - **Groups, totals and trees in a `RawDataGrid`.** `groupBy` of its controller puts the rows that share a value under a line with its name, which
   Enter closes. `hasTotal` of a column adds it up in each of these lines and in one that stays at the foot, amounts in several currencies
   apart. `RawDataGridController.tree` shows things that hold others, such as projects and their parts, with the same keys, copying and editing.
@@ -133,6 +147,86 @@
   page in it. Behind another tab it isn't built again or laid out, and `TickerMode` tells it. `trailingBuilder` puts a button after the last tab,
   and `canMove` tells a tab when to show a grip. In a narrow window all panels are tabs of one group, and with room again they are where they
   were. F6 goes from group to group.
+- **`RawImageCropper` lets people choose the part of an image that your app uses**, such as a round portrait for an account, a 16:9 cover or a receipt
+  without the table. They move the image, zoom with two fingers, the wheel or a double tap, turn it by 90 and by single degrees and mirror it, and
+  the frame is always full. `shapes` has one shape or several to choose from; a ratio has handles at the corners, a free shape also at the sides.
+  The arrow keys, + and -, [ and ] do the same, and a screen reader moves each edge. Your design system draws the frame and the buttons.
+- **`RawImageCrop` is that part as a value**: a rectangle in the image's own pixels and how it is turned, equal by its content, to and from JSON, for
+  a server that cuts. `toImage` cuts here, such as for an upload, and **`RawCroppedImage` shows the part in any `Image` or avatar**. A photo is cut
+  as people see it, however the camera was held, and one of 48 megapixels takes about 30 MB on a phone while people crop it, not 195.
+- Words in all languages for it, such as `cropImageLabel`, `turnLeftTooltip`, `mirrorTooltip`, `straightenLabel` and `resetButtonLabel`.
+the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes: words half typed, how far it is scrolled, a video or a web page in it. Behind another
+  tab it isn't built again or laid out, and `TickerMode` tells it. In a narrow window all panels are tabs of one group, and with room again they are
+  where they were. F6 goes from group to group.
+- `RawSliverList.builder` is a list by its number of rows, as `SliverList.builder` is. A `RawSliverList` can be reversed now, and run sideways.
+- **`RawListController` scrolls a `RawSliverList` to a row by its index**, at once or in some time, and builds none of the rows in between:
+  `rows.show(560)`. `initialIndex` opens the list there in its first frame, such as a chat at the first unread message. `alignment` puts the row
+  at the top, in the middle or at the bottom, below the bars of the page; a row that is already in sight isn't moved without one.
+  `firstVisible` and `lastVisible` are the rows in sight, for a button such as "3 new messages". In a `NestedScrollView` the head folds
+  on the way.
+- **`RawPlayerControls`, for a player of video or sound.** Give it a `RawPlayback` of your player (`video_player`, `media_kit`, `just_audio` or
+  your own) and do in the callbacks what people ask for; what has no callback has no button and no key. Over a picture the controls go away
+  after three seconds and come back with a move of the mouse, a tap, a key or a screen reader; they stay while a menu is open or the
+  keyboard is on one of them. Two taps at a side go back or on, and the space bar, the arrows and J, K, L, M, C and F do what they do in a
+  browser. The picture fills the window without being built again. Only the line is built as the position moves.
+- `RawPlayerLine` is the line to move along, with what is loaded, the chapters and the time over the pointer. The player goes there once, when
+  people let go. A screen reader doesn't say every second.
+- `formatPlaybackTime`, `timeLeftLabel` and `secondCountLabel` write a time as a player does, in all languages.
+- **People zoom in a `RawChart`** when you give it a `range`: with two fingers, with Control or Command and the wheel, or by marking a part with the
+  mouse. Then one finger or a sideways wheel moves it, and at its end goes on to the page or the pager around it. + and - zoom, 0 or a
+  double click shows all, and Shift with an arrow moves it. The heights follow what is in view: they grow at once and shrink when the hand lets go.
+- **Several charts show the same part** when they have the same `RawChartRangeController`. Its value is a `RawChartRange`, such as
+  `RawChartRange.last(30)` for the last 30 days, which stays there as new days come, and `null` is everything. So "7 days, 30 days, All" is a row
+  of buttons of yours.
+- **`RawChartOverview` is a small chart of everything below**, with a window on the part in view. People drag the window or one of its two ends, or
+  press where it should go, and the keyboard and a screen reader move all three.
+- `RawChartDetails.linesOf(series)` gives the lines to draw: what is in view, in pieces where values are missing, and only the lowest and the
+  highest for every two pixels. In Chrome with the processor slowed down six times, two charts of 10,000 points each move at 55 to 60 frames a
+  second with it, and at 5 when every point is drawn. `inView` is the same for bars, and `marked` the part under a mouse that marks.
+- **A tree can have check boxes and load its folders as they open.** With `RawTreeController.selectsDescendants` a node is selected with everything
+  under it, and `RawTreeItem.partlySelected` while only some of it is. `loadChildren` gets the children of a node that is opened for the first time;
+  `RawTreeItem.loading` is true meanwhile. `selected` and `expanded` of the controller can be set from code, and `RawTree.onPressed` says what a
+  press on a row does.
+- `RawToastController.isReplaced` says whether another toast with the same id has taken its place.
+- **`RawErrorAnnouncer` and `RawErrorBelow` are for a field that draws its error itself.** A screen reader is told the
+  error as it comes and as it changes, also on Android, and the control keeps its state and the keyboard focus.
+- `RawPageSemantics` is what a screen reader knows a dialog or a sheet by that you draw yourself: its name, or its first
+  heading, and on a computer the place of the keyboard focus until something in it takes it.
+- **Rows from a server or a database in a `RawDataGrid`.** With `RawDataGridController.lazy` your app writes one function that answers a
+  `RawDataGridRequest`: which rows, sorted and searched by what. The grid is as long as the first answer says, asks for the rows that
+  people stop at and a screen further on, and uses no answer that comes after another search. A database on the device may answer in a
+  few milliseconds: then nothing flickers, not even while people drag the scroll bar over a million rows. `placeholderBuilder` draws a
+  row that isn't there yet, and `failureBuilder` that loading failed, with a way to try again. `reload()` asks for all rows anew.
+  Copying, emptying and pasting over rows that aren't there loads them first, up to 10,000, so that a copy is never less than what was
+  selected. `onFetch` tells your app to show it, and how it went. `rowLimitLabel` says in all languages that there are too many.
+  With a `save` people change the rows: a change is shown at once, and one that the server refuses comes back with the reason at its
+  cell, where Enter opens what was typed, and a tooltip in the cell shows for the keyboard and a finger too. `onRefused` tells your app,
+  `retry()` saves what was lost without a connection, `change()` saves what your app or an undo changes, and `update()` puts in rows that
+  somebody else has changed. `saveFailedMessage` is its text in all languages.
+  With `groupBy` the server makes the groups: a request with a `groupColumn` asks for them, and `RawDataGridResponse.groups` answers, each
+  group with how many rows it has and what they add up to. They are closed at first, and a group's rows are loaded once people open it.
+  `totals` in any answer are the grid's last line. The sums are asked for again after people or `update()` have changed rows, and a row
+  whose group has changed goes there when the keyboard leaves it.
+- `RawDataGridSummary.rowCount` says how many rows are in a group, also in one whose rows aren't loaded.
+- **A `RawCombobox` takes a text that is no option** with `onCreate`, which makes an option of it or refuses it. With `onSubmitted` it is a search
+  field with suggestions. In both, Enter is for what was typed until an arrow key goes to an option. In a `RawEscapeClears` Escape
+  closes the list first.
+- `RawNavigationSafeArea` keeps a rail or a sidebar clear of the notch of a phone held sideways. Put it inside the background, which goes
+  on under the notch.
+- **The pointer reaches a submenu in a straight line.** The rows it crosses on the way neither light up nor open their own submenus, until it
+  rests on one of them or turns elsewhere. So it is in every menu with submenus, unless `submenuDelay` is set.
+- `consumeOutsideTaps` of a `RawMenuBar`: the tap that closes its menu does nothing else, as on a Mac. Another menu of the bar still opens with
+  one tap. A `RawPopover`, a `RawContextMenu` and a `RawSelect` have it already.
+- The row of an open submenu stays `WidgetState.hovered` while the pointer or the keyboard is in that submenu, so that one sees where it belongs.
+- **`RawPasswordReveal.peek` shows a password only while its button is held**, as on Windows, and Alt+F8 does the same. The button, with a
+  `RawPasswordPeek` round it, is there only for a password typed just now, so that nobody can look at one that is already in the field. A
+  screen reader shows it until more is typed.
+- **`RawContents` shows the headings of a long page in a list**, marks the one that is read and goes to any of them, as "On this page" does
+  beside an article. It finds each `RawContentsHeading` by itself. In a page that is built as it is read, `headings` of a `RawSliverList` names
+  them by their row, and the list goes to row 4000 without building the rows before it. Where the page is too narrow for a list at its side,
+  `topBuilder` draws a button or tabs above it. `RawContentsList` draws the entries, with a mark that slides, and takes the focus along with the
+  keyboard or a screen reader. `RawContentsController` opens the page at a heading, such as for a link that ends with `#install`.
+- `contentsLabel` is "On this page" in all languages.
 
 ### Changed
 
@@ -142,15 +236,15 @@
   "Shift+Ctrl+Alt+N" on Linux, as GNOME does. It was "Alt+Ctrl+N" on both. macOS and iOS stay as they were.
 - **A calendar of several months for a range shows today's month last** where more days can be selected before today than after it, as for a report.
   It showed the next month beside it, mostly without a day to choose. A range for a stay opens as before, and so does a calendar with `initialMonth`.
+- A recording of an hour or more has hours in `playbackPositionLabel`: "0:12 of 1:12:05". It was "0:12 of 72:05".
+- Rulers, gauges and the axes and values of charts write a negative number with a real minus sign, "−5" and not "-5". Your own labels can do it too,
+  with `RawWidgetsLocalizations.formatFigure`; `formatDecimal` still writes what people type and copy.
 
 ### Fixed
 
-- A `RawTagInput` and a `RawNumberField` keep the keyboard as a `RawInputDecorator` comes round them, for an error say. Their text field was built
-  anew and lost it.
-- A tag input whose design lays the tags in its text field keeps them apart for a screen reader while the field shows an error. They were read as a
-  part of the field's name then, and couldn't be removed.
 - Better words in some languages: the Spanish for picking up a card is no longer one that is vulgar in Latin America, a date out of range no longer
   says in Romanian and Turkish that the phone has no coverage, and the start of a range of dates no longer says "date of payment" in Hindi.
+  In German a section opens and closes ("Aufklappen") where it was maximized, and "last quarter" is no longer the final one in Arabic and Hindi.
 - The numbers of a `RawPicker` stay whole when you pull it past its end on the web. A fade round the wheel cut them off.
 - On a Mac whose screen has one pixel for each logical one, the caret of a `RawTextField` stands after the last letter.
   It covered half of it.
@@ -166,8 +260,6 @@
 - **With "Animation effects" off in Windows, motion is reduced**, as with an iPhone's Reduce Motion. Flutter doesn't tell an app of that
   switch, so everything moved. `rawReduceMotionOf`, `RawMotionScope.of` and `RawMotionPolicy.of` know it now. Flutter's own widgets don't.
 - Ctrl+Y in a `RawTextField` does again what was undone, in apps on Windows and Linux. Only Ctrl+Shift+Z did.
-- **On a folding phone a popover stands in the half that its button is in**, held like a book and half open on a table, and so do menus, context
-  menus, hover cards, tooltips, the list of a `RawSelect` and the card of a `RawTour`. They lay across the fold.
 - A `RawDateTimeField` shows a value that your app sets before anybody typed in it. It kept the one it began with.
 - **A submenu on a phone has its own width.** With too little room on both sides of its menu it was squeezed into what was left, down to a
   few letters a line. Now it lies over the menu, from the edge of the screen. A `RawPopover` beside its anchor does the same with
@@ -189,9 +281,6 @@
 - A dialog without a button has the keyboard on its name there, where a screen reader begins. It was nowhere.
 - A tab and a `RawButton` with `RawButtonRole.menuItem` are buttons for a screen reader on a Mac, Windows and Linux, which know no such roles from
   Flutter. They were texts that nobody could press.
-- **VoiceOver on a Mac comes to the buttons in a field**: the one that shows a password, clears a search or opens a list. A Mac's text field
-  passes on nothing that is in it, so there the text stands beside them, in a group without a name. Elsewhere all is as it was. A test that runs
-  as a Mac and reads a field with `getSemantics` gets that group: look for the flag `isTextField`.
 - The hint of a `RawTextField` that is the field's name as well is read once, and not as "Email, Email".
 - The days of a calendar have the name of their month for a screen reader, also where the header with the month is a button.
 - **A screen reader says what the cells of a `RawDataTable` are**: "A-104, Total $48, State Paid", and not "A-104, $48, Paid". The first column is
@@ -203,6 +292,38 @@
   when it found nothing.
 - On an iPad the frame that a mouse draws round cards (`frameBuilder` of a `RawListSelection`) adds the cards it touches to the chosen ones while
   Shift is held, as iPadOS does. It took out those that were chosen. With Cmd it still turns them over.
+- A `RawTagInput` and a `RawNumberField` keep the keyboard as a `RawInputDecorator` comes round them, for an error say. Their text field was built
+  anew and lost it.
+- A tag input whose design lays the tags in its text field keeps them apart for a screen reader while the field shows an error. They were read as a
+  part of the field's name then, and couldn't be removed.
+- What is read in a `RawSliverList` stays where it is when a row above it gets higher, such as with a picture that has loaded, and when rows come
+  or go above it, if they have keys and the delegate has a `findChildIndexCallback`.
+- **A `RawSliverList` in a tab comes back at the rows that were read**, if its scroll view has a `PageStorageKey`. With rows of different
+  heights it came back some rows further on.
+- A screen reader hears the name of a dialog, a sheet, a side sheet or a popover as it opens. Without a `semanticLabel`
+  that is its first heading, or its title. On a Mac, Windows and Linux the keyboard focus goes into it, which these
+  systems read.
+- The option that Enter takes is heard as one types in a `RawCombobox`, a `RawTagInput`, a `RawMentions` or a
+  `RawCommandPalette`, and the one that the arrow key opens the list at.
+- A `RawInputDecorator` tells its error on Android as on the other systems, and its control stays the same one for a
+  screen reader as the error comes and goes.
+- **The arrow keys scroll to the control that they go to**, in a `RawNavigationGroup`, a `RawAdaptiveShell` and a `RawRovingFocusGroup`.
+  In a rail that scrolls the focus went out of sight.
+- **A tap in a popover stays in it where its surface is see-through or drawn by yourself.** On something in a `MouseRegion` with `opaque: false`, as
+  some tooltips have one, it also reached the page under the popover and counted as a tap outside. So it did on the options of a `RawSelect` with
+  `RawSelectOpenPlace.chosen`, and with `consumeOutsideTaps` a finger could choose none of them.
+- **A tap on the status bar of an iPad scrolls the page to its top**, also beside a list, a rail or a sidebar, and under a header. It did so
+  only for a page in the window's top left corner. With several pages beside each other the one under the middle of the window's top edge
+  scrolls, or else the one on its left: `RawStatusBarScrollToTop` says how to choose another.
+- A tap on the status bar leaves the page under an open menu, popover or sheet where it is. In a sheet the list of the sheet scrolls.
+- **On a folding phone a popover stands in the half that its button is in**, held like a book and half open on a table, and so do menus, context
+  menus, hover cards, tooltips, the list of a `RawSelect` and the card of a `RawTour`. They lay across the fold. One that you place yourself, with a
+  `positionDelegate`, still has the whole screen.
+- An empty `errorText` of a `RawInputDecorator` marks the field as wrong and says nothing to a screen reader. It was told an empty message, and the help
+  text began with a full stop.
+- The `error` widget of a `RawErrorBelow` is read once. With an `errorText` beside it a screen reader read it a second time under the control.
+- **VoiceOver on a Mac comes to the buttons in a field**: the one that shows a password, clears a search or opens a list. A Mac's text field
+  passes on nothing that is in it, so there the text stands beside them, in a group without a name. Elsewhere all is as it was.
 
 ## 3.27.0
 

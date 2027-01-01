@@ -29,6 +29,15 @@ void main() {
       expect(_l('sv').formatDecimal(-3), '−3');
     });
 
+    test('a number that is only shown has a real minus', () {
+      expect(_l('en').formatFigure(-1234567.5), '−1,234,567.5');
+      expect(_l('de').formatFigure(-2, fractionDigits: 1), '−2,0');
+      expect(_l('sv').formatFigure(-3), '−3');
+      expect(_l('ar').formatFigure(-3), contains('−'));
+      expect(_l('en').formatFigure(1234.5), '1,234.5');
+      expect(_l('en').parseDecimal(_l('en').formatFigure(-3)), -3);
+    });
+
     test('decimals: as many as it has up to three, or as asked', () {
       final en = _l('en');
       expect(en.formatDecimal(3), '3');

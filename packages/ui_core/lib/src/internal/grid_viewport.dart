@@ -32,6 +32,13 @@ typedef GridSummaries = ({
   Set<int> columns,
 });
 
+/// Which of the rows from [first] to [last] couldn't be loaded.
+typedef GridFailed = ({int first, int last})? Function(int first, int last);
+
+/// Whether some of the rows from [first] to [last] aren't there, and will be in a
+/// moment.
+typedef GridComing = bool Function(int first, int last);
+
 /// What else stands in a grid, each with its x in the line of the headings.
 abstract final class GridExtra {
   /// What has the keyboard, in the cell that people are at.
@@ -45,6 +52,9 @@ abstract final class GridExtra {
 
   /// At their last corner.
   static const lastHandle = field + 3;
+
+  /// Over the rows that couldn't be loaded, as far as they are seen.
+  static const failure = field + 4;
 
   /// How large the place of a handle is, which a finger has to find.
   static const double handleExtent = 44;
@@ -67,6 +77,8 @@ class GridScrollView extends TwoDimensionalScrollView {
     required this.semanticLabel,
     required this.range,
     required this.summaries,
+    required this.failed,
+    required this.isComing,
   }) : super(diagonalDragBehavior: DiagonalDragBehavior.weightedContinuous);
 
   /// Finds the [RenderGridViewport].
@@ -90,6 +102,12 @@ class GridScrollView extends TwoDimensionalScrollView {
   /// The rows that sum others up.
   final GridSummaries summaries;
 
+  /// Which of the rows that are seen couldn't be loaded.
+  final GridFailed failed;
+
+  /// Whether those that are seen will be there in a moment.
+  final GridComing isComing;
+
   @override
   Widget buildViewport(
     BuildContext context,
@@ -112,6 +130,8 @@ class GridScrollView extends TwoDimensionalScrollView {
       semanticLabel: semanticLabel,
       range: range,
       summaries: summaries,
+      failed: failed,
+      isComing: isComing,
       pixelRatio: MediaQuery.devicePixelRatioOf(context),
     ),
   );
@@ -191,6 +211,8 @@ class _GridViewport extends TwoDimensionalViewport {
     required this.semanticLabel,
     required this.range,
     required this.summaries,
+    required this.failed,
+    required this.isComing,
     required this.pixelRatio,
   }) : super(mainAxis: Axis.vertical);
 
@@ -200,6 +222,8 @@ class _GridViewport extends TwoDimensionalViewport {
   final String? semanticLabel;
   final ValueListenable<GridRange?> range;
   final GridSummaries summaries;
+  final GridFailed failed;
+  final GridComing isComing;
 
   @override
   RenderGridViewport createRenderObject(BuildContext context) =>
@@ -217,6 +241,8 @@ class _GridViewport extends TwoDimensionalViewport {
         semanticLabel: semanticLabel,
         range: range,
         summaries: summaries,
+        failed: failed,
+        isComing: isComing,
         pixelRatio: pixelRatio,
       );
 
@@ -234,6 +260,8 @@ class _GridViewport extends TwoDimensionalViewport {
     ..headingExtent = headingExtent
     ..semanticLabel = semanticLabel
     ..summaries = summaries
+    ..failed = failed
+    ..isComing = isComing
     ..pixelRatio = pixelRatio;
 }
 
@@ -260,6 +288,8 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     required this._semanticLabel,
     required this._range,
     required this._summaries,
+    required this._failed,
+    required this._isComing,
     required this._pixelRatio,
   }) : super(mainAxis: Axis.vertical);
 
@@ -290,6 +320,18 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
   GridSummaries _summaries;
   set summaries(GridSummaries value) {
     _summaries = value;
+    markNeedsLayout();
+  }
+
+  GridFailed _failed;
+  set failed(GridFailed value) {
+    _failed = value;
+    markNeedsLayout();
+  }
+
+  GridComing _isComing;
+  set isComing(GridComing value) {
+    _isComing = value;
     markNeedsLayout();
   }
 
@@ -381,8 +423,39 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     );
   }
 
-  double _topOf(int row) =>
-      _head + _snap(row * _rowExtent) - _snap(verticalOffset.pixels);
+  double _topOf(int row) => _head + _snap(row * _rowExtent) - _down;
+
+  // How far down the rows are seen.
+  double get _down => _held ?? _snap(verticalOffset.pixels);
+
+  // That, while the rows further on are on their way; where it was last; and where
+  // people have scrolled since.
+  double? _held;
+  double _drawn = 0;
+  final _passed = <double>[];
+
+  // Rows of a database come in a few milliseconds, and often a frame is sooner.
+  // It shows those from before, or the last ones on the way that are there, and
+  // nothing flickers.
+  void _hold(double room) {
+    bool isComing(double down) => _isComing(
+      math.max(0, down) ~/ _rowExtent,
+      math.min(_scrolled, ((down + room) / _rowExtent).ceil()) - 1,
+    );
+    _held = null;
+    final to = _down;
+    if (isComing(to)) {
+      _passed.add(to);
+      final there = _passed.lastIndexWhere((down) => !isComing(down));
+      _held = there < 0
+          ? math.min(_drawn, math.max(0, _rowCount * _rowExtent - room))
+          : _passed[there];
+      if (there > 0) _passed.removeRange(0, there);
+    } else {
+      _passed.clear();
+    }
+    _drawn = _down;
+  }
 
   // Where the row is seen. The last one stays at the foot.
   ({double top, double bottom}) _lineOf(int row) => isFoot(row)
@@ -463,7 +536,8 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     );
     horizontalOffset.applyContentDimensions(0, math.max(0, total - width));
 
-    final down = _snap(verticalOffset.pixels);
+    _hold(height - head);
+    final down = _down;
     final extent = _snap(_rowExtent);
     _foot = _footEnd = height;
     if (_summaries.hasFoot) {
@@ -516,6 +590,25 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     }
     if (_summaries.hasFoot) line(_rowCount, _foot, extent);
     _layoutExtras();
+    _layoutFailure();
+  }
+
+  // Over those of the rows that are seen, so that it stays as long as they do.
+  void _layoutFailure() {
+    final down = _down;
+    final rows = _failed(
+      down ~/ _rowExtent,
+      math.min(_scrolled, ((down + _foot - _head) / _rowExtent).ceil()) - 1,
+    );
+    if (rows == null) return;
+    final top = math.max(_head, _topOf(rows.first)),
+        height = math.min(_foot, _topOf(rows.last + 1)) - top;
+    if (height <= 0) return;
+    final child = buildOrObtainChildFor(
+      const ChildVicinity(xIndex: GridExtra.failure, yIndex: 0),
+    );
+    child?.layout(BoxConstraints.tight(Size(_end, height)));
+    if (child != null) parentDataOf(child).layoutOffset = Offset(0, top);
   }
 
   // Where the headings end, and where the foot begins and ends: without one,
@@ -710,7 +803,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     if (_rowCount == 0 || _columns.order.isEmpty) return null;
     final x = clampDouble(_fromStart(position.dx), 0, size.width - .01),
         y = clampDouble(position.dy, _head, math.max(_head, _foot - .01)),
-        row = (y - _head + _snap(verticalOffset.pixels)) ~/ _rowExtent;
+        row = (y - _head + _down) ~/ _rowExtent;
     return (
       row: foot ? _rowCount - 1 : math.min(row, _scrolled - 1),
       column: _columnAt(x) ?? _columns.order.last,
@@ -743,8 +836,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     if (position.dy >= _foot) {
       return position.dy < _footEnd ? _rowCount - 1 : null;
     }
-    final row =
-        (position.dy - _head + _snap(verticalOffset.pixels)) ~/ _rowExtent;
+    final row = (position.dy - _head + _down) ~/ _rowExtent;
     return row < _scrolled ? row : null;
   }
 
@@ -762,7 +854,9 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
               : end > at + room
               ? end - room
               : at;
-      if (to != at) offset.moveTo(to, duration: duration, curve: curve);
+      if (to == at) return;
+      _held = null;
+      offset.moveTo(to, duration: duration, curve: curve);
     }
 
     if (row != null && !isFoot(row)) {
@@ -864,7 +958,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
         context.paintChild(child, offset + parentDataOf(child).paintOffset!);
     final parts = <_Part, List<RenderBox>>{};
     final held = <RenderBox>[], over = <RenderBox>[];
-    RenderBox? frame, editor;
+    RenderBox? frame, editor, failure;
     final editorClip = _editorClip;
     for (var child = firstChild; child != null; child = childAfter(child)) {
       if (!parentDataOf(child).isVisible) continue;
@@ -873,6 +967,8 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
         frame = child;
       } else if (x == GridExtra.field && editorClip != null) {
         editor = child;
+      } else if (x == GridExtra.failure) {
+        failure = child;
       } else if (x >= GridExtra.field) {
         over.add(child);
       } else if (x == _columns.held) {
@@ -902,6 +998,8 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
         oldLayer: clip.layer,
       );
     }
+    // Under the frame: people see which cell they are at.
+    if (failure != null) paintAt(context, failure, offset);
     _frameClip.layer = frame == null
         ? null
         : context.pushClipRect(

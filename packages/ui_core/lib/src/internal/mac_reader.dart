@@ -4,9 +4,6 @@ library;
 // What is missing in 3.47.0 and 3.50.3. Each can go by itself once it is there,
 // and does no harm until somebody takes it out:
 //
-// * A field's hidden text was read out as soon as the keyboard was in it.
-//   FlutterTextInputPlugin.mm holds the text as it was typed, and
-//   FlutterTextInputSemanticsObject.mm doesn't say that it is secret.
 // * A field was "edit text": its element has no accessibilityLabel. One that
 //   has a name keeps it.
 // * Tab, and an arrow key in a menu, were silent: AccessibilityBridgeMac.mm
@@ -21,7 +18,7 @@ import 'package:flutter/semantics.dart';
 import 'mac_elements.dart';
 import 'mac_elements_none.dart'
     if (dart.library.ffi) 'mac_elements_native.dart'
-    as system;
+    as native;
 
 /// Tells it for one window's semantics.
 class MacReader {
@@ -36,12 +33,10 @@ class MacReader {
 
   // The text fields on the screen, each as it is now, and those the system has
   // yet to be told of.
-  Map<SemanticsNode, ({String place, bool isSecret, String? name})> _fields =
-      const {};
+  Map<SemanticsNode, ({String place, String? name})> _fields = const {};
   final Set<SemanticsNode> _untold = {};
 
-  // What was told of each.
-  final Expando<bool> _secret = Expando();
+  // What each was called.
   final Expando<String> _names = Expando();
 
   // Where VoiceOver is still to go.
@@ -67,11 +62,7 @@ class MacReader {
     final before = _fields;
     _fields = {
       for (final field in fields)
-        field: (
-          place: _placeOf(field),
-          isSecret: field.getSemanticsData().flagsCollection.isObscured,
-          name: _nameOf(field),
-        ),
+        field: (place: _placeOf(field), name: _nameOf(field)),
     };
     // One that came or has changed, and one that moved: the system makes another
     // element for that.
@@ -111,7 +102,7 @@ class MacReader {
   // field is told again, in case the first was the old element.
   void _begin() {
     _timer?.cancel();
-    if (_mac == null) return _end();
+    if (system == null) return _end();
     void after(int milliseconds) {
       _timer = Timer(Duration(milliseconds: milliseconds), () {
         final isLast = milliseconds == 128;
@@ -131,10 +122,11 @@ class MacReader {
     _otherwise?.call();
   }
 
-  static MacElements? get _mac => elements ?? system.macElements();
+  /// The elements of the Mac the app runs on; null in any other place.
+  static MacElements? get system => elements ?? native.macElements();
 
   void _tell() {
-    final mac = _mac;
+    final mac = system;
     final root = _owner.rootSemanticsNode;
     if (mac == null || root == null) return;
     bool isGone(SemanticsNode node) => _owner.getSemanticsNode(node.id) != node;
@@ -165,11 +157,7 @@ class MacReader {
   }
 
   void _tellOf(SemanticsNode field, MacElements mac, Object element) {
-    final (place: _, :isSecret, :name) = _fields[field]!;
-    if (isSecret || (_secret[field] ?? false)) {
-      mac.keepSecret(element, isSecret: isSecret);
-      _secret[field] = isSecret;
-    }
+    final name = _fields[field]!.name;
     final before = mac.nameOf(element);
     // One it has from Flutter, or from the app, stays.
     if (name == null || before.isNotEmpty && before != _names[field]) return;

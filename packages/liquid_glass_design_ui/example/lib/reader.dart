@@ -10,8 +10,6 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/src/internal/mac_elements.dart';
-import 'package:ui_core/src/internal/mac_reader.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'docs/action_sheet_file_actions.dart' as action_sheet_file_actions;
@@ -80,7 +78,6 @@ import 'docs/toast_confirm_save.dart' as toast_confirm_save;
 import 'docs/toggle_group_choose_layout.dart' as toggle_group_choose_layout;
 import 'docs/tooltip_bookmark_hint.dart' as tooltip_bookmark_hint;
 import 'docs/tree_view_browse_folders.dart' as tree_view_browse_folders;
-import 'mac_focus.dart';
 import 'mac_states.dart';
 
 final _ask = File(Platform.environment['READER_ASK'] ?? 'ask.txt');
@@ -181,7 +178,8 @@ const _pages = <String, List<(Widget, double, double)>>{
   'panel': [(_Opens('panel'), 420, 420)],
   'window': [(_Opens('window'), 420, 420)],
   'second': [(_Opens('second'), 420, 420)],
-  'worded': [(_Worded(), 420, 420)],
+  'raw': [(_Raw(), 420, 420)],
+  'beside': [(_Beside(), 420, 420)],
   'filled': [(_Filled(), 420, 420)],
   'states': [(StatesPage(), 420, 620)],
   'code': [
@@ -253,18 +251,18 @@ Future<void> main(List<String> words) async {
   await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
   SemanticsBinding.instance.addSemanticsActionListener((event) {
     if (event.type == SemanticsAction.showOnScreen) return;
-    _say('ACTION ${event.type.name} "${nameOf(event.nodeId)}"');
+    final node = RendererBinding.instance.renderViews
+        .map(
+          (view) => view.owner?.semanticsOwner?.getSemanticsNode(event.nodeId),
+        )
+        .nonNulls
+        .firstOrNull;
+    _say('ACTION ${event.type.name} "${node?.label}"');
   });
   switch (Platform.environment['READER_FOLLOW']) {
-    case 'plain':
-      MacReader.elements = const _Untold();
-    case final how? when const {'editor', 'unseen', 'keys'}.contains(how):
-      tryHiding(how, _say);
     case final how? when const {'given', 'words'}.contains(how):
       tellStates(how, _say);
-    case final how?:
-      followFocus(how, _say);
-    case null:
+    case _:
   }
   _say('READY');
   Timer.periodic(const Duration(milliseconds: 40), (_) {
@@ -422,7 +420,6 @@ void _announce(String words) => unawaited(
 String _answer(String question) {
   final [verb, ...words] = question.split(' ');
   final name = words.join(' ');
-  if (verb == 'cost') return costOfFocus();
   // One announcement, and after so many milliseconds another.
   if (verb == 'tell') {
     final [wait, first, ...second] = name.split('|');
@@ -645,6 +642,69 @@ class _Opens extends StatelessWidget {
   );
 }
 
+// ui_core's own field for a password, with a button in it.
+class _Raw extends StatefulWidget {
+  const _Raw();
+
+  @override
+  State<_Raw> createState() => _RawState();
+}
+
+class _RawState extends State<_Raw> {
+  var _isHidden = true;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 20,
+    children: [
+      RawInputDecorator(
+        labelText: 'Password',
+        builder: (context, parts) => parts.control,
+        child: RawTextField(
+          obscureText: _isHidden,
+          style: const TextStyle(fontSize: 17, color: Color(0xFF000000)),
+          builder: (context, details) => DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.all(color: const Color(0xFF808080)),
+            ),
+            child: Row(
+              children: [
+                Expanded(child: details.editableText),
+                RawButton(
+                  semanticLabel: _isHidden ? 'Show' : 'Hide',
+                  onPressed: () => setState(() => _isHidden = !_isHidden),
+                  builder: (context, states, _) => const SizedBox.square(
+                    dimension: 24,
+                    child: ColoredBox(color: Color(0xFF808080)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      GlassButton(onPressed: () {}, child: const Text('Done')),
+    ],
+  );
+}
+
+// A password between two fields that anybody may read.
+class _Beside extends StatelessWidget {
+  const _Beside();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 20,
+    children: [
+      GlassTextField(semanticLabel: 'Name'),
+      GlassPasswordField(semanticLabel: 'Password'),
+      GlassTextField(semanticLabel: 'City'),
+    ],
+  );
+}
+
 // A password is in it already, and it has the keyboard at once.
 class _Ready extends StatefulWidget {
   const _Ready();
@@ -661,46 +721,6 @@ class _ReadyState extends State<_Ready> {
     controller: _secret,
     semanticLabel: 'Password',
     autofocus: true,
-  );
-}
-
-// The same field as words: for a screen reader it isn't a text field, and only says how long the text is.
-class _Worded extends StatefulWidget {
-  const _Worded();
-
-  @override
-  State<_Worded> createState() => _WordedState();
-}
-
-class _WordedState extends State<_Worded> {
-  final _secret = TextEditingController();
-  final _focus = FocusNode();
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 20,
-    children: [
-      ListenableBuilder(
-        listenable: Listenable.merge([_secret, _focus]),
-        builder: (context, child) => Semantics(
-          container: true,
-          excludeSemantics: true,
-          label: 'Password',
-          value: '${_secret.text.length} characters',
-          focusable: true,
-          focused: _focus.hasFocus,
-          child: child,
-        ),
-        child: GlassTextField(
-          controller: _secret,
-          focusNode: _focus,
-          obscureText: true,
-        ),
-      ),
-      GlassButton(onPressed: () {}, child: const Text('Done')),
-    ],
   );
 }
 
@@ -726,32 +746,6 @@ class _FilledState extends State<_Filled> {
       GlassButton(onPressed: () {}, child: const Text('Done')),
     ],
   );
-}
-
-// As on a Mac that isn't told.
-class _Untold implements MacElements {
-  const _Untold();
-
-  @override
-  List<Object> get pages => const [];
-
-  @override
-  List<Object> childrenOf(Object element) => const [];
-
-  @override
-  String nameOf(Object element) => '';
-
-  @override
-  List<Object> get frontPages => const [];
-
-  @override
-  void name(Object element, String name) {}
-
-  @override
-  void goTo(Object element) {}
-
-  @override
-  void keepSecret(Object element, {required bool isSecret}) {}
 }
 
 // The same words typed in a field whose text stands beside its button, and in one that is a node alone.

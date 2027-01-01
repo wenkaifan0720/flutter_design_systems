@@ -662,10 +662,10 @@ class _RawDockViewState extends State<RawDockView> implements DockPlaces {
         (Directionality.of(context) == TextDirection.ltr);
     if (group == null) {
       return side == RawDockSide.bottom
-          ? words.dockBottomEdgeLabel
+          ? words.bottomEdgeLabel
           : isLeft
-          ? words.dockLeftEdgeLabel
-          : words.dockRightEdgeLabel;
+          ? words.leftEdgeLabel
+          : words.rightEdgeLabel;
     }
     final to = _groupAt(group), name = _labelOf(to, except: panel);
     final count = to.panels.where(_panels.containsKey).length + 1;

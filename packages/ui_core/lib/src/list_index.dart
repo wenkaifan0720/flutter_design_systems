@@ -157,7 +157,6 @@ class _RawListIndexState extends State<RawListIndex> {
       ScrollConfiguration(
         behavior: ListIndexScrolling(
           ScrollConfiguration.of(context),
-          _lists,
           bar: !widget.enabled,
         ),
         child: ListIndexScope(lists: _lists, child: widget.child),

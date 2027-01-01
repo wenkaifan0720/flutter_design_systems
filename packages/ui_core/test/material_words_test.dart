@@ -199,6 +199,7 @@ final List<Locale> _locales = [
 // "date of payment" in Hindi, and no phone "coverage" in Romanian and Turkish.
 // In Hindi's count of characters a letter is written in two signs.
 const Map<String, Set<String>> _mended = {
+  'fa': {'popupMenuLabel'},
   'hi': {'dateRangeStartLabel', 'remainingTextFieldCharacterCount'},
   'ro': {'dateOutOfRangeLabel'},
   'tr': {'dateOutOfRangeLabel'},

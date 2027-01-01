@@ -5,6 +5,8 @@ library;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'submenu_way.dart';
+
 /// What opened a surface.
 enum RawOpenedBy {
   /// A key. The first item gets the focus.
@@ -44,6 +46,7 @@ class RawSurfaceFocus extends InheritedWidget {
     required this.byPointer,
     required this.onKey,
     required this.openedBy,
+    this.submenuWay,
     required super.child,
   });
 
@@ -60,6 +63,10 @@ class RawSurfaceFocus extends InheritedWidget {
   /// find an item by its first letters.
   final ValueNotifier<FocusOnKeyEventCallback?> onKey;
 
+  /// The pointer's way into an open submenu of this surface; null where there
+  /// are none.
+  final RawSubmenuWay? submenuWay;
+
   /// The nearest surface, or null.
   static RawSurfaceFocus? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<RawSurfaceFocus>();
@@ -69,6 +76,7 @@ class RawSurfaceFocus extends InheritedWidget {
       focusSurface != oldWidget.focusSurface ||
       byPointer != oldWidget.byPointer ||
       onKey != oldWidget.onKey ||
+      submenuWay != oldWidget.submenuWay ||
       openedBy != oldWidget.openedBy;
 }
 

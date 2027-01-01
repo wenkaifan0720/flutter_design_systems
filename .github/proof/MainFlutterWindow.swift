@@ -48,7 +48,7 @@ class MainFlutterWindow: NSWindow {
     }
     others.append(window)
     window.makeKeyAndOrderFront(nil)
-    DispatchQueue.main.asyncAfter(deadline: .now() + 14) { [weak self] in
+    DispatchQueue.main.asyncAfter(deadline: .now() + (what == "window" ? 42 : 14)) { [weak self] in
       window.orderOut(nil)
       self?.makeKeyAndOrderFront(nil)
     }

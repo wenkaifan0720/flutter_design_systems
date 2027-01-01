@@ -16,6 +16,7 @@ import 'date_field.dart' show RawDateField, RawTimeField;
 import 'internal/announce.dart';
 import 'internal/entry_beside.dart';
 import 'internal/field_words.dart';
+import 'internal/hidden_text.dart';
 import 'localizations.dart';
 import 'internal/semantics_proxy.dart';
 import 'internal/text_field_scope.dart';
@@ -43,6 +44,9 @@ class RawInputDecoratorDetails {
 
   /// The control. A screen reader hears the label, the help and the error with
   /// it.
+  ///
+  /// It keeps its state where you move it, so you can lay it out another way
+  /// while there is an error. Put it in the layout once.
   final Widget control;
 
   /// The text of the label, to draw it another way than [label].
@@ -257,17 +261,187 @@ class RawInputDecorator extends StatefulWidget {
   }
 }
 
+/// Tells a screen reader [errorText] as it comes and as it changes, for a field
+/// that draws its label and its error itself. A [RawInputDecorator] already
+/// does.
+///
+/// Keep it round the field, also while there is no error. For a screen reader
+/// that comes to the field later, say the error in the `hint` of the control and
+/// put the text you draw in an [ExcludeSemantics].
+///
+/// ```dart
+/// RawErrorAnnouncer(
+///   errorText: 'Pick a day',
+///   child: Column(
+///     children: [
+///       RawButton(
+///         semanticHint: 'Pick a day',
+///         isError: true,
+///         onPressed: () {},
+///         builder: (context, states, child) => const Text('Any day'),
+///       ),
+///       const ExcludeSemantics(child: Text('Pick a day')),
+///     ],
+///   ),
+/// )
+/// ```
+///
+/// {@category Forms & fields}
+class RawErrorAnnouncer extends StatefulWidget {
+  /// Tells a screen reader [errorText] as it comes.
+  const RawErrorAnnouncer({
+    super.key,
+    required this.errorText,
+    required this.child,
+  });
+
+  /// What is wrong; null for no error.
+  final String? errorText;
+
+  /// The field.
+  final Widget child;
+
+  @override
+  State<RawErrorAnnouncer> createState() => _RawErrorAnnouncerState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
+  }
+}
+
+class _RawErrorAnnouncerState extends State<RawErrorAnnouncer> {
+  @override
+  void didUpdateWidget(RawErrorAnnouncer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final error = widget.errorText;
+    if (error != null && error.isNotEmpty && error != oldWidget.errorText) {
+      rawAnnounce(context, error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// [child], a control without a label, with an error under it.
+///
+/// Without an error the control stands as it does alone. It keeps its focus and
+/// its state as an error comes and goes, and a screen reader is told the error.
+///
+/// ```dart
+/// RawErrorBelow(
+///   errorText: 'Pick one',
+///   errorBuilder: (context, error) => error,
+///   child: RawButton(
+///     onPressed: () {},
+///     builder: (context, states, child) => const Text('Delivery'),
+///   ),
+/// )
+/// ```
+///
+/// {@category Forms & fields}
+class RawErrorBelow extends StatelessWidget {
+  /// [child] with [errorText] or [error] under it.
+  const RawErrorBelow({
+    super.key,
+    required this.errorText,
+    this.error,
+    required this.errorBuilder,
+    this.enabled = true,
+    this.mergeSemantics,
+    this.crossAxisAlignment = CrossAxisAlignment.stretch,
+    required this.child,
+  });
+
+  /// The error text. An empty one marks the control as wrong without a text.
+  final String? errorText;
+
+  /// A widget in place of the text. Give [errorText] too, for a screen reader.
+  final Widget? error;
+
+  /// Builds the line under the control, with the space above it.
+  final Widget Function(BuildContext context, Widget error) errorBuilder;
+
+  /// Whether the control can be used.
+  final bool enabled;
+
+  /// As [RawInputDecorator.mergeSemantics]: false for a group of controls.
+  final bool? mergeSemantics;
+
+  /// How the control and the error line up. [CrossAxisAlignment.start] keeps
+  /// the control's own width.
+  final CrossAxisAlignment crossAxisAlignment;
+
+  /// The control.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = errorText;
+    final isSaid = words != null && words.isNotEmpty;
+    return RawInputDecorator(
+      errorText: isSaid ? words : null,
+      isError: !isSaid && (words != null || error != null),
+      enabled: enabled,
+      mergeSemantics: mergeSemantics,
+      builder: (context, parts) {
+        if (words == null && error == null) return parts.control;
+        // Said by the control, they are not read again under it.
+        final shown = isSaid && error != null
+            ? ExcludeSemantics(child: error)
+            : error ?? parts.error;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: crossAxisAlignment,
+          children: [
+            parts.control,
+            if (shown != null) errorBuilder(context, shown),
+          ],
+        );
+      },
+      child: child,
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(ObjectFlagProperty.has('errorBuilder', errorBuilder))
+      ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'mergeSemantics',
+          mergeSemantics,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        EnumProperty<CrossAxisAlignment>(
+          'crossAxisAlignment',
+          crossAxisAlignment,
+          defaultValue: CrossAxisAlignment.stretch,
+        ),
+      );
+  }
+}
+
 class _RawFieldState extends State<RawInputDecorator> {
+  // The control keeps its state where the builder moves it, such as into a
+  // column with the error.
+  final GlobalKey _controlKey = GlobalKey();
   bool _focused = false;
 
   @override
   void didUpdateWidget(RawInputDecorator oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // An error that appears or changes is announced (where the platform
-    // takes announcements; elsewhere its line is a live region).
+    // An error that appears or changes is announced.
     final error = widget.errorText;
-    if (error != null && error != oldWidget.errorText) {
-      rawAnnounce(context, error, ownRegion: true);
+    if (error != null && error.isNotEmpty && error != oldWidget.errorText) {
+      rawAnnounce(context, error);
     }
   }
 
@@ -285,7 +459,7 @@ class _RawFieldState extends State<RawInputDecorator> {
         : needed == null
         ? label
         : '$label, $needed';
-    final hint = [?error, ?help].join('. ');
+    final hint = [?error, ?help].where((words) => words.isNotEmpty).join('. ');
     // A field with no label is named by what its control says (the words it
     // draws, a semantic label), which the field can't add to: a required
     // one says so first in its hint, as one whose control says its label
@@ -361,7 +535,7 @@ class _RawFieldState extends State<RawInputDecorator> {
     }
     final node = widget.focusNode;
     final parts = RawInputDecoratorDetails(
-      control: control,
+      control: KeyedSubtree(key: _controlKey, child: control),
       labelText: label,
       helperText: help,
       errorText: error,
@@ -390,16 +564,10 @@ class _RawFieldState extends State<RawInputDecorator> {
                   : Text(label),
             ),
       helper: help == null ? null : ExcludeSemantics(child: Text(help)),
-      // The control's hint carries the error. Where the platform takes
-      // announcements the error is announced as it appears (didUpdateWidget)
-      // and the line stays out of the tree, so it is not read twice; where
-      // it takes none, the line is a live region (as Material's
-      // InputDecorator's is).
-      error: error == null
-          ? null
-          : MediaQuery.supportsAnnounceOf(context)
-          ? ExcludeSemantics(child: Text(error))
-          : Semantics(container: true, liveRegion: true, child: Text(error)),
+      // The control's hint carries the error, and it is announced as it
+      // appears (didUpdateWidget): the line stays out of the tree, so that it
+      // is not read twice.
+      error: error == null ? null : ExcludeSemantics(child: Text(error)),
       required: widget.required,
       enabled: widget.enabled,
       focused: _focused,
@@ -410,10 +578,12 @@ class _RawFieldState extends State<RawInputDecorator> {
       child: widget.builder(context, parts),
     );
     if (merge != false) return field;
-    // A group: the label names the group, the error and help are its hint.
+    // A group: the label names the group, the error and help are its hint. With
+    // none of them it adds no node.
+    final said = name != null || told.isNotEmpty || widget.required;
     return Semantics(
-      container: true,
-      explicitChildNodes: true,
+      container: said,
+      explicitChildNodes: said,
       label: name,
       hint: told.isEmpty ? null : told,
       isRequired: widget.required ? true : null,
@@ -877,7 +1047,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
   static bool _entryHasNode(RenderObject n) {
     var found = false;
     n.visitChildrenForSemantics((c) {
-      if (found || c is RenderEditable || !_holdsEntry(c)) return;
+      if (found || isTextEntry(c) || !_holdsEntry(c)) return;
       final config = SemanticsConfiguration();
       c.describeSemanticsConfiguration(config);
       found = config.isSemanticBoundary
@@ -888,7 +1058,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
   }
 
   static bool _holdsEntry(RenderObject n) {
-    if (n is RenderEditable) return true;
+    if (isTextEntry(n)) return true;
     var found = false;
     n.visitChildrenForSemantics((c) => found = found || _holdsEntry(c));
     return found;
@@ -1034,7 +1204,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
     }
 
     bool holdsEntry(RenderObject n) {
-      if (n is RenderEditable) return true;
+      if (isTextEntry(n)) return true;
       var found = false;
       n.visitChildrenForSemantics((c) => found = found || holdsEntry(c));
       return found;
@@ -1047,7 +1217,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
     // with them.
     int leaves(RenderObject n) {
       if (n is RenderExcludeSemantics && n.excluding) return 0;
-      if (n is RenderEditable) return 1;
+      if (isTextEntry(n)) return 1;
       var below = 0;
       if (!(n is RenderSemanticsAnnotations && n.excludeSemantics)) {
         n.visitChildrenForSemantics((c) => below += leaves(c));
@@ -1065,7 +1235,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
     // of its own stands between them.
     bool reaches(RenderObject n) {
       if (_bounds(n)) return false;
-      if (n is RenderEditable) return true;
+      if (isTextEntry(n)) return true;
       var found = false;
       n.visitChildrenForSemantics((c) => found = found || reaches(c));
       return found;
@@ -1073,7 +1243,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
 
     // The presses from [n] down to the text entry under it.
     int pressesTo(RenderObject n) {
-      if (n is RenderEditable) return 0;
+      if (isTextEntry(n)) return 0;
       var below = 0;
       n.visitChildrenForSemantics((c) {
         if (below == 0 && holdsEntry(c)) below = pressesTo(c);
@@ -1096,7 +1266,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
         n.visitChildrenForSemantics((c) => visit(c, bounded, presses + 1));
         return;
       }
-      if (n is RenderEditable || _acts(n)) {
+      if (isTextEntry(n) || _acts(n)) {
         final count = math.max(1, leaves(n));
         controls += count;
         if (count == 1 && holdsEntry(n)) {

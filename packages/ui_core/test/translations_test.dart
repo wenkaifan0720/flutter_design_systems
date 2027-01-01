@@ -69,6 +69,7 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _words = {
   // Confirming, an image viewer, a board, suggested text.
   'keepHoldingLabel': (l) => l.keepHoldingLabel,
   'pressToConfirmLabel': (l) => l.pressToConfirmLabel('Enter'),
+  'timeLeftLabel': (l) => l.timeLeftLabel(const Duration(seconds: 72)),
   'previousImageTooltip': (l) => l.previousImageTooltip,
   'nextImageTooltip': (l) => l.nextImageTooltip,
   'zoomInTooltip': (l) => l.zoomInTooltip,
@@ -90,9 +91,6 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _words = {
   'dockRightOfLabel': (l) => l.dockRightOfLabel('Done'),
   'dockAboveLabel': (l) => l.dockAboveLabel('Done'),
   'dockBelowLabel': (l) => l.dockBelowLabel('Done'),
-  'dockLeftEdgeLabel': (l) => l.dockLeftEdgeLabel,
-  'dockRightEdgeLabel': (l) => l.dockRightEdgeLabel,
-  'dockBottomEdgeLabel': (l) => l.dockBottomEdgeLabel,
   'boardPickedUpLabel': (l) => l.boardPickedUpLabel,
   'boardPutDownLabel': (l) => l.boardPutDownLabel,
   'boardPutBackLabel': (l) => l.boardPutBackLabel,
@@ -228,6 +226,8 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
   'decreaseForLabel': (l) => l.decreaseForLabel('Milk'),
   'removeForLabel': (l) => l.removeForLabel('Milk'),
   'backToLabel': (l) => l.backToLabel('Milk'),
+  'rowLimitLabel': (l) => l.rowLimitLabel(10000),
+  'saveFailedMessage': (l) => l.saveFailedMessage,
   'pageNumberLabel': (l) => l.pageNumberLabel(4),
   'rateLabel': (l) => l.rateLabel(3, 5),
   'selectRowLabel': (l) => l.selectRowLabel,
@@ -249,12 +249,33 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
   'totalLabel': (l) => l.totalLabel,
   'profileAndSettingsLabel': (l) => l.profileAndSettingsLabel,
   'sectionIndexLabel': (l) => l.sectionIndexLabel,
+  'contentsLabel': (l) => l.contentsLabel,
   'pullToRefreshLabel': (l) => l.pullToRefreshLabel,
   'releaseToRefreshLabel': (l) => l.releaseToRefreshLabel,
   'dictateButtonLabel': (l) => l.dictateButtonLabel,
   'sortButtonLabel': (l) => l.sortButtonLabel,
   'notStartedLabel': (l) => l.notStartedLabel,
   'missedLabel': (l) => l.missedLabel,
+  'videoLabel': (l) => l.videoLabel,
+  'audioLabel': (l) => l.audioLabel,
+  'playbackLineLabel': (l) => l.playbackLineLabel,
+  'skipBackLabel': (l) => l.skipBackLabel,
+  'skipForwardLabel': (l) => l.skipForwardLabel,
+  'speedLabel': (l) => l.speedLabel,
+  'normalSpeedLabel': (l) => l.normalSpeedLabel,
+  'muteButtonLabel': (l) => l.muteButtonLabel,
+  'unmuteButtonLabel': (l) => l.unmuteButtonLabel,
+  'volumeLabel': (l) => l.volumeLabel,
+  'mutedLabel': (l) => l.mutedLabel,
+  'subtitlesLabel': (l) => l.subtitlesLabel,
+  'subtitlesOffLabel': (l) => l.subtitlesOffLabel,
+  'fullScreenButtonLabel': (l) => l.fullScreenButtonLabel,
+  'exitFullScreenButtonLabel': (l) => l.exitFullScreenButtonLabel,
+  'liveLabel': (l) => l.liveLabel,
+  'playAgainButtonLabel': (l) => l.playAgainButtonLabel,
+  'chaptersLabel': (l) => l.chaptersLabel,
+  'previousButtonLabel': (l) => l.previousButtonLabel,
+  'nextButtonLabel': (l) => l.nextButtonLabel,
   'agendaLabel': (l) => l.agendaLabel,
   'scheduleViewLabel': (l) => l.scheduleViewLabel,
   'weekLabel': (l) => l.weekLabel,
@@ -262,6 +283,22 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
   'allDayLabel': (l) => l.allDayLabel,
   'actionFailedMessage': (l) => l.actionFailedMessage,
   'skippedLabel': (l) => l.skippedLabel,
+  'cropImageLabel': (l) => l.cropImageLabel,
+  'turnLeftTooltip': (l) => l.turnLeftTooltip,
+  'turnRightTooltip': (l) => l.turnRightTooltip,
+  'mirrorTooltip': (l) => l.mirrorTooltip,
+  'straightenLabel': (l) => l.straightenLabel,
+  'freeShapeLabel': (l) => l.freeShapeLabel,
+  'squareShapeLabel': (l) => l.squareShapeLabel,
+  'circleShapeLabel': (l) => l.circleShapeLabel,
+  'leftEdgeLabel': (l) => l.leftEdgeLabel,
+  'topEdgeLabel': (l) => l.topEdgeLabel,
+  'rightEdgeLabel': (l) => l.rightEdgeLabel,
+  'bottomEdgeLabel': (l) => l.bottomEdgeLabel,
+  'horizontalPositionLabel': (l) => l.horizontalPositionLabel,
+  'verticalPositionLabel': (l) => l.verticalPositionLabel,
+  'zoomLabel': (l) => l.zoomLabel,
+  'resetButtonLabel': (l) => l.resetButtonLabel,
   'priorityLabel': (l) => l.priorityLabel('3'),
   'copiedLabel': (l) => l.copiedLabel,
   'codeLineAddedLabel': (l) => l.codeLineAddedLabel,
@@ -351,6 +388,7 @@ const _filled = {
   'size': 2,
   'name': 'Milk',
   'elapsed': '0:12',
+  'time': '1:12',
   'duration': '0:48',
 };
 final Map<String, String Function(RawWidgetsLocalizations l, int n)> _counted =
@@ -369,6 +407,7 @@ final Map<String, String Function(RawWidgetsLocalizations l, int n)> _counted =
       'eventCountLabel': (l, n) => l.eventCountLabel(n),
       'moreCountLabel': (l, n) => l.moreCountLabel(n),
       'dayCountLabel': (l, n) => l.dayCountLabel(n),
+      'secondCountLabel': (l, n) => l.secondCountLabel(n),
       'relativeDaysAhead': (l, n) => l.relativeDayLabel(n),
       'relativeDaysAgo': (l, n) => l.relativeDayLabel(-n),
       'remainingTextFieldCharacterCount': (l, n) =>
@@ -467,10 +506,14 @@ void main() {
         _words.keys.toSet(),
         reason: '$locale: a table word no member says, or the reverse',
       );
+      final rows = _ascii(
+        l.rowCountLabel(10000),
+        data.zeroDigit,
+      ).replaceAll(_marks, '');
       for (final MapEntry(:key, :value) in _words.entries) {
         expect(
           _ascii(value(l), data.zeroDigit).replaceAll(_marks, ''),
-          _fill(data.words[key]!, _filled),
+          _fill(data.words[key]!, {..._filled, 'rows': rows}),
           reason: '$locale $key',
         );
       }
@@ -564,7 +607,11 @@ void main() {
     const en = DefaultRawWidgetsLocalizations();
     final data = rawLocaleData['en']!;
     for (final MapEntry(:key, :value) in _words.entries) {
-      expect(value(en), _fill(data.words[key]!, _filled), reason: key);
+      expect(
+        value(en),
+        _fill(data.words[key]!, {..._filled, 'rows': '10,000 rows'}),
+        reason: key,
+      );
     }
     for (final MapEntry(:key, :value) in _counted.entries) {
       final forms = data.plurals[key]!;

@@ -477,16 +477,6 @@ class _RawNamedDateRangesState extends State<RawNamedDateRanges> {
     widget.onChanged?.call(range);
   }
 
-  // Shows a range the arrow keys went to, where they scroll.
-  static void _reveal(FocusNode node) {
-    for (final policy in const [
-      ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-      ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-    ]) {
-      Scrollable.ensureVisible(node.context!, alignmentPolicy: policy).ignore();
-    }
-  }
-
   // Shows the one marked in a row that scrolls: in the middle of it at first,
   // and later no further than it needs. What is round the row stays.
   void _marks(int index) {
@@ -595,7 +585,6 @@ class _RawNamedDateRangesState extends State<RawNamedDateRanges> {
         enabled: range != null,
         selected: i == marked,
         order: i,
-        onMovedTo: () => _reveal(node),
         // The days join what the button says.
         child: MergeSemantics(
           child: Semantics(

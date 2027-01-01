@@ -8,6 +8,8 @@
 // its entry makes first, as the docs say the caller does.
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, rootBundle;
@@ -36,6 +38,11 @@ class _FadeIn extends RawArrivalPainter {
 
 typedef _Message = ({List<double> levels, Duration length});
 
+// An image of one clear pixel.
+final _pixel = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+);
+
 class Task {
   const Task(this.title, this.due);
 
@@ -49,6 +56,23 @@ final fields = <RawFilterField<Task>>[
 ];
 
 final List<Uri> servers = [Uri.parse('http://localhost:8080')];
+
+Future<({List<Uri> servers, int total})> findServers(
+  String query, {
+  required int from,
+  required int count,
+  String? sortBy,
+  bool descending = false,
+}) async => (servers: servers, total: servers.length);
+
+Future<Map<Uri, String>> saveServers(List<Uri> servers) async => const {};
+
+Future<List<({String code, String name, int count})>> countServers() async => [
+  (code: 'PT', name: 'Portugal', count: servers.length),
+];
+
+Future<List<Uri>> serversIn(String country, int from) async =>
+    servers.skip(from).toList();
 
 class _Player {
   Duration position = Duration.zero;
@@ -416,6 +440,48 @@ final Map<String, DocExample> _examples = {
       ),
     );
   },
+  'RawImageCrop': (context) =>
+      const RawImageCrop(rect: Rect.fromLTWH(400, 0, 3000, 3000)),
+  'RawCroppedImage': (context) {
+    final photo = MemoryImage(_pixel);
+    const crop = RawImageCrop(rect: Rect.fromLTWH(0, 0, 1, 1));
+    return RawCroppedImage(photo, crop, width: 256);
+  },
+  'RawImageCropper': (context) {
+    RawImageCrop? crop;
+    void setState(VoidCallback change) => change();
+    return RawImageCropper(
+      image: const NetworkImage('https://example.com/bison.jpg'),
+      value: crop,
+      onChanged: (value) => setState(() => crop = value),
+      shapes: const [
+        RawImageCropShape.ratio(16, 9),
+        RawImageCropShape.square(),
+      ],
+      padding: const EdgeInsets.all(24),
+      frameBuilder: (context, details) => Stack(
+        children: [
+          Positioned.fromRect(
+            rect: details.frame,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.all(color: const Color(0xFFFFFFFF), width: 2),
+              ),
+            ),
+          ),
+        ],
+      ),
+      layoutBuilder: (context, details, image) => Column(
+        children: [
+          Expanded(child: image),
+          GestureDetector(
+            onTap: details.turnRight,
+            child: const Text('Rotate right'),
+          ),
+        ],
+      ),
+    );
+  },
   'RawImageViewerRoute': (context) => RawImageViewerRoute(
     images: const [RawViewerImage(NetworkImage('https://example.com/a.jpg'))],
     layoutBuilder: (context, details, pictures) => Stack(
@@ -737,6 +803,33 @@ final Map<String, DocExample> _examples = {
     ),
     optionBuilder: (context, option, states) => Text(option),
   ),
+  'RawCombobox.onCreate': (context) {
+    var size = '12';
+    void setState(VoidCallback change) => change();
+    Widget buildField(BuildContext context, RawComboboxField field) =>
+        EditableText(
+          controller: field.controller,
+          focusNode: field.focusNode,
+          style: const TextStyle(),
+          cursorColor: const Color(0xFF000000),
+          backgroundCursorColor: const Color(0xFF808080),
+          onEditingComplete: field.submit,
+        );
+    Widget buildOption(
+      BuildContext context,
+      String option,
+      Set<WidgetState> states,
+    ) => Text(option);
+    return RawCombobox<String>(
+      options: const ['10', '12', '14'],
+      value: size,
+      requireSelection: true,
+      onSelected: (value) => setState(() => size = value),
+      onCreate: (text) => double.tryParse(text) == null ? null : text,
+      fieldBuilder: buildField,
+      optionBuilder: buildOption,
+    );
+  },
   'RawSelectKeys': (context) => RawPopover(
     arrowKeyNavigation: true,
     anchorBuilder: (context, anchor) => RawSelectKeys(
@@ -1015,6 +1108,59 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
+  'RawDataGridController.lazy': (context) {
+    final columns = <RawDataGridColumn<Uri>>[];
+    return _own(
+      RawDataGridController<Uri>.lazy(
+        rowKey: (server) => server,
+        load: (request) async {
+          final (:servers, :total) = await findServers(
+            request.query,
+            from: request.first,
+            count: request.count,
+            sortBy: request.sortColumn,
+            descending: request.sortDirection == RawSortDirection.descending,
+          );
+          return RawDataGridResponse(rows: servers, rowCount: total);
+        },
+        save: (changes) async {
+          final refused = await saveServers([
+            for (final change in changes) change.after,
+          ]);
+          return RawDataGridSaved(refused: refused);
+        },
+        columns: columns,
+      ),
+    );
+  },
+  'RawDataGridGroup': (context) {
+    final columns = <RawDataGridColumn<Uri>>[
+      RawDataGridColumn.text(
+        id: 'country',
+        label: 'Country',
+        valueOf: (server) => 'PT',
+      ),
+    ];
+    return _own(
+      RawDataGridController<Uri>.lazy(
+        rowKey: (server) => server,
+        groupBy: const ['country'],
+        load: (request) async {
+          if (request.groupColumn == null) {
+            final country = request.group['country']! as String;
+            return RawDataGridResponse(
+              rows: await serversIn(country, request.first),
+            );
+          }
+          return RawDataGridResponse.groups([
+            for (final (:code, :name, :count) in await countServers())
+              RawDataGridGroup(code, label: name, rowCount: count),
+          ]);
+        },
+        columns: columns,
+      ),
+    );
+  },
   'RawInputDecorator': (context) => RawInputDecorator(
     labelText: 'Email',
     builder: (context, parts) =>
@@ -1071,6 +1217,31 @@ final Map<String, DocExample> _examples = {
   'RawOtpController': (context) => _own(RawOtpController(length: 6)),
   'RawPasswordReveal': (context) => RawPasswordReveal(
     builder: (context, password) => Text(password.toggleLabel),
+  ),
+  'RawPasswordReveal.peek': (context) {
+    final text = _own(TextEditingController());
+    final focusNode = _own(FocusNode());
+    return RawPasswordReveal.peek(
+      textController: text,
+      focusNode: focusNode,
+      builder: (context, password) => Row(
+        children: [
+          Expanded(
+            child: RawTextField(
+              controller: text,
+              focusNode: focusNode,
+              obscureText: password.obscured,
+            ),
+          ),
+          if (password.hasButton)
+            RawPasswordPeek(password: password, child: const Text('Show')),
+        ],
+      ),
+    );
+  },
+  'RawPasswordPeek': (context) => RawPasswordReveal(
+    builder: (context, password) =>
+        RawPasswordPeek(password: password, child: const Text('Show')),
   ),
   'RawPasswordController': (context) =>
       _own(RawPasswordController(obscured: false)),
@@ -1132,6 +1303,32 @@ final Map<String, DocExample> _examples = {
       semanticLabel: 'Name',
       builder: (context, states) => const Text('Name'),
     ),
+  ),
+  'RawErrorAnnouncer': (context) => RawErrorAnnouncer(
+    errorText: 'Pick a day',
+    child: Column(
+      children: [
+        RawButton(
+          semanticHint: 'Pick a day',
+          isError: true,
+          onPressed: () {},
+          builder: (context, states, child) => const Text('Any day'),
+        ),
+        const ExcludeSemantics(child: Text('Pick a day')),
+      ],
+    ),
+  ),
+  'RawErrorBelow': (context) => RawErrorBelow(
+    errorText: 'Pick one',
+    errorBuilder: (context, error) => error,
+    child: RawButton(
+      onPressed: () {},
+      builder: (context, states, child) => const Text('Delivery'),
+    ),
+  ),
+  'RawPageSemantics': (context) => const RawPageSemantics(
+    label: 'Share',
+    child: Column(children: [Text('Share'), Text('Only with your team')]),
   ),
   'RawOpener': (context) => RawOpener(
     isOpen: false,
@@ -1494,16 +1691,46 @@ final Map<String, DocExample> _examples = {
       ),
     );
   },
-  'RawSliverList': (context) => CustomScrollView(
-    slivers: [
-      RawSliverList(
-        delegate: SliverChildBuilderDelegate(
-          (context, i) => Text('Row $i'),
-          childCount: 5000,
+  'RawSliverList': (context) {
+    final rows = _own(RawListController());
+    return CustomScrollView(
+      slivers: [
+        RawSliverList.builder(
+          controller: rows,
+          itemCount: 5000,
+          itemBuilder: (context, index) => Text('Row $index'),
         ),
-      ),
-    ],
-  ),
+      ],
+    );
+  },
+  'RawListController': (context) {
+    final rows = _own(RawListController(initialIndex: 1));
+    const messages = ['Are we still on for tonight?', 'Yes, see you at six.'];
+    return Column(
+      children: [
+        Expanded(
+          child: CustomScrollView(
+            slivers: [
+              RawSliverList.builder(
+                controller: rows,
+                itemCount: messages.length,
+                itemBuilder: (context, index) => Text(messages[index]),
+              ),
+            ],
+          ),
+        ),
+        ListenableBuilder(
+          listenable: rows,
+          builder: (context, _) => (rows.lastVisible ?? 0) < messages.length - 1
+              ? GestureDetector(
+                  onTap: () => rows.show(messages.length - 1),
+                  child: const Text('Newest'),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
+    );
+  },
   'RawListSelection': (context) => RawListSelection<String>(
     values: const ['Lima', 'Lisbon', 'Oslo'],
     selected: const {'Lima'},
@@ -1715,6 +1942,41 @@ final Map<String, DocExample> _examples = {
       rowBuilder: (context, item) => Text(item.row.node),
       lineBuilder: (context, depth) => const SizedBox(height: 2),
       onMove: (move) {},
+    );
+  },
+  'RawTree.onPressed': (context) {
+    final controller = _own(
+      RawTreeController<String>(
+        roots: const ['src'],
+        childrenOf: (node) => const [],
+        multiSelectionEnabled: true,
+      ),
+    );
+    return RawTree<String>(
+      controller: controller,
+      labelOf: (node) => node,
+      onPressed: (item) => item.hasChildren ? item.toggle() : item.select(),
+      rowBuilder: (context, item) => Row(
+        children: [
+          GestureDetector(
+            onTap: item.select,
+            child: Text(item.selected ? '☑' : '☐'),
+          ),
+          Text(item.row.node),
+        ],
+      ),
+    );
+  },
+  'RawTreeController.loadChildren': (context) {
+    final files = <String, List<String>>{};
+    Future<List<String>> list(String folder) async => const ['Hut.jpg'];
+    return _own(
+      RawTreeController<String>(
+        roots: const ['Photos'],
+        childrenOf: (folder) => files[folder] ?? const [],
+        hasChildrenToLoad: (folder) => !files.containsKey(folder),
+        loadChildren: (folder) async => files[folder] = await list(folder),
+      ),
     );
   },
   'RawTreeController': (context) => _own(
@@ -2043,6 +2305,79 @@ final Map<String, DocExample> _examples = {
     extent: 16,
     child: Text('Review', style: TextStyle(fontSize: 12, height: 16 / 12)),
   ),
+  'RawContentsHeading': (context) => const RawContentsHeading(
+    label: 'From a file',
+    level: 2,
+    child: Text('From a file'),
+  ),
+  'RawContents': (context) => RawContents(
+    sideBuilder: (context, contents) => RawContentsList(
+      contents: contents,
+      entryBuilder: (context, entry, states) => Text(entry.label),
+    ),
+    topBuilder: (context, contents) => Text(contents.current.label),
+    child: const SingleChildScrollView(
+      child: Column(
+        children: [
+          RawContentsHeading(label: 'Install', child: Text('Install')),
+          RawContentsHeading(label: 'Configure', child: Text('Configure')),
+        ],
+      ),
+    ),
+  ),
+  'RawContentsList': (context) => RawContents(
+    sideBuilder: (context, contents) => RawContentsList(
+      contents: contents,
+      markBuilder: (context) => const ColoredBox(color: Color(0x1F3366FF)),
+      entryBuilder: (context, entry, states) => Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: 16.0 * contents.depthOf(entry),
+        ),
+        child: Text(entry.label),
+      ),
+    ),
+    child: const SingleChildScrollView(
+      child: Column(
+        children: [
+          RawContentsHeading(label: 'Install', child: Text('Install')),
+          RawContentsHeading(label: 'Configure', child: Text('Configure')),
+        ],
+      ),
+    ),
+  ),
+  'RawPlayerControls': (context) => RawPlayerControls(
+    playback: playback,
+    onPlay: () {},
+    onPause: () {},
+    controlsBuilder: (context, details) => GestureDetector(
+      onTap: details.playOrPause,
+      child: Text(details.playback.isPlaying ? 'Pause' : 'Play'),
+    ),
+    child: const AspectRatio(aspectRatio: 16 / 9),
+  ),
+  'RawPlayerLine': (context) => RawPlayerControls(
+    playback: playback,
+    onPlay: () {},
+    onPause: () {},
+    onSeek: (position) {},
+    controlsBuilder: (context, details) => Align(
+      alignment: Alignment.bottomCenter,
+      child: RawPlayerLine(
+        details: details,
+        trackBuilder: (context, line) => Align(
+          alignment: Alignment.centerLeft,
+          widthFactor: 1,
+          child: FractionallySizedBox(
+            widthFactor: line.fraction,
+            child: const ColoredBox(
+              color: Color(0xFF2563EB),
+              child: SizedBox(width: double.infinity, height: 4),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
   'RawWizard': (context) => RawWizard(
     steps: const [
       RawWizardStep(id: 'name', title: 'Name', child: SizedBox()),
@@ -2244,6 +2579,30 @@ final Map<String, DocExample> _examples = {
     ],
     builder: (context, chart) => CustomPaint(size: chart.size),
   ),
+  'RawChartOverview': (context) {
+    final range = _own(RawChartRangeController());
+    const series = [
+      RawChartSeries(
+        label: 'Visits',
+        points: [RawChartPoint(0, 820), RawChartPoint(1, 1240)],
+      ),
+    ];
+    return RawChartOverview(
+      range: range,
+      series: series,
+      semanticLabel: 'Visits, overview',
+      builder: (context, overview) => CustomPaint(size: overview.chart.size),
+      partBuilder: (context, part, states) => const SizedBox.expand(),
+    );
+  },
+  'RawChartRange': (context) =>
+      RawChartRange.time(DateTime(2026, 3), DateTime(2026, 4)),
+  'RawChartRangeController': (context) {
+    final range = RawChartRangeController(const RawChartRange.last(7));
+    range.showAll();
+    _own(range);
+    return range;
+  },
   'RawPieChart': (context) => RawPieChart(
     semanticLabel: 'Spending',
     slices: const [
@@ -2291,11 +2650,7 @@ final Map<String, DocExample> _examples = {
   'RawModalRoute': (context) => RawModalRoute<void>(
     builder: (context, details) => Align(
       alignment: Alignment.bottomCenter,
-      child: Semantics(
-        namesRoute: true,
-        header: true,
-        child: const Text('Lemon tart'),
-      ),
+      child: Semantics(header: true, child: const Text('Lemon tart')),
     ),
   ),
   'RawModalRoute.closeOnEscape': (context) => RawModalRoute<void>(
@@ -2503,6 +2858,12 @@ final Map<String, DocExample> _examples = {
             ),
           ),
       ],
+    ),
+  ),
+  'RawNavigationSafeArea': (context) => const ColoredBox(
+    color: Color(0xFFEEEEEE),
+    child: RawNavigationSafeArea(
+      child: SizedBox(width: 80, child: Text('Today')),
     ),
   ),
   'RawRovingFocusIntent': (context) {
@@ -3194,6 +3555,14 @@ const press = RawMotion.spring(dampingRatio: 0.8, stiffness: 1400);
 const fade = RawMotion.timed(duration: Duration(milliseconds: 150));
 final fromFlutter = RawMotion.fromAnimationStyle(AnimationStyle.noAnimation);
 
+/// [RawPlayback]'s example: a song that plays.
+const playback = RawPlayback(
+  position: Duration(seconds: 12),
+  duration: Duration(minutes: 4),
+  loaded: Duration(seconds: 40),
+  isPlaying: true,
+);
+
 /// [RawStyleSlot]'s example: a look's own slot, set and read back.
 const relief = RawStyleSlot<double>('demo.relief');
 const raised = RawStyle(slots: {relief: WidgetStatePropertyAll(2.0)});
@@ -3253,6 +3622,14 @@ class AppTexts extends DefaultRawWidgetsLocalizations {
   String get searchFieldLabel => 'Find';
 }
 
+/// [RawImageCrop.toImage]'s example: a photo to upload.
+Future<ByteData?> _cutToPng(RawImageCrop crop, ImageProvider photo) async {
+  final cut = await crop.toImage(photo, width: 512);
+  final png = await cut.toByteData(format: ui.ImageByteFormat.png);
+  cut.dispose();
+  return png;
+}
+
 /// [RawTypeface.fromAsset]'s example: an app that bundles its own face.
 Future<RawTypeface> _fromAsset() async {
   final face = await RawTypeface.fromAsset(
@@ -3281,6 +3658,10 @@ void main() {
 
   test("the font reader's example compiles", () {
     expect(_capHeightFactorOf, isNotNull);
+  });
+
+  test("the cut image's example compiles", () {
+    expect(_cutToPng, isNotNull);
   });
 
   tearDown(() {

@@ -48,6 +48,34 @@ void main() {
     }
   });
 
+  testWidgets('right after the words were typed', (t) async {
+    for (final direction in TextDirection.values) {
+      final text = TextEditingController();
+      addTearDown(text.dispose);
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(
+        harness(
+          textDirection: direction,
+          Center(child: RawTextField(controller: text, autofocus: true)),
+        ),
+      );
+      await t.pump();
+      for (final (words, takes) in [
+        ('عام جديد', true),
+        ('open now', direction == TextDirection.rtl),
+      ]) {
+        await t.enterText(find.byType(EditableText), words);
+        final back = direction == TextDirection.rtl ? _right : _left;
+        expect(await t.sendKeyEvent(back), takes, reason: '$direction $words');
+        expect(
+          text.selection.extentOffset,
+          takes ? words.length - 1 : words.length,
+        );
+        await t.pump();
+      }
+    }
+  });
+
   testWidgets('from one wrapped line into the next', (t) async {
     final text = TextEditingController(
       text: List.filled(6, 'عام 2027 جديد').join(' '),

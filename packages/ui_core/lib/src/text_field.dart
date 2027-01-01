@@ -19,6 +19,7 @@ import 'internal/caret_fade.dart';
 import 'internal/caret_past_edge.dart';
 import 'internal/desktop_semantics.dart';
 import 'internal/field_menu_keys.dart';
+import 'internal/hidden_text.dart';
 import 'internal/hint_name.dart';
 import 'internal/key_owner.dart';
 import 'internal/list_open.dart';
@@ -2215,93 +2216,108 @@ class _RawTextFieldState extends State<RawTextField>
                   : 0,
               child: PageScrolls(
                 hideMenu: () => _editableText?.hideToolbar(false),
-                child: EditableText(
-                  key: editableTextKey,
-                  readOnly: widget.readOnly || !_isEnabled,
-                  showCursor: widget.showCursor,
-                  showSelectionHandles: _showSelectionHandles,
+                child: HiddenText(
+                  isHidden: widget.obscureText,
                   controller: editedWith,
                   focusNode: focusNode,
-                  undoController: widget.undoController,
-                  keyboardType: widget.keyboardType,
-                  textInputAction: widget.textInputAction,
-                  textCapitalization: widget.textCapitalization,
-                  style: style,
-                  strutStyle: widget.strutStyle,
-                  textAlign: widget.textAlign,
-                  textDirection: widget.textDirection,
-                  autofocus: widget.autofocus,
                   obscuringCharacter: widget.obscuringCharacter,
-                  obscureText: widget.obscureText,
-                  autocorrect: widget.autocorrect,
-                  smartDashesType: widget.smartDashesType,
-                  smartQuotesType: widget.smartQuotesType,
-                  enableSuggestions: widget.enableSuggestions,
-                  maxLines: widget.maxLines,
-                  minLines: widget.minLines,
-                  expands: widget.expands,
-                  // Only show the selection highlight when the text field is
-                  // focused.
-                  selectionColor: focusNode.hasFocus ? selectionColor : null,
-                  selectionControls: widget.selectionEnabled
-                      ? textSelectionControls
-                      : null,
-                  onChanged: suggesting
-                      ? (value) {
-                          _sayWhenResting();
-                          widget.onChanged?.call(value);
-                        }
-                      : widget.onChanged,
-                  onSelectionChanged: _handleSelectionChanged,
-                  onEditingComplete: widget.onEditingComplete,
-                  onSubmitted: widget.onSubmitted,
-                  onAppPrivateCommand: widget.onAppPrivateCommand,
-                  groupId: widget.groupId,
-                  onSelectionHandleTapped: _handleSelectionHandleTapped,
-                  onTapOutside: widget.onTapOutside,
-                  onTapUpOutside: widget.onTapUpOutside,
-                  inputFormatters: formatters,
-                  rendererIgnoresPointer: true,
-                  // The field shows the cursor.
-                  mouseCursor: MouseCursor.defer,
-                  cursorWidth: widget.cursorWidth,
-                  cursorHeight: widget.cursorHeight,
-                  cursorRadius: cursorRadius,
-                  cursorColor: cursorColor,
-                  selectionHeightStyle: widget.selectionHeightStyle,
-                  selectionWidthStyle: widget.selectionWidthStyle,
-                  cursorOpacityAnimates: cursorOpacityAnimates,
-                  cursorOffset: cursorOffset,
-                  paintCursorAboveText: paintCursorAboveText,
-                  backgroundCursorColor: _backgroundCursorColor,
-                  scrollPadding: widget.scrollPadding,
-                  keyboardAppearance: keyboardAppearance,
-                  enableInteractiveSelection: widget.enableInteractiveSelection,
-                  selectAllOnFocus: widget.selectAllOnFocus,
-                  dragStartBehavior: widget.dragStartBehavior,
-                  scrollController: widget.scrollController,
-                  scrollPhysics: widget.scrollPhysics,
-                  autofillHints: widget.autofillHints,
-                  autofillClient: this,
-                  autocorrectionTextRectColor: autocorrectionTextRectColor,
-                  clipBehavior: widget.clipBehavior,
-                  restorationId: 'editable',
-                  stylusHandwritingEnabled: widget.stylusHandwritingEnabled,
-                  enableIMEPersonalizedLearning:
-                      widget.enableIMEPersonalizedLearning,
-                  enableInlinePrediction: suggesting
-                      ? false
-                      : widget.enableInlinePrediction,
-                  contentInsertionConfiguration:
-                      widget.contentInsertionConfiguration,
-                  contextMenuBuilder: _contextMenuBuilder,
-                  spellCheckConfiguration: spellCheckConfiguration,
-                  magnifierConfiguration:
-                      widget.magnifierConfiguration ??
-                      (platform == defaultTargetPlatform
-                          ? RawTextField.defaultMagnifierConfiguration
-                          : _AdaptiveMagnifierConfiguration(platform)),
-                  hintLocales: widget.hintLocales,
+                  showKeyboard: _requestKeyboard,
+                  builder: (context, controller, {required waits}) =>
+                      EditableText(
+                        key: editableTextKey,
+                        readOnly: widget.readOnly || !_isEnabled,
+                        showCursor: widget.showCursor,
+                        showSelectionHandles: _showSelectionHandles,
+                        controller: controller,
+                        focusNode: focusNode,
+                        undoController: widget.undoController,
+                        keyboardType: widget.keyboardType,
+                        textInputAction: widget.textInputAction,
+                        textCapitalization: widget.textCapitalization,
+                        style: style,
+                        strutStyle: widget.strutStyle,
+                        textAlign: widget.textAlign,
+                        textDirection: widget.textDirection,
+                        autofocus: widget.autofocus,
+                        obscuringCharacter: widget.obscuringCharacter,
+                        obscureText: widget.obscureText,
+                        autocorrect: widget.autocorrect,
+                        smartDashesType: widget.smartDashesType,
+                        smartQuotesType: widget.smartQuotesType,
+                        enableSuggestions: widget.enableSuggestions,
+                        maxLines: widget.maxLines,
+                        minLines: widget.minLines,
+                        expands: widget.expands,
+                        // Only show the selection highlight when the text field is
+                        // focused.
+                        selectionColor: focusNode.hasFocus
+                            ? selectionColor
+                            : null,
+                        selectionControls: widget.selectionEnabled
+                            ? textSelectionControls
+                            : null,
+                        onChanged: suggesting
+                            ? (value) {
+                                _sayWhenResting();
+                                widget.onChanged?.call(value);
+                              }
+                            : widget.onChanged,
+                        onSelectionChanged: _handleSelectionChanged,
+                        onEditingComplete: widget.onEditingComplete,
+                        onSubmitted: widget.onSubmitted,
+                        onAppPrivateCommand: widget.onAppPrivateCommand,
+                        groupId: widget.groupId,
+                        onSelectionHandleTapped: _handleSelectionHandleTapped,
+                        onTapOutside: widget.onTapOutside,
+                        onTapUpOutside: widget.onTapUpOutside,
+                        inputFormatters: waits
+                            ? [HiddenText.nothing]
+                            : formatters,
+                        rendererIgnoresPointer: true,
+                        // The field shows the cursor.
+                        mouseCursor: MouseCursor.defer,
+                        cursorWidth: widget.cursorWidth,
+                        cursorHeight: widget.cursorHeight,
+                        cursorRadius: cursorRadius,
+                        cursorColor: cursorColor,
+                        selectionHeightStyle: widget.selectionHeightStyle,
+                        selectionWidthStyle: widget.selectionWidthStyle,
+                        cursorOpacityAnimates: cursorOpacityAnimates!,
+                        cursorOffset: cursorOffset,
+                        paintCursorAboveText: paintCursorAboveText,
+                        backgroundCursorColor: _backgroundCursorColor,
+                        scrollPadding: widget.scrollPadding,
+                        keyboardAppearance: keyboardAppearance,
+                        enableInteractiveSelection:
+                            widget.enableInteractiveSelection,
+                        selectAllOnFocus: widget.selectAllOnFocus,
+                        dragStartBehavior: widget.dragStartBehavior,
+                        scrollController: widget.scrollController,
+                        scrollPhysics: widget.scrollPhysics,
+                        autofillHints: widget.autofillHints,
+                        autofillClient: this,
+                        autocorrectionTextRectColor:
+                            autocorrectionTextRectColor,
+                        clipBehavior: widget.clipBehavior,
+                        restorationId: 'editable',
+                        stylusHandwritingEnabled:
+                            widget.stylusHandwritingEnabled,
+                        enableIMEPersonalizedLearning:
+                            widget.enableIMEPersonalizedLearning,
+                        enableInlinePrediction: suggesting
+                            ? false
+                            : widget.enableInlinePrediction,
+                        contentInsertionConfiguration:
+                            widget.contentInsertionConfiguration,
+                        contextMenuBuilder: _contextMenuBuilder,
+                        spellCheckConfiguration: spellCheckConfiguration,
+                        magnifierConfiguration:
+                            widget.magnifierConfiguration ??
+                            (platform == defaultTargetPlatform
+                                ? RawTextField.defaultMagnifierConfiguration
+                                : _AdaptiveMagnifierConfiguration(platform)),
+                        hintLocales: widget.hintLocales,
+                      ),
                 ),
               ),
             ),

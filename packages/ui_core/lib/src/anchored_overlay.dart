@@ -21,12 +21,17 @@ import 'internal/focus_visible.dart';
 import 'internal/held_key.dart';
 import 'internal/kept_clear.dart';
 import 'internal/menu_scope.dart';
+import 'internal/open_surfaces.dart';
 import 'internal/overlay_order.dart';
+import 'internal/page_in_use.dart';
+import 'internal/page_node.dart';
 import 'internal/placement.dart';
 import 'internal/flutter_portal.dart';
+import 'internal/hit_by_content.dart';
 import 'internal/quiet_focus.dart';
 import 'internal/row_actions.dart';
 import 'internal/screen_part.dart';
+import 'internal/submenu_way.dart';
 import 'internal/surface_focus.dart';
 import 'internal/way_left.dart';
 import 'internal/web_semantics.dart';
@@ -335,8 +340,10 @@ class RawPopoverPositionContext {
 
   /// The space a popover keeps to: the overlay without the safe area, the
   /// on-screen keyboard, a [RawPopoverPadding] and
-  /// [RawPopoverPlacement.margin], and on a folding phone only the half that
-  /// the anchor is in. You may place it outside.
+  /// [RawPopoverPlacement.margin]. You may place it outside.
+  ///
+  /// On a folding phone that is both halves. A popover without a delegate keeps
+  /// to the half that the anchor is in.
   final Rect bounds;
 
   /// The side the popover would open on by itself.
@@ -632,7 +639,8 @@ class RawPopover extends StatefulWidget {
   /// When false, Tab moves through it as [loopsFocus] says.
   final bool? tabCloses;
 
-  /// The popover's name for a screen reader.
+  /// The popover's name for a screen reader. Null uses its title, which is its
+  /// first `Semantics` with `header`, if it takes the focus and is no menu.
   final String? semanticLabel;
 
   /// The popover's role for a screen reader, such as [SemanticsRole.menu] or
@@ -918,12 +926,16 @@ class RawPopoverTapRegion extends StatelessWidget {
   Widget build(BuildContext context) {
     final surface = context.dependOnInheritedWidgetOfExactType<_InSurface>();
     if (surface == null) return child;
-    return TapRegion(groupId: surface.groupId, child: child);
+    return TapRegion(
+      groupId: surface.groupId,
+      child: HitByContent(child: child),
+    );
   }
 }
 
 class _RawAnchoredOverlayState extends State<RawPopover>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin
+    implements SurfaceOverPage {
   MenuController? _own;
   late final AnimationController _presence = AnimationController.unbounded(
     vsync: this,
@@ -968,6 +980,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
 
   // Whether the pointer moved last in the surface, else the keys.
   final ValueNotifier<bool> _byPointer = ValueNotifier(false);
+  final RawSubmenuWay _submenuWay = RawSubmenuWay();
   // The keys of a surface no item holds (a menu's typed letters).
   final ValueNotifier<FocusOnKeyEventCallback?> _surfaceKeys = ValueNotifier(
     null,
@@ -1136,6 +1149,13 @@ class _RawAnchoredOverlayState extends State<RawPopover>
           (widget.arrowKeyNavigation || widget.focusOnOpen) &&
           !_inSurface);
 
+  // Whether it is a page of its own to a screen reader, which hears its name as
+  // it opens, and no menu or list, of which it hears the item that is marked.
+  bool get _isPage =>
+      _blocks &&
+      !_isMenu &&
+      (widget.role == null || widget.role == SemanticsRole.dialog);
+
   // Whether the surface hides the page now: while the stand-in holds the
   // surface's place, so no frame drops both, or has both.
   bool get _hidesPage =>
@@ -1274,8 +1294,28 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   @override
   void initState() {
     super.initState();
+    SurfaceOverPage.all.add(this);
     _syncIntent();
     _syncScope();
+  }
+
+  @override
+  bool get holdsPage => _hidesPage;
+
+  @override
+  bool shows(BuildContext context) {
+    var surface = context.getElementForInheritedWidgetOfExactType<_InSurface>();
+    while (surface != null) {
+      if (identical((surface.widget as _InSurface).owner, this)) return true;
+      // The one that this one was opened from.
+      InheritedElement? outer;
+      surface.visitAncestorElements((above) {
+        outer = above.getElementForInheritedWidgetOfExactType<_InSurface>();
+        return false;
+      });
+      surface = outer;
+    }
+    return false;
   }
 
   void _syncScope() => _scope.traversalEdgeBehavior = widget.loopsFocus
@@ -1402,10 +1442,12 @@ class _RawAnchoredOverlayState extends State<RawPopover>
 
   @override
   void dispose() {
+    SurfaceOverPage.all.remove(this);
     _standIn
       ?..remove()
       ..dispose();
     _standIn = null;
+    _tellAround(false);
     _hearing.release();
     _leaveOuter();
     _hearEscape(false);
@@ -1418,6 +1460,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     _surfaceNode.dispose();
     _placed.dispose();
     _byPointer.dispose();
+    _submenuWay.dispose();
     _surfaceKeys.dispose();
     _anchorArea.dispose();
     super.dispose();
@@ -1480,9 +1523,19 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     _run(1, widget._token);
   }
 
+  // What round it waits for it to close, such as the controls of a player.
+  OpenSurfaces? _around;
+
+  void _tellAround(bool isOpen) {
+    if (isOpen) _around = OpenSurfaces.maybeOf(context);
+    _around?.onChanged(this, isOpen: isOpen);
+    if (!isOpen) _around = null;
+  }
+
   void _onOpen() {
     if (!_open) {
       _open = true;
+      _tellAround(true);
       widget.onOpenChanged?.call(true);
     }
     _joinOuter();
@@ -1549,6 +1602,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     setState(() => _closing = true);
     if (_open) {
       setState(() => _open = false);
+      _tellAround(false);
       widget.onOpenChanged?.call(false);
     }
     _leaveOuter();
@@ -1579,6 +1633,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     _presence.value = 0;
     if (_open) {
       _open = false;
+      _tellAround(false);
       widget.onOpenChanged?.call(false);
     }
     _syncStandIn();
@@ -1883,24 +1938,28 @@ class _RawAnchoredOverlayState extends State<RawPopover>
             0,
           );
     final view = _overlayView(context);
+    final delegate = widget.positionDelegate;
     final outer = rawOverlayBounds(
       overlaySize: raw.overlaySize,
       view: view,
       padding: RawPopoverPadding.of(context),
       margin: widget.placement.margin,
-      half: screenHalfOf(
-        anchor,
-        overlay: Overlay.maybeOf(
-          context,
-          rootOverlay: widget.useRootOverlay,
-        )?.context.findRenderObject(),
-        view: view,
-        textDirection: direction,
-      ),
+      // A caller that places it keeps the whole bounds: it may cover the page
+      // beside what it shows.
+      half: delegate != null
+          ? null
+          : screenHalfOf(
+              anchor,
+              overlay: Overlay.maybeOf(
+                context,
+                rootOverlay: widget.useRootOverlay,
+              )?.context.findRenderObject(),
+              view: view,
+              textDirection: direction,
+            ),
     );
-    final delegate = widget.positionDelegate;
-    // Clear of the shell's navigation where a side there holds it; a caller
-    // that places it keeps the whole bounds.
+    // Clear of the shell's navigation where a side there holds it; here too a
+    // caller that places it keeps them all.
     final clear = delegate == null ? _clearOf(context, outer, anchor) : null;
     final bounds = rawResolveBounds(
       anchor,
@@ -1953,11 +2012,17 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       // Nor is a list in it the page's: the keys, and iOS's tap on the status
       // bar, would not know which one to scroll.
       child: PrimaryScrollController.none(
-        child: widget.overlayBuilder(context, info),
+        child: HitByContent(child: widget.overlayBuilder(context, info)),
       ),
     );
     Widget surface = _isMenu && RawWebSemantics.inBrowser
         ? MenuNode(label: widget.semanticLabel, child: content)
+        : _isPage
+        ? PageNode(
+            label: widget.semanticLabel,
+            role: widget.role ?? SemanticsRole.none,
+            child: MenuScope.none(child: content),
+          )
         : Semantics(
             container: true,
             explicitChildNodes: true,
@@ -2015,6 +2080,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       byPointer: _byPointer,
       onKey: _surfaceKeys,
       openedBy: _openedBy,
+      submenuWay: _submenuWay,
       child: surface,
     );
     // Above the scope, so a key from the scope itself bubbles through them.
@@ -2163,8 +2229,10 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       container: _apart,
       child: FlutterPortal(
         child: RawMenuAnchor(
+          // No consumeOutsideTaps, which the surface's region does while there
+          // is one: in a menu bar, the anchors of the other menus would go on
+          // taking the taps on the page after the open one has closed.
           controller: _controller,
-          consumeOutsideTaps: _consumesTaps,
           useRootOverlay: widget.useRootOverlay,
           onOpenRequested: _onOpenRequested,
           onCloseRequested: _onCloseRequested,

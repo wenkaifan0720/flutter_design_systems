@@ -43,10 +43,10 @@ jobs:
           cp ../../../.github/proof/MainFlutterWindow.swift macos/Runner/MainFlutterWindow.swift
           flutter build macos --release -t lib/reader.dart
       - name: What VoiceOver says
-        timeout-minutes: 15
+        timeout-minutes: 17
         run: |
           app=$(find packages/liquid_glass_design_ui/example/build/macos/Build/Products/Release -maxdepth 1 -name '*.app')
-          node .github/proof/voice.mjs "$app/Contents/MacOS/$(basename "$app" .app)" read buttons,toggles,menus,sheet,alert,palette,lists,fields,toasts,panel,window,second
+          node .github/proof/voice.mjs "$app/Contents/MacOS/$(basename "$app" .app)" read secret,window,raw,shown,ready,beside,code,states,states+given,states+words,panel,second,sheet,menus,fields
       - name: Should the app have crashed
         if: always()
         run: cp ~/Library/Logs/DiagnosticReports/liquid_glass*.ips read/ 2> /dev/null || true

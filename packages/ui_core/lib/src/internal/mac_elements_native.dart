@@ -20,7 +20,9 @@ MacElements? macElements() =>
     defaultTargetPlatform == TargetPlatform.macOS &&
         const [
           'NSApp',
+          'NSAccessibilityTextFieldRole',
           'NSAccessibilitySecureTextFieldSubrole',
+          'NSAccessibilityRoleDescription',
           'NSAccessibilityPostNotification',
           'NSAccessibilityFocusedUIElementChangedNotification',
         ].every(_app.providesSymbol) &&
@@ -36,7 +38,7 @@ class _Elements implements MacElements {
   static Timer? _answers;
 
   @override
-  List<Object> get pages => _pagesIn(() => _all(_ask(_nsApp, 'windows')));
+  List<Object> get pages => _pagesIn(_windows);
 
   @override
   List<Object> get frontPages => _pagesIn(
@@ -46,30 +48,34 @@ class _Elements implements MacElements {
     ],
   );
 
-  static List<_Id> _pagesIn(List<_Id> Function() windows) {
-    // AppKit is the main thread's alone. Dart runs on it, unless an app turns
-    // that off.
+  static List<_Id> _windows() => _all(_ask(_nsApp, 'windows'));
+
+  static List<_Id> _pagesIn(List<_Id> Function() windows) => [
+    for (final view in _viewsIn(windows)) ..._pagesOf(view),
+  ];
+
+  // Flutter's elements are no views, and lie in its view.
+  static List<_Id> _pagesOf(_Id view, [int depth = 0]) => [
+    for (final child in _all(_ask(view, 'accessibilityChildren')))
+      if (!_isOf(child, _isKind, _view))
+        child
+      else if (depth < 4)
+        ..._pagesOf(child, depth + 1),
+  ];
+
+  // Flutter's views. AppKit is the main thread's alone: Dart runs on it, unless
+  // an app turns that off.
+  static List<_Id> _viewsIn(List<_Id> Function() windows) {
     if (!_isTrue(_class('NSThread'), _selector('isMainThread'))) {
       return const [];
     }
-    final pages = <_Id>[];
-    // Flutter's elements are no views, and lie in its view.
-    void look(_Id view, int depth) {
-      for (final child in _all(_ask(view, 'accessibilityChildren'))) {
-        if (!_isOf(child, _isKind, _view)) {
-          pages.add(child);
-        } else if (depth < 4) {
-          look(child, depth + 1);
-        }
-      }
-    }
-
+    final views = <_Id>[];
     // Its view has the controller for the next responder. No other is asked:
     // the system's own panels are none of ours.
     void find(_Id view, int depth) {
       final next = _ask(view, 'nextResponder');
       if (next != nullptr && _isOf(next, _isKind, _controller)) {
-        look(view, 0);
+        views.add(view);
       } else if (depth < 12) {
         _all(_ask(view, 'subviews')).forEach((part) => find(part, depth + 1));
       }
@@ -79,7 +85,7 @@ class _Elements implements MacElements {
       final content = _ask(window, 'contentView');
       if (content != nullptr) find(content, 0);
     }
-    return pages;
+    return views;
   }
 
   @override
@@ -96,20 +102,6 @@ class _Elements implements MacElements {
     return _read(_ask(element as _Id, 'accessibilityRole')) == 'AXStaticText'
         ? _read(_ask(element, 'accessibilityValue'))
         : '';
-  }
-
-  // What AppKit's own field for passwords says of itself.
-  @override
-  void keepSecret(Object element, {required bool isSecret}) {
-    _give(
-      element as _Id,
-      'setAccessibilitySubrole:',
-      isSecret
-          ? _app.lookup<_Id>('NSAccessibilitySecureTextFieldSubrole').value
-          : nullptr,
-    );
-    final isProtected = _selector('setAccessibilityProtectedContent:');
-    if (_knows(element, isProtected)) _setTrue(element, isProtected, isSecret);
   }
 
   @override
@@ -143,11 +135,48 @@ class _Elements implements MacElements {
   }
 
   static const _focus = 'setAccessibilityApplicationFocusedUIElement:';
+
+  // All of the app's text fields have one view for what is typed, and each
+  // field's cell knows it. Flutter puts a field's view into its own as somebody
+  // asks for the field's element.
+  @override
+  bool hideEditor() {
+    bool isField(_Id view) => _isOf(view, _isKind, _field);
+    bool holdsField(_Id element) =>
+        isField(element) || childrenOf(element).any(holdsField);
+
+    for (final view in _viewsIn(_windows)) {
+      List<_Id> fields() => [..._all(_ask(view, 'subviews')).where(isField)];
+      var found = fields();
+      if (found.isEmpty && _pagesOf(view).any(holdsField)) found = fields();
+      for (final field in found) {
+        final cell = _ask(field, 'cell');
+        final ask = _selector('fieldEditorForView:');
+        if (cell == nullptr || !_knows(cell, ask)) continue;
+        final editor = _askOf(cell, ask, field);
+        if (editor == nullptr) continue;
+        _setTrue(editor, _selector('setAccessibilityElement:'), false);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @override
+  String get secureField => _read(
+    _app.lookupFunction<_Id Function(_Id, _Id), _Id Function(_Id, _Id)>(
+      'NSAccessibilityRoleDescription',
+    )(
+      _app.lookup<_Id>('NSAccessibilityTextFieldRole').value,
+      _app.lookup<_Id>('NSAccessibilitySecureTextFieldSubrole').value,
+    ),
+  );
 }
 
 // Objective-C's public runtime, as far as it is needed here.
 _Id get _nsApp => _app.lookup<_Id>('NSApp').value;
 final _Id _view = _class('NSView');
+final _Id _field = _class('NSTextField');
 final _Id _controller = _class('FlutterViewController');
 final _Id _string = _class('NSString');
 final _Id _isKind = _selector('isKindOfClass:');
@@ -173,6 +202,10 @@ final _isTrue = _app
     );
 final _set = _app
     .lookupFunction<Void Function(_Id, _Id, _Id), void Function(_Id, _Id, _Id)>(
+      'objc_msgSend',
+    );
+final _askOf = _app
+    .lookupFunction<_Id Function(_Id, _Id, _Id), _Id Function(_Id, _Id, _Id)>(
       'objc_msgSend',
     );
 final _make = _app

@@ -63,7 +63,7 @@ void main() {
     'removed': 'Removed',
     'voice': 'Voice message',
     'recording': 'Recording',
-    'position': '0:12 of 72:05',
+    'position': '0:12 of 1:12:05',
     'new': '3 new',
   };
 
@@ -111,6 +111,16 @@ void main() {
             const Duration(seconds: 65),
           ),
       '۰:۰۵ از ۱:۰۵',
+    );
+    expect(
+      [
+        const Duration(minutes: 59, seconds: 59),
+        const Duration(hours: 1, minutes: 5, seconds: 30),
+      ].map(
+        RawWidgetsLocalizations.forLocale(const Locale('en'))
+            .formatPlaybackTime,
+      ),
+      ['59:59', '1:05:30'],
     );
   });
 

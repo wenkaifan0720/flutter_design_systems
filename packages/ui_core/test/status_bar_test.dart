@@ -154,29 +154,34 @@ void main() {
     expect(list.position.pixels, 1000);
   }, variant: _apple);
 
-  testWidgets('a screen not at the top of the window is left', (tester) async {
-    // At the top it scrolls; 100 down it is left.
-    for (final (down, scrolled) in [(0.0, 0.0), (100.0, 1000.0)]) {
+  testWidgets(
+    'a screen under a header scrolls, and one under another screen is '
+    'left',
+    (tester) async {
       await tester.pumpWidget(
         WidgetsApp(
-          key: ValueKey(down),
           color: const Color(0xFF000000),
           builder: (context, navigator) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(padding: const EdgeInsets.only(top: 25)),
-            child: Padding(
-              padding: EdgeInsets.only(top: down),
-              child: const _Screen(),
+            // The header has taken the status bar's room.
+            data: MediaQuery.of(context).copyWith(padding: EdgeInsets.zero),
+            child: const Column(
+              children: [
+                SizedBox(height: 100, child: Text('Header')),
+                Expanded(child: _Screen()),
+                Expanded(child: _Screen()),
+              ],
             ),
           ),
         ),
       );
-      final list = _lists(tester).single;
+      final [upper, lower] = _lists(tester);
       tester.simulateStatusBarTap();
       await tester.pumpAndSettle();
-      expect(list.position.pixels, scrolled, reason: '$down down');
-    }
-  }, variant: _apple);
+      expect(upper.position.pixels, 0);
+      expect(lower.position.pixels, 1000);
+    },
+    variant: _apple,
+  );
 
   testWidgets(
     "it follows RawPlatformScope's platform, as Scaffold follows its theme's",
@@ -363,6 +368,153 @@ void main() {
     await tester.pumpAndSettle();
     expect(form.pixels, 0);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  group('a list beside its detail:', () {
+    final list = ScrollController(), detail = ScrollController();
+
+    Widget pane(ScrollController controller, {bool answers = true}) {
+      final page = RawStatusBarScrollToTop(
+        child: ListView(
+          controller: controller,
+          children: const [SizedBox(height: 3000)],
+        ),
+      );
+      return answers
+          ? PrimaryScrollController(controller: controller, child: page)
+          : PrimaryScrollController.none(child: page);
+    }
+
+    Future<void> show(
+      WidgetTester tester, {
+      double side = 320,
+      bool detailAnswers = true,
+      Widget? open,
+    }) async {
+      tester.view
+        ..physicalSize = const Size(834, 1112)
+        ..devicePixelRatio = 1
+        ..padding = const FakeViewPadding(top: 24);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        WidgetsApp(
+          key: ValueKey(side),
+          color: const Color(0xFF000000),
+          onGenerateRoute: (settings) => RawPageRoute<void>(
+            transitionsBuilder: const FadeUpwardsPageTransitionsBuilder(),
+            builder: (context) => Row(
+              children: [
+                SizedBox(width: side, child: pane(list)),
+                Expanded(
+                  child: Stack(
+                    children: [
+                      pane(detail, answers: detailAnswers),
+                      ?open,
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      list.jumpTo(400);
+      detail.jumpTo(400);
+      await tester.pump();
+    }
+
+    Future<void> tap(WidgetTester tester) async {
+      tester.simulateStatusBarTap();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the one under the middle of the top edge scrolls', (
+      tester,
+    ) async {
+      await show(tester);
+      await tap(tester);
+      expect((list.offset, detail.offset), (400, 0));
+      await show(tester, side: 500);
+      await tap(tester);
+      expect((list.offset, detail.offset), (0, 400));
+    }, variant: _apple);
+
+    testWidgets('where that one is not to scroll, the one in the corner does', (
+      tester,
+    ) async {
+      await show(tester, detailAnswers: false);
+      await tap(tester);
+      expect((list.offset, detail.offset), (0, 400));
+    }, variant: _apple);
+
+    testWidgets('neither scrolls under an open menu, and the detail does once '
+        'it is closed', (tester) async {
+      await show(
+        tester,
+        open: Positioned(
+          top: 200,
+          left: 40,
+          child: RawPopover(
+            anchorBuilder: (context, details) => RawButton(
+              onPressed: details.toggle,
+              builder: (context, states, _) => const Text('Open'),
+            ),
+            overlayBuilder: (context, details) =>
+                const SizedBox(width: 200, height: 100, child: Text('Menu')),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(find.text('Menu'), findsOne);
+      await tap(tester);
+      expect((list.offset, detail.offset), (400, 400));
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(find.text('Menu'), findsNothing);
+      await tap(tester);
+      expect((list.offset, detail.offset), (400, 0));
+    }, variant: _apple);
+
+    testWidgets('neither scrolls under a sheet or a dialog; what is in the '
+        'sheet does', (tester) async {
+      await show(tester);
+      final navigator = Navigator.of(tester.element(find.byType(Row)));
+      navigator
+          .push(
+            RawBottomSheetRoute<void>(
+              builder: (context, details) => SizedBox(
+                height: 900,
+                child: ListView(
+                  controller: details.scrollController,
+                  children: const [
+                    SizedBox(height: 2000, child: Text('In it')),
+                  ],
+                ),
+              ),
+            ),
+          )
+          .ignore();
+      await tester.pumpAndSettle();
+      final sheet = Scrollable.of(tester.element(find.text('In it'))).position
+        ..jumpTo(400);
+      await tester.pump();
+      await tap(tester);
+      expect((list.offset, detail.offset, sheet.pixels), (400, 400, 0));
+      navigator.pop();
+      await tester.pumpAndSettle();
+      navigator
+          .push(
+            RawBottomSheetRoute<void>(
+              builder: (context, details) =>
+                  const SizedBox(height: 300, child: Text('Nothing to scroll')),
+            ),
+          )
+          .ignore();
+      await tester.pumpAndSettle();
+      await tap(tester);
+      expect((list.offset, detail.offset), (400, 400));
+    }, variant: _apple);
+  });
 
   testWidgets('a press under the status bar beside a sheet closes it', (
     tester,

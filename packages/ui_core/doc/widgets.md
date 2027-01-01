@@ -17,6 +17,7 @@ value that is dragged or changed with the keyboard.
 | Opening a select of your own from the keyboard (arrows, letters, Alt with an arrow) | `RawSelectKeys` | (none) |
 | A button that says whether what it opens is open | `RawOpener` | (none) |
 | A menu in a route of your own, for a screen reader in a browser | `RawMenuSemantics` | (none) |
+| The name of a dialog or a sheet of your own, for a screen reader | `RawPageSemantics` | (none) |
 | Command palette | `RawCommandPalette`, `showRawCommandPalette` | |
 | Data table | `RawDataTable`, `RawDataTableController` | `DataTable` |
 | Disclosure and accordion | `RawDisclosure`, `RawAccordion` | `ExpansionTile`, `ExpansionPanelList` |
@@ -32,7 +33,7 @@ value that is dragged or changed with the keyboard.
 | Menu bar | `RawMenuBar` | `MenuBar` |
 | One-time code | `RawOtpField` | |
 | Pagination (page buttons, back and next, gaps) | `RawPagination`, `RawPageWindow` | (none) |
-| Password reveal | `RawPasswordReveal` | |
+| Password reveal | `RawPasswordReveal` (`peek` for a button that is held), `RawPasswordPeek` | |
 | Progress and meter | `RawProgress`, `RawProgressSemantics`, `RawMeter` | `LinearProgressIndicator`, `CircularProgressIndicator` |
 | Gauge (a meter on an arc, its angles and ticks) | `RawGauge` | (none) |
 | Stat (a number, its change as text, good or bad news; its units and footnote, a row aligned on the numbers, all in one size) | `RawStat`, `RawStatValue`, `RawStatGroup` | (none) |
@@ -47,7 +48,7 @@ value that is dragged or changed with the keyboard.
 | A row's text with a value or a control at its end, or under it where there is no room | `RawBesideOrUnder` | `OverflowBar` |
 | The rows of a list or the cards of a grid chosen by keys, letters and clicks, one or several, by drawing over them (`editing`) and by a frame round them (`frameBuilder`) | `RawListSelection`, `RawListSelectionItem`, `RawListSelectionItemDetails` | (none) |
 | An index of letters at a list's side | `RawListIndex`, `RawListIndexMark` | (none) |
-| Rows of any height that a long jump doesn't build | `RawSliverList`, `RenderRawSliverList` | `SliverList` |
+| A list that goes to a row by its index, opens at one and knows the rows in sight; rows of any height, and those in between aren't built | `RawSliverList`, `RawListController`, `RenderRawSliverList` | `SliverList` |
 | A label's letters drawn whole where it ends in an ellipsis | `RawWholeLetters` | `Text` |
 | Scroll area | `RawScrollArea` | `RawScrollbar` |
 | Side sheet | `RawSideSheetRoute` | |
@@ -97,7 +98,7 @@ value that is dragged or changed with the keyboard.
 | Tab goes through a page to its end before its footer | `RawReadingOrderTraversalPolicy` | `ReadingOrderTraversalPolicy` |
 | Tab to a control the page has been scrolled away from | `rawFocusInView`, a policy's `requestFocusCallback` | `FocusTraversalPolicy.defaultTraversalRequestFocusCallback` |
 | Adaptive shell (a bar, a rail, a sidebar or a header) | `RawAdaptiveShell`, `RawWindowSizeClass`, `RawNavigationMode` | `NavigationBar`, `NavigationRail`, `NavigationDrawer` |
-| The same keys and tabs for a bar, a rail or a sidebar without the shell | `RawNavigationGroup`, `RawNavigationItem`, `RawNavigationItemDetails` | |
+| The same keys and tabs for a bar, a rail or a sidebar without the shell | `RawNavigationGroup`, `RawNavigationItem`, `RawNavigationItemDetails`, `RawNavigationSafeArea` | |
 | List and detail | `RawListDetail` | |
 | Wheel picker | `RawPicker`, `RawPickerColumn` | `CupertinoPicker` |
 | Dialog and sheet actions | `RawActionBar` | `OverflowBar` |
@@ -116,11 +117,13 @@ value that is dragged or changed with the keyboard.
 | A mark for work: waiting, working, needs you, paused, done, failed | `RawWorkMark`, `RawWorkState` | (none) |
 | Lines of code: numbers, additions, removals, copying | `RawCodeBlock`, `RawCodeLine` | (none) |
 | A recording as bars, played or made | `RawSoundBars` | (none) |
+| The controls of a player of video or sound, and its line | `RawPlayerControls`, `RawPlayback`, `RawPlayerLine` | (none) |
 | A step that takes a slide or a hold | `RawSlideToConfirm`, `RawHoldToConfirm` | (none) |
 | Mentions and commands in a text field | `RawMentions`, `RawMentionsController` | (none) |
 | Enter sends a message, Shift+Enter starts a line | `RawEnterToSend` | (none) |
 | A message field that stays whole in view as it grows, its send button too | `RawWholeInView` | `TextField.scrollPadding` |
 | A picture that opens out of its small one | `RawThumbnail`, `RawImageViewerRoute` | `Hero`, `InteractiveViewer` |
+| A picture that people crop, turn and zoom, such as a portrait for an account; the part as a value, and the picture cut to it | `RawImageCropper`, `RawImageCrop`, `RawCroppedImage` | `InteractiveViewer` |
 | A board of cards in columns | `RawBoard` | `Draggable`, `DragTarget` |
 | Dragging from any place of a page to another, such as a card into a folder, also with the keyboard and a screen reader | `RawDragArea`, `RawDraggable`, `RawDragTarget` | `Draggable`, `DragTarget` |
 | Places for things that are moved or made longer, such as the events of a schedule | `RawDragPlaces`, `RawDragHandle` | (none) |

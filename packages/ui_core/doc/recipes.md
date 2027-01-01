@@ -989,9 +989,18 @@ class _NotesShellState extends State<NotesShell> {
             ],
           ),
         ),
-        RawNavigationMode.rail || RawNavigationMode.sidebar => SizedBox(
-          width: details.mode == RawNavigationMode.rail ? 80 : 240,
-          child: SafeArea(child: Column(children: details.destinations)),
+        // On a phone held sideways it scrolls, clear of the notch.
+        RawNavigationMode.rail ||
+        RawNavigationMode.sidebar => RawNavigationSafeArea(
+          child: SizedBox(
+            width: details.mode == RawNavigationMode.rail ? 80 : 240,
+            child: SafeArea(
+              child: SingleChildScrollView(
+                primary: false,
+                child: Column(children: details.destinations),
+              ),
+            ),
+          ),
         ),
       },
     );

@@ -19,12 +19,18 @@ abstract interface class MacElements {
   /// What [element] is called, or an empty text.
   String nameOf(Object element);
 
-  /// Says of a text field that its text [isSecret], or no longer is.
-  void keepSecret(Object element, {required bool isSecret});
-
   /// Calls [element] so.
   void name(Object element, String name);
 
   /// Tells VoiceOver that the keyboard has come to [element].
   void goTo(Object element);
+
+  /// Keeps the view that holds what is being typed from VoiceOver, for as long
+  /// as the app runs. A text field is read by its own element all the same.
+  ///
+  /// False while there is no text field on the screen yet: it is reached by one.
+  bool hideEditor();
+
+  /// What the system calls a field for a password, in the user's language.
+  String get secureField;
 }
