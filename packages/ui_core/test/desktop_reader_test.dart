@@ -5,6 +5,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -245,8 +246,10 @@ void main() {
 
     await type('');
     expect(await type('f'), ['Loading']);
+    // The option that Enter takes, too.
     expect(await then(() => answers['f']!.complete(['Fig', 'Kiwi'])), [
       'Search results found',
+      'Fig',
     ]);
     expect(await type('fx'), ['Loading']);
     expect(await then(() => answers['fx']!.complete([])), ['No such fruit']);
@@ -257,7 +260,62 @@ void main() {
     expect(await type('fig'), ['Loading']);
     expect(await then(() => answers['fig']!.complete(['Fig'])), [
       'Search results found',
+      'Fig',
     ]);
+  }, variant: desktops);
+
+  testWidgets('a page is read by its first heading as it opens', (
+    tester,
+  ) async {
+    Widget heading(String words) => Semantics(header: true, child: Text(words));
+    Route<void> to(Widget page) => RawPageRoute<void>(
+      transitionsBuilder: const FadeUpwardsPageTransitionsBuilder(),
+      builder: (context) => page,
+    );
+    await tester.pumpWidget(
+      _page(Column(children: [heading('Parcels'), heading('Today')])),
+    );
+    await _pass(tester);
+    expect(_said(tester), isEmpty);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+
+    unawaited(
+      navigator.push(
+        to(Column(children: [heading('Delivery'), heading('When')])),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _pass(tester);
+    expect(_said(tester), ['Delivery']);
+
+    // The page that was there.
+    navigator.pop();
+    await tester.pumpAndSettle();
+    await _pass(tester);
+    expect(_said(tester), isEmpty);
+
+    // A heading that comes to a page later is none of its name.
+    final late = ValueNotifier(false);
+    addTearDown(late.dispose);
+    unawaited(
+      navigator.push(
+        to(
+          ValueListenableBuilder(
+            valueListenable: late,
+            builder: (context, late, _) => Column(
+              children: [
+                const Text('Nothing here'),
+                if (late) heading('Found'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    late.value = true;
+    await _pass(tester);
+    expect(_said(tester), isEmpty);
   }, variant: desktops);
 
   testWidgets('an alert is read as it opens', (tester) async {
@@ -308,6 +366,89 @@ void main() {
     expect(_said(tester), ['Delete this photo?']);
   }, variant: desktops);
 
+  testWidgets(
+    'the option that Enter takes is heard as one types, and not where a '
+    'press opens the list',
+    (tester) async {
+      await tester.pumpWidget(
+        harness(
+          Align(
+            alignment: Alignment.topCenter,
+            child: RawCombobox<String>(
+              options: const ['Lima', 'Lisbon', 'Oslo'],
+              semanticLabel: 'City',
+              fieldBuilder: (context, field) => SizedBox(
+                width: 200,
+                child: RawTextField(
+                  controller: field.controller,
+                  focusNode: field.focusNode,
+                  onEditingComplete: field.submit,
+                ),
+              ),
+              optionBuilder: (context, option, states) => Text(option),
+            ),
+          ),
+        ),
+      );
+      List<String> cities() =>
+          _said(tester).where(['Lima', 'Lisbon', 'Oslo'].contains).toList();
+      await tester.tap(find.byType(EditableText));
+      await _pass(tester);
+      expect(find.text('Lima'), findsOneWidget);
+      expect(cities(), isEmpty);
+      // Typing leaves it on the first option, which Enter takes now.
+      await tester.enterText(find.byType(EditableText), 'l');
+      await _pass(tester);
+      expect(cities(), ['Lima']);
+      await tester.enterText(find.byType(EditableText), 'lis');
+      await _pass(tester);
+      expect(cities(), ['Lisbon']);
+      // The same one again is heard once.
+      await tester.enterText(find.byType(EditableText), 'lisb');
+      await _pass(tester);
+      expect(cities(), isEmpty);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await _pass(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await _pass(tester);
+      expect(cities(), ['Lisbon']);
+    },
+    variant: desktops,
+  );
+
+  testWidgets(
+    'a command palette says how many it finds and which one Enter runs',
+    (tester) async {
+      await tester.pumpWidget(
+        harness(
+          RawCommandPalette(
+            commands: [
+              for (final label in ['Review note', 'Reset note', 'Print'])
+                RawCommand(label: label),
+            ],
+            fieldBuilder: (context, field) => RawTextField(
+              controller: field.controller,
+              focusNode: field.focusNode,
+            ),
+            itemBuilder: (context, command, states) => Text(command.label),
+          ),
+        ),
+      );
+      await _pass(tester);
+      _said(tester);
+      await tester.enterText(find.byType(EditableText), 're');
+      await _pass(tester);
+      expect(_said(tester), ['2 results. Reset note']);
+      await tester.enterText(find.byType(EditableText), 'rev');
+      await _pass(tester);
+      expect(_said(tester), ['1 result. Review note']);
+      await tester.enterText(find.byType(EditableText), 'pri');
+      await _pass(tester);
+      expect(_said(tester), ['Print']);
+    },
+    variant: desktops,
+  );
+
   // What each of them reads by itself was heard from NVDA and VoiceOver.
   testWidgets('a page\'s name is read once', (tester) async {
     await tester.pumpWidget(_page(const SizedBox()));
@@ -328,7 +469,12 @@ void main() {
             ),
             [TargetPlatform.windows, TargetPlatform.macOS],
           ),
-          ('words', const Text('Ink, 12 bottles'), [TargetPlatform.macOS]),
+          // The keyboard stands on the name itself.
+          (
+            'words',
+            const Text('Ink, 12 bottles'),
+            desktops.values.toList(),
+          ),
           (
             'a field',
             SizedBox(

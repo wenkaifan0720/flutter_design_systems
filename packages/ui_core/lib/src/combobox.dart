@@ -858,9 +858,9 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
       isOptionEnabled: widget.isOptionEnabled,
       highlightFollowsPointer: widget.highlightFollowsPointer,
       focusedByKeysOnly: widget.focusedByKeysOnly,
-      // Opened by typing, it marks the value too, which Enter takes.
-      opensHighlighted:
-          _edited || widget.pointerOpenPlace == RawSelectOpenPlace.chosen,
+      opensHighlighted: widget.pointerOpenPlace == RawSelectOpenPlace.chosen,
+      // It marks the value too then, which Enter takes.
+      typed: _edited,
       displayStringForOption: widget.displayStringForOption,
       optionBuilder: widget.optionBuilder,
       surfaceBuilder: _surfaceBuilder,
