@@ -1,7 +1,6 @@
 // Every gallery page in the phone's design, on iOS and Android, at the normal
 // and at twice the text, with nothing standing past its row or its column, as
 // ui_core_test's DesignOverflowCheck reads them.
-import 'package:flutter/foundation.dart' show TargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart' show Fluent2Device;

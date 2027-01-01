@@ -241,6 +241,7 @@ const List<Type> rawTypes = [
   RawModalDetails,
   RawModalDialogRoute,
   RawModalRoute,
+  RawMoney,
   RawMotion,
   RawMotionMode,
   RawMotionPolicy,
