@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/liquid_glass" data-default-look="ant" data-fixed-look="liquid_glass" data-build="bd5209fb7620">
+<body tabindex="-1" data-root="../../" data-page="looks/liquid_glass" data-default-look="ant" data-fixed-look="liquid_glass" data-build="3c844323f202">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -550,15 +550,23 @@ Cross-Origin-Embedder-Policy: require-corp
 <p>On a phone and a tablet controls have the sizes for touch. On macOS, Windows and Linux, and in a browser there, they have a Mac's sizes and menus. <code>device</code> chooses for the whole app:</p>
 <pre tabindex="0"><code><span class="hljs-comment">// The sizes for touch everywhere, such as for a touch screen in a shop.</span>
 GlassApp(device: GlassDevice.mobile, home: <span class="hljs-keyword">const</span> Home())</code></pre><p><code>GlassDeviceScope</code> chooses for a part of it:</p>
-<pre tabindex="0"><code>GlassDeviceScope(device: GlassDevice.desktop, child: <span class="hljs-keyword">const</span> Costs())</code></pre><p>What a mouse marks as it passes stays with the computer the app runs on. To show a whole iPhone there, such as in a preview, give its platform and its size too:</p>
-<pre tabindex="0"><code>RawPlatformScope(
-  platform: TargetPlatform.iOS,
-  child: MediaQuery(
-    data: MediaQuery.of(context).copyWith(size: <span class="hljs-keyword">const</span> Size(<span class="hljs-number">402</span>, <span class="hljs-number">874</span>)),
-    child: GlassDeviceScope(device: GlassDevice.mobile, child: <span class="hljs-keyword">const</span> OrderPreview()),
+<pre tabindex="0"><code>GlassDeviceScope(device: GlassDevice.desktop, child: <span class="hljs-keyword">const</span> Costs())</code></pre><p>What a mouse marks as it passes stays with the computer the app runs on. To show a whole iPhone there, such as in a preview, give its platform and its size too, and a <code>GlassHost</code> with a navigator. The words then have an iPhone's size, and a sheet or a page that opens stays in the preview:</p>
+<pre tabindex="0"><code>SizedBox(
+  width: <span class="hljs-number">402</span>,
+  height: <span class="hljs-number">874</span>,
+  child: RawPlatformScope(
+    platform: TargetPlatform.iOS,
+    child: MediaQuery(
+      data: MediaQuery.of(context).copyWith(size: <span class="hljs-keyword">const</span> Size(<span class="hljs-number">402</span>, <span class="hljs-number">874</span>)),
+      child: GlassHost(
+        device: GlassDevice.mobile,
+        child: Navigator(
+          onGenerateRoute: (_) =&gt; GlassPageRoute&lt;<span class="hljs-keyword">void</span>&gt;(builder: (_) =&gt; <span class="hljs-keyword">const</span> OrderPreview()),
+        ),
+      ),
+    ),
   ),
-)</code></pre><p>The third line is for an app that sets a <code>device</code> of its own.</p>
-<p><code>GlassDevice.of(context)</code> tells your own widgets which it is.</p>
+)</code></pre><p><code>GlassDevice.of(context)</code> tells your own widgets which it is.</p>
 </section>
 <section class="look-facts look-words"><h2>Ask a question</h2>
 <p><code>showGlassSheet</code>, <code>showGlassAlert</code> and <code>showGlassMenu</code> open from code. An alert returns the <code>value</code> of the action that was pressed, and a sheet what it was closed with:</p>
