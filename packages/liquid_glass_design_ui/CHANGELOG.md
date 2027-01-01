@@ -20,6 +20,8 @@
 - **On Windows glass follows the system's "Transparency effects"**, as on an iPhone and a Mac it follows Reduce Transparency: with them off it
   lets through only a hint of the page. A change is taken up when the app gets the keyboard back. `GlassScope.reduceTransparency` goes before it,
   as everywhere.
+- **An app on Windows shows its first page sooner.** It waited for all of the shaders; now it waits for those the page is drawn with, as on an iPhone and
+  a Mac, and the others load one by one while nobody does anything.
 - **Alt by itself takes the keyboard to a `GlassMenuBar` and back on Windows and Linux**, where the bar is drawn in the window, as in other
   apps there. F10 did already.
 - **The command palette writes its commands' keys as the system does**, "Ctrl Shift N" on Windows, Linux and Android, and a screen reader hears them so.
