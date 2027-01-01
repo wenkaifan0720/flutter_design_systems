@@ -162,14 +162,23 @@ class RawTableLayout {
 ///
 /// ```dart
 /// RawTableColumns(
-///   columns: const [RawTableColumn(id: 'name'), RawTableColumn(id: 'size', width: 80)],
+///   columns: const [
+///     RawTableColumn(id: 'name'),
+///     RawTableColumn(id: 'size', width: 80),
+///   ],
 ///   layout: layout,
-///   onLayoutChanged: (now) => setState(() => layout = now),
+///   onLayoutChanged: keepLayout,
 ///   child: Column(
 ///     children: [
-///       const RawTableLine(child: RawTableHeadings(children: [Text('Name'), Text('Size')])),
+///       const RawTableLine(
+///         child: RawTableHeadings(children: [Text('Name'), Text('Size')]),
+///       ),
 ///       for (final file in files)
-///         RawTableLine(child: RawTableCells(children: [Text(file.name), Text(file.size)])),
+///         RawTableLine(
+///           child: RawTableCells(
+///             children: [Text(file.name), Text(file.size)],
+///           ),
+///         ),
 ///     ],
 ///   ),
 /// )
@@ -218,13 +227,14 @@ class RawTableColumns extends StatefulWidget {
   final bool moveAfterHold;
 
   /// Painted behind the cells of a column while it is moved, as high as each
-  /// line.
+  /// line. A line can have its own ([RawTableLine.heldDecoration]).
   final Decoration? heldDecoration;
 
   /// How opaque a column is while it is moved.
   final double heldOpacity;
 
-  /// How far off its line a column is while it is moved.
+  /// How far off their line the cells of a column are while it is moved; the
+  /// [heldDecoration] stays on it.
   final Offset heldOffset;
 
   /// How the columns glide to their new places.
@@ -641,7 +651,16 @@ class _Position extends InheritedWidget {
 // Where the columns are now. The lines listen, and are laid out anew when it changes.
 class _Columns extends ChangeNotifier {
   _Columns(this.columns, this._layout) {
+    assert(_named(columns));
     _resolve();
+  }
+
+  static bool _named(List<RawTableColumn> columns) {
+    assert(
+      {for (final column in columns) column.id}.length == columns.length,
+      'Two columns of a table have the same id.',
+    );
+    return true;
   }
 
   List<RawTableColumn> columns;
@@ -703,6 +722,7 @@ class _Columns extends ChangeNotifier {
   void set(List<RawTableColumn> columns, RawTableLayout? layout) {
     final same = listEquals(columns, this.columns);
     if (same && (layout == null || layout == _layout)) return;
+    assert(_named(columns));
     final before = (order, widths);
     // Columns that change while one is dragged keep the widths they have.
     _layout = layout ?? now;
@@ -999,7 +1019,12 @@ class _RenderView extends RenderProxyBox implements RenderAbstractViewport {
 /// {@category Data display}
 class RawTableLine extends StatelessWidget {
   /// The line [child].
-  const RawTableLine({super.key, required this.child});
+  const RawTableLine({super.key, this.heldDecoration, required this.child});
+
+  /// Painted behind the cell of a column that is moved, in place of
+  /// [RawTableColumns.heldDecoration]: for a line on another ground, such as a
+  /// chosen row.
+  final Decoration? heldDecoration;
 
   /// The line.
   final Widget child;
@@ -1012,6 +1037,7 @@ class RawTableLine extends StatelessWidget {
       offset: _Position.of(context),
       padding: table.widget.padding.horizontal,
       way: Directionality.of(context),
+      behind: heldDecoration,
       child: RepaintBoundary(child: child),
     );
   }
@@ -1023,6 +1049,7 @@ class _Line extends SingleChildRenderObjectWidget {
     required this.offset,
     required this.padding,
     required this.way,
+    required this.behind,
     required Widget super.child,
   });
 
@@ -1030,24 +1057,34 @@ class _Line extends SingleChildRenderObjectWidget {
   final ViewportOffset offset;
   final double padding;
   final TextDirection way;
+  final Decoration? behind;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderLine(columns, offset, padding, way);
+      _RenderLine(columns, offset, padding, way, behind);
 
   @override
   void updateRenderObject(BuildContext context, _RenderLine renderObject) =>
       renderObject
         ..offset = offset
         ..padding = padding
-        ..way = way;
+        ..way = way
+        ..behind = behind;
 }
 
 class _RenderLine extends RenderShiftedBox {
-  _RenderLine(this._columns, this._offset, this._padding, this._way)
-    : super(null);
+  _RenderLine(
+    this._columns,
+    this._offset,
+    this._padding,
+    this._way,
+    this.behind,
+  ) : super(null);
 
   final _Columns _columns;
+
+  // Read as the held cell is painted.
+  Decoration? behind;
 
   ViewportOffset _offset;
   set offset(ViewportOffset value) {
@@ -1211,9 +1248,7 @@ class RawTableHeadings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final table = _Scope.of(context);
-    return Stack(
-      fit: StackFit.passthrough,
-      clipBehavior: Clip.none,
+    return _EdgesUnder(
       children: [
         RawTableCells(
           crossAxisAlignment: crossAxisAlignment,
@@ -1238,6 +1273,33 @@ class RawTableHeadings extends StatelessWidget {
           ),
       ],
     );
+  }
+}
+
+// The edges lie over the headings for the pointer and under them to look at, so that a heading that is moved covers them.
+class _EdgesUnder extends Stack {
+  const _EdgesUnder({required super.children})
+    : super(fit: StackFit.passthrough, clipBehavior: Clip.none);
+
+  @override
+  RenderStack createRenderObject(BuildContext context) => _RenderEdgesUnder(
+    textDirection: Directionality.of(context),
+    fit: fit,
+    clipBehavior: clipBehavior,
+  );
+}
+
+class _RenderEdgesUnder extends RenderStack {
+  _RenderEdgesUnder({super.textDirection, super.fit, super.clipBehavior});
+
+  @override
+  void paintStack(PaintingContext context, Offset offset) {
+    for (var child = lastChild; child != null; child = childBefore(child)) {
+      context.paintChild(
+        child,
+        offset + (child.parentData! as StackParentData).offset,
+      );
+    }
   }
 }
 
@@ -1684,25 +1746,26 @@ class _RenderCells extends RenderBox
   // The held cell over the others, with what is behind it as high as the line.
   void _paintHeld(PaintingContext context, Offset offset, RenderBox child) {
     final _Columns(:held!, :strength, :look) = _columns;
-    RenderObject? line = parent;
-    while (line != null && line is! _RenderLine) {
-      line = line.parent;
+    RenderObject? up = parent;
+    while (up != null && up is! _RenderLine) {
+      up = up.parent;
     }
-    final whole = line == null
+    final line = up as _RenderLine?,
+        whole = line == null
             ? Offset.zero & size
             : MatrixUtils.transformRect(
                 Matrix4.inverted(getTransformTo(line)),
-                Offset.zero & (line as _RenderLine).size,
+                Offset.zero & line.size,
               ),
         at = offset + _at(held, child) + look.offset * strength;
     final box = Rect.fromLTWH(
       at.dx,
-      offset.dy + whole.top + look.offset.dy * strength,
+      offset.dy + whole.top,
       child.size.width,
       whole.height,
     );
     void draw(PaintingContext context, Offset _) {
-      if (look.behind case final behind?) {
+      if (line?.behind ?? look.behind case final behind?) {
         if (behind != _painted) {
           _behind?.dispose();
           _behind = (_painted = behind).createBoxPainter(markNeedsPaint);

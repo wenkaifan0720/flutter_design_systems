@@ -459,6 +459,80 @@ void main() {
     },
   );
 
+  testWidgets('a held cell is painted last, on its own ground', (t) async {
+    const card = BoxDecoration(color: Color(0xFFEEEEEE)),
+        chosen = BoxDecoration(color: Color(0xFF0088FF));
+    await t.pumpWidget(
+      Localizations(
+        locale: const Locale('en'),
+        delegates: const [DefaultWidgetsLocalizations.delegate],
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: RawTableColumns(
+            columns: plain,
+            heldDecoration: card,
+            heldOpacity: 1,
+            heldOffset: const Offset(0, -4),
+            onLayoutChanged: (_) {},
+            child: Column(
+              children: [
+                RawTableLine(
+                  child: RawTableHeadings(
+                    edgeBuilder: (_, _) => const SizedBox(
+                      width: 4,
+                      height: 20,
+                      child: ColoredBox(color: Color(0xFF777777)),
+                    ),
+                    children: [
+                      for (final column in plain)
+                        SizedBox(height: 20, child: Text(column.id)),
+                    ],
+                  ),
+                ),
+                for (final behind in [null, chosen])
+                  RawTableLine(
+                    heldDecoration: behind,
+                    child: SizedBox(
+                      height: 30,
+                      child: RawTableCells(
+                        children: [for (final _ in plain) const Text('x')],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final finger = await take(t, const Offset(100, 9));
+    await finger.moveBy(const Offset(30, 0));
+    await t.pump();
+    final cells = find.byType(RawTableCells);
+    expect(
+      t.renderObject(find.byType(RawTableHeadings)),
+      paints
+        ..rect(color: const Color(0xFF777777))
+        ..rect(color: const Color(0xFF777777))
+        ..rect(color: const Color(0xFF777777))
+        ..rect(rect: const Rect.fromLTWH(30, 0, 200, 20), color: card.color)
+        ..paragraph(),
+    );
+    expect(
+      t.renderObject(cells.at(1)),
+      paints
+        ..rect(rect: const Rect.fromLTWH(30, 0, 200, 30), color: card.color),
+    );
+    expect(
+      t.renderObject(cells.at(2)),
+      paints
+        ..rect(rect: const Rect.fromLTWH(30, 0, 200, 30), color: chosen.color),
+    );
+    await finger.up();
+    await t.pumpAndSettle();
+    expect(t.renderObject(cells.at(1)), isNot(paints..rect(color: card.color)));
+  });
+
   testWidgets('Escape sends a column back, and the app hears nothing', (
     t,
   ) async {

@@ -747,6 +747,32 @@ final Map<String, DocExample> _examples = {
   ),
   'RawCommandShortcut': (context) =>
       RawCommandShortcut(onOpen: () {}, child: const SizedBox()),
+  'RawTableColumns': (context) {
+    var layout = const RawTableLayout();
+    void keepLayout(RawTableLayout now) => layout = now;
+    const files = [(name: 'Report.pdf', size: '2 MB')];
+    return RawTableColumns(
+      columns: const [
+        RawTableColumn(id: 'name'),
+        RawTableColumn(id: 'size', width: 80),
+      ],
+      layout: layout,
+      onLayoutChanged: keepLayout,
+      child: Column(
+        children: [
+          const RawTableLine(
+            child: RawTableHeadings(children: [Text('Name'), Text('Size')]),
+          ),
+          for (final file in files)
+            RawTableLine(
+              child: RawTableCells(
+                children: [Text(file.name), Text(file.size)],
+              ),
+            ),
+        ],
+      ),
+    );
+  },
   'RawDataTable': (context) {
     final controller = _own(
       RawDataTableController<String>(
