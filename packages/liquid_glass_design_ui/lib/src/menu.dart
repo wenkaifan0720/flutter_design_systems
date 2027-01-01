@@ -545,7 +545,8 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
           duration: const Duration(milliseconds: 150),
           child: _MenuScroll(
             padding: wide ? 8 : menuPad,
-            chosen: chosenRow,
+            // Only a picker opens at its choice, as Apple's; a menu with checks opens at its top, wherever they are.
+            chosen: widget.over == null ? null : chosenRow,
             side: order,
             child: rows(context, _items, wide, dark, strong),
           ),
@@ -888,7 +889,7 @@ class _MenuScroll extends StatefulWidget {
   });
 
   final double padding;
-  final GlobalKey chosen;
+  final GlobalKey? chosen;
   final UnfoldSide? side; // null: the first row is at the top either way
   final Widget child;
 
@@ -904,7 +905,7 @@ class _MenuScrollState extends State<_MenuScroll> {
     super.initState();
     // Before anything of the menu shows: it is laid out a moment before the glass comes.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final row = widget.chosen.currentContext?.findRenderObject();
+      final row = widget.chosen?.currentContext?.findRenderObject();
       if (!mounted || !_scroll.hasClients) return;
       final list = _scroll.position;
       if (list.maxScrollExtent <= 0) return;

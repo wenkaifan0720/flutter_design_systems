@@ -118,7 +118,8 @@ void main() {
   for (final (size, desk, wide) in [
     (phone, false, 240.0),
     (pad, false, 288.0),
-    (pad, true, 240.0),
+    // An alert's there.
+    (pad, true, 260.0),
   ]) {
     testWidgets(
       'a confirmation dialog is $wide wide on ${size.width}${desk ? " with a Mac's sizes" : ''}',

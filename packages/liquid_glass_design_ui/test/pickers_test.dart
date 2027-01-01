@@ -16,6 +16,10 @@ import 'solid.dart';
 
 const _page = Color(0xFFF2F2F7);
 
+// A colour to choose, by its code.
+Finder _byCode(String code) =>
+    find.byWidgetPredicate((w) => w is RawButton && w.semanticValue == code);
+
 // The number of a colour's code, '#FF4015'.
 int _argb(String code) => int.parse(code.substring(1), radix: 16);
 
@@ -1543,7 +1547,7 @@ void main() {
     // The colour the keyboard is on.
     String? on() => FocusManager.instance.primaryFocus?.context
         ?.findAncestorWidgetOfExactType<RawButton>()
-        ?.semanticLabel;
+        ?.semanticValue;
     Future<void> press(WidgetTester t, LogicalKeyboardKey key) async {
       await t.sendKeyEvent(key);
       await t.pump();
@@ -1582,7 +1586,7 @@ void main() {
                 matching: find.byType(RawButton),
               ),
             ))
-              button.semanticLabel,
+              button.semanticValue,
           ];
           await tabs(t);
           final from = cells.indexOf('#FF4015');
@@ -1632,9 +1636,10 @@ void main() {
         expect(on(), '#FFFFFF');
         await t.pumpWidget(_on(picker(value: const Color(0xFFFF4015))));
         expect(
-          t.getSemantics(find.bySemanticsLabel('#FF4015').first),
+          t.getSemantics(_byCode('#FF4015').first),
           isSemantics(
-            label: '#FF4015',
+            label: 'Red',
+            value: '#FF4015',
             isButton: true,
             isSelected: true,
             hasTapAction: true,
@@ -1811,7 +1816,7 @@ void main() {
         await t.pump();
         expect(kept!.first, const Color(0xFF339966));
         expect(kept, hasLength(6));
-        await t.tap(find.bySemanticsLabel('#0161FD'));
+        await t.tap(_byCode('#0161FD'));
         expect(got, const Color(0xFF0161FD));
       },
     );
@@ -1869,7 +1874,7 @@ void main() {
           t.getSemantics(find.byType(RawButton).first),
           isSemantics(
             label: 'Accent',
-            value: '#339966',
+            value: 'Green #339966',
             isButton: true,
             hasEnabledState: true,
             isEnabled: true,
@@ -2014,7 +2019,7 @@ void main() {
         await settle(t);
         expect(
           t.getSemantics(find.bySemanticsLabel('Eyedropper')),
-          isSemantics(label: 'Eyedropper', value: '#0000FF'),
+          isSemantics(label: 'Eyedropper', value: 'Blue #0000FF'),
         );
         await t.dragFrom(const Offset(320, 700), const Offset(-100, 0));
         await settle(t);
@@ -2048,7 +2053,7 @@ void main() {
         await open();
         expect(
           t.getSemantics(find.bySemanticsLabel('Eyedropper')),
-          isSemantics(label: 'Eyedropper', value: '#0000FF'),
+          isSemantics(label: 'Eyedropper', value: 'Blue #0000FF'),
         );
         expect(
           FocusManager.instance.primaryFocus?.debugLabel,
@@ -2058,7 +2063,7 @@ void main() {
         await settle(t);
         expect(
           t.getSemantics(find.bySemanticsLabel('Eyedropper')),
-          isSemantics(label: 'Eyedropper', value: '#FF0000'),
+          isSemantics(label: 'Eyedropper', value: 'Red #FF0000'),
         );
         await t.sendKeyEvent(LogicalKeyboardKey.escape);
         await settle(t);
@@ -2242,7 +2247,7 @@ void main() {
           t.getSemantics(find.byType(RawButton).first),
           isSemantics(
             label: 'Accent',
-            value: '#339966',
+            value: 'Green #339966',
             isButton: true,
             hasEnabledState: true,
             isEnabled: false,

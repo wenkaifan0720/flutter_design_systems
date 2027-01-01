@@ -641,20 +641,19 @@ class GlassScrollBehavior extends ScrollBehavior {
       RawPlatformScope.of(context);
 
   @override
-  ScrollPhysics getScrollPhysics(BuildContext context) => switch (getPlatform(
-    context,
-  )) {
-    // With the list's controller, to learn whether a large title rides on it.
-    TargetPlatform.iOS ||
-    TargetPlatform.macOS => GlassBouncingScrollPhysics._of(
-      _controllerOf(context),
-      parent: const RangeMaintainingScrollPhysics(),
-    ),
-    _ => _PullPhysics(
-      _controllerOf(context),
-      parent: super.getScrollPhysics(context),
-    ),
-  };
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      switch (getPlatform(context)) {
+        // With the list itself, to learn whether a large title rides on it.
+        TargetPlatform.iOS ||
+        TargetPlatform.macOS => GlassBouncingScrollPhysics._of(
+          _listOf(context),
+          parent: const RangeMaintainingScrollPhysics(),
+        ),
+        _ => _PullPhysics(
+          _listOf(context),
+          parent: super.getScrollPhysics(context),
+        ),
+      };
 
   @override
   GestureVelocityTrackerBuilder velocityTrackerBuilder(BuildContext context) =>
@@ -662,11 +661,10 @@ class GlassScrollBehavior extends ScrollBehavior {
       ? (event) => _Flick(event.kind)
       : super.velocityTrackerBuilder(context);
 
-  static ScrollController? _controllerOf(BuildContext context) =>
-      switch (context) {
-        Element(widget: Scrollable(:final controller)) => controller,
-        _ => null,
-      };
+  static Element? _listOf(BuildContext context) => switch (context) {
+    Element(widget: Scrollable()) => context,
+    _ => null,
+  };
 
   @override
   Widget buildScrollbar(
@@ -768,10 +766,10 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
     this.decelerationRate = ScrollDecelerationRate.normal,
     super.parent,
     this.largeTitle = false,
-  }) : _scroll = null;
+  }) : _list = null;
 
   const GlassBouncingScrollPhysics._of(
-    this._scroll, {
+    this._list, {
     this.decelerationRate = ScrollDecelerationRate.normal,
     super.parent,
     this.largeTitle = false,
@@ -784,8 +782,9 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
   /// list's controller it does without this.
   final bool largeTitle;
 
-  // The controller of the list it moves, to learn at each step whether a large title rides on it.
-  final ScrollController? _scroll;
+  // The list it moves, to learn at each step whether a large title rides on it. Not the controller: an app may give a list that stands another
+  // one, and the list keeps its physics.
+  final Element? _list;
 
   // Under no large title (Task details, a Form under an inline title, pulled past its top and past its foot; a List under an inline title): f
   // from 0 to 500, within 4.8 points rms.
@@ -833,7 +832,7 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
   @override
   GlassBouncingScrollPhysics applyTo(ScrollPhysics? ancestor) =>
       GlassBouncingScrollPhysics._of(
-        _scroll ?? _scrollOf(ancestor),
+        _list ?? _listOf(ancestor),
         parent: buildParent(ancestor),
         decelerationRate: decelerationRate,
         largeTitle: largeTitle,
@@ -864,11 +863,11 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
   @override
   SpringDescription get spring => _flutters.spring;
 
-  // The list's controller, from the app's physics these are put over.
-  static ScrollController? _scrollOf(ScrollPhysics? physics) {
+  // The list, from the app's physics these are put over.
+  static Element? _listOf(ScrollPhysics? physics) {
     for (var p = physics; p != null; p = p.parent) {
-      if (p is GlassBouncingScrollPhysics && p._scroll != null) {
-        return p._scroll;
+      if (p is GlassBouncingScrollPhysics && p._list != null) {
+        return p._list;
       }
     }
     return null;
@@ -876,9 +875,9 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
 
   @override
   bool shouldAcceptUserOffset(ScrollMetrics position) =>
-      _Pull.of(_scroll) != null ||
+      _Pull.of(_list) != null ||
       // iOS's page gives however short it is.
-      position.axis == Axis.vertical && _markOn(_pages, _scroll) != null ||
+      position.axis == Axis.vertical && _markOn(_pages, _list) != null ||
       super.shouldAcceptUserOffset(position);
 
   @override
@@ -886,16 +885,16 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
     ScrollMetrics position,
     double velocity,
   ) => _Pull.letGo(
-    _scroll,
+    _list,
     position,
     velocity,
     _flutters.createBallisticSimulation,
-    this.spring,
+    gives: true,
   );
 
   @override
   double applyPhysicsToUserOffset(ScrollMetrics position, double offset) =>
-      _Pull.drag(_scroll, position, offset, _give);
+      _Pull.drag(_list, position, offset, _give);
 
   double _give(ScrollMetrics position, double offset) {
     // A positive offset moves the list towards its start.
@@ -903,12 +902,17 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
         step = offset.abs(),
         sign = offset.sign,
         d = _length(position);
-    final large = largeTitle || _markOn(_largeTitles, _scroll) != null;
+    final large = largeTitle || _markOn(_largeTitles, _list) != null;
+    // Until its large title is gone a page moves one to one, however short it is.
+    final end = math.max(
+      position.maxScrollExtent,
+      position.minScrollExtent + _Left.roomOf(_list),
+    );
     final ahead = toStart
         ? position.minScrollExtent - position.pixels
-        : position.pixels - position.maxScrollExtent;
+        : position.pixels - end;
     final behind = toStart
-        ? position.pixels - position.maxScrollExtent
+        ? position.pixels - end
         : position.minScrollExtent - position.pixels;
     if (behind > 0) {
       // Back from past the other edge: along the same curve, and one to one once there.
@@ -952,7 +956,7 @@ void setComesOut(ScrollController controller, ComesOut? part) =>
 /// Not exported.
 bool bringsOut(ScrollPosition position) {
   for (ScrollPhysics? p = position.physics; p != null; p = p.parent) {
-    if (p is GlassBouncingScrollPhysics) return p._scroll != null;
+    if (p is GlassBouncingScrollPhysics) return p._list != null;
     if (p is _PullPhysics) return true;
     if (p is BouncingScrollPhysics || p is NeverScrollableScrollPhysics) {
       return false;
@@ -964,19 +968,33 @@ bool bringsOut(ScrollPosition position) {
 // How a list shares a finger's way with what comes out at its top. Where both stand is one number: how far the list is scrolled less how far
 // the part is out.
 abstract final class _Pull {
-  static ComesOut? of(ScrollController? scroll) {
-    final part = _markOn(_comesOut, scroll);
+  static ComesOut? of(Element? scrollable) {
+    final part = _markOn(_comesOut, scrollable);
     return part != null && part.pulls ? part : null;
   }
 
   // A finger's step (down is positive): what the list moves by.
   static double drag(
-    ScrollController? scroll,
+    Element? scrollable,
     ScrollMetrics position,
     double step,
     double Function(ScrollMetrics, double) list,
   ) {
-    final part = of(scroll),
+    final moved = _drag(scrollable, position, step, list);
+    // A screen reader scrolls a page by a drag of most of its height in one step.
+    if (step.abs() < position.viewportDimension / 2) {
+      _Left.mark(position, position.pixels - moved);
+    }
+    return moved;
+  }
+
+  static double _drag(
+    Element? scrollable,
+    ScrollMetrics position,
+    double step,
+    double Function(ScrollMetrics, double) list,
+  ) {
+    final part = of(scrollable),
         scrolled = position.pixels - position.minScrollExtent;
     if (part == null) return list(position, step);
     if (step > 0) {
@@ -993,39 +1011,171 @@ abstract final class _Pull {
     return moved + taken;
   }
 
-  // The finger let go: it ends wholly out or in, by which is nearer to where the throw would end.
+  // The finger let go: what comes out ends wholly out or in, and a page under a large title with the title whole or gone, by which is nearer to
+  // where the throw would end. One thrown from in between goes to the place ahead of it: an Android's own throws are short, and it would turn
+  // back. [gives] is whether the list goes past its ends.
   static Simulation? letGo(
-    ScrollController? scroll,
+    Element? scrollable,
     ScrollMetrics position,
     double velocity,
-    Simulation? Function(ScrollMetrics, double) list,
-    SpringDescription spring,
-  ) {
-    final part = of(scroll);
-    if (part == null || part.out <= 0 && velocity >= 0) {
+    Simulation? Function(ScrollMetrics, double) list, {
+    required bool gives,
+  }) {
+    final part = of(scrollable),
+        whole = part?.whole ?? 0,
+        room = _Left.roomOf(scrollable),
+        top = position.minScrollExtent,
+        last = position.maxScrollExtent;
+    if (whole == 0 && room == 0 || position.pixels < top) {
       return list(position, velocity);
     }
-    final whole = part.whole,
-        top = position.minScrollExtent,
-        at = position.pixels - part.out;
-    if (position.pixels < top) return list(position, velocity);
-    var throwing = list(
-      position.copyWith(minScrollExtent: top - whole, pixels: at),
-      velocity,
-    );
-    final ends = throwing?.x(60) ?? at;
-    // A throw that stops before the top is the list's own.
-    if (part.out <= 0 && ends > top - .01) return list(position, velocity);
-    if (ends > top - whole + .01 && ends < top - .01) {
-      throwing = ScrollSpringSimulation(
-        spring,
+    final out = top - whole,
+        gone = top + room,
+        at = position.pixels - (part?.out ?? 0),
+        // Apple's page that is only a little longer than the screen goes until its title is gone too, and leaves room at its foot. That is past
+        // its end, so where a page stops dead there it stays as it is let go of.
+        end = gives && last > top
+            ? math.max(last, gone)
+            : last,
+        left = _Left.of(position, velocity);
+    Simulation? throwing;
+    if (left?.goal case final goal? when velocity != 0) {
+      // The page became longer or shorter on its way there.
+      throwing = _Aimed(
         at,
-        ends < top - whole / 2 ? top - whole : top,
+        switch (goal) {
+          < 0 => out,
+          0 => top,
+          _ => math.min(gone, end),
+        },
+        still: left!.still,
+        speed: velocity.abs(),
+      );
+    } else {
+      throwing = list(
+        position.copyWith(
+          minScrollExtent: out,
+          maxScrollExtent: end,
+          pixels: at,
+        ),
         velocity,
       );
+      final inside = at > out && at < gone,
+          still = inside && velocity.abs() < _Left.slow,
+          ends = still ? at : throwing?.x(60) ?? at;
+      final int? goal;
+      if (ends > out + .01 && ends < top - .01) {
+        goal = (inside && !still ? velocity < 0 : ends < top - whole / 2)
+            ? -1
+            : 0;
+      } else if (ends > top + .01 &&
+          ends < gone - .01 &&
+          gone <= end &&
+          (left != null || at > last)) {
+        goal = (inside && !still ? velocity > 0 : ends > top + room / 2)
+            ? 1
+            : 0;
+      } else {
+        goal = null;
+      }
+      left
+        ?..goal = goal
+        ..still = still;
+      if (goal != null) {
+        throwing = _Aimed(
+          at,
+          goal < 0
+              ? out
+              : goal == 0
+              ? top
+              : gone,
+          still: still,
+          speed: velocity.abs(),
+        );
+      }
     }
-    return throwing == null ? null : _Shared(throwing, part, top);
+    if (throwing == null) return null;
+    if (part != null) throwing = _Shared(throwing, part, top);
+    return left == null ? throwing : _Followed(throwing, left);
   }
+}
+
+/// A large title that goes up with a list, and gives way to the small one once it is gone. Not exported.
+abstract interface class LargeTitle {
+  /// How far the list goes until it is gone.
+  double get goneAt;
+}
+
+// Where a finger left a page, or the throw it gave has taken it since. Only from there does a page go on to where it rests: one that the app
+// put somewhere, a screen reader or a wheel stays where that is.
+class _Left {
+  static final _all = Expando<_Left>('left by a finger');
+
+  // Apple's page takes what is slower as a finger that stood still.
+  static const slow = 200.0;
+
+  static double roomOf(Element? scrollable) =>
+      _markOn(_largeTitles, scrollable)?.last.goneAt ?? 0;
+
+  static void mark(ScrollMetrics position, double at) =>
+      (_all[position] ??= _Left())
+        ..at = at
+        ..goal = null;
+
+  static _Left? of(ScrollMetrics position, double velocity) {
+    final left = _all[position];
+    return left != null &&
+            ((left.at - position.pixels).abs() < .01 ||
+                velocity != 0 && velocity == left.speed)
+        ? left
+        : null;
+  }
+
+  double at = 0, speed = 0;
+
+  // The place it was sent to, if any: before the list's top, at it or past it.
+  int? goal;
+  bool still = false;
+}
+
+class _Followed extends Simulation {
+  _Followed(this._throw, this._left);
+
+  final Simulation _throw;
+  final _Left _left;
+
+  @override
+  double x(double time) => _left.at = _throw.x(time);
+
+  @override
+  double dx(double time) => _left.speed = _throw.dx(time);
+
+  @override
+  bool isDone(double time) => _throw.isDone(time);
+}
+
+// The way to where a page rests, as Apple's goes it: let go of by a [still] finger it goes at once and slows all the way, and thrown it slows
+// as every throw does, or as much quicker as its [speed] asks for so short a way, to stand at the place itself and not go there in a second move.
+class _Aimed extends Simulation {
+  _Aimed(double from, this._to, {required bool still, double speed = 0})
+    : _side = (from - _to).sign,
+      _rate = still ? 14.5 : math.max(2, speed / ((from - _to).abs() + 5)),
+      _past = still ? 0 : 5,
+      _way = (from - _to).abs() + (still ? 0 : 5);
+
+  final double _to, _side, _rate, _past, _way;
+
+  double _rest(double time) => _way * math.exp(-_rate * time);
+
+  @override
+  double x(double time) =>
+      isDone(time) ? _to : _to + _side * (_rest(time) - _past);
+
+  @override
+  double dx(double time) => isDone(time) ? 0 : -_side * _rate * _rest(time);
+
+  @override
+  bool isDone(double time) => _rest(time) - _past < .1;
 }
 
 // A throw that brings out or takes in what lies at the list's top, and moves the list beyond.
@@ -1059,40 +1209,40 @@ class _Shared extends Simulation {
 
 // The platform's own scrolling, where that isn't an iPhone's.
 class _PullPhysics extends ScrollPhysics {
-  const _PullPhysics(this._scroll, {super.parent});
+  const _PullPhysics(this._list, {super.parent});
 
-  final ScrollController? _scroll;
+  final Element? _list;
 
   @override
   _PullPhysics applyTo(ScrollPhysics? ancestor) =>
-      _PullPhysics(_scroll, parent: buildParent(ancestor));
+      _PullPhysics(_list, parent: buildParent(ancestor));
 
   @override
   bool shouldAcceptUserOffset(ScrollMetrics position) =>
-      _Pull.of(_scroll) != null || super.shouldAcceptUserOffset(position);
+      _Pull.of(_list) != null || super.shouldAcceptUserOffset(position);
 
   @override
   double applyPhysicsToUserOffset(ScrollMetrics position, double offset) =>
-      _Pull.drag(_scroll, position, offset, super.applyPhysicsToUserOffset);
+      _Pull.drag(_list, position, offset, super.applyPhysicsToUserOffset);
 
   @override
   Simulation? createBallisticSimulation(
     ScrollMetrics position,
     double velocity,
   ) => _Pull.letGo(
-    _scroll,
+    _list,
     position,
     velocity,
     super.createBallisticSimulation,
-    this.spring,
+    gives: false,
   );
 }
 
-// The controllers of what scrolls as a page, and of those a large title rides on, each with how many parts mark it.
+// The controllers of what scrolls as a page, each with how many parts mark it, and of those large titles ride on, each with the titles.
 final _pages = Expando<int>('pages'),
-    _largeTitles = Expando<int>('large titles');
+    _largeTitles = Expando<List<LargeTitle>>('large titles');
 
-// The controllers of bars that found their lists by themselves, each by the list's own controller.
+// The controllers of bars that found their lists by themselves, each by its list.
 final _standsFor = Expando<ScrollController>('stands for');
 
 /// Says that a bar follows [list] with [found], a controller of its own, or no longer: what is marked on [found] then holds for the list. Not
@@ -1100,8 +1250,8 @@ final _standsFor = Expando<ScrollController>('stands for');
 void standsForList(ScrollPosition list, ScrollController? found) {
   for (ScrollPhysics? p = list.physics; p != null; p = p.parent) {
     final own = switch (p) {
-      GlassBouncingScrollPhysics() => p._scroll,
-      _PullPhysics() => p._scroll,
+      GlassBouncingScrollPhysics() => p._list,
+      _PullPhysics() => p._list,
       _ => null,
     };
     if (own != null) {
@@ -1111,11 +1261,13 @@ void standsForList(ScrollPosition list, ScrollController? found) {
   }
 }
 
-// What [marks] has for the list of [scroll].
-T? _markOn<T extends Object>(Expando<T> marks, ScrollController? scroll) {
-  if (scroll == null) return null;
-  final found = _standsFor[scroll];
-  return marks[scroll] ?? (found == null ? null : marks[found]);
+// What [marks] has for [scrollable], by the controller it has now.
+T? _markOn<T extends Object>(Expando<T> marks, Element? scrollable) {
+  if (scrollable == null || !scrollable.mounted) return null;
+  final own = (scrollable.widget as Scrollable).controller,
+      found = _standsFor[scrollable];
+  return (own == null ? null : marks[own]) ??
+      (found == null ? null : marks[found]);
 }
 
 void _count(Expando<int> marks, ScrollController controller, bool on) {
@@ -1128,9 +1280,18 @@ void _count(Expando<int> marks, ScrollController controller, bool on) {
 void markPage(ScrollController controller, bool on) =>
     _count(_pages, controller, on);
 
-/// Marks [controller] as what scrolls under a large title ([on]), or takes such a mark away, for the give of its list. Not exported.
-void markLargeTitle(ScrollController controller, bool on) =>
-    _count(_largeTitles, controller, on);
+/// Marks [controller] as what scrolls under [title] ([on]), or takes such a mark away, for the give of its list and where it rests. Not exported.
+void markLargeTitle(ScrollController controller, LargeTitle title, bool on) {
+  final others = [
+    for (final it in _largeTitles[controller] ?? const <LargeTitle>[])
+      if (it != title) it,
+  ];
+  _largeTitles[controller] = on
+      ? [...others, title]
+      : others.isEmpty
+      ? null
+      : others;
+}
 
 /// A page that comes in from the trailing side over the one before, which moves back by .3 of the way and darkens a little; going back
 /// does the reverse, and a finger can take it back: from the leading edge over whatever lies there, and from anywhere on the page where nothing

@@ -1,3 +1,4 @@
+import 'dart:async' show unawaited;
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
@@ -12,10 +13,13 @@ import 'package:ui_core/ui_core.dart'
         RawDialogAction,
         RawModalDialogRoute,
         RawMotion,
-        RawWidgetsLocalizations;
+        RawWidgetsLocalizations,
+        rawFocusInView;
 
+import 'built_in_words.dart';
 import 'change.dart' show GlassPanel;
 import 'dim.dart';
+import 'fields.dart' show GlassCheckbox;
 import 'glass.dart';
 import 'hover.dart' show hoverShown;
 import 'menu_panels.dart' show wideMenus;
@@ -111,7 +115,15 @@ const _redFill = Tones(
   Color(0xFFFF797D),
 );
 
-// The message is in the secondary tone, a step from the glass under it: 135 on the alert's 236 and 109 on its 32.
+// What lies under an answer that destroys on a Mac, at a quarter: the system's red (AppKit's own button, drawn off screen, macOS 27.3).
+const _redWash = Tones(
+  Color(0xFFFF383C),
+  Color(0xFFFF4448),
+  Color(0xFFFF383C),
+  Color(0xFFFF4448),
+);
+
+// The message is in the secondary tone on a phone: see _Message.
 
 // What dims the page under an alert: white goes to 204, a photo to .51 of itself in the dark (against the same photograph
 // where nothing dims it).
@@ -227,15 +239,26 @@ class _Answer extends StatelessWidget {
   final double least;
   final bool filled;
 
+  // How much of black or white lies on the glass: less under a pointer, least held.
+  static double fillOf(BuildContext context, Set<WidgetState> states) =>
+      states.contains(WidgetState.pressed)
+      ? .04
+      : hoverShown(context, states)
+      ? .08
+      : .12;
+
   // Above and below the words, as a share of their size: .6 in an alert, .43 in a confirmation dialog (an alert's answers 80 and
   // 125 high at accessibility sizes 2 and 5, a dialog's 68 and 108); never under 48 high.
   final double pad;
 
+  // How pale the red is in the dark with more contrast, to have 4.5 to 1 on the fill (ours): of 58 to 82 in an alert, which dims the page, and of up to
+  // 103 in a confirmation dialog, which doesn't.
+  double get _white => pad < .6 ? .85 : .74;
+
   @override
   Widget build(BuildContext context) {
     final off = action.onPressed == null,
-        held = states.contains(WidgetState.pressed),
-        over = hoverShown(context, states);
+        held = states.contains(WidgetState.pressed);
     final calm = Moves.of(context) == Moves.none,
         measures = _Measures.of(context),
         desk = GlassSizes.isDesktopOf(context),
@@ -248,7 +271,11 @@ class _Answer extends StatelessWidget {
             tone = (action.isDestructiveAction ? _redFill : pageInk(context))
                 .at(dark, strong);
         final words = filled ? const Color(0xFFFFFFFF) : tone;
-        final fill = filled
+        final washed = desk && !filled && !off && action.isDestructiveAction,
+            rest = washed ? .25 : .12;
+        final fill = washed
+            ? _redWash.at(dark, strong)
+            : filled
             ? (action.isDestructiveAction
                   ? tone
                   : accentTone(context, dark, strong))
@@ -259,7 +286,9 @@ class _Answer extends StatelessWidget {
               )!;
         return TweenAnimationBuilder<double>(
           tween: Tween(
-            end: filled ? (held ? .75 : 1) : (held ? .04 : (over ? .08 : .12)),
+            end: filled
+                ? (held ? .75 : 1)
+                : fillOf(context, states) * rest / .12,
           ),
           duration: calm
               ? Duration.zero
@@ -290,10 +319,11 @@ class _Answer extends StatelessWidget {
                   child: action.isDestructiveAction && !filled
                       ? ColourOnGlass(
                           colour: _red,
+                          reads: _white,
                           opacity: off ? .3 : 1,
                           // At rest, its fill is at its strongest: on a style's pane the step comes to this share.
                           over: fill.withValues(
-                            alpha: desk ? .12 : lerpDouble(.15, .14, dark)!,
+                            alpha: desk ? rest : lerpDouble(.15, .14, dark)!,
                           ),
                           builder: (ink) => Text(
                             action.label,
@@ -554,6 +584,57 @@ TextStyle _answerStyle(BuildContext context, Color ink) => _lines(
   TextStyle(fontWeight: FontWeight.w500, color: ink),
 );
 
+// Whether [text] takes no more than one line in [room].
+bool _isLine(BuildContext context, String text, TextStyle style, double room) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: DefaultTextStyle.of(context).style.merge(style),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+  )..layout(maxWidth: room);
+  final lines = painter.computeLineMetrics().length;
+  painter.dispose();
+  return lines <= 1;
+}
+
+// What an alert or a dialog says under its title, in the [middle] or from the side.
+//
+// On a Mac it is in the ink of its title, as Apple's (35 on a glass of 232 and 238, title and message alike, macOS 27.3). On an iPhone and an iPad
+// Apple's is grey, 135 on 236 and 109 on 32, which comes to 3 to 1: ours is a step darker in the light and lighter in the dark, as with more
+// contrast, and comes to 4.5 and more.
+class _Message extends StatelessWidget {
+  const _Message(this.message, {this.middle = false});
+
+  final String message;
+  final bool middle;
+
+  @override
+  Widget build(BuildContext context) {
+    final align = middle ? TextAlign.center : TextAlign.start;
+    return GlassSizes.isDesktopOf(context)
+        ? TonesChange(
+            brightness: GlassWords.of(context)?.brightness,
+            builder: (context, dark, strong) => Text(
+              message,
+              textAlign: align,
+              style: _messageStyle(context, pageInk(context).at(dark, strong)),
+            ),
+          )
+        : SoftGlassTextTone(
+            tone: GlassTextTone.secondary,
+            reads: true,
+            child: Text(
+              message,
+              textAlign: align,
+              style: _messageStyle(context),
+            ),
+          );
+  }
+}
+
 // The widest word of [text] as it is drawn: the narrowest it can be laid out without breaking one.
 double _widestWord(BuildContext context, String text, TextStyle style) {
   var shown = DefaultTextStyle.of(context).style.merge(style);
@@ -771,6 +852,9 @@ class GlassAlert extends StatelessWidget {
     required this.title,
     this.message,
     this.content,
+    this.onDontAskAgainChanged,
+    this.dontAskAgainLabel,
+    this.onHelp,
     required this.actions,
     this.brightness,
   });
@@ -784,6 +868,41 @@ class GlassAlert extends StatelessWidget {
   // Measured on Apple's.
   /// What lies under the message, such as a field to type a name in: 16 under it and 15 from the sides (a field: 290 wide, 48 high).
   final Widget? content;
+
+  // Apple's on a Mac: 22 from the side, 16 under the words or the field and 16 above the answers. An iPhone's and an iPad's are ours.
+  /// Hears whether "Don't ask again" is ticked, each time that changes. With it the alert has that checkbox above its answers.
+  ///
+  /// It is clear as the alert opens, and the alert keeps the tick by itself. Keep it for later only once an answer is given, so that Cancel leaves
+  /// everything as it was:
+  ///
+  /// ```dart
+  /// var never = false;
+  /// showGlassAlert(
+  ///   context,
+  ///   title: 'Delete this photograph?',
+  ///   onDontAskAgainChanged: (ticked) => never = ticked,
+  ///   actions: [
+  ///     GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () {}),
+  ///     GlassAlertAction(
+  ///       label: 'Delete',
+  ///       isDestructiveAction: true,
+  ///       onPressed: () {
+  ///         if (never) settings.askBeforeDeleting = false;
+  ///         delete();
+  ///       },
+  ///     ),
+  ///   ],
+  /// );
+  /// ```
+  final ValueChanged<bool>? onDontAskAgainChanged;
+
+  /// Other words for that checkbox, as "Don't warn me about this list again". When null, "Don't ask again" in the app's language.
+  final String? dontAskAgainLabel;
+
+  // Apple's: 28 wide, 12 from the top and the side; the title keeps 58 from the side then.
+  /// Opens help on what the alert asks. With it an alert with a Mac's sizes has a round question mark in its top corner, at the end of the line. An
+  /// iPhone's and an iPad's alerts have none, so it isn't shown there.
+  final VoidCallback? onHelp;
 
   /// Its answers, in any order: those that [GlassAlertAction.cancel] stand first in a row and last when stacked.
   final List<GlassAlertAction> actions;
@@ -818,8 +937,34 @@ class GlassAlert extends StatelessWidget {
     final (shown: size, phone: size17) = _sizeAt(context);
     final measures = _Measures.of(context),
         desk = GlassSizes.isDesktopOf(context),
-        quiet = message == null && content == null,
-        large = size17 >= 17 * _large;
+        help = desk ? onHelp : null,
+        ticked = onDontAskAgainChanged,
+        // What a click reaches of a Mac's checkbox is 24 high, 4 more than its words above and below them.
+        spare = desk
+            ? 4.0
+            : 0.0,
+        quiet =
+            message == null &&
+            content == null &&
+            ticked == null &&
+            help == null,
+        large = size17 >= 17 * _large,
+        room = (large ? measures.large : measures.wide) - 2 * measures.words;
+    // Apple's on a Mac: where the title and the message take a line each and nothing else is under them, they stand in the middle; on an iPhone
+    // and an iPad only a title without a message does.
+    final middle = desk
+        ? content == null &&
+              ticked == null &&
+              help == null &&
+              _isLine(
+                context,
+                title,
+                _titleStyle(context, _ink.at(0, 0), alone: quiet),
+                room,
+              ) &&
+              (message == null ||
+                  _isLine(context, message!, _messageStyle(context), room))
+        : quiet;
     // At accessibility sizes it may reach the safe area's edges (62 to 922 of 956).
     final inset = EdgeInsets.symmetric(
       horizontal: large ? 19 : 16,
@@ -855,7 +1000,12 @@ class GlassAlert extends StatelessWidget {
         // does: in a field the alert holds, else on no answer until Tab reaches the first. On an iPhone none of the answers of Apple's alert
         // or dialog takes focus, with Full Keyboard Access on or off, and a field's caret is in it as the alert opens. Escape still cancels.
         final answers = Padding(
-          padding: EdgeInsets.fromLTRB(16, measures.under, 16, 16),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            measures.under - (ticked == null ? 0 : spare),
+            16,
+            16,
+          ),
           child: _Answers(
             child: RawActionBar(
               expanded: true,
@@ -874,18 +1024,23 @@ class GlassAlert extends StatelessWidget {
           ),
         );
         return RawAlertDialog(
-          title: title,
+          // A choice of actions may have none.
+          title: title.isEmpty ? null : title,
           titleBuilder: (context, title) => Padding(
-            padding: EdgeInsets.fromLTRB(
+            padding: EdgeInsetsDirectional.fromSTEB(
               measures.words,
               measures.top,
-              measures.words,
+              help == null ? measures.words : 58,
               0,
             ),
             child: Text(
               title,
-              textAlign: quiet ? TextAlign.center : TextAlign.start,
-              style: _titleStyle(context, _ink.at(dark, strong), alone: quiet),
+              textAlign: middle ? TextAlign.center : TextAlign.start,
+              style: _titleStyle(
+                context,
+                (desk ? pageInk(context) : _ink).at(dark, strong),
+                alone: quiet,
+              ),
             ),
           ),
           content: quiet && !together
@@ -899,20 +1054,35 @@ class GlassAlert extends StatelessWidget {
                       Padding(
                         padding: EdgeInsets.fromLTRB(
                           measures.words,
-                          measures.apart,
+                          title.isEmpty ? measures.top : measures.apart,
                           measures.words,
                           0,
                         ),
-                        child: DefaultGlassTextTone(
-                          tone: GlassTextTone.secondary,
-                          child: Text(message, style: _messageStyle(context)),
-                        ),
+                        child: _Message(message, middle: middle),
                       ),
                     ],
                     if (content case final content?)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(15, 16, 15, 0),
                         child: _FieldFirst(child: content),
+                      ),
+                    if (ticked != null)
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          measures.words,
+                          16 - spare,
+                          measures.words,
+                          0,
+                        ),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: _DontAsk(
+                            label:
+                                dontAskAgainLabel ??
+                                BuiltInWords.of(context).dontAskAgain,
+                            onChanged: ticked,
+                          ),
+                        ),
                       ),
                     if (together) answers,
                   ],
@@ -935,7 +1105,10 @@ class GlassAlert extends StatelessWidget {
                 shape: measures.shape,
                 brightness: brightness,
                 touch: fingerTouch,
-                child: _Room(room: _room(size17), apart: apart, child: child),
+                child: _withHelp(
+                  help,
+                  _Room(room: _room(size17), apart: apart, child: child),
+                ),
               ),
             ),
           ),
@@ -955,6 +1128,112 @@ class GlassAlert extends StatelessWidget {
     // Space presses the answer the keyboard is on.
     return choose == null ? alert : ReturnPresses(press: choose, child: alert);
   }
+}
+
+// [alert] with [help]'s button in its corner, which Tab comes to after all that the alert asks (ours: AppKit's order wasn't to be had).
+Widget _withHelp(VoidCallback? help, Widget alert) => help == null
+    ? alert
+    : FocusTraversalGroup(
+        policy: OrderedTraversalPolicy(requestFocusCallback: rawFocusInView),
+        child: Stack(
+          children: [
+            FocusTraversalOrder(
+              order: const NumericFocusOrder(0),
+              child: FocusTraversalGroup(child: alert),
+            ),
+            PositionedDirectional(
+              top: 12,
+              end: 12,
+              child: FocusTraversalOrder(
+                order: const NumericFocusOrder(1),
+                child: _Help(onPressed: help),
+              ),
+            ),
+          ],
+        ),
+      );
+
+// An alert's checkbox, which keeps its tick: nobody builds an alert that showGlassAlert shows anew.
+class _DontAsk extends StatefulWidget {
+  const _DontAsk({required this.label, required this.onChanged});
+
+  final String label;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  State<_DontAsk> createState() => _DontAskState();
+}
+
+class _DontAskState extends State<_DontAsk> {
+  bool _ticked = false;
+
+  @override
+  Widget build(BuildContext context) => GlassCheckbox(
+    value: _ticked,
+    label: Text(widget.label),
+    onChanged: (ticked) {
+      setState(() => _ticked = ticked);
+      widget.onChanged(ticked);
+    },
+  );
+}
+
+// The round question mark in the corner of a Mac's alert, filled as its answers are.
+class _Help extends StatelessWidget {
+  const _Help({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => RawButton(
+    semanticLabel: BuiltInWords.of(context).help,
+    onPressed: onPressed,
+    builder: (context, states, _) => TonesChange(
+      brightness: null,
+      builder: (context, dark, strong) => TweenAnimationBuilder<double>(
+        tween: Tween(end: _Answer.fillOf(context, states)),
+        duration: Moves.of(context) == Moves.none
+            ? Duration.zero
+            : const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        builder: (context, a, child) => CustomPaint(
+          painter: _AnswerFill(
+            Color.lerp(
+              const Color(0xFF000000),
+              const Color(0xFFFFFFFF),
+              dark,
+            )!.withValues(alpha: a),
+            null,
+          ),
+          child: child,
+        ),
+        child: Ring(
+          shown: states.contains(WidgetState.focused),
+          shape: const GlassShape.capsule(),
+          child: SizedBox.square(
+            dimension: 28,
+            child: Center(
+              child: ExcludeSemantics(
+                child: Text(
+                  '?',
+                  textScaler: TextScaler.noScaling,
+                  style:
+                      _answerStyle(
+                        context,
+                        pageInk(context).at(dark, strong),
+                      ).copyWith(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w400,
+                        height: 1,
+                      ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 // A field in an alert has the keyboard as the alert opens, as Apple's has, whether or not it asks for it (EditableText.autofocus). One that
@@ -1013,6 +1292,7 @@ class _FieldFirstState extends State<_FieldFirst> {
 /// once an answer has been chosen, as the alert starts to go, with that answer's [GlassAlertAction.value].
 ///
 /// [content] lies under the message, such as a field to type a name in. [brightness] is light or dark glass; the platform's when null.
+/// [onDontAskAgainChanged], [dontAskAgainLabel] and [onHelp] are [GlassAlert]'s; help leaves the alert open.
 ///
 /// ```dart
 /// showGlassAlert(
@@ -1030,50 +1310,29 @@ Future<Object?> showGlassAlert(
   required String title,
   String? message,
   Widget? content,
+  ValueChanged<bool>? onDontAskAgainChanged,
+  String? dontAskAgainLabel,
+  VoidCallback? onHelp,
   required List<GlassAlertAction> actions,
   Brightness? brightness,
 }) async {
-  final (navigator, look) = navigatorOver(context);
-  // The tint under it greys while it comes and is there, and comes back as it starts to go.
-  final dim = TintDimScope.maybeOf(context);
   GlassAlertAction? chosen;
-  final route = RawModalDialogRoute<void>(
-    isAlert: true,
-    semanticLabel: title,
-    // Painted by itself: Flutter's own barrier eases its colour, which the spring already does.
-    barrierBuilder: (context, animation) =>
-        look(PageDim(animation: animation, brightness: brightness)),
-    motion: _comes,
-    closeMotion: _goes,
-    builder: (context, details) => look(
-      TintWhile(
-        dim: dim,
-        animation: details.animation,
-        child: _Shown(
-          animation: details.animation,
-          child: GlassAlert(
-            title: title,
-            message: message,
-            content: content,
-            brightness: brightness,
-            actions: [
-              for (final a in actions)
-                GlassAlertAction(
-                  label: a.label,
-                  isDestructiveAction: a.isDestructiveAction,
-                  cancel: a.cancel,
-                  isDefaultAction: a.isDefaultAction,
-                  onPressed: a.onPressed == null
-                      ? null
-                      : () {
-                          chosen = a;
-                          details.close();
-                        },
-                ),
-            ],
-          ),
-        ),
-      ),
+  final (navigator, route) = _alertRoute(
+    context,
+    title: title,
+    brightness: brightness,
+    alert: (close) => GlassAlert(
+      title: title,
+      message: message,
+      content: content,
+      onDontAskAgainChanged: onDontAskAgainChanged,
+      dontAskAgainLabel: dontAskAgainLabel,
+      onHelp: onHelp,
+      brightness: brightness,
+      actions: _closing(actions, (a) {
+        chosen = a;
+        close();
+      }),
     ),
   );
   await navigator.push(route);
@@ -1081,6 +1340,61 @@ Future<Object?> showGlassAlert(
   answer?.onPressed?.call();
   return answer?.value;
 }
+
+// The route that shows [alert] over the page of [context], and the navigator it goes in; [alert] is given what puts it away.
+(NavigatorState, RawModalDialogRoute<void>) _alertRoute(
+  BuildContext context, {
+  required String? title,
+  required Brightness? brightness,
+  required Widget Function(VoidCallback close) alert,
+}) {
+  final (navigator, over) = navigatorOver(context);
+  // As large as the parts of the page that asks, where that has its sizes from further in than the navigator.
+  final desk = GlassSizes.isDesktopOf(context);
+  Widget look(Widget child) => over(
+    desk ? GlassSizes.desktop(child: child) : GlassSizes.touch(child: child),
+  );
+  // The tint under it greys while it comes and is there, and comes back as it starts to go.
+  final dim = TintDimScope.maybeOf(context);
+  return (
+    navigator,
+    RawModalDialogRoute<void>(
+      isAlert: true,
+      semanticLabel: title,
+      // Painted by itself: Flutter's own barrier eases its colour, which the spring already does.
+      barrierBuilder: (context, animation) =>
+          look(PageDim(animation: animation, brightness: brightness)),
+      motion: _comes,
+      closeMotion: _goes,
+      builder: (context, details) => look(
+        TintWhile(
+          dim: dim,
+          animation: details.animation,
+          child: _Shown(
+            animation: details.animation,
+            child: alert(details.close),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+// [actions] as an alert on a route has them: chosen, each tells [choose], and runs once the alert starts to go.
+List<GlassAlertAction> _closing(
+  List<GlassAlertAction> actions,
+  ValueChanged<GlassAlertAction> choose, {
+  bool suggests = true,
+}) => [
+  for (final a in actions)
+    GlassAlertAction(
+      label: a.label,
+      isDestructiveAction: a.isDestructiveAction,
+      cancel: a.cancel,
+      isDefaultAction: suggests && a.isDefaultAction,
+      onPressed: a.onPressed == null ? null : () => choose(a),
+    ),
+];
 
 // Apple's alert, frame by frame (the panel's edges on a row clear of words, the title's ink against the panel for how much of it shows).
 // Opening, the page dims along a critically damped spring of about 25 a second; the panel comes with it from 1.16 of its size, faint: 362
@@ -1162,6 +1476,10 @@ class _Grows extends StatelessWidget {
 /// one to a line. It comes and goes as a [GlassPopover] does, and so do the keyboard and a screen reader in it. The answer that
 /// [GlassAlertAction.cancel]s is not shown: a tap beside it, Escape or the system's back put it away and run that one.
 ///
+/// With a Mac's sizes it is an alert in the middle of the window, as a Mac's is, wherever [child] stands. Cancel is always there: yours, with its own
+/// words, or one in the app's language when [actions] has none; beside a single action, and under several. For actions on one thing of the page,
+/// shown where that thing is, use a [GlassMenu] or a [GlassContextMenu].
+///
 /// ```dart
 /// GlassConfirmationDialog(
 ///   open: asking,
@@ -1210,12 +1528,20 @@ class GlassConfirmationDialog extends StatelessWidget {
 
   void _close() => onOpenChanged?.call(false);
 
+  GlassAlertAction? get _cancel => actions.where((a) => a.cancel).firstOrNull;
+
   @override
-  Widget build(BuildContext context) => GlassPopover.internal(
+  Widget build(BuildContext context) =>
+      // An alert is a page of a navigator; in an app without one it is a popover there too.
+      GlassSizes.isDesktopOf(context) && Navigator.maybeOf(context) != null
+      ? _Asked(asks: this)
+      : _popover(context);
+
+  Widget _popover(BuildContext context) => GlassPopover.internal(
     open: open,
     onOpenChanged: (open) {
       onOpenChanged?.call(open);
-      if (!open) actions.where((a) => a.cancel).firstOrNull?.onPressed?.call();
+      if (!open) _cancel?.onPressed?.call();
     },
     shape: _Measures.of(context).shape,
     brightness: brightness,
@@ -1301,10 +1627,7 @@ class GlassConfirmationDialog extends StatelessWidget {
                         measures.words,
                         0,
                       ),
-                      child: DefaultGlassTextTone(
-                        tone: GlassTextTone.secondary,
-                        child: Text(message, style: _messageStyle(context)),
-                      ),
+                      child: _Message(message),
                     ),
                   Padding(
                     padding: EdgeInsets.fromLTRB(
@@ -1341,6 +1664,111 @@ class GlassConfirmationDialog extends StatelessWidget {
     ),
     child: child,
   );
+}
+
+// A choice of actions with a Mac's sizes: an alert in the middle of the window, as SwiftUI shows its confirmationDialog on macOS 27.3, with a
+// Cancel whether the app gives one or not, beside a single action and under several. SwiftUI's has room for four buttons and leaves out what is
+// more, its Cancel too; ours has them all.
+class _Asked extends StatefulWidget {
+  const _Asked({required this.asks});
+
+  final GlassConfirmationDialog asks;
+
+  @override
+  State<_Asked> createState() => _AskedState();
+}
+
+class _AskedState extends State<_Asked> {
+  late final _asks = ValueNotifier(widget.asks);
+  Route<void>? _route;
+
+  @override
+  void initState() {
+    super.initState();
+    _follow();
+  }
+
+  @override
+  void didUpdateWidget(_Asked old) {
+    super.didUpdateWidget(old);
+    _follow();
+  }
+
+  @override
+  void dispose() {
+    final route = _route;
+    _route = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _take(route);
+      _asks.dispose();
+    });
+    super.dispose();
+  }
+
+  // A route can't be pushed or changed while the page is being built.
+  void _follow() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    final asks = _asks.value = widget.asks;
+    if (asks.open && _route == null) {
+      unawaited(_ask());
+    } else if (!asks.open && _route != null) {
+      final route = _route;
+      _route = null;
+      _take(route);
+    }
+  });
+
+  static void _take(Route<void>? route) {
+    if (route == null || !route.isActive) return;
+    route.isCurrent
+        ? route.navigator?.pop()
+        : route.navigator?.removeRoute(route);
+  }
+
+  Future<void> _ask() async {
+    GlassAlertAction? chosen;
+    final (navigator, route) = _alertRoute(
+      context,
+      title: widget.asks.title,
+      brightness: widget.asks.brightness,
+      alert: (close) => ValueListenableBuilder(
+        valueListenable: _asks,
+        builder: (context, asks, _) => GlassAlert(
+          title: asks.title ?? '',
+          message: asks.message,
+          brightness: asks.brightness,
+          actions: _closing(
+            [
+              ...asks.actions,
+              if (asks._cancel == null)
+                GlassAlertAction(
+                  label: RawWidgetsLocalizations.of(context).cancelButtonLabel,
+                  cancel: true,
+                  onPressed: () {},
+                ),
+            ],
+            (a) {
+              chosen = a;
+              close();
+            },
+            suggests: false,
+          ),
+        ),
+      ),
+    );
+    _route = route;
+    await navigator.push(route);
+    // The app has put it away by itself.
+    if (_route != route) return;
+    _route = null;
+    final asks = _asks.value;
+    asks._close();
+    (chosen ?? asks._cancel)?.onPressed?.call();
+    if (mounted) _follow();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.asks.child;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------

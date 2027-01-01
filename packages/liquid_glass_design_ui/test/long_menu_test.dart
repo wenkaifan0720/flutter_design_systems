@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
 // Menus with more rows than fit. The numbers are from our captures of SwiftUI's menus of 24 rows on iOS and iPadOS 27.2: 520 points high at
-// most, the chosen row in the middle, and a finger that moves scrolls them.
+// most, a picker's with its choice in the middle and any other from its top, and a finger that moves scrolls them.
 void main() {
   late List<int> chosen;
   late ScrollController page;
@@ -106,14 +106,46 @@ void main() {
     }
   }
 
-  testWidgets('it opens with the chosen row in the middle', (t) async {
-    await show(t, checked: 12);
-    await open(t);
-    expect(
-      t.getCenter(row(12)).dy,
-      moreOrLessEquals(glass(t).center.dy, epsilon: 1),
-    );
-    expect(page.offset, 0);
+  testWidgets('with a check it opens at its top, wherever the check is', (
+    t,
+  ) async {
+    for (final checked in [3, 8, 17]) {
+      await show(t, checked: checked);
+      await open(t);
+      expect(list().pixels, 0);
+      expect(t.getCenter(row(0)).dy, lessThan(glass(t).top + 40));
+      await t.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets("a picker's opens with its choice in the middle", (t) async {
+    t.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(402, 874);
+    addTearDown(t.view.reset);
+    // The 9th would be in sight at its top too.
+    for (final value in [8, 12]) {
+      await t.pumpWidget(
+        GlassApp(
+          home: Center(
+            child: GlassMenuPicker<int>(
+              value: value,
+              options: [for (var i = 0; i < 24; i++) i],
+              labelOf: (i) => 'Row $i',
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      await t.tap(find.byType(GlassMenuPicker<int>));
+      await t.pumpAndSettle();
+      final chosen = find.descendant(of: menu(), matching: row(value));
+      expect(
+        t.getCenter(chosen).dy,
+        moreOrLessEquals(glass(t).center.dy, epsilon: 1),
+      );
+      await t.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets(

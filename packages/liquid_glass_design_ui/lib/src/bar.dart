@@ -12,7 +12,8 @@ import 'package:flutter/services.dart' show HardwareKeyboard;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'app.dart' show bringsOut, markLargeTitle, markPage, setComesOut;
+import 'app.dart'
+    show LargeTitle, bringsOut, markLargeTitle, markPage, setComesOut;
 import 'bar_flight.dart';
 import 'beside.dart';
 import 'built_in_words.dart';
@@ -2400,6 +2401,9 @@ class GlassNavigationBar extends StatefulWidget {
   final List<Widget> trailing;
 
   /// Whether the title stands large under the buttons, or with [titleInRow] beside them.
+  ///
+  /// Under the buttons it goes up with the page. Let go of halfway, the page moves on until the title is gone or whole again, whichever is
+  /// nearer.
   final bool large;
 
   /// Whether a [large] title stands in the row of the buttons, at its start, rather than under them, as in Apple's Music and App Store: the
@@ -2630,7 +2634,8 @@ class _RenderHeard extends RenderProxyBox {
 }
 
 class _GlassNavigationBarState extends State<GlassNavigationBar>
-    with TickerProviderStateMixin, NamedBar {
+    with TickerProviderStateMixin, NamedBar
+    implements LargeTitle {
   // The first words in the title, whatever that is made of.
   @override
   String? get titleWords {
@@ -2816,6 +2821,9 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   // list's index.
   double _largeRoom = GlassNavigationBar.largeHeight - 10;
 
+  @override
+  double get goneAt => _largeRoom;
+
   // Whether the large title stands in the row of the buttons.
   bool get _inRow => widget.large && widget.titleInRow;
 
@@ -2827,12 +2835,12 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   static const _leastLarge = .6;
 
   // What scrolls under the bar is the page, and gives however short it is; where a large title rides on it, it gives more past its edge
-  // (GlassBouncingScrollPhysics).
-  static void _mark(GlassNavigationBar bar, bool on) {
+  // (GlassBouncingScrollPhysics), and the page rests with that whole or gone.
+  void _mark(GlassNavigationBar bar, bool on) {
     final controller = bar.controller;
     if (controller == null) return;
     markPage(controller, on);
-    if (bar.large && !bar.titleInRow) markLargeTitle(controller, on);
+    if (bar.large && !bar.titleInRow) markLargeTitle(controller, this, on);
   }
 
   @override
@@ -2842,7 +2850,9 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
       old.controller?.removeListener(_scrolled);
       widget.controller?.addListener(_scrolled);
     }
-    if (old.controller != widget.controller || old.large != widget.large) {
+    if (old.controller != widget.controller ||
+        old.large != widget.large ||
+        old.titleInRow != widget.titleInRow) {
       _mark(old, false);
       _mark(widget, true);
     }

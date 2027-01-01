@@ -315,7 +315,9 @@ void main() {
     expect(834 - a.dx, closeTo(15, .1));
     expect(last.dy - a.dy, closeTo(26 * 24, .01));
     expect((a.dy + last.dy) / 2, closeTo((86 + 1190) / 2, .01));
-    // The touch reaches 30 from the side.
+    // The rows end where the touch begins, 30 from the side.
+    final first = t.getRect(find.byType(GlassListRow).first);
+    expect((first.left, first.right), (20, 804));
     final under = headOf(t, 'A');
     final finger = await t.startGesture(
       Offset(834 - 29, t.getCenter(mark('M')).dy),
@@ -323,6 +325,11 @@ void main() {
     await t.pump();
     await finger.up();
     expect(headOf(t, 'M'), closeTo(under, .1));
+    // In 300 points an iPad shows seven letters and five dots, over 254.
+    t.view.viewInsets = const FakeViewPadding(bottom: (1210 - 386) * 2);
+    await t.pumpAndSettle();
+    expect(t.getCenter(mark('A')).dy, closeTo(109, .01));
+    expect(t.getCenter(mark('#')).dy, closeTo(363, .01));
   }, variant: iPhone);
 
   testWidgets('the keyboard moves it up', (t) async {

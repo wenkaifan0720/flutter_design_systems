@@ -6,7 +6,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/float.dart' show MenuChevron;
-import 'package:liquid_glass_design_ui/src/tones.dart' show AccentTones;
+import 'package:liquid_glass_design_ui/src/tones.dart'
+    show AccentTones, macBlue;
 
 import 'scene.dart';
 
@@ -175,7 +176,7 @@ void main() {
   group('a chosen row lies on a deeper accent', () {
     // What AppKit makes of an app's own accent (NSAccentColorName), read by its public colours on macOS 27.3; blue as a Mac's own accent is.
     for (final (name, accent, light, dark) in [
-      ('blue', GlassAccent.blue, 0xFF0064E1, 0xFF0059D1),
+      ('blue', macBlue, 0xFF0064E1, 0xFF0059D1),
       (
         'red',
         const GlassAccent(
@@ -212,7 +213,7 @@ void main() {
     }
 
     test("white reads on the system's blue", () {
-      final row = GlassAccent.blue.chosenRow;
+      final row = macBlue.chosenRow;
       for (final c in [row.light, row.dark, row.strongLight, row.strongDark]) {
         expect(1.05 / (c.computeLuminance() + .05), greaterThan(4.5));
       }
@@ -223,9 +224,7 @@ void main() {
         t,
       ) async {
         await wide(t);
-        final want = desktop
-            ? GlassAccent.blue.chosenRow.light
-            : GlassAccent.blue.light;
+        final want = desktop ? macBlue.chosenRow.light : GlassAccent.blue.light;
         Widget on(Widget child) => desktop
             ? desk(child, height: 300)
             : stage(

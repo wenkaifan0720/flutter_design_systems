@@ -44,6 +44,7 @@ class GlassDraggable<T extends Object> extends StatefulWidget {
       borderRadius: BorderRadius.all(Radius.circular(20)),
     ),
     this.dragAnchorStrategy = childDragAnchorStrategy,
+    this.enabled = true,
     this.onDragStarted,
     this.onDragUpdate,
     this.onDragEnd,
@@ -72,6 +73,9 @@ class GlassDraggable<T extends Object> extends StatefulWidget {
 
   /// Where the finger has it, as [Draggable.dragAnchorStrategy].
   final DragAnchorStrategy dragAnchorStrategy;
+
+  /// Whether it can be carried off now: not while a list is edited, for one. [child] stays as it is as this changes.
+  final bool enabled;
 
   /// Called as it comes off the page.
   final VoidCallback? onDragStarted;
@@ -121,6 +125,8 @@ class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
   CapturedThemes? _themes;
   Color? _ground;
   bool _away = false;
+  Carry? _by;
+  GestureMultiDragStartCallback? _start;
 
   // A list that moves on under the finger doesn't throw away what is carried out of it.
   @override
@@ -131,8 +137,34 @@ class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
     if (mounted) updateKeepAlive();
   }
 
+  Drag? _starts(Offset at) => _start?.call(at);
+
+  // Tells the menu round it that its hold can carry it off, while it can.
+  void _offer(Carry? by) {
+    if (_by?._start == _starts) _by!._start = null;
+    _by = by;
+    if (widget.enabled) by?._start = _starts;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _offer(CarryScope._of(context));
+  }
+
+  @override
+  void didUpdateWidget(GlassDraggable<T> old) {
+    super.didUpdateWidget(old);
+    if (widget.enabled != old.enabled) _offer(_by);
+  }
+
+  // In a menu's hold a finger is the menu's.
+  bool _takes(PointerDownEvent event) =>
+      widget.enabled && (_by == null || event.kind == PointerDeviceKind.mouse);
+
   @override
   void dispose() {
+    _offer(null);
     _drop();
     _home.dispose();
     super.dispose();
@@ -254,7 +286,8 @@ class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
         // It keeps its place, and its state.
         Visibility.maintain(visible: false, child: widget.child);
     return _Carried<T>(
-      by: CarryScope._of(context),
+      takes: _takes,
+      ready: (start) => _start = start,
       follow: (drag, at) =>
           EdgeScroll(drag, at, this.context, axis: widget.axis),
       data: widget.data,
@@ -381,7 +414,8 @@ class _Followed extends Drag {}
 
 class _Carried<T extends Object> extends Draggable<T> {
   const _Carried({
-    required this.by,
+    required this.takes,
+    required this.ready,
     required this.follow,
     required super.data,
     super.axis,
@@ -397,34 +431,33 @@ class _Carried<T extends Object> extends Draggable<T> {
     required super.child,
   }) : super(maxSimultaneousDrags: 1, rootOverlay: true);
 
-  final Carry? by;
+  // Flutter makes the recognizer once: what may change is asked of the state each time.
+  final bool Function(PointerDownEvent event) takes;
+  final ValueSetter<GestureMultiDragStartCallback> ready;
   final Drag Function(Drag drag, Offset at) follow;
 
   @override
   MultiDragGestureRecognizer createRecognizer(
     GestureMultiDragStartCallback onStart,
-  ) => _Hands(by)
-    ..onStart = (at) => switch (onStart(at)) {
+  ) {
+    Drag? start(Offset at) => switch (onStart(at)) {
       final drag? => follow(drag, at),
       null => null,
     };
+    ready(start);
+    return _Hands(takes)..onStart = start;
+  }
 }
 
 // A finger carries it off after half a second, or, in a menu's hold, when the menu says so; a mouse as soon as it moves.
 class _Hands extends MultiDragGestureRecognizer {
-  _Hands(this.by) : super(debugOwner: null);
+  _Hands(this.takes) : super(debugOwner: null);
 
-  final Carry? by;
-
-  @override
-  set onStart(GestureMultiDragStartCallback? to) {
-    super.onStart = to;
-    by?._start = to;
-  }
+  final bool Function(PointerDownEvent event) takes;
 
   @override
   bool isPointerAllowed(PointerDownEvent event) =>
-      (by == null || event.kind == PointerDeviceKind.mouse) &&
+      takes(event) &&
       event.buttons == kPrimaryButton &&
       super.isPointerAllowed(event);
 
@@ -433,12 +466,6 @@ class _Hands extends MultiDragGestureRecognizer {
       event.kind == PointerDeviceKind.mouse
       ? _Mouse(event.position, event.kind, gestureSettings)
       : _Finger(event.position, event.kind, gestureSettings);
-
-  @override
-  void dispose() {
-    by?._start = null;
-    super.dispose();
-  }
 
   @override
   String get debugDescription => 'GlassDraggable';

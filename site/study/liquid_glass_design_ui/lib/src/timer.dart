@@ -165,7 +165,7 @@ class _Playing extends StatelessWidget {
                                 Row(
                                   spacing: 6,
                                   children: [
-                                    _Clock(style: TextStyle(fontSize: desk ? 11 : 13, height: desk ? 13 / 11 : 16.13 / 13, color: active ? _Ink.accent(context) : _Ink.secondary.at(context))),
+                                    _Clock(style: TextStyle(fontSize: desk ? 11 : 13, height: desk ? 13 / 11 : 16.13 / 13, color: active ? GlassScope.accentWordsOf(context) : _Ink.secondary.at(context))),
                                     if (shown != null && !inline)
                                       Expanded(
                                         child: Text(

@@ -399,18 +399,33 @@ void main() {
   }
 
   // Anywhere else it points at what asked.
-  for (final (name, at, desk, two) in [
-    ('on the page', 'page', false, false),
-    ("with a Mac's sizes", 'top', true, false),
-    ('from two pieces of glass', 'top', false, true),
+  for (final (name, at, two) in [
+    ('on the page', 'page', false),
+    ('from two pieces of glass', 'top', true),
   ]) {
     testWidgets('keeps its tail $name', (t) async {
       screen(t, const Size(1100, 874));
-      await t.pumpWidget(app(at: at, desk: desk, two: two));
+      await t.pumpWidget(app(at: at, two: two));
       set(() => open = true);
       await t.pumpAndSettle();
       expect(t.widget<GlassPane>(glass.last).tail?.value, isNotNull);
       expect(find.byType(LentGlass), findsNothing);
     });
   }
+
+  testWidgets("with a Mac's sizes it is an alert in the middle of the window", (
+    t,
+  ) async {
+    screen(t, const Size(1100, 874));
+    await t.pumpWidget(app(desk: true));
+    set(() => open = true);
+    await t.pumpAndSettle();
+    expect(find.byType(GlassAlert), findsOneWidget);
+    expect(dialog(t).center.dx, 550);
+    expect(find.byType(LentGlass), findsNothing);
+    expect(find.text('Cancel'), findsOneWidget);
+    await t.tap(find.text('Cancel'));
+    await t.pumpAndSettle();
+    expect(open, isFalse);
+  });
 }

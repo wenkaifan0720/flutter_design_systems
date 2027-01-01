@@ -1,3 +1,51 @@
+## 1.5.0
+
+- **With a Mac's sizes the system's blue is a Mac's own, #007AFF in light and dark mode**, for every part and for `GlassScope.accentOf`: a switch, a
+  slider, a checkbox, a menu's marked row, buttons, links and progress. It was an iPhone's lighter blue in most of them and a paler one in menus and
+  checkboxes. White words read better on it. An accent of your own stays as you give it, and a phone and an iPad look as before.
+- **With a Mac's sizes a `GlassLink` is in the blue of a Mac's links**, #0068DA in light and #419CFF in dark mode.
+- **New: `GlassScope.accentWordsOf`**, the accent for words: as `accentOf`, but with a Mac's sizes the lighter blue of links on dark glass, where the
+  other is hard to read. The chosen tab of a strip or a rail and the commands on glass take it.
+- **A tab's name keeps its size however long it is**, in a `GlassTabBar` along the bottom, in a strip and on a rail. A long one was made smaller until
+  all of it fitted, down to 2 or 3 points. Now, as on an iPhone, its letters are set a little closer, and what has no room then is cut off with an
+  ellipsis; a strip's name is at most 200 wide, as on an iPad. With a Mac's sizes a mouse that rests on a cut name shows all of it, and a screen
+  reader reads all of it everywhere.
+- **A sheet's grabber says how high the sheet stands in words**, "Half screen", as Apple's, or "Full screen", in the app's language. A screen
+  reader heard "50%" and "100%". Of another height it still says the share.
+- **A colour has a name for a screen reader**: "Light blue" and then its code, "#87CEEB", where it heard the code alone, in the colour picker's grid,
+  among saved colours, on a `GlassColorWell` and under the eyedropper. 22 plain names, in the app's language. A test of your app that finds a
+  colour by its code finds it as the button's `semanticValue` now, no longer as its label.
+- **New: `onDontAskAgainChanged`, `dontAskAgainLabel` and `onHelp` on `GlassAlert` and `showGlassAlert`.** The first puts a checkbox above the answers,
+  "Don't ask again" in the app's language or in words of your own, and tells your app when it is ticked. With `onHelp` an alert with a Mac's sizes has a
+  round question mark in its corner. Both stand where a Mac's alert has them.
+- **With a Mac's sizes a `GlassConfirmationDialog` is an alert in the middle of the window**, as a Mac's is, and always has a Cancel: beside a single
+  action, under several, in your words or in the app's language. It came out of the button that asked, with no Cancel. A phone's and an iPad's are as
+  they were. For actions on one thing of the page, at that thing, there is `GlassMenu`.
+- **An alert is as large as the page that asks**, where that page has a `GlassSizes` of its own, further in than the app's navigator: with a Mac's sizes
+  there, `showGlassAlert` showed an iPhone's alert.
+- **An alert's message is easier to read.** On an iPhone and an iPad its grey is darker in light mode and lighter in dark mode, 4.5 to 1 on the glass
+  and more, where it was about 3 to 1; a `GlassConfirmationDialog`'s too. With a Mac's sizes it is in the same ink as the title, as a Mac's.
+- **With a Mac's sizes an alert looks more like a Mac's**: a title and a message that take a line each stand in the middle, and an answer that destroys
+  something lies on a red wash.
+- **With Increase Contrast the red words of an answer that destroys something can be read**, in an alert and in a `GlassConfirmationDialog`: deeper in
+  light mode, paler in dark mode, 4.5 to 1 on the answer's fill and more, where they had 2 to 5.
+- **A long menu with checks opens at its top**, as Apple's. It opened with the first checked row in the middle, so that with larger text its first
+  rows were out of sight. A `GlassMenuPicker` still opens at its choice.
+- **On an iPad a long `GlassContextMenu` opened with the second button is as high as one opened with a finger**, 520 points at most, and its rows
+  scroll, as Apple's. It took the whole height of the screen.
+- **Let go of with its large title half gone, a page goes on until the title is gone or back until it is whole**, whichever is nearer, as Apple's
+  does. It stayed where the finger left it. On an iPhone and an iPad this holds for a page that is only a little longer than the screen too, which
+  then keeps some room at its foot. What an app, a screen reader or a mouse's wheel scrolls stays where it is put.
+- **A list that is given another `controller` while it is on the screen still knows the large title over it**, for how far it gives and where it
+  comes to rest. It knew only the title over its first one.
+- **On an iPad the rows beside an index of letters end where the letters begin**, as in Apple's lists. They went on under the letters' strip.
+- **New: `GlassDraggable.enabled`.** With `false` nothing carries it off, as while rows are being chosen, and what it shows goes on from what it was.
+- The checkmark of a `GlassCheckCircle` is as thin and small as in iOS's lists; ours was a third bolder and a quarter wider.
+- A thing in a `GlassContextMenu` that got its rows later is now carried off out of that menu, too. The hold opened the menu and took the thing
+  along behind it.
+- **On an iPad a place of a `GlassSidebar` goes faint while it is pressed**, at once, as in Apple's sidebars. Only the sidebar of a tab bar did so, and
+  a little late.
+
 ## 1.4.0
 
 - **New: `GlassNavigationBar.titleMenu` and `rename`.** The title opens a menu with what can be done with the document or the project it names, and
