@@ -12,6 +12,7 @@ import 'barrier.dart';
 import 'internal/barrier_clip.dart';
 import 'internal/desktop_semantics.dart';
 import 'internal/heading_level.dart';
+import 'internal/page_node.dart';
 import 'internal/painted_barrier.dart';
 import 'internal/route_requests.dart';
 import 'internal/route_spring.dart';
@@ -82,18 +83,14 @@ class RawDialogDetails extends RawModalDetails {
 /// can refuse. Tab stays inside, and the focus returns to where it was. If
 /// nothing had it, Escape gives it to the [RawButton] that opened the page.
 ///
-/// Name the page for a screen reader with a `Semantics` with `namesRoute` round
-/// its title. Push it with `Navigator.of(context).push(route)`:
+/// A screen reader knows the page by its title, which is its first `Semantics`
+/// with `header`. Push it with `Navigator.of(context).push(route)`:
 ///
 /// ```dart
 /// RawModalRoute<void>(
 ///   builder: (context, details) => Align(
 ///     alignment: Alignment.bottomCenter,
-///     child: Semantics(
-///       namesRoute: true,
-///       header: true,
-///       child: const Text('Lemon tart'),
-///     ),
+///     child: Semantics(header: true, child: const Text('Lemon tart')),
 ///   ),
 /// )
 /// ```
@@ -278,10 +275,9 @@ class RawModalRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
     return popped;
   }
 
-  // The route's node round its page: a scope with no role, named as the
-  // page names it. A dialog states its role here.
-  Widget _scope(Widget page) =>
-      Semantics(scopesRoute: true, explicitChildNodes: true, child: page);
+  // The route's node round its page: a scope with no role, named by its
+  // heading. A dialog states its role here.
+  Widget _scope(Widget page) => PageNode(child: page);
 
   @override
   Widget buildPage(
@@ -412,31 +408,26 @@ class RawModalDialogRoute<T> extends RawModalRoute<T> {
   /// [barrierDismissible] is true.
   final bool isAlert;
 
-  /// The dialog's name for a screen reader. Null uses the title of a
-  /// [RawAlertDialog], or else [RawWidgetsLocalizations.dialogLabel] or
+  /// The dialog's name for a screen reader. Null uses its title, which is its
+  /// first `Semantics` with `header`, or else
+  /// [RawWidgetsLocalizations.dialogLabel] or
   /// [RawWidgetsLocalizations.alertDialogLabel].
   final String? semanticLabel;
 
   // The route's node, which says dialog (or alert) and the dialog's name.
   @override
   Widget _scope(Widget page) {
-    final labelled = semanticLabel != null;
-    final child = _DialogScope(
-      isAlert: isAlert,
-      labelled: labelled,
-      child: page,
-    );
-    Widget node(bool? focused) => Semantics(
+    final words = RawWidgetsLocalizations.of(navigator!.context);
+    return PageNode(
       role: isAlert ? SemanticsRole.alertDialog : SemanticsRole.dialog,
-      scopesRoute: true,
-      explicitChildNodes: true,
-      namesRoute: labelled ? true : null,
       label: semanticLabel,
-      focusable: focused,
-      focused: focused,
-      child: child,
+      fallbackLabel: isAlert ? words.alertDialogLabel : words.dialogLabel,
+      child: _DialogScope(
+        isAlert: isAlert,
+        labelled: semanticLabel != null,
+        child: page,
+      ),
     );
-    return labelled ? _NameFocus(builder: node) : node(null);
   }
 }
 
@@ -856,7 +847,7 @@ class _RawDialogState extends State<RawAlertDialog> {
       children: [
         if (widget.titleWidget case final heading?)
           _NameFocus(
-            builder: (focused) => Semantics(
+            builder: (focused) => PageTitle(
               header: true,
               headingLevel: rawHeadingLevel,
               namesRoute: title != null && names ? true : null,
@@ -868,7 +859,7 @@ class _RawDialogState extends State<RawAlertDialog> {
           )
         else if (title != null)
           _NameFocus(
-            builder: (focused) => Semantics(
+            builder: (focused) => PageTitle(
               header: true,
               headingLevel: rawHeadingLevel,
               namesRoute: names ? true : null,
@@ -928,7 +919,7 @@ class _RawDialogState extends State<RawAlertDialog> {
     dialog = widget.frameBuilder?.call(context, details, dialog) ?? dialog;
     // With neither the route's label nor a title, the dialog names itself.
     if (title == null && names) {
-      dialog = Semantics(
+      dialog = PageTitle(
         container: true,
         namesRoute: true,
         label: (scope?.isAlert ?? false)

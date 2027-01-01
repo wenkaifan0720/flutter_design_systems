@@ -16,6 +16,7 @@ import 'internal/barrier_clip.dart';
 import 'internal/dialog_head.dart';
 import 'internal/gesture_focus.dart';
 import 'internal/kept_clear.dart';
+import 'internal/page_node.dart';
 import 'internal/painted_barrier.dart';
 import 'internal/quiet_focus.dart';
 import 'internal/web_semantics.dart';
@@ -342,7 +343,8 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   /// Draws the barrier in place of its colour; null uses the colour.
   final RawBarrierBuilder? barrierBuilder;
 
-  /// The sheet's name for a screen reader; null uses
+  /// The sheet's name for a screen reader; null uses its
+  /// title, which is its first `Semantics` with `header`, or else
   /// [RawWidgetsLocalizations.bottomSheetLabel], or
   /// [RawWidgetsLocalizations.dialogLabel] when it is a dialog.
   final String? semanticLabel;
@@ -826,15 +828,12 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
               route: this,
               isDialog: dialog,
               round: round,
-              child: Semantics(
-                container: true,
-                scopesRoute: true,
-                namesRoute: true,
-                explicitChildNodes: true,
+              child: PageNode(
                 role: dialog ? SemanticsRole.dialog : SemanticsRole.none,
-                label:
-                    semanticLabel ??
-                    (dialog ? words.dialogLabel : words.bottomSheetLabel),
+                label: semanticLabel,
+                fallbackLabel: dialog
+                    ? words.dialogLabel
+                    : words.bottomSheetLabel,
                 onDismiss: () => _close(RawOpenChangeReason.escape),
                 child: MediaQuery(
                   data:
@@ -1080,7 +1079,8 @@ class RawBottomSheetPage<T> extends Page<T> {
   /// Whether a tap on the barrier closes it.
   final bool barrierDismissible;
 
-  /// The sheet's name for a screen reader; null uses
+  /// The sheet's name for a screen reader; null uses its title, which is its
+  /// first `Semantics` with `header`, or else
   /// [RawWidgetsLocalizations.bottomSheetLabel].
   final String? semanticLabel;
 
@@ -1192,7 +1192,8 @@ class RawSheetRoute<T> extends PageRoute<T> with RawRouteCloseRequests<T> {
   /// Builds the page, with its background.
   final WidgetBuilder builder;
 
-  /// The page's name for a screen reader; null uses
+  /// The page's name for a screen reader; null uses its title, which is its
+  /// first `Semantics` with `header`, or else
   /// [RawWidgetsLocalizations.bottomSheetLabel].
   final String? semanticLabel;
 
@@ -1241,12 +1242,9 @@ class RawSheetRoute<T> extends PageRoute<T> with RawRouteCloseRequests<T> {
   ) => escapeCloses(
     context,
     onEscape: () => requestClose(RawOpenChangeReason.escape),
-    Semantics(
-      scopesRoute: true,
-      namesRoute: true,
-      explicitChildNodes: true,
-      label:
-          semanticLabel ?? RawWidgetsLocalizations.of(context).bottomSheetLabel,
+    PageNode(
+      label: semanticLabel,
+      fallbackLabel: RawWidgetsLocalizations.of(context).bottomSheetLabel,
       child: SizedBox.expand(child: Builder(builder: builder)),
     ),
   );

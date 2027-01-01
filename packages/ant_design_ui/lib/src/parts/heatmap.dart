@@ -175,7 +175,7 @@ class AntHeatmap extends StatelessWidget {
     }
     if (least > most) return cells;
     Widget end(double value) =>
-        Text(valueFormat?.format(value, l) ?? l.formatDecimal(value));
+        Text(valueFormat?.format(value, l) ?? l.formatFigure(value));
     return RawChartBounds(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -277,7 +277,7 @@ class AntHeatmap extends StatelessWidget {
               AntReadoutRow(
                 value: value == null
                     ? '–'
-                    : valueFormat?.format(value, l) ?? l.formatDecimal(value),
+                    : valueFormat?.format(value, l) ?? l.formatFigure(value),
               ),
             ],
           ),

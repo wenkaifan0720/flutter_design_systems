@@ -78,7 +78,7 @@ class Fluent2Gauge extends StatelessWidget {
     final t = context.fluent2Theme;
     final c = t.colors;
     final l = RawWidgetsLocalizations.of(context);
-    String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
+    String written(double v) => valueFormat?.format(v, l) ?? l.formatFigure(v);
     return RawGauge(
       value: value,
       min: min,

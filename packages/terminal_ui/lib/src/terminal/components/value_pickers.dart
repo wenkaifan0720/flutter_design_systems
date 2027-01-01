@@ -492,7 +492,7 @@ class TermDialPicker extends StatelessWidget {
     final format = valueFormat;
     final label = this.label;
     final ends = format == null
-        ? (words.formatDecimal(min), words.formatDecimal(max))
+        ? (words.formatFigure(min), words.formatFigure(max))
         : (format.format(min, words), format.format(max, words));
     return RawDialPicker(
       value: value,

@@ -623,6 +623,9 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
                         ),
                       if (widget.trailing != null)
                         Padding(
+                          // Known by it, it stays what it is as the warning
+                          // comes before it.
+                          key: const ValueKey('trailing'),
                           // A key stands flush at the end (Carbon's password
                           // toggle); a glyph or a word 16 in.
                           padding: EdgeInsetsDirectional.only(

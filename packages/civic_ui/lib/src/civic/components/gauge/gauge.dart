@@ -78,7 +78,7 @@ class CivicGauge extends StatelessWidget {
     final c = t;
     final type = context.civicText;
     final l = RawWidgetsLocalizations.of(context);
-    String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
+    String written(double v) => valueFormat?.format(v, l) ?? l.formatFigure(v);
     return RawGauge(
       value: value,
       min: min,

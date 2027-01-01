@@ -97,8 +97,7 @@ class FrostedDialPicker extends StatelessWidget {
     final t = FrostedTheme.pageOf(context);
     final type = t.textTheme;
     final words = RawWidgetsLocalizations.of(context);
-    String written(double v) =>
-        format?.call(v, words) ?? words.formatDecimal(v);
+    String written(double v) => format?.call(v, words) ?? words.formatFigure(v);
     // The dial stands where its column starts, as a slider does, never
     // centred in it; off, it is drawn off once, as one thing.
     return FrostedDim(

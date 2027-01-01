@@ -9,6 +9,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
 import 'parts/backlight.dart';
+import 'parts/error_under.dart';
 import 'fields.dart' show KeycapField;
 import 'parts/group_radio.dart';
 import 'parts/row_toggle.dart';
@@ -420,19 +421,13 @@ class KeycapRadioGroup<T> extends StatelessWidget {
   final String? errorText;
 
   @override
-  Widget build(BuildContext context) {
-    final errorText = this.errorText;
-    final group = _group(context);
-    if (errorText == null) return group;
-    // The field writes the message and marks the choices inside it; each
-    // choice keeps its own node.
-    return KeycapField(
-      errorText: errorText,
-      enabled: onChanged != null,
-      mergeSemantics: false,
-      child: group,
-    );
-  }
+  Widget build(BuildContext context) => RawErrorBelow(
+    errorText: errorText,
+    errorBuilder: keycapErrorLine,
+    enabled: onChanged != null,
+    mergeSemantics: false,
+    child: _group(context),
+  );
 
   Widget _group(BuildContext context) {
     final theme = KeycapTheme.of(context);

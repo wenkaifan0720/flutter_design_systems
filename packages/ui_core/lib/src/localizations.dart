@@ -562,7 +562,19 @@ abstract class RawWidgetsLocalizations {
   /// Writes a number in the app's language: "1,240.5", or "1.240,5" in German.
   /// [fractionDigits] is the number of decimals; null writes as many as needed,
   /// up to three.
+  ///
+  /// The minus is the one that people type: a hyphen in most languages. Use it
+  /// for a number that is typed, copied or exported, and [formatFigure] for one
+  /// that is only shown.
   String formatDecimal(num value, {int? fractionDigits});
+
+  /// Writes a number as [formatDecimal], with a real minus sign ("−5"), which
+  /// is as wide as a digit. For a number that is only shown, such as on the axis
+  /// of a chart.
+  String formatFigure(num value, {int? fractionDigits}) => formatDecimal(
+    value,
+    fractionDigits: fractionDigits,
+  ).replaceFirst('-', '−');
 
   /// Reads a number that was typed in the app's language; null if [text] isn't
   /// a number.
@@ -841,10 +853,22 @@ abstract class RawWidgetsLocalizations {
   /// The name of a voice message that is being recorded ("Recording").
   String get recordingLabel => 'Recording';
 
-  /// How far a sound has played ("0:12 of 0:48").
+  /// A time in a sound or a video: "0:12", or "1:05:30" from an hour on.
+  String formatPlaybackTime(Duration time) =>
+      _playbackTime(time, formatDecimal(0));
+
+  /// How far a sound or a video has played ("0:12 of 0:48").
   String playbackPositionLabel(Duration position, Duration duration) =>
-      '${_minutesIn(position, formatDecimal(0))} of '
-      '${_minutesIn(duration, formatDecimal(0))}';
+      '${formatPlaybackTime(position)} of ${formatPlaybackTime(duration)}';
+
+  /// How much of a sound or a video is left ("0:36 left").
+  String timeLeftLabel(Duration time) => '${formatPlaybackTime(time)} left';
+
+  /// A number of seconds ("10 seconds").
+  String secondCountLabel(int count) => switch (count) {
+    1 => '${formatDecimal(count)} second',
+    _ => '${formatDecimal(count)} seconds',
+  };
 
   /// Shown when a button that must be held was released too early ("Keep
   /// holding").
@@ -1029,6 +1053,68 @@ abstract class RawWidgetsLocalizations {
 
   /// Says that something planned for a day wasn't done ("Missed").
   String get missedLabel => 'Missed';
+
+  /// The name of a video without one of its own ("Video").
+  String get videoLabel => 'Video';
+
+  /// The name of a sound without one of its own ("Audio").
+  String get audioLabel => 'Audio';
+
+  /// The name of the line that shows how far a video or a sound has played
+  /// ("Position").
+  String get playbackLineLabel => 'Position';
+
+  /// The button that goes some seconds back ("Skip back").
+  String get skipBackLabel => 'Skip back';
+
+  /// The button that goes some seconds on ("Skip forward").
+  String get skipForwardLabel => 'Skip forward';
+
+  /// The choice of how fast a video or a sound plays ("Speed").
+  String get speedLabel => 'Speed';
+
+  /// The speed at which something was recorded ("Normal").
+  String get normalSpeedLabel => 'Normal';
+
+  /// The button that turns the sound off ("Mute").
+  String get muteButtonLabel => 'Mute';
+
+  /// The button that turns the sound on again ("Unmute").
+  String get unmuteButtonLabel => 'Unmute';
+
+  /// How loud something plays ("Volume").
+  String get volumeLabel => 'Volume';
+
+  /// Shown while the sound is off ("Muted").
+  String get mutedLabel => 'Muted';
+
+  /// The choice of the subtitles ("Subtitles").
+  String get subtitlesLabel => 'Subtitles';
+
+  /// The choice of no subtitles ("Off").
+  String get subtitlesOffLabel => 'Off';
+
+  /// The button that fills the window with a video ("Full screen").
+  String get fullScreenButtonLabel => 'Full screen';
+
+  /// The button that puts a video back at its place ("Exit full screen").
+  String get exitFullScreenButtonLabel => 'Exit full screen';
+
+  /// Shown for what plays as it happens ("Live").
+  String get liveLabel => 'Live';
+
+  /// The button that plays from the start once the end is reached ("Play
+  /// again").
+  String get playAgainButtonLabel => 'Play again';
+
+  /// The list of chapters ("Chapters").
+  String get chaptersLabel => 'Chapters';
+
+  /// The button to what comes before, such as a song ("Previous").
+  String get previousButtonLabel => 'Previous';
+
+  /// The button to what comes next, such as a song ("Next").
+  String get nextButtonLabel => 'Next';
 
   /// The view of a schedule that lists its events by days ("Agenda").
   String get agendaLabel => 'Agenda';
@@ -1235,11 +1321,14 @@ abstract class RawWidgetsLocalizations {
   String get releaseToRefreshLabel => 'Release to refresh';
 }
 
-// [time] in minutes and seconds ("0:12", "72:05"), in the digits that start at
-// [zero].
-String _minutesIn(Duration time, String zero) =>
-    '${digitsFrom(zero, time.inMinutes)}:'
-    '${digitsFrom(zero, time.inSeconds % 60, width: 2)}';
+// [time] as a clock says it, in the digits that start at [zero].
+String _playbackTime(Duration time, String zero) {
+  final seconds = digitsFrom(zero, time.inSeconds % 60, width: 2);
+  return time.inHours == 0
+      ? '${digitsFrom(zero, time.inMinutes)}:$seconds'
+      : '${digitsFrom(zero, time.inHours)}:'
+            '${digitsFrom(zero, time.inMinutes % 60, width: 2)}:$seconds';
+}
 
 /// The text in English, with American dates such as "Nov 9, 2026".
 ///
@@ -1729,10 +1818,25 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   String get recordingLabel => _translated?.recordingLabel ?? 'Recording';
 
   @override
+  String formatPlaybackTime(Duration time) =>
+      _playbackTime(time, formatDecimal(0));
+
+  @override
   String playbackPositionLabel(Duration position, Duration duration) =>
       _translated?.playbackPositionLabel(position, duration) ??
-      '${_minutesIn(position, formatDecimal(0))} of '
-          '${_minutesIn(duration, formatDecimal(0))}';
+      '${formatPlaybackTime(position)} of ${formatPlaybackTime(duration)}';
+
+  @override
+  String timeLeftLabel(Duration time) =>
+      _translated?.timeLeftLabel(time) ?? '${formatPlaybackTime(time)} left';
+
+  @override
+  String secondCountLabel(int count) =>
+      _translated?.secondCountLabel(count) ??
+      switch (count) {
+        1 => '${formatDecimal(count)} second',
+        _ => '${formatDecimal(count)} seconds',
+      };
 
   @override
   String get keepHoldingLabel =>
@@ -1925,6 +2029,71 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get missedLabel => _translated?.missedLabel ?? 'Missed';
+
+  @override
+  String get videoLabel => _translated?.videoLabel ?? 'Video';
+
+  @override
+  String get audioLabel => _translated?.audioLabel ?? 'Audio';
+
+  @override
+  String get playbackLineLabel => _translated?.playbackLineLabel ?? 'Position';
+
+  @override
+  String get skipBackLabel => _translated?.skipBackLabel ?? 'Skip back';
+
+  @override
+  String get skipForwardLabel =>
+      _translated?.skipForwardLabel ?? 'Skip forward';
+
+  @override
+  String get speedLabel => _translated?.speedLabel ?? 'Speed';
+
+  @override
+  String get normalSpeedLabel => _translated?.normalSpeedLabel ?? 'Normal';
+
+  @override
+  String get muteButtonLabel => _translated?.muteButtonLabel ?? 'Mute';
+
+  @override
+  String get unmuteButtonLabel => _translated?.unmuteButtonLabel ?? 'Unmute';
+
+  @override
+  String get volumeLabel => _translated?.volumeLabel ?? 'Volume';
+
+  @override
+  String get mutedLabel => _translated?.mutedLabel ?? 'Muted';
+
+  @override
+  String get subtitlesLabel => _translated?.subtitlesLabel ?? 'Subtitles';
+
+  @override
+  String get subtitlesOffLabel => _translated?.subtitlesOffLabel ?? 'Off';
+
+  @override
+  String get fullScreenButtonLabel =>
+      _translated?.fullScreenButtonLabel ?? 'Full screen';
+
+  @override
+  String get exitFullScreenButtonLabel =>
+      _translated?.exitFullScreenButtonLabel ?? 'Exit full screen';
+
+  @override
+  String get liveLabel => _translated?.liveLabel ?? 'Live';
+
+  @override
+  String get playAgainButtonLabel =>
+      _translated?.playAgainButtonLabel ?? 'Play again';
+
+  @override
+  String get chaptersLabel => _translated?.chaptersLabel ?? 'Chapters';
+
+  @override
+  String get previousButtonLabel =>
+      _translated?.previousButtonLabel ?? 'Previous';
+
+  @override
+  String get nextButtonLabel => _translated?.nextButtonLabel ?? 'Next';
 
   @override
   String get agendaLabel => _translated?.agendaLabel ?? 'Agenda';
@@ -2490,6 +2659,12 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   @override
   String formatDecimal(num value, {int? fractionDigits}) =>
       decimal.formatDecimal(value, _symbols, fractionDigits: fractionDigits);
+
+  @override
+  String formatFigure(num value, {int? fractionDigits}) => formatDecimal(
+    value,
+    fractionDigits: fractionDigits,
+  ).replaceFirst('-', '−');
 
   @override
   double? parseDecimal(String text) => decimal.parseDecimal(text, _symbols);
@@ -3855,10 +4030,21 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
         'playbackPositionLabel',
         super.playbackPositionLabel(position, duration),
         {
-          'elapsed': _minutesIn(position, formatDecimal(0)),
-          'duration': _minutesIn(duration, formatDecimal(0)),
+          'elapsed': formatPlaybackTime(position),
+          'duration': formatPlaybackTime(duration),
         },
       );
+
+  @override
+  String timeLeftLabel(Duration time) => _message(
+    'timeLeftLabel',
+    super.timeLeftLabel(time),
+    {'time': formatPlaybackTime(time)},
+  );
+
+  @override
+  String secondCountLabel(int count) =>
+      _countedValue('secondCountLabel', count, super.secondCountLabel(count));
 
   @override
   String get keepHoldingLabel =>
@@ -4079,6 +4265,75 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String get missedLabel => _word('missedLabel', super.missedLabel);
+
+  @override
+  String get videoLabel => _word('videoLabel', super.videoLabel);
+
+  @override
+  String get audioLabel => _word('audioLabel', super.audioLabel);
+
+  @override
+  String get playbackLineLabel =>
+      _word('playbackLineLabel', super.playbackLineLabel);
+
+  @override
+  String get skipBackLabel => _word('skipBackLabel', super.skipBackLabel);
+
+  @override
+  String get skipForwardLabel =>
+      _word('skipForwardLabel', super.skipForwardLabel);
+
+  @override
+  String get speedLabel => _word('speedLabel', super.speedLabel);
+
+  @override
+  String get normalSpeedLabel =>
+      _word('normalSpeedLabel', super.normalSpeedLabel);
+
+  @override
+  String get muteButtonLabel => _word('muteButtonLabel', super.muteButtonLabel);
+
+  @override
+  String get unmuteButtonLabel =>
+      _word('unmuteButtonLabel', super.unmuteButtonLabel);
+
+  @override
+  String get volumeLabel => _word('volumeLabel', super.volumeLabel);
+
+  @override
+  String get mutedLabel => _word('mutedLabel', super.mutedLabel);
+
+  @override
+  String get subtitlesLabel => _word('subtitlesLabel', super.subtitlesLabel);
+
+  @override
+  String get subtitlesOffLabel =>
+      _word('subtitlesOffLabel', super.subtitlesOffLabel);
+
+  @override
+  String get fullScreenButtonLabel =>
+      _word('fullScreenButtonLabel', super.fullScreenButtonLabel);
+
+  @override
+  String get exitFullScreenButtonLabel =>
+      _word('exitFullScreenButtonLabel', super.exitFullScreenButtonLabel);
+
+  @override
+  String get liveLabel => _word('liveLabel', super.liveLabel);
+
+  @override
+  String get playAgainButtonLabel =>
+      _word('playAgainButtonLabel', super.playAgainButtonLabel);
+
+  @override
+  String get chaptersLabel => _word('chaptersLabel', super.chaptersLabel);
+
+  @override
+  String get previousButtonLabel =>
+      _word('previousButtonLabel', super.previousButtonLabel);
+
+  @override
+  String get nextButtonLabel => _word('nextButtonLabel', super.nextButtonLabel);
 
   @override
   String get agendaLabel => _word('agendaLabel', super.agendaLabel);

@@ -7,7 +7,8 @@ import 'package:flutter/widgets.dart';
 
 import '../primitives/words.dart';
 
-import 'package:ui_core/ui_core.dart' show RawInputDecorator, RawStyleOf;
+import 'package:ui_core/ui_core.dart'
+    show RawErrorAnnouncer, RawInputDecorator, RawStyleOf;
 
 import '../primitives/style_slots.dart';
 import '../style.dart';
@@ -309,79 +310,87 @@ class TermFileField extends StatelessWidget {
     ]);
     final grid = context.termGrid;
     final message = errorText;
-    return Semantics(
-      container: true,
-      label: labelText ?? termTextOf(label),
-      validationResult: wrong
-          ? SemanticsValidationResult.invalid
-          : SemanticsValidationResult.none,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TermPane(
-            title: label ?? (labelText == null ? null : Text(labelText!)),
-            style: layered,
-            // A dragged file over it shows it as focus does.
-            focused: dragging && onBrowse != null ? true : null,
-            child: Wrap(
-              spacing: grid.cellWidth,
-              runSpacing: grid.lineHeight / 2,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (files.isEmpty)
-                  termLabel(
-                    context,
-                    hint ??
-                        Text(
-                          hintText ?? TermLocalizations.of(context).noFileLabel,
-                        ),
-                    style: theme.dimStyle,
-                  )
-                else
-                  for (final (i, f) in files.indexed)
-                    TermTag(
-                      label: Text(f),
-                      onDeleted: onRemoved == null ? null : () => onRemoved!(i),
+    return RawErrorAnnouncer(
+      errorText: message,
+      child: Semantics(
+        container: true,
+        label: labelText ?? termTextOf(label),
+        hint: message,
+        validationResult: wrong
+            ? SemanticsValidationResult.invalid
+            : SemanticsValidationResult.none,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TermPane(
+              title: label ?? (labelText == null ? null : Text(labelText!)),
+              style: layered,
+              // A dragged file over it shows it as focus does.
+              focused: dragging && onBrowse != null ? true : null,
+              child: Wrap(
+                spacing: grid.cellWidth,
+                runSpacing: grid.lineHeight / 2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (files.isEmpty)
+                    termLabel(
+                      context,
+                      hint ??
+                          Text(
+                            hintText ??
+                                TermLocalizations.of(context).noFileLabel,
+                          ),
+                      style: theme.dimStyle,
+                    )
+                  else
+                    for (final (i, f) in files.indexed)
+                      TermTag(
+                        label: Text(f),
+                        onDeleted: onRemoved == null
+                            ? null
+                            : () => onRemoved!(i),
+                      ),
+                  TermButton(
+                    label: Text(TermLocalizations.of(context).browseLabel),
+                    onPressed: onBrowse,
+                    // The pointer over Browse: the field's cursor, where its
+                    // style or slot gives one.
+                    style: TermStyle.from(
+                      enabledMouseCursor: RawStyleOf([
+                        style,
+                        theme.components.textField,
+                      ], const {}).mouseCursor,
+                      disabledMouseCursor: RawStyleOf(
+                        [style, theme.components.textField],
+                        const {WidgetState.disabled},
+                      ).mouseCursor,
                     ),
-                TermButton(
-                  label: Text(TermLocalizations.of(context).browseLabel),
-                  onPressed: onBrowse,
-                  // The pointer over Browse: the field's cursor, where its
-                  // style or slot gives one.
-                  style: TermStyle.from(
-                    enabledMouseCursor: RawStyleOf([
-                      style,
-                      theme.components.textField,
-                    ], const {}).mouseCursor,
-                    disabledMouseCursor: RawStyleOf(
-                      [style, theme.components.textField],
-                      const {WidgetState.disabled},
-                    ).mouseCursor,
+                  ),
+                ],
+              ),
+            ),
+            if (message != null)
+              Padding(
+                padding: EdgeInsetsDirectional.only(start: grid.cols(2)),
+                child: ExcludeSemantics(
+                  child: Text(
+                    '${context.termGlyphs.cross} $message',
+                    style: theme.textStyle.copyWith(color: theme.danger),
                   ),
                 ),
-              ],
-            ),
-          ),
-          if (message != null)
-            Padding(
-              padding: EdgeInsetsDirectional.only(start: grid.cols(2)),
-              child: Text(
-                '${context.termGlyphs.cross} $message',
-                semanticsLabel: message,
-                style: theme.textStyle.copyWith(color: theme.danger),
+              )
+            else if (helper != null || helperText != null)
+              Padding(
+                padding: EdgeInsetsDirectional.only(start: grid.cols(2)),
+                child: termLabel(
+                  context,
+                  helper ?? Text(helperText!),
+                  style: theme.dimStyle,
+                ),
               ),
-            )
-          else if (helper != null || helperText != null)
-            Padding(
-              padding: EdgeInsetsDirectional.only(start: grid.cols(2)),
-              child: termLabel(
-                context,
-                helper ?? Text(helperText!),
-                style: theme.dimStyle,
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

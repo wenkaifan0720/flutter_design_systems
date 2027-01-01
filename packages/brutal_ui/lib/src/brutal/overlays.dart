@@ -220,10 +220,7 @@ class BrutalDialog extends StatelessWidget {
     final pad =
         layered.padding(Directionality.of(context)) ??
         const EdgeInsets.all(BrutalSpacing.large);
-    return Semantics(
-      scopesRoute: true,
-      namesRoute: true,
-      explicitChildNodes: true,
+    return RawPageSemantics(
       label: brutalTextOf(title),
       child: ConstrainedBox(
         constraints: layered.boxOf(const BoxConstraints(maxWidth: maxWidth)),
@@ -919,10 +916,7 @@ class BrutalSheet extends StatelessWidget {
         child: body,
       ),
     );
-    return Semantics(
-      scopesRoute: true,
-      namesRoute: true,
-      explicitChildNodes: true,
+    return RawPageSemantics(
       label: brutalTextOf(title),
       child: ConstrainedBox(
         constraints: layered.boxOf(

@@ -52,7 +52,7 @@ class _SetTemperatureState extends State<SetTemperature> {
     max: 30,
     step: .5,
     semanticLabel: 'Thermostat',
-    format: (degrees, words) => '${words.formatDecimal(degrees)} °C',
+    format: (degrees, words) => '${words.formatFigure(degrees)} °C',
     onChanged: (next) => setState(() => celsius = next),
   );
 }

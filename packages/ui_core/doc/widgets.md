@@ -17,6 +17,7 @@ value that is dragged or changed with the keyboard.
 | Opening a select of your own from the keyboard (arrows, letters, Alt with an arrow) | `RawSelectKeys` | (none) |
 | A button that says whether what it opens is open | `RawOpener` | (none) |
 | A menu in a route of your own, for a screen reader in a browser | `RawMenuSemantics` | (none) |
+| The name of a dialog or a sheet of your own, for a screen reader | `RawPageSemantics` | (none) |
 | Command palette | `RawCommandPalette`, `showRawCommandPalette` | |
 | Data table | `RawDataTable`, `RawDataTableController` | `DataTable` |
 | Disclosure and accordion | `RawDisclosure`, `RawAccordion` | `ExpansionTile`, `ExpansionPanelList` |
@@ -116,6 +117,7 @@ value that is dragged or changed with the keyboard.
 | A mark for work: waiting, working, needs you, paused, done, failed | `RawWorkMark`, `RawWorkState` | (none) |
 | Lines of code: numbers, additions, removals, copying | `RawCodeBlock`, `RawCodeLine` | (none) |
 | A recording as bars, played or made | `RawSoundBars` | (none) |
+| The controls of a player of video or sound, and its line | `RawPlayerControls`, `RawPlayback`, `RawPlayerLine` | (none) |
 | A step that takes a slide or a hold | `RawSlideToConfirm`, `RawHoldToConfirm` | (none) |
 | Mentions and commands in a text field | `RawMentions`, `RawMentionsController` | (none) |
 | Enter sends a message, Shift+Enter starts a line | `RawEnterToSend` | (none) |

@@ -633,7 +633,7 @@ class _Chart extends StatelessWidget {
   ) {
     final x = d.series[picked.series].points[picked.index].x;
     String words(double y) =>
-        chart.valueFormat?.format(y, l) ?? l.formatDecimal(y);
+        chart.valueFormat?.format(y, l) ?? l.formatFigure(y);
     final scatter = _mark == _Mark.scatter;
     final alone = d.series.length < 2;
     return SpectrumReadout(
@@ -678,7 +678,7 @@ class _Chart extends StatelessWidget {
     }
     return chart._xAxis == RawChartXAxis.time
         ? l.formatFullDate(DateTime.fromMillisecondsSinceEpoch(x.round()))
-        : l.formatDecimal(x);
+        : l.formatFigure(x);
   }
 
   // Where the rings of the picked place stand: one on every line, by its

@@ -7,21 +7,28 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'chart_scale.dart';
 import 'date_field.dart' show RawTimeOfDay;
+import 'drag_escape.dart';
 import 'focus_shown.dart';
 import 'internal/announce.dart';
-import 'internal/drags.dart' show controlDragDevices;
+import 'internal/drags.dart';
 import 'internal/key_owner.dart';
+import 'internal/pinch.dart';
 import 'internal/web_semantics.dart';
+import 'internal/wheel_drag.dart';
 import 'localizations.dart';
 import 'motion.dart';
+import 'value_handle.dart';
 import 'web_semantics_actions.dart';
 
+part 'chart_overview.dart';
+part 'chart_range.dart';
 part 'parts_meter.dart';
 
 /// A point of a [RawChartSeries]. With a null [y], or one that isn't a finite
@@ -181,6 +188,7 @@ class RawChartDetails {
     required this.states,
     this.textDirection = TextDirection.ltr,
     this.direction = Axis.horizontal,
+    this.marked,
   });
 
   /// The size of the chart.
@@ -225,6 +233,72 @@ class RawChartDetails {
 
   /// The states: hovered, and focused (by the keyboard).
   final Set<WidgetState> states;
+
+  /// The area that a mouse is marking to zoom to, across the whole [plotArea];
+  /// null for none. Draw it over the plot, such as in a light tint.
+  final Rect? marked;
+
+  // From edge to edge of the plot, in x values.
+  _Edges get _edges {
+    final (from, to) = direction == Axis.horizontal
+        ? (x.invert(plotArea.left), x.invert(plotArea.right))
+        : (x.invert(plotArea.top), x.invert(plotArea.bottom));
+    return from <= to ? (from, to) : (to, from);
+  }
+
+  /// The places of the first and the last point in view in [series]. The last
+  /// one is before the first when none is.
+  (int, int) inView(int series) => _inView(this.series[series].points, _edges);
+
+  /// The lines to draw for [series]: one, or several where there are gaps.
+  ///
+  /// They go on to one point past each edge, so clip them to the [plotArea].
+  /// Where there are more points than the eye can tell apart, they have only the
+  /// lowest and the highest of every two pixels. [Canvas.drawPoints] draws them
+  /// much faster than a path.
+  List<List<Offset>> linesOf(int series) {
+    final points = this.series[series].points;
+    final edges = _edges;
+    var (first, last) = _inView(points, edges);
+    first = math.max(0, first - 1);
+    last = math.min(points.length - 1, last + 1);
+    final room = direction == Axis.horizontal
+        ? plotArea.width
+        : plotArea.height;
+    final thins = last - first > room;
+    // Counted in x values, so that a chart that moves keeps the same points.
+    final step = (edges.$2 - edges.$1) / math.max(1, room / 2);
+    final lines = <List<Offset>>[];
+    var line = <Offset>[];
+    int? low, high, here;
+    void put(int i) => line.add(positionOf(RawChartPointRef(series, i)));
+    void putBoth() {
+      if (low == null) return;
+      put(math.min(low!, high!));
+      if (low != high) put(math.max(low!, high!));
+      low = high = null;
+    }
+
+    for (var i = first; i <= last; i++) {
+      final y = points[i].y;
+      if (y == null) {
+        putBoth();
+        if (line.isNotEmpty) lines.add(line);
+        line = [];
+      } else if (!thins) {
+        put(i);
+      } else {
+        final at = (points[i].x / step).floor();
+        if (at != here) putBoth();
+        here = at;
+        if (low == null || y < points[low!].y!) low = i;
+        if (high == null || y > points[high!].y!) high = i;
+      }
+    }
+    putBoth();
+    if (line.isNotEmpty) lines.add(line);
+    return lines;
+  }
 
   /// The position of [point] now. A gap is at the smallest y value.
   Offset positionOf(RawChartPointRef point) {
@@ -282,12 +356,12 @@ String _xText(
   if (format != null) return format(x);
   switch (axis) {
     case RawChartXAxis.linear:
-      return l.formatDecimal(x);
+      return l.formatFigure(x);
     case RawChartXAxis.band:
       final i = x.round();
       return categories != null && i >= 0 && i < categories.length
           ? categories[i]
-          : l.formatDecimal(i + 1);
+          : l.formatFigure(i + 1);
     case RawChartXAxis.time:
       final at = DateTime.fromMillisecondsSinceEpoch(x.round());
       const day = 86400000;
@@ -307,8 +381,10 @@ String _xText(
 /// tooltip that you draw. Set [interaction] when the chart is in a card that
 /// opens on a tap, or in a list.
 ///
-/// It fills the space it gets. A screen reader hears [semanticLabel] and a
-/// summary of the data, and can go through the points.
+/// With a [range] people can zoom in along the x axis. Put a [RawChartOverview]
+/// below it, or buttons such as "Last 7 days", so that they find the way back.
+///
+/// A screen reader hears [semanticLabel] and a summary of the data.
 ///
 /// ```dart
 /// RawChart(
@@ -333,6 +409,7 @@ class RawChart extends StatefulWidget {
     required this.semanticLabel,
     this.xAxis = RawChartXAxis.linear,
     this.categories,
+    this.range,
     this.padding = EdgeInsets.zero,
     this.yIncludesZero = true,
     this.tickCount = 5,
@@ -358,7 +435,10 @@ class RawChart extends StatefulWidget {
       'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
     )
     this.stiffness = 400,
-  });
+  }) : assert(
+         range == null || picking == RawChartPicking.alongX,
+         'a chart zooms along x only',
+       );
 
   /// The data. The points of each series are in order of their x values.
   final List<RawChartSeries> series;
@@ -374,6 +454,14 @@ class RawChart extends StatefulWidget {
 
   /// The names of the categories, for [RawChartXAxis.band]; null uses numbers.
   final List<String>? categories;
+
+  /// Which part of the x axis is in view, for a chart that people can zoom in.
+  /// Several charts can share one. Null always shows everything.
+  ///
+  /// Zoomed in, a finger moves the chart, and reads it after a short hold. At
+  /// its end the drag goes on to what scrolls round the chart. The y axis fits
+  /// what is in view.
+  final RawChartRangeController? range;
 
   /// The space round the points, for the axes and labels that you draw.
   final EdgeInsetsGeometry padding;
@@ -411,7 +499,8 @@ class RawChart extends StatefulWidget {
   /// Whether the labels of the y axis are at the end and not at the start.
   final bool yLabelsAtEnd;
 
-  /// What a screen reader hears about the data; null makes a summary.
+  /// What a screen reader hears about the data; null makes a summary. Zoomed in,
+  /// it hears a summary of what is in view.
   final String? semanticSummary;
 
   /// Called when another point is selected; null when none is.
@@ -460,6 +549,13 @@ class RawChart extends StatefulWidget {
       ..add(ObjectFlagProperty<RawChartBuilder>.has('builder', builder))
       ..add(
         IterableProperty<String>('categories', categories, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<RawChartRangeController>(
+          'range',
+          range,
+          defaultValue: null,
+        ),
       )
       ..add(
         DiagnosticsProperty<EdgeInsetsGeometry>(
@@ -646,6 +742,31 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
 
   void clearPick();
 
+  /// Picks what is at [local], in the chart.
+  void pickAt(Offset local, PointerDeviceKind kind);
+
+  void _startReading(Offset at, PointerDeviceKind kind) {
+    _held = false;
+    _dragging = true;
+    pickAt(at, kind);
+  }
+
+  void _goOnReading(Offset at) =>
+      pickAt(at, _activeBy ?? PointerDeviceKind.touch);
+
+  // A drag ends: a finger's pick goes with it, a mouse's stays as a hover.
+  void _endReading() {
+    if (!_dragging) return;
+    _dragging = false;
+    if (!(_hovered && _activeBy == PointerDeviceKind.mouse)) clearPick();
+  }
+
+  void _readTap(TapUpDetails details) {
+    if (details.kind == PointerDeviceKind.mouse) return;
+    pickAt(details.localPosition, details.kind);
+    _held = hasPick;
+  }
+
   /// Called when the focus begins or ends to show.
   void focusShownChanged() {}
 
@@ -702,7 +823,6 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
     required String label,
     required String value,
     required bool autofocus,
-    required void Function(Offset local, PointerDeviceKind kind) pick,
     required KeyEventResult Function(LogicalKeyboardKey key) onKey,
     required VoidCallback? onNext,
     required VoidCallback? onPrevious,
@@ -712,6 +832,8 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
     required RawChartInteraction interaction,
     Axis dragAxis = Axis.horizontal,
     bool controlHome = false,
+    Map<CustomSemanticsAction, VoidCallback> more = const {},
+    Widget Function(Widget child)? hands,
   }) {
     final l = RawWidgetsLocalizations.of(context);
     final taps =
@@ -722,24 +844,17 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
         interaction == RawChartInteraction.dragOnly;
     final across = drags && dragAxis == Axis.horizontal;
     final down = drags && dragAxis == Axis.vertical;
-    void dragStart(DragStartDetails details) {
-      _held = false;
-      _dragging = true;
-      pick(details.localPosition, details.kind ?? PointerDeviceKind.touch);
-    }
-
+    void dragStart(DragStartDetails details) => _startReading(
+      details.localPosition,
+      details.kind ?? PointerDeviceKind.touch,
+    );
     void dragUpdate(DragUpdateDetails details) =>
-        pick(details.localPosition, _activeBy ?? PointerDeviceKind.touch);
-    // A drag ends: a finger's pick goes with it, a mouse's stays as a hover.
-    void letGo() {
-      if (!_dragging) return;
-      _dragging = false;
-      if (!(_hovered && _activeBy == PointerDeviceKind.mouse)) clearPick();
-    }
-
+        _goOnReading(details.localPosition);
     final actions = {
+      ...more,
       CustomSemanticsAction(label: l.chartShowTableLabel): ?onShowTable,
     };
+    final drawn = ExcludeSemantics(child: child);
     return RawWebSemanticsActions(
       actions: actions,
       child: Semantics(
@@ -778,34 +893,31 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
                 // Not a finger's hover: the web sends one as a finger lifts, and no
                 // exit follows it.
                 if (event.kind == PointerDeviceKind.touch) return;
-                if (!_held) pick(event.localPosition, PointerDeviceKind.mouse);
+                if (_held) return;
+                pickAt(event.localPosition, PointerDeviceKind.mouse);
               },
               onExit: (_) {
                 setState(() => _hovered = false);
                 if (_activeBy == PointerDeviceKind.mouse) clearPick();
               },
-              child: GestureDetector(
-                supportedDevices: controlDragDevices,
-                behavior: HitTestBehavior.opaque,
-                excludeFromSemantics: true,
-                // Left out, a tap or a drag goes on to what holds the chart.
-                onTapUp: !taps
-                    ? null
-                    : (details) {
-                        if (details.kind == PointerDeviceKind.mouse) return;
-                        pick(details.localPosition, details.kind);
-                        _held = hasPick;
-                      },
-                onHorizontalDragStart: across ? dragStart : null,
-                onHorizontalDragUpdate: across ? dragUpdate : null,
-                onHorizontalDragEnd: across ? (_) => letGo() : null,
-                onHorizontalDragCancel: across ? letGo : null,
-                onVerticalDragStart: down ? dragStart : null,
-                onVerticalDragUpdate: down ? dragUpdate : null,
-                onVerticalDragEnd: down ? (_) => letGo() : null,
-                onVerticalDragCancel: down ? letGo : null,
-                child: ExcludeSemantics(child: child),
-              ),
+              child:
+                  hands?.call(drawn) ??
+                  GestureDetector(
+                    supportedDevices: controlDragDevices,
+                    behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
+                    // Left out, a tap or a drag goes on to what holds the chart.
+                    onTapUp: taps ? _readTap : null,
+                    onHorizontalDragStart: across ? dragStart : null,
+                    onHorizontalDragUpdate: across ? dragUpdate : null,
+                    onHorizontalDragEnd: across ? (_) => _endReading() : null,
+                    onHorizontalDragCancel: across ? _endReading : null,
+                    onVerticalDragStart: down ? dragStart : null,
+                    onVerticalDragUpdate: down ? dragUpdate : null,
+                    onVerticalDragEnd: down ? (_) => _endReading() : null,
+                    onVerticalDragCancel: down ? _endReading : null,
+                    child: drawn,
+                  ),
             ),
           ),
         ),
@@ -815,7 +927,7 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
 }
 
 class _RawChartState extends State<RawChart>
-    with SingleTickerProviderStateMixin, _Picking<RawChart> {
+    with TickerProviderStateMixin, _Picking<RawChart>, _Ranging {
   late final AnimationController _motion = AnimationController.unbounded(
     vsync: this,
     value: 1,
@@ -823,9 +935,23 @@ class _RawChartState extends State<RawChart>
   // What a change springs from: the series and the extent as drawn.
   List<RawChartSeries> _from = const [];
   _Domain? _fromDomain;
+  @override
   RawChartPointRef? _active;
   // The last layout, for picking.
+  @override
   RawChartDetails? _details;
+  // What takes a walk through all points, kept from one build to the next.
+  @override
+  late _Points _points = _pointsOf(widget);
+  _Domain? _domainNow;
+  @override
+  (RawWidgetsLocalizations, String)? _summaryNow;
+
+  static _Points _pointsOf(RawChart w) =>
+      _Points(w.series, axis: w.xAxis, bands: _bands(w));
+
+  @override
+  _Domain get _domain => _domainNow ??= _domainOf(widget);
 
   @override
   FocusNode? get givenNode => widget.focusNode;
@@ -837,30 +963,47 @@ class _RawChartState extends State<RawChart>
   void clearPick() => _setActive(null, null);
 
   @override
+  void pickAt(Offset local, PointerDeviceKind kind) {
+    _pointed = local;
+    _setActive(_nearest(local), kind);
+  }
+
+  @override
   void initState() {
     super.initState();
     initPicking();
+    _listen();
   }
 
   @override
   void didUpdateWidget(RawChart oldWidget) {
     super.didUpdateWidget(oldWidget);
     updatePicking(oldWidget.focusNode);
-    if (listEquals(oldWidget.series, widget.series) &&
+    final same =
+        listEquals(oldWidget.series, widget.series) &&
         oldWidget.xAxis == widget.xAxis &&
         oldWidget.yIncludesZero == widget.yIncludesZero &&
         oldWidget.tickCount == widget.tickCount &&
-        oldWidget.picking == widget.picking) {
-      return;
+        oldWidget.picking == widget.picking;
+    if (!same) {
+      final t = _motion.value;
+      _from = _drawn(t, oldWidget);
+      _fromDomain = _drawnDomain(t);
     }
-    final t = _motion.value;
-    _from = _drawn(t, oldWidget);
-    _fromDomain = _drawnDomain(t, oldWidget);
+    _points = _pointsOf(widget);
+    _domainNow = _summaryNow = null;
+    if (oldWidget.range != widget.range) {
+      _unlisten(oldWidget.range);
+      _listen();
+    } else if (_sight != null) {
+      _look(glides: oldWidget.xAxis == widget.xAxis);
+    }
+    if (same) return;
     // A number along one kind of axis is no place on another, whose scale is
     // there at once: days 0 to 70 lay far past a band's 0 to 10. So along x
     // everything stands where it goes, and only the heights move.
     if (oldWidget.xAxis != widget.xAxis) {
-      final from = _fromDomain!, to = _domainOf(widget);
+      final from = _fromDomain!, to = _domain;
       _fromDomain = _Domain(
         to.xMin,
         to.xMax,
@@ -905,7 +1048,14 @@ class _RawChartState extends State<RawChart>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _summaryNow = null;
+  }
+
+  @override
   void dispose() {
+    _unlisten(widget.range);
     _motion.dispose();
     disposePicking();
     super.dispose();
@@ -950,14 +1100,7 @@ class _RawChartState extends State<RawChart>
       yMin = 0;
       yMax = 1;
     }
-    final y = RawLinearScale.nice(
-      min: yMin,
-      max: yMax,
-      start: 0,
-      end: 1,
-      tickCount: w.tickCount,
-      includeZero: w.yIncludesZero,
-    );
+    final y = _niceY(w, yMin, yMax);
     if (w.picking != RawChartPicking.nearest) {
       return _Domain(xMin, xMax, y.min, y.max);
     }
@@ -1001,8 +1144,23 @@ class _RawChartState extends State<RawChart>
     );
   }
 
-  _Domain _drawnDomain(double t, RawChart w) {
-    final to = _domainOf(w);
+  static RawLinearScale _niceY(RawChart w, double low, double high) =>
+      RawLinearScale.nice(
+        min: low,
+        max: high,
+        start: 0,
+        end: 1,
+        tickCount: w.tickCount,
+        includeZero: w.yIncludesZero,
+      );
+
+  _Domain _drawnDomain(double t) {
+    if (_sight case final sight?) {
+      final (from, to) = sight.edges;
+      final (low, high) = sight.heights;
+      return _Domain(from, to, low, high);
+    }
+    final to = _domain;
     final from = _fromDomain;
     if (from == null || t >= 1) return to;
     return _Domain.lerp(from, to, t);
@@ -1012,7 +1170,7 @@ class _RawChartState extends State<RawChart>
   // where it was drawn; a new one, or one out of a gap, from the baseline.
   List<RawChartSeries> _drawn(double t, RawChart w) {
     if (t >= 1 || _from.isEmpty) return w.series;
-    final domain = _domainOf(w);
+    final domain = _domain;
     final baseline = 0.0.clamp(domain.yMin, domain.yMax);
     return [
       for (var i = 0; i < w.series.length; i++)
@@ -1040,19 +1198,20 @@ class _RawChartState extends State<RawChart>
 
   // ---- Words.
 
+  @override
   String _xLabel(double x, RawWidgetsLocalizations l) => _xText(
     x,
     l,
     axis: widget.xAxis,
     categories: widget.categories,
     format: widget.formatX,
-    gap: _xGapOf(widget.series),
+    gap: _points.gap,
   );
 
   String _yLabel(double y, RawWidgetsLocalizations l) =>
       widget.formatY?.call(y) ??
       widget.valueFormat?.format(y, l) ??
-      l.formatDecimal(y);
+      l.formatFigure(y);
 
   String _pointLabel(RawChartPointRef ref, RawWidgetsLocalizations l) {
     final s = widget.series[ref.series];
@@ -1061,8 +1220,34 @@ class _RawChartState extends State<RawChart>
   }
 
   String _summary(RawWidgetsLocalizations l) {
-    final given = widget.semanticSummary;
-    if (given != null) return given;
+    if (_summaryNow case (final of, final text) when of == l) return text;
+    final text = _isZoomed
+        ? _summaryInView(l)
+        : widget.semanticSummary ?? _summaryOfAll(l);
+    _summaryNow = (l, text);
+    return text;
+  }
+
+  String _summaryInView(RawWidgetsLocalizations l) {
+    var yMin = double.infinity;
+    var yMax = double.negativeInfinity;
+    for (final s in widget.series) {
+      final (first, last) = _inView(s.points, _goal);
+      for (var i = first; i <= last; i++) {
+        final y = s.points[i].y;
+        if (y == null) continue;
+        yMin = math.min(yMin, y);
+        yMax = math.max(yMax, y);
+      }
+    }
+    return [
+      _rangeWords(l),
+      if (yMin <= yMax)
+        l.chartExtremesLabel(_yLabel(yMin, l), _yLabel(yMax, l)),
+    ].join(l.listSeparator);
+  }
+
+  String _summaryOfAll(RawWidgetsLocalizations l) {
     final xs = <double>{};
     var yMin = double.infinity;
     var yMax = double.negativeInfinity;
@@ -1104,6 +1289,7 @@ class _RawChartState extends State<RawChart>
     if (!changed) return;
     widget.onActivePointChanged?.call(ref);
     if (say && ref != null) {
+      _follow(widget.series[ref.series].points[ref.index].x);
       rawAnnounce(
         context,
         _pointLabel(ref, RawWidgetsLocalizations.of(context)),
@@ -1127,7 +1313,10 @@ class _RawChartState extends State<RawChart>
     var bestDy = double.infinity;
     for (var i = 0; i < widget.series.length; i++) {
       final points = d.series[i].points;
-      for (var j = 0; j < points.length; j++) {
+      final (first, last) = _sight == null
+          ? (0, points.length - 1)
+          : _inView(points, _sight!.edges);
+      for (var j = first; j <= last; j++) {
         final y = points[j].y;
         if (y == null) continue;
         if (band != null && points[j].x.round() != band) continue;
@@ -1252,6 +1441,7 @@ class _RawChartState extends State<RawChart>
   }
 
   KeyEventResult _onKey(LogicalKeyboardKey key) {
+    if (_rangeKey(key)) return KeyEventResult.handled;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final vertical = widget.direction == Axis.vertical;
     final a = _active;
@@ -1297,7 +1487,7 @@ class _RawChartState extends State<RawChart>
 
   RawChartDetails _layout(Size size, RawWidgetsLocalizations l) {
     final t = _motion.value;
-    final domain = _drawnDomain(t, widget);
+    final domain = _drawnDomain(t);
     final direction = Directionality.of(context);
     final rtl = direction == TextDirection.rtl;
     final vertical = widget.direction == Axis.vertical;
@@ -1382,6 +1572,11 @@ class _RawChartState extends State<RawChart>
         start: xStart,
         end: xEnd,
       ),
+      RawChartXAxis.band when _sight != null => _bandsInView(
+        domain,
+        xStart,
+        xEnd,
+      ),
       RawChartXAxis.band => RawBandScale(
         count: _bands(widget),
         start: xStart,
@@ -1390,19 +1585,18 @@ class _RawChartState extends State<RawChart>
       ),
     };
     final series = _drawn(t, widget);
-    final a = _active;
+    final a = _isInSight(_active) ? _active : null;
     final p = a == null ? null : series[a.series].points[a.index];
     return RawChartDetails(
       size: size,
       plotArea: plot,
       x: x,
       y: y,
-      xTicks: labelled(
-        x is RawLinearScale
-            ? ticksOf(x, domain.xMin, domain.xMax)
-            : x.ticks(l, count: widget.tickCount),
-        widget.formatX,
-      ),
+      xTicks: labelled(switch (x) {
+        RawLinearScale() => ticksOf(x, domain.xMin, domain.xMax),
+        RawBandScale() when _sight != null => _bandTicks(x, domain, l),
+        _ => x.ticks(l, count: widget.tickCount),
+      }, widget.formatX),
       yTicks: yTicks,
       series: series,
       active: a,
@@ -1415,6 +1609,7 @@ class _RawChartState extends State<RawChart>
       states: pickingStates,
       textDirection: direction,
       direction: widget.direction,
+      marked: _markIn(plot),
     );
   }
 
@@ -1428,7 +1623,6 @@ class _RawChartState extends State<RawChart>
       label: widget.semanticLabel,
       value: a == null ? _summary(l) : _pointLabel(a, l),
       autofocus: widget.autofocus,
-      pick: (at, kind) => _setActive(_nearest(at), kind),
       dragAxis: widget.direction,
       onKey: _onKey,
       onNext: next == null ? null : () => _setActive(next, null, say: true),
@@ -1439,6 +1633,8 @@ class _RawChartState extends State<RawChart>
       previousValue: previous == null ? null : _pointLabel(previous, l),
       onShowTable: widget.onShowTable,
       interaction: widget.interaction,
+      more: _zoomActions(l),
+      hands: widget.range == null ? null : _hands,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth.isFinite
@@ -1448,9 +1644,10 @@ class _RawChartState extends State<RawChart>
               ? constraints.maxHeight
               : width / 2;
           final details = _details = _layout(Size(width, height), l);
+          final drawn = widget.builder(context, details);
           return SizedBox.fromSize(
             size: details.size,
-            child: widget.builder(context, details),
+            child: widget.range == null ? drawn : _withGrip(details, drawn),
           );
         },
       ),
@@ -1822,6 +2019,10 @@ class _RawPieChartState extends State<RawPieChart>
   void clearPick() => _setActive(null, null);
 
   @override
+  void pickAt(Offset local, PointerDeviceKind kind) =>
+      _setActive(_sliceAt(local), kind);
+
+  @override
   void initState() {
     super.initState();
     initPicking();
@@ -1883,7 +2084,7 @@ class _RawPieChartState extends State<RawPieChart>
   String _valueLabel(double v, RawWidgetsLocalizations l) =>
       widget.formatValue?.call(v) ??
       widget.valueFormat?.format(v, l) ??
-      l.formatDecimal(v);
+      l.formatFigure(v);
 
   String _sliceLabel(int i, RawWidgetsLocalizations l) {
     final total = widget.slices.fold(0.0, (sum, s) => sum + _sliceValue(s));
@@ -2041,7 +2242,6 @@ class _RawPieChartState extends State<RawPieChart>
       label: widget.semanticLabel,
       value: a == null ? _summary(l) : _sliceLabel(a, l),
       autofocus: widget.autofocus,
-      pick: (at, kind) => _setActive(_sliceAt(at), kind),
       onKey: _onKey,
       onNext: next == null ? null : () => _setActive(next, null, say: true),
       onPrevious: previous == null
@@ -2195,7 +2395,7 @@ class RawChartTable extends StatelessWidget {
 
   List<List<String>> _rows(RawWidgetsLocalizations l) {
     String y(double v) =>
-        formatY?.call(v) ?? valueFormat?.format(v, l) ?? l.formatDecimal(v);
+        formatY?.call(v) ?? valueFormat?.format(v, l) ?? l.formatFigure(v);
     final slices = this.slices;
     if (slices != null) {
       final total = slices.fold(0.0, (sum, s) => sum + _sliceValue(s));
@@ -2647,6 +2847,10 @@ class _RawHeatmapState extends State<RawHeatmap> with _Picking<RawHeatmap> {
   void clearPick() => _setActive(null, null);
 
   @override
+  void pickAt(Offset local, PointerDeviceKind kind) =>
+      _setActive(_cellAt(local), kind);
+
+  @override
   void initState() {
     super.initState();
     initPicking();
@@ -2688,10 +2892,10 @@ class _RawHeatmapState extends State<RawHeatmap> with _Picking<RawHeatmap> {
   String _valueText(double v, RawWidgetsLocalizations l) =>
       widget.formatValue?.call(v) ??
       widget.valueFormat?.format(v, l) ??
-      l.formatDecimal(v);
+      l.formatFigure(v);
 
   String _label(List<String> labels, int i, RawWidgetsLocalizations l) =>
-      i < labels.length ? labels[i] : l.formatDecimal(i + 1);
+      i < labels.length ? labels[i] : l.formatFigure(i + 1);
 
   String _cellLabel(RawHeatmapCell c, RawWidgetsLocalizations l) =>
       l.chartPointLabel(
@@ -2880,7 +3084,6 @@ class _RawHeatmapState extends State<RawHeatmap> with _Picking<RawHeatmap> {
       label: widget.semanticLabel,
       value: a == null ? _summary(l) : _cellLabel(a, l),
       autofocus: widget.autofocus,
-      pick: (at, kind) => _setActive(_cellAt(at), kind),
       onKey: _onKey,
       onNext: next == null ? null : () => _setActive(next, null, say: true),
       onPrevious: previous == null

@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../icons/icons.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'error_line.dart';
 
 /// A label, a help text and an error text for a control that has none, such as
 /// a slider or your own.
@@ -73,7 +73,7 @@ class PixelField extends StatelessWidget {
       final theme = PixelTheme.of(context);
       final c = theme.colors;
       final label = parts.label;
-      final error = parts.errorText;
+      final error = parts.error;
       final helper = parts.helperText;
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -97,30 +97,9 @@ class PixelField extends StatelessWidget {
             const PixelGapY(2),
           ],
           parts.control,
-          if (error != null) ...[
-            const PixelGapY(2),
-            ExcludeSemantics(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  pixelFirstLine(
-                    context,
-                    theme.textTheme.caption,
-                    PixelIcon(PixelIcons.error, color: c.danger.face),
-                  ),
-                  const PixelGapX(2),
-                  Expanded(
-                    child: pixelLabel(
-                      Text(error),
-                      style: theme.textTheme.caption,
-                      color: c.dangerText,
-                      maxLines: null,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ] else if (helper != null && !parts.isError) ...[
+          if (error != null)
+            pixelErrorLine(context, error)
+          else if (helper != null && !parts.isError) ...[
             const PixelGapY(2),
             ExcludeSemantics(
               child: pixelLabel(

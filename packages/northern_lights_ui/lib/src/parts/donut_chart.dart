@@ -272,7 +272,7 @@ class AuroraDonutChart extends StatelessWidget {
           children: [
             Text(
               valueFormat?.format(slice.value, l) ??
-                  l.formatDecimal(slice.value),
+                  l.formatFigure(slice.value),
               style: part.text(
                 text.title.copyWith(
                   fontFeatures: const [FontFeature.tabularFigures()],

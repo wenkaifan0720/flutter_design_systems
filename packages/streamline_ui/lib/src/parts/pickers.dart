@@ -30,7 +30,7 @@ Set<WidgetState> _held(Set<WidgetState> states) => {
 ///   value: cabin,
 ///   min: 16,
 ///   max: 28,
-///   format: (v, l) => '${l.formatDecimal(v)} °C',
+///   format: (v, l) => '${l.formatFigure(v)} °C',
 ///   onChanged: (v) => setState(() => cabin = v),
 ///   semanticLabel: 'Cabin temperature',
 /// )
@@ -506,7 +506,7 @@ class _ScalePainter extends CustomPainter {
 ///   value: weight,
 ///   min: 30,
 ///   max: 200,
-///   format: (v, l) => '${l.formatDecimal(v)} kg',
+///   format: (v, l) => '${l.formatFigure(v)} kg',
 ///   onChanged: (v) => setState(() => weight = v),
 ///   semanticLabel: 'Weight',
 /// )
@@ -602,7 +602,7 @@ class StreamlineRulerPicker extends StatelessWidget {
       height: 1.2,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    String write(double v) => format?.call(v, words) ?? words.formatDecimal(v);
+    String write(double v) => format?.call(v, words) ?? words.formatFigure(v);
     // How far from the needle a figure stands whole behind the glass; past
     // it, it has gone under with the curve of the scale.
     final whole =

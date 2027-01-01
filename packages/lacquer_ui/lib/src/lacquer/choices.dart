@@ -9,6 +9,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'error_under.dart';
+
 import 'button.dart';
 import 'corners.dart';
 import 'border.dart';
@@ -680,18 +682,14 @@ class LacquerRadioGroup<T> extends StatelessWidget {
   final String? errorText;
 
   @override
-  Widget build(BuildContext context) {
-    final errorText = this.errorText;
-    if (errorText == null) return _group(context);
-    // The field writes the message and marks the choices inside it; each
-    // choice keeps its own node.
-    return LacquerField(
-      errorText: errorText,
-      enabled: onChanged != null,
-      mergeSemantics: false,
-      child: Builder(builder: _group),
-    );
-  }
+  Widget build(BuildContext context) => RawErrorBelow(
+    errorText: errorText,
+    errorBuilder: lacquerErrorLine,
+    enabled: onChanged != null,
+    mergeSemantics: false,
+    // In a context of its own, in which it finds the error.
+    child: Builder(builder: _group),
+  );
 
   Widget _group(BuildContext context) {
     final theme = LacquerTheme.of(context);

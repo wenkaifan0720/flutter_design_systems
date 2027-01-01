@@ -98,11 +98,7 @@ class GlossFieldFrame extends StatelessWidget {
                       ),
               ),
             parts.control,
-            if (parts.errorText != null &&
-                !MediaQuery.supportsAnnounceOf(context))
-              message
-            else
-              ExcludeSemantics(child: message),
+            ExcludeSemantics(child: message),
           ],
         );
       },

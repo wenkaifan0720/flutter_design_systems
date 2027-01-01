@@ -54,7 +54,5 @@ Widget clayButtonWords({
 
 /// Draws the [errorText] of a component whose button has it already for a
 /// screen reader ([clayButtonWords]).
-Widget clayErrorWords(BuildContext context, String errorText) =>
-    MediaQuery.supportsAnnounceOf(context)
-    ? ExcludeSemantics(child: Text(errorText))
-    : Semantics(container: true, liveRegion: true, child: Text(errorText));
+Widget clayErrorWords(String errorText) =>
+    ExcludeSemantics(child: Text(errorText));

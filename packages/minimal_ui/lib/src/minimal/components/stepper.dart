@@ -9,6 +9,7 @@ import '../chrome_metrics.dart';
 import '../component_themes.dart';
 import '../glyphs.dart';
 import '../helpers/cap_label.dart';
+import '../helpers/error_under.dart';
 import '../helpers/controls.dart';
 import '../helpers/field.dart';
 import '../helpers/styled.dart';
@@ -339,15 +340,13 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
     final shown = live
         ? banded
         : Opacity(opacity: t.disabledOpacity, child: banded);
-    final errorText = widget.errorText;
-    if (errorText == null) return shown;
-    // The message under the field, as a form field prints it; the field
-    // keeps its own width on the start edge.
-    return MinimalFormField(
-      errorText: errorText,
+    return minimalErrorUnder(
+      errorText: widget.errorText,
       group: true,
       enabled: live,
-      child: Align(alignment: AlignmentDirectional.centerStart, child: shown),
+      // The field keeps its own width.
+      crossAxisAlignment: CrossAxisAlignment.start,
+      child: shown,
     );
   }
 }

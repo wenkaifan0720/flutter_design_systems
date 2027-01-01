@@ -86,12 +86,10 @@ class _Under extends StatelessWidget {
                     key: const ValueKey<bool>(false),
                     child: Text(helper, style: t.textTheme.caption),
                   )
-          : MediaQuery.supportsAnnounceOf(context)
-          ? ExcludeSemantics(
+          : ExcludeSemantics(
               key: const ValueKey<bool>(true),
               child: NeumorphicErrorLine(live: false, child: Text(error)),
-            )
-          : NeumorphicErrorLine(child: Text(error)),
+            ),
     );
   }
 }

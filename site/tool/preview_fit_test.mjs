@@ -7,7 +7,7 @@
 //
 // - One that sizes itself is measured in a much taller window; with the app's padding it must not be taller than its frame.
 // - One that fills whatever height it is given (an app shell, a toast's stage) is compared with itself in a 900 px window:
-//   nothing of it may be below the frame's foot, unless it scrolls, and nothing may be gone.
+//   nothing of it may be below the frame's foot or gone, unless it scrolls.
 // - One that opens (a list, a dialog, a tooltip: "opens" in component.json, "opensIn" and "opensNotIn" where only some do) is
 //   pressed or hovered in a much taller window and in one of its frame's size. What opened in the first must be whole in
 //   the second, but for a long list that scrolls ("scrollsIn"). "opener" names the control where it is not the first.
@@ -224,12 +224,15 @@ async function cutAt(at, item, width, height) {
   const wanted = await nodesOf(at.tab, (await show(at, item, width, ROOMY, {anew: true})).specimen);
   const shown = await nodesOf(at.tab, (await show(at, item, width, height, {anew: true})).specimen);
   const below = shown.filter(n => !n.scrolls && n.bottom > height - PADDING + 0.5).map(n => n.label);
+  // "12 more below" is another number in another height.
+  const key = n => n.label.replace(/\d+/g, '0');
   const left = new Map();
-  for (const n of shown) left.set(n.label, (left.get(n.label) ?? 0) + 1);
+  for (const n of shown) left.set(key(n), (left.get(key(n)) ?? 0) + 1);
   const gone = [];
   for (const n of wanted) {
-    if (left.get(n.label)) left.set(n.label, left.get(n.label) - 1);
-    else gone.push(n.label);
+    if (left.get(key(n))) left.set(key(n), left.get(key(n)) - 1);
+    // A list that scrolls builds only the rows that are in sight, so a shorter frame has fewer of them.
+    else if (!n.scrolls) gone.push(n.label);
   }
   return [...below, ...gone];
 }

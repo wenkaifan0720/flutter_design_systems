@@ -788,21 +788,19 @@ class RetroDesktopFileUpload extends StatelessWidget {
   final RetroDesktopStyle? style;
 
   @override
-  Widget build(BuildContext context) {
-    final errorText = this.errorText;
-    if (errorText == null) return _edged(context);
-    // The field writes the failure under the part, the warning sign leading it, and says it as the part's hint; the
-    // part is heard as invalid.
-    return RetroDesktopFormField(
-      errorText: errorText,
-      enabled: onChoose != null,
-      mergeSemantics: false,
-      child: Semantics(
-        validationResult: SemanticsValidationResult.invalid,
-        child: Builder(builder: _edged),
-      ),
-    );
-  }
+  // The part says the failure as its hint and is heard as invalid.
+  Widget build(BuildContext context) => RawErrorBelow(
+    errorText: errorText,
+    errorBuilder: retroDesktopErrorLine,
+    enabled: onChoose != null,
+    mergeSemantics: false,
+    child: Semantics(
+      validationResult: errorText == null
+          ? SemanticsValidationResult.none
+          : SemanticsValidationResult.invalid,
+      child: Builder(builder: _edged),
+    ),
+  );
 
   // The part's box takes the heavier edge while it is wrong (its own error, or a field's round it), as a field's box
   // does.

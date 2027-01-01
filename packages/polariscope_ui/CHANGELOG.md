@@ -9,6 +9,7 @@
 
 - Menus, lists, popovers, tooltips, dialogs, the command palette and toasts come on and go out like the light between
   two filters that turn. They were there and gone at once.
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 

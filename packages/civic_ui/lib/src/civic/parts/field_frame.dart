@@ -223,7 +223,6 @@ class CivicRulePainter extends CustomPainter {
 /// [parts] with widgets instead of the texts. An [error] that isn't a [Text]
 /// needs an error text too, for a screen reader.
 RawInputDecoratorDetails civicFieldSlots(
-  BuildContext context,
   RawInputDecoratorDetails parts, {
   Widget? label,
   Widget? helper,
@@ -232,7 +231,6 @@ RawInputDecoratorDetails civicFieldSlots(
 }) {
   if (label == null && helper == null && error == null) return parts;
   final node = focusNode;
-  final heard = parts.errorText != null;
   return RawInputDecoratorDetails(
     control: parts.control,
     labelText: parts.labelText,
@@ -250,11 +248,7 @@ RawInputDecoratorDetails civicFieldSlots(
                 : label,
           ),
     helper: helper == null ? parts.helper : ExcludeSemantics(child: helper),
-    error: error == null
-        ? parts.error
-        : !heard || MediaQuery.supportsAnnounceOf(context)
-        ? ExcludeSemantics(child: error)
-        : Semantics(container: true, liveRegion: true, child: error),
+    error: error == null ? parts.error : ExcludeSemantics(child: error),
     required: parts.required,
     enabled: parts.enabled,
     focused: parts.focused,

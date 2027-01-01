@@ -931,10 +931,7 @@ class ApplianceSideSheet extends StatelessWidget {
             topLeft: outer.topLeft,
             bottomLeft: outer.bottomLeft,
           );
-    return Semantics(
-      scopesRoute: true,
-      namesRoute: true,
-      explicitChildNodes: true,
+    return RawPageSemantics(
       label: applianceTextOf(title),
       child: DecoratedBox(
         decoration: applianceShadowed(
@@ -1399,12 +1396,7 @@ class ApplianceSheetPage<T> extends Page<T> {
                     ),
                     child: RawRoutePresentationScope(
                       presentation: RawRoutePresentation.sheet,
-                      child: Semantics(
-                        scopesRoute: true,
-                        namesRoute: true,
-                        explicitChildNodes: true,
-                        child: current,
-                      ),
+                      child: RawPageSemantics(child: current),
                     ),
                   ),
                 ),

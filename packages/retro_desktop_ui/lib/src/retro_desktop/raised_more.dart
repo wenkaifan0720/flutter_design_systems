@@ -625,10 +625,13 @@ class RetroDesktopActionSheet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (title != null)
-          RetroDesktopSlotText(
-            title!,
-            textAlign: TextAlign.center,
-            style: t.textTheme.chrome.copyWith(color: t.colors.text),
+          Semantics(
+            header: true,
+            child: RetroDesktopSlotText(
+              title!,
+              textAlign: TextAlign.center,
+              style: t.textTheme.chrome.copyWith(color: t.colors.text),
+            ),
           ),
         if (message != null)
           Padding(

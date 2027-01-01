@@ -5,7 +5,7 @@ library;
 import 'package:flutter/widgets.dart';
 
 /// A cell with something wrong, which a tooltip in it explains. The cell itself has
-/// no focus, and a screen reader hears the words from the cell.
+/// no focus, and a screen reader hears them from the cell.
 class CellReason extends InheritedWidget {
   /// Shows the tooltip in [child] while people are at the cell.
   const CellReason({super.key, required this.isAt, required super.child});

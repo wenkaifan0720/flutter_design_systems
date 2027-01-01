@@ -5,6 +5,10 @@
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
   which rows are in sight. They need ui_core 3.28.0.
 
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
 ### Fixed
 
 - The page of `AppliancePagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which
@@ -14,6 +18,9 @@
 - A menu, a popover, a calendar, the card of an `ApplianceTour` and the list of a select, a combobox, a field with tags or mentions close as
   fast as the menu of an `ApplianceMenuBar`. They stood there unchanged for a moment first.
 - The chosen row of an `ApplianceMenu` goes straight to its grey as the pointer or a key comes to it. It was pink on the way.
+- A screen reader hears the name of an `ApplianceSideSheet` and of an `ApplianceSheetPage` as it opens, and on a
+  computer the keyboard focus goes into it. It needs ui_core 3.28.0.
+- On Android a screen reader no longer hears the error of an `ApplianceDropZone` twice. It needs ui_core 3.28.0.
 
 ## 5.13.0
 

@@ -20,7 +20,7 @@ export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 /// It is as wide as the space it has.
 ///
 /// ```dart
-/// CyberdeckRulerPicker(value: kg, min: 30, max: 200, semanticLabel: 'Weight', format: (v, l) => '${l.formatDecimal(v)} kg', onChanged: (v) => setState(() => kg = v))
+/// CyberdeckRulerPicker(value: kg, min: 30, max: 200, semanticLabel: 'Weight', format: (v, l) => '${l.formatFigure(v)} kg', onChanged: (v) => setState(() => kg = v))
 /// ```
 class CyberdeckRulerPicker extends StatelessWidget {
   /// A ruler with the value [value].
@@ -84,8 +84,7 @@ class CyberdeckRulerPicker extends StatelessWidget {
     final type = theme.textTheme;
     final scaler = MediaQuery.textScalerOf(context);
     final words = RawWidgetsLocalizations.of(context);
-    String written(double v) =>
-        format?.call(v, words) ?? words.formatDecimal(v);
+    String written(double v) => format?.call(v, words) ?? words.formatFigure(v);
     // The scale's figures at both ends, so the line holds their script.
     final sample = '${written(min)} ${written(max)}';
     // The numbers the scale starts with and its last, the widest among them.

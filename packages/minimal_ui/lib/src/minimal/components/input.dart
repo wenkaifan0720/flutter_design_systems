@@ -716,8 +716,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
         // label and help stand as far from its box as a field's do.
         child: MinimalTapBand(childHeight: height, child: box),
         builder: (context, parts) {
-          // A widget the app gave stands in the words' place: the label's a tap
-          // that focuses the field, the error's announced as it appears.
+          // A widget the app gave stands in the words' place.
           final name = switch (widget.label) {
             final label? => ExcludeSemantics(child: label),
             null => parts.label,
@@ -727,12 +726,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
                     ? parts.helper
                     : ExcludeSemantics(child: widget.helper))
               : switch (widget.error) {
-                  final error? => Semantics(
-                    container: true,
-                    liveRegion: true,
-                    label: parts.errorText,
-                    child: ExcludeSemantics(child: error),
-                  ),
+                  final error? => ExcludeSemantics(child: error),
                   null => parts.error,
                 };
           return Column(

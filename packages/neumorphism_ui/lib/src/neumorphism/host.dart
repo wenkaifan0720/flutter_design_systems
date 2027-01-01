@@ -234,9 +234,7 @@ class NeumorphicSheetPage<T> extends Page<T> {
         reverseTransitionDuration: motion.leave,
         transitionsBuilder: (context, animation, _, child) =>
             FadeTransition(opacity: animation, child: child),
-        pageBuilder: (sheetContext, _, _) => Semantics(
-          scopesRoute: true,
-          explicitChildNodes: true,
+        pageBuilder: (sheetContext, _, _) => RawPageSemantics(
           child: RawRoutePresentationScope(
             presentation: RawRoutePresentation.sheet,
             child: ColoredBox(

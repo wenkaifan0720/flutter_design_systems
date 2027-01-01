@@ -13,6 +13,7 @@ import 'fonts.dart';
 import 'border.dart';
 import 'corners.dart';
 import 'entry_well.dart';
+import 'error_under.dart';
 import 'text_field_frame.dart';
 import 'keep_in_view.dart';
 import 'menu_frame.dart';
@@ -178,9 +179,6 @@ class LacquerField extends StatelessWidget {
       mergeSemantics: mergeSemantics,
       builder: (context, parts) {
         final theme = LacquerTheme.of(context);
-        final c = theme.colors;
-        final secondary = theme.textTheme.secondary;
-        final line = (secondary.fontSize ?? 14) * (secondary.height ?? 1);
         final words = parts.labelText;
         final shown =
             label ??
@@ -224,41 +222,20 @@ class LacquerField extends StatelessWidget {
                 ),
               parts.control,
               if (said != null)
-                Padding(
+                lacquerErrorLine(
+                  context,
+                  said,
                   padding: under,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        height: line,
-                        child: Center(
-                          child: lacquerGlyph(
-                            context,
-                            LacquerGlyph.invalid,
-                            size: look.iconSize ?? 15,
-                            color:
-                                RawStyleOf(
-                                  [style],
-                                  {WidgetState.error},
-                                ).iconColor ??
-                                c.danger,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: LacquerSpacing.small),
-                      Expanded(
-                        child: DefaultTextStyle(
-                          style: secondary.copyWith(color: c.danger),
-                          child: said,
-                        ),
-                      ),
-                    ],
-                  ),
+                  iconSize: look.iconSize,
+                  iconColor: RawStyleOf([style], {WidgetState.error}).iconColor,
                 )
               else if (help != null && !parts.isError)
                 Padding(
                   padding: under,
-                  child: DefaultTextStyle(style: secondary, child: help),
+                  child: DefaultTextStyle(
+                    style: theme.textTheme.secondary,
+                    child: help,
+                  ),
                 ),
             ],
           ),

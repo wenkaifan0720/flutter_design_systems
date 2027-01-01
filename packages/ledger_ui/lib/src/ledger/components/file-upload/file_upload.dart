@@ -125,103 +125,116 @@ class LedgerFileUpload extends StatelessWidget {
     final corners = ledgerRadius(t, at, RawCorner.full).resolve(direction);
     // Its own error, or the error of a field round it.
     final wrong = errorText != null || RawInputDecorator.isErrorOf(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: LedgerSpacing.s8,
-      children: [
-        if (labelText case final l?)
-          ExcludeSemantics(
-            child: Text(
-              upperCaseFor(l, Localizations.maybeLocaleOf(context)),
-              style: t.label.colored(t.textSecondary),
+    return RawErrorAnnouncer(
+      errorText: errorText,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: LedgerSpacing.s8,
+        children: [
+          if (labelText case final l?)
+            ExcludeSemantics(
+              child: Text(
+                upperCaseFor(l, Localizations.maybeLocaleOf(context)),
+                style: t.label.colored(t.textSecondary),
+              ),
             ),
-          ),
-        LedgerPressable(
-          onTap: onPick,
-          semanticLabel: labelText == null
-              ? hintText
-              : '$labelText: ${hintText ?? LedgerLocalizations.of(context).attachHint}',
-          borderRadius: corners,
-          isError: wrong,
-          hint: errorText,
-          child: Builder(
-            builder: (context) {
-              // A dragged file over it reads as a pointer does.
-              final hot =
-                  LedgerPressStates.isHot(context) || (dragging && live);
-              final so = LedgerStyleOf(
-                [style, t.components.fileUpload],
-                {
-                  if (!live) WidgetState.disabled,
-                  if (hot) WidgetState.hovered,
-                  if (wrong) WidgetState.error,
-                },
-              );
-              // A dragged file washes the paper as a pointer does; under a
-              // pointer the pressable lays that wash itself.
-              return LedgerPointerWash(
-                states: {
-                  if (dragging && live && !LedgerPressStates.isHot(context))
-                    WidgetState.hovered,
-                },
-                borderRadius: corners,
-                child: LedgerSurface(
-                  style: LedgerSurfaceStyle(
-                    foregroundColor:
-                        so.foregroundColor ??
-                        (!live
-                            ? t.textTertiary
-                            : hot
-                            ? t.textPrimary
-                            : t.textSecondary),
-                    rule:
-                        so.side?.color ??
-                        so.sideColor ??
-                        (!live
-                            ? t.border
-                            : wrong
-                            ? t.danger
-                            : hot
-                            ? t.textPrimary
-                            : t.borderStrong),
-                  ),
-                  builder: (context, s, _) => Container(
-                    constraints: so.sized(const BoxConstraints()),
-                    decoration: RawBoxDecoration(
-                      color: so.backgroundColor,
-                      borderRadius: corners,
-                      boxShadow: so.lift(null),
+          LedgerPressable(
+            onTap: onPick,
+            semanticLabel: labelText == null
+                ? hintText
+                : '$labelText: ${hintText ?? LedgerLocalizations.of(context).attachHint}',
+            borderRadius: corners,
+            isError: wrong,
+            hint: errorText,
+            child: Builder(
+              builder: (context) {
+                // A dragged file over it reads as a pointer does.
+                final hot =
+                    LedgerPressStates.isHot(context) || (dragging && live);
+                final so = LedgerStyleOf(
+                  [style, t.components.fileUpload],
+                  {
+                    if (!live) WidgetState.disabled,
+                    if (hot) WidgetState.hovered,
+                    if (wrong) WidgetState.error,
+                  },
+                );
+                // A dragged file washes the paper as a pointer does; under a
+                // pointer the pressable lays that wash itself.
+                return LedgerPointerWash(
+                  states: {
+                    if (dragging && live && !LedgerPressStates.isHot(context))
+                      WidgetState.hovered,
+                  },
+                  borderRadius: corners,
+                  child: LedgerSurface(
+                    style: LedgerSurfaceStyle(
+                      foregroundColor:
+                          so.foregroundColor ??
+                          (!live
+                              ? t.textTertiary
+                              : hot
+                              ? t.textPrimary
+                              : t.textSecondary),
+                      rule:
+                          so.side?.color ??
+                          so.sideColor ??
+                          (!live
+                              ? t.border
+                              : wrong
+                              ? t.danger
+                              : hot
+                              ? t.textPrimary
+                              : t.borderStrong),
                     ),
-                    child: CustomPaint(
-                      painter: _Dashed(
-                        color: s.rule!,
-                        radius: corners.topLeft.x,
+                    builder: (context, s, _) => Container(
+                      constraints: so.sized(const BoxConstraints()),
+                      decoration: RawBoxDecoration(
+                        color: so.backgroundColor,
+                        borderRadius: corners,
+                        boxShadow: so.lift(null),
                       ),
-                      child: Padding(
-                        padding:
-                            so.padding(direction) ??
-                            const EdgeInsets.symmetric(
-                              horizontal: LedgerSpacing.s16,
-                              vertical: LedgerSpacing.s20,
-                            ),
-                        child: Row(
-                          spacing: LedgerSpacing.s12,
-                          children: [
-                            Icon(
-                              LucideIcons.paperclip,
-                              size: so.iconSize ?? _glyph,
-                              color: s.foregroundColor,
-                            ),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                spacing: LedgerSpacing.s2,
-                                children: [
-                                  // Alone on its line, its capitals stand on the
-                                  // clip's middle, level with the clip.
-                                  if (note == null)
-                                    ledgerCapCenter(
-                                      t.rowTitle,
+                      child: CustomPaint(
+                        painter: _Dashed(
+                          color: s.rule!,
+                          radius: corners.topLeft.x,
+                        ),
+                        child: Padding(
+                          padding:
+                              so.padding(direction) ??
+                              const EdgeInsets.symmetric(
+                                horizontal: LedgerSpacing.s16,
+                                vertical: LedgerSpacing.s20,
+                              ),
+                          child: Row(
+                            spacing: LedgerSpacing.s12,
+                            children: [
+                              Icon(
+                                LucideIcons.paperclip,
+                                size: so.iconSize ?? _glyph,
+                                color: s.foregroundColor,
+                              ),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  spacing: LedgerSpacing.s2,
+                                  children: [
+                                    // Alone on its line, its capitals stand on the
+                                    // clip's middle, level with the clip.
+                                    if (note == null)
+                                      ledgerCapCenter(
+                                        t.rowTitle,
+                                        Text(
+                                          hintText ??
+                                              LedgerLocalizations.of(context)
+                                                  .attachHint,
+                                          style: so.textStyleIn(
+                                            t.rowTitle,
+                                            s.foregroundColor,
+                                          ),
+                                        ),
+                                      )
+                                    else
                                       Text(
                                         hintText ??
                                             LedgerLocalizations.of(context)
@@ -231,46 +244,36 @@ class LedgerFileUpload extends StatelessWidget {
                                           s.foregroundColor,
                                         ),
                                       ),
-                                    )
-                                  else
-                                    Text(
-                                      hintText ??
-                                          LedgerLocalizations.of(context)
-                                              .attachHint,
-                                      style: so.textStyleIn(
-                                        t.rowTitle,
-                                        s.foregroundColor,
+                                    if (note case final n?)
+                                      ledgerText(
+                                        n,
+                                        upper: true,
+                                        style: t.meta.colored(t.textTertiary),
                                       ),
-                                    ),
-                                  if (note case final n?)
-                                    ledgerText(
-                                      n,
-                                      upper: true,
-                                      style: t.meta.colored(t.textTertiary),
-                                    ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              );
-            },
-          ),
-        ),
-        if (errorText case final e?)
-          // The slip says it as its hint.
-          ExcludeSemantics(
-            child: Text(
-              e,
-              style: t.bodySmall.sized(12).line(16).colored(t.over),
+                );
+              },
             ),
           ),
-        for (final f in files) _FileLine(file: f, onRemove: onRemove),
-      ],
+          if (errorText case final e?)
+            // The slip says it as its hint.
+            ExcludeSemantics(
+              child: Text(
+                e,
+                style: t.bodySmall.sized(12).line(16).colored(t.over),
+              ),
+            ),
+          for (final f in files) _FileLine(file: f, onRemove: onRemove),
+        ],
+      ),
     );
   }
 
