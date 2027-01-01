@@ -125,6 +125,33 @@ void main() {
     }
   }, variant: iPhone);
 
+  testWidgets('a short flick goes on to the place ahead of it', (t) async {
+    await open(t);
+    for (final (from, by, rests) in [(0.0, -12.0, 52.0), (48.0, 12.0, 0.0)]) {
+      page.jumpTo(from);
+      await t.pump();
+      final finger = await t.startGesture(const Offset(200, 500));
+      // 250 points a second, after the finger's first 20.
+      await finger.moveBy(Offset(0, by.sign * 20));
+      final begun = page.offset;
+      for (var i = 1; i <= 6; i++) {
+        await finger.moveBy(
+          Offset(0, by / 6),
+          timeStamp: Duration(milliseconds: 8 * i),
+        );
+      }
+      final left = page.offset;
+      expect((left - begun).sign, -by.sign);
+      await finger.up(timeStamp: const Duration(milliseconds: 48));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 16));
+      // At the finger's speed, 4 points a picture, and not much quicker.
+      expect((page.offset - left).abs(), inInclusiveRange(2.5, 5));
+      await t.pumpAndSettle();
+      expect(page.offset, rests, reason: 'from $from');
+    }
+  }, variant: const TargetPlatformVariant({TargetPlatform.android}));
+
   testWidgets('without a large title it stays where it is let go of', (
     t,
   ) async {

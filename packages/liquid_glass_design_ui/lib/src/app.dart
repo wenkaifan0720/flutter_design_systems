@@ -1010,7 +1010,8 @@ abstract final class _Pull {
   }
 
   // The finger let go: what comes out ends wholly out or in, and a page under a large title with the title whole or gone, by which is nearer to
-  // where the throw would end. [gives] is whether the list goes past its ends.
+  // where the throw would end. One thrown from in between goes to the place ahead of it: an Android's own throws are short, and it would turn
+  // back. [gives] is whether the list goes past its ends.
   static Simulation? letGo(
     ScrollController? scroll,
     ScrollMetrics position,
@@ -1038,11 +1039,16 @@ abstract final class _Pull {
     Simulation? throwing;
     if (left?.goal case final goal? when velocity != 0) {
       // The page became longer or shorter on its way there.
-      throwing = _Aimed(at, switch (goal) {
-        < 0 => out,
-        0 => top,
-        _ => math.min(gone, end),
-      }, still: left!.still);
+      throwing = _Aimed(
+        at,
+        switch (goal) {
+          < 0 => out,
+          0 => top,
+          _ => math.min(gone, end),
+        },
+        still: left!.still,
+        speed: velocity.abs(),
+      );
     } else {
       throwing = list(
         position.copyWith(
@@ -1052,16 +1058,21 @@ abstract final class _Pull {
         ),
         velocity,
       );
-      final still = velocity.abs() < _Left.slow && at > out && at < gone,
+      final inside = at > out && at < gone,
+          still = inside && velocity.abs() < _Left.slow,
           ends = still ? at : throwing?.x(60) ?? at;
       final int? goal;
       if (ends > out + .01 && ends < top - .01) {
-        goal = ends < top - whole / 2 ? -1 : 0;
+        goal = (inside && !still ? velocity < 0 : ends < top - whole / 2)
+            ? -1
+            : 0;
       } else if (ends > top + .01 &&
           ends < gone - .01 &&
           gone <= end &&
           (left != null || at > last)) {
-        goal = ends > top + room / 2 ? 1 : 0;
+        goal = (inside && !still ? velocity > 0 : ends > top + room / 2)
+            ? 1
+            : 0;
       } else {
         goal = null;
       }
@@ -1077,6 +1088,7 @@ abstract final class _Pull {
               ? top
               : gone,
           still: still,
+          speed: velocity.abs(),
         );
       }
     }
@@ -1141,11 +1153,11 @@ class _Followed extends Simulation {
 }
 
 // The way to where a page rests, as Apple's goes it: let go of by a [still] finger it goes at once and slows all the way, and thrown it slows
-// as every throw does, to stand at the place itself and not go there in a second move.
+// as every throw does, or as much quicker as its [speed] asks for so short a way, to stand at the place itself and not go there in a second move.
 class _Aimed extends Simulation {
-  _Aimed(double from, this._to, {required bool still})
+  _Aimed(double from, this._to, {required bool still, double speed = 0})
     : _side = (from - _to).sign,
-      _rate = still ? 14.5 : 2.0,
+      _rate = still ? 14.5 : math.max(2, speed / ((from - _to).abs() + 5)),
       _past = still ? 0 : 5,
       _way = (from - _to).abs() + (still ? 0 : 5);
 
