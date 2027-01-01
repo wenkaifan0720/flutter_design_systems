@@ -289,12 +289,14 @@ class RawBoard<T extends Object> extends StatefulWidget {
   final WidgetBuilder? slotBuilder;
 
   /// Builds what goes along as a card is moved, at most as large as the card, such
-  /// as a small one with its name. Null shows the card itself.
+  /// as a small one with its name. Without it, or where it returns null, the card
+  /// itself goes along.
   ///
   /// Outside the board, in a [RawDragArea], it stands beside a mouse and above a
   /// finger, so that a folder there can be read. The card itself is no wider than
   /// 240 then.
-  final Widget Function(BuildContext context, RawDrag<T> drag)? feedbackBuilder;
+  final Widget? Function(BuildContext context, RawDrag<T> drag)?
+  feedbackBuilder;
 
   /// Called when a card is put in a new place; null disables moving. For several
   /// cards it is called once for each, in order and before anything is drawn, so
@@ -498,22 +500,19 @@ class _Held<T extends Object> extends DraggedThing implements NearSpot {
     );
     final feedback = board.widget.feedbackBuilder;
     final shown = Builder(
-      builder: (context) => feedback == null
-          ? card(context)
-          : feedback(
-              context,
-              RawDrag(taken: item, items: [...items.whereType<T>()]),
-            ),
+      builder: (context) => carried(
+        feedback?.call(
+          context,
+          RawDrag(taken: item, items: [...items.whereType<T>()]),
+        ),
+        () => card(context),
+      ),
     );
     return themes?.wrap(shown) ?? shown;
   }
 
   @override
   bool get isInside => board._isOver;
-
-  @override
-  HeldFit get fit =>
-      board.widget.feedbackBuilder == null ? HeldFit.narrows : HeldFit.small;
 
   @override
   Size? get step => board.widget.moveStep;

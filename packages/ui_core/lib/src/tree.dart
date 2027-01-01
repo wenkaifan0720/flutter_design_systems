@@ -363,11 +363,13 @@ class RawTree<T extends Object> extends StatefulWidget {
   final Widget Function(BuildContext context, int depth)? lineBuilder;
 
   /// Builds what goes along as a node is moved, at most as large as its row: give it
-  /// a background, as it lies over other rows. Null shows the row itself.
+  /// a background, as it lies over other rows. Without it, or where it returns null,
+  /// the row itself goes along.
   ///
   /// Away from its row it stands beside a mouse and above a finger, so that the
   /// folder there can be read. The row itself is no wider than 240 then.
-  final Widget Function(BuildContext context, RawDrag<T> drag)? feedbackBuilder;
+  final Widget? Function(BuildContext context, RawDrag<T> drag)?
+  feedbackBuilder;
 
   /// What a screen reader hears about the place of a row; null uses
   /// [RawWidgetsLocalizations.treeLevelHint].
@@ -457,6 +459,8 @@ class _HeldNodes<T extends Object> extends DraggedThing implements NearSpot {
     this.page,
     this.node,
     this.items, {
+    required this.themes,
+    required this.feedback,
     required this.face,
     required super.byKeys,
   });
@@ -469,6 +473,10 @@ class _HeldNodes<T extends Object> extends DraggedThing implements NearSpot {
 
   // The one that was taken; [items] go along with it.
   final T node;
+
+  // What the app builds for them, if anything, and the row itself.
+  final CapturedThemes themes;
+  final Widget? Function(BuildContext context) feedback;
   final WidgetBuilder face;
 
   @override
@@ -485,14 +493,14 @@ class _HeldNodes<T extends Object> extends DraggedThing implements NearSpot {
   bool get isInside => rectInView(home)?.contains(pointer) ?? false;
 
   @override
-  HeldFit get fit =>
-      tree.widget.feedbackBuilder == null ? HeldFit.narrows : HeldFit.small;
-
-  @override
   RenderBox? get home => tree._rows[node]?.box;
 
   @override
-  Widget build(BuildContext context, Animation<double> lift) => face(context);
+  Widget build(BuildContext context, Animation<double> lift) => themes.wrap(
+    Builder(
+      builder: (context) => carried(feedback(context), () => face(context)),
+    ),
+  );
 
   @override
   DragSpot? spotNear(Offset at) => tree._isBelow(at) ? tree : null;
@@ -817,25 +825,17 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
   _HeldNodes<T> _take(T node, {required bool byKeys}) {
     final page = _page!, build = widget.rowBuilder;
     final item = _itemOf(_rowOf(node)!, const {}), items = _takenWith(node);
+    final drag = RawDrag(taken: node, items: items);
     final feedback = widget.feedbackBuilder;
-    final themes = InheritedTheme.capture(
-      from: context,
-      to: page.state.context,
-    );
     return _HeldNodes(
       this,
       page,
       node,
       items,
       byKeys: byKeys,
-      face: (context) => themes.wrap(
-        feedback == null
-            ? Builder(builder: (context) => build(context, item))
-            : Builder(
-                builder: (context) =>
-                    feedback(context, RawDrag(taken: node, items: items)),
-              ),
-      ),
+      themes: InheritedTheme.capture(from: context, to: page.state.context),
+      feedback: (context) => feedback?.call(context, drag),
+      face: (context) => build(context, item),
     );
   }
 

@@ -47,8 +47,15 @@ abstract class DraggedThing {
   /// along stands beside the pointer, so that what is under that can be read.
   bool get isInside => true;
 
-  /// How large what goes along is.
-  HeldFit get fit => HeldFit.whole;
+  /// How large what goes along is, which [carried] says.
+  HeldFit fit = HeldFit.whole;
+
+  /// What goes along: what the app builds, [own], or if that is null the thing
+  /// itself, [face].
+  Widget carried(Widget? own, Widget Function() face) {
+    fit = own == null ? HeldFit.narrows : HeldFit.small;
+    return own ?? face();
+  }
 
   /// What its height follows; null keeps its own.
   BoxConstraints? get heights => null;

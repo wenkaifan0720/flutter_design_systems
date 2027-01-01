@@ -83,11 +83,15 @@ class _PageState extends State<_Page> {
                   labelOf: (item) => item,
                   feedbackBuilder: !widget.hasCard
                       ? null
-                      : (context, drag) => SizedBox(
-                          width: 80,
-                          height: 30,
-                          child: Text('${drag.taken} +${drag.items.length}'),
-                        ),
+                      : (context, drag) => drag.items.length == 1
+                            ? null
+                            : SizedBox(
+                                width: 80,
+                                height: 30,
+                                child: Text(
+                                  '${drag.taken} +${drag.items.length}',
+                                ),
+                              ),
                   itemBuilder: (context, item, details) {
                     final card = _Card(
                       item,
@@ -272,6 +276,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('b +2'), findsNothing);
     expect(page.binned.single, unorderedEquals(['b', 'x']));
+  });
+
+  testWidgets('a builder that returns null leaves it to the card', (
+    tester,
+  ) async {
+    await _open(tester, const _Page(hasCard: true));
+    final pointer = await _take(tester, 'b');
+    expect(find.text('b +1'), findsNothing);
+    await _to(tester, pointer, bin);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(tester.getSize(find.text('b held').last).width, 240);
+    await pointer.up();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('a card goes to another column as on a board alone', (
