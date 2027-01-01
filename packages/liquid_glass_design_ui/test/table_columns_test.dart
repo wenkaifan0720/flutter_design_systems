@@ -252,6 +252,48 @@ void main() {
     expect(cell(t, 'date'), along);
   });
 
+  testWidgets('two fingers on a trackpad scroll it, over a grip too', (
+    t,
+  ) async {
+    layout = const GlassTableLayout(
+      widths: {'name': 500, 'date': 400, 'size': 200, 'kind': 200},
+    );
+    await show(t, mac: false);
+    final x = start(t, 'date');
+    final fingers = await t.createGesture(kind: PointerDeviceKind.trackpad);
+    await fingers.panZoomStart(
+      Offset(x - 14, t.getCenter(find.text('date')).dy),
+    );
+    for (var i = 1; i <= 6; i++) {
+      await fingers.panZoomUpdate(
+        Offset(x - 14, t.getCenter(find.text('date')).dy),
+        pan: Offset(-20.0 * i, 0),
+      );
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    await fingers.panZoomEnd();
+    await t.pumpAndSettle();
+    expect(told, isEmpty);
+    expect(start(t, 'date'), lessThan(x - 60));
+  });
+
+  testWidgets('one that fits is not pulled sideways', (t) async {
+    await show(t, mac: false);
+    final x = start(t, 'name');
+    final hand = await press(
+      t,
+      t.getCenter(find.text('name 2')),
+      PointerDeviceKind.touch,
+    );
+    for (var i = 0; i < 6; i++) {
+      await hand.moveBy(const Offset(20, 0));
+      await t.pump(const Duration(milliseconds: 16));
+      expect(start(t, 'name'), x);
+    }
+    await hand.up();
+    await t.pumpAndSettle();
+  });
+
   testWidgets('keys on a title, one that does not sort too', (t) async {
     for (final sorts in [true, false]) {
       layout = const GlassTableLayout();
