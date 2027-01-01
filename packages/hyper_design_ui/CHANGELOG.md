@@ -5,6 +5,8 @@
 - `HyperDevice` says which device the components are made for: `desktop`, with fields 46 high and buttons 42, or `mobile` for a phone and a tablet.
   Set `device` on `HyperApp`, on a `HyperHost` or in `HyperThemeData`. `HyperDevice.adaptive(context)` asks the device.
   Without it nothing changes. A `density` still sets the sizes whatever the device is.
+- `HyperContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On
+  a phone a button above the page opens the list.
 
 ### Fixed
 
