@@ -334,10 +334,10 @@ class PrintPlace extends InheritedWidget {
   bool updateShouldNotify(PrintPlace old) => old.rect != rect;
 }
 
-/// The face of an item of a [SelectionSlide]. It takes the colours of the
+/// The content of an item of a [SelectionSlide]. It takes the colours of the
 /// selected item once the background is under its middle, as a tab does.
 class PrintedItem extends StatefulWidget {
-  /// A face that [builder] draws.
+  /// An item that [builder] draws.
   const PrintedItem({super.key, required this.selected, required this.builder});
 
   /// Whether the item is the selected one, for when it isn't in a

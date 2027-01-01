@@ -344,7 +344,7 @@ class MinimalFieldGroup extends StatelessWidget {
 
 /// Fixed words in a [MinimalFieldGroup].
 class MinimalFieldWords extends StatelessWidget {
-  /// The words [text], which a screen reader reads as [semanticsLabel].
+  /// Shows [text], which a screen reader reads as [semanticsLabel].
   const MinimalFieldWords(this.text, {super.key, this.semanticsLabel});
 
   /// What is shown.

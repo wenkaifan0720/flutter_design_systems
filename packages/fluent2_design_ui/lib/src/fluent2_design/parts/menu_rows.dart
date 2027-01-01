@@ -12,7 +12,7 @@ import 'windows.dart';
 /// between them and the panel round them.
 class Fluent2MenuRows {
   /// Draws the menu [entries]. Without [keepsIconRoom] a row without an icon
-  /// starts with its words beside rows that have one.
+  /// starts with its label beside rows that have one.
   Fluent2MenuRows(
     List<RawMenuEntry> entries, {
     this.keepsIconRoom = true,

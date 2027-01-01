@@ -13,7 +13,7 @@ import 'menu.dart';
 
 /// A field for an amount of money, with the sign of the currency beside it.
 ///
-/// It parts the thousands while you type and fills in the cents as you leave the
+/// It separates the thousands while you type and fills in the cents as you leave the
 /// field. With more than one of [currencies] the sign is a button to choose
 /// another.
 ///

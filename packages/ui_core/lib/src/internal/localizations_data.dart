@@ -2664,8 +2664,7 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'allDayLabel': 'Όλη μέρα',
       'amountTooHighLabel': 'Έως {amount}',
       'amountTooLowLabel': 'Τουλάχιστον {amount}',
-      'amountUnreadableLabel':
-          'Δεν είναι δυνατή η ανάγνωση αυτού του ποσού',
+      'amountUnreadableLabel': 'Δεν είναι δυνατή η ανάγνωση αυτού του ποσού',
       'anteMeridiemAbbreviation': 'π.μ.',
       'attachFileButtonLabel': 'Επισύναψη αρχείου',
       'backButtonTooltip': 'Πίσω',
