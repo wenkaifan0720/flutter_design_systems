@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../chrome_metrics.dart';
 import '../../icons.dart';
 import '../../parts/chosen.dart';
+import '../../parts/mobile.dart';
 import '../../parts/corners.dart';
 import '../../parts/relief.dart';
 import '../../parts/search_states.dart';
@@ -182,7 +183,7 @@ class _Line extends StatelessWidget {
       constraints: BoxConstraints(
         minHeight: Fluent2Layout.controlExtent(
           context,
-          Fluent2ChromeMetrics.menuItem,
+          Fluent2Mobile.menuRow(t),
         ),
       ),
       padding: EdgeInsets.symmetric(

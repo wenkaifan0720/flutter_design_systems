@@ -6,6 +6,10 @@
   heading or a line above it, and a badge. `Fluent2NavigationDrawer`, `Fluent2NavigationRail`, `Fluent2NavigationBar`
   and `Fluent2AppShell` take it in the same list as `Fluent2NavItem`. The arrow keys go through open groups, Right
   opens one and Left closes it. Indexes count the places and not the groups.
+- `Fluent2Device.mobile` is Fluent's design for phones and tablets, with the sizes of Microsoft's Fluent UI Apple on iOS
+  and of its Fluent UI Android on Android: larger text in the phone's own font, larger buttons and switches, text fields
+  that are a line under their text. `device: Fluent2Device.adaptive(context)` takes it on phones and tablets, the Windows
+  design in an app on Windows and the web's elsewhere.
 - `Fluent2TitleBar` is the title bar of a window on Windows that draws its own: the app's icon and name, a back and a
   menu button, a search field or other controls, and the window's buttons. A plugin such as `window_manager` moves and
   closes the window; give its functions to the bar.
@@ -21,7 +25,8 @@
 ### Deprecated
 
 - `Fluent2Flavor` and `flavor` are now `Fluent2Device` and `device`, on `Fluent2App`, `Fluent2Host` and in the theme.
-  `dart fix --apply` renames them. The old names go in 6.0.
+  `dart fix --apply` renames them. `adaptivePlatformFlavor` is now `Fluent2Device.adaptive(context)`, which also knows
+  phones; change it by hand. The old names go in 6.0.
 
 ## 5.13.0
 

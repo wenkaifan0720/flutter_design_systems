@@ -9,6 +9,7 @@ import '../../parts/corners.dart';
 import '../../parts/in_row.dart';
 import '../../parts/sizes.dart';
 import '../../parts/well.dart';
+import '../../parts/mobile.dart';
 import '../../parts/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
@@ -257,6 +258,9 @@ class _Track extends StatelessWidget {
     if (fluent2OnWindows(t) && look.outline(t, RawCorner.full) == null) {
       return _WinTrack(thumb: thumb, press: press, small: small, look: look);
     }
+    if (fluent2OnMobile(t) && look.outline(t, RawCorner.full) == null) {
+      return _PhoneTrack(thumb: thumb, press: press, small: small, look: look);
+    }
     final c = t.colors;
     final off = press == Fluent2Press.disabled;
     // What comes or goes has its own colour from the start, as in a browser:
@@ -488,6 +492,105 @@ class _WinTrack extends StatelessWidget {
                         size.shortestSide / 2,
                       ),
                     ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The track on a phone: ToggleSwitchTokens.kt on Android. On iOS, where
+/// Fluent uses the system's switch in its brand colour, a UISwitch's sizes.
+class _PhoneTrack extends StatelessWidget {
+  const _PhoneTrack({
+    required this.thumb,
+    required this.press,
+    required this.small,
+    required this.look,
+  });
+
+  final RawSwitchThumb thumb;
+  final Fluent2Press press;
+  final bool small;
+  final Fluent2StyleOf look;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.fluent2Theme;
+    final c = t.colors;
+    final off = press == Fluent2Press.disabled;
+    // The track, the knob and the pressed knob.
+    final (size, rest, held) = Fluent2Mobile.pick(
+      t,
+      (const Size(51, 31), 27.0, 27.0),
+      (const Size(52, 32), 26.0, 24.0),
+    );
+    final scale = small ? .8 : 1.0;
+    final track = fluent2IndicatorSize(
+      look,
+      Size(
+        look.minimumSize?.width ?? size.width * scale,
+        look.minimumSize?.height ?? size.height * scale,
+      ),
+      least: false,
+    );
+    final height = track.height;
+    final knob =
+        (press == Fluent2Press.pressed ? held : rest) * height / size.height;
+    final fill = thumb.isOn
+        ? (off
+              // `BrandBackgroundDisabled`.
+              ? t.brand(t.isDark ? 40 : 140)
+              : press.pick(
+                  c.brandBackground,
+                  c.brandBackgroundHover,
+                  c.brandBackgroundPressed,
+                ))
+        : off
+        ? fluent2WellDisabled(t)
+        : Fluent2Mobile.well(t);
+    final duration = Fluent2Motion.on(context)
+        ? t.motion.normal
+        : Duration.zero;
+    return fluent2EasedColors(
+      [
+        look.backgroundColor ?? fill,
+        look.foregroundColor ??
+            const Color(0xFFFFFFFF).withValues(alpha: off ? .6 : 1),
+      ],
+      (context, inks) {
+        final [fill, ink] = inks;
+        return Container(
+          width: track.width,
+          height: height,
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(height / 2),
+            border: switch (look.side) {
+              final side? => Border.fromBorderSide(side),
+              null => null,
+            },
+          ),
+          child: AnimatedAlign(
+            duration: thumb.isHeld ? Duration.zero : duration,
+            curve: t.motion.easyEase,
+            alignment: AlignmentDirectional(thumb.position * 2 - 1, 0),
+            child: SizedBox.square(
+              dimension: height,
+              child: Center(
+                child: AnimatedContainer(
+                  duration: duration,
+                  curve: t.motion.easyEase,
+                  width: knob,
+                  height: knob,
+                  decoration: BoxDecoration(
+                    color: ink,
+                    shape: BoxShape.circle,
+                    boxShadow: off ? null : t.shadows.shadow4,
                   ),
                 ),
               ),

@@ -24,7 +24,7 @@ The app itself: light, dark, density, toasts, page motion.
 - `Brightness? brightness`: Light or dark mode; the system's setting when null.
 - `TargetPlatform? platform`: The platform whose behaviour to follow; the device's when null.
 - `Fluent2Density? density`: How compact the controls are; when null, each theme's own.
-- `Fluent2Device? device`: The web or the Windows version; when null, each theme's own.
+- `Fluent2Device? device`: The design for the web, for Windows or for phones; when null, each theme's own.
 - `Fluent2ThemeData Function(Fluent2ThemeData)? customize`: Changes both themes.
 - `Locale? locale`: The language, as `WidgetsApp.locale`; the device's when null.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The translations of the app, as `WidgetsApp.localizationsDelegates`.
@@ -129,7 +129,7 @@ A word that says how something stands.
 
 Has to be true: `horizontal >= -4 && horizontal <= 4`; `vertical >= -4 && vertical <= 4`.
 
-`Fluent2Device`: `web`, `windows`
+`Fluent2Device`: `web`, `windows`, `mobile`
 
 `Fluent2Hue`: `brand`, `neutral`, `darkRed`, `cranberry`, `red`, `pumpkin`, `peach`, `marigold`, `gold`, `brass`, `brown`, `forest`, `seafoam`, `darkGreen`, `lightTeal`, `teal`, `steel`, `blue`, `royalBlue`, `cornflower`, `navy`, `lavender`, `purple`, `grape`, `lilac`, `pink`, `magenta`, `plum`, `beige`, `mink`, `platinum`, `anchor`
 

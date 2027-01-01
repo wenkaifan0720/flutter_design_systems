@@ -53,9 +53,8 @@ class Fluent2Host extends StatelessWidget {
   /// ```
   final Fluent2Density? density;
 
-  /// The web or the Windows version, for both themes; when null, each theme's
-  /// own. Use [Fluent2Device.adaptivePlatformFlavor] for the Windows version on
-  /// Windows only.
+  /// The design for the web, for Windows or for phones, in both themes; when
+  /// null, each theme's own. [Fluent2Device.adaptive] chooses by the device.
   ///
   /// ```dart
   /// Fluent2Host(device: Fluent2Device.windows, child: child!)

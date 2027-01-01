@@ -7,6 +7,7 @@ import '../../chrome_metrics.dart';
 import '../../icons.dart';
 import '../../localizations.dart';
 import '../../parts/cap_label.dart';
+import '../../parts/mobile.dart';
 import '../../parts/chosen.dart';
 import '../../parts/corners.dart';
 import '../../parts/field_text.dart';
@@ -246,7 +247,7 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
           child: ConstrainedBox(
             constraints: fluent2Constraints(
               look,
-              minWidth: Fluent2ChromeMetrics.menuMinWidth,
+              minWidth: Fluent2Mobile.menuMinWidth(t),
               maxWidth: Fluent2ChromeMetrics.menuMaxWidth,
             ),
             child: IntrinsicWidth(
@@ -262,16 +263,14 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
                     fluent2Shadows(look, t.shadows.shadow16),
                   ),
                 ),
-                radius: BorderRadius.circular(t.radiusMedium),
-                shape: look.outline(t, RawCorner.small),
+                radius: Fluent2Mobile.menuRadius(t),
+                shape: look.outline(t, Fluent2Mobile.menuCorner(t)),
+                clip: fluent2OnMobile(t),
                 shadows: fluent2Shadows(look, t.shadows.shadow16),
                 // Fluent's 4 round the items, inside the 1 px stroke.
                 padding:
                     look.padding(Directionality.of(context)) ??
-                    const EdgeInsets.all(
-                      Fluent2ChromeMetrics.menuPadding +
-                          Fluent2ChromeMetrics.hairline,
-                    ),
+                    Fluent2Mobile.menuPadding(t),
                 child: Fluent2ListKeys(
                   nodes: _nodes,
                   labels: [for (final item in items) item.label],
@@ -476,6 +475,11 @@ class Fluent2MenuRowSurface extends StatelessWidget {
             t.colors.neutralForegroundDisabled,
           );
     final chosen = checks && checked;
+    // A phone's row is a list's: 16 at its sides, the icon 24.
+    final phone = fluent2OnMobile(t);
+    final sign = phone ? 24.0 : 20.0;
+    final tick = phone ? 20.0 : 16.0;
+    final inset = phone ? 0.0 : Fluent2ChromeMetrics.menuItemTextInset;
     return fluent2EasedColors(
       [
         ink,
@@ -497,26 +501,32 @@ class Fluent2MenuRowSurface extends StatelessWidget {
           constraints: BoxConstraints(
             minHeight: Fluent2Layout.controlExtent(
               context,
-              Fluent2ChromeMetrics.menuItem,
+              Fluent2Mobile.menuRow(t),
             ),
           ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: Fluent2ChromeMetrics.menuItemPadding,
+          padding: EdgeInsets.symmetric(
+            horizontal: phone
+                ? t.spacing.l
+                : Fluent2ChromeMetrics.menuItemPadding,
           ),
           decoration: BoxDecoration(
             color: rowFill,
-            borderRadius: BorderRadius.circular(t.radiusMedium),
+            borderRadius: phone ? null : BorderRadius.circular(t.radiusMedium),
           ),
           child: Row(
-            spacing: Fluent2ChromeMetrics.menuItemGap,
+            spacing: phone
+                ? Fluent2Mobile.pick(t, t.spacing.l, t.spacing.m)
+                : Fluent2ChromeMetrics.menuItemGap,
             children: [
               if (checks)
                 SizedBox(
-                  width: 16,
+                  width: tick,
                   child: checked
                       ? Icon(
-                          Fluent2Icons.checkmark16,
-                          size: 16,
+                          phone
+                              ? Fluent2Icons.checkmark
+                              : Fluent2Icons.checkmark16,
+                          size: tick,
                           // In the item's own ink, as Fluent's checkmark
                           // (Windows keeps its accent).
                           color: fluent2OnWindows(t)
@@ -533,19 +543,17 @@ class Fluent2MenuRowSurface extends StatelessWidget {
               if (icon != null)
                 fluent2IconSlot(
                   icon!,
-                  size: 20,
+                  size: sign,
                   color: glyph,
                   active:
                       press == Fluent2Press.hover ||
                       press == Fluent2Press.pressed,
                 )
               else if (icons)
-                const SizedBox(width: 20),
+                SizedBox(width: sign),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Fluent2ChromeMetrics.menuItemTextInset,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: inset),
                   child: fluent2CapCentred(
                     fluent2Text(
                       content ?? Text(label),
@@ -560,9 +568,7 @@ class Fluent2MenuRowSurface extends StatelessWidget {
               ),
               if (secondary != null)
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Fluent2ChromeMetrics.menuItemTextInset,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: inset),
                   child: fluent2CapCentred(
                     Text(
                       secondary!,

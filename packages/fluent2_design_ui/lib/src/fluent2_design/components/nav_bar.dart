@@ -14,6 +14,7 @@ import '../parts/relief.dart';
 import '../chrome_metrics.dart';
 import '../localizations.dart';
 import '../parts/footer_band.dart';
+import '../parts/mobile.dart';
 import '../parts/measure.dart';
 import '../parts/nav_rows.dart';
 import '../parts/well.dart';
@@ -134,9 +135,13 @@ class Fluent2NavigationBar extends StatelessWidget {
   /// Whether it has a solid background instead of a blurred one.
   final bool solid;
 
-  /// The bar's height with a bottom [inset] of the device.
-  static double heightIn(double inset) =>
-      Fluent2ChromeMetrics.tabBarHeight + inset;
+  /// The bar's height in [theme] with a bottom [inset] of the device; the
+  /// web's when [theme] is null.
+  static double heightIn(double inset, [Fluent2ThemeData? theme]) =>
+      (theme == null
+          ? Fluent2ChromeMetrics.tabBarHeight
+          : Fluent2Mobile.tabBar(theme)) +
+      inset;
 
   /// How much height the floating button adds above the bar.
   static const double actionRise =
@@ -154,6 +159,7 @@ class Fluent2NavigationBar extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final inset = MediaQuery.paddingOf(context).bottom;
+    final label = Fluent2Mobile.tabLabel(t, selected: true);
     // A notice raised on the page stands over the bar, in an app's own frame as
     // in the shell.
     final bar = Fluent2BottomStand(
@@ -161,7 +167,7 @@ class Fluent2NavigationBar extends StatelessWidget {
         solid: solid,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: t.colors.neutralStroke2)),
+            border: Border(top: Fluent2Mobile.barLine(t)),
           ),
           child: Padding(
             padding: EdgeInsets.only(bottom: inset),
@@ -179,15 +185,14 @@ class Fluent2NavigationBar extends StatelessWidget {
                     for (final item in items)
                       fluent2PlainText(item.labelWidget) ?? item.label,
                   ],
-                  t.caption1Strong,
+                  label,
                   box.maxWidth / math.max(1, items.length) -
                       2 * Fluent2ChromeMetrics.tabLabelSide,
                 );
-                final size = t.caption1.fontSize ?? 12;
-                final grown = (scale - 1) * size * (t.caption1.height ?? 1);
+                final size = label.fontSize ?? 12;
+                final grown = (scale - 1) * size * (label.height ?? 1);
                 return SizedBox(
-                  height:
-                      Fluent2ChromeMetrics.tabBarHeight + math.max(0, grown),
+                  height: Fluent2Mobile.tabBar(t) + math.max(0, grown),
                   child: RawNavigationGroup(
                     mode: RawNavigationMode.bar,
                     selectedIndex: selectedIndex,
@@ -324,7 +329,11 @@ class Fluent2FloatingActionButton extends StatelessWidget {
     final t = context.fluent2Theme;
     final words = label;
     final extended = words != null && fluent2PlainText(words) != '';
-    final h = extended
+    // A phone's is 56 tall with a label too (ButtonTokenSet.swift,
+    // FABTokens.kt). Android's is round in the source; Microsoft's pictures
+    // show a square one with round corners.
+    final mobile = fluent2OnMobile(t);
+    final h = extended && !mobile
         ? Fluent2ChromeMetrics.fabExtended
         : Fluent2ChromeMetrics.fab;
     final radius = fluent2RoundEnd(t.shapeScheme.corners, h);
@@ -362,7 +371,10 @@ class Fluent2FloatingActionButton extends StatelessWidget {
               height: h,
               width: extended ? null : h,
               padding: extended
-                  ? EdgeInsets.symmetric(horizontal: t.spacing.l)
+                  ? EdgeInsetsDirectional.only(
+                      start: t.spacing.l,
+                      end: mobile ? t.spacing.xl : t.spacing.l,
+                    )
                   : null,
               decoration: RawBoxDecoration(
                 color: fabFill,
@@ -432,6 +444,10 @@ class Fluent2FloatingActionButton extends StatelessWidget {
 }
 
 /// The height to keep free for a tab bar with a bottom [inset], and with [action] for its floating button.
-double fluent2BarAllowance(double inset, {bool action = false}) =>
-    Fluent2NavigationBar.heightIn(inset) +
+double fluent2BarAllowance(
+  double inset, {
+  bool action = false,
+  Fluent2ThemeData? theme,
+}) =>
+    Fluent2NavigationBar.heightIn(inset, theme) +
     (action ? math.max(0, Fluent2NavigationBar.actionRise) : 0);

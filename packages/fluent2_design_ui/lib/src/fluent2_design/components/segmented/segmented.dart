@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart'
     show RawArrowKeyControl, RawCorner, RawRovingFocusGroup, RawRovingFocusItem;
 
 import '../../parts/signal.dart';
+import '../../parts/mobile.dart';
 import '../../parts/sizes.dart';
 import '../../parts/cap_label.dart';
 import '../../parts/corners.dart';
@@ -111,12 +112,26 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
     assert(segments.length >= 2, 'a segmented control offers two or more');
     final t = context.fluent2Theme;
     final c = t.colors;
+    final phone = fluent2OnMobile(t);
+    final round = phone || Fluent2Layout.padded(context);
     var (
       double height,
       double side,
       TextStyle type,
       double glyph,
     ) = switch (size) {
+      // SegmentedControlTokenSet.swift and PillSwitchTokens.kt: 6 over and
+      // under a line of `body2`, 16 at its sides. They have one size.
+      _ when phone => (
+        switch (size) {
+          Fluent2SegmentedButtonSize.small => 28.0,
+          Fluent2SegmentedButtonSize.medium => 32.0,
+          Fluent2SegmentedButtonSize.large => 40.0,
+        },
+        t.spacing.l,
+        Fluent2Mobile.body2(t),
+        20.0,
+      ),
       Fluent2SegmentedButtonSize.small => (24.0, t.spacing.s, t.caption1, 16.0),
       Fluent2SegmentedButtonSize.medium => (32.0, t.spacing.m, t.body1, 20.0),
       Fluent2SegmentedButtonSize.large => (40.0, t.spacing.l, t.body2, 20.0),
@@ -129,6 +144,8 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
       context,
       Fluent2Layout.controlExtent(context, t.density.height(height, least: 20)),
     );
+    // The kits keep the chosen one's weight.
+    final strong = phone ? type : t.body1Strong;
     final layers = [style, t.segmentedButtonTheme];
     final base = Fluent2StyleOf(layers, const {});
     // A style's sizes, as a Material button's, on the strip's height.
@@ -142,7 +159,7 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
     // Without one, a live strip on the page's own grey is outlined in
     // Fluent's neutral stroke, so its track shows there: drawn under the
     // segments and the thumb, it takes no room, so the strip keeps its size.
-    final pageRim = rim == null && live ? fluent2WellRim(t) : null;
+    final pageRim = rim == null && live && !phone ? fluent2WellRim(t) : null;
     final rimInk =
         fluent2KeepsSignal(
           layers,
@@ -159,17 +176,12 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
     final corner = fluent2CornerOf(
       base.shape ?? fluent2RadiusOutline(t, base.borderRadius),
       height,
-      Fluent2Layout.padded(context)
-          ? fluent2RoundEnd(t.shapeScheme.corners, height)
-          : t.radiusMedium,
+      round ? fluent2RoundEnd(t.shapeScheme.corners, height) : t.radiusMedium,
     ).clamp(0, height / 2).toDouble();
     // A style's corners round the strip's outer corners: the segment (and
     // the thumb) at either end takes that end's, every other corner the
     // strip's own.
-    final held = base.partCorners(
-      t,
-      Fluent2Layout.padded(context) ? RawCorner.full : RawCorner.small,
-    );
+    final held = base.partCorners(t, round ? RawCorner.full : RawCorner.small);
     BorderRadiusGeometry outerCell(int i) {
       if (held == null) return BorderRadius.circular(corner);
       final own = Radius.circular(corner);
@@ -250,7 +262,7 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
                   : fluent2PlainText(s.labelWidget);
               final room = words == null
                   ? 0.0
-                  : fluent2TextWidth(context, [words], inked(t.body1Strong));
+                  : fluent2TextWidth(context, [words], inked(strong));
               return fluent2EasedColors([fill, ink], (context, inks) {
                 final [fill, ink] = inks;
                 final wash = look.overlayColor?.resolve(look.states);
@@ -286,7 +298,7 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
                                   s.labelWidget ?? Text(s.label),
                                   maxLines: 1,
                                   textAlign: TextAlign.center,
-                                  style: inked(chosen ? t.body1Strong : type)
+                                  style: inked(chosen ? strong : type)
                                       .copyWith(color: ink),
                                 ),
                               ),
@@ -313,7 +325,11 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
       decoration: BoxDecoration(
         color:
             trackLook.backgroundColor ??
-            (live ? fluent2Well(t) : fluent2WellDisabled(t)),
+            (!live
+                ? fluent2WellDisabled(t)
+                : phone
+                ? Fluent2Mobile.well(t)
+                : fluent2Well(t)),
         borderRadius: held == null
             ? BorderRadius.circular(corner)
             : fluent2CornerRadii(t, held, height),

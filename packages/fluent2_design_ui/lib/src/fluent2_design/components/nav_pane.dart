@@ -101,7 +101,8 @@ class Fluent2NavigationDrawer extends StatelessWidget {
   }) => collapsed
       ? Fluent2ChromeMetrics.paneRail
       : switch (device) {
-          Fluent2Device.web => Fluent2ChromeMetrics.paneWidth,
+          Fluent2Device.web ||
+          Fluent2Device.mobile => Fluent2ChromeMetrics.paneWidth,
           Fluent2Device.windows => Fluent2WinMetrics.paneWidth,
         };
 

@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../chrome_metrics.dart';
 import '../localizations.dart';
 import '../parts/measure.dart';
+import '../parts/mobile.dart';
 import '../parts/nav_rows.dart';
 import '../parts/windows.dart';
 import '../theme.dart';
@@ -230,7 +231,7 @@ class _Fluent2AppShellState extends State<Fluent2AppShell> {
           for (final item in tabs)
             fluent2PlainText(item.labelWidget) ?? item.label,
         ],
-        t.caption1Strong,
+        Fluent2Mobile.tabLabel(t, selected: true),
         width / math.max(1, tabs.length) -
             2 * Fluent2ChromeMetrics.tabLabelSide,
       );
@@ -292,18 +293,19 @@ class _Fluent2AppShellState extends State<Fluent2AppShell> {
   Widget _bar(BuildContext context, List<Fluent2NavItem> tabs, double scale) {
     final t = context.fluent2Theme;
     final inset = MediaQuery.paddingOf(context).bottom;
-    final size = t.caption1.fontSize ?? 12;
+    final label = Fluent2Mobile.tabLabel(t, selected: true);
+    final size = label.fontSize ?? 12;
     // The bar grows by what the labels' line grows.
-    final grown = (scale - 1) * size * (t.caption1.height ?? 1);
+    final grown = (scale - 1) * size * (label.height ?? 1);
     return Fluent2Acrylic(
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: t.colors.neutralStroke2)),
+          border: Border(top: Fluent2Mobile.barLine(t)),
         ),
         child: Padding(
           padding: EdgeInsets.only(bottom: inset),
           child: SizedBox(
-            height: Fluent2ChromeMetrics.tabBarHeight + math.max(0, grown),
+            height: Fluent2Mobile.tabBar(t) + math.max(0, grown),
             child: Fluent2NavTabs(
               items: tabs,
               selectedIndex: widget.selectedIndex,

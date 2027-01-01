@@ -187,8 +187,8 @@ class Fluent2App extends StatefulWidget {
   /// [Fluent2Host.density].
   final Fluent2Density? density;
 
-  /// The web or the Windows version; when null, each theme's own. See
-  /// [Fluent2Host.device].
+  /// The design for the web, for Windows or for phones; when null, each theme's
+  /// own. See [Fluent2Host.device].
   final Fluent2Device? device;
 
   /// The old name of [device].

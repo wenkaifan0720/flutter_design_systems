@@ -27,16 +27,26 @@ Fluent2App(
 )
 ```
 
-## Web or Windows
+## Web, Windows or phone
 
-Fluent looks a little different on the web and in Windows. The components have the web's look; for that of Windows:
+Fluent looks different on the web, in Windows and on phones. The components have the web's look. With
+`Fluent2Device.adaptive` they get the phone's on phones and tablets, that of Windows in an app on Windows, and the web's
+elsewhere, also in a browser on a computer:
 
 ```dart
 Fluent2App(
-  device: Fluent2Device.windows,
+  device: Fluent2Device.adaptive(context),
   home: const HomePage(),
 )
 ```
+
+`Fluent2Device.web`, `windows` or `mobile` sets one of them for every device.
+
+On a phone the text is larger and in the phone's own font, and a text field is a line under its text. The sizes are those
+of Microsoft's Fluent UI Apple on iOS and of its Fluent UI Android on Android. In Microsoft's pictures of Android the
+floating button is a square with round corners and the large button is rounder; its code draws them as here.
+
+### A title bar
 
 An app that draws its own title bar has [`Fluent2TitleBar`](../../app-bar/fluent2/#window-title-bar) for it. Flutter can't
 move or close a window, so take a plugin such as [`window_manager`](https://pub.dev/packages/window_manager) for that:

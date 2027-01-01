@@ -15,6 +15,7 @@ import '../styled.dart';
 import '../theme.dart';
 import 'cap_label.dart';
 import 'chosen.dart';
+import 'mobile.dart';
 import 'windows.dart';
 import '../components/icon/icon.dart';
 import '../icons.dart';
@@ -75,7 +76,8 @@ class Fluent2TabSurface extends StatelessWidget {
       final [ink] = inks;
       return Stack(
         children: [
-          if (selected)
+          // A phone's bar has no mark over the tab.
+          if (selected && !fluent2OnMobile(t))
             Positioned(
               top: 0,
               left: 0,
@@ -130,9 +132,10 @@ class Fluent2TabSurface extends StatelessWidget {
                         softWrap: false,
                         textAlign: TextAlign.center,
                         textScaler: TextScaler.linear(scale),
-                        style: (selected ? t.caption1Strong : t.caption1).c(
-                          ink,
-                        ),
+                        style: Fluent2Mobile.tabLabel(
+                          t,
+                          selected: selected,
+                        ).c(ink),
                       ),
                     ),
                   ),

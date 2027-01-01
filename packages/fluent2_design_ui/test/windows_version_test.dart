@@ -383,7 +383,10 @@ void main() {
                   (w) =>
                       w is Container &&
                       w.decoration is BoxDecoration &&
-                      (w.decoration! as BoxDecoration).borderRadius != null,
+                      // A phone's row goes from side to side.
+                      (device == Fluent2Device.mobile ||
+                          (w.decoration! as BoxDecoration).borderRadius !=
+                              null),
                 ),
               )
               .first,
