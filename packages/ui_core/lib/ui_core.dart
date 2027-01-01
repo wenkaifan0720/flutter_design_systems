@@ -123,6 +123,7 @@ export 'src/roving_focus_intent.dart';
 export 'src/ruler_picker.dart';
 export 'src/schedule.dart';
 export 'src/schedule_slot.dart';
+export 'src/schedule_text.dart';
 export 'src/schedule_view.dart';
 export 'src/scroll_area.dart';
 export 'src/scroll_padding.dart';
