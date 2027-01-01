@@ -38,6 +38,15 @@ void main() {
     expect(dashes(), findsOneWidget);
   });
 
+  testWidgets('under the name what can be done stands on one middle', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=detail&scale=2', width: 1440);
+    final done = placeOf(control(w.complete).evaluate().single);
+    final close = placeOf(control(w.close).evaluate().single);
+    expect(close.center.dy, closeTo(done.center.dy, 1));
+  });
+
   checkEnds(studio, design: 'sketch_ui');
   checkFacesAtEnds(studio);
   checkBoard(studio);
