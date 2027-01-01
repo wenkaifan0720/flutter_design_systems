@@ -50,7 +50,10 @@ void main() {
   final summaries = <String, RawDataGridSummary<_Work>>{};
   final cells = <String, RawDataGridCell<_Work>>{};
 
-  List<RawDataGridColumn<_Work>> columns({bool pinned = false}) => [
+  List<RawDataGridColumn<_Work>> columns({
+    bool pinned = false,
+    bool atEnd = false,
+  }) => [
     RawDataGridColumn.number(
       id: 'id',
       label: 'Number',
@@ -83,6 +86,7 @@ void main() {
       id: 'paid',
       label: 'Paid',
       width: 160,
+      pinned: atEnd ? RawDataGridPin.end : null,
       hasTotal: true,
       valueOf: (work) => work.paid,
     ),
@@ -100,12 +104,13 @@ void main() {
     List<_Work> rows, {
     List<String> by = const ['client'],
     bool pinned = false,
+    bool atEnd = false,
   }) => controller = RawDataGridController<_Work>(
     rows: rows,
     rowKey: (work) => work.id,
     groupBy: by,
     filter: (work, query) => work.project.contains(query),
-    columns: columns(pinned: pinned),
+    columns: columns(pinned: pinned, atEnd: atEnd),
   );
 
   setUp(() {
@@ -636,6 +641,21 @@ void main() {
         expect(isOver(), true);
       });
     }
+
+    testWidgets('a total at the end lies over the columns that scroll', (
+      t,
+    ) async {
+      grouped(some, pinned: true, atEnd: true);
+      await show(t, width: 530);
+      await t.pump();
+      bool isOver(String name) =>
+          summaries[name]!.states.contains(WidgetState.scrolledUnder);
+      expect(isOver('paid'), true);
+      expect(isOver('Nord'), false);
+      await t.drag(find.byType(RawDataGrid<_Work>), const Offset(-400, 0));
+      await t.pumpAndSettle();
+      expect(isOver('paid'), false);
+    });
 
     testWidgets('other groups are shown from the top', (t) async {
       grouped(many());

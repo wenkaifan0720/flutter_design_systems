@@ -3164,7 +3164,11 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
     return {
       if (grid._hovered.value == widget.index) WidgetState.hovered,
       if (grid.movingId.value == _column.id) WidgetState.dragged,
-      if (grid._isOver(widget.column) && (row != null || grid._narrow.value))
+      // The name of a group lies over no column while it is wider than its own.
+      if (grid._isOver(widget.column) &&
+          (row != null ||
+              grid._narrow.value ||
+              grid._grid?.covered.firstOrNull != widget.column))
         WidgetState.scrolledUnder,
       if (grid._keyboard.value && _isCurrent) WidgetState.focused,
       if (row != null && grid.widget.controller.isSelected(row) ||
