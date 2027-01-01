@@ -126,6 +126,22 @@ final _parts = <String, _Build>{
     tabs: const [Text('Overview'), Text('Activity')],
     onChanged: hit == null ? null : (_) => hit(),
   ),
+  'NeumorphicContents': (hit) => SizedBox(
+    height: 480,
+    child: NeumorphicContents(
+      onChanged: hit == null ? null : (_) => hit(),
+      child: const SingleChildScrollView(
+        child: Column(
+          children: [
+            NeumorphicSectionHeader(title: Text('Arrive')),
+            SizedBox(height: 600),
+            NeumorphicSectionHeader(title: Text('Leave')),
+            SizedBox(height: 600),
+          ],
+        ),
+      ),
+    ),
+  ),
   'NeumorphicPageDots': (hit) => NeumorphicPageDots(
     count: 1,
     selectedIndex: 0,
@@ -622,6 +638,20 @@ Future<void> _typeThenEnter(WidgetTester tester, int Function() count) async {
 }
 
 final _drives = <String, _Drive>{
+  // Enter opens the list; on its second heading it goes there.
+  'NeumorphicContents': (tester, count) async {
+    await _key(tester, LogicalKeyboardKey.enter);
+    final second = find.descendant(
+      of: find.byType(RawContentsList),
+      matching: find.text('Leave'),
+    );
+    for (var i = 0; i < 3; i++) {
+      if (Focus.of(tester.element(second)).hasPrimaryFocus) break;
+      await _key(tester, LogicalKeyboardKey.tab);
+    }
+    await _key(tester, LogicalKeyboardKey.enter);
+    expect(count(), 1);
+  },
   // Down on the focused half opens the menu at its first action; Enter runs it.
   'NeumorphicSplitAction': (tester, count) async {
     await _key(tester, LogicalKeyboardKey.arrowDown);
