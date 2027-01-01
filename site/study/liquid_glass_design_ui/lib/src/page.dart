@@ -444,6 +444,8 @@ class _PageState extends State<_Page> {
                         style: desk ? _title : TextStyle(fontSize: page.facts == null && page.lead == null ? 22 : 17, height: 1.29, fontWeight: FontWeight.w600),
                       ),
                     ),
+                    // Letters of Arabic go further under their line than others.
+                    if (context.words.arabic) const SizedBox(height: 3),
                     if (page.facts ?? page.lead case final said?)
                       Text(
                         said,
