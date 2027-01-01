@@ -495,7 +495,7 @@ void main() {
         expect(find.bySemanticsLabel('Balance'), findsOneWidget);
         expect(
           tester.getSemantics(find.bySemanticsLabel('Balance')).value,
-          'Net: -3, 8',
+          'Net: −3, 8',
         );
       }
     },
