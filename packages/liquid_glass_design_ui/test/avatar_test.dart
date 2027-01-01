@@ -286,6 +286,90 @@ void main() {
     },
   );
 
+  double high(WidgetTester t, String words) =>
+      t.getRect(find.text(words)).height / 1.2;
+
+  testWidgets('letters are as large in their circle as in Contacts', (t) async {
+    for (final size in [22.0, 45.0, 215.0]) {
+      await t.pumpWidget(stage(GlassAvatar(initials: 'I', size: size)));
+      expect(high(t, 'I'), closeTo(size * .465, .6), reason: '$size');
+    }
+    final card = t.widget<Text>(find.text('I')).style!.fontWeight;
+    expect(card, FontWeight.w400, reason: "a card's letters are regular");
+  });
+
+  testWidgets('a circle under 18 points has one letter, a larger one', (
+    t,
+  ) async {
+    await t.pumpWidget(stage(const GlassAvatar(initials: 'MO', size: 16)));
+    expect(find.text('MO'), findsNothing);
+    expect(high(t, 'M'), greaterThan(16 * .55));
+    await t.pumpWidget(stage(const GlassAvatar(initials: 'MO', size: 18)));
+    expect(find.text('MO'), findsOneWidget);
+  });
+
+  testWidgets('letters too wide for their circle are drawn smaller', (t) async {
+    await t.pumpWidget(stage(const GlassAvatar(initials: 'MWM')));
+    final circle = at(t, 'MWM'), words = t.getRect(find.text('MWM'));
+    expect(words.width, lessThan(circle.width * .87));
+    expect(words.center.dx, closeTo(circle.center.dx, .1));
+  });
+
+  testWidgets(
+    'in a group letters stand in the middle of what the next circle leaves, either way round',
+    (t) async {
+      for (final way in TextDirection.values) {
+        for (final size in [22.0, 40.0]) {
+          await t.pumpWidget(
+            stage(
+              GlassAvatarGroup(
+                size: size,
+                children: const [
+                  GlassAvatar(initials: 'MW'),
+                  GlassAvatar(initials: 'I'),
+                  GlassAvatar(initials: 'WM'),
+                ],
+              ),
+              way: way,
+            ),
+          );
+          final first = at(t, 'MW'), next = at(t, 'I').inflate(2);
+          final seen = way == TextDirection.ltr
+              ? Rect.fromLTRB(first.left, 0, next.left, 1)
+              : Rect.fromLTRB(next.right, 0, first.right, 1);
+          final words = t.getRect(find.text('MW'));
+          expect(words.center.dx, closeTo(seen.center.dx, .1));
+          expect(words.width, lessThan(seen.width - .09 * size));
+          for (final other in ['I', 'WM']) {
+            expect(high(t, other), closeTo(high(t, 'MW'), .1), reason: other);
+          }
+          final last = at(t, 'WM');
+          expect(
+            t.getRect(find.text('WM')).center.dx,
+            closeTo(last.center.dx, .1),
+            reason: 'nothing covers the last one',
+          );
+        }
+      }
+    },
+  );
+
+  testWidgets('a group of narrow letters has them as large as one alone', (
+    t,
+  ) async {
+    Widget group(List<String> all) => stage(
+      GlassAvatarGroup(
+        max: 2,
+        children: [for (final one in all) GlassAvatar(initials: one)],
+      ),
+    );
+    await t.pumpWidget(group(['I', 'J']));
+    expect(high(t, 'I'), closeTo(40 * .465, .6));
+    await t.pumpWidget(group(['MW', 'I', 'J', 'K']));
+    expect(high(t, 'I'), lessThan(40 * .4));
+    expect(high(t, '+2'), closeTo(high(t, 'I'), .1), reason: 'the number too');
+  });
+
   testWidgets('in a group each circle is cut from the one before by a gap', (
     t,
   ) async {

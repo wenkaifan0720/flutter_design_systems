@@ -17,6 +17,9 @@
 - Edges on a phone and an iPad look as before.
 - **With an iPad's sizes a long click opens a `GlassContextMenu`**, as a finger that rests there does and as on an iPad: what is held lifts, and the
   pointer can go on to a row. It counted as a click. A right click still shows the menu alone at the pointer.
+- **The initials in a `GlassAvatar` and a `GlassAvatarGroup` are larger**, as large in their circle as those of Apple's Contacts: 18.6 points in a circle
+  of 40, where they were 13.6, and 12 in a group. In a group they stand in the middle of what the next circle leaves of theirs, all in one size, the
+  largest at which every pair fits. In a circle under 18 points the first letter stands alone, and in a large circle they are lighter.
 
 ## 1.5.0
 

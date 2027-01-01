@@ -26,6 +26,27 @@ const _second = Tones(
   Color(0xB3EBEBF5),
 );
 
+// How large letters are in their circle: Apple's in Contacts, .465 of it in a list's circle of 45 and in a card's of 215. Two letters stop being
+// read in a circle under 18 points; one stands there alone, larger.
+const _share = .465, _alone = .6, _pairFrom = 18.0;
+
+String _shown(String initials, double size) =>
+    size < _pairFrom ? initials.characters.take(1).string : initials;
+
+// How letters stand in a circle of [size], as large as a group says it.
+TextStyle _lettersIn(double size, [double? large]) => TextStyle(
+  fontSize: large ?? size * (size < _pairFrom ? _alone : _share),
+  height: 1.2,
+  leadingDistribution: TextLeadingDistribution.even,
+  // Apple's get lighter with the circle too, down to regular in a card's.
+  fontWeight: FontWeight.lerp(
+    FontWeight.w600,
+    FontWeight.w400,
+    ((size - 45) / 170).clamp(0, 1),
+  ),
+  decoration: TextDecoration.none,
+);
+
 // The hues an avatar of initials takes when it is given no colour, one picked by its letters.
 const _hues = [210.0, 140.0, 25.0, 280.0, 340.0, 185.0, 45.0];
 
@@ -65,7 +86,8 @@ class GlassAvatar extends StatefulWidget {
   /// The photograph. The [initials] show while it loads and where it can't be loaded.
   final ImageProvider? image;
 
-  /// One to three letters, shown where there is no [image].
+  /// One to three letters, shown where there is no [image]. Where they are too wide for the circle, or for what a [GlassAvatarGroup] leaves
+  /// of it, they are drawn smaller; in a circle under 18 points only the first is shown.
   final String? initials;
 
   /// The colour whose hue the circle of [initials] takes, soft, with its letters darker (lighter in dark); one picked by the letters when
@@ -126,7 +148,7 @@ class _GlassAvatarState extends State<GlassAvatar>
   Widget _letters(
     BuildContext context,
     double size,
-    double letters,
+    _InGroup? group,
     double dark,
     double strong,
   ) {
@@ -143,37 +165,27 @@ class _GlassAvatarState extends State<GlassAvatar>
       .5,
       lerp(.3 - .08 * strong, .88 + .06 * strong),
     ).toColor();
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: fill),
+    return _InCircle(
+      size: size,
+      seen: group?.seen,
+      color: fill,
       child: Text(
-        words,
+        _shown(words, size),
         maxLines: 1,
         textScaler: TextScaler.noScaling,
-        style: TextStyle(
-          fontSize: size * letters,
-          height: 1.2,
-          leadingDistribution: TextLeadingDistribution.even,
-          fontWeight: FontWeight.w600,
-          color: ink,
-          decoration: TextDecoration.none,
-        ),
+        style: _lettersIn(size, group?.letters).copyWith(color: ink),
       ),
     );
   }
 
   Widget _face(BuildContext context) {
-    final group = _InGroup.of(context),
-        size = group?.size ?? widget.size,
-        letters = group == null ? .34 : .3;
+    final group = _InGroup.of(context), size = group?.size ?? widget.size;
     final calm = Moves.of(context) == Moves.none,
         rtl = Directionality.of(context) == TextDirection.rtl;
     return TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) {
-        final initials = _letters(context, size, letters, dark, strong);
+        final initials = _letters(context, size, group, dark, strong);
         final image = widget.image;
         Widget face = image == null
             ? initials
@@ -318,8 +330,8 @@ class _Face extends CustomClipper<Path> {
 
 /// Avatars side by side, each overlapping the one before and cut from it by a thin gap, and a circle that counts those past [max].
 ///
-/// Each avatar takes the group's [size]. The next circle covers a little under a fifth of each, so initials stay whole. Right to left, the
-/// first is on the right.
+/// Each avatar takes the group's [size]. The next circle covers a little under a fifth of each; initials stand in the middle of what is left,
+/// whole, all in one size. Right to left, the first is on the right.
 ///
 /// ```dart
 /// GlassAvatarGroup(
@@ -357,6 +369,34 @@ class GlassAvatarGroup extends StatelessWidget {
   // How far each circle is from the one before: the next covers .175 of it, and the gap .05 more.
   double get _step => size * .825;
 
+  // How much of each but the last is seen.
+  double get _seen => _step - _Face.gap;
+
+  // One size for the letters of all [circles], the largest at which each has room for its own.
+  double _lettersOf(BuildContext context, List<Widget> circles) {
+    final own = _lettersIn(size);
+    var style = DefaultTextStyle.of(context).style.merge(own);
+    if (MediaQuery.boldTextOf(context)) {
+      style = style.copyWith(fontWeight: FontWeight.bold);
+    }
+    var share = 1.0;
+    for (final (i, circle) in circles.indexed) {
+      final words = switch (circle) {
+        GlassAvatar(image: null, :final initials?) => _shown(initials, size),
+        _More(:final words) => words,
+        _ => '',
+      };
+      if (words.isEmpty) continue;
+      final wide = TextPainter.computeWidth(
+        text: TextSpan(text: words, style: style),
+        textDirection: TextDirection.ltr,
+      );
+      final room = _InCircle.room(size, i == circles.length - 1 ? null : _seen);
+      share = math.min(share, room / wide);
+    }
+    return own.fontSize! * share;
+  }
+
   @override
   Widget build(BuildContext context) {
     final shown = children.length > max ? max : children.length,
@@ -372,19 +412,35 @@ class GlassAvatarGroup extends StatelessWidget {
       height: size,
       child: child,
     );
-    Widget place(int i, Widget child) => at(
-      i,
-      shared || i == count - 1
-          ? child
-          : ClipPath(
-              clipper: _Bite(step: rtl ? -_step : _step),
-              child: child,
-            ),
-    );
     final circles = [
       ...children.take(shown),
-      if (rest > 0) _More(rest: rest, size: size, brightness: brightness),
+      if (rest > 0)
+        _More(
+          '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
+          size: size,
+          brightness: brightness,
+        ),
     ];
+    final letters = _lettersOf(context, circles);
+    Widget place(int i, Widget circle) {
+      final last = i == count - 1;
+      final child = _InGroup(
+        size: size,
+        seen: last ? null : _seen,
+        letters: letters,
+        child: circle,
+      );
+      return at(
+        i,
+        shared || last
+            ? child
+            : ClipPath(
+                clipper: _Bite(step: rtl ? -_step : _step),
+                child: child,
+              ),
+      );
+    }
+
     final row = Stack(
       children: [
         for (final (i, circle) in circles.indexed) ...[
@@ -401,13 +457,10 @@ class GlassAvatarGroup extends StatelessWidget {
         ],
       ],
     );
-    final group = _InGroup(
-      size: size,
-      child: SizedBox(
-        width: count == 0 ? 0 : _step * (count - 1) + size,
-        height: size,
-        child: shared ? Holed(child: row) : row,
-      ),
+    final group = SizedBox(
+      width: count == 0 ? 0 : _step * (count - 1) + size,
+      height: size,
+      child: shared ? Holed(child: row) : row,
     );
     final label = semanticLabel;
     return label == null
@@ -421,14 +474,64 @@ class GlassAvatarGroup extends StatelessWidget {
 }
 
 class _InGroup extends InheritedWidget {
-  const _InGroup({required this.size, required super.child});
+  const _InGroup({
+    required this.size,
+    required this.seen,
+    required this.letters,
+    required super.child,
+  });
   final double size;
+
+  // How large the letters are in all its circles.
+  final double letters;
+
+  // How much of the circle the next one leaves to be seen, from its start; null for the last.
+  final double? seen;
 
   static _InGroup? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_InGroup>();
 
   @override
-  bool updateShouldNotify(_InGroup old) => old.size != size;
+  bool updateShouldNotify(_InGroup old) =>
+      old.size != size || old.seen != seen || old.letters != letters;
+}
+
+// Letters in a circle of a colour: in its middle, or in the middle of what is [seen] of it, and smaller where they are wider than that.
+class _InCircle extends StatelessWidget {
+  const _InCircle({
+    required this.size,
+    required this.seen,
+    required this.color,
+    required this.child,
+  });
+  final double size;
+  final double? seen;
+  final Color color;
+  final Widget child;
+
+  // The room on each side of letters as wide as they may be, less where the next circle bends away from them.
+  static const _beside = .07, _besideSeen = .05;
+
+  // How wide letters may be.
+  static double room(double size, double? seen) =>
+      (seen ?? size) - 2 * size * (seen == null ? _beside : _besideSeen);
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    alignment: AlignmentDirectional.centerStart,
+    decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+    child: SizedBox(
+      width: seen ?? size,
+      child: Center(
+        child: SizedBox(
+          width: room(size, seen),
+          child: FittedBox(fit: BoxFit.scaleDown, child: child),
+        ),
+      ),
+    ),
+  );
 }
 
 // A circle less the next one along, and a gap round it.
@@ -457,39 +560,27 @@ class _Bite extends CustomClipper<Path> {
 
 // The circle that counts the avatars not shown.
 class _More extends StatelessWidget {
-  const _More({
-    required this.rest,
-    required this.size,
-    required this.brightness,
-  });
-  final int rest;
+  const _More(this.words, {required this.size, required this.brightness});
+  final String words;
   final double size;
   final Brightness? brightness;
 
   @override
   Widget build(BuildContext context) => TonesChange(
     brightness: brightness,
-    builder: (context, dark, strong) => Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: _ink.at(dark, strong).withValues(alpha: .08 + .04 * strong),
-      ),
+    builder: (context, dark, strong) => _InCircle(
+      size: size,
+      seen: null,
+      color: _ink.at(dark, strong).withValues(alpha: .08 + .04 * strong),
       child: Text(
-        '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
+        words,
         maxLines: 1,
         textDirection: TextDirection.ltr,
         textScaler: TextScaler.noScaling,
-        style: TextStyle(
-          fontSize: size * .35,
-          height: 1.2,
-          leadingDistribution: TextLeadingDistribution.even,
-          fontWeight: FontWeight.w600,
-          color: _second.at(dark, strong),
-          decoration: TextDecoration.none,
-        ),
+        style: _lettersIn(
+          size,
+          _InGroup.of(context)?.letters,
+        ).copyWith(color: _second.at(dark, strong)),
       ),
     ),
   );
