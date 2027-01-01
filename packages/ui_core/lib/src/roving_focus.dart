@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/scroll_least.dart';
 import 'internal/toolbar_scope.dart';
 import 'roving_focus_intent.dart';
 import 'tabs.dart' show RawTabGroup;
@@ -14,8 +15,8 @@ import 'tabs.dart' show RawTabGroup;
 /// between them, as in a toolbar.
 ///
 /// Put each control in a [RawRovingFocusItem]. Tab goes to the selected item,
-/// or else to the first. The arrow keys move only the focus; to select at the
-/// same time, use [RawRovingFocusItem.onMovedTo].
+/// or else to the first. The arrow keys move only the focus, and scroll to the item
+/// that has it; to select at the same time, use [RawRovingFocusItem.onMovedTo].
 ///
 /// A [RawTabGroup] and a `RawSegmentedButton` already work like this. To change
 /// what a key does, handle [RawRovingFocusIntent].
@@ -240,6 +241,8 @@ class _RawRovingFocusGroupState extends State<RawRovingFocusGroup> {
     if (to == null) return true;
     final target = all[to];
     target._node.requestFocus();
+    final control = target._node.context!;
+    if (!ScrollsByItself.isIn(control)) scrollLeast(control);
     target.widget.onMovedTo?.call();
     return true;
   }

@@ -16,6 +16,7 @@ import 'internal/key_owner.dart';
 import 'internal/panes.dart';
 import 'internal/navigation_tab.dart' show ShellNavigation;
 import 'internal/roving_focus.dart';
+import 'internal/scroll_least.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'page_keys.dart';
@@ -1033,6 +1034,7 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
     );
     if (to == null) return KeyEventResult.ignored;
     _focus[to].requestFocus();
+    if (_focus[to].context case final destination?) scrollLeast(destination);
     return KeyEventResult.handled;
   }
 

@@ -11,6 +11,9 @@
 
 ### Fixed
 
+- **A `StudioNavigationRail` and a `StudioSideNavigation` scroll in a low window, such as that of a phone held
+  sideways.** The last destinations ran out of it, where nobody could reach them.
+- On a phone held sideways they keep clear of the notch. It lay over the icons.
 - A `StudioTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
 - A screen reader hears the error of a radio group, a `StudioStepper` and a `StudioTimePicker` once as it comes, and

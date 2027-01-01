@@ -11,6 +11,7 @@
 
 ### Fixed
 
+- On a phone held sideways a `HologramNavigationRail` keeps clear of the notch. It lay over the icons.
 - A screen reader says the hint of an empty `HologramTextField` once. It said it twice.
 - A `HologramTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.

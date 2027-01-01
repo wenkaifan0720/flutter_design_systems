@@ -3,7 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawNavigationGroup, RawNavigationItem, RawNavigationMode;
+    show
+        RawNavigationGroup,
+        RawNavigationItem,
+        RawNavigationMode,
+        RawNavigationSafeArea,
+        RawScrollingBody;
 
 import '../chrome_metrics.dart';
 import '../parts/chosen_plate.dart';
@@ -82,10 +87,12 @@ class FrostedNavigationDrawer extends StatelessWidget {
     layers: [style, FrostedTheme.of(context).components.navigationDrawer],
     child: ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: math.min(
-          FrostedChromeMetrics.sideWidth,
-          math.max(0, MediaQuery.widthOf(context) - 56),
-        ),
+        maxWidth:
+            math.min(
+              FrostedChromeMetrics.sideWidth,
+              math.max(0, MediaQuery.widthOf(context) - 56),
+            ) +
+            RawNavigationSafeArea.widthOf(context),
       ),
       child: _buildPart(context),
     ),
@@ -116,44 +123,73 @@ class FrostedNavigationDrawer extends StatelessWidget {
               end: BorderSide(color: t.glass.sidebarEdge),
             ),
           ),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              FrostedChromeMetrics.sideStart,
-              FrostedChromeMetrics.sideTop,
-              FrostedChromeMetrics.sideEnd + FrostedChromeMetrics.outline,
-              FrostedChromeMetrics.sideBottom,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: FrostedChromeMetrics.sideGap,
-              children: [
-                if (header case final header?)
-                  header
-                else if (name != null)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: FrostedChromeMetrics.brandInset,
-                    ),
-                    child: SizedBox(
-                      height: FrostedChromeMetrics.brandHeight,
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: FrostedWordmark(name),
+          // In a low window the places scroll between what is above and below.
+          child: RawNavigationSafeArea(
+            child: PrimaryScrollController.none(
+              child: RawScrollingBody(
+                expand: true,
+                minChildHeight: 96,
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  FrostedChromeMetrics.sideStart,
+                  FrostedChromeMetrics.sideTop,
+                  FrostedChromeMetrics.sideEnd + FrostedChromeMetrics.outline,
+                  FrostedChromeMetrics.sideBottom,
+                ),
+                top: header == null && name == null && actTab == null
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: FrostedChromeMetrics.sideGap,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: FrostedChromeMetrics.sideGap,
+                          children: [
+                            if (header case final header?)
+                              header
+                            else if (name != null)
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  start: FrostedChromeMetrics.brandInset,
+                                ),
+                                child: SizedBox(
+                                  height: FrostedChromeMetrics.brandHeight,
+                                  child: Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: FrostedWordmark(name),
+                                  ),
+                                ),
+                              ),
+                            if (actTab != null)
+                              RawNavigationItem(
+                                index: actTab,
+                                child: FrostedSidebarAction(
+                                  key: items[actTab].key,
+                                  icon: items[actTab].icon,
+                                  label:
+                                      items[actTab].actionLabel ??
+                                      items[actTab].label,
+                                  selected: actTab == selected,
+                                  onPressed: select == null
+                                      ? null
+                                      : () => select(actTab),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ),
-                if (actTab != null)
-                  RawNavigationItem(
-                    index: actTab,
-                    child: FrostedSidebarAction(
-                      key: items[actTab].key,
-                      icon: items[actTab].icon,
-                      label: items[actTab].actionLabel ?? items[actTab].label,
-                      selected: actTab == selected,
-                      onPressed: select == null ? null : () => select(actTab),
-                    ),
-                  ),
-                Column(
+                bottom: footer == null && account == null
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsets.only(
+                          top: FrostedChromeMetrics.sideGap,
+                        ),
+                        child:
+                            footer ??
+                            _Foot(account: account!, current: profileCurrent),
+                      ),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: FrostedChromeMetrics.navGap,
                   children: [
@@ -169,12 +205,7 @@ class FrostedNavigationDrawer extends StatelessWidget {
                         ),
                   ],
                 ),
-                const Spacer(),
-                if (footer case final footer?)
-                  footer
-                else if (account != null)
-                  _Foot(account: account, current: profileCurrent),
-              ],
+              ),
             ),
           ),
         ),

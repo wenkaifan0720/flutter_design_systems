@@ -13,6 +13,7 @@
 
 ### Fixed
 
+- On a phone held sideways a `PolariscopeNavigationRail` keeps clear of the notch. It lay over the icons.
 - In a `PolariscopeNavigationBar`, a `PolariscopeNavigationRail` and a `PolariscopeSegmentedButton` a name becomes light
   when the dark background is under it, as in a `PolariscopeTabBar`. It became light at once, and for a moment you
   couldn't read it on the light plate.

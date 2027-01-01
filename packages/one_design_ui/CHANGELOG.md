@@ -11,6 +11,8 @@
 
 ### Fixed
 
+- On a phone held sideways a `OneNavigationRail` keeps clear of the notch, which lay over its icons, and the side of a
+  `OneScaffold` has no second gap as wide as the notch beside the page.
 - A `OneTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
 

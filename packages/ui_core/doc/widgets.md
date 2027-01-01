@@ -98,7 +98,7 @@ value that is dragged or changed with the keyboard.
 | Tab goes through a page to its end before its footer | `RawReadingOrderTraversalPolicy` | `ReadingOrderTraversalPolicy` |
 | Tab to a control the page has been scrolled away from | `rawFocusInView`, a policy's `requestFocusCallback` | `FocusTraversalPolicy.defaultTraversalRequestFocusCallback` |
 | Adaptive shell (a bar, a rail, a sidebar or a header) | `RawAdaptiveShell`, `RawWindowSizeClass`, `RawNavigationMode` | `NavigationBar`, `NavigationRail`, `NavigationDrawer` |
-| The same keys and tabs for a bar, a rail or a sidebar without the shell | `RawNavigationGroup`, `RawNavigationItem`, `RawNavigationItemDetails` | |
+| The same keys and tabs for a bar, a rail or a sidebar without the shell | `RawNavigationGroup`, `RawNavigationItem`, `RawNavigationItemDetails`, `RawNavigationSafeArea` | |
 | List and detail | `RawListDetail` | |
 | Wheel picker | `RawPicker`, `RawPickerColumn` | `CupertinoPicker` |
 | Dialog and sheet actions | `RawActionBar` | `OverflowBar` |

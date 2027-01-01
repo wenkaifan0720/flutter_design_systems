@@ -34,6 +34,8 @@
 
 ### Fixed
 
+- On a phone held sideways a `Fluent2NavigationRail`, a `Fluent2NavigationDrawer` and the side of a `Fluent2AppShell`
+  keep clear of the notch. It lay over the icons.
 - The page of `Fluent2Pagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A `Fluent2Tooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it

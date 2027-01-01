@@ -2768,6 +2768,12 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
+  'RawNavigationSafeArea': (context) => const ColoredBox(
+    color: Color(0xFFEEEEEE),
+    child: RawNavigationSafeArea(
+      child: SizedBox(width: 80, child: Text('Today')),
+    ),
+  ),
   'RawRovingFocusIntent': (context) {
     const vsync = TestVSync();
     final controller = _own(RawTabController(length: 2, vsync: vsync));

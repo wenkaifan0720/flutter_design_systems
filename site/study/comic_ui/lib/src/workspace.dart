@@ -320,33 +320,38 @@ class _Rail extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.comicTheme, host = context.host;
     return Container(
-      width: 74,
+      width: 74 + RawNavigationSafeArea.widthOf(context),
       decoration: BoxDecoration(
         color: t.colors.card,
         border: BorderDirectional(end: _ink(context)),
       ),
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: ComicSpace.tight,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: ComicSpace.near),
-              child: StintSideName(
-                middle: _barMiddle,
-                child: Center(
-                  child: Builder(
-                    builder: (anchor) => _IconAct(
-                      icon: LucideIcons.plus,
-                      label: host.w.startNew,
-                      act: () => host.startNew(anchor),
+      child: RawNavigationSafeArea(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            primary: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: ComicSpace.tight,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: ComicSpace.near),
+                  child: StintSideName(
+                    middle: _barMiddle,
+                    child: Center(
+                      child: Builder(
+                        builder: (anchor) => _IconAct(
+                          icon: LucideIcons.plus,
+                          label: host.w.startNew,
+                          act: () => host.startNew(anchor),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
+                ...destinations,
+              ],
             ),
-            ...destinations,
-          ],
+          ),
         ),
       ),
     );

@@ -11,6 +11,9 @@
 
 ### Fixed
 
+- **A `LedgerSideBar` scrolls in a low window, such as that of a phone held sideways.** The last destinations ran out
+  of it, where nobody could reach them.
+- On a phone held sideways it keeps clear of the notch. It lay over the icons.
 - A screen reader reads a toggle button, such as Bold in a toolbar, as a button that is on or off. It read it as a
   switch.
 - The page of `LedgerPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then

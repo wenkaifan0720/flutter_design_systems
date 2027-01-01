@@ -11,6 +11,8 @@
 
 ### Fixed
 
+- On a phone held sideways a `ComicNavigationRail`, a `ComicNavigationDrawer` and the side of a `ComicAppShell` keep
+  clear of the notch. It lay over the icons.
 - The page of `ComicPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A `ComicTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it

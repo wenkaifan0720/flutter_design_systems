@@ -103,12 +103,14 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
           ? RawNavigationMode.bar
           : beside
           ? RawNavigationMode.sidebar
-          : RawNavigationMode.rail;
+          // The places are in the toolbar: nothing stands beside the page.
+          : RawNavigationMode.top;
       final places = [...Place.tabs, if (!bar) Place.settings];
       final page = Semantics(
         container: true,
         explicitChildNodes: true,
         child: StintPane.body(
+          notch: StintNotch.atBoth,
           centred: true,
           child: switch (c.place) {
             Place.today => today(),
@@ -154,7 +156,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         },
         navigationBuilder: (context, navigation) => switch (mode) {
           RawNavigationMode.sidebar => const _Barred(child: _SourceList()),
-          RawNavigationMode.rail => const SizedBox.shrink(),
+          RawNavigationMode.top => const SizedBox.shrink(),
           _ => _Barred(child: _PhoneBar(keys: navigation.destinations)),
         },
         body: page,

@@ -213,6 +213,7 @@ void main() {
   testWidgets(
     'Cached HUD ground grid records once and repaints zero times on scroll',
     (tester) async {
+      addTearDown(tester.view.reset);
       for (final size in const [Size(390, 844), Size(1440, 900)]) {
         CyberdeckCachedHudGrid.resetPaintMetrics();
         tester.view.physicalSize = size;
@@ -224,7 +225,18 @@ void main() {
         await tester.pumpAndSettle();
         expect(CyberdeckCachedHudGrid.recordCount, 1);
         final paintsBeforeScroll = CyberdeckCachedHudGrid.paintCount;
-        final scroller = find.byType(SingleChildScrollView).first;
+        // The page's, not that of the places beside it.
+        final scroller = find
+            .descendant(
+              of: find
+                  .ancestor(
+                    of: find.byType(CyberdeckCachedHudGrid),
+                    matching: find.byType(Stack),
+                  )
+                  .first,
+              matching: find.byType(SingleChildScrollView),
+            )
+            .first;
         await tester.drag(scroller, const Offset(0, -280));
         for (var i = 0; i < 6; i++) {
           await tester.pump(const Duration(milliseconds: 16));
@@ -242,7 +254,6 @@ void main() {
               'RepaintBoundary must prevent grid repaint during scroll ($size)',
         );
       }
-      tester.view.reset();
     },
   );
 }

@@ -11,6 +11,8 @@
 
 ### Fixed
 
+- On a phone held sideways a `NeumorphicNavigationRail`, a `NeumorphicNavigationDrawer`, a `NeumorphicNavigationBar`
+  and the side of a `NeumorphicAppShell` keep clear of the notch. It lay over the icons.
 - A `NeumorphicTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin",
   it showed the new ones.
 - A screen reader hears the error of a `NeumorphicTextField`, a one-time code, a `NeumorphicRadioGroup`, a

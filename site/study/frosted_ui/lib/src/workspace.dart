@@ -313,28 +313,32 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                 return _SideGlass(
                   width: 76,
                   padding: const EdgeInsets.fromLTRB(8, 0, 8, 26),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 5,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
-                        // On the page title's line.
-                        child: StintSideName(
-                          middle: _titleLine(context),
-                          child: Builder(
-                            builder: (anchor) => Center(
-                              child: _IconAct(
-                                icon: LucideIcons.plus,
-                                label: w.startNew,
-                                act: () => startNew(anchor),
+                  // On a phone held sideways the places scroll.
+                  child: SingleChildScrollView(
+                    primary: false,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 5,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          // On the page title's line.
+                          child: StintSideName(
+                            middle: _titleLine(context),
+                            child: Builder(
+                              builder: (anchor) => Center(
+                                child: _IconAct(
+                                  icon: LucideIcons.plus,
+                                  label: w.startNew,
+                                  act: () => startNew(anchor),
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                      ...n.destinations,
-                    ],
+                        ...n.destinations,
+                      ],
+                    ),
                   ),
                 );
               },

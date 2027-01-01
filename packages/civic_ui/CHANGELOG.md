@@ -11,6 +11,7 @@
 
 ### Fixed
 
+- On a phone held sideways the rail and the side of a `CivicAppShell` keep clear of the notch. It lay over the icons.
 - The page of `CivicPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A `CivicTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it

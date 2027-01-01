@@ -332,7 +332,10 @@ class _Side extends StatelessWidget {
   static bool crowds(BuildContext context) =>
       largeText(context) &&
       !context.isPhone &&
-      MediaQuery.sizeOf(context).width - widthOf(context) < 375;
+      MediaQuery.sizeOf(context).width -
+              MediaQuery.paddingOf(context).horizontal -
+              widthOf(context) <
+          375;
 
   /// What a tile counts.
   String? _counted(Place place) {
@@ -369,96 +372,102 @@ class _Side extends StatelessWidget {
     );
     return StintGroup(
       child: Container(
-        width: widthOf(context),
+        width: widthOf(context) + RawNavigationSafeArea.widthOf(context),
         decoration: BoxDecoration(
           border: BorderDirectional(
             end: BorderSide(color: context.ios(CupertinoColors.separator)),
           ),
         ),
-        child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            children: [
-              Row(
-                spacing: 4,
-                children: [
-                  Expanded(
-                    child: _SearchKey(
-                      key: host.searchSpot,
-                      w.searchOrAsk,
-                      onPressed: host.openSearch,
+        child: RawNavigationSafeArea(
+          child: SafeArea(
+            child: ListView(
+              primary: false,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              children: [
+                Row(
+                  spacing: 4,
+                  children: [
+                    Expanded(
+                      child: _SearchKey(
+                        key: host.searchSpot,
+                        w.searchOrAsk,
+                        onPressed: host.openSearch,
+                      ),
                     ),
-                  ),
-                  Builder(
-                    builder: (anchor) => _SignAct(
-                      StudioSign.add,
-                      w.startNew,
-                      () => host.startNew(anchor),
+                    Builder(
+                      builder: (anchor) => _SignAct(
+                        StudioSign.add,
+                        w.startNew,
+                        () => host.startNew(anchor),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              for (var i = 0; i < places.length; i += 2)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Row(
-                    spacing: 10,
-                    children: [
-                      for (final place in places.skip(i).take(2))
-                        Expanded(
-                          child: _Tile(
-                            place,
-                            name: w.nameOf(place),
-                            said: host.said(place),
-                            count: _counted(place),
-                            selected:
-                                c.place == place &&
-                                c.openedProject == null &&
-                                c.openedChat == null,
-                            onPressed: () => host.go(place),
-                          ),
-                        ),
-                    ],
-                  ),
+                  ],
                 ),
-              head(w.projects, w.newProject, host.newProject),
-              for (final project in c.everyProject)
-                if (c.data.plans[project.id] case final plan?)
-                  if (!plan.delivered)
-                    _SideRow(
-                      leading: _ProjectMark(project.id),
-                      title: c.projectName(project.id),
-                      selected: c.openedProject == project.id,
-                      trailing: switch (crew.needsIn(project.id)) {
-                        0 => null,
-                        final needs => kit.badge(needs, w.waitingForYou(needs)),
-                      },
-                      onPressed: () => host.openRoom(project.id),
-                    ),
-              head(w.nameOf(Place.chats), w.newChat, host.newChat),
-              for (final talk in crew.chats)
-                _SideRow(
-                  leading: TalkFace(talk, size: 30),
-                  title: crew.titleOf(talk),
-                  selected: c.openedChat == talk.id,
-                  trailing: talk.unread > 0
-                      ? kit.badge(talk.unread, w.unreadCount(talk.unread))
-                      : switch (talk.only) {
-                          final who? when agentOf(who) != null => switch (crew
-                              .stateOf(who)) {
-                            RawWorkState.waiting => null,
-                            final state => kit.state(
-                              state,
-                              size: 18,
-                              label: w.agentState(state),
+                const SizedBox(height: 14),
+                for (var i = 0; i < places.length; i += 2)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Row(
+                      spacing: 10,
+                      children: [
+                        for (final place in places.skip(i).take(2))
+                          Expanded(
+                            child: _Tile(
+                              place,
+                              name: w.nameOf(place),
+                              said: host.said(place),
+                              count: _counted(place),
+                              selected:
+                                  c.place == place &&
+                                  c.openedProject == null &&
+                                  c.openedChat == null,
+                              onPressed: () => host.go(place),
                             ),
-                          },
-                          _ => null,
+                          ),
+                      ],
+                    ),
+                  ),
+                head(w.projects, w.newProject, host.newProject),
+                for (final project in c.everyProject)
+                  if (c.data.plans[project.id] case final plan?)
+                    if (!plan.delivered)
+                      _SideRow(
+                        leading: _ProjectMark(project.id),
+                        title: c.projectName(project.id),
+                        selected: c.openedProject == project.id,
+                        trailing: switch (crew.needsIn(project.id)) {
+                          0 => null,
+                          final needs => kit.badge(
+                            needs,
+                            w.waitingForYou(needs),
+                          ),
                         },
-                  onPressed: () => host.openTalk(talk.id),
-                ),
-            ],
+                        onPressed: () => host.openRoom(project.id),
+                      ),
+                head(w.nameOf(Place.chats), w.newChat, host.newChat),
+                for (final talk in crew.chats)
+                  _SideRow(
+                    leading: TalkFace(talk, size: 30),
+                    title: crew.titleOf(talk),
+                    selected: c.openedChat == talk.id,
+                    trailing: talk.unread > 0
+                        ? kit.badge(talk.unread, w.unreadCount(talk.unread))
+                        : switch (talk.only) {
+                            final who? when agentOf(who) != null => switch (crew
+                                .stateOf(who)) {
+                              RawWorkState.waiting => null,
+                              final state => kit.state(
+                                state,
+                                size: 18,
+                                label: w.agentState(state),
+                              ),
+                            },
+                            _ => null,
+                          },
+                    onPressed: () => host.openTalk(talk.id),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -873,57 +882,66 @@ class _LargeBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hue = _hues[context.place]!;
+    final words = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (facts case final facts?)
+          DefaultTextStyle.merge(
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context
+                .type(13, FontWeight.w600)
+                .copyWith(color: context.quiet),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                // With large text and on a small phone a day stands
+                // alone.
+                final all = [facts, ?date].join(context.words.dot);
+                final alone =
+                    largeText(context) ||
+                    widthOfAll(context, [
+                          TextSpan(text: all),
+                        ], DefaultTextStyle.of(context).style) >
+                        box.maxWidth;
+                return Text(alone ? date ?? facts : all);
+              },
+            ),
+          ),
+        Semantics(
+          header: true,
+          child: StintTitle(
+            title,
+            style: context
+                .type(28, FontWeight.w700)
+                .copyWith(
+                  height: 1.2,
+                  color: hue == CupertinoColors.systemGrey || mark != null
+                      ? null
+                      : context.inkOf(hue),
+                ),
+          ),
+        ),
+      ],
+    );
+    // On a phone held sideways large text leaves the buttons no room beside it.
+    if (context.isLow && largeText(context)) {
+      return OverflowBar(
+        alignment: MainAxisAlignment.spaceBetween,
+        overflowSpacing: 4,
+        children: [
+          words,
+          Wrap(spacing: 8, runSpacing: 4, children: acts),
+        ],
+      );
+    }
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: context.isPhone ? 64 : 72),
       child: Row(
         spacing: 12,
         children: [
           if (mark != null) ExcludeSemantics(child: mark),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (facts case final facts?)
-                  DefaultTextStyle.merge(
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context
-                        .type(13, FontWeight.w600)
-                        .copyWith(color: context.quiet),
-                    child: LayoutBuilder(
-                      builder: (context, box) {
-                        // With large text and on a small phone a day stands
-                        // alone.
-                        final all = [facts, ?date].join(context.words.dot);
-                        final alone =
-                            largeText(context) ||
-                            widthOfAll(context, [
-                                  TextSpan(text: all),
-                                ], DefaultTextStyle.of(context).style) >
-                                box.maxWidth;
-                        return Text(alone ? date ?? facts : all);
-                      },
-                    ),
-                  ),
-                Semantics(
-                  header: true,
-                  child: StintTitle(
-                    title,
-                    style: context
-                        .type(28, FontWeight.w700)
-                        .copyWith(
-                          height: 1.2,
-                          color:
-                              hue == CupertinoColors.systemGrey || mark != null
-                              ? null
-                              : context.inkOf(hue),
-                        ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          Expanded(child: words),
           Row(
             mainAxisSize: MainAxisSize.min,
             spacing: context.isPhone ? 0 : 8,

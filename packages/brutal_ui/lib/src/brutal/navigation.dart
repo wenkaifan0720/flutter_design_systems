@@ -821,30 +821,32 @@ class BrutalNavigationRail extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            // Its sizes set the rail's width.
-            width: frame.sizeOf(const Size(width, 0)).width,
-            // Places that outgrow a short window scroll, never spill.
-            child: SingleChildScrollView(
-              primary: false,
-              padding:
-                  (frame.padding(Directionality.of(context)) ??
-                      EdgeInsets.zero) +
-                  EdgeInsets.only(top: pad.top, bottom: pad.bottom),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    height: BrutalAppBar.height,
-                    child: Center(child: leading),
-                  ),
-                  BrutalRule(color: rule),
-                  for (final cell in cells) ...[
-                    SizedBox(height: 72, child: cell),
+          RawNavigationSafeArea(
+            child: SizedBox(
+              // Its sizes set the rail's width.
+              width: frame.sizeOf(const Size(width, 0)).width,
+              // Places that outgrow a short window scroll, never spill.
+              child: SingleChildScrollView(
+                primary: false,
+                padding:
+                    (frame.padding(Directionality.of(context)) ??
+                        EdgeInsets.zero) +
+                    EdgeInsets.only(top: pad.top, bottom: pad.bottom),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      height: BrutalAppBar.height,
+                      child: Center(child: leading),
+                    ),
                     BrutalRule(color: rule),
+                    for (final cell in cells) ...[
+                      SizedBox(height: 72, child: cell),
+                      BrutalRule(color: rule),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -1005,69 +1007,71 @@ class BrutalSideNavigation extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            // Its sizes set the column's width.
-            width: frame.sizeOf(const Size(width, 0)).width,
-            // Places that outgrow a short window scroll, never spill; the
-            // footer keeps the foot while there is room.
-            child: CustomScrollView(
-              primary: false,
-              slivers: [
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    inset.left,
-                    pad.top + inset.top,
-                    inset.right,
-                    0,
-                  ),
-                  sliver: SliverList.list(
-                    addSemanticIndexes: false,
-                    children: [
-                      SizedBox(
-                        height: BrutalAppBar.height,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: BrutalSpacing.regular,
-                          ),
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: DefaultTextStyle.merge(
-                              style: theme.textTheme.title,
-                              child: header ?? const SizedBox.shrink(),
+          RawNavigationSafeArea(
+            child: SizedBox(
+              // Its sizes set the column's width.
+              width: frame.sizeOf(const Size(width, 0)).width,
+              // Places that outgrow a short window scroll, never spill; the
+              // footer keeps the foot while there is room.
+              child: CustomScrollView(
+                primary: false,
+                slivers: [
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(
+                      inset.left,
+                      pad.top + inset.top,
+                      inset.right,
+                      0,
+                    ),
+                    sliver: SliverList.list(
+                      addSemanticIndexes: false,
+                      children: [
+                        SizedBox(
+                          height: BrutalAppBar.height,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: BrutalSpacing.regular,
+                            ),
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: DefaultTextStyle.merge(
+                                style: theme.textTheme.title,
+                                child: header ?? const SizedBox.shrink(),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      BrutalRule(color: rule),
-                      for (final cell in cells) ...[
-                        SizedBox(height: 52, child: cell),
                         BrutalRule(color: rule),
-                      ],
-                    ],
-                  ),
-                ),
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      inset.left,
-                      0,
-                      inset.right,
-                      pad.bottom + inset.bottom,
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (footer != null) ...[
+                        for (final cell in cells) ...[
+                          SizedBox(height: 52, child: cell),
                           BrutalRule(color: rule),
-                          footer,
                         ],
                       ],
                     ),
                   ),
-                ),
-              ],
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        inset.left,
+                        0,
+                        inset.right,
+                        pad.bottom + inset.bottom,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (footer != null) ...[
+                            BrutalRule(color: rule),
+                            footer,
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           BrutalRule(vertical: true, color: rule),

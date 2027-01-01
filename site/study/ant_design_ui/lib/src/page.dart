@@ -308,7 +308,8 @@ class _TalkPage extends StatelessWidget {
                         header: true,
                         child: Text(title, style: context.type.heading5),
                       ),
-                      Facts(facts),
+                      // In large type a low window has room for the name alone.
+                      if (!context.isLow || !largeText(context)) Facts(facts),
                     ],
                   ),
                 ),

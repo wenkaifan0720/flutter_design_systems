@@ -15,6 +15,7 @@ import 'pressable.dart';
 import 'roving_focus.dart';
 import 'internal/tab_bar_semantics.dart';
 import 'internal/own_place.dart';
+import 'internal/scroll_least.dart';
 import 'tap_target.dart';
 
 /// Holds which tab is selected. Give the same one to a [RawTabBar] and a
@@ -531,20 +532,7 @@ class _RawTabGroupTabState<T> extends State<RawTabGroupTab<T>> {
         .group;
     final value = widget.value;
     if (group.selectionFollowsFocus) group.onChanged?.call(value);
-    final bar = context.getInheritedWidgetOfExactType<_TabBarHooks>();
-    if (bar != null) {
-      bar.reveal(value as int);
-      return;
-    }
-    // The least way: each policy moves only when its own edge is out.
-    Scrollable.ensureVisible(
-      context,
-      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-    );
-    Scrollable.ensureVisible(
-      context,
-      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-    );
+    context.getInheritedWidgetOfExactType<_TabBarHooks>()?.reveal(value as int);
   }
 
   @override
@@ -959,7 +947,7 @@ class _RawTabBarState extends State<RawTabBar>
         orientation: widget.direction,
         selectionFollowsFocus: widget.selectionFollowsFocus,
         semanticLabel: widget.semanticLabel,
-        child: bar,
+        child: ScrollsByItself(child: bar),
       ),
     );
     if (widget.isScrollable) {

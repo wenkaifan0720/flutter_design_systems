@@ -108,7 +108,26 @@ class _TalkViewState extends State<TalkView> {
     // Between two, what Maya writes stands on her side, as in every chat; in a
     // room everybody has a face and the lines stand under each other.
     final sides = !talk.isRoom;
-    return kit.talkFrame(
+    final low = context.isLow;
+    final suggestions = offers.isEmpty
+        ? null
+        : ManyActs(
+            gap: kit.along(8),
+            acts: [
+              for (final offer in offers)
+                kit.button(
+                  context,
+                  w.text(offer.text),
+                  () {
+                    crew.ask(talk, offer);
+                    _toEnd();
+                  },
+                  sign: kit.face(context, offer.agent, size: 18),
+                  small: true,
+                ),
+            ],
+          );
+    final frame = kit.talkFrame(
       context,
       beside: widget.beside,
       talk: kit.follow(
@@ -153,6 +172,12 @@ class _TalkViewState extends State<TalkView> {
                             ),
                           ),
                         ),
+                      // In a low window they would take the talk's own room.
+                      if (low && suggestions != null)
+                        Padding(
+                          padding: EdgeInsets.only(top: kit.down(12)),
+                          child: suggestions,
+                        ),
                     ],
                   ),
                 ),
@@ -166,25 +191,10 @@ class _TalkViewState extends State<TalkView> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (offers.isNotEmpty)
+            if (!low && suggestions != null)
               Padding(
                 padding: EdgeInsets.only(bottom: kit.down(10)),
-                child: ManyActs(
-                  gap: kit.along(8),
-                  acts: [
-                    for (final offer in offers)
-                      kit.button(
-                        context,
-                        w.text(offer.text),
-                        () {
-                          crew.ask(talk, offer);
-                          _toEnd();
-                        },
-                        sign: kit.face(context, offer.agent, size: 18),
-                        small: true,
-                      ),
-                  ],
-                ),
+                child: suggestions,
               ),
             if (speaking)
               _Speaking(
@@ -205,6 +215,16 @@ class _TalkViewState extends State<TalkView> {
               ),
           ],
         ),
+      ),
+    );
+    if (!low || !largeText(context)) return frame;
+    // Where the page's head and the field leave the talk nothing, the page
+    // scrolls from the field up to it.
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        primary: false,
+        reverse: true,
+        child: SizedBox(height: math.max(box.maxHeight, 300), child: frame),
       ),
     );
   }

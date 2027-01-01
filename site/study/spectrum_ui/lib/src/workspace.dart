@@ -284,24 +284,26 @@ class _Rail extends StatelessWidget {
   final int open;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Builder(
-        builder: (anchor) => context.kit.signButton(
-          context,
-          StudioSign.add,
-          context.words.startNew,
-          () => context.host.startNew(anchor),
+  Widget build(BuildContext context) => RawNavigationSafeArea(
+    child: Column(
+      children: [
+        Builder(
+          builder: (anchor) => context.kit.signButton(
+            context,
+            StudioSign.add,
+            context.words.startNew,
+            () => context.host.startNew(anchor),
+          ),
         ),
-      ),
-      Expanded(
-        child: SpectrumSideNavigation(
-          isCollapsed: true,
-          destinations: destinations,
-          selectedIndex: open,
-          onDestinationSelected: (i) => context.host.go(Place.tabs[i]),
+        Expanded(
+          child: SpectrumSideNavigation(
+            isCollapsed: true,
+            destinations: destinations,
+            selectedIndex: open,
+            onDestinationSelected: (i) => context.host.go(Place.tabs[i]),
+          ),
         ),
-      ),
-    ],
+      ],
+    ),
   );
 }

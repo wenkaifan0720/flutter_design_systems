@@ -11,6 +11,10 @@
 
 ### Fixed
 
+- **A `FrostedNavigationDrawer` and the sidebar of a `FrostedAppShell` scroll in a low window, such as that of a phone
+  held sideways.** The last destinations ran out of it, where nobody could reach them.
+- On a phone held sideways they, a `FrostedNavigationRail` and the floating bar keep clear of the notch. It lay over
+  the icons.
 - The page of `FrostedPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A `FrostedTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it

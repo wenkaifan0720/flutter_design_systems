@@ -561,52 +561,56 @@ class _RailColumn extends StatelessWidget {
       1.0,
       2.0,
     );
-    return SizedBox(
-      width: wide
-          ? math.min(
-              248 + 56 * (grow - 1),
-              math.max(0, MediaQuery.widthOf(context) - 56),
-            )
-          : 92,
-      child: Padding(
-        // A name at the head starts where an app bar's band does.
-        padding: EdgeInsets.fromLTRB(
-          12,
-          (head != null ? 8 : 12) + top,
-          12,
-          12 + bottom,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (head != null)
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 8, 8),
-                // The app's name in a band as tall as an app bar's, on its
-                // middle as the bar's title is: it reads on one line with
-                // the page's title beside it.
-                child: SizedBox(
-                  height: _barHeight,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: DefaultTextStyle.merge(
-                      style: theme.textTheme.title.copyWith(
-                        color: theme.colors.ink,
+    return RawNavigationSafeArea(
+      child: SizedBox(
+        width: wide
+            ? math.min(
+                248 + 56 * (grow - 1),
+                math.max(0, MediaQuery.widthOf(context) - 56),
+              )
+            : 92,
+        child: Padding(
+          // A name at the head starts where an app bar's band does.
+          padding: EdgeInsets.fromLTRB(
+            12,
+            (head != null ? 8 : 12) + top,
+            12,
+            12 + bottom,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (head != null)
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 8, 8),
+                  // The app's name in a band as tall as an app bar's, on its
+                  // middle as the bar's title is: it reads on one line with
+                  // the page's title beside it.
+                  child: SizedBox(
+                    height: _barHeight,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: DefaultTextStyle.merge(
+                        style: theme.textTheme.title.copyWith(
+                          color: theme.colors.ink,
+                        ),
+                        child: AppContent.orWords(head),
                       ),
-                      child: AppContent.orWords(head),
                     ),
                   ),
                 ),
+              if (action != null) ...[
+                wide
+                    ? AppContent(child: action!)
+                    : Center(child: AppContent(child: action!)),
+                const SizedBox(height: 12),
+              ],
+              Expanded(
+                child: SingleChildScrollView(primary: false, child: plate),
               ),
-            if (action != null) ...[
-              wide
-                  ? AppContent(child: action!)
-                  : Center(child: AppContent(child: action!)),
-              const SizedBox(height: 12),
+              if (footer != null) AppContent.orWords(footer!),
             ],
-            Expanded(child: SingleChildScrollView(child: plate)),
-            if (footer != null) AppContent.orWords(footer!),
-          ],
+          ),
         ),
       ),
     );

@@ -2,6 +2,8 @@
 
 ### Added
 
+- `RawNavigationSafeArea` keeps a rail or a sidebar clear of the notch of a phone held sideways. Put it inside the background, which goes
+  on under the notch.
 - **`RawWizard` is a form in steps.** Each step has its own fields, which Next checks; the last button checks all steps again and
   opens the first that is wrong. A step can be skipped, depend on an answer or ask a server. The back button of a phone or a
   browser goes a step back, and `confirmLeave` asks before something typed is lost. `RawWizard.of(context)` goes to a step from
@@ -209,6 +211,8 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 
 ### Fixed
 
+- **The arrow keys scroll to the control that they go to**, in a `RawNavigationGroup`, a `RawAdaptiveShell` and a `RawRovingFocusGroup`.
+  In a rail that scrolls the focus went out of sight.
 - Better words in some languages: the Spanish for picking up a card is no longer one that is vulgar in Latin America, a date out of range no longer
   says in Romanian and Turkish that the phone has no coverage, and the start of a range of dates no longer says "date of payment" in Hindi.
   In German a section opens and closes ("Aufklappen") where it was maximized, and "last quarter" is no longer the final one in Arabic and Hindi.

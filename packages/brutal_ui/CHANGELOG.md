@@ -11,6 +11,8 @@
 
 ### Fixed
 
+- On a phone held sideways a `BrutalNavigationRail` and a `BrutalSideNavigation` keep clear of the notch. It lay over
+  the icons.
 - The page of `BrutalPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A screen reader reads the number of a page in `BrutalPagination` once. It read it twice.

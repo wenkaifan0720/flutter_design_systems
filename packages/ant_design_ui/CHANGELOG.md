@@ -11,6 +11,8 @@
 
 ### Fixed
 
+- On a phone held sideways an `AntSider` keeps its places clear of the notch, which lay over them, and grows by as
+  much. The page beside it no longer leaves room for the notch a second time.
 - An `AntTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
 - A submenu of an `AntDropdown` has its own width in a narrow window too, and lies over its menu where there is no room

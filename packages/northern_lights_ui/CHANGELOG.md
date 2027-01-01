@@ -11,6 +11,8 @@
 
 ### Fixed
 
+- On a phone held sideways an `AuroraNavigationRail` and the side of an `AuroraScaffold` keep clear of the notch. It
+  lay over the icons.
 - An `AuroraBadge` with one figure is round in large text too. It was higher than it was wide.
 - An `AuroraTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.

@@ -11,6 +11,9 @@
 
 ### Fixed
 
+- **A `LacquerNavigationDrawer` scrolls in a low window, such as that of a phone held sideways.** The last
+  destinations ran out of it, where nobody could reach them.
+- On a phone held sideways it and a `LacquerNavigationRail` keep clear of the notch. It lay over the icons.
 - A row that is lifted out of a `LacquerReorderableList` leaves the line above it in the list. It took the line along.
 - The page of `LacquerPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.

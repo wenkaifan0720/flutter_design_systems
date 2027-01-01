@@ -288,7 +288,7 @@ class _Controls extends StatelessWidget {
           filters,
         ],
       );
-      controls = wide && !largeText(context)
+      controls = (wide || context.isLow) && !largeText(context)
           ? line
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -383,57 +383,89 @@ class _BoardPage extends StatelessWidget {
       scroll: false,
       body: WhenReady(
         host,
-        builder: (context) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: kit.apart(16),
-          children: [
-            _Controls(host, wide: wide, board: true),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  bottom: math.max(
-                    MediaQuery.paddingOf(context).bottom,
-                    kit.apart(wide ? 24 : 8),
-                  ),
-                ),
-                child: KeptList(
-                  #board,
-                  child: kit.boardWithMenus(
-                    context,
-                    label: w.tasks,
-                    onOpen: host.open,
-                    columns: [
-                      for (final stage in Stage.values)
-                        RawBoardColumn(
-                          id: stage,
-                          label: w.taskStage(stage),
-                          items: crew.inStage(stage),
-                        ),
-                    ],
-                    // Only an agent's question puts a task under Needs you.
-                    canMove: (move) =>
-                        move.to.column != Stage.needsYou ||
-                        crew.stageOf(move.item) == Stage.needsYou,
-                    onMove: (move) {
-                      final stage = move.to.column as Stage;
-                      crew.move(
-                        move.item,
-                        stage,
-                        move.to.index,
-                        shown: crew.inStage(stage),
-                      );
-                    },
-                    choices: (task) => taskChoices(host, task),
-                    card: TaskCard.new,
-                  ),
-                ),
+        builder: (context) => _OverBoard(
+          gap: kit.apart(16),
+          controls: _Controls(host, wide: wide, board: true),
+          board: Padding(
+            padding: EdgeInsets.only(
+              bottom: math.max(
+                MediaQuery.paddingOf(context).bottom,
+                kit.apart(wide ? 24 : 8),
               ),
             ),
-          ],
+            child: KeptList(
+              #board,
+              child: kit.boardWithMenus(
+                context,
+                label: w.tasks,
+                onOpen: host.open,
+                columns: [
+                  for (final stage in Stage.values)
+                    RawBoardColumn(
+                      id: stage,
+                      label: w.taskStage(stage),
+                      items: crew.inStage(stage),
+                    ),
+                ],
+                // Only an agent's question puts a task under Needs you.
+                canMove: (move) =>
+                    move.to.column != Stage.needsYou ||
+                    crew.stageOf(move.item) == Stage.needsYou,
+                onMove: (move) {
+                  final stage = move.to.column as Stage;
+                  crew.move(
+                    move.item,
+                    stage,
+                    move.to.index,
+                    shown: crew.inStage(stage),
+                  );
+                },
+                choices: (task) => taskChoices(host, task),
+                card: TaskCard.new,
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
+}
+
+/// The [board] under its [controls], as high as the page leaves it. In a low
+/// window it is as high as the page, and the controls scroll away over it.
+class _OverBoard extends StatelessWidget {
+  const _OverBoard({
+    required this.gap,
+    required this.controls,
+    required this.board,
+  });
+
+  final double gap;
+  final Widget controls, board;
+
+  @override
+  Widget build(BuildContext context) => context.isLow
+      ? LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            primary: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: gap,
+              children: [
+                controls,
+                SizedBox(height: box.maxHeight, child: board),
+              ],
+            ),
+          ),
+        )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: gap,
+          children: [
+            controls,
+            Expanded(child: board),
+          ],
+        );
 }
 
 /// The task on the board in [board] whose card is [at] this point of the window, or

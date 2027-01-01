@@ -169,7 +169,7 @@ class _DeskKit extends StudioKit {
           spacing: 10,
           children: acts,
         );
-        if (least && !large) {
+        if ((least || context.isLow) && !large) {
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 10,

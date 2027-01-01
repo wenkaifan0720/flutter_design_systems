@@ -11,6 +11,9 @@
 
 ### Fixed
 
+- **A `KeycapNavigationRail` and a `KeycapSideNavigation` scroll in a low window, such as that of a phone held
+  sideways.** The last destinations ran out of it, where nobody could reach them.
+- On a phone held sideways they keep clear of the notch. It lay over the icons.
 - The page of `KeycapPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A `KeycapTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it

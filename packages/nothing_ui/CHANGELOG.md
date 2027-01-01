@@ -11,6 +11,8 @@
 
 ### Fixed
 
+- On a phone held sideways a `NothingNavigationRail` and the side of a `NothingScaffold` keep clear of the notch. It
+  lay over the icons.
 - A `NothingTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
 

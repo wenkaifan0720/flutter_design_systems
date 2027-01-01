@@ -735,30 +735,40 @@ class KeycapNavigationRail extends StatelessWidget {
                 BorderSide(color: layered.sideColor ?? theme.colors.hairline),
           ),
         ),
-        child: SizedBox(
-          width: width,
-          child: Padding(
-            padding: room == null
-                ? EdgeInsets.only(
-                    top: media.padding.top + KeycapSpacing.regular,
-                    bottom: media.padding.bottom + KeycapSpacing.regular,
-                  )
-                : room +
-                      EdgeInsets.only(
-                        top: media.padding.top,
-                        bottom: media.padding.bottom,
-                      ),
-            child: Column(
-              children: [
-                if (action != null) ...[
-                  action!,
-                  const SizedBox(height: KeycapSpacing.large),
-                ],
-                for (final (i, k) in keys.indexed) ...[
-                  if (i > 0) const SizedBox(height: KeycapMetrics.keyGap * 2),
-                  k,
-                ],
-              ],
+        child: RawNavigationSafeArea(
+          child: SizedBox(
+            width: width,
+            // In a low window, as a phone held sideways, the keys scroll.
+            child: PrimaryScrollController.none(
+              child: RawScrollingBody(
+                expand: true,
+                minChildHeight: 64,
+                child: Padding(
+                  padding: room == null
+                      ? EdgeInsets.only(
+                          top: media.padding.top + KeycapSpacing.regular,
+                          bottom: media.padding.bottom + KeycapSpacing.regular,
+                        )
+                      : room +
+                            EdgeInsets.only(
+                              top: media.padding.top,
+                              bottom: media.padding.bottom,
+                            ),
+                  child: Column(
+                    children: [
+                      if (action != null) ...[
+                        action!,
+                        const SizedBox(height: KeycapSpacing.large),
+                      ],
+                      for (final (i, k) in keys.indexed) ...[
+                        if (i > 0)
+                          const SizedBox(height: KeycapMetrics.keyGap * 2),
+                        k,
+                      ],
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -888,55 +898,69 @@ class KeycapSideNavigation extends StatelessWidget {
                 BorderSide(color: layered.sideColor ?? theme.colors.hairline),
           ),
         ),
-        child: SizedBox(
-          width: width,
-          child: Padding(
-            padding: room == null
-                ? EdgeInsets.fromLTRB(
-                    KeycapSpacing.regular,
-                    // A name at the head starts where a desk's app bar does.
-                    media.padding.top +
-                        (header == null ? KeycapSpacing.large : 0),
-                    KeycapSpacing.regular,
-                    media.padding.bottom + KeycapSpacing.regular,
-                  )
-                : room +
-                      EdgeInsets.only(
-                        top: media.padding.top,
-                        bottom: media.padding.bottom,
+        child: RawNavigationSafeArea(
+          child: SizedBox(
+            width: width,
+            // In a low window the keys scroll between what is above and below.
+            child: PrimaryScrollController.none(
+              child: RawScrollingBody(
+                expand: true,
+                minChildHeight: 96,
+                padding: room == null
+                    ? EdgeInsets.fromLTRB(
+                        KeycapSpacing.regular,
+                        // A name at the head starts where a desk's app bar does.
+                        media.padding.top +
+                            (header == null ? KeycapSpacing.large : 0),
+                        KeycapSpacing.regular,
+                        media.padding.bottom + KeycapSpacing.regular,
+                      )
+                    : room +
+                          EdgeInsets.only(
+                            top: media.padding.top,
+                            bottom: media.padding.bottom,
+                          ),
+                top: header == null && action == null
+                    ? null
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (header != null)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                start: KeycapSpacing.medium,
+                                bottom: KeycapSpacing.large,
+                              ),
+                              // The app's name in a band as tall as a desk's app bar,
+                              // its capitals on the band's middle as the bar title's
+                              // are: it reads on one line with the page's title beside
+                              // it.
+                              child: SizedBox(
+                                height: KeycapAppBar.height,
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: RawCapCenter(child: header!),
+                                ),
+                              ),
+                            ),
+                          if (action != null) ...[
+                            action!,
+                            const SizedBox(height: KeycapSpacing.large),
+                          ],
+                        ],
                       ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (header != null)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: KeycapSpacing.medium,
-                      bottom: KeycapSpacing.large,
-                    ),
-                    // The app's name in a band as tall as a desk's app bar,
-                    // its capitals on the band's middle as the bar title's
-                    // are: it reads on one line with the page's title beside
-                    // it.
-                    child: SizedBox(
-                      height: KeycapAppBar.height,
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: RawCapCenter(child: header!),
-                      ),
-                    ),
-                  ),
-                if (action != null) ...[
-                  action!,
-                  const SizedBox(height: KeycapSpacing.large),
-                ],
-                for (final (i, k) in keys.indexed) ...[
-                  if (i > 0) const SizedBox(height: KeycapMetrics.keyGap),
-                  k,
-                ],
-                const Spacer(),
-                ?footer,
-              ],
+                bottom: footer,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, k) in keys.indexed) ...[
+                      if (i > 0) const SizedBox(height: KeycapMetrics.keyGap),
+                      k,
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
         ),

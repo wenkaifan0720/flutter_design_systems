@@ -343,6 +343,7 @@ const List<Type> rawTypes = [
   RawNavigationItemDetails,
   RawNavigationMode,
   RawNavigationModeForWidth,
+  RawNavigationSafeArea,
   RawNeutralTones,
   RawNoMotion,
   RawNumberField,

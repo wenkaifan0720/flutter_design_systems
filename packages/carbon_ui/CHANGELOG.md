@@ -11,6 +11,9 @@
 
 ### Fixed
 
+- **A `CarbonNavigationRail` scrolls in a low window, such as that of a phone held sideways.** The last destinations
+  ran out of it, where nobody could reach them.
+- On a phone held sideways it and a `CarbonSideNavigation` keep clear of the notch. It lay over the icons.
 - A row that is lifted out of a `CarbonReorderableList` leaves the line above it in the list. It took the line along.
 - A screen reader reads a toggle button, such as Bold in a toolbar, as a button that is on or off. It read it as a
   switch.

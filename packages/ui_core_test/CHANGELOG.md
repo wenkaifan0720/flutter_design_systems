@@ -28,6 +28,9 @@
 
 ### Changed
 
+- `testNavigationKeys` also tests a rail and a sidebar with nine destinations on a phone held sideways, in normal and
+  in large text: nothing may run over or lie under the notch, and the last destination has to be reached with a
+  finger, with the keyboard and with a screen reader.
 - `testOpenAndClosed` also checks that a button doesn't say that it is open and that it is selected too.
 
 ## 2.15.0
