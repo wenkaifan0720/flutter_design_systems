@@ -858,8 +858,6 @@ class RawDataGridController<R extends Object>
   ///
   /// With [groupBy] the server makes the groups: the grid asks for these first
   /// ([RawDataGridRequest.groupColumn]), and for what is in one once people open it.
-  ///
-  /// A database on the device can answer [load] without a [Future].
   RawDataGridController.lazy({
     required FutureOr<RawDataGridResponse<R>> Function(
       RawDataGridRequest<R> request,
