@@ -407,6 +407,20 @@ void main() {
     expect(find.byType(_Player), findsNothing);
     expect(find.byType(GlassGroup), findsNothing);
     expect(t.getSize(find.byKey(bar)).height, 62);
+    // It changes in the frame in which it is covered, or is covered half way.
+    await t.pumpWidget(pages(under: false, plays: true));
+    await t.pumpAndSettle();
+    await t.pumpWidget(pages(under: true, plays: false));
+    await t.pumpWidget(pages(under: false, plays: false));
+    expect(find.byType(_Player), findsNothing);
+    expect(find.byType(GlassGroup), findsNothing);
+    await t.pumpWidget(pages(under: false, plays: true));
+    await frames(t, 5);
+    await t.pumpWidget(pages(under: true, plays: true));
+    await t.pumpWidget(pages(under: false, plays: true));
+    expect(t.getSize(find.byKey(bar)).height, 118);
+    await t.pumpWidget(pages(under: false, plays: false));
+    await t.pumpAndSettle();
     // And it has changed before it is seen again.
     await t.pumpWidget(pages(under: true, plays: false));
     await t.pumpWidget(pages(under: true, plays: true));

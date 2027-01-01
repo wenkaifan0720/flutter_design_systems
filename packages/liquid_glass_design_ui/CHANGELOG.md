@@ -2,6 +2,8 @@
 
 - **With a Mac's sizes the one or two answers of an alert with `onHelp` go from side to side however short its words are.** With a title and a message
   of a line each they ended before the alert's edge.
+- **A `GlassTabBar` that is covered by a page while its accessory comes or goes, or while it gets small, is as it should be when it is seen again.** It
+  stood still half way and went on then.
 
 ## 1.5.1
 
