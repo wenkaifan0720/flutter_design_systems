@@ -620,6 +620,13 @@ Widget clayMenuPanel(
   );
 }
 
+/// How a list, a menu or a popover closes: in half the time it opens in. As
+/// clay isn't see-through it doesn't fade; once it has shrunk it has to go.
+RawMotion clayListCloses(BuildContext context) => RawMotion.spring(
+  dampingRatio: 1,
+  stiffness: 4 * ClayTheme.of(context).motion.panelSpring.stiffness,
+);
+
 /// [list], which grows a little from its button or field, on its [side], as far
 /// as it is open by [animation].
 Widget clayGrownList(

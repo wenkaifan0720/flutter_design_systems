@@ -16,6 +16,10 @@
   dialog, and the value stayed where the pointer was.
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
+- A radio button stays pale between its rim and its ball as it goes on or off. It was a dark disc for a moment, and then
+  jumped.
+- A list, a menu, a popover or a calendar is gone as soon as it has shrunk. It stood there small for a moment and then
+  vanished, so that it seemed stuck.
 
 ## 5.12.0
 
