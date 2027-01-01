@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
@@ -10,6 +11,7 @@ import 'scene.dart';
 // A refresh with a Mac's sizes, as SwiftUI's on macOS 27.3: two fingers bring the list along for 69 points, from there by .07 of their way; 105 down it
 // refreshes, with the fingers still there, and rests 65 down.
 void main() {
+  SceneBinding.instance;
   late ScrollController list;
   late List<Completer<void>> runs;
   final refresher = GlobalKey<GlassRefreshControlState>();
@@ -123,6 +125,63 @@ void main() {
     expect(list.offset, 0);
     await t.pumpAndSettle();
     expect(list.offset, 0);
+  }, variant: mac);
+
+  // How light the ring is [from] its middle, for each of its spokes clockwise from the top one; a white page is 255.
+  Future<List<double>> ring(WidgetTester t, double from) async {
+    final seen = await see(t);
+    return [
+      for (var i = 0; i < 8; i++)
+        seen.at(
+          const Offset(450, 32.5) +
+              Offset.fromDirection((i - 2) * math.pi / 4, from),
+        ),
+    ];
+  }
+
+  testWidgets('its ring is darkest in front, and goes up with the list', (
+    t,
+  ) async {
+    await page(t);
+    await (await fingers(t, const Offset(0, 800))).panZoomEnd();
+    await rest(t);
+    await rest(t);
+    final spokes = await ring(t, 8.5);
+    final front = spokes.indexOf(spokes.reduce(math.min));
+    final ahead = [for (var i = 0; i < 8; i++) spokes[(front + i) % 8]];
+    expect(ahead, [...ahead]..sort());
+    expect(ahead.first, moreOrLessEquals(115, epsilon: 6));
+    expect(ahead.last, moreOrLessEquals(191, epsilon: 6));
+    runs.single.complete();
+    await t.pump();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 100));
+    for (final spoke in await ring(t, 5.1)) {
+      expect(spoke, inInclusiveRange(160, 222));
+    }
+    for (final beyond in await ring(t, 9)) {
+      expect(beyond, greaterThan(250));
+    }
+    await t.pumpAndSettle();
+  }, variant: mac);
+
+  testWidgets('fingers take the list on its way up', (t) async {
+    await page(t);
+    await (await fingers(t, const Offset(0, 800))).panZoomEnd();
+    await rest(t);
+    runs.single.complete();
+    await t.pump();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 100));
+    final hand = await fingers(t, const Offset(0, 60));
+    final held = list.offset;
+    expect(held, lessThan(-40));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(list.offset, held);
+    await hand.panZoomEnd();
+    await t.pumpAndSettle();
+    expect(list.offset, 0);
+    expect(runs, hasLength(1));
   }, variant: mac);
 
   testWidgets('less, or thrown, it goes back', (t) async {

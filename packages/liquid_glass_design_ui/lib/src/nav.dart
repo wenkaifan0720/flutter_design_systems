@@ -1712,8 +1712,9 @@ const _barFoot = 10.0,
     _refreshHold = 60.0,
     _fullSpoke = .576;
 // A Mac's, pulled by two fingers (SwiftUI's ScrollView, macOS 27.3): the spinner is 24 across, 32.5 under where the page begins, and its spokes darken
-// all together with the list's way down, to 55 % at 105 points, where the refresh starts. The list holds 65 down, and done goes up in .28 s, slowly at
-// both ends. The seven spokes behind the darkest are lighter by turns, down to 25 %.
+// all together with the list's way down, to 55 % at 105 points, where the refresh starts. The list holds 65 down, and the shading comes over the spokes as
+// they turn: unlike an iPhone's the seven ahead of the darkest are lighter by turns, down to 25 %. Done, the list goes up in .28 s, slowly at both
+// ends, and the spinner becomes smaller and lighter by as much as it has gone.
 const _gapToSpinnerMac = 32.5,
     _spinAcrossMac = 24.0,
     _refreshAtMac = 105.0,
@@ -1721,6 +1722,7 @@ const _gapToSpinnerMac = 32.5,
     _fullSpokeMac = .55,
     _trailMac = [.55, .51, .46, .42, .38, .33, .29, .25];
 const _upMac = Duration(milliseconds: 280);
+const _turnHalfMac = SpringDescription(mass: 1, stiffness: 11, damping: 7.6);
 const _spokeFrom = [.018, .061, .097, .116, .128, .135, .141, .146];
 
 // Let go, the list comes back to its hold quickest at first, settled in .5 s: a spring of no overshoot at ω0 17.
@@ -1843,7 +1845,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   // Where the list is; an app may show something else in its place while it refreshes, or another list.
   BuildContext? _list;
   _Holding? _held;
-  bool _refreshing = false, _drag = false;
+  bool _refreshing = false, _leaving = false, _drag = false;
 
   /// Whether a refresh is under way.
   bool get refreshing => _refreshing;
@@ -1905,7 +1907,10 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   /// Starts a refresh, as a pull does; the list comes down to show the spinner. Completes when [GlassRefreshControl.onRefresh] does.
   Future<void> refresh() async {
     if (_refreshing || !mounted) return;
-    setState(() => _refreshing = true);
+    setState(() {
+      _refreshing = true;
+      _leaving = false;
+    });
     final calm = Moves.of(context) == Moves.none,
         words = RawWidgetsLocalizations.of(context),
         view = View.of(context),
@@ -1916,10 +1921,15 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
     );
     _turn.value = 0;
     if (!calm) {
-      unawaited(_turn.animateWith(SpringSimulation(_turnHalf, 0, math.pi, 0)));
+      final spring = _mac ? _turnHalfMac : _turnHalf;
+      unawaited(_turn.animateWith(SpringSimulation(spring, 0, math.pi, 0)));
     }
     _shade.value = 0;
-    unawaited(calm ? _shade.forward(from: 1) : _shade.forward());
+    unawaited(switch ((calm, _mac)) {
+      (true, _) => _shade.forward(from: 1),
+      (_, true) => _shade.animateWith(SpringSimulation(_turnHalfMac, 0, 1, 0)),
+      _ => _shade.forward(),
+    });
     _spin.restart();
     if (_position case final position?
         when position.pixels >= position.minScrollExtent - _holdAt && !_drag) {
@@ -1929,39 +1939,54 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
       await widget.onRefresh();
     } finally {
       if (mounted) {
-        // Done, the spinner goes at once (55.45) and the list back up.
-        _spin.stop();
-        _shade.value = 0;
+        // Done, the spinner goes at once (55.45) and the list back up; a Mac's goes with the list.
+        final held = _held?.on ?? false;
         _travel = _letGoTravel = 0;
-        _opened.value = 0;
-        setState(() => _refreshing = false);
+        setState(() {
+          _refreshing = false;
+          _leaving = _mac && held && Moves.of(context) != Moves.none;
+        });
+        if (!_leaving) _noSpinner();
         unawaited(
           SemanticsService.sendAnnouncement(view, words.refreshedMessage, way),
         );
         final position = _position;
-        if (position is ScrollActivityDelegate && (_held?.on ?? false)) {
-          final delegate = position as ScrollActivityDelegate;
-          if (_mac && Moves.of(context) != Moves.none) {
-            position!.beginActivity(
-              _Holding(
-                delegate,
-                vsync: this,
-                from: position.pixels,
-                to: position.minScrollExtent,
-                by: (move, to) => move.animateTo(
-                  to,
-                  duration: _upMac,
-                  curve: Curves.easeInOut,
-                ),
-                arrived: () => delegate.goBallistic(0),
-              ),
-            );
-          } else {
-            delegate.goBallistic(0);
-          }
+        if (position is ScrollActivityDelegate && held) {
+          _leaving
+              ? _leave(position!)
+              : (position as ScrollActivityDelegate).goBallistic(0);
         }
       }
     }
+  }
+
+  // A Mac's list goes up and takes the spinner along.
+  void _leave(ScrollPosition position) {
+    final delegate = position as ScrollActivityDelegate;
+    late final _Holding up;
+    up = _Holding(
+      delegate,
+      vsync: this,
+      from: position.pixels,
+      to: position.minScrollExtent,
+      by: (move, to) =>
+          move.animateTo(to, duration: _upMac, curve: Curves.easeInOut),
+      // Also where a finger takes the list on its way.
+      arrived: () {
+        if (mounted && _leaving) {
+          setState(() => _leaving = false);
+          _noSpinner();
+        }
+        if (up.on) delegate.goBallistic(0);
+      },
+    );
+    position.beginActivity(up);
+  }
+
+  void _noSpinner() {
+    _spin.stop();
+    _shade.value = 0;
+    _opened.value = 0;
   }
 
   // The list's own position comes down to the hold on a spring and stays there, whatever the list's physics would do.
@@ -2121,6 +2146,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
                             shade: _shade,
                             step: _spin,
                             refreshing: _refreshing,
+                            leaving: _leaving,
                             mac: _mac,
                             there: () => _hasList,
                             ink: Color.lerp(
@@ -2198,6 +2224,7 @@ class _RefreshPainter extends CustomPainter {
     required this.shade,
     required this.step,
     required this.refreshing,
+    required this.leaving,
     required this.mac,
     required this.there,
     required this.ink,
@@ -2205,7 +2232,7 @@ class _RefreshPainter extends CustomPainter {
 
   final ValueListenable<double> pull, opened, turn, shade;
   final RawLoop step;
-  final bool refreshing, mac;
+  final bool refreshing, leaving, mac;
 
   /// Whether there is a list: with none there is no gap over it.
   final bool Function() there;
@@ -2233,17 +2260,19 @@ class _RefreshPainter extends CustomPainter {
               ? math.min(0.0, gap - (mac ? _refreshHoldMac : _refreshHold))
               : 0),
     );
-    final scale = mac ? _spinAcrossMac / _spinAcross : 1.0,
+    final left = leaving ? math.min(gap / _refreshHoldMac, 1.0) : 1.0,
+        scale = left * (mac ? _spinAcrossMac / _spinAcross : 1.0),
         full = mac ? _fullSpokeMac : _fullSpoke;
     final paint = Paint()
       ..strokeWidth = _spokeWide * scale
       ..strokeCap = StrokeCap.round;
     final head = step.step,
-        mix = Curves.easeInOut.transform(shade.value.clamp(0.0, 1.0));
+        mix = mac ? shade.value : Curves.easeInOut.transform(shade.value);
     for (var i = 0; i < 8; i++) {
-      final shown = refreshing || shade.value > 0
-          ? full + ((mac ? _trailMac : _trail)[(head - i) % 8] - full) * mix
-          : _revealed(i, opened.value);
+      final trail = mac ? _trailMac[(i - head) % 8] : _trail[(head - i) % 8],
+          shown = refreshing || shade.value > 0
+              ? (full + (trail - full) * mix) * left
+              : _revealed(i, opened.value);
       if (shown <= 0) continue;
       final angle = turn.value + i * math.pi / 4,
           way = Offset(math.sin(angle), -math.cos(angle));
@@ -2258,7 +2287,10 @@ class _RefreshPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RefreshPainter old) =>
-      old.refreshing != refreshing || old.mac != mac || old.ink != ink;
+      old.refreshing != refreshing ||
+      old.leaving != leaving ||
+      old.mac != mac ||
+      old.ink != ink;
 }
 
 // ---------------------------------------------------------------------------------------------------------------- the iPad's columns
