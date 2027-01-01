@@ -9,8 +9,9 @@ metadata:
 # Screens with ant_design_ui
 
 Ant Design is made for tools people work with all day: white cards on a pale grey page, thin lines, small close type,
-and one blue for what is chosen and for the one thing to do next. A window under 600 wide gets the parts of Ant Design
-Mobile, a wider one those of Ant Design, from the same code.
+and one blue for what is chosen and for the one thing to do next. With `device: AntDevice.adaptive(context)` on
+`AntApp` a phone gets the parts of Ant Design Mobile, a tablet those of Ant Design in their large size and a computer
+those of Ant Design, from the same code. Without it the width decides: under 600 the phone's.
 
 ## The order of work
 

@@ -6,30 +6,31 @@ import 'theme.dart';
 
 // Not exported.
 
-final Expando<Map<(AntFormFactor, TargetPlatform, bool), AntThemeData>> _known =
+final Expando<Map<(AntDevice, TargetPlatform, bool), AntThemeData>> _known =
     Expando();
 
-/// [data] for one window: with the set of [formFactor], the fonts of [platform]
+/// [data] for one window: with the set of [device], the fonts of [platform]
 /// and, when [strong], the colours for high contrast.
 AntThemeData antResolve(
   AntThemeData data, {
-  required AntFormFactor formFactor,
+  required AntDevice device,
   required TargetPlatform platform,
   required bool strong,
-}) => (_known[data] ??= {})[(formFactor, platform, strong)] ??= _made(
-  data,
-  formFactor,
+}) => (_known[data] ??= {})[(device, platform, strong)] ??= _made(
+  antOn(data, device),
   platform,
   strong,
 );
 
-AntThemeData _made(
-  AntThemeData data,
-  AntFormFactor formFactor,
-  TargetPlatform platform,
-  bool strong,
-) {
-  final was = data.at(formFactor).tokens;
+final Expando<Map<AntDevice, AntThemeData>> _on = Expando();
+
+/// [data] with the set of [device], the same object each time.
+AntThemeData antOn(AntThemeData data, AntDevice device) => data.device == device
+    ? data
+    : (_on[data] ??= {})[device] ??= data.copyWith(device: device);
+
+AntThemeData _made(AntThemeData data, TargetPlatform platform, bool strong) {
+  final was = data.isMobile ? data.mobile : data.desktop;
   var tokens = was.copyWith(textTheme: was.textTheme.on(platform));
   if (strong) {
     final colors = was.colors.strong;
@@ -41,8 +42,7 @@ AntThemeData _made(
       textTheme: tokens.textTheme.map(inked),
     );
   }
-  final fixed = data.at(formFactor);
-  return formFactor == AntFormFactor.mobile
-      ? fixed.copyWith(mobile: tokens)
-      : fixed.copyWith(desktop: tokens);
+  return data.isMobile
+      ? data.copyWith(mobile: tokens)
+      : data.copyWith(desktop: tokens);
 }

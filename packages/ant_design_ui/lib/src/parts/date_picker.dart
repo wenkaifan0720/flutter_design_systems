@@ -534,7 +534,9 @@ class _AntDateRangePickerState extends State<AntDateRangePicker> {
       );
     }
     final list = widget.namedRanges.isEmpty ? 0 : AntNamedRanges.room;
-    final months = MediaQuery.sizeOf(context).width < 640 + list ? 1 : 2;
+    // Two months side by side are wider on a tablet, where a day is.
+    final two = 21 * AntTheme.of(context).metrics.controlHeightSmall + 136;
+    final months = MediaQuery.sizeOf(context).width < two + list ? 1 : 2;
     return antField(
       size: entry.size,
       labelText: widget.labelText,

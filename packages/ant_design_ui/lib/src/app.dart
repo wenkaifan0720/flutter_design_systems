@@ -9,6 +9,8 @@ import 'parts/message.dart';
 import 'parts/modal.dart';
 import 'parts/page_order.dart';
 import 'parts/scroll_behavior.dart';
+import 'theme/metrics.dart' show AntDevice;
+import 'theme/resolve.dart' show antOn;
 import 'theme/theme.dart';
 
 /// An app with the Ant Design theme: a [WidgetsApp] with light and dark mode,
@@ -40,6 +42,7 @@ class AntApp extends StatefulWidget {
     this.color,
     this.theme,
     this.darkTheme,
+    this.device,
     this.brightness,
     this.locale,
     this.localizationsDelegates,
@@ -75,6 +78,7 @@ class AntApp extends StatefulWidget {
     this.color,
     this.theme,
     this.darkTheme,
+    this.device,
     this.brightness,
     this.locale,
     this.localizationsDelegates,
@@ -162,6 +166,15 @@ class AntApp extends StatefulWidget {
   /// The dark theme; [AntThemeData.dark] when null.
   final AntThemeData? darkTheme;
 
+  /// The device whose components are shown, in both themes: a desktop's, a
+  /// tablet's or a phone's. `AntDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme, or else a phone's in a window
+  /// narrower than 600 and a desktop's in a wider one.
+  ///
+  /// For a part of a page put an [AntTheme] around it, with `device` in its
+  /// theme.
+  final AntDevice? device;
+
   /// Light or dark; when null, as on the device.
   final Brightness? brightness;
 
@@ -209,6 +222,7 @@ class AntApp extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('title', title))
+      ..add(EnumProperty<AntDevice>('device', device, defaultValue: null))
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       );
@@ -229,6 +243,7 @@ class _AntAppState extends State<AntApp> {
     return AntHost(
       theme: widget.theme,
       darkTheme: widget.darkTheme,
+      device: widget.device,
       brightness: widget.brightness,
       scrollBehavior: widget.scrollBehavior,
       child: builder == null
@@ -332,6 +347,7 @@ class AntHost extends StatefulWidget {
     required this.child,
     this.theme,
     this.darkTheme,
+    this.device,
     this.brightness,
     this.scrollBehavior = const AntScrollBehavior(),
   });
@@ -345,6 +361,15 @@ class AntHost extends StatefulWidget {
   /// The dark theme; [AntThemeData.dark] when null.
   final AntThemeData? darkTheme;
 
+  /// The device whose components are shown, in both themes: a desktop's, a
+  /// tablet's or a phone's. `AntDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme, or else a phone's in a window
+  /// narrower than 600 and a desktop's in a wider one.
+  ///
+  /// For a part of a page put an [AntTheme] around it, with `device` in its
+  /// theme.
+  final AntDevice? device;
+
   /// Light or dark; when null, as on the device.
   final Brightness? brightness;
 
@@ -357,9 +382,11 @@ class AntHost extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
-    );
+    properties
+      ..add(EnumProperty<AntDevice>('device', device, defaultValue: null))
+      ..add(
+        EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      );
   }
 }
 
@@ -370,9 +397,11 @@ class _AntHostState extends State<AntHost> {
   AntThemeData _themeIn(BuildContext context) {
     final wanted =
         widget.brightness ?? MediaQuery.platformBrightnessOf(context);
-    return wanted == Brightness.dark
+    final data = wanted == Brightness.dark
         ? widget.darkTheme ?? AntThemeData.dark()
         : widget.theme ?? AntThemeData.light();
+    final device = widget.device;
+    return device == null ? data : antOn(data, device);
   }
 
   @override

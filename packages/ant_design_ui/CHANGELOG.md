@@ -1,13 +1,20 @@
-## 1.7.0
+## 1.8.0
 
 ### Added
 
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
   which rows are in sight. They need ui_core 3.28.0.
+- `AntDevice` says which components an app has: `desktop`, `tablet` or `mobile`. Set `device` on `AntApp`, on an
+  `AntHost` or in `AntThemeData`. `AntDevice.adaptive(context)` asks the device, so that a narrow window on a computer
+  keeps the computer's components and a phone held sideways the phone's. Without it nothing changes: under 600 wide they
+  are the phone's.
+- `AntDevice.tablet` has Ant Design's components in its large size, for a finger: controls 40 high, and words of 16 in
+  fields and buttons.
 
 ### Changed
 
 - Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+- `AntFormFactor`, `formFactor` and `AntThemeData.at` are deprecated for `AntDevice` and `device`. They go in 2.0.
 
 ### Fixed
 
@@ -19,6 +26,8 @@
   much. The page beside it no longer leaves room for the notch a second time.
 - On a phone, OK closes the wheels of an `AntDatePicker` and an `AntTimePicker`. They stayed open, though the value was
   taken.
+- An `AntLayout` with the phone's components in a window 600 wide or more shows its `sider` and its `header` if it has
+  no `navBar` and no `tabBar`. It showed neither.
 
 ## 1.6.0
 

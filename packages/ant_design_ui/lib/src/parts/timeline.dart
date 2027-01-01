@@ -110,7 +110,7 @@ class AntTimeline extends StatelessWidget {
         ? math.max(1.0, MediaQuery.textScalerOf(part.context).scale(14) / 14)
         : 1.0;
     final phone = part.isMobile;
-    final m = part.metrics;
+    final m = part.still;
     final side = phone ? 10.0 : m.controlHeight * 10 / 32;
     final gap = (phone ? 16.0 : m.base) - (labelled ? 1 : 0);
     // Two lines stand this far apart at least.
@@ -187,7 +187,7 @@ class AntTimeline extends StatelessWidget {
           radius: double.infinity,
         ),
         child: SizedBox.square(
-          dimension: part.isMobile ? 10 : part.metrics.controlHeight * 10 / 32,
+          dimension: part.isMobile ? 10 : part.still.controlHeight * 10 / 32,
         ),
       );
     }

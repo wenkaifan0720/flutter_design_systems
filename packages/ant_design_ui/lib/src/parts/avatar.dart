@@ -76,6 +76,7 @@ class AntAvatar extends StatelessWidget {
       [style, AntTheme.of(context).avatarStyle],
       const {},
       size: group?.size ?? size,
+      control: false,
     );
     final c = part.colors;
     final own = hue;
@@ -224,6 +225,7 @@ class AntAvatarGroup extends StatelessWidget {
       [style, AntTheme.of(context).avatarStyle],
       const {},
       size: size,
+      control: false,
     );
     final side = dimension ?? _side(part);
     final most = max;

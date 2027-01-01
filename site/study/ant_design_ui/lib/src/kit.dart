@@ -625,7 +625,10 @@ class _AntKit extends StudioKit {
       },
       danger: act == StudioAct.danger,
       // On a phone only a button as wide as its page is a large one.
-      size: (phone ? !wide : small && act == StudioAct.quiet)
+      size:
+          (context.look.isMobile && phone
+              ? !wide
+              : small && act == StudioAct.quiet)
           ? AntSize.small
           : AntSize.middle,
       // Only a phone's button is as wide as its page.
@@ -827,7 +830,9 @@ class _AntKit extends StudioKit {
       child: context.isPhone
           // Without a line round it, its arrow ends where the row does.
           ? StintRow(
-              reach: const EdgeInsetsDirectional.only(end: 16),
+              reach: EdgeInsetsDirectional.only(
+                end: context.look.isMobile ? 16 : 0,
+              ),
               row: select,
             )
           : select,

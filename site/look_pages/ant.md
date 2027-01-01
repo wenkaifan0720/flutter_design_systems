@@ -32,9 +32,22 @@ AntLayout.branches(
 
 Keep a page at most 1200 wide, and a form at most 760. To check fields, put Flutter's `Form` around an `AntForm`. Say what happened with `showAntMessage`, keep `AntAlert` for what must stay on the page, and ask with `showAntConfirm` before something that can't be undone.
 
-## A computer and a phone
+## On a computer, a tablet and a phone
 
-Ant Design has one library for the web and another for phones. This package has both. A window under 600 logical pixels wide gets the phone's components: larger rows, a bar at the bottom, wheels to choose from and sheets. From 600 on you get the computer's. The code is the same:
+Ant Design has one library for the web and another for phones. This package has both, and a tablet gets the web's in its large size. Say once that each device gets its own:
+
+```dart
+AntApp(
+  device: AntDevice.adaptive(context),
+  home: const OrdersPage(),
+)
+```
+
+- `AntDevice.desktop` has the web's components: controls 32 high, words of 14, menus and calendars at their button.
+- `AntDevice.tablet` has the same components with controls 40 high, as a finger needs them, and words of 16 in fields and buttons.
+- `AntDevice.mobile` has those of Ant Design Mobile: larger rows, wheels to choose from, and sheets.
+
+The code is the same for all three:
 
 ```dart
 AntSelect<String>(
@@ -48,11 +61,9 @@ AntSelect<String>(
 )
 ```
 
-To keep one of the two at every width, set it in the theme:
+A phone's browser is a phone, and a narrow window on a computer is still a computer's. Without `device` the width of the window decides: under 600 logical pixels the components are the phone's, above them the computer's. To keep one of the three everywhere, set it on the app or in the theme, `AntThemeData.light(device: AntDevice.desktop)`.
 
-```dart
-AntThemeData.light(formFactor: AntFormFactor.desktop)
-```
+Above every preview on these pages are all three. Here is the example app [on a tablet](../../stint/?look=ant&width=834) and [on a phone](../../stint/?look=ant&width=390).
 
 ## Choose the colour
 
