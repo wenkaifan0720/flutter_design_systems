@@ -20,6 +20,8 @@
   dialog, the head stays where it is from step to step.
 - `RawSubmenuRow` is a row that opens a menu beside it, for a menu of your own with `RawMenuRow`s. A `RawMenuBar` and a
   `RawContextMenu` had such rows already.
+- `RawMenuBar.showsAccessKeysOf(context)` says when to show the letters that open the menus: while Alt is held, and as long
+  as the keyboard is in the bar after it. Ask it in your `itemBuilder` and underline the letter.
 - `isRadio` of a `RawMenuEntry` and a `RawMenuRow` is for a choice of one in a menu, such as the way a list is sorted. A screen reader
   says so, and the design can draw a dot in place of the check mark.
 - **`RawFilter`: conditions such as "Due date: before Friday", as a value of your app.** A `RawFilterCondition`, or a `RawFilterGroup` of several with
