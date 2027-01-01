@@ -590,6 +590,7 @@ const Map<String, String> _frameless = {
   'MinimalSoundBars': 'bars painted with round ends',
   'MinimalMentions': 'goes round a field; its panel is the menu card',
   'MinimalThumbnail': 'a picture clipped to shapes.small, as MinimalMedia',
+  'MinimalImageCropper': 'a picture to its edges; its controls have shapes',
   'MinimalBoard': 'columns on shapes.medium, cards on shapes.small',
   'MinimalDivider': 'a hairline',
   'MinimalGap': 'a square gap, a SizedBox',

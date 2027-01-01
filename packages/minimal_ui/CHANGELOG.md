@@ -9,6 +9,11 @@
 - **`MinimalMoneyField` takes an amount of money**, a `RawMoney`. It parts the thousands while you type and fills in the cents
   as you leave it. With several currencies the sign is a button to choose one.
 - `MinimalPhoneFormField` and `MinimalMoneyFormField` are the same in a `MinimalForm`.
+- **`showMinimalImageCropper` lets people choose the part of an image that your app uses**, such as a face for their account or a cover.
+  They move and zoom it with two fingers, a mouse or the keyboard, straighten it on a ruler, turn and mirror it. The part has the shapes
+  you give: a ratio, a square, a circle or any. It is a page on a phone and a dialog in a wider window; `MinimalImageCropper` is the
+  same in a page of your own. Your app gets a `RawImageCrop`, shows it with a `RawCroppedImage`, also in a `MinimalAvatar`, and can
+  cut the image itself with `toImage`. It needs ui_core 3.28.0.
 - **`MinimalFilterEditor` lets people put conditions together**, such as "Due date: before Friday" or "Hours: more than 2", to see only
   the rows they ask for. Each condition is a chip that opens in a popover, or in a sheet on a phone. `MinimalFilterEditor.panel` shows
   them open below each other, with groups of which all or any count. Your app gets a `RawFilterGroup`, tests its rows with it or reads

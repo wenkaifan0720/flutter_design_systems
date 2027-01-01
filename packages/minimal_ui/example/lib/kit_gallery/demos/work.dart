@@ -2,6 +2,9 @@
 /// to open, cards to move, rows that open and a meter of several parts.
 library;
 
+import 'dart:ui' show PictureRecorder;
+
+import 'package:flutter/foundation.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import '../kit.dart';
@@ -13,6 +16,7 @@ Widget kitWorkDemo(Brightness brightness) => kitScreen(
     kitSection('Confirm', children: const [_PayInvoice()]),
     kitSection('Mentions', children: const [_WriteComment()]),
     kitSection('Image viewer', children: const [_OpenPictures()]),
+    kitSection('Image cropper', children: const [_CropPicture()]),
     kitSection('Board', children: const [_MoveTasks()]),
     kitSection('Rows that open', children: const [_OpenOrders()]),
     kitSection('Storage by kind', children: const [_SplitStorage()]),
@@ -127,6 +131,57 @@ class _OpenPictures extends StatelessWidget {
       ],
     ),
   );
+}
+
+class _CropPicture extends StatefulWidget {
+  const _CropPicture();
+
+  @override
+  State<_CropPicture> createState() => _CropPictureState();
+}
+
+class _CropPictureState extends State<_CropPicture> {
+  RawImageCrop? crop;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 520),
+    child: MinimalImageCropper(
+      image: const _HillImage(),
+      value: crop,
+      onChanged: (value) => setState(() => crop = value),
+      shapes: const [
+        RawImageCropShape.ratio(16, 9),
+        RawImageCropShape.square(),
+        RawImageCropShape.circle(),
+        RawImageCropShape.free(),
+      ],
+    ),
+  );
+}
+
+class _HillImage extends ImageProvider<_HillImage> {
+  const _HillImage();
+
+  @override
+  Future<_HillImage> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(_HillImage key, ImageDecoderCallback decode) {
+    const size = Size(1200, 800);
+    final recorder = PictureRecorder();
+    const _Hill(
+      Color(0xFFFFC9A3),
+      Color(0xFF8A3B4F),
+    ).paint(Canvas(recorder), size);
+    final picture = recorder.endRecording();
+    final image = picture.toImageSync(size.width.toInt(), size.height.toInt());
+    picture.dispose();
+    return OneFrameImageStreamCompleter(
+      SynchronousFuture(ImageInfo(image: image)),
+    );
+  }
 }
 
 class _Hill extends CustomPainter {
