@@ -17,6 +17,8 @@
   hidden unless you say so; the last one that shows stays.
 - `RawTableLayout.shown` says which columns are hidden, and `withColumn` hides or shows one from your own code. A layout that an app saved with an
   earlier version reads as before, and its JSON has a new key only once somebody hid or showed a column.
+- **`RawMoney` is an amount of money in whole cents**, or in the smallest coin of any other currency, so that adding amounts up loses none.
+  `RawWidgetsLocalizations.formatMoney` writes it as people do in the app's language, such as "€85.00" or "85,00 €".
 
 ### Fixed
 
