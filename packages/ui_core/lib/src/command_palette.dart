@@ -146,6 +146,7 @@ class RawCommandPalette extends StatefulWidget {
     this.layoutBuilder,
     this.score = rawMatchScore,
     this.maxHeight = 360,
+    this.listPadding = EdgeInsets.zero,
     this.semanticLabel,
     this.resultsMessage,
     this.controller,
@@ -194,6 +195,9 @@ class RawCommandPalette extends StatefulWidget {
 
   /// The greatest height of the results; more scroll.
   final double maxHeight;
+
+  /// The space around the results, which scrolls with them.
+  final EdgeInsetsGeometry listPadding;
 
   /// The name of the results for a screen reader; null uses
   /// [RawWidgetsLocalizations.commandPaletteLabel].
@@ -275,6 +279,13 @@ class RawCommandPalette extends StatefulWidget {
         ),
       )
       ..add(DoubleProperty('maxHeight', maxHeight, defaultValue: 360))
+      ..add(
+        DiagnosticsProperty<EdgeInsetsGeometry>(
+          'listPadding',
+          listPadding,
+          defaultValue: EdgeInsets.zero,
+        ),
+      )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         ObjectFlagProperty<String Function(int count)>.has(
@@ -359,6 +370,7 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
   String _query = '';
   late List<RawCommand> _shown = _filter('');
   int? _announcedCount;
+  String? _announcedLabel;
 
   TextEditingController get _text =>
       widget.controller ?? (_ownText ??= TextEditingController());
@@ -469,17 +481,26 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
       _reveal.forget();
     });
     final n = _shown.length;
-    if (n != _announcedCount) {
-      _announcedCount = n;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final words = RawWidgetsLocalizations.of(context);
-        rawAnnounce(
-          context,
-          (widget.resultsMessage ?? words.commandPaletteResultsMessage)(n),
-        );
-      });
-    }
+    // What Enter runs now.
+    final label = _highlight < n && _shown[_highlight].enabled
+        ? _shown[_highlight].label
+        : null;
+    if (n == _announcedCount && label == _announcedLabel) return;
+    final isNewCount = n != _announcedCount;
+    _announcedCount = n;
+    _announcedLabel = label;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final words = RawWidgetsLocalizations.of(context);
+      rawAnnounce(
+        context,
+        [
+          if (isNewCount)
+            (widget.resultsMessage ?? words.commandPaletteResultsMessage)(n),
+          ?label,
+        ].join('. '),
+      );
+    });
   }
 
   int? _firstEnabled(int from, int by) {
@@ -512,7 +533,7 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
       _highlight = i;
       _byKey = true;
     });
-    rawAnnounce(context, _shown[i].label);
+    rawAnnounce(context, _announcedLabel = _shown[i].label);
   }
 
   // The pointer is on the command at [i], or a finger holds it.
@@ -647,7 +668,7 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
             child: ExcludeFocus(
               child: ListView(
                 controller: _reveal.controller,
-                padding: EdgeInsets.zero,
+                padding: widget.listPadding,
                 shrinkWrap: true,
                 children: items,
               ),

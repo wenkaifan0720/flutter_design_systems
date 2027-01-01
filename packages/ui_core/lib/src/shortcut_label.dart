@@ -44,13 +44,20 @@ List<String> rawShortcutKeys(
       if (alt) symbols ? '⌥' : words.keyboardKeyOption,
       if (shift) symbols ? '⇧' : words.keyboardKeyShift,
       if (meta) symbols ? '⌘' : words.keyboardKeyMetaMacOs,
-    ] else ...[
-      if (alt) words.keyboardKeyAlt,
+    ] else if (on == TargetPlatform.linux) ...[
+      // As GNOME writes them.
+      if (shift) words.keyboardKeyShift,
       if (control) words.keyboardKeyControl,
+      if (alt) words.keyboardKeyAlt,
+      if (meta) words.keyboardKeyMeta,
+    ] else ...[
+      // As Microsoft does.
       if (meta)
         on == TargetPlatform.windows
             ? words.keyboardKeyMetaWindows
             : words.keyboardKeyMeta,
+      if (control) words.keyboardKeyControl,
+      if (alt) words.keyboardKeyAlt,
       if (shift) words.keyboardKeyShift,
     ],
     if (character != null)

@@ -1,5 +1,5 @@
-/// The part of a folding screen in which a sheet stands. Inside ui_core; not
-/// exported.
+/// The part of a folding screen in which a sheet or a popover stands. Inside
+/// ui_core; not exported.
 library;
 
 import 'dart:ui' show DisplayFeature, DisplayFeatureType;
@@ -28,23 +28,71 @@ Rect screenPartOf(
       feature.type != DisplayFeatureType.hinge &&
       feature.bounds.left <= 0 &&
       feature.bounds.right >= size.width;
-  final parts = DisplayFeatureSubScreen.subScreensInBounds(
+  return _nearest(
+    _partsOf(screen, [
+      for (final feature in features)
+        if (!liesAcross(feature)) feature,
+    ]),
+    anchorPoint ??
+        toward.resolve(Directionality.maybeOf(context)).alongSize(size),
     screen,
-    DisplayFeatureSubScreen.avoidBounds(
-      MediaQueryData(
-        displayFeatures: [
-          for (final feature in features)
-            if (!liesAcross(feature)) feature,
-        ],
-      ),
-    ),
   );
-  final point =
-      anchorPoint ??
-      toward.resolve(Directionality.maybeOf(context)).alongSize(size);
+}
+
+/// The half of a folding screen that [anchor] is in, for a popover of it; null
+/// where nothing divides the screen. Both are in the coordinates of [overlay],
+/// and [view] is its media query.
+///
+/// Half open on a table a popover keeps to one half too. A sheet goes over the
+/// fold there, as it is large and its content scrolls across.
+Rect? screenHalfOf(
+  Rect anchor, {
+  required RenderObject? overlay,
+  required MediaQueryData? view,
+  required TextDirection textDirection,
+}) {
+  if (view == null || view.displayFeatures.isEmpty || overlay == null) {
+    return null;
+  }
+  // The folds are those of the screen that [view] describes. An overlay beside
+  // a side bar is a part of it, and that screen may be a frame in a page. This
+  // runs during layout, where a box tells its constraints but not its size.
+  RenderObject? box = overlay;
+  while (box is! RenderBox ||
+      !box.constraints.isTight ||
+      box.constraints.biggest != view.size) {
+    box = box?.parent;
+    if (box == null) return null;
+  }
+  final screen = Offset.zero & view.size;
+  final parts = _partsOf(screen, view.displayFeatures);
+  if (parts.length < 2) return null;
+  // The first of two that are as near: the one where reading starts.
+  if (textDirection == TextDirection.rtl) {
+    parts.sort((a, b) => b.left.compareTo(a.left));
+  }
+  final toScreen = overlay.getTransformTo(box);
+  final half = _nearest(
+    parts,
+    MatrixUtils.transformPoint(toScreen, anchor.center),
+    screen,
+  );
+  return MatrixUtils.inverseTransformRect(toScreen, half);
+}
+
+List<Rect> _partsOf(Rect screen, List<DisplayFeature> features) =>
+    DisplayFeatureSubScreen.subScreensInBounds(
+      screen,
+      DisplayFeatureSubScreen.avoidBounds(
+        MediaQueryData(displayFeatures: features),
+      ),
+    ).toList();
+
+// The one of [parts] nearest to [point], which may lie outside the [screen].
+Rect _nearest(List<Rect> parts, Offset point, Rect screen) {
   final near = Offset(
-    point.dx.clamp(0, size.width),
-    point.dy.clamp(0, size.height),
+    point.dx.clamp(0, screen.width),
+    point.dy.clamp(0, screen.height),
   );
   double away(Rect part) =>
       (near -

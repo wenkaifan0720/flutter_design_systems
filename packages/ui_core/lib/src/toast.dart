@@ -11,6 +11,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/desktop_semantics.dart';
 import 'internal/kept_clear.dart';
 import 'internal/panes.dart';
 import 'localizations.dart';
@@ -100,15 +101,20 @@ class RawToast {
 ///
 /// {@category Overlays & routes}
 class RawToastController {
-  RawToastController._(this._record);
+  RawToastController._(this._record) : _toast = _record.toast;
 
   final _ToastRecord _record;
+  final RawToast _toast;
 
   /// The toast's id: its [RawToast.id], or one that was made for it.
   Object get id => _record.id;
 
   /// Completes when the toast closes, with the reason.
   Future<RawToastClosedReason> get closed => _record.completer.future;
+
+  /// Whether another toast with the same [RawToast.id] has taken its place, which
+  /// [dismiss] would close.
+  bool get isReplaced => !identical(_record.toast, _toast);
 
   /// Closes the toast, also when it is still waiting.
   void dismiss() =>
@@ -548,6 +554,7 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    RawDesktopSemantics.ensure();
     FocusManager.instance.addListener(_focusMoved);
   }
 
@@ -904,7 +911,8 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
     );
     Widget face = Semantics(
       container: true,
-      liveRegion: true,
+      // As it leaves it is built anew, and a browser would read it out again.
+      liveRegion: !record.exiting,
       onDismiss: record.exiting
           ? null
           : () => _close(record, RawToastClosedReason.dismissed),

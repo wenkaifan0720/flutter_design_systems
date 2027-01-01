@@ -45,3 +45,28 @@ A slider's value reaches a screen reader as a whole percentage of its range ("23
 `Slider` says it. Where the number means something of its own, pass `semanticFormatterCallback` (on
 `RawSlider`, `RawValueHandle` and `RawRangeSlider`, as on Material's `Slider`): `(value) => '${value.round()} books'` says
 "12 books", and the values Increase and Decrease would reach in the same words. A design system's slider passes it through.
+
+## Filters
+
+A `RawFilter` is what somebody asks of your rows, such as "Due date: before Friday". It is a value of your app: a condition, or a group of
+which all or any count. It is equal by its content and becomes JSON, so you can keep it in a database or an address. It knows nothing of a
+table, a list or a server.
+
+Name your fields once, and give the same list to the editor, to `matcher` and to `RawFilterGroup.fromJson`:
+
+- **In the app.** `rows.where(filter.matcher(fields))` tests each row with the field's `valueOf`.
+- **On a server or in SQL.** Walk the tree with a `switch` over `RawFilterGroup` and `RawFilterCondition`, and read `field`, `operator` and `value`.
+  `RawFilterDate.rangeOn` gives the days of "this week" on the day you ask. Keep a last case for operators that come later. An operator with a
+  "not" takes in the rows with nothing in the field, which SQL's `NULL` doesn't by itself.
+- **From an address.** `fromJson` leaves out what your fields don't have, which can let more rows pass. Tell people so from `onLeftOut`.
+
+`RawFilterEditor` lets people put a filter together, as a bar of chips or as a panel with groups. A design system gives it a builder for each
+piece and draws the controls for a value in `valueBuilder`, a `switch` over `RawFilterKind`. The editor keeps half a condition to itself,
+moves the focus when a condition goes, and opens a condition in a popover or, with `routeBuilder`, in a sheet.
+
+A condition is a sentence without a verb in the 30 languages of `RawWidgetsLocalizations`, because "is" and "are" would depend on your field's
+name. `RawFilterWords` has these texts, and `describe` names a saved filter. In Japanese, Korean, Turkish, Hindi, Bengali and Urdu the value
+stands before the operator; `RawFilterConditionDetails.parts` has the controls in that order.
+
+A choice that is loaded while people type has its name from `RawFilterField.optionOf`. Until it is there "…" stands in its place, never the id,
+and "Unavailable" once `optionOf` has answered null.

@@ -1250,6 +1250,7 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
       isOptionEnabled: null,
       highlightFollowsPointer: widget.highlightFollowsPointer,
       focusedByKeysOnly: widget.focusedByKeysOnly,
+      typed: true,
       displayStringForOption: (option) => option.title,
       optionBuilder: widget.optionBuilder,
       surfaceBuilder: _surface,

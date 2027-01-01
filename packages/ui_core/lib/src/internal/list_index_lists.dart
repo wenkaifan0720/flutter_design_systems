@@ -1,8 +1,4 @@
-import 'dart:math' as math;
-
-import 'package:flutter/foundation.dart' show ChangeNotifier, clampDouble;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
@@ -15,10 +11,6 @@ typedef ListIndexSection = ({String label, RenderRawSliverList list, int row});
 /// The lists beside which an index stands. Tells when their labels change.
 class ListIndexLists extends ChangeNotifier {
   final _lists = <RenderRawSliverList>{};
-
-  /// Whether the scroll view is on its way to a section.
-  bool get jumping => _jumping;
-  bool _jumping = false;
 
   /// [list] is there.
   void add(RenderRawSliverList list) {
@@ -93,43 +85,8 @@ class ListIndexLists extends ChangeNotifier {
   }
 
   /// Scrolls at once so that [section] begins [under] the top of what shows.
-  void jump(ListIndexSection section, double under) {
-    final position = positionOf(section);
-    if (position == null || !position.hasContentDimensions) return;
-    final there = _there(), top = _topOf(section.list);
-    final to = math.max(
-      position.minScrollExtent,
-      top + section.list.offsetOf(section.row) - under,
-    );
-    var after = false;
-    for (final list in there) {
-      if (identical(list, section.list)) {
-        list.land(index: section.row);
-        after = true;
-      } else {
-        list.land(after: after);
-      }
-    }
-    final near = clampDouble(
-      to,
-      position.minScrollExtent,
-      position.maxScrollExtent,
-    );
-    _jumping = true;
-    position
-      ..jumpTo(near)
-      // Only with the rows there is it known how far it can go: this has it
-      // asked again then. Not back to where a listener moved it from.
-      ..correctBy(to - near);
-    SchedulerBinding.instance
-      ..addPostFrameCallback((_) {
-        _jumping = false;
-        for (final list in there) {
-          list.landed();
-        }
-      })
-      ..ensureVisualUpdate();
-  }
+  void jump(ListIndexSection section, double under) =>
+      section.list.jumpTo(section.row, under: under);
 }
 
 /// The lists of the index around.
@@ -145,23 +102,20 @@ class ListIndexScope extends InheritedWidget {
 }
 
 /// The app's way to scroll, less its scrollbar while an index stands in its
-/// place, and with a list that stays in its bounds as it lands at a section.
+/// place.
 class ListIndexScrolling extends ScrollBehavior {
   /// Creates it.
-  const ListIndexScrolling(this.parent, this.lists, {required this.bar});
+  const ListIndexScrolling(this.parent, {required this.bar});
 
   /// The app's.
   final ScrollBehavior parent;
-
-  /// The lists that are scrolled.
-  final ListIndexLists lists;
 
   /// Whether the scrollbar stays.
   final bool bar;
 
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) =>
-      _LandingPhysics(lists, parent: parent.getScrollPhysics(context));
+      parent.getScrollPhysics(context);
 
   @override
   Widget buildScrollbar(
@@ -206,37 +160,7 @@ class ListIndexScrolling extends ScrollBehavior {
   @override
   bool shouldNotify(ListIndexScrolling oldDelegate) =>
       bar != oldDelegate.bar ||
-      !identical(lists, oldDelegate.lists) ||
       parent.runtimeType != oldDelegate.parent.runtimeType ||
       !identical(parent, oldDelegate.parent) &&
           parent.shouldNotify(oldDelegate.parent);
-}
-
-class _LandingPhysics extends ScrollPhysics {
-  const _LandingPhysics(this.lists, {super.parent});
-
-  final ListIndexLists lists;
-
-  @override
-  _LandingPhysics applyTo(ScrollPhysics? ancestor) =>
-      _LandingPhysics(lists, parent: buildParent(ancestor));
-
-  @override
-  double adjustPositionForNewDimensions({
-    required ScrollMetrics oldPosition,
-    required ScrollMetrics newPosition,
-    required bool isScrolling,
-    required double velocity,
-  }) => lists.jumping
-      ? clampDouble(
-          newPosition.pixels,
-          newPosition.minScrollExtent,
-          newPosition.maxScrollExtent,
-        )
-      : super.adjustPositionForNewDimensions(
-          oldPosition: oldPosition,
-          newPosition: newPosition,
-          isScrolling: isScrolling,
-          velocity: velocity,
-        );
 }

@@ -11,7 +11,8 @@ import 'package:flutter/widgets.dart';
 import '../anchored_overlay.dart';
 
 /// The area a surface can use in an overlay of [overlaySize]: without the safe
-/// area, the on-screen keyboard, [padding] and [margin].
+/// area, the on-screen keyboard, [padding] and [margin], and inside [half] on a
+/// screen that folds (`screenHalfOf`).
 ///
 /// [view] must be the media query of the overlay, not of the anchor.
 Rect rawOverlayBounds({
@@ -19,6 +20,7 @@ Rect rawOverlayBounds({
   required MediaQueryData? view,
   required EdgeInsets padding,
   required double margin,
+  Rect? half,
 }) {
   final safe = view?.padding ?? EdgeInsets.zero;
   final insets = view?.viewInsets ?? EdgeInsets.zero;
@@ -26,12 +28,15 @@ Rect rawOverlayBounds({
   final top = math.max(safe.top, insets.top) + padding.top + margin;
   final right = math.max(safe.right, insets.right) + padding.right + margin;
   final bottom = math.max(safe.bottom, insets.bottom) + padding.bottom + margin;
-  return Rect.fromLTRB(
+  final bounds = Rect.fromLTRB(
     left,
     top,
     math.max(left, overlaySize.width - right),
     math.max(top, overlaySize.height - bottom),
   );
+  final inHalf = half?.deflate(margin).intersect(bounds);
+  // The on-screen keyboard can fill a half.
+  return inHalf == null || inHalf.isEmpty ? bounds : inHalf;
 }
 
 /// The side for a surface: the one [placement] asks for, or the opposite side
@@ -147,15 +152,15 @@ bool rawCoversAnchor(
   final RawPopoverPlacement(:side, :gap) = placement;
   if (extent == null ||
       !placement.flip ||
-      placement.fit != RawPopoverFit.whole ||
-      !side.isVertical) {
+      placement.fit != RawPopoverFit.whole) {
     return false;
   }
   final room = math.max(
     rawOverlayRoom(anchor, bounds, side, gap, textDirection),
     rawOverlayRoom(anchor, bounds, side.opposite, gap, textDirection),
   );
-  return extent >= room - 0.5 && bounds.height > room;
+  final most = side.isVertical ? bounds.height : bounds.width;
+  return extent >= room - 0.5 && most > room;
 }
 
 /// The largest size of a surface on [side] of [anchor].
@@ -287,7 +292,7 @@ class RawOverlayLayout extends SingleChildLayoutDelegate {
   /// Whether the surface can cover its anchor.
   final bool mayCover;
 
-  /// Whether the surface has the full height, because it covers its anchor.
+  /// Whether the surface has all of [bounds], because it covers its anchor.
   final bool covers;
 
   /// The side the surface is on.
@@ -490,13 +495,12 @@ class _RenderOverlayPlace extends RenderShiftedBox {
         layout.textDirection,
       );
       // Measured in the larger room, past the parts kept clear; in all of the
-      // bounds where it may have their height, so that one that keeps to whole
-      // lines or rows of its room says what it needs too.
+      // bounds where it may have them, so that one that keeps to whole lines or
+      // rows of its room says what it needs too.
       final inBounds =
           layout.mayCover &&
           !layout.covers &&
-          placement.fit == RawPopoverFit.whole &&
-          layout.side.isVertical;
+          placement.fit == RawPopoverFit.whole;
       if (inBounds || roomier != layout.side || outer != layout.bounds) {
         final measure = RawOverlayLayout(
           anchor: layout.anchor,
@@ -544,7 +548,7 @@ class _RenderOverlayPlace extends RenderShiftedBox {
         extent: extent,
       );
       _wrongSide = side != layout.side || bounds != layout.bounds;
-      // With too little height it is on its side: painted, and built again.
+      // With too little room it is on its side: painted, and built again.
       final covers =
           layout.mayCover &&
           !layout.covers &&

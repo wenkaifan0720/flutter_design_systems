@@ -12,8 +12,9 @@ import 'package:flutter/widgets.dart';
 
 import 'anchored_overlay.dart';
 import 'internal/announce.dart';
-import 'localizations.dart';
+import 'internal/screen_part.dart';
 import 'internal/way_left.dart';
+import 'localizations.dart';
 import 'motion.dart';
 
 /// A step of a [RawTour]: a widget to point at, and where the card with the
@@ -483,6 +484,20 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
     return true;
   }
 
+  // Where the card of [target] can stand in an overlay of [size]. On a folding
+  // phone it is one half: the target's, or without one that of a dialog.
+  Rect _roomFor(Rect? target, BuildContext context, Size size) {
+    final direction = Directionality.of(context);
+    final start = direction == TextDirection.rtl ? size.width : 0.0;
+    return screenHalfOf(
+          target ?? Rect.fromLTWH(start, 0, 0, 0),
+          overlay: Overlay.maybeOf(context)?.context.findRenderObject(),
+          view: MediaQuery.maybeOf(context),
+          textDirection: direction,
+        ) ??
+        Offset.zero & size;
+  }
+
   // Whether the step's card, laid beside the target where it stands, finds
   // no room and lies over the spotlight.
   bool _cardCovers(int step) {
@@ -499,9 +514,11 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
     final placement = widget.steps[step].placement;
     final direction = Directionality.of(context);
     final size = overlay.size;
+    final room = _roomFor(hole, context, size);
     final at = _CardLayout(
       target: hole,
-      side: _sideFor(placement, hole, size, direction),
+      side: _sideFor(placement, hole, room, direction),
+      room: room,
       placement: placement,
       direction: direction,
     ).getPositionForChild(size, card.size);
@@ -587,9 +604,10 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = constraints.biggest;
+        final room = _roomFor(target, context, size);
         final side = target == null
             ? null
-            : _sideFor(s.placement, target, size, direction);
+            : _sideFor(s.placement, target, room, direction);
         final details = RawTourDetails(
           step: step,
           count: count,
@@ -638,6 +656,7 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
                 delegate: _CardLayout(
                   target: target,
                   side: side,
+                  room: room,
                   placement: s.placement,
                   direction: direction,
                   from: _changes ? _cardAt : _cardFrom,
@@ -698,17 +717,18 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
 RawPopoverSide _sideFor(
   RawPopoverPlacement placement,
   Rect target,
-  Size size,
+  Rect bounds,
   TextDirection direction,
 ) {
   final side = placement.side;
   double room(RawPopoverSide s) {
     final rtl = direction == TextDirection.rtl;
     return switch (s) {
-          RawPopoverSide.below => size.height - target.bottom,
-          RawPopoverSide.above => target.top,
-          RawPopoverSide.start => rtl ? size.width - target.right : target.left,
-          RawPopoverSide.end => rtl ? target.left : size.width - target.right,
+          RawPopoverSide.below => bounds.bottom - target.bottom,
+          RawPopoverSide.above => target.top - bounds.top,
+          RawPopoverSide.start when !rtl => target.left - bounds.left,
+          RawPopoverSide.end when rtl => target.left - bounds.left,
+          _ => bounds.right - target.right,
         } -
         placement.gap -
         placement.margin;
@@ -723,6 +743,7 @@ class _CardLayout extends SingleChildLayoutDelegate {
   _CardLayout({
     required this.target,
     required this.side,
+    required this.room,
     required this.placement,
     required this.direction,
     this.from,
@@ -739,6 +760,7 @@ class _CardLayout extends SingleChildLayoutDelegate {
 
   final Rect? target;
   final RawPopoverSide? side;
+  final Rect room;
   final RawPopoverPlacement placement;
   final TextDirection direction;
 
@@ -746,36 +768,32 @@ class _CardLayout extends SingleChildLayoutDelegate {
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
     final m = placement.margin;
     return BoxConstraints(
-      maxWidth: math.max(
-        0,
-        math.min(placement.maxWidth, constraints.maxWidth - 2 * m),
-      ),
-      maxHeight: math.max(0, constraints.maxHeight - 2 * m),
+      maxWidth: math.max(0, math.min(placement.maxWidth, room.width - 2 * m)),
+      maxHeight: math.max(0, room.height - 2 * m),
     );
   }
 
   @override
   Offset getPositionForChild(Size size, Size child) {
     final from = this.from;
-    final to = _placeOf(size, child);
+    final to = _placeOf(child);
     final at = from == null ? to : Offset.lerp(from, to, along?.value ?? 1)!;
     onPlaced?.call(at);
     return at;
   }
 
-  Offset _placeOf(Size size, Size child) {
+  Offset _placeOf(Size child) {
     final m = placement.margin;
+    final left = room.left + m;
+    final top = room.top + m;
     double clampX(double x) =>
-        x.clamp(m, math.max(m, size.width - child.width - m));
+        x.clamp(left, math.max(left, room.right - child.width - m));
     double clampY(double y) =>
-        y.clamp(m, math.max(m, size.height - child.height - m));
+        y.clamp(top, math.max(top, room.bottom - child.height - m));
     final t = target;
     final s = side;
     if (t == null || s == null) {
-      return Offset(
-        (size.width - child.width) / 2,
-        (size.height - child.height) / 2,
-      );
+      return room.center - child.center(Offset.zero);
     }
     final rtl = direction == TextDirection.rtl;
     final gap = placement.gap;
@@ -791,7 +809,7 @@ class _CardLayout extends SingleChildLayoutDelegate {
       RawPopoverAlign.end => t.bottom - child.height,
       RawPopoverAlign.center => t.center.dy - child.height / 2,
     };
-    final left = (s == RawPopoverSide.start) != rtl;
+    final onLeft = (s == RawPopoverSide.start) != rtl;
     return switch (s) {
       RawPopoverSide.below => Offset(clampX(alongX()), clampY(t.bottom + gap)),
       RawPopoverSide.above => Offset(
@@ -799,7 +817,7 @@ class _CardLayout extends SingleChildLayoutDelegate {
         clampY(t.top - gap - child.height),
       ),
       RawPopoverSide.start || RawPopoverSide.end => Offset(
-        clampX(left ? t.left - gap - child.width : t.right + gap),
+        clampX(onLeft ? t.left - gap - child.width : t.right + gap),
         clampY(alongY()),
       ),
     };
@@ -809,6 +827,7 @@ class _CardLayout extends SingleChildLayoutDelegate {
   bool shouldRelayout(_CardLayout old) =>
       old.target != target ||
       old.side != side ||
+      old.room != room ||
       old.placement != placement ||
       old.direction != direction ||
       old.from != from ||

@@ -166,7 +166,7 @@ class RawGauge extends StatelessWidget {
     final sweep = mirrored ? -sweepAngle : sweepAngle;
     final format = valueFormat;
     final held = heldBetween(value, min, max);
-    final written = format?.format(held, l) ?? l.formatDecimal(held);
+    final written = format?.format(held, l) ?? l.formatFigure(held);
     final scale = RawLinearScale(
       min: min,
       max: max,

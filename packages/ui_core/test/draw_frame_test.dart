@@ -204,6 +204,28 @@ void main() {
     }),
   );
 
+  testWidgets(
+    'on an iPad it adds the cards with Shift, and turns them over with Cmd',
+    (t) async {
+      for (final (key, after) in [
+        (LogicalKeyboardKey.shiftLeft, {0, 5, 6, 11}),
+        (LogicalKeyboardKey.metaLeft, {0, 6, 11}),
+      ]) {
+        chosen = {0, 5, 11};
+        await grid(t);
+        await t.sendKeyDownEvent(key);
+        final mouse = await press(t, gap(1, 1));
+        await mouse.moveTo(const Offset(430, 310));
+        await t.pump();
+        expect(chosen, after, reason: key.debugName);
+        await mouse.up();
+        await t.sendKeyUpEvent(key);
+        await t.pumpAndSettle();
+      }
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
   testWidgets('while the cards are edited it turns them over too', (t) async {
     chosen = {5};
     editing = true;

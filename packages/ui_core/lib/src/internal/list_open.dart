@@ -13,6 +13,10 @@ class ListOpen extends InheritedWidget {
   /// Whether the list is open.
   final bool open;
 
+  /// Whether the list of the text field at [context] is open now.
+  static bool isOpen(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<ListOpen>()?.open ?? false;
+
   /// Whether the list of the text field at [context] is open; null when it has
   /// none, or when a [Semantics] round the field says it already: said twice, it
   /// would split the field in two for a screen reader.

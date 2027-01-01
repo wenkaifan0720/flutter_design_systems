@@ -7,6 +7,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
+import 'desktop_semantics.dart';
+
 /// Tells a screen reader [message].
 ///
 /// Android doesn't support announcements, so the message is put in a hidden
@@ -18,6 +20,7 @@ void rawAnnounce(
   bool ownRegion = false,
 }) {
   if (MediaQuery.maybeSupportsAnnounceOf(context) ?? false) {
+    if (ownRegion) RawDesktopSemantics.announced(message);
     unawaited(
       SemanticsService.sendAnnouncement(
         View.of(context),
@@ -56,7 +59,13 @@ class _LiveWords {
     if (shown._entry case final entry?) {
       entry.markNeedsBuild();
     } else {
-      overlay.insert(shown._entry = OverlayEntry(builder: shown._build));
+      final it = shown;
+      overlay.insert(it._entry = OverlayEntry(builder: it._build));
+      // An app that is gone by the next frame never built it, and so takes
+      // nothing down.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (!overlay.mounted) it._remove();
+      });
     }
   }
 

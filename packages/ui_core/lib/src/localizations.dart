@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -7,9 +9,38 @@ import 'date_field.dart' show RawDateSegmentType, RawTimeOfDay;
 import 'internal/decimal.dart' as decimal;
 import 'internal/flutter_widgets_words.dart';
 import 'internal/localizations_data.dart';
+import 'internal/money_data.dart';
+import 'internal/money_text.dart';
 import 'internal/segments.dart';
+import 'internal/templates.dart';
+import 'money.dart';
 import 'platform.dart' show RawPlatformScope;
 import 'work_mark.dart' show RawWorkState;
+
+/// The name of the language of [locale] in the tables, for the rest of ui_core.
+String languageKeyOf(Locale locale) => RawWidgetsLocalizations._key(locale);
+
+/// The digits and separators of [words], for the rest of ui_core.
+decimal.DecimalSymbols decimalSymbolsOf(RawWidgetsLocalizations words) =>
+    _defaultsOf(words)._symbols;
+
+/// The sign of [currency] in the language of [words], and whether it comes before
+/// the number, for the rest of ui_core.
+({String sign, bool first}) currencySignOf(
+  RawWidgetsLocalizations words,
+  String currency,
+) {
+  final format = _defaultsOf(words)._moneyFormat;
+  return (
+    sign: format.signs[currency] ?? currency,
+    first: format.sign.indexOf('¤') < format.sign.indexOf('0'),
+  );
+}
+
+DefaultRawWidgetsLocalizations _defaultsOf(RawWidgetsLocalizations words) =>
+    words is DefaultRawWidgetsLocalizations
+    ? words
+    : const DefaultRawWidgetsLocalizations();
 
 // iOS and macOS, where Material's text field takes its menu's words from
 // CupertinoLocalizations (AdaptiveTextSelectionToolbar.getButtonLabel).
@@ -531,7 +562,19 @@ abstract class RawWidgetsLocalizations {
   /// Writes a number in the app's language: "1,240.5", or "1.240,5" in German.
   /// [fractionDigits] is the number of decimals; null writes as many as needed,
   /// up to three.
+  ///
+  /// The minus is the one that people type: a hyphen in most languages. Use it
+  /// for a number that is typed, copied or exported, and [formatFigure] for one
+  /// that is only shown.
   String formatDecimal(num value, {int? fractionDigits});
+
+  /// Writes a number as [formatDecimal], with a real minus sign ("−5"), which
+  /// is as wide as a digit. For a number that is only shown, such as on the axis
+  /// of a chart.
+  String formatFigure(num value, {int? fractionDigits}) => formatDecimal(
+    value,
+    fractionDigits: fractionDigits,
+  ).replaceFirst('-', '−');
 
   /// Reads a number that was typed in the app's language; null if [text] isn't
   /// a number.
@@ -539,6 +582,12 @@ abstract class RawWidgetsLocalizations {
 
   /// Writes [fraction] as a percentage: 0.4 is "40%".
   String formatPercent(double fraction, {int fractionDigits = 0});
+
+  /// Writes [money] with the sign of its currency where the app's language has
+  /// it: "€85.00", or "85,00 €" in German. In currencies such as the forint,
+  /// whose decimals people leave out, it has some only if they aren't zero.
+  String formatMoney(RawMoney money) =>
+      '${money.currency} ${formatDecimal(money.minorUnits / math.pow(10, money.fractionDigits), fractionDigits: money.fractionDigits)}';
 
   /// Writes the year of a date ("2026").
   String formatYear(DateTime date);
@@ -551,6 +600,14 @@ abstract class RawWidgetsLocalizations {
 
   /// Writes the month and the day of a date ("Nov 16").
   String formatShortMonthDay(DateTime date);
+
+  /// Writes the months from [start] to [end], such as those of a week
+  /// ("Jan – Feb 2027" or "Dec 2026 – Jan 2027"). Of two dates in one month it
+  /// is [formatMonthYear].
+  String formatMonthRange(DateTime start, DateTime end) =>
+      _isOneMonth(start, end)
+      ? formatMonthYear(start)
+      : '${formatMonthYear(start)} – ${formatMonthYear(end)}';
 
   /// Writes a time: "3:05 PM", or "15:05" in languages with a 24-hour clock.
   String formatTimeOfDay(
@@ -584,6 +641,14 @@ abstract class RawWidgetsLocalizations {
 
   /// The label of a menu item that pastes ("Paste").
   String get pasteButtonLabel => 'Paste';
+
+  /// The label of a menu item that takes back the last change ("Undo"). Flutter's
+  /// own menus have none; a menu on Windows or Linux has it as its first.
+  String get undoButtonLabel => 'Undo';
+
+  /// The label of a menu item that makes the change again that was taken back
+  /// ("Redo").
+  String get redoButtonLabel => 'Redo';
 
   /// The label of a menu item that selects all the text ("Select All" on iOS
   /// and macOS, "Select all" on other platforms).
@@ -716,11 +781,52 @@ abstract class RawWidgetsLocalizations {
     _ => '${formatDecimal(count)} nights',
   };
 
+  /// A number of days ("3 days").
+  String dayCountLabel(int count) => switch (count) {
+    1 => '${formatDecimal(count)} day',
+    _ => '${formatDecimal(count)} days',
+  };
+
+  /// How many more there are than there is room for ("3 more").
+  String moreCountLabel(int count) => '${formatDecimal(count)} more';
+
+  /// How many events a day of a schedule has ("4 events").
+  String eventCountLabel(int count) => switch (count) {
+    0 => 'No events',
+    1 => '${formatDecimal(count)} event',
+    _ => '${formatDecimal(count)} events',
+  };
+
   /// How many rows a table has ("3 rows").
   String rowCountLabel(int count) => switch (count) {
     1 => '${formatDecimal(count)} row',
     _ => '${formatDecimal(count)} rows',
   };
+
+  /// Says that people have selected more rows than can be copied or changed at
+  /// once, which is [count] ("At most 10,000 rows at once").
+  String rowLimitLabel(int count) => 'At most ${rowCountLabel(count)} at once';
+
+  /// Says that what people typed couldn't be saved, such as without a connection
+  /// ("Not saved").
+  String get saveFailedMessage => 'Not saved';
+
+  /// Says how many values that were pasted have no place in the cells, such as
+  /// words in a column with numbers ("3 values didn't fit").
+  String valuesLeftOutLabel(int count) => switch (count) {
+    1 => "${formatDecimal(count)} value didn't fit",
+    _ => "${formatDecimal(count)} values didn't fit",
+  };
+
+  /// Opens a cell, to change what is in it ("Edit").
+  String get editButtonLabel => 'Edit';
+
+  /// Says that the rows of a group, or those in a row of a tree, are shown
+  /// ("Expanded").
+  String get expandedLabel => 'Expanded';
+
+  /// Says that they aren't ("Collapsed").
+  String get collapsedLabel => 'Collapsed';
 
   /// The day that is [days] after today ("Today", "Tomorrow", "In 3 days"), or
   /// before it if [days] is negative ("Yesterday", "3 days ago").
@@ -747,10 +853,22 @@ abstract class RawWidgetsLocalizations {
   /// The name of a voice message that is being recorded ("Recording").
   String get recordingLabel => 'Recording';
 
-  /// How far a sound has played ("0:12 of 0:48").
+  /// A time in a sound or a video: "0:12", or "1:05:30" from an hour on.
+  String formatPlaybackTime(Duration time) =>
+      _playbackTime(time, formatDecimal(0));
+
+  /// How far a sound or a video has played ("0:12 of 0:48").
   String playbackPositionLabel(Duration position, Duration duration) =>
-      '${_minutesIn(position, formatDecimal(0))} of '
-      '${_minutesIn(duration, formatDecimal(0))}';
+      '${formatPlaybackTime(position)} of ${formatPlaybackTime(duration)}';
+
+  /// How much of a sound or a video is left ("0:36 left").
+  String timeLeftLabel(Duration time) => '${formatPlaybackTime(time)} left';
+
+  /// A number of seconds ("10 seconds").
+  String secondCountLabel(int count) => switch (count) {
+    1 => '${formatDecimal(count)} second',
+    _ => '${formatDecimal(count)} seconds',
+  };
 
   /// Shown when a button that must be held was released too early ("Keep
   /// holding").
@@ -770,6 +888,57 @@ abstract class RawWidgetsLocalizations {
 
   /// The tooltip of the button that zooms out ("Zoom out").
   String get zoomOutTooltip => 'Zoom out';
+
+  /// The title of a page where people crop an image, and the name of the image
+  /// there ("Crop image").
+  String get cropImageLabel => 'Crop image';
+
+  /// The tooltip of a button that turns an image left by 90 degrees ("Rotate
+  /// left").
+  String get turnLeftTooltip => 'Rotate left';
+
+  /// The tooltip of a button that turns an image right by 90 degrees ("Rotate
+  /// right").
+  String get turnRightTooltip => 'Rotate right';
+
+  /// The tooltip of a button that mirrors an image left to right ("Mirror").
+  String get mirrorTooltip => 'Mirror';
+
+  /// The name of a ruler that turns an image by a few degrees ("Straighten").
+  String get straightenLabel => 'Straighten';
+
+  /// The name of a shape of any width and height ("Free").
+  String get freeShapeLabel => 'Free';
+
+  /// The name of a square shape ("Square").
+  String get squareShapeLabel => 'Square';
+
+  /// The name of a round shape ("Circle").
+  String get circleShapeLabel => 'Circle';
+
+  /// The name of the left edge, such as of an image or a window ("Left edge").
+  String get leftEdgeLabel => 'Left edge';
+
+  /// The name of the top edge ("Top edge").
+  String get topEdgeLabel => 'Top edge';
+
+  /// The name of the right edge ("Right edge").
+  String get rightEdgeLabel => 'Right edge';
+
+  /// The name of the bottom edge ("Bottom edge").
+  String get bottomEdgeLabel => 'Bottom edge';
+
+  /// The name of how far to the right something is ("Horizontal position").
+  String get horizontalPositionLabel => 'Horizontal position';
+
+  /// The name of how far down something is ("Vertical position").
+  String get verticalPositionLabel => 'Vertical position';
+
+  /// The name of how large an image is shown ("Zoom").
+  String get zoomLabel => 'Zoom';
+
+  /// The label of a button that takes all changes back ("Reset").
+  String get resetButtonLabel => 'Reset';
 
   /// A screen reader's action on a table's heading that makes its column wider
   /// ("Make column wider").
@@ -807,6 +976,30 @@ abstract class RawWidgetsLocalizations {
   /// Shown in place of an image that can't be loaded ("The image can't be
   /// shown").
   String get imageErrorLabel => "The image can't be shown";
+
+  /// A screen reader's action that picks up something to move it ("Pick up").
+  String get boardPickUpLabel => 'Pick up';
+
+  /// A screen reader's action that moves only the start of a thing, such as of an
+  /// event on a schedule ("Move the start").
+  String get dragStartLabel => 'Move the start';
+
+  /// A screen reader's action that moves only the end of a thing, which makes it
+  /// longer or shorter ("Move the end").
+  String get dragEndLabel => 'Move the end';
+
+  /// The place to the left of [panel], where a panel of a window can go ("Left
+  /// of Comments").
+  String dockLeftOfLabel(String panel) => 'Left of $panel';
+
+  /// The place to the right of [panel] ("Right of Comments").
+  String dockRightOfLabel(String panel) => 'Right of $panel';
+
+  /// The place above [panel] ("Above Comments").
+  String dockAboveLabel(String panel) => 'Above $panel';
+
+  /// The place below [panel] ("Below Comments").
+  String dockBelowLabel(String panel) => 'Below $panel';
 
   /// Said when a card of a board is picked up with the keyboard ("Picked up").
   String get boardPickedUpLabel => 'Picked up';
@@ -861,6 +1054,89 @@ abstract class RawWidgetsLocalizations {
   /// Says that something planned for a day wasn't done ("Missed").
   String get missedLabel => 'Missed';
 
+  /// The name of a video without one of its own ("Video").
+  String get videoLabel => 'Video';
+
+  /// The name of a sound without one of its own ("Audio").
+  String get audioLabel => 'Audio';
+
+  /// The name of the line that shows how far a video or a sound has played
+  /// ("Position").
+  String get playbackLineLabel => 'Position';
+
+  /// The button that goes some seconds back ("Skip back").
+  String get skipBackLabel => 'Skip back';
+
+  /// The button that goes some seconds on ("Skip forward").
+  String get skipForwardLabel => 'Skip forward';
+
+  /// The choice of how fast a video or a sound plays ("Speed").
+  String get speedLabel => 'Speed';
+
+  /// The speed at which something was recorded ("Normal").
+  String get normalSpeedLabel => 'Normal';
+
+  /// The button that turns the sound off ("Mute").
+  String get muteButtonLabel => 'Mute';
+
+  /// The button that turns the sound on again ("Unmute").
+  String get unmuteButtonLabel => 'Unmute';
+
+  /// How loud something plays ("Volume").
+  String get volumeLabel => 'Volume';
+
+  /// Shown while the sound is off ("Muted").
+  String get mutedLabel => 'Muted';
+
+  /// The choice of the subtitles ("Subtitles").
+  String get subtitlesLabel => 'Subtitles';
+
+  /// The choice of no subtitles ("Off").
+  String get subtitlesOffLabel => 'Off';
+
+  /// The button that fills the window with a video ("Full screen").
+  String get fullScreenButtonLabel => 'Full screen';
+
+  /// The button that puts a video back at its place ("Exit full screen").
+  String get exitFullScreenButtonLabel => 'Exit full screen';
+
+  /// Shown for what plays as it happens ("Live").
+  String get liveLabel => 'Live';
+
+  /// The button that plays from the start once the end is reached ("Play
+  /// again").
+  String get playAgainButtonLabel => 'Play again';
+
+  /// The list of chapters ("Chapters").
+  String get chaptersLabel => 'Chapters';
+
+  /// The button to what comes before, such as a song ("Previous").
+  String get previousButtonLabel => 'Previous';
+
+  /// The button to what comes next, such as a song ("Next").
+  String get nextButtonLabel => 'Next';
+
+  /// The view of a schedule that lists its events by days ("Agenda").
+  String get agendaLabel => 'Agenda';
+
+  /// What a schedule calls the choice between a day, a week and a month ("View").
+  String get scheduleViewLabel => 'View';
+
+  /// The view of a schedule with a week ("Week").
+  String get weekLabel => 'Week';
+
+  /// Said of the time between two events of a schedule ("Free").
+  String get freeTimeLabel => 'Free';
+
+  /// What an event without a time has in place of one ("All day").
+  String get allDayLabel => 'All day';
+
+  /// Says that what a button started failed ("That didn't work. Try again.").
+  String get actionFailedMessage => "That didn't work. Try again.";
+
+  /// Says that a step was skipped ("Skipped").
+  String get skippedLabel => 'Skipped';
+
   /// The label of a button that plays something ("Play").
   String get playButtonLabel => 'Play';
 
@@ -910,6 +1186,47 @@ abstract class RawWidgetsLocalizations {
 
   /// The label of a button that lowers a number ("Decrease").
   String get decreaseButtonLabel => 'Decrease';
+
+  /// Says that an amount of money is too low, with the lowest one, which is
+  /// already formatted ("Must be €10.00 or more").
+  String amountTooLowLabel(String least) => 'Must be $least or more';
+
+  /// Says that an amount of money is too high, with the highest one, which is
+  /// already formatted ("Must be €100.00 or less").
+  String amountTooHighLabel(String most) => 'Must be $most or less';
+
+  /// Says that a text in a field for money isn't an amount, or is one in another
+  /// currency ("Can't read this amount").
+  String get amountUnreadableLabel => "Can't read this amount";
+
+  /// Says that what was typed in a cell isn't a number ("Can't read this
+  /// number").
+  String get numberUnreadableLabel => "Can't read this number";
+
+  /// Says that what was typed in a cell isn't a date ("Can't read this date").
+  String get dateUnreadableLabel => "Can't read this date";
+
+  /// Says that digits are missing in a phone number ("This phone number is too
+  /// short").
+  String get phoneTooShortLabel => 'This phone number is too short';
+
+  /// Says that a phone number has too many digits ("This phone number is too
+  /// long").
+  String get phoneTooLongLabel => 'This phone number is too long';
+
+  /// Says that no phone number is like this one ("Check this phone number").
+  String get phoneUnknownLabel => 'Check this phone number';
+
+  /// Says that a text that was pasted into a field for a phone number isn't one
+  /// ("Can't read the pasted phone number").
+  String get phoneUnreadableLabel => "Can't read the pasted phone number";
+
+  /// The name of the list of countries of a field for a phone number
+  /// ("Country").
+  String get countryLabel => 'Country';
+
+  /// The name of the list of currencies of a field for money ("Currency").
+  String get currencyLabel => 'Currency';
 
   /// The label of a button that raises the number called [name] ("Increase
   /// Guests").
@@ -997,6 +1314,9 @@ abstract class RawWidgetsLocalizations {
   /// The name of the index of letters at a list's side ("Section index").
   String get sectionIndexLabel => 'Section index';
 
+  /// The name of the contents of a page, the list of its headings ("On this page").
+  String get contentsLabel => 'On this page';
+
   /// Says that pulling further refreshes the list ("Pull to refresh").
   String get pullToRefreshLabel => 'Pull to refresh';
 
@@ -1004,11 +1324,14 @@ abstract class RawWidgetsLocalizations {
   String get releaseToRefreshLabel => 'Release to refresh';
 }
 
-// [time] in minutes and seconds ("0:12", "72:05"), in the digits that start at
-// [zero].
-String _minutesIn(Duration time, String zero) =>
-    '${digitsFrom(zero, time.inMinutes)}:'
-    '${digitsFrom(zero, time.inSeconds % 60, width: 2)}';
+// [time] as a clock says it, in the digits that start at [zero].
+String _playbackTime(Duration time, String zero) {
+  final seconds = digitsFrom(zero, time.inSeconds % 60, width: 2);
+  return time.inHours == 0
+      ? '${digitsFrom(zero, time.inMinutes)}:$seconds'
+      : '${digitsFrom(zero, time.inHours)}:'
+            '${digitsFrom(zero, time.inMinutes % 60, width: 2)}:$seconds';
+}
 
 /// The text in English, with American dates such as "Nov 9, 2026".
 ///
@@ -1274,6 +1597,12 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   String get pasteButtonLabel => _translated?.pasteButtonLabel ?? 'Paste';
 
   @override
+  String get undoButtonLabel => _translated?.undoButtonLabel ?? 'Undo';
+
+  @override
+  String get redoButtonLabel => _translated?.redoButtonLabel ?? 'Redo';
+
+  @override
   String get selectAllButtonLabel =>
       _translated?.selectAllButtonLabel ??
       (_menuApple ? 'Select All' : 'Select all');
@@ -1410,12 +1739,58 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
       };
 
   @override
+  String dayCountLabel(int count) =>
+      _translated?.dayCountLabel(count) ??
+      switch (count) {
+        1 => '${formatDecimal(count)} day',
+        _ => '${formatDecimal(count)} days',
+      };
+
+  @override
+  String moreCountLabel(int count) =>
+      _translated?.moreCountLabel(count) ?? '${formatDecimal(count)} more';
+
+  @override
+  String eventCountLabel(int count) =>
+      _translated?.eventCountLabel(count) ??
+      switch (count) {
+        0 => 'No events',
+        1 => '${formatDecimal(count)} event',
+        _ => '${formatDecimal(count)} events',
+      };
+
+  @override
   String rowCountLabel(int count) =>
       _translated?.rowCountLabel(count) ??
       switch (count) {
         1 => '${formatDecimal(count)} row',
         _ => '${formatDecimal(count)} rows',
       };
+
+  @override
+  String rowLimitLabel(int count) =>
+      _translated?.rowLimitLabel(count) ??
+      'At most ${rowCountLabel(count)} at once';
+
+  @override
+  String get saveFailedMessage => _translated?.saveFailedMessage ?? 'Not saved';
+
+  @override
+  String valuesLeftOutLabel(int count) =>
+      _translated?.valuesLeftOutLabel(count) ??
+      switch (count) {
+        1 => "${formatDecimal(count)} value didn't fit",
+        _ => "${formatDecimal(count)} values didn't fit",
+      };
+
+  @override
+  String get editButtonLabel => _translated?.editButtonLabel ?? 'Edit';
+
+  @override
+  String get expandedLabel => _translated?.expandedLabel ?? 'Expanded';
+
+  @override
+  String get collapsedLabel => _translated?.collapsedLabel ?? 'Collapsed';
 
   @override
   String relativeDayLabel(int days) =>
@@ -1446,10 +1821,25 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   String get recordingLabel => _translated?.recordingLabel ?? 'Recording';
 
   @override
+  String formatPlaybackTime(Duration time) =>
+      _playbackTime(time, formatDecimal(0));
+
+  @override
   String playbackPositionLabel(Duration position, Duration duration) =>
       _translated?.playbackPositionLabel(position, duration) ??
-      '${_minutesIn(position, formatDecimal(0))} of '
-          '${_minutesIn(duration, formatDecimal(0))}';
+      '${formatPlaybackTime(position)} of ${formatPlaybackTime(duration)}';
+
+  @override
+  String timeLeftLabel(Duration time) =>
+      _translated?.timeLeftLabel(time) ?? '${formatPlaybackTime(time)} left';
+
+  @override
+  String secondCountLabel(int count) =>
+      _translated?.secondCountLabel(count) ??
+      switch (count) {
+        1 => '${formatDecimal(count)} second',
+        _ => '${formatDecimal(count)} seconds',
+      };
 
   @override
   String get keepHoldingLabel =>
@@ -1471,6 +1861,57 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get zoomOutTooltip => _translated?.zoomOutTooltip ?? 'Zoom out';
+
+  @override
+  String get cropImageLabel => _translated?.cropImageLabel ?? 'Crop image';
+
+  @override
+  String get turnLeftTooltip => _translated?.turnLeftTooltip ?? 'Rotate left';
+
+  @override
+  String get turnRightTooltip =>
+      _translated?.turnRightTooltip ?? 'Rotate right';
+
+  @override
+  String get mirrorTooltip => _translated?.mirrorTooltip ?? 'Mirror';
+
+  @override
+  String get straightenLabel => _translated?.straightenLabel ?? 'Straighten';
+
+  @override
+  String get freeShapeLabel => _translated?.freeShapeLabel ?? 'Free';
+
+  @override
+  String get squareShapeLabel => _translated?.squareShapeLabel ?? 'Square';
+
+  @override
+  String get circleShapeLabel => _translated?.circleShapeLabel ?? 'Circle';
+
+  @override
+  String get leftEdgeLabel => _translated?.leftEdgeLabel ?? 'Left edge';
+
+  @override
+  String get topEdgeLabel => _translated?.topEdgeLabel ?? 'Top edge';
+
+  @override
+  String get rightEdgeLabel => _translated?.rightEdgeLabel ?? 'Right edge';
+
+  @override
+  String get bottomEdgeLabel => _translated?.bottomEdgeLabel ?? 'Bottom edge';
+
+  @override
+  String get horizontalPositionLabel =>
+      _translated?.horizontalPositionLabel ?? 'Horizontal position';
+
+  @override
+  String get verticalPositionLabel =>
+      _translated?.verticalPositionLabel ?? 'Vertical position';
+
+  @override
+  String get zoomLabel => _translated?.zoomLabel ?? 'Zoom';
+
+  @override
+  String get resetButtonLabel => _translated?.resetButtonLabel ?? 'Reset';
 
   @override
   String get tableColumnWiderLabel =>
@@ -1511,6 +1952,31 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   @override
   String get imageErrorLabel =>
       _translated?.imageErrorLabel ?? "The image can't be shown";
+
+  @override
+  String get boardPickUpLabel => _translated?.boardPickUpLabel ?? 'Pick up';
+
+  @override
+  String get dragStartLabel => _translated?.dragStartLabel ?? 'Move the start';
+
+  @override
+  String get dragEndLabel => _translated?.dragEndLabel ?? 'Move the end';
+
+  @override
+  String dockLeftOfLabel(String panel) =>
+      _translated?.dockLeftOfLabel(panel) ?? 'Left of $panel';
+
+  @override
+  String dockRightOfLabel(String panel) =>
+      _translated?.dockRightOfLabel(panel) ?? 'Right of $panel';
+
+  @override
+  String dockAboveLabel(String panel) =>
+      _translated?.dockAboveLabel(panel) ?? 'Above $panel';
+
+  @override
+  String dockBelowLabel(String panel) =>
+      _translated?.dockBelowLabel(panel) ?? 'Below $panel';
 
   @override
   String get boardPickedUpLabel =>
@@ -1568,6 +2034,93 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   String get missedLabel => _translated?.missedLabel ?? 'Missed';
 
   @override
+  String get videoLabel => _translated?.videoLabel ?? 'Video';
+
+  @override
+  String get audioLabel => _translated?.audioLabel ?? 'Audio';
+
+  @override
+  String get playbackLineLabel => _translated?.playbackLineLabel ?? 'Position';
+
+  @override
+  String get skipBackLabel => _translated?.skipBackLabel ?? 'Skip back';
+
+  @override
+  String get skipForwardLabel =>
+      _translated?.skipForwardLabel ?? 'Skip forward';
+
+  @override
+  String get speedLabel => _translated?.speedLabel ?? 'Speed';
+
+  @override
+  String get normalSpeedLabel => _translated?.normalSpeedLabel ?? 'Normal';
+
+  @override
+  String get muteButtonLabel => _translated?.muteButtonLabel ?? 'Mute';
+
+  @override
+  String get unmuteButtonLabel => _translated?.unmuteButtonLabel ?? 'Unmute';
+
+  @override
+  String get volumeLabel => _translated?.volumeLabel ?? 'Volume';
+
+  @override
+  String get mutedLabel => _translated?.mutedLabel ?? 'Muted';
+
+  @override
+  String get subtitlesLabel => _translated?.subtitlesLabel ?? 'Subtitles';
+
+  @override
+  String get subtitlesOffLabel => _translated?.subtitlesOffLabel ?? 'Off';
+
+  @override
+  String get fullScreenButtonLabel =>
+      _translated?.fullScreenButtonLabel ?? 'Full screen';
+
+  @override
+  String get exitFullScreenButtonLabel =>
+      _translated?.exitFullScreenButtonLabel ?? 'Exit full screen';
+
+  @override
+  String get liveLabel => _translated?.liveLabel ?? 'Live';
+
+  @override
+  String get playAgainButtonLabel =>
+      _translated?.playAgainButtonLabel ?? 'Play again';
+
+  @override
+  String get chaptersLabel => _translated?.chaptersLabel ?? 'Chapters';
+
+  @override
+  String get previousButtonLabel =>
+      _translated?.previousButtonLabel ?? 'Previous';
+
+  @override
+  String get nextButtonLabel => _translated?.nextButtonLabel ?? 'Next';
+
+  @override
+  String get agendaLabel => _translated?.agendaLabel ?? 'Agenda';
+
+  @override
+  String get scheduleViewLabel => _translated?.scheduleViewLabel ?? 'View';
+
+  @override
+  String get weekLabel => _translated?.weekLabel ?? 'Week';
+
+  @override
+  String get freeTimeLabel => _translated?.freeTimeLabel ?? 'Free';
+
+  @override
+  String get allDayLabel => _translated?.allDayLabel ?? 'All day';
+
+  @override
+  String get actionFailedMessage =>
+      _translated?.actionFailedMessage ?? "That didn't work. Try again.";
+
+  @override
+  String get skippedLabel => _translated?.skippedLabel ?? 'Skipped';
+
+  @override
   String get playButtonLabel => _translated?.playButtonLabel ?? 'Play';
 
   @override
@@ -1616,6 +2169,48 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   @override
   String get decreaseButtonLabel =>
       _translated?.decreaseButtonLabel ?? 'Decrease';
+
+  @override
+  String amountTooLowLabel(String least) =>
+      _translated?.amountTooLowLabel(least) ?? 'Must be $least or more';
+
+  @override
+  String amountTooHighLabel(String most) =>
+      _translated?.amountTooHighLabel(most) ?? 'Must be $most or less';
+
+  @override
+  String get amountUnreadableLabel =>
+      _translated?.amountUnreadableLabel ?? "Can't read this amount";
+
+  @override
+  String get numberUnreadableLabel =>
+      _translated?.numberUnreadableLabel ?? "Can't read this number";
+
+  @override
+  String get dateUnreadableLabel =>
+      _translated?.dateUnreadableLabel ?? "Can't read this date";
+
+  @override
+  String get phoneTooShortLabel =>
+      _translated?.phoneTooShortLabel ?? 'This phone number is too short';
+
+  @override
+  String get phoneTooLongLabel =>
+      _translated?.phoneTooLongLabel ?? 'This phone number is too long';
+
+  @override
+  String get phoneUnknownLabel =>
+      _translated?.phoneUnknownLabel ?? 'Check this phone number';
+
+  @override
+  String get phoneUnreadableLabel =>
+      _translated?.phoneUnreadableLabel ?? "Can't read the pasted phone number";
+
+  @override
+  String get countryLabel => _translated?.countryLabel ?? 'Country';
+
+  @override
+  String get currencyLabel => _translated?.currencyLabel ?? 'Currency';
 
   @override
   String increaseForLabel(String name) =>
@@ -1708,6 +2303,9 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   @override
   String get sectionIndexLabel =>
       _translated?.sectionIndexLabel ?? 'Section index';
+
+  @override
+  String get contentsLabel => _translated?.contentsLabel ?? 'On this page';
 
   @override
   String get pullToRefreshLabel =>
@@ -2069,11 +2667,29 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
       decimal.formatDecimal(value, _symbols, fractionDigits: fractionDigits);
 
   @override
+  String formatFigure(num value, {int? fractionDigits}) => formatDecimal(
+    value,
+    fractionDigits: fractionDigits,
+  ).replaceFirst('-', '−');
+
+  @override
   double? parseDecimal(String text) => decimal.parseDecimal(text, _symbols);
 
   @override
   String formatPercent(double fraction, {int fractionDigits = 0}) =>
       decimal.formatPercent(fraction, _symbols, fractionDigits: fractionDigits);
+
+  @override
+  String formatMoney(RawMoney money) =>
+      writeMoney(money, _moneyFormat, _symbols);
+
+  MoneyFormat get _moneyFormat {
+    final data = _valueData;
+    final language = rawLocaleData.entries
+        .firstWhere((entry) => identical(entry.value, data))
+        .key;
+    return moneyFormats[language]!;
+  }
 
   @override
   String formatYear(DateTime date) => _pattern(_valueData.year, date);
@@ -2088,6 +2704,11 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   @override
   String formatShortMonthDay(DateTime date) =>
       _pattern(_valueData.monthDay, date);
+
+  @override
+  String formatMonthRange(DateTime start, DateTime end) =>
+      _translated?.formatMonthRange(start, end) ??
+      _monthRange(start, end, _valueData.monthYear, _pattern);
 
   @override
   String formatTimeOfDay(
@@ -2431,25 +3052,6 @@ class _RawLocalizationsDelegate
   String toString() => 'RawWidgetsLocalizations.delegate(30 locales)';
 }
 
-final _placeholder = RegExp(r'\{(\w+)\}');
-final _letter = RegExp(r'\p{L}', unicode: true);
-// A letter written from right to left, or the mark that makes signs run that way,
-// as in Arabic's date pattern.
-final _rtlLetter = RegExp(
-  '[\u{200F}\u{590}-\u{8FF}\u{FB1D}-\u{FDFF}\u{FE70}-\u{FEFC}]',
-);
-
-// [value] for a place in [template]. If the one is written from right to left
-// and the other from left to right, marks around the value (Unicode's first
-// strong isolate) keep the punctuation next to it where it belongs.
-String _apart(String value, String template) {
-  final text = template.replaceAll(_placeholder, '');
-  if (!text.contains(_letter) || !value.contains(_letter)) return value;
-  return text.contains(_rtlLetter) == value.contains(_rtlLetter)
-      ? value
-      : '\u{2068}$value\u{2069}';
-}
-
 /// A design system's own texts in the app's language, for those that
 /// [RawWidgetsLocalizations] doesn't have.
 ///
@@ -2529,10 +3131,7 @@ class RawTranslations {
   ]) {
     final template = _texts?[name];
     if (template == null) return english;
-    return template.replaceAllMapped(_placeholder, (m) {
-      final value = values[m[1]];
-      return value == null ? m[0]! : _apart(value, template);
-    });
+    return fillTemplate(template, (name) => values[name]);
   }
 }
 
@@ -2559,15 +3158,13 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   // [template] with each {name} replaced: a number in the locale's digits, a
   // name apart from a sentence that runs the other way.
-  String _fill(String template, Map<String, Object> values) =>
-      template.replaceAllMapped(_placeholder, (m) {
-        final value = values[m[1]];
-        return switch (value) {
-          final int n => _digits(n),
-          null => m[0]!,
-          _ => _apart('$value', template),
-        };
-      });
+  String _fill(String template, Map<String, Object> values) => fillTemplate(
+    template,
+    (name) => switch (values[name]) {
+      final int n => _digits(n),
+      final value => value?.toString(),
+    },
+  );
 
   String _message(String key, String english, Map<String, Object> values) {
     final template = _data.words[key];
@@ -2581,7 +3178,7 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
     if (forms == null) return english;
     final form =
         forms['=$count'] ??
-        forms[_pluralCategory(_data.plural, count)] ??
+        forms[pluralCategory(_data.plural, count)] ??
         forms['other']!;
     return _fill(form, {'count': count});
   }
@@ -2806,6 +3403,10 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   String formatMonthYear(DateTime date) => _formatDate(_data.monthYear, date);
 
   @override
+  String formatMonthRange(DateTime start, DateTime end) =>
+      _monthRange(start, end, _data.monthYear, _formatDate);
+
+  @override
   String formatMediumDate(DateTime date) => _formatDate(_data.mediumDate, date);
 
   @override
@@ -2828,6 +3429,12 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String get pasteButtonLabel =>
       _menuWord('pasteButtonLabel', super.pasteButtonLabel);
+
+  @override
+  String get undoButtonLabel => _word('undoButtonLabel', super.undoButtonLabel);
+
+  @override
+  String get redoButtonLabel => _word('redoButtonLabel', super.redoButtonLabel);
 
   @override
   String get selectAllButtonLabel =>
@@ -3126,7 +3733,7 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
     if (forms == null) return english;
     final form =
         forms['=$count'] ??
-        forms[_pluralCategory(_data.plural, count)] ??
+        forms[pluralCategory(_data.plural, count)] ??
         forms['other']!;
     return _fill(form, {'count': formatDecimal(count)});
   }
@@ -3356,8 +3963,47 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
       _countedValue('nightCountLabel', count, super.nightCountLabel(count));
 
   @override
+  String dayCountLabel(int count) =>
+      _countedValue('dayCountLabel', count, super.dayCountLabel(count));
+
+  @override
+  String moreCountLabel(int count) =>
+      _countedValue('moreCountLabel', count, super.moreCountLabel(count));
+
+  @override
+  String eventCountLabel(int count) =>
+      _countedValue('eventCountLabel', count, super.eventCountLabel(count));
+
+  @override
   String rowCountLabel(int count) =>
       _countedValue('rowCountLabel', count, super.rowCountLabel(count));
+
+  @override
+  String rowLimitLabel(int count) => _message(
+    'rowLimitLabel',
+    super.rowLimitLabel(count),
+    {'rows': rowCountLabel(count)},
+  );
+
+  @override
+  String get saveFailedMessage =>
+      _word('saveFailedMessage', super.saveFailedMessage);
+
+  @override
+  String valuesLeftOutLabel(int count) => _countedValue(
+    'valuesLeftOutLabel',
+    count,
+    super.valuesLeftOutLabel(count),
+  );
+
+  @override
+  String get editButtonLabel => _word('editButtonLabel', super.editButtonLabel);
+
+  @override
+  String get expandedLabel => _word('expandedLabel', super.expandedLabel);
+
+  @override
+  String get collapsedLabel => _word('collapsedLabel', super.collapsedLabel);
 
   @override
   String relativeDayLabel(int days) => _countedValue(
@@ -3390,10 +4036,21 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
         'playbackPositionLabel',
         super.playbackPositionLabel(position, duration),
         {
-          'elapsed': _minutesIn(position, formatDecimal(0)),
-          'duration': _minutesIn(duration, formatDecimal(0)),
+          'elapsed': formatPlaybackTime(position),
+          'duration': formatPlaybackTime(duration),
         },
       );
+
+  @override
+  String timeLeftLabel(Duration time) => _message(
+    'timeLeftLabel',
+    super.timeLeftLabel(time),
+    {'time': formatPlaybackTime(time)},
+  );
+
+  @override
+  String secondCountLabel(int count) =>
+      _countedValue('secondCountLabel', count, super.secondCountLabel(count));
 
   @override
   String get keepHoldingLabel =>
@@ -3419,6 +4076,60 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String get zoomOutTooltip => _word('zoomOutTooltip', super.zoomOutTooltip);
+
+  @override
+  String get cropImageLabel => _word('cropImageLabel', super.cropImageLabel);
+
+  @override
+  String get turnLeftTooltip => _word('turnLeftTooltip', super.turnLeftTooltip);
+
+  @override
+  String get turnRightTooltip =>
+      _word('turnRightTooltip', super.turnRightTooltip);
+
+  @override
+  String get mirrorTooltip => _word('mirrorTooltip', super.mirrorTooltip);
+
+  @override
+  String get straightenLabel => _word('straightenLabel', super.straightenLabel);
+
+  @override
+  String get freeShapeLabel => _word('freeShapeLabel', super.freeShapeLabel);
+
+  @override
+  String get squareShapeLabel =>
+      _word('squareShapeLabel', super.squareShapeLabel);
+
+  @override
+  String get circleShapeLabel =>
+      _word('circleShapeLabel', super.circleShapeLabel);
+
+  @override
+  String get leftEdgeLabel => _word('leftEdgeLabel', super.leftEdgeLabel);
+
+  @override
+  String get topEdgeLabel => _word('topEdgeLabel', super.topEdgeLabel);
+
+  @override
+  String get rightEdgeLabel => _word('rightEdgeLabel', super.rightEdgeLabel);
+
+  @override
+  String get bottomEdgeLabel => _word('bottomEdgeLabel', super.bottomEdgeLabel);
+
+  @override
+  String get horizontalPositionLabel =>
+      _word('horizontalPositionLabel', super.horizontalPositionLabel);
+
+  @override
+  String get verticalPositionLabel =>
+      _word('verticalPositionLabel', super.verticalPositionLabel);
+
+  @override
+  String get zoomLabel => _word('zoomLabel', super.zoomLabel);
+
+  @override
+  String get resetButtonLabel =>
+      _word('resetButtonLabel', super.resetButtonLabel);
 
   @override
   String get tableColumnWiderLabel =>
@@ -3466,6 +4177,38 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String get imageErrorLabel => _word('imageErrorLabel', super.imageErrorLabel);
+
+  @override
+  String get boardPickUpLabel =>
+      _word('boardPickUpLabel', super.boardPickUpLabel);
+
+  @override
+  String get dragStartLabel => _word('dragStartLabel', super.dragStartLabel);
+
+  @override
+  String get dragEndLabel => _word('dragEndLabel', super.dragEndLabel);
+
+  @override
+  String dockLeftOfLabel(String panel) => _message(
+    'dockLeftOfLabel',
+    super.dockLeftOfLabel(panel),
+    {'panel': panel},
+  );
+
+  @override
+  String dockRightOfLabel(String panel) => _message(
+    'dockRightOfLabel',
+    super.dockRightOfLabel(panel),
+    {'panel': panel},
+  );
+
+  @override
+  String dockAboveLabel(String panel) =>
+      _message('dockAboveLabel', super.dockAboveLabel(panel), {'panel': panel});
+
+  @override
+  String dockBelowLabel(String panel) =>
+      _message('dockBelowLabel', super.dockBelowLabel(panel), {'panel': panel});
 
   @override
   String get boardPickedUpLabel =>
@@ -3530,6 +4273,98 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   String get missedLabel => _word('missedLabel', super.missedLabel);
 
   @override
+  String get videoLabel => _word('videoLabel', super.videoLabel);
+
+  @override
+  String get audioLabel => _word('audioLabel', super.audioLabel);
+
+  @override
+  String get playbackLineLabel =>
+      _word('playbackLineLabel', super.playbackLineLabel);
+
+  @override
+  String get skipBackLabel => _word('skipBackLabel', super.skipBackLabel);
+
+  @override
+  String get skipForwardLabel =>
+      _word('skipForwardLabel', super.skipForwardLabel);
+
+  @override
+  String get speedLabel => _word('speedLabel', super.speedLabel);
+
+  @override
+  String get normalSpeedLabel =>
+      _word('normalSpeedLabel', super.normalSpeedLabel);
+
+  @override
+  String get muteButtonLabel => _word('muteButtonLabel', super.muteButtonLabel);
+
+  @override
+  String get unmuteButtonLabel =>
+      _word('unmuteButtonLabel', super.unmuteButtonLabel);
+
+  @override
+  String get volumeLabel => _word('volumeLabel', super.volumeLabel);
+
+  @override
+  String get mutedLabel => _word('mutedLabel', super.mutedLabel);
+
+  @override
+  String get subtitlesLabel => _word('subtitlesLabel', super.subtitlesLabel);
+
+  @override
+  String get subtitlesOffLabel =>
+      _word('subtitlesOffLabel', super.subtitlesOffLabel);
+
+  @override
+  String get fullScreenButtonLabel =>
+      _word('fullScreenButtonLabel', super.fullScreenButtonLabel);
+
+  @override
+  String get exitFullScreenButtonLabel =>
+      _word('exitFullScreenButtonLabel', super.exitFullScreenButtonLabel);
+
+  @override
+  String get liveLabel => _word('liveLabel', super.liveLabel);
+
+  @override
+  String get playAgainButtonLabel =>
+      _word('playAgainButtonLabel', super.playAgainButtonLabel);
+
+  @override
+  String get chaptersLabel => _word('chaptersLabel', super.chaptersLabel);
+
+  @override
+  String get previousButtonLabel =>
+      _word('previousButtonLabel', super.previousButtonLabel);
+
+  @override
+  String get nextButtonLabel => _word('nextButtonLabel', super.nextButtonLabel);
+
+  @override
+  String get agendaLabel => _word('agendaLabel', super.agendaLabel);
+
+  @override
+  String get scheduleViewLabel =>
+      _word('scheduleViewLabel', super.scheduleViewLabel);
+
+  @override
+  String get weekLabel => _word('weekLabel', super.weekLabel);
+
+  @override
+  String get freeTimeLabel => _word('freeTimeLabel', super.freeTimeLabel);
+
+  @override
+  String get allDayLabel => _word('allDayLabel', super.allDayLabel);
+
+  @override
+  String get actionFailedMessage =>
+      _word('actionFailedMessage', super.actionFailedMessage);
+
+  @override
+  String get skippedLabel => _word('skippedLabel', super.skippedLabel);
+
+  @override
   String get playButtonLabel => _word('playButtonLabel', super.playButtonLabel);
 
   @override
@@ -3584,6 +4419,54 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String get decreaseButtonLabel =>
       _word('decreaseButtonLabel', super.decreaseButtonLabel);
+
+  @override
+  String amountTooLowLabel(String least) => _message(
+    'amountTooLowLabel',
+    super.amountTooLowLabel(least),
+    {'amount': least},
+  );
+
+  @override
+  String amountTooHighLabel(String most) => _message(
+    'amountTooHighLabel',
+    super.amountTooHighLabel(most),
+    {'amount': most},
+  );
+
+  @override
+  String get amountUnreadableLabel =>
+      _word('amountUnreadableLabel', super.amountUnreadableLabel);
+
+  @override
+  String get numberUnreadableLabel =>
+      _word('numberUnreadableLabel', super.numberUnreadableLabel);
+
+  @override
+  String get dateUnreadableLabel =>
+      _word('dateUnreadableLabel', super.dateUnreadableLabel);
+
+  @override
+  String get phoneTooShortLabel =>
+      _word('phoneTooShortLabel', super.phoneTooShortLabel);
+
+  @override
+  String get phoneTooLongLabel =>
+      _word('phoneTooLongLabel', super.phoneTooLongLabel);
+
+  @override
+  String get phoneUnknownLabel =>
+      _word('phoneUnknownLabel', super.phoneUnknownLabel);
+
+  @override
+  String get phoneUnreadableLabel =>
+      _word('phoneUnreadableLabel', super.phoneUnreadableLabel);
+
+  @override
+  String get countryLabel => _word('countryLabel', super.countryLabel);
+
+  @override
+  String get currencyLabel => _word('currencyLabel', super.currencyLabel);
 
   @override
   String increaseForLabel(String name) => _message(
@@ -3688,69 +4571,15 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
       _word('sectionIndexLabel', super.sectionIndexLabel);
 
   @override
+  String get contentsLabel => _word('contentsLabel', super.contentsLabel);
+
+  @override
   String get pullToRefreshLabel =>
       _word('pullToRefreshLabel', super.pullToRefreshLabel);
 
   @override
   String get releaseToRefreshLabel =>
       _word('releaseToRefreshLabel', super.releaseToRefreshLabel);
-}
-
-// The plural category of the whole number [n] under [rule] (CLDR's rules,
-// for counts).
-String _pluralCategory(String rule, int n) {
-  final i = n.abs();
-  final i10 = i % 10;
-  final i100 = i % 100;
-  final fewSlavic = i10 >= 2 && i10 <= 4 && (i100 < 12 || i100 > 14);
-  return switch (rule) {
-    'one' => i == 1 ? 'one' : 'other',
-    'zeroOne' => i <= 1 ? 'one' : 'other',
-    'eastSlavic' =>
-      i10 == 1 && i100 != 11
-          ? 'one'
-          : fewSlavic
-          ? 'few'
-          : 'many',
-    'polish' =>
-      i == 1
-          ? 'one'
-          : fewSlavic
-          ? 'few'
-          : 'many',
-    'czech' =>
-      i == 1
-          ? 'one'
-          : i >= 2 && i <= 4
-          ? 'few'
-          : 'other',
-    'arabic' =>
-      i == 0
-          ? 'zero'
-          : i == 1
-          ? 'one'
-          : i == 2
-          ? 'two'
-          : i100 >= 3 && i100 <= 10
-          ? 'few'
-          : i100 >= 11
-          ? 'many'
-          : 'other',
-    'hebrew' =>
-      i == 1
-          ? 'one'
-          : i == 2
-          ? 'two'
-          : 'other',
-    'romanian' =>
-      i == 1
-          ? 'one'
-          : i == 0 || (i100 >= 1 && i100 <= 19)
-          ? 'few'
-          : 'other',
-    'filipino' => i10 != 4 && i10 != 6 && i10 != 9 ? 'one' : 'other',
-    _ => 'other',
-  };
 }
 
 class _DefaultDesignLocalizationsDelegate
@@ -3769,4 +4598,33 @@ class _DefaultDesignLocalizationsDelegate
 
   @override
   String toString() => 'DefaultRawWidgetsLocalizations.delegate(en)';
+}
+
+bool _isOneMonth(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month;
+
+// Two months in the order of [pattern], the one of a month and its year, with
+// short names. Two months of one year have the year once: after the second, or
+// before the first where the year comes first.
+String _monthRange(
+  DateTime start,
+  DateTime end,
+  String pattern,
+  String Function(String pattern, DateTime date) write,
+) {
+  if (_isOneMonth(start, end)) return write(pattern, start);
+  final short = pattern.replaceAllMapped(
+    RegExp('M{4}|L{4}'),
+    (name) => name[0]!.substring(1),
+  );
+  var first = short, last = short;
+  if (start.year == end.year) {
+    final month = RegExp('[ML]+').firstMatch(short)!;
+    if (short.indexOf('y') > month.start) {
+      first = short.substring(0, month.end);
+    } else {
+      last = short.substring(month.start);
+    }
+  }
+  return '${write(first, start)} – ${write(last, end)}';
 }

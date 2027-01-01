@@ -42,6 +42,13 @@ class RawPick {
 /// Ctrl or Cmd with an arrow goes to the first or last. All pass over disabled
 /// options. On a closed list they only open it.
 class RawListKeys {
+  /// Handles the keyboard for a list of options.
+  RawListKeys({this.keepsText});
+
+  /// Whether Enter is for the text of the field, unless the user has moved to an
+  /// option.
+  final bool Function()? keepsText;
+
   _KeyedRows? _list;
   bool _shown = false;
   BuildContext? _field;
@@ -248,10 +255,12 @@ class RawListKeys {
   void _syncBack() =>
       _surfaces > 0 && _shown ? _back.hold(_route) : _back.release();
 
-  /// Selects the highlighted option; returns whether a list was open.
+  /// Selects the highlighted option; returns whether a list was open. With
+  /// [keepsText] it returns false when nothing is highlighted.
   bool submit() {
     final list = _list;
     if (list == null || !_shown) return false;
+    if (!list._isHighlighted && (keepsText?.call() ?? false)) return false;
     list._takeHighlighted();
     return true;
   }
@@ -279,6 +288,12 @@ class RawListKeys {
     _shown = false;
     _syncBack();
     Actions.maybeInvoke<Intent>(field, const DismissIntent());
+  }
+
+  /// Closes the list if it is open. Otherwise [hide] would close a dialog round
+  /// the field.
+  void close() {
+    if (_shown && _surfaces > 0) hide();
   }
 
   late final Map<Type, Action<Intent>> _actions = {
@@ -491,6 +506,7 @@ class RawOptionList<T extends Object> extends StatefulWidget {
     required this.highlightFollowsPointer,
     required this.focusedByKeysOnly,
     this.opensHighlighted = false,
+    required this.typed,
     required this.displayStringForOption,
     required this.optionBuilder,
     required this.surfaceBuilder,
@@ -531,6 +547,10 @@ class RawOptionList<T extends Object> extends StatefulWidget {
   /// the list opens.
   final bool opensHighlighted;
 
+  /// Whether the [options] are for a text that was typed, of which Enter takes
+  /// the highlighted one.
+  final bool typed;
+
   /// The text of an option, which is announced.
   final String Function(T option) displayStringForOption;
 
@@ -556,6 +576,7 @@ class RawOptionList<T extends Object> extends StatefulWidget {
 // What the keys move through: a list's options, or a failed search's one
 // row ("Try again").
 abstract class _KeyedRows {
+  bool get _isHighlighted;
   void _step(int by);
   void _edge({required bool last});
   void _page(int by);
@@ -570,7 +591,8 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
     implements _KeyedRows {
   late int _highlighted = widget.start;
   _HighlightedBy _by = _HighlightedBy.opening;
-  int? _announced;
+  // The option last announced; null makes the next one heard in any case.
+  String? _announced;
 
   final RawRowReveal _reveal = RawRowReveal();
   // The row last brought into view for the highlight.
@@ -579,6 +601,7 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
   @override
   void initState() {
     super.initState();
+    if (widget.typed) _by = _HighlightedBy.typing;
     if (widget.keys._openedByKey) _by = _HighlightedBy.key;
     widget.keys._attach(this);
     // Opened: the chosen option in view, else the highlighted one.
@@ -594,13 +617,15 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
       oldWidget.keys._detach(this);
       widget.keys._attach(this);
     }
-    if (!_same(oldWidget)) {
-      final kept = oldWidget.foundFor == widget.foundFor
-          ? _placeOf(oldWidget)
-          : -1;
+    if (widget.typed && _by == _HighlightedBy.opening) {
+      _by = _HighlightedBy.typing;
+    }
+    final isForSame = oldWidget.foundFor == widget.foundFor;
+    // Where no option is highlighted at first, none is after more typing, also
+    // when it finds the same options.
+    if (!_same(oldWidget) || (!isForSame && widget.start < 0)) {
+      final kept = isForSame ? _placeOf(oldWidget) : -1;
       if (kept >= 0) {
-        // The same option in another place: nothing to announce.
-        if (_announced == _highlighted) _announced = kept;
         _highlighted = kept;
       } else {
         _highlighted = widget.start;
@@ -652,6 +677,7 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
 
   void _moveTo(int index, [_HighlightedBy by = _HighlightedBy.key]) {
     if (index == _highlighted && by == _by) return;
+    if (index != _highlighted) _announced = null;
     setState(() {
       _highlighted = index;
       _by = by;
@@ -708,25 +734,29 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
   }
 
   @override
+  bool get _isHighlighted =>
+      _highlighted >= 0 && _highlighted < _count && _enabled(_highlighted);
+
+  @override
   void _takeHighlighted() {
-    final i = _highlighted;
-    if (i >= 0 && i < _count && _enabled(i)) {
-      widget.onSelected(widget.options[i]);
-    }
+    if (_isHighlighted) widget.onSelected(widget.options[_highlighted]);
   }
 
   @override
   Widget build(BuildContext context) {
     final highlighted = _highlighted < _count ? _highlighted : -1;
-    if (_announced != highlighted && highlighted >= 0 && _announced != null) {
+    // A press that opens the list says none: nobody went to an option yet.
+    if (highlighted >= 0 && _by != _HighlightedBy.opening) {
       final message = widget.displayStringForOption(
         widget.options[highlighted],
       );
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) rawAnnounce(context, message);
-      });
+      if (_announced != message) {
+        _announced = message;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) rawAnnounce(context, message);
+        });
+      }
     }
-    _announced = highlighted;
     // Every move of the highlight keeps its row in view.
     if (highlighted != _shownRow) {
       _shownRow = highlighted;
@@ -1195,6 +1225,9 @@ class _SearchFailureState extends State<RawSearchFailure>
   void _restart() {
     if (_lit) setState(() => _lit = false);
   }
+
+  @override
+  bool get _isHighlighted => _lit;
 
   @override
   void _takeHighlighted() {

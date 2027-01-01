@@ -105,8 +105,7 @@ typedef RawRulerBuilder = Widget Function(
   Widget scale,
 );
 
-String _defaultFormat(double v, RawWidgetsLocalizations l) =>
-    l.formatDecimal(v);
+String _defaultFormat(double v, RawWidgetsLocalizations l) => l.formatFigure(v);
 
 double _snap(double v, double min, double max, double step) {
   final steps = ((v - min) / step).round();

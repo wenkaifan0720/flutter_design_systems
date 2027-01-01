@@ -69,6 +69,7 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _words = {
   // Confirming, an image viewer, a board, suggested text.
   'keepHoldingLabel': (l) => l.keepHoldingLabel,
   'pressToConfirmLabel': (l) => l.pressToConfirmLabel('Enter'),
+  'timeLeftLabel': (l) => l.timeLeftLabel(const Duration(seconds: 72)),
   'previousImageTooltip': (l) => l.previousImageTooltip,
   'nextImageTooltip': (l) => l.nextImageTooltip,
   'zoomInTooltip': (l) => l.zoomInTooltip,
@@ -83,6 +84,13 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _words = {
   'tableColumnHiddenMessage': (l) => l.tableColumnHiddenMessage('Done'),
   'tableColumnShownMessage': (l) => l.tableColumnShownMessage('Done'),
   'imageErrorLabel': (l) => l.imageErrorLabel,
+  'boardPickUpLabel': (l) => l.boardPickUpLabel,
+  'dragStartLabel': (l) => l.dragStartLabel,
+  'dragEndLabel': (l) => l.dragEndLabel,
+  'dockLeftOfLabel': (l) => l.dockLeftOfLabel('Done'),
+  'dockRightOfLabel': (l) => l.dockRightOfLabel('Done'),
+  'dockAboveLabel': (l) => l.dockAboveLabel('Done'),
+  'dockBelowLabel': (l) => l.dockBelowLabel('Done'),
   'boardPickedUpLabel': (l) => l.boardPickedUpLabel,
   'boardPutDownLabel': (l) => l.boardPutDownLabel,
   'boardPutBackLabel': (l) => l.boardPutBackLabel,
@@ -94,6 +102,8 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _words = {
   'cutButtonLabel': (l) => l.cutButtonLabel,
   'copyButtonLabel': (l) => l.copyButtonLabel,
   'pasteButtonLabel': (l) => l.pasteButtonLabel,
+  'undoButtonLabel': (l) => l.undoButtonLabel,
+  'redoButtonLabel': (l) => l.redoButtonLabel,
   'selectAllButtonLabel': (l) => l.selectAllButtonLabel,
   'lookUpButtonLabel': (l) => l.lookUpButtonLabel,
   'searchWebButtonLabel': (l) => l.searchWebButtonLabel,
@@ -198,10 +208,26 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
   'chooseFilesButtonLabel': (l) => l.chooseFilesButtonLabel,
   'increaseButtonLabel': (l) => l.increaseButtonLabel,
   'decreaseButtonLabel': (l) => l.decreaseButtonLabel,
+  'amountTooLowLabel': (l) => l.amountTooLowLabel('10'),
+  'amountTooHighLabel': (l) => l.amountTooHighLabel('10'),
+  'amountUnreadableLabel': (l) => l.amountUnreadableLabel,
+  'numberUnreadableLabel': (l) => l.numberUnreadableLabel,
+  'dateUnreadableLabel': (l) => l.dateUnreadableLabel,
+  'editButtonLabel': (l) => l.editButtonLabel,
+  'expandedLabel': (l) => l.expandedLabel,
+  'collapsedLabel': (l) => l.collapsedLabel,
+  'phoneTooShortLabel': (l) => l.phoneTooShortLabel,
+  'phoneTooLongLabel': (l) => l.phoneTooLongLabel,
+  'phoneUnknownLabel': (l) => l.phoneUnknownLabel,
+  'phoneUnreadableLabel': (l) => l.phoneUnreadableLabel,
+  'countryLabel': (l) => l.countryLabel,
+  'currencyLabel': (l) => l.currencyLabel,
   'increaseForLabel': (l) => l.increaseForLabel('Milk'),
   'decreaseForLabel': (l) => l.decreaseForLabel('Milk'),
   'removeForLabel': (l) => l.removeForLabel('Milk'),
   'backToLabel': (l) => l.backToLabel('Milk'),
+  'rowLimitLabel': (l) => l.rowLimitLabel(10000),
+  'saveFailedMessage': (l) => l.saveFailedMessage,
   'pageNumberLabel': (l) => l.pageNumberLabel(4),
   'rateLabel': (l) => l.rateLabel(3, 5),
   'selectRowLabel': (l) => l.selectRowLabel,
@@ -223,12 +249,56 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
   'totalLabel': (l) => l.totalLabel,
   'profileAndSettingsLabel': (l) => l.profileAndSettingsLabel,
   'sectionIndexLabel': (l) => l.sectionIndexLabel,
+  'contentsLabel': (l) => l.contentsLabel,
   'pullToRefreshLabel': (l) => l.pullToRefreshLabel,
   'releaseToRefreshLabel': (l) => l.releaseToRefreshLabel,
   'dictateButtonLabel': (l) => l.dictateButtonLabel,
   'sortButtonLabel': (l) => l.sortButtonLabel,
   'notStartedLabel': (l) => l.notStartedLabel,
   'missedLabel': (l) => l.missedLabel,
+  'videoLabel': (l) => l.videoLabel,
+  'audioLabel': (l) => l.audioLabel,
+  'playbackLineLabel': (l) => l.playbackLineLabel,
+  'skipBackLabel': (l) => l.skipBackLabel,
+  'skipForwardLabel': (l) => l.skipForwardLabel,
+  'speedLabel': (l) => l.speedLabel,
+  'normalSpeedLabel': (l) => l.normalSpeedLabel,
+  'muteButtonLabel': (l) => l.muteButtonLabel,
+  'unmuteButtonLabel': (l) => l.unmuteButtonLabel,
+  'volumeLabel': (l) => l.volumeLabel,
+  'mutedLabel': (l) => l.mutedLabel,
+  'subtitlesLabel': (l) => l.subtitlesLabel,
+  'subtitlesOffLabel': (l) => l.subtitlesOffLabel,
+  'fullScreenButtonLabel': (l) => l.fullScreenButtonLabel,
+  'exitFullScreenButtonLabel': (l) => l.exitFullScreenButtonLabel,
+  'liveLabel': (l) => l.liveLabel,
+  'playAgainButtonLabel': (l) => l.playAgainButtonLabel,
+  'chaptersLabel': (l) => l.chaptersLabel,
+  'previousButtonLabel': (l) => l.previousButtonLabel,
+  'nextButtonLabel': (l) => l.nextButtonLabel,
+  'agendaLabel': (l) => l.agendaLabel,
+  'scheduleViewLabel': (l) => l.scheduleViewLabel,
+  'weekLabel': (l) => l.weekLabel,
+  'freeTimeLabel': (l) => l.freeTimeLabel,
+  'allDayLabel': (l) => l.allDayLabel,
+  'actionFailedMessage': (l) => l.actionFailedMessage,
+  'skippedLabel': (l) => l.skippedLabel,
+  'cropImageLabel': (l) => l.cropImageLabel,
+  'turnLeftTooltip': (l) => l.turnLeftTooltip,
+  'turnRightTooltip': (l) => l.turnRightTooltip,
+  'mirrorTooltip': (l) => l.mirrorTooltip,
+  'straightenLabel': (l) => l.straightenLabel,
+  'freeShapeLabel': (l) => l.freeShapeLabel,
+  'squareShapeLabel': (l) => l.squareShapeLabel,
+  'circleShapeLabel': (l) => l.circleShapeLabel,
+  'leftEdgeLabel': (l) => l.leftEdgeLabel,
+  'topEdgeLabel': (l) => l.topEdgeLabel,
+  'rightEdgeLabel': (l) => l.rightEdgeLabel,
+  'bottomEdgeLabel': (l) => l.bottomEdgeLabel,
+  'horizontalPositionLabel': (l) => l.horizontalPositionLabel,
+  'verticalPositionLabel': (l) => l.verticalPositionLabel,
+  'zoomLabel': (l) => l.zoomLabel,
+  'resetButtonLabel': (l) => l.resetButtonLabel,
   'priorityLabel': (l) => l.priorityLabel('3'),
   'copiedLabel': (l) => l.copiedLabel,
   'codeLineAddedLabel': (l) => l.codeLineAddedLabel,
@@ -293,7 +363,9 @@ const Map<String, Set<String>> _latinInRtl = {
 };
 const _filled = {
   'column': 'Done',
+  'panel': 'Done',
   'text': 'for you',
+  'amount': '10',
   'key': 'Enter',
   'position': 2,
   'count': 5,
@@ -316,6 +388,7 @@ const _filled = {
   'size': 2,
   'name': 'Milk',
   'elapsed': '0:12',
+  'time': '1:12',
   'duration': '0:48',
 };
 final Map<String, String Function(RawWidgetsLocalizations l, int n)> _counted =
@@ -330,6 +403,11 @@ final Map<String, String Function(RawWidgetsLocalizations l, int n)> _counted =
       'newCountLabel': (l, n) => l.newCountLabel(n),
       'nightCountLabel': (l, n) => l.nightCountLabel(n),
       'rowCountLabel': (l, n) => l.rowCountLabel(n),
+      'valuesLeftOutLabel': (l, n) => l.valuesLeftOutLabel(n),
+      'eventCountLabel': (l, n) => l.eventCountLabel(n),
+      'moreCountLabel': (l, n) => l.moreCountLabel(n),
+      'dayCountLabel': (l, n) => l.dayCountLabel(n),
+      'secondCountLabel': (l, n) => l.secondCountLabel(n),
       'relativeDaysAhead': (l, n) => l.relativeDayLabel(n),
       'relativeDaysAgo': (l, n) => l.relativeDayLabel(-n),
       'remainingTextFieldCharacterCount': (l, n) =>
@@ -428,10 +506,14 @@ void main() {
         _words.keys.toSet(),
         reason: '$locale: a table word no member says, or the reverse',
       );
+      final rows = _ascii(
+        l.rowCountLabel(10000),
+        data.zeroDigit,
+      ).replaceAll(_marks, '');
       for (final MapEntry(:key, :value) in _words.entries) {
         expect(
           _ascii(value(l), data.zeroDigit).replaceAll(_marks, ''),
-          _fill(data.words[key]!, _filled),
+          _fill(data.words[key]!, {..._filled, 'rows': rows}),
           reason: '$locale $key',
         );
       }
@@ -525,7 +607,11 @@ void main() {
     const en = DefaultRawWidgetsLocalizations();
     final data = rawLocaleData['en']!;
     for (final MapEntry(:key, :value) in _words.entries) {
-      expect(value(en), _fill(data.words[key]!, _filled), reason: key);
+      expect(
+        value(en),
+        _fill(data.words[key]!, {..._filled, 'rows': '10,000 rows'}),
+        reason: key,
+      );
     }
     for (final MapEntry(:key, :value) in _counted.entries) {
       final forms = data.plurals[key]!;
@@ -654,6 +740,18 @@ void main() {
       'الاثنين، ٣ مارس ٢٠٢٥',
     );
     expect(l(const Locale('fa')).formatMonthYear(december), 'دسامبر ۲۰۲۵');
+
+    String months(String language, DateTime start, DateTime end) =>
+        l(Locale(language)).formatMonthRange(start, end);
+    final january = DateTime(2026), february = DateTime(2026, 2);
+    expect(months('en', january, DateTime(2026, 1, 31)), 'January 2026');
+    expect(months('en', january, february), 'Jan – Feb 2026');
+    expect(months('en', december, january), 'Dec 2025 – Jan 2026');
+    expect(months('de', december, january), 'Dez. 2025 – Jan. 2026');
+    expect(months('es', january, february), 'ene – feb de 2026');
+    expect(months('ja', january, february), '2026年1月 – 2月');
+    expect(months('ko', january, february), '2026년 1월 – 2월');
+    expect(months('ru', january, february), 'янв. – февр. 2026\u202Fг.');
 
     // A medium date with its year, as a field or a list shows a chosen day:
     // English's month first, as Material's and its date field's are;

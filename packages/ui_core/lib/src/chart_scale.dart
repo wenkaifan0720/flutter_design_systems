@@ -300,7 +300,7 @@ class RawLinearScale extends RawScale {
         RawScaleTick(
           value: min,
           position: map(min),
-          label: localizations.formatDecimal(min),
+          label: localizations.formatFigure(min),
           fractionDigits: decimal.decimalsOf(min),
         ),
       ];
@@ -328,7 +328,7 @@ class RawLinearScale extends RawScale {
             RawScaleTick(
               value: value,
               position: map(value),
-              label: localizations.formatDecimal(value, fractionDigits: digits),
+              label: localizations.formatFigure(value, fractionDigits: digits),
               fractionDigits: digits,
             ),
       ];
@@ -343,7 +343,7 @@ class RawLinearScale extends RawScale {
           RawScaleTick(
             value: value,
             position: map(value),
-            label: localizations.formatDecimal(value, fractionDigits: digits),
+            label: localizations.formatFigure(value, fractionDigits: digits),
             fractionDigits: digits,
           ),
     ];
@@ -673,7 +673,7 @@ class RawBandScale extends RawScale {
         position: map(i.toDouble()),
         label: labels != null && i < labels!.length
             ? labels![i]
-            : localizations.formatDecimal(i + 1),
+            : localizations.formatFigure(i + 1),
       ),
   ];
 
@@ -741,7 +741,7 @@ class RawChartValueFormat {
     RawWidgetsLocalizations localizations, {
     int? fractionDigits,
   }) {
-    final figure = localizations.formatDecimal(
+    final figure = localizations.formatFigure(
       value,
       fractionDigits: this.fractionDigits ?? fractionDigits,
     );

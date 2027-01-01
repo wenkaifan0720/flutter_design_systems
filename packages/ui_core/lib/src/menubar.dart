@@ -38,6 +38,7 @@ class RawMenuEntry {
     this.labelWidget,
     this.leading,
     this.accessKey,
+    this.isRadio = false,
   }) : assert(accessKey == null || accessKey.length == 1),
        divider = false;
 
@@ -53,6 +54,7 @@ class RawMenuEntry {
       labelWidget = null,
       leading = null,
       accessKey = null,
+      isRadio = false,
       divider = true;
 
   /// The item's text, also its name for a screen reader and for typed letters.
@@ -78,14 +80,20 @@ class RawMenuEntry {
   /// The letter that chooses it at once while its menu is open, such as "N" for
   /// New. In a [RawMenuBar], Alt with the letter of a menu opens that menu.
   ///
-  /// Give each item of a menu a letter of its own, and underline it in your
-  /// builder. On Windows and Linux only: on a Mac, Alt types other characters.
-  /// See [RawMenuBar.usesAccessKeys].
+  /// Give each item of a menu a letter of its own, and show it in your builder
+  /// while [RawMenuBar.showsAccessKeysOf] says so, such as by a line under it.
+  /// On Windows and Linux only: on a Mac, Alt types other characters. See
+  /// [RawMenuBar.usesAccessKeys].
   final String? accessKey;
 
   /// Whether it has a check mark, for an item that is switched on and off; null
   /// for an item that isn't.
   final bool? checked;
+
+  /// Whether it is one of several of which one is [checked], such as the way a
+  /// list is sorted. A screen reader says so, and your builder can draw a dot
+  /// in place of the check mark.
+  final bool isRadio;
 
   /// Whether it can be selected: it has [onPressed] or [children].
   bool get enabled {
@@ -118,8 +126,8 @@ enum RawMenuLevel {
 }
 
 /// Builds an item for its [states]: [WidgetState.focused] while the keyboard is
-/// on it, [WidgetState.hovered] while the pointer is, and
-/// [WidgetState.selected] for an item in the bar whose menu is open.
+/// on it, [WidgetState.hovered] while the pointer is on it or in its submenu,
+/// and [WidgetState.selected] while its menu is open.
 ///
 /// {@category Overlays & routes}
 typedef RawMenuItemBuilder = Widget Function(
@@ -176,7 +184,31 @@ class RawMenuBar extends StatefulWidget {
     this.closeMotion,
     this.openOnPress = false,
     this.usesAccessKeys,
+    this.submenuDelay,
+    this.consumeOutsideTaps = false,
   });
+
+  /// Whether a tap that closes the open menu does nothing else, as on a Mac. A
+  /// tap on another menu of the bar opens that one in any case.
+  final bool consumeOutsideTaps;
+
+  /// How long the pointer rests on an item before its submenu opens, and on
+  /// another item before it closes again, such as 400 milliseconds on Windows.
+  ///
+  /// Null opens it at once and closes it after 300 milliseconds, and the pointer
+  /// may cross other items on its way into an open one. A press and a key
+  /// open and close it at once in any case.
+  final Duration? submenuDelay;
+
+  /// Whether the menu bar around an item shows the letters of its
+  /// [RawMenuEntry.accessKey]s; false outside of a menu bar.
+  ///
+  /// It does while Alt is held. After Alt alone, F10 or Alt with a letter it
+  /// goes on until the focus leaves the bar or the pointer is pressed. Ask with
+  /// the `context` of [itemBuilder], which then builds again.
+  static bool showsAccessKeysOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_AccessKeysShown>()?.isShown ??
+      false;
 
   /// Where a menu opens. A submenu opens beside its item, as far from the edges
   /// of the screen ([RawPopoverPlacement.margin]).
@@ -290,9 +322,23 @@ class RawMenuBar extends StatefulWidget {
         ),
       )
       ..add(
+        FlagProperty(
+          'consumeOutsideTaps',
+          value: consumeOutsideTaps,
+          ifTrue: 'consumes outside taps',
+        ),
+      )
+      ..add(
         DiagnosticsProperty<bool>(
           'usesAccessKeys',
           usesAccessKeys,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Duration>(
+          'submenuDelay',
+          submenuDelay,
           defaultValue: null,
         ),
       )
@@ -332,6 +378,10 @@ class _RawMenuBarState extends State<RawMenuBar> {
   // Whether the bar hears every key, and whether Alt went down and nothing else
   // happened since.
   bool _hears = false, _altAlone = false;
+  // Whether the letters are shown, and what hides them as another window gets
+  // the focus: Alt is let go there.
+  bool _showsKeys = false;
+  AppLifecycleListener? _window;
 
   bool get _usesAccessKeys =>
       (widget.usesAccessKeys ?? accessKeysByPlatform) &&
@@ -363,6 +413,7 @@ class _RawMenuBarState extends State<RawMenuBar> {
     if (on == _hears) return;
     _hears = on;
     _altAlone = false;
+    _showsKeys = false;
     final focus = FocusManager.instance,
         pointers = GestureBinding.instance.pointerRouter;
     if (on) {
@@ -370,17 +421,30 @@ class _RawMenuBarState extends State<RawMenuBar> {
         ..addEarlyKeyEventHandler(_watchAlt)
         ..addLateKeyEventHandler(_accessKey);
       pointers.addGlobalRoute(_pointer);
+      _window = AppLifecycleListener(onInactive: () => _showKeys(false));
     } else {
       focus
         ..removeEarlyKeyEventHandler(_watchAlt)
         ..removeLateKeyEventHandler(_accessKey);
       pointers.removeGlobalRoute(_pointer);
+      _window?.dispose();
+      _window = null;
     }
   }
 
-  void _pointer(PointerEvent event) {
-    if (event is PointerDownEvent) _altAlone = false;
+  void _showKeys(bool on) {
+    if (on != _showsKeys && mounted) setState(() => _showsKeys = on);
   }
+
+  void _pointer(PointerEvent event) {
+    if (event is! PointerDownEvent) return;
+    _altAlone = false;
+    _showKeys(false);
+  }
+
+  bool get _isReachable =>
+      _nodes.any((node) => node.canRequestFocus) &&
+      ModalRoute.isCurrentOf(context) != false;
 
   static bool _isAlt(KeyEvent event) =>
       event.logicalKey == LogicalKeyboardKey.altLeft ||
@@ -392,8 +456,15 @@ class _RawMenuBarState extends State<RawMenuBar> {
       _altAlone =
           _isAlt(event) &&
           HardwareKeyboard.instance.logicalKeysPressed.length == 1;
+      if (_altAlone && _isReachable) _showKeys(true);
     } else if (!_isAlt(event) || event.synthesized) {
       _altAlone = false;
+    }
+    if (event is KeyUpEvent && _isAlt(event)) {
+      // After [_accessKey], which may go to the bar with it.
+      scheduleMicrotask(() {
+        if (_before == null && !_bar.hasFocus) _showKeys(false);
+      });
     }
     return KeyEventResult.ignored;
   }
@@ -401,11 +472,7 @@ class _RawMenuBarState extends State<RawMenuBar> {
   // The keys that nothing on the page has used.
   KeyEventResult _accessKey(KeyEvent event) {
     final keys = HardwareKeyboard.instance;
-    if (event is KeyRepeatEvent ||
-        !_nodes.any((node) => node.canRequestFocus) ||
-        ModalRoute.isCurrentOf(context) == false) {
-      return KeyEventResult.ignored;
-    }
+    if (event is KeyRepeatEvent || !_isReachable) return KeyEventResult.ignored;
     if (_altAlone && _isAlt(event) && event is KeyUpEvent ||
         event is KeyDownEvent &&
             event.logicalKey == LogicalKeyboardKey.f10 &&
@@ -437,6 +504,7 @@ class _RawMenuBarState extends State<RawMenuBar> {
     final first = widget.menus.indexWhere((menu) => menu.enabled);
     if (first < 0) return;
     _remember();
+    _showKeys(true);
     _goTo(first, open: false);
   }
 
@@ -589,22 +657,27 @@ class _RawMenuBarState extends State<RawMenuBar> {
     final label =
         widget.semanticLabel ??
         RawWidgetsLocalizations.of(context).menuBarLabel;
-    final bar = RawMenuAnchorGroup(
-      controller: _group,
-      child: FocusTraversalGroup(
-        policy: ReadingOrderTraversalPolicy(
-          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
-              ?.requestFocusCallback,
-        ),
-        child: Focus(
-          focusNode: _bar,
-          includeSemantics: false,
-          onFocusChange: (focused) {
-            if (!focused) _before = null;
-          },
-          child: _marked(
-            widget.barBuilder?.call(context, items) ??
-                Row(mainAxisSize: MainAxisSize.min, children: items),
+    final Widget bar = _AccessKeysShown(
+      isShown: _showsKeys,
+      child: RawMenuAnchorGroup(
+        controller: _group,
+        child: FocusTraversalGroup(
+          policy: ReadingOrderTraversalPolicy(
+            requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                ?.requestFocusCallback,
+          ),
+          child: Focus(
+            focusNode: _bar,
+            includeSemantics: false,
+            onFocusChange: (focused) {
+              if (focused) return;
+              _before = null;
+              if (!HardwareKeyboard.instance.isAltPressed) _showKeys(false);
+            },
+            child: _marked(
+              widget.barBuilder?.call(context, items) ??
+                  Row(mainAxisSize: MainAxisSize.min, children: items),
+            ),
           ),
         ),
       ),
@@ -634,6 +707,7 @@ class _RawMenuBarState extends State<RawMenuBar> {
         placement: widget.placement,
         motion: widget.motion,
         closeMotion: widget.closeMotion,
+        consumeOutsideTaps: widget.consumeOutsideTaps,
         controller: _menus[i],
         trigger: RawPopoverTrigger.manual,
         arrowKeyNavigation: true,
@@ -692,6 +766,7 @@ class _RawMenuBarState extends State<RawMenuBar> {
           closeRoot: () => _before == null ? _menus[i].close() : _leave(),
           painters: RawMenuPainters(
             usesAccessKeys: widget.usesAccessKeys,
+            submenuDelay: widget.submenuDelay,
             owner: widget.openOnPress ? this : null,
             itemBuilder: widget.itemBuilder,
             surfaceBuilder: (context, info, items) => MouseRegion(
@@ -711,4 +786,14 @@ class _RawMenuBarState extends State<RawMenuBar> {
       ),
     );
   }
+}
+
+/// Tells the items of a menu bar and of its menus whether to show their letters.
+class _AccessKeysShown extends InheritedWidget {
+  const _AccessKeysShown({required this.isShown, required super.child});
+
+  final bool isShown;
+
+  @override
+  bool updateShouldNotify(_AccessKeysShown old) => isShown != old.isShown;
 }

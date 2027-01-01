@@ -90,6 +90,76 @@ void main() {
     expect(reasons.last, RawOpenChangeReason.anchor);
   });
 
+  // A mouse region with `opaque: false` says that nothing in it was hit, as
+  // what shows a tooltip has one, or what lights up under the pointer.
+  for (final consumes in [false, true]) {
+    testWidgets('a finger on a button that a mouse region lies round presses '
+        'it, and nothing under the popover'
+        '${consumes ? ', with consumeOutsideTaps' : ''}', (tester) async {
+      var page = 0, presses = 0;
+      final reasons = <RawOpenChangeReason>[];
+      await tester.pumpWidget(
+        harness(
+          Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: (_) => page++,
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: RawPopover(
+                consumeOutsideTaps: consumes,
+                onOpenChangeRequested: (request) {
+                  reasons.add(request.reason);
+                  return true;
+                },
+                anchorBuilder: (context, anchor) => MouseRegion(
+                  opaque: false,
+                  child: _button('Filter', anchor.toggle),
+                ),
+                overlayBuilder: (context, info) => Padding(
+                  padding: const EdgeInsets.only(top: 60),
+                  child: MouseRegion(
+                    opaque: false,
+                    child: _button('Done', () => presses++),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tap(tester, 'Filter');
+      page = 0;
+      await tap(tester, 'Done');
+      expect(presses, 1);
+      expect(page, 0);
+      expect(find.text('Done'), findsOne);
+      // Its button closes it, and doesn't open it again.
+      await tap(tester, 'Filter');
+      expect(find.text('Done'), findsNothing);
+      expect(reasons, [RawOpenChangeReason.anchor, RawOpenChangeReason.anchor]);
+    });
+  }
+
+  testWidgets('a press where a popover only listens is a press beside it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      outer(
+        const MouseRegion(
+          opaque: false,
+          child: Listener(
+            behavior: HitTestBehavior.translucent,
+            child: SizedBox(key: Key('room'), width: 200, height: 50),
+          ),
+        ),
+      ),
+    );
+    await tap(tester, 'Filter');
+    await tester.tapAt(tester.getCenter(find.byKey(const Key('room'))));
+    await tester.pumpAndSettle();
+    expect(find.text('Title'), findsNothing);
+  });
+
   testWidgets(
     'Command-Period closes the innermost one on a Mac and an iPad, and nowhere '
     'else, from the button too',

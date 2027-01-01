@@ -14,10 +14,12 @@ import 'package:flutter/widgets.dart';
 
 import 'anchored_overlay.dart';
 import 'internal/anchor_open.dart';
+import 'internal/cell_reason.dart';
 import 'internal/flutter_portal.dart';
 import 'internal/focus_visible.dart';
 import 'internal/page_in_use.dart';
 import 'internal/placement.dart';
+import 'internal/screen_part.dart';
 
 /// Makes a [RawTooltip] also show while the control has the keyboard focus,
 /// which Flutter's doesn't do (flutter/flutter#196554).
@@ -56,6 +58,9 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
 
   // Whether the control has the focus, as last told.
   bool _focused = false;
+
+  // Whether it explains what is wrong in a cell of a grid, where people are.
+  bool? _isAtCell;
 
   // Whether the control opened a popover that still shows, and whether its page
   // is the one in front of its navigator.
@@ -143,6 +148,16 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
     final opened = open && !_open, covered = !inUse && _inUse;
     _open = open;
     _inUse = inUse;
+    final isAtCell = CellReason.of(context);
+    if (isAtCell != _isAtCell) {
+      _isAtCell = isAtCell;
+      // It shows in the overlay, which may be built already in this frame.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted && (_isAtCell ?? false) != _focused) {
+          _focusChanged(!_focused);
+        }
+      }, debugLabel: 'RawTooltipFocusTrigger.cell');
+    }
     if (!opened && !covered) return;
     // An open tip also takes the first Escape from what the control opened.
     SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -218,7 +233,7 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
         !_focused ||
         _shown ||
         _open ||
-        !RawFocusVisible.keyboardArrival) {
+        !RawFocusVisible.keyboardArrival && _isAtCell != true) {
       return;
     }
     final tooltip = context.findAncestorStateOfType<RawTooltipState>();
@@ -312,10 +327,28 @@ class RawTooltipSemantics extends SingleChildRenderObjectWidget {
 
   @override
   RenderMergeSemantics createRenderObject(BuildContext context) =>
-      _RenderTooltipSemantics();
+      _RenderTooltipSemantics(isSaid: CellReason.of(context) != null);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    covariant RenderMergeSemantics renderObject,
+  ) => (renderObject as _RenderTooltipSemantics).isSaid =
+      CellReason.of(context) != null;
 }
 
 class _RenderTooltipSemantics extends RenderMergeSemantics {
+  _RenderTooltipSemantics({required this._isSaid});
+
+  // Whether what is round it says the words already.
+  bool get isSaid => _isSaid;
+  bool _isSaid;
+  set isSaid(bool value) {
+    if (value == _isSaid) return;
+    _isSaid = value;
+    markNeedsSemanticsUpdate();
+  }
+
   @override
   void assembleSemanticsNode(
     SemanticsNode node,
@@ -325,7 +358,7 @@ class _RenderTooltipSemantics extends RenderMergeSemantics {
     final tooltip = config.tooltip.trim();
     super.assembleSemanticsNode(
       node,
-      tooltip.isNotEmpty && _says(tooltip, config, children)
+      tooltip.isNotEmpty && (isSaid || _says(tooltip, config, children))
           ? (config.copy()..tooltip = '')
           : config,
       children,
@@ -352,6 +385,87 @@ class _RenderTooltipSemantics extends RenderMergeSemantics {
         labels.where((label) => label.isNotEmpty).join('\n') == words ||
         labels.any((label) => label.split('\n').contains(words));
   }
+}
+
+/// What a tooltip shows, which stays as it was while the tooltip goes away.
+///
+/// Put it round what the `tooltipBuilder` of a [RawTooltip] builds. A press takes
+/// the tooltip away, and may change what it says, as from "Pin" to "Unpin".
+/// Without it the new words are seen while the tooltip fades.
+///
+/// ```dart
+/// RawTooltip(
+///   semanticsTooltip: pinned ? 'Unpin' : 'Pin',
+///   tooltipBuilder: (context, animation) => RawTooltipContent(
+///     animation: animation,
+///     child: Text(pinned ? 'Unpin' : 'Pin'),
+///   ),
+///   child: button,
+/// )
+/// ```
+///
+/// {@category Overlays & routes}
+class RawTooltipContent extends StatefulWidget {
+  /// Shows [child] until the tooltip goes away.
+  const RawTooltipContent({
+    super.key,
+    required this.animation,
+    required this.child,
+  });
+
+  /// The animation that the `tooltipBuilder` is given.
+  final Animation<double> animation;
+
+  /// The tooltip.
+  final Widget child;
+
+  @override
+  State<RawTooltipContent> createState() => _RawTooltipContentState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Animation<double>>('animation', animation),
+    );
+  }
+}
+
+class _RawTooltipContentState extends State<RawTooltipContent> {
+  late Widget _shown = widget.child;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.animation.addStatusListener(_statusChanged);
+  }
+
+  @override
+  void didUpdateWidget(RawTooltipContent old) {
+    super.didUpdateWidget(old);
+    if (widget.animation != old.animation) {
+      old.animation.removeStatusListener(_statusChanged);
+      widget.animation.addStatusListener(_statusChanged);
+    }
+    if (widget.animation.status != AnimationStatus.reverse) {
+      _shown = widget.child;
+    }
+  }
+
+  // It may come back before it has gone.
+  void _statusChanged(AnimationStatus status) {
+    if (status != AnimationStatus.forward || _shown == widget.child) return;
+    setState(() => _shown = widget.child);
+  }
+
+  @override
+  void dispose() {
+    widget.animation.removeStatusListener(_statusChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _shown;
 }
 
 /// Places the tooltip that [builder] builds and tells it which side it opened
@@ -450,6 +564,25 @@ class _RawTooltipPlacementState extends State<RawTooltipPlacement> {
   // Whether the control opened a popover that still shows.
   bool _open = false;
 
+  // Whether it explains a cell of a grid. Most people go down from there.
+  bool _isOfCell = false;
+
+  RawPopoverPlacement get _placement {
+    final placement = widget.placement;
+    if (!_isOfCell || placement.side == RawPopoverSide.above) return placement;
+    return RawPopoverPlacement(
+      side: RawPopoverSide.above,
+      align: placement.align,
+      gap: placement.gap,
+      margin: placement.margin,
+      flip: placement.flip,
+      preferredExtent: placement.preferredExtent,
+      fit: placement.fit,
+      matchAnchorWidth: placement.matchAnchorWidth,
+      maxWidth: placement.maxWidth,
+    );
+  }
+
   // Where the tip and its control are, in the overlay's coordinates.
   Rect _tip = Rect.zero, _control = Rect.zero;
 
@@ -477,7 +610,7 @@ class _RawTooltipPlacementState extends State<RawTooltipPlacement> {
   // and gives [position] the tip's target (the control's centre) and size in
   // the overlay's coordinates.
   Offset _position(TooltipPositionContext tip) {
-    final placement = widget.placement;
+    final placement = _placement;
     final anchor = Rect.fromCenter(
       center: tip.target,
       width: tip.targetSize.width,
@@ -488,6 +621,12 @@ class _RawTooltipPlacementState extends State<RawTooltipPlacement> {
       view: _view?.removeViewInsets(removeBottom: true),
       padding: _padding,
       margin: placement.margin,
+      half: screenHalfOf(
+        anchor,
+        overlay: Overlay.maybeOf(context)?.context.findRenderObject(),
+        view: _view,
+        textDirection: _direction,
+      ),
     );
     final side = rawResolveSide(anchor, bounds, placement, _direction);
     final layout = RawOverlayLayout(
@@ -540,6 +679,7 @@ class _RawTooltipPlacementState extends State<RawTooltipPlacement> {
     _view = _overlayView(context);
     _padding = RawPopoverPadding.of(context);
     _open = AnchorOpen.of(context);
+    _isOfCell = CellReason.of(context) != null;
     return _TipSide(
       notifier: _side,
       anchor: _anchor,

@@ -17,6 +17,10 @@ mixin RawRouteCloseRequests<T> on ModalRoute<T> {
   /// Whether it asks before it closes.
   bool get asksBeforeClose => closeRequest != null;
 
+  /// What closes the route while a `PopScope` in it is asked; null for a back,
+  /// and for a `maybePop` of the app.
+  RawOpenChangeReason? get closeReason => _pending;
+
   /// Closes the route if [closeRequest] allows it, and gives it [reason].
   Future<bool> requestClose(RawOpenChangeReason reason) {
     final navigator = this.navigator;
