@@ -11,6 +11,8 @@ import 'package:flutter/widgets.dart';
 /// answer for the same centre, so with a third one the page changes places with
 /// the second. The browser then takes the page out and puts it back, and the
 /// text field in it loses the keyboard.
+// Works round `_SemanticsSortGroup.sortedWithinKnot` in Flutter's semantics.dart
+// (3.47), and can go once that keeps the order of siblings with one centre.
 class OverlayOrder extends StatefulWidget {
   /// Round [child].
   const OverlayOrder({super.key, required this.child});
