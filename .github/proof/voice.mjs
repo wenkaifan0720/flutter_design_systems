@@ -31,7 +31,12 @@ const STEPS = {
   toasts: ['walk 2', 'pair enter 700 tab', 'wait 2500'],
   many: ['cost', 'walk 1', 'cost'],
   typed: ['walk 1', 'type plum pie', 'key left', 'key left', 'key option+left', 'key shift+right', 'key shift+right', 'key option+shift+right', 'key command+a', 'key right', 'key back', 'walk 2', 'type plum pie', 'key left', 'key left', 'key option+left', 'key shift+right', 'key shift+right', 'key option+shift+right', 'key command+a', 'key right', 'key back'],
-  secret: ['walk 1', 'ax', 'type plum', 'ax', 'key left', 'key left', 'key shift+right', 'key command+a', 'key right', 'walk 1', 'key shift+tab', 'key left', 'walk 1', 'key space', 'ax', 'key shift+tab', 'ax', 'key left', 'key left', 'key command+a', 'type fig', 'walk 1', 'key space', 'key shift+tab', 'ax', 'key left', 'key command+a', 'walk 2', 'type 42', 'key left', 'ax'],
+  secret: ['walk 1', 'ax', 'type plum', 'ax', 'key left', 'key left', 'key shift+right', 'key command+a', 'walk 1', 'key shift+tab', 'key left', 'key command+a'],
+  shown: ['walk 1', 'type plum', 'walk 1', 'key space', 'ax', 'key shift+tab', 'key left', 'key command+a', 'walk 1', 'key space', 'ax', 'key shift+tab', 'key left', 'key command+a'],
+  ready: ['ax', 'key left', 'key command+a', 'type s'],
+  worded: ['walk 1', 'ax', 'type plum', 'ax', 'key left', 'key left', 'key command+a', 'walk 1', 'key shift+tab'],
+  filled: ['next 2', 'act', 'next 1', 'tree'],
+  code: ['walk 1', 'type 42', 'key left', 'ax'],
   own: ['next 6', 'walk 3', 'act', 'walk 1', 'type fig', 'next 2', 'act', 'walk 1', 'tree'],
   buttoned: ['next 6', 'walk 3', 'act', 'walk 1', 'type fig', 'next 2', 'act', 'walk 1', 'tree'],
 };
@@ -92,22 +97,44 @@ for (const kind of [$.kCGEventMouseMoved, $.kCGEventLeftMouseDown, $.kCGEventLef
 }`], { timeout: 15000 });
 }
 
-// The value is what any program with the user's leave gets.
-const fieldsOf = (pid) => script(`tell application "System Events" to tell (first process whose unix id is ${pid})
+// Every element that holds a text one can write, and the one with the keyboard. The value is what any program with the user's leave gets.
+const fieldsOf = (pid) => script(`on told(one_)
+  tell application "System Events"
+    set line_ to ""
+    repeat with what_ in {"AXRole", "AXSubrole", "AXDescription", "AXValue", "AXProtectedContent", "AXContainsProtectedContent"}
+      try
+        set is_ to value of attribute what_ of one_
+        if is_ is not missing value then set line_ to line_ & what_ & " " & (is_ as text) & ", "
+      end try
+    end repeat
+  end tell
+  return line_ & linefeed
+end told
+on walk(one_, deep_)
   set all_ to ""
-  repeat with one_ in (entire contents of window 1)
+  tell application "System Events"
     try
-      if role of one_ is "AXTextField" then
-        set all_ to all_ & "subrole " & (subrole of one_ as text) & ", value " & (value of one_ as text) & ", called " & (description of one_ as text)
-        repeat with what_ in (name of attributes of one_)
-          if what_ contains "rotected" then set all_ to all_ & ", " & what_ & " " & (value of attribute what_ of one_ as text)
-        end repeat
-        set all_ to all_ & linefeed
-      end if
+      if (role of one_) starts with "AXText" then set all_ to all_ & my told(one_)
     end try
-  end repeat
+    if deep_ < 12 then
+      try
+        repeat with part_ in (UI elements of one_)
+          set all_ to all_ & my walk(contents of part_, deep_ + 1)
+        end repeat
+      end try
+    end if
+  end tell
   return all_
-end tell`).catch((fault) => `NOT ANSWERED ${fault.message.split('\n').pop()}`);
+end walk
+tell application "System Events" to set app_ to (first process whose unix id is ${pid})
+set all_ to my walk(app_, 0)
+try
+  tell application "System Events" to set on_ to value of attribute "AXFocusedUIElement" of app_
+  set all_ to all_ & "with the keys: " & my told(on_)
+on error fault_
+  set all_ to all_ & "with the keys: " & fault_
+end try
+return all_`).catch((fault) => `NOT ANSWERED ${fault.message.split('\n').slice(-3).join(' ')}`);
 
 const picture = (to) => run('/usr/sbin/screencapture', ['-x', '-t', 'jpg', to], { timeout: 15000 }).catch((e) => console.log('no picture:', e.message));
 

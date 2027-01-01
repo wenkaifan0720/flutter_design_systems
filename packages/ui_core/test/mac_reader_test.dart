@@ -27,7 +27,8 @@ class _Mac implements MacElements {
 
   final WidgetTester tester;
   bool keepsUp = true;
-  bool asked = false;
+  bool get asked => times > 0;
+  int times = 0;
   _Element? _page;
   Map<SemanticsNode, _Element> _all = {};
 
@@ -67,7 +68,7 @@ class _Mac implements MacElements {
 
   @override
   List<Object> get pages {
-    asked = true;
+    times++;
     if (keepsUp) catchUp();
     // Another view's page comes first.
     return [if (_page case final page?) _Element(page.node, ''), ?_page];
@@ -132,7 +133,7 @@ void main() {
         _field('Code from your phone'),
       ]),
     );
-    await tester.pump(const Duration(milliseconds: 20));
+    await tester.pump(const Duration(milliseconds: 1));
     expect(mac.secrets, ['Password']);
     await _rest(tester);
     expect(mac.secrets, ['Password']);
@@ -176,10 +177,38 @@ void main() {
     await tester.pumpWidget(
       page([const Text('Sign in'), _field('Password', isHidden: true)]),
     );
-    await tester.pump(const Duration(milliseconds: 60));
+    await tester.pump(const Duration(milliseconds: 20));
     expect(mac.secrets, isEmpty);
     mac.catchUp();
     await tester.pump(const Duration(milliseconds: 20));
+    expect(mac.secrets, ['Password']);
+  });
+
+  test('a page that scrolls is asked once it rests', (tester) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      harness(
+        ListView(
+          controller: scroll,
+          children: [
+            _field('Password', isHidden: true),
+            for (var i = 0; i < 60; i++)
+              SizedBox(height: 40, child: Text('Line $i')),
+          ],
+        ),
+      ),
+    );
+    await _rest(tester);
+    expect(mac.secrets, ['Password']);
+    mac.times = 0;
+    for (var i = 1; i <= 40; i++) {
+      scroll.jumpTo(i * 1.0);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(mac.times, 0);
+    await _rest(tester);
+    expect(mac.times, 1);
     expect(mac.secrets, ['Password']);
   });
 

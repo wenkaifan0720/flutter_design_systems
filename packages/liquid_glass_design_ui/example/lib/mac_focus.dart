@@ -333,3 +333,70 @@ String costOfFocus() {
       'through all ${walk[30]}, at most ${walk.last}; '
       'what has it: ${_told(_at(_way(), (_) {}))}';
 }
+
+/// Tries what keeps a hidden text from being read where the keyboard is in it, beside what ui_core does. AppKit hands the typing to an editor
+/// of its own, which is what has the keys in the window: editor marks that as secure too, unseen takes it out of what a screen reader sees,
+/// and keys keeps the keyboard from other programs for as long as it is in the field, as browsers do.
+void tryHiding(String how, void Function(String line) say) {
+  var was = '';
+  var keeps = false;
+  final subrole = _app
+      .lookup<_Id>('NSAccessibilitySecureTextFieldSubrole')
+      .value;
+  final text = _with('NSTextView', _named);
+  Timer.periodic(const Duration(milliseconds: 8), (_) {
+    final window = _ask(_nsApp, _sel('keyWindow'));
+    if (window == nullptr) return;
+    final editor = _ask(window, _sel('firstResponder'));
+    final isEditor =
+        editor != nullptr && _isOf(editor, _sel('isKindOfClass:'), text);
+    final isHidden = _hasHiddenFocus();
+    final now = '${isEditor ? 'an editor' : 'none'}, hidden $isHidden';
+    if (now != was) {
+      was = now;
+      final above = isEditor
+          ? _ask(editor, _sel('accessibilityParent'))
+          : nullptr;
+      say(
+        'KEYS $now${isEditor ? ', an element ${_isTrue(editor, _sel('isAccessibilityElement'))}, in ${above == nullptr ? 'nothing' : _read(_ask(above, _sel('accessibilityRole')))} | ${above == nullptr ? '' : _read(_ask(above, _sel('accessibilitySubrole')))}' : ''}',
+      );
+    }
+    switch (how) {
+      case 'editor' when isEditor:
+        _give(
+          editor,
+          _sel('setAccessibilitySubrole:'),
+          isHidden ? subrole : nullptr,
+        );
+        _mark(editor, _sel('setAccessibilityProtectedContent:'), isHidden);
+      case 'unseen' when isEditor:
+        _mark(editor, _sel('setAccessibilityElement:'), !isHidden);
+      case 'keys' when isHidden != keeps:
+        keeps = isHidden;
+        final name = isHidden
+            ? 'EnableSecureEventInput'
+            : 'DisableSecureEventInput';
+        if (!_app.providesSymbol(name)) return say('NO $name');
+        say(
+          '$name ${_app.lookupFunction<Int32 Function(), int Function()>(name)()}',
+        );
+    }
+  });
+}
+
+// Whether the keyboard is in a field that hides its text. In the page whose field is told in words it always is.
+bool _hasHiddenFocus() {
+  var found = false;
+  void look(SemanticsNode node) {
+    final data = node.getSemanticsData();
+    found =
+        found ||
+        data.flagsCollection.isFocused == Tristate.isTrue &&
+            (data.flagsCollection.isObscured ||
+                data.value.endsWith('characters'));
+    _parts(node).forEach(look);
+  }
+
+  if (_owner?.rootSemanticsNode case final root?) look(root);
+  return found;
+}

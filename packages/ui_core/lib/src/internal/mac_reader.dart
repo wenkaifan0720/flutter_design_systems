@@ -27,52 +27,63 @@ class MacReader {
 
   final SemanticsOwner _owner;
 
-  // The fields whose text is hidden, and those that have yet to be told.
-  final Set<SemanticsNode> _secret = {};
+  // The fields whose text is hidden, each with its place, and those the system
+  // has yet to be told of.
+  Map<SemanticsNode, String> _secret = const {};
   final Set<SemanticsNode> _untold = {};
 
   Timer? _timer;
-  int _turns = 0;
 
   /// Ends it.
   void dispose() {
     _timer?.cancel();
-    _secret.clear();
+    _secret = const {};
     _untold.clear();
   }
 
   /// What the text fields on the screen are now. To be called each time the
   /// semantics have changed.
   void fields(Iterable<SemanticsNode> fields) {
-    final secret = {
+    final before = _secret;
+    _secret = {
       for (final field in fields)
-        if (field.getSemanticsData().flagsCollection.isObscured) field,
+        if (field.getSemanticsData().flagsCollection.isObscured)
+          field: _placeOf(field),
     };
-    // One that is shown now. And each that is hidden, whatever was told before:
-    // as a node moves, the system makes another element for it.
-    _untold
-      ..addAll(_secret.difference(secret))
-      ..addAll(secret);
-    _secret
-      ..clear()
-      ..addAll(secret);
-    if (_untold.isNotEmpty) _begin();
+    // One that came, one that is shown now, and one that moved: the system makes
+    // another element for that.
+    _untold.addAll({
+      for (final field in {...before.keys, ..._secret.keys})
+        if (before[field] != _secret[field]) field,
+    });
+    if (_untold.isNotEmpty || _secret.isNotEmpty) _begin();
   }
 
-  // The system's elements follow the nodes some moments later, so it is tried
-  // until both are alike, for a quarter of a second at most. What is hidden is
-  // told once more at the end of it, in case the first was the old element.
+  // The nodes it is in.
+  static String _placeOf(SemanticsNode node) {
+    final place = StringBuffer();
+    for (SemanticsNode? on = node; on != null; on = on.parent) {
+      place.write('${on.id} ');
+    }
+    return place.toString();
+  }
+
+  // The system's elements follow the nodes a moment later, so it is tried until
+  // both are alike, for a quarter of a second at most. Once the page rests, what
+  // is hidden is told again, in case the first was the old element.
   void _begin() {
-    if (_mac == null) return _untold.clear();
-    _turns = 0;
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(milliseconds: 16), (timer) {
-      final isLast = ++_turns == 16;
-      if (isLast) _untold.addAll(_secret);
-      if (_untold.isNotEmpty) _tell();
-      if (isLast || _untold.isEmpty && _secret.isEmpty) timer.cancel();
-      if (isLast) _untold.clear();
-    });
+    if (_mac == null) return _untold.clear();
+    void after(int milliseconds) {
+      _timer = Timer(Duration(milliseconds: milliseconds), () {
+        final isLast = milliseconds == 128;
+        if (isLast) _untold.addAll(_secret.keys);
+        if (_untold.isNotEmpty) _tell();
+        isLast ? _untold.clear() : after(milliseconds * 2);
+      });
+    }
+
+    after(1);
   }
 
   static MacElements? get _mac => elements ?? system.macElements();
@@ -82,15 +93,15 @@ class MacReader {
     final root = _owner.rootSemanticsNode;
     if (mac == null || root == null) return;
     _untold.removeWhere((node) => _owner.getSemanticsNode(node.id) != node);
-    final ways = _waysTo(_untold, root);
+    final ways = {for (final field in _untold) field: _wayTo(field, root)};
     if (ways.isEmpty) return;
     for (final page in mac.pages) {
       // Another view's page isn't like this one's.
-      ways.removeWhere((field, way) {
-        final element = _follow(mac, way, page);
+      _untold.removeWhere((field) {
+        final element = _follow(mac, ways[field], page);
         if (element == null) return false;
-        mac.keepSecret(element, isSecret: _secret.contains(field));
-        return _untold.remove(field);
+        mac.keepSecret(element, isSecret: _secret.containsKey(field));
+        return true;
       });
     }
   }
@@ -104,33 +115,47 @@ class MacReader {
         if (!part.isMergedIntoParent) part,
   ];
 
-  // The steps from the root to each of [nodes]: how many parts are there, which
-  // one of them it is, and the part.
-  static Map<SemanticsNode, List<(int, int, SemanticsNode)>> _waysTo(
-    Set<SemanticsNode> nodes,
+  // The steps from [root] to [node]: how many parts are there, which one of them
+  // it is, and the part.
+  static List<(int, int, SemanticsNode)>? _wayTo(
+    SemanticsNode node,
     SemanticsNode root,
   ) {
-    final ways = <SemanticsNode, List<(int, int, SemanticsNode)>>{};
-    void look(SemanticsNode node, List<(int, int, SemanticsNode)> way) {
-      if (nodes.contains(node)) ways[node] = way;
-      if (ways.length == nodes.length) return;
-      final parts = _partsOf(node);
-      for (final (i, part) in parts.indexed) {
-        look(part, [...way, (parts.length, i, part)]);
-      }
+    final way = <(int, int, SemanticsNode)>[];
+    for (var part = node; part != root;) {
+      final parent = part.parent;
+      if (parent == null) return null;
+      final parts = _partsOf(parent), index = parts.indexOf(part);
+      // What opens over a page may be read at another place than it lies in.
+      if (index < 0) return _search(node, root, const []);
+      way.add((parts.length, index, part));
+      part = parent;
     }
+    return way.reversed.toList();
+  }
 
-    if (nodes.isNotEmpty) look(root, const []);
-    return ways;
+  static List<(int, int, SemanticsNode)>? _search(
+    SemanticsNode node,
+    SemanticsNode from,
+    List<(int, int, SemanticsNode)> way,
+  ) {
+    if (from == node) return way;
+    final parts = _partsOf(from);
+    for (final (index, part) in parts.indexed) {
+      final found = _search(node, part, [...way, (parts.length, index, part)]);
+      if (found != null) return found;
+    }
+    return null;
   }
 
   // The element at the end of [way] from [page], or null where the system's
   // elements are not, or not yet, like the nodes.
   static Object? _follow(
     MacElements mac,
-    List<(int, int, SemanticsNode)> way,
+    List<(int, int, SemanticsNode)>? way,
     Object page,
   ) {
+    if (way == null) return null;
     var on = page;
     for (final (count, index, node) in way) {
       final parts = mac.childrenOf(on);

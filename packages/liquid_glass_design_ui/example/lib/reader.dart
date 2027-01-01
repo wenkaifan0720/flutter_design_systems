@@ -174,6 +174,13 @@ const _pages = <String, List<(Widget, double, double)>>{
   'typed': [(_Typed(), 420, 420)],
   'own': [(_Own(), 420, 420)],
   'secret': [(_Secret(), 420, 420)],
+  'shown': [(_Secret(), 420, 420)],
+  'ready': [(_Ready(), 420, 420)],
+  'worded': [(_Worded(), 420, 420)],
+  'filled': [(_Filled(), 420, 420)],
+  'code': [
+    (GlassOtpField(length: 4, semanticLabel: 'Code from your phone'), 420, 200),
+  ],
 };
 
 void _say(String what) =>
@@ -226,6 +233,8 @@ Future<void> main() async {
   switch (Platform.environment['READER_FOLLOW']) {
     case 'plain':
       MacReader.elements = const _Untold();
+    case final how? when const {'editor', 'unseen', 'keys'}.contains(how):
+      tryHiding(how, _say);
     case final how?:
       followFocus(how, _say);
     case null:
@@ -582,6 +591,89 @@ class _Secret extends StatelessWidget {
     children: [
       const GlassPasswordField(semanticLabel: 'Password', hideOnBlur: false),
       const GlassOtpField(length: 4, semanticLabel: 'Code from your phone'),
+      GlassButton(onPressed: () {}, child: const Text('Done')),
+    ],
+  );
+}
+
+// A password is in it already, and it has the keyboard at once.
+class _Ready extends StatefulWidget {
+  const _Ready();
+
+  @override
+  State<_Ready> createState() => _ReadyState();
+}
+
+class _ReadyState extends State<_Ready> {
+  final _secret = TextEditingController(text: 'plum');
+
+  @override
+  Widget build(BuildContext context) => GlassPasswordField(
+    controller: _secret,
+    semanticLabel: 'Password',
+    autofocus: true,
+  );
+}
+
+// The same field as words: for a screen reader it isn't a text field, and only says how long the text is.
+class _Worded extends StatefulWidget {
+  const _Worded();
+
+  @override
+  State<_Worded> createState() => _WordedState();
+}
+
+class _WordedState extends State<_Worded> {
+  final _secret = TextEditingController();
+  final _focus = FocusNode();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 20,
+    children: [
+      ListenableBuilder(
+        listenable: Listenable.merge([_secret, _focus]),
+        builder: (context, child) => Semantics(
+          container: true,
+          excludeSemantics: true,
+          label: 'Password',
+          value: '${_secret.text.length} characters',
+          focusable: true,
+          focused: _focus.hasFocus,
+          child: child,
+        ),
+        child: GlassTextField(
+          controller: _secret,
+          focusNode: _focus,
+          obscureText: true,
+        ),
+      ),
+      GlassButton(onPressed: () {}, child: const Text('Done')),
+    ],
+  );
+}
+
+// A search that has words, and so its button, from the beginning.
+class _Filled extends StatefulWidget {
+  const _Filled();
+
+  @override
+  State<_Filled> createState() => _FilledState();
+}
+
+class _FilledState extends State<_Filled> {
+  final _title = TextEditingController(text: 'fig');
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 20,
+    children: [
+      GlassButton(onPressed: () {}, child: const Text('Save')),
+      GlassSearchField(controller: _title, hintText: 'Search titles'),
       GlassButton(onPressed: () {}, child: const Text('Done')),
     ],
   );
