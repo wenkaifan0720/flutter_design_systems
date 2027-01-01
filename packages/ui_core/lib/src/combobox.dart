@@ -166,6 +166,9 @@ const Object _searching = _Searching();
 /// [surfaceBuilder]. Up and Down move through the options, Enter selects one
 /// and Escape closes the list.
 ///
+/// With [onCreate] the user can also enter a text that is no option, and with
+/// [onSubmitted] it is a search field with suggestions.
+///
 /// ```dart
 /// RawCombobox<String>(
 ///   options: const ['Apple', 'Pear'],
@@ -193,6 +196,8 @@ class RawCombobox<T extends Object> extends StatefulWidget {
     this.displayStringForOption = RawAutocomplete.defaultStringForOption,
     this.surfaceBuilder,
     this.onSelected,
+    this.onCreate,
+    this.onSubmitted,
     this.value,
     this.isOptionEnabled,
     this.highlightFollowsPointer = false,
@@ -212,6 +217,10 @@ class RawCombobox<T extends Object> extends StatefulWidget {
     this.motion,
     this.closeMotion,
   }) : assert(optionsMaxHeight > 0),
+       assert(
+         onCreate == null || onSubmitted == null,
+         'Enter either makes an option of the text or submits it.',
+       ),
        assert(
          pointerOpenPlace != RawSelectOpenPlace.none,
          'Enter takes the chosen option as the list opens: it has a place.',
@@ -239,6 +248,31 @@ class RawCombobox<T extends Object> extends StatefulWidget {
 
   /// Called with the option the user selects.
   final ValueChanged<T>? onSelected;
+
+  /// Makes an option of a text that is none, or returns null to refuse it. When
+  /// this is null, only options can be selected.
+  ///
+  /// It is called when the user presses Enter or leaves the field, and
+  /// [onSelected] gets the new option. While the user types, no option is
+  /// highlighted, so that Enter doesn't select another one.
+  ///
+  /// ```dart
+  /// RawCombobox<String>(
+  ///   options: const ['10', '12', '14'],
+  ///   value: size,
+  ///   requireSelection: true,
+  ///   onSelected: (value) => setState(() => size = value),
+  ///   onCreate: (text) => double.tryParse(text) == null ? null : text,
+  ///   fieldBuilder: buildField,
+  ///   optionBuilder: buildOption,
+  /// )
+  /// ```
+  final T? Function(String text)? onCreate;
+
+  /// Called with the text when the user presses Enter without having moved to an
+  /// option, as in a search field. While the user types, no option is
+  /// highlighted.
+  final ValueChanged<String>? onSubmitted;
 
   /// The selected option. The field shows its text unless the user is typing.
   /// While it shows that text, the list has all options and starts on this one.
@@ -368,6 +402,15 @@ class RawCombobox<T extends Object> extends StatefulWidget {
         ),
       )
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onSelected', onSelected))
+      ..add(
+        ObjectFlagProperty<T? Function(String text)>.has('onCreate', onCreate),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<String>>.has(
+          'onSubmitted',
+          onSubmitted,
+        ),
+      )
       ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))
       ..add(
         ObjectFlagProperty<bool Function(T option)>.has(
@@ -471,7 +514,7 @@ class RawCombobox<T extends Object> extends StatefulWidget {
 class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
   TextEditingController? _ownController;
   FocusNode? _ownFocus;
-  final RawListKeys _keys = RawListKeys();
+  late final RawListKeys _keys = RawListKeys(keepsText: () => _keepsText);
   // The input, heard while it stands: focus given back to the field opens
   // no list.
   final RawFocusHearing _hearing = RawFocusVisible.hold();
@@ -533,11 +576,52 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
 
   late final RawFocusLeaving _leaving = RawFocusLeaving(
     hasFocus: () => !mounted || _focus.hasFocus,
-    left: _settleWords,
+    left: _leave,
   );
 
   void _focusChanged() {
     if (!_focus.hasFocus) _leaving.lost();
+  }
+
+  // Whether Enter is for what is typed, until an arrow key goes to an option.
+  bool get _keepsText => widget.onCreate != null || widget.onSubmitted != null;
+
+  // Enter, with no option highlighted.
+  void _submitText() {
+    // What a search still finds comes too late to open the list.
+    _run.drop();
+    _keys.close();
+    widget.onCreate == null
+        ? widget.onSubmitted?.call(_controller.text)
+        : _create();
+  }
+
+  // Selects the option of that text, or the one the app makes of it.
+  void _create() {
+    final text = _controller.text.trim();
+    if (!_edited) return;
+    final options = widget.search == null ? widget.options : _run.found;
+    T? option;
+    for (final each in options) {
+      if (widget.displayStringForOption(each).toLowerCase() ==
+          text.toLowerCase()) {
+        option = each;
+        break;
+      }
+    }
+    option ??= widget.onCreate?.call(text);
+    if (option == null || !_enabled(option)) return;
+    final taken = _taken = widget.displayStringForOption(option);
+    _controller.value = TextEditingValue(
+      text: taken,
+      selection: TextSelection.collapsed(offset: taken.length),
+    );
+    widget.onSelected?.call(option);
+  }
+
+  void _leave() {
+    if (widget.onCreate != null) _create();
+    _settleWords();
   }
 
   void _settleWords() {
@@ -636,14 +720,15 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
   bool _enabled(T option) => widget.isOptionEnabled?.call(option) ?? true;
 
   // Where an opened list's highlight starts: on the value, while the words
-  // are its own; else on the first option that can be taken.
+  // are its own; else on the first option that can be taken, or on none when
+  // Enter is for the text.
   int _start(List<T> shown) {
     final value = widget.value;
     if (value != null && !_edited) {
       final i = shown.indexOf(value);
       if (i >= 0 && _enabled(shown[i])) return i;
     }
-    return shown.indexWhere(_enabled);
+    return _keepsText ? -1 : shown.indexWhere(_enabled);
   }
 
   void _take(T option, AutocompleteOnSelected<Object> select) {
@@ -712,7 +797,8 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
                                 controller: controller,
                                 focusNode: focusNode,
                                 submit: () {
-                                  if (!_keys.submit()) onSubmitted();
+                                  if (_keys.submit()) return;
+                                  _keepsText ? _submitText() : onSubmitted();
                                 },
                                 isOpen: open,
                               ),

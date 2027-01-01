@@ -2,10 +2,12 @@ import 'package:flutter/foundation.dart';
 
 import 'data_grid.dart';
 import 'data_table.dart';
+import 'money.dart';
 
 /// Some of the rows that a server or a database has, which a [RawDataGrid] asks
 /// for ([RawDataGridController.lazy]): [count] of them from [first] on, in the
-/// order of [sortColumn], among those that [query] finds.
+/// order of [sortColumn], among those that [query] finds and that are in the [group].
+/// With a [groupColumn] it asks for groups of them.
 ///
 /// {@category Data display}
 @immutable
@@ -18,6 +20,8 @@ class RawDataGridRequest<R extends Object> {
     this.query = '',
     this.sortColumn,
     this.sortDirection = RawSortDirection.ascending,
+    this.groupColumn,
+    this.group = const {},
   });
 
   /// The place of the first row, from 0.
@@ -25,7 +29,8 @@ class RawDataGridRequest<R extends Object> {
 
   /// How many rows to answer with: as many as `rowsPerLoad` of the controller says, or
   /// up to 1,000 when people copy many. Fewer will do if the answer has a
-  /// [RawDataGridResponse.rowCount]: the grid asks for the rest.
+  /// [RawDataGridResponse.rowCount]: the grid asks for the rest. 0 after people have
+  /// changed rows, if there are [RawDataGridResponse.totals]: it asks only for these.
   final int count;
 
   /// The row before [first], for a server that goes on after the last row it gave
@@ -43,11 +48,22 @@ class RawDataGridRequest<R extends Object> {
   /// Which way to sort.
   final RawSortDirection sortDirection;
 
+  /// The id of the column whose groups are asked for, from
+  /// [RawDataGridController.groupBy]: answer with [RawDataGridResponse.groups]. Null:
+  /// answer with rows.
+  final String? groupColumn;
+
+  /// What the rows share, or the groups, by the ids of the columns: the value of the
+  /// group they are in, and of the one that is in. Empty if they are in none.
+  final Map<String, Object?> group;
+
   @override
   String toString() =>
       'RawDataGridRequest($count from $first'
       '${query.isEmpty ? '' : ', "$query"'}'
-      '${sortColumn == null ? '' : ', $sortColumn ${sortDirection.name}'})';
+      '${sortColumn == null ? '' : ', $sortColumn ${sortDirection.name}'}'
+      '${groupColumn == null ? '' : ', groups by $groupColumn'}'
+      '${group.isEmpty ? '' : ', in $group'})';
 }
 
 /// The answer to a [RawDataGridRequest].
@@ -56,18 +72,88 @@ class RawDataGridRequest<R extends Object> {
 @immutable
 class RawDataGridResponse<R extends Object> {
   /// An answer with [rows].
-  const RawDataGridResponse({required this.rows, this.rowCount});
+  const RawDataGridResponse({required this.rows, this.rowCount, this.totals})
+    : groups = null;
+
+  /// An answer to a request with a [RawDataGridRequest.groupColumn]: all [groups],
+  /// in their order. Where there may be thousands, give only those that were asked for,
+  /// and [groupCount].
+  const RawDataGridResponse.groups(
+    List<RawDataGridGroup> this.groups, {
+    int? groupCount,
+    this.totals,
+  }) : rows = const [],
+       rowCount = groupCount;
 
   /// The rows that were asked for, in their order.
   final List<R> rows;
 
-  /// How many rows there are in all. Leave it out if the server doesn't know:
+  /// The groups, if these were asked for.
+  final List<RawDataGridGroup>? groups;
+
+  /// What all rows add up to that the query finds, for the last line of the grid: by
+  /// the ids of their columns ([RawDataGridColumn.hasTotal]), a [num], a [RawMoney] or
+  /// several in a list. Null keeps what an answer before said.
+  final Map<String, Object?>? totals;
+
+  /// How many rows or groups there are in all. Leave it out if the server doesn't know:
   /// then the grid asks for more until fewer rows come than it asked for.
   final int? rowCount;
 
   @override
   String toString() =>
-      'RawDataGridResponse(${rows.length} of ${rowCount ?? 'an unknown number'})';
+      'RawDataGridResponse(${groups == null ? rows.length : '${groups!.length} groups'}'
+      ' of ${rowCount ?? 'an unknown number'})';
+}
+
+/// A group of rows that a server has: [RawDataGridResponse.groups].
+///
+/// ```dart
+/// RawDataGridController<Uri>.lazy(
+///   rowKey: (server) => server,
+///   groupBy: const ['country'],
+///   load: (request) async {
+///     if (request.groupColumn == null) {
+///       final country = request.group['country']! as String;
+///       return RawDataGridResponse(
+///         rows: await serversIn(country, request.first),
+///       );
+///     }
+///     return RawDataGridResponse.groups([
+///       for (final (:code, :name, :count) in await countServers())
+///         RawDataGridGroup(code, label: name, rowCount: count),
+///     ]);
+///   },
+///   columns: columns,
+/// )
+/// ```
+///
+/// {@category Data display}
+@immutable
+class RawDataGridGroup {
+  /// The rows that share [value].
+  const RawDataGridGroup(
+    this.value, {
+    required this.rowCount,
+    this.totals = const {},
+    this.label,
+  });
+
+  /// What they share, which comes back in [RawDataGridRequest.group].
+  final Object? value;
+
+  /// How many rows are in it.
+  final int rowCount;
+
+  /// What they add up to, as [RawDataGridResponse.totals].
+  final Map<String, Object?> totals;
+
+  /// What people read, such as a name where the [value] is an id. Null: the value, as its
+  /// column writes it.
+  final String? label;
+
+  @override
+  String toString() => 'RawDataGridGroup(${label ?? value}, $rowCount rows)';
 }
 
 /// Rows that a [RawDataGrid] loads because people copy cells in them, empty them

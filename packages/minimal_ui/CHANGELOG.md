@@ -51,7 +51,18 @@
   their totals (`groupBy` of its controller), and `RawDataGridController.tree` shows things that hold others, such as projects and their parts.
   `RawDataGridController.lazy` loads rows from a server or a database as people come to them: grey bars stand for those on their way,
   and a button tries again what failed. To copy rows that aren't there yet it loads them first, and a message says so. With a `save` it
-  saves what people type: a cell that the server refuses is marked, a tooltip says why, and a message has a button to mend it.
+  saves what people type: a cell that the server refuses is marked, a tooltip says why, and a message has a button to mend it. Groups and
+  their sums can come from the server too.
+- **`MinimalVideoControls` are the controls over a video**: play, a line with the chapters and what is loaded, ten seconds back and on,
+  speed, loudness, subtitles and the whole window. They go away while it plays and come back with the mouse, a tap or a key, and the
+  keys are those of players in a browser. With a mouse they are in one row, and for a finger the large buttons are in the middle. What
+  has no room goes into one menu.
+- **`MinimalAudioControls` are the same for a podcast or a song**, in one row or with the line above the buttons. Neither plays anything:
+  give them a `RawPlayback` of video_player, media_kit, just_audio or a player of your own. They need ui_core 3.28.0.
+- **People zoom in a `MinimalLineChart`, a `MinimalAreaChart` and a `MinimalBarChart`** when you give it a `range`, a `RawChartRangeController`:
+  with two fingers, with Control or Command and the wheel, or by marking a few days with the mouse. Charts with the same controller move
+  together, and your own buttons set it, such as `RawChartRange.last(30)`. The bars have a scale then. It needs ui_core 3.28.0.
+- **`MinimalChartOverview` is a small chart of everything for below them.** People drag its window, or one of its two ends.
 
 ### Changed
 
@@ -66,6 +77,7 @@
 - The calendar of a `MinimalDatePicker` uses the `calendar` style of the `MinimalComponentThemes`, as a `MinimalCalendar` does, and its arrows stop at
   `firstDate` and `lastDate`. They led on to months without a day to choose.
 - Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+- The steps of a line or an area chart that would read the same, such as 1.2k at 1,210 and at 1,220, are written in full.
 
 ### Fixed
 

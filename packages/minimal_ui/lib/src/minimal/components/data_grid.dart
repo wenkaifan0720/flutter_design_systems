@@ -417,9 +417,9 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
               if (!isFoot) ...[
                 const SizedBox.square(dimension: MinimalSpacing.s8),
                 line(
-                  words.formatDecimal(summary.rows.length),
+                  words.formatDecimal(summary.rowCount),
                   t.monoValue.c(t.mutedForeground),
-                  semanticsLabel: words.rowCountLabel(summary.rows.length),
+                  semanticsLabel: words.rowCountLabel(summary.rowCount),
                 ),
               ],
               if (total != null) ...[

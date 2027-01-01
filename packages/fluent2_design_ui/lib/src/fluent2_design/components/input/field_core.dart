@@ -2037,6 +2037,7 @@ class Fluent2OptionSurface extends StatelessWidget {
     this.secondary,
     this.multiselect = false,
     this.highlighted = false,
+    this.columns,
     super.key,
   });
 
@@ -2063,6 +2064,10 @@ class Fluent2OptionSurface extends StatelessWidget {
 
   /// Whether the keyboard is on it.
   final bool highlighted;
+
+  /// Where the icon and the label start, in a list whose options are never
+  /// selected. Null leaves room for a check mark before them.
+  final ({double icon, double label})? columns;
 
   @override
   Widget build(BuildContext context) {
@@ -2129,7 +2134,7 @@ class Fluent2OptionSurface extends StatelessWidget {
       // The check stands 2 into the start room and 2 + 4 before the
       // words (Fluent's negative margin and column gap).
       padding: EdgeInsetsDirectional.fromSTEB(
-        t.spacing.sNudge,
+        columns?.icon ?? t.spacing.sNudge,
         t.spacing.sNudge,
         t.spacing.s,
         t.spacing.sNudge,
@@ -2150,13 +2155,23 @@ class Fluent2OptionSurface extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Padding(
-            padding: EdgeInsetsDirectional.only(end: t.spacing.sNudge),
-            child: check,
-          ),
-          if (icon != null) ...[
-            fluent2IconSlot(icon!, size: 20, color: ink),
-            SizedBox(width: t.spacing.xs),
+          if (columns case final columns?)
+            Container(
+              width: columns.label - columns.icon,
+              alignment: AlignmentDirectional.centerStart,
+              child: icon == null
+                  ? null
+                  : fluent2IconSlot(icon!, size: 20, color: ink),
+            )
+          else ...[
+            Padding(
+              padding: EdgeInsetsDirectional.only(end: t.spacing.sNudge),
+              child: check,
+            ),
+            if (icon != null) ...[
+              fluent2IconSlot(icon!, size: 20, color: ink),
+              SizedBox(width: t.spacing.xs),
+            ],
           ],
           // The second word at the row's end, as Fluent's secondary
           // content stands; each takes at most half the room when both run
@@ -2230,6 +2245,13 @@ class Fluent2OptionSurface extends StatelessWidget {
       )
       ..add(
         FlagProperty('highlighted', value: highlighted, ifTrue: 'highlighted'),
+      )
+      ..add(
+        DiagnosticsProperty<({double icon, double label})>(
+          'columns',
+          columns,
+          defaultValue: null,
+        ),
       );
   }
 }
@@ -2247,7 +2269,7 @@ class Fluent2ListboxColumn extends StatelessWidget {
   /// The options, in order.
   final List<Widget> children;
 
-  /// Shown when there are no options; "No matches" in the app's language when
+  /// Shown when there are no options; "No results" in the app's language when
   /// null.
   final String? empty;
 

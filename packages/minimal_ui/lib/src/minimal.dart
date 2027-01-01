@@ -22,6 +22,7 @@ export 'minimal/components/button_group.dart';
 export 'minimal/components/calendar.dart';
 export 'minimal/components/card.dart';
 export 'minimal/components/carousel.dart';
+export 'minimal/components/chart_overview.dart';
 export 'minimal/components/charts.dart';
 export 'minimal/components/check.dart';
 export 'minimal/components/chip.dart';
@@ -76,6 +77,7 @@ export 'minimal/components/panes.dart';
 export 'minimal/components/phone_field.dart';
 export 'minimal/components/picker.dart';
 export 'minimal/components/hit_target.dart';
+export 'minimal/components/player.dart';
 export 'minimal/components/pressable.dart';
 export 'minimal/components/progress.dart';
 export 'minimal/components/property.dart';
@@ -135,6 +137,8 @@ export 'package:ui_core/ui_core.dart'
     show
         RawBranchBackBehavior,
         RawCarouselController,
+        RawChartRange,
+        RawChartRangeController,
         RawCodeLine,
         RawCorner,
         RawCornerScale,
@@ -144,6 +148,7 @@ export 'package:ui_core/ui_core.dart'
         RawDataGridChange,
         RawDataGridColumn,
         RawDataGridController,
+        RawDataGridGroup,
         RawDataGridPin,
         RawDataGridRange,
         RawDataGridRequest,

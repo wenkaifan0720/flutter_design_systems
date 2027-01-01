@@ -36,6 +36,7 @@ const _kept = {
     'ComicBalloon': 'a speech balloon, an oval',
     'ComicSlideToConfirm': "a slider's knob, larger, in a square track at rest",
   },
+  'fluent2': {'_HandlePainter': 'the handle at the caret, for a finger'},
   'frosted': {
     '_GroundPainter': 'the lights in the picture a media part paints itself',
   },

@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import 'command_palette.dart' show RawCommandPalette;
 import 'internal/cancel_key.dart';
+import 'internal/list_open.dart';
 
 /// Clears a search field when Escape is pressed in it.
 ///
@@ -14,7 +15,8 @@ import 'internal/cancel_key.dart';
 /// there is nothing to clear, Escape goes on to what is round the field, so that
 /// it closes a dialog. On macOS and iOS Command-Period does the same.
 ///
-/// Inside a [RawCommandPalette] it does nothing, as Escape closes the palette.
+/// An open list of suggestions closes first. Inside a [RawCommandPalette] it
+/// does nothing, as Escape closes the palette.
 ///
 /// ```dart
 /// RawEscapeClears(
@@ -61,7 +63,11 @@ class _RawEscapeClearsState extends State<RawEscapeClears> {
     if (!pressesCancel(event)) return KeyEventResult.ignored;
     final field = FocusManager.instance.primaryFocus?.context
         ?.findAncestorStateOfType<EditableTextState>();
-    if (field == null || field.widget.readOnly) return KeyEventResult.ignored;
+    if (field == null ||
+        field.widget.readOnly ||
+        ListOpen.isOpen(field.context)) {
+      return KeyEventResult.ignored;
+    }
     final value = field.widget.controller.value;
     // On a computer the keys belong to the input method until a word is done. A
     // phone's keyboard composes every word.

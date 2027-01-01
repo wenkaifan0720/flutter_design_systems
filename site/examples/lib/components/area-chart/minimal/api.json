@@ -3,6 +3,7 @@
   "parameters": [
     "labels",
     "series",
+    "range",
     "semanticLabel",
     "height",
     "format"

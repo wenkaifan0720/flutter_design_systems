@@ -166,15 +166,21 @@ class _RenderPage extends RenderSemanticsAnnotations {
     if (!isSame) markNeedsSemanticsUpdate();
   }
 
+  // Not in describeSemanticsConfiguration: Flutter calls that while the page is
+  // built too, when what is under it may be without a child that it always has,
+  // such as one that goes back to another page. Here all of it is laid out.
   @override
-  void describeSemanticsConfiguration(SemanticsConfiguration config) {
-    super.describeSemanticsConfiguration(config);
-    final name = _page.properties.label ?? _nameIn(this);
-    if (name == null || name.isEmpty) return;
+  void assembleSemanticsNode(
+    SemanticsNode node,
+    SemanticsConfiguration config,
+    Iterable<SemanticsNode> children,
+  ) {
+    final name = _page.properties.label ?? _nameIn(this) ?? '';
     config
-      ..namesRoute = true
+      ..namesRoute = name.isNotEmpty
       ..label = name;
-    if (_page.hasFocus) config.isFocused = true;
+    if (name.isNotEmpty && _page.hasFocus) config.isFocused = true;
+    super.assembleSemanticsNode(node, config, children);
   }
 
   // What the first title or heading under [page] says, or null where that

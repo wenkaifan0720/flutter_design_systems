@@ -27,8 +27,14 @@ A tree view shows items within items, which open and close in place.
 
 - `required List<T> roots`: The nodes at the top.
 - `required List<T> Function(T) childrenOf`: The children of a node; empty when it has none.
-- `Iterable<T> expanded = const []`: What is open at first.
+- `bool Function(T)? hasChildrenToLoad`: Whether a node has children that `childrenOf` doesn't know yet, such as a folder on a server.
+- `Future<void> Function(T)? loadChildren`: Gets the children of a node that the user opens for the first time.
+- `Iterable<T> expanded = const []`: The nodes that are open, also those in a closed one.
+- `Iterable<T> selected = const []`: The selected nodes.
 - `bool multiSelectionEnabled = false`: Whether several nodes can be selected.
+- `bool selectsDescendants = false`: Whether a node is selected with everything under it, as in a tree with check boxes: one is selected while all its children are, and `isPartlySelected` while only some are.
+
+Has to be true: `!selectsDescendants || multiSelectionEnabled`; `(hasChildrenToLoad == null) == (loadChildren == null)`.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

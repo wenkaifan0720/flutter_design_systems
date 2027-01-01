@@ -6,6 +6,12 @@
   "openText": "Li",
   "previewHeight": 300,
   "examples": {
-    "find-city": "Find a city"
+    "find-city": "Find a city",
+    "font-size": "Take a value that isn’t in the list"
+  },
+  "examplesIn": {
+    "font-size": [
+      "fluent2"
+    ]
   }
 }

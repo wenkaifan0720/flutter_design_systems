@@ -127,6 +127,40 @@ void main() {
     await t.pump(const Duration(seconds: 1));
   });
 
+  testWidgets('a group of a server says how many rows it has before these '
+      'are loaded', (t) async {
+    entries = RawDataGridController.lazy(
+      rowKey: (entry) => entry.task,
+      groupBy: const ['billed'],
+      load: (request) async {
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        return request.groupColumn == null
+            ? const RawDataGridResponse(
+                rows: [(task: 'Task', hours: 2.5, isBilled: false)],
+                rowCount: 1,
+              )
+            : const RawDataGridResponse.groups([
+                RawDataGridGroup(true, label: 'Billed in May', rowCount: 1250),
+                RawDataGridGroup(false, label: 'Open', rowCount: 1),
+              ]);
+      },
+      columns: entries.columns,
+    );
+    addTearDown(entries.dispose);
+    await show(t);
+    await t.pump(const Duration(milliseconds: 450));
+    await t.pump();
+    expect(find.textContaining('1,250', findRichText: true), findsOneWidget);
+    await t.tap(find.textContaining('Open', findRichText: true));
+    await t.pump(const Duration(milliseconds: 150));
+    expect(find.byType(FractionallySizedBox), findsNWidgets(3));
+    await t.pump(const Duration(milliseconds: 300));
+    await t.pump();
+    expect(find.text('Task'), findsOneWidget);
+    expect(find.byType(FractionallySizedBox), findsNothing);
+    await t.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('copying rows that are not loaded says how it goes', (t) async {
     final copied = <String>[];
     var isLate = false, fails = false;

@@ -693,6 +693,33 @@ void main() {
       expect(_calls(), isEmpty);
     });
 
+    testWidgets('work after a click on a button, but not while writing', (
+      tester,
+    ) async {
+      final text = TextEditingController(), node = FocusNode();
+      addTearDown(text.dispose);
+      addTearDown(node.dispose);
+      await tester.pumpWidget(
+        _page(
+          above: plainField(controller: text, focusNode: node),
+        ),
+      );
+      await _mouse(tester, const Offset(1, 1));
+      await tester.tap(find.text('Mute'), kind: PointerDeviceKind.mouse);
+      await tester.pump();
+      expect(_calls(), ['volume 0.0']);
+      await _key(tester, LogicalKeyboardKey.keyK);
+      expect(_calls(), ['pause']);
+
+      node.requestFocus();
+      await tester.pump();
+      await tester.tap(find.text('Mute'), kind: PointerDeviceKind.mouse);
+      await tester.pump();
+      expect(_calls(), ['volume 1.0']);
+      expect(node.hasFocus, isTrue);
+      await tester.pump(const Duration(seconds: 3));
+    });
+
     testWidgets('a field on the page gets its letters', (tester) async {
       final text = TextEditingController(), node = FocusNode();
       addTearDown(text.dispose);

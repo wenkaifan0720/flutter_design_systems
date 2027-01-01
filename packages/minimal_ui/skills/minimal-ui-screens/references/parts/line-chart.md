@@ -16,6 +16,7 @@ A line chart shows how a value rises and falls over time.
 
 - `required List<MinimalChartSeries> series`: The series.
 - `List<String>? labels`: A short label for each value.
+- `RawChartRangeController? range`: Which part is in view, for a chart that people can zoom in; null always shows everything.
 - `double? height`: The height of the chart without its labels; null uses the style's size, or 180.
 - `bool loading = false`: Whether the data is still loading: it shows a placeholder.
 - `String? emptyLabel`: Shown when there are no values; "No data" when null.
@@ -31,6 +32,10 @@ A line chart shows how a value rises and falls over time.
 - `String name`: Its name in the legend.
 - `List<double> values`: Its values, one for each label.
 - `Color? color`: Its colour; null uses the next of `minimalChartPalette`.
+
+`RawChartRangeController(value)`: Which part of the x axis is in view, for `RawChart.range`.
+
+- `RawChartRange? value`: The current value stored in this notifier.
 
 Used with it: [`MinimalButton`](button.md).
 

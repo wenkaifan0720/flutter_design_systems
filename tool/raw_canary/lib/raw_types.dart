@@ -146,6 +146,7 @@ const List<Type> rawTypes = [
   RawDataGridEditor,
   RawDataGridFetch,
   RawDataGridFetchResult,
+  RawDataGridGroup,
   RawDataGridHeading,
   RawDataGridPin,
   RawDataGridPlaceholder,

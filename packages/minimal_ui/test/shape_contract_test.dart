@@ -590,6 +590,7 @@ const Map<String, String> _frameless = {
   'MinimalSoundBars': 'bars painted with round ends',
   'MinimalMentions': 'goes round a field; its panel is the menu card',
   'MinimalThumbnail': 'a picture clipped to shapes.small, as MinimalMedia',
+  'MinimalChartOverview': 'a frame and a window on shapes.small, round grips',
   'MinimalImageCropper': 'a picture to its edges; its controls have shapes',
   'MinimalBoard': 'columns on shapes.medium, cards on shapes.small',
   'MinimalDockView': 'panels edge to edge; the place marked is shapes.small',
@@ -662,6 +663,9 @@ const Map<String, String> _frameless = {
   'MinimalWizard': 'lays out a form in steps',
   'MinimalFilterEditor':
       'chips and fields, each with its own shape; its popover is shapes.medium',
+  'MinimalVideoControls':
+      'the picture is cut to shapes.medium; its buttons are MinimalIconButton',
+  'MinimalAudioControls': 'lays out MinimalIconButtons and a line',
   'MinimalSchedule': 'lays out events by days; they are shapes.mark',
   'MinimalScheduleEvent': 'shapes.mark; cut off where it goes on',
   'MinimalHoverCard': 'an overlay: its card is shapes.medium',

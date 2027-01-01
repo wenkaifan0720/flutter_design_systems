@@ -3,6 +3,7 @@
   "parameters": [
     "semanticLabel",
     "options",
-    "onChanged"
+    "onChanged",
+    "onCreate"
   ]
 }

@@ -11,12 +11,14 @@ import 'package:ui_core/ui_core.dart';
 
 import '../helpers/chart_figures.dart';
 import '../helpers/chart_view.dart';
+import '../helpers/series_chart.dart';
 import '../helpers/styled.dart';
 import '../component_themes.dart';
 import '../helpers/controls.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'pressable.dart';
+import 'series_charts.dart';
 
 /// A bar chart for a few values, such as a week. The highest bar is in the text
 /// colour, or the one of [highlight]; the others are grey.
@@ -30,6 +32,7 @@ class MinimalBarChart extends StatelessWidget {
     this.values, {
     super.key,
     this.labels,
+    this.range,
     this.height,
     this.highlight,
     this.onBarPressed,
@@ -38,13 +41,24 @@ class MinimalBarChart extends StatelessWidget {
     this.style,
     this.showTableToggle = false,
     this.labelHeader,
-  });
+  }) : assert(
+         range == null || onBarPressed == null,
+         'a press on a bar chart with a range reads the bar',
+       );
 
   /// The values.
   final List<double> values;
 
   /// A short label for each bar.
   final List<String>? labels;
+
+  /// What is in view, for a chart that people can zoom in; null always
+  /// shows everything. Several charts can share one.
+  ///
+  /// Give people a [MinimalChartOverview] or buttons beside it: with one finger
+  /// they can move the chart, but not get back to the whole. The bars
+  /// have a scale then, and can't be pressed.
+  final RawChartRangeController? range;
 
   /// The height of the bars, without the labels; null uses the style's size, or
   /// 120.
@@ -111,6 +125,46 @@ class MinimalBarChart extends StatelessWidget {
             );
     }
 
+    Decoration faceOf(bool on) {
+      final bs = barStyle(on);
+      final ink = bs.backgroundColor ?? (on ? t.foreground : t.textTertiary);
+      return bs.shaped
+          ? minimalFrame(bs.outline(t, RawCorner.none), fill: ink)
+          : BoxDecoration(
+              // The bar read out is said in the ink; a chart is no
+              // act to take, so it never wears the accent.
+              color: ink,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(t.smallRadius / 2),
+              ),
+            );
+    }
+
+    final rest = highlight ?? (max > 0 ? values.indexOf(max) : -1);
+    if (range != null && values.isNotEmpty) {
+      return MinimalSeriesChart(
+        kind: MinimalSeriesKind.bars,
+        range: range,
+        series: [
+          MinimalChartSeries(
+            semanticLabel ??
+                RawWidgetsLocalizations.of(context).chartValueHeader,
+            values,
+            color: barStyle(true).backgroundColor ?? t.foreground,
+          ),
+        ],
+        labels: labels,
+        height: height,
+        semanticLabel: semanticLabel,
+        format: format,
+        styles: [style, t.components.barChart],
+        showTableToggle: showTableToggle,
+        labelHeader: labelHeader,
+        highlight: rest,
+        barFace: faceOf,
+      );
+    }
+
     // The names' line under the bars.
     final scaler = MediaQuery.textScalerOf(context)
         .clamp(maxScaleFactor: maxLabelScale);
@@ -140,8 +194,6 @@ class MinimalBarChart extends StatelessWidget {
       bool ringed = false,
     }) {
       final v = values[i];
-      final bs = barStyle(on);
-      final ink = bs.backgroundColor ?? (on ? t.foreground : t.textTertiary);
       final fraction = (v / scale).clamp(0.0, 1.0);
       final column = SizedBox(
         height: tall,
@@ -151,16 +203,7 @@ class MinimalBarChart extends StatelessWidget {
               width: math.min(maxBarWidth, box.maxWidth * 0.6),
               // A zero draws nothing over the baseline: no bar, no stub.
               height: v > 0 ? math.max(fraction * tall, 2) : 0,
-              decoration: bs.shaped
-                  ? minimalFrame(bs.outline(t, RawCorner.none), fill: ink)
-                  : BoxDecoration(
-                      // The bar read out is said in the ink; a chart is no
-                      // act to take, so it never wears the accent.
-                      color: ink,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(t.smallRadius / 2),
-                      ),
-                    ),
+              decoration: faceOf(on),
             );
             final out = 2 + t.focusWidth;
             return Align(
@@ -223,7 +266,6 @@ class MinimalBarChart extends StatelessWidget {
       );
     }
 
-    final rest = highlight ?? (max > 0 ? values.indexOf(max) : -1);
     Widget row(
       int lit, {
       int? ringed,
@@ -397,6 +439,13 @@ class MinimalBarChart extends StatelessWidget {
     properties
       ..add(IterableProperty<double>('values', values))
       ..add(IterableProperty<String>('labels', labels, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<RawChartRangeController>(
+          'range',
+          range,
+          defaultValue: null,
+        ),
+      )
       ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(IntProperty('highlight', highlight, defaultValue: null))
       ..add(

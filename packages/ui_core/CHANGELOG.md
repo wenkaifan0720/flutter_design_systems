@@ -173,6 +173,11 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   under it, and `RawTreeItem.partlySelected` while only some of it is. `loadChildren` gets the children of a node that is opened for the first time;
   `RawTreeItem.loading` is true meanwhile. `selected` and `expanded` of the controller can be set from code, and `RawTree.onPressed` says what a
   press on a row does.
+- `RawToastController.isReplaced` says whether another toast with the same id has taken its place.
+- **`RawErrorAnnouncer` and `RawErrorBelow` are for a field that draws its error itself.** A screen reader is told the
+  error as it comes and as it changes, also on Android, and the control keeps its state and the keyboard focus.
+- `RawPageSemantics` is what a screen reader knows a dialog or a sheet by that you draw yourself: its name, or its first
+  heading, and on a computer the place of the keyboard focus until something in it takes it.
 - **Rows from a server or a database in a `RawDataGrid`.** With `RawDataGridController.lazy` your app writes one function that answers a
   `RawDataGridRequest`: which rows, sorted and searched by what. The grid is as long as the first answer says, asks for the rows that
   people stop at and a screen further on, and uses no answer that comes after another search. A database on the device may answer in a
@@ -184,11 +189,14 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   cell, where Enter opens what was typed, and a tooltip in the cell shows for the keyboard and a finger too. `onRefused` tells your app,
   `retry()` saves what was lost without a connection, `change()` saves what your app or an undo changes, and `update()` puts in rows that
   somebody else has changed. `saveFailedMessage` is its text in all languages.
-- `RawToastController.isReplaced` says whether another toast with the same id has taken its place.
-- **`RawErrorAnnouncer` and `RawErrorBelow` are for a field that draws its error itself.** A screen reader is told the
-  error as it comes and as it changes, also on Android, and the control keeps its state and the keyboard focus.
-- `RawPageSemantics` is what a screen reader knows a dialog or a sheet by that you draw yourself: its name, or its first
-  heading, and on a computer the place of the keyboard focus until something in it takes it.
+  With `groupBy` the server makes the groups: a request with a `groupColumn` asks for them, and `RawDataGridResponse.groups` answers, each
+  group with how many rows it has and what they add up to. They are closed at first, and a group's rows are loaded once people open it.
+  `totals` in any answer are the grid's last line. The sums are asked for again after people or `update()` have changed rows, and a row
+  whose group has changed goes there when the keyboard leaves it.
+- `RawDataGridSummary.rowCount` says how many rows are in a group, also in one whose rows aren't loaded.
+- **A `RawCombobox` takes a text that is no option** with `onCreate`, which makes an option of it or refuses it. With `onSubmitted` it is a search
+  field with suggestions. In both, Enter is for what was typed until an arrow key goes to an option. In a `RawEscapeClears` Escape
+  closes the list first.
 
 ### Changed
 
