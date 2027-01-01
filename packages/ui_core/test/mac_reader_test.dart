@@ -4,6 +4,7 @@
 // The system's elements are made up here; what VoiceOver says was heard on a
 // Mac.
 import 'dart:async';
+import 'dart:ui' as ui show Tristate;
 
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -142,10 +143,23 @@ class _Mac implements MacElements {
   void name(Object element, String name) => (element as _Element).name = name;
 
   @override
-  void goTo(Object element) {
+  void goTo(Object element, {required Duration answers}) {
     _told.add((element as _Element).label);
     wentTo = nameOf(element);
+    leave();
+    answer = element;
+    _answers = Timer(answers, leave);
   }
+
+  @override
+  void leave() {
+    _answers?.cancel();
+    _answers = answer = null;
+  }
+
+  /// What the app says has the keyboard, in the place of the system.
+  _Element? answer;
+  Timer? _answers;
 
   /// The name of what VoiceOver went to last.
   String? wentTo;
@@ -205,7 +219,9 @@ class _Mac implements MacElements {
           .rootSemanticsNode!,
     );
     _texts.forEach((node, text) {
-      if (before.containsKey(node) && before[node] != text) client = node;
+      if (!before.containsKey(node) || before[node] == text) return;
+      client = node;
+      _isTyping = false;
     });
     if (!_texts.containsKey(client)) client = null;
     _all[client]?.text = _texts[client]!;
@@ -213,13 +229,32 @@ class _Mac implements MacElements {
 
   /// What the system does as [text] is typed: it writes it into the field that
   /// was typed in last, until [follow] finds the change in another one.
-  void typed(String text) => _all[client]?.text = text;
+  void typed(String text) {
+    _all[client]?.text = text;
+    _isTyping = true;
+  }
+
+  bool _isTyping = false;
+
+  /// What the system does as the keyboard comes to another field: it writes that
+  /// one's text into the one that was typed in last.
+  void came() {
+    final now = tester.testTextInput.editingState;
+    if (!tester.testTextInput.hasAnyClients || now == null) return;
+    _all[client]?.text = now['text'] as String;
+  }
 
   @override
   void fill(Object element, String text) {
-    if (element == typedIn) filledTyped = true;
+    filled.add(text);
+    final node = _all.keys.where((node) => _all[node] == element).first;
+    final hasKeyboard = node.flagsCollection.isFocused == ui.Tristate.isTrue;
+    if (element == typedIn && (hasKeyboard || _isTyping)) filledTyped = true;
     (element as _Element).text = text;
   }
+
+  /// Every text that a field was given.
+  final List<String> filled = [];
 
   /// Whether the field that is being typed in was given a text.
   bool filledTyped = false;
@@ -290,8 +325,11 @@ void main() {
 
   Widget page(List<Widget> fields) => harness(Column(children: fields));
 
-  Future<void> tab(WidgetTester tester) async {
+  Future<void> tab(WidgetTester tester, {bool isBack = false}) async {
+    if (isBack) await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    if (isBack) await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+    mac.came();
     await _rest(tester);
   }
 
@@ -1173,6 +1211,208 @@ void main() {
     await _rest(tester);
     expect(mac.elementOf('Title').text, 'figs');
     expect(mac.elementOf('Word').text, '•••');
+  });
+
+  for (final isOn in [true, false]) {
+    group('with VoiceOver ${isOn ? 'on' : 'off'}', () {
+      late TextEditingController title, word, city;
+
+      // Title and City were typed in, and the keyboard is in City.
+      Future<void> begin(WidgetTester tester) async {
+        mac.hasVoiceOver = isOn;
+        title = text('');
+        word = text('plum');
+        city = text('');
+        await tester.pumpWidget(
+          page([
+            _field('Title', controller: title),
+            _field('Word', isHidden: true, controller: word),
+            _field('City', controller: city),
+          ]),
+        );
+        await _rest(tester);
+        await tab(tester);
+        mac.follow();
+        title.text = 'pear';
+        await tester.pump();
+        mac.follow();
+        await tab(tester);
+        await tab(tester);
+        mac.follow();
+        city.text = 'elm';
+        await tester.pump();
+        mac.follow();
+        await _rest(tester);
+      }
+
+      test('a field that the keyboard leaves keeps its text', (tester) async {
+        await begin(tester);
+        expect(mac.elementOf('Title').text, 'pear');
+        expect(mac.elementOf('City').text, 'elm');
+        // The next one is empty, or has another text.
+        for (final isBack in [true, true, false, false]) {
+          await tab(tester, isBack: isBack);
+          expect(mac.elementOf('Title').text, 'pear');
+          expect(mac.elementOf('City').text, 'elm');
+        }
+        expect(mac.filledTyped, isFalse);
+      });
+
+      test('no field has a letter of a password as the keyboard moves', (
+        tester,
+      ) async {
+        HiddenText.reset();
+        await begin(tester);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+        mac.came();
+        final strayed = mac.elementOf('City').text;
+        expect(strayed, isOn ? matches(r'^•*$') : 'plum');
+        await tester.pump();
+        // The first look, after a thousandth of a second.
+        await tester.pump(const Duration(milliseconds: 1));
+        if (!isOn) expect(mac.elementOf('City').text, 'elm');
+        await _rest(tester);
+        expect(mac.elementOf('City').text, 'elm');
+        expect(mac.elementOf('Title').text, 'pear');
+      });
+    });
+  }
+
+  test('a field has the text of the next one as long as it has its name', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      page([
+        _field('Title', controller: text('pear')),
+        _field('City', controller: text('elm')),
+      ]),
+    );
+    await _rest(tester);
+    await tab(tester);
+    await tab(tester);
+    mac.client = mac.nodeOf('City');
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+    mac.came();
+    final city = mac.elementOf('City');
+    final had = <(String, String)>{};
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+      had.add((city.name, city.text));
+      // VoiceOver may take some time to ask.
+      if (i == 10) expect(city.name, 'Title');
+    }
+    expect(had, {('Title', 'pear'), ('City', 'elm')});
+  });
+
+  test('what is being put together in the next field is not broken off', (
+    tester,
+  ) async {
+    mac.hasVoiceOver = false;
+    final title = text('pear');
+    await tester.pumpWidget(
+      page([_field('Title', controller: title), _field('City')]),
+    );
+    await _rest(tester);
+    await tab(tester);
+    mac.client = mac.nodeOf('Title');
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    mac.came();
+    await tester.pump();
+    // The first key comes before the first look.
+    mac.typed('n');
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'n',
+        selection: TextSelection.collapsed(offset: 1),
+        composing: TextRange(start: 0, end: 1),
+      ),
+    );
+    await tester.pump();
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 1));
+    }
+    expect(mac.filledTyped, isFalse);
+    mac.follow();
+    await _rest(tester);
+    expect(mac.elementOf('Title').text, 'pear');
+  });
+
+  test('VoiceOver comes to the password it begins over, whenever it asks', (
+    tester,
+  ) async {
+    HiddenText.reset();
+    mac.hasVoiceOver = false;
+    await tester.pumpWidget(
+      page([
+        _field('Title', controller: text('fig')),
+        _field(
+          'Word',
+          isHidden: true,
+          controller: text('plum'),
+          autofocus: true,
+        ),
+      ]),
+    );
+    await _rest(tester, 1000);
+    mac.hasVoiceOver = true;
+    // It takes its time, and then asks the app what has the keyboard.
+    await _rest(tester, 10000);
+    expect(mac.answer?.label, startsWith('Word'));
+    await tab(tester);
+    expect(mac.nameOf(mac.answer!), 'Title');
+    await _rest(tester, 21000);
+    expect(mac.answer, isNull);
+  });
+
+  test('an answer does not stand in the way later', (tester) async {
+    await tester.pumpWidget(page([_button('Save'), _button('Send')]));
+    await _rest(tester);
+    await tab(tester);
+    expect(mac.answer, isNull);
+  });
+
+  test('the system is never given a letter of a hidden text', (tester) async {
+    mac.hasVoiceOver = false;
+    final word = text('plum');
+    await tester.pumpWidget(
+      page([
+        _field('Title', controller: text('fig')),
+        _field('Word', isHidden: true, controller: word),
+      ]),
+    );
+    await _rest(tester);
+    Future<void> change(String now) async {
+      mac.follow();
+      word.text = now;
+      await tester.pump();
+      mac.follow();
+      await _rest(tester);
+    }
+
+    // Changed by the app, typed in, left, and with VoiceOver on and off.
+    await change('plums');
+    await tab(tester);
+    await tab(tester);
+    await change('plumsy');
+    mac.client = null;
+    await change('plumsyx');
+    mac.hasVoiceOver = true;
+    await _rest(tester);
+    await change('plum');
+    await tab(tester);
+    await change('plump');
+    mac.hasVoiceOver = false;
+    await _rest(tester);
+    mac.client = null;
+    await change('plum');
+    await _rest(tester);
+    expect(mac.elementOf('Word').text, '••••');
+    expect(mac.filled.toSet().difference({'fig', ''}), isNotEmpty);
+    expect(mac.filled, everyElement(anyOf('fig', matches(r'^•*$'))));
   });
 
   test('a field that the app changes while another is typed in has its text', (

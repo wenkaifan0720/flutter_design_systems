@@ -370,7 +370,10 @@ const begins = async (made) => {
   made.say('NOW');
   await voiceOver.start({ capture: false, restoreUserScreenReader: false });
   listen();
-  await pause(10000);
+  // It takes its time, longer on a slow Mac. Then it has to be on the password.
+  for (const until = Date.now() + 40000; !made.words().some((words) => /Password/.test(words)) && Date.now() < until; ) await pause(200);
+  if (!made.words().some((words) => /Password.*secure text field.*••••/.test(words))) made.fault('the password was never heard as the reader began');
+  await pause(2000);
   await made.type('s');
   await made.compared('with s', ['fig', '']);
   await made.key('tab', BACK);
@@ -380,6 +383,39 @@ const begins = async (made) => {
   if (letters.length) made.fault(`letters of the password were heard: ${letters.join(' | ')}`);
   if (!made.words().some((words) => words === '•••••')) made.fault('the letter typed after the reader began was not heard as a bullet');
   if (!made.words().some((words) => /fig.*Name|Name.*fig/.test(words))) made.fault('Name was never heard with its own text');
+};
+
+// The keyboard goes back into a password with a text, and on from it: the field it leaves may never have a letter of it, and has its own text again at once.
+const into = (isOn) => async (made) => {
+  const texts = isOn ? ['fig', 'elm'] : ['fig', '••••', 'elm'];
+  if (!isOn) await asks(made); else await pause(2500);
+  await made.key('tab');
+  await made.type('fig');
+  await made.key('tab');
+  await made.type('plum');
+  for (let i = 0; i < 2; i++) await made.key('tab');
+  await made.type('elm');
+  await made.compared('in City', texts);
+  // Right after each move, and once more as all has come to rest.
+  for (const [to, count, held] of [['the password', 2, BACK], ['Name', 1, BACK], ['the password', 1, ''], ['City', 2, ''], ['the password', 2, BACK], ['City', 2, '']]) {
+    for (let i = 0; i < count; i++) await events(`key code ${KEYS.tab}${held}`);
+    made.say(`-> ${to}`);
+    await made.compared(`on ${to}, at once`, texts);
+    await pause(1200);
+    await made.compared(`on ${to}, at rest`, texts);
+  }
+  // Each letter of it that stood in a field of another name, from the app's own log, and for how long.
+  const states = [...made.log().matchAll(/(\d{13}) SYSTEM \{(.*)\}/g)].map(([, at, all]) => [Number(at), all]);
+  const strayed = states.flatMap(([at, all], i) =>
+    all.split(', ').filter((one) => /^(Name|City): (p|pl|plu|plum)$/.test(one)).map((one) => `"${one}" for ${(states[i + 1]?.[0] ?? Date.now()) - at} ms at ${at - made.began}`),
+  );
+  made.say(`STRAYED: ${strayed.join(' | ') || 'never'}`);
+  if (isOn && strayed.length) made.fault(`a letter of the password was in another field: ${strayed.join(' | ')}`);
+  if (strayed.some((one) => Number(one.match(/for (\d+) ms/)[1]) > 200)) made.fault('a letter of the password stayed in another field');
+  const letters = made.words().filter((words) => /(^|[^a-z'])(p|pl|plu|plum|lu|um|lum)($|[^a-z'])/i.test(words));
+  if (letters.length) made.fault(`letters of the password were heard: ${letters.join(' | ')}`);
+  const wrong = made.words().filter((words) => /(^| )(f|fi|fig) [^|]*City|(^| )(e|el|elm) [^|]*Name/.test(words));
+  if (wrong.length) made.fault(`a field was heard with another one's text: ${wrong.join(' | ')}`);
 };
 
 // From one field to the next and back: the one before has to have its own text.
@@ -408,11 +444,13 @@ if (names.startsWith('texts')) {
   fs.mkdirSync(where, { recursive: true });
   await scene(new Scene(path.resolve(to.before), 'plain_secret', where, 'unread_before', false), unread);
   await scene(new Scene(path.resolve(to.after), 'plain_secret', where, 'unread_after'), unread);
+  await scene(new Scene(path.resolve(app), 'stands', where, 'into_off'), into(false));
   await scene(new Scene(path.resolve(app), 'stands', where, 'begins'), begins);
   if (!asking) {
     await voiceOver.start({ capture: false, restoreUserScreenReader: false });
     listen();
   }
+  for (const turn of [1, 2]) await scene(new Scene(path.resolve(app), 'stands', where, `into_on_${turn}`), into(true));
   for (const turn of [1, 2]) {
     await scene(new Scene(path.resolve(to.after), 'plain', where, `back_after_${turn}`), back);
     await scene(new Scene(path.resolve(to.before), 'plain', where, `back_before_${turn}`, false), back);

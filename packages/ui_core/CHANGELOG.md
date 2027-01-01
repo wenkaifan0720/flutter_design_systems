@@ -48,7 +48,7 @@
 - With VoiceOver on a Mac, a button that changes the text of a field, such as "Clear", keeps the keyboard. The field took it, and no key reached
   the app any more.
 - VoiceOver on a Mac no longer reads a password out: a field with `obscureText` is heard by its name, as a secure text field, and by its length.
-  While VoiceOver is off, other programs find the text field there, such as a password manager.
+  While VoiceOver is off, other programs find a text field there, as before.
 
 ## 3.28.0
 

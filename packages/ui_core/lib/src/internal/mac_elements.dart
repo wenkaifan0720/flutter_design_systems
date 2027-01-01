@@ -34,8 +34,12 @@ abstract interface class MacElements {
   /// Gives the text field [element] its text, if it has another one.
   void fill(Object element, String text);
 
-  /// Tells VoiceOver that the keyboard has come to [element].
-  void goTo(Object element);
+  /// Tells VoiceOver that the keyboard has come to [element]. Whoever asks the app
+  /// is told so too, for as long as [answers].
+  void goTo(Object element, {required Duration answers});
+
+  /// Ends what [goTo] says to whoever asks.
+  void leave();
 
   /// The element of the text field that the view for what is being typed belongs
   /// to, or null: as long as nothing is typed in the next field, that is the last
