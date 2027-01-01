@@ -17,10 +17,10 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - `BuildContext context`: A context inside the app, below its navigator.
 - `required String title`: The title of the alert.
 - `String? message`: A text below the title.
-- `Widget? content`: `content` lies under the message, such as a field to type a name in.
-- `ValueChanged<bool>? onDontAskAgainChanged`
-- `String? dontAskAgainLabel`
-- `VoidCallback? onHelp`
+- `Widget? content`: What lies under the message, such as a field to type a name in.
+- `ValueChanged<bool>? onDontAskAgainChanged`: Puts a “Don’t ask again” checkbox above the answers, and is called with whether it is ticked each time that changes.
+- `String? dontAskAgainLabel`: Other words for that checkbox. By default they are in the app’s language.
+- `VoidCallback? onHelp`: With a Mac’s sizes, puts a round question mark in the corner of the alert, and is called when it is pressed. The alert stays open.
 - `required List<GlassAlertAction> actions`: The buttons. Each closes the alert and then does what it does.
 - `Brightness? brightness`: `brightness` is light or dark glass; the platform's when null.
 
@@ -58,6 +58,76 @@ class DraftDetails extends StatelessWidget {
       actions: [GlassAlertAction(label: 'Done', onPressed: () {})],
     ),
     child: const Text('View draft details'),
+  );
+}
+```
+
+## Stop asking
+
+Choose Delete photo, tick Don’t ask again and choose Delete. The next photo goes without a question. With a Mac’s sizes, as in a browser on a computer, the question mark in the corner opens help and the alert stays open.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class AskOnceMore extends StatefulWidget {
+  const AskOnceMore({super.key});
+
+  @override
+  State<AskOnceMore> createState() => _AskOnceMoreState();
+}
+
+class _AskOnceMoreState extends State<AskOnceMore> {
+  int photos = 12;
+  bool asks = true;
+
+  void delete() => setState(() => photos--);
+
+  void ask() {
+    var never = false;
+    showGlassAlert(
+      context,
+      title: 'Delete this photo?',
+      message: 'It stays in Recently Deleted for 30 days, where you can bring it back.',
+      // Kept only once Delete is chosen: Cancel leaves everything as it was.
+      onDontAskAgainChanged: (ticked) => never = ticked,
+      onHelp: help,
+      actions: [
+        GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () {}),
+        GlassAlertAction(
+          label: 'Delete',
+          isDestructiveAction: true,
+          onPressed: () {
+            if (never) asks = false;
+            delete();
+          },
+        ),
+      ],
+    );
+  }
+
+  void help() => showGlassAlert(
+    context,
+    title: 'Recently Deleted',
+    message: 'This album has your deleted photos.',
+    actions: [GlassAlertAction(label: 'OK', onPressed: () {})],
+  );
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      GlassButton(
+        onPressed: photos == 0 ? null : (asks ? ask : delete),
+        child: const Text('Delete photo'),
+      ),
+      const SizedBox(height: 12),
+      Text('Photos: $photos', textAlign: TextAlign.center),
+      Text(
+        asks ? 'Asks before it deletes' : 'Deletes without asking',
+        textAlign: TextAlign.center,
+      ),
+    ],
   );
 }
 ```
