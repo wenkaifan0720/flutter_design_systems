@@ -1,42 +1,42 @@
-# What stint_gate.sh has to do, and about how many seconds each takes on GitHub: an edition, the name of its page, its
-# own tests, and what examples/test/stint_test.dart asks of it. Where several shares run side by side, tests with several
-# times, as 550+190+290, run in as many pieces, each as long as it says. An edition needs a line here to be tested. The
-# line "asked" is how long that file takes until it asks the first edition.
-analysis - 210 0
-examples - 260+310+460+530+280 0
-asked - 110 0
+# What stint_gate.sh has to do, and about how many seconds each takes on GitHub with two others beside it: an edition, the
+# name of its page, its own tests, and what examples/test/stint_test.dart asks of it. Where several shares run side by side,
+# tests with several times, as 550+190+290, run in as many pieces, each as long as it says. An edition needs a line here to
+# be tested. The line "asked" is how long that file takes until it asks the first edition.
+analysis - 230 0
+examples - 360+400+450+530+480 0
+asked - 150 0
 stint_core - 50 0
-ant_design_ui ant 180 50
-appliance_ui appliance 280 50
-brutal_ui brutal 210 50
-carbon_ui carbon 200 50
-civic_ui civic 200 50
-clay_ui clay 230 50
-comic_ui comic 250 50
-cupertino_ui cupertino 170 50
-cyberdeck_ui cyberdeck 210 50
-fluent2_design_ui fluent2 230 50
-frosted_ui frosted 270 50
-gloss_ui gloss 290 50
-hologram_ui hologram 260 50
-hyper_design_ui hyper 220 50
-keycap_ui keycap 250 50
-lacquer_ui lacquer 190 50
-ledger_ui ledger 220 50
-liquid_glass_design_ui liquid_glass 500+330+280+350 360
-material_expressive_ui material_expressive 210 50
-material_ui material 170 50
-minimal_ui minimal 230 50
-neumorphism_ui neumorphism 230 50
-northern_lights_ui northern_lights 190 50
-nothing_ui nothing 180 50
-one_design_ui one_ui 190 50
-pixel_art_ui pixel_art 260 50
-polariscope_ui polariscope 190 50
-retro_desktop_ui retro_desktop 340 50
-sketch_ui sketch 210 50
-spectrum_ui spectrum 200 50
-streamline_ui streamline 220 50
-studio_ui studio 250 50
-terminal_ui terminal 230 50
-we_design_ui weui 200 50
+ant_design_ui ant 290 70
+appliance_ui appliance 360 70
+brutal_ui brutal 300 70
+carbon_ui carbon 240 70
+civic_ui civic 250 70
+clay_ui clay 340 70
+comic_ui comic 310 70
+cupertino_ui cupertino 320 70
+cyberdeck_ui cyberdeck 250 70
+fluent2_design_ui fluent2 270 70
+frosted_ui frosted 450 70
+gloss_ui gloss 410 70
+hologram_ui hologram 410 70
+hyper_design_ui hyper 260 70
+keycap_ui keycap 450 70
+lacquer_ui lacquer 220 70
+ledger_ui ledger 300 70
+liquid_glass_design_ui liquid_glass 490+150 400
+material_expressive_ui material_expressive 260 70
+material_ui material 200 70
+minimal_ui minimal 290 70
+neumorphism_ui neumorphism 310 70
+northern_lights_ui northern_lights 270 70
+nothing_ui nothing 200 70
+one_design_ui one_ui 220 70
+pixel_art_ui pixel_art 330 70
+polariscope_ui polariscope 210 70
+retro_desktop_ui retro_desktop 450 70
+sketch_ui sketch 340 70
+spectrum_ui spectrum 210 70
+streamline_ui streamline 360 70
+studio_ui studio 280 70
+terminal_ui terminal 310 70
+we_design_ui weui 230 70
