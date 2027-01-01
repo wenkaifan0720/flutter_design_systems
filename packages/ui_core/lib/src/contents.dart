@@ -737,7 +737,7 @@ typedef RawContentsEntryBuilder = Widget Function(
 ///   markBuilder: (context) => const ColoredBox(color: Color(0x1F3366FF)),
 ///   entryBuilder: (context, entry, states) => Padding(
 ///     padding: EdgeInsetsDirectional.only(
-///       start: 16 * contents.depthOf(entry).toDouble(),
+///       start: 16.0 * contents.depthOf(entry),
 ///     ),
 ///     child: Text(entry.label),
 ///   ),

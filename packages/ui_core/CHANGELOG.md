@@ -203,7 +203,7 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   rests on one of them or turns elsewhere. So it is in every menu with submenus, unless `submenuDelay` is set.
 - `consumeOutsideTaps` of a `RawMenuBar`: the tap that closes its menu does nothing else, as on a Mac. Another menu of the bar still opens with
   one tap. A `RawPopover`, a `RawContextMenu` and a `RawSelect` have it already.
-- The row of an open submenu stays `WidgetState.hovered` while the pointer or the keys are in that submenu, so that one sees where it belongs.
+- The row of an open submenu stays `WidgetState.hovered` while the pointer or the keyboard is in that submenu, so that one sees where it belongs.
 - **`RawPasswordReveal.peek` shows a password only while its button is held**, as on Windows, and Alt+F8 does the same. The button, with a
   `RawPasswordPeek` round it, is there only for a password typed just now, so that nobody can look at one that is already in the field. A
   screen reader shows it until more is typed.
