@@ -17,5 +17,20 @@
     "enabled",
     "semanticLabel",
     "focusNode"
+  ],
+  "also": [
+    {
+      "widget": "GlassListSection",
+      "parameters": [
+        "indexLabel"
+      ]
+    },
+    {
+      "widget": "GlassListIndex",
+      "parameters": [
+        "child",
+        "padding"
+      ]
+    }
   ]
 }

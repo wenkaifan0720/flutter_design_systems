@@ -1,9 +1,12 @@
 {
   "widget": "GlassTextField",
-  "keyboardNote": "As in an iOS form, a field is a row in the card of its section and gets its name from the header above. Help and errors go in the footer.",
+  "keyboardNote": {
+    "name-project": "As in an iOS form, a field is a row in the card of its section and gets its name from the header above. Help and errors go in the footer."
+  },
   "parameters": [
     "fieldStyle",
     "hintText",
+    "errorText",
     "onChanged",
     "semanticLabel",
     "GlassListSection"
