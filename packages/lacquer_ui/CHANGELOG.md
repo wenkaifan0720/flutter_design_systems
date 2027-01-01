@@ -1,5 +1,10 @@
 ## 5.16.0
 
+### Added
+
+- `LacquerContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them.
+  On a phone a button above the page opens the list.
+
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `LacquerSparkline` and `LacquerMeter` after the name, such as "Storage, 70%". It read the
