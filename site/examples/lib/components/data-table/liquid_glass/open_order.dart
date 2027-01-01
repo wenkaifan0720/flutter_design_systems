@@ -34,9 +34,7 @@ class _OpenOrderState extends State<OpenOrder> {
     constraints: const BoxConstraints(maxWidth: 620, maxHeight: 260),
     child: LayoutBuilder(
       builder: (context, box) {
-        final phone =
-            box.maxWidth < 600 &&
-            GlassDevice.of(context) != GlassDevice.desktop;
+        final phone = box.maxWidth < 600 && !GlassSizes.isDesktopOf(context);
         return GlassTable(
           sortColumnIndex: column,
           sortAscending: ascending,

@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart' show BrowserContextMenu;
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import 'catalogue.dart';
 import 'guides.dart';

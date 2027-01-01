@@ -260,7 +260,7 @@ class _Figures extends StatelessWidget {
           comparison: figure.change == 0 ? null : figure.beside,
           footnote: figure.change == 0 ? figure.note : null,
           shadow: false,
-          padding: GlassDevice.of(context) == GlassDevice.desktop ? null : const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          padding: GlassSizes.isDesktopOf(context) ? null : const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         ),
     ];
     return Padding(

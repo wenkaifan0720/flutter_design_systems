@@ -113,7 +113,7 @@ class GlassStat extends StatelessWidget {
   /// Whether the soft shadow lies under its card. Without it the card looks as a [GlassListSection]'s does, to stand among them.
   final bool shadow;
 
-  /// The room between the card's edge and what it says; 18 all round when null, and 12 with a Mac's sizes ([GlassDevice]).
+  /// The room between the card's edge and what it says; 18 all round when null, and 12 with a Mac's sizes ([GlassSizes]).
   final EdgeInsetsGeometry? padding;
 
   /// Called after a tap, Enter or Space; the stat is a button when it is set.
@@ -149,7 +149,7 @@ class GlassStat extends StatelessWidget {
           if (details.change case final change?) _whole(change),
           ?details.comparison,
         ].join(' '),
-        desk = macSizesAt(context),
+        desk = GlassSizes.isDesktopOf(context),
         note = Sizes.of(context).note,
         arrow = MediaQuery.textScalerOf(context).scale(note) * .7;
     final small = TextStyle(fontSize: note, color: second);
@@ -217,8 +217,12 @@ class GlassStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GlassCard(
-    shape: macSizesAt(context) ? null : const GlassShape.rounded(24),
-    padding: padding ?? (macSizesAt(context) ? null : const EdgeInsets.all(18)),
+    shape: GlassSizes.isDesktopOf(context)
+        ? null
+        : const GlassShape.rounded(24),
+    padding:
+        padding ??
+        (GlassSizes.isDesktopOf(context) ? null : const EdgeInsets.all(18)),
     shadow: shadow,
     onPressed: onPressed,
     enabled: enabled,

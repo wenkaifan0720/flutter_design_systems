@@ -208,7 +208,7 @@ class _PageState extends State<_Page> {
     final side = math.max(margin, (room - most) / 2);
     final sides = EdgeInsets.only(left: safe.left + side, right: safe.right + side);
     // With a Mac's sizes the bar holds the page's switch in its middle, and its ends stand over the ends of the page.
-    final desk = GlassDevice.of(context) == GlassDevice.desktop && frame == _Frame.side, taken = desk && room >= (page.tasks ? _Page.tasksFrom : _Page.switchFrom) && !largeText(context);
+    final desk = GlassSizes.isDesktopOf(context) && frame == _Frame.side, taken = desk && room >= (page.tasks ? _Page.tasksFrom : _Page.switchFrom) && !largeText(context);
     final bar = GlassNavigationBar.topOf(context) + frame.barHigh;
     // Under the places along the top a page says its name on itself.
     final named = frame == _Frame.strip && first;
@@ -376,7 +376,7 @@ class _PageState extends State<_Page> {
     // The keys share one glass, search the last of them in every place; what isn't a sign stands beside it.
     bool finds(Widget act) => act is _SignKey && act.sign == CupertinoIcons.search;
     // The bar of the tasks finds them itself.
-    final search = tasks ? null : page.acts.where(finds).firstOrNull ?? (first ? host.searchAct : null), desk = GlassDevice.of(context) == GlassDevice.desktop;
+    final search = tasks ? null : page.acts.where(finds).firstOrNull ?? (first ? host.searchAct : null), desk = GlassSizes.isDesktopOf(context);
     // A task that comes in over its place is left by the way back at the bar's start, as on a phone; beside its list, and on a Mac, by its cross.
     final cross = desk || aside ? null : page.acts.whereType<_SignKey>().where((act) => act.sign == StudioSign.close).firstOrNull;
     final keys = [...page.acts.where((act) => !finds(act) && act != cross), ?search];
@@ -408,7 +408,7 @@ class _PageState extends State<_Page> {
             null => null,
           };
     // With a Mac's sizes the page has its own ground under the bar, which is the same over a list and a talk then: its switch stays.
-    final edge = page.overPhotograph(context) || GlassDevice.of(context) != GlassDevice.desktop;
+    final edge = page.overPhotograph(context) || !GlassSizes.isDesktopOf(context);
     return _InBar(
       child: GlassNavigationBar(
         title: frame == _Frame.side || frame == _Frame.strip && first ? middle : Text(page.title),

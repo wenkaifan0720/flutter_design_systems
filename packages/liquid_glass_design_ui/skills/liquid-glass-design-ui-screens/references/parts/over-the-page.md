@@ -143,17 +143,6 @@ Commands on a right click or a long press.
 
 - `BuildContext context`: A context inside the app.
 
-## `GlassSelectionArea`
-
-Words on a page that can be marked and copied, across several texts.
-
-`GlassSelectionArea(…)`
-
-- `ValueChanged<SelectedContent?>? onSelectionChanged`: Called with what is marked, and with null once nothing is.
-- `FocusNode? focusNode`: The focus node; null creates one.
-- `Brightness? brightness`: Light or dark glass for the menu and the magnifier; null: the platform's.
-- `required Widget child`: The page's words, and what else is among them.
-
 ## `GlassDraggable`
 
 A thing a finger holds and carries off, by itself or out of its GlassContextMenu.

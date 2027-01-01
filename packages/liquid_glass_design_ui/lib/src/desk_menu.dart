@@ -29,7 +29,7 @@ import 'run.dart' show Moves;
 import 'over_all.dart' show maybeOverlayOver, sameLook;
 import 'row_picture.dart';
 import 'rows.dart' show rowMark;
-import 'sizes.dart' show GlassDevice, macSizesAt;
+import 'sizes.dart' show GlassSizes;
 import 'tones.dart';
 import 'tooltip.dart' show GlassTooltip;
 import 'menu_item.dart';
@@ -41,10 +41,10 @@ const _fingers = {
   PointerDeviceKind.invertedStylus,
 };
 
-/// Whether a menu that [kind] opens is a desktop's: where the parts have a Mac's sizes ([GlassDevice]), a mouse's, a trackpad's, the
+/// Whether a menu that [kind] opens is a desktop's: where the parts have a Mac's sizes ([GlassSizes]), a mouse's, a trackpad's, the
 /// keyboard's or a screen reader's (null). A finger or a pen opens the iOS menu everywhere.
 bool deskMenuFor(BuildContext context, PointerDeviceKind? kind) =>
-    macSizesAt(context) && !_fingers.contains(kind);
+    GlassSizes.isDesktopOf(context) && !_fingers.contains(kind);
 
 /// [menu] over the whole overlay, from the surface of a [RawPopover] that lies at the corner of its bounds (`positionDelegate: (c) =>
 /// c.bounds.topLeft`), so that a [DeskMenu]'s coordinates are the overlay's.

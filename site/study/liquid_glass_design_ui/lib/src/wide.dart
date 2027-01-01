@@ -233,7 +233,7 @@ class _TimerCard extends StatelessWidget {
       shadow: false,
       padding: EdgeInsets.zero,
       child: SizedBox(
-        height: GlassDevice.of(context) == GlassDevice.desktop ? 44 : 56,
+        height: GlassSizes.isDesktopOf(context) ? 44 : 56,
         child: const _Playing(),
       ),
     ),
@@ -266,7 +266,7 @@ class _Sided extends StatefulWidget {
 
   /// Whether there is room for one beside a page [room] wide.
   static bool fits(BuildContext context, double room) =>
-      GlassDevice.of(context) == GlassDevice.desktop && room >= 960 && !largeText(context);
+      GlassSizes.isDesktopOf(context) && room >= 960 && !largeText(context);
 
   @override
   State<_Sided> createState() => _SidedState();

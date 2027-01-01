@@ -150,7 +150,7 @@ class _GlassTagState extends State<GlassTag>
     final calm = Moves.of(context) == Moves.none,
         deletes = widget.onDeleted != null;
     // On a Mac 18 high, words of 11: ours. With a cross and without it is as high as its words need, so that all in a row are alike.
-    final desk = macSizesAt(context), side = desk ? 7.0 : 10.0;
+    final desk = GlassSizes.isDesktopOf(context), side = desk ? 7.0 : 10.0;
     // The cross's circle is 18 points (14 on a Mac) and grows with the text up to half as much again. It is pressed from the tag's end to its words, and
     // over no less than the platform's input needs.
     final circle =

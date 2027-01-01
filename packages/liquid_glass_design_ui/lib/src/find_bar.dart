@@ -172,7 +172,7 @@ class _GlassFindBarState extends State<GlassFindBar>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _under = UnderBar.of(context);
-    _desk = macSizesAt(context);
+    _desk = GlassSizes.isDesktopOf(context);
   }
 
   @override

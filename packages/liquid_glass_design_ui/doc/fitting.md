@@ -27,7 +27,7 @@ Behaviour comes from ui_core, the look from this package; nothing here copies an
 - **Off.** `Faint(off, child)`: the whole part at half its strength, as measured on Apple's.
 - **Room for a finger.** `Reach(child)` gives a low part the touch height of `RawTapTargets`, and a touch above or below it lands at its
   edge.
-- **Sizes.** `Sizes.of(context)` has the shared numbers, a phone's or a Mac's as `GlassDevice` says; a part's own numbers stand beside each
+- **Sizes.** `Sizes.of(context)` has the shared numbers, a phone's or a Mac's as `GlassSizes` says; a part's own numbers stand beside each
   other for both. `MacScaled` draws a part smaller whose shape on a Mac is a phone's (a calendar, a wheel). A part that answers null for a
   size takes the one its place has.
 - **Words.** `WholeWords` keeps words whole, making them smaller together (`WordGroup`, `WordRoom`) where the longest has no room.

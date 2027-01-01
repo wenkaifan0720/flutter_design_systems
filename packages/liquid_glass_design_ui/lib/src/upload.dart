@@ -135,7 +135,7 @@ class _GlassFileDropState extends State<GlassFileDrop> {
     final w = widget,
         calm = Moves.of(context) == Moves.none,
         words = BuiltInWords.of(context),
-        desk = macSizesAt(context),
+        desk = GlassSizes.isDesktopOf(context),
         corner = desk ? 10.0 : 16.0;
     final label = w.label ?? Text(words.dropFiles),
         buttonLabel = w.buttonLabel ?? Text(words.choose);
@@ -514,7 +514,7 @@ class GlassUploadRow extends StatelessWidget {
                   MergeSemantics(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: macSizesAt(context) ? 2 : 4,
+                      spacing: GlassSizes.isDesktopOf(context) ? 2 : 4,
                       children: [
                         DefaultTextStyle.merge(
                           style: TextStyle(

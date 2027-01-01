@@ -119,7 +119,7 @@ class _GlassKeyboardToolbarState extends State<GlassKeyboardToolbar>
     );
     final media = MediaQuery.of(context);
     // With a Mac's sizes none. The child keeps its place in the tree whether the row is there or not, so that its fields keep their state.
-    if (macSizesAt(context)) {
+    if (GlassSizes.isDesktopOf(context)) {
       return Stack(
         children: [MediaQuery(data: media, child: child)],
       );

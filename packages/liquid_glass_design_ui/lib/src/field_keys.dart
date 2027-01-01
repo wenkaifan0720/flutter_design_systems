@@ -21,7 +21,7 @@ class FieldKeys extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Actions(
     actions: {
-      if (macSizesAt(context))
+      if (GlassSizes.isDesktopOf(context))
         EditableTextTapOutsideIntent:
             Action<EditableTextTapOutsideIntent>.overridable(
               context: context,
@@ -54,7 +54,7 @@ class FieldKeys extends StatelessWidget {
     if (submitted case final does?) {
       submitted = (words) => told() ? null : does(words);
     }
-    if (!macSizesAt(context) ||
+    if (!GlassSizes.isDesktopOf(context) ||
         // An app that asks for these has Return go on to another field.
         action == TextInputAction.next ||
         action == TextInputAction.previous) {

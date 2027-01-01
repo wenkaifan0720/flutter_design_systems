@@ -22,7 +22,7 @@ Future<T?> _raise<T>(BuildContext context, {Key? from, required String title, re
   builder: (_) => _SheetBody(title: title, builder: builder),
 );
 
-Size _cardSize(BuildContext context) => GlassDevice.of(context) == GlassDevice.desktop ? const Size(440, 640) : const Size(580, 660);
+Size _cardSize(BuildContext context) => GlassSizes.isDesktopOf(context) ? const Size(440, 640) : const Size(580, 660);
 
 /// The same for a new task, which goes with its task and asks before it closes.
 class _SheetRoute<T> extends PopupRoute<T> {
@@ -138,7 +138,7 @@ class _SheetBodyState extends State<_SheetBody> {
             children: [
               _Measured(
                 onSize: (size) {
-                  if (mounted) widget.onHigh?.call(_gap(context) + _barHigh(context) + size.height + (GlassDevice.of(context) == GlassDevice.desktop ? _footHigh : 0));
+                  if (mounted) widget.onHigh?.call(_gap(context) + _barHigh(context) + size.height + (GlassSizes.isDesktopOf(context) ? _footHigh : 0));
                 },
                 child: Padding(
                   padding: _sides(context).copyWith(bottom: math.max(MediaQuery.paddingOf(context).bottom, 12)),
@@ -148,7 +148,7 @@ class _SheetBodyState extends State<_SheetBody> {
             ],
           ),
         ),
-        if (GlassDevice.of(context) == GlassDevice.desktop) _foot(context),
+        if (GlassSizes.isDesktopOf(context)) _foot(context),
       ],
     ),
   );
@@ -163,8 +163,8 @@ class _SheetBodyState extends State<_SheetBody> {
   }
 
   /// The room round its bar, how high that is, and a Mac's foot: a line, and buttons of 24 with 20 round them.
-  double _gap(BuildContext context) => GlassDevice.of(context) == GlassDevice.desktop ? 0 : 16;
-  double _barHigh(BuildContext context) => GlassDevice.of(context) == GlassDevice.desktop ? 48 : 44;
+  double _gap(BuildContext context) => GlassSizes.isDesktopOf(context) ? 0 : 16;
+  double _barHigh(BuildContext context) => GlassSizes.isDesktopOf(context) ? 48 : 44;
   static const _footHigh = 64.5;
 
   /// A Mac's sheet has its ways out at its foot, by their names, the main one last.
@@ -201,7 +201,7 @@ class _SheetBodyState extends State<_SheetBody> {
     listenable: _ways,
     builder: (context, _) {
       final w = context.words, ways = _ways.value;
-      if (GlassDevice.of(context) == GlassDevice.desktop) {
+      if (GlassSizes.isDesktopOf(context)) {
         return Container(
           height: _barHigh(context),
           alignment: AlignmentDirectional.centerStart,

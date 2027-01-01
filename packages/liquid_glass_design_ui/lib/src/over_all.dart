@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'bar.dart' show glassScreenText;
 import 'glass.dart' show GlassScope, pageAccent, sameGlassPage, withAccent;
 import 'needs.dart' show NeedsScope;
-import 'sizes.dart' show GlassDevice, GlassDeviceScope, macSizesAt;
+import 'sizes.dart' show GlassSizes;
 import 'style.dart' show settingsAt;
 
 // Where a menu, a popover, a sheet or an alert opens. An app that keeps its tab bar on all of its pages has them on a [Navigator] of their own
@@ -171,7 +171,7 @@ Widget Function(Widget child) sameLook(
       hosts = HostLook._between(context, over),
       screen = MediaQuery.of(context),
       way = Directionality.of(context),
-      desktop = macSizesAt(context),
+      desktop = GlassSizes.isDesktopOf(context),
       accent = pageAccent(context),
       dense = GlassScope.reduceTransparencyOf(context);
   return (child) => MediaQuery(
@@ -186,14 +186,8 @@ Widget Function(Widget child) sameLook(
             child: settings(
               themes.wrap(
                 desktop
-                    ? GlassDeviceScope(
-                        device: GlassDevice.desktop,
-                        child: child,
-                      )
-                    : GlassDeviceScope(
-                        device: GlassDevice.mobile,
-                        child: child,
-                      ),
+                    ? GlassSizes.desktop(child: child)
+                    : GlassSizes.touch(child: child),
               ),
             ),
           ),
@@ -203,14 +197,8 @@ Widget Function(Widget child) sameLook(
   );
 }
 
-/// The device of the part at [context]; null where the page at [over] has the same one, for what opens there to follow the app's.
-GlassDevice? deviceApart(BuildContext context, BuildContext over) {
-  final device = GlassDevice.of(context);
-  return device == GlassDevice.of(over) ? null : device;
-}
-
-/// The navigator for a dialog that [context] opens, and what puts the dialog in the look, the device, the reading direction and the size of text
-/// of the page that opened it, where that has them from further in than the navigator; and in that of a [GlassHost] round a part of the page.
+/// The navigator for a dialog that [context] opens, and what puts the dialog in the look, the reading direction and the size of text of the page
+/// that opened it, where that has them from further in than the navigator; and in that of a [GlassHost] round a part of the page.
 (NavigatorState, Widget Function(Widget dialog)) navigatorOver(
   BuildContext context,
 ) {
@@ -219,19 +207,11 @@ GlassDevice? deviceApart(BuildContext context, BuildContext over) {
           ? Navigator.of(context, rootNavigator: true)
           : own;
   if (all == own || !sameGlassPage(context, all.context)) {
-    final device = deviceApart(context, own.context),
-        hosts = HostLook._between(context, own.context);
-    return (
-      own,
-      (dialog) => GlassDeviceScope(device: device, child: hosts(dialog)),
-    );
+    return (own, HostLook._between(context, own.context));
   }
   final themes = InheritedTheme.capture(from: own.context, to: all.context),
       settings = settingsAt(context),
-          // The page's navigator may be in a part with a device of its own, which [themes] has.
-          device =
-          deviceApart(context, all.context) ??
-          deviceApart(context, own.context),
+      desktop = GlassSizes.isDesktopOf(context),
       way = Directionality.of(context),
       hosts = HostLook._between(context, all.context),
       light = MediaQuery.platformBrightnessOf(context),
@@ -250,7 +230,9 @@ GlassDevice? deviceApart(BuildContext context, BuildContext over) {
           child: Directionality(
             textDirection: way,
             child: settings(
-              GlassDeviceScope(device: device, child: hosts(dialog)),
+              desktop
+                  ? GlassSizes.desktop(child: hosts(dialog))
+                  : GlassSizes.touch(child: hosts(dialog)),
             ),
           ),
         ),

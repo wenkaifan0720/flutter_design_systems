@@ -234,19 +234,10 @@ class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
       );
     });
     overlay.insert(_flying!);
-    // There once it is half a point off and all but still: a page that comes meanwhile would have it on top.
-    final way = math.max((start - (home ?? start)).distance, 20.0);
     _home
       ..value = 0
       ..animateWith(
-        SpringSimulation(
-          _fades ? _off : _back,
-          0,
-          1,
-          0,
-          snapToEnd: true,
-          tolerance: Tolerance(distance: .5 / way, velocity: 10 / way),
-        ),
+        SpringSimulation(_fades ? _off : _back, 0, 1, 0, snapToEnd: true),
       );
   }
 

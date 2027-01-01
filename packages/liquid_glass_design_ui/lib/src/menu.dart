@@ -35,7 +35,6 @@ import 'stay_route.dart';
 import 'submenu.dart';
 import 'tone.dart' show Toned;
 import 'tones.dart';
-import 'motion.dart' show GlassTouch;
 import 'unfold.dart';
 import 'web_focus.dart';
 
@@ -88,8 +87,7 @@ class GlassMenu extends StatefulWidget {
        onStayed = null,
        melts = false,
        holds = null,
-       onHeld = null,
-       touches = true;
+       onHeld = null;
 
   /// The same, with what only this package's own parts set.
   @internal
@@ -119,13 +117,8 @@ class GlassMenu extends StatefulWidget {
     this.melts = false,
     this.holds,
     this.onHeld,
-    this.touches = true,
     required this.child,
   });
-
-  /// Whether the button's glass gives way under a finger.
-  @internal
-  final bool touches;
 
   /// The rows.
   final List<GlassMenuItem> items;
@@ -511,7 +504,6 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
       tint: widget.tint,
       fade: widget.fade,
       onGone: widget.onGone,
-      touch: widget.touches ? const GlassTouch() : null,
       button: widget.button,
       // A desktop's menu has its own ([_down]).
       pressed: !deskMenuFor(context, PointerDeviceKind.mouse),

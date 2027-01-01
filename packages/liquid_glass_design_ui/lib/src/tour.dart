@@ -268,7 +268,7 @@ class _Tip {
   );
 
   static _Tip of(BuildContext context) =>
-      macSizesAt(context) ? _desktop : _touch;
+      GlassSizes.isDesktopOf(context) ? _desktop : _touch;
 
   final double top, inset, words, under, side, foot, round, line, wide;
   final GlassButtonSize next;

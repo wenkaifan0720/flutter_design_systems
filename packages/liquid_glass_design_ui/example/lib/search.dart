@@ -182,7 +182,7 @@ class _TreesState extends State<_Trees> {
       final page = widget.color;
       final titled = _place == _Place.title,
           middle = _place == _Place.middle,
-          desk = GlassDevice.of(context) == GlassDevice.desktop,
+          desk = GlassSizes.isDesktopOf(context),
               // All of it at the top, its search last, and title and page stay where they are.
               wide =
               desk || MediaQuery.sizeOf(context).shortestSide >= 600,

@@ -32,9 +32,6 @@ void main() {
       GlassTextField(maxLines: 4),
       GlassTextField(autofillHints: [AutofillHints.givenName]),
       GlassTextField(autofillHints: [AutofillHints.addressCity]),
-      // As the searches of Apple's apps.
-      GlassSearchField(),
-      GlassCommandPalette(commands: []),
     ]) {
       expect(await capitals(t, field), 'TextCapitalization.sentences');
     }
@@ -80,15 +77,6 @@ void main() {
       ),
       'TextCapitalization.words',
     );
-    for (final field in const [
-      GlassSearchField(textCapitalization: TextCapitalization.none),
-      GlassCommandPalette(
-        commands: [],
-        textCapitalization: TextCapitalization.none,
-      ),
-    ]) {
-      expect(await capitals(t, field), 'TextCapitalization.none');
-    }
   });
 
   testWidgets('Return is the grey one on an iPhone', (t) async {

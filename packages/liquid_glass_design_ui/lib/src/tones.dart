@@ -52,10 +52,10 @@ const macInk = Tones(
   Color(0xFFFFFFFF),
 );
 
-/// The ink of words and signs on a page, a card and a control at [context]: [macInk] with a Mac's sizes ([GlassDevice]), else [fullInk], which
+/// The ink of words and signs on a page, a card and a control at [context]: [macInk] with a Mac's sizes ([GlassSizes]), else [fullInk], which
 /// a column of glass has at any size.
 Tones pageInk(BuildContext context) =>
-    macSizesAt(context) && !OnGlass.of(context) ? macInk : fullInk;
+    GlassSizes.isDesktopOf(context) && !OnGlass.of(context) ? macInk : fullInk;
 
 /// [ink] as words that take it from the page have it on glass: [macInk] turns into [fullInk], and any other colour, an app's own, stays.
 Color? inkOnGlass(Color? ink) =>

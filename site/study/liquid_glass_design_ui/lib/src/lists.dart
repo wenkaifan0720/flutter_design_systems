@@ -69,7 +69,7 @@ class _PickingListState extends State<_PickingList> {
   @override
   Widget build(BuildContext context) {
     // On a Mac nobody has two fingers for it, and the rows open one at a time.
-    final several = widget.picking || GlassDevice.of(context) == GlassDevice.mobile;
+    final several = widget.picking || !GlassSizes.isDesktopOf(context);
     return _Listed(
       opens: widget.onOpen != null,
       child: RawListSelection<String>(
@@ -151,7 +151,7 @@ class _Row extends StatelessWidget implements _Bleeds {
               padding: EdgeInsetsDirectional.only(
                 end: act is GiveTo
                     ? _inset(context).right
-                    : GlassDevice.of(context) == GlassDevice.desktop
+                    : GlassSizes.isDesktopOf(context)
                     ? 4
                     : 10,
               ),
@@ -280,13 +280,13 @@ class _Folds extends StatelessWidget implements _HasRows {
 
 /// The room between a card's edge and what isn't a row on it.
 EdgeInsets _inset(BuildContext context) =>
-    GlassDevice.of(context) == GlassDevice.desktop ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8) : const EdgeInsets.symmetric(horizontal: 20, vertical: 14);
+    GlassSizes.isDesktopOf(context) ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8) : const EdgeInsets.symmetric(horizontal: 20, vertical: 14);
 
 /// [child] as something in a list's card: with a row's room beside it, unless it has that of its own.
 Widget _inCard(BuildContext context, Widget child) => switch (child) {
   _Bleeds() || FileDropTarget() => child,
   // A Mac's settings are rows like the others, whatever sets them; that says the name too.
-  SettingLine(:final name, :final control) when GlassDevice.of(context) == GlassDevice.desktop && !largeText(context) => GlassListRow(
+  SettingLine(:final name, :final control) when GlassSizes.isDesktopOf(context) && !largeText(context) => GlassListRow(
     title: ExcludeSemantics(child: Text(name)),
     trailing: control,
   ),
@@ -364,7 +364,7 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) {
     final head = _Head(title, end: end), part = child;
     if (bare) {
-      final desk = GlassDevice.of(context) == GlassDevice.desktop, text = context.kit.text(context);
+      final desk = GlassSizes.isDesktopOf(context), text = context.kit.text(context);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -409,7 +409,7 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final inset = GlassDevice.of(context) == GlassDevice.desktop ? const EdgeInsets.all(12) : const EdgeInsets.symmetric(horizontal: 20, vertical: 16);
+    final inset = GlassSizes.isDesktopOf(context) ? const EdgeInsets.all(12) : const EdgeInsets.symmetric(horizontal: 20, vertical: 16);
     // An inspector is a pane already: what is in it needs no card.
     if (StintPane.of(context) == StintPaneKind.side) return StintRoom(padding: inset, child: child);
     return Padding(

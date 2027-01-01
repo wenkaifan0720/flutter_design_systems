@@ -1172,7 +1172,7 @@ void main() {
           _rule(52, const Color(0xFFE8E8E8), left: 28, right: 806),
         );
         expect(_ink(t, 'Lisbon'), 0xFFFFFFFF);
-        expect(_ink(t, 'Portugal'), 0x99EBEBF5);
+        expect(_ink(t, 'Portugal'), 0x80FFFFFF);
         await t.tap(find.text('Hobart'));
         await t.tap(find.text('Lisbon'));
         expect(picked, [('Hobart', true), ('Lisbon', false)]);
