@@ -19,6 +19,10 @@
   earlier version reads as before, and its JSON has a new key only once somebody hid or showed a column.
 - **`RawMoney` is an amount of money in whole cents**, or in the smallest coin of any other currency, so that adding amounts up loses none.
   `RawWidgetsLocalizations.formatMoney` writes it as people do in the app's language, such as "€85.00" or "85,00 €".
+- **`RawFilter`: conditions such as "Due date: before Friday", as a value of your app.** A `RawFilterCondition`, or a `RawFilterGroup` of several with
+  all or any, equal by its content. Name your fields once (`RawFilterField`), and `filter.matcher(fields)` tests a row. A `RawFilterDate` such as
+  Friday, the last 7 days or this week stays what it says. `toJson` and `RawFilterGroup.fromJson` write and read it, also for an address, and
+  `onLeftOut` tells your app of a condition that its fields no longer have.
 
 ### Fixed
 
