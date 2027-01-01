@@ -60,7 +60,7 @@ class GlassListIndex extends StatelessWidget {
   // touch reaches 15 from the side, and further for longer words. On an iPad the same letters stand 24 from one to the next, and the touch
   // reaches 30.
   static const _letter = 13.75, _dot = 12.0, _wide = 15.0, _beside = 2.0;
-  static const _padLetter = 24.0, _padWide = 30.0;
+  static const _padLetter = 24.0, _padDot = 22.0, _padWide = 30.0;
   // A line of 11 points as high as this has its letters on a whole point, 10 under its top, and them in its middle.
   static const _words = SystemTextStyle(
     fontSize: 11,
@@ -81,7 +81,7 @@ class GlassListIndex extends StatelessWidget {
         return RawListIndex(
           enabled: !GlassSizes.isDesktopOf(context),
           markExtent: pad ? _padLetter : _letter,
-          dotExtent: pad ? _padLetter - _letter + _dot : _dot,
+          dotExtent: pad ? _padDot : _dot,
           minWidth: pad ? _padWide : _wide,
           padding: bars,
           // Under a large title the list has more room at first than the bar takes once it is scrolled.

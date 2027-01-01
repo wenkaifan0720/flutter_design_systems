@@ -323,6 +323,11 @@ void main() {
     await t.pump();
     await finger.up();
     expect(headOf(t, 'M'), closeTo(under, .1));
+    // In 300 points an iPad shows seven letters and five dots, over 254.
+    t.view.viewInsets = const FakeViewPadding(bottom: (1210 - 386) * 2);
+    await t.pumpAndSettle();
+    expect(t.getCenter(mark('A')).dy, closeTo(109, .01));
+    expect(t.getCenter(mark('#')).dy, closeTo(363, .01));
   }, variant: iPhone);
 
   testWidgets('the keyboard moves it up', (t) async {
