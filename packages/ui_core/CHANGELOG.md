@@ -54,6 +54,10 @@
   its `formatter` writes the text of any other text field.
 - `RawMenuBar.showsAccessKeysOf(context)` says when to show the letters that open the menus: while Alt is held, and as long
   as the keyboard is in the bar after it. Ask it in your `itemBuilder` and underline the letter.
+- **`RawDataGrid` is a table of thousands of rows** that scrolls down under its headings and sideways. It builds only
+  the cells on the screen, so 10,000 rows scroll as easily as 100. Columns can stay at either side
+  (`RawDataGridColumn.pinned`), and people make them wider, move them and hide them as in `RawTableColumns`, with the
+  same `RawTableLayout`. `RawDataGridColumn.number`, `.money` and `.date` write their values in the app's language.
 
 ### Fixed
 
