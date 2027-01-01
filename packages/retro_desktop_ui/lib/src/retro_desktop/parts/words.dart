@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawContentsHeading;
 
 /// Shows the widget that an app gives as a label or a title, in the text style of the component.
 ///
@@ -177,6 +178,18 @@ String? retroDesktopPlainText(Widget? widget) => switch (widget) {
   RetroDesktopSlotText(:final child) => retroDesktopPlainText(child),
   _ => null,
 };
+
+/// For the contents of a page: [header] with the text of its [title].
+///
+/// ```dart
+/// retroDesktopHeading(title, Text('Letters'))
+/// ```
+Widget retroDesktopHeading(Widget title, Widget header) {
+  final name = retroDesktopPlainText(title);
+  return name == null
+      ? header
+      : RawContentsHeading(label: name, includeSemantics: false, child: header);
+}
 
 /// [widget], or [text] as a [Text], or null if both are null.
 ///
