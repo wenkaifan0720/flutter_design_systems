@@ -611,7 +611,8 @@ class RawTextField extends StatefulWidget {
   /// The character shown for each hidden one.
   final String obscuringCharacter;
 
-  /// Whether the text is hidden, as a password.
+  /// Whether the text is hidden, as a password. A screen reader says how long it
+  /// is, and not what is typed.
   final bool obscureText;
 
   /// Whether the platform corrects words; null uses its default.
