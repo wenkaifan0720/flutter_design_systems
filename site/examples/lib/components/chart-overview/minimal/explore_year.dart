@@ -55,18 +55,19 @@ class _ExploreYearState extends State<ExploreYear> {
             alignment: AlignmentDirectional.centerStart,
             child: ValueListenableBuilder(
               valueListenable: range,
-              builder: (context, shown, _) => MinimalToggleGroup<String>(
+              builder: (context, shown, _) => MinimalSegmentedButton<String?>(
                 semanticLabel: 'Days in view',
-                items: [
+                expand: false,
+                segments: [
                   for (final name in spans.keys)
-                    MinimalToggleItem(name, label: Text(name)),
+                    MinimalButtonSegment(name, Text(name)),
                 ],
-                // None is on after people zoomed by hand.
-                selected: {
+                // None is chosen after people zoomed by hand.
+                value: {
                   for (final MapEntry(:key, :value) in spans.entries)
-                    if (value == shown) key,
-                },
-                onSelectionChanged: (names) => range.value = spans[names.first],
+                    value: key,
+                }[shown],
+                onChanged: (name) => range.value = spans[name],
               ),
             ),
           ),

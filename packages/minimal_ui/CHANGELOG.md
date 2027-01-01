@@ -63,6 +63,7 @@
   with two fingers, with Control or Command and the wheel, or by marking a few days with the mouse. Charts with the same controller move
   together, and your own buttons set it, such as `RawChartRange.last(30)`. The bars have a scale then. It needs ui_core 3.28.0.
 - **`MinimalChartOverview` is a small chart of everything for below them.** People drag its window, or one of its two ends.
+- A `MinimalSegmentedButton` with a `value` of null has no segment selected.
 
 ### Changed
 
