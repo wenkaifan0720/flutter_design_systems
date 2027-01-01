@@ -7,6 +7,9 @@
 - **Return doesn't press the button of a page that another one lies over**, in a sheet with pages of its own. It pressed the Done of the page under it.
 - **A `GlassConfirmationDialog` opened by a key starts on its first answer that isn't red**, or on none. Return pressed twice chose the first one, a
   Delete too.
+- **A plain list's headings stay with a Mac's sizes too**, as in a list on a Mac: under a bar, and without one at the top of the list. The next
+  heading goes in under the one that stands and then takes its place.
+- **The keys bring no row under a heading that stands**: with an arrow up or Shift-Tab, on an iPad as well, the row went in under it.
 
 ## 1.8.0
 

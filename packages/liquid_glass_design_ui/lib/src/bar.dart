@@ -50,7 +50,8 @@ import 'shade.dart';
 import 'sizes.dart';
 import 'source.dart' show WordsSource, fillOf;
 import 'status_bar.dart';
-import 'stuck_heads.dart' show BarHeads, BarHeadsScope, HeadsOver;
+import 'stuck_heads.dart'
+    show BarHeads, BarHeadsScope, HeadsOver, coveredByHead;
 import 'swap.dart';
 import 'title_menu.dart';
 import 'toggle_group.dart';
@@ -3181,7 +3182,11 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
       final foot = (context.findRenderObject()! as RenderBox)
               .localToGlobal(Offset(0, _foot + 8))
               .dy,
-          hidden = foot - box.localToGlobal(Offset.zero).dy;
+          // A plain list's head may stand under the bar.
+          hidden = math.max(
+            foot - box.localToGlobal(Offset.zero).dy,
+            coveredByHead(box),
+          );
       if (hidden <= 0 || foot + box.size.height > page.viewportDimension) {
         return;
       }
