@@ -72,6 +72,7 @@ void main() {
       GlassProgram.tail,
       GlassProgram.group,
       GlassProgram.words,
+      GlassProgram.tinted,
       GlassProgram.bar,
     ]);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));

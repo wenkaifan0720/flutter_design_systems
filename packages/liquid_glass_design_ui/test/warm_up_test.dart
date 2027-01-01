@@ -140,16 +140,16 @@ void main() {
       expect(WarmUp.size, const Size(64, 64));
       await tester.runAsync(() async {
         final drawings = await all();
-        expect(drawings, hasLength(8 + 7 + 2 + 3 + 5 + 5));
+        expect(drawings, hasLength(9 + 7 + 2 + 3 + 5 + 5));
         expect(drawings.where((d) => d.onPage), isEmpty);
         expect(drawings.map((d) => d.program).nonNulls.toSet(), {
           ...GlassProgram.values,
         });
-        // What a touch needs, then the edge under a bar for the first scroll, then the rest.
+        // What a touch needs, a tinted button's first as the page has one; then the edge under a bar for the first scroll, then the rest.
         // A popover's tail comes before what flows from one page to the next.
         expect(drawings.take(7).map((d) => d.program), [
-          GlassProgram.lens,
           GlassProgram.glass,
+          GlassProgram.lens,
           null,
           null,
           null,
