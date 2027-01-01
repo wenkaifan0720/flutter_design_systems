@@ -41,8 +41,13 @@ String _wholePreset(String id, Json look, String style) {
   ].join('\n');
 }
 
+final _coreNames = <String, Set<String>>{};
+
 /// The names of ui_core that [package]'s library hands on to an app.
-Set<String> _coreNamesOf(String package) {
+Set<String> _coreNamesOf(String package) =>
+    _coreNames[package] ??= _readCoreNames(package);
+
+Set<String> _readCoreNames(String package) {
   final names = <String>{}, seen = <Uri>{};
   void read(Uri library) {
     if (!seen.add(library)) return;
