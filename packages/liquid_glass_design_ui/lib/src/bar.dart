@@ -3807,20 +3807,42 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       excludeFromSemantics: true,
-      onTap: desk
-          ? null
-          : () {
-              final list = widget.controller;
-              if (list == null || !list.hasClients) return;
-              // As a tap on the status bar.
-              list.animateTo(
-                0,
-                duration: const Duration(seconds: 1),
-                curve: Curves.easeOutCirc,
-              );
-            },
+      onTap: desk ? null : _toTop,
     ),
   );
+
+  // As a tap on the status bar. A bar that isn't told of its list takes the page's own, which that tap takes too, where it lies in the bar's
+  // column.
+  void _toTop() {
+    final known = widget.controller;
+    final lists = known != null && known.hasClients
+        ? [...known.positions]
+        : [
+            for (final list
+                in PrimaryScrollController.maybeOf(context)?.positions ??
+                    const <ScrollPosition>[])
+              if (_overList(list)) list,
+          ];
+    for (final list in lists) {
+      list.animateTo(
+        0,
+        duration: const Duration(seconds: 1),
+        curve: Curves.easeOutCirc,
+      );
+    }
+  }
+
+  bool _overList(ScrollPosition list) {
+    final bar = context.findRenderObject(),
+        under = list.context.notificationContext?.findRenderObject();
+    if (bar is! RenderBox || under is! RenderBox || !under.hasSize) {
+      return false;
+    }
+    final middle = bar.globalToLocal(
+      under.localToGlobal(under.size.center(Offset.zero)),
+    );
+    return middle.dx > 0 && middle.dx < bar.size.width;
+  }
 
   // A bar that hides on scroll: its title and buttons go up with the page, softening and fading as they go, as on iOS. Away it takes neither
   // touches nor a screen reader; a key that brings the focus to one of its buttons brings it back.

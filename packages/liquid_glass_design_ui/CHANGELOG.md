@@ -6,6 +6,8 @@
   goes and give it back. **Every table with `onLayoutChanged` has the menu now**: `hideable: false` on a `GlassTableColumn` keeps one in the table,
   and on all of them there is no menu. `startsHidden` leaves a column out until somebody shows it, and `layout.withColumn('size', shown: false)`
   hides one from your own code. A `GlassTableLayout` saved before reads as it did.
+- **A tap beside a `GlassNavigationBar`'s title takes the page to its top without the bar's `controller`, too**, on a phone and a tablet: where the
+  page scrolls by its `PrimaryScrollController`, as a `ListView` without a controller does there. In a split view it is the list under that bar alone.
 
 ## 1.6.0
 
