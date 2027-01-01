@@ -239,6 +239,7 @@ class _TimeOffPageState extends State<TimeOffPage> {
 | Amounts side by side | `Fluent2BarChart` | `Fluent2PieChart` |
 | Shares of a whole, up to 6 | `Fluent2PieChart` | more shares than that: `Fluent2BarChart` shows them |
 | A trend inside a row or a tile | `Fluent2Sparkline` | `Fluent2LineChart` |
+| Thousands of rows, or cells that people select, copy and type in as in a spreadsheet | `Fluent2TableView` | `Fluent2DataGrid` with a field in every cell |
 | A person | `Fluent2Avatar` with `color: Fluent2AvatarColor.colorful`; `Fluent2AvatarGroup` for several | the name alone |
 | What kind of thing a row is | `Fluent2IconTile` as `leading:` of the `Fluent2ListItem` | a coloured row |
 | How something stands (holiday, late) | `Fluent2LabelBadge` with a `color:` and `appearance: Fluent2BadgeAppearance.tint` | coloured text |

@@ -839,6 +839,7 @@
   "color-picker": {"of":"029011d2","seen":{"corner":"rrrr"}},
   "combobox": {"of":"d8ea13ce","seen":{"corner":"rrrr"}},
   "counter": {"of":"95bfa9c4","seen":{"corner":"rrrr"}},
+  "data-grid": {"of":"4cd51dcd","seen":{"corner":"oooo"}},
   "data-table": {"of":"f58c455f","seen":{"corner":"rrrr"}},
   "date-picker": {"of":"9308aeaf","seen":{"corner":"rrrr"}},
   "date-range-picker": {"of":"afcbdd9b","seen":{"corner":"pppp"}},
