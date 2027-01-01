@@ -204,7 +204,7 @@ List<RawScaleTick> _ticksOf(
           1e-6) {
     digits++;
   }
-  final ticks = <RawScaleTick>[
+  return [
     for (
       var i = (min / step - 1e-9).ceil();
       i <= (max / step + 1e-9).floor();
@@ -213,11 +213,29 @@ List<RawScaleTick> _ticksOf(
       RawScaleTick(
         value: i * step,
         position: scale.map(i * step),
-        label: l.formatDecimal(i * step, fractionDigits: digits),
+        label: _written(i * step, l, format, digits: digits),
         fractionDigits: digits,
       ),
   ];
-  return format?.labelTicks(ticks, l) ?? ticks;
+}
+
+// A value in the app's [format], with the minus that the app's language writes, as in Apple's charts: a hyphen in English and German, a longer
+// one in Swedish. [RawChartValueFormat] has the longer one everywhere. A minus of the app's own beside the number stays as it is.
+String _written(
+  double value,
+  RawWidgetsLocalizations l,
+  RawChartValueFormat? format, {
+  int? digits,
+}) {
+  final places = format?.fractionDigits ?? digits,
+      number = l.formatDecimal(value, fractionDigits: places);
+  return format
+          ?.format(value, l, fractionDigits: digits)
+          .replaceFirst(
+            l.formatFigure(value, fractionDigits: places),
+            number,
+          ) ??
+      number;
 }
 
 /// A run of values a chart draws: its name, for the legend and a screen reader, and its values in order.
@@ -1756,7 +1774,7 @@ class _Plot extends StatelessWidget {
     final v = raw[p.series].values[p.index],
         l = RawWidgetsLocalizations.of(context);
     if (v == null) return '';
-    final words = valueFormat?.format(v, l) ?? l.formatDecimal(v);
+    final words = _written(v, l, valueFormat);
     return raw.length > 1 ? '${raw[p.series].label} $words' : words;
   }
 }
@@ -2953,9 +2971,8 @@ class _GlassHeatmapState extends State<GlassHeatmap> {
               ? 0.0
               : 20.33 + (ticks.isEmpty ? 5.67 : _strip(s) + 2));
       final cool = _oklabMix(color, look.hole, _heatFade(dark, strong));
-      String words(double? v) => v == null
-          ? ''
-          : widget.valueFormat?.format(v, l) ?? l.formatDecimal(v);
+      String words(double? v) =>
+          v == null ? '' : _written(v, l, widget.valueFormat);
       String name(List<String> names, int i) =>
           i < names.length ? names[i] : l.formatDecimal(i + 1);
       return _Answers(
