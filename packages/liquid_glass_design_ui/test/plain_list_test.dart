@@ -19,6 +19,7 @@ void main() {
     bool index = false,
     bool boxes = false,
     bool hides = false,
+    bool plain = true,
   }) => Directionality(
     textDirection: TextDirection.ltr,
     child: MediaQuery(
@@ -42,7 +43,7 @@ void main() {
             builder: (context, top) {
               if (boxes) {
                 return GlassList(
-                  style: GlassListStyle.plain,
+                  style: plain ? GlassListStyle.plain : GlassListStyle.grouped,
                   controller: scroll,
                   padding: EdgeInsets.only(top: top),
                   children: [
@@ -212,6 +213,38 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     }
   });
+
+  testWidgets(
+    'a search that stays has no edge until the large title has gone',
+    (tester) async {
+      screen(tester);
+      for (final plain in [true, false]) {
+        await tester.pumpWidget(
+          app(
+            search: const GlassToolbarSearch(),
+            large: true,
+            boxes: true,
+            plain: plain,
+          ),
+        );
+        final docks = tester.getTopLeft(find.byType(GlassListSection).first).dy;
+        for (var y = 0.0; y < 90; y += 3) {
+          scroll.jumpTo(y);
+          await tester.pump();
+          final gone = y - (docks - 170);
+          final seen = await lines(tester);
+          if (gone <= 0) {
+            expect(seen, isEmpty, reason: '$plain at $y');
+          } else if (gone > 6) {
+            // Under the search, or under the header that stands.
+            expect(seen, [plain ? 209 : 159], reason: '$plain at $y');
+          }
+        }
+        scroll.jumpTo(0);
+        await tester.pumpWidget(const SizedBox());
+      }
+    },
+  );
 
   testWidgets(
     'the head goes up with a bar that hides, and comes back with it',

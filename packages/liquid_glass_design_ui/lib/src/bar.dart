@@ -3114,6 +3114,9 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     }
     // How much further down it goes with its search.
     final more = room?.search ?? 0.0;
+    // Apple's (iOS 27.2): under a search that stays nothing has an edge until a large title has gone and the search stands, and then it ends where
+    // the search does, 10 over where the page began.
+    final staying = more > 0 && !room!.searching && room.under != null;
     if (room?.under?.field != _searchField) {
       _searchField?.ridden = 0;
       _searchField = room?.under?.field;
@@ -3423,13 +3426,18 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                       // The soft edge comes in over the first 6 points that go under the bar; where no list is known it is always there. Under a bar
                       // that hides on scroll only what has gone under it counts: the page follows the large title as it folds and the bar as it goes,
                       // as iOS's does, so neither has an edge on the way, and once the bar has gone there is none.
-                      // A search that stays under the bar has the page going under it from the first scroll, and once the bar has gone too.
+                      // A search that stays under the bar has the page going under it as soon as a large title has gone, and once the bar has
+                      // gone too.
                       if (bar.controller case final FoundScroll found) {
                         found.look();
                       }
                       _nothing = bar._overNothing;
                       final under = _nothing
                           ? 1.0
+                          : staying
+                          ? ((rise - room.under!.docks) /
+                                    GlassScrollEdge.comesIn)
+                                .clamp(0.0, 1.0)
                           : _page == null || more > 0
                           ? (rise / GlassScrollEdge.comesIn).clamp(0.0, 1.0)
                           : _gone && _ride.value >= 1
@@ -3465,9 +3473,14 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                               ? high
                               : GlassScrollEdge.foot) +
                           lined +
-                          more +
+                          more -
+                          (staying ? TitleSearch.under : 0) +
                           (large
-                              ? math.max(_largeHigh - _offset.abs(), 0.0)
+                              ? math.max(
+                                  (staying ? room.under!.docks : _largeHigh) -
+                                      _offset.abs(),
+                                  0.0,
+                                )
                               : 0.0) -
                           _high * _ride.value +
                           (bar.scrollEdgeStyle == GlassScrollEdgeStyle.soft

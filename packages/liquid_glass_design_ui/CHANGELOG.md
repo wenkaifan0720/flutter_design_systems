@@ -18,6 +18,8 @@
   Under a `GlassBarRoom` the header of the section that shows stays under the bar until the next one pushes it out, and the bar's soft edge
   reaches round it. With a Mac's sizes the headers go along with their rows: we haven't compared that with a Mac yet.
 - Two chosen rows beside each other have no lighter hairline between them any more where a row ends between two pixels.
+- **Under a large title with a search that stays, the page has no edge until the title has gone**, and then the edge ends where the search does,
+  as on iOS. It came with the first scroll and lay 10 points over the first card.
 
 ## 1.4.0
 

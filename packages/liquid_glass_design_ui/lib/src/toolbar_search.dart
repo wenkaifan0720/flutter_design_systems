@@ -793,6 +793,9 @@ class TitleSearch extends StatefulWidget {
     _ => 0,
   };
 
+  /// How far the page is scrolled as it comes to stand under the bar's buttons: a large title has gone then.
+  double get docks => math.max(rest - top - GlassScrollEdge.foot, 0);
+
   // How far down it stands: it goes with the page as far as the bar's buttons, and up with a bar that hides on scroll.
   double get _stands =>
       math.max(rest - _at, top + GlassScrollEdge.foot) - field.ridden;
