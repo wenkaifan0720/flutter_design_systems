@@ -10,6 +10,9 @@
 
 ### Fixed
 
+- The light of the keyboard focus goes with a key that goes down: the one under it gives way to the one inside it. For a moment an orange
+  spot stood in the middle of the key. A text key and a key of an `ApplianceMenuBar` that come up again keep their small lamp, too. Light
+  showed through them for a moment.
 - The mark of a `ApplianceRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
 - The words of an action in an `ApplianceSwipeActions` stay whole while the row slides away. They were broken letter by letter,
   and with large text also in an open row.
