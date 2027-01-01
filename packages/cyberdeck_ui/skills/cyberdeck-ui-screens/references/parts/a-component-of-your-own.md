@@ -79,6 +79,7 @@ class SeatTile extends StatelessWidget {
 - `WidgetStatesController? statesController`: Its states, to watch or set from outside.
 - `FocusNode? focusNode`: Its focus node, to move the focus from outside.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `bool focusOnClick = false`: Whether a press of the mouse gives it the focus, which then shows, as on Windows.
 - `MouseCursor? mouseCursor`: The mouse cursor.
 - `Size minimumSize = Size.zero`: The smallest area that takes a tap, with what is drawn in its centre.
 - `Map<ShortcutActivator, Intent>? shortcuts`: More keyboard shortcuts while it has the focus, beside Enter and Space.
