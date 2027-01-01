@@ -4356,8 +4356,8 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
             ),
           ),
           _Tile(
-            'A frame round cards',
-            'With a mouse, press beside a photograph and draw a frame over some; with Shift or Command it adds and takes away. The arrow keys go from one to the next.',
+            'Choosing photographs',
+            'With a mouse, press beside a photograph and draw a frame over some; with Shift or Command it adds and takes away. With a finger, tap Select and go sideways over them. The arrow keys go from one to the next.',
             wide: true,
             (photo) => PhotographsTrial(brightness: b),
           ),
