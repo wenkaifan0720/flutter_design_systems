@@ -595,9 +595,9 @@ final Map<String, DocExample> _examples = {
   },
   'RawNamedDateRange': (context) {
     final ranges = [
-      const RawNamedDateRange.today('Today'),
-      RawNamedDateRange.lastDays(7, 'Last 7 days'),
-      const RawNamedDateRange.thisMonth('This month'),
+      const RawNamedDateRange.today(),
+      RawNamedDateRange.lastDays(7),
+      const RawNamedDateRange.thisMonth(),
       RawNamedDateRange(
         'Since the launch',
         (today, firstWeekday) => RawDateRange(DateTime(2026, 3, 2), today),
@@ -619,8 +619,8 @@ final Map<String, DocExample> _examples = {
         RawNamedDateRanges(
           controller: calendar,
           ranges: const [
-            RawNamedDateRange.today('Today'),
-            RawNamedDateRange.thisMonth('This month'),
+            RawNamedDateRange.today(),
+            RawNamedDateRange.thisMonth(),
           ],
         ),
         Expanded(
@@ -632,6 +632,12 @@ final Map<String, DocExample> _examples = {
       ],
     );
   },
+  'rawWeekOf': (context) {
+    final (:year, :number) = rawWeekOf(DateTime(2026, 11, 16)); // 2026, 47
+    return Text('$number $year');
+  },
+  'RawPeriodWords': (context) =>
+      Text(RawPeriodWords.of(context).quarterYearLabel(DateTime(2026, 11, 16))),
   'RawCalendarController': (context) => _own(
     RawCalendarController(firstDate: DateTime(2026), lastDate: DateTime(2030)),
   ),
@@ -2017,6 +2023,22 @@ final Map<String, DocExample> _examples = {
     value: const RawTimeOfDay(hour: 9, minute: 30),
     onChanged: (time) {},
     segmentBuilder: (context, details) => Text(details.text),
+  ),
+  'RawTimeRange': (context) {
+    const night = RawTimeRange(
+      RawTimeOfDay(hour: 22, minute: 0),
+      RawTimeOfDay(hour: 6, minute: 0),
+    );
+    final length = night.duration; // 8 hours
+    return Text('${length.inHours}');
+  },
+  'RawTimeRangeField': (context) => RawTimeRangeField(
+    value: const RawTimeRange(
+      RawTimeOfDay(hour: 9, minute: 0),
+      RawTimeOfDay(hour: 17, minute: 30),
+    ),
+    onChanged: (range) {},
+    segmentBuilder: (context, segment) => Text(segment.text),
   ),
   'RawPhoneNumber': (context) {
     final number = RawPhoneNumber.tryParse('020 7946 0018', country: 'GB');

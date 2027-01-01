@@ -411,6 +411,9 @@ class _RawSubmenuState extends State<RawSubmenu> {
           side: RawPopoverSide.end,
           gap: 0,
           margin: painters.margin,
+          // With too little room on both sides, as on a phone, it has its own
+          // width and lies over its menu.
+          fit: RawPopoverFit.whole,
         ),
         onOpenChanged: (_) => setState(_stopOpening),
         anchorBuilder: (context, anchor) => MouseRegion(

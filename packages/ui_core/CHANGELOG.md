@@ -136,6 +136,9 @@
 - **On a folding phone a popover stands in the half that its button is in**, held like a book and half open on a table, and so do menus, context
   menus, hover cards, tooltips, the list of a `RawSelect` and the card of a `RawTour`. They lay across the fold.
 - A `RawDateTimeField` shows a value that your app sets before anybody typed in it. It kept the one it began with.
+- **A submenu on a phone has its own width.** With too little room on both sides of its menu it was squeezed into what was left, down to a
+  few letters a line. Now it lies over the menu, from the edge of the screen. A `RawPopover` beside its anchor does the same with
+  `RawPopoverFit.whole`.
 
 ## 3.27.0
 

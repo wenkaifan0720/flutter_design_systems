@@ -8,6 +8,11 @@
     "initiallyExpanded",
     "onSelected",
     "onActivate",
+    "onMove",
+    "canMove",
+    "onAccept",
+    "onWillAccept",
+    "feedbackBuilder",
     "semanticLabel"
   ]
 }

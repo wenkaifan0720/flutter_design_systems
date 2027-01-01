@@ -19,6 +19,7 @@ A board shows cards in columns, and people drag a card to another place or anoth
 - `ValueChanged<RawBoardMove<T>>? onMove`: Called with the move that was made; null for cards that can't be moved.
 - `bool Function(RawBoardMove<T>)? canMove`: Whether a card can go to a place; null for everywhere.
 - `Object Function(T)? keyOf`: What tells the cards of the board apart, such as an id; null uses the item itself.
+- `Widget? Function(BuildContext, RawDrag<T>)? feedbackBuilder`: Builds what goes along as a card is dragged, at most as large as the card.
 - `ValueChanged<T>? onActivate`: Called when a card is pressed; null for cards that can't be pressed.
 - `double columnWidth = 256`: The width of a column when they don't all fit.
 - `EdgeInsets padding = EdgeInsets.zero`: The space around the columns, which scrolls with them.
@@ -41,6 +42,13 @@ A board shows cards in columns, and people drag a card to another place or anoth
 - `required T item`: The card.
 - `required RawBoardPlace from`: Where the card is now.
 - `required RawBoardPlace to`: Where the card goes, counted without the card itself: the index for `List.insert` after `List.removeAt`.
+
+`RawDrag<T>(…)`: What is dragged, as a `RawDragTarget` and `RawDragPlaces` hear of it.
+
+- `required T taken`: The thing that was taken.
+- `required List<T> items`: The things that are dragged: `taken`, or all in `RawDragArea.selected` if it is one of them, in their order there.
+- `RawDragEdge? edge`: The edge that is dragged; null if the thing itself is.
+- `Offset grab = Offset.zero`: From the top start corner of `taken` to where the pointer holds it, or from its bottom end corner if its end is dragged.
 
 ## Move a card
 

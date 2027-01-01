@@ -233,6 +233,7 @@ class _IssuesPageState extends State<IssuesPage> {
 | The properties of a new thing (due, priority, project) | `MinimalPropertyBar` with `MinimalPropertyPill` | a field with a label for each |
 | Filters over a list | `MinimalFilterBar` | `MinimalTabBar` |
 | Where a piece of work stands | `MinimalStatusIcon` before its title | a coloured row or a coloured title |
+| Rows, cards or folders that people drag from one part of a page to another | `RawDragArea` round both; a `MinimalTreeView` takes them with `onAccept:` | a menu with Move to as the only way |
 | The status of a record (Paid, Late) | `MinimalTag` or `MinimalStatusBadge` with a `tone:` | coloured text |
 | The main numbers of a page | `MinimalStatRow.joined` with two to four `MinimalStat` | a `MinimalCard` for each number |
 

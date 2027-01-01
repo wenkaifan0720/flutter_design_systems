@@ -191,6 +191,7 @@ class _IssuesPageState extends State<IssuesPage> {
 | The properties of a new thing (due, priority, project) | `MinimalPropertyBar` with `MinimalPropertyPill` | a field with a label for each |
 | Filters over a list | `MinimalFilterBar` | `MinimalTabBar` |
 | Where a piece of work stands | `MinimalStatusIcon` before its title | a coloured row or a coloured title |
+| Rows, cards or folders that people drag from one part of a page to another | `RawDragArea` round both; a `MinimalTreeView` takes them with `onAccept:` | a menu with Move to as the only way |
 | The status of a record (Paid, Late) | `MinimalTag` or `MinimalStatusBadge` with a `tone:` | coloured text |
 | The main numbers of a page | `MinimalStatRow.joined` with two to four `MinimalStat` | a `MinimalCard` for each number |
 
@@ -250,6 +251,9 @@ context.minimalTheme
 - MinimalPageRoute: Pushes a page.
 - MinimalNavItem: One of the main pages in the app shell.
 - MinimalSection: A section of a page with its small heading, for what isn't a list.
+- RawDragArea: The part of a page in which rows, cards and folders are dragged from one place to another.
+- RawDraggable: Something of your own that can be dragged in a RawDragArea.
+- RawDragTarget: A place of your own that takes what is dragged, such as a bin.
 - MinimalActionBar: A bar at the bottom of a page, with a total or a count beside the main action.
 - MinimalLayout: The widths the layout changes at, and how wide a page's content gets.
 

@@ -41,55 +41,49 @@ void main() {
       expect(named.rangeOf(today, DateTime.sunday), _range(sunday ?? monday));
     }
 
-    expectDays(const RawNamedDateRange.today(''), '2026-11-18 2026-11-18');
-    expectDays(const RawNamedDateRange.yesterday(''), '2026-11-17 2026-11-17');
-    expectDays(RawNamedDateRange.lastDays(1, ''), '2026-11-18 2026-11-18');
-    expectDays(RawNamedDateRange.lastDays(30, ''), '2026-10-20 2026-11-18');
+    expectDays(const RawNamedDateRange.today(), '2026-11-18 2026-11-18');
+    expectDays(const RawNamedDateRange.yesterday(), '2026-11-17 2026-11-17');
+    expectDays(RawNamedDateRange.lastDays(1), '2026-11-18 2026-11-18');
+    expectDays(RawNamedDateRange.lastDays(30), '2026-10-20 2026-11-18');
     expectDays(
-      const RawNamedDateRange.thisWeek(''),
+      const RawNamedDateRange.thisWeek(),
       '2026-11-16 2026-11-22',
       '2026-11-15 2026-11-21',
     );
     expectDays(
-      const RawNamedDateRange.lastWeek(''),
+      const RawNamedDateRange.lastWeek(),
       '2026-11-09 2026-11-15',
       '2026-11-08 2026-11-14',
     );
-    expectDays(const RawNamedDateRange.thisMonth(''), '2026-11-01 2026-11-30');
-    expectDays(const RawNamedDateRange.lastMonth(''), '2026-10-01 2026-10-31');
-    expectDays(
-      const RawNamedDateRange.thisQuarter(''),
-      '2026-10-01 2026-12-31',
-    );
-    expectDays(
-      const RawNamedDateRange.lastQuarter(''),
-      '2026-07-01 2026-09-30',
-    );
-    expectDays(const RawNamedDateRange.thisYear(''), '2026-01-01 2026-12-31');
-    expectDays(const RawNamedDateRange.lastYear(''), '2025-01-01 2025-12-31');
+    expectDays(const RawNamedDateRange.thisMonth(), '2026-11-01 2026-11-30');
+    expectDays(const RawNamedDateRange.lastMonth(), '2026-10-01 2026-10-31');
+    expectDays(const RawNamedDateRange.thisQuarter(), '2026-10-01 2026-12-31');
+    expectDays(const RawNamedDateRange.lastQuarter(), '2026-07-01 2026-09-30');
+    expectDays(const RawNamedDateRange.thisYear(), '2026-01-01 2026-12-31');
+    expectDays(const RawNamedDateRange.lastYear(), '2025-01-01 2025-12-31');
   });
 
   test('their days over the end of a year and in a leap year', () {
     RawDateRange days(RawNamedDateRange named, String today) =>
         named.rangeOf(DateTime.parse(today), DateTime.monday);
     expect(
-      days(const RawNamedDateRange.lastMonth(''), '2028-01-31'),
+      days(const RawNamedDateRange.lastMonth(), '2028-01-31'),
       _range('2027-12-01 2027-12-31'),
     );
     expect(
-      days(const RawNamedDateRange.lastMonth(''), '2028-03-31'),
+      days(const RawNamedDateRange.lastMonth(), '2028-03-31'),
       _range('2028-02-01 2028-02-29'),
     );
     expect(
-      days(const RawNamedDateRange.lastQuarter(''), '2028-02-10'),
+      days(const RawNamedDateRange.lastQuarter(), '2028-02-10'),
       _range('2027-10-01 2027-12-31'),
     );
     expect(
-      days(const RawNamedDateRange.thisWeek(''), '2028-01-01'),
+      days(const RawNamedDateRange.thisWeek(), '2028-01-01'),
       _range('2027-12-27 2028-01-02'),
     );
     expect(
-      days(RawNamedDateRange.lastDays(7, ''), '2028-01-01'),
+      days(RawNamedDateRange.lastDays(7), '2028-01-01'),
       _range('2027-12-26 2028-01-01'),
     );
   });

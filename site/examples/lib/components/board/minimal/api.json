@@ -6,6 +6,7 @@
     "labelOf",
     "onMove",
     "canMove",
+    "feedbackBuilder",
     "keyOf",
     "onActivate",
     "columnWidth"
