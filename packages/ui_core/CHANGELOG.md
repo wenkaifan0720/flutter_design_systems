@@ -1,3 +1,10 @@
+## 3.26.0
+
+### Fixed
+
+- A press on a `RawButton` within a tenth of a second of the last tap shows and lets go like any other. Slid off the button
+  and let go there, it still acted.
+
 ## 3.25.0
 
 ### Added
