@@ -51,6 +51,7 @@ void fluent2PaintArrow(
       ..lineTo(x + half - .5, edge),
     Paint()
       ..color = line
+      ..strokeWidth = 1
       ..style = PaintingStyle.stroke,
   );
 }
