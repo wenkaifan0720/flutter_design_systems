@@ -102,18 +102,20 @@ class GlassSlab implements Pane {
   // Not glass, and not on its way from or to glass: a plain fill that sees nothing of the page.
   bool get _blind => !_laws!.glass && !(_other?._laws!.glass ?? false);
 
-  // still.frag, for a single pane without a tail, is the only one that has nothing of what a style adds.
+  // still.frag and tinted.frag, for a single pane without a tail, have nothing of what a style adds.
   bool get _plainly =>
       _pieces == null &&
       _laws!.tail == null &&
       identical(_pose, GlassPose.rest) &&
-      (_laws!.tint?.a ?? 0) == 0 &&
       _laws!.optics == null;
+
+  bool get _tinted => (_laws!.tint?.a ?? 0) != 0;
 
   /// Whether it can draw a [mark] now: at rest and undyed, and where its shader doesn't need all its looks at the page for itself.
   bool get takesMark =>
       _laws!.glass &&
       _plainly &&
+      !_tinted &&
       _other == null &&
       _laws!.kind == GlassKind.regular &&
       !_laws!.scatters;
@@ -124,9 +126,11 @@ class GlassSlab implements Pane {
       ? .tail
       : mark != null
       ? .bar
-      : _plainly
-      ? .still
-      : .glass;
+      : !_plainly
+      ? .glass
+      : _tinted
+      ? .tinted
+      : .still;
 
   @override
   Iterable<GlassProgram> get programs => [_program, ?_other?._program];
@@ -134,8 +138,8 @@ class GlassSlab implements Pane {
   // Whether it goes without its light until that has faded: it began to light up before the shader that draws light was there.
   bool _unlit = false;
 
-  // Its program or one that draws the same. While its own is on its way, that is for a frame or two the one closest to it: that of plain glass
-  // where it has no colour of its own, or none, which makes a plain fill.
+  // Its program or one that draws the same. While its own is on its way, that is for a frame or two the one closest to it: that of glass at
+  // rest where its style adds nothing to it, or none, which makes a plain fill.
   //
   // A touch asks for nothing: to compile what draws its light would hold up the touch itself. And light that comes up in the middle of it
   // would be seen to.
@@ -143,17 +147,16 @@ class GlassSlab implements Pane {
     if (!_laws!.glass) return null;
     final own = _program,
         lit = _pose.light > 0 || _pose.lift > 0,
+        resting = own == .still || own == .tinted,
         near =
-            (own == .still || own == .bar || own == .glass) &&
-            (_laws!.tint?.a ?? 0) == 0 &&
-            _laws!.optics == null,
-        plain = near ? GlassPrograms.plainGlass : null;
+            (resting || own == .bar || own == .glass) && _laws!.optics == null,
+        plain = near ? GlassPrograms.atRest(tinted: _tinted) : null;
     _unlit = near && lit && (_unlit || !GlassPrograms.has(.glass));
     final touched =
         own == .glass &&
         _pose.through == 0 &&
         (_unlit || !lit && !GlassPrograms.has(.glass));
-    if (plain != null && (own == .still || touched)) return plain;
+    if (plain != null && (resting || touched)) return plain;
     return GlassPrograms.of(own) != null ? own : plain;
   }
 

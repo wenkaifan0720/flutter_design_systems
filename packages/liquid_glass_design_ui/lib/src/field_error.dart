@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart' show RawInputDecorator;
 import 'fields.dart' show GlassTextFieldStyle;
 import 'lists.dart' show RowEnd;
 import 'plain_rows.dart';
+import 'reader.dart';
 import 'sizes.dart';
 import 'tones.dart';
 
@@ -70,6 +71,17 @@ class _FieldWithErrorState extends State<FieldWithError> {
       ),
       _ => EdgeInsetsDirectional.only(top: 8, start: desk ? 12 : 16),
     };
+  }
+
+  // The first error: the frame that tells of the others comes with it. After the frame, in which a screen reader finds the field again.
+  @override
+  void didUpdateWidget(FieldWithError old) {
+    super.didUpdateWidget(old);
+    final error = widget.errorText;
+    if (error == null || old.errorText != null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.errorText == error) tellReader(context, error);
+    });
   }
 
   @override

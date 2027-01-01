@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/gestures.dart' show kPrimaryButton;
+import 'package:flutter/gestures.dart' show GestureBinding, kPrimaryButton;
 import 'package:flutter/rendering.dart' show SemanticsRole;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -16,6 +16,7 @@ import 'package:ui_core/ui_core.dart'
 import 'desk_menu.dart';
 import 'menu_item.dart';
 import 'over_all.dart';
+import 'reader.dart';
 import 'resize.dart';
 import 'sizes.dart' show macLineHeight;
 import 'tones.dart';
@@ -47,8 +48,8 @@ const _ink = Tones(
 /// checks and no rows that change, so a [GlassMenuItem.checked] and a [GlassMenuItem.alternate] aren't shown there, though that one's shortcut
 /// works, [GlassMenuItem.icons] and a [GlassMenuItem.heading] are rows, and every row closes its menu. Elsewhere it draws the bar in the window, 30 high and with no plate of its own,
 /// over [child]: a click on a title opens its menu under it (a desktop's menu, as a [GlassContextMenu] shows on a desktop), the pointer
-/// going across the titles opens theirs, and a click on the open title or beside the menu closes it. F10 or Control+F2 takes the keyboard
-/// to the first title; the arrows go across the titles and into a menu, the arrows across go on to the next menu from inside one, typed
+/// going across the titles opens theirs, and a click on the open title or beside the menu closes it. F10 or Control+F2, and on Windows and
+/// Linux Alt by itself, takes the keyboard to the first title; the arrows go across the titles and into a menu, the arrows across go on to the next menu from inside one, typed
 /// letters go to a title or a row, Return or Space chooses, and Escape goes back. The rows' shortcuts work while the window has the keys.
 ///
 /// ```dart
@@ -112,6 +113,7 @@ class _GlassMenuBarState extends State<GlassMenuBar> with ClosesOnResize {
   bool _keys = false; // whether the keys opened the menu
   FocusNode? _back; // what had the keys before the bar
   final RawTypedLetters _letters = RawTypedLetters();
+  bool _altAlone = false; // whether Alt went down and nothing since
 
   List<GlassMenuItem> get _menus => [
     for (final m in widget.menus)
@@ -135,7 +137,20 @@ class _GlassMenuBarState extends State<GlassMenuBar> with ClosesOnResize {
   }
 
   @override
+  void initState() {
+    super.initState();
+    FocusManager.instance
+      ..addEarlyKeyEventHandler(_watchAlt)
+      ..addLateKeyEventHandler(_alt);
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_pointer);
+  }
+
+  @override
   void dispose() {
+    FocusManager.instance
+      ..removeEarlyKeyEventHandler(_watchAlt)
+      ..removeLateKeyEventHandler(_alt);
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_pointer);
     _letters.dispose();
     for (final n in _nodes) {
       n.dispose();
@@ -200,6 +215,45 @@ class _GlassMenuBarState extends State<GlassMenuBar> with ClosesOnResize {
       for (final n in _nodes) {
         if (n.hasFocus) n.unfocus();
       }
+    }
+  }
+
+  void _pointer(PointerEvent event) {
+    if (event is PointerDownEvent) _altAlone = false;
+  }
+
+  static bool _isAlt(KeyEvent event) =>
+      event.logicalKey == LogicalKeyboardKey.altLeft ||
+      event.logicalKey == LogicalKeyboardKey.altRight;
+
+  // Sees each key before the page does, and leaves it to the page.
+  KeyEventResult _watchAlt(KeyEvent event) {
+    if (event is KeyDownEvent) {
+      _altAlone =
+          _isAlt(event) &&
+          HardwareKeyboard.instance.logicalKeysPressed.length == 1;
+    } else if (!_isAlt(event) || event.synthesized) {
+      _altAlone = false;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  // Alt by itself, let go: on Windows and Linux it takes the keys to the bar and back. In an open menu it shows the rows' alternates.
+  KeyEventResult _alt(KeyEvent event) {
+    if (!_altAlone ||
+        event is! KeyUpEvent ||
+        !_isAlt(event) ||
+        _open != null ||
+        ModalRoute.isCurrentOf(context) == false) {
+      return KeyEventResult.ignored;
+    }
+    switch (RawPlatformScope.of(context)) {
+      case TargetPlatform.windows || TargetPlatform.linux:
+        _altAlone = false;
+        _nodes.any((node) => node.hasFocus) ? _leave() : _enter();
+        return KeyEventResult.handled;
+      case _:
+        return KeyEventResult.ignored;
     }
   }
 
@@ -453,6 +507,7 @@ class _GlassMenuBarState extends State<GlassMenuBar> with ClosesOnResize {
       onKeyEvent: (_, event) => _titleKey(i, event),
       child: Semantics(
         role: SemanticsRole.menuItem,
+        button: knowsFlagsAlone ? true : null,
         label: label,
         expanded: _open == i,
         onTap: () => _open == i ? _close() : _show(i, keys: true),

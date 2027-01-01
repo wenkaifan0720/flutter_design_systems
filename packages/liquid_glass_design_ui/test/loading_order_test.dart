@@ -69,9 +69,10 @@ void main() {
     expect(came, [
       GlassProgram.lens,
       GlassProgram.glass,
-      GlassProgram.group,
       GlassProgram.tail,
+      GlassProgram.group,
       GlassProgram.words,
+      GlassProgram.tinted,
       GlassProgram.bar,
     ]);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));

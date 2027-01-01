@@ -6,7 +6,7 @@
 // A function returns at its end alone, and no loop ends before its count: where one doesn't, Windows takes seconds over the shader or ends the
 // app. test/shader_size_test.dart says why.
 //
-// With STILL defined it leaves out what only touched or tinted glass needs.
+// With STILL defined it leaves out what only touched or tinted glass needs, and with TINTED as well it keeps the tint.
 #ifdef STILL
 #define HELD(v) (v)
 #else
@@ -286,7 +286,7 @@ float markAt(vec2 p) { return clamp(depth(uMark.zw - abs(p - uMark.xy), uRound.x
 
 // A colour as tinted glass shows it.
 vec3 dyed(vec3 c, vec4 a, vec4 b) {
-#ifdef STILL
+#if defined(STILL) && !defined(TINTED)
   return c;
 #else
   float y = dot(c, LUMA);
@@ -634,7 +634,7 @@ vec4 within(vec2 p, vec2 own, float t, float deep, float hair, vec2 n, vec2 pull
     // As much of the page itself comes through as shows there, but no more than that has of any colour: it has detail that a small picture of it
     // has not.
     float through = (1.0 - cover) * lit * mix(1.0, 0.091 + 0.616 * dot(low, LUMA), hair);
-#ifndef STILL
+#if !defined(STILL) || defined(TINTED)
     if (uMix.w <= 0.0) { // the tint of light and clear glass covers the hairline
       float tint = clamp((t + 0.5424 * pt) * min(2.28 / pt, 1.0) + 0.5, 0.0, 1.0);
       o = mix(o, dyed(o, tintA, tintB), tint);

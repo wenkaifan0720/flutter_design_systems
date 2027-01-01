@@ -17,6 +17,7 @@ import 'run.dart' show Moves;
 import 'sizes.dart';
 import 'tones.dart';
 import 'squircle.dart';
+import 'window_active.dart' show calmAt;
 
 const _white = Color(0xFFFFFFFF);
 
@@ -482,7 +483,7 @@ class _DeskRowState extends State<_DeskRow>
       brightness: widget.brightness,
       builder: (context, dark, strong) {
         final ink = Color.lerp(const Color(0xFF000000), _white, dark)!,
-            lit = widget.selected && widget.keys;
+            lit = widget.selected && widget.keys && !calmAt(context);
         // As AppKit's outline in a window's content, not a sidebar's: the chosen node lies on
         // the deeper accent of a list's row there, its words stay regular and the pictures are
         // grey until it is chosen.

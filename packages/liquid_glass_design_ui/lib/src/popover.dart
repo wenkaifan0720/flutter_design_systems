@@ -22,12 +22,14 @@ import 'change.dart';
 import 'concentric.dart';
 import 'dim.dart';
 import 'enter.dart';
+import 'fold.dart' show halfAt;
 import 'glass.dart';
 import 'ground.dart';
 import 'laws.dart';
 import 'motion.dart';
 import 'over_all.dart';
 import 'passage.dart' show GoesWith;
+import 'reader.dart';
 import 'resize.dart';
 import 'return_presses.dart';
 import 'run.dart';
@@ -344,8 +346,16 @@ class _GlassPopoverState extends State<GlassPopover>
     canRequestFocus: false,
     skipTraversal: true,
   );
-  Offset _inset = Offset
-      .zero; // where the safe area starts, which is where the glass is laid out
+  Offset _safe = Offset.zero; // where the safe area starts
+  Rect? _half; // of a screen that folds, which what it points at is in
+  // Where the glass is laid out.
+  Offset get _inset => switch (_half) {
+    final half? => Offset(
+      math.max(_safe.dx, half.left),
+      math.max(_safe.dy, half.top),
+    ),
+    null => _safe,
+  };
   FocusNode?
   _back; // where the keyboard was in what it points at, when it opened
   final _inside = FocusNode(
@@ -417,7 +427,7 @@ class _GlassPopoverState extends State<GlassPopover>
     super.didChangeDependencies();
     final safe = paddingOver(context) + insetsOver(context),
         more = RawPopoverPadding.of(context);
-    _inset = Offset(safe.left + more.left, safe.top + more.top);
+    _safe = Offset(safe.left + more.left, safe.top + more.top);
     if (!_begun && widget.open) _go();
     _begun = true;
   }
@@ -467,6 +477,10 @@ class _GlassPopoverState extends State<GlassPopover>
       SchedulerBinding.instance.addPostFrameCallback((_) => _giveBack());
     }
     final moves = Moves.of(context);
+    if (_anchor.context?.findRenderObject() case final RenderBox anchor?
+        when widget.open && anchor.hasSize) {
+      _half = halfAt(context, placeOf(anchor, context).center);
+    }
     if (widget.open && _gone) {
       _source =
           widget.flows &&
@@ -572,7 +586,6 @@ class _GlassPopoverState extends State<GlassPopover>
     // A tap beside it only closes it, wherever it lands, as on an iPad: a place in the sidebar is not chosen. On its way back one counts again.
     // With a Mac's sizes a click closes it and does what it does there, as on a Mac.
     consumeOutsideTaps: widget.open && !covered && !macSizesAt(context),
-    semanticLabel: widget.semanticLabel,
     placement: const RawPopoverPlacement(
       matchAnchorWidth: false,
       margin: 0,
@@ -603,7 +616,10 @@ class _GlassPopoverState extends State<GlassPopover>
     },
     overlayBuilder: (context, info) => !_there
         ? const SizedBox.shrink()
-        : OverScreen(builder: (context) => _stage(context, info)),
+        : OpenedPage(
+            name: widget.semanticLabel,
+            child: OverScreen(builder: (context) => _stage(context, info)),
+          ),
     anchorBuilder: (context, _) => Focus(
       focusNode: _anchor,
       includeSemantics: false,
@@ -611,7 +627,12 @@ class _GlassPopoverState extends State<GlassPopover>
     ),
   );
 
-  Widget _stage(BuildContext context, RawPopoverInfo info) => IgnorePointer(
+  Widget _stage(BuildContext context, RawPopoverInfo info) {
+    _half = halfAt(context, info.anchorRect.center);
+    return _stageIn(context, info);
+  }
+
+  Widget _stageIn(BuildContext context, RawPopoverInfo info) => IgnorePointer(
     ignoring: !widget.open,
     child: LeaveTold(
       onLeave: macSizesAt(context) ? null : _leave,
@@ -644,7 +665,7 @@ class _GlassPopoverState extends State<GlassPopover>
             ),
           // The glass is laid out where the safe area of what it points at starts.
           Positioned.fromRect(
-            rect: (_inset - overlayOrigin(context)) & info.maxSize,
+            rect: roomFrom(_inset, overlayOrigin(context), info.maxSize, _half),
             child: _flows
                 ? GoesWith(
                     motion: _flow!,
@@ -1255,6 +1276,20 @@ class _RenderHeld extends RenderProxyBox {
         ? math.max(most, last - first - (box as RenderBox).size.height)
         : most;
   }
+}
+
+/// The room of glass that is laid out from [inset] in an overlay with so much [room] from [origin], in the space that starts there: no more than the
+/// [half] of a screen that folds.
+Rect roomFrom(Offset inset, Offset origin, Size room, Rect? half) {
+  final from = inset - origin;
+  if (half == null) return from & room;
+  final end = half.bottomRight - origin;
+  return Rect.fromLTRB(
+    from.dx,
+    from.dy,
+    math.max(from.dx, math.min(room.width, end.dx)),
+    math.max(from.dy, math.min(room.height, end.dy)),
+  );
 }
 
 /// Where the surface of a [RawPopover] that lies at the corner of its bounds (`positionDelegate: (c) => c.bounds.topLeft`) starts in its

@@ -1355,6 +1355,12 @@ Future<Object?> showGlassAlert(
     navigator,
     RawModalDialogRoute<void>(
       isAlert: true,
+      // In a folding phone held like a book Apple's stands in the trailing half, where the phone goes on once it is closed; half open on a
+      // table in the upper one.
+      anchorPoint: switch (Directionality.of(context)) {
+        TextDirection.ltr => const Offset(double.maxFinite, 0),
+        TextDirection.rtl => Offset.zero,
+      },
       semanticLabel: title,
       // Painted by itself: Flutter's own barrier eases its colour, which the spring already does.
       barrierBuilder: (context, animation) =>

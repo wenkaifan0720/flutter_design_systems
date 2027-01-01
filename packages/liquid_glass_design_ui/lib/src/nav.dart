@@ -95,6 +95,7 @@ import 'unfold.dart' show UnfoldColumn;
 import 'web_focus.dart';
 import 'squircle.dart';
 import 'whole_glass.dart';
+import 'window_active.dart' show calmAt, calmChosen;
 
 // Apple's swipe actions: capsules 60 wide and up to 50 high, 10 apart and 10 from the row's edge, at least 4 from its top and foot, with
 // their names 4 under them in 13-point grey. Where 50 is high enough they are circles.
@@ -4070,7 +4071,10 @@ class GlassColumnList<T> extends StatelessWidget {
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
-        final idle = columnIdle.at(dark, strong),
+        final idle = (macSizesAt(context) ? calmChosen : columnIdle).at(
+              dark,
+              strong,
+            ),
             ink = _sideInk.at(dark, strong),
             rule = columnRule.at(dark, strong);
         final fill = active
@@ -4744,9 +4748,10 @@ class GlassSplitView extends StatefulWidget {
   /// view.
   ///
   /// With a Mac's sizes it is the column that has the keyboard, as a Mac's list is in the accent for as long: a click on a button or a menu
-  /// leaves it there.
+  /// leaves it there. In a window that isn't in use none is ([GlassHost.windowActive]).
   static bool activeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_Active>()?.active ?? true;
+      (context.dependOnInheritedWidgetOfExactType<_Active>()?.active ?? true) &&
+      !calmAt(context);
 
   @override
   State<GlassSplitView> createState() => _GlassSplitViewState();

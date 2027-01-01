@@ -13,7 +13,7 @@ import 'package:ui_core/ui_core.dart'
         RawPopoverTapRegion,
         RawPopoverTrigger;
 
-import 'bar.dart' show bareInBar, glassScreenText, inGlassBar;
+import 'bar.dart' show bareInBar, glassScreenText, inGlassBar, isBarButton;
 import 'change.dart' show GlassPanel;
 import 'check_mark.dart';
 import 'desk_menu.dart';
@@ -38,6 +38,7 @@ import 'tones.dart';
 import 'motion.dart' show GlassTouch;
 import 'unfold.dart';
 import 'web_focus.dart';
+import 'window_active.dart' show CalmSigns;
 
 /// A button of glass that opens a menu out of itself, and takes it back in.
 ///
@@ -559,7 +560,12 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
           child: _menuBody(context, wide, dark, strong),
         ),
       ),
-      child: widget.child,
+      child:
+          widget.button &&
+              widget.tint == null &&
+              (inGlassBar(context) || isBarButton(context))
+          ? CalmSigns(child: widget.child)
+          : widget.child,
     );
   }
 

@@ -26,6 +26,7 @@ import 'style.dart';
 import 'tones.dart';
 import 'squircle.dart';
 import 'ramp.dart';
+import 'window_active.dart' show calmAt, calmSlider, calmSwitch;
 
 // The thumb of a switch and of a slider: white at rest, and the same clear lens under a finger. It turns from one into the other by way of frosted glass.
 const Size _thumb = Size(37, 24);
@@ -438,6 +439,12 @@ double _throw(double knob, double to, double way, {required bool free}) => free
     : (to - knob) * way > 0
     ? to - knob
     : 0;
+
+// The colour of a line as far as it is filled: its [own], or the page's accent, grey in a window of a Mac's that isn't in use.
+Color _filled(BuildContext context, Color? own, double dark, double strong) =>
+    own == null && calmAt(context)
+    ? calmSlider.at(dark, strong)
+    : greyed(context, own ?? accentTone(context, dark, strong));
 
 // Draws a slider's line on [size], what is coloured of it from [a] to [b], and the marks under it. Pulled [over] an end, the line comes along
 // there, at the other end by a third of that, its marks with it, and it gets thinner: [thin] of its height.
@@ -924,6 +931,8 @@ class _GlassSwitchState extends State<GlassSwitch>
                         // A Mac's is in the page's accent, an iPhone's green.
                         color: widget.color != null
                             ? controlTint(context, widget.color!)
+                            : calmAt(context)
+                            ? calmSwitch.at(dark, strong)
                             : form.mac
                             ? controlTone(context, dark, strong)
                             : _green.at(dark, strong),
@@ -1394,7 +1403,7 @@ class _GlassSliderState extends State<GlassSlider>
         pulled: _line,
         dark: dark,
         color: form.fill(
-          greyed(context, widget.color ?? accentTone(context, dark, strong)),
+          _filled(context, widget.color, dark, strong),
           dark,
           strong,
           on,
@@ -2249,11 +2258,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
                               held: () => _held,
                               dark: dark,
                               color: form.fill(
-                                greyed(
-                                  context,
-                                  widget.color ??
-                                      accentTone(context, dark, strong),
-                                ),
+                                _filled(context, widget.color, dark, strong),
                                 dark,
                                 strong,
                                 on,

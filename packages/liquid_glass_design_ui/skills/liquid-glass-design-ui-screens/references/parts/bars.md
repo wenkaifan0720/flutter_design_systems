@@ -18,7 +18,7 @@ One button of a bar.
 
 Has to be true: `icon != null || label != null`.
 
-`GlassBarItem.back(…)`: The button that goes back: a chevron pointing to the start of the line. Without `icon`, `label`, `selected`, `tag`, `priority`.
+`GlassBarItem.back(…)`: The button that goes back: a chevron pointing to the start of the line. Also takes `bool pagesBefore = true`. Without `icon`, `label`, `selected`, `tag`, `priority`.
 
 `GlassBarItem.sidebar(…)`: The button that shows a hidden sidebar: a window with a narrow pane at its start. Without `icon`, `label`, `selected`, `tag`, `priority`.
 

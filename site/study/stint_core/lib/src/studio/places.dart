@@ -79,6 +79,7 @@ class PlaceThatOpens extends StatelessWidget {
         opened: id,
         close: close,
         route: host.kit.route,
+        listRoute: host.kit.listRoute,
         list: (_) => list(),
         page: (_, id) => page(id, close),
       );

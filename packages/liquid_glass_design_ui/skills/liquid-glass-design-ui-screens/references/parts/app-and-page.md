@@ -20,6 +20,7 @@ The app itself: the page's colour under the glass, page motion, toasts.
 - `GenerateAppTitle? onGenerateTitle`: The app's name in the language in force; `title` when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `GlassDevice? device`: See `GlassHost.device`.
+- `bool? windowActive`: See `GlassHost.windowActive`.
 - `GlassAccent? accent`: See `GlassHost.accent`.
 - `double? tintAmount`: See `GlassHost.tintAmount`.
 - `Color? pageColor`: See `GlassHost.pageColor`.

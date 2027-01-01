@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
+import 'keys.dart';
+
 /// The fields on one page: text fields, steppers, and a search field at the foot that filters a list.
 class FieldsPage extends StatefulWidget {
   const FieldsPage({
@@ -948,7 +950,7 @@ class _PlacesScreenState extends State<_PlacesScreen> {
       GlassCommand(
         label: 'Search places',
         keywords: const ['find'],
-        shortcut: const SingleActivator(LogicalKeyboardKey.keyF, meta: true),
+        shortcut: commandWith(LogicalKeyboardKey.keyF),
         onPressed: () => _search.currentState?.open(),
       ),
       GlassCommand(
@@ -995,10 +997,8 @@ class _PlacesScreenState extends State<_PlacesScreen> {
     final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
     return CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): _commands,
-        const SingleActivator(LogicalKeyboardKey.keyK, control: true):
-            _commands,
-        const SingleActivator(LogicalKeyboardKey.keyF, meta: true): () =>
+        commandWith(LogicalKeyboardKey.keyK): _commands,
+        commandWith(LogicalKeyboardKey.keyF): () =>
             _search.currentState?.open(),
       },
       child: ColoredBox(

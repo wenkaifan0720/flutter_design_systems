@@ -32,6 +32,7 @@ import 'menu_panels.dart' show wideMenus;
 import 'motion.dart';
 import 'over_all.dart' show navigatorOver;
 import 'plain_rows.dart';
+import 'reader.dart';
 import 'return_presses.dart';
 import 'ring.dart';
 import 'row_picture.dart';
@@ -44,6 +45,7 @@ import 'step_pane.dart';
 import 'style.dart' show pageStyle;
 import 'tone.dart';
 import 'tones.dart';
+import 'window_active.dart';
 
 // Sizes and colours are measured on Apple's own fields and steppers, iOS 27.2.
 
@@ -1690,22 +1692,30 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                           spacing: desk ? 6 : 8,
                           children: [
                             Expanded(
-                              child: Semantics(
-                                container: true,
-                                customSemanticsActions: switch (widget
-                                    .controller) {
-                                  TokenText(:final tokens, :final remove)
-                                      when tokens.isNotEmpty =>
-                                    {
-                                      for (final token in tokens)
-                                        CustomSemanticsAction(
-                                          label:
-                                              '${RawWidgetsLocalizations.of(context).tagInputDeleteLabel} ${token.label}',
-                                        ): () =>
-                                            remove(token),
-                                    },
-                                  _ => null,
-                                },
+                              child: ListenableBuilder(
+                                listenable: widget.controller,
+                                builder: (context, field) => Semantics(
+                                  container: true,
+                                  // Its name goes with the hint as somebody types.
+                                  label: widget.controller.text.isEmpty
+                                      ? null
+                                      : hint,
+                                  customSemanticsActions: switch (widget
+                                      .controller) {
+                                    TokenText(:final tokens, :final remove)
+                                        when tokens.isNotEmpty =>
+                                      {
+                                        for (final token in tokens)
+                                          CustomSemanticsAction(
+                                            label:
+                                                '${RawWidgetsLocalizations.of(context).tagInputDeleteLabel} ${token.label}',
+                                          ): () =>
+                                              remove(token),
+                                      },
+                                    _ => null,
+                                  },
+                                  child: field,
+                                ),
                                 child: RawTextField(
                                   controller: widget.controller,
                                   focusNode: widget.focusNode,
@@ -2950,6 +2960,7 @@ Color markedWash(BuildContext context, Color accent, double dark) {
   if (!macSizesAt(context)) {
     return accent.withValues(alpha: .2 + .15 * dark);
   }
+  if (calmAt(context)) return calmChosen.at(dark, 0);
   final wash = accent.withValues(alpha: .3);
   return Color.lerp(
     wash,
@@ -2968,13 +2979,18 @@ TextSelectionControls fieldKnobs(BuildContext context, Color accent) =>
       _ when macSizesAt(context) => RawTextSelectionControls.platform(
         TargetPlatform.macOS,
       ),
-      TargetPlatform.iOS || TargetPlatform.android || TargetPlatform.fuchsia =>
-        _Knobs.of(accent, Directionality.of(context) == TextDirection.rtl),
+      TargetPlatform.iOS ||
+      TargetPlatform.android ||
+      TargetPlatform.fuchsia => _Knobs.of(
+        context,
+        accent,
+        rtl: Directionality.of(context) == TextDirection.rtl,
+      ),
       final other => RawTextSelectionControls.platform(other),
     };
 
 class _Knobs extends RawTextSelectionControls {
-  _Knobs(Color accent, {required bool rtl})
+  _Knobs(BuildContext words, this.accent, {required this.rtl})
     : super(
         handleSize: (line) => Size(_knob, line + _knob / 2 + _knobPast),
         handleAnchor: (type, line) => switch (type) {
@@ -2993,19 +3009,30 @@ class _Knobs extends RawTextSelectionControls {
         handleBuilder: (context, type, line) => switch (type) {
           // The caret has none on iOS; an empty box, so that the caret can still be dragged.
           TextSelectionHandleType.collapsed => const SizedBox.expand(),
-          _ => CustomPaint(
-            painter: _KnobPainter(
-              accent,
-              top: (type == TextSelectionHandleType.left) != rtl,
+          _ => _UnderBars(
+            words: words,
+            top: (type == TextSelectionHandleType.left) != rtl,
+            child: CustomPaint(
+              painter: _KnobPainter(
+                accent,
+                top: (type == TextSelectionHandleType.left) != rtl,
+              ),
             ),
           ),
         },
       );
 
-  static final _made = <(Color, bool), _Knobs>{};
+  final Color accent;
+  final bool rtl;
 
-  static _Knobs of(Color accent, bool rtl) =>
-      _made.putIfAbsent((accent, rtl), () => _Knobs(accent, rtl: rtl));
+  // Flutter builds the knobs again when it is given others, so the words keep theirs.
+  static final _made = Expando<_Knobs>();
+
+  static _Knobs of(BuildContext words, Color accent, {required bool rtl}) {
+    final last = _made[words];
+    if (last != null && last.accent == accent && last.rtl == rtl) return last;
+    return _made[words] = _Knobs(words, accent, rtl: rtl);
+  }
 
   @override
   Widget buildHandle(
@@ -3014,6 +3041,82 @@ class _Knobs extends RawTextSelectionControls {
     double textLineHeight, [
     VoidCallback? onTap,
   ]) => super.buildHandle(context, type, textLineHeight);
+}
+
+// A knob is drawn over the page, its bars too. An iPhone's goes under a bar with its line: this one fades as the bar comes over the line.
+class _UnderBars extends StatefulWidget {
+  const _UnderBars({
+    required this.words,
+    required this.top,
+    required this.child,
+  });
+
+  // The field or the page that the marked words are in.
+  final BuildContext words;
+
+  // Whether the dot stands over the line, not under it.
+  final bool top;
+
+  final Widget child;
+
+  @override
+  State<_UnderBars> createState() => _UnderBarsState();
+}
+
+class _UnderBarsState extends State<_UnderBars> {
+  double _shows = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _look();
+  }
+
+  // After each frame there is, as where a knob is is known only then: it follows its line without being built or painted again.
+  void _look() => SchedulerBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    final shows = _free();
+    if (shows != _shows) setState(() => _shows = shows);
+    _look();
+  });
+
+  // How much of its line no bar covers.
+  double _free() {
+    final words = widget.words,
+        page = words.mounted
+            ? words.getElementForInheritedWidgetOfExactType<RawScrollPadding>()
+            : null;
+    if (page == null) return 1;
+    final box = context.findRenderObject()! as RenderBox,
+        dot = _knob / 2 + _knobPast,
+        line = MatrixUtils.transformRect(
+          box.getTransformTo(null),
+          widget.top
+              ? Rect.fromLTRB(0, dot, box.size.width, box.size.height)
+              : Rect.fromLTRB(0, 0, box.size.width, box.size.height - dot),
+        ),
+        view = View.of(context),
+        safe = EdgeInsets.fromViewPadding(
+          view.viewPadding,
+          view.devicePixelRatio,
+        ),
+        screen = view.physicalSize.height / view.devicePixelRatio,
+        free = RawScrollPadding.freeOf(page);
+    // Nothing to see on a page that is still as small as nothing.
+    if (line.isEmpty) return _shows;
+    // The clock and the line at the screen's foot cover nothing.
+    final over = free.top > safe.top + 1 ? free.top - line.top : 0.0,
+        under = free.bottom < screen - safe.bottom - 1
+            ? line.bottom - free.bottom
+            : 0.0;
+    final shows = 1 - math.max(over, under) / line.height;
+    // In steps, so that a hair over the line isn't a layer of its own.
+    return clampDouble((shows * 100).roundToDouble() / 100, 0, 1);
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      Opacity(opacity: _shows, child: widget.child);
 }
 
 class _KnobPainter extends CustomPainter {
@@ -3252,35 +3355,6 @@ Color _chosen(BuildContext context, double dark, double strong) =>
     ? accentUnderWhite(context, dark, strong)
     : controlTone(context, dark, strong);
 
-// Whether the window is not the key one: a Mac greys its chosen boxes then. Only a Mac's own app; a web page or a phone keeps its colours.
-mixin _KeyWindow<T extends StatefulWidget> on State<T>, WidgetsBindingObserver {
-  bool _away = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _away =
-        WidgetsBinding.instance.lifecycleState == AppLifecycleState.inactive;
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    final away = state == AppLifecycleState.inactive;
-    if (away != _away) setState(() => _away = away);
-  }
-
-  bool get away => GlassCheckbox.debugKeyWindow == null
-      ? _away && !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS
-      : !GlassCheckbox.debugKeyWindow!;
-}
-
 /// A checkbox with its words beside it, as a Mac draws SwiftUI's `Toggle` in the checkbox style: a small rounded box, grey when clear,
 /// in the accent colour with a white check when checked, or with a white bar when mixed. On a phone and an iPad, where Apple has none, it is
 /// larger and its words are as large as those round it; [GlassDevice] chooses.
@@ -3334,18 +3408,11 @@ class GlassCheckbox extends StatefulWidget {
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// Draws every checkbox and radio button as in a key window (true) or not (false), whatever the platform says; null: the platform's.
-  /// For tests and for pictures of the inactive state.
-  @visibleForTesting
-  @internal
-  static bool? debugKeyWindow;
-
   @override
   State<GlassCheckbox> createState() => _GlassCheckboxState();
 }
 
-class _GlassCheckboxState extends State<GlassCheckbox>
-    with WidgetsBindingObserver, _KeyWindow {
+class _GlassCheckboxState extends State<GlassCheckbox> {
   bool _focused = false;
 
   @override
@@ -3395,11 +3462,11 @@ class _GlassCheckboxState extends State<GlassCheckbox>
                       context,
                       value != false,
                       onChanged == null,
-                      away,
+                      calmAt(context),
                       dark,
                       strong,
                     ),
-                    ink: _ink(onChanged == null, away, dark, strong),
+                    ink: _ink(onChanged == null, calmAt(context), dark, strong),
                     held: states.contains(WidgetState.pressed)
                         ? _held.at(dark, strong)
                         : null,
@@ -3484,8 +3551,7 @@ class GlassRadio<T> extends StatefulWidget {
   State<GlassRadio<T>> createState() => _GlassRadioState<T>();
 }
 
-class _GlassRadioState<T> extends State<GlassRadio<T>>
-    with WidgetsBindingObserver, _KeyWindow {
+class _GlassRadioState<T> extends State<GlassRadio<T>> {
   FocusNode? _own;
 
   FocusNode get _node =>
@@ -3549,11 +3615,11 @@ class _GlassRadioState<T> extends State<GlassRadio<T>>
                             context,
                             chosen,
                             !enabled,
-                            away,
+                            calmAt(context),
                             dark,
                             strong,
                           ),
-                          ink: _ink(!enabled, away, dark, strong),
+                          ink: _ink(!enabled, calmAt(context), dark, strong),
                           held: radio.downPosition != null && enabled
                               ? _held.at(dark, strong)
                               : null,
@@ -3667,33 +3733,38 @@ class GlassRadioGroup<T> extends StatelessWidget {
         child: RawRadioGroupTraversal<T>(
           child: label == null
               ? buttons
-              : Wrap(
-                  spacing: mark.beside,
-                  children: [
-                    // As high as a button, and so on the first one's line.
-                    RawTapTargetPadding(
-                      minSize: Size(
-                        0,
-                        RawTapTargets.of(context).sizeOn().height,
-                      ),
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: (mark.step - mark.box) / 2,
+              // A node round both, which the question names.
+              : Semantics(
+                  container: true,
+                  child: Wrap(
+                    spacing: mark.beside,
+                    children: [
+                      // As high as a button, and so on the first one's line.
+                      RawTapTargetPadding(
+                        minSize: Size(
+                          0,
+                          RawTapTargets.of(context).sizeOn().height,
                         ),
-                        // Apple's: the question keeps its ink when the group is off.
-                        child: TonesChange(
-                          brightness: brightness,
-                          builder: (context, dark, strong) =>
-                              DefaultTextStyle.merge(
-                                style: _words(mark, _label.at(dark, strong)),
-                                child: label,
-                              ),
+                        alignment: AlignmentDirectional.centerStart,
+                        mergeSemantics: false,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            vertical: (mark.step - mark.box) / 2,
+                          ),
+                          // Apple's: the question keeps its ink when the group is off.
+                          child: TonesChange(
+                            brightness: brightness,
+                            builder: (context, dark, strong) =>
+                                DefaultTextStyle.merge(
+                                  style: _words(mark, _label.at(dark, strong)),
+                                  child: label,
+                                ),
+                          ),
                         ),
                       ),
-                    ),
-                    buttons,
-                  ],
+                      buttons,
+                    ],
+                  ),
                 ),
         ),
       ),
@@ -4158,8 +4229,8 @@ class GlassCommand {
   /// Comes before the [label].
   final Widget? icon;
 
-  /// The keys that do it too, shown at the end of its row as a Mac shows them (⇧⌘N), and told to a screen reader. Only shown:
-  /// binding them is the app's.
+  /// The keys that do it too, shown at the end of its row as the system writes them (⇧⌘N on a Mac, Ctrl Shift N on Windows), and told to a
+  /// screen reader. Only shown: binding them is the app's.
   final SingleActivator? shortcut;
 
   /// Other words it is found by.
@@ -4203,31 +4274,49 @@ List<GlassCommand> _bySection(List<GlassCommand> all) {
   return [for (final commands in sections.values) ...commands];
 }
 
-// Keys as a Mac's menus show them: the modifiers in the Mac's order, then the key.
-List<String> _keysShown(BuildContext context, SingleActivator keys) => [
-  if (keys.control) '⌃',
-  if (keys.alt) '⌥',
-  if (keys.shift) '⇧',
-  if (keys.meta) '⌘',
-  switch (keys.trigger) {
-    LogicalKeyboardKey.backspace => '⌫',
-    LogicalKeyboardKey.delete => '⌦',
-    LogicalKeyboardKey.enter => '↩',
-    LogicalKeyboardKey.escape => '⎋',
-    LogicalKeyboardKey.tab => '⇥',
-    LogicalKeyboardKey.space => RawWidgetsLocalizations.of(
-      context,
-    ).keyboardKeySpace,
-    LogicalKeyboardKey.arrowLeft => '←',
-    LogicalKeyboardKey.arrowUp => '↑',
-    LogicalKeyboardKey.arrowRight => '→',
-    LogicalKeyboardKey.arrowDown => '↓',
-    final key => key.keyLabel.toUpperCase(),
-  },
-];
+// Keys as a Mac's menus show them, the modifiers in the Mac's order, then the key; or in the words of another system, as its menus have them.
+List<String> _keysShown(BuildContext context, SingleActivator keys) {
+  final platform = RawPlatformScope.of(context);
+  if (!_apple(platform)) {
+    return rawShortcutKeys(context, keys, platform: platform);
+  }
+  return [
+    if (keys.control) '⌃',
+    if (keys.alt) '⌥',
+    if (keys.shift) '⇧',
+    if (keys.meta) '⌘',
+    switch (keys.trigger) {
+      LogicalKeyboardKey.backspace => '⌫',
+      LogicalKeyboardKey.delete => '⌦',
+      LogicalKeyboardKey.enter => '↩',
+      LogicalKeyboardKey.escape => '⎋',
+      LogicalKeyboardKey.tab => '⇥',
+      LogicalKeyboardKey.space => RawWidgetsLocalizations.of(
+        context,
+      ).keyboardKeySpace,
+      LogicalKeyboardKey.arrowLeft => '←',
+      LogicalKeyboardKey.arrowUp => '↑',
+      LogicalKeyboardKey.arrowRight => '→',
+      LogicalKeyboardKey.arrowDown => '↓',
+      final key => key.keyLabel.toUpperCase(),
+    },
+  ];
+}
+
+bool _apple(TargetPlatform platform) =>
+    platform == TargetPlatform.macOS || platform == TargetPlatform.iOS;
 
 // Keys as a screen reader says them.
 String _keysSaid(BuildContext context, SingleActivator keys) {
+  final platform = RawPlatformScope.of(context);
+  if (!_apple(platform)) {
+    return rawShortcutKeys(
+      context,
+      keys,
+      platform: platform,
+      appleSymbols: false,
+    ).join(' ');
+  }
   final own = BuiltInWords.of(context),
       words = RawWidgetsLocalizations.of(context);
   return [
@@ -4362,9 +4451,17 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
     _keys.removeWhere((c, _) => !_shown.contains(c));
   }
 
+  // A screen reader hears how many there are as that changes, and the command that the arrows mark: the keyboard stays in the field.
   void _find() {
+    final before = _shown.length;
     setState(_refilter);
     if (_scroll.hasClients) _scroll.jumpTo(0);
+    final now = _shown.length;
+    if (now == before) return;
+    tellReader(
+      context,
+      RawWidgetsLocalizations.of(context).commandPaletteResultsMessage(now),
+    );
   }
 
   void _step(int by) {
@@ -4372,6 +4469,7 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
     final to = _from(_mark ?? (by > 0 ? -1 : _shown.length), by);
     if (to == null || to == _mark) return;
     setState(() => _mark = to);
+    tellReader(context, _shown[to].label);
     // The marked command stays in sight.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final row = _keys[_shown[to]]?.currentContext;
@@ -4398,6 +4496,31 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
     if (i != null) _shown[i].onPressed?.call();
   }
 
+  // The keys of [c] beside or under its [words].
+  Widget _keysOf(GlassCommand c, double words) {
+    final platform = RawPlatformScope.of(context),
+        side = MediaQuery.textScalerOf(context).scale(words * 11 / 13);
+    return ExcludeSemantics(
+      child: DefaultGlassTextTone(
+        tone: GlassTextTone.secondary,
+        opacity: c.onPressed == null ? .5 : 1,
+        child: DefaultTextStyle.merge(
+          style: TextStyle(fontSize: words),
+          // They read left to right in every language, as a Mac shows them. Signs stand close, words a little apart.
+          child: Wrap(
+            textDirection: TextDirection.ltr,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: _apple(platform) ? 1 : 3,
+            children: [
+              for (final key in _keysShown(context, c.shortcut!))
+                ShortcutKeySign(key, platform: platform, side: side),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // A menu's sizes: on a phone its words are 17 points and its rows 42 high, 10 in from glass rounded by 34; on a wide screen 15, 38, 8
@@ -4422,7 +4545,10 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
       :head,
     ) = sizes;
     final room = scaler.scale(box),
-        icons = widget.commands.any((c) => c.icon != null);
+        icons = widget.commands.any((c) => c.icon != null),
+            // Ours: in words the keys take the room of the command's own where the text is as large as in an accessibility size, and go under it.
+            keysUnder =
+            !_apple(RawPlatformScope.of(context)) && scaler.scale(17) >= 28;
     return TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) {
@@ -4489,43 +4615,24 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 6,
                                 ),
-                                child: Text(
-                                  c.label,
-                                  style: TextStyle(
-                                    fontSize: words,
-                                    color: color,
-                                  ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      c.label,
+                                      style: TextStyle(
+                                        fontSize: words,
+                                        color: color,
+                                      ),
+                                    ),
+                                    if (keys != null && keysUnder)
+                                      _keysOf(c, words),
+                                  ],
                                 ),
                               ),
                             ),
-                            if (keys != null)
-                              ExcludeSemantics(
-                                // Keys read left to right in every language, as a Mac shows them.
-                                child: DefaultGlassTextTone(
-                                  tone: GlassTextTone.secondary,
-                                  opacity: act == null ? .5 : 1,
-                                  child: DefaultTextStyle.merge(
-                                    style: TextStyle(fontSize: words),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      textDirection: TextDirection.ltr,
-                                      spacing: 1,
-                                      children: [
-                                        for (final key in _keysShown(
-                                          context,
-                                          keys,
-                                        ))
-                                          ShortcutKeySign(
-                                            key,
-                                            side: MediaQuery.textScalerOf(
-                                              context,
-                                            ).scale(words * 11 / 13),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
+                            if (keys != null && !keysUnder) _keysOf(c, words),
                           ],
                         ),
                       ),
@@ -4596,6 +4703,8 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                   Expanded(
                     child: Semantics(
                       container: true,
+                      // Its name goes with the hint as somebody types.
+                      label: _text.text.isEmpty ? null : _hint,
                       child: RawTextField(
                         controller: _text,
                         focusNode: _focus,

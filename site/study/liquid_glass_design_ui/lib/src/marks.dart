@@ -334,11 +334,12 @@ class _Switch extends StatelessWidget {
   Widget build(BuildContext context) => Align(widthFactor: 1, heightFactor: 1, child: control);
 }
 
-/// Round what stands on a chosen row, whose signs are white like its words.
+/// Round what stands on a chosen row, whose signs are white like its words while the row is in the accent.
 class _OnAccent extends InheritedWidget {
   const _OnAccent({required super.child});
 
-  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_OnAccent>() != null;
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_OnAccent>() != null && GlassSplitView.activeOf(context);
 
   @override
   bool updateShouldNotify(_OnAccent old) => false;

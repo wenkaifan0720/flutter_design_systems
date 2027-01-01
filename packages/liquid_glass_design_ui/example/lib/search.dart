@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
+import 'keys.dart';
+
 /// A list of trees with its search in the bar at the foot, as an iPhone's apps have it: a field among the bar's buttons, or a round button
 /// that the field comes out of. On an iPad and a Mac the search is at the end of the bar at the top, or on an iPad in its middle. While it is
 /// used it shows the places to search in. It can stand under the page's title too, with suggestions and a kind of tree to search by. A tree opens a page of its own, and the
@@ -80,12 +82,7 @@ class _SearchPageState extends State<SearchPage> {
       ),
     );
     return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyF, meta: true):
-            _focus.requestFocus,
-        const SingleActivator(LogicalKeyboardKey.keyF, control: true):
-            _focus.requestFocus,
-      },
+      bindings: {commandWith(LogicalKeyboardKey.keyF): _focus.requestFocus},
       // A scope, so that the shortcuts still hear the keys once the field has let go of them.
       child: FocusScope(
         autofocus: true,

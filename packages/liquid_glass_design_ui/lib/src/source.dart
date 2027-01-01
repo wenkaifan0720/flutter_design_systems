@@ -184,14 +184,20 @@ abstract interface class GlassSourceBox implements SourceBox {
 
   /// Its way from one look to another.
   GlassChange? get change;
+
+  /// How much of it there is; all when null.
+  GlassShare? get share;
 }
 
 /// The one piece of glass under [context], or null where there is none or more than one.
 GlassSourceBox? loneGlassUnder(BuildContext? context) =>
-    switch (_loneUnder(context?.findRenderObject())) {
-      final GlassSourceBox glass => glass,
-      _ => null,
-    };
+    loneGlassIn(context?.findRenderObject());
+
+/// The same in [box].
+GlassSourceBox? loneGlassIn(RenderObject? box) => switch (_loneUnder(box)) {
+  final GlassSourceBox glass => glass,
+  _ => null,
+};
 
 SourceBox? _loneUnder(RenderObject? box) {
   final all = <SourceBox>[];
@@ -378,7 +384,13 @@ class LentGlass extends StatelessWidget {
     touch: source.touch,
     motion: source.motion,
     change: source.change,
-    share: share,
+    share: switch ((share, source.share)) {
+      (final own?, final its?) => (
+        glass: own.glass * its.glass,
+        words: own.words * its.words,
+      ),
+      (final own, final its) => own ?? its,
+    },
     child: words(HeldBy(source)),
   );
 }

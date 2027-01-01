@@ -10,6 +10,7 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'assistant.dart';
 import 'bars.dart' show menuOnly;
 import 'input.dart';
+import 'keys.dart';
 import 'larger.dart';
 import 'photographs.dart';
 import 'styles.dart';
@@ -2997,10 +2998,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                           GlassCommand(
                             label: 'New Album',
                             icon: const _Icon(_Glyph.plus),
-                            shortcut: const SingleActivator(
-                              LogicalKeyboardKey.keyN,
-                              meta: true,
-                            ),
+                            shortcut: commandWith(LogicalKeyboardKey.keyN),
                             onPressed: () => did('A new album.'),
                           ),
                           GlassCommand(
@@ -3017,12 +3015,11 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                                   : 'No longer liked.';
                             }),
                           ),
-                          const GlassCommand(
+                          GlassCommand(
                             label: 'Share…',
-                            icon: _Icon(_Glyph.share),
-                            shortcut: SingleActivator(
+                            icon: const _Icon(_Glyph.share),
+                            shortcut: commandWith(
                               LogicalKeyboardKey.keyS,
-                              meta: true,
                               shift: true,
                             ),
                             onPressed: null,
@@ -3031,30 +3028,25 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                             label: 'Show as Grid',
                             icon: const _Icon(_Glyph.grid),
                             keywords: const ['view'],
-                            shortcut: const SingleActivator(
-                              LogicalKeyboardKey.digit1,
-                              meta: true,
-                            ),
+                            shortcut: commandWith(LogicalKeyboardKey.digit1),
                             onPressed: () => did('Shown as a grid.'),
                           ),
                           GlassCommand(
                             label: 'Show as List',
                             icon: const _Icon(_Glyph.list),
                             keywords: const ['view'],
-                            shortcut: const SingleActivator(
-                              LogicalKeyboardKey.digit2,
-                              meta: true,
-                            ),
+                            shortcut: commandWith(LogicalKeyboardKey.digit2),
                             onPressed: () => did('Shown as a list.'),
                           ),
                           GlassCommand(
                             label: 'Delete Album',
                             icon: const _Icon(_Glyph.trash),
                             isDestructiveAction: true,
-                            shortcut: const SingleActivator(
-                              LogicalKeyboardKey.backspace,
-                              meta: true,
-                            ),
+                            shortcut: onApple
+                                ? commandWith(LogicalKeyboardKey.backspace)
+                                : const SingleActivator(
+                                    LogicalKeyboardKey.delete,
+                                  ),
                             onPressed: () => did('The album would be gone.'),
                           ),
                         ],
@@ -4830,11 +4822,6 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
         final green = look.dark
             ? const Color(0xFF30D158)
             : const Color(0xFF34C759);
-        final apple =
-            defaultTargetPlatform == TargetPlatform.macOS ||
-            defaultTargetPlatform == TargetPlatform.iOS;
-        SingleActivator keys(LogicalKeyboardKey key, {bool shift = false}) =>
-            SingleActivator(key, meta: apple, control: !apple, shift: shift);
         final menu = [
           GlassMenuItem(label: 'Copy', onPressed: () {}),
           GlassMenuItem(label: 'Reply', onPressed: () {}),
@@ -4987,9 +4974,12 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                 spacing: 12,
                 children: [
                   for (final (words, shortcut) in [
-                    ('Search', keys(LogicalKeyboardKey.keyK)),
-                    ('New note', keys(LogicalKeyboardKey.keyN)),
-                    ('Close all', keys(LogicalKeyboardKey.keyW, shift: true)),
+                    ('Search', commandWith(LogicalKeyboardKey.keyK)),
+                    ('New note', commandWith(LogicalKeyboardKey.keyN)),
+                    (
+                      'Close all',
+                      commandWith(LogicalKeyboardKey.keyW, shift: true),
+                    ),
                   ])
                     Row(
                       spacing: 12,

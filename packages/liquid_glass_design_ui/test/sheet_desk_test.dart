@@ -203,6 +203,90 @@ void main() {
     },
   );
 
+  testWidgets(
+    "a mouse and a trackpad don't pull a Mac's down, a finger does, as on an iPad",
+    (t) async {
+      for (final (desktop, kind) in [
+        (true, PointerDeviceKind.mouse),
+        (true, PointerDeviceKind.trackpad),
+        (true, PointerDeviceKind.touch),
+        (false, PointerDeviceKind.touch),
+      ]) {
+        final name = '${desktop ? 'a Mac' : 'an iPad'}, ${kind.name}';
+        final turn = await show(t, desktop: desktop);
+        await turn(open: true);
+        await t.pumpAndSettle();
+        await t.pump(const Duration(seconds: 1));
+        final there = t.getRect(find.byKey(content)),
+            finger = kind == PointerDeviceKind.touch;
+        final hold = await t.createGesture(kind: kind);
+        final pad = kind == PointerDeviceKind.trackpad;
+        pad
+            ? await hold.panZoomStart(there.center)
+            : await hold.down(there.center);
+        for (var y = 20.0; y <= 400; y += 20) {
+          pad
+              ? await hold.panZoomUpdate(there.center, pan: Offset(0, y))
+              : await hold.moveTo(there.center + Offset(0, y));
+          await t.pump(const Duration(milliseconds: 16));
+        }
+        expect(
+          t.getRect(find.byKey(content)).top - there.top,
+          finger ? greaterThan(200) : 0,
+          reason: name,
+        );
+        pad ? await hold.panZoomEnd() : await hold.up();
+        await t.pumpAndSettle();
+        expect(pane, finger ? findsNothing : findsOne, reason: name);
+        await t.pumpWidget(const SizedBox());
+      }
+    },
+  );
+
+  testWidgets("two fingers over a list at its top leave a Mac's where it is", (
+    t,
+  ) async {
+    for (final device in [GlassDevice.desktop, GlassDevice.mobile]) {
+      await t.pumpWidget(
+        GlassApp(
+          device: device,
+          home: GlassSheet(
+            open: true,
+            onOpenChanged: (_) {},
+            content: (context) => SizedBox(
+              height: 300,
+              child: ListView(
+                children: [
+                  for (var i = 0; i < 30; i++)
+                    SizedBox(height: 40, child: Text('Row $i')),
+                ],
+              ),
+            ),
+            child: const SizedBox.expand(),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.pump(const Duration(seconds: 1));
+      final rest = t.getTopLeft(pane.last).dy,
+          at = t.getCenter(find.text('Row 2'));
+      final pad = await t.createGesture(kind: PointerDeviceKind.trackpad);
+      await pad.panZoomStart(at);
+      for (var y = 20.0; y <= 200; y += 20) {
+        await pad.panZoomUpdate(at, pan: Offset(0, y));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      expect(
+        t.getTopLeft(pane.last).dy - rest,
+        device == GlassDevice.desktop ? 0 : greaterThan(100),
+        reason: '$device',
+      );
+      await pad.panZoomEnd();
+      await t.pumpAndSettle();
+      await t.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets("the page under it turns a Mac's grey, on an iPad darker", (
     t,
   ) async {

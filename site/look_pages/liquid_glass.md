@@ -133,19 +133,26 @@ GlassApp(device: GlassDevice.mobile, home: const Home())
 GlassDeviceScope(device: GlassDevice.desktop, child: const Costs())
 ```
 
-What a mouse marks as it passes stays with the computer the app runs on. To show a whole iPhone there, such as in a preview, give its platform and its size too:
+What a mouse marks as it passes stays with the computer the app runs on. To show a whole iPhone there, such as in a preview, give its platform and its size too, and a `GlassHost` with a navigator. The words then have an iPhone's size, and a sheet or a page that opens stays in the preview:
 
 ```dart
-RawPlatformScope(
-  platform: TargetPlatform.iOS,
-  child: MediaQuery(
-    data: MediaQuery.of(context).copyWith(size: const Size(402, 874)),
-    child: GlassDeviceScope(device: GlassDevice.mobile, child: const OrderPreview()),
+SizedBox(
+  width: 402,
+  height: 874,
+  child: RawPlatformScope(
+    platform: TargetPlatform.iOS,
+    child: MediaQuery(
+      data: MediaQuery.of(context).copyWith(size: const Size(402, 874)),
+      child: GlassHost(
+        device: GlassDevice.mobile,
+        child: Navigator(
+          onGenerateRoute: (_) => GlassPageRoute<void>(builder: (_) => const OrderPreview()),
+        ),
+      ),
+    ),
   ),
 )
 ```
-
-The third line is for an app that sets a `device` of its own.
 
 `GlassDevice.of(context)` tells your own widgets which it is.
 

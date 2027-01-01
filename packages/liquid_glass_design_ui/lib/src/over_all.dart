@@ -1,3 +1,5 @@
+import 'dart:ui' show DisplayFeature;
+
 import 'package:flutter/widgets.dart';
 
 import 'bar.dart' show glassScreenText;
@@ -23,7 +25,24 @@ OverlayState? _outer(BuildContext context) {
 /// Whether what opens over the page at [context] goes in the outermost overlay, and not in that of the page's navigator. Under a route that has
 /// come over the page on that navigator it goes back into its own, and so under the route.
 bool goesOver(BuildContext context) =>
-    _outer(context) != null && (ModalRoute.isCurrentOf(context) ?? true);
+    _outer(context) != null &&
+    ((ModalRoute.isCurrentOf(context) ?? true) || StaysOver._of(context));
+
+/// Whether what has opened in [child] stays in the outermost overlay under a route too: a menu on its way back, as the page that one of its rows
+/// has opened comes in.
+class StaysOver extends InheritedWidget {
+  /// Creates it.
+  const StaysOver({super.key, required this.stays, required super.child});
+
+  /// Whether it does.
+  final bool stays;
+
+  static bool _of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<StaysOver>()?.stays ?? false;
+
+  @override
+  bool updateShouldNotify(StaysOver old) => stays != old.stays;
+}
 
 /// The same, as an [OverlayPortal] takes it.
 OverlayChildLocation placeOver(BuildContext context) => goesOver(context)
@@ -61,17 +80,27 @@ double footOver(BuildContext context) =>
 EdgeInsets insetsOver(BuildContext context) =>
     _screen(context)?.viewInsets ?? MediaQuery.viewInsetsOf(context);
 
-/// What [MediaQuery] says to what lies in that overlay: the page's, with the edges of the overlay's screen.
-MediaQueryData screenOver(BuildContext context) {
+/// How large that overlay's screen is.
+Size sizeOver(BuildContext context) =>
+    _screen(context)?.size ?? MediaQuery.sizeOf(context);
+
+/// The folds across it.
+List<DisplayFeature> foldsOver(BuildContext context) =>
+    _screen(context)?.displayFeatures ?? MediaQuery.displayFeaturesOf(context);
+
+/// What [MediaQuery] says to what lies in that overlay, or in one [part] of it: the page's, with the edges of the overlay's screen.
+MediaQueryData screenOver(BuildContext context, {Rect? part}) {
   final here = MediaQuery.of(context), there = _screen(context);
-  return there == null
+  final screen = there == null
       ? here
       : here.copyWith(
           size: there.size,
           padding: there.padding,
           viewPadding: there.viewPadding,
           viewInsets: there.viewInsets,
+          displayFeatures: there.displayFeatures,
         );
+  return part == null ? screen : screen.removeDisplayFeatures(part);
 }
 
 /// What lies in that overlay, [builder]'s, with its screen round it. All else it has from the page that opened it.

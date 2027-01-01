@@ -36,6 +36,7 @@ import 'nav.dart'
 import 'on_glass.dart';
 import 'pickers.dart' show GlassDatePicker;
 import 'press_reach.dart';
+import 'reader.dart';
 import 'ring.dart';
 import 'row_exit.dart';
 import 'run.dart';
@@ -49,6 +50,7 @@ import 'tone.dart';
 import 'tones.dart';
 import 'tree.dart' show GlassTree;
 import 'under_keyboard.dart';
+import 'window_active.dart' show calmAt, calmChosen;
 
 // Apple's inset grouped list, as iOS 26 draws it (every number is measured on Apple's).
 
@@ -1099,6 +1101,7 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
                     reorder.buildHandle(
                       (context, states, _) => _Grabber(
                         label: grabberLabel ?? BuiltInWords.of(context).reorder,
+                        item: labelOf(item),
                         focused: states.contains(WidgetState.focused),
                       ),
                     ),
@@ -1154,11 +1157,29 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
 }
 
 // The three lines at the end of a row that drag it: the tertiary grey, 18 points wide at the usual size of text, in a 44-point square.
-class _Grabber extends StatelessWidget {
-  const _Grabber({required this.label, required this.focused});
+class _Grabber extends StatefulWidget {
+  const _Grabber({
+    required this.label,
+    required this.item,
+    required this.focused,
+  });
 
-  final String label;
+  final String label, item;
   final bool focused;
+
+  @override
+  State<_Grabber> createState() => _GrabberState();
+}
+
+class _GrabberState extends State<_Grabber> {
+  // It is a part of its row's node, where a screen reader stays as the keys go on from the row to the grabber: it says so itself.
+  @override
+  void didUpdateWidget(_Grabber old) {
+    super.didUpdateWidget(old);
+    if (widget.focused && !old.focused) {
+      tellReader(context, '${widget.label}, ${widget.item}');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1174,11 +1195,11 @@ class _Grabber extends StatelessWidget {
         0,
       ),
       child: Semantics(
-        label: label,
+        label: widget.label,
         child: TonesChange(
           brightness: null,
           builder: (context, dark, strong) => Ring(
-            shown: focused,
+            shown: widget.focused,
             shape: const GlassShape.rounded(10),
             child: SizedBox(
               width: side,
@@ -1583,7 +1604,8 @@ class _Footer extends StatelessWidget {
             strong,
           ),
         ),
-        child: _Own(child),
+        // A node of its own: taken into the one round it, it would be the name of all the rows.
+        child: Semantics(container: true, child: _Own(child)),
       ),
     );
   }
@@ -4201,8 +4223,13 @@ class _Row extends StatelessWidget {
                 ? null
                 : lit
                 ? accentRow(context, dark, strong)
-                // On a card as grey as a row held down.
-                : (place.onCard ? _held : columnIdle).at(dark, strong);
+                // On a card as grey as a row held down; a Mac has one grey for all.
+                : (desk
+                          ? calmChosen
+                          : place.onCard
+                          ? _held
+                          : columnIdle)
+                      .at(dark, strong);
         final ink = onLit ?? pageInk(context).at(dark, strong);
         final words = switch (role) {
           _ when lit => ink,
@@ -5347,7 +5374,10 @@ class GlassTable extends StatelessWidget {
               sizes = Sizes.of(context),
               s = MediaQuery.textScalerOf(context).scale(sizes.body);
           final tint = accentTone(context, dark, strong),
-              chosen = accentRow(context, dark, strong);
+              calm = calmAt(context),
+              chosen = calm
+                  ? calmChosen.at(dark, strong)
+                  : accentRow(context, dark, strong);
           // Where one row opens, the words of all stand clear of its arrow.
           final opens = rows.any((row) => row.onExpansionChanged != null);
           // Columns of their own width, which people can change; else all are as wide.
@@ -6270,7 +6300,7 @@ class _TableRowState extends State<_TableRow>
     final alone = widget.press == null;
     // An iPhone's arrow turns once the rows are still, a Mac's at once.
     final turned = desk || !_out.isAnimating ? row.expanded : !row.expanded;
-    final second = widget.chosen && !compact
+    final second = widget.chosen && !compact && !calmAt(context)
         ? _white
         : _half.at(widget.dark, widget.strong);
     final words = RawWidgetsLocalizations.of(context);
@@ -6445,7 +6475,7 @@ class _TableRowState extends State<_TableRow>
     Widget cell(int i, Widget child) => DefaultTextStyle.merge(
       // On the capsule the other columns are in the dark's second grey, as in Files; with more contrast all white, to read well.
       style: style.copyWith(
-        color: chosen && !w.compact
+        color: chosen && !w.compact && !calmAt(context)
             ? (i == w.lead || desk
                   ? _white
                   : Color.lerp(_onCapsule, _white, w.strong))

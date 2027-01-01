@@ -6,7 +6,8 @@ import 'package:flutter/painting.dart' show Axis;
 /// beside its knob. What scrolls there still takes it, as on an iPhone.
 int? keptFinger;
 
-/// One finger that pulls a lens along its row. It takes the finger at once, or as soon as it moves along the row; a list that scrolls across it wins otherwise.
+/// One finger that pulls a lens along its row. It takes the finger at once, or as soon as it moves along the row, or whichever way it moves once
+/// it has rested there; a list that scrolls across it wins otherwise.
 class LensPull extends OneSequenceGestureRecognizer {
   /// Creates it.
   LensPull({super.debugOwner});
@@ -39,7 +40,14 @@ class LensPull extends OneSequenceGestureRecognizer {
   /// Something else has taken it.
   VoidCallback? onCancel;
 
+  // A finger that rests this long before it sets off has taken hold, whichever way it goes then: on iOS a page that scrolls hands a finger on to
+  // what is under it after .15 s, and doesn't take it back from a control. It is taken [_heldWay] points on, a page takes it after 18.
+  static const _hold = Duration(milliseconds: 150);
+  static const _heldWay = 8.0;
+
   Offset? _start;
+  Duration _came = Duration.zero;
+  bool? _held; // known once it sets off
   final _way = <(Duration, double)>[]; // when it was where, lately
   bool _mine = false;
 
@@ -56,6 +64,8 @@ class LensPull extends OneSequenceGestureRecognizer {
     _start = event.localPosition;
     kind = event.kind;
     _mine = false;
+    _held = null;
+    _came = event.timeStamp;
     _way
       ..clear()
       ..add((event.timeStamp, _along(event.localPosition)));
@@ -73,9 +83,11 @@ class LensPull extends OneSequenceGestureRecognizer {
           along = _along(d).abs(),
           across = (axis == Axis.horizontal ? d.dy : d.dx).abs();
       if (!_mine) {
+        if (d.distance > 3) _held ??= event.timeStamp - _came >= _hold;
         // A mouse is sure of its way at once; whatever could be dragged around the row would take it after a point or two.
         if (along > (event.kind == PointerDeviceKind.mouse ? 0 : 3) &&
-            along > across) {
+                along > across ||
+            (_held ?? false) && d.distance > _heldWay) {
           resolve(GestureDisposition.accepted);
         } else if (leaves &&
             across > computeHitSlop(event.kind, gestureSettings)) {
