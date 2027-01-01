@@ -1,3 +1,10 @@
+## 1.11.0
+
+- **Changed: with a Mac's sizes Return always gives an alert's suggested answer**, as on a Mac, wherever the keyboard is in it. Where no answer is
+  `isDefaultAction`, that is the first that is neither red nor Cancel, and it is filled with the accent; so in `GlassConfirmationDialog` too. Where there are
+  only red ones and Cancel, Return does nothing. The arrows no longer go from answer to answer: Tab does, and Space presses the one it is on. Before,
+  two arrows and Return could delete.
+
 ## 1.10.0
 
 - **New: `minIcon` and `maxIcon` on `GlassSlider`**, for a picture at each end of its line, as an iPhone has a quiet and a loud speaker. They are as large as

@@ -71,8 +71,12 @@ class GlassAlertAction {
   /// chooses it; an alert without one stays for Escape. A confirmation dialog leaves it out: a tap beside the dialog does the same.
   final bool cancel;
 
+  // Apple's on a Mac (SwiftUI, macOS 26): the first that is neither red nor Cancel is the blue one, in a choice of actions too.
   /// Whether it is the answer an alert suggests, as Save once a name is typed: filled with the accent, its words white, and Return chooses
-  /// it wherever the keyboard is in the alert. One answer at most; a confirmation dialog shows it as the others.
+  /// it wherever the keyboard is in the alert. One answer at most.
+  ///
+  /// With a Mac's sizes an alert or a confirmation dialog where no answer is so suggests the first that is neither
+  /// [isDestructiveAction] nor [cancel]. On a phone and a tablet a confirmation dialog shows it as the others.
   final bool isDefaultAction;
 
   /// What [showGlassAlert] hands back when it is chosen, for an app that would rather wait for the answer than give each something to do:
@@ -986,7 +990,14 @@ class GlassAlert extends StatelessWidget {
             order.length * (answer + measures.between) -
             measures.between >
         tall / 2;
-    final apart = _Apart();
+    final apart = _Apart(),
+        suggested =
+            actions.where((a) => a.isDefaultAction).firstOrNull ??
+            (desk
+                ? actions
+                      .where((a) => !a.isDestructiveAction && !a.cancel)
+                      .firstOrNull
+                : null);
     assert(
       actions.where((a) => a.isDefaultAction).length <= 1,
       'One answer at most is the one the alert suggests.',
@@ -1015,7 +1026,7 @@ class GlassAlert extends StatelessWidget {
                     action: a,
                     onChosen: () => a.onPressed?.call(),
                     least: order.length > 2 ? _stack : 0,
-                    filled: a.isDefaultAction,
+                    filled: a == suggested,
                   ),
               ],
             ),
@@ -1119,12 +1130,11 @@ class GlassAlert extends StatelessWidget {
         );
       },
     );
-    final choose = actions
-        .where((a) => a.isDefaultAction)
-        .firstOrNull
-        ?.onPressed;
+    final choose = suggested?.onPressed;
     // Space presses the answer the keyboard is on.
-    return choose == null ? alert : ReturnPresses(press: choose, child: alert);
+    return choose == null && !desk
+        ? alert
+        : ReturnPresses(press: choose, only: desk, child: alert);
   }
 }
 
@@ -1389,15 +1399,14 @@ Future<Object?> showGlassAlert(
 // [actions] as an alert on a route has them: chosen, each tells [choose], and runs once the alert starts to go.
 List<GlassAlertAction> _closing(
   List<GlassAlertAction> actions,
-  ValueChanged<GlassAlertAction> choose, {
-  bool suggests = true,
-}) => [
+  ValueChanged<GlassAlertAction> choose,
+) => [
   for (final a in actions)
     GlassAlertAction(
       label: a.label,
       isDestructiveAction: a.isDestructiveAction,
       cancel: a.cancel,
-      isDefaultAction: suggests && a.isDefaultAction,
+      isDefaultAction: a.isDefaultAction,
       onPressed: a.onPressed == null ? null : () => choose(a),
     ),
 ];
@@ -1761,7 +1770,6 @@ class _AskedState extends State<_Asked> {
               chosen = a;
               close();
             },
-            suggests: false,
           ),
         ),
       ),
