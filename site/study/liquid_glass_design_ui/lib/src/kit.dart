@@ -681,7 +681,7 @@ class _GlassKit extends StudioKit {
   Widget filterGroups(BuildContext context, {Widget? status, Widget? sort, required Widget project, required Widget assignee, required Widget labels}) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 16,
+    // A list's card has room under it already.
     children: [
       Row(
         key: FilterFields.columns,

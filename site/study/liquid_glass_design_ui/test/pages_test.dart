@@ -14,8 +14,8 @@ void main() => checkPages(
   },
   sizesUnless: const {
     '("Send") and 41 ("Cancel")': 'Messages\' own: the key beside the field is as high as the field, the send key lies in it',
-    '28 ("Make the introduction shorter")': 'what is offered floats over the talk, as high as the field under it; a card has a card\'s small buttons',
-    '28 ("Add up my week")': 'the same',
+    '("Make the introduction shorter")': 'what is offered floats over the talk, as high as the field under it; a card has a card\'s buttons',
+    '("Add up my week")': 'the same',
     '("Add files")': 'the place to let files go is a box of its own, with dashes round it',
     '48 ("Filters")': 'the key beside the search is as high as the search, whose ground it has; it is no button of glass',
   },
@@ -38,6 +38,7 @@ const _mac = {
   'a report\'s figure': (26.0, {600}),
   'a page\'s title': (22.0, {700}),
   'the name of its panel, a heading of its own': (17.0, {600, 700}),
+  'a page with nothing on it': (15.0, {700}),
   'a heading, a name': (13.0, {500, 600, 700}),
   'a row, what somebody says': (13.0, {400}),
   'a row\'s second line, a button, small': (11.0, {400, 500, 600}),

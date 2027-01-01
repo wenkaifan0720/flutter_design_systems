@@ -265,7 +265,8 @@ class _Choices<T extends Object> extends StatelessWidget implements _Bleeds, _Ha
                 child: Semantics(header: true, child: Text(label, style: text.quiet)),
               ),
             if (paired)
-              Row(children: [for (final option in line) Expanded(child: _row(option)), if (line.length == 1) const Spacer()])
+              // As far apart as the two cards over them.
+              Row(spacing: 16, children: [for (final option in line) Expanded(child: _row(option)), if (line.length == 1) const Spacer()])
             else
               _row(line.single),
             if (error case final error? when i == lines.length - 1) Padding(padding: EdgeInsets.fromLTRB(side, 0, side, 10), child: _Wrong(error)),
