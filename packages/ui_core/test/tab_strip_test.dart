@@ -22,11 +22,12 @@ class _Page extends StatefulWidget {
     this.other,
     this.hasField = false,
     this.padding = EdgeInsets.zero,
+    this.hasTrailing = false,
   });
 
   final List<String> tabs;
   final String? selected;
-  final bool equalWidths, hasButtons, hasField;
+  final bool equalWidths, hasButtons, hasField, hasTrailing;
   // Those that can be neither closed nor dragged.
   final Set<String> fixed;
   final TextDirection direction;
@@ -69,6 +70,9 @@ class _PageState extends State<_Page> {
     semanticLabel: isOther ? 'Others' : 'Documents',
     equalWidths: widget.equalWidths,
     padding: widget.padding,
+    trailing: !widget.hasTrailing
+        ? null
+        : SizedBox.square(key: ValueKey('add $isOther'), dimension: 32),
     onChanged: (tab) {
       said.add('select $tab');
       setState(() => selected = tab);
@@ -109,7 +113,8 @@ class _PageState extends State<_Page> {
           )
         : null,
     tabBuilder: (context, tab, details) => SizedBox(
-      height: 32,
+      // It is only asked for tabs that are in the row.
+      height: tabs.contains(tab) ? 32 : throw StateError(tab),
       child: Row(
         children: [
           Expanded(
@@ -860,5 +865,101 @@ void main() {
     await _keys(tester, [_control, LogicalKeyboardKey.keyW]);
     await _keys(tester, [_control, LogicalKeyboardKey.keyT]);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('what is after the tabs stays in sight as they scroll', (
+    tester,
+  ) async {
+    for (final direction in TextDirection.values) {
+      await _pump(tester, _Page(hasTrailing: true, direction: direction));
+      final add = find.byKey(const ValueKey('add false'));
+      double after(Finder finder) => direction == TextDirection.ltr
+          ? tester.getRect(finder).left
+          : 800 - tester.getRect(finder).right;
+      expect(after(add), 3 * 240);
+
+      final page = tester.state<_PageState>(find.byType(_Page));
+      page.change(() => page.room = 290);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('on')), findsOne);
+      expect(tester.getRect(add).width, 32);
+      expect((after(add) - after(find.byKey(const ValueKey('on')))).abs(), 30);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('the empty rest of the row takes a tab too', (tester) async {
+    for (final direction in TextDirection.values) {
+      await _pump(
+        tester,
+        _Page(other: const ['x'], hasTrailing: true, direction: direction),
+      );
+      final page = tester.state<_PageState>(find.byType(_Page));
+      final drag = await tester.startGesture(
+        tester.getCenter(find.text('a*')),
+        kind: PointerDeviceKind.mouse,
+      );
+      await drag.moveBy(const Offset(0, 20));
+      await tester.pump();
+      final x = tester.getCenter(find.text('x'));
+      await drag.moveTo(
+        Offset(direction == TextDirection.ltr ? 780 : 20, x.dy),
+      );
+      await tester.pumpAndSettle();
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(page.said, ['a at 1'], reason: direction.name);
+      expect(page.other, ['x', 'a']);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a press on the empty rest goes to what is behind', (
+    tester,
+  ) async {
+    var presses = 0;
+    await tester.pumpWidget(
+      harness(
+        Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => presses++,
+              ),
+            ),
+            RawTabStrip<String>(
+              tabs: const ['a', 'b'],
+              selected: 'a',
+              labelOf: (tab) => tab,
+              onChanged: (_) {},
+              tabBuilder: (context, tab, _) =>
+                  SizedBox(height: 32, child: Text(tab)),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.tapAt(const Offset(600, 16));
+    await tester.tapAt(const Offset(300, 16));
+    await tester.pumpAndSettle();
+    expect(presses, 1);
+  });
+
+  testWidgets('a screen reader finds only the tabs in a row that scrolls', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final page = await _pump(tester, const _Page());
+    page.change(() => page.room = 250);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('on')), findsOne);
+    final pressed = find.semantics
+        .byAction(SemanticsAction.tap)
+        .evaluate()
+        .map((node) => node.label.split('\n').first);
+    expect(pressed.toSet().difference({'Tab a', 'Tab b', 'Tab c'}), isEmpty);
+    expect(pressed, contains('Tab a'));
+    semantics.dispose();
   });
 }

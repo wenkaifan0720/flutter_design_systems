@@ -122,6 +122,7 @@ class RawTabStrip<T extends Object> extends StatefulWidget {
     this.maxTabWidth = 240,
     this.equalWidths = true,
     this.padding = EdgeInsets.zero,
+    this.trailing,
     this.scrollButtonBuilder,
     this.controller,
     this.motion = _defaultMotion,
@@ -176,8 +177,8 @@ class RawTabStrip<T extends Object> extends StatefulWidget {
   /// Null takes nothing from elsewhere.
   final void Function(RawDrag<T> drag, int index)? onAccept;
 
-  /// Opens a new tab, for Ctrl+T (Command+T on a Mac). Its button is yours to put
-  /// beside the row.
+  /// Opens a new tab, for Ctrl+T (Command+T on a Mac). Its button is yours to
+  /// draw, in [trailing].
   final VoidCallback? onAdd;
 
   /// The least width of a tab. Where that is too wide for all, the row scrolls.
@@ -193,6 +194,13 @@ class RawTabStrip<T extends Object> extends StatefulWidget {
 
   /// The space round the tabs, inside what scrolls.
   final EdgeInsetsGeometry padding;
+
+  /// Shown after the last tab, such as a button for a new one. It stays in sight
+  /// while the tabs scroll.
+  ///
+  /// What is left of the width after it stays empty. Something dropped there goes
+  /// after the last tab, and a press goes to what is behind, such as a title bar.
+  final Widget? trailing;
 
   /// Draws the two buttons at the ends of the row while it scrolls; null for none.
   /// Held down, they scroll on.
@@ -669,16 +677,35 @@ class _RawTabStripState<T extends Object> extends State<RawTabStrip<T>>
   double _room = double.infinity;
   // The area round the row; null if it has its own.
   DragPage? _page;
+  final _dropped = GlobalKey();
+  late final _rest = DragSpotRoom(_dropped);
 
   @override
   Widget build(BuildContext context) {
     _page = DragPageScope.maybeOf(context);
     final isInArea = _page != null;
-    final strip = LayoutBuilder(
-      builder: (context, constraints) {
-        _room = constraints.maxWidth;
-        return _strip(context, isInArea: isInArea);
-      },
+    final strip = MetaData(
+      metaData: _rest,
+      behavior: HitTestBehavior.translucent,
+      child: Align(
+        alignment: AlignmentDirectional.bottomStart,
+        heightFactor: 1,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Flexible(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  _room = constraints.maxWidth;
+                  return _strip(context, isInArea: isInArea);
+                },
+              ),
+            ),
+            ?widget.trailing,
+          ],
+        ),
+      ),
     );
     return isInArea ? strip : RawDragArea(child: strip);
   }
@@ -732,21 +759,24 @@ class _RawTabStripState<T extends Object> extends State<RawTabStrip<T>>
   Widget _button(
     RawTabStripScrollButtonBuilder build, {
     required bool toStart,
-  }) => ExcludeFocus(
+  }) => ExcludeSemantics(
+    // A screen reader scrolls by going on to the next tab.
     key: ValueKey(toStart),
-    child: ValueListenableBuilder(
-      valueListenable: _left,
-      builder: (context, left, _) => RawButton(
-        excludeSemantics: true,
-        enableFeedback: false,
-        onPressed: (toStart ? left.$1 : left.$2) ? () {} : null,
-        onStatesChanged: (states) => _heldButton(toStart, states),
-        builder: (context, states, _) => build(context, toStart, states),
+    child: ExcludeFocus(
+      child: ValueListenableBuilder(
+        valueListenable: _left,
+        builder: (context, left, _) => RawButton(
+          enableFeedback: false,
+          onPressed: (toStart ? left.$1 : left.$2) ? () {} : null,
+          onStatesChanged: (states) => _heldButton(toStart, states),
+          builder: (context, states, _) => build(context, toStart, states),
+        ),
       ),
     ),
   );
 
   Widget _places({required bool isInArea}) => RawDragPlaces<T, int>(
+    key: _dropped,
     label: widget.semanticLabel ?? '',
     placeAt: _placeAt,
     nextPlace: _nextPlace,
@@ -872,6 +902,8 @@ class _StripTabState<T extends Object> extends State<_StripTab<T>> {
   bool _isOnClose = false, _wasOnClose = false;
   // The pointer whose middle button is down.
   int? _middle;
+  // What goes along with the pointer, as drawn last.
+  Widget? _carried;
 
   _RawTabStripState<T> get _strip => widget.strip;
   RawTabStrip<T> get _row => _strip.widget;
@@ -908,6 +940,11 @@ class _StripTabState<T extends Object> extends State<_StripTab<T>> {
   Widget _face(BuildContext context, Set<WidgetState> states) {
     final isFeedback = DraggedTab.maybeOf(context) == null;
     final tab = widget.tab, count = _row.tabs.length;
+    if (isFeedback && !_row.tabs.contains(tab)) {
+      // It still glides to its place in another row, and the app knows it as a
+      // tab of that one.
+      return _carried ?? const SizedBox.shrink();
+    }
     final details = RawTabStripDetails._(
       states: {
         // The press is for the button in it.
@@ -924,6 +961,8 @@ class _StripTabState<T extends Object> extends State<_StripTab<T>> {
           : _closeButton,
     );
     final words = RawWidgetsLocalizations.of(context);
+    final face = _row.tabBuilder(context, tab, details);
+    if (isFeedback) return _carried = face;
     return Semantics(
       label:
           '${_row.labelOf(tab)}\n'
@@ -932,7 +971,7 @@ class _StripTabState<T extends Object> extends State<_StripTab<T>> {
         final idOf? => {idOf(tab)},
         null => null,
       },
-      child: ExcludeSemantics(child: _row.tabBuilder(context, tab, details)),
+      child: ExcludeSemantics(child: face),
     );
   }
 
