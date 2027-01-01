@@ -18,6 +18,14 @@ Open Sort files and choose Date. The order is shown below the button. Open the m
 
 Open Photo options and choose Dates: the menu stays open for the next choice. Copy and Share, side by side at the top, close it.
 
+## Tap for one action, hold for more
+
+Press New note: a note is added. Hold it, or click it with the second mouse button: a menu opens with New List and New Folder.
+
+## Choose all at once
+
+Open Photos to print. Lake is marked, so All Photos has a line: some are chosen, not all. Choose All Photos, and every row is marked. Choose Moor, and the line is back.
+
 ## Hold Option for another action
 
 Open File options and hold Option, on other systems than a Mac Alt: Open becomes Open in New Window, and Copy becomes Copy Path. Let go, and they are back.

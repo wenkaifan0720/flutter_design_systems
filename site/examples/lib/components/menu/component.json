@@ -7,10 +7,18 @@
   "examples": {
     "sort-files": "Choose a sort order",
     "choose-view": "Choose what to show",
+    "new-note": "Tap for one action, hold for more",
+    "print-photos": "Choose all at once",
     "copy-path": "Hold Option for another action"
   },
   "examplesIn": {
     "choose-view": [
+      "liquid_glass"
+    ],
+    "new-note": [
+      "liquid_glass"
+    ],
+    "print-photos": [
       "liquid_glass"
     ],
     "copy-path": [
@@ -19,6 +27,10 @@
   },
   "examplePreviewHeights": {
     "choose-view": {
+      "previewHeight": 400,
+      "phonePreviewHeight": 400
+    },
+    "print-photos": {
       "previewHeight": 400,
       "phonePreviewHeight": 400
     }

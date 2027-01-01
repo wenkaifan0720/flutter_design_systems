@@ -69,7 +69,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - `showGlassSheet`: Brings a sheet up from code and hands back its answer. First `context`, without its name. Needs `builder`. Takes `from`, `heights`, `cardSize`, `margin`, `barrierColor`, `anchorPoint`, `dismissible`, `grabber` and 2 more.
 - `GlassSheet`: What rises from the foot of a phone, and stands in the middle of a computer's window. Needs `open`, `content`, `child`. Takes `onOpenChanged`, `from`, `kind`, `shape`, `brightness`, `touch`, `margin`, `cardSize` and 9 more.
 - `showGlassMenu`: Opens a menu out of the widget that asks, as from a row's own key. First `context`, without its name. Takes `items`, `itemBuilder`, `fixedOrder`, `brightness`.
-- `GlassMenuItem`: One row of a menu, a submenu, a heading, a line between groups, or a few acts side by side. Needs `label`, `onPressed`. Takes `subtitle`, `icon`, `isDestructiveAction`, `checked`, `shortcut`, `closeOnActivate`, `alternate`.
+- `GlassMenuItem`: One row of a menu, a submenu, a heading, a line between groups, or a few acts side by side. Needs `label`, `onPressed`. Takes `subtitle`, `icon`, `isDestructiveAction`, `checked`, `mixed`, `shortcut`, `closeOnActivate`, `alternate`.
 - `GlassToastAnchor`: The button a toast comes out of. Needs `tag`, `child`.
 - `GlassContextMenu`: Commands on a right click or a long press. Needs `items`, `child`. Takes `preview`, `previewShape`, `onPreviewTap`, `brightness`.
 - `GlassSelectionArea`: Words on a page that can be marked and copied, across several texts. Needs `child`. Takes `onSelectionChanged`, `brightness`.
@@ -182,7 +182,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Tooltip](parts/tooltip.md), `GlassTooltip`: A tooltip is a few words that show while someone points at a control or reaches it with the keyboard. Use it for the name of an icon button, or a hint people can do without. Needs `message`, `child`. Takes `enabled`, `brightness`.
 - [Tour](parts/tour.md), `GlassTour`: A tour leads people through a screen, one part at a time. Use it once, to introduce a new screen or feature. Needs `steps`, `index`, `onChanged`, `child`. Takes `onFinish`, `onSkip`, `nextLabel`, `doneLabel`, `kind`, `brightness`, `margin`, `feel`.
 - [Image viewer](parts/image-viewer.md), `GlassThumbnail`: An image viewer shows a picture over the whole window, opened from its small picture. Use it for photos and drawings people want to see large or look at closely. Needs `images`, `index`. Takes `child`, `onPressed`, `cornerRadius`.
-- [Menu](parts/menu.md), `GlassMenu`: A menu is a list of commands or choices that opens from a button. Use it when there are more commands than the screen has room for. Needs `items`, `child`. Takes `kind`, `shape`, `brightness`, `fixedOrder`.
+- [Menu](parts/menu.md), `GlassMenu`: A menu is a list of commands or choices that opens from a button. Use it when there are more commands than the screen has room for. Needs `items`, `child`. Takes `onPressed`, `kind`, `shape`, `brightness`, `fixedOrder`.
 - [Toast or snackbar](parts/toast.md), `GlassToaster.show`: A toast says that something is done, and goes away by itself. Use it for news people can miss, such as a saved draft. First `context`, `toast`, without their names. Takes `from`, `icon`.
 - [Banner](parts/banner.md), `GlassBanner`: A banner is a message in the page that stays while it matters. Use it for something that changes what people do next, such as being offline. Needs `message`. Takes `visible`, `icon`, `actionLabel`, `onAction`, `onClose`, `margin`, `brightness`.
 
