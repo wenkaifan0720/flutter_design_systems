@@ -20,6 +20,7 @@ import 'internal/quiet_focus.dart';
 import 'internal/web_semantics.dart';
 import 'internal/route_requests.dart';
 import 'internal/route_spring.dart';
+import 'internal/shadow_way.dart';
 import 'internal/sheet_scroll.dart';
 import 'internal/taken_pointer.dart';
 import 'localizations.dart';
@@ -1388,7 +1389,8 @@ class _RenderSheetLayout extends RenderShiftedBox {
       ((size.width - child.size.width) / 2).roundToDouble(),
       _isDialog
           ? ((room - height) / 2).roundToDouble() + _dialogRise * (1 - shown)
-          : room - height * shown,
+          // Its shadow leaves the window with it.
+          : room - height * shown + rawShadowWay(shown),
     );
   }
 

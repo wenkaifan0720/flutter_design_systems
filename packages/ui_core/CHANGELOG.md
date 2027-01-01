@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- The shadow of a side sheet and of a bottom sheet leaves the window with the sheet. It stood at the window's edge for a moment and vanished.
 - A `RawTour` is gone as soon as nothing more of its going can be seen. Its card stood there until its spring had come to rest.
 - The list of a `RawMentions` keeps its heading while it closes. Once an option was chosen or the field had lost the
   focus, a list with a `closeMotion` or a `motion` went on without it and got shorter at once.

@@ -331,6 +331,28 @@ void main() {
     expect(details.snapSizes, [0.5, 1]);
   });
 
+  testWidgets('its shadow leaves the window with it', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        () => RawBottomSheetRoute<void>(
+          builder: (context, details) => _panelOf(details),
+        ),
+      ),
+    );
+    await _open(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    var last = _rect(tester);
+    for (var i = 0; i < 200; i++) {
+      await tester.pump(const Duration(milliseconds: 8));
+      if (find.byKey(_panel).evaluate().isEmpty) break;
+      last = _rect(tester);
+    }
+    expect(find.byKey(_panel), findsNothing);
+    // How far it was under the window as it was last seen.
+    expect(last.top - 600, greaterThan(40));
+  });
+
   testWidgets('a drag moves it with the finger; let go, it settles on the '
       'size nearest, playing a step', (tester) async {
     final played = <String>[];
