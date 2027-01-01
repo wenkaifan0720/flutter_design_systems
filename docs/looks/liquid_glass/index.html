@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/liquid_glass" data-default-look="ant" data-fixed-look="liquid_glass" data-build="5989f836eedd">
+<body tabindex="-1" data-root="../../" data-page="looks/liquid_glass" data-default-look="ant" data-fixed-look="liquid_glass" data-build="a8f8c696c55a">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -527,7 +527,7 @@ Cross-Origin-Embedder-Policy: require-corp
 </section>
 <section class="look-facts look-words"><h2>Change the colours</h2>
 <p>The accent colour is for what is chosen, the line of a slider and the focus ring. It is blue at first:</p>
-<pre tabindex="0"><code>GlassApp(accent: GlassAccent.from(<span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFF6155F5</span>)), home: <span class="hljs-keyword">const</span> Home())</code></pre><p>For your own parts <code>GlassScope<wbr>.accentOf(context)</code> is its colour, and <code>GlassScope<wbr>.accentWordsOf(context)</code> the one for words: with a Mac's sizes the blue is a Mac's, and words on dark glass take a lighter one.</p>
+<pre tabindex="0"><code>GlassApp(accent: GlassAccent.from(<span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFF6155F5</span>)), home: <span class="hljs-keyword">const</span> Home())</code></pre><p>For your own components <code>GlassScope<wbr>.accentOf(context)</code> is its colour, and <code>GlassScope<wbr>.accentWordsOf(context)</code> the one for words: with a Mac's sizes the blue is a Mac's, and words on dark glass take a lighter one.</p>
 <p>Choose one that stands out against white and, in dark mode, against black. <code>tint</code> colours one component, the most important one on a page. Its text is white, so on a bright colour give it a dark <code>color</code>:</p>
 <pre tabindex="0"><code>GlassButton(
   tint: <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFFFFCC00</span>),
