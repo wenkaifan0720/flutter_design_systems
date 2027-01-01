@@ -16,13 +16,11 @@
 ### Changed
 
 - What a pinned cell of a `RawDataGrid` draws beside itself, such as a shadow, lies over the columns that scroll away under it.
-- In a `RawDataGrid` too narrow for its pinned columns those at both ends scroll along, and not only those at the start.
 
 ### Fixed
 
 - While a mouse drags something, the widgets under it no longer light up, open tooltips or change the cursor. A wheel still scrolls them.
 - `selectedRows` of a table with very many rows comes at once. With 100,000 selected and some filtered out it took seconds.
-- `edgeBuilder` of a `RawDataGrid` draws the edge of a column pinned at the end at its own side.
 
 ## 3.28.0
 
