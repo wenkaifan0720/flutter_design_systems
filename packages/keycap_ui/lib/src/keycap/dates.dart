@@ -689,6 +689,7 @@ class _PickerKeyState extends State<_PickerKey> {
                   .dampingRatio,
               stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
             ),
+            closeMotion: keycapListCloses(context),
             semanticLabel: widget.title,
             // The calendar wants its whole month (two, side by side, for a
             // range on a desk) before it picks a side: low on a phone it
@@ -1327,6 +1328,7 @@ class _KeycapDateTimePickerState extends State<KeycapDateTimePicker> {
                   .dampingRatio,
               stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
             ),
+            closeMotion: keycapListCloses(context),
             semanticLabel: _title,
             placement: const RawPopoverPlacement(
               gap: KeycapSpacing.tight + 2,

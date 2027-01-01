@@ -63,23 +63,30 @@ class _RowFace extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.lacquerTheme.colors;
     final line = BorderSide(color: c.metal.withValues(alpha: chosen ? 1 : 0));
+    final pressed = states.contains(WidgetState.pressed);
     return LacquerFocusLines(
       focused: states.contains(WidgetState.focused),
+      // Each colour comes and goes as itself: from the one of a chosen row to
+      // that of a pointer is a way through dark grey.
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
         decoration: BoxDecoration(
-          color: states.contains(WidgetState.pressed)
-              ? c.metal.withValues(alpha: .2)
-              : chosen
-              ? c.chosen
-              : c.text.withValues(
-                  alpha: states.contains(WidgetState.hovered) ? .06 : 0,
-                ),
+          color: c.chosen.withValues(alpha: chosen && !pressed ? 1 : 0),
         ),
         foregroundDecoration: BoxDecoration(
           border: Border(top: line, bottom: line),
         ),
-        child: child,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          color: pressed
+              ? c.metal.withValues(alpha: .2)
+              : c.text.withValues(
+                  alpha: states.contains(WidgetState.hovered) && !chosen
+                      ? .06
+                      : 0,
+                ),
+          child: child,
+        ),
       ),
     );
   }
@@ -88,12 +95,13 @@ class _RowFace extends StatelessWidget {
 /// The red plaque of the place where one is, a line inlaid along its edge;
 /// elsewhere the ground shows through.
 class _Plaque extends StatelessWidget {
-  const _Plaque(this.states, {required this.on, required this.child});
+  const _Plaque(this.states, {required this.on, required this.builder});
 
   final Set<WidgetState> states;
   final bool on;
 
-  final Widget child;
+  /// Builds what stands on it in `ink`, which changes with the plaque.
+  final Widget Function(BuildContext context, Color ink) builder;
 
   @override
   Widget build(BuildContext context) {
@@ -106,29 +114,33 @@ class _Plaque extends StatelessWidget {
     return LacquerFocusLines(
       focused: states.contains(WidgetState.focused),
       inset: 4,
-      child: AnimatedContainer(
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: on ? 1 : 0),
         duration: const Duration(milliseconds: 140),
-        color: Color.alphaBlend(
-          under,
-          on ? c.lacquer : const Color(0x00000000),
-        ),
-        child: Stack(
-          fit: StackFit.passthrough,
-          children: [
-            Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.all(3),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: c.lineOnLacquer.withValues(alpha: on ? .8 : 0),
+        builder: (context, shown, _) => ColoredBox(
+          color: c.lacquer.withValues(alpha: shown),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 140),
+            color: under,
+            child: Stack(
+              fit: StackFit.passthrough,
+              children: [
+                Positioned.fill(
+                  child: Padding(
+                    padding: const EdgeInsets.all(3),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: c.lineOnLacquer.withValues(alpha: .8 * shown),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
+                builder(context, Color.lerp(c.text, c.onLacquer, shown)!),
+              ],
             ),
-            child,
-          ],
+          ),
         ),
       ),
     );

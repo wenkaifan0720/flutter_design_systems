@@ -1,6 +1,8 @@
 /// A field that opens a list to choose one option from.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -160,9 +162,11 @@ class ClaySelect<T> extends StatelessWidget {
             child: Padding(
               padding:
                   layered.padding(Directionality.of(context)) ??
-                  const EdgeInsetsDirectional.only(
+                  EdgeInsetsDirectional.only(
                     start: ClaySpacing.regular,
-                    end: ClaySpacing.medium,
+                    // The arrow's middle is the middle of the round end, as a
+                    // combobox's is and a date field's calendar.
+                    end: math.max(0, height / 2 - 10),
                   ),
               child: Row(
                 children: [
@@ -245,6 +249,7 @@ class ClaySelect<T> extends StatelessWidget {
                   .dampingRatio,
               stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
             ),
+            closeMotion: clayListCloses(context),
             arrowKeyNavigation: true,
             semanticLabel: labelText ?? clayTextOf(label),
             placement: const RawPopoverPlacement(

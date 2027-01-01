@@ -278,8 +278,16 @@ class GlossSurfaceDecoration with Diagnosticable {
     double t,
   ) {
     if (identical(a, b)) return a;
-    Color c(Color x, Color y) => Color.lerp(x, y, t)!;
     double d(double x, double y) => x + (y - x) * t;
+    // As in a browser, each colour counts for as much as it is seen. With
+    // Color.lerp the black in a clear colour would show on the way.
+    Color c(Color x, Color y) {
+      if (x.a == y.a) return Color.lerp(x, y, t)!;
+      final seen = d(x.a, y.a).clamp(0.0, 1.0);
+      if (seen <= 0) return y.withValues(alpha: 0);
+      return Color.lerp(x, y, y.a * t / seen)!.withValues(alpha: seen);
+    }
+
     return GlossSurfaceDecoration(
       top: c(a.top, b.top),
       middle: c(a.middle, b.middle),

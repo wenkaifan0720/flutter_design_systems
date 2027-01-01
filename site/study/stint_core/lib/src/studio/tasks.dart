@@ -100,11 +100,16 @@ class _PanesState extends State<_Panes> with SingleTickerProviderStateMixin {
     duration: const Duration(milliseconds: 280),
   );
 
+  /// The task beside the list: the open one, and then the one just closed until
+  /// the list has covered it.
+  late String? _shown = widget.open;
+
   bool get _isBeside => widget.sideBySide && widget.open != null;
 
   @override
   void didUpdateWidget(_Panes old) {
     super.didUpdateWidget(old);
+    _shown = widget.open ?? _shown;
     if (_beside == _isBeside) return;
     _beside = _isBeside;
     final room = _beside ? 1.0 : 0.0;
@@ -132,7 +137,9 @@ class _PanesState extends State<_Panes> with SingleTickerProviderStateMixin {
     return AnimatedBuilder(
       animation: _room,
       builder: (context, _) => RawListDetail<String>(
-        selectedItem: sideBySide ? widget.open : null,
+        selectedItem: sideBySide && (_beside || _room.value > 0)
+            ? _shown
+            : null,
         onSelectedItemChanged: (id) {
           if (id == null) host.leaveTask();
         },
@@ -145,18 +152,23 @@ class _PanesState extends State<_Panes> with SingleTickerProviderStateMixin {
         detailRouteBuilder: host.kit.route,
         detailBuilder: (_, id) {
           return StintPane.detail(
-            // It stands where it stays, and the list uncovers it.
+            // It stands where it stays, and the list uncovers it, or covers it
+            // as it closes.
             child: ClipRect(
               child: OverflowBox(
                 alignment: AlignmentDirectional.topEnd,
                 minWidth: width - _listWidth,
                 maxWidth: width - _listWidth,
-                child: ClosesWithEscape(
-                  close: () async {
-                    if (await host.mayLeave() && mounted) host.leaveTask();
-                  },
-                  child: OpenedPage(
-                    child: TaskPage(key: ValueKey(id), host: host, id: id),
+                child: _Closed(
+                  closed: !_beside,
+                  child: ClosesWithEscape(
+                    close: () async {
+                      if (!_beside) return;
+                      if (await host.mayLeave() && mounted) host.leaveTask();
+                    },
+                    child: OpenedPage(
+                      child: TaskPage(key: ValueKey(id), host: host, id: id),
+                    ),
                   ),
                 ),
               ),
@@ -167,6 +179,24 @@ class _PanesState extends State<_Panes> with SingleTickerProviderStateMixin {
       ),
     );
   }
+}
+
+/// A task that is only seen once it is [closed]: nothing in it takes the
+/// pointer, the keyboard or a screen reader.
+class _Closed extends StatelessWidget {
+  const _Closed({required this.closed, required this.child});
+
+  final bool closed;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    ignoring: closed,
+    child: ExcludeFocus(
+      excluding: closed,
+      child: ExcludeSemantics(excluding: closed, child: child),
+    ),
+  );
 }
 
 List<Widget> _newTask(BuildContext context, StudioHost host) => [

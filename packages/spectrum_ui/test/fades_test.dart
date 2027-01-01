@@ -1,6 +1,7 @@
 // A figure or an icon takes its next colour with the ground under it: white words on white can't be read.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectrum_ui/spectrum_ui.dart';
+import 'package:spectrum_ui/src/icons/icons.dart';
 
 import 'support.dart';
 
@@ -68,5 +69,26 @@ void main() {
     expect(on, isNot(off));
     expect(between, isNot(on));
     expect(between, isNot(off));
+  });
+
+  testWidgets('a check mark grows as it comes and shrinks as it goes', (
+    tester,
+  ) async {
+    Future<void> put({required bool on}) => show(
+      tester,
+      settle: false,
+      SpectrumCheckbox(value: on, onChanged: (_) {}, semanticLabel: 'Receipt'),
+    );
+    final mark = find.byType(SpectrumMark);
+    await put(on: true);
+    await tester.pumpAndSettle();
+    final whole = tester.getRect(mark).width;
+    for (final on in [false, true]) {
+      await put(on: on);
+      await tester.pump(const Duration(milliseconds: 65));
+      expect(tester.getRect(mark).width, inExclusiveRange(1, whole - 1));
+      await tester.pumpAndSettle();
+      expect(mark, on ? findsOneWidget : findsNothing);
+    }
   });
 }

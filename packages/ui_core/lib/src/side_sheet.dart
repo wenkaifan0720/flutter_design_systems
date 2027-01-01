@@ -13,6 +13,7 @@ import 'internal/kept_clear.dart';
 import 'internal/painted_barrier.dart';
 import 'internal/route_requests.dart';
 import 'internal/route_spring.dart';
+import 'internal/shadow_way.dart';
 import 'internal/taken_pointer.dart';
 import 'localizations.dart';
 import 'motion.dart';
@@ -419,12 +420,15 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
     final screen = MediaQuery.sizeOf(context).width;
     final panel = screen == 0 ? 1.0 : _panelWidth(context) / screen;
     final from = (_side(context) == AxisDirection.left ? -1.0 : 1.0) * panel;
-    // The spring is the curve: the panel is where the route's value says.
+    // The spring is the curve: the panel is where the route's value says, and
+    // its shadow leaves the window with it.
     return SlideTransition(
-      position: Tween(
-        begin: Offset(from, 0),
-        end: Offset.zero,
-      ).animate(animation),
+      position: animation.drive(
+        Animatable.fromCallback((t) {
+          final further = screen == 0 ? 0.0 : rawShadowWay(t) / screen;
+          return Offset(from * (1 - t) + from.sign * further, 0);
+        }),
+      ),
       child: child,
     );
   }

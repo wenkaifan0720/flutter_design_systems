@@ -16,6 +16,9 @@
   dialog, and the value stayed where the pointer was.
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
+- The mark of a `CyberdeckRefreshIndicator` grows with the pull and keeps its shape. As the pull began it was pressed flat.
+- The words of an action in a `CyberdeckSwipeActions` stay whole while the row slides away. They were broken letter by letter,
+  and with large text also in an open row.
 
 ## 5.14.0
 

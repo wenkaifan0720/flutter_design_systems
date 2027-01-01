@@ -759,6 +759,88 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('it is gone once its card has moved and its barrier has faded', (
+    tester,
+  ) async {
+    late Animation<double> animation;
+    Widget tour(int? step) => harness(
+      RawTour(
+        steps: const [RawTourStep()],
+        step: step,
+        onStepChanged: (_) {},
+        motion: const RawMotion.spring(dampingRatio: 1, stiffness: 800),
+        cardBuilder: (context, details) {
+          animation = details.animation;
+          return AnimatedBuilder(
+            animation: animation,
+            child: const Text('card'),
+            builder: (context, child) => Transform.translate(
+              offset: Offset(0, 6 - 6 * animation.value),
+              child: child,
+            ),
+          );
+        },
+        child: const SizedBox.expand(),
+      ),
+    );
+    await tester.pumpWidget(tour(0));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(tour(null));
+    await tester.pump();
+    var ms = 0, left = 1.0;
+    for (; find.text('card').evaluate().isNotEmpty && ms < 1000; ms += 10) {
+      left = animation.value;
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    // Its spring comes to rest after 350.
+    expect(ms, lessThan(240));
+    expect(left, lessThan(0.03));
+  });
+
+  testWidgets('it ends by a close motion of its own, and without one as it '
+      'came', (tester) async {
+    Widget tour(int? step, RawMotion? closeMotion) => harness(
+      RawTour(
+        steps: const [RawTourStep()],
+        step: step,
+        onStepChanged: (_) {},
+        motion: const RawMotion.timed(
+          duration: Duration(milliseconds: 400),
+          curve: Curves.linear,
+          exact: true,
+        ),
+        closeMotion: closeMotion,
+        cardBuilder: (context, details) => const Text('card'),
+        child: const SizedBox.expand(),
+      ),
+    );
+    Future<int> goesIn(RawMotion? closeMotion) async {
+      await tester.pumpWidget(tour(0, closeMotion));
+      await tester.pumpAndSettle();
+      expect(find.text('card'), findsOne);
+      await tester.pumpWidget(tour(null, closeMotion));
+      await tester.pump();
+      var ms = 0;
+      for (; find.text('card').evaluate().isNotEmpty && ms < 1000; ms += 10) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      return ms;
+    }
+
+    expect(await goesIn(null), inInclusiveRange(380, 430));
+    expect(
+      await goesIn(
+        const RawMotion.timed(
+          duration: Duration(milliseconds: 100),
+          curve: Curves.linear,
+          exact: true,
+        ),
+      ),
+      inInclusiveRange(90, 130),
+    );
+    expect(await goesIn(RawMotion.none), 0);
+  });
+
   testWidgets('under reduced motion it is a short fade, whatever its motion', (
     tester,
   ) async {

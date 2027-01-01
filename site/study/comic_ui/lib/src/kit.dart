@@ -1019,7 +1019,11 @@ class _ComicKit extends StudioKit {
     // Its button stands at the end of the page.
     align: RawPopoverAlign.end,
     anchorBuilder: (context, anchor) =>
-        this.button(context, button, anchor.toggle, sign: this.sign(sign)),
+        // Beside an open task the list has little room: the search needs it more.
+        StintPane.of(context) == StintPaneKind.list &&
+            context.host.c.draft != null
+        ? signButton(context, sign, button, anchor.toggle)
+        : this.button(context, button, anchor.toggle, sign: this.sign(sign)),
     builder: (context, _) => _InPanel(child: Builder(builder: builder)),
   );
 

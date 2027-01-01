@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart' show OpenedPage;
 
 import 'columns.dart';
 import 'entries.dart';
@@ -850,8 +851,21 @@ void checkPages({
       reason: 'the row that was pressed stays',
     );
     expect(end(), lessThan(wide - 400));
-    await press(tester, w.close);
+    // It closes as it opened: the task stands where it was until the list
+    // covers it, and nobody reaches it there.
+    final task = find.byType(OpenedPage);
+    final stood = tester.getRect(task), narrow = end();
+    tester.semantics.tap(control(w.close).last);
+    for (var at = 0; at < 30 && end() <= narrow; at++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(end(), inExclusiveRange(narrow, wide));
+    expect(task, findsOne, reason: 'the task went at once');
+    expect(tester.getRect(task), rectMoreOrLessEquals(stood, epsilon: .5));
+    expect(words(tester), isNot(contains(w.taskDetail)));
+    await settle(tester);
     expect(end(), wide);
+    expect(task, findsNothing);
   });
 
   testWidgets(

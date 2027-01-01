@@ -22,14 +22,23 @@ load Flutter's drawing engine from `docs/canvaskit/`. `tool/join_parts.dart` joi
 about ten for a preview. `serve.py` serves `build/site/` as a static host does; `--port` picks another port.
 
 `bash site/tool/build.sh --pages` writes the pages, their scripts and styles again and keeps the apps of the build
-before, in about half the time. That is enough for a change to the generator, a template, a script or a text. A change
+before, in under half the time. That is enough for a change to the generator, a template, a script or a text. A change
 to an example, a look or Stint needs the whole build.
 
 `bash site/tool/build.sh --looks gloss,minimal` writes every page, but compiles the previews and Stint of these looks
 alone, by their names in `looks.json`. That is enough to try a change to them. The other previews stay empty, so
 `tool/pages.sh` doesn't take such a build.
 
-The looks' versions are the ones in `examples/pubspec.yaml` and `study/*/pubspec.yaml`. To see a change to a package
+`bash site/tool/build.sh --changed liquid_glass --last <folder>` builds the whole site again for a change to some looks
+alone: every page, and the app that holds these looks. The other app, `docs/examples/` here, comes as it is from the last
+whole build. `<folder>` is a copy of that build's `build/site/`, or leave `--last` out to take `build/site/` itself. Each
+whole build lists in its `made-from.json` what both apps were made from. When something has changed for the app to keep,
+such as `ui_core`, `stint_core`, a shared file in `examples/` or a version in the lock file, the build names it and ends
+with exit code 3 before it compiles anything; build the whole site then. `tool/pages.sh` takes such a build, and the next
+`--changed` can start from it.
+
+Every build but `--pages` takes the newest versions on pub.dev that `examples/pubspec.yaml` and `study/*/pubspec.yaml`
+allow, whatever `pubspec.lock` names. To see a change to a package
 before it is released, point the site at it in a `site/pubspec_overrides.yaml` of your own (git ignores it), for
 example `dependency_overrides: {minimal_ui: {path: ../packages/minimal_ui}}`, with every look it needs on the same
 `ui_core`. `bash site/tool/build.sh --unreleased` does it for every package while any has a version pub.dev doesn't,

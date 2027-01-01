@@ -100,6 +100,38 @@ void main() {
     }
   }
 
+  testWidgets(
+    'a mouse that has the knob beside its middle takes it along point for point, and where it lets go the knob stays',
+    (t) async {
+      await t.pumpWidget(stage(one()));
+      await t.pumpAndSettle();
+      final was = knob(t);
+      final mouse = await t.startGesture(
+        was + const Offset(3, 5),
+        kind: PointerDeviceKind.mouse,
+      );
+      // Held, its glass never comes to rest.
+      await t.pump(const Duration(seconds: 1));
+      expect(told, isEmpty);
+      await mouse.moveBy(const Offset(0, -1));
+      await t.pump(const Duration(seconds: 1));
+      expect(knob(t).dy, closeTo(was.dy - 1, .05));
+      for (var i = 0; i < 6; i++) {
+        await mouse.moveBy(
+          const Offset(2, -10),
+          timeStamp: Duration(milliseconds: 1000 + 8 * i),
+        );
+        await t.pump(const Duration(milliseconds: 8));
+      }
+      final at = value;
+      await mouse.up(timeStamp: const Duration(milliseconds: 1050));
+      await t.pumpAndSettle();
+      expect(value, at);
+      expect(knob(t).dy, closeTo(was.dy - 61, .05));
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
+
   testWidgets('pulled up it gets more, and the arrow up raises it', (t) async {
     await t.pumpWidget(stage(one()));
     await t.pumpAndSettle();

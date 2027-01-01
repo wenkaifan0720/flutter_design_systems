@@ -1507,55 +1507,64 @@ class LacquerPullToRefresh extends StatelessWidget {
         return SizedBox(
           height: details.extent,
           child: ClipRect(
+            // It grows with the pull, whole: in less than its height it would be
+            // pressed flat.
             child: Center(
-              child: SizedBox.fromSize(
-                size: lacquerSizeOf(layered, const Size.square(40)),
-                child: DecoratedBox(
-                  decoration: switch (layered.side ??
-                      BorderSide(
-                        color: armed || done || turning
-                            ? layered.sideColor ?? c.metal
-                            : c.line,
-                        width: theme.stroke,
-                      )) {
-                    // A disc, or the style's outline.
-                    final ring
-                        when layered.shape != null ||
-                            layered.borderRadius != null ||
-                            layered.corners != null =>
-                      ShapeDecoration(
-                        color: layered.backgroundColor ?? c.raised,
-                        shape: lacquerShape(
-                          theme,
-                          RawCorner.full,
-                          styleSide: ring,
-                          corners: layered.corners,
-                          shape: layered.shape,
-                          borderRadius: layered.borderRadius,
-                        ),
-                      ),
-                    final ring => BoxDecoration(
-                      color: layered.backgroundColor ?? c.raised,
-                      shape: BoxShape.circle,
-                      border: Border.fromBorderSide(ring),
-                    ),
-                  },
-                  child: Center(
-                    child: turning
-                        ? const LacquerSpinner(size: 22)
-                        : Transform.rotate(
-                            angle: done
-                                ? 0
-                                : math.pi * details.progress.clamp(0.0, 1.0),
-                            child: lacquerGlyph(
-                              context,
-                              done ? RawGlyph.check : LacquerGlyph.pull,
-                              size: layered.iconSize ?? 20,
-                              color: armed || done
-                                  ? layered.iconColor ?? c.accent
-                                  : c.textMuted,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.all(LacquerSpacing.small),
+                  child: SizedBox.fromSize(
+                    size: lacquerSizeOf(layered, const Size.square(40)),
+                    child: DecoratedBox(
+                      decoration: switch (layered.side ??
+                          BorderSide(
+                            color: armed || done || turning
+                                ? layered.sideColor ?? c.metal
+                                : c.line,
+                            width: theme.stroke,
+                          )) {
+                        // A disc, or the style's outline.
+                        final ring
+                            when layered.shape != null ||
+                                layered.borderRadius != null ||
+                                layered.corners != null =>
+                          ShapeDecoration(
+                            color: layered.backgroundColor ?? c.raised,
+                            shape: lacquerShape(
+                              theme,
+                              RawCorner.full,
+                              styleSide: ring,
+                              corners: layered.corners,
+                              shape: layered.shape,
+                              borderRadius: layered.borderRadius,
                             ),
                           ),
+                        final ring => BoxDecoration(
+                          color: layered.backgroundColor ?? c.raised,
+                          shape: BoxShape.circle,
+                          border: Border.fromBorderSide(ring),
+                        ),
+                      },
+                      child: Center(
+                        child: turning
+                            ? const LacquerSpinner(size: 22)
+                            : Transform.rotate(
+                                angle: done
+                                    ? 0
+                                    : math.pi *
+                                          details.progress.clamp(0.0, 1.0),
+                                child: lacquerGlyph(
+                                  context,
+                                  done ? RawGlyph.check : LacquerGlyph.pull,
+                                  size: layered.iconSize ?? 20,
+                                  color: armed || done
+                                      ? layered.iconColor ?? c.accent
+                                      : c.textMuted,
+                                ),
+                              ),
+                      ),
+                    ),
                   ),
                 ),
               ),

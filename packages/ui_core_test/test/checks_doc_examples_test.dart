@@ -40,6 +40,7 @@ import 'package:ui_core_test/page_keys.dart';
 import 'package:ui_core_test/page_time.dart';
 import 'package:ui_core_test/panel_theme.dart';
 import 'package:ui_core_test/progress_bar.dart';
+import 'package:ui_core_test/pull_mark.dart';
 import 'package:ui_core_test/reading_order.dart';
 import 'package:ui_core_test/round_ends.dart';
 import 'package:ui_core_test/row_actions.dart';
@@ -1431,6 +1432,39 @@ void _progressBars() {
   );
 }
 
+/// A list that a pull refreshes.
+class PlannerRefreshIndicator extends StatelessWidget {
+  /// An indicator over [child].
+  const PlannerRefreshIndicator({
+    super.key,
+    required this.onRefresh,
+    required this.child,
+  });
+
+  /// Loads the list again.
+  final Future<void> Function() onRefresh;
+
+  /// The list.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => RawRefreshIndicator(
+    onRefresh: onRefresh,
+    indicatorBuilder: (context, details) =>
+        const Center(child: FittedBox(child: SizedBox.square(dimension: 24))),
+    child: child,
+  );
+}
+
+/// The pull_mark library's example.
+void _pullMark() {
+  testPullMark(
+    app: (home) => PlannerApp(home: home),
+    refresh: (onRefresh, list) =>
+        PlannerRefreshIndicator(onRefresh: onRefresh, child: list),
+  );
+}
+
 /// A list with a selection.
 class PlannerList extends StatelessWidget {
   /// A list.
@@ -2386,6 +2420,7 @@ void main() {
     expect(_heldKeys, isNotNull);
     expect(_sliderKeys, isNotNull);
     expect(_progressBars, isNotNull);
+    expect(_pullMark, isNotNull);
     expect(_rowMoves, isNotNull);
     expect(_menuTab, isNotNull);
     expect(_navigationKeys, isNotNull);

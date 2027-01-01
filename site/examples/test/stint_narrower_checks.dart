@@ -2,13 +2,13 @@
 // edge or by the documentation page's Device buttons, keeps what is open, and
 // what is typed in it. In a look that shows the list beside it, the page of both
 // once came to lie inside itself: the app stood still for eight seconds.
-import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
 import 'looks.dart';
+import 'open_plain.dart';
 
 void main() {
   for (final id in looks) {
@@ -31,7 +31,7 @@ void main() {
         );
         final settings = StintSettings(launch);
         final app = await tester.runAsync(
-          () => studies.openStudy(id, launch.sharing(settings)),
+          () => openPlain(id, launch.sharing(settings)),
         );
         tester.view.physicalSize = const Size(1440, 900);
         await tester.pumpWidget(app!);

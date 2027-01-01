@@ -374,16 +374,14 @@ class _Fade extends StatelessWidget {
     return _Arrival(
       animation: animation,
       ms: ms,
+      shown: (clock) => clock != null
+          ? _arriving(clock)
+          : _shown(
+              animation.value,
+              closing: animation.status == AnimationStatus.reverse,
+            ),
       child: child,
-      builder: (context, clock, child) => Opacity(
-        opacity: clock != null
-            ? _arriving(clock)
-            : _shown(
-                animation.value,
-                closing: animation.status == AnimationStatus.reverse,
-              ),
-        child: child,
-      ),
+      builder: (context, shown, child) => Opacity(opacity: shown, child: child),
     );
   }
 }
@@ -406,19 +404,20 @@ class _Rise extends StatelessWidget {
   Widget build(BuildContext context) => _Arrival(
     animation: animation,
     ms: ms,
+    shown: (clock) => clock != null
+        ? _arriving(clock)
+        : _shown(
+            animation.value,
+            closing: animation.status == AnimationStatus.reverse,
+          ),
     child: child,
-    builder: (context, clock, child) {
-      final t = animation.value;
-      return Opacity(
-        opacity: clock != null
-            ? _arriving(clock)
-            : _shown(t, closing: animation.status == AnimationStatus.reverse),
-        child: Transform.scale(
-          scale: scaleFrom + (1 - scaleFrom) * t,
-          child: child,
-        ),
-      );
-    },
+    builder: (context, shown, child) => Opacity(
+      opacity: shown,
+      child: Transform.scale(
+        scale: scaleFrom + (1 - scaleFrom) * animation.value,
+        child: child,
+      ),
+    ),
   );
 }
 
@@ -575,31 +574,33 @@ RawBarrierBuilder _scrim(Color color, int ms) =>
     : _Arrival(
         animation: animation,
         ms: ms,
-        builder: (context, clock, _) {
-          final share = clock != null
-              ? Curves.ease.transform(clock)
-              : animation.status == AnimationStatus.reverse
-              ? Curves.ease.transform(_fallClock(animation.value))
-              : Curves.easeIn.transform(animation.value);
-          return ColoredBox(
-            color: color.withValues(alpha: color.a * share),
-            child: const SizedBox.expand(),
-          );
-        },
+        shown: (clock) => clock != null
+            ? Curves.ease.transform(clock)
+            : animation.status == AnimationStatus.reverse
+            ? Curves.ease.transform(_fallClock(animation.value))
+            : Curves.easeIn.transform(animation.value),
+        builder: (context, shown, _) => ColoredBox(
+          color: color.withValues(alpha: color.a * shown),
+          child: const SizedBox.expand(),
+        ),
       );
 
-/// Gives [builder] the time since the sheet began to open.
+/// Gives [builder] how much of itself to show, as [shown] says for the time
+/// since the sheet began to open, which is null once it is open. As it closes
+/// it goes on from what it showed last, also half way in or after a drag.
 class _Arrival extends StatefulWidget {
   const _Arrival({
     required this.animation,
     required this.ms,
+    required this.shown,
     required this.builder,
     this.child,
   });
 
   final Animation<double> animation;
   final int ms;
-  final Widget Function(BuildContext context, double? clock, Widget? child)
+  final double Function(double? clock) shown;
+  final Widget Function(BuildContext context, double shown, Widget? child)
   builder;
   final Widget? child;
 
@@ -613,6 +614,9 @@ class _ArrivalState extends State<_Arrival>
   // while it is on its way in.
   Duration? _start;
   Ticker? _frames;
+
+  // What it showed last, and how much of what closing shows that is.
+  double _last = 0, _part = 1;
 
   @override
   void initState() {
@@ -654,10 +658,14 @@ class _ArrivalState extends State<_Arrival>
 
   // Sent back on its way in, it leaves on its presence.
   void _status(AnimationStatus status) {
-    if (status == AnimationStatus.reverse && _start != null) {
+    _part = 1;
+    if (status != AnimationStatus.reverse) return;
+    if (_start != null) {
       _start = null;
       _frames!.stop();
     }
+    final whole = widget.shown(null);
+    if (whole > 0) _part = _last / whole;
   }
 
   @override
@@ -671,7 +679,11 @@ class _ArrivalState extends State<_Arrival>
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: widget.animation,
     child: widget.child,
-    builder: (context, child) => widget.builder(context, _clock, child),
+    builder: (context, child) => widget.builder(
+      context,
+      _last = (widget.shown(_clock) * _part).clamp(0.0, 1.0),
+      child,
+    ),
   );
 }
 

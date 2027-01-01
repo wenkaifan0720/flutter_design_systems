@@ -862,6 +862,7 @@ class ClayDatePicker extends StatelessWidget {
           dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
           stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
         ),
+        closeMotion: clayListCloses(context),
         semanticLabel: words.datePickerHelpText,
         // The calendar wants its whole month before it picks a side: low on
         // a phone it opens above the field rather than below in a sliver.
@@ -1020,6 +1021,7 @@ class ClayDateRangePicker extends StatelessWidget {
           dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
           stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
         ),
+        closeMotion: clayListCloses(context),
         semanticLabel: words.datePickerHelpText,
         // The calendar wants its whole month before it picks a side: low on
         // a phone it opens above the field rather than below in a sliver.

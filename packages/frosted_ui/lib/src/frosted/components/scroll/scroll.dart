@@ -935,25 +935,34 @@ class FrostedRefreshIndicator extends StatelessWidget {
           return const SizedBox();
         }
         final turning = state.mode == RawRefreshIndicatorMode.refresh;
+        // It grows with the pull, whole: in less than its height it would be
+        // pressed flat.
         return Center(
-          child: Opacity(
-            opacity: state.progress.clamp(0.0, 1.0),
-            child: SizedBox.square(
-              dimension: 40,
-              child: FrostedGlass(
-                material: FrostedMaterial.paint,
-                radius: BorderRadius.circular(20),
-                color: t.glass.plane,
-                ring: t.glass.edge,
-                shadows: t.shadows.raised,
-                child: Center(
-                  child: ExcludeSemantics(
-                    child: FrostedCircularProgressIndicator(
-                      value:
-                          turning || state.mode == RawRefreshIndicatorMode.done
-                          ? (turning ? null : 1)
-                          : state.progress.clamp(0.0, 1.0),
-                      size: 20,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Opacity(
+                opacity: state.progress.clamp(0.0, 1.0),
+                child: SizedBox.square(
+                  dimension: 40,
+                  child: FrostedGlass(
+                    material: FrostedMaterial.paint,
+                    radius: BorderRadius.circular(20),
+                    color: t.glass.plane,
+                    ring: t.glass.edge,
+                    shadows: t.shadows.raised,
+                    child: Center(
+                      child: ExcludeSemantics(
+                        child: FrostedCircularProgressIndicator(
+                          value:
+                              turning ||
+                                  state.mode == RawRefreshIndicatorMode.done
+                              ? (turning ? null : 1)
+                              : state.progress.clamp(0.0, 1.0),
+                          size: 20,
+                        ),
+                      ),
                     ),
                   ),
                 ),

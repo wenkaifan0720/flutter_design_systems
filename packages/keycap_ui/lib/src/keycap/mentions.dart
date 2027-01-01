@@ -72,6 +72,7 @@ class KeycapMentions extends StatelessWidget {
         dampingRatio: theme.motion.panelSpring.dampingRatio,
         stiffness: theme.motion.panelSpring.stiffness,
       ),
+      closeMotion: keycapListCloses(context),
       surfaceBuilder: (context, list) => KeycapMenuLayer(
         style: layer,
         child: SizedBox(

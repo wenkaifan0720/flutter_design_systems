@@ -858,6 +858,7 @@ class ClayMenuBar extends StatelessWidget {
       const EdgeInsets.all(inset),
     );
     return RawMenuBar(
+      closeMotion: clayListCloses(context),
       menus: [
         for (final menu in menus)
           RawMenuEntry(

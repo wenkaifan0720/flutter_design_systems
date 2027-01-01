@@ -283,8 +283,13 @@ class MinimalRefreshIndicator extends StatelessWidget {
           return const SizedBox.shrink();
         }
         // The bare mark, centred in a 32 px square of the opened band.
+        // It grows with the pull, whole: in less than its height it would be
+        // pressed flat.
         return Center(
-          child: SizedBox.square(dimension: 32, child: Center(child: mark)),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: SizedBox.square(dimension: 32, child: Center(child: mark)),
+          ),
         );
       },
     );

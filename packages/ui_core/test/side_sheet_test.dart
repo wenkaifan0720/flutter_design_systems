@@ -255,6 +255,26 @@ void main() {
     expect(opener.hasFocus, isTrue, reason: 'focus returned');
   });
 
+  testWidgets('its shadow leaves the window with it', (tester) async {
+    for (final edge in RawSheetEdge.values) {
+      await tester.pumpWidget(_app(edge: edge));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      var last = tester.getRect(find.byKey(_panel));
+      for (var i = 0; i < 200; i++) {
+        await tester.pump(const Duration(milliseconds: 8));
+        if (find.byKey(_panel).evaluate().isEmpty) break;
+        last = tester.getRect(find.byKey(_panel));
+      }
+      expect(find.byKey(_panel), findsNothing);
+      // How far it was from the window as it was last seen.
+      final beyond = edge == RawSheetEdge.end ? last.left - 800 : -last.right;
+      expect(beyond, greaterThan(40), reason: '$edge');
+    }
+  });
+
   testWidgets('right to left: the start edge is on the right; a tap on the '
       'barrier closes it', (tester) async {
     await tester.pumpWidget(

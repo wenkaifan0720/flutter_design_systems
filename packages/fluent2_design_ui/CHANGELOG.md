@@ -16,6 +16,7 @@
 - Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
   dialog, and the value stayed where the pointer was.
 - The first toast makes room for the second with a movement. It jumped.
+- The mark of a `Fluent2RefreshIndicator` grows with the pull and keeps its shape. As the pull began it was pressed flat.
 
 ## 5.12.0
 
