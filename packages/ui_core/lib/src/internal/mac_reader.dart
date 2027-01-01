@@ -14,8 +14,9 @@ library;
 //   comes to the app any more.
 //
 // Not mended: a second window with an engine of its own has no semantics, so
-// nothing in it is named. And as the keyboard comes back to a password, its
-// length may be said once by the name of the field before.
+// nothing in it is named. And as the keyboard comes to a field, the name of the
+// field that was typed in before may be said first: Flutter's view for what is
+// typed still belongs to that one.
 
 import 'dart:async';
 
