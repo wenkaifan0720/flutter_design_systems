@@ -159,6 +159,16 @@ void main() {
     }),
   );
 
+  testWidgets('it folds where the month leaves hardly any room', (
+    tester,
+  ) async {
+    await _pump(tester, size: const Size(_width, _open + 20));
+    await tester.drag(find.text('12'), const Offset(0, -80));
+    await tester.pumpAndSettle();
+    expect(_y(tester, '12'), 20);
+    expect(_y(tester, 'On Tuesday, January 12, 2027'), _folded);
+  });
+
   testWidgets('a mouse wheel folds it, and opens it again', (tester) async {
     await _pump(tester);
     final at = tester.getCenter(find.text('Row 3.'));
