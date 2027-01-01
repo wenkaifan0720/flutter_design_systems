@@ -20,6 +20,8 @@
 - A `Fluent2Tooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
 - A context menu leaves room for icons only in the menu that has icons. A submenu without any was indented as well.
+- The phone design's `Fluent2Switch` draws its shadow without a blur, as all other components do. In a browser the first
+  switch held the page up.
 
 ## 5.14.0
 
