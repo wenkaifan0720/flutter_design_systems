@@ -15,6 +15,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'app.dart'
     show LargeTitle, bringsOut, markLargeTitle, markPage, setComesOut;
+import 'badge_said.dart';
 import 'bar_covers.dart';
 import 'bar_flight.dart';
 import 'beside.dart';
@@ -1596,7 +1597,10 @@ class _ButtonState extends State<_Button>
                   edge: keys.edge,
                   child: Toned(
                     on: item.selected && mark.lit,
-                    child: ConstrainedBox(constraints: room, child: face),
+                    child: ConstrainedBox(
+                      constraints: room,
+                      child: NameFirst(child: face),
+                    ),
                   ),
                 ),
               ),

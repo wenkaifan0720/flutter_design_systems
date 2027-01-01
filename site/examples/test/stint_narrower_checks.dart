@@ -17,6 +17,7 @@ void main() {
         tester,
       ) async {
         debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         Future<void> window(double width) async {

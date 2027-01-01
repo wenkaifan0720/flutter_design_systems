@@ -59,6 +59,8 @@
 - **Page Up and Page Down take a slider with a Mac's sizes to its ends**, as AppKit's. They went by a tenth.
 - **VoiceOver on a Mac reads how far a `GlassProgressBar` and a `GlassGauge` are, where one is in `GlassStepProgress` and `GlassPageDots`, and the number
   of a `GlassBadge`**, after the name: "Copying, 40%". It read the name alone. A `GlassCheckbox` that is mixed says so.
+- **A badge or a dot on a place of a `GlassSidebar` is read by a screen reader**, after the name, as on a tab, a button and a row: "Today, 3 questions". It was drawn
+  there and never read.
 
 ## 1.9.0
 

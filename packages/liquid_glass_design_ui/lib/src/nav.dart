@@ -56,6 +56,7 @@ import 'package:ui_core/ui_core.dart'
         rawFocusInView;
 
 import 'app.dart' show GlassPageRoute, iosPull, markRefreshed;
+import 'badge_said.dart';
 import 'bar.dart';
 import 'beside.dart';
 import 'built_in_words.dart';
@@ -3674,99 +3675,104 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
                         heightFactor: 1,
                         child: _Fading(
                           faint: faint,
-                          child: Row(
-                            crossAxisAlignment: wraps
-                                ? CrossAxisAlignment.start
-                                : CrossAxisAlignment.center,
-                            children: [
-                              // The symbol has its middle on the first line's, whichever of the two is taller.
-                              SizedBox(
-                                width: _sideAt(grown, 24, 43.5, 59.5) * icon,
-                                height: line,
-                                child: OverflowBox(
-                                  minWidth: 0,
-                                  minHeight: 0,
-                                  maxHeight: double.infinity,
-                                  child: IconTheme.merge(
-                                    data: IconThemeData(
-                                      size:
-                                          _sideAt(grown, 24, 36.5, 40.3) * icon,
-                                      color: iconColor,
-                                    ),
-                                    child: ExcludeSemantics(
-                                      child: RowPicture(child: item.icon),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(
-                                width: _sideAt(
-                                  grown,
-                                  rows.gap,
-                                  rows.gap,
-                                  rows.gap + 8,
-                                ),
-                              ),
-                              Expanded(
-                                child: DefaultTextStyle.merge(
-                                  // A tab view's chosen place is named heavier than the others, as an iPad names it in semibold ("Tasks" covers 34.5
-                                  // % of its box chosen and 30 % not). Roboto's semibold covers 40 % and its medium comes nearest Apple's.
-                                  style: TextStyle(
-                                    fontSize: size,
-                                    fontWeight: rows.weigh(
-                                      context,
-                                      chosen ? rows.chosen : rows.weight,
-                                    ),
-                                    height: rows.line,
-                                    leadingDistribution:
-                                        TextLeadingDistribution.even,
-                                    color: color,
-                                    decoration: TextDecoration.none,
-                                  ),
-                                  // At the accessibility sizes the words go on to more lines (Flagged and Archive on two); smaller, one line.
-                                  maxLines: wraps ? null : 1,
-                                  overflow: wraps
-                                      ? TextOverflow.clip
-                                      : TextOverflow.ellipsis,
-                                  child: _saidIn(
-                                    item.semanticLabel,
-                                    item.label,
-                                  ),
-                                ),
-                              ),
-                              // By the first line, as the symbol is.
-                              if (item.badge case final badge?)
-                                Padding(
-                                  padding: const EdgeInsetsDirectional.only(
-                                    start: 8,
-                                  ),
-                                  child: SizedBox(
-                                    height: line,
-                                    child: Center(
-                                      widthFactor: 1,
-                                      child: DefaultTextStyle.merge(
-                                        style: TextStyle(
-                                          fontSize: rows.badge,
-                                          // Ten points as a tab's name: at 1.2 a browser's font is drawn a point higher.
-                                          fontWeight: rows.weigh(
-                                            context,
-                                            rows.badgeWeight,
-                                          ),
-                                          height: rows.badge == 10 ? 1.22 : 1.2,
-                                          leadingDistribution:
-                                              TextLeadingDistribution.even,
-                                          decoration: TextDecoration.none,
-                                        ).merge(badgeTone),
-                                        maxLines: 1,
-                                        child: _saidIn(
-                                          item.semanticLabel,
-                                          badge,
-                                        ),
+                          child: NameFirst(
+                            child: Row(
+                              crossAxisAlignment: wraps
+                                  ? CrossAxisAlignment.start
+                                  : CrossAxisAlignment.center,
+                              children: [
+                                // The symbol has its middle on the first line's, whichever of the two is taller.
+                                SizedBox(
+                                  width: _sideAt(grown, 24, 43.5, 59.5) * icon,
+                                  height: line,
+                                  child: OverflowBox(
+                                    minWidth: 0,
+                                    minHeight: 0,
+                                    maxHeight: double.infinity,
+                                    child: IconTheme.merge(
+                                      data: IconThemeData(
+                                        size:
+                                            _sideAt(grown, 24, 36.5, 40.3) *
+                                            icon,
+                                        color: iconColor,
+                                      ),
+                                      child: NameFirst.badgeOnly(
+                                        child: RowPicture(child: item.icon),
                                       ),
                                     ),
                                   ),
                                 ),
-                            ],
+                                SizedBox(
+                                  width: _sideAt(
+                                    grown,
+                                    rows.gap,
+                                    rows.gap,
+                                    rows.gap + 8,
+                                  ),
+                                ),
+                                Expanded(
+                                  child: DefaultTextStyle.merge(
+                                    // A tab view's chosen place is named heavier than the others, as an iPad names it in semibold ("Tasks" covers 34.5
+                                    // % of its box chosen and 30 % not). Roboto's semibold covers 40 % and its medium comes nearest Apple's.
+                                    style: TextStyle(
+                                      fontSize: size,
+                                      fontWeight: rows.weigh(
+                                        context,
+                                        chosen ? rows.chosen : rows.weight,
+                                      ),
+                                      height: rows.line,
+                                      leadingDistribution:
+                                          TextLeadingDistribution.even,
+                                      color: color,
+                                      decoration: TextDecoration.none,
+                                    ),
+                                    // At the accessibility sizes the words go on to more lines (Flagged and Archive on two); smaller, one line.
+                                    maxLines: wraps ? null : 1,
+                                    overflow: wraps
+                                        ? TextOverflow.clip
+                                        : TextOverflow.ellipsis,
+                                    child: _saidIn(
+                                      item.semanticLabel,
+                                      item.label,
+                                    ),
+                                  ),
+                                ),
+                                // By the first line, as the symbol is.
+                                if (item.badge case final badge?)
+                                  Padding(
+                                    padding: const EdgeInsetsDirectional.only(
+                                      start: 8,
+                                    ),
+                                    child: SizedBox(
+                                      height: line,
+                                      child: Center(
+                                        widthFactor: 1,
+                                        child: DefaultTextStyle.merge(
+                                          style: TextStyle(
+                                            fontSize: rows.badge,
+                                            // Ten points as a tab's name: at 1.2 a browser's font is drawn a point higher.
+                                            fontWeight: rows.weigh(
+                                              context,
+                                              rows.badgeWeight,
+                                            ),
+                                            height: rows.badge == 10
+                                                ? 1.22
+                                                : 1.2,
+                                            leadingDistribution:
+                                                TextLeadingDistribution.even,
+                                            decoration: TextDecoration.none,
+                                          ).merge(badgeTone),
+                                          maxLines: 1,
+                                          child: _saidIn(
+                                            item.semanticLabel,
+                                            badge,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

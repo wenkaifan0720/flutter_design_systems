@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'app.dart' show PageOver, SidewaysBar;
+import 'badge_said.dart';
 import 'built_in_words.dart';
 import 'card_shape.dart';
 import 'check_circle.dart' show CheckFace;
@@ -3398,7 +3399,7 @@ class _GlassListRowState extends State<GlassListRow>
             child: Semantics(
               label: widget.semanticLabel,
               selected: selected ? true : null,
-              child: RawSwipeActionsSemantics(child: row),
+              child: RawSwipeActionsSemantics(child: NameFirst(child: row)),
             ),
           )
         : RawButton(
@@ -3415,7 +3416,7 @@ class _GlassListRowState extends State<GlassListRow>
               onPointerDown: _down,
               onPointerUp: _up,
               onPointerCancel: _up,
-              child: row,
+              child: NameFirst(child: row),
             ),
           );
     // Apple's: a link or a plain row at half its strength; an action's words in a faint grey, the rest as it is.
@@ -7092,25 +7093,32 @@ class GlassBadge extends StatelessWidget {
         s =
             (desk ? 15 / 18.33 : 1.0) *
             (grows ? clampDouble(scaler.scale(12) / 12, 1, 23.33 / 18.33) : 1);
+    final heard = shows ? semanticLabel ?? words : null,
+        // With a name beside it, it is heard after that.
+        beside = NameFirst.of(
+          context,
+        );
     final pill = shows
-        ? OverLens(
-            child: words == null
-                ? _BadgeDot(scale: s, brightness: brightness)
-                : _BadgePill(words: words, scale: s, brightness: brightness),
+        ? BadgeSaid(
+            words: beside ? heard : null,
+            child: OverLens(
+              child: words == null
+                  ? _BadgeDot(scale: s, brightness: brightness)
+                  : _BadgePill(words: words, scale: s, brightness: brightness),
+            ),
           )
         : null;
     final corner = desk && inGlassBar(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final heard = shows ? semanticLabel ?? words : null;
     // On a phone or a tablet, round the icon of a bar's button, it stands on the corner of the button's place on the glass.
     if (!grows && !desk) {
       return RawValueSemantics(
-        value: heard,
+        value: beside ? null : heard,
         child: _OnPlace(rtl: rtl, children: [child, ?pill]),
       );
     }
     return RawValueSemantics(
-      value: heard,
+      value: beside ? null : heard,
       child: Stack(
         clipBehavior: Clip.none,
         // As large as without a badge.
