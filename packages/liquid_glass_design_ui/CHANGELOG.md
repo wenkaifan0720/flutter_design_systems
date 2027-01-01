@@ -22,6 +22,8 @@
   as everywhere.
 - **An app on Windows shows its first page sooner.** It waited for all of the shaders; now it waits for those the page is drawn with, as on an iPhone and
   a Mac, and the others load one by one while nobody does anything.
+- **Tinted glass has a small shader of its own while nobody touches it.** The large one for touched glass drew it. A frame costs less, and a first page with a
+  tinted button doesn't wait for the large one. Nothing looks different.
 - **Alt by itself takes the keyboard to a `GlassMenuBar` and back on Windows and Linux**, where the bar is drawn in the window, as in other
   apps there. F10 did already.
 - **The command palette writes its commands' keys as the system does**, "Ctrl Shift N" on Windows, Linux and Android, and a screen reader hears them so.
