@@ -319,18 +319,16 @@ Future<T?> showClayBottomSheet<T>({
       spring: ClayTheme.of(context).motion.panelSpring,
       barrierLabel: words.modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim),
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       semanticLabel: title,
       builder: (context, details) => dressed(
-        _TapBeside(
-          close: details.close,
-          above: _overSlab(context),
-          child: _Sheet(
-            title: title,
-            builder: builder,
-            footer: footerBuilder,
-            scrollController: details.scrollController,
-            style: style,
-          ),
+        _Sheet(
+          title: title,
+          builder: builder,
+          footer: footerBuilder,
+          scrollController: details.scrollController,
+          style: style,
         ),
       ),
     ),
@@ -340,16 +338,24 @@ Future<T?> showClayBottomSheet<T>({
 class _SheetRoute<T> extends RawBottomSheetRoute<T> {
   _SheetRoute({
     super.settings,
-    required super.builder,
+    required RawBottomSheetBuilder builder,
     required String super.barrierLabel,
     required super.barrierBuilder,
     super.semanticLabel,
     super.snapSizes,
+    super.useSafeArea,
     required super.dialogFrom,
     required ({double dampingRatio, double stiffness}) spring,
   }) : super(
+         // A press between its parts is none beside it.
+         builder: (context, details) => Listener(
+           behavior: HitTestBehavior.opaque,
+           child: builder(context, details),
+         ),
          // Over the navigation bar, as on every phone.
          coversNavigationBar: true,
+         // No wider than what it shows: a press beside it is one on the page.
+         constraints: const BoxConstraints(),
          motion: RawMotion.spring(
            dampingRatio: spring.dampingRatio,
            stiffness: spring.stiffness,
@@ -359,49 +365,6 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> {
 
   @override
   bool get semanticsDismissible => false;
-}
-
-// What a tall slab leaves free over it: a phone's status bar, less the corner's height it stands below the screen's
-// foot by.
-double _overSlab(BuildContext context) {
-  final top = MediaQuery.paddingOf(context).top;
-  return MediaQuery.sizeOf(context).width >= 600
-      ? top
-      : math.max(0, top - ClayTheme.of(context).shapeScheme.corners.extraLarge);
-}
-
-class _TapBeside extends StatelessWidget {
-  const _TapBeside({required this.close, required this.child, this.above = 0});
-
-  final VoidCallback close;
-  final Widget child;
-
-  // The least room over [child].
-  final double above;
-
-  @override
-  Widget build(BuildContext context) {
-    final dialog = RawBottomSheetRoute.isDialogOf(context);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      excludeFromSemantics: true,
-      onTap: close,
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        // The route sets a dialog in the middle by its own height.
-        heightFactor: dialog ? 1 : null,
-        child: Padding(
-          padding: EdgeInsets.only(top: dialog ? 0 : above),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onTap: () {},
-            child: child,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _Sheet extends StatelessWidget {
@@ -432,7 +395,6 @@ class _Sheet extends StatelessWidget {
         ? ClaySpacing.large
         : ClaySpacing.pageMargin(size.width);
     final words = RawWidgetsLocalizations.of(context);
-    final radius = theme.shapeScheme.corners.extraLarge;
     final panel = RawScrollingBody(
       controller: scrollController,
       minChildHeight: clayFieldRoom(context),
@@ -524,17 +486,6 @@ class _Sheet extends StatelessWidget {
         ),
       ),
     );
-    final sheet = ClaySurface(
-      decoration: ClaySurfaceDecoration.floating(
-        c,
-        color: layered.backgroundColor,
-        radius: radius,
-      ),
-      child: Padding(
-        padding: EdgeInsets.only(bottom: framed ? 0 : radius),
-        child: panel,
-      ),
-    );
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: framed ? 560 : double.infinity,
@@ -551,14 +502,48 @@ class _Sheet extends StatelessWidget {
                 ClaySpacing.large,
               )
             : EdgeInsets.zero,
-        child: ClipRect(
-          clipper: const _ClipBelow(),
-          clipBehavior: framed ? Clip.none : Clip.hardEdge,
-          child: Transform.translate(
-            offset: Offset(0, framed ? 0 : radius),
-            child: sheet,
-          ),
+        child: _Slab(
+          framed: framed,
+          color: layered.backgroundColor,
+          child: panel,
         ),
+      ),
+    );
+  }
+}
+
+/// The slab of a sheet with [child] on it. Where it isn't [framed], it goes on
+/// under the screen by a corner's height, so that only its top corners show.
+class _Slab extends StatelessWidget {
+  const _Slab({required this.framed, required this.color, required this.child});
+
+  final bool framed;
+  final Color? color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ClayTheme.of(context);
+    final radius = theme.shapeScheme.corners.extraLarge;
+    return ClipRect(
+      clipper: const _ClipBelow(),
+      clipBehavior: framed ? Clip.none : Clip.hardEdge,
+      child: Stack(
+        fit: StackFit.passthrough,
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            bottom: framed ? 0 : -radius,
+            child: ClaySurface(
+              decoration: ClaySurfaceDecoration.floating(
+                theme.colors,
+                color: color,
+                radius: radius,
+              ),
+            ),
+          ),
+          child,
+        ],
       ),
     );
   }
@@ -648,15 +633,12 @@ class ClaySheetPage<T> extends Page<T> {
       barrierBuilder: _scrim(theme.colors.scrim),
       snapSizes: drawer ? null : const [0.88],
       dialogFrom: dialogFrom,
+      // Clear of a phone's status bar, however tall its content.
+      useSafeArea: drawer,
       builder: (context, details) => scoped(
-        _TapBeside(
-          close: details.close,
-          // A sheet's 88 % of the screen leave the room themselves.
-          above: drawer ? _overSlab(context) : 0,
-          child: _PageSheet(
-            drawer: drawer,
-            child: Builder(builder: current),
-          ),
+        _PageSheet(
+          drawer: drawer,
+          child: Builder(builder: current),
         ),
       ),
     );
@@ -692,7 +674,6 @@ class _PageSheet extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     final dialog = RawBottomSheetRoute.isDialogOf(context);
     final framed = dialog || size.width >= ClayMetrics.railBreakpoint;
-    final radius = theme.shapeScheme.corners.extraLarge;
     final panel = Column(
       mainAxisSize: drawer ? MainAxisSize.min : MainAxisSize.max,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -719,19 +700,6 @@ class _PageSheet extends StatelessWidget {
         if (drawer) Flexible(child: child) else Expanded(child: child),
       ],
     );
-    // A phone's slab runs a corner's height past the screen's foot, so only
-    // its top corners show.
-    final sheet = ClaySurface(
-      decoration: ClaySurfaceDecoration.floating(
-        c,
-        color: RawStyleOf([theme.sheetStyle], const {}).backgroundColor,
-        radius: radius,
-      ),
-      child: Padding(
-        padding: EdgeInsets.only(bottom: framed ? 0 : radius),
-        child: panel,
-      ),
-    );
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: framed ? 560 : double.infinity,
@@ -748,13 +716,10 @@ class _PageSheet extends StatelessWidget {
                 ClaySpacing.large,
               )
             : EdgeInsets.zero,
-        child: ClipRect(
-          clipper: const _ClipBelow(),
-          clipBehavior: framed ? Clip.none : Clip.hardEdge,
-          child: Transform.translate(
-            offset: Offset(0, framed ? 0 : radius),
-            child: sheet,
-          ),
+        child: _Slab(
+          framed: framed,
+          color: RawStyleOf([theme.sheetStyle], const {}).backgroundColor,
+          child: panel,
         ),
       ),
     );
@@ -986,18 +951,16 @@ Future<T?> showClayActionSheet<T>({
       spring: ClayTheme.of(context).motion.panelSpring,
       barrierLabel: words.modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim),
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       semanticLabel: title,
       builder: (context, details) => dressed(
-        _TapBeside(
-          close: details.close,
-          above: MediaQuery.paddingOf(context).top,
-          child: _ActionSheet<T>(
-            title: title,
-            message: message,
-            actions: actions,
-            cancelLabel: cancelLabel ?? words.cancelButtonLabel,
-            scrollController: details.scrollController,
-          ),
+        _ActionSheet<T>(
+          title: title,
+          message: message,
+          actions: actions,
+          cancelLabel: cancelLabel ?? words.cancelButtonLabel,
+          scrollController: details.scrollController,
         ),
       ),
     ),

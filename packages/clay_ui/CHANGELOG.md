@@ -8,6 +8,10 @@
   theme.
 - The skill `clay-ui-screens` has a page on making a component of your own, with a whole example.
 
+### Changed
+
+- On a phone a tall sheet is as high as 88% of the screen. It was lower by the radius of its corners.
+
 ### Fixed
 
 - The list of a `ClayMentions` opens and closes with a movement, as that of a `ClaySelect` does. It was there and gone
@@ -24,6 +28,10 @@
 - The card of a `ClayTour` is gone with its dark ground. It stood there for a moment longer.
 - The arrow of a `ClaySelect` stands in the middle of its round end in every density, as that of a `ClayCombobox` does. Under each other in a form the two were 2 px apart.
 - The README's table names only components the package has. It also listed a floating action button.
+- A sheet of `showClayBottomSheet` or `showClayActionSheet`, or a `ClaySheetPage`, closes when it is pulled down by half
+  of its own height and let go. It had to be pulled by half the window.
+- With `dialogFrom: null`, a drag beside such a sheet in a wide window doesn't move it any more. It needs ui_core
+  3.26.0.
 
 ## 5.12.0
 
