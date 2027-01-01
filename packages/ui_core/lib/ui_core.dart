@@ -48,6 +48,8 @@ export 'src/date_time_picker.dart';
 export 'src/dialog.dart';
 export 'src/disclosure.dart';
 export 'src/draw_ahead.dart';
+export 'src/dock_layout.dart';
+export 'src/dock_view.dart';
 export 'src/drag_area.dart';
 export 'src/drag_escape.dart';
 export 'src/enter_to_send.dart';

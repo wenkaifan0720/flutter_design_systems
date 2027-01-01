@@ -113,6 +113,11 @@
 - Words in all languages for it: `numberUnreadableLabel`, `dateUnreadableLabel`, `editButtonLabel` and `valuesLeftOutLabel`.
 - `RawNamedDateRange.lastMonth()` and the others have their name in the app's language when you give none, such as "Letzter Monat" in German.
   A filter says it in a sentence, "Fällig: letzten Monat".
+- **`RawDockView` shows panels side by side, in groups with tabs, as an editor does.** People make the groups wider, close one at a side to its tabs,
+  and close panels. `RawDockLayout` says where each panel is: `put` opens or moves one, as a tab, beside a group or at the edge, and `toJson`
+  saves it all. A panel keeps what it has wherever it goes: words half typed, how far it is scrolled, a video or a web page in it. Behind another
+  tab it isn't built again or laid out, and `TickerMode` tells it. In a narrow window all panels are tabs of one group, and with room again they are
+  where they were. F6 goes from group to group.
 
 ### Changed
 
@@ -151,6 +156,7 @@
 - A screen reader in a browser reads a toast once. It read it out again as the toast went away.
 - In a browser with a screen reader on, a text field that keeps the focus also keeps the keyboard when you click beside it, such as
   on a row of an open list. What you typed after that was lost.
+- The divider of a `RawSplitView` in a browser goes on with the mouse over an iframe or a video. They took the mouse, and the divider stood still.
 
 ## 3.27.0
 

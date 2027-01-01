@@ -115,6 +115,13 @@ final Map<String, List<Object>> _expected = {
     'has surfaceBuilder',
   ],
   'RawSplitView': ['has dividerBuilder'],
+  'RawDockView': [
+    'layout: RawDockLayout(RawDockGroup(a), front: null)',
+    'has onChanged',
+    'has panelOf',
+    'has tabBuilder',
+    'has dividerBuilder',
+  ],
   'RawSwipeActions': ['has actionBuilder'],
   'RawTagInput': [
     'values: []',
@@ -586,6 +593,13 @@ Map<String, Widget> _parts() {
     'RawSplitView': const RawSplitView(
       first: _box,
       second: _box,
+      dividerBuilder: _b3,
+    ),
+    'RawDockView': RawDockView(
+      layout: const RawDockLayout(RawDockGroup(['a'])),
+      onChanged: (_) {},
+      panelOf: (id) => null,
+      tabBuilder: (_, _, _) => _box,
       dividerBuilder: _b3,
     ),
     'RawListRow': RawListRow(control: _box, builder: (_, room) => room),

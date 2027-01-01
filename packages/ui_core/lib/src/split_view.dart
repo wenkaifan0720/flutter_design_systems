@@ -4,17 +4,12 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'backdrop_blur.dart';
-import 'drag_escape.dart';
-import 'internal/drags.dart' show controlDragDevices;
-import 'internal/key_owner.dart';
+import 'internal/divider_grip.dart';
 import 'localizations.dart';
-import 'value_handle.dart';
 
 /// Builds the divider for its [states]: focused, hovered, or pressed while it
 /// is dragged.
@@ -38,7 +33,7 @@ typedef RawDividerBuilder = Widget Function(
 ///   first: const SizedBox(),
 ///   second: const SizedBox(),
 ///   dividerBuilder: (context, states, axis) =>
-///       const ColoredBox(color: Color(0xFFDDDDDD)),
+///       const ColoredBox(color: Color(0xFFDDDDDD), child: SizedBox.expand()),
 /// )
 /// ```
 ///
@@ -170,14 +165,6 @@ class _RawSplitViewState extends State<RawSplitView> {
   late final double _atFirst;
   double? _restore;
   bool _dragging = false;
-  // Where the pointer went down along the run, and how long the first pane is
-  // by it, past a limit too: the divider waits there for the pointer.
-  double _pressed = 0;
-  double _reach = 0;
-
-  // Where a mouse pressed the divider, and the click before.
-  Offset? _down;
-  PointerUpEvent? _click;
 
   double get _fraction => widget.fraction ?? _own;
 
@@ -185,29 +172,6 @@ class _RawSplitViewState extends State<RawSplitView> {
   void initState() {
     super.initState();
     _atFirst = _fraction;
-  }
-
-  void _pointerDown(PointerDownEvent event) => _down =
-      event.kind != PointerDeviceKind.touch && event.buttons == kPrimaryButton
-      ? event.position
-      : null;
-
-  // Whether [event] ends a double click. A finger's taps are none: two short
-  // pulls would put the divider back.
-  bool _isDoubleClick(PointerUpEvent event) {
-    final (down, before) = (_down, _click);
-    _down = _click = null;
-    if (down == null ||
-        (event.position - down).distance > kPrecisePointerPanSlop) {
-      return false;
-    }
-    if (before != null &&
-        event.timeStamp - before.timeStamp < kDoubleTapTimeout &&
-        (event.position - before.position).distance <= kDoubleTapTouchSlop) {
-      return true;
-    }
-    _click = event;
-    return false;
   }
 
   void _set(double f) {
@@ -233,59 +197,25 @@ class _RawSplitViewState extends State<RawSplitView> {
         final d = widget.dividerThickness;
         final hit = widget.hitExtent < d ? d : widget.hitExtent;
 
-        double along(Offset at) => horizontal ? (rtl ? -at.dx : at.dx) : at.dy;
-
-        void down(DragDownDetails details) =>
-            _pressed = along(details.localPosition);
-
-        void start(DragStartDetails details) {
-          // A mouse has moved a little by now. A finger has by more, which
-          // would be a jump.
-          _reach = a;
-          if (details.kind == PointerDeviceKind.mouse) {
-            _reach += along(details.localPosition) - _pressed;
-          }
-          setState(() => _dragging = true);
-        }
-
-        void drag(DragUpdateDetails details) {
-          if (total <= 0) return;
-          _reach += along(details.delta);
-          final next = (_reach / total).clamp(lo, hi);
-          if (next != f) _set(next);
-        }
-
-        void end([DragEndDetails? _]) => setState(() => _dragging = false);
-
-        final resize = horizontal
-            ? SystemMouseCursors.resizeLeftRight
-            : SystemMouseCursors.resizeUpDown;
-        final handle = RawValueHandle(
+        final grip = DividerGrip(
           value: f,
           min: lo,
           max: hi,
-          step: widget.step,
+          run: total,
           axis: widget.axis,
-          growsToward: VerticalDirection.down,
-          dragging: _dragging,
-          minimumSize: Size.zero,
-          focusNode: widget.focusNode,
-          autofocus: widget.autofocus,
-          // A divider resizes the panes: the resize cursor along its axis.
-          mouseCursor: resize,
+          thickness: d,
+          step: widget.step,
           semanticLabel:
               widget.semanticLabel ??
               RawWidgetsLocalizations.of(context).splitViewHandleLabel,
-          onChanged: (v) {
+          focusNode: widget.focusNode,
+          autofocus: widget.autofocus,
+          onDrag: _set,
+          onStep: (next) {
             _restore = null;
-            _set(v);
+            _set(next);
           },
-          onKeyEvent: (node, event) {
-            if (event is! KeyDownEvent ||
-                event.logicalKey != LogicalKeyboardKey.enter ||
-                isShortcutHeld) {
-              return KeyEventResult.ignored;
-            }
+          onEnter: () {
             final back = _restore;
             if (back != null) {
               _restore = null;
@@ -294,49 +224,14 @@ class _RawSplitViewState extends State<RawSplitView> {
               _restore = f;
               _set(lo);
             }
-            return KeyEventResult.handled;
           },
-          builder: (context, states) => SizedBox.expand(
-            child: Center(
-              child: SizedBox(
-                width: horizontal ? d : null,
-                height: horizontal ? null : d,
-                child: widget.dividerBuilder(context, states, widget.axis),
-              ),
-            ),
-          ),
-        );
-
-        final grip = RawDragEscape<double>(
-          value: f,
-          onEscape: (before) {
-            if (_dragging) _set(before);
+          onDoubleClick: () {
+            _restore = null;
+            final back = _atFirst.clamp(lo, hi);
+            if (back != f) _set(back);
           },
-          child: GestureDetector(
-            supportedDevices: controlDragDevices,
-            behavior: HitTestBehavior.opaque,
-            onHorizontalDragDown: horizontal ? down : null,
-            onHorizontalDragStart: horizontal ? start : null,
-            onHorizontalDragUpdate: horizontal ? drag : null,
-            onHorizontalDragEnd: horizontal ? end : null,
-            onHorizontalDragCancel: horizontal ? end : null,
-            onVerticalDragDown: horizontal ? null : down,
-            onVerticalDragStart: horizontal ? null : start,
-            onVerticalDragUpdate: horizontal ? null : drag,
-            onVerticalDragEnd: horizontal ? null : end,
-            onVerticalDragCancel: horizontal ? null : end,
-            // Not a recognizer: with a second one a drag would start later.
-            child: Listener(
-              onPointerDown: _pointerDown,
-              onPointerUp: (event) {
-                if (!_isDoubleClick(event)) return;
-                _restore = null;
-                final back = _atFirst.clamp(lo, hi);
-                if (back != f) _set(back);
-              },
-              child: handle,
-            ),
-          ),
+          onDragging: (dragging) => setState(() => _dragging = dragging),
+          builder: widget.dividerBuilder,
         );
         final at = a + d / 2 - hit / 2;
 
@@ -367,7 +262,9 @@ class _RawSplitViewState extends State<RawSplitView> {
             Positioned.fill(
               child: MouseRegion(
                 opaque: false,
-                cursor: _dragging ? resize : MouseCursor.defer,
+                cursor: _dragging
+                    ? DividerGrip.cursorOf(widget.axis)
+                    : MouseCursor.defer,
               ),
             ),
           ],
