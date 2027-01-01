@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -7,7 +9,10 @@ import 'date_field.dart' show RawDateSegmentType, RawTimeOfDay;
 import 'internal/decimal.dart' as decimal;
 import 'internal/flutter_widgets_words.dart';
 import 'internal/localizations_data.dart';
+import 'internal/money_data.dart';
+import 'internal/money_text.dart';
 import 'internal/segments.dart';
+import 'money.dart';
 import 'platform.dart' show RawPlatformScope;
 import 'work_mark.dart' show RawWorkState;
 
@@ -539,6 +544,12 @@ abstract class RawWidgetsLocalizations {
 
   /// Writes [fraction] as a percentage: 0.4 is "40%".
   String formatPercent(double fraction, {int fractionDigits = 0});
+
+  /// Writes [money] with the sign of its currency where the app's language has
+  /// it: "€85.00", or "85,00 €" in German. In currencies such as the forint,
+  /// whose decimals people leave out, it has some only if they aren't zero.
+  String formatMoney(RawMoney money) =>
+      '${money.currency} ${formatDecimal(money.minorUnits / math.pow(10, money.fractionDigits), fractionDigits: money.fractionDigits)}';
 
   /// Writes the year of a date ("2026").
   String formatYear(DateTime date);
@@ -2074,6 +2085,15 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   @override
   String formatPercent(double fraction, {int fractionDigits = 0}) =>
       decimal.formatPercent(fraction, _symbols, fractionDigits: fractionDigits);
+
+  @override
+  String formatMoney(RawMoney money) {
+    final data = _valueData;
+    final language = rawLocaleData.entries
+        .firstWhere((entry) => identical(entry.value, data))
+        .key;
+    return writeMoney(money, moneyFormats[language]!, _symbols);
+  }
 
   @override
   String formatYear(DateTime date) => _pattern(_valueData.year, date);
