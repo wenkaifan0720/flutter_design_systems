@@ -1,5 +1,13 @@
 ## 5.16.0
 
+### Added
+
+- `RetroDesktopDevice` says which device the components are made for. With `desktop` fields are 34 high. With
+  `mobile`, for a phone and a tablet, they are 40 high. Set `device` on `RetroDesktopApp` or in
+  `RetroDesktopThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the room of a finger
+  too, for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
+  With `desktop` the rows of a menu are 40 high. Without a device they are 42 everywhere.
+
 ## 5.15.0
 
 ### Added

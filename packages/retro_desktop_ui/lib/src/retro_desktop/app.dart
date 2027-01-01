@@ -17,6 +17,7 @@ import 'raised.dart' show RetroDesktopToaster;
 import 'parts/status_bar.dart';
 import 'theme.dart';
 import 'desk.dart' show RetroDesktopDesk;
+import 'device.dart';
 import 'tokens.dart' show RetroDesktopDensity;
 
 /// Gives an app Retro Desktop's theme, its desktop background and its toasts, for an app without [RetroDesktopApp].
@@ -39,6 +40,7 @@ class RetroDesktopHost extends StatelessWidget {
     this.platform,
     this.duration = Duration.zero,
     this.density,
+    this.device,
     required this.child,
   });
 
@@ -66,11 +68,19 @@ class RetroDesktopHost extends StatelessWidget {
   /// How much space there is in the themes you don't give; null follows the device.
   final RetroDesktopDensity? density;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `RetroDesktopDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [RetroDesktopTheme] around it.
+  final RetroDesktopDevice? device;
+
   @override
   Widget build(BuildContext context) {
     final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
-    final data =
+    final given =
         (wanted == Brightness.dark ? darkTheme : theme) ?? _built(wanted);
+    final data = device == null ? given : given.copyWith(device: device);
     // Behaviour follows the host's platform when given one (a preview's), else the one in force above, else the
     // device's.
     return RawPlatformScope(
@@ -151,6 +161,9 @@ class RetroDesktopHost extends StatelessWidget {
         ),
       )
       ..add(
+        EnumProperty<RetroDesktopDevice>('device', device, defaultValue: null),
+      )
+      ..add(
         DiagnosticsProperty<RetroDesktopDensity>(
           'density',
           density,
@@ -212,6 +225,7 @@ class RetroDesktopApp extends StatefulWidget {
     this.brightness,
     this.platform,
     this.density,
+    this.device,
     this.duration = Duration.zero,
     this.locale,
     this.localizationsDelegates,
@@ -250,6 +264,7 @@ class RetroDesktopApp extends StatefulWidget {
     this.brightness,
     this.platform,
     this.density,
+    this.device,
     this.duration = Duration.zero,
     this.locale,
     this.localizationsDelegates,
@@ -350,6 +365,13 @@ class RetroDesktopApp extends StatefulWidget {
   /// How much space there is in the themes you don't give; null follows the device.
   final RetroDesktopDensity? density;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `RetroDesktopDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [RetroDesktopTheme] around it.
+  final RetroDesktopDevice? device;
+
   /// How long the change to another theme takes; it is immediate by default.
   final Duration duration;
 
@@ -427,6 +449,9 @@ class RetroDesktopApp extends StatefulWidget {
       )
       ..add(
         EnumProperty<TargetPlatform>('platform', platform, defaultValue: null),
+      )
+      ..add(
+        EnumProperty<RetroDesktopDevice>('device', device, defaultValue: null),
       )
       ..add(
         DiagnosticsProperty<RetroDesktopDensity>(
@@ -645,6 +670,7 @@ class _RetroDesktopAppState extends State<RetroDesktopApp> {
       brightness: widget.brightness,
       platform: widget.platform,
       density: widget.density,
+      device: widget.device,
       duration: widget.duration,
       child: FocusTraversalGroup(
         policy: _order,

@@ -19,6 +19,7 @@ import 'merge.dart';
 import 'component_themes.dart';
 import 'glyphs.dart';
 import 'behavior.dart';
+import 'device.dart';
 import 'parts/common.dart' show RetroDesktopLastInput;
 import 'palette_swatch.dart' show RetroDesktopPaletteSwatch;
 
@@ -1550,6 +1551,7 @@ class RetroDesktopThemeData with Diagnosticable {
     required RetroDesktopColors colors,
     RetroDesktopAppearance appearance = RetroDesktopAppearance.platinum,
     RetroDesktopDensity? density,
+    RetroDesktopDevice? device,
     RetroDesktopTypeface typeface = const RetroDesktopTypeface(),
     RetroDesktopShapes? shapes,
     RetroDesktopStrokes? strokes,
@@ -1576,6 +1578,7 @@ class RetroDesktopThemeData with Diagnosticable {
     _Options(
       appearance: appearance,
       density: density,
+      device: device,
       typeface: typeface,
       shapes: shapes,
       strokes: strokes,
@@ -1806,7 +1809,13 @@ class RetroDesktopThemeData with Diagnosticable {
   /// How much space there is in and between components; it follows the device by default. What can be pressed keeps its
   /// least size.
   RetroDesktopDensity get density =>
-      _o.density ?? RetroDesktopDensity.adaptivePlatformDensity;
+      _o.density ??
+      device?.density ??
+      RetroDesktopDensity.adaptivePlatformDensity;
+
+  /// The device that the components are made for: [RetroDesktopDevice.desktop] or
+  /// [RetroDesktopDevice.mobile]. When null, it is the one that the app runs on.
+  RetroDesktopDevice? get device => _o.device;
 
   /// The fonts.
   RetroDesktopTypeface get typeface => _o.typeface;
@@ -1855,6 +1864,7 @@ class RetroDesktopThemeData with Diagnosticable {
     RetroDesktopColors? page,
     RetroDesktopAppearance? appearance,
     RetroDesktopDensity? density,
+    RetroDesktopDevice? device,
     RetroDesktopTypeface? typeface,
     RetroDesktopTextStyles? textStyles,
     RetroDesktopShapes? shapes,
@@ -1945,6 +1955,7 @@ class RetroDesktopThemeData with Diagnosticable {
     _o.copyWith(
       appearance: appearance,
       density: density,
+      device: device,
       typeface: typeface,
       textStyles: textStyles,
       shapes: shapes,
@@ -2383,11 +2394,15 @@ class RetroDesktopTheme extends StatelessWidget {
     // The look stands on ui_core's floors (40 square under a finger, 24 under a pointer) and declares them, as it
     // declares its spacing grid, so what reads the scope reads the look's. An app's own scope above stands, unless
     // the theme gives its own (`RetroDesktopThemeData(tapTargets:)`).
-    final targets = data.tapTargets;
-    if (targets != null) {
-      under = RawTapTargetScope(targets: targets, child: under);
-    } else if (RawTapTargets.maybeOf(context) == null) {
-      under = RawTapTargetScope(targets: RawTapTargets.fallback, child: under);
+    final above = RawTapTargets.maybeOf(context);
+    final tall = data.device == RetroDesktopDevice.mobile;
+    if (data.tapTargets != null || above == null || tall) {
+      final targets = data.tapTargets ?? above ?? RawTapTargets.fallback;
+      under = RawTapTargetScope(
+        // What is made for a finger is as large to press with a mouse.
+        targets: tall ? targets.copyWith(pointer: targets.touch) : targets,
+        child: under,
+      );
     }
     // The faces in use, so a label in any of them centres by its own capitals; an app's own faces above stay below
     // them.
@@ -2848,6 +2863,7 @@ class _Options {
   const _Options({
     this.appearance = RetroDesktopAppearance.platinum,
     this.density,
+    this.device,
     this.typeface = const RetroDesktopTypeface(),
     this.shapes,
     this.strokes,
@@ -2868,6 +2884,7 @@ class _Options {
 
   final RetroDesktopAppearance appearance;
   final RetroDesktopDensity? density;
+  final RetroDesktopDevice? device;
   final RetroDesktopTypeface typeface;
   final RetroDesktopShapes? shapes;
   final RetroDesktopStrokes? strokes;
@@ -2888,6 +2905,7 @@ class _Options {
   _Options copyWith({
     RetroDesktopAppearance? appearance,
     RetroDesktopDensity? density,
+    RetroDesktopDevice? device,
     RetroDesktopTypeface? typeface,
     RetroDesktopShapes? shapes,
     RetroDesktopStrokes? strokes,
@@ -2907,6 +2925,7 @@ class _Options {
   }) => _Options(
     appearance: appearance ?? this.appearance,
     density: density ?? this.density,
+    device: device ?? this.device,
     typeface: typeface ?? this.typeface,
     shapes: shapes ?? this.shapes,
     strokes: strokes ?? this.strokes,
@@ -2961,6 +2980,7 @@ class _Options {
     return _Options(
       appearance: t < .5 ? a.appearance : b.appearance,
       density: pick(a.density, b.density),
+      device: pick(a.device, b.device),
       typeface: t < .5 ? a.typeface : b.typeface,
       shapes: shapes(),
       strokes: strokes(),
@@ -2990,6 +3010,7 @@ class _Options {
       other is _Options &&
           other.appearance == appearance &&
           other.density == density &&
+          other.device == device &&
           other.typeface == typeface &&
           other.shapes == shapes &&
           other.strokes == strokes &&
@@ -3011,6 +3032,7 @@ class _Options {
   int get hashCode => Object.hash(
     appearance,
     density,
+    device,
     typeface,
     shapes,
     strokes,

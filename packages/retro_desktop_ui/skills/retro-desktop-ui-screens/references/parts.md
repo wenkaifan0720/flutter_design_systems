@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `RetroDesktopApp`: The whole app, with light and dark mode, the desktop and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 24 more.
+- `RetroDesktopApp`: The whole app, with light and dark mode, the desktop and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 25 more.
 - `RetroDesktopScaffold`: A page with its bar and its windows. Needs `body`. Takes `appBar`, `footer`, `scroll`, `fullBleed`, `scrollController`, `initials`, `utility`.
 - `RetroDesktopDesktop`: A page of several windows. Needs `tiles`. Takes `active`, `whole`, `marks`, `strip`, `phoneOrder`.
 - `RetroDesktopWindow`: A window with a title bar; each section of a page is one. Needs `title`, `child`. Takes `icon`, `info`, `infoEnd`, `infoFlag`, `toolbar`, `status`, `statusAction`, `padding` and 2 more.

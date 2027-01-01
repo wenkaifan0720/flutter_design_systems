@@ -86,6 +86,7 @@ export 'retro_desktop/board.dart';
 export 'retro_desktop/code_block.dart';
 export 'retro_desktop/confirm.dart';
 export 'retro_desktop/counter.dart';
+export 'retro_desktop/device.dart';
 export 'retro_desktop/follow_end.dart';
 export 'retro_desktop/image_viewer.dart';
 export 'retro_desktop/mentions.dart';

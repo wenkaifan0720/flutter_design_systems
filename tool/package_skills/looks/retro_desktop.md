@@ -204,6 +204,8 @@ class _TapesPageState extends State<TapesPage> {
   is no floating button.
 - `RetroDesktopAppShell` has the app's navigation: a bar at the bottom of a phone, and the menu bar at the top from 1024
   wide. With `RetroDesktopAppShell.branches` each destination keeps its own pages.
+- On a computer fields are 34 high; on a phone and a tablet they are 40 high. That comes by itself. Set `device: RetroDesktopDevice.mobile` on `RetroDesktopApp` only for a till
+  or a screen on a wall.
 - Another page: `Navigator.of(context).push(RetroDesktopPageRoute<void>(builder: (context) => const TapesPage()))`. The
   back button comes by itself.
 - A form is checked when it is sent: put a `RawForm` around the page, give `RetroDesktopTextField` a `validator:`, and
