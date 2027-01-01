@@ -2,6 +2,7 @@
 // its second line goes to the file named in the first: where a part is, that it was pressed, or else the app's own semantics. With READER_TRY
 // no screen reader is needed. Only on its own branch.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -80,6 +81,7 @@ import 'docs/toggle_group_choose_layout.dart' as toggle_group_choose_layout;
 import 'docs/tooltip_bookmark_hint.dart' as tooltip_bookmark_hint;
 import 'docs/tree_view_browse_folders.dart' as tree_view_browse_folders;
 import 'mac_states.dart';
+import 'own_texts.dart';
 
 final _ask = File(Platform.environment['READER_ASK'] ?? 'ask.txt');
 
@@ -296,6 +298,16 @@ Future<void> main(List<String> words) async {
       _say('SEMANTICS ${SemanticsBinding.instance.semanticsEnabled}');
   SemanticsBinding.instance.addSemanticsEnabledListener(semantics);
   semantics();
+  // Each text the system has of a field, and since when.
+  if (page == 'stands') {
+    var had = '';
+    Timer.periodic(const Duration(milliseconds: 4), (_) {
+      final now = '${systemTexts()}';
+      if (now == had) return;
+      had = now;
+      _say('${DateTime.now().millisecondsSinceEpoch} SYSTEM $now');
+    });
+  }
   // How long the app stood still: a reader waits for it.
   var last = DateTime.now();
   Timer.periodic(const Duration(milliseconds: 20), (_) {
@@ -318,9 +330,13 @@ Future<void> main(List<String> words) async {
     if (!_ask.existsSync()) return;
     final [to, ...question] = _ask.readAsStringSync().trim().split('\n');
     if (to.isEmpty) return;
-    File(
-      to,
-    ).writeAsStringSync(question.isEmpty ? _tree() : _answer(question.first));
+    File(to).writeAsStringSync(
+      question.isEmpty
+          ? _tree()
+          : question.first == 'texts'
+          ? jsonEncode(ownTexts())
+          : _answer(question.first),
+    );
     _ask.deleteSync();
   });
 }

@@ -61,8 +61,9 @@ Name your fields once, and give the same list to the editor, to `matcher` and to
 - **From an address.** `fromJson` leaves out what your fields don't have, which can let more rows pass. Tell people so from `onLeftOut`.
 
 `RawFilterEditor` lets people put a filter together, as a bar of chips or as a panel with groups. A design system gives it a builder for each
-piece and draws the controls for a value in `valueBuilder`, a `switch` over `RawFilterKind`. The editor keeps half a condition to itself,
-moves the focus when a condition goes, and opens a condition in a popover or, with `routeBuilder`, in a sheet.
+piece. The editor keeps half a condition to itself, moves the focus when a condition goes, and opens a condition in a popover or, with
+`routeBuilder`, in a sheet. For `valueBuilder` return a `RawFilterValue`, which reads what people type and picks the control by the field, and for
+the lists of fields, operators, choices and dates use `RawFilterRows`. Both leave the drawing to you.
 
 A condition is a sentence without a verb in the 30 languages of `RawWidgetsLocalizations`, because "is" and "are" would depend on your field's
 name. `RawFilterWords` has these texts, and `describe` names a saved filter. In Japanese, Korean, Turkish, Hindi, Bengali and Urdu the value

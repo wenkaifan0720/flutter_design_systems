@@ -279,85 +279,150 @@ const runs = async () => {
 // Guidepup quits the program and leaves the setting on; the user's own switch takes it back.
 const switchedOff = () => run('/usr/bin/defaults', ['write', 'com.apple.universalaccess', 'voiceOverOnOffKey', '-bool', 'false']).then(() => 'set to off', (fault) => `NOT SET ${fault.message}`);
 
-// The reader begins while the keyboard is in a password with a text: no letter of it may be heard, and none be lost. With [isAsked] another
-// program has the semantics on already, as a window manager does.
-async function begins(app, folder, isAsked) {
-  const lines = [];
-  const began = Date.now();
-  const say = (line) => lines.push(`${String(Date.now() - began).padStart(6)}  ${line}`);
-  const name = isAsked ? 'begins_asked' : 'begins';
-  const ask = path.join(folder, `ask_${name}.txt`);
-  const program = spawn(app, [], { env: { ...process.env, READER_PAGE: 'stands', READER_ASK: ask }, stdio: 'ignore' });
-  const one = `(first process whose unix id is ${program.pid})`;
-  const log = () => (fs.existsSync(ask + '.log') ? fs.readFileSync(ask + '.log', 'utf8') : '');
-  const front = () => events('get name of first process whose frontmost is true');
-  const given = async (when) => {
-    const all = (await fieldsOf(program.pid, FIELD, ['AXText', 'AXStaticText'], 'window 1 of app_', 60000)).trim();
-    say(`${when}: isVoiceOverEnabled ${await runs()}; in front ${await front()}\n    ${all.replaceAll('\n', '\n    ')}`);
-    return all;
-  };
-  const key = async (code, held = '') => { await events(`key code ${KEYS[code]}${held}`); await pause(700); };
-  const type = async (letters) => { for (const letter of letters) await events(`keystroke "${letter}"`), await pause(350); await pause(600); };
-  try {
-    for (const until = Date.now() + 40000; !/READY/.test(log()) && Date.now() < until; ) await pause(200);
-    for (const until = Date.now() + 20000; (await events(`count of windows of ${one}`).catch(() => '0')) === '0' && Date.now() < until; ) await pause(300);
-    await events(`set frontmost of ${one} to true`);
-    await pause(1500);
-    if (isAsked) {
-      await events(`set value of attribute "AXEnhancedUserInterface" of ${one} to true`);
-      await pause(1500);
-    }
-    await key('tab');
-    await type('fig');
-    await key('tab');
-    await type('plum');
-    await key('left');
-    const before = await given('before');
-    if (isAsked && !/Password, AXValue ••••,/.test(before)) say('NOT ASKED: the password has no text');
-    await picture(path.join(folder, `${name}_1.jpg`));
-    say('NOW');
-    await voiceOver.start({ capture: false, restoreUserScreenReader: false });
-    listen();
-    say(`started; in front ${await front()}`);
-    await pause(8000);
-    say(`in front ${await front()}`);
-    await events(`set frontmost of ${one} to true`);
-    await pause(4000);
-    say('TYPES s');
-    await type('s');
-    await given('with s');
-    say('TYPES t');
-    await key('right');
-    await type('t');
-    await pause(1500);
-    await given('with t');
-    say('BACK');
-    await key('tab', ' using {shift down}');
-    await pause(2000);
-    await given('back on Name');
-    for (const words of heard) lines.push(`${String(words.at - began).padStart(6)}  (( ${words.words.replaceAll(/[\r\n]+/g, ' / ')}`);
-    say(`LETTERS OF IT: ${heard.map((words) => words.words).filter((words) => /\b(p|l|u|m|s|t|pl|plu|plum|plusm|plusmt)\b/.test(words)).join(' | ') || 'none'}`);
-  } catch (fault) {
-    say(`FAULT ${fault.stack}`);
-  } finally {
-    await picture(path.join(folder, `${name}_2.jpg`));
-    // The app's own lines have the clock's time.
-    fs.writeFileSync(path.join(folder, `said_${name}.txt`), lines.join('\n') + `\n----- log\n${log().replaceAll(/\b1\d{12}\b/g, (at) => String(Number(at) - began).padStart(6))}`);
-    program.kill('SIGKILL');
+// A scene with an app of its own: what it did, was given and was heard, in a file. Each field's text for AppKit is laid beside the app's own, and
+// one that differs is a fault, which the run ends with.
+const faults = [];
+class Scene {
+  constructor(app, page, folder, name, counts = true) {
+    Object.assign(this, { name, folder, counts, lines: [], began: Date.now(), ask: path.join(folder, `ask_${name}.txt`), from: heard.length });
+    this.program = spawn(app, [], { env: { ...process.env, READER_PAGE: page, READER_ASK: this.ask }, stdio: 'ignore' });
+    this.one = `(first process whose unix id is ${this.program.pid})`;
+  }
+  say(line) { this.lines.push(`${String(Date.now() - this.began).padStart(6)}  ${line}`); }
+  fault(line) { this.say(`FAULT ${line}`); if (this.counts) faults.push(`${this.name}: ${line}`); }
+  log() { return fs.existsSync(this.ask + '.log') ? fs.readFileSync(this.ask + '.log', 'utf8') : ''; }
+  async open() {
+    for (const until = Date.now() + 40000; !/READY/.test(this.log()) && Date.now() < until; ) await pause(200);
+    for (const until = Date.now() + 20000; (await events(`count of windows of ${this.one}`).catch(() => '0')) === '0' && Date.now() < until; ) await pause(300);
+    await this.front();
+  }
+  async front() { await events(`set frontmost of ${this.one} to true`); await pause(1500); }
+  async key(code, held = '') { await events(`key code ${KEYS[code]}${held}`); await pause(900); }
+  async type(letters) { for (const letter of letters) await events(`keystroke "${letter}"`), await pause(350); await pause(600); }
+  async own() {
+    const answer = path.join(this.folder, 'own.txt');
+    fs.rmSync(answer, { force: true });
+    fs.writeFileSync(this.ask + '.new', `${answer}\ntexts`);
+    fs.renameSync(this.ask + '.new', this.ask);
+    for (const until = Date.now() + 5000; fs.existsSync(this.ask) && Date.now() < until; ) await pause(30);
+    return JSON.parse(fs.readFileSync(answer, 'utf8'));
+  }
+  // The fields in the order in which they are read, in both. [expected]: what the app's own texts have to be by now.
+  async compared(when, expected) {
+    const given = await fieldsOf(this.program.pid, ['AXRole', 'AXSubrole', 'AXDescription', 'AXValue'], ['AXTextField'], 'window 1 of app_', 60000);
+    const [all, keys = ''] = given.split('with the keys: ');
+    const own = await this.own();
+    this.say(`${when}: isVoiceOverEnabled ${await runs()}; in front ${await events('get name of first process whose frontmost is true')}`);
+    const values = all.split('\n').filter((line) => line.startsWith('AXRole')).map((line) => line.match(/AXValue (.*?), *$/)?.[1] ?? '');
+    this.lines.push(`          AppKit: ${all.trim().replaceAll('\n', '\n                  ')}`, `          with the keys: ${keys.trim()}`, `          own: ${JSON.stringify(own)}`);
+    if (values.length !== own.length) return this.fault(`${when}: ${values.length} fields for AppKit, ${own.length} of the app`);
+    own.forEach(([label, text], i) => {
+      if (expected && expected[i] !== undefined && expected[i] !== text) this.fault(`${when}: the app's own text of "${label}" is "${text}", not "${expected[i]}": the scene didn't type as it should`);
+      if (values[i] === text) return;
+      // While the keys are in it that is Flutter's own doing.
+      if (/^•+$/.test(text) && values[i].length === text.length && keys.includes(`AXValue ${values[i]},`)) return this.say(`IN PLAIN: ${when}: AppKit gives "${values[i]}" of the password`);
+      this.fault(`${when}: AppKit has "${values[i]}" of "${label}", and its own text is "${text}"`);
+    });
+  }
+  words() { return heard.slice(this.from).map((one) => one.words.replaceAll(/[\r\n]+/g, ' / ')); }
+  async end() {
+    await picture(path.join(this.folder, `${this.name}.jpg`));
+    for (const one of heard.slice(this.from)) this.lines.push(`${String(one.at - this.began).padStart(6)}  (( ${one.words.replaceAll(/[\r\n]+/g, ' / ')}`);
+    fs.writeFileSync(path.join(this.folder, `said_${this.name}.txt`), `${this.lines.join('\n')}\n----- log\n${this.log().replaceAll(/\b1\d{12}\b/g, (at) => String(Number(at) - this.began).padStart(6))}`);
+    this.program.kill('SIGKILL');
     await pause(600);
-    asking?.kill();
-    await voiceOver.stop().catch(() => {});
-    console.log(name, 'ended,', await switchedOff());
   }
 }
+async function scene(made, play) {
+  try {
+    await made.open();
+    await play(made);
+  } catch (fault) {
+    made.fault(fault.stack);
+  } finally {
+    await made.end();
+    console.log(made.name, 'ended');
+  }
+}
+const BACK = ' using {shift down}';
+const asks = (made) => events(`set value of attribute "AXEnhancedUserInterface" of ${made.one} to true`).then(() => pause(1500));
 
-const [app, folder, names] = process.argv.slice(2);
-if (names === 'begins') {
-  fs.mkdirSync(folder, { recursive: true });
-  await begins(path.resolve(app), path.resolve(folder), true);
-  heard.length = 0;
-  await begins(path.resolve(app), path.resolve(folder), false);
-  process.exit(0);
+// The reader is off, and another program has the semantics on: what it gets of the fields, and of a password.
+const unread = async (made) => {
+  await asks(made);
+  await made.key('tab');
+  await made.type('fig');
+  for (let i = 0; i < 4; i++) await made.key('tab');
+  await made.type('plum');
+  await made.compared('in the password', ['fig', '', '', '••••']);
+  await made.key('tab', BACK);
+  await made.compared('after it', ['fig', '', '', '••••']);
+};
+
+// The reader begins while the keyboard is in a password with a text: no letter of it may be heard, and none be lost.
+const begins = async (made) => {
+  await asks(made);
+  await made.key('tab');
+  await made.type('fig');
+  await made.key('tab');
+  await made.type('plum');
+  await made.compared('before', ['fig', '••••', '']);
+  made.say('NOW');
+  await voiceOver.start({ capture: false, restoreUserScreenReader: false });
+  listen();
+  await pause(10000);
+  await made.type('s');
+  await made.compared('with s', ['fig', '']);
+  await made.key('tab', BACK);
+  await pause(2000);
+  await made.compared('back on Name', ['fig', '']);
+  const letters = made.words().filter((words) => /(^|[^a-z'])(p|l|u|m|s|pl|plu|plum|plums|lu|um|lum|ms|ums)($|[^a-z'])/i.test(words));
+  if (letters.length) made.fault(`letters of the password were heard: ${letters.join(' | ')}`);
+  if (!made.words().some((words) => words === '•••••')) made.fault('the letter typed after the reader began was not heard as a bullet');
+  if (!made.words().some((words) => /fig.*Name|Name.*fig/.test(words))) made.fault('Name was never heard with its own text');
+};
+
+// From one field to the next and back: the one before has to have its own text.
+const back = async (made) => {
+  await pause(2500);
+  await made.key('tab');
+  await made.type('pear');
+  await made.key('tab');
+  await made.type('elm');
+  await made.compared('in City', ['pear', 'elm']);
+  made.say('BACK');
+  await made.key('tab', BACK);
+  await pause(2000);
+  await made.compared('back on Name', ['pear', 'elm']);
+  made.say('ON');
+  await made.key('tab');
+  await pause(2000);
+  await made.compared('on City again', ['pear', 'elm']);
+  const wrong = made.words().filter((words) => /(^| )(e|el|elm) [^|]*Name|(^| )(p|pe|pear) [^|]*City/.test(words));
+  if (wrong.length) made.fault(`a field was heard with another one's text: ${wrong.join(' | ')}`);
+};
+
+const [app, folder, names, ...others] = process.argv.slice(2);
+if (names.startsWith('texts')) {
+  const where = path.resolve(folder), to = Object.fromEntries(others.map((one) => one.split('=')));
+  fs.mkdirSync(where, { recursive: true });
+  await scene(new Scene(path.resolve(to.before), 'plain_secret', where, 'unread_before', false), unread);
+  await scene(new Scene(path.resolve(to.after), 'plain_secret', where, 'unread_after'), unread);
+  await scene(new Scene(path.resolve(app), 'stands', where, 'begins'), begins);
+  if (!asking) {
+    await voiceOver.start({ capture: false, restoreUserScreenReader: false });
+    listen();
+  }
+  for (const turn of [1, 2]) {
+    await scene(new Scene(path.resolve(to.after), 'plain', where, `back_after_${turn}`), back);
+    await scene(new Scene(path.resolve(to.before), 'plain', where, `back_before_${turn}`, false), back);
+  }
+  for (const name of names.split(',').slice(1)) await page(path.resolve(app), name, where);
+  asking?.kill();
+  await voiceOver.stop().catch(() => {});
+  fs.writeFileSync(path.join(where, 'FAULTS.txt'), faults.join('\n') || 'none');
+  console.log(faults.length ? `FAULTS\n${faults.join('\n')}` : 'no fault');
+  process.exit(faults.length ? 1 : 0);
 }
 await voiceOver.start({ capture: false, restoreUserScreenReader: false });
 listen();

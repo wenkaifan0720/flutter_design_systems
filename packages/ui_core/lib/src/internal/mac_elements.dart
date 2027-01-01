@@ -31,6 +31,9 @@ abstract interface class MacElements {
   /// Calls [element] so.
   void name(Object element, String name);
 
+  /// Gives the text field [element] its text, if it has another one.
+  void fill(Object element, String text);
+
   /// Tells VoiceOver that the keyboard has come to [element].
   void goTo(Object element);
 

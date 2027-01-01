@@ -1,9 +1,10 @@
 // Ordinary text fields and nothing else, built twice: with ui_core as it was published and as it is here. What VoiceOver says of both is laid
 // side by side. The page "plain_secret" has a password at its end.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -26,10 +27,41 @@ void main() {
     if (still > 300) say('${now.millisecondsSinceEpoch} STOOD STILL $still ms');
     last = now;
   });
+  // The app's own text of each field, asked in a file and answered in another.
+  Timer.periodic(const Duration(milliseconds: 40), (_) {
+    final question = File(ask);
+    if (!question.existsSync()) return;
+    final to = question.readAsStringSync().trim().split('\n').first;
+    if (to.isEmpty) return;
+    File(to).writeAsStringSync(jsonEncode(ownTexts()));
+    question.deleteSync();
+  });
   WidgetsBinding.instance.addPostFrameCallback((_) {
     semantics();
     say('READY');
   });
+}
+
+/// What each text field on the screen is called, and its text.
+List<List<String>> ownTexts() {
+  final texts = <List<String>>[];
+  void visit(SemanticsNode node) {
+    final data = node.getSemanticsData();
+    if (!node.isMergedIntoParent && data.flagsCollection.isTextField) {
+      texts.add([data.label, data.value]);
+    }
+    node.visitChildren((child) {
+      visit(child);
+      return true;
+    });
+  }
+
+  for (final view in RendererBinding.instance.renderViews) {
+    if (view.owner?.semanticsOwner?.rootSemanticsNode case final root?) {
+      visit(root);
+    }
+  }
+  return texts;
 }
 
 class _Plain extends StatelessWidget {

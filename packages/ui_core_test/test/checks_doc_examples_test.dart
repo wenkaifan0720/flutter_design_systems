@@ -1421,9 +1421,7 @@ void _opensHeard() {
 void _valuesHeard() {
   testValuesHeard(
     app: (home) => PlannerApp(home: home),
-    widgets: {
-      'a meter': () => const PlannerMeter(value: 0.7),
-    },
+    widgets: {'a meter': () => const PlannerMeter(value: 0.7)},
   );
 }
 

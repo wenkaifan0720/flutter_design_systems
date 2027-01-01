@@ -6,6 +6,10 @@ library;
 //
 // * A field was "edit text": its element has no accessibilityLabel. One that
 //   has a name keeps it.
+// * A field's text is in its element only once it is typed in. And what is typed
+//   goes into the field before, until the next one has changed: updateEditState
+//   in FlutterTextInputPlugin.mm. So the field before had the first letter of a
+//   password, and kept it.
 // * Tab, and an arrow key in a menu, were silent: AccessibilityBridgeMac.mm
 //   leaves the FOCUS_CHANGED of a node to somebody else. A place that is told
 //   twice is said once.
@@ -43,8 +47,10 @@ class MacReader {
   Map<SemanticsNode, ({String place, String? name})> _fields = const {};
   final Set<SemanticsNode> _untold = {};
 
-  // What each holds, and whether one has the keyboard that shouldn't.
+  // What each holds, the one that changed last, and whether one has the keyboard
+  // that shouldn't.
   Map<SemanticsNode, String> _texts = const {};
+  SemanticsNode? _changed;
   bool _hasTaken = false;
 
   // What each was called.
@@ -88,11 +94,13 @@ class MacReader {
     _texts = {
       for (final field in _fields.keys) field: field.getSemanticsData().value,
     };
-    _hasTaken =
-        _hasTaken ||
-        _texts.keys.any(
-          (field) => texts.containsKey(field) && texts[field] != _texts[field],
-        );
+    for (final field in _fields.keys) {
+      if (!texts.containsKey(field) || texts[field] == _texts[field]) continue;
+      _hasTaken = true;
+      // As another one is typed in, the one before has to have its own text back.
+      _untold.addAll(field == _changed ? [field] : _fields.keys);
+      _changed = field;
+    }
     if (_fields.isNotEmpty) _begin();
   }
 
@@ -194,11 +202,13 @@ class MacReader {
       for (final node in {?_goal, ..._untold}) node: _wayTo(node, root),
     };
     if (_untold.isNotEmpty) {
+      final typedIn = mac.typedIn;
       for (final page in mac.pages) {
         // Another view's page isn't like this one's.
         _untold.removeWhere((field) {
           final element = _follow(mac, ways[field], page);
           if (element == null) return false;
+          if (element != typedIn) mac.fill(element, _texts[field]!);
           _tellOf(field, mac, element);
           return true;
         });

@@ -50,6 +50,16 @@ final _isTrue = _app
       'objc_msgSend',
     );
 
+extension on Pointer<Uint8> {
+  String get asText {
+    var length = 0;
+    while (this[length] != 0) {
+      length++;
+    }
+    return utf8.decode(asTypedList(length));
+  }
+}
+
 _Id _new(String name) {
   final kind = _with(name, _classOf);
   expect(kind, isNot(nullptr), reason: name);
@@ -80,6 +90,22 @@ void main() {
     expect(mac.isField(cell), isTrue);
     mac.name(cell, 'Zoë');
     expect(mac.nameOf(cell), 'Zoë');
+  });
+
+  test('a text field takes a text', () {
+    final mac = macElementsWithoutApp(), cell = _new('NSTextFieldCell');
+    _set(cell, _with('setEditable:', _selectorOf), true);
+    String text() => _with(
+      'UTF8String',
+      (what) => _send(
+        _send(cell, _with('stringValue', _selectorOf)),
+        _selectorOf(what),
+      ),
+    ).cast<Uint8>().asText;
+    mac.fill(cell, 'Zoë');
+    expect(text(), 'Zoë');
+    mac.fill(cell, '');
+    expect(text(), '');
   });
 
   test('a button and a text that is only read are none', () {
