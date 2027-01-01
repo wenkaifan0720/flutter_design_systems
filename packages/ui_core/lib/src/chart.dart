@@ -24,8 +24,10 @@ import 'internal/web_semantics.dart';
 import 'internal/wheel_drag.dart';
 import 'localizations.dart';
 import 'motion.dart';
+import 'value_handle.dart';
 import 'web_semantics_actions.dart';
 
+part 'chart_overview.dart';
 part 'chart_range.dart';
 part 'parts_meter.dart';
 

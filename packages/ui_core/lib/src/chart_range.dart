@@ -109,6 +109,11 @@ class RawChartRangeController extends ValueNotifier<RawChartRange?> {
 
   bool _isDisposed = false;
 
+  // A chart goes while a hand is on it. Not while the app builds.
+  void _letGoLater() => scheduleMicrotask(() {
+    if (!_isDisposed) _held.value = false;
+  });
+
   @override
   void dispose() {
     _isDisposed = true;
@@ -411,10 +416,7 @@ mixin _Ranging
     range._held.removeListener(_fit);
     if (_holds) {
       _holds = false;
-      // Not while the app builds.
-      scheduleMicrotask(() {
-        if (!range._isDisposed) range._held.value = false;
-      });
+      range._letGoLater();
     }
     _sight?.dispose();
     _sight = null;
