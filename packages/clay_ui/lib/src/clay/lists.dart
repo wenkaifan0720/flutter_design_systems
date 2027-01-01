@@ -50,7 +50,7 @@ class ClaySectionHeader extends StatelessWidget {
           color: layered.foregroundColor ?? theme.colors.textSecondary,
         )
         .merge(layered.textStyle);
-    return Semantics(
+    final header = Semantics(
       header: true,
       child: Padding(
         padding:
@@ -73,6 +73,15 @@ class ClaySectionHeader extends StatelessWidget {
               ),
       ),
     );
+    // For the contents of a page.
+    final name = clayTextOf(label);
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 
   @override
