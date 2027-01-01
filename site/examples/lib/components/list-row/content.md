@@ -22,6 +22,10 @@ Choose a sender to read the message beside the list. With the keyboard, Tab goes
 
 Press a letter at the side, or slide a finger or the mouse along them: the list shows each letter’s names at once.
 
+## Choose several rows
+
+Press Edit, then draw along the circles with a finger or the mouse: each row they come to is chosen, and drawing back lets it go. A press turns one row over. On a touchscreen two fingers on the rows begin it without Edit. Done puts the circles away.
+
 ## Shared behaviour
 
 - **Keyboard and focus.** A row is one Tab stop. A control at its end, such as a switch, is another.

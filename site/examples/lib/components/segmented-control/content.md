@@ -14,6 +14,10 @@ A segmented control is a row of short options, one of which is always on.
 
 Switch between Week and Month. The line below names the period included in the report.
 
+## Give a segment a menu
+
+Hold List, or use its second mouse button, and choose an order. A plain press only chooses the view. Rest the pointer on a segment to read what it is for.
+
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches the control. In most design systems it is one stop, and the arrow keys choose another option.

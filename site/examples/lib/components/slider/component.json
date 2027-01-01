@@ -3,6 +3,12 @@
   "group": "Inputs",
   "title": "Slider",
   "examples": {
-    "set-volume": "Set the volume"
+    "set-volume": "Set the volume",
+    "set-tone": "Stand a slider upright"
+  },
+  "examplesIn": {
+    "set-tone": [
+      "liquid_glass"
+    ]
   }
 }

@@ -1,5 +1,8 @@
 {
   "widget": "GlassMenu",
+  "keyboardNote": {
+    "copy-path": "Only a menu with a Mac’s sizes does it, and no finger can hold Option. Put these commands in another place too."
+  },
   "parameters": [
     "items",
     "fixedOrder",
@@ -20,7 +23,9 @@
           "GlassMenuItem.heading": "Makes a small grey heading over the rows after it."
         },
         "checked",
-        "closeOnActivate"
+        "closeOnActivate",
+        "shortcut",
+        "alternate"
       ]
     },
     {

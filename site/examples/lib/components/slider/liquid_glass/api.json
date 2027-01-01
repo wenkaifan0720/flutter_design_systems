@@ -1,5 +1,8 @@
 {
   "widget": "GlassSlider",
+  "keyboardNote": {
+    "set-tone": "It is as high as the room it is given, and its largest value is at the top. The up arrow raises it."
+  },
   "parameters": [
     "value",
     "onChanged",
@@ -10,6 +13,7 @@
     {
       "ticks": "Marks under the line; none when null."
     },
+    "axis",
     "neutralValue",
     "showThumb",
     "color",
