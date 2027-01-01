@@ -294,4 +294,35 @@ void main() {
       expect(named.label, 'November 2026');
     }
   });
+
+  testWidgets('a row of a table says what its cells are', (tester) async {
+    final rows = RawDataTableController<List<String>>(
+      rows: [
+        ['A-104', '\$48', ''],
+        ['A-105', '\$9', 'Paid'],
+      ],
+      columns: [
+        for (final title in ['Order', 'Total', 'State'])
+          RawDataColumn(id: title, label: title),
+      ],
+    );
+    addTearDown(rows.dispose);
+    await tester.pumpWidget(
+      harness(
+        RawDataTable<List<String>>(
+          controller: rows,
+          headerBuilder: (context, column, sort, states) => Text(column.label),
+          cellBuilder: (context, row, column) {
+            final cell = Text(row[rows.columns.indexOf(column)]);
+            return column.id == 'Total' ? Expanded(child: cell) : cell;
+          },
+          rowBuilder: (context, row, cells) => Row(children: cells),
+        ),
+      ),
+    );
+    String row(String name) =>
+        tester.getSemantics(find.text(name)).getSemanticsData().label;
+    expect(row('A-104'), 'A-104\nTotal \$48');
+    expect(row('A-105'), 'A-105\nTotal \$9\nState Paid');
+  }, variant: TargetPlatformVariant.all());
 }

@@ -13,6 +13,8 @@ import 'internal/extend_range.dart';
 import 'internal/in_view.dart';
 import 'internal/key_owner.dart';
 import 'internal/page_of_rows.dart';
+import 'internal/titled_words.dart';
+import 'internal/web_semantics.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
@@ -851,8 +853,16 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
           : null,
       builder: (context, states, _) =>
           widget.rowBuilder(context, details(states), [
-            for (final column in c.columns)
-              widget.cellBuilder(context, row, column),
+            // A row is read as one. The first cell is its name, and the others
+            // say what they are. A browser knows a table by itself.
+            for (final (i, column) in c.columns.indexed)
+              if (i == 0 || RawWebSemantics.inBrowser)
+                widget.cellBuilder(context, row, column)
+              else
+                TitledWords.of(
+                  column.label,
+                  widget.cellBuilder(context, row, column),
+                ),
           ]),
     );
     final button = Listener(

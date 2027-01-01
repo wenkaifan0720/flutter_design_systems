@@ -173,6 +173,8 @@
   Flutter. They were texts that nobody could press.
 - The hint of a `RawTextField` that is the field's name as well is read once, and not as "Email, Email".
 - The days of a calendar have the name of their month for a screen reader, also where the header with the month is a button.
+- **A screen reader says what the cells of a `RawDataTable` are**: "A-104, Total $48, State Paid", and not "A-104, $48, Paid". The first column is
+  the name of the row, and an empty cell is left out. In a browser the table itself says it, as before.
 
 ## 3.27.0
 
