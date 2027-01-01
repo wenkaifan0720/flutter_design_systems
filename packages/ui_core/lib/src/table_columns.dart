@@ -145,20 +145,12 @@ class RawTableLayout {
 ///
 /// In [child], put a [RawTableLine] round the row of headings and round each row
 /// of the table, a [RawTableHeadings] in the first and a [RawTableCells] in the
-/// others. Where the columns need more room than there is, all lines scroll
-/// sideways together.
+/// others. Where the columns need more room than there is, all scroll sideways.
 ///
-/// A heading is moved by dragging it with a mouse, or with a finger after a hold.
-/// Its whole column goes along, and a neighbour changes places with it once half
-/// of that is covered. On a heading that has the keyboard, Alt (Option on a Mac)
-/// with the left or right arrow moves the column by one place, and Shift with
-/// them makes it 10 wider or narrower. A screen reader has the same as actions
-/// of the heading.
-///
-/// While an edge or a heading is dragged no cell is built again; only the lines
-/// on the screen are laid out. [onLayoutChanged] is called once, when it is let
-/// go, and not at all when Escape puts it back. Past a side of the table the
-/// drag scrolls it.
+/// A mouse drags a heading to move its column, a finger after a hold. On one that
+/// has the keyboard, Alt (Option on a Mac) with the left or right arrow does, and
+/// Shift with them makes it wider or narrower. Escape puts back what is held. A
+/// screen reader has the same as actions. No cell is built again meanwhile.
 ///
 /// ```dart
 /// RawTableColumns(
@@ -213,7 +205,7 @@ class RawTableColumns extends StatefulWidget {
   final RawTableLayout layout;
 
   /// Called with the new layout when an edge or a heading is let go, and at a
-  /// key. Null: people can't change anything.
+  /// key, but not when Escape puts it back. Null: people can't change anything.
   final ValueChanged<RawTableLayout>? onLayoutChanged;
 
   /// What a line keeps free beside its cells.
@@ -228,8 +220,8 @@ class RawTableColumns extends StatefulWidget {
   final bool moveAfterHold;
 
   /// Painted behind the cells of a column while it is moved, in each line and on
-  /// to the table's foot: the ground of a card, or the lines at a column's sides.
-  /// A line on another ground can have its own ([RawTableLine.heldDecoration]).
+  /// to the table's end: the colour of a card, or the lines at a column's sides. A
+  /// line of another colour can have its own ([RawTableLine.heldDecoration]).
   final Decoration? heldDecoration;
 
   /// How opaque a column is while it is moved: 1 for a card, less where the
@@ -1091,7 +1083,7 @@ class _RenderView extends RenderProxyBox implements RenderAbstractViewport {
 /// A line of a table in a [RawTableColumns], the headings or a row: as wide as
 /// all columns together, and scrolled sideways with the other lines.
 ///
-/// Put what a row looks like in it, such as its ground and its padding, round
+/// Put what a row looks like in it, such as its background and its padding, round
 /// the [RawTableCells].
 ///
 /// {@category Data display}
@@ -1100,7 +1092,7 @@ class RawTableLine extends StatelessWidget {
   const RawTableLine({super.key, this.heldDecoration, required this.child});
 
   /// Painted behind the cell of a column that is moved, in place of
-  /// [RawTableColumns.heldDecoration]: for a line on another ground, such as a
+  /// [RawTableColumns.heldDecoration]: for a line of another colour, such as a
   /// chosen row.
   final Decoration? heldDecoration;
 
@@ -1324,7 +1316,7 @@ class RawTableHeadings extends StatelessWidget {
   edgeBuilder;
 
   /// How far the area for an edge reaches into its column, and past it: a few
-  /// pixels for a mouse, and for a finger as far as the words beside it allow.
+  /// pixels for a mouse, and for a finger as far as the text beside it allows.
   final double edgeBefore;
 
   /// See [edgeBefore].
