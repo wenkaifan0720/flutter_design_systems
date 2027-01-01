@@ -17,6 +17,11 @@
 - **A popover, a menu and a context menu stand in the half of what they point at**, and on a table over the fold or under it, as the menus of Apple's
   Photos do. They lay across the fold.
 - **An alert stands in the trailing half of the book there**, as Apple's does. On a table it is in the upper one, as before.
+- **With a Mac's design a calendar is used as a Mac's.** A click on the month's name did open an iPhone's wheels; the name is words alone now, and
+  the month changes at once. An arrow turns on the press and goes on while it is held, by a year with Option and by ten with Command. In
+  `GlassCalendar.range` the mouse chooses days by a drag over them, and a click with Shift moves the end.
+- **With a Mac's design a `GlassSheet` stays where it is under the mouse and the trackpad**, as on a Mac. It could be pulled down and away, went along
+  with a drag over what lies on it, and grew a little under a press. A finger on a screen still pulls it.
 - **On Windows glass follows the system's "Transparency effects"**, as on an iPhone and a Mac it follows Reduce Transparency: with them off it
   lets through only a hint of the page. A change is taken up when the app gets the keyboard back. `GlassScope.reduceTransparency` goes before it,
   as everywhere.
