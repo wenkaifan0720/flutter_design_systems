@@ -59,7 +59,13 @@ class _LiveWords {
     if (shown._entry case final entry?) {
       entry.markNeedsBuild();
     } else {
-      overlay.insert(shown._entry = OverlayEntry(builder: shown._build));
+      final it = shown;
+      overlay.insert(it._entry = OverlayEntry(builder: it._build));
+      // An app that is gone by the next frame never built it, and so takes
+      // nothing down.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (!overlay.mounted) it._remove();
+      });
     }
   }
 
