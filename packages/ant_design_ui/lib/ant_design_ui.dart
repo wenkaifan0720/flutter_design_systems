@@ -11,6 +11,7 @@ export 'package:ui_core/ui_core.dart'
         DefaultRawWidgetsLocalizations,
         RawButton,
         RawButtonRole,
+        RawCalendarUnit,
         RawDataGridCell,
         RawDataGridChange,
         RawDataGridColumn,
@@ -31,6 +32,7 @@ export 'package:ui_core/ui_core.dart'
         RawTableLayout,
         RawTapTargetScope,
         RawTapTargets,
+        RawTimeRange,
         RawToastController,
         RawTypeface,
         RawWidgetsLocalizations;

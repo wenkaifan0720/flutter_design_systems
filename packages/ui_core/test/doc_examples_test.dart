@@ -2479,6 +2479,18 @@ final Map<String, DocExample> _examples = {
     final length = night.duration; // 8 hours
     return Text('${length.inHours}');
   },
+  'RawTimeRangeDraft': (context) => RawTimeRangeDraft(
+    value: const RawTimeRange(
+      RawTimeOfDay(hour: 9, minute: 0),
+      RawTimeOfDay(hour: 17, minute: 30),
+    ),
+    onChanged: (range) {},
+    builder: (context, range, onChanged) => RawTimeRangeField(
+      value: range,
+      onChanged: onChanged,
+      segmentBuilder: (context, segment) => Text(segment.text),
+    ),
+  ),
   'RawTimeRangeField': (context) => RawTimeRangeField(
     value: const RawTimeRange(
       RawTimeOfDay(hour: 9, minute: 0),

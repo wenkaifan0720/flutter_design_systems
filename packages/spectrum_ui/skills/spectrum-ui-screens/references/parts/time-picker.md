@@ -6,6 +6,7 @@ A time picker takes a time of day.
 
 **Use instead:**
 
+- [`SpectrumTimeRangePicker`](time-range-picker.md) for a start and an end.
 - [`SpectrumDatePicker`](date-time-picker.md) for a time on a certain day.
 - [`SpectrumNumberField`](number-field.md) for a length of time, such as 45 minutes.
 

@@ -29,12 +29,15 @@ A date picker takes one day, chosen from a calendar or typed.
 - `bool showHeader = true`: Whether the title and the chosen date are shown.
 - `bool showModeToggle = true`: Whether there is a button to type the date.
 - `DateTime? currentDate`: The day marked as today; the device's date when null.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What people choose: a day, or whole weeks, months, quarters or years.
 - `int? firstDayOfWeek`: The first day of the week, from `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
 - `String? errorText`: The error text under it.
 
 ## Its pieces
 
 `ExpressiveDatePickerMode`: `picker`, `input`
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 ## Set a due date
 

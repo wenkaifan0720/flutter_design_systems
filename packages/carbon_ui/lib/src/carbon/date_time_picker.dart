@@ -1,4 +1,4 @@
-/// A field for a date and a time.
+/// Fields for a date and a time, and for a range of times.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -242,6 +242,147 @@ class CarbonDateTimePicker extends StatelessWidget {
       ..add(DiagnosticsProperty<DateTime>('value', value))
       ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
       ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
+  }
+}
+
+/// A field to type a range of times in a day, such as opening hours. It shows the
+/// length beside them.
+///
+/// An end before the start is on the next day, as of a night shift, and the field
+/// says so.
+///
+/// ```dart
+/// CarbonTimeRangePicker(labelText: 'Opening hours', value: hours, onChanged: (next) => setState(() => hours = next))
+/// ```
+///
+/// {@category Forms}
+class CarbonTimeRangePicker extends StatelessWidget {
+  /// A field at [value].
+  const CarbonTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.labelText,
+    this.label,
+    this.helperText,
+    this.helper,
+    this.errorText,
+    this.error,
+    this.alwaysUse24HourFormat,
+    this.semanticLabel,
+  });
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label above it.
+  final String? labelText;
+
+  /// The label above it, in place of [labelText].
+  final Widget? label;
+
+  /// The help text under it.
+  final String? helperText;
+
+  /// The help text under it, in place of [helperText].
+  final Widget? helper;
+
+  /// The error text under it.
+  final String? errorText;
+
+  /// The error text under it, in place of [errorText].
+  final Widget? error;
+
+  /// Whether it shows 24 hours instead of AM and PM; null follows the platform.
+  final bool? alwaysUse24HourFormat;
+
+  /// The name for a screen reader, when there is no [labelText].
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final theme = CarbonTheme.of(context);
+    final words = RawPeriodWords.of(context);
+    final isWrong = range != null && range.isEmpty;
+    final wrongText = errorText ?? (isWrong ? words.sameTimesLabel : null);
+    return CarbonField(
+      labelText: labelText,
+      label: label,
+      helperText: helperText,
+      helper: helper,
+      errorText: wrongText,
+      error: error,
+      enabled: change != null,
+      mergeSemantics: false,
+      child: CarbonOwnFocus(
+        child: RawTimeRangeField(
+          value: range,
+          onChanged: change,
+          alwaysUse24HourFormat: alwaysUse24HourFormat,
+          semanticLabel: labelText ?? carbonTextOf(label) ?? semanticLabel,
+          frameBuilder: (context, states, times) => _box(
+            context,
+            states,
+            // On one line, or under one another where that is too long.
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: CarbonSpacing.spacing05,
+              children: [
+                times,
+                if (range != null && !isWrong)
+                  // A screen reader hears it with the range.
+                  ExcludeSemantics(
+                    child: Text(
+                      [
+                        words.durationLabel(range.duration),
+                        if (range.endsNextDay) words.nextDayLabel,
+                      ].join(' · '),
+                      style: theme.textTheme.bodyCompact01.copyWith(
+                        color: change == null
+                            ? theme.colors.textDisabled
+                            : theme.colors.textSecondary,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            wrong:
+                wrongText != null ||
+                error != null ||
+                RawInputDecorator.isErrorOf(context),
+          ),
+          literalBuilder: _literal,
+          separatorBuilder: (context) => Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: CarbonSpacing.spacing02,
+            ),
+            child: _literal(context, '–'),
+          ),
+          segmentBuilder: _segment,
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<RawTimeRange>('value', value))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null));
   }

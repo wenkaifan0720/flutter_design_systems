@@ -13,29 +13,25 @@
   same room to press.
 - `AntAnchor` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a phone a button above the page
   opens the list.
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+- `AntDatePicker`, `AntDateRangePicker` and `AntCalendar` take whole weeks, months, quarters or years with `unit`, such as
+  the month of an invoice or the week of a timesheet. On a phone a month, a quarter or a year is chosen on wheels.
+  `firstWeekday` sets the first day of the week, and `showWeekNumbers` shows the number of each week.
+- `AntTimeRangePicker` takes a start and an end, such as opening hours, also over midnight. People type the times or choose
+  them in columns, where OK goes from the start to the end.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
 
 ### Changed
 
 - `AntFormFactor`, `formFactor` and `AntThemeData.at` are deprecated for `AntDevice` and `device`. They go in 2.0.
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
 ### Fixed
 
 - An `AntLayout` with the phone's components in a window 600 wide or more shows its `sider` and its `header` if it has
   no `navBar` and no `tabBar`. It showed neither.
-
-## 1.7.0
-
-### Added
-
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
-
-### Changed
-
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
-
-### Fixed
-
 - An `AntTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
 - A submenu of an `AntDropdown` has its own width in a narrow window too, and lies over its menu where there is no room

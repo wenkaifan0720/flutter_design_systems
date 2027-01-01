@@ -639,6 +639,7 @@ const List<Type> rawTypes = [
   RawTimeField,
   RawTimeOfDay,
   RawTimeRange,
+  RawTimeRangeDraft,
   RawTimeRangeField,
   RawTimeScale,
   RawTimedMotion,
