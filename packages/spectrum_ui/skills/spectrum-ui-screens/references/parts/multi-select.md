@@ -26,6 +26,7 @@ A multi-select is a field that holds several answers from a list.
 - `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: The label.
+- `String? semanticLabel`: The name for a screen reader; `labelText` when null.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.

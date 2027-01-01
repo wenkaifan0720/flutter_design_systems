@@ -54,6 +54,28 @@ const List<SpectrumDestination> places = [
   ),
 ];
 
+const _facts = <RawFilterField<Object?>>[
+  RawFilterField.number('hours', label: 'Hours'),
+  RawFilterField.date('due', label: 'Due date'),
+  RawFilterField.choice(
+    'project',
+    label: 'Project',
+    options: [RawFilterOption('guide', 'Field guide')],
+  ),
+  RawFilterField.yesNo('done', label: 'Done'),
+];
+
+const _filter = RawFilterGroup.all([
+  RawFilterCondition('hours', RawFilterOperator.greaterThan, 2),
+  RawFilterCondition(
+    'due',
+    RawFilterOperator.before,
+    RawFilterDate.weekday(DateTime.friday),
+  ),
+  RawFilterCondition('project', RawFilterOperator.anyOf, {'guide'}),
+  RawFilterCondition('done', RawFilterOperator.equalTo, true),
+]);
+
 /// Each part by its name, as an app writes it.
 final Map<String, Widget Function()> everyPart = {
   'buttons': () => const Wrap(
@@ -501,6 +523,16 @@ final Map<String, Widget Function()> everyPart = {
       SpectrumTimeOfDay(hour: 22, minute: 0),
       SpectrumTimeOfDay(hour: 6, minute: 0),
     ),
+    onChanged: any,
+  ),
+  'filter editor': () => const SpectrumFilterEditor(
+    fields: _facts,
+    filter: _filter,
+    onChanged: any,
+  ),
+  'filter panel': () => const SpectrumFilterEditor.panel(
+    fields: _facts,
+    filter: _filter,
     onChanged: any,
   ),
   'date range picker': () => SpectrumDateRangePicker(
