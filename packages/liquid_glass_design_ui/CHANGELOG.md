@@ -43,6 +43,8 @@
 - The checkmark of a `GlassCheckCircle` is as thin and small as in iOS's lists; ours was a third bolder and a quarter wider.
 - A thing in a `GlassContextMenu` that got its rows later is now carried off out of that menu, too. The hold opened the menu and took the thing
   along behind it.
+- **On an iPad a place of a `GlassSidebar` goes faint while it is pressed**, at once, as in Apple's sidebars. Only the sidebar of a tab bar did so, and
+  a little late.
 
 ## 1.4.0
 
