@@ -636,7 +636,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
             leadingDistribution: TextLeadingDistribution.even,
           ),
           cursorColor: accent,
-          selectionControls: _knobs(context, accent),
+          selectionControls: fieldKnobs(context, accent),
           contextMenuBuilder: _editMenu(widget.brightness),
           magnifierConfiguration: glassMagnifier(widget.brightness),
           cursorWidth: _caret,
@@ -1723,7 +1723,10 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                       : widget.finds
                                       ? ink
                                       : accent,
-                                  selectionControls: _knobs(context, accent),
+                                  selectionControls: fieldKnobs(
+                                    context,
+                                    accent,
+                                  ),
                                   contextMenuBuilder: _editMenu(
                                     widget.brightness,
                                   ),
@@ -2051,7 +2054,7 @@ class BarNameFieldState extends State<BarNameField> {
                             size,
                           ).copyWith(fontWeight: FontWeight.w600),
                           cursorColor: accent,
-                          selectionControls: _knobs(context, accent),
+                          selectionControls: fieldKnobs(context, accent),
                           contextMenuBuilder: _editMenu(widget.brightness),
                           magnifierConfiguration: glassMagnifier(
                             widget.brightness,
@@ -2931,10 +2934,12 @@ EditableTextContextMenuBuilder _editMenu(Brightness? brightness) =>
         brightness: brightness,
       );
 
+/// The knobs at the ends of marked words, in a field and on a page. Not exported.
+//
 // The knob with its dot on top stands at the selection's start, on the right in right-to-left words, and Flutter calls
 // the start's handle the right one there; the field's direction says which is which. The platform in force (a phone's
 // look in a desktop's browser is a phone's), as ui_core's text field's own handles are. With a Mac's sizes there are none, whatever it is.
-TextSelectionControls _knobs(BuildContext context, Color accent) =>
+TextSelectionControls fieldKnobs(BuildContext context, Color accent) =>
     switch (RawPlatformScope.of(context)) {
       _ when GlassSizes.isDesktopOf(context) =>
         RawTextSelectionControls.platform(TargetPlatform.macOS),
@@ -4589,7 +4594,7 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                           decoration: TextDecoration.none,
                         ),
                         cursorColor: accent,
-                        selectionControls: _knobs(context, accent),
+                        selectionControls: fieldKnobs(context, accent),
                         contextMenuBuilder: _editMenu(widget.brightness),
                         magnifierConfiguration: glassMagnifier(
                           widget.brightness,
