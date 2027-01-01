@@ -95,8 +95,7 @@ MaterialApp(
 | Feedback | linear progress, circular progress, skeleton, status view, work mark (a task's state), swap (one for another), meter |
 | Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-`AntIcons` has 563 of its icons. The few components that Ant Design doesn't have, such as the board, have its colours and
-sizes.
+`AntIcons` has 563 of its icons. Components that Ant Design doesn't have, such as the board, have its colours and sizes.
 
 ## Documentation
 
