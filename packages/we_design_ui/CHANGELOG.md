@@ -5,6 +5,8 @@
 - `WeDevice` says which device the components are made for: `desktop`, with fields and rows 44 high, buttons 40 and text of 15, or `mobile` for a phone and a tablet.
   Set `device` on `WeApp`, on a `WeHost` or in `WeThemeData`. `WeDevice.adaptive(context)` asks the device.
   Without it nothing changes.
+- `WeContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a
+  phone a button above the page opens the list.
 
 ### Fixed
 

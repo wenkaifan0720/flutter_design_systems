@@ -74,12 +74,18 @@ class WeListGroup extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (head != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(weSide, 0, weSide, 3),
-            child: Semantics(
-              container: true,
-              header: true,
-              child: DefaultTextStyle(style: weSectionWords(part), child: head),
+          weHeading(
+            head,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(weSide, 0, weSide, 3),
+              child: Semantics(
+                container: true,
+                header: true,
+                child: DefaultTextStyle(
+                  style: weSectionWords(part),
+                  child: head,
+                ),
+              ),
             ),
           ),
         WePanel(part: part, inset: inset, children: children),
