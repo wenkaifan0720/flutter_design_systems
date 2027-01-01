@@ -218,3 +218,75 @@ class _StatesPageState extends State<StatesPage> {
     ),
   );
 }
+
+/// A bar, a figure and a chart whose values are in their names, as ui_core has them on a Mac now.
+class ValuesPage extends StatelessWidget {
+  const ValuesPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 12,
+    children: [
+      GlassButton(onPressed: () {}, child: const Text('Save')),
+      Semantics(
+        container: true,
+        label: 'Copying, 40%',
+        child: const SizedBox(width: 200, height: 20),
+      ),
+      Semantics(
+        container: true,
+        label: r'Revenue, $12,400, up 12%, vs last month',
+        child: const SizedBox(width: 200, height: 20),
+      ),
+      Semantics(
+        container: true,
+        label: 'Steps, 1 series, 2 points, Mon to Tue, lowest 3, highest 5',
+        onIncrease: () {},
+        onDecrease: () {},
+        child: const Focus(child: SizedBox(width: 200, height: 60)),
+      ),
+      GlassButton(onPressed: () {}, child: const Text('Done')),
+    ],
+  );
+}
+
+/// A box of which some are ticked, with the word in its name: as the box it is, or as a button. A press ticks it, the next one clears it.
+class MixedPage extends StatefulWidget {
+  const MixedPage({super.key, required this.isButton});
+
+  final bool isButton;
+
+  @override
+  State<MixedPage> createState() => _MixedPageState();
+}
+
+class _MixedPageState extends State<MixedPage> {
+  bool? _all;
+
+  void _press() => setState(() => _all = !(_all ?? false));
+
+  @override
+  Widget build(BuildContext context) {
+    final name = _all == null ? 'All photos, mixed' : 'All photos';
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        GlassButton(onPressed: () {}, child: const Text('Save')),
+        if (widget.isButton && _all == null)
+          GlassButton(onPressed: _press, child: Text(name))
+        else
+          GlassCheckbox(
+            tristate: true,
+            value: _all,
+            semanticLabel: name,
+            onChanged: (_) => _press(),
+          ),
+        GlassButton(onPressed: () {}, child: const Text('Done')),
+      ],
+    );
+  }
+}

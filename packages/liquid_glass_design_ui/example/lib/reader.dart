@@ -10,7 +10,6 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/src/internal/hidden_text.dart';
 import 'package:ui_core/src/internal/mac_reader.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -189,6 +188,9 @@ const _pages = <String, List<(Widget, double, double)>>{
   'beside': [(_Beside(), 420, 420)],
   'filled': [(_Filled(), 420, 420)],
   'states': [(StatesPage(), 420, 620)],
+  'values': [(ValuesPage(), 420, 420)],
+  'mixed_box': [(MixedPage(isButton: false), 420, 240)],
+  'mixed_button': [(MixedPage(isButton: true), 420, 240)],
   'code': [
     (GlassOtpField(length: 4, semanticLabel: 'Code from your phone'), 420, 200),
   ],
@@ -245,7 +247,6 @@ Future<void> main(List<String> words) async {
   if (Platform.environment.containsKey('READER_TRY')) {
     SemanticsBinding.instance.ensureSemantics();
   }
-  HiddenText.freesEditor = Platform.environment['READER_FOLLOW'] == 'client';
   if (page == 'cost') return _cost();
   runApp(
     GlassApp(

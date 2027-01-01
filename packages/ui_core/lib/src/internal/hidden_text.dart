@@ -77,10 +77,6 @@ class HiddenText extends StatefulWidget {
   /// Makes the [EditableText], with what it edits.
   final Widget Function(BuildContext context, EditedText edited) builder;
 
-  /// PROOF ONLY: the other way, in which the field that had the keyboard last is
-  /// made to let go of the editor.
-  static bool freesEditor = false;
-
   /// What is typed is read by VoiceOver again, as in an app that has just begun.
   @visibleForTesting
   static void reset() => _HiddenTextState._isEditorHidden = false;
@@ -104,7 +100,7 @@ class _HiddenTextState extends State<HiddenText> {
   bool _hasCome = true;
 
   List<_As> _steps = const [];
-  Timer? _trying, _freeing, _resting;
+  Timer? _trying, _resting;
   late String _text = widget.controller.text;
 
   @override
@@ -138,7 +134,6 @@ class _HiddenTextState extends State<HiddenText> {
     widget.controller.removeListener(_type);
     widget.focusNode.removeListener(_takeKeyboard);
     _trying?.cancel();
-    _freeing?.cancel();
     _resting?.cancel();
     _standIn?.dispose();
     super.dispose();
@@ -189,7 +184,7 @@ class _HiddenTextState extends State<HiddenText> {
   void _become() => _go([
     if (widget.focusNode.hasFocus) ...[
       _As.empty,
-      if (_next == _As.words && !HiddenText.freesEditor) _As.taken,
+      if (_next == _As.words) _As.taken,
     ],
     _next,
   ]);
@@ -209,28 +204,11 @@ class _HiddenTextState extends State<HiddenText> {
   }
 
   void _takeKeyboard() {
-    _freeing?.cancel();
-    if (_as != _As.words || !widget.focusNode.hasFocus) return;
-    if (!HiddenText.freesEditor) return setState(_become);
-    MacReader.system?.freeEditor();
-    void after(int milliseconds) {
-      _freeing = Timer(Duration(milliseconds: milliseconds), () {
-        _free();
-        if (milliseconds < 128) after(milliseconds * 2);
-      });
-    }
-
-    after(1);
-  }
-
-  void _free() {
-    if (!HiddenText.freesEditor) return;
-    if (MacReader.system?.freeEditor() ?? false) _showKeyboard();
+    if (_as == _As.words && widget.focusNode.hasFocus) setState(_become);
   }
 
   // Finds what was typed in the bullets, and puts it into the text.
   TextEditingValue _takeOver(TextEditingValue before, TextEditingValue after) {
-    _free();
     var value = _typed(before, after);
     for (final formatter in widget.formatters ?? const <TextInputFormatter>[]) {
       value = formatter.formatEditUpdate(widget.controller.value, value);
