@@ -10,5 +10,10 @@
     "set-tone": [
       "liquid_glass"
     ]
+  },
+  "examplePreviewHeights": {
+    "set-tone": {
+      "phonePreviewHeight": 264
+    }
   }
 }
