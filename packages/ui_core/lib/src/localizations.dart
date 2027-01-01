@@ -779,6 +779,31 @@ abstract class RawWidgetsLocalizations {
   /// narrower ("Make column narrower").
   String get tableColumnNarrowerLabel => 'Make column narrower';
 
+  /// The row of a table's menu that hides the [column] whose heading was pressed
+  /// ("Hide “Size”").
+  String tableMenuHideLabel(String column) => 'Hide “$column”';
+
+  /// The row of a table's menu that shows all its columns ("Show all").
+  String get tableMenuShowAllLabel => _onApple ? 'Show All' : 'Show all';
+
+  /// The name of the button that opens the menu with a table's columns
+  /// ("Columns").
+  String get tableMenuLabel => 'Columns';
+
+  /// A screen reader's action on a table's heading that hides its column ("Hide
+  /// column").
+  String get tableColumnHideLabel => 'Hide column';
+
+  /// A screen reader's action on a table's heading that opens the menu with its
+  /// columns ("Choose columns").
+  String get tableColumnsChooseLabel => 'Choose columns';
+
+  /// Said when a [column] of a table has been hidden ("Size, hidden").
+  String tableColumnHiddenMessage(String column) => '$column, hidden';
+
+  /// Said when a [column] of a table has been shown ("Size, shown").
+  String tableColumnShownMessage(String column) => '$column, shown';
+
   /// Shown in place of an image that can't be loaded ("The image can't be
   /// shown").
   String get imageErrorLabel => "The image can't be shown";
@@ -1454,6 +1479,34 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   @override
   String get tableColumnNarrowerLabel =>
       _translated?.tableColumnNarrowerLabel ?? 'Make column narrower';
+
+  @override
+  String tableMenuHideLabel(String column) =>
+      _translated?.tableMenuHideLabel(column) ?? 'Hide “$column”';
+
+  @override
+  String get tableMenuShowAllLabel =>
+      _translated?.tableMenuShowAllLabel ??
+      (_menuApple ? 'Show All' : 'Show all');
+
+  @override
+  String get tableMenuLabel => _translated?.tableMenuLabel ?? 'Columns';
+
+  @override
+  String get tableColumnHideLabel =>
+      _translated?.tableColumnHideLabel ?? 'Hide column';
+
+  @override
+  String get tableColumnsChooseLabel =>
+      _translated?.tableColumnsChooseLabel ?? 'Choose columns';
+
+  @override
+  String tableColumnHiddenMessage(String column) =>
+      _translated?.tableColumnHiddenMessage(column) ?? '$column, hidden';
+
+  @override
+  String tableColumnShownMessage(String column) =>
+      _translated?.tableColumnShownMessage(column) ?? '$column, shown';
 
   @override
   String get imageErrorLabel =>
@@ -3374,6 +3427,42 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String get tableColumnNarrowerLabel =>
       _word('tableColumnNarrowerLabel', super.tableColumnNarrowerLabel);
+
+  @override
+  String tableMenuHideLabel(String column) => _message(
+    'tableMenuHideLabel',
+    super.tableMenuHideLabel(column),
+    {'column': column},
+  );
+
+  @override
+  String get tableMenuShowAllLabel =>
+      _menuWord('tableMenuShowAllLabel', super.tableMenuShowAllLabel);
+
+  @override
+  String get tableMenuLabel => _word('tableMenuLabel', super.tableMenuLabel);
+
+  @override
+  String get tableColumnHideLabel =>
+      _word('tableColumnHideLabel', super.tableColumnHideLabel);
+
+  @override
+  String get tableColumnsChooseLabel =>
+      _word('tableColumnsChooseLabel', super.tableColumnsChooseLabel);
+
+  @override
+  String tableColumnHiddenMessage(String column) => _message(
+    'tableColumnHiddenMessage',
+    super.tableColumnHiddenMessage(column),
+    {'column': column},
+  );
+
+  @override
+  String tableColumnShownMessage(String column) => _message(
+    'tableColumnShownMessage',
+    super.tableColumnShownMessage(column),
+    {'column': column},
+  );
 
   @override
   String get imageErrorLabel => _word('imageErrorLabel', super.imageErrorLabel);

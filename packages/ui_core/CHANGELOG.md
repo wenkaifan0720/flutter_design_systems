@@ -10,6 +10,13 @@
   sideways turns over all cards from the first to where it is, in the order of `values`, and a card that it leaves again is as it was. Up and
   down it scrolls the page as before, and near the top and the end the page scrolls under it. The cards need no `handle`. Meanwhile the page is
   swiped back from its edge alone.
+- **People hide and show the columns of a `RawTableColumns`.** `RawTableColumns.choicesOf` gives a menu of yours the columns in their order, each
+  with whether it shows and what turns it over, and `showAllOf` shows them all. The others take the room of a column that goes, each the same, and
+  give it back. `RawTableHeadings.onChooseColumns` opens the menu from a heading with Shift+F10 or the menu key, and a screen reader has it and "Hide
+  column" as actions. `hideable: false` keeps a column in the table, and `startsHidden` leaves it out until somebody asks for it. All columns can be
+  hidden unless you say so; the last one that shows stays.
+- `RawTableLayout.shown` says which columns are hidden, and `withColumn` hides or shows one from your own code. A layout that an app saved with an
+  earlier version reads as before, and its JSON has a new key only once somebody hid or showed a column.
 
 ### Fixed
 
