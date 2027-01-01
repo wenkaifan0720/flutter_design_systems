@@ -166,7 +166,24 @@ class _StandsAtItsEndState extends State<StandsAtItsEnd> {
 /// there, goes on as if nothing had been laid out. Flutter sets a
 /// [SingleChildScrollView] to its end then, and lets it run on from there, back into
 /// the page.
-class PageScroll extends ScrollController {
+class PageScroll extends ScrollController with StandsIn {
+  @override
+  ScrollPosition createScrollPosition(
+    ScrollPhysics physics,
+    ScrollContext context,
+    ScrollPosition? oldPosition,
+  ) => _PagePosition(
+    physics: physics,
+    context: context,
+    oldPosition: oldPosition,
+    initialPixels: initialScrollOffset,
+    keepScrollOffset: keepScrollOffset,
+    debugLabel: debugLabel,
+  );
+}
+
+/// What scrolls a page by itself, and goes to its top with it ([standIn]).
+mixin StandsIn on ScrollController {
   ScrollController? _around;
 
   /// Makes the [PrimaryScrollController] that [context] is under scroll what this
@@ -195,20 +212,6 @@ class PageScroll extends ScrollController {
     _around?.detach(position);
     super.detach(position);
   }
-
-  @override
-  ScrollPosition createScrollPosition(
-    ScrollPhysics physics,
-    ScrollContext context,
-    ScrollPosition? oldPosition,
-  ) => _PagePosition(
-    physics: physics,
-    context: context,
-    oldPosition: oldPosition,
-    initialPixels: initialScrollOffset,
-    keepScrollOffset: keepScrollOffset,
-    debugLabel: debugLabel,
-  );
 }
 
 class _PagePosition extends ScrollPositionWithSingleContext {
