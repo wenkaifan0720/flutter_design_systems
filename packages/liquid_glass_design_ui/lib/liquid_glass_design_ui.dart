@@ -36,6 +36,7 @@ export 'package:ui_core/ui_core.dart'
         RawStatGroup,
         RawStatTrend,
         RawSwipeActionsController,
+        RawTableLayout,
         RawTapTargetPadding,
         RawTapTargets,
         RawToast,
@@ -154,6 +155,7 @@ export 'src/lists.dart'
         GlassSliverListSection,
         GlassTable,
         GlassTableColumn,
+        GlassTableLayout,
         GlassTableRow,
         GlassTableSort;
 export 'src/mentions.dart' show GlassMentions;

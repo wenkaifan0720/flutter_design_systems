@@ -1,3 +1,12 @@
+## 1.5.0
+
+- **New: people change the columns of a `GlassTable`.** With `onLayoutChanged` they make one wider or narrower and move it, as in Apple's
+  apps: with a Mac's sizes by the line after a title and by the title itself, on an iPad by a grip and by a title that is held first. A double click
+  on the line fits a column to its words. On a title that has the keyboard, Option with the left or right arrow moves the column and Shift with
+  them changes its width; a screen reader has the same as actions, and Escape puts back what is held. The other columns keep their widths, and
+  where there is no room for all, the table scrolls sideways. Your app keeps the `GlassTableLayout` and can save it as JSON. A
+  `GlassTableColumn` has a `width`, a `minWidth` and a `maxWidth`, and `resizable` and `movable` hold one in place.
+
 ## 1.4.0
 
 - **New: `GlassNavigationBar.titleMenu` and `rename`.** The title opens a menu with what can be done with the document or the project it names, and
