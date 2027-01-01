@@ -2,13 +2,13 @@
 // them ends inside a word in a window from 600 to 1600 wide, in steps of 40, in
 // any edition, in English and Spanish.
 
-import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
 import 'looks.dart';
+import 'open_plain.dart';
 
 void main() {
   for (final look in looks) {
@@ -28,7 +28,7 @@ void main() {
         // So high that every question on the page is there.
         tester.view.physicalSize = const Size(600, 3000);
         final app = await tester.runAsync(
-          () => studies.openStudy(look, StintLaunch(language: language)),
+          () => openPlain(look, StintLaunch(language: language)),
         );
         await tester.pumpWidget(app!);
         Future<void> settle() async {

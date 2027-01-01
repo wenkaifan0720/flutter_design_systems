@@ -77,7 +77,7 @@ export const countFrames = tab => tab.addInitScript(() => {
 });
 
 // How many times as long as the others these looks take on GitHub's computers, which draw without a graphics card.
-const TIMES = {frosted: 4, polariscope: 3, liquid_glass: 2, cupertino: 0.5, material: 0.5};
+const TIMES = {polariscope: 2.5, frosted: 1.5, liquid_glass: 1.5, cupertino: 0.5, material: 0.5};
 
 // The [part]th of [parts] of [looks] that take about as long: looks, each with the piece of it that is here, the first of one
 // or more. A look that takes longer than a part is in several pieces.
