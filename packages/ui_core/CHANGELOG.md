@@ -77,9 +77,6 @@
   which Ctrl+C copies for a spreadsheet. A screen reader hears where people go.
 - `submenuDelay` of a `RawMenuBar`, a `RawContextMenu` and a `RawSubmenuRow` is how long the pointer rests on an item before its submenu
   opens, and on another one before it closes, such as 400 milliseconds on Windows.
-- **`RawDragPlaces` has many places in one widget, such as the times of a schedule.** A place is a value of your app: you say which one is at a point,
-  which one comes next and where it is. The arrow keys and a screen reader go from one to the next and say each one, the schedule scrolls near its
-  edges, and `onTurnPage` turns to the next week while something rests there. `onWillAccept` refuses what doesn't belong there.
 
 ### Fixed
 
