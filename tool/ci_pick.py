@@ -45,6 +45,7 @@ To see which packages have not passed on GitHub with the code they have at HEAD 
 """
 import functools
 import json
+import math
 import os
 import re
 import subprocess
@@ -99,8 +100,9 @@ EXAMPLES = 8
 # Up to so many design systems, the documentation is built with their previews alone.
 FEW = 8
 
-# In how many parts Stint's tests run, those of every edition.
-STINT = 12
+# In how many parts Stint's tests run, those of every edition, and how many seconds the tests of a part take when it is of a
+# few: a push or the release of one package waits for it.
+STINT, STINT_SECONDS = 12, 300
 
 # A change to one of these can break every package.
 WORKSPACE = re.compile(r'(pubspec\.yaml|analysis_options\.yaml)$')
@@ -162,6 +164,19 @@ class Repository:
         self.sweeping = {name for name, folder in self.folders.items()
                          if os.path.exists(os.path.join(ROOT, folder, 'dart_test.yaml'))
                          and re.search(r'^  sweep:', read(folder + '/dart_test.yaml'), flags=re.M)}
+
+
+def stint_parts(editions):
+    """In how many parts the Stint of these few [editions] is through in time: a part runs three suites at a time, but the
+    tests of one edition one after the other (site/tool/stint_gate.sh)."""
+    times = {}
+    for line in read(STINT_TIMES).splitlines():
+        if line and not line.startswith('#'):
+            name, _, own, asked = line.split()
+            times[name] = [sum(map(int, seconds.split('+'))) for seconds in (own, asked)]
+    own = [times[edition][0] for edition in editions]
+    everything = sum(own) + sum(times[edition][1] for edition in editions) + times['analysis'][0] + times['asked'][0]
+    return max(math.ceil(everything / 3 / STINT_SECONDS), math.ceil(max(own) / STINT_SECONDS))
 
 
 class Pick:
@@ -276,18 +291,18 @@ class Pick:
             # The site is built with the previews and the Stint of these alone.
             apps = '--looks ' + ','.join(chosen) if len(chosen) <= FEW else ''
             for some in (chosen[at:at + 4] for at in range(0, len(chosen), 4)):
-                # Frosted's blurs take long without a graphics card. Its Stint is counted in the first part, so the pages have the second.
-                parts = 3 if 'frosted' in some else 1
+                # Blurs and glass take long without a graphics card. Their Stint is counted in the first part, so the pages have the second.
+                parts = 3 if {'frosted', 'liquid_glass'} & set(some) else 1
                 name, looks = 'pages of ' + ', '.join(some), '--looks ' + ','.join(some)
                 dealt = {'pages': min(2, parts), 'presets': parts, 'neighbours': parts}
                 previews += [{'name': f'{name} ({part}/{parts})' if parts > 1 else name,
                               'examples': f'{looks} --share {part}/{parts}',
                               **{check: looks for check, its in dealt.items() if its == part}}
                              for part in range(1, parts + 1)]
-            # A job for two editions, and two for one alone: a push of one package would wait for its Stint longest of all.
             editions = [systems[system] for system in chosen]
-            parts = max((len(editions) + 1) // 2, 2)
-            stint = [{'name': f"{', '.join(editions)} ({part}/{parts})", 'run': f"--part {part}/{parts} {' '.join(editions)}"}
+            parts = stint_parts(editions)
+            stint = [{'name': ', '.join(editions) + (f' ({part}/{parts})' if parts > 1 else ''),
+                      'run': f"--part {part}/{parts} {' '.join(editions)}"}
                      for part in range(1, parts + 1)]
         # On a Mac, of which GitHub has few and loses some: the latest Flutter, the empty one, only weekly and before a release.
         weekly = self.newest and self.site
