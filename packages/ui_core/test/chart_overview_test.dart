@@ -98,13 +98,28 @@ void main() {
     expect(range.value, _about(30, 70));
     // The handles at 120 and 280, from a little beside them.
     await _drag(tester, 110, 150);
-    expect(range.value, _about(37.5, 70));
+    expect(range.value, _about(40, 70));
     await _drag(tester, 290, 330);
-    expect(range.value, _about(37.5, 82.5));
+    expect(range.value, _about(40, 80));
     // Not nearer to each other than five values.
-    await _drag(tester, 330, 20);
-    expect(range.value, _about(37.5, 41.5));
+    await _drag(tester, 320, 20);
+    expect(range.value, _about(40, 44));
   });
+
+  testWidgets(
+    'a hand that went past the end finds the window where it took it',
+    (tester) async {
+      final range = _range(const RawChartRange(20, 40));
+      await tester.pumpWidget(_app(range));
+      final hand = await tester.startGesture(const Offset(120, 20));
+      await hand.moveTo(const Offset(150, 20));
+      await hand.moveTo(const Offset(480, 20));
+      await hand.moveTo(const Offset(160, 20));
+      await hand.up();
+      await tester.pumpAndSettle();
+      expect(range.value, _about(30, 50));
+    },
+  );
 
   testWidgets('at the end it stays at the last values', (tester) async {
     final range = _range(const RawChartRange(20, 40));
