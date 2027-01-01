@@ -208,6 +208,28 @@ void main() {
     Future<List<String>> faults(String text) =>
         checkSkill(page, library, {'SKILL.md': text});
 
+    test("the package's own names in code with a package that only the "
+        'documentation has', () async {
+      Future<List<String>> inPart(String button) => checkSkill(page, library, {
+        'references/parts/note.md':
+            '''
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:flutter_quill/flutter_quill.dart';
+import 'package:frosted_ui/frosted_ui.dart';
+
+Widget note(QuillController note) => Column(
+  children: [QuillEditor.basic(controller: note), $button],
+);
+```
+''',
+      });
+      const say = "onPressed: () {}, child: Text('Send')";
+      expect(await inPart('FrostedButton($say)'), isEmpty);
+      expect(await inPart('FrostedKnopf($say)'), [contains('FrostedKnopf')]);
+      expect(await inPart('FrostedButton($say, big: 1)'), [contains("'big'")]);
+    });
+
     test('nothing in text that is right', () async {
       expect(
         await faults(

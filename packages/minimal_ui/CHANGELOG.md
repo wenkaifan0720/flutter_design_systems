@@ -4,11 +4,6 @@
 
 - **`MinimalDraggable` and `MinimalDragTarget` let people drag things into places**, such as files into folders, by mouse, finger, keyboard and
   screen reader. The selected ones go together. The page "Drag and drop" shows it, and how files from another app get there.
-
-## 5.13.0
-
-### Added
-
 - **`MinimalWizard` is a form in steps**, for a page or a sheet. Next checks the fields of a step; a step can be skipped or depend on
   an answer. The last button checks all steps again, is busy while your app saves, and says above it what failed.
 - **`MinimalPhoneField` takes a phone number of any country.** It writes the number as its country does while you type, and
@@ -75,6 +70,7 @@
   any of them. In a narrow window a button above the page opens the list. It finds the titles of the sections by itself, and a heading
   of your own in a `RawContentsHeading`. `RawContentsController` opens the page at one, such as for a link. In a wide window the page and
   its list stand in the middle, 720 wide without the list; `maxPageWidth` changes that. It needs ui_core 3.28.0.
+- `editor` of a `MinimalMentions`, for mentions and commands in any text editor, such as one for formatted text. It needs ui_core 3.29.0.
 
 ### Changed
 
