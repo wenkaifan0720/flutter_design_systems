@@ -39,10 +39,10 @@ const STEPS = {
   ready: ['key left', 'key command+a', 'type s', 'tree'],
   raw: ['walk 1', 'type plum', 'key back', 'key command+a', 'walk 1', 'key shift+tab', 'next 1', 'act', 'tree'],
   beside: ['walk 1', 'type fig', 'walk 1', 'type plum', 'key left', 'key command+a', 'key right', 'walk 2', 'type elm', 'key left', 'key shift+tab', 'key shift+tab', 'key left', 'type s', 'key shift+tab', 'tree'],
-  late: ['type s', 'voice', 'wait 4000', 'type t', 'key left', 'key command+a', 'tree'],
+  late: ['type s', 'voice', 'wait 4000', 'away', 'type t', 'walk 1', 'key shift+tab', 'type u', 'tree'],
   cost: [],
   rush: ['walk 1', 'type fig', 'rush tab pl', 'type um', 'rush tab', 'rush tab el', 'type m', 'rush shift+tab', 'rush shift+tab xy', 'tree'],
-  stands: ['next 1', 'type fig', 'next 1', 'type plum', 'next 1', 'next 1', 'type elm', 'walk 1', 'tree'],
+  stands: ['next 1', 'back 1', 'type fig', 'walk 1', 'type plum', 'key left', 'key shift+tab', 'next 1', 'type s', 'back 1', 'tree'],
   repeat: ['walk 1', 'type fig', 'walk 1', 'type plum', 'walk 2', 'type pear', 'key left', 'key shift+tab', 'key shift+tab', 'type s', 'tree'],
   cleared: ['walk 1', 'type fig', 'walk 2', 'key space', 'walk 1', 'key shift+tab', 'key shift+tab', 'key space', 'walk 1', 'key space', 'walk 1', 'tree'],
   filled: ['next 2', 'act', 'next 1', 'tree'],
@@ -207,13 +207,14 @@ async function page(app, name, folder) {
         say(`\n  ${(await fieldsOf(program.pid, PART, ['AXButton', 'AXCheckBox', 'AXStaticText'])).replaceAll('\n', '\n  ')}`);
         continue;
       }
-      const times = verb === 'walk' || verb === 'next' ? Number(what) : 1;
+      const times = ['walk', 'next', 'back'].includes(verb) ? Number(what) : 1;
       for (let turn = 1; turn <= times; turn++) {
-        say(`\n> ${verb === 'walk' ? `Tab ${turn}` : verb === 'next' ? `next ${turn}` : step}`);
+        say(`\n> ${verb === 'walk' ? `Tab ${turn}` : verb === 'next' || verb === 'back' ? `${verb} ${turn}` : step}`);
         const from = heard.length;
         const sound = sounds.length;
         if (verb === 'walk') await events(`key code ${KEYS.tab}`);
         else if (verb === 'next') await events('key code 124 using {control down, option down}');
+        else if (verb === 'back') await events('key code 123 using {control down, option down}');
         else if (verb === 'in') await events('key code 125 using {control down, option down, shift down}');
         else if (verb === 'act') await events('key code 49 using {control down, option down}');
         else if (verb === 'fast') await script(`tell application "System Events"\nrepeat ${what} times\nkey code ${KEYS.tab}\ndelay 0.07\nend repeat\nend tell`);
