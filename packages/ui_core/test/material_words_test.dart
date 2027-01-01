@@ -195,6 +195,15 @@ final List<Locale> _locales = [
     Locale('en', region),
 ];
 
+// Where Material's translation says something else, ui_core has the right words: a
+// "date of payment" in Hindi, and no phone "coverage" in Romanian and Turkish.
+// In Hindi's count of characters a letter is written in two signs.
+const Map<String, Set<String>> _mended = {
+  'hi': {'dateRangeStartLabel', 'remainingTextFieldCharacterCount'},
+  'ro': {'dateOutOfRangeLabel'},
+  'tr': {'dateOutOfRangeLabel'},
+};
+
 // A design system's own words that extend RawWidgetsLocalizations itself,
 // written before 3.2.0: the words added since say English.
 class _Older extends RawWidgetsLocalizations {
@@ -227,7 +236,9 @@ void main() {
         if (name == 'formatDecimal' && locale.languageCode == 'ar') continue;
         expect(
           word.raw(RawWidgetsLocalizations.forLocale(locale)),
-          word.material(material[locale]!),
+          _mended[locale.languageCode]?.contains(name) ?? false
+              ? isNot(word.material(material[locale]!))
+              : word.material(material[locale]!),
           reason: '$locale',
         );
       }
