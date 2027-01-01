@@ -9,6 +9,18 @@
 - `period_pickers.dart` with `testPeriodPickers` checks date pickers that take whole weeks, months, quarters or years: what
   a press gives, the way from the days to the years, the keyboard, and the room on a phone with large text. Its
   `testTimeRangePicker` does the same for a picker of a range of times. Both need ui_core 3.29.0.
+- `values_heard.dart` with `testValuesHeard` finds the charts, rings and other widgets whose value a screen reader on a Mac doesn't hear, such
+  as one that says "Storage" and not "70%", and a check box that doesn't say it is mixed. `lostValues` lists them for the screen of any
+  test. It needs ui_core 3.29.0.
+
+### Fixed
+
+- `DesignTapTargetGuideline` takes the two times of a `RawTimeRangeField` as one field, as it does a day with its time.
+
+## 2.17.0
+
+### Added
+
 - `opens_heard.dart` with `testOpensHeard` checks that a screen reader hears the name of a dialog, a sheet or a popover
   as it opens, and that on a computer the focus goes into it.
 - `arrows_heard.dart` with `testArrowsHeard` checks that it hears the row that the arrow keys go to in a menu, a select,
@@ -16,9 +28,6 @@
 - `error_heard.dart` with `testErrorHeard` checks that it hears the error of a field as it comes and as it changes, and
   that the field stays the same one meanwhile. All three need ui_core 3.28.0.
 - `testErrorHeard` has `errorWidgets` for fields whose error is a widget of the app's: a screen reader has to find it once, whether it is a `Text` or not.
-- `values_heard.dart` with `testValuesHeard` finds the charts, rings and other widgets whose value a screen reader on a Mac doesn't hear, such
-  as one that says "Storage" and not "70%", and a check box that doesn't say it is mixed. `lostValues` lists them for the screen of any
-  test. It needs ui_core 3.29.0.
 
 ### Changed
 
@@ -29,7 +38,6 @@
 
 ### Fixed
 
-- `DesignTapTargetGuideline` takes the two times of a `RawTimeRangeField` as one field, as it does a day with its time.
 - The checks no longer take a tab or an item of a menu for a button in a test for macOS, Windows or Linux, where ui_core 3.28.0 makes them
   buttons for a screen reader as well.
 - `testFieldMenu` no longer leaves its clipboard to the tests after it.

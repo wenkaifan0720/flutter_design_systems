@@ -1,5 +1,12 @@
 ## 5.16.0
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `RetroDesktopChart`, `RetroDesktopSparkline`, `RetroDesktopStepProgress` and
+  `RetroDesktopAmount` after the name, such as "Payment, done". It read the name alone.
+
+## 5.15.0
+
 ### Added
 
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
@@ -25,8 +32,6 @@
   notch. It lay over the icons.
 - A screen reader reads an `error` of your own that isn't a `Text` on a field without an `errorText`. It said nothing of it.
   The error of a search field was read twice.
-- On a Mac, VoiceOver reads the value of `RetroDesktopChart`, `RetroDesktopSparkline`, `RetroDesktopStepProgress` and
-  `RetroDesktopAmount` after the name, such as "Payment, done". It read the name alone.
 
 ## 5.14.0
 

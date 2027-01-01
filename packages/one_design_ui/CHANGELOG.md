@@ -6,6 +6,18 @@
   Set `device` on `OneApp`, on a `OneHost` or in `OneThemeData`. `OneDevice.adaptive(context)` asks the device.
   Without it nothing changes. A `density` still sets the sizes whatever the device is.
 - `RawDensity` comes with the package, for the `density` of a theme.
+
+### Fixed
+
+- With a `density` the rows of a list and of a `OneTable` and the search field lose as much height as buttons do. Nothing
+  gets lower than 28 by it.
+- On a Mac, VoiceOver reads the value of `OneStepProgress` and `OneTimeline` after the name, such as "Payment, done". It read the
+  name alone.
+
+## 1.5.0
+
+### Added
+
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
   which rows are in sight. They need ui_core 3.28.0.
 
@@ -15,14 +27,10 @@
 
 ### Fixed
 
-- With a `density` the rows of a list and of a `OneTable` and the search field lose as much height as buttons do. Nothing
-  gets lower than 28 by it.
 - A `OneTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
 - On a phone held sideways a `OneNavigationRail` keeps clear of the notch, which lay over its icons, and the side of a
   `OneScaffold` has no second gap as wide as the notch beside the page.
-- On a Mac, VoiceOver reads the value of `OneStepProgress` and `OneTimeline` after the name, such as "Payment, done". It read the
-  name alone.
 
 ## 1.4.0
 

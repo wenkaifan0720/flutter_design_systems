@@ -1,5 +1,11 @@
 ## 5.15.0
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `ClayMeter` after the name, such as "Storage, 70%". It read the name alone.
+
+## 5.14.0
+
 ### Added
 
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
@@ -21,7 +27,6 @@
 - **A `ClayNavigationRail` and a `ClaySidebar` scroll in a low window, such as that of a phone held sideways.** The
   last destinations ran out of it, where nobody could reach them.
 - On a phone held sideways they keep clear of the notch. It lay over the icons.
-- On a Mac, VoiceOver reads the value of `ClayMeter` after the name, such as "Storage, 70%". It read the name alone.
 
 ## 5.13.0
 

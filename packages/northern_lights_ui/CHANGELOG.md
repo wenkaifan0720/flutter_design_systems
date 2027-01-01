@@ -1,5 +1,12 @@
 ## 1.6.0
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `AuroraStepProgress` and `AuroraTimeline` after the name, such as "Payment, done". It
+  read the name alone.
+
+## 1.5.0
+
 ### Added
 
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
@@ -16,8 +23,6 @@
   showed the new ones.
 - On a phone held sideways an `AuroraNavigationRail` and the side of an `AuroraScaffold` keep clear of the notch. It
   lay over the icons.
-- On a Mac, VoiceOver reads the value of `AuroraStepProgress` and `AuroraTimeline` after the name, such as "Payment, done". It
-  read the name alone.
 
 ## 1.4.0
 

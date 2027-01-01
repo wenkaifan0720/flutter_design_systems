@@ -12,12 +12,25 @@
 - `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
 - **`CarbonDataGrid` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with
   totals, trees, pinned columns and rows that a server loads. `size` and `zebra` are as in Carbon's data table.
+
+### Changed
+
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
+
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `CarbonSparkline` and `CarbonMeter` after the name, such as "Storage, 70%". It read the
+  name alone.
+
+## 5.14.0
+
+### Added
+
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
   which rows are in sight. They need ui_core 3.28.0.
 
 ### Changed
 
-- A press on the month's name over a calendar leads to the months, and one on the year to the years.
 - Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
@@ -34,8 +47,6 @@
   ran out of it, where nobody could reach them.
 - On a phone held sideways it and a `CarbonSideNavigation` keep clear of the notch. It lay over the icons.
 - A screen reader finds the words of an `error` widget once, with its field. It read them a second time under it.
-- On a Mac, VoiceOver reads the value of `CarbonSparkline` and `CarbonMeter` after the name, such as "Storage, 70%". It read the
-  name alone.
 
 ## 5.13.0
 

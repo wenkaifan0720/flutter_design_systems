@@ -1,5 +1,12 @@
 ## 5.14.0
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `BrutalSparkline`, `BrutalMeter` and `BrutalListTile` after the name, such as "Storage,
+  70%". It read the name alone.
+
+## 5.13.0
+
 ### Added
 
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
@@ -22,8 +29,6 @@
 - On a phone held sideways a `BrutalNavigationRail` and a `BrutalSideNavigation` keep clear of the notch. It lay over
   the icons.
 - A screen reader reads an `error` of your own that isn't a `Text` on a field without an `errorText`. It said nothing of it.
-- On a Mac, VoiceOver reads the value of `BrutalSparkline`, `BrutalMeter` and `BrutalListTile` after the name, such as "Storage,
-  70%". It read the name alone.
 
 ## 5.12.0
 
