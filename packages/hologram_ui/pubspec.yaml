@@ -2,7 +2,7 @@ name: hologram_ui
 description: >-
   A design system for Flutter drawn as light in a dark room: glowing panes with bright edges, fine scan lines and
   sharp text, all in one colour.
-version: 5.11.0
+version: 5.12.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/hologram/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/hologram_ui
@@ -34,7 +34,7 @@ dependencies:
   flutter:
     sdk: flutter
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
-  ui_core: ^3.25.0
+  ui_core: ^3.26.0
 
 dev_dependencies:
   cupertino_ui: ^1.0.0
@@ -43,7 +43,7 @@ dev_dependencies:
     sdk: flutter
   leak_tracker_flutter_testing: any
   material_ui: ^1.9.0
-  ui_core_test: ^2.15.0
+  ui_core_test: ^2.16.0
 
 flutter:
   shaders:

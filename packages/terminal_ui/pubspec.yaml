@@ -2,7 +2,7 @@ name: terminal_ui
 description: >-
   A design system for Flutter that looks like a program in a terminal: one typeface on a grid, frames drawn with lines
   and buttons in brackets.
-version: 5.14.0
+version: 5.15.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/terminal/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/terminal_ui
@@ -32,7 +32,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.25.0
+  ui_core: ^3.26.0
 
 dev_dependencies:
   # The tests of an app that keeps Material or Cupertino widgets beside the look.
@@ -42,7 +42,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^2.15.0
+  ui_core_test: ^2.16.0
 
 flutter:
   fonts:
