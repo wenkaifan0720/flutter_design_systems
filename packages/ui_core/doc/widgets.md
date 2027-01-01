@@ -67,6 +67,7 @@ value that is dragged or changed with the keyboard.
 | Haptics | `RawHaptics`, `RawHapticsScope` | `HapticFeedback` |
 | A theme whose widgets measure their text again when a font arrives (on the web, after the first frame) | `RawRebuildWhenSystemFontsChangeMixin` | `RelayoutWhenSystemFontsChangeMixin` |
 | The platform the widgets behave as (a preview's, a test's) | `RawPlatformScope` | `ThemeData.platform` |
+| The user's wish for solid surfaces or stronger contrast, where Flutter doesn't tell it | `RawSystemSettings` | `MediaQuery.highContrastOf` |
 | A status-bar tap scrolls the screen to its top (iOS, macOS) | `RawStatusBarScrollToTop` | `Scaffold`'s |
 | Page Up, Page Down, Home and End scroll the page, in a browser Space and the arrow keys too, and on macOS and iOS Command with Up or Down | `RawPageKeys` | `ScrollIntent` |
 | Overlay padding (a design system's bars that a surface keeps clear of) | `RawPopoverPadding` | `MediaQuery.padding` |

@@ -1779,6 +1779,11 @@ final Map<String, DocExample> _examples = {
       child: Text('Preview'),
     ),
   ),
+  'RawSystemSettings': (context) {
+    final solid = RawSystemSettings.of(context).reduceTransparency;
+    final color = Color(solid ? 0xFF202020 : 0x80202020);
+    return ColoredBox(color: color, child: const Text('Files'));
+  },
   'RawStatusBarScrollToTop': (context) => RawStatusBarScrollToTop(
     child: ListView.builder(
       primary: true,

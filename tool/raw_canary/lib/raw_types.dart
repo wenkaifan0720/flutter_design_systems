@@ -521,6 +521,7 @@ const List<Type> rawTypes = [
   RawSwipeActionsSemantics,
   RawSwitchDrag,
   RawSwitchThumb,
+  RawSystemSettings,
   RawTab,
   RawTabBar,
   RawTabBarView,

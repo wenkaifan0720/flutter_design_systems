@@ -1662,10 +1662,30 @@ class _RawTextFieldState extends State<RawTextField>
     close: () => _editableText?.hideToolbar(false),
   );
 
+  // Control Y does again what was undone on Windows and Linux. Flutter has only
+  // Control Shift Z for it there. A browser does both by itself.
+  static const SingleActivator _redo = SingleActivator(
+    LogicalKeyboardKey.keyY,
+    control: true,
+  );
+
+  bool _redoes(KeyEvent event) =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.windows ||
+          defaultTargetPlatform == TargetPlatform.linux) &&
+      _redo.accepts(event, HardwareKeyboard.instance);
+
   // The Menu key, or Shift with F10, opens the menu, whose keys come before the
   // field's own. Apple's systems have no such key.
-  KeyEventResult _onMenuKey(FocusNode node, KeyEvent event) {
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (_menuKeys.isOpen) return _menuKeys.onKeyEvent(event);
+    if (_redoes(event)) {
+      Actions.maybeInvoke(
+        FocusManager.instance.primaryFocus?.context ?? context,
+        const RedoTextIntent(SelectionChangedCause.keyboard),
+      );
+      return KeyEventResult.handled;
+    }
     final apple =
         defaultTargetPlatform == TargetPlatform.macOS ||
         defaultTargetPlatform == TargetPlatform.iOS;
@@ -2213,7 +2233,7 @@ class _RawTextFieldState extends State<RawTextField>
         canRequestFocus: false,
         skipTraversal: true,
         includeSemantics: false,
-        onKeyEvent: _onMenuKey,
+        onKeyEvent: _onKey,
         child: editable,
       ),
     );
