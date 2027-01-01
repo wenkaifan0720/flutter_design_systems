@@ -86,4 +86,84 @@ void main() {
       expect(find.byType(ExpressiveCalendar), findsNothing);
     });
   }
+
+  // Opens a dialog from a button, and gives what it returns.
+  Future<List<Object?>> openIn(
+    WidgetTester tester,
+    Size window,
+    Future<Object?> Function(BuildContext context) open,
+  ) async {
+    tester.view
+      ..physicalSize = window
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final got = <Object?>[];
+    await tester.pumpWidget(
+      app(
+        Builder(
+          builder: (context) => Center(
+            child: ExpressiveTextButton(
+              onPressed: () async => got.add(await open(context)),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+        TextDirection.ltr,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    return got;
+  }
+
+  // Upright, and sideways beside its title.
+  for (final window in const [Size(390, 844), Size(844, 390)]) {
+    testWidgets('a dialog for a month, ${window.width} wide', (tester) async {
+      final got = await openIn(
+        tester,
+        window,
+        (context) => showExpressiveDatePicker(
+          context: context,
+          unit: RawCalendarUnit.month,
+          currentDate: DateTime(2026, 11, 12),
+          initialDate: DateTime(2026, 10),
+        ),
+      );
+      expect(find.text('October 2026'), findsOneWidget);
+      await tester.tap(find.text('Feb'));
+      await tester.pumpAndSettle();
+      expect(find.text('February 2026'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(got, [DateTime(2026, 2)]);
+    });
+
+    testWidgets('a dialog for a range of months, ${window.width} wide', (
+      tester,
+    ) async {
+      final got = await openIn(
+        tester,
+        window,
+        (context) => showExpressiveDateRangePicker(
+          context: context,
+          unit: RawCalendarUnit.month,
+          currentDate: DateTime(2026, 11, 12),
+          namedRanges: [const RawNamedDateRange.lastMonth('Last month')],
+        ),
+      );
+      await tester.ensureVisible(find.text('Jan'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Jan'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mar'));
+      await tester.pumpAndSettle();
+      expect(find.text('January 2026'), findsOneWidget);
+      expect(find.text('March 2026'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(got, [(start: DateTime(2026), end: DateTime(2026, 3, 31))]);
+    });
+  }
 }

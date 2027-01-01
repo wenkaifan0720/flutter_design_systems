@@ -173,6 +173,10 @@ class _Selectable {
     return predicate?.call(d) ?? true;
   }
 
+  /// The first and the last day on offer.
+  DateTime get first => firstDate ?? DateTime(firstYear);
+  DateTime get last => lastDate ?? DateTime(lastYear, DateTime.december, 31);
+
   int get monthCount => (lastYear - firstYear + 1) * DateTime.monthsPerYear;
 
   int indexOf(DateTime month) =>
@@ -404,6 +408,7 @@ class ExpressiveDatePicker extends StatefulWidget {
     this.showHeader = true,
     this.showModeToggle = true,
     this.currentDate,
+    this.unit = RawCalendarUnit.day,
     this.firstDayOfWeek,
     this.errorText,
     super.key,
@@ -453,6 +458,12 @@ class ExpressiveDatePicker extends StatefulWidget {
 
   /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
+
+  /// What people choose: a day, or whole weeks, months, quarters or years.
+  ///
+  /// Those are chosen in the calendar and not typed, and the first day of one is
+  /// [selected].
+  final RawCalendarUnit unit;
 
   /// The first day of the week, from [DateTime.monday] to [DateTime.sunday];
   /// that of the app's language when null.
@@ -544,6 +555,13 @@ class ExpressiveDatePicker extends StatefulWidget {
           defaultValue: null,
         ),
       )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
       ..add(IntProperty('firstDayOfWeek', firstDayOfWeek, defaultValue: null))
       ..add(
         DiagnosticsProperty<ExpressiveComponentThemeData?>(
@@ -618,14 +636,23 @@ class _ExpressiveDatePickerState extends State<ExpressiveDatePicker> {
       lastDate: widget.lastDate,
       predicate: widget.selectableDayPredicate,
     );
-    final typing = _mode == ExpressiveDatePickerMode.input;
+    final showsDays = widget.unit == RawCalendarUnit.day;
+    final mode = showsDays ? _mode : ExpressiveDatePickerMode.picker;
+    final typing = mode == ExpressiveDatePickerMode.input;
     // Material's date picker header: 1.6x, 1.4x while a date is typed. Past
     // it the chosen date cut ("18 S…") at 300% text.
     final headerScale = typing ? 1.4 : 1.6;
     final sides = _PickerSides.maybeOf(context);
     final selected = widget.selected;
     final words = selected != null
-        ? _headlineDay(context, selected)
+        ? showsDays
+              ? _headlineDay(context, selected)
+              : _periodText(
+                  context,
+                  selected,
+                  widget.unit,
+                  widget.firstDayOfWeek,
+                )
         : typing
         ? ExpressiveLocalizations.of(context).enteredDate
         : ExpressiveLocalizations.of(context).selectedDate;
@@ -634,7 +661,7 @@ class _ExpressiveDatePickerState extends State<ExpressiveDatePicker> {
         (sides == null ? Text(words) : _NarrowHeadline(words));
     final spoken = selected != null
         ? '${typing ? ExpressiveLocalizations.of(context).enteredDate : ExpressiveLocalizations.of(context).selectedDate}: '
-              '${_spokenDay(context, selected)}'
+              '${showsDays ? _spokenDay(context, selected) : words}'
         : widget.headline == null
         ? words
         : expressiveChildText(headline) ?? '';
@@ -670,7 +697,7 @@ class _ExpressiveDatePickerState extends State<ExpressiveDatePicker> {
               ),
             )
           : null,
-      modeToggle: widget.showHeader && widget.showModeToggle
+      modeToggle: widget.showHeader && widget.showModeToggle && showsDays
           ? _ModeToggle(
               mode: _mode,
               onChanged: _setMode,
@@ -680,8 +707,23 @@ class _ExpressiveDatePickerState extends State<ExpressiveDatePicker> {
       headerMinHeight: ExpressiveDatePickerModalTokens.headerContainerHeight,
       child: _ModeSwitch(
         key: _content,
-        mode: _mode,
-        child: switch (_mode) {
+        mode: mode,
+        child: switch (mode) {
+          _ when !showsDays => _Periods(
+            fill: sides != null,
+            child: ExpressiveCalendar(
+              style: widget.style,
+              unit: widget.unit,
+              value: selected,
+              firstDate: selectable.first,
+              lastDate: selectable.last,
+              selectableDayPredicate: widget.selectableDayPredicate,
+              currentDate: widget.currentDate,
+              initialMonth: widget.initialMonth,
+              firstDayOfWeek: widget.firstDayOfWeek,
+              onChanged: widget.onChanged,
+            ),
+          ),
           ExpressiveDatePickerMode.picker => _CalendarContent(
             fill: sides != null,
             month: _month,
@@ -703,6 +745,45 @@ class _ExpressiveDatePickerState extends State<ExpressiveDatePicker> {
         },
       ),
     );
+  }
+}
+
+// A whole week, month, quarter or year, as the headline and a field have it.
+String _periodText(
+  BuildContext context,
+  DateTime day,
+  RawCalendarUnit unit,
+  int? firstDayOfWeek, {
+  bool numbersWeeks = true,
+}) => RawPeriodWords.of(context).dateLabel(
+  day,
+  unit: unit,
+  firstWeekday: firstDayOfWeek,
+  numbersWeeks: numbersWeeks,
+);
+
+/// The calendar of whole weeks, months, quarters or years in a date picker.
+class _Periods extends StatelessWidget {
+  const _Periods({required this.child, this.fill = false});
+
+  final Widget child;
+  // Whether it has a set height, beside the header in a low window.
+  final bool fill;
+
+  @override
+  Widget build(BuildContext context) {
+    final calendar = Padding(
+      padding: const EdgeInsets.fromLTRB(
+        ExpressiveDatePickerBehavior.horizontalPadding,
+        0,
+        ExpressiveDatePickerBehavior.horizontalPadding,
+        ExpressiveSpacing.s12,
+      ),
+      child: child,
+    );
+    return fill
+        ? SingleChildScrollView(primary: false, child: calendar)
+        : calendar;
   }
 }
 
@@ -2520,6 +2601,7 @@ class ExpressiveDateRangePicker extends StatefulWidget {
     this.title,
     this.showModeToggle = true,
     this.currentDate,
+    this.unit = RawCalendarUnit.day,
     this.firstDayOfWeek,
     this.errorText,
     super.key,
@@ -2568,6 +2650,12 @@ class ExpressiveDateRangePicker extends StatefulWidget {
 
   /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
+
+  /// What people choose: days, or whole weeks, months, quarters or years.
+  ///
+  /// Those are chosen in the calendar and not typed, and [end] is the last day of
+  /// the last one.
+  final RawCalendarUnit unit;
 
   /// The first day of the week, from [DateTime.monday] to [DateTime.sunday];
   /// that of the app's language when null.
@@ -2651,6 +2739,13 @@ class ExpressiveDateRangePicker extends StatefulWidget {
           defaultValue: null,
         ),
       )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
       ..add(IntProperty('firstDayOfWeek', firstDayOfWeek, defaultValue: null))
       ..add(
         DiagnosticsProperty<ExpressiveComponentThemeData?>(
@@ -2686,8 +2781,8 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
     final offered = _selectable;
     final start = widget.start;
     return RawCalendarController(
-      firstDate: offered.firstDate ?? DateTime(offered.firstYear),
-      lastDate: offered.lastDate ?? DateTime(offered.lastYear + 1, 1, 0),
+      firstDate: offered.first,
+      lastDate: offered.last,
       mode: RawCalendarMode.range,
       selectedRange: start == null ? null : RawDateRange(start, widget.end),
       currentDate: widget.currentDate,
@@ -2836,10 +2931,19 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
     final selectable = _selectable;
     final start = widget.start;
     final end = widget.end;
-    final typing = _mode == ExpressiveDatePickerMode.input;
+    final showsDays = widget.unit == RawCalendarUnit.day;
+    final mode = showsDays ? _mode : ExpressiveDatePickerMode.picker;
+    final typing = mode == ExpressiveDatePickerMode.input;
+    String period(DateTime day) =>
+        _periodText(context, day, widget.unit, widget.firstDayOfWeek);
+    String said(DateTime? day) => day == null
+        ? '-'
+        : showsDays
+        ? _spokenDay(context, day)
+        : period(day);
     final spoken =
-        '${ExpressiveLocalizations.of(context).startDate}: ${start == null ? '-' : _spokenDay(context, start)}, '
-        '${ExpressiveLocalizations.of(context).endDate}: ${end == null ? '-' : _spokenDay(context, end)}';
+        '${ExpressiveLocalizations.of(context).startDate}: ${said(start)}, '
+        '${ExpressiveLocalizations.of(context).endDate}: ${said(end)}';
     final onChanged = widget.onChanged;
     final sides = _PickerSides.maybeOf(context);
     return _DateEntryContainer(
@@ -2869,13 +2973,17 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
           sideways: sides != null,
           start: start == null
               ? ExpressiveLocalizations.of(context).startDate
-              : _headlineDay(context, start),
+              : showsDays
+              ? _headlineDay(context, start)
+              : period(start),
           end: end == null
               ? ExpressiveLocalizations.of(context).endDate
-              : _headlineDay(context, end),
+              : showsDays
+              ? _headlineDay(context, end)
+              : period(end),
         ),
       ),
-      modeToggle: widget.showModeToggle
+      modeToggle: widget.showModeToggle && showsDays
           ? _ModeToggle(
               mode: _mode,
               onChanged: (m) => setState(() => _mode = m),
@@ -2887,8 +2995,25 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
           ExpressiveDateRangePickerBehavior.headerHeightOffset,
       child: _ModeSwitch(
         key: _content,
-        mode: _mode,
-        child: switch (_mode) {
+        mode: mode,
+        child: switch (mode) {
+          _ when !showsDays => _Periods(
+            fill: sides != null,
+            child: ExpressiveCalendar.range(
+              style: widget.style,
+              unit: widget.unit,
+              start: start,
+              end: end,
+              firstDate: selectable.first,
+              lastDate: selectable.last,
+              selectableDayPredicate: widget.selectableDayPredicate,
+              currentDate: widget.currentDate,
+              initialMonth: widget.initialMonth,
+              firstDayOfWeek: widget.firstDayOfWeek,
+              namedRanges: widget.namedRanges,
+              onChanged: onChanged,
+            ),
+          ),
           ExpressiveDatePickerMode.picker => _withNamedRanges(
             _RangeCalendar(
               key: _months,
@@ -3346,46 +3471,42 @@ class _ExpressiveDockedDatePickerState
       : widget.format?.call(day) ??
             (widget.unit == RawCalendarUnit.day
                 ? _fieldDate(context, day)
-                : RawPeriodWords.of(context).dateLabel(
+                : _periodText(
+                    context,
                     day,
-                    unit: widget.unit,
-                    firstWeekday: widget.firstDayOfWeek,
+                    widget.unit,
+                    widget.firstDayOfWeek,
                     numbersWeeks: widget.showWeekNumbers ?? true,
                   ));
 
   // The calendar of whole weeks, months, quarters or years, and that with the
   // numbers of the weeks, in the container of the date picker.
-  Widget _periods(DateTime? chosen, ValueChanged<DateTime> onChanged) =>
-      ColoredBox(
-        color: context.expressiveTheme.colors.role(
-          ExpressiveDatePickerModalTokens.containerColor,
+  Widget _periods(DateTime? chosen, ValueChanged<DateTime> onChanged) {
+    final offered = _selectableOf(
+      firstDate: widget.firstDate,
+      lastDate: widget.lastDate,
+    );
+    return ColoredBox(
+      color: context.expressiveTheme.colors.role(
+        ExpressiveDatePickerModalTokens.containerColor,
+      ),
+      child: _Periods(
+        child: ExpressiveCalendar(
+          style: widget.style,
+          unit: widget.unit,
+          value: chosen,
+          firstDate: offered.first,
+          lastDate: offered.last,
+          selectableDayPredicate: widget.selectableDayPredicate,
+          currentDate: widget.currentDate,
+          firstDayOfWeek: widget.firstDayOfWeek,
+          showWeekNumbers: widget.showWeekNumbers,
+          autofocus: true,
+          onChanged: onChanged,
         ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            ExpressiveDatePickerBehavior.horizontalPadding,
-            0,
-            ExpressiveDatePickerBehavior.horizontalPadding,
-            ExpressiveSpacing.s12,
-          ),
-          child: ExpressiveCalendar(
-            style: widget.style,
-            unit: widget.unit,
-            value: chosen,
-            firstDate:
-                widget.firstDate ??
-                DateTime(ExpressiveDatePickerBehavior.firstYear.toInt()),
-            lastDate:
-                widget.lastDate ??
-                DateTime(ExpressiveDatePickerBehavior.lastYear.toInt(), 12, 31),
-            selectableDayPredicate: widget.selectableDayPredicate,
-            currentDate: widget.currentDate,
-            firstDayOfWeek: widget.firstDayOfWeek,
-            showWeekNumbers: widget.showWeekNumbers,
-            autofocus: true,
-            onChanged: onChanged,
-          ),
-        ),
-      );
+      ),
+    );
+  }
 
   // The app's language decides how the date is printed.
   @override
@@ -4063,14 +4184,22 @@ class _ExpressiveDatePickerDialogState
       };
 
   // A range picker's list of ranges with a name, where the window has room.
-  double _namedRoom(BoxConstraints room) => switch (widget.child) {
-    ExpressiveDateRangePicker(namedRanges: [_, ...])
-        when room.maxWidth >=
-            ExpressiveDatePickerModalTokens.containerWidth +
-                _NamedRanges.width =>
-      _NamedRanges.width,
-    _ => 0,
-  };
+  double _namedRoom(BoxConstraints room) {
+    final list = switch (widget.child) {
+      ExpressiveDateRangePicker(
+        namedRanges: [_, ...],
+        unit: RawCalendarUnit.day,
+      ) =>
+        _NamedRanges.width,
+      ExpressiveDateRangePicker(namedRanges: [_, ...]) =>
+        _NamedRanges.width + ExpressiveSpacing.s24,
+      _ => 0.0,
+    };
+    return room.maxWidth >=
+            ExpressiveDatePickerModalTokens.containerWidth + list
+        ? list
+        : 0;
+  }
 
   Widget _buildDialog(BuildContext context, BoxConstraints constraints) {
     final t = context.expressiveTheme;
@@ -4148,7 +4277,8 @@ class _ExpressiveDatePickerDialogState
 double _dateDialogMargin(double width) =>
     width < _calendarMinimumWidth ? ExpressiveSpacing.s16 : 0;
 
-/// Asks for a day in a dialog. Returns null when the user cancels.
+/// Asks for a day in a dialog, or with another [unit] for a whole week, month,
+/// quarter or year. Returns null when the user cancels.
 Future<DateTime?> showExpressiveDatePicker({
   required BuildContext context,
   ExpressiveComponentThemeData? style,
@@ -4159,6 +4289,7 @@ Future<DateTime?> showExpressiveDatePicker({
   ExpressiveDatePickerMode initialMode = ExpressiveDatePickerMode.picker,
   String? title,
   DateTime? currentDate,
+  RawCalendarUnit unit = RawCalendarUnit.day,
   int? firstDayOfWeek,
   String? confirmLabel,
   String? dismissLabel,
@@ -4190,6 +4321,7 @@ Future<DateTime?> showExpressiveDatePicker({
           initialMode: initialMode,
           title: title == null ? null : Text(title),
           currentDate: currentDate,
+          unit: unit,
           firstDayOfWeek: firstDayOfWeek,
         ),
       ),
@@ -4197,7 +4329,8 @@ Future<DateTime?> showExpressiveDatePicker({
   );
 }
 
-/// Asks for a range of days in a dialog. Returns null when the user cancels.
+/// Asks for a range of days in a dialog, or with another [unit] for one of whole
+/// weeks, months, quarters or years. Returns null when the user cancels.
 ///
 /// [namedRanges] are ranges to choose by name, such as "Last 7 days".
 Future<({DateTime start, DateTime end})?> showExpressiveDateRangePicker({
@@ -4211,6 +4344,7 @@ Future<({DateTime start, DateTime end})?> showExpressiveDateRangePicker({
   List<RawNamedDateRange> namedRanges = const [],
   String? title,
   DateTime? currentDate,
+  RawCalendarUnit unit = RawCalendarUnit.day,
   int? firstDayOfWeek,
   String? confirmLabel,
   String? dismissLabel,
@@ -4250,6 +4384,7 @@ Future<({DateTime start, DateTime end})?> showExpressiveDateRangePicker({
             namedRanges: namedRanges,
             title: title == null ? null : Text(title),
             currentDate: currentDate,
+            unit: unit,
             firstDayOfWeek: firstDayOfWeek,
           ),
         );
@@ -7957,6 +8092,7 @@ class ExpressiveCalendar extends StatefulWidget {
     this._onChanged,
     this.currentDate,
     this.selectableDayPredicate,
+    this.initialMonth,
     this.unit = RawCalendarUnit.day,
     this.months = 1,
     this.firstDayOfWeek,
@@ -7981,6 +8117,7 @@ class ExpressiveCalendar extends StatefulWidget {
     void Function(DateTime? start, DateTime? end)? onChanged,
     this.currentDate,
     this.selectableDayPredicate,
+    this.initialMonth,
     this.unit = RawCalendarUnit.day,
     this.months = 1,
     this.namedRanges = const [],
@@ -8006,6 +8143,9 @@ class ExpressiveCalendar extends StatefulWidget {
 
   /// Whether a day can be chosen; when null, every day can.
   final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// The month shown first; when null, the one that is chosen, or else of today.
+  final DateTime? initialMonth;
 
   /// What people choose: days, or whole weeks, months, quarters or years.
   ///
@@ -8077,6 +8217,13 @@ class ExpressiveCalendar extends StatefulWidget {
         ),
       )
       ..add(
+        DiagnosticsProperty<DateTime?>(
+          'initialMonth',
+          initialMonth,
+          defaultValue: null,
+        ),
+      )
+      ..add(
         EnumProperty<RawCalendarUnit>(
           'unit',
           unit,
@@ -8129,6 +8276,7 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
     unit: widget.unit,
+    initialMonth: widget.initialMonth,
     mode: widget._range ? RawCalendarMode.range : RawCalendarMode.single,
     selectedDate: widget._value,
     selectedRange: widget._range && widget.start != null

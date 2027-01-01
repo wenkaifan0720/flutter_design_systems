@@ -2,8 +2,10 @@
 
 ### Added
 
-- `ExpressiveDockedDatePicker` and `ExpressiveCalendar` take whole weeks, months, quarters or years with `unit`, such as the
-  month of an invoice or the week of a timesheet. `showWeekNumbers` shows the number of each week.
+- `ExpressiveDockedDatePicker`, `ExpressiveDatePicker`, `ExpressiveDateRangePicker`, their dialogs and `ExpressiveCalendar` take
+  whole weeks, months, quarters or years with `unit`, such as the month of an invoice or the week of a timesheet.
+  `showWeekNumbers` of the first and the last shows the number of each week.
+- `initialMonth` of an `ExpressiveCalendar` is the month that it shows first.
 - `ExpressiveTimeRangePicker` is a field to type a start and an end, such as opening hours, also over midnight. It shows the
   length beside them.
 - `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.

@@ -1473,6 +1473,16 @@ final Map<String, DocExample> _examples = {
       child: Center(child: SizedBox(key: searchKey, width: 80, height: 40)),
     );
   },
+  'ExpressiveTimeRangePicker': (context) {
+    RawTimeRange? hours;
+    return StatefulBuilder(
+      builder: (context, setState) => ExpressiveTimeRangePicker(
+        label: 'Opening hours',
+        value: hours,
+        onChanged: (next) => setState(() => hours = next),
+      ),
+    );
+  },
   'ExpressiveDateTimePicker': (context) {
     DateTime? callAt;
     return StatefulBuilder(
