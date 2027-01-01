@@ -30,8 +30,18 @@ enum GlassDevice {
 /// GlassDeviceScope(device: GlassDevice.mobile, child: const OrderPreview())
 /// ```
 ///
-/// It chooses the design and nothing else: on a computer a mouse still marks what it passes. A preview of an iPhone there has ui_core's
-/// `RawPlatformScope` round it, and a [MediaQuery] of a phone's size; where the app sets no device, the design follows that by itself.
+/// It chooses the design and nothing else: on a computer a mouse still marks what it passes. A preview of an iPhone there takes three lines,
+/// the last one where the app sets a device of its own:
+///
+/// ```dart
+/// RawPlatformScope(
+///   platform: TargetPlatform.iOS,
+///   child: MediaQuery(
+///     data: MediaQuery.of(context).copyWith(size: const Size(402, 874)),
+///     child: GlassDeviceScope(device: GlassDevice.mobile, child: const OrderPreview()),
+///   ),
+/// )
+/// ```
 class GlassDeviceScope extends StatelessWidget {
   /// The design of [device] for [child].
   const GlassDeviceScope({

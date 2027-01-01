@@ -35,6 +35,7 @@ export 'package:ui_core/ui_core.dart'
         RawOtpController,
         RawPageWindow,
         RawPasswordController,
+        RawPlatformScope,
         RawRangeValues,
         RawStatGroup,
         RawStatTrend,

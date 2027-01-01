@@ -133,7 +133,19 @@ GlassApp(device: GlassDevice.mobile, home: const Home())
 GlassDeviceScope(device: GlassDevice.desktop, child: const Costs())
 ```
 
-What a mouse marks as it passes stays with the computer the app runs on.
+What a mouse marks as it passes stays with the computer the app runs on. To show a whole iPhone there, such as in a preview, give its platform and its size too:
+
+```dart
+RawPlatformScope(
+  platform: TargetPlatform.iOS,
+  child: MediaQuery(
+    data: MediaQuery.of(context).copyWith(size: const Size(402, 874)),
+    child: GlassDeviceScope(device: GlassDevice.mobile, child: const OrderPreview()),
+  ),
+)
+```
+
+The third line is for an app that sets a `device` of its own.
 
 `GlassDevice.of(context)` tells your own widgets which it is.
 
