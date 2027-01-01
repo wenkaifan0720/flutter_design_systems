@@ -1,5 +1,6 @@
-// Escape while a slider is dragged: RawDragEscape in RawSlider, RawRangeSlider
-// and round a control of an app's own.
+// Escape while a control is dragged: RawDragEscape in the sliders, the dial, the
+// colour picker and the split view, and round a control of an app's own.
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -150,6 +151,125 @@ void main() {
     await tester.pump();
     expect(values, const RawRangeValues(20, 60));
     expect(ends, [const RawRangeValues(20, 60)]);
+  });
+
+  testWidgets('a dial goes back to its value and ends the drag once', (
+    tester,
+  ) async {
+    var value = 40.0;
+    await show(
+      tester,
+      (context) => StatefulBuilder(
+        builder: (context, setState) => RawDialPicker(
+          value: value,
+          max: 100,
+          onChangeStart: (v) => calls.add('start ${v.round()}'),
+          onChanged: (v) {
+            calls.add('${v.round()}');
+            setState(() => value = v);
+          },
+          onChangeEnd: (v) => calls.add('end ${v.round()}'),
+          builder: (context, details) => const SizedBox.square(dimension: 200),
+        ),
+      ),
+    );
+    // From the arc's left end over its top.
+    final pointer = await tester.startGesture(
+      tester.getCenter(find.byType(RawDialPicker)) - const Offset(80, 0),
+    );
+    for (var i = 0; i < 5; i++) {
+      await pointer.moveBy(const Offset(16, -16));
+    }
+    expect(calls.first, 'start 40');
+    expect(value, isNot(40));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(value, 40);
+    expect(calls.sublist(calls.length - 2), ['40', 'end 40']);
+    final told = calls.length;
+    await pointer.moveBy(const Offset(60, 60));
+    await pointer.up();
+    await tester.pump();
+    expect(calls, hasLength(told));
+    expect(passed, 0);
+  });
+
+  testWidgets('a colour goes back in the area and on the hue slider', (
+    tester,
+  ) async {
+    const before = HSVColor.fromAHSV(1, 200, .5, .5);
+    final colour = RawColorController()..value = before;
+    addTearDown(colour.dispose);
+    await show(
+      tester,
+      (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: 100,
+            child: RawColorArea(
+              controller: colour,
+              builder: (context, details) => const SizedBox.expand(),
+              thumbBuilder: (context, details) =>
+                  const SizedBox.square(dimension: 16),
+            ),
+          ),
+          RawColorSlider(
+            controller: colour,
+            channel: RawColorChannel.hue,
+            trackBuilder: (context, channel, color) =>
+                const SizedBox(height: 8),
+            thumbBuilder: (context, states) =>
+                const SizedBox.square(dimension: 16),
+          ),
+        ],
+      ),
+    );
+    for (final part in [RawColorArea, RawColorSlider]) {
+      final pointer = await tester.startGesture(
+        tester.getCenter(find.byType(part)),
+      );
+      await drag(pointer, 60);
+      expect(colour.value, isNot(before), reason: '$part');
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      await drag(pointer, -60);
+      await pointer.up();
+      await tester.pump();
+      expect(colour.value, before, reason: '$part');
+    }
+    expect(passed, 0);
+  });
+
+  testWidgets('the divider of a split view goes back', (tester) async {
+    final shares = <double>[];
+    await show(
+      tester,
+      (context) => SizedBox(
+        height: 100,
+        child: RawSplitView(
+          onChanged: shares.add,
+          dividerBuilder: (context, states, axis) => const SizedBox.expand(),
+          first: const SizedBox.expand(),
+          second: const SizedBox.expand(),
+        ),
+      ),
+    );
+    final pointer = await tester.startGesture(
+      tester.getCenter(find.byType(RawSplitView)),
+      kind: PointerDeviceKind.mouse,
+    );
+    await drag(pointer, 60);
+    expect(shares.last, greaterThan(.7));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(shares.last, .5);
+    final told = shares.length;
+    await drag(pointer, 60);
+    await pointer.up();
+    await tester.pump();
+    expect(shares, hasLength(told));
+    expect(passed, 0);
   });
 
   testWidgets('a control turned off hears nothing', (tester) async {
