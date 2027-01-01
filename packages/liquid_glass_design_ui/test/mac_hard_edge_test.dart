@@ -120,6 +120,58 @@ void main() {
     expect(g, closeTo(10, 3));
   });
 
+  // macOS 27.3: a bar by itself, and with scrollEdgeEffectStyle(.soft).
+  testWidgets("in the dark a Mac's bar is a little lighter than its page", (
+    t,
+  ) async {
+    for (final style in [null, GlassScrollEdgeStyle.soft]) {
+      for (final (ground, want) in const [
+        (Color(0xFF1E1E1E), [27.0, 129.0, 78.0]),
+        (_black, [8.0, 110.0, 59.0]),
+      ]) {
+        final (seen, foot) = await _open(
+          t,
+          brightness: Brightness.dark,
+          ground: ground,
+          style: style,
+        );
+        // In the middle of each column; what lies beside it shows a little.
+        for (final (i, x) in const [20.0, 300.0, 500.0].indexed) {
+          expect(
+            seen.at(Offset(x, foot / 2)),
+            closeTo(want[i], 7),
+            reason: '$style, $ground at $x',
+          );
+        }
+        expect(seen.at(Offset(20, foot - 1)), closeTo(18, 2));
+        expect(seen.at(Offset(20, foot)), closeTo(0, 1));
+      }
+    }
+  });
+
+  testWidgets("a soft edge with a Mac's sizes is what a bar has by itself", (
+    t,
+  ) async {
+    for (final brightness in Brightness.values) {
+      final (itself, foot) = await _open(
+        t,
+        style: null,
+        brightness: brightness,
+      );
+      final (soft, end) = await _open(
+        t,
+        style: GlassScrollEdgeStyle.soft,
+        brightness: brightness,
+      );
+      expect(end, foot);
+      for (final x in [20.0, 199.0, 300.0, 500.0, 740.0]) {
+        for (final y in [2.0, foot / 2, foot - 2, foot - 1, foot + 4]) {
+          expect(soft.colour(Offset(x, y)), itself.colour(Offset(x, y)));
+        }
+      }
+    }
+  });
+
   testWidgets('without a style, and on a phone, it stays as it was', (t) async {
     for (final (style, mac) in [
       (null, true),

@@ -2429,9 +2429,9 @@ class GlassNavigationBar extends StatefulWidget {
   /// How what scrolls under the bar is veiled. Without one it is as an iPhone shows it by itself: [GlassScrollEdgeStyle.hard], an even veil
   /// down to the bar's foot, and [GlassScrollEdgeStyle.soft] with a [search] that stays under the title ([searchStays]) or is open. Take
   /// [GlassScrollEdgeStyle.soft] over a page of one colour or one picture that should run on unbroken up to the top: its veil is the page's own
-  /// colour, and it thins out past the bar's foot. With a Mac's sizes a bar without one is veiled as a Mac's is by itself, and
-  /// [GlassScrollEdgeStyle.hard] covers far more, as a Mac's does: take it where words under the bar are in the way. This is hard where none
-  /// was given.
+  /// colour, and it thins out past the bar's foot. With a Mac's sizes it is as a Mac shows it: an even veil by itself, the same
+  /// with [GlassScrollEdgeStyle.soft], and one that covers far more with [GlassScrollEdgeStyle.hard]: take that where words under the bar are
+  /// in the way. This is hard where none was given.
   GlassScrollEdgeStyle get scrollEdgeStyle =>
       _edgeStyle ?? GlassScrollEdgeStyle.hard;
   final GlassScrollEdgeStyle? _edgeStyle;
@@ -3407,12 +3407,13 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                       // Under a field that stays the edge is soft, and keeps its place as it fades out while a search opens.
                       final stays = room?.under?.field.stays ?? false,
                           veiled = stays ? room!.under!.field.whole : more,
-                          edge =
+                              // With a Mac's sizes the one a bar has by itself is its soft one.
+                              edge =
                               bar._edgeStyle ??
-                              (stays
+                              (stays || desk
                                   ? GlassScrollEdgeStyle.soft
                                   : GlassScrollEdgeStyle.hard),
-                          soft = edge == GlassScrollEdgeStyle.soft;
+                          soft = !desk && edge == GlassScrollEdgeStyle.soft;
                       // The soft edge comes in over the first 6 points that go under the bar; where no list is known it is always there. Under a bar
                       // that hides on scroll only what has gone under it counts: the page follows the large title as it folds and the bar as it goes,
                       // as iOS's does, so neither has an edge on the way, and once the bar has gone there is none.
@@ -3486,7 +3487,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                 height: band,
                                 child: GlassScrollEdge.field(
                                   field: stays,
-                                  mac: desk && bar._edgeStyle != null,
+                                  mac: desk,
                                   ground: room?.ground,
                                   dark: dark,
                                   shown: bar.scrollEdge ? under : 0,

@@ -8,6 +8,13 @@
   does, and the bar's height goes along; until it has faded, the widget you gave is still there. Two or three tabs get wider and narrower on the way.
 - **Over an inspector the buttons of a `GlassNavigationBar` are at their places at once when one of them comes or goes.** For one picture they stood
   as far off as that button is wide.
+- **`GlassScrollEdgeStyle.hard` with a Mac's sizes is a Mac's own**: a bar you give it lets a sixth of what scrolls under it show through, where it let
+  half, under the page's own colour, so that words under the bar are hardly seen. It was an iPhone's.
+- **In dark mode a bar with a Mac's sizes is a little lighter than its page**, as a Mac's, where it was nearly black. In light mode it looks as
+  before.
+- **`GlassScrollEdgeStyle.soft` with a Mac's sizes is what a bar has by itself there**, as on a Mac: an even veil down to the bar's foot. It thinned out
+  past it, as an iPhone's.
+- Edges on a phone and an iPad look as before.
 
 ## 1.5.0
 
