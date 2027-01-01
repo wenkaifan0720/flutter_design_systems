@@ -149,19 +149,19 @@ void main() {
     expect(picked.last, DateTime(2026, 11, 13));
     await keys([LogicalKeyboardKey.arrowDown, LogicalKeyboardKey.space]);
     expect(picked.last, DateTime(2026, 11, 20));
-    // Weeks start on Monday.
+    // In American English a week begins on Sunday.
     await keys([LogicalKeyboardKey.end, LogicalKeyboardKey.enter]);
-    expect(picked.last, DateTime(2026, 11, 22));
+    expect(picked.last, DateTime(2026, 11, 21));
     await keys([LogicalKeyboardKey.home, LogicalKeyboardKey.enter]);
-    expect(picked.last, DateTime(2026, 11, 16));
+    expect(picked.last, DateTime(2026, 11, 15));
     await keys([LogicalKeyboardKey.arrowLeft, LogicalKeyboardKey.arrowUp]);
     await keys([LogicalKeyboardKey.enter]);
-    expect(picked.last, DateTime(2026, 11, 8));
+    expect(picked.last, DateTime(2026, 11, 7));
     // A page on turns the month with the keys.
     await keys([LogicalKeyboardKey.pageDown]);
     expect(find.text('December 2026'), findsOneWidget);
     await keys([LogicalKeyboardKey.enter]);
-    expect(picked.last, DateTime(2026, 12, 8));
+    expect(picked.last, DateTime(2026, 12, 7));
     // The keys stop at the last day the picker offers.
     await keys([LogicalKeyboardKey.pageDown, LogicalKeyboardKey.enter]);
     expect(picked.last, DateTime(2026, 12, 31));

@@ -9,6 +9,8 @@
 
 ### Fixed
 
+- The week in a `LedgerDatePicker` and a `LedgerDateField` begins where it does in the app's language, as in a
+  `LedgerDateRangeField`. It always began on Monday.
 - The items of a `LedgerMenu` in which none is chosen are commands to a screen reader. They were read out as choices that aren't checked.
 - A tap or a click leaves no focus line under a `LedgerSelect`, a `LedgerDateField` and a `LedgerDateRangeField`. The second line shows while the field is open, and for the focus while the keys are used.
 - The sign at the end of a `LedgerCombobox` ends with the line under it, as that of a `LedgerSelect` does. Under each other in a form the two were 4 px apart.
