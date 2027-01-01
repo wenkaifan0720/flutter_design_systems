@@ -771,6 +771,7 @@ class _PickerKey extends StatefulWidget {
     required this.style,
     this.labelText,
     this.label,
+    this.sheetTitle,
     this.textWidget,
     this.focusNode,
     this.well = false,
@@ -781,6 +782,9 @@ class _PickerKey extends StatefulWidget {
 
   /// A widget in place of [labelText].
   final Widget? label;
+
+  /// The title over the calendar in a sheet on a phone; null asks for a date.
+  final String? sheetTitle;
 
   /// A widget in place of [text], as a hint.
   final Widget? textWidget;
@@ -821,7 +825,10 @@ class _PickerKeyState extends State<_PickerKey> {
         return ApplianceSheet(
           // As Material titles its date picker: Select date, in the app's
           // language.
-          title: Text(RawWidgetsLocalizations.of(context).datePickerHelpText),
+          title: Text(
+            widget.sheetTitle ??
+                RawWidgetsLocalizations.of(context).datePickerHelpText,
+          ),
           onClose: close,
           child: Center(
             child: ConstrainedBox(
@@ -1458,6 +1465,7 @@ Widget _dateFrame(
       well: well,
       labelText: labelText,
       label: label,
+      sheetTitle: unit == RawCalendarUnit.day ? null : named,
       textWidget: value == null ? hint : null,
       text: value == null
           ? hintText ?? words.datePickerHelpText
@@ -1626,6 +1634,9 @@ class ApplianceDateRangePicker extends StatelessWidget {
       control: _PickerKey(
         labelText: labelText,
         label: label,
+        sheetTitle: unit == RawCalendarUnit.day
+            ? null
+            : labelText ?? applianceTextOf(label),
         textWidget: range == null ? hint : null,
         text: range == null
             ? hintText ?? words.datePickerHelpText
