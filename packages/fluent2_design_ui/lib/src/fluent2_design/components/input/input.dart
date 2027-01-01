@@ -10,6 +10,7 @@ import '../../localizations.dart';
 import '../../parts/measure.dart';
 import '../../parts/mobile.dart';
 import '../../parts/search_states.dart';
+import '../../parts/windows.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../field/field.dart';
@@ -199,7 +200,8 @@ class Fluent2TextField extends StatefulWidget {
   /// A small button at the end.
   final Widget? trailing;
 
-  /// Whether the text is hidden, with a button to show it.
+  /// Whether the text is hidden, with a button to show it. On Windows it shows while the button or Alt+F8 is held, and the
+  /// button is there only for a password typed just now.
   final bool password;
 
   /// Whether it has a red border for an error. A [validationMessage] or a form field with an error sets it too.
@@ -327,7 +329,10 @@ class Fluent2TextField extends StatefulWidget {
 
 class _Fluent2TextFieldState extends State<Fluent2TextField>
     with Fluent2FieldOwner<Fluent2TextField> {
-  bool _revealed = false;
+  // A hidden field brings a button that shows the text, unless the caller puts
+  // a control of its own at the end: two would stand side by side.
+  bool get _hasReveal =>
+      widget.password || (widget.obscureText && widget.trailing == null);
 
   @override
   TextEditingController? controllerOf(Fluent2TextField w) => w.controller;
@@ -339,7 +344,16 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
   FocusNode? focusNodeOf(Fluent2TextField w) => w.focusNode;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      _hasReveal && fluent2OnWindows(context.fluent2Theme)
+      ? RawPasswordReveal.peek(
+          textController: fieldController,
+          focusNode: fieldFocus,
+          builder: _box,
+        )
+      : RawPasswordReveal(focusNode: fieldFocus, builder: _box);
+
+  Widget _box(BuildContext context, RawPasswordDetails reveal) {
     final t = context.fluent2Theme;
     final scope = Fluent2FieldScope.maybeOf(context);
     final enabled = widget.onChanged != null || widget.controller != null;
@@ -350,29 +364,42 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
         ? t.colors.neutralForeground3
         : t.colors.neutralForegroundDisabled;
     final before = widget.prefixIcon;
-    // A hidden field brings its reveal button, unless the caller puts its
-    // own control at the end (Fluent2PasswordField's reveal): two would
-    // stand side by side.
     final hidden = widget.password || widget.obscureText;
-    final password =
-        widget.password || (widget.obscureText && widget.trailing == null);
+    final peeks = reveal.onHold != null;
     final after = <Widget>[
       if (widget.suffixIcon case final glyph?)
         fluent2IconSlot(glyph, size: glyphSize, color: slot),
       ?widget.trailing,
-      if (password)
-        Fluent2IconButton(
-          Fluent2Icon(_revealed ? Fluent2Icons.eyeOff : Fluent2Icons.eye),
-          semanticLabel: _revealed
-              ? RawWidgetsLocalizations.of(context).hidePasswordLabel
-              : RawWidgetsLocalizations.of(context).showPasswordLabel,
-          appearance: Fluent2ButtonAppearance.transparent,
-          size: widget.size == Fluent2InputSize.large
-              ? Fluent2ButtonSize.medium
-              : Fluent2ButtonSize.small,
-          onPressed: enabled
-              ? () => setState(() => _revealed = !_revealed)
-              : null,
+      if (_hasReveal && reveal.hasButton)
+        RawPasswordPeek(
+          password: reveal,
+          child: Fluent2IconButton(
+            Fluent2Icon(
+              peeks || reveal.obscured ? Fluent2Icons.eye : Fluent2Icons.eyeOff,
+            ),
+            semanticLabel: reveal.toggleLabel,
+            appearance: peeks
+                ? Fluent2ButtonAppearance.subtle
+                : Fluent2ButtonAppearance.transparent,
+            // `TextControlButtonForeground*`.
+            style: peeks
+                ? Fluent2Style(
+                    foregroundColor: WidgetStateProperty.resolveWith(
+                      (states) => states.contains(WidgetState.pressed)
+                          ? Fluent2WinColors.of(t).textFillColorTertiary
+                          : Fluent2WinColors.of(t).textFillColorSecondary,
+                    ),
+                  )
+                : null,
+            size: widget.size == Fluent2InputSize.large
+                ? Fluent2ButtonSize.medium
+                : Fluent2ButtonSize.small,
+            onPressed: !enabled
+                ? null
+                : peeks
+                ? () {}
+                : reveal.toggle,
+          ),
         ),
     ];
     final validationMessage = scope == null ? widget.validationMessage : null;
@@ -430,7 +457,7 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
                 onChanged: widget.onChanged,
                 onSubmitted: widget.onSubmitted,
                 readOnly: widget.readOnly,
-                obscureText: hidden && !(password && _revealed),
+                obscureText: hidden && !(_hasReveal && !reveal.obscured),
                 keyboardType: hidden
                     ? TextInputType.visiblePassword
                     : widget.keyboardType,

@@ -395,6 +395,7 @@ const List<Type> rawTypes = [
   RawPartsMeterItem,
   RawPasswordController,
   RawPasswordDetails,
+  RawPasswordPeek,
   RawPasswordReveal,
   RawPattern,
   RawPatternDecoration,
