@@ -1,0 +1,15 @@
+{
+  "order": 33.5,
+  "group": "Inputs",
+  "title": "Image cropper",
+  "opens": "click",
+  "opensNotIn": ["minimal/crop-cover"],
+  "scrollsIn": ["minimal"],
+  "align": "center",
+  "previewHeight": 640,
+  "phonePreviewHeight": 680,
+  "examples": {
+    "choose-profile-photo": "Choose a profile photo",
+    "crop-cover": "Crop a cover"
+  }
+}

@@ -42,6 +42,11 @@
 - **`MinimalDockView` shows panels side by side, in groups with tabs, and people arrange them as in an editor.** They drag a tab to other tabs,
   to a side of a panel or to an edge, by mouse, finger or keyboard, close a side to its tabs and make it wider. What is typed in a panel stays
   wherever it goes. Your app keeps the `RawDockLayout` and can save it. In a narrow window all panels are tabs of one group. It needs ui_core 3.28.0.
+- **`showMinimalImageCropper` lets people choose the part of an image that your app uses**, such as a face for their account or a cover.
+  They move and zoom it with two fingers, a mouse or the keyboard, straighten it on a ruler, turn and mirror it. The part has the shapes
+  you give: a ratio, a square, a circle or any. It is a page on a phone and a dialog in a wider window; `MinimalImageCropper` is the
+  same in a page of your own. Your app gets a `RawImageCrop`, shows it with a `RawCroppedImage`, also in a `MinimalAvatar`, and can
+  cut the image itself with `toImage`. It needs ui_core 3.28.0.
 
 ### Changed
 

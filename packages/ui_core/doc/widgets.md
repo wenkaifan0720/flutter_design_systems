@@ -121,6 +121,7 @@ value that is dragged or changed with the keyboard.
 | Enter sends a message, Shift+Enter starts a line | `RawEnterToSend` | (none) |
 | A message field that stays whole in view as it grows, its send button too | `RawWholeInView` | `TextField.scrollPadding` |
 | A picture that opens out of its small one | `RawThumbnail`, `RawImageViewerRoute` | `Hero`, `InteractiveViewer` |
+| A picture that people crop, turn and zoom, such as a face for an account; the part as a value, and the picture cut to it | `RawImageCropper`, `RawImageCrop`, `RawCroppedImage` | `InteractiveViewer` |
 | A board of cards in columns | `RawBoard` | `Draggable`, `DragTarget` |
 | Dragging from any place of a page to another, such as a card into a folder, also with the keyboard and a screen reader | `RawDragArea`, `RawDraggable`, `RawDragTarget` | `Draggable`, `DragTarget` |
 | Places for things that are moved or made longer, such as the events of a schedule | `RawDragPlaces`, `RawDragHandle` | (none) |

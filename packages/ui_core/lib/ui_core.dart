@@ -66,6 +66,8 @@ export 'src/glyphs.dart';
 export 'src/gradients.dart';
 export 'src/haptics.dart';
 export 'src/hold_region.dart';
+export 'src/image_crop.dart';
+export 'src/image_cropper.dart';
 export 'src/image_viewer.dart';
 export 'src/input_group.dart';
 export 'src/keyline_region.dart';

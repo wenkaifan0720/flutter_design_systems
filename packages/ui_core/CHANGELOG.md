@@ -133,6 +133,14 @@
   page in it. Behind another tab it isn't built again or laid out, and `TickerMode` tells it. `trailingBuilder` puts a button after the last tab,
   and `canMove` tells a tab when to show a grip. In a narrow window all panels are tabs of one group, and with room again they are where they
   were. F6 goes from group to group.
+- **`RawImageCropper` lets people choose the part of an image that your app uses**, such as a round face for an account, a 16:9 cover or a receipt
+  without the table. They move the image, zoom with two fingers, the wheel or a double tap, turn it by 90 and by single degrees and mirror it, and
+  the frame is always full. `shapes` has one shape or several to choose from; a ratio has handles at the corners, a free shape also at the sides.
+  The arrow keys, + and -, [ and ] do the same, and a screen reader moves each edge. Your design system draws the frame and the buttons.
+- **`RawImageCrop` is that part as a value**: a rectangle in the image's own pixels and how it is turned, equal by its content, to and from JSON, for
+  a server that cuts. `toImage` cuts here, such as for an upload, and **`RawCroppedImage` shows the part in any `Image` or avatar**. A photo is cut
+  as people see it, however the camera was held, and one of 48 megapixels takes about 30 MB on a phone while people crop it, not 195.
+- Words in all languages for it, such as `cropImageLabel`, `turnLeftTooltip`, `mirrorTooltip`, `straightenLabel` and `resetButtonLabel`.
 
 ### Changed
 

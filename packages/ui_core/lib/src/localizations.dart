@@ -857,6 +857,57 @@ abstract class RawWidgetsLocalizations {
   /// The tooltip of the button that zooms out ("Zoom out").
   String get zoomOutTooltip => 'Zoom out';
 
+  /// The title of a page where people crop an image, and the name of the image
+  /// there ("Crop image").
+  String get cropImageLabel => 'Crop image';
+
+  /// The tooltip of a button that turns an image left by 90 degrees ("Turn
+  /// left").
+  String get turnLeftTooltip => 'Turn left';
+
+  /// The tooltip of a button that turns an image right by 90 degrees ("Turn
+  /// right").
+  String get turnRightTooltip => 'Turn right';
+
+  /// The tooltip of a button that mirrors an image left to right ("Mirror").
+  String get mirrorTooltip => 'Mirror';
+
+  /// The name of a ruler that turns an image by a few degrees ("Straighten").
+  String get straightenLabel => 'Straighten';
+
+  /// The name of a shape of any width and height ("Free").
+  String get freeShapeLabel => 'Free';
+
+  /// The name of a square shape ("Square").
+  String get squareShapeLabel => 'Square';
+
+  /// The name of a round shape ("Circle").
+  String get circleShapeLabel => 'Circle';
+
+  /// The name of the left edge of a part of an image ("Left edge").
+  String get leftEdgeLabel => 'Left edge';
+
+  /// The name of the top edge of a part of an image ("Top edge").
+  String get topEdgeLabel => 'Top edge';
+
+  /// The name of the right edge of a part of an image ("Right edge").
+  String get rightEdgeLabel => 'Right edge';
+
+  /// The name of the bottom edge of a part of an image ("Bottom edge").
+  String get bottomEdgeLabel => 'Bottom edge';
+
+  /// The name of how far to the right something is ("Horizontal position").
+  String get horizontalPositionLabel => 'Horizontal position';
+
+  /// The name of how far down something is ("Vertical position").
+  String get verticalPositionLabel => 'Vertical position';
+
+  /// The name of how large an image is shown ("Zoom").
+  String get zoomLabel => 'Zoom';
+
+  /// The label of a button that takes all changes back ("Reset").
+  String get resetButtonLabel => 'Reset';
+
   /// A screen reader's action on a table's heading that makes its column wider
   /// ("Make column wider").
   String get tableColumnWiderLabel => 'Make column wider';
@@ -1696,6 +1747,56 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get zoomOutTooltip => _translated?.zoomOutTooltip ?? 'Zoom out';
+
+  @override
+  String get cropImageLabel => _translated?.cropImageLabel ?? 'Crop image';
+
+  @override
+  String get turnLeftTooltip => _translated?.turnLeftTooltip ?? 'Turn left';
+
+  @override
+  String get turnRightTooltip => _translated?.turnRightTooltip ?? 'Turn right';
+
+  @override
+  String get mirrorTooltip => _translated?.mirrorTooltip ?? 'Mirror';
+
+  @override
+  String get straightenLabel => _translated?.straightenLabel ?? 'Straighten';
+
+  @override
+  String get freeShapeLabel => _translated?.freeShapeLabel ?? 'Free';
+
+  @override
+  String get squareShapeLabel => _translated?.squareShapeLabel ?? 'Square';
+
+  @override
+  String get circleShapeLabel => _translated?.circleShapeLabel ?? 'Circle';
+
+  @override
+  String get leftEdgeLabel => _translated?.leftEdgeLabel ?? 'Left edge';
+
+  @override
+  String get topEdgeLabel => _translated?.topEdgeLabel ?? 'Top edge';
+
+  @override
+  String get rightEdgeLabel => _translated?.rightEdgeLabel ?? 'Right edge';
+
+  @override
+  String get bottomEdgeLabel => _translated?.bottomEdgeLabel ?? 'Bottom edge';
+
+  @override
+  String get horizontalPositionLabel =>
+      _translated?.horizontalPositionLabel ?? 'Horizontal position';
+
+  @override
+  String get verticalPositionLabel =>
+      _translated?.verticalPositionLabel ?? 'Vertical position';
+
+  @override
+  String get zoomLabel => _translated?.zoomLabel ?? 'Zoom';
+
+  @override
+  String get resetButtonLabel => _translated?.resetButtonLabel ?? 'Reset';
 
   @override
   String get tableColumnWiderLabel =>
@@ -3775,6 +3876,60 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String get zoomOutTooltip => _word('zoomOutTooltip', super.zoomOutTooltip);
+
+  @override
+  String get cropImageLabel => _word('cropImageLabel', super.cropImageLabel);
+
+  @override
+  String get turnLeftTooltip => _word('turnLeftTooltip', super.turnLeftTooltip);
+
+  @override
+  String get turnRightTooltip =>
+      _word('turnRightTooltip', super.turnRightTooltip);
+
+  @override
+  String get mirrorTooltip => _word('mirrorTooltip', super.mirrorTooltip);
+
+  @override
+  String get straightenLabel => _word('straightenLabel', super.straightenLabel);
+
+  @override
+  String get freeShapeLabel => _word('freeShapeLabel', super.freeShapeLabel);
+
+  @override
+  String get squareShapeLabel =>
+      _word('squareShapeLabel', super.squareShapeLabel);
+
+  @override
+  String get circleShapeLabel =>
+      _word('circleShapeLabel', super.circleShapeLabel);
+
+  @override
+  String get leftEdgeLabel => _word('leftEdgeLabel', super.leftEdgeLabel);
+
+  @override
+  String get topEdgeLabel => _word('topEdgeLabel', super.topEdgeLabel);
+
+  @override
+  String get rightEdgeLabel => _word('rightEdgeLabel', super.rightEdgeLabel);
+
+  @override
+  String get bottomEdgeLabel => _word('bottomEdgeLabel', super.bottomEdgeLabel);
+
+  @override
+  String get horizontalPositionLabel =>
+      _word('horizontalPositionLabel', super.horizontalPositionLabel);
+
+  @override
+  String get verticalPositionLabel =>
+      _word('verticalPositionLabel', super.verticalPositionLabel);
+
+  @override
+  String get zoomLabel => _word('zoomLabel', super.zoomLabel);
+
+  @override
+  String get resetButtonLabel =>
+      _word('resetButtonLabel', super.resetButtonLabel);
 
   @override
   String get tableColumnWiderLabel =>

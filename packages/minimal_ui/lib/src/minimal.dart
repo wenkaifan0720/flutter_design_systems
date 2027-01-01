@@ -52,6 +52,7 @@ export 'minimal/components/heatmap.dart';
 export 'minimal/components/host.dart';
 export 'minimal/components/icon_button.dart';
 export 'minimal/components/icon_tile.dart';
+export 'minimal/components/image_cropper.dart';
 export 'minimal/components/image_viewer.dart';
 export 'minimal/components/img.dart';
 export 'minimal/components/input.dart';
@@ -138,6 +139,7 @@ export 'package:ui_core/ui_core.dart'
         RawCorner,
         RawCornerScale,
         RawCorners,
+        RawCroppedImage,
         RawDataGridCell,
         RawDataGridChange,
         RawDataGridColumn,
@@ -147,6 +149,8 @@ export 'package:ui_core/ui_core.dart'
         RawFormField,
         RawGlyph,
         RawGlyphs,
+        RawImageCrop,
+        RawImageCropShape,
         RawLineChange,
         RawMoney,
         RawNamedPalette,

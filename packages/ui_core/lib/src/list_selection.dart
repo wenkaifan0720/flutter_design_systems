@@ -5,7 +5,6 @@
 library;
 
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -18,7 +17,7 @@ import 'internal/browser_menu.dart';
 import 'internal/cards.dart';
 import 'internal/control_click.dart';
 import 'internal/double_click.dart';
-import 'internal/drags.dart' show controlDragDevices, swipeBackEdge;
+import 'internal/drags.dart' show controlDragDevices, swipesBack;
 import 'internal/draw_over.dart';
 import 'internal/edge_scroll.dart';
 import 'internal/extend_range.dart';
@@ -396,7 +395,7 @@ class _RawListSelectionState<T extends Object>
 
   void _cardsDown(PointerDownEvent down) {
     if (!widget.grid || !widget.editing || widget.onChanged == null) return;
-    if (!_isOnCards(down) || _swipesBack(down.position)) return;
+    if (!_isOnCards(down) || swipesBack(context, down.position)) return;
     _across
       ..page = _scrolls()?.position.axis ?? Axis.vertical
       ..addPointer(down);
@@ -406,21 +405,6 @@ class _RawListSelectionState<T extends Object>
   // something else there.
   bool _isOnCards(PointerDownEvent down) =>
       down.pointer == _rowPointer || _isOnBackground(down);
-
-  // Whether a finger at [at] is where the page is swiped back.
-  bool _swipesBack(Offset at) {
-    final route = ModalRoute.of(context);
-    if (route == null || !route.popGestureEnabled) return false;
-    final inPage = route.subtreeContext, page = inPage?.findRenderObject();
-    if (inPage == null || page is! RenderBox || !page.hasSize) return false;
-    final x = page.globalToLocal(at).dx,
-        room = MediaQuery.maybePaddingOf(inPage) ?? EdgeInsets.zero;
-    return switch (Directionality.of(context)) {
-      TextDirection.ltr => x < math.max(room.left, swipeBackEdge),
-      TextDirection.rtl =>
-        page.size.width - x < math.max(room.right, swipeBackEdge),
-    };
-  }
 
   void _comeTo(Offset at) {
     final card = _cardAt(at);
