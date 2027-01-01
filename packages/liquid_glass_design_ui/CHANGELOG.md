@@ -18,6 +18,10 @@
   as a Mac's does. It went by whether the window was wider than high: a page beside a list could be 156 points wide, and a large window higher than
   wide had no sidebar. One hidden by hand stays hidden. On an iPad the page of a narrow window keeps at least 320 points too.
 - **The keys bring no row under a heading that stands**: with an arrow up or Shift-Tab, on an iPad as well, the row went in under it.
+- **A field goes on by itself while a finger holds a knob of its marked words, or the cursor, past its edge**, as on an iPhone: through a long
+  text, or a line wider than its field, in one pull. It stood still under a finger that rested, and ran ahead under one that trembled.
+- **A finger that rests on the scroll indicator takes it**, as on an iPhone: it gets thicker and the list goes with it, through a long list in one pull.
+  Before, no finger could take it.
 - **The words of a `GlassSegmentedControl` with too many places can be read.** They got smaller until the longest one fitted, twelve months on a phone to
   3 points. Now they go down to 11 points, 10 with a Mac's sizes, and what is still too long ends in an ellipsis, as on an iPhone.
 - **A field of an app that looks like an iPhone's or an iPad's keeps its cursor in a browser** as it gets the keyboard back, from a page that was opened

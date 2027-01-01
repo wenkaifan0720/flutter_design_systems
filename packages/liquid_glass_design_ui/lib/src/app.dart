@@ -14,6 +14,7 @@ import 'dim.dart';
 import 'glass.dart';
 import 'ground.dart';
 import 'hand.dart';
+import 'indicator.dart';
 import 'moving_page.dart';
 import 'near_tap.dart' show NearTaps;
 import 'opened_by.dart' show MouseHeard;
@@ -763,20 +764,10 @@ class GlassScrollBehavior extends ScrollBehavior {
       return child;
     }
     final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
-    // An iPhone's indicator while a list moves, under a finger or a wheel (iOS 27.2): 3 points wide, 3 from the side and 3 inside the room
-    // the bars leave (MediaQuery's padding), black at 35 % on a light page and white at 49 % on a dark one; it stays a second after the list
-    // stops and fades in about a sixth of one. A finger can't take it.
     if (platform == TargetPlatform.iOS && !desktop) {
-      return RawScrollbar(
+      return ScrollIndicator(
         controller: details.controller,
-        thickness: 3,
-        radius: const Radius.circular(1.5),
-        crossAxisMargin: 3,
-        mainAxisMargin: 3,
-        interactive: false,
-        timeToFade: const Duration(milliseconds: 1000),
-        fadeDuration: const Duration(milliseconds: 160),
-        thumbColor: dark ? const Color(0x7DFFFFFF) : const Color(0x59000000),
+        dark: dark,
         child: child,
       );
     }
