@@ -1831,6 +1831,41 @@ final Map<String, DocExample> _examples = {
       onMove: (move) {},
     );
   },
+  'RawTree.onPressed': (context) {
+    final controller = _own(
+      RawTreeController<String>(
+        roots: const ['src'],
+        childrenOf: (node) => const [],
+        multiSelectionEnabled: true,
+      ),
+    );
+    return RawTree<String>(
+      controller: controller,
+      labelOf: (node) => node,
+      onPressed: (item) => item.hasChildren ? item.toggle() : item.select(),
+      rowBuilder: (context, item) => Row(
+        children: [
+          GestureDetector(
+            onTap: item.select,
+            child: Text(item.selected ? '☑' : '☐'),
+          ),
+          Text(item.row.node),
+        ],
+      ),
+    );
+  },
+  'RawTreeController.loadChildren': (context) {
+    final files = <String, List<String>>{};
+    Future<List<String>> list(String folder) async => const ['Hut.jpg'];
+    return _own(
+      RawTreeController<String>(
+        roots: const ['Photos'],
+        childrenOf: (folder) => files[folder] ?? const [],
+        hasChildrenToLoad: (folder) => !files.containsKey(folder),
+        loadChildren: (folder) async => files[folder] = await list(folder),
+      ),
+    );
+  },
   'RawTreeController': (context) => _own(
     RawTreeController<String>(
       roots: const ['src'],
