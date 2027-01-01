@@ -9,11 +9,6 @@
 - `period_pickers.dart` with `testPeriodPickers` checks date pickers that take whole weeks, months, quarters or years: what
   a press gives, the way from the days to the years, the keyboard, and the room on a phone with large text. Its
   `testTimeRangePicker` does the same for a picker of a range of times. Both need ui_core 3.29.0.
-
-## 2.17.0
-
-### Added
-
 - `opens_heard.dart` with `testOpensHeard` checks that a screen reader hears the name of a dialog, a sheet or a popover
   as it opens, and that on a computer the focus goes into it.
 - `arrows_heard.dart` with `testArrowsHeard` checks that it hears the row that the arrow keys go to in a menu, a select,
@@ -34,6 +29,7 @@
 - The checks no longer take a tab or an item of a menu for a button in a test for macOS, Windows or Linux, where ui_core 3.28.0 makes them
   buttons for a screen reader as well.
 - `testFieldMenu` no longer leaves its clipboard to the tests after it.
+- `DesignTapTargetGuideline` takes the two times of a `RawTimeRangeField` as one field, as it does a day with its time.
 
 ## 2.16.0
 
