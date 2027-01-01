@@ -18,6 +18,10 @@ Press the message to mark it as read. Press it again to mark it as unread.
 
 Choose a sender to read the message beside the list. With the keyboard, Tab goes to the chosen row, and Up, Down or the first letter of a name chooses another.
 
+## Jump to a letter
+
+Press a letter at the side, or slide a finger or the mouse along them: the list shows each letter’s names at once.
+
 ## Shared behaviour
 
 - **Keyboard and focus.** A row is one Tab stop. A control at its end, such as a switch, is another.

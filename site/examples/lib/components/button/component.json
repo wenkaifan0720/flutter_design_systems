@@ -3,6 +3,12 @@
   "group": "Actions",
   "title": "Button",
   "examples": {
-    "save-draft": "Save a draft"
+    "save-draft": "Save a draft",
+    "hold-to-zoom": "Hold a button"
+  },
+  "examplesIn": {
+    "hold-to-zoom": [
+      "liquid_glass"
+    ]
   }
 }

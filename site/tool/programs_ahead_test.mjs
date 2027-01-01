@@ -548,8 +548,16 @@ for (const [name, {act, says}] of Object.entries(SAME)) {
   tell(name, says && own !== JSON.stringify(says) ? `without the layer: ${own}` : own !== got && `with the layer ${got}, without it ${own}`);
 }
 
-// The app at [args.app], as [how] lets it start, once all is made ahead and it rests: its picture, and what became of the layer.
+// What [openOnce] gives. A browser on a busy machine now and then closes a page by itself, which says nothing of the app: that is
+// tried once more, and said.
 async function open(how) {
+  const told = await openOnce(how);
+  if (!/has been closed/.test(told.errors.at(-1))) return told;
+  console.log(`… the browser closed the app ${how}: once more`);
+  return openOnce(how);
+}
+// The app at [args.app], as [how] lets it start, once all is made ahead and it rests: its picture, and what became of the layer.
+async function openOnce(how) {
   const context = await browser.newContext({viewport: {width: 402, height: 780}, deviceScaleFactor: 3, isMobile: true, hasTouch: true, serviceWorkers: 'block'});
   const page = await context.newPage(), errors = [];
   page.on('pageerror', error => errors.push(String(error)));

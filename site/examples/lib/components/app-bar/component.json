@@ -9,6 +9,17 @@
     }
   },
   "examples": {
-    "save-note": "Save a note from the app bar"
+    "save-note": "Save a note from the app bar",
+    "rename-note": "Rename from the title"
+  },
+  "examplesIn": {
+    "rename-note": [
+      "liquid_glass"
+    ]
+  },
+  "examplePreviewHeights": {
+    "rename-note": {
+      "phonePreviewHeight": 288
+    }
   }
 }

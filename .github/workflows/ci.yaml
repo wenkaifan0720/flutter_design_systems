@@ -1,11 +1,12 @@
 name: ci
 
-# CI tests what a change can break; tool/ci_pick.py picks it, and says how. A release waits for the run by hand with
-# packages=all, which tests everything; on the way there packages=untested tests what has not passed yet. Each package runs
-# as a job of its own, in parallel; so does each tool under tool/ and the skill's samples (tool/skill_evals/samples, job
-# ui_core_design_system). Every week, and whenever ui_core
-# changes, the Raw-name canary runs on Flutter's beta and master. Every week, too, every design system's shared checks run on
-# Flutter's latest stable, and those of three on its beta.
+# CI tests what a change can break; tool/ci_pick.py picks it, and says how. The release of one package waits for the run with
+# its name, which tests that one, its edition of Stint and its pages; that of ui_core for packages=all, which tests
+# everything. On the way there packages=untested tests what has not passed yet, and so does every night (nightly.yaml).
+# Each package runs as a job of its own, in parallel; so does each tool under tool/ and the skill's samples
+# (tool/skill_evals/samples, job ui_core_design_system). Every week, and whenever ui_core changes, the Raw-name canary runs
+# on Flutter's beta and master. Every week, too, every design system's shared checks run on Flutter's latest stable, and
+# those of three on its beta.
 run-name: "${{ github.event_name == 'workflow_dispatch' && format('ci: {0}', inputs.packages) || '' }}"
 on:
   push:
