@@ -21,9 +21,8 @@ import 'shared/slot.dart';
 
 import 'shared/glyph_slot.dart';
 
-export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
-
-DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+export 'package:ui_core/ui_core.dart'
+    show RawCalendarUnit, RawNamedDateRange, RawTimeOfDay, RawTimeRange;
 
 /// A range of days from [start] to [end], for a [BrutalCalendar] or a
 /// [BrutalDateRangePicker].
@@ -260,6 +259,7 @@ class _EndBottom extends CustomPainter {
 }
 
 /// A calendar to choose a day, or with [BrutalCalendar.range] a range of days.
+/// With [unit] it is for whole weeks, months, quarters or years.
 ///
 /// It shows a month as a table, or several beside each other. The selected day
 /// is filled, the days of a range have the colour [BrutalColors.lead], and
@@ -280,8 +280,11 @@ class BrutalCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onDateChanged,
     this.selectedDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
@@ -298,8 +301,11 @@ class BrutalCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onRangeChanged,
     this.selectedRange,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.months = 1,
     this.namedRanges = const [],
     this.autofocus = false,
@@ -327,6 +333,9 @@ class BrutalCalendar extends StatefulWidget {
   /// calendar.
   final ValueChanged<BrutalDateRange>? onRangeChanged;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; null uses the date of the device.
   final DateTime? currentDate;
 
@@ -334,7 +343,16 @@ class BrutalCalendar extends StatefulWidget {
   /// allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
+
   /// How many months are beside each other.
+  /// With months, quarters or years as [unit] they are pages of them.
   final int months;
 
   /// Ranges to choose by their names, such as "Last 7 days", beside the months,
@@ -361,6 +379,21 @@ class BrutalCalendar extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<DateTime>('selectedDate', selectedDate))
       ..add(
         DiagnosticsProperty<BrutalDateRange>('selectedRange', selectedRange),
@@ -390,6 +423,7 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
     mode: widget._range ? RawCalendarMode.range : RawCalendarMode.single,
+    unit: widget.unit,
     selectedDate: widget.selectedDate,
     selectedRange: widget.selectedRange == null
         ? null
@@ -405,12 +439,13 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
     final rebuilt =
         old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate ||
+        old.unit != widget.unit ||
         old._range != widget._range;
     final selection = widget._range
         ? widget.selectedRange != old.selectedRange &&
               widget.selectedRange?.start != _controller.selectedRange?.start
         : widget.selectedDate != null &&
-              _day(widget.selectedDate!) != _controller.selectedDate;
+              !_controller.isSelected(widget.selectedDate!);
     if (rebuilt || selection) {
       _controller.dispose();
       _controller = _make();
@@ -421,12 +456,6 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
   void dispose() {
     _controller.dispose();
     super.dispose();
-  }
-
-  // The place of [month] among those that show.
-  int _placeOf(DateTime month) {
-    final first = _controller.month;
-    return (month.year - first.year) * 12 + month.month - first.month;
   }
 
   void _changed(DateTime day) {
@@ -473,39 +502,69 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
       math.max(_weekHeight, floor),
       scaler.scale(15) * 20 / 15 + 3 * w + 4,
     );
-    Widget turn(RawGlyph icon, String label, VoidCallback? onPressed) =>
-        brutalTapTarget(
-          context,
-          frame,
-          child: RawButton(
-            mouseCursor: brutalCursor(layers),
-            onPressed: onPressed,
-            semanticLabel: label,
-            builder: (context, states, _) {
-              final pressed = states.contains(WidgetState.pressed);
-              final ink = states.contains(WidgetState.disabled)
-                  ? c.disabled
-                  : pressed
-                  ? c.paper
-                  : c.foreground;
-              return _Cell(
-                height: dayHeight + w,
-                rule: rule,
-                width: w,
-                fill: pressed ? c.foreground : null,
-                focus: states.contains(WidgetState.focused)
-                    ? theme.focusColorOn(pressed ? c.foreground : c.surface)
-                    : null,
-                pointer: brutalPointed(states) ? ink : null,
-                child: brutalGlyph(
-                  context,
-                  icon,
-                  size: frame.iconSize ?? 20,
-                  color: ink,
-                ),
-              );
-            },
-          ),
+    final numbers =
+        (widget.showWeekNumbers ?? widget.unit == RawCalendarUnit.week) &&
+        widget.unit.index <= RawCalendarUnit.week.index;
+    final firstWeekday = widget.firstWeekday ?? words.firstDayOfWeek;
+    // A cell of the header that is a button: it turns over under a press.
+    Widget key(
+      Widget Function(Color ink) child, {
+      String? semanticLabel,
+      required VoidCallback? onPressed,
+      bool grows = false,
+    }) => brutalTapTarget(
+      context,
+      frame,
+      child: RawButton(
+        mouseCursor: brutalCursor(layers),
+        onPressed: onPressed,
+        semanticLabel: semanticLabel,
+        builder: (context, states, _) {
+          final pressed = states.contains(WidgetState.pressed);
+          final ink = states.contains(WidgetState.disabled)
+              ? c.disabled
+              : pressed
+              ? c.paper
+              : c.foreground;
+          return _Cell(
+            height: dayHeight + w,
+            grows: grows,
+            rule: rule,
+            width: w,
+            fill: pressed ? c.foreground : null,
+            focus: states.contains(WidgetState.focused)
+                ? theme.focusColorOn(pressed ? c.foreground : c.surface)
+                : null,
+            pointer: brutalPointed(states) ? ink : null,
+            child: child(ink),
+          );
+        },
+      ),
+    );
+    Widget turn(RawGlyph icon, String label, VoidCallback? onPressed) => key(
+      (ink) =>
+          brutalGlyph(context, icon, size: frame.iconSize ?? 20, color: ink),
+      semanticLabel: label,
+      onPressed: onPressed,
+    );
+    // The month's name. At large text a long month takes a second line rather
+    // than lose its year.
+    Widget name(String label, Color? ink) => RawCapCenter(
+      capHeightFactor: theme.capHeightFactor,
+      child: Text(
+        label,
+        textAlign: TextAlign.center,
+        style: t.label.copyWith(color: ink),
+      ),
+    );
+    _DayCell dayCell(RawCalendarDayDetails day, Set<WidgetState> states) =>
+        _DayCell(
+          day: day,
+          states: states,
+          layers: layers,
+          height: dayHeight,
+          rule: rule,
+          width: w,
         );
     return // Its sizes hold it.
     frame.constrain(
@@ -517,13 +576,15 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
           child: RawCalendarDatePicker(
             controller: _controller,
             months: widget.months,
+            firstWeekday: widget.firstWeekday,
+            showWeekNumbers: numbers,
             autofocus: widget.autofocus,
             onChanged: _changed,
             // The header is a row of the day grid: each way a day's column
             // wide, the month's name over the five between, on the grid's
             // rules.
             headerBuilder: (context, header) {
-              final place = _placeOf(header.month);
+              final place = header.index;
               // Months side by side share a pair of arrows: back over the
               // first, on over the last. A name has the cells between.
               final back = place == 0;
@@ -538,35 +599,31 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
                       Expanded(
                         child: turn(
                           RawGlyph.chevronStart,
-                          words.previousMonthTooltip,
+                          header.previousLabel,
                           header.previous,
                         ),
                       ),
                     Expanded(
-                      flex: 7 - (back ? 1 : 0) - (on ? 1 : 0),
-                      child: _Cell(
-                        height: dayHeight + w,
-                        grows: true,
-                        rule: rule,
-                        width: w,
-                        child: RawCapCenter(
-                          capHeightFactor: BrutalTheme.of(context)
-                              .capHeightFactor,
-                          // At large text a long month takes a second line
-                          // rather than lose its year.
-                          child: Text(
-                            header.label,
-                            textAlign: TextAlign.center,
-                            style: t.label,
-                          ),
-                        ),
-                      ),
+                      flex: (numbers ? 8 : 7) - (back ? 1 : 0) - (on ? 1 : 0),
+                      child: header.zoomOut == null
+                          ? _Cell(
+                              height: dayHeight + w,
+                              grows: true,
+                              rule: rule,
+                              width: w,
+                              child: name(header.label, null),
+                            )
+                          : key(
+                              (ink) => name(header.label, ink),
+                              onPressed: header.zoomOut,
+                              grows: true,
+                            ),
                     ),
                     if (on)
                       Expanded(
                         child: turn(
                           RawGlyph.chevronEnd,
-                          words.nextMonthTooltip,
+                          header.nextLabel,
                           header.next,
                         ),
                       ),
@@ -574,96 +631,66 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
                 ),
               );
             },
-            weekdayBuilder: (context, weekday, label) => _Cell(
-              height: 32,
-              rule: rule,
-              width: w,
-              child: Text(
-                theme.letters(
-                  label,
-                  locale: Localizations.maybeLocaleOf(context),
-                ),
-                semanticsLabel: label,
-                maxLines: 1,
-                style: t.caption.copyWith(color: c.textMuted),
-              ),
-            ),
-            dayBuilder: (context, day, states) {
-              final pressed = states.contains(WidgetState.pressed);
-              final end =
-                  day.selected ||
-                  day.isRangeStart ||
-                  day.isRangeEnd ||
-                  day.isPreviewEnd;
-              final middle = !end && (day.inRange || day.inPreview);
-              final layered = RawStyleOf(layers, {
-                ...states,
-                if (!day.enabled) WidgetState.disabled,
-                if (end) WidgetState.selected,
-              });
-              final Color? fill;
-              final Color figures;
-              if (!day.enabled) {
-                fill = end ? c.disabled : null;
-                figures = end ? c.surface : c.disabled;
-              } else if (pressed) {
-                fill = c.foreground;
-                figures = c.paper;
-              } else if (end) {
-                fill = layered.backgroundColor ?? c.foreground;
-                figures = c.onColor(fill);
-              } else if (middle) {
-                fill = c.lead;
-                figures = c.onBlock;
-              } else {
-                fill = null;
-                figures = day.inMonth
-                    ? layered.foregroundColor ?? c.foreground
-                    : c.textMuted;
-              }
-              return _Cell(
-                height: dayHeight,
-                rule: layered.ruleColor(c) ?? rule,
-                width: layered.ruleWidth(w),
-                fill: fill,
-                focus: states.contains(WidgetState.focused)
-                    ? theme.focusColorOn(fill ?? c.surface)
-                    : null,
-                pointer: day.enabled && brutalPointed(states) ? figures : null,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // One line; at large text on a phone it shrinks to its cell
-                    // rather than breaking the figure in two.
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          day.label,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: layered
-                              .text(
-                                t.label.copyWith(fontSize: 15, height: 20 / 15),
-                              )
-                              .copyWith(
-                                color: figures,
-                                fontWeight: day.isToday
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                              ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 12,
-                      height: w,
-                      child: day.isToday ? ColoredBox(color: figures) : null,
-                    ),
-                  ],
+            weekdayBuilder: (context, weekday, label) {
+              final cell = _Cell(
+                height: 32,
+                rule: rule,
+                width: w,
+                child: Text(
+                  theme.letters(
+                    label,
+                    locale: Localizations.maybeLocaleOf(context),
+                  ),
+                  semanticsLabel: label,
+                  maxLines: 1,
+                  style: t.caption.copyWith(color: c.textMuted),
                 ),
               );
+              if (!numbers || weekday != firstWeekday) return cell;
+              // The corner over the numbers of the weeks has its lines too.
+              final isRtl = Directionality.of(context) == TextDirection.rtl;
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  cell,
+                  Positioned.fill(
+                    child: FractionalTranslation(
+                      translation: Offset(isRtl ? 1 : -1, 0),
+                      child: _Cell(
+                        height: 32,
+                        rule: rule,
+                        width: w,
+                        child: const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
+                ],
+              );
             },
+            weekNumberBuilder: (context, number, label) => _Cell(
+              height: dayHeight,
+              rule: rule,
+              width: w,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: t.caption.copyWith(color: c.textMuted),
+                ),
+              ),
+            ),
+            weekBuilder: (context, week, states, days) => _WeekStates(
+              states: states,
+              child: _WeekFrame(
+                day: week,
+                states: states,
+                layers: layers,
+                width: w,
+                child: days,
+              ),
+            ),
+            dayBuilder: (context, day, states) => dayCell(day, states),
           ),
         ),
       ),
@@ -672,6 +699,182 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
 
   // How far its words and figures grow with the reader's text.
   static const double _maxTextScale = 2;
+}
+
+// The states of a week that is one button, for its days.
+class _WeekStates extends InheritedWidget {
+  const _WeekStates({required this.states, required super.child});
+
+  final Set<WidgetState> states;
+
+  static Set<WidgetState>? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_WeekStates>()?.states;
+
+  @override
+  bool updateShouldNotify(_WeekStates old) => !setEquals(old.states, states);
+}
+
+// The colour of the cell of [day] and of its figure: ink for a chosen one, the
+// lead colour between the ends of a range.
+({Color? fill, Color ink}) _dayColors(
+  BrutalThemeData theme,
+  RawStyleOf layered,
+  RawCalendarDayDetails day,
+  Set<WidgetState> states,
+) {
+  final c = theme.colors;
+  if (!day.enabled) {
+    return day.isChosen
+        ? (fill: c.disabled, ink: c.surface)
+        : (fill: null, ink: c.disabled);
+  }
+  if (states.contains(WidgetState.pressed)) {
+    return (fill: c.foreground, ink: c.paper);
+  }
+  if (day.isChosen) {
+    final fill = layered.backgroundColor ?? c.foreground;
+    return (fill: fill, ink: c.onColor(fill));
+  }
+  if (day.inBand) return (fill: c.lead, ink: c.onBlock);
+  return (
+    fill: null,
+    ink: day.inMonth ? layered.foregroundColor ?? c.foreground : c.textMuted,
+  );
+}
+
+RawStyleOf _dayStyle(
+  List<BrutalStyle?> layers,
+  RawCalendarDayDetails day,
+  Set<WidgetState> states,
+) => RawStyleOf(layers, {
+  ...states.difference(const {WidgetState.selected}),
+  if (!day.enabled) WidgetState.disabled,
+  if (day.isChosen) WidgetState.selected,
+});
+
+// The cell of a day, a month, a quarter or a year. Today is bold with a line
+// under it.
+class _DayCell extends StatelessWidget {
+  const _DayCell({
+    required this.day,
+    required this.states,
+    required this.layers,
+    required this.height,
+    required this.rule,
+    required this.width,
+  });
+
+  final RawCalendarDayDetails day;
+  final Set<WidgetState> states;
+  final List<BrutalStyle?> layers;
+  final double height;
+  final Color rule;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = BrutalTheme.of(context);
+    final c = theme.colors;
+    // A day of a week turns over with the whole week, which shows the focus and
+    // the pointer itself.
+    final week = _WeekStates.maybeOf(context);
+    final shown = week ?? states;
+    final layered = _dayStyle(layers, day, shown);
+    final (:fill, :ink) = _dayColors(theme, layered, day, shown);
+    return _Cell(
+      height: height,
+      // A month's cell fills its row, which can be taller than one of days.
+      grows: day.unit.index > RawCalendarUnit.week.index,
+      rule: layered.ruleColor(c) ?? rule,
+      width: layered.ruleWidth(width),
+      fill: fill,
+      focus: week == null && states.contains(WidgetState.focused)
+          ? theme.focusColorOn(fill ?? c.surface)
+          : null,
+      pointer: week == null && day.enabled && brutalPointed(states)
+          ? ink
+          : null,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // One line; at large text on a phone it shrinks to its cell rather than
+          // breaking the figure in two.
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                day.label,
+                maxLines: 1,
+                softWrap: false,
+                style: layered
+                    .text(
+                      theme.textTheme.label.copyWith(
+                        fontSize: 15,
+                        height: 20 / 15,
+                      ),
+                    )
+                    .copyWith(
+                      color: ink,
+                      fontWeight: day.isToday
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                    ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 12,
+            height: width,
+            child: day.isToday ? ColoredBox(color: ink) : null,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// The focus and the pointer on a week, round all its days.
+class _WeekFrame extends StatelessWidget {
+  const _WeekFrame({
+    required this.day,
+    required this.states,
+    required this.layers,
+    required this.width,
+    required this.child,
+  });
+
+  final RawCalendarDayDetails day;
+  final Set<WidgetState> states;
+  final List<BrutalStyle?> layers;
+  final double width;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = BrutalTheme.of(context);
+    final layered = _dayStyle(layers, day, states);
+    final (:fill, :ink) = _dayColors(theme, layered, day, states);
+    final painter = states.contains(WidgetState.focused)
+        ? BrutalInsetFocusPainter(
+            theme.focusColorOn(fill ?? theme.colors.surface),
+          )
+        : day.enabled && brutalPointed(states)
+        ? BrutalKeyedRowPainter(ink)
+        : null;
+    return Stack(
+      children: [
+        child,
+        if (painter != null)
+          PositionedDirectional(
+            start: width,
+            top: width,
+            end: 0,
+            bottom: 0,
+            child: CustomPaint(painter: painter),
+          ),
+      ],
+    );
+  }
 }
 
 /// A field that opens a calendar, with its text and an icon. It uses
@@ -902,6 +1105,8 @@ Widget _labelled(
 );
 
 /// A field for a date that opens a [BrutalCalendar]. Choosing a day closes it.
+/// With [unit] it is for a whole week, month, quarter or year, and [value] is its
+/// first day.
 ///
 /// The date is written as in the user's language, such as "Oct 2, 2026" in
 /// American English.
@@ -924,7 +1129,10 @@ class BrutalDatePicker extends StatelessWidget {
     this.label,
     this.helper,
     this.error,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.style,
   });
 
@@ -962,8 +1170,19 @@ class BrutalDatePicker extends StatelessWidget {
   /// An error of your own, instead of [errorText].
   final Widget? error;
 
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; null uses the date of the device.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// The style of the calendar and its box, over
   /// [BrutalThemeData.calendarStyle]. The field uses
@@ -1005,7 +1224,14 @@ class BrutalDatePicker extends StatelessWidget {
         ),
         anchorBuilder: (context, anchor) => _PickerField(
           anchor: anchor,
-          text: value == null ? null : words.formatMediumDate(value!),
+          text: value == null
+              ? null
+              : RawPeriodWords.of(context).dateLabel(
+                  value!,
+                  unit: unit,
+                  firstWeekday: firstWeekday,
+                  numbersWeeks: showWeekNumbers ?? true,
+                ),
           hint: hintText ?? words.datePickerHelpText,
           icon: RawGlyph.calendar,
           enabled: enabled,
@@ -1019,7 +1245,10 @@ class BrutalDatePicker extends StatelessWidget {
             firstDate: firstDate,
             lastDate: lastDate,
             selectedDate: value,
+            unit: unit,
             currentDate: currentDate,
+            firstWeekday: firstWeekday,
+            showWeekNumbers: showWeekNumbers,
             autofocus: true,
             style: style,
             onDateChanged: (d) {
@@ -1044,6 +1273,21 @@ class BrutalDatePicker extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
       ..add(
         ObjectFlagProperty<ValueChanged<DateTime>>.has('onChanged', onChanged),
@@ -1068,7 +1312,8 @@ class BrutalDatePicker extends StatelessWidget {
 }
 
 /// A field for a range of dates that opens a [BrutalCalendar.range], with two
-/// months in a window of 600 or wider. Choosing both ends closes it.
+/// months in a window of 600 or wider. Choosing both ends closes it. With [unit]
+/// the range is of whole weeks, months, quarters or years.
 ///
 /// ```dart
 /// BrutalDateRangePicker(labelText: 'Dates', value: span, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (r) => setState(() => span = r))
@@ -1088,7 +1333,10 @@ class BrutalDateRangePicker extends StatelessWidget {
     this.label,
     this.helper,
     this.error,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.style,
   });
@@ -1127,8 +1375,19 @@ class BrutalDateRangePicker extends StatelessWidget {
   /// An error of your own, instead of [errorText].
   final Widget? error;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; null uses the date of the device.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges to choose by their names, such as "Last 7 days", beside the
   /// calendar, or above it when there is no room.
@@ -1187,7 +1446,16 @@ class BrutalDateRangePicker extends StatelessWidget {
         ),
         anchorBuilder: (context, anchor) => _PickerField(
           anchor: anchor,
-          text: value == null ? null : _span(words, value!),
+          text: value == null
+              ? null
+              : unit == RawCalendarUnit.day
+              ? _span(words, value!)
+              : RawPeriodWords.of(context).rangeLabel(
+                  RawDateRange(value!.start, value!.end),
+                  unit: unit,
+                  firstWeekday: firstWeekday,
+                  numbersWeeks: showWeekNumbers ?? true,
+                ),
           hint: hintText ?? words.datePickerHelpText,
           icon: BrutalGlyph.dateRange,
           enabled: enabled,
@@ -1201,7 +1469,10 @@ class BrutalDateRangePicker extends StatelessWidget {
             firstDate: firstDate,
             lastDate: lastDate,
             selectedRange: value,
+            unit: unit,
             currentDate: currentDate,
+            firstWeekday: firstWeekday,
+            showWeekNumbers: showWeekNumbers,
             months: two ? 2 : 1,
             namedRanges: namedRanges,
             autofocus: true,
@@ -1229,6 +1500,21 @@ class BrutalDateRangePicker extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<BrutalDateRange>(
           'value',
@@ -1567,7 +1853,8 @@ class BrutalWheelPicker<T> extends StatelessWidget {
 }
 
 /// A time of day on two wheels, one for the hours and one for the minutes, with
-/// 24 hours a day.
+/// 24 hours a day. Where [alwaysUse24HourFormat] is false there is a third one for
+/// AM and PM.
 ///
 /// ```dart
 /// BrutalTimePicker(value: const BrutalTime(hour: 19, minute: 30), onChanged: (t) => setState(() => doors = t))
@@ -1579,6 +1866,7 @@ class BrutalTimePicker extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.minuteInterval = 5,
+    this.alwaysUse24HourFormat = true,
     this.semanticLabel,
     this.errorText,
     this.style,
@@ -1592,6 +1880,9 @@ class BrutalTimePicker extends StatelessWidget {
 
   /// The step of the minutes.
   final int minuteInterval;
+
+  /// Whether the hours go to 24; with false to 12, with AM and PM beside them.
+  final bool alwaysUse24HourFormat;
 
   /// The name for a screen reader.
   final String? semanticLabel;
@@ -1634,6 +1925,8 @@ class BrutalTimePicker extends StatelessWidget {
     // (formatHour: "09", Arabic's "٠٩", Persian's "۹"), and their spoken
     // names in the reader's language.
     final words = RawWidgetsLocalizations.of(context);
+    final h24 = alwaysUse24HourFormat;
+    final perDay = h24 ? 24 : 12;
     final minutes = [for (var m = 0; m < 60; m += minuteInterval) m];
     final nearest = minutes.lastWhere(
       (m) => m <= value.minute,
@@ -1667,23 +1960,39 @@ class BrutalTimePicker extends StatelessWidget {
                 ltr: true,
                 labels: [
                   [
-                    for (var h = 0; h < 24; h++)
+                    for (var h = 0; h < perDay; h++)
                       words.formatHour(
                         RawTimeOfDay(hour: h, minute: 0),
-                        alwaysUse24HourFormat: true,
+                        alwaysUse24HourFormat: h24,
                       ),
                   ],
                   [
                     for (final m in minutes)
                       words.formatMinute(RawTimeOfDay(hour: 0, minute: m)),
                   ],
+                  if (!h24)
+                    [
+                      words.anteMeridiemAbbreviation,
+                      words.postMeridiemAbbreviation,
+                    ],
                 ],
-                names: [words.timePickerHourLabel, words.timePickerMinuteLabel],
-                widths: const [88, 88],
-                selection: [value.hour, minutes.indexOf(nearest)],
+                names: [
+                  words.timePickerHourLabel,
+                  words.timePickerMinuteLabel,
+                  if (!h24) null,
+                ],
+                widths: [88, 88, if (!h24) 88],
+                selection: [
+                  value.hour % perDay,
+                  minutes.indexOf(nearest),
+                  if (!h24) value.hour ~/ 12,
+                ],
                 onChanged: enabled
                     ? (picked) => onChanged!(
-                        BrutalTime(hour: picked[0], minute: minutes[picked[1]]),
+                        BrutalTime(
+                          hour: picked[0] + (h24 ? 0 : picked[2] * 12),
+                          minute: minutes[picked[1]],
+                        ),
                       )
                     : null,
                 rows: 5,
@@ -1708,6 +2017,13 @@ class BrutalTimePicker extends StatelessWidget {
         ),
       )
       ..add(IntProperty('minuteInterval', minuteInterval))
+      ..add(
+        FlagProperty(
+          'alwaysUse24HourFormat',
+          value: alwaysUse24HourFormat,
+          ifFalse: '12-hour',
+        ),
+      )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(

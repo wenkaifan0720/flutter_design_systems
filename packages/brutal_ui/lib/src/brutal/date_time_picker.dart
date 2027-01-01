@@ -1,14 +1,17 @@
-/// [BrutalDateTimePicker], a day and a time in one field.
+/// [BrutalDateTimePicker], a day and a time in one field, and
+/// [BrutalTimeRangePicker], a start and an end.
 library;
 
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
-import 'pickers.dart' show BrutalCalendar, BrutalTime;
+import 'choices.dart' show BrutalSegment, BrutalSegmentedButton;
+import 'pickers.dart' show BrutalCalendar, BrutalTime, BrutalTimePicker;
 import 'shared/field_frame.dart';
 import 'shared/glyph_slot.dart';
 import 'shared/pointer_rule.dart';
@@ -135,7 +138,8 @@ class BrutalDateTimePicker extends StatelessWidget {
             {...states, if (anchor.isOpen) WidgetState.focused},
             parts,
             wrong: wrong,
-            end: _CalendarCell(
+            end: _GlyphCell(
+              glyph: RawGlyph.calendar,
               semanticLabel: words.datePickerHelpText,
               onPressed: enabled ? anchor.toggle : null,
               expanded: anchor.isOpen,
@@ -228,6 +232,316 @@ class BrutalDateTimePicker extends StatelessWidget {
   }
 }
 
+/// A field to type a start and an end into, such as opening hours, with a button
+/// that opens wheels for both. It shows how long the range is.
+///
+/// An end before the start is on the next day, as of a night shift, and the field
+/// says so.
+///
+/// ```dart
+/// BrutalTimeRangePicker(labelText: 'Doors', value: hours, onChanged: (next) => setState(() => hours = next))
+/// ```
+///
+/// {@category Inputs}
+class BrutalTimeRangePicker extends StatelessWidget {
+  /// A field with [value].
+  const BrutalTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.label,
+    this.helper,
+    this.error,
+    this.minuteInterval = 5,
+    this.alwaysUse24HourFormat,
+  }) : assert(minuteInterval > 0 && 60 % minuteInterval == 0);
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label above it.
+  final String? labelText;
+
+  /// The help text under it.
+  final String? helperText;
+
+  /// The error text under it.
+  final String? errorText;
+
+  /// A label of your own, instead of [labelText].
+  final Widget? label;
+
+  /// A help text of your own, instead of [helperText].
+  final Widget? helper;
+
+  /// An error of your own, instead of [errorText].
+  final Widget? error;
+
+  /// The step between minutes on the wheels.
+  final int minuteInterval;
+
+  /// Whether times have 24 hours; null follows the device.
+  final bool? alwaysUse24HourFormat;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final theme = BrutalTheme.of(context);
+    final c = theme.colors;
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final enabled = change != null;
+    final isWrong = range != null && range.isEmpty;
+    final errorText =
+        this.errorText ?? (isWrong ? periods.sameTimesLabel : null);
+    final wrong =
+        errorText != null ||
+        error != null ||
+        RawInputDecorator.isErrorOf(context);
+    return BrutalFieldFrame(
+      labelText: labelText,
+      helperText: helperText,
+      errorText: errorText,
+      label: label,
+      helper: helper,
+      error: error,
+      enabled: enabled,
+      child: RawPopover(
+        motion: RawMotion.spring(
+          dampingRatio: theme.motion.overlaySpring.dampingRatio,
+          stiffness: theme.motion.overlaySpring.stiffness,
+        ),
+        // The panel is named for what it is: the field already says its
+        // label.
+        semanticLabel: words.timePickerDialHelpText,
+        // It meets the field on the field's own rule, below it or above it,
+        // as the date picker's calendar does.
+        placement: RawPopoverPlacement(
+          gap: -theme.borderWidth,
+          margin: BrutalSpacing.small,
+          matchAnchorWidth: false,
+          fit: RawPopoverFit.whole,
+        ),
+        anchorBuilder: (context, anchor) => RawTimeRangeField(
+          value: range,
+          onChanged: change,
+          alwaysUse24HourFormat: alwaysUse24HourFormat,
+          semanticLabel: labelText ?? brutalTextOf(label),
+          frameBuilder: (context, states, times) => _field(
+            context,
+            {...states, if (anchor.isOpen) WidgetState.focused},
+            // On one line, or under one another where that is too long.
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: BrutalSpacing.small,
+              children: [
+                times,
+                if (range != null && !isWrong)
+                  // A screen reader hears it with the range.
+                  ExcludeSemantics(
+                    child: Padding(
+                      // Where the figures begin, on a line of its own.
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: BrutalSpacing.tight,
+                        vertical: BrutalSpacing.tight,
+                      ),
+                      child: Text(
+                        [
+                          periods.durationLabel(range.duration),
+                          if (range.endsNextDay) periods.nextDayLabel,
+                        ].join(' · '),
+                        style: theme.textTheme.caption.copyWith(
+                          color: enabled ? c.textMuted : c.disabled,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            wrong: wrong,
+            end: _GlyphCell(
+              glyph: RawGlyph.clock,
+              semanticLabel: words.timePickerDialHelpText,
+              onPressed: enabled ? anchor.toggle : null,
+              expanded: anchor.isOpen,
+              wrong: wrong,
+            ),
+          ),
+          separatorBuilder: (context) => Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: BrutalSpacing.tight,
+            ),
+            child: _literal(context, '–'),
+          ),
+          literalBuilder: _literal,
+          segmentBuilder: _segment,
+        ),
+        overlayBuilder: (context, info) => _panel(
+          context,
+          info,
+          _TimeRangeWheels(
+            value: range,
+            h24:
+                alwaysUse24HourFormat ??
+                MediaQuery.alwaysUse24HourFormatOf(context),
+            minuteInterval: minuteInterval,
+            onCancel: info.close,
+            onCommit: (next) {
+              info.close();
+              change?.call(next);
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RawTimeRange>('value', value, defaultValue: null),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(IntProperty('minuteInterval', minuteInterval, defaultValue: 5));
+  }
+}
+
+// What a time range picker opens: one set of wheels for the start and the end.
+// They change a draft until OK.
+class _TimeRangeWheels extends StatefulWidget {
+  const _TimeRangeWheels({
+    required this.value,
+    required this.h24,
+    required this.minuteInterval,
+    required this.onCancel,
+    required this.onCommit,
+  });
+
+  final RawTimeRange? value;
+  final bool h24;
+  final int minuteInterval;
+  final VoidCallback onCancel;
+  final ValueChanged<RawTimeRange> onCommit;
+
+  @override
+  State<_TimeRangeWheels> createState() => _TimeRangeWheelsState();
+}
+
+class _TimeRangeWheelsState extends State<_TimeRangeWheels> {
+  late RawTimeRange _draft;
+  bool _isEnd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Without a range the hour that comes.
+    final next = DateTime.now().hour + 1;
+    _draft =
+        widget.value ??
+        RawTimeRange(
+          RawTimeOfDay(hour: next % 24, minute: 0),
+          RawTimeOfDay(hour: (next + 1) % 24, minute: 0),
+        );
+  }
+
+  void _setTime(RawTimeOfDay time) => setState(
+    () => _draft = _isEnd
+        ? RawTimeRange(_draft.start, time)
+        : RawTimeRange(time, _draft.end),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    String named(String name, RawTimeOfDay time) =>
+        '$name ${words.formatTimeOfDay(time, alwaysUse24HourFormat: widget.h24)}';
+    final commit = _draft.isEmpty ? null : () => widget.onCommit(_draft);
+    return CallbackShortcuts(
+      bindings: {
+        if (commit != null) ...{
+          // Not as it repeats: Enter may still be down from opening the wheels.
+          const SingleActivator(
+            LogicalKeyboardKey.enter,
+            includeRepeats: false,
+          ): commit,
+          const SingleActivator(
+            LogicalKeyboardKey.numpadEnter,
+            includeRepeats: false,
+          ): commit,
+        },
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: BrutalSpacing.regular,
+        children: [
+          BrutalSegmentedButton(
+            expand: true,
+            segments: [
+              BrutalSegment(
+                value: false,
+                label: Text(named(periods.startTimeLabel, _draft.start)),
+              ),
+              BrutalSegment(
+                value: true,
+                label: Text(named(periods.endTimeLabel, _draft.end)),
+              ),
+            ],
+            value: _isEnd,
+            onChanged: (isEnd) => setState(() => _isEnd = isEnd),
+          ),
+          Center(
+            heightFactor: 1,
+            child: BrutalTimePicker(
+              value: BrutalTime(
+                hour: (_isEnd ? _draft.end : _draft.start).hour,
+                minute: (_isEnd ? _draft.end : _draft.start).minute,
+              ),
+              minuteInterval: widget.minuteInterval,
+              alwaysUse24HourFormat: widget.h24,
+              onChanged: (time) =>
+                  _setTime(RawTimeOfDay(hour: time.hour, minute: time.minute)),
+            ),
+          ),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: BrutalSpacing.small,
+            runSpacing: BrutalSpacing.small,
+            children: [
+              BrutalButton(
+                onPressed: widget.onCancel,
+                child: Text(words.cancelButtonLabel),
+              ),
+              BrutalButton.filled(
+                onPressed: commit,
+                child: Text(words.okButtonLabel),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 // The text field's ruled surface round the figures, and [end] (the calendar
 // cell) behind a rule at its end; it grows when the time moves under the day.
 Widget _field(
@@ -301,16 +615,18 @@ Widget _field(
   );
 }
 
-// The calendar's cell at the field's end, as the date picker's: its glyph,
-// turned over while held.
-class _CalendarCell extends StatelessWidget {
-  const _CalendarCell({
+// The cell of the calendar or the clock at the field's end, as the date
+// picker's: its glyph, turned over while held.
+class _GlyphCell extends StatelessWidget {
+  const _GlyphCell({
+    required this.glyph,
     required this.semanticLabel,
     required this.onPressed,
     required this.expanded,
     required this.wrong,
   });
 
+  final RawGlyph glyph;
   final String semanticLabel;
   final VoidCallback? onPressed;
   final bool expanded;
@@ -340,7 +656,7 @@ class _CalendarCell extends StatelessWidget {
           child: Center(
             child: brutalGlyph(
               context,
-              RawGlyph.calendar,
+              glyph,
               size: 20,
               color: held || focused
                   ? c.surface
