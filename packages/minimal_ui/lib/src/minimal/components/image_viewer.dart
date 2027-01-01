@@ -184,7 +184,8 @@ Future<int?> showMinimalImageViewer(
       paddingOf: (context, size) => _paddingOf(context, size, t),
       loadingBuilder: (context, progress) =>
           dressed(MinimalCircularProgressIndicator(value: progress, size: 24)),
-      errorBuilder: (context, retry) => dressed(MinimalImageFailed(retry: retry)),
+      errorBuilder: (context, retry) =>
+          dressed(MinimalImageFailed(retry: retry)),
       layoutBuilder: (context, details, pictures) => dressed(
         _Layout(
           details: details,

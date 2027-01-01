@@ -192,7 +192,7 @@ class RawImageCropShape {
       height = 1,
       isCircle = false;
 
-  /// A circle, such as for the face of an account.
+  /// A circle, such as for the portrait of an account.
   ///
   /// The crop is the square around it: an avatar is round already, and the
   /// image can be used in other places too.

@@ -40,7 +40,7 @@ Has to be true: `angle >= -45 && angle <= 45`; `quarterTurns >= 0 && quarterTurn
 
 `RawImageCropShape.square(…)`: A square.
 
-`RawImageCropShape.circle(…)`: A circle, such as for the face of an account.
+`RawImageCropShape.circle(…)`: A circle, such as for the portrait of an account.
 
 Used with it: [`MinimalAvatar`](avatar.md), [`MinimalButton`](button.md), [`MinimalButtonVariant`](button.md).
 

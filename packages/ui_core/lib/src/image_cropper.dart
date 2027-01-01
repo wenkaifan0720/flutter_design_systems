@@ -134,7 +134,7 @@ typedef RawImageCropLayoutBuilder = Widget Function(
 );
 
 /// Lets people choose the part of an image that your app uses, such as a round
-/// face for an account, a cover of 16:9 or a receipt without the table.
+/// portrait for an account, a cover of 16:9 or a receipt without the table.
 ///
 /// The image moves under the frame: with one finger or the mouse, and larger with
 /// two fingers, the wheel or a double tap. It turns by 90 degrees and by single

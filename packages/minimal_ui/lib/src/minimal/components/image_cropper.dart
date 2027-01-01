@@ -20,7 +20,7 @@ import 'sheet.dart';
 import 'top_bar.dart';
 
 /// Opens [image] for people to choose the part that your app uses, such as a
-/// face for their account. Returns the part, or null when they cancel.
+/// portrait for their account. Returns the part, or null when they cancel.
 ///
 /// It is a page on a phone and a dialog in a wider window. [shapes] are the
 /// shapes that the part can have: one, or up to four to choose from. Without them
