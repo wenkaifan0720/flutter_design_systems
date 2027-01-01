@@ -44,6 +44,11 @@ class _DateFields extends StatefulWidget {
 class _DateFieldsState extends State<_DateFields> {
   DateTime? _day = DateTime(2026, 11, 20);
   GlossDateRange? _week;
+  DateTime _month = DateTime(2026, 12);
+  RawTimeRange? _hours = const RawTimeRange(
+    RawTimeOfDay(hour: 11, minute: 30),
+    RawTimeOfDay(hour: 22, minute: 0),
+  );
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -68,6 +73,22 @@ class _DateFieldsState extends State<_DateFields> {
           lastDate: _last,
           currentDate: DateTime(2026, 11, 16),
           onChanged: (r) => setState(() => _week = r),
+        ),
+        const SizedBox(height: GlossSpacing.regular),
+        GlossDatePicker(
+          labelText: 'Month of the menu',
+          unit: RawCalendarUnit.month,
+          value: _month,
+          firstDate: _first,
+          lastDate: _last,
+          currentDate: DateTime(2026, 11, 16),
+          onChanged: (d) => setState(() => _month = d),
+        ),
+        const SizedBox(height: GlossSpacing.regular),
+        GlossTimeRangePicker(
+          labelText: 'Kitchen hours',
+          value: _hours,
+          onChanged: (r) => setState(() => _hours = r),
         ),
       ],
     ),
