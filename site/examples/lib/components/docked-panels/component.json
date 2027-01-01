@@ -1,0 +1,10 @@
+{
+  "order": 68.5,
+  "group": "Containers",
+  "title": "Docked panels",
+  "examples": {
+    "arrange-panels": "Arrange the panels"
+  },
+  "previewHeight": 440,
+  "phonePreviewHeight": 440
+}

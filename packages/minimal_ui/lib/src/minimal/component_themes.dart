@@ -141,6 +141,7 @@ class MinimalComponentThemes with Diagnosticable {
     this.mentions,
     this.imageViewer,
     this.board,
+    this.dockView,
   });
 
   /// The style of every `MinimalButton` with `MinimalButtonVariant.primary`, the default variant.
@@ -455,6 +456,9 @@ class MinimalComponentThemes with Diagnosticable {
   /// The style of every card in a `MinimalBoard`.
   final MinimalStyle? board;
 
+  /// The style of every tab in a `MinimalDockView`.
+  final MinimalStyle? dockView;
+
   List<MinimalStyle?> get _all => [
     primaryButton,
     secondaryButton,
@@ -558,6 +562,7 @@ class MinimalComponentThemes with Diagnosticable {
     mentions,
     imageViewer,
     board,
+    dockView,
   ];
 
   static const List<String> _names = [
@@ -663,6 +668,7 @@ class MinimalComponentThemes with Diagnosticable {
     'mentions',
     'imageViewer',
     'board',
+    'dockView',
   ];
 
   /// Whether no style is set.
@@ -772,6 +778,7 @@ class MinimalComponentThemes with Diagnosticable {
     MinimalStyle? mentions,
     MinimalStyle? imageViewer,
     MinimalStyle? board,
+    MinimalStyle? dockView,
   }) => MinimalComponentThemes(
     primaryButton: primaryButton ?? this.primaryButton,
     secondaryButton: secondaryButton ?? this.secondaryButton,
@@ -875,6 +882,7 @@ class MinimalComponentThemes with Diagnosticable {
     mentions: mentions ?? this.mentions,
     imageViewer: imageViewer ?? this.imageViewer,
     board: board ?? this.board,
+    dockView: dockView ?? this.dockView,
   );
 
   /// Between [a] and [b] at [t].
@@ -989,6 +997,7 @@ class MinimalComponentThemes with Diagnosticable {
       mentions: l(a.mentions, b.mentions),
       imageViewer: l(a.imageViewer, b.imageViewer),
       board: l(a.board, b.board),
+      dockView: l(a.dockView, b.dockView),
     );
   }
 

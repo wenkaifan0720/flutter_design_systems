@@ -51,6 +51,7 @@ const _others = {
 /// What a component is, where its name alone doesn't say it. The table has it in brackets behind the name.
 const _notes = {
   'arriving text': 'text that streams in',
+  'docked panels': 'arranged by dragging, as in an editor',
   'followed list': 'stays at its end',
   'schedule': 'events by days and hours',
   'swap': 'one thing changes into another',

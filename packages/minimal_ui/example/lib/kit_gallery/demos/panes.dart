@@ -5,6 +5,7 @@ library;
 import 'package:minimal_ui/minimal_ui.dart';
 
 import '../kit.dart';
+import 'dock.dart';
 
 const List<String> _notes = [
   '1.4.0 — Calendar picks a range across two months.',
@@ -130,6 +131,16 @@ Widget kitPanesDemo(Brightness brightness) => kitScreen(
         kitNote(
           'Drag a divider, or tab to it and use the arrows; Enter folds the '
           'first pane away and back.',
+        ),
+      ],
+    ),
+    kitSection(
+      'Docked panels',
+      children: [
+        const KitDockDemo(),
+        kitNote(
+          'Drag a tab to other tabs, to a side of a panel or to an edge. F6 goes '
+          'from group to group, and Alt+Enter picks a tab up.',
         ),
       ],
     ),
