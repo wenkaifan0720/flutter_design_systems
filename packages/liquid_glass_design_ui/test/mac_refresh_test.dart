@@ -214,6 +214,31 @@ void main() {
     expect(runs, isEmpty);
   }, variant: mac);
 
+  testWidgets('a finger on a touch screen pulls it far, and comes back', (
+    t,
+  ) async {
+    await page(t);
+    final hand = await t.startGesture(at);
+    for (var i = 1; i <= 10; i++) {
+      await hand.moveBy(const Offset(0, 10));
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    expect(list.offset, inInclusiveRange(-90, -35));
+    expect(runs, isEmpty);
+    for (var i = 1; i <= 30; i++) {
+      await hand.moveBy(const Offset(0, 10));
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    expect(list.offset, lessThan(-110));
+    expect(runs, hasLength(1));
+    await hand.up();
+    await rest(t);
+    expect(list.offset, moreOrLessEquals(-65, epsilon: .1));
+    runs.single.complete();
+    await t.pumpAndSettle();
+    expect(list.offset, 0);
+  }, variant: mac);
+
   testWidgets('a wheel stops at the top', (t) async {
     await page(t);
     final mouse = TestPointer(1, PointerDeviceKind.mouse);

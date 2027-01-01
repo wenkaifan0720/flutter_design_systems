@@ -900,10 +900,10 @@ class GlassBouncingScrollPhysics extends ScrollPhysics implements GoesFurther {
   static const _deep = .626, _deepFinger = 1.185, _phone = 956.0;
 
   // Past the edge of a Mac's list two fingers have .07 of their way: 14 points for 200, and 28 for 400. Where they pull a refresh down it comes along
-  // for 69 first (SwiftUI's, macOS 27.3).
+  // for 69 first (SwiftUI's, macOS 27.3). A finger on a touch screen pulls it as an iPhone's, whatever the sizes.
   static const _mac = .07, _macAlong = 69.0;
   bool get _onMac => switch (_list) {
-    final list? when list.mounted => macSizesAt(list),
+    final list? when list.mounted && !MouseHeard.finger => macSizesAt(list),
     _ => false,
   };
 

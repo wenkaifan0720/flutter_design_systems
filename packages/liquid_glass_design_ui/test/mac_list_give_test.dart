@@ -83,4 +83,38 @@ void main() {
       );
     }
   }
+
+  testWidgets("a finger on a touch screen pulls it as an iPhone's", (t) async {
+    final went = <GlassDevice, double>{};
+    for (final device in GlassDevice.values) {
+      await ready(t, size: const Size(900, 600));
+      final list = ScrollController();
+      addTearDown(list.dispose);
+      await t.pumpWidget(
+        GlassApp(
+          key: ValueKey(device),
+          device: device,
+          home: ListView(
+            controller: list,
+            children: [
+              for (var i = 0; i < 40; i++)
+                SizedBox(height: 40, child: Text('$i')),
+            ],
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final finger = await t.startGesture(const Offset(450, 200));
+      for (var i = 0; i < 20; i++) {
+        await finger.moveBy(const Offset(0, 10));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      went[device] = list.offset;
+      await finger.up();
+      await t.pumpAndSettle();
+      expect(list.offset, 0);
+    }
+    expect(went[GlassDevice.desktop], lessThan(-70));
+    expect(went[GlassDevice.desktop], went[GlassDevice.mobile]);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 }
