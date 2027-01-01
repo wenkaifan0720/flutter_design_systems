@@ -600,9 +600,7 @@ class GlassListSection extends StatelessWidget {
         return Padding(
           padding:
               margin ??
-              (column == null
-                  ? GlassListSection.marginOf(context)
-                  : EdgeInsets.symmetric(horizontal: column.inset)),
+              _marginOf(context, column?.inset ?? sideMargin(context)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -734,7 +732,7 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) => SliverPadding(
-        padding: margin ?? GlassListSection.marginOf(context),
+        padding: margin ?? _marginOf(context, sideMargin(context)),
         sliver: RowGround(
           color: _cardColor(context, dark, strong),
           child: _SliverCard<T>(
@@ -765,6 +763,13 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
     );
   }
 }
+
+// The room beside a section's rows: [side], and more at the end where an index of letters is wider.
+EdgeInsetsGeometry _marginOf(BuildContext context, double side) =>
+    BesideIndex.keepOff(
+      context,
+      EdgeInsetsDirectional.symmetric(horizontal: side),
+    );
 
 /// A [GlassListSection] whose rows the reader puts in order, as SwiftUI's List with `onMove`: each row has a grabber of three lines at its
 /// end to drag it by, a finger that rests on a row lifts it too, a mouse drags it from anywhere on it, and Alt with the up or down arrow moves
@@ -843,7 +848,7 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
             step = _cardStep(context, dark, strong);
         final corners = BorderRadius.circular(sizes.corner);
         return Padding(
-          padding: margin ?? GlassListSection.marginOf(context),
+          padding: margin ?? _marginOf(context, sideMargin(context)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

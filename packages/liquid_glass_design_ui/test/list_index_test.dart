@@ -315,7 +315,9 @@ void main() {
     expect(834 - a.dx, closeTo(15, .1));
     expect(last.dy - a.dy, closeTo(26 * 24, .01));
     expect((a.dy + last.dy) / 2, closeTo((86 + 1190) / 2, .01));
-    // The touch reaches 30 from the side.
+    // The rows end where the touch begins, 30 from the side.
+    final first = t.getRect(find.byType(GlassListRow).first);
+    expect((first.left, first.right), (20, 804));
     final under = headOf(t, 'A');
     final finger = await t.startGesture(
       Offset(834 - 29, t.getCenter(mark('M')).dy),
