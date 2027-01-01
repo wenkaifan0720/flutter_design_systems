@@ -349,7 +349,7 @@ class _RawPartsMeterState extends State<RawPartsMeter>
   // ---- Words.
 
   String _text(double value, RawWidgetsLocalizations l) =>
-      widget.formatValue?.call(value) ?? l.formatDecimal(value);
+      widget.formatValue?.call(value) ?? l.formatFigure(value);
 
   String _said(int i, RawWidgetsLocalizations l) {
     final free = i == widget.parts.length;

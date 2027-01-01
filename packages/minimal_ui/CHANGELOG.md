@@ -50,6 +50,7 @@
 
 ### Changed
 
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 - With a large text size, `MinimalStepProgress` names only the current step sooner, before the names are cut off.
 - While a button in a `MinimalInputGroup` or a `MinimalPasswordField` has the focus, only the button has a ring. The field around it had
   one too.

@@ -282,12 +282,12 @@ String _xText(
   if (format != null) return format(x);
   switch (axis) {
     case RawChartXAxis.linear:
-      return l.formatDecimal(x);
+      return l.formatFigure(x);
     case RawChartXAxis.band:
       final i = x.round();
       return categories != null && i >= 0 && i < categories.length
           ? categories[i]
-          : l.formatDecimal(i + 1);
+          : l.formatFigure(i + 1);
     case RawChartXAxis.time:
       final at = DateTime.fromMillisecondsSinceEpoch(x.round());
       const day = 86400000;
@@ -1052,7 +1052,7 @@ class _RawChartState extends State<RawChart>
   String _yLabel(double y, RawWidgetsLocalizations l) =>
       widget.formatY?.call(y) ??
       widget.valueFormat?.format(y, l) ??
-      l.formatDecimal(y);
+      l.formatFigure(y);
 
   String _pointLabel(RawChartPointRef ref, RawWidgetsLocalizations l) {
     final s = widget.series[ref.series];
@@ -1883,7 +1883,7 @@ class _RawPieChartState extends State<RawPieChart>
   String _valueLabel(double v, RawWidgetsLocalizations l) =>
       widget.formatValue?.call(v) ??
       widget.valueFormat?.format(v, l) ??
-      l.formatDecimal(v);
+      l.formatFigure(v);
 
   String _sliceLabel(int i, RawWidgetsLocalizations l) {
     final total = widget.slices.fold(0.0, (sum, s) => sum + _sliceValue(s));
@@ -2195,7 +2195,7 @@ class RawChartTable extends StatelessWidget {
 
   List<List<String>> _rows(RawWidgetsLocalizations l) {
     String y(double v) =>
-        formatY?.call(v) ?? valueFormat?.format(v, l) ?? l.formatDecimal(v);
+        formatY?.call(v) ?? valueFormat?.format(v, l) ?? l.formatFigure(v);
     final slices = this.slices;
     if (slices != null) {
       final total = slices.fold(0.0, (sum, s) => sum + _sliceValue(s));
@@ -2688,10 +2688,10 @@ class _RawHeatmapState extends State<RawHeatmap> with _Picking<RawHeatmap> {
   String _valueText(double v, RawWidgetsLocalizations l) =>
       widget.formatValue?.call(v) ??
       widget.valueFormat?.format(v, l) ??
-      l.formatDecimal(v);
+      l.formatFigure(v);
 
   String _label(List<String> labels, int i, RawWidgetsLocalizations l) =>
-      i < labels.length ? labels[i] : l.formatDecimal(i + 1);
+      i < labels.length ? labels[i] : l.formatFigure(i + 1);
 
   String _cellLabel(RawHeatmapCell c, RawWidgetsLocalizations l) =>
       l.chartPointLabel(

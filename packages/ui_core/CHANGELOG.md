@@ -144,6 +144,8 @@
 
 ### Changed
 
+- Rulers, gauges and the axes and values of charts write a negative number with a real minus sign, "−5" and not "-5". Your own labels can do it too,
+  with `RawWidgetsLocalizations.formatFigure`; `formatDecimal` still writes what people type and copy.
 - What drags an item of a `RawReorderableList` is `reorder.handle`. If your app put Flutter's own `ReorderableDragStartListener` into an item, put
   `reorder.handle` there: Flutter's does nothing in this list any more.
 - `rawShortcutLabel` and `rawShortcutKeys` write a shortcut in the order of the system: "Ctrl+Alt+N" and "Ctrl+Shift+N" on Windows,
