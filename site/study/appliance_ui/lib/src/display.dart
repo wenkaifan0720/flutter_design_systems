@@ -31,22 +31,29 @@ class _Figures extends StatelessWidget {
   }
 }
 
-/// Words with a lit lamp before their first line.
+/// Words with a lamp before their first line.
 class _LampLine extends StatelessWidget {
-  const _LampLine(this.words, {required this.style});
+  const _LampLine(
+    this.words, {
+    required this.style,
+    this.lamp = const ApplianceLamp(lit: true, size: 7),
+    this.spacing = 7,
+  });
 
   final String words;
   final TextStyle style;
+  final Widget lamp;
+  final double spacing;
 
   @override
   Widget build(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 7,
+    spacing: spacing,
     children: [
       SizedBox(
         height: MediaQuery.textScalerOf(context)
             .scale(style.fontSize! * (style.height ?? 1.4)),
-        child: const Center(child: ApplianceLamp(lit: true, size: 7)),
+        child: Center(child: lamp),
       ),
       Expanded(child: Text(words, style: style)),
     ],
@@ -223,20 +230,14 @@ class _RunningTask extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
+                _LampLine(
+                  name,
+                  lamp: lamp,
                   spacing: ApplianceSpacing.small,
-                  children: [
-                    lamp,
-                    Expanded(
-                      child: Text(
-                        name,
-                        style: t.textTheme.heading.copyWith(
-                          color: ink.onDisplay,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
+                  style: t.textTheme.heading.copyWith(
+                    color: ink.onDisplay,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 clock,
