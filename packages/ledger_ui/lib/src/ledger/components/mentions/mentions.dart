@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../parts/end_glyph.dart';
 import '../../parts/option_paper.dart';
+import '../../parts/presence.dart';
 import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
@@ -76,12 +77,17 @@ class LedgerMentions extends StatelessWidget {
         color: tint(mention),
         border: Border(bottom: BorderSide(color: read(mention))),
       ),
+      motion: ledgerListMotion,
       surfaceBuilder: (context, list) => SizedBox(
         width: math.min(
           MediaQuery.textScalerOf(context).scale(_width),
           MediaQuery.sizeOf(context).width - 2 * LedgerSpacing.s16,
         ),
-        child: ledgerOptionPaper(context, list, style: look),
+        child: FadeTransition(
+          opacity: RawMentions.placeOf(context)!.animation
+              .drive(ledgerPresence),
+          child: ledgerOptionPaper(context, list, style: look),
+        ),
       ),
       headerBuilder: (context, label) => Container(
         margin: const EdgeInsets.symmetric(horizontal: LedgerSpacing.s16),

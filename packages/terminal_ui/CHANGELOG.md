@@ -1,5 +1,10 @@
 ## 5.15.0
 
+### Fixed
+
+- The list of a `TermMentions` opens and closes with a movement, as that of a `TermSelect` does. It was there and gone
+  at once.
+
 ## 5.14.0
 
 ### Added

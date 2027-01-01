@@ -1,5 +1,10 @@
 ## 5.13.0
 
+### Fixed
+
+- The list of a `ClayMentions` opens and closes with a movement, as that of a `ClaySelect` does. It was there and gone
+  at once.
+
 ## 5.12.0
 
 ### Fixed

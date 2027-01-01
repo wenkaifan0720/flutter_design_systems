@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import '../component_themes.dart';
 import '../elevation.dart';
 import '../glyphs.dart';
+import '../parts/entering.dart';
 import '../parts/state_container.dart';
 import '../parts/style_layers.dart';
 import '../spacing.dart';
@@ -83,22 +84,31 @@ class ExpressiveMentions extends StatelessWidget {
       ),
       pieceDecoration: (mention) =>
           ShapeDecoration(color: tint(mention), shape: t.shapes.small),
-      surfaceBuilder: (context, list) => SizedBox(
-        width: math.min(
-          MediaQuery.textScalerOf(context).scale(_width),
-          MediaQuery.sizeOf(context).width - 2 * ExpressiveSpacing.s16,
-        ),
-        // A menu's surface.
-        child: ExpressiveSurface(
-          componentStyle: look,
-          shape: t.shapes.large,
-          color: c.surfaceContainerLow,
-          contentColor: c.onSurface,
-          padding: const EdgeInsets.all(ExpressiveSpacing.s4),
-          shadowElevation: ExpressiveElevationLevel.level2,
-          child: list,
-        ),
-      ),
+      // As a menu of an ExpressiveMenuBar.
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
+      surfaceBuilder: (context, list) {
+        final place = RawMentions.placeOf(context)!;
+        return SizedBox(
+          width: math.min(
+            MediaQuery.textScalerOf(context).scale(_width),
+            MediaQuery.sizeOf(context).width - 2 * ExpressiveSpacing.s16,
+          ),
+          child: expressiveEntering(
+            place.animation,
+            // A menu's surface.
+            ExpressiveSurface(
+              componentStyle: look,
+              shape: t.shapes.large,
+              color: c.surfaceContainerLow,
+              contentColor: c.onSurface,
+              padding: const EdgeInsets.all(ExpressiveSpacing.s4),
+              shadowElevation: ExpressiveElevationLevel.level2,
+              child: list,
+            ),
+            above: place.side == RawPopoverSide.above,
+          ),
+        );
+      },
       headerBuilder: (context, label) => Padding(
         padding: const EdgeInsets.fromLTRB(
           ExpressiveSpacing.s12,

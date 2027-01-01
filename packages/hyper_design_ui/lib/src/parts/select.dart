@@ -247,7 +247,10 @@ class HyperMenuPanel extends StatelessWidget {
         animation: animation,
         from: Alignment(
           part.direction == TextDirection.ltr ? -1 : 1,
-          RawCombobox.sideOf(context) == RawPopoverSide.above ? 1 : -1,
+          (RawMentions.placeOf(context)?.side ?? RawCombobox.sideOf(context)) ==
+                  RawPopoverSide.above
+              ? 1
+              : -1,
         ),
         least: 0.86,
         face: face,

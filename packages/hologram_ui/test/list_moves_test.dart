@@ -1,5 +1,5 @@
-// The list of a combobox and of a field with tags opens and closes with a movement, as a select's. Hologram's
-// shader builds it up, which a test doesn't have: the list's animation says how far it is.
+// The list of a combobox, of a field with tags and of a mentions field opens and closes with a movement, as a select's.
+// Hologram's shader builds it up, which a test doesn't have: the list's animation says how far it is.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hologram_ui/hologram_ui.dart';
@@ -17,6 +17,20 @@ void main() {
       values: const [],
       onChanged: (_) {},
     ),
+    'a mentions field': () {
+      final comment = RawMentionsController();
+      addTearDown(comment.dispose);
+      return HologramMentions(
+        triggers: const [
+          RawMentionTrigger(
+            '@',
+            label: 'People',
+            options: [RawMentionOption('@Ada Lovelace')],
+          ),
+        ],
+        child: HologramTextField(labelText: 'Comment', controller: comment),
+      );
+    },
   };
   for (final MapEntry(key: name, value: field) in fields.entries) {
     testWidgets('$name builds its list up, and takes it down', (tester) async {
@@ -35,6 +49,9 @@ void main() {
       }
 
       await tester.tap(find.byType(EditableText));
+      if (name == 'a mentions field') {
+        await tester.enterText(find.byType(EditableText), '@');
+      }
       await onItsWay();
       expect(built(), 1);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);

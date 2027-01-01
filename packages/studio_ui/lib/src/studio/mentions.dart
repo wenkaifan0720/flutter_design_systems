@@ -86,16 +86,23 @@ class StudioMentions extends StatelessWidget {
           colors: [top(mention), foot(mention)],
         ),
       ),
+      motion: RawMotion.spring(
+        dampingRatio: theme.motion.overlay.dampingRatio,
+        stiffness: theme.motion.overlay.stiffness,
+      ),
       surfaceBuilder: (context, list) => SizedBox(
         width: math.min(
           MediaQuery.textScalerOf(context).scale(_width),
           MediaQuery.sizeOf(context).width - 2 * StudioSpacing.regular,
         ),
-        child: StudioListBezel(
-          padding:
-              panel.padding(Directionality.of(context)) ??
-              const EdgeInsets.all(StudioMetrics.recessInset),
-          child: list,
+        child: FadeTransition(
+          opacity: RawMentions.placeOf(context)!.animation,
+          child: StudioListBezel(
+            padding:
+                panel.padding(Directionality.of(context)) ??
+                const EdgeInsets.all(StudioMetrics.recessInset),
+            child: list,
+          ),
         ),
       ),
       headerBuilder: (context, label) => Padding(

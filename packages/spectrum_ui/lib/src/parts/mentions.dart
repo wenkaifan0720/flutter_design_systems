@@ -10,6 +10,7 @@ import '../theme/scale.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'menu.dart';
+import 'opening.dart';
 import 'option_views.dart';
 
 export 'package:ui_core/ui_core.dart'
@@ -72,6 +73,7 @@ class SpectrumMentions extends StatelessWidget {
       pieceStyle: (mention) => TextStyle(color: c.body),
       piecePadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
       pieceDecoration: (mention) => _pieceOf(c, hueOf?.call(mention)),
+      motion: spectrumOpeningMotion,
       surfaceBuilder: (context, list) => SizedBox(
         width: math.min(
           MediaQuery.textScalerOf(context).scale(_wide),

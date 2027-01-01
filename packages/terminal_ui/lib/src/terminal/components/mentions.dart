@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import '../localizations.dart';
 import '../primitives/control.dart';
 import '../primitives/menu.dart';
+import '../primitives/reveal.dart';
 import '../primitives/searching.dart';
 import '../primitives/words.dart';
 import '../style.dart';
@@ -83,16 +84,29 @@ class TermMentions extends StatelessWidget {
           TextStyle(color: ink(mention), fontWeight: FontWeight.w700),
       pieceDecoration: (mention) =>
           BoxDecoration(color: termTagGround(ink(mention), theme.background)),
-      surfaceBuilder: (context, list) => SizedBox(
-        width: grid.cols(cols(context)),
-        child: TermPane(
-          raised: true,
-          focused: true,
-          padding: grid.cells(1),
-          style: (style ?? const TermStyle()).merge(theme.components.mentions),
-          child: list,
-        ),
+      motion: RawMotion.spring(
+        dampingRatio: theme.motion.reveal.dampingRatio,
+        stiffness: theme.motion.reveal.stiffness,
       ),
+      surfaceBuilder: (context, list) {
+        final place = RawMentions.placeOf(context)!;
+        return TermReveal(
+          presence: place.animation,
+          above: place.side == RawPopoverSide.above,
+          child: SizedBox(
+            width: grid.cols(cols(context)),
+            child: TermPane(
+              raised: true,
+              focused: true,
+              padding: grid.cells(1),
+              style: (style ?? const TermStyle()).merge(
+                theme.components.mentions,
+              ),
+              child: list,
+            ),
+          ),
+        );
+      },
       headerBuilder: (context, label) => Padding(
         padding: grid.cells(1),
         child: Text(label, style: theme.dimStyle),

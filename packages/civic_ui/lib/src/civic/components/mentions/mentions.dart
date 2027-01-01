@@ -81,11 +81,15 @@ class CivicMentions extends StatelessWidget {
         color: tint(mention),
         shape: t.shapeScheme.corners.border(RawCorner.small),
       ),
-      surfaceBuilder: (context, list) => CivicMenuPanel(
-        style: panel,
-        minWidth: width,
-        maxWidth: width,
-        child: list,
+      motion: civicOptionsMotion,
+      surfaceBuilder: (context, list) => civicOptionsFade(
+        context,
+        CivicMenuPanel(
+          style: panel,
+          minWidth: width,
+          maxWidth: width,
+          child: list,
+        ),
       ),
       headerBuilder: (context, label) => Padding(
         padding: const EdgeInsets.fromLTRB(

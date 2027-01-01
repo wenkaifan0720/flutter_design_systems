@@ -1,5 +1,10 @@
 ## 2.16.0
 
+### Added
+
+- `testClosing` has `typed` for a list that opens by typing, such as that of a mentions field: what to type after the
+  tap, by the name of the part.
+
 ## 2.15.0
 
 ### Added

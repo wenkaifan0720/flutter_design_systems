@@ -1,5 +1,10 @@
 ## 5.14.0
 
+### Fixed
+
+- The list of a `NeumorphicMentions` opens and closes with a movement, as that of a `NeumorphicSelect` does. It was
+  there and gone at once.
+
 ## 5.13.0
 
 ### Fixed

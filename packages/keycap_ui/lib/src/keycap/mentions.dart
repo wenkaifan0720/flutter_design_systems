@@ -68,6 +68,10 @@ class KeycapMentions extends StatelessWidget {
         ],
       ),
       highlightFollowsPointer: true,
+      motion: RawMotion.spring(
+        dampingRatio: theme.motion.panelSpring.dampingRatio,
+        stiffness: theme.motion.panelSpring.stiffness,
+      ),
       surfaceBuilder: (context, list) => KeycapMenuLayer(
         style: layer,
         child: SizedBox(
@@ -75,7 +79,11 @@ class KeycapMentions extends StatelessWidget {
             MediaQuery.textScalerOf(context).scale(_width),
             MediaQuery.sizeOf(context).width - 2 * KeycapSpacing.regular,
           ),
-          child: KeycapMenuPanel(scroll: false, child: list),
+          child: KeycapMenuReveal(
+            animation: RawMentions.placeOf(context)!.animation,
+            below: RawMentions.placeOf(context)!.side != RawPopoverSide.above,
+            child: KeycapMenuPanel(scroll: false, child: list),
+          ),
         ),
       ),
       headerBuilder: (context, label) => Padding(

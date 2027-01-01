@@ -75,6 +75,7 @@ class HologramMentions extends StatelessWidget {
           bottom: BorderSide(color: colour(mention).withValues(alpha: 0.7)),
         ),
       ),
+      motion: theme.motion.materialize,
       surfaceBuilder: (context, list) => SizedBox(
         width: math.min(
           MediaQuery.textScalerOf(context).scale(_wide),

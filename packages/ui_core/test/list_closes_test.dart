@@ -120,6 +120,7 @@ class _PartState extends State<_Part> {
           ],
         ),
       ],
+      headerBuilder: (context, label) => _row(label),
       optionBuilder: (context, option, states) => _row(option.title),
       surfaceBuilder: (context, list) => SizedBox(
         width: 200,
@@ -136,6 +137,25 @@ class _PartState extends State<_Part> {
 }
 
 void main() {
+  testWidgets('a list of mentions keeps its heading as it goes', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(const _Part('mentions', _motion)));
+    await tester.enterText(find.byType(EditableText), '@');
+    await tester.pumpAndSettle();
+    final size = tester.getSize(find.byKey(_surface));
+    expect(find.text('People'), findsOneWidget);
+    // The word is gone with what is chosen.
+    await tester.tap(find.text('London'));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.text('People'), findsOneWidget);
+      expect(tester.getSize(find.byKey(_surface)), size);
+    }
+    await tester.pumpAndSettle();
+    expect(find.byKey(_surface), findsNothing);
+  });
+
   _PartState stateOf(WidgetTester tester) => tester.state(find.byType(_Part));
 
   Future<void> open(WidgetTester tester, String kind) async {

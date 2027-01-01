@@ -103,28 +103,44 @@ class GlossMentions extends StatelessWidget {
           ],
         ),
       ),
-      surfaceBuilder: (context, list) => SizedBox(
-        width: math.min(
-          MediaQuery.textScalerOf(context).scale(_width),
-          MediaQuery.sizeOf(context).width - 2 * GlossSpacing.regular,
-        ),
-        child: GlossSurface(
-          decoration: paper.copyWith(
-            edge: panel.sideColor,
-            side: panel.side,
-            shape: glossMould(panel, theme),
-            depth: panel.depth,
-            shadows: panel.shadows,
-            corners: glossCornersOf(theme, panel, RawCorner.medium, direction),
-          ),
-          child: Padding(
-            padding:
-                panel.padding(direction) ??
-                const EdgeInsets.all(glossPanelInset),
-            child: GlossGroundScope(ground: GlossGround.glaze, child: list),
-          ),
-        ),
+      motion: RawMotion.spring(
+        dampingRatio: theme.motion.panelSpring.dampingRatio,
+        stiffness: theme.motion.panelSpring.stiffness,
       ),
+      surfaceBuilder: (context, list) {
+        final place = RawMentions.placeOf(context)!;
+        return SizedBox(
+          width: math.min(
+            MediaQuery.textScalerOf(context).scale(_width),
+            MediaQuery.sizeOf(context).width - 2 * GlossSpacing.regular,
+          ),
+          child: glossArrival(
+            place.animation,
+            place.side,
+            GlossSurface(
+              decoration: paper.copyWith(
+                edge: panel.sideColor,
+                side: panel.side,
+                shape: glossMould(panel, theme),
+                depth: panel.depth,
+                shadows: panel.shadows,
+                corners: glossCornersOf(
+                  theme,
+                  panel,
+                  RawCorner.medium,
+                  direction,
+                ),
+              ),
+              child: Padding(
+                padding:
+                    panel.padding(direction) ??
+                    const EdgeInsets.all(glossPanelInset),
+                child: GlossGroundScope(ground: GlossGround.glaze, child: list),
+              ),
+            ),
+          ),
+        );
+      },
       headerBuilder: (context, label) => Padding(
         padding: const EdgeInsets.fromLTRB(
           GlossSpacing.medium,

@@ -1,5 +1,10 @@
 ## 5.10.0
 
+### Fixed
+
+- The list of an `ExpressiveMentions` opens and closes with a movement, as a menu of an `ExpressiveMenuBar` does. It
+  was there and gone at once.
+
 ## 5.9.0
 
 ### Fixed

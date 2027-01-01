@@ -1,5 +1,10 @@
 ## 1.5.0
 
+### Fixed
+
+- The list of a `SpectrumMentions` opens and closes with a movement, as that of a `SpectrumPicker` does. It was there
+  and gone at once.
+
 ## 1.4.0
 
 ### Fixed
