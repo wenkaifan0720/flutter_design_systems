@@ -13,10 +13,12 @@ import '../components/icon/icon.dart';
 import '../components/pressable/pressable.dart';
 import '../icons.dart';
 import '../theme.dart';
+import 'corners.dart';
 import 'mobile.dart';
 import 'sizes.dart';
 import 'subtle.dart';
 import 'well.dart';
+import 'windows.dart';
 
 /// How much taller and wider a day is with large text.
 double fluent2DayGrowth(BuildContext context) {
@@ -30,7 +32,28 @@ double fluent2DayGrowth(BuildContext context) {
 double fluent2CalendarWidth(
   BuildContext context, {
   bool numbersWeeks = false,
-}) => (numbersWeeks ? 8 : 7) * (32 + fluent2DayGrowth(context));
+}) =>
+    (numbersWeeks ? 8 : 7) *
+    ((fluent2OnWindows(context.fluent2Theme) ? fluent2WinDayCell : 32) +
+        fluent2DayGrowth(context));
+
+/// The width of a day on Windows with the room round it, and the height of a week.
+const double fluent2WinDayCell = 42;
+
+/// Says that a calendar in [child] already stands on a surface, as in the popover of
+/// a date picker. On Windows a calendar on the page has a surface of its own.
+class Fluent2CalendarSurface extends InheritedWidget {
+  /// Marks [child].
+  const Fluent2CalendarSurface({required super.child, super.key});
+
+  /// Whether there is a surface round [context].
+  static bool isRound(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<Fluent2CalendarSurface>() !=
+      null;
+
+  @override
+  bool updateShouldNotify(Fluent2CalendarSurface old) => false;
+}
 
 /// Whether the number of each week stands beside it: [show], or else where the user
 /// selects weeks that begin on Monday.
@@ -147,6 +170,7 @@ class Fluent2CalendarHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
+    if (!sideways && fluent2OnWindows(t)) return _windows(context);
     Widget arrow(IconData icon, String label, VoidCallback? onPressed) =>
         _first(
           Fluent2IconButton(
@@ -180,6 +204,97 @@ class Fluent2CalendarHeading extends StatelessWidget {
                 header.next,
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  // CalendarView_themeresources.xaml: CalendarViewHeaderNavigationButtonMargin and
+  // -Padding, CalendarViewNavigationPreviousButtonMargin, -NextButtonMargin and
+  // CalendarViewNavigationButtonPadding, and the line under them.
+  Widget _windows(BuildContext context) {
+    final t = context.fluent2Theme;
+    final w = Fluent2WinColors.of(t);
+    Widget button({
+      required EdgeInsetsDirectional margin,
+      required VoidCallback? onPressed,
+      required Widget Function(Fluent2Press press) face,
+      String? label,
+    }) => Padding(
+      padding: margin,
+      child: _first(
+        Fluent2Pressable(
+          onPressed: onPressed,
+          semanticLabel: label,
+          radius: t.radiusMedium,
+          childAlignment: AlignmentDirectional.centerStart,
+          builder: (context, states) => DecoratedBox(
+            decoration: BoxDecoration(
+              color: states.press.pick(
+                w.subtleFillColorTransparent,
+                w.subtleFillColorSecondary,
+                w.subtleFillColorTertiary,
+                w.subtleFillColorTransparent,
+              ),
+              borderRadius: BorderRadius.circular(t.radiusMedium),
+            ),
+            child: face(states.press),
+          ),
+        ),
+      ),
+    );
+    Widget arrow(
+      String label,
+      VoidCallback? onPressed, {
+      required bool up,
+      required double end,
+    }) => button(
+      margin: EdgeInsetsDirectional.fromSTEB(3, 6, end, 7),
+      onPressed: onPressed,
+      label: label,
+      face: (press) => SizedBox(
+        width: 32,
+        height: 35 + fluent2DayGrowth(context),
+        child: CustomPaint(
+          painter: _WinArrow(
+            onPressed == null
+                ? w.controlStrongFillColorDisabled
+                : w.controlStrongFillColorDefault,
+            up: up,
+            // CalendarViewNavigationButtonScalePressed.
+            scale: press == Fluent2Press.pressed ? 0.875 : 1,
+          ),
+        ),
+      ),
+    );
+    Widget name(Color ink) => Container(
+      width: double.infinity,
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 7, 8, 8),
+      child: Text(header.label, style: t.body1Strong.c(ink)),
+    );
+    const margin = EdgeInsetsDirectional.fromSTEB(7, 6, 3, 7);
+    return Container(
+      padding: const EdgeInsets.only(bottom: 1),
+      foregroundDecoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: w.controlStrokeColorDefault)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: header.zoomOut == null
+                ? Padding(padding: margin, child: name(w.textFillColorPrimary))
+                : button(
+                    margin: margin,
+                    onPressed: header.zoomOut,
+                    face: (press) => name(
+                      press == Fluent2Press.pressed
+                          ? w.textFillColorSecondary
+                          : w.textFillColorPrimary,
+                    ),
+                  ),
+          ),
+          arrow(header.previousLabel, header.previous, up: true, end: 3),
+          arrow(header.nextLabel, header.next, up: false, end: 7),
         ],
       ),
     );
@@ -276,17 +391,60 @@ class Fluent2CalendarPeriod extends StatelessWidget {
     final t = context.fluent2Theme;
     final c = t.colors;
     final press = shows ? Fluent2Press.rest : states.press;
+    if (fluent2OnWindows(t) && !inRangePicker) {
+      // Four of 72 in a row, each a circle of 71.
+      const extent = 72.0;
+      final height = extent + fluent2DayGrowth(context);
+      return SizedBox(
+        width: double.infinity,
+        height: height,
+        child: Center(
+          child: SizedBox(
+            height: height - 1,
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: Fluent2WinCalendarItem(
+                day.label,
+                size: height - 1,
+                press: press,
+                live: live,
+                chosen: day.selected,
+                isToday: day.isToday,
+                focused: states.focused,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final end =
         live && (day.isRangeStart || day.isRangeEnd || day.isPreviewEnd);
     final band = day.inRange || day.inPreview;
+    final win = fluent2OnWindows(t) ? Fluent2WinColors.of(t) : null;
+    final accent = win == null ? null : Fluent2WinAccent.of(t);
     final colors = end
         ? (
             fill: press.pick(
-              c.brandBackground,
-              c.brandBackgroundHover,
-              c.brandBackgroundPressed,
+              accent?.fill ?? c.brandBackground,
+              accent?.fillSecondary ?? c.brandBackgroundHover,
+              accent?.fillTertiary ?? c.brandBackgroundPressed,
             ),
-            ink: c.neutralForegroundOnBrand,
+            ink:
+                win?.textOnAccentFillColorPrimary ?? c.neutralForegroundOnBrand,
+          )
+        : win != null
+        ? (
+            fill: press.pick(
+              win.subtleFillColorTransparent,
+              win.subtleFillColorSecondary,
+              win.subtleFillColorTertiary,
+              win.subtleFillColorTransparent,
+            ),
+            ink: !live
+                ? win.textFillColorDisabled
+                : band
+                ? accent!.text
+                : win.textFillColorPrimary,
           )
         : fluent2CalendarColors(
             t,
@@ -339,7 +497,7 @@ class Fluent2CalendarPeriod extends StatelessWidget {
                       : colors.fill,
                   borderRadius: BorderRadius.circular(radius),
                   border: inRangePicker && day.isToday && !end
-                      ? Border.all(color: c.compoundBrandStroke)
+                      ? Border.all(color: accent?.fill ?? c.compoundBrandStroke)
                       : day.isToday &&
                             day.selected &&
                             !end &&
@@ -387,6 +545,252 @@ class Fluent2CalendarPeriod extends StatelessWidget {
   }
 }
 
+/// A day, a month or a year on Windows: today a filled circle, what is chosen a
+/// ring.
+class Fluent2WinCalendarItem extends StatelessWidget {
+  /// Shows [label].
+  const Fluent2WinCalendarItem(
+    this.label, {
+    required this.size,
+    required this.press,
+    required this.live,
+    required this.chosen,
+    required this.isToday,
+    this.outside = false,
+    this.struck = false,
+    this.marked = false,
+    this.inWeek = false,
+    this.focused = false,
+    super.key,
+  });
+
+  /// Its number or name.
+  final String label;
+
+  /// Its width and height.
+  final double size;
+
+  /// What a pointer does to it.
+  final Fluent2Press press;
+
+  /// Whether it can be selected.
+  final bool live;
+
+  /// Whether it is selected.
+  final bool chosen;
+
+  /// Whether it is today, or this month or year.
+  final bool isToday;
+
+  /// Whether it belongs to the month before or after.
+  final bool outside;
+
+  /// Whether it is a day that can't be selected among others that can: a line goes
+  /// through it.
+  final bool struck;
+
+  /// Whether it has a dot.
+  final bool marked;
+
+  /// Whether the whole week is selected, which then has the ring.
+  final bool inWeek;
+
+  /// Whether the keyboard is on it.
+  final bool focused;
+
+  // CalendarView_themeresources.xaml. The pressed accent text is the accent itself
+  // (AccentTextFillColorTertiary), and the disabled one the disabled text.
+  @override
+  Widget build(BuildContext context) {
+    final t = context.fluent2Theme;
+    final w = Fluent2WinColors.of(t);
+    final a = Fluent2WinAccent.of(t);
+    final off = !live && !struck;
+    final Color fill;
+    final Color ink;
+    if (isToday) {
+      fill = off
+          ? w.accentFillColorDisabled
+          : struck
+          ? a.fillTertiary
+          : press.pick(a.fill, a.fillSecondary, a.fillTertiary);
+      ink = off
+          ? w.textOnAccentFillColorDisabled
+          : w.textOnAccentFillColorPrimary;
+    } else {
+      fill = off || struck || inWeek
+          ? w.subtleFillColorTransparent
+          : press.pick(
+              w.subtleFillColorTransparent,
+              w.subtleFillColorSecondary,
+              w.subtleFillColorTertiary,
+            );
+      ink = off
+          ? w.textFillColorDisabled
+          : struck
+          ? w.textFillColorPrimary
+          : chosen
+          ? press.pick(a.text, a.text, a.fill)
+          : outside
+          ? press.pick(
+              w.textFillColorSecondary,
+              w.textFillColorPrimary,
+              w.textFillColorTertiary,
+            )
+          : press.pick(
+              w.textFillColorPrimary,
+              w.textFillColorPrimary,
+              w.textFillColorSecondary,
+            );
+    }
+    final corner = fluent2RoundEnd(t.shapeScheme.corners, size);
+    Widget ring(Color color, {double inset = 0}) => Positioned.fill(
+      left: inset,
+      top: inset,
+      right: inset,
+      bottom: inset,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(math.max(0, corner - inset)),
+          border: Border.all(color: color),
+        ),
+      ),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(corner),
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        fit: StackFit.expand,
+        children: [
+          if (chosen && !inWeek) ...[
+            ring(
+              off
+                  ? w.accentFillColorDisabled
+                  : press.pick(
+                      a.fill,
+                      a.fillSecondary,
+                      w.subtleFillColorTertiary,
+                    ),
+            ),
+            if (isToday) ring(w.textOnAccentFillColorPrimary, inset: 1),
+          ],
+          Center(
+            child: Text(
+              label,
+              maxLines: 1,
+              softWrap: false,
+              style: t.body1.c(ink).figuresIn(t),
+            ),
+          ),
+          if (struck)
+            Center(
+              child: CustomPaint(
+                size: const Size.square(18),
+                painter: _Strike(w.controlStrongStrokeColorDefault),
+              ),
+            ),
+          if (marked)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: size * 0.12,
+              child: Center(
+                child: Container(
+                  width: 4,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isToday
+                        ? w.textOnAccentFillColorPrimary
+                        : off
+                        ? w.textFillColorDisabled
+                        : a.fill,
+                  ),
+                ),
+              ),
+            ),
+          if (focused)
+            Positioned.fill(
+              child: IgnorePointer(child: Fluent2FocusRing(radius: corner)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('label', label))
+      ..add(DoubleProperty('size', size))
+      ..add(EnumProperty<Fluent2Press>('press', press))
+      ..add(FlagProperty('live', value: live, ifFalse: 'not live'))
+      ..add(FlagProperty('chosen', value: chosen, ifTrue: 'chosen'))
+      ..add(FlagProperty('isToday', value: isToday, ifTrue: 'today'))
+      ..add(FlagProperty('outside', value: outside, ifTrue: 'outside'))
+      ..add(FlagProperty('struck', value: struck, ifTrue: 'struck'))
+      ..add(FlagProperty('marked', value: marked, ifTrue: 'marked'))
+      ..add(FlagProperty('inWeek', value: inWeek, ifTrue: 'inWeek'))
+      ..add(FlagProperty('focused', value: focused, ifTrue: 'focused'));
+  }
+}
+
+// The line through a day that can't be selected.
+class _Strike extends CustomPainter {
+  _Strike(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawLine(
+    Offset(0, size.height),
+    Offset(size.width, 0),
+    Paint()
+      ..color = color
+      ..strokeWidth = 1,
+  );
+
+  @override
+  bool shouldRepaint(_Strike old) => old.color != color;
+}
+
+// The glyphs CaretUpSolid8 and CaretDownSolid8 of Segoe Fluent Icons: a triangle 8
+// wide with round corners.
+class _WinArrow extends CustomPainter {
+  _WinArrow(this.color, {required this.up, required this.scale});
+
+  final Color color;
+  final bool up;
+  final double scale;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas
+    ..save()
+    ..translate(size.width / 2, size.height / 2)
+    ..scale(scale, up ? scale : -scale)
+    ..drawPath(
+      Path()
+        ..moveTo(-3.3, 1.5)
+        ..lineTo(-0.8, -2.4)
+        ..quadraticBezierTo(0, -3.4, 0.8, -2.4)
+        ..lineTo(3.3, 1.5)
+        ..quadraticBezierTo(4.2, 3, 2.6, 3)
+        ..lineTo(-2.6, 3)
+        ..quadraticBezierTo(-4.2, 3, -3.3, 1.5)
+        ..close(),
+      Paint()..color = color,
+    )
+    ..restore();
+
+  @override
+  bool shouldRepaint(_WinArrow old) =>
+      old.color != color || old.up != up || old.scale != scale;
+}
+
 /// A whole week in a calendar: the highlight goes round its seven days.
 class Fluent2CalendarWeek extends StatelessWidget {
   /// The week of [days] in [states].
@@ -414,14 +818,28 @@ class Fluent2CalendarWeek extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
-    final ground = fluent2CalendarColors(
-      t,
-      press: states.press,
-      live: states.enabled,
-      chosen: states.selected,
-      isToday: false,
-      rest: t.colors.neutralForeground1,
-    ).fill;
+    // Windows has no weeks to select: the ring of a selected day, as long as the
+    // week.
+    final win = fluent2OnWindows(t) ? Fluent2WinColors.of(t) : null;
+    final accent = win == null ? null : Fluent2WinAccent.of(t);
+    final ground = win != null
+        ? states.press.pick(
+            win.subtleFillColorTransparent,
+            win.subtleFillColorSecondary,
+            win.subtleFillColorTertiary,
+            win.subtleFillColorTransparent,
+          )
+        : fluent2CalendarColors(
+            t,
+            press: states.press,
+            live: states.enabled,
+            chosen: states.selected,
+            isToday: false,
+            rest: t.colors.neutralForeground1,
+          ).fill;
+    final radius = win == null
+        ? t.radiusMedium
+        : fluent2RoundEnd(t.shapeScheme.corners, height);
     Widget around(Widget child) => Positioned.fill(
       child: Center(
         child: SizedBox(height: height, width: double.infinity, child: child),
@@ -434,15 +852,20 @@ class Fluent2CalendarWeek extends StatelessWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               color: ground,
-              borderRadius: BorderRadius.circular(t.radiusMedium),
+              borderRadius: BorderRadius.circular(radius),
+              border: accent != null && states.selected
+                  ? Border.all(
+                      color: states.enabled
+                          ? accent.fill
+                          : win!.accentFillColorDisabled,
+                    )
+                  : null,
             ),
           ),
         ),
         _WeekStates(states: states, child: days),
         if (states.focused)
-          around(
-            IgnorePointer(child: Fluent2FocusRing(radius: t.radiusMedium)),
-          ),
+          around(IgnorePointer(child: Fluent2FocusRing(radius: radius))),
       ],
     );
   }
@@ -479,19 +902,24 @@ class Fluent2WeekNumber extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
+    final win = fluent2OnWindows(t) ? Fluent2WinColors.of(t) : null;
     return Container(
       height: height,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         border: BorderDirectional(
-          end: BorderSide(color: t.colors.neutralStroke2),
+          end: BorderSide(
+            color: win?.dividerStrokeColorDefault ?? t.colors.neutralStroke2,
+          ),
         ),
       ),
       child: Text(
         label,
         maxLines: 1,
         softWrap: false,
-        style: t.caption1.c(t.colors.neutralForeground4).figuresIn(t),
+        style: t.caption1
+            .c(win?.textFillColorSecondary ?? t.colors.neutralForeground4)
+            .figuresIn(t),
       ),
     );
   }
