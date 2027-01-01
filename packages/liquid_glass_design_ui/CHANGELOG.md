@@ -14,7 +14,7 @@
 - **New: `GlassSelectionArea`, words on a page that can be marked and copied**, across several texts. A finger marks with the knobs, the magnifier and the
   menu of a field, a mouse as it is pulled, and Command-C copies. Each text is copied on a line of its own. The page scrolls as before, the swipes
   of a list stay, and buttons and links in it answer. What a control says isn't marked. On iOS the menu has Look Up and Search Web too, and Share
-  on an iPhone.
+  on an iPhone. While a finger rests near the edge of the page, or a mouse past it, the page scrolls on and what comes is marked as well.
 - **People hide and show the columns of a `GlassTable`**, as in Apple's tables. With a Mac's sizes a right click on the titles opens a menu with the
   columns, ticked where they show, "Hide" for the one that was clicked, and Show All; with an iPad's sizes ··· after the titles does, as in Files. On a
   title that has the keyboard Shift+F10 or the menu key opens it, and a screen reader has it as an action. The other columns share the room of one that
