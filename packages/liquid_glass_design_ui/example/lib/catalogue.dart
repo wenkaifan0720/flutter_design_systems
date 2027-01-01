@@ -196,6 +196,9 @@ class _Look extends InheritedWidget {
   // How large a note under a title is.
   double get note => desk ? 11 : 15;
 
+  // How round a list's cards are: where a list is cut off in a card, it ends as round as they are.
+  double get corner => desk ? 12 : 26;
+
   // Words an app puts on clear glass over a photograph are light, as on Apple's, and the photograph is a little darker for them.
   bool lightOn(bool photo) => !dark && clear && photo;
   Brightness over(bool photo) => lightOn(photo) ? Brightness.dark : brightness;
@@ -966,7 +969,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
   }) => DecoratedBox(
     decoration: BoxDecoration(
       color: look.card,
-      borderRadius: BorderRadius.circular(26),
+      borderRadius: BorderRadius.circular(look.corner),
     ),
     child: Padding(padding: padding, child: child),
   );
@@ -4313,8 +4316,8 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                     ],
                   ),
                 ),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(26),
+                GlassClipRSuperellipse(
+                  borderRadius: BorderRadius.circular(look.corner),
                   child: SizedBox(
                     height: 340,
                     child: RawListSelection<String>(
@@ -4361,8 +4364,8 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
           _Tile(
             'Pull to refresh',
             'Pull the list down past its top until the spinner turns, and it fetches.',
-            (photo) => ClipRRect(
-              borderRadius: BorderRadius.circular(26),
+            (photo) => GlassClipRSuperellipse(
+              borderRadius: BorderRadius.circular(look.corner),
               child: SizedBox(
                 height: 280,
                 child: GlassRefreshControl(
