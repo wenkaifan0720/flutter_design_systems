@@ -157,6 +157,7 @@ class RawNumberField extends StatefulWidget {
     this.semanticFormatterCallback,
     this.repeatDelay = const Duration(milliseconds: 400),
     this.repeatInterval = const Duration(milliseconds: 80),
+    this.repeatSteps,
     this.mouseCursor,
   }) : assert(step > 0),
        assert(min == null || max == null || min <= max);
@@ -221,6 +222,14 @@ class RawNumberField extends StatefulWidget {
 
   /// The time between two steps while a button is held.
   final Duration repeatInterval;
+
+  /// How many steps a button takes at once after it has been held for a while;
+  /// null always takes one. The number goes to the next multiple of them.
+  ///
+  /// ```dart
+  /// repeatSteps: (held) => held < const Duration(seconds: 2) ? 1 : 5,
+  /// ```
+  final int Function(Duration held)? repeatSteps;
 
   @override
   State<RawNumberField> createState() => _RawNumberFieldState();
@@ -554,14 +563,15 @@ class _RawNumberFieldState extends State<RawNumberField> {
     enabled: _canStep(up ? 1 : -1),
     isIncrement: up,
     builder: widget.buttonBuilder,
-    onStep: () {
+    onStep: (steps) {
       // A held button stops at the limit.
       if (!_canStep(up ? 1 : -1)) return false;
-      _step(up ? 1 : -1);
+      _step(up ? 1 : -1, by: widget.step * steps);
       return true;
     },
     repeatDelay: widget.repeatDelay,
     repeatInterval: widget.repeatInterval,
+    repeatSteps: widget.repeatSteps,
     cursor: widget.mouseCursor,
   );
 
@@ -805,6 +815,7 @@ class _StepButton extends StatefulWidget {
     required this.onStep,
     required this.repeatDelay,
     required this.repeatInterval,
+    this.repeatSteps,
     this.cursor,
   });
 
@@ -812,10 +823,12 @@ class _StepButton extends StatefulWidget {
   final bool isIncrement;
   final MouseCursor? cursor;
   final RawNumberFieldButtonBuilder builder;
-  // Steps once; false when it could not (the limit), which ends a hold.
-  final bool Function() onStep;
+  // Takes so many steps at once; false when it could not (the limit), which
+  // ends a hold.
+  final bool Function(int steps) onStep;
   final Duration repeatDelay;
   final Duration repeatInterval;
+  final int Function(Duration held)? repeatSteps;
 
   @override
   State<_StepButton> createState() => _StepButtonState();
@@ -830,6 +843,8 @@ class _StepButtonState extends State<_StepButton> {
   // edge: nothing steps then, until it comes back.
   int? _pointer;
   bool _out = false;
+  // How long it has been held, since the pointer last came on it.
+  Duration _held = Duration.zero;
 
   @override
   void didUpdateWidget(_StepButton oldWidget) {
@@ -849,11 +864,14 @@ class _StepButtonState extends State<_StepButton> {
       _pressed = true;
       _out = false;
     });
-    if (!widget.onStep()) return _release();
+    if (!widget.onStep(1)) return _release();
+    _held = widget.repeatDelay;
     _timer = Timer(widget.repeatDelay, () {
       _timer = Timer.periodic(widget.repeatInterval, (_) {
         if (_out) return;
-        if (!mounted || !widget.onStep()) _release();
+        _held += widget.repeatInterval;
+        final steps = widget.repeatSteps?.call(_held) ?? 1;
+        if (!mounted || !widget.onStep(steps)) _release();
       });
     });
   }
@@ -868,7 +886,9 @@ class _StepButtonState extends State<_StepButton> {
     if (!_pressed || !_reach.fromEdge || event.pointer != _pointer) return;
     final reach = _reach.distanceFor(event.kind);
     final out = !isWithinReach(context, event.position, reach);
-    if (out != _out) setState(() => _out = out);
+    if (out == _out) return;
+    _held = Duration.zero;
+    setState(() => _out = out);
   }
 
   void _lift(PointerEvent event) {

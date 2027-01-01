@@ -119,6 +119,7 @@
   arrow keys go from event to event and through the free time between them, which a screen reader reads too. It knows days of 23 and 25 hours, and
   shows the hours of other time zones beside (`RawScheduleZone`). On a phone a month stands over the list of its chosen day, and folds to one week
   as people scroll that list. Put `RawScheduleText` round what you write in an event, and its name stays in sight while the hours scroll on.
+- `repeatSteps` of a `RawNumberField` lets a button that is held take several steps at once, such as five after two seconds.
 
 ### Changed
 
