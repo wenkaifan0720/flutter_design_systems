@@ -439,6 +439,21 @@ void main() {
     },
   );
 
+  testWidgets('one that grows out of nothing has no place beside it yet', (
+    t,
+  ) async {
+    for (final (scale, answers) in [(0.0, ''), (.0001, ''), (1.0, 'One')]) {
+      await show(
+        t,
+        Center(
+          child: Transform.scale(scale: scale, child: small('One')),
+        ),
+      );
+      final box = of(t, 'One');
+      expect(await tap(t, box.centerRight + const Offset(6, 0)), answers);
+    }
+  });
+
   testWidgets('words that can be marked keep a double tap close to it', (
     t,
   ) async {

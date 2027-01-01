@@ -112,11 +112,12 @@ class _RenderNearTaps extends RenderProxyBox {
     for (final button in _buttons) {
       if (!button._answers || !button.hasSize || button.size.isEmpty) continue;
       final box = MatrixUtils.transformRect(
-            button.getTransformTo(this),
-            Offset.zero & button.size,
-          ),
-          at = _nearest(box, position),
-          off = position - at;
+        button.getTransformTo(this),
+        Offset.zero & button.size,
+      );
+      // It opens out of nothing, or goes into it.
+      if (!(box.width > 1 && box.height > 1)) continue;
+      final at = _nearest(box, position), off = position - at;
       if (off.dx.abs() > _alone.width || off.dy.abs() > _alone.height) continue;
       beside.add((button: button, at: at, far: off.distance));
     }
