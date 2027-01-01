@@ -982,7 +982,10 @@ abstract final class _Pull {
     double Function(ScrollMetrics, double) list,
   ) {
     final moved = _drag(scroll, position, step, list);
-    _Left.mark(position, position.pixels - moved);
+    // A screen reader scrolls a page by a drag of most of its height in one step.
+    if (step.abs() < position.viewportDimension / 2) {
+      _Left.mark(position, position.pixels - moved);
+    }
     return moved;
   }
 

@@ -265,6 +265,17 @@ void main() {
     expect(await after(out - 32), 52);
   }, variant: phones);
 
+  testWidgets("a screen reader's scroll stays where it ends", (t) async {
+    final reader = t.ensureSemantics();
+    await open(t);
+    page.jumpTo(740);
+    await t.pumpAndSettle();
+    t.semantics.scrollDown();
+    await t.pumpAndSettle();
+    expect(page.offset, closeTo(740 - 874 * .8, .01));
+    reader.dispose();
+  }, variant: phones);
+
   testWidgets('caught on its way and let go of, it goes on or back', (t) async {
     await open(t);
     await leave(t, 28);
