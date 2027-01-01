@@ -1,12 +1,16 @@
 ## 1.7.0
 
+- **`GlassDevice.mobile` and `.desktop` choose whose design the parts have**, a phone's or a Mac's: `device:` of `GlassApp` and `GlassHost` for
+  an app, `GlassDeviceScope` for a part of it, and `GlassDevice.of(context)` tells your own widgets. An app that sets none looks as before.
+- `GlassSizes` is deprecated and does what it did until 2.0.0. `dart fix --apply` writes `GlassDeviceScope` for it; for `GlassSizes.isDesktopOf(context)`
+  write `GlassDevice.of(context) == GlassDevice.desktop`.
 - **With a Mac's sizes the chosen place of a `GlassSidebar`, and the chosen row of a list in a `GlassSplitView`, stays in the accent for as long as it
   has the keyboard**, as on a Mac. It turned grey as a menu opened, and stayed so after a click had shut it, while the arrow keys still moved it. In
   a sidebar of tabs it was grey after a click too. A click on a button or a menu leaves the keyboard where it is; Tab and a field take it.
 - **With a Mac's sizes a `GlassListRow` has a ring in the accent while its `GlassContextMenu` is open by a right click**, as on a Mac, so that one
   sees which row the menu is for. A chosen row has none.
 - **With a Mac's sizes a row of a `GlassReorderableSection` keeps its size while a mouse carries it.** It grew a little, as under a finger. In a
-  `GlassSizes` of your own it also took the other sizes as long as it was carried.
+  part of a page with sizes of its own it also took the other ones as long as it was carried.
 
 ## 1.6.0
 

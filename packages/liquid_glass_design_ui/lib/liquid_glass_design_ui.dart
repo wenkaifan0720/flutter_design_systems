@@ -230,7 +230,7 @@ export 'src/selection_frame.dart' show GlassSelectionFrame;
 export 'src/sheet.dart' show GlassSheet;
 export 'src/show_menu.dart' show showGlassMenu;
 export 'src/show_sheet.dart' show showGlassSheet;
-export 'src/sizes.dart' show GlassSizes;
+export 'src/sizes.dart' show GlassDevice, GlassDeviceScope, GlassSizes;
 export 'src/sound_bars.dart' show GlassSoundBars;
 export 'src/source.dart' show GlassSource;
 export 'src/squircle.dart'

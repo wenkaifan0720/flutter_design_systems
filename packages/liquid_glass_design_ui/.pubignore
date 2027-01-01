@@ -1,6 +1,7 @@
 screenshots/stint/
 doc/
 test/
+test_fixes/
 example/test/
 example/build/
 build/
