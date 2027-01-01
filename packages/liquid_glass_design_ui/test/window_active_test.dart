@@ -364,6 +364,59 @@ void main() {
         expect(sign(0x41), on);
       });
 
+      testWidgets(
+        "a title an app puts at a bar's start, and a large one, go with the bar's, $name",
+        (t) async {
+          Widget bar(Widget bar, {bool active = false}) => GlassApp(
+            windowActive: active,
+            device: GlassDevice.desktop,
+            brightness: brightness,
+            home: Align(alignment: Alignment.topCenter, child: bar),
+          );
+          int share(String words) => {
+            for (final it in find.text(words).evaluate())
+              (DefaultTextStyle.of(it).style.color!.a * 100).round(),
+          }.single;
+          final calm = brightness == Brightness.dark ? 44 : 48;
+          const own = Color(0xFFAA3355);
+          const leading = GlassNavigationBar(
+            leading: [
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('Tasks', style: TextStyle(fontSize: 22)),
+                  DefaultTextStyle(
+                    style: TextStyle(color: own),
+                    child: Text('6 open'),
+                  ),
+                ],
+              ),
+            ],
+          );
+          await t.pumpWidget(bar(leading, active: true));
+          await t.pumpAndSettle();
+          expect(share('Tasks'), isNot(calm));
+          await t.pumpWidget(bar(leading));
+          await t.pumpAndSettle();
+          expect(share('Tasks'), calm);
+          expect(
+            DefaultTextStyle.of(t.element(find.text('6 open'))).style.color,
+            own,
+          );
+          await t.pumpWidget(
+            bar(
+              const GlassNavigationBar(
+                title: Text('Inbox'),
+                large: true,
+                titleInRow: true,
+              ),
+            ),
+          );
+          await t.pumpAndSettle();
+          expect(share('Inbox'), calm);
+        },
+      );
+
       testWidgets("a bar's menu button and segments go with its signs, $name", (
         t,
       ) async {
