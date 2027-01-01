@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 /// A long text with a find bar, as an iPhone's apps have it: words are looked for all over the page, and in the notes under it they can be
 /// replaced too. Command F, or Control F, opens it.
@@ -54,7 +53,7 @@ class FindPage extends StatelessWidget {
     return _says('mac')
         ? RawPlatformScope(
             platform: TargetPlatform.macOS,
-            child: GlassSizes.desktop(child: page),
+            child: GlassDeviceScope(device: GlassDevice.desktop, child: page),
           )
         : page;
   }
@@ -121,7 +120,7 @@ class _WalkState extends State<_Walk> {
 
   @override
   Widget build(BuildContext context) {
-    final desk = GlassSizes.isDesktopOf(context),
+    final desk = GlassDevice.of(context) == GlassDevice.desktop,
         body = desk ? 15.0 : 17.0,
         safe = MediaQuery.viewPaddingOf(context),
         find = GlassButtonGroup(

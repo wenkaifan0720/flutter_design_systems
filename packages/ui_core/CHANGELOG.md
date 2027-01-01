@@ -1,3 +1,19 @@
+## 3.28.0
+
+### Added
+
+- **`RawMoney` is an amount of money in whole cents**, or in the smallest coin of any other currency, so that adding amounts up loses none.
+  `RawWidgetsLocalizations.formatMoney` writes it as people do in the app's language, such as "€85.00" or "85,00 €".
+- **`RawWizard` is a form in steps.** Each step has its own fields, which Next checks; the last button checks all steps again and
+  opens the first that is wrong. A step can be skipped, depend on an answer or ask a server. The back button of a phone or a
+  browser goes a step back, and `confirmLeave` asks before something typed is lost. `RawWizard.of(context)` goes to a step from
+  inside another. When your app's answer throws, `errorMessage` says what to tell people near the buttons.
+- `rawCloseRoute` closes the dialog or the sheet around a button, as `RawBottomSheetDetails.close` does, where the details aren't at hand.
+  A `Navigator.maybePop` in its place is a step back in a wizard.
+- Two texts in all languages: `skippedLabel` and `actionFailedMessage`.
+- `onChanged` of a `RawForm` is called when the value of a field changes, as Flutter's `Form` has it. `RawFormState.validate()` checks the
+  fields and leaves the focus where it is, and `focusFirstError()` goes to the first field that is wrong, such as after a server's answer.
+
 ## 3.27.0
 
 ### Added
@@ -17,17 +33,6 @@
   hidden unless you say so; the last one that shows stays.
 - `RawTableLayout.shown` says which columns are hidden, and `withColumn` hides or shows one from your own code. A layout that an app saved with an
   earlier version reads as before, and its JSON has a new key only once somebody hid or showed a column.
-- **`RawMoney` is an amount of money in whole cents**, or in the smallest coin of any other currency, so that adding amounts up loses none.
-  `RawWidgetsLocalizations.formatMoney` writes it as people do in the app's language, such as "€85.00" or "85,00 €".
-- **`RawWizard` is a form in steps.** Each step has its own fields, which Next checks; the last button checks all steps again and
-  opens the first that is wrong. A step can be skipped, depend on an answer or ask a server. The back button of a phone or a
-  browser goes a step back, and `confirmLeave` asks before something typed is lost. `RawWizard.of(context)` goes to a step from
-  inside another. When your app's answer throws, `errorMessage` says what to tell people near the buttons.
-- `rawCloseRoute` closes the dialog or the sheet around a button, as `RawBottomSheetDetails.close` does, where the details aren't at hand.
-  A `Navigator.maybePop` in its place is a step back in a wizard.
-- Two texts in all languages: `skippedLabel` and `actionFailedMessage`.
-- `onChanged` of a `RawForm` is called when the value of a field changes, as Flutter's `Form` has it. `RawFormState.validate()` checks the
-  fields and leaves the focus where it is, and `focusFirstError()` goes to the first field that is wrong, such as after a server's answer.
 
 ### Fixed
 

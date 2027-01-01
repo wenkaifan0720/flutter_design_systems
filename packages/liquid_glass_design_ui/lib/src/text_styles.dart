@@ -26,9 +26,9 @@ class GlassTextStyles {
     required this.caption2,
   });
 
-  /// Those for the parts at [context]: a Mac's where they have a Mac's sizes ([GlassSizes]).
+  /// Those for the parts at [context]: a Mac's where they have a Mac's sizes ([GlassDevice]).
   static GlassTextStyles of(BuildContext context) =>
-      GlassSizes.isDesktopOf(context) ? _desktop : _touch;
+      macSizesAt(context) ? _desktop : _touch;
 
   // From the Human Interface Guidelines (Typography): iOS at the usual text size, and the built-in styles of macOS.
   static const _touch = GlassTextStyles._(

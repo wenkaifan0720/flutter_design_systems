@@ -6,7 +6,7 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
 import 'scene.dart';
 
-// The chosen row of a wide table: white words on the accent capsule, the other columns at half as Apple's;
+// The chosen row of a wide table: white words on the accent capsule, the other columns in the dark's second grey as in Files;
 // with more contrast every column reads well, where on Apple's pale blue of the dark white would hardly show.
 void main() {
   double luminance(Color c) {
@@ -81,7 +81,7 @@ void main() {
 
   for (final brightness in Brightness.values) {
     testWidgets(
-      '${brightness.name}: the other columns at half white, as Apple\'s',
+      '${brightness.name}: the other columns in the dark\'s second grey, as in Files',
       (t) async {
         final (fill, first, other) = await chosen(
           t,
@@ -89,7 +89,7 @@ void main() {
           more: false,
         );
         expect(first, const Color(0xFFFFFFFF));
-        expect(other, const Color(0x80FFFFFF));
+        expect(other, const Color(0x99EBEBF5));
         expect(
           fill,
           brightness == Brightness.light

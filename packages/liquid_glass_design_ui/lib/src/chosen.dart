@@ -24,7 +24,7 @@ ChosenMark chosenMark(
   Color? own,
 }) {
   const white = Color(0xFFFFFFFF), dark = Color(0xFF202020);
-  final desk = GlassSizes.isDesktopOf(context);
+  final desk = macSizesAt(context);
   if (off) {
     final grey = desk ? .19 + (.135 - .19) * night : .31 + (.23 - .31) * night;
     return (

@@ -39,7 +39,7 @@ String _words(Object value) => value.toString();
 /// Values chosen as tags inside a text field that suggests more as it is typed in, as the tokens of Apple's search field and of AppKit's
 /// token field.
 ///
-/// On a phone or an iPad a tag is grey with white words, as iOS's tokens are; with a Mac's sizes ([GlassSizes]) it is tinted with the accent
+/// On a phone or an iPad a tag is grey with white words, as iOS's tokens are; with a Mac's sizes ([GlassDevice]) it is tinted with the accent
 /// and has the page's ink, in a white box with a line that has the accent's ring while it has the keyboard, as AppKit's. The tags stand in
 /// one line before the words being typed and slide sideways when there are more than fit. What is typed brings up [options] that contain it
 /// in a list under the field, Apple's for each ([GlassComboBox] has the same); Enter or a tap takes one, and [onCreate] makes a tag of other
@@ -168,8 +168,7 @@ class _GlassTagInputState<T extends Object> extends State<GlassTagInput<T>> {
             _Tags(tags: tags, child: entry),
         fieldBuilder: (context, field) => _Entry(
           field: field,
-          removeLast:
-              on && widget.values.isNotEmpty && GlassSizes.isDesktopOf(context)
+          removeLast: on && widget.values.isNotEmpty && macSizesAt(context)
               ? () => widget.onChanged!([...widget.values]..removeLast())
               : null,
           hintText: widget.values.isEmpty ? widget.hintText : null,
@@ -240,8 +239,7 @@ class _Entry extends StatelessWidget {
   Widget build(BuildContext context) {
     final tags =
         context.dependOnInheritedWidgetOfExactType<_Tags>()?.tags ?? const [];
-    final desk = GlassSizes.isDesktopOf(context),
-        scaler = MediaQuery.textScalerOf(context);
+    final desk = macSizesAt(context), scaler = MediaQuery.textScalerOf(context);
     return LayoutBuilder(
       builder: (context, room) {
         // The field's own room beside its words, 8 between the tags and them, and the room a few letters need.
@@ -434,7 +432,7 @@ class _TagState extends State<_Tag> {
 
   @override
   Widget build(BuildContext context) {
-    final desk = GlassSizes.isDesktopOf(context),
+    final desk = macSizesAt(context),
         sizes = Sizes.of(context),
         marked = widget.tag.focused,
         touch = marked && _byTouch;

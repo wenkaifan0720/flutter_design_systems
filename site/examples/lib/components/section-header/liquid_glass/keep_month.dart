@@ -13,7 +13,8 @@ class KeepMonth extends StatelessWidget {
 
   // As on a phone. With a Mac's sizes the headers go along with their rows.
   @override
-  Widget build(BuildContext context) => GlassSizes.touch(
+  Widget build(BuildContext context) => GlassDeviceScope(
+    device: GlassDevice.mobile,
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 440),
       child: SizedBox(

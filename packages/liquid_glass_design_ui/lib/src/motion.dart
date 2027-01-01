@@ -509,7 +509,7 @@ class GlassMotion extends ChangeNotifier {
 
   /// Lets go when the list around [context], if there is one, moves: it has taken the finger over. Its light goes out when something opens.
   void watch(BuildContext context) {
-    _desktop = GlassSizes.isDesktopOf(context);
+    _desktop = macSizesAt(context);
     _bar = inGlassBar(context);
     _steady = GlassSteady.of(context);
     final opener = Opener.of(context);
