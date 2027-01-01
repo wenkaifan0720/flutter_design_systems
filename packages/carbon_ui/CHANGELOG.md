@@ -1,5 +1,9 @@
 ## 5.14.0
 
+### Fixed
+
+- A row that is lifted out of a `CarbonReorderableList` leaves the line above it in the list. It took the line along.
+
 ## 5.13.0
 
 ### Added
