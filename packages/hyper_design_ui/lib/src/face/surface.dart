@@ -173,6 +173,10 @@ class _Numbers extends ChangeNotifier {
   Color from = const Color(0x00000000);
   Color fill = const Color(0x00000000);
 
+  // The colour that is laid over it, and the one it comes from.
+  Color washFrom = const Color(0xFF000000);
+  Color washFill = const Color(0xFF000000);
+
   late final List<_Value> all = [
     mix,
     wash,
@@ -187,6 +191,10 @@ class _Numbers extends ChangeNotifier {
 
   Color get color =>
       mix.x == 1 ? fill : Color.lerp(from, fill, mix.x.clamp(0.0, 1.0))!;
+
+  Color get washColor => mix.x == 1
+      ? washFill
+      : Color.lerp(washFrom, washFill, mix.x.clamp(0.0, 1.0))!;
 
   bool get moves => all.any((value) => value.moves);
 
@@ -304,9 +312,11 @@ class _HyperSurfaceState extends State<HyperSurface>
               math.min(_hoverBy(colors), _isPaler(colors, face) ? 0.5 : 1)
         : 0.0;
     final wash = math.min(washTo * _feel.press!, 1.0);
+    final washColor = widget.wash ?? colors.wash;
     if (first || mode == RawMotionMode.off) {
       _n
         ..fill = face.fill
+        ..washFill = washColor
         ..mix.land(1)
         ..wash.land(wash)
         ..opacity.land(face.opacity)
@@ -325,14 +335,23 @@ class _HyperSurfaceState extends State<HyperSurface>
         // From light to dark the page turns at once, and its pieces with it.
         _n
           ..fill = face.fill
+          ..washFill = washColor
           ..mix.land(1);
       } else {
+        // A white wash on a dark piece turns black as the piece gets light, in
+        // step with it: at once it would be a dark moment between the two.
         _n
           ..from = _n.color
+          ..washFrom = _n.washColor
           ..fill = face.fill
+          ..washFill = washColor
           ..mix.land(0)
           ..mix.aim(1, effect(HyperMotion.colour), _now);
       }
+    } else if (washColor != _n.washFill) {
+      _n
+        ..washFrom = washColor
+        ..washFill = washColor;
     }
     _ink = _inkNow;
     _n
@@ -492,7 +511,6 @@ class _HyperSurfaceState extends State<HyperSurface>
       key: shares ? _whole : null,
       numbers: _n,
       face: widget.face,
-      wash: widget.wash ?? colors.wash,
       ring: hyperRing(colors, _feel.accent ?? colors.accent),
       isDark: colors.isDark,
       isScene: colors.isScene,
@@ -558,7 +576,6 @@ class _Piece extends SingleChildRenderObjectWidget {
     super.key,
     required this.numbers,
     required this.face,
-    required this.wash,
     required this.ring,
     required this.isDark,
     required this.isScene,
@@ -576,7 +593,7 @@ class _Piece extends SingleChildRenderObjectWidget {
 
   final _Numbers numbers;
   final HyperFace face;
-  final Color wash, ring;
+  final Color ring;
   final bool isDark, isScene;
   final double lift;
 
@@ -845,7 +862,7 @@ class RenderHyperSurface extends RenderProxyBox {
       outline.draw(
         context.canvas,
         Paint()
-          ..color = _piece.wash.withValues(
+          ..color = n.washColor.withValues(
             alpha: n.wash.x.clamp(0.0, 1.0) * shown,
           ),
       );
