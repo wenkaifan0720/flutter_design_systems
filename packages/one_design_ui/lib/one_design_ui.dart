@@ -8,6 +8,7 @@ export 'package:ui_core/ui_core.dart'
         DefaultRawWidgetsLocalizations,
         RawButton,
         RawButtonRole,
+        RawCalendarUnit,
         RawListController,
         RawMotion,
         RawMotionMode,
@@ -21,6 +22,7 @@ export 'package:ui_core/ui_core.dart'
         RawSliverList,
         RawTapTargetScope,
         RawTapTargets,
+        RawTimeRange,
         RawToastController,
         RawWidgetsLocalizations;
 
@@ -61,7 +63,7 @@ export 'src/parts/confirm.dart';
 export 'src/parts/counter.dart';
 export 'src/parts/data_table.dart';
 export 'src/parts/date_field.dart'
-    show OneDateField, OneTimeField, OneTimeOfDay;
+    show OneDateField, OneTimeField, OneTimeOfDay, OneTimeRangePicker;
 export 'src/parts/date_picker.dart';
 export 'src/parts/description_list.dart';
 export 'src/parts/dialog.dart' show OneDialog, showOneDialog;

@@ -372,6 +372,22 @@ final Map<String, Widget Function()> everyPart = {
     value: OneTimeOfDay(hour: 9, minute: 15),
     onChanged: _any,
   ),
+  'time range picker': () => const OneTimeRangePicker(
+    labelText: 'Working hours',
+    value: RawTimeRange(
+      OneTimeOfDay(hour: 9, minute: 15),
+      OneTimeOfDay(hour: 17, minute: 30),
+    ),
+    onChanged: _any,
+  ),
+  'calendar of months': () => OneCalendar(
+    unit: RawCalendarUnit.month,
+    firstDate: DateTime(2020, 3),
+    lastDate: DateTime(2030, 9),
+    currentDate: DateTime(2026, 11, 12),
+    selectedDate: DateTime(2026, 9),
+    onDateChanged: _any,
+  ),
   'ruler': () =>
       const OneRulerPicker(value: 64, semanticLabel: 'Weight', onChanged: _any),
   'dial': () => const OneDialPicker(
