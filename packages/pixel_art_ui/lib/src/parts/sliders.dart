@@ -17,6 +17,7 @@ import 'charts.dart' show pixelSeriesRamps;
 import 'part_inks.dart';
 import 'common.dart';
 import 'focus.dart';
+import 'thumb.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
@@ -180,29 +181,13 @@ class PixelRangeSlider extends StatelessWidget {
             child: PixelPaint(
               size: (10, 14),
               painter: (canvas) {
-                final t = PixelShape.box(10, 10, PixelCorners.large);
-                final r = c.surface;
-                final face = off
-                    ? c.well.face
-                    : held
-                    ? r.shade
-                    : hovered
-                    ? Color.lerp(r.light, r.face, 0.5)!
-                    : (c.isDark ? const Color(0xFFF4F4FF) : r.light);
-                canvas.shape(t, face, dy: 2);
-                if (look.relief(theme.relief).bevels && !off) {
-                  final (light, shade) = t.erode().bevel(rtl: canvas.rtl);
-                  canvas
-                    ..runs(light, const Color(0xFFFFFFFF), dy: 2)
-                    ..runs(
-                      shade,
-                      c.isDark ? const Color(0xFFB8BCE0) : c.well.band,
-                      dy: 2,
-                    );
-                }
-                canvas.runs(
-                  t.outline(),
-                  off ? c.textFaint : look.outline(c.well.edge),
+                canvas.thumb(
+                  colors: c,
+                  outline: look.outline(c.well.edge),
+                  bevels: look.relief(theme.relief).bevels,
+                  disabled: off,
+                  hovered: hovered,
+                  held: held,
                   dy: 2,
                 );
                 if (held) {

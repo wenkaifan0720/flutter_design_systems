@@ -6,6 +6,8 @@
   frame.
 - Menus, selects, pop-ups, calendars, tooltips and the dots behind a dialog open in even steps. Two steps came at once
   and the last one late.
+- In the dark the thumb of a switch and of a slider keeps its light colours while it is held or under the mouse. It
+  turned navy.
 
 ## 5.11.0
 

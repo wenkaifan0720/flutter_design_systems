@@ -10,6 +10,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'focus.dart';
+import 'thumb.dart';
 
 /// A slider, to choose a number in a range.
 ///
@@ -159,29 +160,13 @@ class PixelSlider extends StatelessWidget {
           final thumb = PixelPaint(
             size: (10, 14),
             painter: (canvas) {
-              final t = PixelShape.box(10, 10, PixelCorners.large);
-              final r = c.surface;
-              final face = disabled
-                  ? c.well.face
-                  : pressed
-                  ? r.shade
-                  : hovered
-                  ? Color.lerp(r.light, r.face, 0.5)!
-                  : (c.isDark ? const Color(0xFFF4F4FF) : r.light);
-              canvas.shape(t, face, dy: 2);
-              if (look.relief(theme.relief).bevels && !disabled) {
-                final (light, shade) = t.erode().bevel(rtl: canvas.rtl);
-                canvas
-                  ..runs(light, const Color(0xFFFFFFFF), dy: 2)
-                  ..runs(
-                    shade,
-                    c.isDark ? const Color(0xFFB8BCE0) : c.well.band,
-                    dy: 2,
-                  );
-              }
-              canvas.runs(
-                t.outline(),
-                disabled ? c.textFaint : look.outline(c.well.edge),
+              canvas.thumb(
+                colors: c,
+                outline: look.outline(c.well.edge),
+                bevels: look.relief(theme.relief).bevels,
+                disabled: disabled,
+                hovered: hovered,
+                held: pressed,
                 dy: 2,
               );
               if (pressed) {
