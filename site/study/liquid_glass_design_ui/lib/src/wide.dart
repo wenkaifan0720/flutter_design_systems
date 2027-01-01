@@ -191,9 +191,11 @@ class _Strip extends StatelessWidget {
   Widget build(BuildContext context) {
     final host = context.workspace, w = context.words;
     context.crew;
+    // Hidden by a talk that leads back to Today, it stays there.
+    final at = (host.opened ? host.talkFrom : null) ?? host.shown;
     return GlassTabBar.strip(
       semanticLabel: w.workspace,
-      index: math.max(0, Place.tabs.indexOf(host.shown.inBar)),
+      index: math.max(0, Place.tabs.indexOf(at.inBar)),
       onChanged: (i) => host.go(Place.tabs[i]),
       onChosenAgain: () => host.go(host.shown.inBar),
       onShowSidebar: MediaQuery.sizeOf(context).width >= 1024

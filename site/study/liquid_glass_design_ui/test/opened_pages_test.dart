@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart' show GlassTabBar;
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
 
@@ -28,6 +29,9 @@ void main() {
     ('time', (StudioHost host) => host.go(Place.settings), SettingsPage),
     ('tasks', (StudioHost host) => host.open(host.c.data.tasks.first), TaskPage),
     ('today', (StudioHost host) => host.open(host.c.data.tasks.first), TaskPage),
+    ('today', (StudioHost host) => host.openRoom('guide'), RoomPage),
+    ('today', (StudioHost host) => host.openTalk('quill'), ChatPage),
+    ('projects', (StudioHost host) => host.openRoom('guide'), RoomPage),
   ]) {
     testWidgets('$page comes in over $from and goes off it', (tester) async {
       tester.view
@@ -57,4 +61,32 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
   }
+
+  testWidgets("an iPad's places stay at Today as a talk opened there hides them and they come back", (tester) async {
+    tester.view
+      ..physicalSize = const Size(834, 1194)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final launch = StintLaunch.fromUri(Uri.parse('https://stint.example/?page=today'));
+    await tester.pumpWidget(stintPlain(launch, launch.createRepository()..latency = Duration.zero));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+    final host = tester.widget<StudioScope>(find.byType(StudioScope).first).host.currentState!;
+    Future<void> stays() async {
+      for (var frame = 0; frame < 60; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(tester.widget<GlassTabBar>(find.byType(GlassTabBar)).index, Place.tabs.indexOf(Place.today));
+      }
+    }
+
+    await host.openRoom('guide');
+    await stays();
+    expect(host.c.place, Place.projects);
+    await tester.tap(find.bySemanticsLabel(w.back).last);
+    await stays();
+    expect(host.c.place, Place.today);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
 }
