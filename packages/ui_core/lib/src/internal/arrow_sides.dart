@@ -26,8 +26,8 @@ import 'package:flutter/widgets.dart';
 /// run. Text without a letter from right to left, in a field from left to
 /// right, is left to the [EditableText].
 ///
-/// It acts where the keys' intents arrive, so that the keys keep their meaning
-/// for what stands round the field.
+/// It handles the intents of these keys, not the keys, which the widgets around
+/// the field still get.
 class ArrowSides extends StatefulWidget {
   /// The arrow keys of the field in [child].
   const ArrowSides({super.key, this.stopsAtEnd, required this.child});
