@@ -23,11 +23,18 @@ A date picker takes one day, chosen from a calendar or typed.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool required = false`: Whether it must be filled in.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: a day, or a whole week, month, quarter or year.
 - `DateTime? currentDate`: The day marked as today; the device's date when null.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the user's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it in the calendar.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen, such as only weekdays; null allows them all.
 - `bool clearable = false`: Whether the calendar has a button that clears the day.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `PixelStyle? calendarStyle`: The style of the calendar, as in `PixelCalendar.style`.
+
+## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 Used with it: [`PixelGapY`](page.md).
 

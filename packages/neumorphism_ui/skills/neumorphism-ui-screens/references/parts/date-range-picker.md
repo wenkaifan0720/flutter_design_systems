@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [`NeumorphicDatePicker`](date-picker.md) for a single day.
+- [`NeumorphicDateField`](month-picker.md) for a single month, quarter, year or week.
 - [`NeumorphicRangeSlider`](range-slider.md) for a lowest and a highest number.
 
 ## How it is made
@@ -18,8 +19,12 @@ A date range picker takes a first and a last day.
 - `DateTime? lastDate`: The last day that can be chosen, without a `controller`.
 - `RawDateRange? initialDateRange`: The range that is chosen at first, without a `controller`.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside the calendar or in a row above it.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen, without a `controller`: days, or whole weeks, months, quarters or years.
+- `DateTime? currentDate`: The day marked as today, without a `controller`; null takes the device's date.
+- `int? firstWeekday`: The first day of the week, such as `DateTime.monday`; null follows the language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
 - `ValueChanged<RawDateRange?>? onChanged`: Called with the new range.
-- `String Function(int)? nightsLabel`: Writes the number of nights after the dates; null uses `NeumorphicLocalizations.nights`.
+- `String Function(int)? nightsLabel`: Writes the number of nights after the dates of a range of days; null uses `NeumorphicLocalizations.nights`.
 - `String? errorText`: The error text under it.
 
 Has to be true: `controller != null || (firstDate != null && lastDate != null)`.
@@ -38,6 +43,8 @@ Has to be true: `controller != null || (firstDate != null && lastDate != null)`.
 - `Iterable<DateTime> selectedDates = const []`: The selected days in order, with `RawCalendarMode.multiple`.
 - `bool Function(DateTime)? selectable`: Which days can be selected, within the limits; null allows all.
 - `DateTime? currentDate`: Today.
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawDateRange(start, end)`: A range of days from `start` to `end`, both included.
 

@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [`GlossDatePicker`](date-picker.md) for a single day.
+- [`GlossDatePicker`](month-picker.md) for a single month, quarter, year or week.
 - [`GlossRangeSlider`](range-slider.md) for a lowest and a highest number.
 
 ## How it is made
@@ -25,7 +26,10 @@ A date range picker takes a first and a last day.
 - `String? helperText`: The help text under it.
 - `Widget? error`: Custom error content.
 - `String? errorText`: The error text under it.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: days, or whole weeks, months, quarters or years.
 - `DateTime? currentDate`: The day marked as today; null takes the device's date.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the user's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it in the calendar.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges with a name, such as "Last 7 days", listed beside or above the calendar.
 
 ## Its pieces
@@ -36,6 +40,8 @@ A date range picker takes a first and a last day.
 - `required DateTime end`: The last day.
 
 Has to be true: `!end.isBefore(start)`.
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawNamedDateRange(label, rangeOf)`: A range of days with a name, such as "Last 7 days", for `RawNamedDateRanges`.
 

@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [`HologramDatePicker`](date-picker.md) for a single day.
+- [`HologramDatePicker`](month-picker.md) for a single month, quarter, year or week.
 - [`HologramRangeSlider`](range-slider.md) for a lowest and a highest number.
 
 ## How it is made
@@ -22,7 +23,10 @@ A date range picker takes a first and a last day.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, shown instead of `helperText`.
 - `bool required = false`: Whether it has to be filled in.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: days, or whole weeks, months, quarters or years.
 - `DateTime? currentDate`: The day to mark as today; null uses the date of the device.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the user's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it in the calendar.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges with a name, such as "Last 7 days", beside the calendar or above it.
 - `bool clearable = false`: Whether there is a button below the calendar to remove the range.
 - `FocusNode? focusNode`: The focus node; null creates one.
@@ -36,6 +40,8 @@ A date range picker takes a first and a last day.
 - `required DateTime end`: The last day.
 
 Has to be true: `!end.isBefore(start)`.
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawNamedDateRange(label, rangeOf)`: A range of days with a name, such as "Last 7 days", for `RawNamedDateRanges`.
 

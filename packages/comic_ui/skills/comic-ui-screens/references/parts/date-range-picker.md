@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [`ComicDatePicker`](date-picker.md) for a single day.
+- [`ComicDateField`](month-picker.md) for a single month, quarter, year or week.
 - [`ComicRangeSlider`](range-slider.md) for a lowest and a highest number.
 
 ## How it is made
@@ -20,10 +21,14 @@ A date range picker takes a first and a last day.
 - `String? errorText`: The error text under it; null when there is no error.
 - `int months = 1`: How many months it shows side by side.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days".
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: days, or whole weeks, months, quarters or years.
 - `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `int? firstWeekday`: The first day of the week, `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
 
 ## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawDateRange(start, end)`: A range of days from `start` to `end`, both included.
 
