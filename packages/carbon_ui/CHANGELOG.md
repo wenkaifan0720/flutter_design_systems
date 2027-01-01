@@ -1,5 +1,10 @@
 ## 5.15.0
 
+### Added
+
+- `CarbonTableOfContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a phone a button above
+  the page opens the list.
+
 ## 5.14.0
 
 ### Added

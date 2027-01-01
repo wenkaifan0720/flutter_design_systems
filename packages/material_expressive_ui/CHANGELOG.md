@@ -1,5 +1,10 @@
 ## 5.12.0
 
+### Added
+
+- `ExpressiveContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a phone a button above
+  the page opens the list.
+
 ## 5.11.0
 
 ### Added

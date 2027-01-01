@@ -1,5 +1,11 @@
 ## 5.15.0
 
+### Added
+
+- `CivicInPageNavigation` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a phone a button above
+  the page opens the list.
+- `CivicLinkText` has `isCurrent` for the link to the place where one is.
+
 ## 5.14.0
 
 ### Added

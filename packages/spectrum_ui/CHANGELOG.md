@@ -9,6 +9,8 @@
   Set `device` on `SpectrumApp`, on a `SpectrumHost` or in `SpectrumThemeData`. `SpectrumDevice.adaptive(context)` asks
   the device. Without it the size fits the device as before. On a computer that is used with a finger, such as a till,
   `mobile` gives a mouse the same room to press.
+- `SpectrumContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a phone a button above the
+  page opens the list.
 
 ### Changed
 

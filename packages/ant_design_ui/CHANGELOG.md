@@ -11,6 +11,8 @@
 - `AntDevice.tablet` has Ant Design's components in its large size, for a finger: controls 40 high, and words of 16 in
   fields and buttons. On a computer that is used with a finger, such as a till, `tablet` and `mobile` give a mouse the
   same room to press.
+- `AntAnchor` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a phone a button above the page
+  opens the list.
 
 ### Changed
 

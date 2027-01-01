@@ -12,10 +12,12 @@
 - **Check boxes that select rows in a `RawDataGrid`**: give it a `RawDataGridColumn.selection()`. The one in the heading selects all
   (`RawDataGridHeading.selection`, `onSelectAll`), Shift selects a range, and Space turns all the selected cells over. The column stays at the
   start, and is neither copied nor pasted over. `selectedKeys` of the controller also has the rows of a server that aren't loaded any more.
+- `RawContentsTitle` has "On this page" and the name of the section in one line, for the button of a `RawContentsMenu`.
 
 ### Changed
 
 - What a pinned cell of a `RawDataGrid` draws beside itself, such as a shadow, lies over the columns that scroll away under it.
+- The button and the list of a `RawContentsMenu` begin where the text of the page begins, also when a scaffold leaves the space beside the page.
 
 ### Fixed
 
