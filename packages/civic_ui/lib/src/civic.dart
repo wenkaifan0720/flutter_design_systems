@@ -86,6 +86,7 @@ export 'civic/components/heatmap/heatmap.dart';
 export 'civic/components/icon-button/icon_button.dart';
 export 'civic/components/image-viewer/image_viewer.dart';
 export 'civic/components/image/image.dart';
+export 'civic/components/in-page-navigation/in_page_navigation.dart';
 export 'civic/components/inset/inset.dart';
 export 'civic/components/kbd/kbd.dart';
 export 'civic/components/key-figure/key_figure.dart';

@@ -1531,7 +1531,8 @@ class ExpressiveSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
     final own = ExpressivePartStyle(t.sectionHeaderTheme, style);
-    return own.paint(
+    final name = expressiveChildText(label);
+    final header = own.paint(
       t,
       Padding(
         padding:
@@ -1558,6 +1559,14 @@ class ExpressiveSectionHeader extends StatelessWidget {
         ),
       ),
     );
+    // For the contents of a page.
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 
   @override
