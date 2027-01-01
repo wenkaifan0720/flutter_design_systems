@@ -1730,6 +1730,24 @@ final Map<String, DocExample> _examples = {
     cardBuilder: (context, tour) => Text(tour.stepLabel),
     child: const SizedBox(),
   ),
+  'RawWizard': (context) => RawWizard(
+    steps: const [
+      RawWizardStep(id: 'name', title: 'Name', child: SizedBox()),
+      RawWizardStep(id: 'review', title: 'Review', child: SizedBox()),
+    ],
+    onFinished: () {},
+    builder: (context, wizard) => Column(
+      children: [
+        Text('${wizard.stepLabel}, ${wizard.step.title}'),
+        wizard.body,
+        RawButton(
+          onPressed: wizard.onNext,
+          focusNode: wizard.nextFocusNode,
+          builder: (context, states, _) => const Text('Next'),
+        ),
+      ],
+    ),
+  ),
   'RawTourBarrier': (context) =>
       const RawTourBarrier(hole: Rect.fromLTWH(16, 80, 120, 40)),
   'RawDateTimeField': (context) => RawDateTimeField(
