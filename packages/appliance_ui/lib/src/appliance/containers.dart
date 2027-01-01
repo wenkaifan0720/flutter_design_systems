@@ -1593,9 +1593,9 @@ class ApplianceSwipeActions extends StatelessWidget {
   }
 }
 
-/// The words of an action behind a row. They have the place they will have when
-/// the row is open, and the row uncovers them: in the room that shows they would
-/// be broken letter by letter. Words too long for it are set smaller.
+/// The label of an action behind a row. It has the place it will have when the
+/// row is open, and the row uncovers it: in the room that shows it would be
+/// broken letter by letter. A label too long for it is set smaller.
 class _SwipedWords extends StatelessWidget {
   const _SwipedWords({required this.child});
 
