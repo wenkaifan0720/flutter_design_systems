@@ -22,6 +22,7 @@ The app itself: light and dark theme, page transitions, toasts.
 - `TermThemeData? darkTheme`: The dark theme; null makes it from `palette`.
 - `RawNamedPalette? palette`: The palette of the themes you don't give; null takes Terminal's own.
 - `Brightness? brightness`: Whether the app is light or dark; null follows the device.
+- `TermDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `Locale? locale`: The language; null follows the device.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The texts of the app and of other packages.
 - `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app; the first is used when the device's isn't among them.
@@ -111,3 +112,5 @@ Has to be true: `fontSize > 0`.
 - `required String label`: The name to show, such as 'Harbour'.
 - `required List<Color> swatches`: One to four colours to show in light mode, the most important first.
 - `required List<Color> darkSwatches`: The colours to show in dark mode, as many as `swatches`.
+
+`TermDevice`: `desktop`, `mobile`

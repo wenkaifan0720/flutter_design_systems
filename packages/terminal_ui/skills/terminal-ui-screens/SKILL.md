@@ -208,6 +208,8 @@ class _BackupsPageState extends State<BackupsPage> {
   `TermStatusLine` shows too. A form has it below its last field. Nothing floats over the text.
 - Two to five main pages: `TermScaffold.branches` with a `TermScreen` for each. It shows them in a bar at the bottom of a
   phone, in a rail from 600 wide and in a side bar from 1100.
+- On a computer a row is one line high; on a phone and a tablet it is two lines high. That comes by itself. Set `device: TermDevice.mobile` on `TermApp` only for a till
+  or a screen on a wall.
 - Another page: `Navigator.of(context).push(TermPageRoute<void>(builder: (context) => const BackupsPage()))`. The back
   button comes by itself.
 

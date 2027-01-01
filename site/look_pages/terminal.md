@@ -45,6 +45,19 @@ To change more, copy a component's source into your app. What it is drawn with i
 
 Icons are characters too, such as `✓` or `›`, so no icon package is needed.
 
+## On a computer, a tablet and a phone
+
+On a computer a row is one line high. On a phone and a tablet it is two lines high. That comes by itself. `device` sets one of the two for the whole app, here the larger one for a till or a screen on a wall, where a mouse gets the larger sizes too:
+
+```dart
+TermApp(
+  device: TermDevice.mobile,
+  home: const HomePage(),
+)
+```
+
+For a part of a page, set `device` in a theme around it. A phone's browser is a phone, and a narrow window on a computer is still a computer's. Whether the main pages are in a bar or at the side depends on the width of the window alone.
+
 ## Make a component of your own
 
 `RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `TermPane` draws the frame, with a double line for the keyboard focus. Nothing in Terminal moves between two states.

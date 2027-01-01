@@ -780,7 +780,7 @@ class _PartsMeter extends StatelessWidget {
   ) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
+    final touch = termForFingers(context);
     final all = [...details.parts, ?details.free];
     // The widest line: its fill, its name, two dots, its value.
     final widest = all
@@ -1079,7 +1079,7 @@ class _TermRatingState extends State<TermRating> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final grid = TermTheme.of(context).grid;
-      final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
+      final touch = termForFingers(context);
       var whole = grid.cols((touch ? 4 : 2) * widget.max + 1);
       if (widget.showCount) {
         whole += grid.cellWidth + grid.widthOf(_count(context));
@@ -1097,7 +1097,7 @@ class _TermRatingState extends State<TermRating> {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final cw = grid.cellWidth;
-    final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
+    final touch = termForFingers(context);
     final floor = termMinTapTargetSize(context);
     // A mark and its gap; a finger's are wider.
     final per = touch ? 4 : 2;

@@ -41,13 +41,16 @@ TermThemeData siteTheme(String? style, String? palette, Brightness brightness) {
   return p == null ? base : p.style(base);
 }
 
-/// [siteTheme] with what the page round it has changed ([siteSettings]).
+/// [siteTheme] with what the page round it has changed ([siteSettings]), for
+/// the device at [context].
 TermThemeData siteThemeOn(
   BuildContext context,
   String? style,
   String? palette,
   Brightness brightness,
-) => siteSettings.on(context, siteTheme(style, palette, brightness));
+) => siteSettings
+    .on(context, siteTheme(style, palette, brightness))
+    .copyWith(device: TermDevice.adaptive(context));
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the
 /// roles each palette's own swatches show, in their order.
