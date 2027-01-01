@@ -21,6 +21,11 @@ class _PickersSheetState extends State<PickersSheet> {
     end: DateTime(2026, 12, 12),
   );
   DateTime? _due = DateTime(2026, 12, 24);
+  DateTime? _pass = DateTime(2026, 12);
+  RawTimeRange? _open = const RawTimeRange(
+    PixelTime(hour: 9, minute: 0),
+    PixelTime(hour: 17, minute: 30),
+  );
   PixelDateRange? _away;
   DateTime? _starts = DateTime(2026, 12, 14, 9, 30);
   PixelTime? _at = const PixelTime(hour: 20, minute: 30);
@@ -107,6 +112,26 @@ class _PickersSheetState extends State<PickersSheet> {
               lastDate: _last,
               currentDate: _today,
               onChanged: (r) => setState(() => _away = r),
+            ),
+          ),
+          cell(
+            'Month',
+            PixelDatePicker(
+              labelText: 'Season pass from',
+              unit: RawCalendarUnit.month,
+              value: _pass,
+              firstDate: _first,
+              lastDate: _last,
+              currentDate: _today,
+              onChanged: (d) => setState(() => _pass = d),
+            ),
+          ),
+          cell(
+            'Time range',
+            PixelTimeRangePicker(
+              labelText: 'Shop open',
+              value: _open,
+              onChanged: (r) => setState(() => _open = r),
             ),
           ),
           cell(
