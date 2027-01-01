@@ -15,7 +15,7 @@ const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
 // The steps of each page. key: one; type: letters; click: the mouse on the named part; do: pressed through the app's semantics; walk: Tab so
 // many times, each heard to its end; fast: as many one right after the other; pair: a key, so many milliseconds, a key; next, in, act:
-// VoiceOver's own next part, into a group, and press; ax: what macOS gives a screen reader of each text field, and given of each other part; cost: what finding the keyboard's place costs; away: to another app and back; voice: the reader comes only now; tree: the app's own semantics; wait:
+// VoiceOver's own next part, into a group, and press; ax: what macOS gives a screen reader of each text field, and given of each other part; cost: what finding the keyboard's place costs; rush: a key and letters at once; away: to another app and back; voice: the reader comes only now; tree: the app's own semantics; wait:
 // milliseconds. After a + the app tells macOS where the keyboard goes, which Flutter doesn't; see mac_focus.dart for the ways.
 const STEPS = {
   buttons: ['walk 3', 'act', 'key space', 'fast 5', 'next 2', 'walk 1', 'act'],
@@ -31,16 +31,19 @@ const STEPS = {
   toasts: ['walk 2', 'pair enter 700 tab', 'wait 2500'],
   many: ['cost', 'walk 1', 'cost'],
   typed: ['walk 1', 'type plum pie', 'key left', 'key left', 'key option+left', 'key shift+right', 'key shift+right', 'key option+shift+right', 'key command+a', 'key right', 'key back', 'walk 2', 'type plum pie', 'key left', 'key left', 'key option+left', 'key shift+right', 'key shift+right', 'key option+shift+right', 'key command+a', 'key right', 'key back'],
-  secret: ['walk 1', 'type plum', 'key left', 'key command+a', 'walk 1', 'key shift+tab', 'away', 'type s', 'key command+z', 'walk 1', 'next 2', 'act', 'tree'],
-  shown: ['walk 1', 'type plum', 'walk 1', 'key space', 'key shift+tab', 'key left', 'key command+a', 'walk 1', 'key space', 'key shift+tab', 'key right', 'type x', 'key command+a', 'tree'],
+  secret: ['walk 1', 'type plum', 'key left', 'key command+a', 'walk 1', 'key shift+tab', 'away', 'type s', 'key command+z', 'walk 1', 'next 2', 'act'],
+  shown: ['walk 1', 'type plum', 'walk 1', 'key space', 'key shift+tab', 'key left', 'type x', 'walk 1', 'key space', 'key shift+tab', 'key right', 'type y', 'key left', 'tree'],
   panel: ['walk 1', 'key space', 'wait 2500', 'walk 3', 'key escape', 'wait 800', 'walk 2'],
   window: ['walk 1', 'key space', 'wait 1500', 'type plum', 'key left', 'key command+a', 'key right', 'key back', 'walk 1', 'type fig', 'key shift+tab', 'wait 20000', 'walk 2'],
   second: ['walk 1', 'key space', 'wait 2500', 'walk 3', 'wait 9000', 'walk 2'],
   ready: ['key left', 'key command+a', 'type s', 'tree'],
   raw: ['walk 1', 'type plum', 'key back', 'key command+a', 'walk 1', 'key shift+tab', 'next 1', 'act', 'tree'],
-  beside: ['walk 1', 'type fig', 'key left', 'walk 1', 'type plum', 'key left', 'walk 1', 'type elm', 'key left', 'key command+a', 'key shift+tab', 'key shift+tab', 'key left'],
+  beside: ['walk 1', 'type fig', 'walk 1', 'type plum', 'key left', 'key command+a', 'key right', 'walk 2', 'type elm', 'key left', 'key shift+tab', 'key shift+tab', 'key left', 'type s', 'key shift+tab', 'tree'],
   late: ['type s', 'voice', 'wait 4000', 'type t', 'key left', 'key command+a', 'tree'],
   cost: [],
+  rush: ['walk 1', 'type fig', 'rush tab pl', 'type um', 'rush tab', 'rush tab el', 'type m', 'rush shift+tab', 'rush shift+tab xy', 'tree'],
+  stands: ['next 1', 'type fig', 'next 1', 'type plum', 'next 1', 'next 1', 'type elm', 'walk 1', 'tree'],
+  repeat: ['walk 1', 'type fig', 'walk 1', 'type plum', 'walk 2', 'type pear', 'key left', 'key shift+tab', 'key shift+tab', 'type s', 'tree'],
   filled: ['next 2', 'act', 'next 1', 'tree'],
   states: ['walk 1', 'next 1', 'act', 'next 1', 'act', 'next 1', 'act', 'act', 'next 6', 'given', 'tree'],
   code: ['walk 1', 'type 42', 'key left'],
@@ -223,7 +226,12 @@ async function page(app, name, folder) {
         }
         else if (verb === 'type') for (const letter of what) await events(`keystroke "${letter}"`), await pause(350);
         else if (verb === 'wait') await pause(Number(what));
-        else if (verb === 'voice') {
+        else if (verb === 'rush') {
+          // A key, and letters as fast as a program types them.
+          const [keys, letters = ''] = what.split(' ');
+          const held = keys.split('+'), key = held.pop();
+          await script(`tell application "System Events"\nkey code ${KEYS[key]}${held.length ? ` using {${held.map((one) => `${one} down`).join(', ')}}` : ''}\n${[...letters].map((one) => `keystroke "${one}"`).join('\n')}\nend tell`);
+        } else if (verb === 'voice') {
           await voiceOver.start({ capture: false, restoreUserScreenReader: false });
           listen();
         } else if (verb === 'away') {

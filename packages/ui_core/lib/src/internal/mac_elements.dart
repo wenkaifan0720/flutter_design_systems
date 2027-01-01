@@ -31,6 +31,10 @@ abstract interface class MacElements {
   /// False while there is no text field on the screen yet: it is reached by one.
   bool hideEditor();
 
+  /// Takes that view from the text field that had it last, and would have a
+  /// hidden text written into it. True if there was one.
+  bool freeEditor();
+
   /// What the system calls a field for a password, in the user's language. It is
   /// asked as the app runs: none of its words are in this package.
   String get secureField;

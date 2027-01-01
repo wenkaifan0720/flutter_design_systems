@@ -10,6 +10,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core/src/internal/hidden_text.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'docs/action_sheet_file_actions.dart' as action_sheet_file_actions;
@@ -176,6 +177,9 @@ const _pages = <String, List<(Widget, double, double)>>{
   'shown': [(_Secret(), 420, 420)],
   'ready': [(_Ready(), 420, 420)],
   'late': [(_Ready(), 420, 420)],
+  'rush': [(_Beside(), 420, 420)],
+  'stands': [(_Beside(), 420, 420)],
+  'repeat': [(_Repeat(), 420, 420)],
   'panel': [(_Opens('panel'), 420, 420)],
   'window': [(_Opens('window'), 420, 420)],
   'second': [(_Opens('second'), 420, 420)],
@@ -220,6 +224,7 @@ Future<void> main(List<String> words) async {
   if (Platform.environment.containsKey('READER_TRY')) {
     SemanticsBinding.instance.ensureSemantics();
   }
+  HiddenText.freesEditor = Platform.environment['READER_FOLLOW'] == 'client';
   if (page == 'cost') return _cost();
   runApp(
     GlassApp(
@@ -693,6 +698,22 @@ class _RawState extends State<_Raw> {
         ),
       ),
       GlassButton(onPressed: () {}, child: const Text('Done')),
+    ],
+  );
+}
+
+// Two passwords, one after the other.
+class _Repeat extends StatelessWidget {
+  const _Repeat();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 20,
+    children: [
+      GlassTextField(semanticLabel: 'Name'),
+      GlassPasswordField(semanticLabel: 'New password'),
+      GlassPasswordField(semanticLabel: 'Repeat password'),
     ],
   );
 }
