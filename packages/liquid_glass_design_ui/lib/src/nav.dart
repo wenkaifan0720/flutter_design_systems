@@ -2614,7 +2614,7 @@ class GlassSidebarSection<T> {
 ///
 /// It reaches from the top of the screen to its foot, over the page, which goes on under it. Put it in a [GlassSplitView], which gives it its
 /// width and the button that hides it; on its own it is as wide as its parent. Tab comes to it once, at the chosen place; Up and Down choose
-/// the place above and below, and a letter one that starts with it. On a desktop it has the sizes of a Mac's sidebar; a [GlassSizes] chooses. Needs a [GlassScope] above it.
+/// the place above and below, and a letter one that starts with it. On a desktop it has the sizes of a Mac's sidebar; a [GlassDevice] chooses. Needs a [GlassScope] above it.
 ///
 /// ```dart
 /// GlassSidebar<Box>(
@@ -2723,7 +2723,7 @@ class GlassSidebar<T> extends StatelessWidget {
     final safe = MediaQuery.paddingOf(context),
         hide = _SplitScope.hideOf(context),
         title = this.title;
-    final desk = GlassSizes.isDesktopOf(context), key = Sizes.of(context).key;
+    final desk = macSizesAt(context), key = Sizes.of(context).key;
     _SplitScope.deskOf(context)?.call(desk);
     // Its head is on the line of the page's bar. A tab view's stands 8 under the safe area's top on an iPad, and on that line on a phone.
     final head = desk || !_tabs
@@ -3504,7 +3504,7 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
     final item = widget.item,
         chosen = widget.chosen,
         on = widget.onChosen != null,
-        desk = GlassSizes.isDesktopOf(context),
+        desk = macSizesAt(context),
         fades = on && !desk && (widget.tabs || wideMenus(context)),
         faint = _held && fades,
         tint = controlTone(context, widget.dark, widget.strong);
@@ -4720,7 +4720,7 @@ class GlassSplitView extends StatefulWidget {
   /// What a screen reader says for Back, which goes back a column where the columns are a stack; the word of the app's language when null.
   final String? backLabel;
 
-  /// How wide the sidebar is with a Mac's sizes ([GlassSizes]) until its edge is dragged, and again after a double click on the edge. A new
+  /// How wide the sidebar is with a Mac's sizes ([GlassDevice]) until its edge is dragged, and again after a double click on the edge. A new
   /// width takes the place of the dragged one, so an app can give back what [onSidebarWidthChanged] told it.
   final double sidebarWidth;
 
@@ -4898,8 +4898,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
 
   // Whether the sidebar has a desktop's rows: as the sizes here have it, or as a widget round it said.
   bool _deskRows(BuildContext context) =>
-      (widget.sidebar is GlassSidebar ? null : _desk) ??
-      GlassSizes.isDesktopOf(context);
+      (widget.sidebar is GlassSidebar ? null : _desk) ?? macSizesAt(context);
 
   // Whether a sidebar of tabs last came over the page rather than beside it.
   bool _wasOver = false;
@@ -5826,7 +5825,7 @@ class GlassSplitPage extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl,
         start = rtl ? safe.right : safe.left;
     final around = _Around.maybeOf(context),
-        desk = around?.desk ?? GlassSizes.isDesktopOf(context),
+        desk = around?.desk ?? macSizesAt(context),
         toggle = SplitBarScope.toggleOf(context);
     Widget column(_Column which, EdgeInsets padding, Widget child) =>
         MediaQuery(
@@ -6557,7 +6556,7 @@ const _pathInk = Tones(
 /// in last, in the ink; a chevron between them. Where the path is longer than its room, its middle folds into "…", a button that shows the
 /// folded places in a menu. No glass: it is the page's own words.
 ///
-/// With a Mac's sizes ([GlassSizes]) it is a Mac's path: every place grey, and the one held down in the ink with the chevron after it.
+/// With a Mac's sizes ([GlassDevice]) it is a Mac's path: every place grey, and the one held down in the ink with the chevron after it.
 ///
 /// ```dart
 /// GlassBreadcrumb(
@@ -6594,7 +6593,7 @@ class GlassBreadcrumb extends StatelessWidget {
       final ink = pageInk(context).at(dark, strong),
           accent = accentTone(context, dark, strong),
           scaler = MediaQuery.textScalerOf(context),
-          desk = GlassSizes.isDesktopOf(context),
+          desk = macSizesAt(context),
           size = Sizes.of(context).words,
           way = Directionality.of(context);
       final style = DefaultTextStyle.of(context).style
@@ -6963,8 +6962,7 @@ class GlassPagination extends StatelessWidget {
     final place = math.max(high - 6, digits.width + 16);
     digits.dispose();
     final phone =
-        !GlassSizes.isDesktopOf(context) &&
-        MediaQuery.sizeOf(context).shortestSide < 600;
+        !macSizesAt(context) && MediaQuery.sizeOf(context).shortestSide < 600;
     return LayoutBuilder(
       builder: (context, room) {
         final glass = places.length * place + 8, steps = 2 * (high + 8);

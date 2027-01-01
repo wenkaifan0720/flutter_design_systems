@@ -126,8 +126,7 @@ Widget _flowsHeld(BuildContext context, Widget row) =>
     GlassGroup.held(spacing: _betweenIn(context), child: row);
 
 // The same in a Mac's bar, where the glass is lower: ours.
-double _betweenIn(BuildContext context) =>
-    GlassSizes.isDesktopOf(context) ? 8 : _between;
+double _betweenIn(BuildContext context) => macSizesAt(context) ? 8 : _between;
 
 // Measured on Apple's.
 /// Words on bars grow with the text of the device, but no further than this: at accessibility2, Apple's titles and buttons are 21 points where
@@ -389,7 +388,7 @@ class _PlaceScope extends InheritedWidget {
 bool _flies(BuildContext context) =>
     isGlass(context) &&
     inGlassBar(context) &&
-    !GlassSizes.isDesktopOf(context) &&
+    !macSizesAt(context) &&
     BarSlot.of(context) != null;
 
 /// Whether [context] lies in a bar's row of buttons ([GlassNavigationBar], [GlassToolbar]): what is there keeps the bar's size. Not exported.
@@ -462,7 +461,7 @@ double glassBarHeight(BuildContext context) =>
 // ours: 12 on a phone (the room between two pieces of glass), and on a Mac 14 and an iPad 10, as the keys of the bar at the top lie there.
 /// How far a toolbar's glass lies over the foot of the screen, whose safe area is [safe] high there. Not exported.
 double glassToolbarFoot(BuildContext context, double safe) {
-  final desk = GlassSizes.isDesktopOf(context), pad = !desk && _isPad(context);
+  final desk = macSizesAt(context), pad = !desk && _isPad(context);
   if (safe > 0) return pad ? safe : math.max(safe - 6, 0);
   return desk
       ? 14
@@ -476,8 +475,7 @@ bool _isPad(BuildContext context) =>
 
 // Whether a page's bar has an iPad's row, 64 high with its buttons 10 in: on an iPad, and with a Mac's sizes in every window, since a low or a
 // narrow one is no phone.
-bool _padRow(BuildContext context) =>
-    _isPad(context) || GlassSizes.isDesktopOf(context);
+bool _padRow(BuildContext context) => _isPad(context) || macSizesAt(context);
 
 /// The same, asked once by something else on the page, which doesn't hear when that changes. Not exported.
 bool liesInGlassBar(BuildContext context) =>
@@ -669,7 +667,7 @@ class _Keys {
   });
 
   factory _Keys.of(BuildContext context, GlassBarPlace place) {
-    if (GlassSizes.isDesktopOf(context)) return _mac;
+    if (macSizesAt(context)) return _mac;
     final at = _isPad(context) ? GlassBarPlace.top : place;
     return _Keys(
       height: at.height,
@@ -856,7 +854,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
             host == null &&
             !keeps &&
             place == GlassBarPlace.bottom &&
-            !GlassSizes.isDesktopOf(context),
+            !macSizesAt(context),
         rows = [
           for (final i in _folded)
             if (i < items.length) _rowOf(context, items[i]),
@@ -1288,7 +1286,7 @@ class _ButtonState extends State<_Button>
                     shown == _Shown(item._sign) ? item.icon! : shown.sign.icon!,
               ),
         lone = widget.first && widget.last,
-        desk = GlassSizes.isDesktopOf(context);
+        desk = macSizesAt(context);
     Widget face = DefaultTextStyle.merge(
       // Medium, as Apple's (stems of 5 to 6 pixels at 3x, where its semibold title has 6 to 7).
       style: TextStyle(
@@ -1432,8 +1430,8 @@ class _ButtonState extends State<_Button>
               // What is on it is told before the button that the mouse is the one pressing.
               child: Listener(
                 behavior: HitTestBehavior.opaque,
-                onPointerDown: (event) => _clicked =
-                    isMouse(event.kind) && GlassSizes.isDesktopOf(context),
+                onPointerDown: (event) =>
+                    _clicked = isMouse(event.kind) && macSizesAt(context),
                 child: BadgeRoom(
                   edge: keys.edge,
                   child: Toned(
@@ -1577,9 +1575,9 @@ class ColumnRows {
   /// As the rows of a Mac's sidebar.
   static const desktop = ColumnRows._(inset: 10, words: 12, round: 8.5);
 
-  /// Those of the list's column around [context]; outside a split view, as [GlassSizes] has them.
+  /// Those of the list's column around [context]; outside a split view, as [GlassDevice] has them.
   static ColumnRows of(BuildContext context) =>
-      SplitBarScope.desktopRowsOf(context) ?? GlassSizes.isDesktopOf(context)
+      SplitBarScope.desktopRowsOf(context) ?? macSizesAt(context)
       ? desktop
       : pad;
 
@@ -2055,7 +2053,7 @@ class _Ellipsis extends StatelessWidget {
       painter: _EllipsisPainter(
         theme.color ?? const Color(0xFF000000),
         scale,
-        mac: GlassSizes.isDesktopOf(context),
+        mac: macSizesAt(context),
         rtl: Directionality.of(context) == TextDirection.rtl,
       ),
     );
@@ -2479,7 +2477,7 @@ class GlassNavigationBar extends StatefulWidget {
   // The search in the middle of the bar at [context], if it is there.
   GlassToolbarSearch? _middleSearch(BuildContext context) =>
       searchInMiddle &&
-          !GlassSizes.isDesktopOf(context) &&
+          !macSizesAt(context) &&
           MediaQuery.sizeOf(context).shortestSide >= 600
       ? search
       : null;
@@ -2862,9 +2860,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   // A bar that hides on scroll follows its page by the rules a tab bar does; with a Mac's sizes it stays, as Apple's do.
   void _followPage() {
     final bar = widget, controller = bar.controller;
-    if (!bar.hidesOnScroll ||
-        controller == null ||
-        GlassSizes.isDesktopOf(context)) {
+    if (!bar.hidesOnScroll || controller == null || macSizesAt(context)) {
       _page?.dispose();
       _page = null;
       _gone = false;
@@ -3080,9 +3076,9 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     final bar = widget,
         room = context.dependOnInheritedWidgetOfExactType<_InRoom>(),
         shown = bar.shown && !(room?.searching ?? false),
-        onMac = GlassSizes.isDesktopOf(context) ? bar.search : null,
+        onMac = macSizesAt(context) ? bar.search : null,
         inMiddle = bar._middleSearch(context),
-        trailing = GlassSizes.isDesktopOf(context)
+        trailing = macSizesAt(context)
             ? [...bar.trailing, ?onMac]
             : _shared(bar.trailing, _searchRoom),
         title = bar.title,
@@ -3222,7 +3218,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                     brightness: bar.brightness,
                     builder: (context, dark, strong) {
                       final ink = pageInk(context).at(dark, strong),
-                          desk = GlassSizes.isDesktopOf(context);
+                          desk = macSizesAt(context);
                       // On a Mac as large as macOS's Title 3 (15), its second line as its Subheadline (11).
                       final double size = desk || subtitle != null ? 15 : 17,
                           second = desk ? 11 : 12;
@@ -4750,9 +4746,7 @@ class _GlassBarRoomState extends State<GlassBarRoom>
     final bar = _barOver(),
         gone = GlassNavigationBar.topOf(context),
         high = bar._roomIn(context),
-        search =
-            GlassSizes.isDesktopOf(context) ||
-                bar._middleSearch(context) != null
+        search = macSizesAt(context) || bar._middleSearch(context) != null
             ? null
             : bar.search;
     if (search == null) {
@@ -5381,7 +5375,7 @@ class GlassToolbar extends StatelessWidget {
               .map((it) => it.$1)
               .firstOrNull
         : null;
-    final desk = GlassSizes.isDesktopOf(context),
+    final desk = macSizesAt(context),
         onKeys = KeyboardRowScope.on(context),
         low = onKeys && KeyboardRowScope.lowOf(context),
         place = low ? GlassBarPlace.top : GlassBarPlace.bottom,

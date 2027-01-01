@@ -151,8 +151,7 @@ class _Sizes {
   static const touch = _Sizes(9, 14, 1.4, 2, 28, 6, 40);
   static const desk = _Sizes(7, 11, 1.1, 1.6, 21, 4.5, 30);
 
-  static _Sizes of(BuildContext context) =>
-      GlassSizes.isDesktopOf(context) ? desk : touch;
+  static _Sizes of(BuildContext context) => macSizesAt(context) ? desk : touch;
 }
 
 class _GlassRulerPickerState extends State<GlassRulerPicker>

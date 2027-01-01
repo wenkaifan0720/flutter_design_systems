@@ -2151,7 +2151,7 @@ class _GlassSplitButtonState extends State<GlassSplitButton> {
         words = RawWidgetsLocalizations.of(context),
         scaler = MediaQuery.textScalerOf(context),
         pad = size.padding.resolve(Directionality.of(context));
-    final line = GlassSizes.isDesktopOf(context) ? 16 / 13 : 20 / 17,
+    final line = macSizesAt(context) ? 16 / 13 : 20 / 17,
         high = scaler.scale(size.text * line) + pad.vertical;
     final menuWords = menuLabel ?? words.splitButtonMenuLabel;
     return GlassMenu.internal(

@@ -993,7 +993,7 @@ class SheetCover extends ChangeNotifier {
 /// content, in the middle of the screen; of several, standing on the foot of the screen. On a phone on its side it covers the screen, whatever
 /// its heights, as Apple's does.
 ///
-/// With a Mac's sizes ([GlassSizes]) a card stands in the middle of the window, whatever its height, and doesn't come up from the bottom: it
+/// With a Mac's sizes ([GlassDevice]) a card stands in the middle of the window, whatever its height, and doesn't come up from the bottom: it
 /// fades in where it stands, coming down a little, and goes the same way.
 ///
 /// With [from] it grows out of the button or the card that asked for it, and goes back into it.
@@ -1098,10 +1098,10 @@ class GlassSheet extends StatefulWidget {
   final double margin;
 
   /// The room it has in the middle of a screen that is wider. It is as wide as this, and lies at its lower end; a keyboard takes the room
-  /// up into the middle of what it leaves. With a Mac's sizes ([GlassSizes]) it is itself in the middle, and no higher than this.
+  /// up into the middle of what it leaves. With a Mac's sizes ([GlassDevice]) it is itself in the middle, and no higher than this.
   final Size cardSize;
 
-  /// What lies over the page under it. When null, a black that is stronger in the dark; under a card with a Mac's sizes ([GlassSizes]) a
+  /// What lies over the page under it. When null, a black that is stronger in the dark; under a card with a Mac's sizes ([GlassDevice]) a
   /// grey, which takes the colour out of the page too, as under a Mac's sheet.
   final Color? barrierColor;
 
@@ -1343,7 +1343,7 @@ class _GlassSheetState extends State<GlassSheet>
           typed = typesOnScreen(context, now);
       _keyed = _child.hasFocus && _keysLast.value && !typed;
       _back = typed || _child.hasFocus ? now : _pressed();
-      final desk = GlassSizes.isDesktopOf(context);
+      final desk = macSizesAt(context);
       if (_menu.isOpen) {
         // Back up while it went.
         _there = true;
@@ -1393,7 +1393,7 @@ class _GlassSheetState extends State<GlassSheet>
       ..carried = false
       ..shrinks = false;
     final from = _foundBy = widget.from;
-    if (from == null || GlassSizes.isDesktopOf(context)) return;
+    if (from == null || macSizesAt(context)) return;
     final found = sourceOf(from, context);
     if (found == null) return;
     final (box: source, :bar, :over) = found;
@@ -1678,8 +1678,7 @@ class _GlassSheetState extends State<GlassSheet>
 
   // Whether a tap beside it closes it. A Mac's stays, unless the app has asked for it.
   bool _closesBeside(BuildContext context) =>
-      widget.dismissible &&
-      (!GlassSizes.isDesktopOf(context) || widget._asked == true);
+      widget.dismissible && (!macSizesAt(context) || widget._asked == true);
 
   void _leave() {
     _motion.dismiss();
@@ -1692,8 +1691,7 @@ class _GlassSheetState extends State<GlassSheet>
   void _keyboard(double keys, bool still, {bool there = false}) {
     final was = _keys;
     _keys = keys;
-    final several =
-        (_heightsOn(desk: GlassSizes.isDesktopOf(context))?.length ?? 0) > 1;
+    final several = (_heightsOn(desk: macSizesAt(context))?.length ?? 0) > 1;
     if (!_raised && keys > was) {
       _raised = true;
       _keysMost = keys;
@@ -1984,7 +1982,7 @@ class _GlassSheetState extends State<GlassSheet>
                           builder: (context, room) {
                             // On a phone on its side Apple's covers the screen, whatever heights it has: a page of its own, with no
                             // grabber and no corners.
-                            final desk = GlassSizes.isDesktopOf(context),
+                            final desk = macSizesAt(context),
                                 cover = !desk && onItsSide(room.biggest),
                                     // As wide as that, where it doesn't cover all of it.
                                     side =

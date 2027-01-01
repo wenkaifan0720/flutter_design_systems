@@ -49,7 +49,7 @@ const _glassBlue = Tones(
 /// in the accent, turning all accent as the grouped page colour comes. With [glass] it is a glass capsule instead, for a toolbar or over a photo. At the end of a [GlassListRow] its menu opens over it, as in
 /// an iPhone list; standing alone on a page, under its words.
 ///
-/// With a Mac's sizes ([GlassSizes]), off [glass], it is AppKit's pop-up button: a grey button 24 high, the value in the text's colour and a
+/// With a Mac's sizes ([GlassDevice]), off [glass], it is AppKit's pop-up button: a grey button 24 high, the value in the text's colour and a
 /// chevron up over a chevron down at its end, as wide as its longest option unless it is given a width; in a list's row, as SwiftUI draws
 /// a form's picker, the value with the chevrons in a grey disc after it.
 ///
@@ -121,7 +121,7 @@ class GlassMenuPicker<T> extends StatelessWidget {
   Widget build(BuildContext context) => FieldWithError(
     errorText: errorText,
     enabled: onChanged != null,
-    start: glass ? (GlassSizes.isDesktopOf(context) ? _deskStart : 14) : 0,
+    start: glass ? (macSizesAt(context) ? _deskStart : 14) : 0,
     brightness: brightness,
     child: _picker(context),
   );
@@ -130,7 +130,7 @@ class GlassMenuPicker<T> extends StatelessWidget {
     final onChanged = this.onChanged,
         shown = _label(value),
         sizes = Sizes.of(context),
-        desk = GlassSizes.isDesktopOf(context),
+        desk = macSizesAt(context),
         s = MediaQuery.textScalerOf(context).scale(sizes.body);
     // Measured on an iPhone mid-screen, in a row and standing alone (the button 339 to 373.3, the menu from 339; 332 to 366.3, from 332):
     // the menu's top level with the top of a button the words' line (1.194 of the size) and 14 high round the words, 34.3, 39.3 and 41.7 at

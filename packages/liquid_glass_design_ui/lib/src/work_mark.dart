@@ -61,7 +61,7 @@ class GlassWorkMark extends StatelessWidget {
   /// Where the work stands.
   final RawWorkState state;
 
-  /// How wide it is at the usual size of text, with which it grows; when null 20, or 16 with a Mac's sizes ([GlassSizes]).
+  /// How wide it is at the usual size of text, with which it grows; when null 20, or 16 with a Mac's sizes ([GlassDevice]).
   final double? size;
 
   /// What a screen reader hears; the state in words when null, and nothing when empty, for a mark beside words that say it.
@@ -73,7 +73,7 @@ class GlassWorkMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final across = MediaQuery.textScalerOf(context)
-        .scale(size ?? (GlassSizes.isDesktopOf(context) ? 16 : 20));
+        .scale(size ?? (macSizesAt(context) ? 16 : 20));
     return RawWorkMark(
       state: state,
       semanticLabel: semanticLabel,

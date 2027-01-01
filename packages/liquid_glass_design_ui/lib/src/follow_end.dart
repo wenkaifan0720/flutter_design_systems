@@ -127,7 +127,7 @@ class _GlassFollowEndState extends State<GlassFollowEnd> {
         count = _count == 0
             ? ''
             : (widget.newLabel ?? words.newCountLabel)(_count),
-        mac = GlassSizes.isDesktopOf(context);
+        mac = macSizesAt(context);
     // A talk that is all in sight and gives under a finger has no end to go to.
     bool away(RawFollowEndDetails details) =>
         !details.isFollowing &&

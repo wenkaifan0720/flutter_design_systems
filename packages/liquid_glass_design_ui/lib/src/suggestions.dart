@@ -12,7 +12,7 @@ import 'squircle.dart';
 const _black = Color(0xFF000000), _white = Color(0xFFFFFFFF);
 
 /// Which of Apple's lists of suggestions a field shows under it: on a phone iOS's search suggestions, the options in the accent between
-/// hairlines in rows of 52; on an iPad iPadOS's pop-up of glass, rows of 38; with a Mac's sizes ([GlassSizes]) the list of AppKit's combo
+/// hairlines in rows of 52; on an iPad iPadOS's pop-up of glass, rows of 38; with a Mac's sizes ([GlassDevice]) the list of AppKit's combo
 /// box, rows of 18 at the field's bottom edge, the one the keys are on filled with the accent. Not exported.
 enum SuggestionKind {
   /// iOS's, on a phone.
@@ -25,8 +25,7 @@ enum SuggestionKind {
   desk;
 
   /// The one for [context].
-  static SuggestionKind of(BuildContext context) =>
-      GlassSizes.isDesktopOf(context)
+  static SuggestionKind of(BuildContext context) => macSizesAt(context)
       ? desk
       : MediaQuery.sizeOf(context).shortestSide >= 600
       ? pad

@@ -26,7 +26,7 @@ import 'motion.dart';
 import 'press_reach.dart';
 import 'rows.dart';
 import 'run.dart';
-import 'sizes.dart' show GlassSizes;
+import 'sizes.dart' show GlassDevice, macSizesAt;
 import 'tone.dart' show ColourOnGlass;
 import 'tones.dart';
 import 'squircle.dart';
@@ -114,7 +114,7 @@ class GlassEditMenuItem {
 /// over it where the keyboard leaves no room, with as many as fit in a phone's width. Its chevron opens all of them as a menu, Cut, Copy
 /// and Paste in a row of marks at its top. For a field's `contextMenuBuilder`.
 ///
-/// With a Mac's sizes ([GlassSizes]) the menu that a right-click or the keys ask for is a Mac's, at the pointer, as the package's other
+/// With a Mac's sizes ([GlassDevice]) the menu that a right-click or the keys ask for is a Mac's, at the pointer, as the package's other
 /// menus are there. Its rows are AppKit's for the same text: Look Up, Search Web, Cut Copy Paste and Share, each a group of its own; Cut,
 /// Copy and Paste there whether or not they can do anything, grey where they can't; Copy alone over words that can only be selected; Cut,
 /// Copy, Paste, Delete and Select All in a field of hidden words. The arrows, Return and Escape go through it, and the field keeps its focus
@@ -469,7 +469,7 @@ class _GlassEditMenuState extends State<GlassEditMenu>
     _moves = Moves.of(context);
     if (_desk == null) {
       final pointer = !_byFinger(widget.anchors);
-      _desk = pointer && GlassSizes.isDesktopOf(context);
+      _desk = pointer && macSizesAt(context);
       _list = pointer && !_desk! && !presentsAsPhone(context);
     }
     if (_desk!) return;
