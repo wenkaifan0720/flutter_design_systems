@@ -30,6 +30,8 @@
   fields and leaves the focus where it is, and `focusFirstError()` goes to the first field that is wrong, such as after a server's answer.
 - `RawTooltipContent` keeps what a tooltip shows as it was while the tooltip goes away. Put it round what the
   `tooltipBuilder` of a `RawTooltip` builds.
+- `transitionBuilder` of a `RawBottomSheetRoute` and a `RawBottomSheetPage` draws how a sheet comes and goes where it
+  stands in the middle of a wide window (`dialogFrom`), in place of the fade from a little below.
 
 ### Fixed
 
