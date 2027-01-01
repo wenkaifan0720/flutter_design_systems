@@ -50,7 +50,8 @@
   and paste from a spreadsheet; what can't be read says so in its cell, and a message counts what didn't fit. Rows stand in groups with
   their totals (`groupBy` of its controller), and `RawDataGridController.tree` shows things that hold others, such as projects and their parts.
   `RawDataGridController.lazy` loads rows from a server or a database as people come to them: grey bars stand for those on their way,
-  and a button tries again what failed. To copy rows that aren't there yet it loads them first, and a message says so.
+  and a button tries again what failed. To copy rows that aren't there yet it loads them first, and a message says so. With a `save` it
+  saves what people type: a cell that the server refuses is marked, a tooltip says why, and a message has a button to mend it.
 
 ### Changed
 

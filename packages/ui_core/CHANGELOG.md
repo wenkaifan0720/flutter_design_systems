@@ -145,13 +145,6 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   tab it isn't built again or laid out, and `TickerMode` tells it. In a narrow window all panels are tabs of one group, and with room again they are
   where they were. F6 goes from group to group.
 - `RawSliverList.builder` is a list by its number of rows, as `SliverList.builder` is. A `RawSliverList` can be reversed now, and run sideways.
-- **Rows from a server or a database in a `RawDataGrid`.** With `RawDataGridController.lazy` your app writes one function that answers a
-  `RawDataGridRequest`: which rows, sorted and searched by what. The grid is as long as the first answer says, asks for the rows that
-  people stop at and a screen further on, and uses no answer that comes after another search. A database on the device may answer in a
-  few milliseconds: then nothing flickers, not even while people drag the scroll bar over a million rows. `placeholderBuilder` draws a
-  row that isn't there yet, and `failureBuilder` that loading failed, with a way to try again. `reload()` asks for all rows anew.
-  Copying, emptying and pasting over rows that aren't there loads them first, up to 10,000, so that a copy is never less than what was
-  selected. `onFetch` tells your app to show it, and how it went. `rowLimitLabel` says in all languages that there are too many.
 - **`RawListController` scrolls a `RawSliverList` to a row by its index**, at once or in some time, and builds none of the rows in between:
   `rows.show(560)`. `initialIndex` opens the list there in its first frame, such as a chat at the first unread message. `alignment` puts the row
   at the top, in the middle or at the bottom, below the bars of the page; a row that is already in sight isn't moved without one.
@@ -180,6 +173,18 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   under it, and `RawTreeItem.partlySelected` while only some of it is. `loadChildren` gets the children of a node that is opened for the first time;
   `RawTreeItem.loading` is true meanwhile. `selected` and `expanded` of the controller can be set from code, and `RawTree.onPressed` says what a
   press on a row does.
+- **Rows from a server or a database in a `RawDataGrid`.** With `RawDataGridController.lazy` your app writes one function that answers a
+  `RawDataGridRequest`: which rows, sorted and searched by what. The grid is as long as the first answer says, asks for the rows that
+  people stop at and a screen further on, and uses no answer that comes after another search. A database on the device may answer in a
+  few milliseconds: then nothing flickers, not even while people drag the scroll bar over a million rows. `placeholderBuilder` draws a
+  row that isn't there yet, and `failureBuilder` that loading failed, with a way to try again. `reload()` asks for all rows anew.
+  Copying, emptying and pasting over rows that aren't there loads them first, up to 10,000, so that a copy is never less than what was
+  selected. `onFetch` tells your app to show it, and how it went. `rowLimitLabel` says in all languages that there are too many.
+  With a `save` people change the rows: a change is shown at once, and one that the server refuses comes back with the reason at its
+  cell, where Enter opens what was typed, and a tooltip in the cell shows for the keyboard and a finger too. `onRefused` tells your app,
+  `retry()` saves what was lost without a connection, `change()` saves what your app or an undo changes, and `update()` puts in rows that
+  somebody else has changed. `saveFailedMessage` is its text in all languages.
+- `RawToastController.isReplaced` says whether another toast with the same id has taken its place.
 
 ### Changed
 

@@ -65,6 +65,8 @@ Future<({List<Uri> servers, int total})> findServers(
   bool descending = false,
 }) async => (servers: servers, total: servers.length);
 
+Future<Map<Uri, String>> saveServers(List<Uri> servers) async => const {};
+
 class _Player {
   Duration position = Duration.zero;
 
@@ -1086,6 +1088,12 @@ final Map<String, DocExample> _examples = {
             descending: request.sortDirection == RawSortDirection.descending,
           );
           return RawDataGridResponse(rows: servers, rowCount: total);
+        },
+        save: (changes) async {
+          final refused = await saveServers([
+            for (final change in changes) change.after,
+          ]);
+          return RawDataGridSaved(refused: refused);
         },
         columns: columns,
       ),

@@ -807,6 +807,10 @@ abstract class RawWidgetsLocalizations {
   /// once, which is [count] ("At most 10,000 rows at once").
   String rowLimitLabel(int count) => 'At most ${rowCountLabel(count)} at once';
 
+  /// Says that what people typed couldn't be saved, such as without a connection
+  /// ("Not saved").
+  String get saveFailedMessage => 'Not saved';
+
   /// Says how many values that were pasted have no place in the cells, such as
   /// words in a column with numbers ("3 values didn't fit").
   String valuesLeftOutLabel(int count) => switch (count) {
@@ -1764,6 +1768,9 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   String rowLimitLabel(int count) =>
       _translated?.rowLimitLabel(count) ??
       'At most ${rowCountLabel(count)} at once';
+
+  @override
+  String get saveFailedMessage => _translated?.saveFailedMessage ?? 'Not saved';
 
   @override
   String valuesLeftOutLabel(int count) =>
@@ -3971,6 +3978,10 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
     super.rowLimitLabel(count),
     {'rows': rowCountLabel(count)},
   );
+
+  @override
+  String get saveFailedMessage =>
+      _word('saveFailedMessage', super.saveFailedMessage);
 
   @override
   String valuesLeftOutLabel(int count) => _countedValue(
