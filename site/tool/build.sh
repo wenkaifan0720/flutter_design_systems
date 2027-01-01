@@ -7,7 +7,8 @@
 #
 # The looks and ui_core come from pub.dev, as on the deployed site. With --unreleased, while any package in packages/
 # has a version pub.dev doesn't, every one comes from packages/ instead: what the site will show once they are out, so
-# a release's previews are checked before it is published. It prints which it built on.
+# a release's previews are checked before it is published. It prints which it built on. Released packages come in their
+# newest versions, whatever site/pubspec.lock still names.
 #
 # With --pages it writes the pages, their scripts and styles alone and keeps the apps already in build/site/: enough for
 # a change of what the generator writes. A change to an example, a look or Stint needs the whole build, else a page
@@ -101,7 +102,15 @@ if $unreleased; then
   fi
 fi
 echo "== the site on $built_on"
-flutter pub get
+if $pages_only; then
+  # Those that the apps were built on.
+  flutter pub get
+else
+  # pub get would keep what the lock file names, yesterday's versions among them. The other packages stay as they are.
+  packages=()
+  for package in "$root"/packages/*/; do packages+=("$(basename "$package")"); done
+  flutter pub upgrade "${packages[@]}"
+fi
 dart compile kernel tool/generate.dart -o "$generator" >/dev/null
 # Writes every page into docs/, and the example app's routes unless [--pages] says not to.
 write_pages() {
