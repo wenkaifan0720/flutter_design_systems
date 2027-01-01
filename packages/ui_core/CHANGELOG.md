@@ -4,11 +4,16 @@
 
 - `placement` of a `RawContextMenu` says where the menu opens from the point of the click, such as right at it with a `gap` of 0.
   A submenu, also one of a `RawMenuBar`, comes as near to the edges of the screen as its menu (`margin`).
+- `anchorPoint` of a `RawBottomSheetRoute` and a `RawBottomSheetPage` chooses the half of a folding screen in which the sheet stands, as it
+  does for a dialog.
 
 ### Fixed
 
 - A press on the row of a submenu that is open leaves it open, as on Windows and on a Mac. The mouse opens a submenu as it
   comes over the row, and the press that followed closed it again. Another row or a press outside the menu closes it.
+- **A sheet no longer lies across the hinge of a folding phone that is held like a book.** A `RawBottomSheetRoute` stands in the half where
+  reading starts, and a `RawSideSheetRoute` in the half at its edge, narrower where that half is narrow. `dialogFrom` counts the half's width.
+  On a table a sheet still lies over the fold, and keeps to one half only where a hinge hides a strip of the screen.
 
 ## 3.26.0
 
