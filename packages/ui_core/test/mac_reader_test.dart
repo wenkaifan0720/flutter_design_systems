@@ -34,8 +34,17 @@ class _Mac implements MacElements {
 
   final WidgetTester tester;
 
+  bool _hasVoiceOver = true;
+  set hasVoiceOver(bool value) => _hasVoiceOver = value;
+
   @override
-  bool hasVoiceOver = true;
+  bool get hasVoiceOver {
+    asks++;
+    return _hasVoiceOver;
+  }
+
+  /// How often that was asked.
+  int asks = 0;
 
   bool keepsUp = true;
   bool get asked => times > 0;
@@ -448,6 +457,28 @@ void main() {
       type(tester, 'b');
       await tester.pump();
       expect(words.text, 'plabum');
+    });
+
+    test('asks for VoiceOver no more while the app is hidden', (tester) async {
+      mac.hasVoiceOver = false;
+      await tester.pumpWidget(page([password(text('plum'))]));
+      await _rest(tester, 1000);
+      expect(mac.asks, inInclusiveRange(4, 8));
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      mac.asks = 0;
+      await _rest(tester, 1000);
+      expect(mac.asks, 0);
+      mac.hasVoiceOver = true;
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _rest(tester, 60);
+      expect(heard(tester), ['Password, secure text field, ••••']);
+      mac.asks = 0;
+      await _rest(tester, 1000);
+      expect(mac.asks, 4);
     });
 
     test('asks for VoiceOver as it gets the keyboard', (tester) async {
