@@ -12,29 +12,24 @@
 - `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
 - **`CarbonDataGrid` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with
   totals, trees, pinned columns and rows that a server loads. `size` and `zebra` are as in Carbon's data table.
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+- `CarbonFilterEditor` lets people put conditions together, such as "Due date: before Friday" or "Hours: more than 2", to
+  see only the rows they ask for. Each condition is a block that opens in a popover, or in a sheet on a phone.
+  `CarbonFilterEditor.panel` shows them open below each other, with groups of which all or any count. Your app gets a
+  `RawFilterGroup`, tests its rows with it or reads it for a query. It needs ui_core 3.29.0.
+- `CarbonTagInput` finds its options with `search`, such as on a server, and waits for a pause in the typing with
+  `debounceDuration`. `semanticLabel` names it for a screen reader where it has no label.
 
 ### Changed
 
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `CarbonSparkline` and `CarbonMeter` after the name, such as "Storage, 70%". It read the
   name alone.
-
-## 5.14.0
-
-### Added
-
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
-
-### Changed
-
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
-
-### Fixed
-
 - A row that is lifted out of a `CarbonReorderableList` leaves the line above it in the list. It took the line along.
 - A screen reader reads a toggle button, such as Bold in a toolbar, as a button that is on or off. It read it as a
   switch.

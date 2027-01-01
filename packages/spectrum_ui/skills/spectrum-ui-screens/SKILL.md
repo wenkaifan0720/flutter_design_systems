@@ -207,6 +207,7 @@ class _ClipsPageState extends State<ClipsPage> {
 | A setting that takes effect at once | `SpectrumSwitch` | `SpectrumCheckbox` |
 | A yes or no that is sent with a form | `SpectrumCheckbox` | `SpectrumSwitch` |
 | A condition that narrows a list, on or off | `SpectrumTag` | `SpectrumTabs`, `SpectrumButton` |
+| Conditions that people put together, each a field, a comparison and a value | `SpectrumFilterEditor` | a `showSpectrumDialog` with a field for every fact |
 | Items of one kind, one under the other | `SpectrumListTile` in a `SpectrumList` | a `SpectrumCard` for each item |
 | One subject with its own content and acts | `SpectrumCard` | cards inside cards |
 | The facts of one record | `SpectrumLabeledValue` | `SpectrumTable` |
