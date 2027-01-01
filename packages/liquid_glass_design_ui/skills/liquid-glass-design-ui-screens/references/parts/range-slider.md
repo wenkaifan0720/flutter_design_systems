@@ -171,7 +171,7 @@ class _ShowPricesState extends State<ShowPrices> {
             step: 5,
             startLabel: 'Minimum price',
             endLabel: 'Maximum price',
-            semanticFormatterCallback: (price) => '\${price.round()}',
+            semanticFormatterCallback: (price) => '\$${price.round()}',
             onChanged: (next) => setState(() => prices = next),
           ),
           const SizedBox(height: 12),
