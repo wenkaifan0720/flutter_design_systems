@@ -84,14 +84,18 @@ class MinimalFormSection extends StatelessWidget {
             padding: const EdgeInsets.only(
               bottom: MinimalChromeMetrics.iconGap,
             ),
-            child: Semantics(
-              header: true,
-              child: Text(
-                upperCaseFor(title, Localizations.maybeLocaleOf(context)),
-                semanticsLabel: title,
-                style: so.textStyle == null && so.foregroundColor == null
-                    ? t.label
-                    : so.text(t.label, so.foregroundColor ?? t.label.color!),
+            child: RawContentsHeading(
+              label: title,
+              includeSemantics: false,
+              child: Semantics(
+                header: true,
+                child: Text(
+                  upperCaseFor(title, Localizations.maybeLocaleOf(context)),
+                  semanticsLabel: title,
+                  style: so.textStyle == null && so.foregroundColor == null
+                      ? t.label
+                      : so.text(t.label, so.foregroundColor ?? t.label.color!),
+                ),
               ),
             ),
           ),

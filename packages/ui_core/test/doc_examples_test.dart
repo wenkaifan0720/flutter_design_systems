@@ -1218,6 +1218,31 @@ final Map<String, DocExample> _examples = {
   'RawPasswordReveal': (context) => RawPasswordReveal(
     builder: (context, password) => Text(password.toggleLabel),
   ),
+  'RawPasswordReveal.peek': (context) {
+    final text = _own(TextEditingController());
+    final focusNode = _own(FocusNode());
+    return RawPasswordReveal.peek(
+      textController: text,
+      focusNode: focusNode,
+      builder: (context, password) => Row(
+        children: [
+          Expanded(
+            child: RawTextField(
+              controller: text,
+              focusNode: focusNode,
+              obscureText: password.obscured,
+            ),
+          ),
+          if (password.hasButton)
+            RawPasswordPeek(password: password, child: const Text('Show')),
+        ],
+      ),
+    );
+  },
+  'RawPasswordPeek': (context) => RawPasswordReveal(
+    builder: (context, password) =>
+        RawPasswordPeek(password: password, child: const Text('Show')),
+  ),
   'RawPasswordController': (context) =>
       _own(RawPasswordController(obscured: false)),
   'rawSwipeBack': (context) => rawSwipeBack({
@@ -2279,6 +2304,46 @@ final Map<String, DocExample> _examples = {
   'RawScheduleText': (context) => const RawScheduleText(
     extent: 16,
     child: Text('Review', style: TextStyle(fontSize: 12, height: 16 / 12)),
+  ),
+  'RawContentsHeading': (context) => const RawContentsHeading(
+    label: 'From a file',
+    level: 2,
+    child: Text('From a file'),
+  ),
+  'RawContents': (context) => RawContents(
+    sideBuilder: (context, contents) => RawContentsList(
+      contents: contents,
+      entryBuilder: (context, entry, states) => Text(entry.label),
+    ),
+    topBuilder: (context, contents) => Text(contents.current.label),
+    child: const SingleChildScrollView(
+      child: Column(
+        children: [
+          RawContentsHeading(label: 'Install', child: Text('Install')),
+          RawContentsHeading(label: 'Configure', child: Text('Configure')),
+        ],
+      ),
+    ),
+  ),
+  'RawContentsList': (context) => RawContents(
+    sideBuilder: (context, contents) => RawContentsList(
+      contents: contents,
+      markBuilder: (context) => const ColoredBox(color: Color(0x1F3366FF)),
+      entryBuilder: (context, entry, states) => Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: 16.0 * contents.depthOf(entry),
+        ),
+        child: Text(entry.label),
+      ),
+    ),
+    child: const SingleChildScrollView(
+      child: Column(
+        children: [
+          RawContentsHeading(label: 'Install', child: Text('Install')),
+          RawContentsHeading(label: 'Configure', child: Text('Configure')),
+        ],
+      ),
+    ),
   ),
   'RawPlayerControls': (context) => RawPlayerControls(
     playback: playback,

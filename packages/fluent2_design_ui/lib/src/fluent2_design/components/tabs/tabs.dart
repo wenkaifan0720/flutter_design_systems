@@ -662,7 +662,7 @@ class _Tab extends StatelessWidget {
                         selected ? (tab.selectedIcon ?? tab.icon!) : tab.icon!,
                         size: glyphSize,
                         color: glyphInk,
-                        active: selected || fluent2IconActiveOn(states),
+                        active: selected || fluent2IconActiveOn(states, t),
                       );
                 // The selected cut's width is kept by every state, so choosing
                 // a tab never moves its neighbours; the rest cut stands in the

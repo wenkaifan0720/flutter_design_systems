@@ -276,6 +276,46 @@ void main() {
     expect(tester.getRect(find.byKey(_panel)).left, 385);
   });
 
+  // Such as a sheet that darkens the page beside it, or a menu on glass of its
+  // own shape: it is laid out over all of the screen and finds its half itself.
+  for (final at in const [Offset(415, 320), Offset(535, 320)]) {
+    testWidgets('one that is placed by its caller has both halves, ${at.dx}', (
+      tester,
+    ) async {
+      open(tester, _book);
+      Rect? bounds;
+      await tester.pumpWidget(
+        _page(
+          _navigator(
+            _at(
+              at,
+              RawPopover(
+                placement: const RawPopoverPlacement(
+                  matchAnchorWidth: false,
+                  margin: 0,
+                ),
+                positionDelegate: (place) => (bounds = place.bounds).topLeft,
+                anchorBuilder: (context, anchor) => GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: anchor.toggle,
+                  child: _here,
+                ),
+                overlayBuilder: (context, info) =>
+                    SizedBox.fromSize(key: _panel, size: info.maxSize),
+              ),
+            ),
+          ),
+          size: _book,
+          fold: _bookFold,
+        ),
+      );
+      await _tap(tester);
+      await tester.pumpAndSettle();
+      expect(bounds, Offset.zero & _book);
+      expect(tester.getRect(find.byKey(_panel)), Offset.zero & _book);
+    });
+  }
+
   // A page beside a side bar has an overlay of its own, and the fold is at
   // another place in it.
   testWidgets('in an overlay that is a part of the screen', (tester) async {

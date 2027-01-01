@@ -222,12 +222,20 @@ class LacquerField extends StatelessWidget {
                 ),
               parts.control,
               if (said != null)
-                lacquerErrorLine(
-                  context,
-                  said,
-                  padding: under,
-                  iconSize: look.iconSize,
-                  iconColor: RawStyleOf([style], {WidgetState.error}).iconColor,
+                // The field says its words; an error without any is read
+                // itself.
+                ExcludeSemantics(
+                  excluding: parts.errorText != null,
+                  child: lacquerErrorLine(
+                    context,
+                    said,
+                    padding: under,
+                    iconSize: look.iconSize,
+                    iconColor: RawStyleOf(
+                      [style],
+                      {WidgetState.error},
+                    ).iconColor,
+                  ),
                 )
               else if (help != null && !parts.isError)
                 Padding(

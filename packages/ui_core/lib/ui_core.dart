@@ -37,6 +37,7 @@ export 'src/color_picker.dart';
 export 'src/combobox.dart';
 export 'src/command_palette.dart';
 export 'src/confirm.dart';
+export 'src/contents.dart';
 export 'src/context_menu.dart';
 export 'src/control_actions.dart';
 export 'src/control_box.dart';

@@ -68,6 +68,7 @@ final Map<String, List<Object>> _expected = {
   'RawForm': [],
   'RawInputGroup': [startsWith('focusNode: FocusNode#'), 'has builder'],
   'RawPasswordReveal': ['has builder'],
+  'RawPasswordPeek': ['hidden'],
   'RawKeylineRegion': [],
   'RawListRow': ['has builder'],
   'RawBesideOrUnder': ['spacing: 12.0', 'underSpacing: 2.0'],
@@ -545,6 +546,14 @@ Map<String, Widget> _parts() {
       child: _box,
     ),
     'RawPasswordReveal': const RawPasswordReveal(builder: _b2),
+    'RawPasswordPeek': RawPasswordPeek(
+      password: RawPasswordDetails(
+        obscured: true,
+        toggle: () {},
+        toggleLabel: 'Show password',
+      ),
+      child: _box,
+    ),
     'RawKeylineRegion': const RawKeylineRegion(child: _box),
     'RawMenuBar': const RawMenuBar(
       menus: [],

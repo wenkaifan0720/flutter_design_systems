@@ -26,6 +26,9 @@ enum Fluent2SliderSize {
 /// A line with a thumb that the user drags to choose a number between [min] and
 /// [max]. For an exact number, use a number field.
 ///
+/// With `axis: Axis.vertical` it stands upright, with [max] at the top. Give it
+/// its height with a [SizedBox].
+///
 /// ```dart
 /// Fluent2Slider(semanticLabel: 'Volume', value: volume, onChanged: (v) => setState(() => volume = v))
 /// ```
@@ -38,6 +41,7 @@ class Fluent2Slider extends StatefulWidget {
     this.min = 0,
     this.max = 100,
     this.step,
+    this.axis = Axis.horizontal,
     this.size = Fluent2SliderSize.medium,
     this.valueLabel,
     this.onChangeEnd,
@@ -67,14 +71,17 @@ class Fluent2Slider extends StatefulWidget {
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The value at the start.
+  /// The value at the start; of a vertical slider at the bottom.
   final double min;
 
-  /// The value at the end.
+  /// The value at the end; of a vertical slider at the top.
   final double max;
 
   /// The distance between two values it can take; null allows every value.
   final double? step;
+
+  /// The direction of the line.
+  final Axis axis;
 
   /// The size.
   final Fluent2SliderSize size;
@@ -116,6 +123,7 @@ class Fluent2Slider extends StatefulWidget {
       ..add(DoubleProperty('min', min, defaultValue: 0))
       ..add(DoubleProperty('max', max, defaultValue: 100))
       ..add(DoubleProperty('step', step, defaultValue: null))
+      ..add(EnumProperty<Axis>('axis', axis, defaultValue: Axis.horizontal))
       ..add(
         EnumProperty<Fluent2SliderSize>(
           'size',
@@ -173,6 +181,11 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
 
   bool get _live => widget.onChanged != null;
 
+  // Where the largest value is.
+  AxisDirection get _toward => widget.axis == Axis.vertical
+      ? AxisDirection.up
+      : textDirectionToAxisDirection(Directionality.of(context));
+
   double get _thumb => widget.size == Fluent2SliderSize.small
       ? 16
       : fluent2OnWindows(context.fluent2Theme)
@@ -181,16 +194,17 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
 
   double get _inner => widget.size == Fluent2SliderSize.small ? 5 : 6;
 
-  // Where the painters put the thumb's box along a rail [width] wide at
-  // [progress]: the rail spans the width less the thumb, and Fluent's thumb
-  // (not WinUI's) keeps its inner radius inside the rail's ends.
-  double _thumbLeft(double width, double progress) {
-    final run = math.max(0.0, width - _thumb);
+  // Where the painters put the thumb's box along a slider of [length] at
+  // [progress], from its left or its top: the rail spans the length less the
+  // thumb, and Fluent's thumb (not WinUI's) keeps its inner radius inside the
+  // rail's ends.
+  double _thumbStart(double length, double progress) {
+    final run = math.max(0.0, length - _thumb);
     var at = progress * run;
     if (!fluent2OnWindows(context.fluent2Theme)) {
       at = at.clamp(_inner, math.max(_inner, run - _inner));
     }
-    return Directionality.of(context) == TextDirection.rtl ? run - at : at;
+    return axisDirectionIsReversed(_toward) ? run - at : at;
   }
 
   double _snap(double v) {
@@ -208,10 +222,14 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
     if (next != widget.value) widget.onChanged?.call(next);
   }
 
-  void _at(Offset local, double width) {
-    final rail = math.max(1.0, width - _thumb);
-    var p = ((local.dx - _thumb / 2) / rail).clamp(0.0, 1.0);
-    if (Directionality.of(context) == TextDirection.rtl) p = 1 - p;
+  // The value at [local] of a slider of [size].
+  void _at(Offset local, Size size) {
+    final upright = widget.axis == Axis.vertical;
+    final length = upright ? size.height : size.width;
+    final rail = math.max(1.0, length - _thumb);
+    final from = upright ? local.dy : local.dx;
+    var p = ((from - _thumb / 2) / rail).clamp(0.0, 1.0);
+    if (axisDirectionIsReversed(_toward)) p = 1 - p;
     _set(widget.min + p * (widget.max - widget.min));
   }
 
@@ -279,7 +297,7 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
           inner: (small ? _thumb * 2 / 3 : Fluent2WinMetrics.sliderInner) * s,
           rail: small ? 2 : Fluent2WinMetrics.sliderTrack,
           marks: marks,
-          rtl: Directionality.of(context) == TextDirection.rtl,
+          toward: _toward,
           railInk:
               look.foregroundColor ??
               (live
@@ -324,7 +342,8 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
     // The target stands outside the slider's node, so the node is the
     // target's size and the rail's taps and drags are the slider's own.
     final room = look.padding(Directionality.of(context));
-    final ownHeight = Fluent2Layout.controlExtent(context, small ? 24 : 32);
+    final thickness = Fluent2Layout.controlExtent(context, small ? 24 : 32);
+    final upright = widget.axis == Axis.vertical;
     return RawTapTargetPadding(
       minSize: fluent2TapArea(Fluent2Layout.minTapTargetOf(context), look),
       child: Semantics(
@@ -346,10 +365,12 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
             enabled: live,
             keys: live ? keys : const {},
             radius: t.radiusMedium,
-            ringInsets: EdgeInsets.symmetric(
-              horizontal: t.spacing.xs,
-              vertical: t.spacing.xxs,
-            ),
+            ringInsets: upright
+                ? EdgeInsets.all(t.spacing.xxs)
+                : EdgeInsets.symmetric(
+                    horizontal: t.spacing.xs,
+                    vertical: t.spacing.xxs,
+                  ),
             child: MouseRegion(
               cursor: _cursor(thumb: false),
               onEnter: live ? (_) => setState(() => _over = true) : null,
@@ -358,19 +379,20 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
                 builder: (context, box) {
                   // A style's sizes, as a Material button's, on the whole
                   // slider; its padding stands round the rail.
+                  final most = upright ? box.maxHeight : box.maxWidth;
+                  final length = most.isFinite ? most : 240.0;
                   final face = fluent2IndicatorSize(
                     look,
-                    Size(
-                      box.maxWidth.isFinite ? box.maxWidth : 240.0,
-                      ownHeight,
-                    ),
+                    upright ? Size(thickness, length) : Size(length, thickness),
                   );
-                  final width = face.width;
-                  final inner = room == null ? width : width - room.horizontal;
-                  void at(Offset local) => _at(
-                    room == null ? local : local - Offset(room.left, 0),
-                    inner,
-                  );
+                  final inner = (room ?? EdgeInsets.zero).deflateSize(face);
+                  void at(Offset local) =>
+                      _at(room == null ? local : local - room.topLeft, inner);
+                  void start(DragStartDetails d) {
+                    setState(() => _down = true);
+                    at(d.localPosition);
+                  }
+
                   final rail = fluent2OnWindows(t)
                       ? _winRail(context, t, look, p, marks, live)
                       : CustomPaint(
@@ -380,8 +402,7 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
                             inner: _inner,
                             rail: small ? 2 : 4,
                             marks: marks,
-                            rtl:
-                                Directionality.of(context) == TextDirection.rtl,
+                            toward: _toward,
                             // The slider theme's colours over Fluent's, in its
                             // states: `fill` (the filled rail and the thumb's
                             // core), `foreground` (the rest of the rail),
@@ -415,19 +436,28 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
                         );
                   // The thumb grabs: a region over it, where the painter puts
                   // it.
-                  Widget withThumb(Widget rail) => Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      rail,
-                      Positioned(
-                        left: _thumbLeft(inner, p),
-                        width: _thumb,
-                        top: 0,
-                        bottom: 0,
-                        child: MouseRegion(cursor: _cursor(thumb: true)),
-                      ),
-                    ],
-                  );
+                  Widget withThumb(Widget rail) {
+                    final from = _thumbStart(
+                      upright ? inner.height : inner.width,
+                      p,
+                    );
+                    return Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        rail,
+                        Positioned(
+                          left: upright ? 0 : from,
+                          right: upright ? 0 : null,
+                          width: upright ? null : _thumb,
+                          top: upright ? from : 0,
+                          bottom: upright ? null : 0,
+                          height: upright ? _thumb : null,
+                          child: MouseRegion(cursor: _cursor(thumb: true)),
+                        ),
+                      ],
+                    );
+                  }
+
                   return RawDragEscape<double>(
                     value: widget.value,
                     onEscape: live
@@ -445,21 +475,23 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
                       onTapCancel: live
                           ? () => setState(() => _down = false)
                           : null,
-                      onHorizontalDragStart: live
-                          ? (d) {
-                              setState(() => _down = true);
-                              at(d.localPosition);
-                            }
-                          : null,
-                      onHorizontalDragUpdate: live
+                      onHorizontalDragStart: live && !upright ? start : null,
+                      onHorizontalDragUpdate: live && !upright
                           ? (d) => at(d.localPosition)
                           : null,
-                      onHorizontalDragEnd: live ? (_) => _end() : null,
+                      onHorizontalDragEnd: live && !upright
+                          ? (_) => _end()
+                          : null,
+                      onVerticalDragStart: live && upright ? start : null,
+                      onVerticalDragUpdate: live && upright
+                          ? (d) => at(d.localPosition)
+                          : null,
+                      onVerticalDragEnd: live && upright ? (_) => _end() : null,
                       dragStartBehavior: DragStartBehavior.down,
                       // The rail stands in its whole target (the floor where an
                       // app raises it past the slider).
                       child: SizedBox(
-                        width: width,
+                        width: face.width,
                         height: face.height,
                         child: room == null
                             ? withThumb(rail)
@@ -477,6 +509,23 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
   }
 }
 
+// Paints a slider that lies along the top of [size], turned to run up where
+// [toward] is up.
+void _paintToward(
+  AxisDirection toward,
+  Canvas canvas,
+  Size size,
+  void Function(Canvas canvas, Size size) paint,
+) {
+  if (toward != AxisDirection.up) return paint(canvas, size);
+  canvas
+    ..save()
+    ..translate(0, size.height)
+    ..rotate(-math.pi / 2);
+  paint(canvas, size.flipped);
+  canvas.restore();
+}
+
 class _SliderPainter extends CustomPainter {
   const _SliderPainter({
     required this.progress,
@@ -484,7 +533,7 @@ class _SliderPainter extends CustomPainter {
     required this.inner,
     required this.rail,
     required this.marks,
-    required this.rtl,
+    required this.toward,
     required this.railInk,
     required this.fill,
     required this.ground,
@@ -496,14 +545,18 @@ class _SliderPainter extends CustomPainter {
   final double inner;
   final double rail;
   final int marks;
-  final bool rtl;
+  final AxisDirection toward;
   final Color railInk;
   final Color fill;
   final Color ground;
   final Color edge;
 
   @override
-  void paint(Canvas canvas, Size size) {
+  void paint(Canvas canvas, Size size) =>
+      _paintToward(toward, canvas, size, _paint);
+
+  void _paint(Canvas canvas, Size size) {
+    final rtl = toward == AxisDirection.left;
     // The rail spans the width less the thumb, centred; the thumb's
     // centre keeps its inner radius inside the rail's ends.
     final left = thumb / 2;
@@ -563,7 +616,7 @@ class _SliderPainter extends CustomPainter {
       old.thumb != thumb ||
       old.rail != rail ||
       old.marks != marks ||
-      old.rtl != rtl ||
+      old.toward != toward ||
       old.railInk != railInk ||
       old.fill != fill ||
       old.ground != ground ||
@@ -577,7 +630,7 @@ class _WinSliderPainter extends CustomPainter {
     required this.inner,
     required this.rail,
     required this.marks,
-    required this.rtl,
+    required this.toward,
     required this.railInk,
     required this.fill,
     required this.cut,
@@ -592,7 +645,7 @@ class _WinSliderPainter extends CustomPainter {
   final double inner;
   final double rail;
   final int marks;
-  final bool rtl;
+  final AxisDirection toward;
   final Color railInk;
   final Color fill;
   final Color cut;
@@ -602,7 +655,11 @@ class _WinSliderPainter extends CustomPainter {
   final bool lipBottom;
 
   @override
-  void paint(Canvas canvas, Size size) {
+  void paint(Canvas canvas, Size size) =>
+      _paintToward(toward, canvas, size, _paint);
+
+  void _paint(Canvas canvas, Size size) {
+    final rtl = toward == AxisDirection.left;
     final left = thumb / 2;
     final width = math.max(0.0, size.width - thumb);
     final cy = size.height / 2;
@@ -640,6 +697,7 @@ class _WinSliderPainter extends CustomPainter {
     final cx = rtl ? railRect.right - at : railRect.left + at;
     final centre = Offset(cx, cy);
     final box = Rect.fromCircle(center: centre, radius: thumb / 2);
+    final upright = toward == AxisDirection.up;
     canvas.drawCircle(centre, thumb / 2, Paint()..color = outer);
     final h = box.height;
     final a = math.min(1.0, 1 / h);
@@ -651,8 +709,9 @@ class _WinSliderPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
         ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
+          // The light comes from the top of the screen.
+          begin: upright ? Alignment.centerRight : Alignment.topCenter,
+          end: upright ? Alignment.centerLeft : Alignment.bottomCenter,
           colors: lipBottom ? [edge, edge, lip, lip] : [lip, lip, edge, edge],
           stops: lipBottom ? [0, 1 - b, 1 - a, 1] : [0, a, b, 1],
         ).createShader(box),
@@ -667,7 +726,7 @@ class _WinSliderPainter extends CustomPainter {
       old.inner != inner ||
       old.rail != rail ||
       old.marks != marks ||
-      old.rtl != rtl ||
+      old.toward != toward ||
       old.railInk != railInk ||
       old.fill != fill ||
       old.cut != cut ||

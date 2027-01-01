@@ -22,6 +22,7 @@
 - **A `LacquerNavigationDrawer` scrolls in a low window, such as that of a phone held sideways.** The last
   destinations ran out of it, where nobody could reach them.
 - On a phone held sideways it and a `LacquerNavigationRail` keep clear of the notch. It lay over the icons.
+- A screen reader finds the words of an `error` widget once, with its field. It read them a second time under it.
 
 ## 5.14.0
 

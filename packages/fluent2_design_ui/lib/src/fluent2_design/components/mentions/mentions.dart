@@ -209,7 +209,7 @@ class _Line extends StatelessWidget {
               leading,
               size: 20,
               color: c.neutralForeground2,
-              active: press == Fluent2Press.hover,
+              active: press == Fluent2Press.hover && !fluent2OnWindows(t),
             ),
           Expanded(
             child: Column(

@@ -662,6 +662,40 @@ void main() {
     await press(tester, LogicalKeyboardKey.keyP);
     expect(lit('Open'), isTrue, reason: '"op" still fits it');
   });
+  testWidgets("a menu bar's menu stays as wide as a submenu opens, without a "
+      'check mark', (tester) async {
+    await tester.pumpWidget(
+      host(
+        ExpressiveMenuBar(
+          menus: [
+            ExpressiveMenuBarEntry(
+              'File',
+              children: [
+                ExpressiveMenuBarEntry(
+                  'Share',
+                  children: [ExpressiveMenuBarEntry('Mail', onPressed: () {})],
+                ),
+                ExpressiveMenuBarEntry('Print', onPressed: () {}),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.text('File'));
+    await tester.pumpAndSettle();
+    final row = find.ancestor(
+      of: find.text('Share'),
+      matching: find.byType(ExpressiveStateContainer),
+    );
+    final size = tester.getSize(row.first);
+    await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mail'), findsOneWidget);
+    expect(tester.getSize(row.first), size);
+    expect(find.byIcon(ExpressiveSymbols.check), findsNothing);
+  });
+
   group('one lit row', () {
     const rows = ['Rename', 'Duplicate', 'Delete'];
 

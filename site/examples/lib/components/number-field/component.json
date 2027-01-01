@@ -3,7 +3,13 @@
   "group": "Inputs",
   "title": "Number field",
   "examples": {
-    "count-copies": "Choose a quantity"
+    "count-copies": "Choose a quantity",
+    "allow-no-limit": "Leave the field empty"
+  },
+  "examplesIn": {
+    "allow-no-limit": [
+      "fluent2"
+    ]
   },
   "phonePreviewHeight": 640
 }

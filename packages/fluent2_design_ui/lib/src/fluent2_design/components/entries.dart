@@ -29,6 +29,9 @@ import '../parts/subtle.dart';
 
 /// A password field with a button to show the text.
 ///
+/// On Windows the text shows while the button is held, or Alt+F8. The button is
+/// there only while a new password is typed, as in Windows 11.
+///
 /// ```dart
 /// Fluent2PasswordField(semanticLabel: 'Password', onChanged: (v) => setState(() => password = v))
 /// ```
@@ -108,38 +111,24 @@ class Fluent2PasswordField extends StatelessWidget {
   Widget build(BuildContext context) =>
       Fluent2Styled(layers: [style], child: _buildPart(context));
 
-  Widget _buildPart(BuildContext context) {
-    return RawPasswordReveal(
-      focusNode: focusNode,
-      showLabel: RawWidgetsLocalizations.of(context).showPasswordLabel,
-      hideLabel: RawWidgetsLocalizations.of(context).hidePasswordLabel,
-      builder: (context, s) => Fluent2TextField(
-        semanticLabel: semanticLabel,
-        hintText: hintText,
-        hint: hint,
-        value: value,
-        controller: controller,
-        focusNode: focusNode,
-        onChanged: onChanged,
-        onSubmitted: onSubmitted,
-        autofocus: autofocus,
-        textInputAction: textInputAction,
-        validationMessage: validationMessage,
-        validation: validation,
-        invalid: invalid,
-        appearance: appearance,
-        size: size,
-        obscureText: s.obscured,
-        trailing: Fluent2IconButton(
-          Fluent2Icon(s.obscured ? Fluent2Icons.eye : Fluent2Icons.eyeOff),
-          semanticLabel: s.toggleLabel,
-          size: Fluent2ButtonSize.small,
-          appearance: Fluent2ButtonAppearance.transparent,
-          onPressed: onChanged != null || controller != null ? s.toggle : null,
-        ),
-      ),
-    );
-  }
+  Widget _buildPart(BuildContext context) => Fluent2TextField(
+    semanticLabel: semanticLabel,
+    hintText: hintText,
+    hint: hint,
+    value: value,
+    controller: controller,
+    focusNode: focusNode,
+    onChanged: onChanged,
+    onSubmitted: onSubmitted,
+    autofocus: autofocus,
+    textInputAction: textInputAction,
+    validationMessage: validationMessage,
+    validation: validation,
+    invalid: invalid,
+    appearance: appearance,
+    size: size,
+    password: true,
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

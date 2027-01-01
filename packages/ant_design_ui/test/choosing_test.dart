@@ -151,6 +151,52 @@ void main() {
     expect(_ringed(tester, find.byType(AntPicker)), isTrue);
   });
 
+  testWidgets(
+    'on a phone OK takes the date or the time, and closes the wheels',
+    (tester) async {
+      final phone = AntThemeData.light(formFactor: AntFormFactor.mobile);
+      await show(
+        tester,
+        _Held<DateTime?>(
+          DateTime(2026, 3, 4),
+          (value, onChanged) => AntDatePicker(
+            value: value,
+            firstDate: DateTime(2020),
+            lastDate: DateTime(2030),
+            onChanged: onChanged,
+          ),
+        ),
+        theme: phone,
+      );
+      await tester.tap(find.text('Mar 4, 2026'));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(_value<DateTime?>(tester), DateTime(2027, 3, 4));
+      expect(find.byType(AntPicker), findsNothing);
+
+      await show(
+        tester,
+        _Held<AntTimeOfDay?>(
+          const AntTimeOfDay(hour: 9, minute: 30),
+          (value, onChanged) => AntTimePicker(
+            value: value,
+            alwaysUse24HourFormat: true,
+            onChanged: onChanged,
+          ),
+        ),
+        theme: phone,
+      );
+      await tester.tap(find.text('09:30'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AntPicker), findsNothing);
+    },
+  );
+
   testWidgets('a date is typed, or taken from the calendar', (tester) async {
     await show(
       tester,

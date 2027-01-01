@@ -32,6 +32,7 @@ export 'minimal/components/combobox.dart';
 export 'minimal/components/command.dart';
 export 'minimal/components/composer.dart';
 export 'minimal/components/confirm.dart';
+export 'minimal/components/contents.dart';
 export 'minimal/components/counter.dart';
 export 'minimal/components/data_grid.dart';
 export 'minimal/components/data_table.dart';

@@ -813,6 +813,35 @@ Fluent2FieldColors fluent2FieldColors(
   }
 }
 
+/// A button with [icon] at the end of a text field of [size].
+Fluent2IconButton fluent2FieldButton(
+  Fluent2ThemeData t,
+  Widget icon, {
+  required String semanticLabel,
+  required Fluent2InputSize size,
+  required VoidCallback? onPressed,
+}) => Fluent2IconButton(
+  icon,
+  semanticLabel: semanticLabel,
+  appearance: fluent2OnWindows(t)
+      ? Fluent2ButtonAppearance.subtle
+      : Fluent2ButtonAppearance.transparent,
+  // `TextControlButtonForeground*`.
+  style: fluent2OnWindows(t)
+      ? Fluent2Style(
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.pressed)
+                ? Fluent2WinColors.of(t).textFillColorTertiary
+                : Fluent2WinColors.of(t).textFillColorSecondary,
+          ),
+        )
+      : null,
+  size: size == Fluent2InputSize.large
+      ? Fluent2ButtonSize.medium
+      : Fluent2ButtonSize.small,
+  onPressed: onPressed,
+);
+
 /// [child] inside a field of [height], such as an icon button, made low enough
 /// to fit.
 Widget fluent2InField(BuildContext context, Widget child, double height) {
@@ -1128,7 +1157,10 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
       if (!widget.textNode || Fluent2FieldScope.maybeOf(context) != null) {
         return tappable;
       }
-      return Semantics(container: true, child: tappable);
+      return RawInputDecorator(
+        builder: (context, parts) => parts.control,
+        child: tappable,
+      );
     });
   }
 }
@@ -2329,10 +2361,8 @@ class Fluent2EditorTaps extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
     excludeFromSemantics: true,
+    // No long press of its own, which would take one from a button in [child].
     onTapUp: (details) => fluent2ReachEditor(context, details.globalPosition),
-    // A long press too focuses the field, as on Flutter's text field.
-    onLongPressStart: (details) =>
-        fluent2ReachEditor(context, details.globalPosition),
     child: child,
   );
 }

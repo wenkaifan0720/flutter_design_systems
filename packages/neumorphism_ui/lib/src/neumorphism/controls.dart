@@ -4551,7 +4551,13 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
                             // field's end.
                             NeumorphicErrorLine(
                               live: false,
-                              child: widget.error ?? parts.error ?? Text(error),
+                              // The field says its words; an error without any is read itself.
+                              child: widget.error == null
+                                  ? parts.error ?? Text(error)
+                                  : ExcludeSemantics(
+                                      excluding: own && error.isNotEmpty,
+                                      child: widget.error,
+                                    ),
                             ),
                           ),
                         )

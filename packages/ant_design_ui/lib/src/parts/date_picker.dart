@@ -273,7 +273,8 @@ class AntDatePicker extends StatelessWidget {
         !day.isAfter(lastDate) &&
         (selectableDayPredicate?.call(day) ?? true);
     final clock = _Clock(words, use24Hours: long);
-    Navigator.of(context, rootNavigator: true).push(
+    final navigator = Navigator.of(context, rootNavigator: true);
+    navigator.push(
       antPickerRoute(
         context,
         title: labelText == null ? null : Text(labelText!),
@@ -306,9 +307,14 @@ class AntDatePicker extends StatelessWidget {
           start.day - 1,
           if (showTime) ...clock.rowsOf(AntTimeOfDay.fromDateTime(start)),
         ],
-        onConfirm: (rows) => onChanged?.call(
-          showTime ? _at(day(rows), clock.timeOf(rows.sublist(3))) : day(rows),
-        ),
+        onConfirm: (rows) {
+          navigator.pop();
+          onChanged?.call(
+            showTime
+                ? _at(day(rows), clock.timeOf(rows.sublist(3)))
+                : day(rows),
+          );
+        },
       ),
     );
   }
@@ -712,16 +718,22 @@ class AntTimePicker extends StatelessWidget {
             ? null
             : words.formatTimeOfDay(value!, alwaysUse24HourFormat: long),
         hintText: hintText ?? words.timePickerDialHelpText,
-        open: () => Navigator.of(context, rootNavigator: true).push(
-          antPickerRoute(
-            context,
-            title: labelText == null ? null : Text(labelText!),
-            semanticLabel: words.timePickerDialHelpText,
-            columnsAt: (_) => clock.columns(),
-            selection: clock.rowsOf(value ?? AntTimeOfDay.fromDateTime(now)),
-            onConfirm: (rows) => change?.call(clock.timeOf(rows)),
-          ),
-        ),
+        open: () {
+          final navigator = Navigator.of(context, rootNavigator: true);
+          navigator.push(
+            antPickerRoute(
+              context,
+              title: labelText == null ? null : Text(labelText!),
+              semanticLabel: words.timePickerDialHelpText,
+              columnsAt: (_) => clock.columns(),
+              selection: clock.rowsOf(value ?? AntTimeOfDay.fromDateTime(now)),
+              onConfirm: (rows) {
+                navigator.pop();
+                change?.call(clock.timeOf(rows));
+              },
+            ),
+          );
+        },
       );
     }
     return antField(

@@ -23,6 +23,11 @@
   presses Enter or leaves the field.
 - `Fluent2SearchBox.suggestions` shows a list under the field while the user types: at once, or from a server. Enter
   searches for the text, or takes the suggestion that an arrow key has gone to.
+- A `Fluent2SpinButton` can be empty: with a null `value` it shows its `hintText`, and `onClear` is called when the user
+  deletes the number. On Windows a button in the field deletes it too.
+- `Fluent2SplitButton.selected` is for a split button that turns something on and off, such as a list with the kinds of
+  list in its menu. It needs ui_core 3.28.0.
+- `Fluent2Slider` has an `axis`: with `Axis.vertical` it stands upright, with its largest value at the top.
 
 ### Changed
 
@@ -35,6 +40,11 @@
 - Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 - On Windows a `Fluent2Tree` has the sizes of Windows 11: 16 further in for each level, and a line at the start of the
   selected item in place of bold text. In the phone's design its rows are 48 tall.
+- On Windows a password shows while you hold the button of a `Fluent2PasswordField`, or Alt+F8, and hides again as you let
+  go. The button is there only for a password typed just now. One press showed it until the next. This is so for a
+  `Fluent2TextField` with `password` too, and needs ui_core 3.28.0.
+- On Windows an icon keeps its shape under the pointer, as in Windows 11. It was drawn filled there, as on the web. The
+  icon of a toggle or a tab that is on is still filled.
 
 ### Fixed
 
@@ -54,6 +64,13 @@
   it opens, and on a computer the keyboard focus goes into it. It needs ui_core 3.28.0.
 - On a phone held sideways a `Fluent2NavigationRail`, a `Fluent2NavigationDrawer` and the side of a `Fluent2AppShell`
   keep clear of the notch. It lay over the icons.
+- A button in a field or its label is pressed however long you hold it. After half a second the press went to the text.
+- VoiceOver on a Mac comes to the button in a text field: the one that clears a `Fluent2SearchBox`, shows a password or is
+  the `trailing` of a `Fluent2TextField`. This needs ui_core 3.28.0.
+- A `Fluent2SearchBox` in a `Fluent2FormField` has the field's label for a screen reader also while it has text. It was
+  "Search" then.
+- An outline `Fluent2ToggleButton` or `Fluent2IconButton` that is on has a thicker line, as in Microsoft's Fluent 2. Without
+  an icon it looked the same as one that is off.
 
 ## 5.14.0
 

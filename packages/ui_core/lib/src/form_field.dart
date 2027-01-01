@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 
 import 'date_field.dart' show RawDateField, RawTimeField;
 import 'internal/announce.dart';
+import 'internal/entry_beside.dart';
 import 'internal/field_words.dart';
 import 'localizations.dart';
 import 'internal/semantics_proxy.dart';
@@ -386,7 +387,10 @@ class RawErrorBelow extends StatelessWidget {
       mergeSemantics: mergeSemantics,
       builder: (context, parts) {
         if (words == null && error == null) return parts.control;
-        final shown = error ?? parts.error;
+        // Said by the control, they are not read again under it.
+        final shown = isSaid && error != null
+            ? ExcludeSemantics(child: error)
+            : error ?? parts.error;
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: crossAxisAlignment,
@@ -435,7 +439,7 @@ class _RawFieldState extends State<RawInputDecorator> {
     super.didUpdateWidget(oldWidget);
     // An error that appears or changes is announced.
     final error = widget.errorText;
-    if (error != null && error != oldWidget.errorText) {
+    if (error != null && error.isNotEmpty && error != oldWidget.errorText) {
       rawAnnounce(context, error);
     }
   }
@@ -454,7 +458,7 @@ class _RawFieldState extends State<RawInputDecorator> {
         : needed == null
         ? label
         : '$label, $needed';
-    final hint = [?error, ?help].join('. ');
+    final hint = [?error, ?help].where((words) => words.isNotEmpty).join('. ');
     // A field with no label is named by what its control says (the words it
     // draws, a semantic label), which the field can't add to: a required
     // one says so first in its hint, as one whose control says its label
@@ -966,6 +970,7 @@ class _FieldSemantics extends SingleChildRenderObjectWidget {
 }
 
 class _RenderFieldSemantics extends RenderSemanticsProxy
+    with EntryBeside
     implements RawFieldSays {
   _RenderFieldSemantics(
     this._label,

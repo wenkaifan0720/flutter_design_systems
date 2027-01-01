@@ -12,7 +12,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'contents.dart';
 import 'internal/bars_over.dart';
+import 'internal/contents_headings.dart';
+import 'internal/going.dart';
 import 'internal/list_index_lists.dart';
 import 'list_index.dart' show RawListIndex;
 import 'motion.dart';
@@ -49,6 +52,7 @@ class RawSliverList extends SliverMultiBoxAdaptorWidget {
     required super.delegate,
     this.controller,
     this.indexLabels = const {},
+    this.headings = const {},
   });
 
   /// Creates a list of [itemCount] rows that are built as they come into sight,
@@ -63,6 +67,7 @@ class RawSliverList extends SliverMultiBoxAdaptorWidget {
     ChildIndexGetter? findChildIndexCallback,
     this.controller,
     this.indexLabels = const {},
+    this.headings = const {},
   }) : super(
          delegate: SliverChildBuilderDelegate(
            itemBuilder,
@@ -79,6 +84,20 @@ class RawSliverList extends SliverMultiBoxAdaptorWidget {
   /// section.
   final Map<int, String> indexLabels;
 
+  /// The headings of the page in this list, for the [RawContents] around, by the
+  /// row that each is: `{0: RawContentsEntry('Install')}`.
+  ///
+  /// Rows are built as they come into sight, so they can't be found before. A
+  /// [RawContentsHeading] inside a row isn't needed, and does nothing.
+  final Map<int, RawContentsEntry> headings;
+
+  static final _marked = Expando<SliverChildDelegate>();
+
+  @override
+  SliverChildDelegate get delegate => headings.isEmpty
+      ? super.delegate
+      : _marked[this] ??= markHeadings(super.delegate, headings);
+
   @override
   SliverMultiBoxAdaptorElement createElement() =>
       SliverMultiBoxAdaptorElement(this, replaceMovedChildren: true);
@@ -87,7 +106,8 @@ class RawSliverList extends SliverMultiBoxAdaptorWidget {
   RenderRawSliverList createRenderObject(BuildContext context) =>
       RenderRawSliverList(childManager: context as SliverMultiBoxAdaptorElement)
         ..controller = controller
-        ..join(context, indexLabels);
+        ..join(context, indexLabels)
+        ..joinContents(context, headings);
 
   @override
   void updateRenderObject(
@@ -95,7 +115,8 @@ class RawSliverList extends SliverMultiBoxAdaptorWidget {
     RenderRawSliverList renderObject,
   ) => renderObject
     ..controller = controller
-    ..join(context, indexLabels);
+    ..join(context, indexLabels)
+    ..joinContents(context, headings);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -198,7 +219,12 @@ class RawListController extends ChangeNotifier {
     assert(index >= 0);
     final list = _list;
     if (list != null && list._isLaidOut) {
-      return list._show(index, alignment, duration, curve);
+      return list.show(
+        index,
+        alignment: alignment,
+        duration: duration,
+        curve: curve,
+      );
     }
     _wish = (index: index, alignment: alignment ?? 0, isFirst: false);
     return _nextFrame();
@@ -340,10 +366,34 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
     }
   }
 
+  ContentsHeadings? _contents;
+
+  /// See [RawSliverList.headings].
+  Map<int, RawContentsEntry> get headings => _headings;
+  Map<int, RawContentsEntry> _headings = const {};
+
+  /// Has the [RawContents] around [context] show the [headings] of this list, as
+  /// [join] does for an index.
+  void joinContents(BuildContext context, Map<int, RawContentsEntry> headings) {
+    final contents = context
+        .dependOnInheritedWidgetOfExactType<ContentsScope>()
+        ?.headings;
+    final others = !mapEquals(headings, _headings);
+    _headings = headings;
+    if (!identical(contents, _contents)) {
+      if (attached) _contents?.removeList(this);
+      _contents = contents;
+      if (attached) contents?.addList(this, _context);
+    } else if (others) {
+      contents?.changed();
+    }
+  }
+
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
     _index?.add(this);
+    _contents?.addList(this, _context);
     _enter();
   }
 
@@ -351,6 +401,7 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
   void detach() {
     _keepForLater();
     _index?.remove(this);
+    _contents?.removeList(this);
     _leave();
     _kept = const [];
     _isNew = true;
@@ -465,6 +516,27 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
       if (indexOf(row) == index) return childScrollOffset(row) ?? 0;
     }
     return index * _each;
+  }
+
+  /// The row that is [offset] under its top: exactly for one on the screen, else
+  /// a guess. -1 above the first row, and the last below it.
+  int rowAt(double offset) {
+    final count = childManager.childCount;
+    if (offset < 0 || count == 0) return -1;
+    var found = -1;
+    for (var row = firstChild; row != null; row = childAfter(row)) {
+      final start = childScrollOffset(row);
+      if (start == null) continue;
+      if (start > offset) {
+        // Above the rows that are there.
+        return found >= 0
+            ? found
+            : math.max(0, math.min(indexOf(row) - 1, offset ~/ _each));
+      }
+      found = indexOf(row);
+      if (offset < start + paintExtentOf(row)) return found;
+    }
+    return math.min(count - 1, math.max(found, offset ~/ _each));
   }
 
   /// Begins anew at the next layout, for a jump of the scroll view: with the
@@ -604,12 +676,15 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
         start <= from && end >= to;
   }
 
-  Future<void> _show(
-    int index,
+  /// Goes to the row [index], as [RawListController.show] does, once the list is
+  /// laid out.
+  Future<void> show(
+    int index, {
     double? alignment,
-    Duration duration,
-    Curve curve,
-  ) {
+    Duration duration = Duration.zero,
+    Curve curve = Curves.ease,
+  }) {
+    if (!_isLaidOut) return Future.value();
     if (alignment == null && _isInSight(index)) return Future.value();
     final position = _position!, lead = _leadFor(alignment ?? 0);
     if (duration <= Duration.zero ||
@@ -628,13 +703,20 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
     }
     _reach = index;
     markNeedsLayout();
-    final going = _Going(
-      position as ScrollActivityDelegate,
-      this,
-      index,
-      lead,
+    final going = Going(
+      position,
+      target: () => _isLaidOut ? _offsetFor(index, lead) : null,
       duration: duration,
       curve: curve,
+      onArrived: () {
+        if (position is ScrollPositionWithSingleContext) return;
+        // The head of a NestedScrollView has just folded, and the list is
+        // higher than it was for this step.
+        scheduleMicrotask(() {
+          if (_isLaidOut) _jump(index, lead);
+        });
+      },
+      onOver: () => _reach = null,
     );
     if (position is! ScrollPositionWithSingleContext) {
       // In a NestedScrollView this folds the head on the way, as a jump does.
@@ -1111,78 +1193,5 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
             when start + extent > from && start < to)
           (row, start, start + extent),
     ];
-  }
-}
-
-// The way to a row in some time. It goes by what is left of the way, so that it
-// ends at the row also when rows turn out higher or lower than they were.
-class _Going extends ScrollActivity {
-  _Going(
-    super.delegate,
-    this._list,
-    this._index,
-    this._lead, {
-    required Duration duration,
-    required this.curve,
-  }) : _position = _list._position! {
-    _time =
-        AnimationController(duration: duration, vsync: _position.context.vsync)
-          ..addListener(_tick)
-          ..forward().whenComplete(() {
-            if (!_isOver) delegate.goBallistic(0);
-          });
-  }
-
-  final RenderRawSliverList _list;
-  final int _index;
-  final _Lead _lead;
-  final ScrollPosition _position;
-  final Curve curve;
-  late final AnimationController _time;
-  final _done = Completer<void>();
-  double _gone = 0;
-  bool _isOver = false;
-
-  Future<void> get done => _done.future;
-
-  void _tick() {
-    final gone = curve.transform(_time.value), left = 1 - _gone;
-    final part = left.abs() < precisionErrorTolerance
-        ? 1.0
-        : (gone - _gone) / left;
-    _gone = gone;
-    if (part == 0) return;
-    if (!_list._isLaidOut) return delegate.goIdle();
-    final to = clampDouble(
-      _list._offsetFor(_index, _lead),
-      _position.minScrollExtent,
-      _position.maxScrollExtent,
-    );
-    delegate.setPixels(_position.pixels + (to - _position.pixels) * part);
-    if (_time.isCompleted && _position is! ScrollPositionWithSingleContext) {
-      // The head of a NestedScrollView has just folded, and the list is higher
-      // than it was for this step.
-      scheduleMicrotask(() {
-        if (_list._isLaidOut) _list._jump(_index, _lead);
-      });
-    }
-  }
-
-  @override
-  bool get isScrolling => true;
-
-  @override
-  bool get shouldIgnorePointer => true;
-
-  @override
-  double get velocity => 0;
-
-  @override
-  void dispose() {
-    _isOver = true;
-    _list._reach = null;
-    _time.dispose();
-    _done.complete();
-    super.dispose();
   }
 }
