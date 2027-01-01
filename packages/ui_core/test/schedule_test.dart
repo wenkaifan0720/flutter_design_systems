@@ -520,7 +520,7 @@ void main() {
       expect(find.text('Su 3'), findsOne);
     });
 
-    testWidgets('the title is the month with more of the days', (tester) async {
+    testWidgets('the title has both months of a week', (tester) async {
       Future<void> shows(
         String title,
         RawScheduleView view,
@@ -539,8 +539,8 @@ void main() {
 
       const week = RawScheduleView.week();
       await shows('January 2027', week, _at(5));
-      // From 31 January to 6 February.
-      await shows('February 2027', week, _at(31));
+      await shows('Jan – Feb 2027', week, _at(31));
+      await shows('Dec 2026 – Jan 2027', week, _at(1));
       // The head of a day says which it is.
       await shows('January 2027', const RawScheduleView.day(), _at(5));
       await shows(
@@ -550,6 +550,36 @@ void main() {
         ]),
         _at(5),
       );
+    });
+
+    testWidgets('"All day" has one line beside the hours', (tester) async {
+      await _pump(tester, _schedule());
+      final label = find.text('All day');
+      expect(tester.getSize(label).height, lessThan(20));
+    });
+
+    testWidgets('the hours scroll past what a phone has at its lower edge', (
+      tester,
+    ) async {
+      Future<double> end(double edge) async {
+        await _pump(
+          tester,
+          MediaQuery(
+            data: MediaQueryData(
+              size: const Size(390, 700),
+              padding: EdgeInsets.only(bottom: edge),
+            ),
+            child: _schedule(key: ValueKey(edge)),
+          ),
+          size: const Size(390, 700),
+        );
+        final hours = tester
+            .stateList<ScrollableState>(find.byType(Scrollable))
+            .firstWhere((s) => s.position.axis == Axis.vertical);
+        return hours.position.maxScrollExtent;
+      }
+
+      expect(await end(34) - await end(0), 34);
     });
 
     testWidgets('events that come late move neither the hours nor the focus', (

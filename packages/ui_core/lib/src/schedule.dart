@@ -781,8 +781,8 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
         : time;
   }
 
-  // The heads of the days have their numbers, so the title is the month. Of a
-  // week in two months it is the one with more of its days.
+  // The heads of the days have their numbers, so the title is the month, or the
+  // two that a week has days of.
   String get _title => switch (_kind) {
     RawScheduleViewKind.month ||
     RawScheduleViewKind.agenda => _words.formatMonthYear(_controller.date),
@@ -790,8 +790,9 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
       _words.formatShortWeekday(_date.weekday),
       _words.formatMediumDate(_local(_date)),
     ].join(_words.listSeparator),
-    _ => _words.formatMonthYear(
-      _local(addWallDays(wallDay(_range.start), _range.dayCount ~/ 2)),
+    _ => _words.formatMonthRange(
+      _local(wallDay(_range.start)),
+      _local(addWallDays(wallDay(_range.start), _range.dayCount - 1)),
     ),
   };
 
@@ -1029,7 +1030,10 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
       if (_hours.hasClients) {
         final position = _hours.position;
         final to = (position.pixels + _anchor) / _hourHeight * hour - _anchor;
-        final most = math.max(0.0, hour * 24 - position.viewportDimension);
+        final most = math.max(
+          0.0,
+          hour * 24 + _below(context).bottom - position.viewportDimension,
+        );
         position.correctPixels(to.clamp(0.0, most));
         _topMinute = position.pixels / hour * 60;
       }
@@ -1150,6 +1154,7 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
               },
               child: SingleChildScrollView(
                 controller: _hours,
+                padding: _below(context),
                 child: SizedBox(
                   height: hour * 24,
                   child: Row(
@@ -1190,6 +1195,11 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
       ],
     );
   }
+
+  // What a phone has at its lower edge, such as the home indicator. The hours
+  // and the lists go on behind it, and scroll past it.
+  EdgeInsets _below(BuildContext context) =>
+      EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom);
 
   double _textScale(BuildContext context) =>
       math.max(1, MediaQuery.textScalerOf(context).scale(14) / 14);
@@ -1251,6 +1261,15 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
           return width.ceilToDouble() + padding.horizontal;
         }(),
     ];
+    // A column that is a little too narrow for "All day" grows for it. Where it
+    // would grow much, the label has two lines, and room for its longest word.
+    final sum = widths.fold(0.0, (sum, width) => sum + width);
+    final label = measure(_words.allDayLabel).width + padding.horizontal;
+    final word = [
+      for (final word in _words.allDayLabel.split(' ')) measure(word).width,
+    ].reduce(math.max);
+    final wanted = label <= sum * 1.6 ? label : word + padding.horizontal;
+    if (wanted > sum) widths.last += (wanted - sum).ceilToDouble();
     painter.dispose();
 
     Widget text(String label) => Padding(
@@ -1778,6 +1797,7 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
         if (isNarrow && isTall)
           Expanded(
             child: SingleChildScrollView(
+              padding: _below(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -1792,7 +1812,7 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
           Expanded(
             child: ListView(
               key: ValueKey(_date),
-              padding: EdgeInsets.zero,
+              padding: _below(context),
               children: [_section(_date, isReached: (_) => true)],
             ),
           ),
@@ -2016,10 +2036,13 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
             itemCount: from,
             itemBuilder: (context, i) => section(days[from - 1 - i]),
           ),
-          SliverList.builder(
+          SliverPadding(
             key: _listCentre,
-            itemCount: days.length - from,
-            itemBuilder: (context, i) => section(days[from + i]),
+            padding: _below(context),
+            sliver: SliverList.builder(
+              itemCount: days.length - from,
+              itemBuilder: (context, i) => section(days[from + i]),
+            ),
           ),
         ],
       ),

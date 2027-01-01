@@ -210,7 +210,7 @@ void main() {
     await _pump(
       tester,
       (c) => _schedule(controller: c),
-      size: const Size(1400, 760),
+      size: const Size(1500, 760),
     );
     expect(_said(tester, 'Review'), 'Review 9:00 AM');
     await tester.tap(_segment('Day'));

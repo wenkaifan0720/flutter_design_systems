@@ -678,6 +678,18 @@ void main() {
     );
     expect(l(const Locale('fa')).formatMonthYear(december), 'دسامبر ۲۰۲۵');
 
+    String months(String language, DateTime start, DateTime end) =>
+        l(Locale(language)).formatMonthRange(start, end);
+    final january = DateTime(2026), february = DateTime(2026, 2);
+    expect(months('en', january, DateTime(2026, 1, 31)), 'January 2026');
+    expect(months('en', january, february), 'Jan – Feb 2026');
+    expect(months('en', december, january), 'Dec 2025 – Jan 2026');
+    expect(months('de', december, january), 'Dez. 2025 – Jan. 2026');
+    expect(months('es', january, february), 'ene – feb de 2026');
+    expect(months('ja', january, february), '2026年1月 – 2月');
+    expect(months('ko', january, february), '2026년 1월 – 2월');
+    expect(months('ru', january, february), 'янв. – февр. 2026\u202Fг.');
+
     // A medium date with its year, as a field or a list shows a chosen day:
     // English's month first, as Material's and its date field's are;
     // British English's day first (english_dates_test.dart).
