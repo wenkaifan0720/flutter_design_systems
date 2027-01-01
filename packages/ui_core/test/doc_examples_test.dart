@@ -6,6 +6,7 @@
 //
 // An example may name `controller` or `focusNode`: the caller's own, which
 // its entry makes first, as the docs say the caller does.
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
@@ -258,6 +259,19 @@ final Map<String, DocExample> _examples = {
     ),
     onMove: (move) {},
   ),
+  'RawDockLayout': (context) {
+    const layout = RawDockLayout(
+      RawDockSplit(
+        children: [
+          RawDockGroup(['files'], extent: 240),
+          RawDockGroup(['readme'], id: 'middle'),
+        ],
+      ),
+    );
+    final opened = layout.put('licence', near: 'middle');
+    final saved = jsonEncode(opened);
+    return Text(saved, textDirection: TextDirection.ltr);
+  },
   'RawDragArea': (context) => RawDragArea(
     child: Column(
       children: [
