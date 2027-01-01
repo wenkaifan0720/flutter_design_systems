@@ -58,21 +58,6 @@ void main() {
     expect(box.right, greaterThan(note.right));
   });
 
-  testWidgets(
-    'one display shows the running task, on every page of a desktop',
-    (tester) async {
-      for (final page in ['today', 'tasks', 'time', 'projects', 'settings']) {
-        await studio.open(tester, 'page=$page', width: 1440);
-        expect(find.text('01:42:00'), findsOne, reason: page);
-      }
-      // A phone has it on Today alone.
-      await studio.open(tester, 'page=today', width: 402);
-      expect(find.text('01:42:00'), findsOne);
-      await studio.open(tester, 'page=tasks', width: 402);
-      expect(find.text('01:42:00'), findsNothing);
-    },
-  );
-
   testWidgets('a slip adds up what stands on it', (tester) async {
     int minutes(String text) {
       final parts = RegExp(r'^(?:(\d+)h)?\s?(?:(\d+)m)?$').firstMatch(text)!;

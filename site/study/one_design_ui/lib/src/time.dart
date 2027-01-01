@@ -28,6 +28,7 @@ extension _Time on _WorkspaceState {
       views: views,
       body: WhenReady(
         this,
+        timed: true,
         builder: (_) => both
             ? kit.beside(
                 const Column(

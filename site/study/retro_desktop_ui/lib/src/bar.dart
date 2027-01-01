@@ -1,7 +1,7 @@
 part of '../stint_retro_desktop.dart';
 
 /// The bar along the top of the screen: the app's menus at its start; at its end
-/// what runs, the timer and the agents, and Search.
+/// the agents and Search.
 class _MenuBar extends StatelessWidget {
   const _MenuBar();
 
@@ -45,7 +45,6 @@ class _MenuBar extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 4,
           children: [
-            const _BarTimer(),
             const _Tray(),
             const SizedBox(width: 4),
             KeyedSubtree(
@@ -93,37 +92,6 @@ class _BarKey extends StatelessWidget {
       return on ? RetroDesktopOnHighlight(child: line) : line;
     },
   );
-}
-
-/// The running timer, wherever the reader is: a press leads to it.
-class _BarTimer extends StatelessWidget {
-  const _BarTimer();
-
-  @override
-  Widget build(BuildContext context) {
-    final host = context.host, c = context.crew.c, w = c.words;
-    final running = c.data.timer, task = host.timer.task;
-    if (running == null || task == null) return const SizedBox.shrink();
-    return StreamBuilder<DateTime>(
-      stream: c.ticks(const Duration(seconds: 1)),
-      initialData: c.repository.now(),
-      builder: (context, now) {
-        final value = w.elapsed(now.data!.difference(running.start));
-        return _BarKey(
-          label: '${w.text(task.title)}${w.listSeparator}$value',
-          onPressed: () => host.showTimer(),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 6,
-            children: [
-              Icon(LucideIcons.play, size: 14, color: context.desk.colors.text),
-              _Digits(value, style: context.desk.textTheme.chrome),
-            ],
-          ),
-        );
-      },
-    );
-  }
 }
 
 /// The agents, which run in the bar as a system's own services do: each with

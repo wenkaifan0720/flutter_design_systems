@@ -269,8 +269,10 @@ void testActionSheetPlace({
       : (context) => openAtFoot(context, _rows),
 );
 
-/// Tests that a sheet at the bottom of a wide window ends where it is drawn: a
-/// press to its left or right closes it, and a drag there doesn't move it.
+/// Tests that a sheet at the bottom is as large as it is drawn. In a wide
+/// window a press to its left or right closes it, and a drag there doesn't move
+/// it. On a phone it closes when it is pulled down by more than half of its
+/// height and let go.
 ///
 /// [app] puts a home page in the design system's app. [open] opens the sheet
 /// from a context in that page, at the bottom, with what `builder` builds.
@@ -293,17 +295,15 @@ void testBesideSheet({
   required void Function(BuildContext context, WidgetBuilder builder) open,
   void Function(BuildContext context, List<String> rows)? openActions,
 }) {
-  for (final (name, show) in [
-    (
-      'a sheet',
-      (BuildContext context) =>
-          open(context, (_) => const SizedBox(height: 240, child: Text(_note))),
-    ),
-    if (openActions != null)
-      (
-        'an action sheet',
-        (BuildContext context) => openActions(context, _rows),
-      ),
+  void Function(BuildContext) holding(double height) =>
+      (context) => open(
+        context,
+        (_) => SizedBox(height: height, child: const Text(_note)),
+      );
+  void actions(BuildContext context) => openActions!(context, _rows);
+  for (final (name, show, tall) in [
+    ('a sheet', holding(240), holding(400)),
+    if (openActions != null) ('an action sheet', actions, actions),
   ]) {
     testWidgets('$name at the foot of a wide window ends at its sides', (
       tester,
@@ -338,6 +338,31 @@ void testBesideSheet({
           reason: 'A press at $beside leaves it open.',
         );
       }
+    });
+
+    testWidgets('$name pulled down by more than half of its height closes', (
+      tester,
+    ) async {
+      await _show(tester, app: app, open: tall, window: const Size(390, 844));
+      final sheet = await _drawn(tester);
+      final finger = await tester.startGesture(
+        sheet.topCenter + const Offset(0, 12),
+      );
+      // So far a finger may go before it drags.
+      await finger.moveBy(const Offset(0, 20));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        await finger.moveBy(Offset(0, sheet.height * .06));
+      }
+      // It rests, so that it isn't thrown.
+      await tester.pump(const Duration(milliseconds: 400));
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(
+        await _drawn(tester, orNull: true),
+        Rect.zero,
+        reason: 'It opens again, as if it were higher than it is drawn.',
+      );
     });
   }
 }

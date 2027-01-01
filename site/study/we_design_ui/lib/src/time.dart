@@ -45,6 +45,7 @@ extension _Time on _WorkspaceState {
           : null,
       body: WhenReady(
         this,
+        timed: true,
         builder: (context) => LayoutBuilder(
           builder: (context, box) {
             final wide =

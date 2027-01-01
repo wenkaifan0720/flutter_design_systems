@@ -17,6 +17,8 @@
 - Enter goes through a `HologramTour` from step to step: the focus stays on Next. It was lost after the first step.
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
+- With `dialogFrom: null`, a drag beside a sheet of `showHologramBottomSheet` or `showHologramActionSheet` in a wide
+  window doesn't move the sheet any more. It needs ui_core 3.26.0.
 
 ## 5.11.0
 

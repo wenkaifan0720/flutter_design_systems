@@ -22,6 +22,10 @@
   closed while it still opens.
 - The mark of a `GlossPullToRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
 - The README's table names only components the package has. It also listed a floating action button.
+- A sheet of `showGlossSheet` or `showGlossActionSheet`, or a `GlossSheetPage`, closes when it is pulled down by half of
+  its own height and let go. It had to be pulled by half the window.
+- With `dialogFrom: null`, a drag beside such a sheet in a wide window doesn't move it any more. It needs ui_core
+  3.26.0.
 
 ## 5.11.0
 

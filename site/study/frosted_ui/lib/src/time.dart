@@ -48,6 +48,7 @@ extension _Timesheet on _WorkspaceState {
       w.time,
       WhenReady(
         this,
+        timed: true,
         builder: (_) => LayoutBuilder(
           builder: (_, box) {
             final wide = box.maxWidth >= 740;

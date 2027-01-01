@@ -18,6 +18,8 @@
   jumped.
 - The mark of a `CarbonPullToRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
 - The README's table names only components the package has. It also listed a floating action button.
+- With `dialogFrom: null`, a drag beside a sheet of `showCarbonBottomSheet` or `showCarbonActionSheet` in a wide window
+  doesn't move the sheet any more. It needs ui_core 3.26.0.
 
 ## 5.12.0
 

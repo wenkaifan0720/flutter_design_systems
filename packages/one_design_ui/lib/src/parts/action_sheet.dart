@@ -229,31 +229,29 @@ Future<void> showOneActionSheet({
       .push<OneSheetAction>(
         OneBottomRoute<OneSheetAction>(
           useSafeArea: true,
+          // Its card is at most 480 wide, with 10 at each side.
+          constraints: const BoxConstraints(maxWidth: 500),
           dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           builder: (context, details) => dressed(
-            Align(
-              alignment: Alignment.bottomCenter,
-              heightFactor: 1,
-              child: OneActionSheet(
-                title: title,
-                message: message,
-                cancelLabel: cancelLabel,
-                onCancel: details.close,
-                style: style,
-                actions: [
-                  for (final action in actions)
-                    OneSheetAction(
-                      action.label,
-                      icon: action.icon,
-                      isDestructiveAction: action.isDestructiveAction,
-                      onPressed: action.onPressed == null
-                          ? null
-                          : () => Navigator.of(context).pop(action),
-                    ),
-                ],
-              ),
+            OneActionSheet(
+              title: title,
+              message: message,
+              cancelLabel: cancelLabel,
+              onCancel: details.close,
+              style: style,
+              actions: [
+                for (final action in actions)
+                  OneSheetAction(
+                    action.label,
+                    icon: action.icon,
+                    isDestructiveAction: action.isDestructiveAction,
+                    onPressed: action.onPressed == null
+                        ? null
+                        : () => Navigator.of(context).pop(action),
+                  ),
+              ],
             ),
           ),
         ),

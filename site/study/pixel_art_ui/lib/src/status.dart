@@ -1,10 +1,16 @@
 part of '../stint_pixel_art.dart';
 
-/// The bar at the foot of the game, on every page: the companions and what they
-/// are at, and what Maya is at, for how long, and how much of it is left. On a
-/// phone it has room for the timer alone.
+/// The bar at the foot of the game: the companions and what they are at, and on
+/// Today and Time what Maya is at, for how long, and how much of it is left. A
+/// phone has it there alone, with room for the timer and no more.
 class _Status extends StatelessWidget {
   const _Status();
+
+  /// Whether the page that is open has the timer.
+  static bool timedIn(BuildContext context) => switch (context.crew.c.place) {
+    Place.today || Place.time => true,
+    _ => false,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +39,14 @@ class _Status extends StatelessWidget {
                     key: context.game.timerSpot,
                     child: _Timer(room, words: words),
                   );
+                  if (!timedIn(context)) {
+                    return Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _Party(
+                        named: _Party.widthOf(context) <= box.maxWidth,
+                      ),
+                    );
+                  }
                   final some =
                       room >= 380 &&
                       _Party.facesWidthOf(context) +

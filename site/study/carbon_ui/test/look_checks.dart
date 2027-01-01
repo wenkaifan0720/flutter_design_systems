@@ -97,27 +97,6 @@ void main() {
     expect(day(days[1]), greaterThan(day(days[0])));
   });
 
-  testWidgets('what runs is in the header, once, and leads to the timer', (
-    tester,
-  ) async {
-    final said = [w.runningTimer, 'Proof the studio map'].join(w.listSeparator);
-    for (final page in ['tasks', 'projects', 'time', 'chats']) {
-      for (final width in [402.0, 834.0, 1440.0]) {
-        await studio.open(tester, 'page=$page', width: width);
-        expect(
-          find.bySemanticsLabel(said),
-          findsOneWidget,
-          reason: '$page at $width',
-        );
-      }
-    }
-    await tester.tap(find.bySemanticsLabel(said));
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text(w.greeting), findsOneWidget);
-    // Large on Today, it is not said twice there.
-    expect(find.bySemanticsLabel(said), findsNothing);
-  });
-
   testWidgets('what one may ask an agent stands in one row on a phone', (
     tester,
   ) async {

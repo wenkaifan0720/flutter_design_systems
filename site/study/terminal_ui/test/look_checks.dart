@@ -231,21 +231,26 @@ void main() {
     }
   });
 
-  testWidgets('the line at the foot tells the timer on every page but Today', (
+  testWidgets("the line at the foot has the timer's key where the timer is", (
     tester,
   ) async {
     Finder foot(String words) => find.descendant(
       of: find.byType(TermStatusLine),
       matching: find.textContaining(words),
     );
-    await studio.open(tester, 'page=time', width: 1440);
-    expect(foot('01:42:00 Proof the studio map'), findsOne);
-    expect(foot(w.questionCount(3)), findsOne);
-    await press(tester, starting(w.today));
-    expect(foot('01:42:00'), findsNothing);
+    for (final (page, has) in [
+      ('today', true),
+      ('time', true),
+      ('tasks', false),
+    ]) {
+      await studio.open(tester, 'page=$page', width: 1440);
+      expect(foot(w.stopTimer), has ? findsOne : findsNothing, reason: page);
+      expect(foot('01:42:00'), findsNothing, reason: page);
+      expect(foot(w.questionCount(3)), findsOne, reason: page);
+    }
     await studio.open(tester, 'page=time');
     expect(find.byType(TermStatusLine), findsNothing);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('the keys work from any page', (tester) async {
     final kept = await studio.open(tester, 'page=settings', width: 1440);

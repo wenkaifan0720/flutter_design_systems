@@ -120,19 +120,13 @@ class _Page extends StatelessWidget {
       title != context.words.greeting &&
       context.findAncestorWidgetOfExactType<TaskPage>() == null;
 
-  /// What runs, for the line under a place's name.
+  /// How many are at work and what the week comes to, for the line under a
+  /// place's name.
   List<CyberdeckReadout> _readouts(BuildContext context, double width) {
     final crew = context.crew, c = crew.c, w = c.words;
     if (c.state != DataState.ready || largeText(context)) return const [];
     final week = mondayOf(studyToday);
     return [
-      CyberdeckReadout(
-        label: Text(c.data.timer == null ? w.stoppedTimer : w.runningTimer),
-        value: const _Elapsed(small: true),
-        tone: c.data.timer == null
-            ? CyberdeckTagTone.neutral
-            : CyberdeckTagTone.fill,
-      ),
       CyberdeckReadout(
         label: Text(w.atWork),
         value: Text(w.number(crew.atWork.length)),

@@ -247,25 +247,24 @@ Future<T?> showAuroraBottomSheet<T>({
       // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
       coversNavigationBar: true,
+      constraints: BoxConstraints(maxWidth: maxWidth),
       dialogFrom: dialogFrom,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
       builder: (context, details) => dressed(
+        // Shorter than one of [snapSizes], it stays as high as its content.
         Align(
           alignment: Alignment.bottomCenter,
           heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
-            child: AuroraSheet(
-              title: title,
-              actions: actions,
-              onClose: showCloseButton ? details.close : null,
-              scrollController: details.scrollController,
-              style: style,
-              child: Builder(builder: builder),
-            ),
+          child: AuroraSheet(
+            title: title,
+            actions: actions,
+            onClose: showCloseButton ? details.close : null,
+            scrollController: details.scrollController,
+            style: style,
+            child: Builder(builder: builder),
           ),
         ),
       ),

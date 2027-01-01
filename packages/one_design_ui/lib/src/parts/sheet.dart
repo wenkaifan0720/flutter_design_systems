@@ -261,39 +261,38 @@ Future<T?> showOneBottomSheet<T>({
     OneBottomRoute<T>(
       snapSizes: snapSizes,
       useSafeArea: true,
+      constraints: BoxConstraints(maxWidth: maxWidth),
       dialogFrom: dialogFrom,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
       builder: (context, details) => dressed(
+        // Shorter than one of [snapSizes], it stays as high as its content.
         Align(
           alignment: Alignment.bottomCenter,
           heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
-            child: SafeArea(
-              top: false,
-              // A low window has no room to spare; round a dialog the route
-              // leaves it.
-              minimum: details.isDialog
-                  ? EdgeInsets.zero
-                  : EdgeInsets.fromLTRB(
-                      10,
-                      0,
-                      10,
-                      MediaQuery.sizeOf(context).height < 480 ? 10 : 22,
-                    ),
-              child: OneSheet(
-                title: title,
-                actions: actions,
-                onClose: showCloseButton ?? details.isDialog
-                    ? details.close
-                    : null,
-                trailing: trailing,
-                scrollController: details.scrollController,
-                style: style,
-                child: Builder(builder: builder),
-              ),
+          child: SafeArea(
+            top: false,
+            // A low window has no room to spare; round a dialog the route
+            // leaves it.
+            minimum: details.isDialog
+                ? EdgeInsets.zero
+                : EdgeInsets.fromLTRB(
+                    10,
+                    0,
+                    10,
+                    MediaQuery.sizeOf(context).height < 480 ? 10 : 22,
+                  ),
+            child: OneSheet(
+              title: title,
+              actions: actions,
+              onClose: showCloseButton ?? details.isDialog
+                  ? details.close
+                  : null,
+              trailing: trailing,
+              scrollController: details.scrollController,
+              style: style,
+              child: Builder(builder: builder),
             ),
           ),
         ),
