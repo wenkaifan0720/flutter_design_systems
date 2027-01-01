@@ -38,7 +38,8 @@
 - On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
   the menus of macOS. It went on to the next.
 - The bar and the footer of a `Fluent2Scaffold` keep the space beside them when its `padding` is zero. The scroll bar of a
-  body that scrolls by itself is then at the edge of the window, not on its text.
+  body that scrolls by itself is then at the edge of the window, not on its text, and such a body is as wide as the window,
+  where it ended at 1120.
 
 ## 5.15.0
 
