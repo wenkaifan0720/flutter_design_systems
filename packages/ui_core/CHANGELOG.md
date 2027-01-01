@@ -9,6 +9,8 @@
 - `closeMotion` of a `RawTour` says how it ends, as on the other overlays.
 - `focusOnClick` of a `RawButton` and a `RawRadioButton` gives the control the focus when the mouse presses it, and shows it, as on
   Windows. `RawFocusShown.afterClick` does the second part for a control of your own. With a finger nothing changes.
+- `RawDevice.of` says whether an app runs on a phone, a tablet or a desktop, in a browser too, for a design of its own for each. It goes by
+  the platform (`RawPlatformScope`) and the shorter side of the window, so a phone on its side stays a phone.
 
 ### Fixed
 
