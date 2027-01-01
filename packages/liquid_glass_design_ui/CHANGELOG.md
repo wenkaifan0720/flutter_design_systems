@@ -5,6 +5,8 @@
   button or with its second button, the keyboard with the arrow down, and a screen reader has it among the button's actions.
 - **New: `mixed` on `GlassMenuItem`** for a row that stands for several that are not all the same, as Bold does for words of which some are. A short line
   stands in the place of the check, and a screen reader hears it mixed. It is in every menu, a Mac's too, but for the system's own menu bar there.
+- **A finger that rests on the scroll indicator takes it**, as on an iPhone: it gets thicker and the list goes with it, through a long list in one pull.
+  Before, no finger could take it.
 - **The words of a `GlassSegmentedControl` with too many places can be read.** They got smaller until the longest one fitted, twelve months on a phone to
   3 points. Now they go down to 11 points, 10 with a Mac's sizes, and what is still too long ends in an ellipsis, as on an iPhone.
 - **A field of an app that looks like an iPhone's or an iPad's keeps its cursor in a browser** as it gets the keyboard back, from a page that was opened

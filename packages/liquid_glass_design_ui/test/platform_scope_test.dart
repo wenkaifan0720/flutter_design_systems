@@ -40,7 +40,7 @@ void main() {
         final details = ScrollableDetails.vertical(
           controller: ScrollController(),
         );
-        // iOS's indicator: 3 points wide, 3 from the side, black at 35 %; not the desktop's 6-point bar, and no finger takes it.
+        // iOS's indicator: 3 points wide, 3 from the side, black at 35 %; not the desktop's 6-point bar. Only a finger that rests on it takes it (indicator_test).
         final bar = behavior.buildScrollbar(at, child, details);
         expect(bar, isA<RawScrollbar>());
         bar as RawScrollbar;
