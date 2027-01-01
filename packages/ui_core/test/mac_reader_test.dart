@@ -1,5 +1,6 @@
 // On a Mac the system is told where the keyboard is, what the text fields are
-// called and which of them hide their text, and it is told the right element.
+// called, and it is told the right element. A field that hides its text is heard
+// by its length alone.
 // The system's elements are made up here; what VoiceOver says was heard on a
 // Mac.
 import 'dart:async';
@@ -8,6 +9,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/src/internal/hidden_text.dart';
 import 'package:ui_core/src/internal/mac_elements.dart';
 import 'package:ui_core/src/internal/mac_reader.dart';
 import 'package:ui_core/ui_core.dart';
@@ -15,12 +17,12 @@ import 'package:ui_core/ui_core.dart';
 import 'behaviour_harness.dart';
 
 class _Element {
-  _Element(this.node, this.label);
+  _Element(this.node, this.label, {this.isField = false});
 
   final SemanticsNode node;
   final String label;
+  final bool isField;
   String name = '';
-  bool isSecret = false;
   List<_Element> children = const [];
 }
 
@@ -45,7 +47,14 @@ class _Mac implements MacElements {
     _Element like(SemanticsNode node) {
       final data = node.getSemanticsData();
       final label = data.flagsCollection.isTextField ? '' : data.label;
-      return (_all[node] = old[node] ?? _Element(node, label))
+      final isField = data.flagsCollection.isTextField;
+      final was = old[node];
+      // One that becomes a text field, or is none any more, is another element.
+      final element =
+          was != null && was.isField == isField && was.label == label
+          ? was
+          : _Element(node, label, isField: isField);
+      return (_all[node] = element)
         ..children = [
           if (!node.mergeAllDescendantsIntoThisNode)
             for (final part in node.debugListChildrenInOrder(
@@ -76,12 +85,6 @@ class _Mac implements MacElements {
   }
 
   final List<String> _told = [];
-
-  /// The labels of the fields whose text is kept secret.
-  List<String> get secrets => [
-    for (final element in _all.values)
-      if (element.isSecret) element.node.getSemanticsData().label,
-  ];
 
   _Element elementOf(String label) => _all[nodeOf(label)]!;
 
@@ -114,16 +117,42 @@ class _Mac implements MacElements {
   @override
   void goTo(Object element) => _told.add((element as _Element).label);
 
+  /// Whether VoiceOver can still read what is being typed.
+  bool isEditorInSight = true;
+
+  /// Whether the system has made a text field of its own.
+  bool hasFields = true;
+
   @override
-  void keepSecret(Object element, {required bool isSecret}) =>
-      (element as _Element).isSecret = isSecret;
+  bool hideEditor() {
+    times++;
+    if (keepsUp) catchUp();
+    if (!hasFields || !_all.values.any((element) => element.isField)) {
+      return false;
+    }
+    isEditorInSight = false;
+    return true;
+  }
+
+  @override
+  String get secureField => 'secure text field';
 }
 
-Widget _field(String name, {bool isHidden = false, Key? key}) => MergeSemantics(
-  key: key,
+Widget _field(
+  String name, {
+  bool isHidden = false,
+  bool isReadOnly = false,
+  TextEditingController? controller,
+  bool autofocus = false,
+}) => MergeSemantics(
   child: Semantics(
     label: name,
-    child: RawTextField(obscureText: isHidden),
+    child: RawTextField(
+      obscureText: isHidden,
+      readOnly: isReadOnly,
+      controller: controller,
+      autofocus: autofocus,
+    ),
   ),
 );
 
@@ -168,68 +197,254 @@ void main() {
 
   Widget page(List<Widget> fields) => harness(Column(children: fields));
 
-  test('a field that hides its text is kept secret before the keyboard is in '
-      'it, and others are read', (tester) async {
-    await tester.pumpWidget(
-      page([
-        _field('Email'),
-        _field('Password', isHidden: true),
-        _field('Code from your phone'),
-      ]),
-    );
-    await tester.pump(const Duration(milliseconds: 1));
-    expect(mac.secrets, ['Password']);
+  Future<void> tab(WidgetTester tester) async {
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await _rest(tester);
-    expect(mac.secrets, ['Password']);
-  });
+  }
 
-  test('it is read while it is shown, and kept secret again', (tester) async {
-    for (final isHidden in [true, false, true, false]) {
-      await tester.pumpWidget(page([_field('Password', isHidden: isHidden)]));
-      await _rest(tester);
-      expect(mac.secrets, isHidden ? ['Password'] : isEmpty);
+  TextEditingController text(String words) {
+    final controller = TextEditingController(text: words);
+    addTearDown(controller.dispose);
+    return controller;
+  }
+
+  // What is heard of each part of the page, and a text field's text.
+  List<String> heard(WidgetTester tester) {
+    final found = <String>[];
+    void visit(SemanticsNode node) {
+      final data = node.getSemanticsData();
+      if (data.label.isNotEmpty || data.flagsCollection.isTextField) {
+        found.add(
+          '${data.label.replaceAll('\n', ', ')}'
+          '${data.flagsCollection.isTextField ? ' [${data.value}]' : ''}',
+        );
+      }
+      if (node.mergeAllDescendantsIntoThisNode) return;
+      node.visitChildren((child) {
+        visit(child);
+        return true;
+      });
     }
+
+    visit(
+      tester
+          .binding
+          .renderViews
+          .first
+          .owner!
+          .semanticsOwner!
+          .rootSemanticsNode!,
+    );
+    return found;
+  }
+
+  group('a field that hides its text', () {
+    setUp(HiddenText.reset);
+
+    Widget password(
+      TextEditingController words, {
+      bool isHidden = true,
+      bool autofocus = false,
+    }) => _field(
+      'Password',
+      isHidden: isHidden,
+      controller: words,
+      autofocus: autofocus,
+    );
+
+    test('is heard by its name, its kind and its length', (tester) async {
+      final words = text('plum');
+      await tester.pumpWidget(page([_field('Email'), password(words)]));
+      await _rest(tester);
+      expect(heard(tester), ['Email []', 'Password, secure text field, ••••']);
+      words.clear();
+      await _rest(tester);
+      expect(heard(tester), ['Email []', 'Password, secure text field']);
+    });
+
+    test('gets the keyboard once the system keeps the text to itself', (
+      tester,
+    ) async {
+      await tester.pumpWidget(page([password(text('plum'), autofocus: true)]));
+      for (var i = 0; i < 20; i++) {
+        final state = tester.testTextInput.editingState;
+        if (mac.isEditorInSight) expect(state?['text'], isNot('plum'));
+        expect(heard(tester).join(), isNot(contains('plum')));
+        await tester.pump(const Duration(milliseconds: 1));
+      }
+      expect(mac.isEditorInSight, isFalse);
+      expect(tester.testTextInput.isVisible, isTrue);
+      expect(tester.testTextInput.editingState!['text'], 'plum');
+      await _rest(tester);
+      expect(mac.take(), ['Password\nsecure text field, ••••']);
+    });
+
+    test('is heard so where nothing can be typed in it', (tester) async {
+      await tester.pumpWidget(
+        page([
+          _field(
+            'Password',
+            isHidden: true,
+            isReadOnly: true,
+            controller: text('plum'),
+          ),
+        ]),
+      );
+      await _rest(tester);
+      expect(heard(tester), ['Password, secure text field, ••••']);
+    });
+
+    test('can be typed in where the system has no text field', (tester) async {
+      mac.hasFields = false;
+      await tester.pumpWidget(page([password(text(''), autofocus: true)]));
+      await _rest(tester);
+      expect(tester.testTextInput.isVisible, isTrue);
+      expect(heard(tester), ['Password, secure text field']);
+    });
+
+    test('says how long the text is once the typing rests', (tester) async {
+      final words = text('');
+      await tester.pumpWidget(page([password(words)]));
+      await _rest(tester);
+      await tab(tester);
+      _said(tester);
+      for (final typed in ['p', 'pl', 'plu', 'plum']) {
+        tester.testTextInput.updateEditingValue(
+          TextEditingValue(
+            text: typed,
+            selection: TextSelection.collapsed(offset: typed.length),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(words.text, 'plum');
+      expect(_said(tester), isEmpty);
+      await _rest(tester);
+      expect(_said(tester), ['••••']);
+      await _rest(tester);
+      expect(_said(tester), isEmpty);
+    });
+
+    test('is a text field while it is shown, and has the keyboard with each '
+        'change', (tester) async {
+      final words = text('plum');
+      await tester.pumpWidget(page([password(words, autofocus: true)]));
+      await _rest(tester);
+      mac.take();
+      for (final isHidden in [false, true, false, true]) {
+        final shown = tester.testTextInput.log
+            .where((call) => call.method == 'TextInput.show')
+            .length;
+        await tester.pumpWidget(
+          page([password(words, isHidden: isHidden, autofocus: true)]),
+        );
+        expect(heard(tester), [
+          isHidden ? 'Password, secure text field, ••••' : 'Password []',
+        ]);
+        await _rest(tester);
+        expect(heard(tester), [
+          isHidden ? 'Password, secure text field, ••••' : 'Password [plum]',
+        ]);
+        expect(mac.take(), hasLength(1));
+        expect(
+          tester.testTextInput.log
+              .where((call) => call.method == 'TextInput.show')
+              .length,
+          greaterThan(shown),
+        );
+        expect(tester.testTextInput.isVisible, isTrue);
+      }
+    });
+
+    test('is heard where a button stands in it', (tester) async {
+      await tester.pumpWidget(
+        page([
+          RawInputDecorator(
+            labelText: 'Password',
+            builder: (context, parts) => parts.control,
+            child: RawTextField(
+              controller: text('plum'),
+              obscureText: true,
+              builder: (context, details) => Row(
+                children: [
+                  Expanded(child: details.editableText),
+                  _button('Show'),
+                ],
+              ),
+            ),
+          ),
+        ]),
+      );
+      await _rest(tester);
+      expect(heard(tester), ['Password, secure text field, ••••', 'Show']);
+    });
+
+    test('can be a code', (tester) async {
+      Widget code({required bool isHidden}) => page([
+        RawOtpField(
+          length: 4,
+          obscureText: isHidden,
+          semanticLabel: 'Code',
+          slotBuilder: (context, slot) => const SizedBox.square(dimension: 20),
+        ),
+      ]);
+      await tester.pumpWidget(code(isHidden: true));
+      await _rest(tester);
+      expect(heard(tester), ['Code, secure text field']);
+      await tester.pumpWidget(code(isHidden: false));
+      await _rest(tester);
+      expect(heard(tester), ['Code []']);
+    });
+
+    for (final (where, platform, hasReader) in [
+      ('on Windows', TargetPlatform.windows, true),
+      ('on an iPhone', TargetPlatform.iOS, true),
+    ]) {
+      test(
+        'is a text field $where',
+        (tester) async {
+          await tester.pumpWidget(
+            page([password(text('plum'), autofocus: true)]),
+          );
+          expect(tester.testTextInput.isVisible, isTrue);
+          await _rest(tester);
+          expect(heard(tester), ['Password [••••]']);
+          expect(mac.asked, isFalse);
+        },
+        platform: platform,
+        hasReader: hasReader,
+      );
+    }
+
+    test('gets the keyboard at once without a screen reader', (tester) async {
+      await tester.pumpWidget(page([password(text('plum'), autofocus: true)]));
+      expect(tester.testTextInput.isVisible, isTrue);
+      await _rest(tester);
+      expect(mac.asked, isFalse);
+      expect(mac.isEditorInSight, isTrue);
+    }, hasReader: false);
   });
 
-  test('another element for the same field is told as well', (tester) async {
-    Widget fields(String above) =>
-        page([Text(above), _field('Password', isHidden: true)]);
+  test('another element for the same field is named as well', (tester) async {
+    Widget fields(String above) => page([Text(above), _field('Email')]);
     await tester.pumpWidget(fields('Sign in'));
     await _rest(tester);
-    expect(mac.secrets, ['Password']);
+    expect(mac.names, ['Email']);
 
     // As the page changes.
-    mac.catchUp(anew: [mac.nodeOf('Password')]);
-    expect(mac.secrets, isEmpty);
+    mac.catchUp(anew: [mac.nodeOf('Email')]);
+    expect(mac.names, isEmpty);
     await tester.pumpWidget(fields('Welcome back'));
     await _rest(tester);
-    expect(mac.secrets, ['Password']);
+    expect(mac.names, ['Email']);
 
     // And where the system comes with it after the first time it was told.
     await tester.pumpWidget(fields('Hello'));
     await tester.pump(const Duration(milliseconds: 40));
-    mac.catchUp(anew: [mac.nodeOf('Password')]);
-    expect(mac.secrets, isEmpty);
+    mac.catchUp(anew: [mac.nodeOf('Email')]);
+    expect(mac.names, isEmpty);
     await _rest(tester);
-    expect(mac.secrets, ['Password']);
-  });
-
-  test('it waits for the elements of the page that is shown', (tester) async {
-    await tester.pumpWidget(page([_field('Email'), _field('Name')]));
-    await _rest(tester);
-    mac.keepsUp = false;
-    await tester.pumpWidget(
-      page([
-        const Text('Sign in'),
-        const Text('Welcome back'),
-        _field('Password', isHidden: true),
-      ]),
-    );
-    await tester.pump(const Duration(milliseconds: 20));
-    expect(mac.secrets, isEmpty);
-    mac.catchUp();
-    await tester.pump(const Duration(milliseconds: 20));
-    expect(mac.secrets, ['Password']);
+    expect(mac.names, ['Email']);
   });
 
   test('a page that scrolls is asked once it rests', (tester) async {
@@ -240,7 +455,7 @@ void main() {
         ListView(
           controller: scroll,
           children: [
-            _field('Password', isHidden: true),
+            _field('Email'),
             for (var i = 0; i < 60; i++)
               SizedBox(height: 40, child: Text('Line $i')),
           ],
@@ -248,7 +463,7 @@ void main() {
       ),
     );
     await _rest(tester);
-    expect(mac.secrets, ['Password']);
+    expect(mac.names, ['Email']);
     mac.times = 0;
     for (var i = 1; i <= 40; i++) {
       scroll.jumpTo(i * 1.0);
@@ -257,7 +472,6 @@ void main() {
     expect(mac.times, 0);
     await _rest(tester);
     expect(mac.times, 1);
-    expect(mac.secrets, ['Password']);
   });
 
   test('nothing is asked without a field', (tester) async {
@@ -265,23 +479,6 @@ void main() {
     await _rest(tester);
     expect(mac.asked, isFalse);
   });
-
-  test('nothing is asked without a screen reader', (tester) async {
-    await tester.pumpWidget(page([_field('Password', isHidden: true)]));
-    await _rest(tester);
-    expect(mac.asked, isFalse);
-  }, hasReader: false);
-
-  test('nothing is asked on another system', (tester) async {
-    await tester.pumpWidget(page([_field('Password', isHidden: true)]));
-    await _rest(tester);
-    expect(mac.asked, isFalse);
-  }, platform: TargetPlatform.windows);
-
-  Future<void> tab(WidgetTester tester) async {
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await _rest(tester);
-  }
 
   test('VoiceOver goes with the keyboard, once for each move', (tester) async {
     await tester.pumpWidget(

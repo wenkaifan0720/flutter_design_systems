@@ -754,7 +754,9 @@ class _Labelled extends StatelessWidget {
           if (note != null)
             Padding(
               padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
+              // The control says its words; an error without any is read itself.
               child: ExcludeSemantics(
+                excluding: !error || errorText != null,
                 child: retroDesktopFieldNote(t, note!, error: error),
               ),
             ),
@@ -1305,7 +1307,9 @@ class RetroDesktopFormField extends StatelessWidget {
           if (error != null || parts.errorText != null)
             Padding(
               padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
+              // The field says its words; an error without any is read itself.
               child: ExcludeSemantics(
+                excluding: parts.errorText != null,
                 child: retroDesktopFieldNote(
                   t,
                   error ?? Text(parts.errorText!),

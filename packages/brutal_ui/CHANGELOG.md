@@ -21,6 +21,7 @@
 - On Android a screen reader no longer hears the error of a field twice. It needs ui_core 3.28.0.
 - On a phone held sideways a `BrutalNavigationRail` and a `BrutalSideNavigation` keep clear of the notch. It lay over
   the icons.
+- A screen reader reads an `error` of your own that isn't a `Text` on a field without an `errorText`. It said nothing of it.
 
 ## 5.12.0
 

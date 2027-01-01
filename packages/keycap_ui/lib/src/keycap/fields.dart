@@ -1145,7 +1145,11 @@ class KeycapField extends StatelessWidget {
             ),
           parts.control,
           if (shownError != null)
-            keycapErrorLine(context, shownError)
+            // The field says its words; an error without any is read itself.
+            ExcludeSemantics(
+              excluding: parts.errorText != null,
+              child: keycapErrorLine(context, shownError),
+            )
           else if (shownHelper != null && !parts.isError)
             Padding(
               padding: const EdgeInsets.only(top: KeycapSpacing.small),

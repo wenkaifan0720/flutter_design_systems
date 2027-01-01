@@ -1,5 +1,6 @@
 // A pointer that goes straight from a row into the submenu beside it, across the
-// rows between: these do nothing until it rests on one or goes elsewhere.
+// rows between: these do nothing until it rests on one or goes elsewhere. The
+// submenu's own row stays lit.
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -123,6 +124,32 @@ void main() {
       });
     }
   }
+
+  testWidgets('the row stays lit while the pointer is in its submenu', (
+    tester,
+  ) async {
+    await start(tester, submenus: false);
+    await mouse.moveTo(center(tester, 'A 2'));
+    await tester.pumpAndSettle();
+    expect(lit.now, {'A', 'A 2'});
+    // Another row takes it over at once, before the submenu closes.
+    await mouse.moveTo(center(tester, 'C'));
+    await tester.pump();
+    expect(lit.now, {'C'});
+    expect(find.text('A 2'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    expect(lit.now, {'C'});
+  });
+
+  testWidgets('and while the keys are', (tester) async {
+    await start(tester, submenus: false);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(lit.now, {'A', 'A 0'});
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+    expect(lit.now, {'A'});
+  });
 
   testWidgets('also where the submenu is at the left', (tester) async {
     await start(

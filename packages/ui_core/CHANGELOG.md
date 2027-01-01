@@ -1,3 +1,17 @@
+## 3.29.0
+
+### Added
+
+- **VoiceOver on a Mac goes where the keyboard goes.** Tab, and the arrow keys in a menu or a list, said nothing. Now it reads what has the
+  keyboard and stands on it, and its own key presses that. In a dialog or a sheet that opens it reads the name first. An app that announces these
+  places itself has to leave that out.
+- **Text fields have their names for VoiceOver on a Mac.** Each was "edit text".
+
+### Fixed
+
+- **VoiceOver on a Mac no longer reads a password out.** A field that hides its text (`obscureText`) was read letter by letter as it was typed.
+  It is heard by its name, as a secure text field, and by its length. While the text is shown, it is a text field like any other.
+
 ## 3.28.0
 
 ### Added
@@ -201,6 +215,18 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   on under the notch.
 - **The pointer reaches a submenu in a straight line.** The rows it crosses on the way neither light up nor open their own submenus, until it
   rests on one of them or turns elsewhere. So it is in every menu with submenus, unless `submenuDelay` is set.
+- `consumeOutsideTaps` of a `RawMenuBar`: the tap that closes its menu does nothing else, as on a Mac. Another menu of the bar still opens with
+  one tap. A `RawPopover`, a `RawContextMenu` and a `RawSelect` have it already.
+- The row of an open submenu stays `WidgetState.hovered` while the pointer or the keyboard is in that submenu, so that one sees where it belongs.
+- **`RawPasswordReveal.peek` shows a password only while its button is held**, as on Windows, and Alt+F8 does the same. The button, with a
+  `RawPasswordPeek` round it, is there only for a password typed just now, so that nobody can look at one that is already in the field. A
+  screen reader shows it until more is typed.
+- **`RawContents` shows the headings of a long page in a list**, marks the one that is read and goes to any of them, as "On this page" does
+  beside an article. It finds each `RawContentsHeading` by itself. In a page that is built as it is read, `headings` of a `RawSliverList` names
+  them by their row, and the list goes to row 4000 without building the rows before it. Where the page is too narrow for a list at its side,
+  `topBuilder` draws a button or tabs above it. `RawContentsList` draws the entries, with a mark that slides, and takes the focus along with the
+  keyboard or a screen reader. `RawContentsController` opens the page at a heading, such as for a link that ends with `#install`.
+- `contentsLabel` is "On this page" in all languages.
 
 ### Changed
 
@@ -216,8 +242,6 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 
 ### Fixed
 
-- **VoiceOver on a Mac no longer reads a password out.** A `RawTextField` or a `RawOtpField` with `obscureText` is a secure field there, and a
-  normal one while your app shows the text.
 - Better words in some languages: the Spanish for picking up a card is no longer one that is vulgar in Latin America, a date out of range no longer
   says in Romanian and Turkish that the phone has no coverage, and the start of a range of dates no longer says "date of payment" in Hindi.
   In German a section opens and closes ("Aufklappen") where it was maximized, and "last quarter" is no longer the final one in Arabic and Hindi.
@@ -236,8 +260,6 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - **With "Animation effects" off in Windows, motion is reduced**, as with an iPhone's Reduce Motion. Flutter doesn't tell an app of that
   switch, so everything moved. `rawReduceMotionOf`, `RawMotionScope.of` and `RawMotionPolicy.of` know it now. Flutter's own widgets don't.
 - Ctrl+Y in a `RawTextField` does again what was undone, in apps on Windows and Linux. Only Ctrl+Shift+Z did.
-- **On a folding phone a popover stands in the half that its button is in**, held like a book and half open on a table, and so do menus, context
-  menus, hover cards, tooltips, the list of a `RawSelect` and the card of a `RawTour`. They lay across the fold.
 - A `RawDateTimeField` shows a value that your app sets before anybody typed in it. It kept the one it began with.
 - **A submenu on a phone has its own width.** With too little room on both sides of its menu it was squeezed into what was left, down to a
   few letters a line. Now it lies over the menu, from the edge of the screen. A `RawPopover` beside its anchor does the same with
@@ -259,13 +281,6 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - A dialog without a button has the keyboard on its name there, where a screen reader begins. It was nowhere.
 - A tab and a `RawButton` with `RawButtonRole.menuItem` are buttons for a screen reader on a Mac, Windows and Linux, which know no such roles from
   Flutter. They were texts that nobody could press.
-- **VoiceOver on a Mac goes where the keyboard goes.** Tab, and the arrow keys in a menu or a list, said nothing. Now it reads what has the
-  keyboard and stands on it, and its own key presses that. In a dialog or a sheet that opens it reads the name first. An app that announces these
-  places itself has to leave that out.
-- **Text fields have their names for VoiceOver on a Mac.** Each was "edit text".
-- **VoiceOver on a Mac comes to the buttons in a field**: the one that shows a password, clears a search or opens a list. A Mac's text field
-  passes on nothing that is in it, so there the text stands beside them, in a group without a name. Elsewhere all is as it was. A test that runs
-  as a Mac and reads a field with `getSemantics` gets that group: look for the flag `isTextField`.
 - The hint of a `RawTextField` that is the field's name as well is read once, and not as "Email, Email".
 - The days of a calendar have the name of their month for a screen reader, also where the header with the month is a button.
 - **A screen reader says what the cells of a `RawDataTable` are**: "A-104, Total $48, State Paid", and not "A-104, $48, Paid". The first column is
@@ -294,6 +309,21 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   screen reader as the error comes and goes.
 - **The arrow keys scroll to the control that they go to**, in a `RawNavigationGroup`, a `RawAdaptiveShell` and a `RawRovingFocusGroup`.
   In a rail that scrolls the focus went out of sight.
+- **A tap in a popover stays in it where its surface is see-through or drawn by yourself.** On something in a `MouseRegion` with `opaque: false`, as
+  some tooltips have one, it also reached the page under the popover and counted as a tap outside. So it did on the options of a `RawSelect` with
+  `RawSelectOpenPlace.chosen`, and with `consumeOutsideTaps` a finger could choose none of them.
+- **A tap on the status bar of an iPad scrolls the page to its top**, also beside a list, a rail or a sidebar, and under a header. It did so
+  only for a page in the window's top left corner. With several pages beside each other the one under the middle of the window's top edge
+  scrolls, or else the one on its left: `RawStatusBarScrollToTop` says how to choose another.
+- A tap on the status bar leaves the page under an open menu, popover or sheet where it is. In a sheet the list of the sheet scrolls.
+- **On a folding phone a popover stands in the half that its button is in**, held like a book and half open on a table, and so do menus, context
+  menus, hover cards, tooltips, the list of a `RawSelect` and the card of a `RawTour`. They lay across the fold. One that you place yourself, with a
+  `positionDelegate`, still has the whole screen.
+- An empty `errorText` of a `RawInputDecorator` marks the field as wrong and says nothing to a screen reader. It was told an empty message, and the help
+  text began with a full stop.
+- The `error` widget of a `RawErrorBelow` is read once. With an `errorText` beside it a screen reader read it a second time under the control.
+- **VoiceOver on a Mac comes to the buttons in a field**: the one that shows a password, clears a search or opens a list. A Mac's text field
+  passes on nothing that is in it, so there the text stands beside them, in a group without a name. Elsewhere all is as it was.
 
 ## 3.27.0
 

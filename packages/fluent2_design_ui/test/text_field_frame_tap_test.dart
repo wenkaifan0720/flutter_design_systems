@@ -132,4 +132,48 @@ void main() {
       await tester.pumpAndSettle();
     }, variant: TargetPlatformVariant.only(TargetPlatform.android));
   }
+
+  for (final kind in [PointerDeviceKind.mouse, PointerDeviceKind.touch]) {
+    testWidgets(
+      'a button in a field is pressed however long a ${kind.name} holds it',
+      (tester) async {
+        final controller = TextEditingController(text: 'Hello');
+        addTearDown(controller.dispose);
+        final pressed = <String>[];
+        Widget button(String name) => Fluent2IconButton(
+          const Fluent2Icon(Fluent2Icons.add),
+          semanticLabel: name,
+          onPressed: () => pressed.add(name),
+        );
+        final (box, text, node) = await _pump(
+          tester,
+          (c) => Fluent2FormField(
+            label: Row(children: [const Text('Draft title'), button('label')]),
+            child: Fluent2TextField(
+              controller: c,
+              onChanged: (_) {},
+              trailing: button('field'),
+            ),
+          ),
+          controller,
+        );
+        Future<void> hold(Offset at) async {
+          final hand = await tester.startGesture(at, kind: kind);
+          await tester.pump(const Duration(seconds: 1));
+          await hand.up();
+          await tester.pumpAndSettle();
+          await hand.removePointer();
+        }
+
+        await hold(tester.getCenter(find.byType(Fluent2IconButton).first));
+        await hold(tester.getCenter(find.byType(Fluent2IconButton).last));
+        expect(pressed, ['label', 'field']);
+        expect(node.hasFocus, isFalse);
+        await hold(Offset(box.left + 2, text.center.dy));
+        expect(node.hasFocus, isTrue, reason: 'beside the text');
+        node.unfocus();
+        await tester.pumpAndSettle();
+      },
+    );
+  }
 }

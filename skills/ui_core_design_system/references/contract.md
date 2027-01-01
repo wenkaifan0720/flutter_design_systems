@@ -593,7 +593,8 @@ of one kind"):
   `entry.isDestructiveAction` and paints Delete in the destructive tone.
   For a design after a desktop system, `RawMenuBar.openOnPress` opens a
   menu as the mouse goes down, and `RawMenuEntry.accessKey` is the letter
-  that Alt opens it with; underline it in the item builder.
+  that Alt opens it with; underline it in the item builder. With
+  `consumeOutsideTaps` the click that closes a menu does nothing else.
 - **A list opened from inside a popover** (a filter popover's select)
   leaves the popover open (ui_core 3.8). A `RawPopover` in a popover
   needs nothing. A list the design shows in an overlay of its own (an

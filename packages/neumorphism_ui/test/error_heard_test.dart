@@ -1,4 +1,5 @@
 // A screen reader hears the error of a field as it comes, and the field stays where the reader is.
+import 'package:ui_core/ui_core.dart' show RawButton;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:ui_core_test/error_heard.dart';
 
@@ -109,5 +110,17 @@ void main() => testErrorHeard(
       lastDate: DateTime(2030),
       errorText: error,
     ),
+  },
+  errorWidgets: {
+    'a form field': (error) => NeumorphicFormField(
+      labelText: 'City',
+      error: error,
+      child: RawButton(
+        onPressed: () {},
+        builder: (context, states, child) => const Text('Lima'),
+      ),
+    ),
+    'a text field': (error) =>
+        NeumorphicTextField(labelText: 'City', error: error, onChanged: (_) {}),
   },
 );

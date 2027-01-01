@@ -16,6 +16,7 @@ import 'date_field.dart' show RawDateField, RawTimeField;
 import 'internal/announce.dart';
 import 'internal/entry_beside.dart';
 import 'internal/field_words.dart';
+import 'internal/hidden_text.dart';
 import 'localizations.dart';
 import 'internal/semantics_proxy.dart';
 import 'internal/text_field_scope.dart';
@@ -387,7 +388,10 @@ class RawErrorBelow extends StatelessWidget {
       mergeSemantics: mergeSemantics,
       builder: (context, parts) {
         if (words == null && error == null) return parts.control;
-        final shown = error ?? parts.error;
+        // Said by the control, they are not read again under it.
+        final shown = isSaid && error != null
+            ? ExcludeSemantics(child: error)
+            : error ?? parts.error;
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: crossAxisAlignment,
@@ -436,7 +440,7 @@ class _RawFieldState extends State<RawInputDecorator> {
     super.didUpdateWidget(oldWidget);
     // An error that appears or changes is announced.
     final error = widget.errorText;
-    if (error != null && error != oldWidget.errorText) {
+    if (error != null && error.isNotEmpty && error != oldWidget.errorText) {
       rawAnnounce(context, error);
     }
   }
@@ -455,7 +459,7 @@ class _RawFieldState extends State<RawInputDecorator> {
         : needed == null
         ? label
         : '$label, $needed';
-    final hint = [?error, ?help].join('. ');
+    final hint = [?error, ?help].where((words) => words.isNotEmpty).join('. ');
     // A field with no label is named by what its control says (the words it
     // draws, a semantic label), which the field can't add to: a required
     // one says so first in its hint, as one whose control says its label
@@ -1043,7 +1047,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
   static bool _entryHasNode(RenderObject n) {
     var found = false;
     n.visitChildrenForSemantics((c) {
-      if (found || c is RenderEditable || !_holdsEntry(c)) return;
+      if (found || isTextEntry(c) || !_holdsEntry(c)) return;
       final config = SemanticsConfiguration();
       c.describeSemanticsConfiguration(config);
       found = config.isSemanticBoundary
@@ -1054,7 +1058,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
   }
 
   static bool _holdsEntry(RenderObject n) {
-    if (n is RenderEditable) return true;
+    if (isTextEntry(n)) return true;
     var found = false;
     n.visitChildrenForSemantics((c) => found = found || _holdsEntry(c));
     return found;
@@ -1200,7 +1204,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
     }
 
     bool holdsEntry(RenderObject n) {
-      if (n is RenderEditable) return true;
+      if (isTextEntry(n)) return true;
       var found = false;
       n.visitChildrenForSemantics((c) => found = found || holdsEntry(c));
       return found;
@@ -1213,7 +1217,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
     // with them.
     int leaves(RenderObject n) {
       if (n is RenderExcludeSemantics && n.excluding) return 0;
-      if (n is RenderEditable) return 1;
+      if (isTextEntry(n)) return 1;
       var below = 0;
       if (!(n is RenderSemanticsAnnotations && n.excludeSemantics)) {
         n.visitChildrenForSemantics((c) => below += leaves(c));
@@ -1231,7 +1235,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
     // of its own stands between them.
     bool reaches(RenderObject n) {
       if (_bounds(n)) return false;
-      if (n is RenderEditable) return true;
+      if (isTextEntry(n)) return true;
       var found = false;
       n.visitChildrenForSemantics((c) => found = found || reaches(c));
       return found;
@@ -1239,7 +1243,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
 
     // The presses from [n] down to the text entry under it.
     int pressesTo(RenderObject n) {
-      if (n is RenderEditable) return 0;
+      if (isTextEntry(n)) return 0;
       var below = 0;
       n.visitChildrenForSemantics((c) {
         if (below == 0 && holdsEntry(c)) below = pressesTo(c);
@@ -1262,7 +1266,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
         n.visitChildrenForSemantics((c) => visit(c, bounded, presses + 1));
         return;
       }
-      if (n is RenderEditable || _acts(n)) {
+      if (isTextEntry(n) || _acts(n)) {
         final count = math.max(1, leaves(n));
         controls += count;
         if (count == 1 && holdsEntry(n)) {

@@ -117,4 +117,15 @@ void main() => testErrorHeard(
       errorText: error,
     ),
   },
+  errorWidgets: {
+    'a text field': (error) =>
+        MinimalTextField(labelText: 'City', error: error, onChanged: (_) {}),
+    'a password field': (error) => MinimalPasswordField(
+      labelText: 'City',
+      error: error,
+      onChanged: (_) {},
+    ),
+    'a text area': (error) =>
+        MinimalTextArea(labelText: 'City', error: error, onChanged: (_) {}),
+  },
 );

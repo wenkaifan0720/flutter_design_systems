@@ -1427,7 +1427,11 @@ class NeumorphicFormField extends StatelessWidget {
                 child: parts.isError && parts.errorText != null
                     ? NeumorphicErrorLine(
                         live: false,
-                        child: error ?? parts.error ?? Text(parts.errorText!),
+                        // The field says its words; an error without any is read itself.
+                        child: ExcludeSemantics(
+                          excluding: parts.errorText!.isNotEmpty,
+                          child: error ?? Text(parts.errorText!),
+                        ),
                       )
                     : parts.helperText != null
                     ? DefaultTextStyle.merge(

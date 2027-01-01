@@ -69,6 +69,8 @@ Widget _page({
   bool openOnPress = false,
   bool keys = false,
   bool? usesAccessKeys,
+  bool consumeOutsideTaps = false,
+  VoidCallback? onBeside,
   FocusOnKeyEventCallback? onKeyEvent,
 }) => harness(
   Align(
@@ -81,6 +83,7 @@ Widget _page({
           menus: _menus(keys: keys),
           openOnPress: openOnPress,
           usesAccessKeys: usesAccessKeys,
+          consumeOutsideTaps: consumeOutsideTaps,
           itemBuilder: (context, entry, level, states) {
             _states[entry.label] = states;
             _letters[entry.label] = RawMenuBar.showsAccessKeysOf(context);
@@ -100,6 +103,10 @@ Widget _page({
           focusNode: _field,
           onKeyEvent: onKeyEvent,
           child: const SizedBox(width: 100, height: 30),
+        ),
+        RawButton(
+          onPressed: onBeside ?? () {},
+          builder: (context, states, _) => const Text('Beside'),
         ),
       ],
     ),
@@ -310,6 +317,48 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('New'), findsOneWidget);
     });
+  });
+
+  testWidgets('consumeOutsideTaps: the press that closes a menu does nothing '
+      'else, and one on another menu opens that', (tester) async {
+    for (final (consumes, openOnPress) in [
+      (false, false),
+      (true, false),
+      (true, true),
+    ]) {
+      var beside = 0;
+      await tester.pumpWidget(
+        _page(
+          openOnPress: openOnPress,
+          consumeOutsideTaps: consumes,
+          onBeside: () => beside++,
+        ),
+      );
+      for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.mouse]) {
+        beside = 0;
+        await tester.tap(find.text('File'), kind: kind);
+        await tester.pumpAndSettle();
+        expect(find.text('New'), findsOneWidget);
+        await tester.tap(find.text('Beside'), kind: kind, warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(find.text('New'), findsNothing);
+        expect(beside, consumes ? 0 : 1, reason: '$consumes, $kind');
+        await tester.tap(find.text('Beside'), kind: kind);
+        await tester.pumpAndSettle();
+        expect(beside, consumes ? 1 : 2, reason: '$consumes, $kind');
+      }
+      // A mouse has opened the other menu before it is pressed.
+      await tester.tap(find.text('File'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      expect(find.text('New'), findsNothing);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(_ran, ['Undo'], reason: '$consumes, $openOnPress');
+      _ran.clear();
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('placement says where a menu opens', (tester) async {

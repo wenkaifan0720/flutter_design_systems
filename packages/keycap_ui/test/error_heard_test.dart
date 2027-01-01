@@ -100,4 +100,71 @@ void main() => testErrorHeard(
     'a text field': (error) =>
         KeycapTextField(labelText: 'City', errorText: error, onChanged: (_) {}),
   },
+  errorWidgets: {
+    'a form field': (error) => KeycapField(
+      labelText: 'City',
+      error: error,
+      child: RawButton(
+        onPressed: () {},
+        builder: (context, states, child) => const Text('Lima'),
+      ),
+    ),
+    'a date picker': (error) => KeycapDatePicker(
+      value: null,
+      onChanged: (_) {},
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2030),
+      labelText: 'City',
+      error: error,
+    ),
+    'a date field': (error) => KeycapDateField(
+      value: null,
+      onChanged: (_) {},
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2030),
+      labelText: 'City',
+      error: error,
+    ),
+    'a date range picker': (error) => KeycapDateRangePicker(
+      value: null,
+      onChanged: (_) {},
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2030),
+      labelText: 'City',
+      error: error,
+    ),
+    'a time picker': (error) => KeycapTimePicker(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      error: error,
+    ),
+    'a password field': (error) =>
+        KeycapPasswordField(labelText: 'City', error: error, onChanged: (_) {}),
+    'an input group': (error) =>
+        KeycapInputGroup(labelText: 'City', error: error, onChanged: (_) {}),
+    'a combobox': (error) => KeycapCombobox<String>(
+      onSelected: (_) {},
+      labelText: 'City',
+      error: error,
+    ),
+    'a tag input': (error) => KeycapTagInput<String>(
+      values: const ['Lima', 'Oslo'],
+      onChanged: (_) {},
+      labelText: 'City',
+      error: error,
+    ),
+    'a select': (error) => KeycapSelect<String>(
+      items: const [
+        KeycapSelectItem(value: 'Lima', label: Text('Lima')),
+        KeycapSelectItem(value: 'Oslo', label: Text('Oslo')),
+      ],
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      error: error,
+    ),
+    'a text field': (error) =>
+        KeycapTextField(labelText: 'City', error: error, onChanged: (_) {}),
+  },
 );

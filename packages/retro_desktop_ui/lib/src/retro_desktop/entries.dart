@@ -451,11 +451,12 @@ Widget _pickedField(
             ),
           ),
         press,
-        // The box says it as its hint.
+        // The box says it as its hint; an error without words is read itself.
         if (note != null)
           Padding(
             padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
             child: ExcludeSemantics(
+              excluding: errorWords == null || errorSaid != null,
               child: retroDesktopFieldNote(
                 here,
                 note,
@@ -1559,7 +1560,11 @@ class _InputOtpState extends State<RetroDesktopInputOtp> {
       );
       message =
           (errorWords == null ? null : hooks?.failureLine?.call(drawn)) ??
-          ExcludeSemantics(child: drawn);
+          // An error without words is read itself.
+          ExcludeSemantics(
+            excluding: errorWords == null || error != null,
+            child: drawn,
+          );
     }
     return RawErrorAnnouncer(
       errorText: hooks?.failureLine == null ? error : null,

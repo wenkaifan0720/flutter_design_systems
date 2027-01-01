@@ -85,4 +85,36 @@ void main() => testErrorHeard(
     'a text field': (error) =>
         TermTextField(labelText: 'City', errorText: error, onChanged: (_) {}),
   },
+  errorWidgets: {
+    'a password field': (error) =>
+        TermPasswordField(labelText: 'City', error: error),
+    'a date picker': (error) => TermDatePicker(
+      value: null,
+      onChanged: (_) {},
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2030),
+      labelText: 'City',
+      error: error,
+    ),
+    'a date range picker': (error) => TermDateRangePicker(
+      value: null,
+      onChanged: (_) {},
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2030),
+      labelText: 'City',
+      error: error,
+    ),
+    'a select': (error) => TermSelect<String>(
+      items: const [
+        TermSelectItem(value: 'Lima', label: 'Lima'),
+        TermSelectItem(value: 'Oslo', label: 'Oslo'),
+      ],
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      error: error,
+    ),
+    'a text field': (error) =>
+        TermTextField(labelText: 'City', error: error, onChanged: (_) {}),
+  },
 );
