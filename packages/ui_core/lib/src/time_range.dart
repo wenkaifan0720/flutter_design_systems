@@ -20,7 +20,7 @@ import 'period_words.dart';
 ///   RawTimeOfDay(hour: 22, minute: 0),
 ///   RawTimeOfDay(hour: 6, minute: 0),
 /// );
-/// print(night.duration); // 8:00:00.000000
+/// final length = night.duration; // 8 hours
 /// ```
 ///
 /// {@category Forms & fields}
