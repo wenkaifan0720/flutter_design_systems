@@ -172,17 +172,30 @@ abstract final class _Keys {
   // The key whose repeats are the page's too.
   static LogicalKeyboardKey? _held;
 
-  // On iOS an arrow moves the focus. While nothing has it, it scrolls.
+  // While nothing has the focus, two keys must not get as far as Flutter's
+  // shortcuts: on iOS an arrow, which moves the focus there, and any key when
+  // several lists have the page's controller, as on a tablet with a sidebar.
+  // Flutter's own [ScrollAction] throws then.
   static KeyEventResult _early(KeyEvent event) {
+    if (_focused != null) return KeyEventResult.ignored;
     final isArrow =
         event.logicalKey == LogicalKeyboardKey.arrowDown ||
         event.logicalKey == LogicalKeyboardKey.arrowUp;
-    return !RawPageKeys.onWeb &&
-            defaultTargetPlatform == TargetPlatform.iOS &&
-            isArrow &&
-            _focused == null
+    final movesFocus =
+        isArrow &&
+        !RawPageKeys.onWeb &&
+        defaultTargetPlatform == TargetPlatform.iOS;
+    return movesFocus || _isControllerShared
         ? _scroll(event)
         : KeyEventResult.ignored;
+  }
+
+  static bool get _isControllerShared {
+    final page = FocusManager.instance.primaryFocus?.context;
+    final controller = page == null
+        ? null
+        : PrimaryScrollController.maybeOf(page);
+    return controller != null && controller.positions.length > 1;
   }
 
   static KeyEventResult _late(KeyEvent event) => _scroll(event);

@@ -377,6 +377,49 @@ void main() {
   }, variant: _mac);
 
   testWidgets(
+    'on a tablet, too, where a list takes the controller of its page',
+    (tester) async {
+      Widget rows(String name) => ListView(
+        children: [
+          for (var i = 0; i < 40; i++)
+            SizedBox(height: 50, child: Text('$name $i')),
+        ],
+      );
+      await tester.pumpWidget(
+        harness(
+          RawPageKeys(
+            child: Row(
+              children: [
+                SizedBox(width: 200, child: rows('Folder')),
+                Expanded(child: rows('Row')),
+              ],
+            ),
+          ),
+        ),
+      );
+      double top(String name) => tester
+          .state<ScrollableState>(
+            find.ancestor(
+              of: find.textContaining(name).first,
+              matching: find.byType(Scrollable),
+            ),
+          )
+          .position
+          .pixels;
+      await _press(tester, LogicalKeyboardKey.pageDown);
+      expect(tester.takeException(), isNull);
+      expect(top('Folder'), 0);
+      expect(top('Row'), greaterThan(0));
+      await _press(tester, LogicalKeyboardKey.pageUp);
+      expect((top('Folder'), top('Row')), (0, 0));
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
+
+  testWidgets(
     'the strip of a status bar in a page\'s bar leaves the keys to the '
     'page',
     (tester) async {
