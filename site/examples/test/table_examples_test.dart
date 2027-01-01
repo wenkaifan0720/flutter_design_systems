@@ -105,6 +105,33 @@ void main() {
     }
   }, variant: mac);
 
+  testWidgets('on a Mac a right click hides a column and shows another', (
+    tester,
+  ) async {
+    await show(tester, const ArrangeColumns(), 1000);
+    expect(find.text('Folder'), findsNothing);
+    Future<void> choose(String row) async {
+      await tester.tap(
+        find.text('Size'),
+        buttons: kSecondaryButton,
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(row).last, kind: PointerDeviceKind.mouse);
+      await tester.pumpAndSettle();
+    }
+
+    await choose('Folder');
+    expect(top(tester, 'Home'), top(tester, 'Floor plan'));
+    await choose('Hide “Size”');
+    expect(find.text('Size'), findsNothing);
+    expect(find.text('48 KB'), findsNothing);
+    await tester.tap(find.text('Reset columns'));
+    await tester.pumpAndSettle();
+    expect(find.text('Size'), findsOneWidget);
+    expect(find.text('Folder'), findsNothing);
+  }, variant: mac);
+
   testWidgets('on a phone a file shows its date and size under its name', (
     tester,
   ) async {
