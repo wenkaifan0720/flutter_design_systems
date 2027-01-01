@@ -141,6 +141,15 @@
   a server that cuts. `toImage` cuts here, such as for an upload, and **`RawCroppedImage` shows the part in any `Image` or avatar**. A photo is cut
   as people see it, however the camera was held, and one of 48 megapixels takes about 30 MB on a phone while people crop it, not 195.
 - Words in all languages for it, such as `cropImageLabel`, `turnLeftTooltip`, `mirrorTooltip`, `straightenLabel` and `resetButtonLabel`.
+the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes: words half typed, how far it is scrolled, a video or a web page in it. Behind another
+  tab it isn't built again or laid out, and `TickerMode` tells it. In a narrow window all panels are tabs of one group, and with room again they are
+  where they were. F6 goes from group to group.
+- Seven texts in all languages for the places of a panel, such as `dockLeftOfLabel` ("Left of Files") and `dockBottomEdgeLabel`.
+- **`RawListController` scrolls a `RawSliverList` to a row by its index**, at once or in some time, and builds none of the rows in between:
+  `rows.show(560)`. `initialIndex` opens the list there in its first frame, such as a chat at the first unread message. `alignment` puts the row
+  at the top, in the middle or at the bottom, below the bars of the page; a row that is already in sight isn't moved without one.
+  `firstVisible` and `lastVisible` are the rows in sight, for a button such as "3 new messages".
+- `RawSliverList.builder` is a list by its number of rows, as `SliverList.builder` is. A `RawSliverList` can be reversed now, and run sideways.
 
 ### Changed
 
@@ -208,6 +217,8 @@
   anew and lost it.
 - A tag input whose design lays the tags in its text field keeps them apart for a screen reader while the field shows an error. They were read as a
   part of the field's name then, and couldn't be removed.
+- What is read in a `RawSliverList` stays where it is when a row above it gets higher, such as with a picture that has loaded, and when rows come
+  or go above it, if they have keys and the delegate has a `findChildIndexCallback`.
 
 ## 3.27.0
 

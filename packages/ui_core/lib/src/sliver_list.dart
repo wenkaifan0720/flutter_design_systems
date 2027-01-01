@@ -1,45 +1,70 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart'
-    show mapEquals, precisionErrorTolerance;
+    show clampDouble, describeIdentity, mapEquals, precisionErrorTolerance;
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/bars_over.dart';
 import 'internal/list_index_lists.dart';
 import 'list_index.dart' show RawListIndex;
+import 'motion.dart';
+import 'scroll_padding.dart' show RawScrollPadding;
 
-/// A list of rows of any height in a [CustomScrollView] that can be left and
-/// entered anywhere without the rows in between being built.
-///
-/// Flutter's [SliverList] builds every row that it is scrolled past, so that a
-/// jump over a thousand of them takes seconds. This one starts with the rows
-/// that show, and once it knows their real heights it moves the scroll offset
-/// along: what is on the screen stays where it is.
+/// A list of rows of any height in a [CustomScrollView] that goes to a row by
+/// its index, with a [RawListController]. Flutter's [SliverList] would build
+/// every row in between, which takes seconds for a thousand.
 ///
 /// ```dart
 /// CustomScrollView(
 ///   slivers: [
-///     RawSliverList(
-///       delegate: SliverChildBuilderDelegate(
-///         (context, i) => Text('Row $i'),
-///         childCount: 5000,
-///       ),
+///     RawSliverList.builder(
+///       controller: rows,
+///       itemCount: 5000,
+///       itemBuilder: (context, index) => Text('Row $index'),
 ///     ),
 ///   ],
 /// )
 /// ```
 ///
-/// It only goes down, in the direction of [AxisDirection.down]. The delegate
-/// has to know how many rows there are.
+/// What is read stays where it is when a row above it gets higher, and also when
+/// rows come or go there, if they have keys and the delegate has a
+/// `findChildIndexCallback`. The delegate has to know how many rows there are.
 ///
 /// {@category Data display}
 class RawSliverList extends SliverMultiBoxAdaptorWidget {
-  /// Creates it.
+  /// Creates a list with the rows of [delegate].
   const RawSliverList({
     super.key,
     required super.delegate,
+    this.controller,
     this.indexLabels = const {},
   });
+
+  /// Creates a list of [itemCount] rows that are built as they come into sight,
+  /// as [SliverList.builder] does.
+  ///
+  /// [findChildIndexCallback] says at which index the row with a key is now, so
+  /// that rows that come in above don't move what is read.
+  RawSliverList.builder({
+    super.key,
+    required int itemCount,
+    required NullableIndexedWidgetBuilder itemBuilder,
+    ChildIndexGetter? findChildIndexCallback,
+    this.controller,
+    this.indexLabels = const {},
+  }) : super(
+         delegate: SliverChildBuilderDelegate(
+           itemBuilder,
+           findChildIndexCallback: findChildIndexCallback,
+           childCount: itemCount,
+         ),
+       );
+
+  /// Goes to a row, and knows which rows are in sight.
+  final RawListController? controller;
 
   /// The label of each section in the [RawListIndex] around, by the row it
   /// begins with: `{0: 'A', 12: 'B'}`, or `{0: 'A'}` for a list that is one
@@ -53,17 +78,186 @@ class RawSliverList extends SliverMultiBoxAdaptorWidget {
   @override
   RenderRawSliverList createRenderObject(BuildContext context) =>
       RenderRawSliverList(childManager: context as SliverMultiBoxAdaptorElement)
+        ..controller = controller
         ..join(context, indexLabels);
 
   @override
   void updateRenderObject(
     BuildContext context,
     RenderRawSliverList renderObject,
-  ) => renderObject.join(context, indexLabels);
+  ) => renderObject
+    ..controller = controller
+    ..join(context, indexLabels);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RawListController>(
+        'controller',
+        controller,
+        defaultValue: null,
+      ),
+    );
+  }
+}
+
+/// Goes to a row of a [RawSliverList] by its index, and knows which rows are in
+/// sight.
+///
+/// A chat that opens at the first unread message, as `rows` is a
+/// `RawListController(initialIndex: firstUnread)`, and has a button as long as
+/// there are more below:
+///
+/// ```dart
+/// Column(
+///   children: [
+///     Expanded(
+///       child: CustomScrollView(
+///         slivers: [
+///           RawSliverList.builder(
+///             controller: rows,
+///             itemCount: messages.length,
+///             itemBuilder: (context, index) => Text(messages[index]),
+///           ),
+///         ],
+///       ),
+///     ),
+///     ListenableBuilder(
+///       listenable: rows,
+///       builder: (context, _) => (rows.lastVisible ?? 0) < messages.length - 1
+///           ? GestureDetector(
+///               onTap: () => rows.show(messages.length - 1),
+///               child: const Text('Newest'),
+///             )
+///           : const SizedBox.shrink(),
+///     ),
+///   ],
+/// )
+/// ```
+///
+/// It tells its listeners when [firstVisible] or [lastVisible] changes. It is
+/// for one list, and works beside the [ScrollController] of the scroll view.
+/// Keep it in a state, and dispose it.
+///
+/// {@category Scrolling}
+class RawListController extends ChangeNotifier {
+  /// Creates one for a list that opens with the row [initialIndex] at
+  /// [initialAlignment], as in [show]. A scroll view that has kept its place, with
+  /// a [PageStorageKey], opens there instead.
+  RawListController({this.initialIndex = 0, this.initialAlignment = 0})
+    : assert(initialIndex >= 0),
+      _wish = initialIndex == 0 && initialAlignment == 0
+          ? null
+          : (index: initialIndex, alignment: initialAlignment, isFirst: true);
+
+  /// The row that the list opens with.
+  final int initialIndex;
+
+  /// Where that row stands then, as in [show].
+  final double initialAlignment;
+
+  // Where to go as soon as there is a list that is laid out.
+  ({int index, double alignment, bool isFirst})? _wish;
+
+  RenderRawSliverList? _list;
+
+  /// The first row that is in sight, if only in part; null if none is. Rows
+  /// under a bar that a [RawScrollPadding] tells of aren't in sight.
+  int? get firstVisible => _visible?.$1;
+
+  /// The last row that is in sight, if only in part; null if none is.
+  int? get lastVisible => _visible?.$2;
+
+  (int, int)? _visible;
+
+  /// Scrolls to the row [index]; a row behind the last is the last.
+  ///
+  /// A row that is already in sight stays where it is, and any other goes to the
+  /// top, under the bars of the page. With an [alignment] it goes there in any
+  /// case: 0 is the top or the side where reading begins, and 1 the bottom, also
+  /// in a list that is reversed. Before the list is built, this says where it
+  /// opens.
+  ///
+  /// With a [duration] it moves there, unless Reduce Motion is on. The future
+  /// completes when it is there, or when someone has touched the list on its way.
+  Future<void> show(
+    int index, {
+    double? alignment,
+    Duration duration = Duration.zero,
+    Curve curve = Curves.ease,
+  }) {
+    assert(index >= 0);
+    final list = _list;
+    if (list != null && list._isLaidOut) {
+      return list._show(index, alignment, duration, curve);
+    }
+    _wish = (index: index, alignment: alignment ?? 0, isFirst: false);
+    return _nextFrame();
+  }
+
+  static Future<void> _nextFrame() {
+    final done = Completer<void>();
+    SchedulerBinding.instance
+      ..addPostFrameCallback((_) => done.complete())
+      ..ensureVisualUpdate();
+    return done.future;
+  }
+
+  // The rows of the list were laid out: what is in sight is known after the
+  // frame, when all else is too.
+  bool _waits = false;
+  bool _isDisposed = false;
+  void _laidOut() {
+    if (_waits) return;
+    _waits = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _waits = false;
+      if (_isDisposed) return;
+      final now = _list?._rowsInSight();
+      if (now == _visible) return;
+      _visible = now;
+      notifyListeners();
+    });
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
+  }
+
+  @override
+  String toString() =>
+      '${describeIdentity(this)}(${switch (_visible) {
+        (final first, final last) => '$first to $last in sight',
+        null => 'no rows in sight',
+      }})';
 }
 
 /// Where a [RenderRawSliverList] begins when it is laid out anew.
 enum _Begin { start, end }
+
+// How far a row that is [extent] high is to begin from the edge that the list
+// is scrolled from, when [pinned] of it is under a bar that is a sliver.
+typedef _Lead = double Function(double extent, double pinned);
+
+// A jump to a row, on its way through the layout of its scroll view.
+class _Landing {
+  _Landing(this.list, this.index, this.lead, {required this.last, this.tail});
+
+  final RenderRawSliverList list;
+  final int index;
+  final _Lead lead;
+
+  // The last list with rows in the scroll view, and how much room what follows
+  // it takes; null when that isn't laid out yet.
+  final RenderRawSliverList last;
+  final double? tail;
+
+  // Whether the scroll view ends before the row gets to its place.
+  bool isAtEnd = false;
+}
 
 /// The render object of a [RawSliverList], for a list that draws something of
 /// its own round the rows.
@@ -72,6 +266,28 @@ enum _Begin { start, end }
 class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
   /// Creates it.
   RenderRawSliverList({required super.childManager});
+
+  /// See [RawSliverList.controller].
+  RawListController? get controller => _controller;
+  RawListController? _controller;
+  set controller(RawListController? value) {
+    if (identical(value, _controller)) return;
+    if (attached) _leave();
+    _controller = value;
+    if (attached) _enter();
+    if (value?._wish != null) markNeedsLayout();
+  }
+
+  void _enter() => _controller?._list = this;
+
+  void _leave() {
+    final controller = _controller;
+    if (identical(controller?._list, this)) {
+      controller!
+        .._list = null
+        .._laidOut();
+    }
+  }
 
   ListIndexLists? _index;
 
@@ -105,11 +321,14 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
   void attach(PipelineOwner owner) {
     super.attach(owner);
     _index?.add(this);
+    _enter();
   }
 
   @override
   void detach() {
     _index?.remove(this);
+    _leave();
+    _kept = const [];
     super.detach();
   }
 
@@ -141,16 +360,369 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
   /// that is jumped to, with its last row at the end it has now; or, with
   /// [after], with its first.
   void land({int? index, bool after = false}) {
-    _anew = true;
+    _land(index: index, after: after);
+    markNeedsLayout();
+  }
+
+  void _land({int? index, bool after = false, _Landing? landing}) {
+    // The rows that are there stay if the row is one of them.
+    _anew = index == null || landing == null || _rowAt(index) == null;
     _held = index == null ? null : (index, offsetOf(index));
     _begin = after ? _Begin.start : _Begin.end;
-    markNeedsLayout();
+    _landing = landing;
+    _kept = const [];
   }
 
   /// The jump is over.
   void landed() {
     _held = null;
     _begin = null;
+    _landing = null;
+  }
+
+  _Landing? _landing;
+
+  // The row up to which all rows from those in sight are built, as the scroll
+  // view moves there.
+  int? _reach;
+
+  // The rows that were in sight, and where each began and ended. What is read
+  // stays at its place by them.
+  List<(RenderBox, double, double)> _kept = const [];
+
+  BuildContext get _context => childManager as BuildContext;
+
+  ScrollPosition? get _position =>
+      switch (RenderAbstractViewport.maybeOf(this)) {
+        RenderViewportBase(:final ScrollPosition offset) => offset,
+        _ => null,
+      };
+
+  bool get _isLaidOut =>
+      attached &&
+      geometry != null &&
+      (_position?.hasContentDimensions ?? false);
+
+  RenderBox? _rowAt(int index) {
+    for (var row = firstChild; row != null; row = childAfter(row)) {
+      if (indexOf(row) == index) return row;
+    }
+    return null;
+  }
+
+  // Whether it runs against the reading: up, or to the side where reading begins.
+  bool get _isReversed => switch (constraints.axisDirection) {
+    AxisDirection.up => true,
+    AxisDirection.down => false,
+    AxisDirection.left => !_isRtl,
+    AxisDirection.right => _isRtl,
+  };
+
+  bool get _isRtl =>
+      _context.getInheritedWidgetOfExactType<Directionality>()?.textDirection ==
+      TextDirection.rtl;
+
+  // What bars cover at the edge that the list is scrolled from, and at the other.
+  (double, double) _barsOver({bool now = false, bool laidOut = true}) {
+    final bars = barsOver(
+      _context,
+      view: laidOut ? RenderAbstractViewport.of(this) as RenderBox : null,
+      now: now,
+    );
+    return switch (constraints.axisDirection) {
+      AxisDirection.up => (bars.bottom, bars.top),
+      AxisDirection.down => (bars.top, bars.bottom),
+      AxisDirection.left => (bars.right, bars.left),
+      AxisDirection.right => (bars.left, bars.right),
+    };
+  }
+
+  _Lead _leadFor(double alignment, {bool laidOut = true}) {
+    final (near, far) = _barsOver(laidOut: laidOut);
+    final part = _isReversed ? 1 - alignment : alignment,
+        screen = constraints.viewportMainAxisExtent;
+    return (extent, pinned) {
+      final from = math.max(near, pinned);
+      return from + part * (screen - from - far - extent);
+    };
+  }
+
+  // The scroll offset that brings the row [index], or the last, to its [lead].
+  double _offsetFor(int index, _Lead lead) {
+    index = math.min(index, childManager.childCount - 1);
+    final row = _rowAt(index);
+    return constraints.precedingScrollExtent +
+        offsetOf(index) -
+        lead(row == null ? _each : paintExtentOf(row), _pinned);
+  }
+
+  // The rows in sight, if only in part.
+  (int, int)? _rowsInSight() {
+    if (!_isLaidOut || constraints.remainingPaintExtent <= 0) return null;
+    final (near, far) = _barsOver(now: true);
+    final top = constraints.precedingScrollExtent - _position!.pixels,
+        from = math.max(near, _pinned) - top,
+        to = constraints.viewportMainAxisExtent - far - top;
+    int? first, last;
+    for (var row = firstChild; row != null; row = childAfter(row)) {
+      final start = childScrollOffset(row)!;
+      final end = start + paintExtentOf(row);
+      if (end <= from + precisionErrorTolerance) continue;
+      if (start >= to - precisionErrorTolerance) break;
+      first ??= indexOf(row);
+      last = indexOf(row);
+    }
+    return first == null ? null : (first, last!);
+  }
+
+  // Whether the row [index] is in sight as a whole, or fills what is in sight.
+  bool _isInSight(int index) {
+    final row = _rowAt(index);
+    if (row == null) return false;
+    final (near, far) = _barsOver(now: true);
+    final from = math.max(near, _pinned),
+        to = constraints.viewportMainAxisExtent - far,
+        start =
+            constraints.precedingScrollExtent +
+            childScrollOffset(row)! -
+            _position!.pixels,
+        end = start + paintExtentOf(row);
+    return start >= from - precisionErrorTolerance &&
+            end <= to + precisionErrorTolerance ||
+        start <= from && end >= to;
+  }
+
+  Future<void> _show(
+    int index,
+    double? alignment,
+    Duration duration,
+    Curve curve,
+  ) {
+    if (alignment == null && _isInSight(index)) return Future.value();
+    final position = _position!, lead = _leadFor(alignment ?? 0);
+    if (duration <= Duration.zero ||
+        position is! ScrollActivityDelegate ||
+        rawReduceMotionOf(_context)) {
+      _jump(index, lead);
+      return RawListController._nextFrame();
+    }
+    final way = _offsetFor(index, lead) - position.pixels,
+        screen = position.viewportDimension;
+    if (way.abs() > 2 * screen) {
+      _jump(
+        index,
+        (extent, pinned) => lead(extent, pinned) + way.sign * screen,
+      );
+    }
+    _reach = index;
+    markNeedsLayout();
+    final going = _Going(
+      position as ScrollActivityDelegate,
+      this,
+      index,
+      lead,
+      duration: duration,
+      curve: curve,
+    );
+    position.beginActivity(going);
+    return going.done;
+  }
+
+  /// Scrolls at once so that the row [index] begins [under] the edge that the
+  /// list is scrolled from, and under what is pinned there.
+  void jumpTo(int index, {double under = 0}) {
+    if (!_isLaidOut) return;
+    final pinned =
+        constraints.precedingScrollExtent -
+        RenderAbstractViewport.of(this).getOffsetToReveal(this, 0).offset;
+    _jump(index, (_, _) => pinned + under);
+  }
+
+  // All lists of the scroll view, from its beginning. In the order of its
+  // children, which stands before any of them is laid out.
+  List<RenderRawSliverList> _all() {
+    final found = <RenderRawSliverList>[];
+    void look(RenderObject object) {
+      if (object is RenderRawSliverList) {
+        found.add(object);
+      } else if (object is RenderSliver) {
+        object.visitChildren(look);
+      }
+    }
+
+    RenderAbstractViewport.of(this).visitChildren(look);
+    return found;
+  }
+
+  void _jump(int index, _Lead lead) {
+    final position = _position!, all = _all();
+    final last = all.lastWhere(
+      (list) => list.childManager.childCount > 0,
+      orElse: () => this,
+    );
+    final end = last._isLaidOut
+        ? last.constraints.precedingScrollExtent + (last._extent ?? 0)
+        : null;
+    _fly(
+      all,
+      _Landing(
+        this,
+        index,
+        lead,
+        last: last,
+        tail: end == null
+            ? null
+            : math.max(
+                0,
+                position.maxScrollExtent + position.viewportDimension - end,
+              ),
+      ),
+    );
+    for (final list in all) {
+      list.markNeedsLayout();
+    }
+    final to = math.max(position.minScrollExtent, _offsetFor(index, lead)),
+        near = clampDouble(
+          to,
+          position.minScrollExtent,
+          position.maxScrollExtent,
+        );
+    position
+      ..jumpTo(near)
+      // Only with the rows there is it known how far it can go: this has it
+      // asked again then. Not back to where a listener moved it from.
+      ..correctBy(to - near);
+    SchedulerBinding.instance.ensureVisualUpdate();
+  }
+
+  void _fly(List<RenderRawSliverList> all, _Landing landing) {
+    var after = false;
+    for (final list in all) {
+      final isHere = identical(list, this);
+      list._land(
+        index: isHere ? landing.index : null,
+        after: after,
+        landing: landing,
+      );
+      after |= isHere;
+    }
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      for (final list in all) {
+        list.landed();
+      }
+      if (!_isLaidOut) return;
+      final position = _position!;
+      if (landing.isAtEnd && landing.tail == null) {
+        // It wasn't known yet what comes after the lists.
+        _jump(landing.index, landing.lead);
+      } else if (position.outOfRange && !position.isScrollingNotifier.value) {
+        position.jumpTo(
+          clampDouble(
+            position.pixels,
+            position.minScrollExtent,
+            position.maxScrollExtent,
+          ),
+        );
+      }
+    });
+  }
+
+  // How far the scroll view is from where [_landing] wants it, as far as this
+  // list knows; [end] is where its last row ends, null if it isn't there.
+  double _wayToLand(double? end) {
+    final landing = _landing;
+    if (landing == null) return 0;
+    final offset =
+            (RenderAbstractViewport.of(this) as RenderViewportBase).offset
+                as ScrollPosition,
+        pixels = offset.pixels,
+        least = offset.hasContentDimensions ? offset.minScrollExtent : 0.0;
+    var way = 0.0;
+    if (identical(landing.list, this) && !landing.isAtEnd) {
+      way = _offsetFor(landing.index, landing.lead) - pixels;
+      if (indexOf(firstChild!) == 0) way = math.max(way, least - pixels);
+    }
+    if (way.abs() > precisionErrorTolerance) return way;
+    if (end == null || !identical(landing.last, this)) return 0;
+    final most = math.max(
+      least,
+      constraints.precedingScrollExtent +
+          end +
+          (landing.tail ?? _paddingAfter()) -
+          constraints.viewportMainAxisExtent,
+    );
+    if (pixels - most <= precisionErrorTolerance) return 0;
+    landing.isAtEnd = true;
+    return most - pixels;
+  }
+
+  double _paddingAfter() {
+    var room = 0.0;
+    for (var up = parent; up is RenderSliver; up = up.parent) {
+      if (up is RenderSliverEdgeInsetsPadding) room += up.afterPadding;
+    }
+    return room;
+  }
+
+  // Puts the row that was the first in sight back to where it was, and those
+  // that are built before it on top of it.
+  void _keepPlace(BoxConstraints room) {
+    for (final (row, start, end) in _kept) {
+      if (row.parent != this || _data(row).keptAlive) continue;
+      var first = row;
+      for (
+        var before = childBefore(first);
+        before != null && indexOf(before) == indexOf(first) - 1;
+        before = childBefore(first)
+      ) {
+        first = before;
+      }
+      var lost = 0;
+      for (var above = childBefore(first); above != null; lost++) {
+        above = childBefore(above);
+      }
+      collectGarbage(lost, 0);
+      row.layout(room, parentUsesSize: true);
+      // A row that is in sight in part stays where its first line is.
+      var at =
+          _isReversed &&
+              start <
+                  constraints.scrollOffset + math.max(0, constraints.overlap) &&
+              end > constraints.scrollOffset
+          ? end - paintExtentOf(row)
+          : start;
+      _data(row).layoutOffset = at;
+      for (
+        var above = childBefore(row);
+        above != null;
+        above = childBefore(above)
+      ) {
+        above.layout(room, parentUsesSize: true);
+        at -= paintExtentOf(above);
+        _data(above).layoutOffset = at;
+      }
+      return;
+    }
+  }
+
+  // How much of the scroll view is under a bar that is a sliver before this one.
+  double get _pinned {
+    var pinned = 0.0;
+    RenderObject here = this;
+    for (var up = parent; up != null; here = up, up = up.parent) {
+      var isBefore = true;
+      up.visitChildren((child) {
+        if (identical(child, here)) isBefore = false;
+        if (isBefore && child is RenderSliver) {
+          pinned += child.geometry?.maxScrollObstructionExtent ?? 0;
+        }
+      });
+      if (up is RenderAbstractViewport) break;
+    }
+    // One that came back as it was scrolled up is there only for now.
+    final startsAbove =
+        constraints.remainingPaintExtent >= constraints.viewportMainAxisExtent;
+    return startsAbove ? math.max(pinned, constraints.overlap) : pinned;
   }
 
   static SliverMultiBoxAdaptorParentData _data(RenderBox row) =>
@@ -174,10 +746,33 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
 
   void _empty(double extent) {
     collectGarbage(childCount, 0);
+    _kept = const [];
     geometry = extent == 0
         ? SliverGeometry.zero
         : SliverGeometry(scrollExtent: extent, maxPaintExtent: extent);
     childManager.didFinishLayout();
+    _controller?._laidOut();
+  }
+
+  // Goes where the controller wants the list to open.
+  void _open(({int index, double alignment, bool isFirst}) wish) {
+    _controller!._wish = null;
+    final offset =
+        (RenderAbstractViewport.of(this) as RenderViewportBase).offset;
+    if (offset is! ScrollPosition || wish.isFirst && offset.pixels != 0) return;
+    final all = _all();
+    _fly(
+      all,
+      _Landing(
+        this,
+        wish.index,
+        _leadFor(wish.alignment, laidOut: false),
+        last: all.lastWhere(
+          (list) => list.childManager.childCount > 0,
+          orElse: () => this,
+        ),
+      ),
+    );
   }
 
   @override
@@ -210,14 +805,17 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
     }
     _extent = extent;
     _count = count;
+    if (_controller?._wish case final wish?) _open(wish);
     if (_anew) {
       _anew = false;
       collectGarbage(childCount, 0);
     }
     // Scrolled past, or not reached.
-    if (from >= extent || constraints.remainingCacheExtent <= 0) {
+    final isGoal = identical(_landing?.list, this);
+    if (!isGoal && (from >= extent || constraints.remainingCacheExtent <= 0)) {
       return _empty(extent);
     }
+    _keepPlace(room);
 
     // Rows whose place isn't known, as others were put in between.
     var lost = 0;
@@ -244,7 +842,7 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
 
     if (firstChild == null) {
       final (index, at) = switch (_held) {
-        final held? => held,
+        (final index, final at) => (math.min(index, count - 1), at),
         _ when _begin == _Begin.end && to >= extent => (count - 1, null),
         _ when _begin == _Begin.start || from <= 0 => (0, 0.0),
         _ when to >= extent => (count - 1, null),
@@ -260,11 +858,26 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
       if (at == null) {
         _data(firstChild!).layoutOffset = extent - paintExtentOf(firstChild!);
       }
+      if (_landing case final landing? when isGoal) {
+        // First there, and only then the rows round it.
+        final way =
+            _offsetFor(landing.index, landing.lead) -
+            (RenderAbstractViewport.of(
+              this,
+            ) as RenderViewportBase).offset.pixels;
+        if (way.abs() > constraints.viewportMainAxisExtent) {
+          geometry = SliverGeometry(scrollOffsetCorrection: way);
+          return;
+        }
+      }
     } else {
       firstChild!.layout(room, parentUsesSize: true);
     }
 
-    while (childScrollOffset(firstChild!)! > from && indexOf(firstChild!) > 0) {
+    final reach = _reach == null ? null : math.min(_reach!, count - 1);
+    while (indexOf(firstChild!) > 0 &&
+        (childScrollOffset(firstChild!)! > from ||
+            reach != null && indexOf(firstChild!) > reach)) {
       final under = childScrollOffset(firstChild!)!,
           row = insertAndLayoutLeadingChild(room, parentUsesSize: true);
       if (row == null) break;
@@ -287,6 +900,8 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
         if (data.layoutOffset case final at?) data.layoutOffset = at + off;
       }
       _extent = extent + off;
+      // All rows know their place now.
+      _kept = const [];
       geometry = SliverGeometry(scrollOffsetCorrection: off);
       return;
     }
@@ -294,8 +909,8 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
     var row = firstChild!,
         end = childScrollOffset(row)! + paintExtentOf(row),
         before = 0;
-    while (end < to) {
-      if (end < from) before++;
+    while (end < to || reach != null && indexOf(row) < reach) {
+      if (end < from && (reach == null || indexOf(row) < reach)) before++;
       final next = _after(row, room);
       if (next == null) break;
       _data(next).layoutOffset = end;
@@ -315,10 +930,20 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
         (now - extent).abs() > precisionErrorTolerance) {
       // It is above the screen as a whole and higher or lower than it was:
       // what follows stays where it is.
+      _kept = const [];
       geometry = SliverGeometry(scrollOffsetCorrection: now - extent);
       return;
     }
     extent = now;
+    final way = _wayToLand(left == 0 ? end : null);
+    if (way.abs() > precisionErrorTolerance) {
+      geometry = SliverGeometry(scrollOffsetCorrection: way);
+      return;
+    }
+    _keepRows(
+      constraints.scrollOffset + math.max(0, constraints.overlap),
+      constraints,
+    );
     final start = childScrollOffset(firstChild!)!,
         shown = calculatePaintOffset(constraints, from: start, to: end);
     geometry = SliverGeometry(
@@ -332,5 +957,89 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
     );
     if (left == 0) childManager.setDidUnderflow(true);
     childManager.didFinishLayout();
+    _controller?._laidOut();
+  }
+
+  // Remembers the rows in sight, [from] on. At the beginning of the list none:
+  // what is new there is to be seen.
+  void _keepRows(double from, SliverConstraints constraints) {
+    if (constraints.scrollOffset <= 0) {
+      _kept = const [];
+      return;
+    }
+    final to = constraints.scrollOffset + constraints.remainingPaintExtent;
+    _kept = [
+      for (var row = firstChild; row != null; row = childAfter(row))
+        if ((childScrollOffset(row)!, paintExtentOf(row))
+            case (final start, final extent)
+            when start + extent > from && start < to)
+          (row, start, start + extent),
+    ];
+  }
+}
+
+// The way to a row in some time. It goes by what is left of the way, so that it
+// ends at the row also when rows turn out higher or lower than they were.
+class _Going extends ScrollActivity {
+  _Going(
+    super.delegate,
+    this._list,
+    this._index,
+    this._lead, {
+    required Duration duration,
+    required this.curve,
+  }) : _position = _list._position! {
+    _time =
+        AnimationController(duration: duration, vsync: _position.context.vsync)
+          ..addListener(_tick)
+          ..forward().whenComplete(() {
+            if (!_isOver) delegate.goBallistic(0);
+          });
+  }
+
+  final RenderRawSliverList _list;
+  final int _index;
+  final _Lead _lead;
+  final ScrollPosition _position;
+  final Curve curve;
+  late final AnimationController _time;
+  final _done = Completer<void>();
+  double _gone = 0;
+  bool _isOver = false;
+
+  Future<void> get done => _done.future;
+
+  void _tick() {
+    final gone = curve.transform(_time.value), left = 1 - _gone;
+    final part = left.abs() < precisionErrorTolerance
+        ? 1.0
+        : (gone - _gone) / left;
+    _gone = gone;
+    if (part == 0) return;
+    if (!_list._isLaidOut) return delegate.goIdle();
+    final to = clampDouble(
+      _list._offsetFor(_index, _lead),
+      _position.minScrollExtent,
+      _position.maxScrollExtent,
+    );
+    delegate.setPixels(_position.pixels + (to - _position.pixels) * part);
+  }
+
+  @override
+  bool get isScrolling => true;
+
+  @override
+  bool get shouldIgnorePointer => true;
+
+  @override
+  double get velocity => 0;
+
+  @override
+  void dispose() {
+    _isOver = true;
+    _list._reach = null;
+    _time.dispose();
+    _done.complete();
+    super.dispose();
   }
 }
