@@ -53,6 +53,7 @@ const _notes = {
   'arriving text': 'text that streams in',
   'followed list': 'stays at its end',
   'swap': 'one thing changes into another',
+  'wizard': 'a form in steps',
   'work mark': 'the state of a task',
 };
 
