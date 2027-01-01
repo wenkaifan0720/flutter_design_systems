@@ -135,6 +135,21 @@ void main() {
     expect(after.computeLuminance(), lessThan(before.computeLuminance()));
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
+  testWidgets('without rows it is as far from the headings as a table', (
+    tester,
+  ) async {
+    await show(tester, _list(0));
+    final grid = tester.getTopLeft(find.byType(AntDataGrid<_Work>));
+    final empty = tester.getRect(find.byType(AntEmpty));
+    expect(empty.top - grid.dy, 39 + 16);
+    final at = Offset(grid.dx + 60, empty.bottom);
+    expect(
+      await support.pixel(tester, at.translate(0, 16)),
+      isNot(await support.pixel(tester, at.translate(0, 8))),
+      reason: 'A line ends the part without rows.',
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
   testWidgets('a phone has the columns in a sheet with check boxes', (
     tester,
   ) async {
@@ -165,9 +180,9 @@ void main() {
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }
 
-RawDataGridController<_Work> _list() => RawDataGridController(
+RawDataGridController<_Work> _list([int count = 40]) => RawDataGridController(
   rows: [
-    for (var i = 0; i < 40; i++)
+    for (var i = 0; i < count; i++)
       (name: 'Task $i', hours: i + .5, isBilled: i.isEven),
   ],
   rowKey: (work) => work.name,

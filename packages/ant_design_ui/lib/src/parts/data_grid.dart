@@ -1069,7 +1069,12 @@ class _AntDataGridState<R extends Object> extends State<AntDataGrid<R>> {
               listenable: controller,
               builder: (context, _) => controller.rowCount > 0
                   ? const SizedBox.shrink()
-                  : Center(
+                  : Container(
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      decoration: BoxDecoration(
+                        border: Border(bottom: _look.line),
+                      ),
                       child: AntEmpty(
                         image: AntEmptyImage.simple,
                         description: Text(
