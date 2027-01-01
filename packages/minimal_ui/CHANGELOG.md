@@ -35,10 +35,6 @@
   the events of a day below. It folds to one week as people scroll that list. The schedule turns by a swipe, the arrows or Page Up and
   Page Down. With `onCreate` people draw a new event over free time, and with `onMove` they drag one to another time or make it longer
   by its edge, by mouse, finger or keyboard. `MinimalScheduleEvent` draws one in a tone or a colour of your own. It needs ui_core 3.28.0.
-- **`MinimalDataGrid` is a table of thousands of rows**, whose cells people select with a mouse, a finger or the keyboard and copy into a
-  spreadsheet. Its columns sort, stay in view, and can be made wider, moved and hidden. With `onRowsChanged` people type into the cells
-  and paste from a spreadsheet; what can't be read says so in its cell, and a message counts what didn't fit. Rows stand in groups with
-  their totals (`groupBy` of its controller), and `RawDataGridController.tree` shows things that hold others, such as projects and their parts.
 - **`MinimalDockView` shows panels side by side, in groups with tabs, and people arrange them as in an editor.** They drag a tab to other tabs,
   to a side of a panel or to an edge, by mouse, finger or keyboard, close a side to its tabs and make it wider. What is typed in a panel stays
   wherever it goes. Your app keeps the `RawDockLayout` and can save it. In a narrow window all panels are tabs of one group. It needs ui_core 3.28.0.
@@ -49,6 +45,12 @@
   cut the image itself with `toImage`. It needs ui_core 3.28.0.
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
   which rows are in sight. They need ui_core 3.28.0.
+- **`MinimalDataGrid` is a table of thousands of rows**, whose cells people select with a mouse, a finger or the keyboard and copy into a
+  spreadsheet. Its columns sort, stay in view, and can be made wider, moved and hidden. With `onRowsChanged` people type into the cells
+  and paste from a spreadsheet; what can't be read says so in its cell, and a message counts what didn't fit. Rows stand in groups with
+  their totals (`groupBy` of its controller), and `RawDataGridController.tree` shows things that hold others, such as projects and their parts.
+  `RawDataGridController.lazy` loads rows from a server or a database as people come to them: grey bars stand for those on their way,
+  and a button tries again what failed. To copy rows that aren't there yet it loads them first, and a message says so.
 
 ### Changed
 

@@ -57,6 +57,14 @@ final fields = <RawFilterField<Task>>[
 
 final List<Uri> servers = [Uri.parse('http://localhost:8080')];
 
+Future<({List<Uri> servers, int total})> findServers(
+  String query, {
+  required int from,
+  required int count,
+  String? sortBy,
+  bool descending = false,
+}) async => (servers: servers, total: servers.length);
+
 class _Player {
   Duration position = Duration.zero;
 
@@ -1064,6 +1072,25 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
+  'RawDataGridController.lazy': (context) {
+    final columns = <RawDataGridColumn<Uri>>[];
+    return _own(
+      RawDataGridController<Uri>.lazy(
+        rowKey: (server) => server,
+        load: (request) async {
+          final (:servers, :total) = await findServers(
+            request.query,
+            from: request.first,
+            count: request.count,
+            sortBy: request.sortColumn,
+            descending: request.sortDirection == RawSortDirection.descending,
+          );
+          return RawDataGridResponse(rows: servers, rowCount: total);
+        },
+        columns: columns,
+      ),
+    );
+  },
   'RawInputDecorator': (context) => RawInputDecorator(
     labelText: 'Email',
     builder: (context, parts) =>

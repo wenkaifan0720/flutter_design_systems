@@ -20,6 +20,7 @@ import '../helpers/field.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'check.dart';
+import 'button.dart';
 import 'menu.dart';
 import 'toast.dart';
 
@@ -36,6 +37,10 @@ const double _row = 32;
 ///
 /// The controller's `groupBy` puts the rows in groups, each with the totals of its
 /// columns, and [RawDataGridController.tree] shows things that hold others.
+///
+/// [RawDataGridController.lazy] loads rows from a server or a database as people
+/// come to them. Those on their way are grey bars, and where they couldn't be
+/// loaded there is a button to try again.
 ///
 /// ```dart
 /// MinimalDataGrid<({String task, double hours})>(controller: entries, semanticLabel: 'Time entries')
@@ -459,6 +464,101 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
           );
   }
 
+  // A cell whose row isn't there yet. The bar stands still: dozens of them that
+  // pulsed would draw all eyes.
+  Widget _placeholder(
+    BuildContext context,
+    RawDataGridPlaceholder<R> placeholder,
+  ) {
+    final t = context.minimalTheme;
+    final RawDataGridPlaceholder(:column, :states, :index) = placeholder;
+    final so = _styleAt(t, states);
+    return Container(
+      decoration: _ground(
+        t,
+        column.pinned,
+        states,
+        fill: _fill(
+          t,
+          so.backgroundColor ?? minimalBackgroundColor(context),
+          states,
+        ),
+        rule: so.rule(t.rule),
+      ),
+      padding: _room(context, so),
+      alignment: column.numeric
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
+      child: !placeholder.isLate
+          ? null
+          : FractionallySizedBox(
+              // As words are: not all as long.
+              widthFactor: column.numeric
+                  ? .4
+                  : .4 + (index * 7 + column.label.hashCode) % 6 / 10,
+              child: Container(
+                height: MediaQuery.textScalerOf(context).scale(8),
+                decoration: ShapeDecoration(
+                  shape: t.shapes.mark,
+                  color: t.isLightAppearance ? t.border : t.borderStrong,
+                ),
+              ),
+            ),
+    );
+  }
+
+  // In place of the first row that couldn't be loaded, and as high.
+  Widget _failure(
+    BuildContext context,
+    VoidCallback retry, {
+    required double row,
+  }) {
+    final t = context.minimalTheme;
+    final so = _styleAt(t, const {}), room = _room(context, so);
+    return Container(
+      constraints: BoxConstraints(minHeight: row),
+      decoration: BoxDecoration(
+        color: so.backgroundColor ?? minimalBackgroundColor(context),
+        border: Border(bottom: so.rule(t.rule)),
+      ),
+      padding: EdgeInsets.fromLTRB(room.left, 3, room.right, 3),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        heightFactor: 1,
+        child: Wrap(
+          spacing: MinimalSpacing.s12,
+          runSpacing: MinimalSpacing.s4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MinimalGlyph(
+                  RawGlyph.error,
+                  size: MinimalIconSize.i14,
+                  color: t.mutedForeground,
+                ),
+                const SizedBox.square(dimension: MinimalSpacing.s8),
+                Flexible(
+                  child: Text(
+                    RawWidgetsLocalizations.of(context).searchFailedMessage,
+                    style: t.bodySmall.c(so.foregroundColor ?? t.foreground),
+                  ),
+                ),
+              ],
+            ),
+            MinimalButton(
+              onPressed: retry,
+              variant: MinimalButtonVariant.secondary,
+              size: MinimalButtonSize.small,
+              child: Text(MinimalLocalizations.of(context).tryAgain),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _cell(BuildContext context, RawDataGridCell<R> cell) {
     final t = context.minimalTheme;
     final RawDataGridCell(:column, :states, :text, :depth) = cell;
@@ -529,6 +629,40 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
               ],
             ),
     );
+  }
+
+  // Says that rows are loaded for what people do, and then how it went.
+  Future<void> _fetching(BuildContext context, RawDataGridFetch fetch) async {
+    final words = RawWidgetsLocalizations.of(context),
+        again = MinimalLocalizations.of(context).tryAgain;
+    final rows = switch (fetch.rowCount) {
+      final count? => words.rowCountLabel(count),
+      null => null,
+    };
+    final busy = !fetch.isLoading
+        ? null
+        : minimalBusyMessage(context, [words.loadingLabel, ?rows].join(': '));
+    final went = await fetch.result;
+    if (!context.mounted) return;
+    void say(String message, [String? action]) => showMinimalSnackBar(
+      context,
+      message,
+      actionLabel: action,
+      onAction: action == null ? null : fetch.again,
+    );
+    switch (went) {
+      case RawDataGridFetchResult.done when fetch.copies:
+        say(words.copiedLabel);
+      case RawDataGridFetchResult.done || RawDataGridFetchResult.cancelled:
+        busy?.dismiss();
+      case RawDataGridFetchResult.late:
+        // The press on the button is what the browser asks for.
+        say(rows ?? words.loadingLabel, words.copyButtonLabel);
+      case RawDataGridFetchResult.failed:
+        say(words.searchFailedMessage, again);
+      case RawDataGridFetchResult.tooMany:
+        say(words.rowLimitLabel(RawDataGridFetch.rowLimit));
+    }
   }
 
   // Hides the column whose heading was pressed, and shows and hides all others.
@@ -611,6 +745,8 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
       headingBuilder: _heading,
       cellBuilder: _cell,
       summaryBuilder: _summary,
+      placeholderBuilder: _placeholder,
+      failureBuilder: (context, _, retry) => _failure(context, retry, row: row),
       rangeBuilder: (context, states) => DecoratedBox(
         decoration: BoxDecoration(
           border: Border.all(
@@ -633,6 +769,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
       onRowsChanged: onRowsChanged,
       onLeftOut: (count) =>
           showMinimalSnackBar(context, words.valuesLeftOutLabel(count)),
+      onFetch: (fetch) => unawaited(_fetching(context, fetch)),
       editorBuilder: (context, editor) => _editor(context, editor, row),
       focusNode: focusNode,
       autofocus: autofocus,

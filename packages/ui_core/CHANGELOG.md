@@ -149,6 +149,13 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   at the top, in the middle or at the bottom, below the bars of the page; a row that is already in sight isn't moved without one.
   `firstVisible` and `lastVisible` are the rows in sight, for a button such as "3 new messages".
 - `RawSliverList.builder` is a list by its number of rows, as `SliverList.builder` is. A `RawSliverList` can be reversed now, and run sideways.
+- **Rows from a server or a database in a `RawDataGrid`.** With `RawDataGridController.lazy` your app writes one function that answers a
+  `RawDataGridRequest`: which rows, sorted and searched by what. The grid is as long as the first answer says, asks for the rows that
+  people stop at and a screen further on, and uses no answer that comes after another search. A database on the device may answer in a
+  few milliseconds: then nothing flickers, not even while people drag the scroll bar over a million rows. `placeholderBuilder` draws a
+  row that isn't there yet, and `failureBuilder` that loading failed, with a way to try again. `reload()` asks for all rows anew.
+  Copying, emptying and pasting over rows that aren't there loads them first, up to 10,000, so that a copy is never less than what was
+  selected. `onFetch` tells your app to show it, and how it went. `rowLimitLabel` says in all languages that there are too many.
 
 ### Changed
 

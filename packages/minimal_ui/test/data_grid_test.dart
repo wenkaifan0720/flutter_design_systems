@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -80,6 +82,122 @@ void main() {
       ),
     ),
   );
+
+  testWidgets('rows on their way are grey bars, and what failed can be tried '
+      'again', (t) async {
+    var fails = false;
+    entries = RawDataGridController.lazy(
+      rowKey: (entry) => entry.task,
+      load: (request) async {
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        if (fails) throw Exception('502');
+        return RawDataGridResponse(
+          rows: [
+            for (var i = request.first; i < request.first + request.count; i++)
+              (task: 'Task $i', hours: i % 8 + .5, isBilled: i.isEven),
+          ],
+          rowCount: 5000,
+        );
+      },
+      columns: entries.columns,
+    );
+    addTearDown(entries.dispose);
+    final bars = find.byType(FractionallySizedBox);
+    await show(t);
+    await t.pump(const Duration(milliseconds: 50));
+    expect(bars, findsNothing);
+    await t.pump(const Duration(milliseconds: 100));
+    expect(bars, findsAtLeast(20));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(bars, findsNothing);
+    expect(find.text('Task 3'), findsOneWidget);
+    fails = true;
+    entries.query = 'x';
+    await t.pump(const Duration(seconds: 1));
+    await t.pump();
+    expect(bars, findsNothing);
+    expect(find.text("Couldn't load results"), findsOneWidget);
+    expect(find.textContaining('502'), findsNothing);
+    fails = false;
+    await t.tap(find.text('Try again'));
+    await t.pump(const Duration(milliseconds: 450));
+    await t.pump();
+    expect(find.text('Try again'), findsNothing);
+    expect(find.text('Task 3'), findsOneWidget);
+    await t.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('copying rows that are not loaded says how it goes', (t) async {
+    final copied = <String>[];
+    var isLate = false, fails = false;
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          if (isLate) throw PlatformException(code: 'copy_fail');
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
+    );
+    entries = RawDataGridController.lazy(
+      rowKey: (entry) => entry.task,
+      load: (request) async {
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        if (fails) throw Exception('502');
+        return RawDataGridResponse(
+          rows: [
+            for (var i = request.first; i < request.first + request.count; i++)
+              (task: 'Task $i', hours: i % 8 + .5, isBilled: i.isEven),
+          ],
+          rowCount: 50000,
+        );
+      },
+      columns: entries.columns,
+    );
+    addTearDown(entries.dispose);
+    await show(t);
+    await t.pump(const Duration(milliseconds: 500));
+    Future<void> copy(int last) async {
+      entries
+        ..selectCell(0, 'task')
+        ..selectCell(last, 'task', extend: true);
+      unawaited(entries.copy());
+      await t.pump(const Duration(milliseconds: 150));
+      await t.pump(const Duration(milliseconds: 250));
+    }
+
+    await copy(2499);
+    expect(find.text('Loading: 2,500 rows'), findsOneWidget);
+    await t.pump(const Duration(seconds: 2));
+    await t.pump(const Duration(seconds: 1));
+    expect(copied.single.split('\n'), hasLength(2500));
+    expect(find.text('Copied'), findsOneWidget);
+    await t.pumpAndSettle(const Duration(seconds: 1));
+
+    fails = true;
+    await copy(2999);
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text("Couldn't load results"), findsOneWidget);
+    fails = false;
+    isLate = true;
+    await t.tap(find.text('Try again'));
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('3,000 rows'), findsOneWidget);
+    expect(copied, hasLength(1));
+    isLate = false;
+    await t.tap(find.text('Copy'));
+    await t.pump(const Duration(seconds: 1));
+    expect(copied.last.split('\n'), hasLength(3000));
+    await t.pumpAndSettle(const Duration(seconds: 1));
+
+    await copy(40000);
+    expect(find.text('At most 10,000 rows at once'), findsOneWidget);
+    expect(copied, hasLength(2));
+    await t.pumpAndSettle(const Duration(seconds: 1));
+  });
 
   testWidgets('a yes is a check mark, which a screen reader reads', (t) async {
     await show(t);

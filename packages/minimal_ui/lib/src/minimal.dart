@@ -113,7 +113,7 @@ export 'minimal/components/text_area.dart';
 export 'minimal/components/text_selection.dart';
 export 'minimal/components/time_picker.dart';
 export 'minimal/components/time_range_picker.dart';
-export 'minimal/components/toast.dart';
+export 'minimal/components/toast.dart' hide minimalBusyMessage, minimalMessage;
 export 'minimal/components/toggle.dart';
 export 'minimal/components/toggle_group.dart';
 export 'minimal/components/toolbar.dart';
@@ -146,6 +146,8 @@ export 'package:ui_core/ui_core.dart'
         RawDataGridController,
         RawDataGridPin,
         RawDataGridRange,
+        RawDataGridRequest,
+        RawDataGridResponse,
         RawFormField,
         RawGlyph,
         RawGlyphs,
