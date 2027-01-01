@@ -411,23 +411,30 @@ class _SpectrumWordsState extends State<SpectrumWords> {
     final turned = _colors != null && _colors != colors;
     _colors = colors;
     final maxLines = widget.maxLines;
+    final time = turned || RawMotionScope.of(context) == RawMotionMode.off
+        ? Duration.zero
+        : const Duration(milliseconds: 150);
     return AnimatedDefaultTextStyle(
-      duration: turned || RawMotionScope.of(context) == RawMotionMode.off
-          ? Duration.zero
-          : const Duration(milliseconds: 150),
+      duration: time,
       curve: spectrumEase,
       style: widget.style,
       maxLines: maxLines,
       textAlign: widget.textAlign,
       overflow: maxLines == null ? TextOverflow.clip : TextOverflow.ellipsis,
-      child: Builder(
-        builder: (context) => IconTheme.merge(
+      child: TweenAnimationBuilder<Color?>(
+        tween: ColorTween(end: widget.icon ?? const Color(0x00000000)),
+        duration: time,
+        curve: spectrumEase,
+        builder: (context, icon, child) => IconTheme.merge(
           data: IconThemeData(
-            color: widget.icon ?? DefaultTextStyle.of(context).style.color,
+            color: widget.icon == null
+                ? DefaultTextStyle.of(context).style.color
+                : icon,
             size: widget.iconSize,
           ),
-          child: widget.child,
+          child: child!,
         ),
+        child: widget.child,
       ),
     );
   }

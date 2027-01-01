@@ -204,4 +204,42 @@ void main() {
     }
     await clear(tester);
   });
+
+  testWidgets("a chosen day's number turns with the ground under it", (
+    tester,
+  ) async {
+    var day = DateTime(2026, 11, 12);
+    await show(
+      tester,
+      StatefulBuilder(
+        builder: (context, set) => SizedBox(
+          width: 340,
+          child: OneCalendar(
+            cells: false,
+            selectedDate: day,
+            firstDate: DateTime(2026, 11),
+            lastDate: DateTime(2026, 11, 30),
+            onDateChanged: (to) => set(() => day = to),
+          ),
+        ),
+      ),
+    );
+    Color ink() =>
+        DefaultTextStyle.of(tester.element(find.text('19'))).style.color!;
+    final before = ink();
+    await tester.tap(find.text('19'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    final between = ink();
+    await tester.pump(const Duration(seconds: 1));
+    final after = ink();
+    expect(after, isNot(before));
+    expect(between, isNot(before));
+    expect(between, isNot(after));
+    await tester.tap(find.text('18'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(ink(), isNot(before), reason: 'it goes back as it came');
+    await clear(tester);
+  });
 }

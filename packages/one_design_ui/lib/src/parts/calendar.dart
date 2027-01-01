@@ -548,8 +548,7 @@ class OneMonths extends StatelessWidget {
               child: SizedBox.square(
                 dimension: _disc,
                 child: Center(
-                  child: Text(
-                    day.label,
+                  child: OneWords(
                     style: part.text(
                       oneWeight(part.theme.textTheme.control, 400).copyWith(
                         fontSize: 15,
@@ -557,6 +556,7 @@ class OneMonths extends StatelessWidget {
                       ),
                       ink,
                     ),
+                    child: Text(day.label),
                   ),
                 ),
               ),

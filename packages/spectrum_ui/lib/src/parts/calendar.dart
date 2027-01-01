@@ -482,36 +482,38 @@ class SpectrumMonths extends StatelessWidget {
         minSize: Size.zero,
         child: part.surface(
           face,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Text(
-                words.formatDecimal(date.day),
-                style: part.text(part.type.body.s, ink),
+          child: SpectrumWords(
+            style: part.text(part.type.body.s, ink),
+            child: Builder(
+              builder: (context) => Stack(
+                alignment: Alignment.center,
+                children: [
+                  Text(words.formatDecimal(date.day)),
+                  if (day.isToday)
+                    Positioned(
+                      bottom: size / 8,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: DefaultTextStyle.of(context).style.color,
+                          shape: BoxShape.circle,
+                        ),
+                        child: SizedBox.square(dimension: part.px(4)),
+                      ),
+                    ),
+                  if (struck)
+                    Transform.rotate(
+                      angle: -16 * math.pi / 180,
+                      child: DecoratedBox(
+                        decoration: ShapeDecoration(
+                          color: ink,
+                          shape: const StadiumBorder(),
+                        ),
+                        child: SizedBox(width: size / 2 + 2, height: 2),
+                      ),
+                    ),
+                ],
               ),
-              if (day.isToday)
-                Positioned(
-                  bottom: size / 8,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: ink,
-                      shape: BoxShape.circle,
-                    ),
-                    child: SizedBox.square(dimension: part.px(4)),
-                  ),
-                ),
-              if (struck)
-                Transform.rotate(
-                  angle: -16 * math.pi / 180,
-                  child: DecoratedBox(
-                    decoration: ShapeDecoration(
-                      color: ink,
-                      shape: const StadiumBorder(),
-                    ),
-                    child: SizedBox(width: size / 2 + 2, height: 2),
-                  ),
-                ),
-            ],
+            ),
           ),
         ),
       ),

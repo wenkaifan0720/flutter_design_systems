@@ -10,6 +10,8 @@
   went.
 - With larger text a `OneIconButton` grows with its icon, which reached the edge of the button. The arrow of a
   `OneSelect` grows too, and the count on a place in the bar keeps off its icon.
+- The number of the day that you choose in a date picker turns white together with its ground. For a moment it was white
+  on white.
 
 ## 1.3.0
 

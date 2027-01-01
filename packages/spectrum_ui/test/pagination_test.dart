@@ -37,7 +37,7 @@ void main() {
     expect(arrows(tester), everyElement(colors.disabled));
     for (final number in ['1', '2', '3']) {
       expect(
-        tester.widget<Text>(find.text(number)).style!.color,
+        DefaultTextStyle.of(tester.element(find.text(number))).style.color,
         colors.disabled,
         reason: number,
       );

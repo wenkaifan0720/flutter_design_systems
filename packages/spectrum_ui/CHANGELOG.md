@@ -4,6 +4,8 @@
 
 - With larger text the count of a `SpectrumNotificationBadge` and the buttons in a field, such as the plus and the minus
   of a `SpectrumNumberField`, grow too. They kept their size and were hard to read.
+- The number of the day or the page that you choose and the icon of a `SpectrumToggleButton` turn white together with
+  their ground. For a moment they were white on white.
 
 ## 1.4.0
 
