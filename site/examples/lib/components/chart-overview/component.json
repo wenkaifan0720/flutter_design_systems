@@ -1,0 +1,10 @@
+{
+  "order": 111.5,
+  "group": "Charts",
+  "title": "Chart overview",
+  "previewHeight": 620,
+  "phonePreviewHeight": 640,
+  "examples": {
+    "explore-year": "Look into a year of visits"
+  }
+}
