@@ -52,6 +52,8 @@
 - **`RawFormattedField` writes what is typed in a format**, such as a card number in fours: `RawMaskFormat('#### #### #### ####')`. The caret stays
   behind the character it was behind, and a pasted number may have other marks. For a format that a mask can't describe, extend `RawFieldFormat`;
   its `formatter` writes the text of any other text field.
+- `RawMenuBar.showsAccessKeysOf(context)` says when to show the letters that open the menus: while Alt is held, and as long
+  as the keyboard is in the bar after it. Ask it in your `itemBuilder` and underline the letter.
 
 ### Fixed
 

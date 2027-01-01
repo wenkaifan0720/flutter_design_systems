@@ -5,6 +5,9 @@
 - `Fluent2MenuBar` is the row of an app's menus, such as File, Edit and View. The mouse opens a menu as it goes down and
   moves on to the next one, the arrow keys go through them all, and on Windows Alt and a letter opens one.
 - An entry of a `Fluent2Menu` can have `children`, a menu that opens beside it. `isRadio` marks it as one of several.
+- `Fluent2MenuBar` is the row of an app's menus, such as File, Edit and View. The mouse opens a menu as it goes down and
+  moves on to the next one, the arrow keys go through them all, and on Windows Alt and a letter opens one. The letters
+  are shown while you hold Alt.
 
 ### Changed
 

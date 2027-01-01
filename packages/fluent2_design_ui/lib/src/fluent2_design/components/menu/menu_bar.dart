@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../parts/cap_label.dart';
+import '../../parts/key_tip.dart';
 import '../../parts/menu_rows.dart';
 import '../../parts/mobile.dart';
 import '../../parts/windows.dart';
@@ -19,8 +20,8 @@ import 'menu.dart';
 /// The menus of an app in a row, such as File, Edit and View.
 ///
 /// A press of the mouse opens a menu, and with one open the pointer and the arrow keys go on to the one beside it. Give
-/// each menu and each entry a [RawMenuEntry.accessKey], and on Windows Alt with that letter opens it. The
-/// [RawMenuEntry.shortcut] is only shown; set it up with [Shortcuts] or [CallbackShortcuts]. For the menu of one button use
+/// each menu and each entry a [RawMenuEntry.accessKey], and on Windows Alt with that letter opens it; the letters are
+/// shown while Alt is held. The [RawMenuEntry.shortcut] is only shown; set it up with [Shortcuts] or [CallbackShortcuts]. For the menu of one button use
 /// [Fluent2Menu.show].
 ///
 /// ```dart
@@ -66,20 +67,27 @@ class Fluent2MenuBar extends StatelessWidget {
         matchAnchorWidth: false,
       ),
       // In a narrow window the names go on in a second line.
-      barBuilder: (context, names) => Wrap(
-        children: [
-          for (final name in names)
-            Padding(
-              padding: const EdgeInsets.all(
-                Fluent2WinMetrics.menuBarItemMargin,
+      barBuilder: (context, names) => Fluent2KeyTipLevel(
+        child: Wrap(
+          children: [
+            for (final name in names)
+              Padding(
+                padding: const EdgeInsets.all(
+                  Fluent2WinMetrics.menuBarItemMargin,
+                ),
+                child: name,
               ),
-              child: name,
-            ),
-        ],
+          ],
+        ),
       ),
-      itemBuilder: (context, entry, level, states) => level == RawMenuLevel.bar
-          ? _name(context, entry, states)
-          : rows.row(context, entry, level, states),
+      itemBuilder: (context, entry, level, states) {
+        return Fluent2KeyTip(
+          entry.enabled ? entry.accessKey : null,
+          child: level == RawMenuLevel.bar
+              ? _name(context, entry, states)
+              : rows.row(context, entry, level, states),
+        );
+      },
       dividerBuilder: rows.line,
       surfaceBuilder: rows.panel,
     );
