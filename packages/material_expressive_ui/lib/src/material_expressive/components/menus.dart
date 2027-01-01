@@ -2004,8 +2004,7 @@ class _MenuPopupState extends State<_MenuPopup>
   );
 
   /// The letters that were typed, to find a row.
-  String _typed = '';
-  DateTime _typedAt = DateTime.fromMillisecondsSinceEpoch(0);
+  final RawTypedLetters _letters = RawTypedLetters(inMenu: true);
 
   @override
   void initState() {
@@ -2059,51 +2058,16 @@ class _MenuPopupState extends State<_MenuPopup>
       to = 0;
     } else if (key == LogicalKeyboardKey.end) {
       to = n - 1;
+    } else if (RawTypedLetters.letterOf(event) case final letter?) {
+      to = _letters.next(letter, [
+        for (final item in items) expressiveChildText(_tileOf(item)?.label),
+      ], from);
+      if (to == null) return KeyEventResult.handled;
     } else {
-      to = _typeAhead(event, items, from);
-      if (to == null) return KeyEventResult.ignored;
+      return KeyEventResult.ignored;
     }
     _focusInView(items[to]);
     return KeyEventResult.handled;
-  }
-
-  /// The next row whose label starts with the typed letters, or null.
-  int? _typeAhead(KeyEvent event, List<FocusNode> items, int from) {
-    final letter = event.character;
-    if (letter == null || letter.length != 1 || letter.trim().isEmpty) {
-      return null;
-    }
-    final keyboard = HardwareKeyboard.instance;
-    if (keyboard.isControlPressed ||
-        keyboard.isMetaPressed ||
-        keyboard.isAltPressed) {
-      return null;
-    }
-    final now = DateTime.now();
-    _typed =
-        (now.difference(_typedAt) > const Duration(milliseconds: 700)
-            ? ''
-            : _typed) +
-        letter.toLowerCase();
-    _typedAt = now;
-    int? find(String query, int start) {
-      for (var i = 0; i < items.length; i++) {
-        final j = (start + i) % items.length;
-        final label =
-            expressiveChildText(_tileOf(items[j])?.label)?.toLowerCase() ?? '';
-        if (label.startsWith(query)) return j;
-      }
-      return null;
-    }
-
-    final again = _typed.split('').every((c) => c == _typed[0]);
-    final found = again
-        ? find(_typed[0], from + 1)
-        : find(_typed, math.max(from, 0));
-    if (found != null || _typed.length == 1) return found;
-    // Letters no item starts with: the last one starts afresh.
-    _typed = letter.toLowerCase();
-    return find(_typed, from + 1);
   }
 
   void _closingChanged() => _scale.springTo(
@@ -2124,6 +2088,7 @@ class _MenuPopupState extends State<_MenuPopup>
 
   @override
   void dispose() {
+    _letters.dispose();
     _route?._onClosing = null;
     widget.closing?.removeListener(_closingChanged);
     _scale.dispose();

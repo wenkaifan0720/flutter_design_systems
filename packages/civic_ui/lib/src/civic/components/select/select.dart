@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -380,9 +378,8 @@ class _CivicSelectList<T> extends StatefulWidget {
 class _CivicSelectListState<T> extends State<_CivicSelectList<T>> {
   final List<FocusNode> _nodes = [];
 
-  // Letters typed within a second of each other spell an answer's start.
-  String _typed = '';
-  Timer? _typing;
+  // Letters typed one after the other spell an answer's start.
+  final _letters = RawTypedLetters(inMenu: true);
 
   @override
   void initState() {
@@ -398,7 +395,7 @@ class _CivicSelectListState<T> extends State<_CivicSelectList<T>> {
 
   @override
   void dispose() {
-    _typing?.cancel();
+    _letters.dispose();
     for (final node in _nodes) {
       node.dispose();
     }
@@ -422,37 +419,12 @@ class _CivicSelectListState<T> extends State<_CivicSelectList<T>> {
   }
 
   KeyEventResult _onKey(FocusNode _, KeyEvent event) {
-    if (event is KeyUpEvent) return KeyEventResult.ignored;
-    final char = event.character;
-    final keys = HardwareKeyboard.instance;
-    if (char == null ||
-        char.length != 1 ||
-        char.codeUnitAt(0) <= 0x20 ||
-        char.codeUnitAt(0) == 0x7f ||
-        keys.isControlPressed ||
-        keys.isMetaPressed ||
-        keys.isAltPressed) {
-      return KeyEventResult.ignored;
-    }
-    _typing?.cancel();
-    _typing = Timer(const Duration(seconds: 1), () => _typed = '');
-    final c = char.toLowerCase();
-    _typed += c;
-    // One letter again and again goes from one answer starting with it to
-    // the next; letters that differ spell the start of one.
-    final same = _typed.split('').every((x) => x == c);
-    final start = same ? c : _typed;
-    final items = widget.items;
-    final current = _nodes.indexWhere((n) => n.hasFocus);
-    final from = same || current < 0 ? current + 1 : current;
-    for (var k = 0; k < items.length; k++) {
-      final i = (from + k) % items.length;
-      final item = items[i];
-      if (item.enabled && item.label.toLowerCase().startsWith(start)) {
-        _reach(i);
-        break;
-      }
-    }
+    final letter = RawTypedLetters.letterOf(event);
+    if (letter == null) return KeyEventResult.ignored;
+    final to = _letters.next(letter, [
+      for (final item in widget.items) item.enabled ? item.label : null,
+    ], _nodes.indexWhere((n) => n.hasFocus));
+    if (to != null) _reach(to);
     return KeyEventResult.handled;
   }
 

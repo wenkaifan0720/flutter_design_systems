@@ -27,6 +27,8 @@
 
 ### Fixed
 
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
 - In the list of a `Fluent2Select`, the second text of an option is no longer cut while there is room, and the scroll
   bar no longer touches it.
 - On a phone the label of a `Fluent2FormField` stands as close to a `Fluent2TimePicker` as to other fields.

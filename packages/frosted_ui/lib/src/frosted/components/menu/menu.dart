@@ -904,9 +904,7 @@ class _MenuKeysState<T> extends State<_MenuKeys<T>> {
   late List<FocusNode> _rows = _nodes();
   late final _place = _MenuPlace(_point);
 
-  // What was typed for the type-ahead, and when its last letter came.
-  String _typed = '';
-  DateTime? _typedAt;
+  final _letters = RawTypedLetters(inMenu: true);
 
   // Each row's node; the row the keys move to becomes the place.
   List<FocusNode> _nodes() => [
@@ -947,6 +945,7 @@ class _MenuKeysState<T> extends State<_MenuKeys<T>> {
 
   @override
   void dispose() {
+    _letters.dispose();
     _menu.dispose();
     for (final node in _rows) {
       node.dispose();
@@ -1016,8 +1015,13 @@ class _MenuKeysState<T> extends State<_MenuKeys<T>> {
       _hold(_step(-1, 1));
     } else if (key == LogicalKeyboardKey.end) {
       _hold(_step(n, -1));
-    } else if (_letter(event) case final letter?) {
-      _jump(letter, from ?? -1);
+    } else if (RawTypedLetters.letterOf(event) case final letter?) {
+      _hold(
+        _letters.next(letter, [
+          for (final (i, item) in widget.items.indexed)
+            _on(i) ? item._said : null,
+        ], from ?? -1),
+      );
     } else {
       return KeyEventResult.ignored;
     }
@@ -1030,52 +1034,6 @@ class _MenuKeysState<T> extends State<_MenuKeys<T>> {
     LogicalKeyboardKey.space,
     LogicalKeyboardKey.select,
   };
-
-  // A printable letter or digit typed with no command key; Space chooses.
-  static String? _letter(KeyEvent event) {
-    final c = event.character;
-    if (c == null || c.trim().isEmpty || c.runes.length != 1) return null;
-    // Escape, Backspace and their kind say a control character: no letter.
-    final rune = c.runes.first;
-    if (rune < 0x20 || rune == 0x7f) return null;
-    final keys = HardwareKeyboard.instance;
-    if (keys.isControlPressed || keys.isMetaPressed || keys.isAltPressed) {
-      return null;
-    }
-    return c.toLowerCase();
-  }
-
-  /// Moves to the item that begins with the typed letters. After a second a new
-  /// search begins.
-  void _jump(String letter, int from) {
-    final now = DateTime.now();
-    final last = _typedAt;
-    final more =
-        last != null && now.difference(last) < const Duration(seconds: 1);
-    _typedAt = now;
-    int? find(String typed, int start) {
-      final n = widget.items.length;
-      for (var k = 0; k < n; k++) {
-        final i = ((start + k) % n + n) % n;
-        if (_on(i) &&
-            (widget.items[i]._said ?? '').toLowerCase().startsWith(typed)) {
-          return i;
-        }
-      }
-      return null;
-    }
-
-    if (more) {
-      final spelt = find('$_typed$letter', math.max(from, 0));
-      if (spelt != null) {
-        _typed = '$_typed$letter';
-        _hold(spelt);
-        return;
-      }
-    }
-    _typed = letter;
-    _hold(find(letter, from + 1));
-  }
 
   @override
   Widget build(BuildContext context) => Focus(
