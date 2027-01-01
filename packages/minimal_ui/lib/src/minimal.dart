@@ -144,6 +144,7 @@ export 'package:ui_core/ui_core.dart'
         RawDataGridChange,
         RawDataGridColumn,
         RawDataGridController,
+        RawDataGridGroup,
         RawDataGridPin,
         RawDataGridRange,
         RawDataGridRequest,

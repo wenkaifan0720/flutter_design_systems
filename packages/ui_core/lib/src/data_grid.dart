@@ -621,7 +621,23 @@ class _Line<R extends Object> {
     this.parent,
     this.position = 0,
     this.count = 0,
-  }) : depth = parent == null ? 0 : parent.depth + 1;
+  }) : depth = parent == null ? 0 : parent.depth + 1,
+       group = null,
+       _sums = null;
+
+  // One that a server has, with what its rows add up to.
+  _Line.loaded(
+    this.key, {
+    this.row,
+    this.by,
+    this.group,
+    this._sums,
+    this.depth = 0,
+  }) : rows = const [],
+       parent = null,
+       position = 0,
+       count = 0,
+       holds = (group?.rowCount ?? 0) > 0;
 
   final Object key;
   final R? row;
@@ -629,22 +645,32 @@ class _Line<R extends Object> {
   final RawDataGridColumn<R>? by;
   final _Line<R>? parent;
   final int depth;
+  final RawDataGridGroup? group;
+  final Map<String, Object?>? _sums;
   // Where a row of a tree stands among the [count] beside it, from 0.
   final int position, count;
   // Whether there are lines in it.
   bool holds = false;
 
   // Whether it stands for a row that isn't there yet.
-  bool get waits => key is _Absent;
+  bool get waits => GridLoads.isAbsent(key);
+
+  int get rowCount => group?.rowCount ?? rows.length;
 
   // Whether it sums others up.
   bool get sumsUp => row == null && !waits;
 
   late final _totals = <String, Object?>{};
 
-  Object? totalOf(RawDataGridColumn<R> column) => column.hasTotal
+  Object? totalOf(RawDataGridColumn<R> column) => !column.hasTotal
+      ? null
+      : _sums == null
       ? _totals.putIfAbsent(column.id, () => column._totalOf(rows))
-      : null;
+      : switch (_sums[column.id]) {
+          final RawMoney amount => [amount],
+          final Iterable<Object?> amounts => [...amounts.cast<RawMoney>()],
+          final sum => sum,
+        };
 
   // The same line, with the rows as they are by now.
   _Line<R> withRows(Map<Object, R> now, Object Function(R row) keyOf) => _Line(
@@ -694,42 +720,46 @@ class _ListedLines<R extends Object> extends _Lines<R> {
   bool get hasFoot => _lines.lastOrNull?.key == _Foot.foot;
 }
 
-// The key of a row that isn't there yet: its place.
-@immutable
-class _Absent {
-  const _Absent(this.index);
-
-  final int index;
-
-  @override
-  bool operator ==(Object other) => other is _Absent && other.index == index;
-
-  @override
-  int get hashCode => index.hashCode;
-}
-
 // Those of rows that are loaded as people come to them.
 class _LoadedLines<R extends Object> extends _Lines<R> {
-  _LoadedLines(this._loads, this._saves, this._keyOf);
+  _LoadedLines(this._loads, this._saves, this._columnOf);
 
   final GridLoads<R> _loads;
   final GridSaves<R>? _saves;
-  final Object Function(R row) _keyOf;
+  final RawDataGridColumn<R> Function(String id) _columnOf;
 
   @override
   int get length => _loads.length;
 
   @override
-  _Line<R> operator [](int index) => switch (_loads.rowAt(index)) {
-    final row? => _Line(_keyOf(row), row: _saves?.shown(row) ?? row),
-    null => _Line(_Absent(index)),
-  };
+  _Line<R> operator [](int index) {
+    if (hasFoot && index == length - 1) {
+      return _Line.loaded(_Foot.foot, sums: _loads.totals);
+    }
+    final (:key, :item, :by, :depth) = _loads.lineAt(index);
+    return switch (item) {
+      null => _Line.loaded(key, depth: depth),
+      final RawDataGridGroup group => _Line.loaded(
+        key,
+        by: _columnOf(by!),
+        group: group,
+        sums: group.totals,
+        depth: depth,
+      ),
+      _ => _Line.loaded(
+        key,
+        row: _saves?.shown(item as R) ?? item as R,
+        depth: depth,
+      ),
+    };
+  }
 
   @override
-  int? placeOf(Object? key) => _loads.placeOf(key);
+  int? placeOf(Object? key) =>
+      key == _Foot.foot && hasFoot ? length - 1 : _loads.placeOf(key);
 
   @override
-  bool get hasFoot => false;
+  bool get hasFoot => _loads.hasFoot;
 }
 
 /// Holds the rows of a [RawDataGrid], and how they are filtered, sorted, grouped
@@ -827,6 +857,9 @@ class RawDataGridController<R extends Object>
   /// shown at once. If the server refuses it, or [save] throws, the old value comes
   /// back and the cell is marked ([RawDataGridCell.errorText]).
   ///
+  /// With [groupBy] the server makes the groups: the grid asks for these first
+  /// ([RawDataGridRequest.groupColumn]), and for what is in one once people open it.
+  ///
   /// A database on the device can answer [load] without a [Future].
   RawDataGridController.lazy({
     required FutureOr<RawDataGridResponse<R>> Function(
@@ -839,32 +872,30 @@ class RawDataGridController<R extends Object>
     required List<RawDataGridColumn<R>> super.columns,
     int rowsPerLoad = 100,
     super.cycleToUnsorted,
+    this._groupBy = const [],
   }) : _keyOf = rowKey,
        _isKeyed = true,
        _roots = const [],
        _childrenOf = null,
-       _groupBy = const [],
        super(rows: const []) {
     final loads = _loads = GridLoads(
-      load: (first, count, after) {
-        ({List<R> rows, int? total}) read(RawDataGridResponse<R> answer) =>
-            (rows: answer.rows, total: answer.rowCount);
-        final answer = load(
-          RawDataGridRequest(
-            first: first,
-            count: count,
-            after: after,
-            query: query,
-            sortColumn: sortColumn,
-            sortDirection: sortDirection,
-          ),
-        );
-        return answer is Future<RawDataGridResponse<R>>
-            ? answer.then(read)
-            : read(answer);
-      },
+      load: (first, count, after, within) => load(
+        RawDataGridRequest(
+          first: first,
+          count: count,
+          after: after,
+          query: query,
+          sortColumn: sortColumn,
+          sortDirection: sortDirection,
+          groupColumn: _groupBy.elementAtOrNull(within.length),
+          group: {
+            for (final (i, group) in within.indexed) _groupBy[i]: group.value,
+          },
+        ),
+      ),
       keyOf: _keyOf,
       perPart: rowsPerLoad,
+      groupBy: _groupBy,
       changed: _loaded,
     );
     if (save == null) return;
@@ -890,12 +921,10 @@ class RawDataGridController<R extends Object>
       carry: (onto, from, ids) =>
           [for (final id in ids) _columnOf(id)]
               .fold(onto, (row, column) => column._carry(row, from)),
-      loaded: (key) => switch (loads.placeOf(key)) {
-        final place? => loads.rowAt(place),
-        null => null,
-      },
+      loaded: loads.rowOf,
       replace: loads.replace,
       changed: _loaded,
+      saved: _haveChanged,
       tell: (refused) => _grid?._wereRefused(refused),
     );
   }
@@ -954,7 +983,8 @@ class RawDataGridController<R extends Object>
   /// The ids of the columns whose values make groups, such as the client and, in
   /// each group, the project. A line with the value stands over the rows that
   /// share it, open at first, with the sums of the columns that have a total
-  /// ([RawDataGridColumn.hasTotal]).
+  /// ([RawDataGridColumn.hasTotal]). In a [RawDataGridController.lazy] they are closed
+  /// at first ([expandAll]), and the server gives their order and their sums.
   ///
   /// The groups stand as the first of each does in [rows], unless the grid is
   /// sorted by that column or by one with a total. They keep their places when
@@ -963,10 +993,10 @@ class RawDataGridController<R extends Object>
   List<String> _groupBy;
   set groupBy(List<String> groupBy) {
     assert(_childrenOf == null, 'A tree has no groups.');
-    assert(_loads == null, 'Rows that are loaded have no groups yet.');
     if (listEquals(groupBy, _groupBy)) return;
     _groupBy = List.unmodifiable(groupBy);
     _letGo();
+    _startOver();
     notifyListeners();
   }
 
@@ -999,7 +1029,7 @@ class RawDataGridController<R extends Object>
 
   _Lines<R> get _lines {
     if (_loads case final loads?) {
-      return _open ??= _LoadedLines(loads, _saves, _keyOf);
+      return _open ??= _LoadedLines(loads, _saves, _columnOf);
     }
     _arrange();
     if (_open case final open?) return open;
@@ -1146,13 +1176,19 @@ class RawDataGridController<R extends Object>
   // is filtered, when all that is left is open at first, what they closed there.
   final _closed = <Object>{}, _closedHere = <Object>{};
 
-  bool _isOpen(_Line<R> line) => query.isNotEmpty
+  bool _isOpen(_Line<R> line) => _loads != null
+      ? _loads!.isOpen(line.key)
+      : query.isNotEmpty
       ? !_closedHere.contains(line.key)
       : line.row == null
       ? !_closed.contains(line.key)
       : isExpanded(line.row!);
 
   void _toggle(_Line<R> line) {
+    if (_loads case final loads?) {
+      loads.toggle(line.key);
+      return _loaded();
+    }
     final row = line.row;
     if (row != null && query.isEmpty) return toggleExpanded(row);
     final closed = query.isEmpty ? _closed : _closedHere;
@@ -1171,6 +1207,10 @@ class RawDataGridController<R extends Object>
   /// Opens every group, and every row of a tree.
   @override
   void expandAll() {
+    if (_loads case final loads?) {
+      loads.openAll(isOpen: true);
+      return _loaded();
+    }
     _closed.clear();
     _closedHere.clear();
     _open = null;
@@ -1180,6 +1220,10 @@ class RawDataGridController<R extends Object>
   /// Closes every group, and every row of a tree.
   @override
   void collapseAll() {
+    if (_loads case final loads?) {
+      loads.openAll(isOpen: false);
+      return _loaded();
+    }
     _arrange();
     final keys = [
       for (final line in _all)
@@ -1205,6 +1249,8 @@ class RawDataGridController<R extends Object>
   // and of those at the corners.
   _Lines<R>? _seen;
   List<Object> _keys = const [];
+  // The keys of the groups that it is in, where a server has the rows.
+  List<Object> _groups = const [];
   // The columns as the grid shows them.
   late List<String> _ids = [for (final column in columns) column.id];
   _RawDataGridState<R>? _grid;
@@ -1248,6 +1294,7 @@ class RawDataGridController<R extends Object>
   Set<Object>? _held;
 
   void _hold(Iterable<R> changed) {
+    if (_loads != null) return;
     if (sortColumn == null && query.isEmpty && _groupBy.isEmpty) return;
     _arrange();
     (_held ??= {}).addAll(changed.map(_keyOf));
@@ -1301,7 +1348,13 @@ class RawDataGridController<R extends Object>
   /// has changed them. What people are typing stays, and so does what isn't saved yet.
   void update(Iterable<R> rows) {
     if (_loads case final loads?) {
+      final changes = [
+        for (final row in rows)
+          if (loads.rowOf(_keyOf(row)) case final before?)
+            (before: before, after: row),
+      ];
       rows.forEach(loads.replace);
+      _haveChanged(changes);
       return _loaded();
     }
     assert(_childrenOf == null, 'Give a tree its new roots.');
@@ -1320,11 +1373,31 @@ class RawDataGridController<R extends Object>
     ]);
   }
 
+  // Rows that a server has are others now: what they add up to is too, and one may
+  // belong in another group. It goes there once the keyboard has left it.
+  void _haveChanged(List<GridChange<R>> changes) {
+    final loads = _loads!, groups = [for (final id in _groupBy) _columnOf(id)];
+    final moved = {
+      for (final (:before, :after) in changes)
+        if (groups.any(
+          (column) => column._sharedOf(before) != column._sharedOf(after),
+        ))
+          _keyOf(after),
+    };
+    if (moved.isEmpty) return loads.sumAgain();
+    if (_range.value != null && moved.contains(_keys.first)) {
+      (_held ??= {}).add(_keys.first);
+    } else {
+      loads.again();
+    }
+  }
+
   // Other rows, or in another order.
   void _startOver({bool waits = false}) {
     final loads = _loads;
     if (loads == null) return;
-    loads.again(fromTop: true, waits: waits);
+    _open = null;
+    loads.startOver(waits: waits, groupBy: _groupBy);
     if (_range.value case final range? when rowCount > 0) {
       selectCell(0, range.column);
     }
@@ -1425,8 +1498,10 @@ class RawDataGridController<R extends Object>
     );
     final lines = _seen = _lines;
     _keys = [
-      for (final row in [there.row, from.row, to.row]) lines[row].key,
+      for (final row in [there.row, from.row, to.row])
+        _loads?.keyToCome(row) ?? lines[row].key,
     ];
+    _groups = _loads?.groupsAt(there.row) ?? const [];
     _range.value = RawDataGridRange(
       row: there.row,
       column: there.column,
@@ -1442,6 +1517,7 @@ class RawDataGridController<R extends Object>
   // The rows that were changed go to their places.
   void _settle() {
     _letGo(keepsPlaces: true);
+    _loads?.again();
     notifyListeners();
   }
 
@@ -1449,6 +1525,7 @@ class RawDataGridController<R extends Object>
   void _follow() {
     final range = _range.value;
     final before = _seen, lines = _lines;
+    if (range == null) _grid?._shift(_loads?.takeShift() ?? 0);
     if (range == null || identical(lines, before) && _loads == null) return;
     _seen = lines;
     if (lines.length == 0) {
@@ -1474,29 +1551,41 @@ class RawDataGridController<R extends Object>
     );
   }
 
-  // The grid shows other columns, or in another order.
   // Rows come where there were none, and others where rows are loaded anew. The
   // cells stay with the row that has the keyboard.
   void _followLoaded(RawDataGridRange range, _Lines<R> lines) {
-    final end = lines.length - 1,
-        by =
-            (lines.placeOf(_keys.first) ?? math.min(range.row, end)) -
-            range.row;
+    final loads = _loads!, end = lines.length - 1;
+    // What people see stays where it is, best with the keyboard in it.
+    final shift = loads.takeShift(), isSeen = _grid?._sees(range.row) ?? false;
+    void go(int by) => _grid?._shift(isSeen ? by : shift);
+    final there = lines.placeOf(_keys.first),
+        // Or with the group that it is in, which was closed.
+        group = there == null
+            ? _groups.map(lines.placeOf).nonNulls.firstOrNull
+            : null;
+    if (group != null) {
+      go(group - range.row);
+      return selectCell(group, range.column);
+    }
+    final by = (there ?? math.min(range.row, end)) - range.row;
     _Place moved(_Place place) =>
         (row: (place.row + by).clamp(0, end), column: place.column);
     final at = moved((row: range.row, column: range.column)),
         from = moved(_from),
         to = moved(_to);
+    go(by);
     if (at.row != range.row || from != _from || to != _to) {
       _select(at: at, from: from, to: to);
-      if (by != 0) _grid?._shift(by);
     } else {
       _keys = [
-        for (final row in [at.row, from.row, to.row]) lines[row].key,
+        for (final row in [at.row, from.row, to.row])
+          loads.keyToCome(row) ?? lines[row].key,
       ];
+      _groups = loads.groupsAt(at.row);
     }
   }
 
+  // The grid shows other columns, or in another order.
   void _show(List<String> ids) {
     final before = _ids, range = _range.value;
     _ids = ids;
@@ -1644,6 +1733,7 @@ class RawDataGridSummary<R extends Object> {
   /// Made by the grid.
   const RawDataGridSummary({
     required this.rows,
+    required this.rowCount,
     required this.column,
     this.groupedBy,
     required this.label,
@@ -1654,8 +1744,12 @@ class RawDataGridSummary<R extends Object> {
     this.onToggle,
   });
 
-  /// The rows of the group, or all rows.
+  /// The rows of the group, or all rows. Empty in a [RawDataGridController.lazy], as
+  /// few of them may be loaded.
   final List<R> rows;
+
+  /// How many rows are in the group; 0 in the last line of such a controller.
+  final int rowCount;
 
   /// The column of this cell.
   final RawDataGridColumn<R> column;
@@ -2216,16 +2310,30 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   void _seeRows() {
     final loads = widget.controller._loads;
     if (loads == null) return;
-    var first = 0.0, last = 0.0;
-    if (_down.hasClients && _down.position.hasViewportDimension) {
-      final ScrollPosition(:pixels, :viewportDimension) = _down.position;
-      first = math.max(0, pixels);
-      last = math.max(
+    final (:first, :last) = _seen;
+    loads.see(first ~/ widget.rowExtent, last ~/ widget.rowExtent);
+  }
+
+  // From where to where the rows are in sight.
+  ({double first, double last}) get _seen {
+    if (!_down.hasClients || !_down.position.hasViewportDimension) {
+      return (first: 0, last: 0);
+    }
+    final ScrollPosition(:pixels, :viewportDimension) = _down.position;
+    final first = math.max(0.0, pixels);
+    return (
+      first: first,
+      last: math.max(
         first,
         pixels + viewportDimension - widget.headingExtent - .01,
-      );
-    }
-    loads.see(first ~/ widget.rowExtent, last ~/ widget.rowExtent);
+      ),
+    );
+  }
+
+  bool _sees(int row) {
+    final (:first, :last) = _seen;
+    return (row + 1) * widget.rowExtent > first &&
+        row * widget.rowExtent < last;
   }
 
   // While the grid begins, those who listen to the controller are being built.
@@ -2995,26 +3103,14 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     if (!isOpen && loads.missing(first, last) > RawDataGridFetch.rowLimit) {
       return RawDataGridFetchResult.tooMany;
     }
-    // Rows that are loaded anew meanwhile may stand elsewhere: then these cells do
-    // too. One of them tells by how much.
-    int? at;
-    for (var i = first; i <= last && at == null; i++) {
-      if (loads.rowAt(i) != null) at = i;
+    // Rows that are loaded anew meanwhile may stand elsewhere.
+    final (:areThere, first: from, last: to) = await loads.fetch(first, last);
+    if (!mounted || areThere == null || loads != widget.controller._loads) {
+      return RawDataGridFetchResult.cancelled;
     }
-    final key = at == null ? null : widget.controller._keyOf(loads.rowAt(at)!);
-    var by = 0;
-    while (true) {
-      final there = await loads.fetch(first + by, last + by);
-      if (!mounted || there == null || loads != widget.controller._loads) {
-        return RawDataGridFetchResult.cancelled;
-      }
-      if (!there) return RawDataGridFetchResult.failed;
-      final now = at == null ? 0 : (loads.placeOf(key) ?? at + by) - at;
-      if (now == by) break;
-      by = now;
-    }
+    if (!areThere) return RawDataGridFetchResult.failed;
     if (isOpen && !loads.isCounted) return RawDataGridFetchResult.tooMany;
-    return act(first + by, math.min(last + by, loads.length - 1));
+    return act(from, math.min(to, loads.length - 1));
   }
 
   Future<void> _pasteCopied() async {
@@ -3184,16 +3280,21 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
 
   // The rows have moved by so many lines, and people go with them.
   void _shift(int lines) {
-    if (!_down.hasClients) return;
-    final ScrollPosition(:pixels, :minScrollExtent, :maxScrollExtent) =
+    if (lines == 0 || !_down.hasClients) return;
+    final ScrollPosition(:pixels, :viewportDimension, :maxScrollExtent) =
         _down.position;
-    _down.jumpTo(
-      clampDouble(
-        pixels + lines * widget.rowExtent,
-        minScrollExtent,
-        maxScrollExtent,
-      ),
+    // As far as the rows go that there are now, which are laid out after this.
+    final end =
+        widget.headingExtent +
+        widget.controller.rowCount * widget.rowExtent -
+        viewportDimension;
+    final to = clampDouble(
+      pixels + lines * widget.rowExtent,
+      0,
+      math.max(0, end),
     );
+    _down.jumpTo(math.min(to, maxScrollExtent));
+    if (to > maxScrollExtent) _down.position.correctPixels(to);
   }
 
   // Where a finger came down outside of the editor.
@@ -3435,7 +3536,13 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     final words = RawWidgetsLocalizations.of(context);
     final by = line.by;
     if (by == null) return words.totalLabel;
-    final text = by.textOf(line.rows.first, context);
+    final text = switch (line.group) {
+      null => by.textOf(line.rows.first, context),
+      RawDataGridGroup(:final label?) => label,
+      RawDataGridGroup(value: null) => '',
+      RawDataGridGroup(:final value?) =>
+        by._write?.call(value, context) ?? '$value',
+    };
     return text.isEmpty ? words.emptyValueLabel : text;
   }
 
@@ -3560,7 +3667,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
         if (line.waits) words.loadingLabel,
         if (otherRow && line.sumsUp)
           _labelOf(line, controller.columns[_placeOf(first)])!,
-        if (otherRow && line.by != null) words.rowCountLabel(line.rows.length),
+        if (otherRow && line.by != null) words.rowCountLabel(line.rowCount),
         if (otherRow && row != null && at.column != first) say(first),
         if (row != null || line.sumsUp && column.hasTotal) ...[
           if (at.column != before?.column) column.label,
@@ -4174,6 +4281,7 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
             context,
             RawDataGridSummary(
               rows: line.rows,
+              rowCount: line.rowCount,
               column: _column,
               groupedBy: line.by,
               label: label,

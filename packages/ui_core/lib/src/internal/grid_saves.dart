@@ -32,6 +32,7 @@ class GridSaves<R extends Object> {
     required this._loaded,
     required this._replace,
     required this._changed,
+    required this._saved,
     required this._tell,
   });
 
@@ -45,6 +46,7 @@ class GridSaves<R extends Object> {
   final R? Function(Object key) _loaded;
   final void Function(R row) _replace;
   final void Function() _changed;
+  final void Function(List<GridChange<R>> changes) _saved;
   final void Function(
     List<(Object key, String? column, GridRefusal<R> refusal)>,
   )
@@ -255,6 +257,7 @@ class GridSaves<R extends Object> {
   }) {
     final answered = {for (final row in rows) _keyOf(row): row};
     final next = <GridChange<R>>[],
+        saved = <GridChange<R>>[],
         refused = <(Object, String?, GridRefusal<R>)>[];
     for (final change in changes) {
       final key = _keyOf(change.before), refusal = refusalOf(change);
@@ -263,7 +266,10 @@ class GridSaves<R extends Object> {
       final row =
           answered[key] ??
           (refusal == null ? change.after : _loaded(key) ?? change.before);
-      if (refusal == null) answered[key] = row;
+      if (refusal == null) {
+        answered[key] = row;
+        saved.add((before: change.before, after: row));
+      }
       if (waiting != null) {
         final after = _put(waiting, row);
         if (!identical(after, row)) next.add((before: row, after: after));
@@ -284,6 +290,7 @@ class GridSaves<R extends Object> {
     answered.values.forEach(_replace);
     _send(next);
     if (_isDisposed) return;
+    if (saved.isNotEmpty) _saved(saved);
     _update();
     if (refused.isNotEmpty) _tell(refused);
   }
