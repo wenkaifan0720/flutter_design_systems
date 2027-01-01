@@ -3,7 +3,11 @@ import 'dart:ui' show clampDouble;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawListSelection, RawListSelectionItem, rawReduceMotionOf;
+    show
+        RawListSelection,
+        RawListSelectionItem,
+        RawStatusBarScrollToTop,
+        rawReduceMotionOf;
 
 import 'closes_with_escape.dart';
 import 'models.dart' show Place;
@@ -202,7 +206,9 @@ class _KeptState extends State<_Kept> {
         key: _focus,
         child: NotificationListener<ScrollUpdateNotification>(
           onNotification: _keep,
-          child: widget.page,
+          // Here and round both routes of [OpensOver], for the editions whose pages
+          // aren't the look's own screens, which bring it.
+          child: RawStatusBarScrollToTop(child: widget.page),
         ),
       ),
     );
@@ -544,7 +550,9 @@ class _OpensOverState extends State<OpensOver> {
           close: () => _navigator.currentState?.maybePop(),
           child: KeyedSubtree(
             key: ValueKey(_id),
-            child: OpenedPage(child: widget.page(context, _id!)),
+            child: RawStatusBarScrollToTop(
+              child: OpenedPage(child: widget.page(context, _id!)),
+            ),
           ),
         ),
       ),
@@ -600,14 +608,16 @@ class _OpensOverState extends State<OpensOver> {
               // The list is kept with the other places.
               pageBuilder: (_, _, _) => PageStorage(
                 bucket: places,
-                child: ListenableBuilder(
-                  listenable: _changes,
-                  builder: (context, _) => switch (_under) {
-                    final page?
-                        when widget.opened != null || _turn!._goesBack =>
-                      page,
-                    _ => widget.list(context),
-                  },
+                child: RawStatusBarScrollToTop(
+                  child: ListenableBuilder(
+                    listenable: _changes,
+                    builder: (context, _) => switch (_under) {
+                      final page?
+                          when widget.opened != null || _turn!._goesBack =>
+                        page,
+                      _ => widget.list(context),
+                    },
+                  ),
                 ),
               ),
             ),

@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 
 import '../../stint_core.dart';
@@ -34,8 +35,30 @@ class WhenReady extends StatelessWidget {
       help: host.w.retryHelp,
       onRetry: host.c.refresh,
     ),
-    DataState.loading => host.kit.loading(context, host.w.loading),
+    // A page that doesn't scroll shows as much of it as there is room for.
+    DataState.loading => ClipRect(
+      clipper: const UpAndDown(),
+      child: OverflowBox(
+        alignment: Alignment.topCenter,
+        maxHeight: double.infinity,
+        fit: OverflowBoxFit.deferToChild,
+        child: host.kit.loading(context, host.w.loading),
+      ),
+    ),
   };
+}
+
+/// Cuts what has more than its room at its top and foot, and leaves edges and
+/// shadows whole at the sides.
+class UpAndDown extends CustomClipper<Rect> {
+  const UpAndDown();
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(-32, 0, size.width + 32, size.height);
+
+  @override
+  bool shouldReclip(UpAndDown oldClipper) => false;
 }
 
 /// A place whose list opens pages. Beside the look's own list of rooms and
