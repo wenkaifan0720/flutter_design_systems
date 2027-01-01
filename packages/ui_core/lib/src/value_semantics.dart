@@ -168,6 +168,15 @@ class RawValueSemantics extends StatelessWidget {
           validationResult,
           defaultValue: SemanticsValidationResult.none,
         ),
+      )
+      ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
+      ..add(ObjectFlagProperty<VoidCallback>.has('onIncrease', onIncrease))
+      ..add(ObjectFlagProperty<VoidCallback>.has('onDecrease', onDecrease))
+      ..add(
+        ObjectFlagProperty<Map<CustomSemanticsAction, VoidCallback>>.has(
+          'customSemanticsActions',
+          customSemanticsActions,
+        ),
       );
   }
 }
