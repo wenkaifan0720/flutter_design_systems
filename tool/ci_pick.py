@@ -90,9 +90,15 @@ PUBLISHED = ('API docs', 'Archives')
 PUBLISHED_IN_ONE = 'As pub.dev will serve them'
 PUBLISHING = ('tool/api_docs.sh', 'tool/stage.sh', 'tool/pub_resolves.sh')
 
-# These start first, as GitHub starts a matrix in its order and the longest job decides how long the run takes.
-LONG = ['liquid_glass_design_ui', 'material_expressive_ui', 'neumorphism_ui', 'polariscope_ui', 'fluent2_design_ui',
-        'frosted_ui', 'comic_ui', 'hologram_ui', 'streamline_ui', 'package_skills', 'ledger_ui', 'retro_desktop_ui']
+# These start first, as GitHub starts a matrix in its order and a long job at the end is waited for. Each has a job of more
+# than four minutes.
+LONG = ['liquid_glass_design_ui', 'ui_core', 'comic_ui', 'terminal_ui', 'streamline_ui', 'neumorphism_ui', 'hologram_ui',
+        'fluent2_design_ui', 'retro_desktop_ui', 'minimal_ui', 'civic_ui', 'clay_ui', 'package_skills', 'ledger_ui',
+        'northern_lights_ui', 'frosted_ui', 'brutal_ui', 'polariscope_ui', 'sketch_ui']
+
+# So many jobs of packages don't wait for the documentation's build where its checks do. The others stand behind those checks:
+# of GitHub's 20 machines each goes to the job that has been ready longest, and the checks would be left for the end.
+AT_ONCE = 12
 
 # In how many parts the browser checks of the documentation's examples run.
 EXAMPLES = 8
@@ -723,6 +729,13 @@ def pushed(pick, before):
         pick.site, pick.systems = False, set()
 
 
+def in_turn(jobs):
+    """The [jobs] with those of packages that stand behind the documentation's checks in a matrix of their own (AT_ONCE)."""
+    packages = jobs['packages']
+    at_once = AT_ONCE if jobs['previews'] else len(packages)
+    return {**jobs, 'packages': packages[:at_once], 'packages_later': packages[at_once:]}
+
+
 def main():
     pick = Pick(Repository())
     event, only = os.environ.get('GITHUB_EVENT_NAME'), os.environ.get('ONLY', 'all')
@@ -765,7 +778,7 @@ def main():
     print('\n'.join(lines))
     if 'GITHUB_OUTPUT' in os.environ:
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
-            for name, value in jobs.items():
+            for name, value in in_turn(jobs).items():
                 output.write(f"{name}={value if isinstance(value, str) else json.dumps(value, separators=(',', ':'))}\n")
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
             summary.write('\n'.join('- ' + line for line in lines) + '\n')

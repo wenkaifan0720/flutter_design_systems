@@ -215,6 +215,15 @@ class Pick(unittest.TestCase):
             for some, parts in [(['a_ui'], 1), (['b_ui'], 2), (['a_ui', 'b_ui'], 2), (['c_ui'], 3), (['a_ui', 'c_ui'], 3)]:
                 self.assertEqual(ci_pick.stint_parts(some), parts, some)
 
+    def test_most_packages_stand_behind_the_checks_of_the_documentation(self):
+        jobs = self.everything.jobs()
+        turns = ci_pick.in_turn(jobs)
+        self.assertEqual(len(turns['packages']), ci_pick.AT_ONCE)
+        self.assertEqual(turns['packages'] + turns['packages_later'], jobs['packages'])
+        # Without the documentation nothing is waited for.
+        turns = ci_pick.in_turn(jobs | {'previews': []})
+        self.assertEqual((turns['packages'], turns['packages_later']), (jobs['packages'], []))
+
     def test_each_part_of_a_few_editions_is_dealt_from_all_of_them(self):
         for some in [['liquid_glass_design_ui'], sorted(self.repository.systems.values())[:7]]:
             parts = ci_pick.stint_parts(some)
