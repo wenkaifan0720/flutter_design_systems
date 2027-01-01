@@ -58,6 +58,10 @@ abstract final class RawFocusVisible {
         manager.highlightMode == FocusHighlightMode.traditional;
   }
 
+  /// Whether a pointer's press came last, and neither a key nor an action of a
+  /// screen reader since. Known while something holds [hold].
+  static bool get pressedLast => _input(FocusManager.instance).pressed;
+
   /// How the focused widget got the focus.
   static RawFocusArrival get arrival {
     _classify();
@@ -151,6 +155,7 @@ abstract final class RawFocusVisible {
   // leaves it as it is: whoever closes with it what a press opened isn't
   // going on with the keyboard yet.
   static bool _key(KeyEvent event) {
+    if (event is! KeyUpEvent) _input(FocusManager.instance).pressed = false;
     if (event is KeyUpEvent || event.logicalKey == LogicalKeyboardKey.escape) {
       return false;
     }
@@ -163,7 +168,9 @@ abstract final class RawFocusVisible {
   }
 
   static void _pointer(PointerEvent event) {
-    if (event is PointerDownEvent) _set(false);
+    if (event is! PointerDownEvent) return;
+    _input(FocusManager.instance).pressed = true;
+    _set(false);
   }
 
   // A tap or a focus with no key held is a pointer's or a screen reader's:
@@ -171,6 +178,7 @@ abstract final class RawFocusVisible {
   // and reaches the app as a tap, before the press (if ever). A Tab that
   // moves the browser's focus holds its key.
   static void _semantics(SemanticsActionEvent event) {
+    _input(FocusManager.instance).pressed = false;
     if (event.type != SemanticsAction.tap &&
         event.type != SemanticsAction.longPress &&
         event.type != SemanticsAction.focus) {
@@ -203,6 +211,9 @@ final class _FocusInput {
 
   // Whether a key, not a pointer, came last.
   bool shown = true;
+
+  // Whether a pointer's press came last of all input.
+  bool pressed = false;
 
   // The primary focus last classified, and how it arrived.
   FocusNode? primary;

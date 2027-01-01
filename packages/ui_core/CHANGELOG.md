@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- In a menu that the app opens in answer to a press, such as a right click, Down goes to the first item and Up to the last, as in
+  one that its own button opens. The first item had the focus unseen, so that Down went past it.
 - The shadow of a side sheet and of a bottom sheet leaves the window with the sheet. It stood at the window's edge for a moment and vanished.
 - A `RawTour` is gone as soon as nothing more of its going can be seen. Its card stood there until its spring had come to rest.
 - The list of a `RawMentions` keeps its heading while it closes. Once an option was chosen or the field had lost the
