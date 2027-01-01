@@ -291,6 +291,19 @@ void main() {
     expect(page.offset, 52);
   }, variant: phones);
 
+  testWidgets('a list that is given another controller knows its title still', (
+    t,
+  ) async {
+    await open(t);
+    final first = page, list = t.state(find.byType(Scrollable).first);
+    await open(t);
+    expect(page, isNot(first));
+    expect(t.state(find.byType(Scrollable).first), list);
+    await leave(t, 40);
+    await t.pumpAndSettle();
+    expect(page.offset, 52);
+  }, variant: phones);
+
   group('a page that changes on the way', () {
     late StateSetter change;
     late double rows;
