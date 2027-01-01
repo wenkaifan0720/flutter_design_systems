@@ -10,6 +10,10 @@
 - `CarbonTimeRangePicker` is a field to type a start and an end, such as opening hours, also over midnight. It shows the
   length beside them.
 - `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+- `CarbonDevice` says which device the components are made for. With `desktop` fields are 40 high and text is 14. With
+  `mobile`, for a phone and a tablet, fields are 48 high and text is 16. Set `device` on `CarbonApp`, on a
+  `CarbonHost` or in `CarbonThemeData`. Without it the device and the width of the window decide, as before. With `mobile` a mouse gets the room
+  of a finger too, for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
 
 ### Changed
 
