@@ -132,6 +132,11 @@
   Enter closes. `hasTotal` of a column adds it up in each of these lines and in one that stays at the foot, amounts in several currencies
   apart. `RawDataGridController.tree` shows things that hold others, such as projects and their parts, with the same keys, copying and editing.
   `summaryBuilder` draws the lines of groups and totals. `expandedLabel` and `collapsedLabel` are the words for a screen reader, in all languages.
+- **Rows from a server or a database in a `RawDataGrid`.** With `RawDataGridController.lazy` your app writes one function that answers a
+  `RawDataGridRequest`: which rows, sorted and searched by what. The grid is as long as the first answer says, asks for the rows that
+  people stop at and a screen further on, and uses no answer that comes after another search. A database on the device may answer in a
+  few milliseconds: then nothing flickers, not even while people drag the scroll bar over a million rows. `placeholderBuilder` draws a
+  row that isn't there yet, and `failureBuilder` that loading failed, with a way to try again. `reload()` asks for all rows anew.
 
 ### Changed
 

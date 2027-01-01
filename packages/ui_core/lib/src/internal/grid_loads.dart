@@ -1,0 +1,326 @@
+// The rows of a data grid that a server or a database has: which ones to ask for,
+// and when.
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+
+/// Loads [count] rows from [first] on, which come after the row [after]. Without
+/// a `total` nobody knows how many there are.
+typedef GridLoad<R> = FutureOr<({List<R> rows, int? total})> Function(
+  int first,
+  int count,
+  R? after,
+);
+
+/// Rows that are loaded in parts, as people come to them.
+class GridLoads<R extends Object> {
+  /// Asks with [_load], and calls [_changed] when something else is to be shown.
+  GridLoads({
+    required this._load,
+    required this._keyOf,
+    required this.perPart,
+    required this._changed,
+  }) : assert(perPart > 0);
+
+  final GridLoad<R> _load;
+  final Object Function(R row) _keyOf;
+  final void Function() _changed;
+
+  /// How many rows are asked for at once.
+  final int perPart;
+
+  // Who scrolls past a part isn't at it for so long.
+  static const _patience = Duration(milliseconds: 100);
+  // Where answers come sooner, as from a database on the device, it costs nothing
+  // to ask for all that people scroll past.
+  static const _quick = Duration(milliseconds: 20);
+  // So long nobody misses what isn't there.
+  static const _noticed = Duration(milliseconds: 100);
+  // How long the rows from before a search or a sort stay for the new ones, and
+  // how long people stop while they type.
+  static const _lingering = Duration(milliseconds: 300),
+      _typing = Duration(milliseconds: 200);
+  static const _atOnce = 2;
+
+  // By the place of the part. The old ones are shown where no new one has come.
+  final _parts = <int, List<R>>{}, _old = <int, List<R>>{};
+  final _failed = <int, Object>{};
+  final _running = <int, List<Timer>>{};
+  // Since when the parts are wanted that haven't been asked for.
+  final _since = <int, Timer>{};
+  final _places = <Object, int>{};
+  Timer? _linger, _pause;
+  // What is asked in one round isn't an answer in the next.
+  int _round = 0;
+  int _first = 0, _last = 0;
+  int? _total;
+  bool _isQuick = false;
+
+  /// How many rows there are, as far as anybody knows: with one part more than
+  /// have come, if there may be others.
+  int get length => _length;
+  late int _length = perPart;
+
+  /// Whether [length] is what there is.
+  bool get isCounted => _total != null;
+
+  /// Whether answers take so long that people want to know that they have to wait.
+  bool get isSlow => _isSlow;
+  bool _isSlow = false;
+
+  /// The row at [index]; null while it isn't there.
+  R? rowAt(int index) {
+    R? of(Map<int, List<R>> parts) =>
+        parts[index ~/ perPart]?.elementAtOrNull(index % perPart);
+    return index < 0 || index >= _length ? null : of(_parts) ?? of(_old);
+  }
+
+  /// Whether some of the rows from [first] to [last] aren't there, and will be in
+  /// a moment.
+  bool isComing(int first, int last) {
+    if (!_isQuick) return false;
+    for (var i = first; i <= last; i++) {
+      if (rowAt(i) == null && errorAt(i) == null) return true;
+    }
+    return false;
+  }
+
+  /// Why some rows couldn't be loaded; null while all could.
+  Object? get error => _failed.values.firstOrNull;
+
+  /// Why the row at [index] isn't there, if it couldn't be loaded.
+  Object? errorAt(int index) =>
+      rowAt(index) == null ? _failed[index ~/ perPart] : null;
+
+  /// Where the row with [key] is; null if it isn't there.
+  int? placeOf(Object? key) => switch (_places[key]) {
+    final place?
+        when switch (rowAt(place)) {
+          final row? => _keyOf(row) == key,
+          null => false,
+        } =>
+      place,
+    _ => null,
+  };
+
+  /// The rows that are there, in their order.
+  List<R> get rows => [
+    for (final part in {..._old.keys, ..._parts.keys}.toList()..sort())
+      for (var i = 0; i < perPart; i++) ?rowAt(part * perPart + i),
+  ];
+
+  /// People see the rows from [first] to [last].
+  void see(int first, int last) {
+    _first = first;
+    _last = last;
+    // Who comes back to what failed gets another try.
+    final around = _around.toSet();
+    _failed.removeWhere((part, _) => !around.contains(part));
+    _plan();
+  }
+
+  // The parts that people see, and then those a screen further on and back.
+  Iterable<int> get _around sync* {
+    final seen = _last - _first + 1;
+    for (final (first, last) in [
+      (_first, _last),
+      (_last + 1, _last + seen),
+      (_first - seen, _first - 1),
+    ]) {
+      final end = math.min(last, _length - 1);
+      for (var i = math.max(0, first) ~/ perPart; i * perPart <= end; i++) {
+        yield i;
+      }
+    }
+  }
+
+  // Whether something is missing in a part that can be asked for now.
+  bool _lacks(int part) {
+    if (_running.containsKey(part) || _failed.containsKey(part)) return false;
+    final there = _parts[part]?.length ?? 0, first = part * perPart + there;
+    return _total == null
+        ? there < perPart && (first == 0 || rowAt(first - 1) != null)
+        : there < perPart && first < _total!;
+  }
+
+  void _plan({bool now = false}) {
+    if (_pause?.isActive ?? false) return;
+    final wanted = {
+      for (final part in _around)
+        if (_lacks(part)) part,
+    };
+    _since.removeWhere((part, timer) {
+      if (wanted.contains(part)) return false;
+      timer.cancel();
+      return true;
+    });
+    now = now || _isQuick || _parts.isEmpty;
+    for (final part in wanted) {
+      final since = _since[part] ??= Timer(_patience, _plan);
+      if ((now || !since.isActive) && _running.length < _atOnce) _ask(part);
+    }
+  }
+
+  void _ask(int part) {
+    if (!_lacks(part)) return;
+    _since.remove(part)?.cancel();
+    final first = part * perPart + (_parts[part]?.length ?? 0),
+        count = (part + 1) * perPart - first,
+        round = _round;
+    try {
+      final answer = _load(first, count, rowAt(first - 1));
+      if (answer is! Future<({List<R> rows, int? total})>) {
+        _isQuick = true;
+        _isSlow = false;
+        return _put(part, first, count, answer);
+      }
+      final quick = Timer(_quick, () {
+            if (!_isQuick) return;
+            _isQuick = false;
+            _changed();
+          }),
+          noticed = Timer(_noticed, () {
+            if (_isSlow) return;
+            _isSlow = true;
+            _changed();
+          });
+      _running[part] = [quick, noticed];
+      answer.then(
+        (answer) {
+          if (round != _round) return;
+          if (quick.isActive) _isQuick = true;
+          if (noticed.isActive) _isSlow = false;
+          _stop(part);
+          _put(part, first, count, answer);
+        },
+        onError: (Object error, StackTrace stack) {
+          if (round != _round) return;
+          _stop(part);
+          _fail(part, error, stack);
+        },
+      );
+    } catch (error, stack) {
+      _fail(part, error, stack);
+    }
+  }
+
+  void _stop(int part) {
+    for (final timer in _running.remove(part)!) {
+      timer.cancel();
+    }
+  }
+
+  void _put(
+    int part,
+    int first,
+    int count,
+    ({List<R> rows, int? total}) answer,
+  ) {
+    final rows = answer.rows.take(count).toList(), end = first + rows.length;
+    final total = answer.total ?? (rows.length < count ? end : null);
+    if (rows.isEmpty && first < (total ?? 0)) {
+      final error = StateError(
+        'An answer says that there are $total rows, and has none from $first on.',
+      );
+      return _fail(part, error, StackTrace.current);
+    }
+    _letGo();
+    (_parts[part] ??= []).addAll(rows);
+    for (final (i, row) in rows.indexed) {
+      _places[_keyOf(row)] = first + i;
+    }
+    _total = total ?? ((_total ?? 0) > end ? _total : null);
+    _measure();
+    _plan();
+    _changed();
+  }
+
+  void _fail(int part, Object error, StackTrace stack) {
+    _letGo();
+    _failed[part] = error;
+    _plan();
+    _changed();
+    // A fault in the code of the app, and not in the connection.
+    if (error is Error) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'ui_core',
+          context: ErrorDescription(
+            'while the rows of a data grid were loaded',
+          ),
+        ),
+      );
+    }
+  }
+
+  void _measure() {
+    if (_total case final total?) {
+      _length = total;
+      return;
+    }
+    var part = 0;
+    while ((_parts[part] ?? _old[part])?.length == perPart) {
+      part++;
+    }
+    _length =
+        part * perPart + ((_parts[part] ?? _old[part])?.length ?? 0) + perPart;
+  }
+
+  /// Asks for all rows anew. With [fromTop] they are others, or in another order,
+  /// and people see the first ones. [waits] while people type.
+  void again({bool fromTop = false, bool waits = false}) {
+    _stopAll();
+    _old.addAll(_parts);
+    _parts.clear();
+    _failed.clear();
+    if (waits && !_isQuick) _pause = Timer(_typing, _plan);
+    if (fromTop) {
+      _last -= _first;
+      _first = 0;
+      _places.clear();
+      _linger = Timer(
+        _lingering + (_pause == null ? Duration.zero : _typing),
+        () {
+          _letGo();
+          _changed();
+        },
+      );
+    }
+    _plan(now: true);
+  }
+
+  // The rows from before a search or a sort go, all at once.
+  void _letGo() {
+    if (_linger == null) return;
+    _linger!.cancel();
+    _linger = null;
+    _old.clear();
+    _measure();
+  }
+
+  /// Asks once more for what couldn't be loaded.
+  void retry() {
+    _failed.clear();
+    _plan(now: true);
+    _changed();
+  }
+
+  void _stopAll() {
+    _round++;
+    _running.keys.toList().forEach(_stop);
+    for (final timer in _since.values) {
+      timer.cancel();
+    }
+    _since.clear();
+    _pause?.cancel();
+    _pause = null;
+    _linger?.cancel();
+    _linger = null;
+  }
+
+  /// Answers that are still on their way don't count any more.
+  void dispose() => _stopAll();
+}
