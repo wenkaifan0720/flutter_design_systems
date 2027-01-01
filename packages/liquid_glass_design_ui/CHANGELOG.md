@@ -1,5 +1,8 @@
 ## 1.9.0
 
+- **A plain list's headings stay with a Mac's sizes too**, as in a list on a Mac: under a bar, and without one at the top of the list. The next
+  heading goes in under the one that stands and then takes its place.
+- **The keys bring no row under a heading that stands**: with an arrow up or Shift-Tab, on an iPad as well, the row went in under it.
 - **Escape closes a field's menu alone**, with a keyboard at an iPad or a phone. In a `GlassSearchField` it took what had been typed away with it.
 
 ## 1.8.0
