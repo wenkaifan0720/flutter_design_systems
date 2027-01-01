@@ -3,6 +3,10 @@
 - **With a Mac's sizes the chosen place of a `GlassSidebar`, and the chosen row of a list in a `GlassSplitView`, stays in the accent for as long as it
   has the keyboard**, as on a Mac. It turned grey as a menu opened, and stayed so after a click had shut it, while the arrow keys still moved it. In
   a sidebar of tabs it was grey after a click too. A click on a button or a menu leaves the keyboard where it is; Tab and a field take it.
+- **With a Mac's sizes a `GlassListRow` has a ring in the accent while its `GlassContextMenu` is open by a right click**, as on a Mac, so that one
+  sees which row the menu is for. A chosen row has none.
+- **With a Mac's sizes a row of a `GlassReorderableSection` keeps its size while a mouse carries it.** It grew a little, as under a finger. In a
+  `GlassSizes` of your own it also took the other sizes as long as it was carried.
 
 ## 1.6.0
 

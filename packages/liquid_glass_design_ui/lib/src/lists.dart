@@ -1078,9 +1078,11 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
                 shrinkWrap: true,
                 padding: EdgeInsets.zero,
                 proxyDecorator: (child, index, animation) {
-                  final lifted = _Lifted(
+                  final desk = GlassSizes.isDesktopOf(context);
+                  Widget lifted = _Lifted(
                     animation: animation,
-                    plain: plain,
+                    // A Mac's pointer carries a row at its own size.
+                    grows: !plain && !desk,
                     color: Color.lerp(
                       card,
                       const Color(0xFF000000),
@@ -1088,7 +1090,11 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
                     )!,
                     child: child,
                   );
-                  return plain ? PlainRows(child: lifted) : lifted;
+                  if (plain) lifted = PlainRows(child: lifted);
+                  // It is carried over the page, where the list's own sizes don't reach.
+                  return desk
+                      ? GlassSizes.desktop(child: lifted)
+                      : GlassSizes.touch(child: lifted);
                 },
                 itemBuilder: (context, item, reorder) => _Standing(
                   first: reorder.index == 0,
@@ -1274,13 +1280,13 @@ class _LiftedMark extends InheritedWidget {
 class _Lifted extends StatelessWidget {
   const _Lifted({
     required this.animation,
-    required this.plain,
+    required this.grows,
     required this.color,
     required this.child,
   });
 
   final Animation<double> animation;
-  final bool plain;
+  final bool grows;
   final Color color;
   final Widget child;
 
@@ -1297,7 +1303,7 @@ class _Lifted extends StatelessWidget {
               ? 1 - 2 * 32.3 / box.maxWidth
               : 1.0;
           return Transform.scale(
-            scale: plain ? 1 : 1 + .034 * t,
+            scale: grows ? 1 + .034 * t : 1,
             alignment: Alignment(rtl ? -x : x, 0),
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -4487,12 +4493,72 @@ class _Row extends StatelessWidget {
                     chosen: chosen,
                     over: place.onCard && !place.first,
                   ),
+            foregroundPainter: !selected && MenuAsked._ofRow(context)
+                ? _AskedPainter(
+                    accentRow(context, dark, strong),
+                    place.shape(context),
+                  )
+                : null,
             child: content,
           ),
         );
       },
     );
   }
+}
+
+/// Around what a context menu belongs to: whether it is open by a right click on a Mac. A [GlassListRow] that is all of that, and isn't
+/// chosen, has a ring in the accent meanwhile, as the menu is for it and not for the chosen ones. Not exported.
+class MenuAsked extends InheritedWidget {
+  /// Tells [child] whether the menu is open.
+  const MenuAsked({super.key, required this.asked, required super.child});
+
+  /// Whether it is open by a right click.
+  final bool asked;
+
+  // A row in a card whose menu is open isn't what the menu is for.
+  static bool _ofRow(BuildContext context) {
+    final menu = context.getElementForInheritedWidgetOfExactType<MenuAsked>();
+    if (menu == null) return false;
+    context.dependOnInheritedElement(menu);
+    final place = context.getElementForInheritedWidgetOfExactType<_Place>();
+    return (menu.widget as MenuAsked).asked &&
+        (place == null || place.depth < menu.depth);
+  }
+
+  @override
+  bool updateShouldNotify(MenuAsked old) => asked != old.asked;
+}
+
+// The ring of a row whose context menu is open, along its edge within it.
+class _AskedPainter extends CustomPainter {
+  const _AskedPainter(this.color, this.shape);
+
+  static const _wide = 2.0;
+
+  final Color color;
+  final GlassShape shape;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = shape.path(Offset.zero & size);
+    // Half of the stroke lies outside and is cut off.
+    canvas
+      ..save()
+      ..clipPath(path)
+      ..drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2 * _wide
+          ..color = color,
+      )
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_AskedPainter old) =>
+      color != old.color || shape != old.shape;
 }
 
 /// Holds the [GlassListRow]s under it grey as far as [held] goes, beside a finger's own hold: the place whose page a narrow split view has
