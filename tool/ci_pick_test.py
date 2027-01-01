@@ -229,6 +229,11 @@ class Pick(unittest.TestCase):
             with mock.patch.multiple(ci_pick, runs_with=lambda paths, jobs=jobs: [(NEW, jobs)]):
                 self.assertEqual(ci_pick.site_tested(self.repository), whole)
 
+    def test_a_test_of_ui_core_is_read_by_no_other_package(self):
+        read = ci_pick.git('ls-files', '--', *ci_pick.SHARED).splitlines()
+        self.assertIn('packages/ui_core/lib/ui_core.dart', read)
+        self.assertEqual([file for file in read if ci_pick.CORE_ALONE.match(file)], [])
+
     def test_what_did_not_run_whole_counts_for_no_release(self):
         jobs = {'gloss_ui': True, 'liquid_glass_design_ui (7/10), again': True, 'some tests of clay_ui': True,
                 'civic_ui, short': True, 'API docs': True, 'Archives': True}

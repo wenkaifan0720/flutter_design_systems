@@ -67,8 +67,8 @@
 - **What is wrong with a plain field, the row of a card, keeps its room to the card's lower edge.** The words touched it.
 - **What is wrong with a `GlassMenuPicker`, a `GlassDatePicker` or a `GlassNumberField` at the end of a `GlassListRow` stands under the row**, as wide
   as the row, and nothing in the row moves as it comes. It pushed the control aside and touched the row's line.
-- **In Chrome, too, an app has its shaders ready beside a spinner or a work mark that never rests**, as since 1.2.0 in Safari. On a page with one
-  the first menu stood still for about half a second, measured in Chrome on a Mac.
+- **In Chrome on a computer, too, an app has its shaders ready beside a spinner or a work mark that never rests**, as since 1.2.0 in Safari. On a
+  page with one the first menu stood still for about half a second, measured on a Mac. In a browser on Android nothing changes.
 - **Space or Return held down presses a button, a checkbox or a row once**, as on a Mac. It pressed it again with each repeat of the key, so that a
   form could be sent ten times, and held on the button of a menu it opened the menu and chose its first row. The arrow keys go on while they are held.
 - **New: the sections of a `GlassSidebar` and a `GlassListSection` fold under their heading**, as in Apple's Mail, Files and Notes. Give a section

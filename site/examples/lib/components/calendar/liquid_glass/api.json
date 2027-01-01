@@ -9,5 +9,15 @@
     "selectableDayPredicate",
     "showTime",
     "alwaysUse24HourFormat"
+  ],
+  "also": [
+    {
+      "widget": "GlassCalendar.multiple",
+      "apiPath": "liquid_glass_design_ui/GlassCalendar/GlassCalendar.multiple.html",
+      "parameters": [
+        "days",
+        "onDaysChanged"
+      ]
+    }
   ]
 }

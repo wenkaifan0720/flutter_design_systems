@@ -8,6 +8,16 @@
     "color",
     "tint",
     "semanticLabel",
-    "GlassTab"
+    "GlassTab",
+    "more"
+  ],
+  "also": [
+    {
+      "widget": "GlassMoreTab",
+      "parameters": [
+        "open",
+        "onPressed"
+      ]
+    }
   ]
 }

@@ -13,6 +13,10 @@ A form field puts a label, a hint and an error message around one input.
 
 Type a one-letter project name to see the validation message. Add a second letter to clear it.
 
+## Correct a number in a row
+
+Raise the guests to five to see the message under the row. Lower them again to clear it.
+
 ## Shared behaviour
 
 - **Keyboard and focus.** The focus stays in the field as the message under it changes. When a form is sent with mistakes, the focus goes to the first field that is wrong.

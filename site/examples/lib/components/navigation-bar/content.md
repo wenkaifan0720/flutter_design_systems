@@ -14,6 +14,10 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 Choose Search and then Home. The page above the bar changes with it.
 
+## Open more places
+
+Choose More and then Settings. The bar has room for four places and More, and the page behind More lists the others.
+
 ## Shared behaviour
 
 - **Keyboard and focus.** In an app shell the bar is one Tab stop: the arrow keys go along it, and Enter or Space opens a place. A bar on its own has a stop for each place in most design systems.

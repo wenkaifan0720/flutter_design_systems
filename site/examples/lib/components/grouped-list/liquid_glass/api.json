@@ -4,6 +4,8 @@
     "header",
     "footer",
     "children",
+    "expanded",
+    "onExpansionChanged",
     "margin",
     "GlassListRow"
   ]

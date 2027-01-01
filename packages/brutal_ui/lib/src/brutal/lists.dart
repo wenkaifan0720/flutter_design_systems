@@ -603,7 +603,9 @@ class _EndedRow extends StatefulWidget {
 
 class _EndedRowState extends State<_EndedRow> {
   final _states = WidgetStatesController();
-  final _end = GlobalKey();
+  // The row stays itself when its end turns out to be a control: it may have the
+  // focus already.
+  final _row = GlobalKey(), _end = GlobalKey();
   bool _control = false;
 
   @override
@@ -629,14 +631,16 @@ class _EndedRowState extends State<_EndedRow> {
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback(_sort);
     final end = KeyedSubtree(key: _end, child: widget.end);
-    if (!_control) return widget.row(end, _states);
+    Widget row(Widget end) =>
+        KeyedSubtree(key: _row, child: widget.row(end, _states));
+    if (!_control) return row(end);
     return RawListRow(
       control: ValueListenableBuilder(
         valueListenable: _states,
         builder: (context, states, end) => widget.dressed(states, end!),
         child: end,
       ),
-      builder: (context, room) => widget.row(room, _states),
+      builder: (context, room) => row(room),
     );
   }
 }

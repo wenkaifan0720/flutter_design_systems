@@ -14,6 +14,18 @@
     }
   },
   "examples": {
-    "choose-channel": "Choose a delivery channel"
+    "choose-channel": "Choose a delivery channel",
+    "fold-section": "Fold a section"
+  },
+  "examplesIn": {
+    "fold-section": [
+      "liquid_glass"
+    ]
+  },
+  "examplePreviewHeights": {
+    "fold-section": {
+      "previewHeight": 370,
+      "phonePreviewHeight": 370
+    }
   }
 }

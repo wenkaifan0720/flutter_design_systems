@@ -1,0 +1,24 @@
+name: nightly
+
+# Every night the newest code of `next` is tested whole, as far as it has not passed yet: what a push or a release of one
+# package left to the others is found by the next morning, and holds nothing up in the day. It only starts ci.yaml there,
+# where the run stands with the others; if nothing has changed since it last passed, that picks nothing.
+on:
+  schedule:
+    - cron: "0 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  start:
+    name: Start the run
+    if: github.repository == 'wenkaifan0720/flutter_design_systems'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: ci.yaml on next, for what has not passed yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yaml --repo "$GITHUB_REPOSITORY" --ref next -f packages=untested

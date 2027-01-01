@@ -355,6 +355,11 @@ class Component {
       parameters = ((data['parameters'] as Json?) ?? const {})
           .cast<String, String>(),
       examples = (data['examples'] as Json).cast<String, String>(),
+      examplesIn = {
+        for (final MapEntry(:key, :value)
+            in ((data['examplesIn'] as Json?) ?? const {}).entries)
+          key: {...(value! as List).cast<String>()},
+      },
       examplePreviewHeights = {
         for (final MapEntry(:key, :value)
             in ((data['examplePreviewHeights'] as Json?) ?? const {}).entries)
@@ -413,7 +418,20 @@ class Component {
       examplePreviewHeights[example]?.phonePreviewHeight ??
       lookPreviewHeights[look]?.phonePreviewHeight ??
       phonePreviewHeight;
+
+  /// The examples by name, each with its heading.
   final Map<String, String> examples;
+
+  /// The looks that have an example, where only some do: for what the others'
+  /// part can't do. The pages of the others don't speak of it.
+  final Map<String, Set<String>> examplesIn;
+
+  /// Those of [examples] that the page has in [look].
+  Map<String, String> examplesFor(String look) => {
+    for (final MapEntry(:key, :value) in examples.entries)
+      if (examplesIn[key]?.contains(look) ?? true) key: value,
+  };
+
   late final api = {
     for (final look in looks.keys)
       look: readJson(folder.uri.resolve('$look/api.json'), named),
@@ -454,6 +472,17 @@ Map<String, Component> discoverComponents() {
     }
     if (component.phonePreviewHeight case final height? when height <= 0) {
       throw StateError('$slug needs a positive phonePreviewHeight');
+    }
+    for (final MapEntry(key: example, value: own)
+        in component.examplesIn.entries) {
+      if (!component.examples.containsKey(example) ||
+          example == component.examples.keys.first ||
+          own.isEmpty ||
+          !own.every(looks.containsKey)) {
+        throw StateError(
+          '$slug: examplesIn needs one of its examples, not the first, with looks of looks.json: $example',
+        );
+      }
     }
     if (component.align case final align? when align != 'center') {
       throw StateError('$slug: align is center or nothing: $align');
@@ -829,7 +858,7 @@ void generateRoutes([String build = 'all', Set<String>? some]) {
     for (final MapEntry(key: slug, value: component) in components.entries) {
       final config = component.api[id]!;
       if (config.containsKey('gap')) continue;
-      for (final example in component.examples.keys) {
+      for (final example in component.examplesFor(id).keys) {
         if (component.without(id, example) != null) continue;
         final alias = 'example${builders.length}';
         final path = sourcePath(id, slug, example);
@@ -1072,7 +1101,7 @@ String bodyFor(
   if (entry['gap'] case final String reason) return gapText(id, reason);
   final result = StringBuffer();
   for (final MapEntry(key: example, value: heading)
-      in component.examples.entries) {
+      in component.examplesFor(id).entries) {
     if (component.without(id, example) case final reason?) {
       result.write('''
 <section class="without" id="$example">

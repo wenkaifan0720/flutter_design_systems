@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/fields.dart' show BarNameField;
+import 'package:liquid_glass_design_ui/src/ring.dart';
+import 'package:liquid_glass_design_ui/src/title_menu.dart';
 
 import 'scene.dart';
 
@@ -300,6 +302,32 @@ void main() {
     await press(LogicalKeyboardKey.enter);
     expect(find.text('Rename'), findsOne);
   });
+
+  for (final size in [phone, pad]) {
+    testWidgets(
+      'the keyboard\'s ring lies on none of the title\'s words, ${size.width.toInt()} wide',
+      (t) async {
+        await show(t, size: size);
+        for (var i = 0; i < 2; i++) {
+          await t.sendKeyEvent(LogicalKeyboardKey.tab);
+        }
+        await t.pumpAndSettle();
+        final found = find.descendant(
+          of: find.byType(TitleMenu),
+          matching: find.byType(Ring),
+        );
+        final ring = t.widget<Ring>(found), words = t.getSize(found);
+        expect(ring.shown, isTrue);
+        final inner = ring.outline!(words, round: false)!.getBounds().deflate(
+          Ring.within,
+        );
+        expect(inner.top, lessThan(0));
+        expect(inner.bottom, greaterThan(words.height));
+        expect(inner.left, lessThan(0));
+        expect(inner.right, greaterThan(words.width));
+      },
+    );
+  }
 
   testWidgets(
     'another document in the bar isn\'t given the name typed for the one before',
