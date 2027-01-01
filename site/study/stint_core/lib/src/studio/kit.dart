@@ -423,6 +423,10 @@ abstract class StudioKit {
   /// A teammate's picture. An agent's is never taken for a person's.
   Widget face(BuildContext context, String who, {double size = 36});
 
+  /// How much a [face] grows with the text. An agent's sign does in some looks: what
+  /// it stands on grows along, as a count's ground does.
+  double faceGrowth(BuildContext context) => 1;
+
   /// [face] where the name stands beside it: a screen reader hears the name once.
   /// A look whose rows read a picture's size overrides it, so that they still can.
   Widget quietFace(BuildContext context, String who, {double size = 36}) =>
@@ -434,7 +438,7 @@ abstract class StudioKit {
     List<String> members, {
     double size = 36,
   }) => SizedBox.square(
-    dimension: size,
+    dimension: size * faceGrowth(context),
     child: Stack(
       children: [
         Positioned.directional(

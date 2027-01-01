@@ -111,6 +111,8 @@ class _Face extends StatelessWidget {
                       sign,
                       size: size * (size < 26 ? .66 : .52),
                       color: c.ink,
+                      // It grows with what it stands on.
+                      applyTextScaling: false,
                     )
                   : Text(
                       initialsOf(context.words.avatarName(name)),

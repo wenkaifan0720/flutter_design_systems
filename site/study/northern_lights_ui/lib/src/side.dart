@@ -134,7 +134,7 @@ class _SideList extends StatelessWidget {
             child: _SideRow(
               c.personName('maya'),
               spoken: '${w.settings}, ${c.personName('maya')}',
-              mark: const _Face('maya', size: 28),
+              mark: kit.face(context, 'maya', size: 28),
               open: c.place == Place.settings,
               end: kit.sign(StudioSign.settings, size: 18, color: text.faint),
               onPressed: () => host.go(Place.settings),
@@ -245,7 +245,10 @@ class _SideRow extends StatelessWidget {
               data: IconThemeData(color: open ? c.ink : c.inkMuted),
               // In large text a sign grows to this square and stays in the
               // middle of the row.
-              child: SizedBox.square(dimension: 28, child: Center(child: mark)),
+              child: SizedBox.square(
+                dimension: 28 * context.kit.faceGrowth(context),
+                child: Center(child: mark),
+              ),
             ),
             Expanded(
               child: Text(
