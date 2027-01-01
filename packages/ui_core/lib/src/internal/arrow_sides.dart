@@ -81,7 +81,8 @@ class _ArrowSidesState extends State<ArrowSides> {
     final value = field.textEditingValue;
     if (!value.selection.isValid ||
         value.composing.isValid && !value.composing.isCollapsed ||
-        !_Text(field.renderEditable).runsLeftAt(value.selection.extentOffset)) {
+        !_runsLeftAt(field, value.text, value.selection.extentOffset) ||
+        !(_Text.of(field)?.runsLeftAt(value.selection.extentOffset) ?? true)) {
       return KeyEventResult.ignored;
     }
     for (final above in node.ancestors) {
@@ -184,6 +185,20 @@ const _scripts =
 final _fromRight = RegExp('(?=\\p{L})[$_scripts]', unicode: true);
 final _fromLeft = RegExp('(?![$_scripts])\\p{L}', unicode: true);
 
+(int, int) _paragraphAt(String words, int offset) {
+  final from = offset == 0 ? 0 : words.lastIndexOf('\n', offset - 1) + 1;
+  final to = words.indexOf('\n', offset);
+  return (from, to < 0 ? words.length : to);
+}
+
+// Whether anything in the paragraph of [words] at [offset] can run from right
+// to left in [field].
+bool _runsLeftAt(EditableTextState field, String words, int offset) {
+  if (field.renderEditable.textDirection == TextDirection.rtl) return true;
+  final (from, to) = _paragraphAt(words, offset);
+  return _fromRight.hasMatch(words.substring(from, to));
+}
+
 // Asking about 250 takes 4 ms in a debug build, and it grows with their square.
 const _mostLetters = 1000;
 
@@ -239,13 +254,22 @@ class _ToSide<T extends DirectionalCaretMovementIntent>
     if (field == null || left == null || left == intent.forward) {
       return go(forward: intent.forward);
     }
-    final selection = field.textEditingValue.selection;
+    final TextEditingValue(:selection, text: typed) = field.textEditingValue;
     if (!selection.isValid) return go(forward: intent.forward);
-
-    final render = field.renderEditable;
     final extent = state._extentOf(selection);
-    final text = _Text(render);
-    final (from, to) = text.paragraphAt(extent.offset);
+    if (!_runsLeftAt(field, typed, extent.offset)) {
+      return go(forward: intent.forward);
+    }
+    // Words that aren't drawn yet can't be measured: the key goes the
+    // paragraph's own way.
+    final text = _Text.of(field);
+    if (text == null) {
+      final runsLeft = field.renderEditable.textDirection == TextDirection.rtl;
+      return go(forward: left == runsLeft);
+    }
+
+    final render = text.render;
+    final (from, to) = _paragraphAt(text.all, extent.offset);
     final words = text.all.substring(from, to);
     final rtl = text.rtl;
     if (!text.runsLeftAt(extent.offset)) return go(forward: intent.forward);
@@ -354,10 +378,27 @@ class _ToSide<T extends DirectionalCaretMovementIntent>
 
 // The words of a field and the lines they are drawn on.
 class _Text {
-  _Text(this.render);
+  _Text._(this.render, this.all);
+
+  // Null while [field] shows other words than it holds: a key can come before
+  // the next picture, right after a paste or from someone who types fast.
+  static _Text? of(EditableTextState field) {
+    final render = field.renderEditable;
+    final drawn = render.plainText, typed = field.textEditingValue.text;
+    final same =
+        drawn == typed ||
+        (field.widget.obscureText
+            ? drawn.length == typed.length
+            // Others can stand after them, such as suggested words.
+            : drawn ==
+                  field.buildTextSpan().toPlainText(
+                    includeSemanticsLabels: false,
+                  ));
+    return same && render.hasSize ? _Text._(render, drawn) : null;
+  }
 
   final RenderEditable render;
-  late final String all = render.plainText;
+  final String all;
   late final bool rtl = render.textDirection == TextDirection.rtl;
 
   // Whether the paragraph has letters that run its own way.
@@ -366,18 +407,12 @@ class _Text {
   // Whether anything in the paragraph can run from right to left.
   bool runsLeftAt(int offset) {
     if (rtl) return true;
-    final (from, to) = paragraphAt(offset);
+    final (from, to) = _paragraphAt(all, offset);
     return _fromRight.hasMatch(all.substring(from, to));
   }
 
-  (int, int) paragraphAt(int offset) {
-    final from = offset == 0 ? 0 : all.lastIndexOf('\n', offset - 1) + 1;
-    final to = all.indexOf('\n', offset);
-    return (from, to < 0 ? all.length : to);
-  }
-
   _Line lineAt(TextPosition at) {
-    final (from, to) = paragraphAt(at.offset);
+    final (from, to) = _paragraphAt(all, at.offset);
     if (from == to) return _Line(this, from, to, wraps: false);
     // The place before a line break is asked for as the one after the letter.
     var line = render.getLineAtOffset(
