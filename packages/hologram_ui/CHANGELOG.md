@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- On the web the light of a row stays in its place as the list of a `HologramCombobox` or a `HologramTagInput` closes. It stood 6 to the
+  side for a moment.
 - The list of a `HologramMentions` opens and closes with a movement, as that of a `HologramSelect` does. It was there
   and gone at once.
 - Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the

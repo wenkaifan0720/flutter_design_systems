@@ -455,7 +455,7 @@ class RenderHologramSurface extends RenderProxyBox {
 
   @override
   void dispose() {
-    _shader?.dispose();
+    if (_shader case final shader?) rawDisposeShader(shader);
     _shader = null;
     super.dispose();
   }

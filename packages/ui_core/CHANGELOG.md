@@ -7,6 +7,9 @@
   middle, and a press beside it closes it.
 - `RawToaster.gap` is the space between two toasts. It opens and closes with the toast that comes or goes.
 - `closeMotion` of a `RawTour` says how it ends, as on the other overlays.
+- `rawDisposeShader(shader)` is for a render object that paints with a `FragmentShader` of its own: call it in `dispose` in place of
+  `shader.dispose()`. The list of a `RawCombobox` or a `RawTagInput` and a column of a `RawBoard` close as their last picture, and on
+  the web that picture reads the shader's numbers as long as it is shown. With the shader gone it was drawn in a wrong place.
 
 ### Fixed
 

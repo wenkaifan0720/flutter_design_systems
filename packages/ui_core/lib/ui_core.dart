@@ -62,6 +62,7 @@ export 'src/hold_region.dart';
 export 'src/image_viewer.dart';
 export 'src/input_group.dart';
 export 'src/keyline_region.dart';
+export 'src/last_picture.dart' show rawDisposeShader;
 export 'src/list_detail.dart';
 export 'src/list_index.dart';
 export 'src/list_row.dart';

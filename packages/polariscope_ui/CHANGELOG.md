@@ -8,6 +8,8 @@
 
 ### Fixed
 
+- On the web the rows of a `PolariscopeCombobox` or a `PolariscopeTagInput` keep their look to the end as the list closes. Their shaders were disposed
+  before. It needs ui_core 3.26.0.
 - The list of a `PolariscopeMentions` opens and closes with a movement, as that of a `PolariscopeSelect` does. It was
   there and gone at once.
 - Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the

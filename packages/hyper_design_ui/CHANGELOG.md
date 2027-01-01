@@ -11,6 +11,8 @@
 
 ### Fixed
 
+- On the web the rows of a `HyperCombobox` or a `HyperTagInput` keep their look to the end as the list closes. Their shaders were disposed
+  before. It needs ui_core 3.26.0.
 - The list of a `HyperMentions` opens and closes with a movement, as that of a `HyperSelect` does. It was there and gone
   at once.
 - A press beside a sheet of `showHyperBottomSheet` in a wide window closes it. It did nothing, and a drag there moved

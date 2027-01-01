@@ -17,6 +17,7 @@ import 'internal/announce.dart';
 import 'internal/drags.dart' show SlopDragRecognizer;
 import 'internal/option_list.dart' show RawRowReveal;
 import 'internal/own_place.dart';
+import 'last_picture.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
@@ -501,7 +502,7 @@ class _Slot {
   // The column is gone. Its last picture, if it was drawn, stands in the place
   // until that is closed: nothing is built for it any more.
   bool isGone = false;
-  final LayerHandle<OffsetLayer> picture = LayerHandle();
+  final RawLastPicture picture = RawLastPicture();
 
   double openAt(double change) =>
       math.max(0, _from + ((isGone ? 0 : 1) - _from) * change);
