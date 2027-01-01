@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- The page behind a sheet no longer turns dark again for a moment as a sheet that was pulled down is let go, or as one is
+  closed while it still opens.
 - The list of a `GlossMentions` opens and closes with a movement, as that of a `GlossSelect` does. It was there and gone
   at once.
 - Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
