@@ -1,12 +1,13 @@
 /// Marks focus that ui_core gives back, such as when a popover closes, so that
-/// a field doesn't open its list again. Inside ui_core; not exported.
+/// a field doesn't open its list again, and focus that it puts on the first
+/// control of what opens. Inside ui_core; not exported.
 library;
 
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
-/// Gives the focus back.
+/// Moves the focus where nobody went with it.
 abstract final class RawQuietFocus {
   static FocusNode? _node;
 
@@ -29,4 +30,24 @@ abstract final class RawQuietFocus {
         primary != null &&
         (identical(primary, node) || primary.ancestors.contains(node));
   }
+
+  static FocusNode? _opened;
+
+  /// Runs [move], with which a popover or a sheet that has just opened puts the
+  /// focus on a control inside [surface], and marks that focus as its doing: a
+  /// tooltip there stays down.
+  static void open(FocusNode surface, VoidCallback move) {
+    _opened = surface;
+    move();
+    // As above.
+    scheduleMicrotask(() {
+      if (identical(_opened, surface)) _opened = null;
+    });
+  }
+
+  /// Whether what opened is putting the focus on a control of its own.
+  static bool get isOpening =>
+      _opened != null &&
+      (FocusManager.instance.primaryFocus?.ancestors.contains(_opened) ??
+          false);
 }

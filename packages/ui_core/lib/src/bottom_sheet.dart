@@ -16,6 +16,7 @@ import 'internal/barrier_clip.dart';
 import 'internal/gesture_focus.dart';
 import 'internal/kept_clear.dart';
 import 'internal/painted_barrier.dart';
+import 'internal/quiet_focus.dart';
 import 'internal/web_semantics.dart';
 import 'internal/route_requests.dart';
 import 'internal/route_spring.dart';
@@ -447,7 +448,9 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
           final page = subtreeContext;
           if (_disposed || !isCurrent || page == null) return;
           final scope = FocusScope.of(page);
-          if (scope.hasPrimaryFocus) scope.nextFocus();
+          if (scope.hasPrimaryFocus) {
+            RawQuietFocus.open(scope, scope.nextFocus);
+          }
         });
       });
     }

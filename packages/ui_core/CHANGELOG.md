@@ -5,6 +5,8 @@
 - Escape while you drag a `RawDialPicker`, a `RawColorArea`, a `RawColorSlider` or the divider of a `RawSplitView` puts it back where the
   drag began, as it does for a `RawSlider`, and a dialog round it stays open.
 - A `RawRefreshIndicator` round a short list refreshes: the pull it asks for is a quarter of the list's height at the most.
+- A popover or a sheet that a key opens shows no tooltip on the control that it gives the focus, so the first Escape closes it. Tab to that
+  control shows the tooltip as before.
 - Page Up and Page Down scroll the page on a tablet with a keyboard, also when a sidebar beside it is a list, too. Flutter's own action threw
   an error there.
 

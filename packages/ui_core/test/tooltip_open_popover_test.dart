@@ -215,6 +215,90 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await menuAlone(tester);
   });
+
+  // What opens puts the focus on its first control by itself: nobody went
+  // there to read its tip, and the tip would take the first Escape.
+  Widget controls(VoidCallback close) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      tipped(key(close)),
+      RawButton(
+        onPressed: () {},
+        builder: (context, states, _) => const Text('Next'),
+      ),
+    ],
+  );
+
+  Widget opener(VoidCallback onPressed) => Center(
+    child: RawButton(
+      onPressed: onPressed,
+      builder: (context, states, _) => const Text('Open'),
+    ),
+  );
+
+  for (final (what, page) in [
+    (
+      'a sheet',
+      Builder(
+        builder: (context) => opener(
+          () => Navigator.of(context).push(
+            RawBottomSheetRoute<void>(
+              builder: (context, details) => controls(details.close),
+            ),
+          ),
+        ),
+      ),
+    ),
+    (
+      'a popover',
+      RawPopover(
+        anchorBuilder: (context, anchor) => opener(anchor.toggle),
+        overlayBuilder: (context, info) => controls(() {}),
+      ),
+    ),
+  ]) {
+    testWidgets('$what that Enter opens shows no tip on its first control, '
+        'and Escape closes it', (tester) async {
+      await tester.pumpWidget(harness(page));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await wait(tester);
+      bool isOnKey() => Focus.of(
+        tester.element(
+          find
+              .descendant(of: find.byKey(_key), matching: find.byType(SizedBox))
+              .first,
+        ),
+      ).hasPrimaryFocus;
+      expect(isOnKey(), isTrue);
+      expect(find.text('tip'), findsNothing);
+
+      // Tab away and back, and it shows.
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await wait(tester);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+      await wait(tester);
+      expect(isOnKey(), isTrue);
+      expect(find.text('tip'), findsOne);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await wait(tester);
+      expect(find.text('tip'), findsNothing);
+      expect(find.byKey(_key), findsOne);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await wait(tester);
+      expect(find.byKey(_key), findsNothing);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await wait(tester);
+      expect(find.byKey(_key), findsOne);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await wait(tester);
+      expect(find.byKey(_key), findsNothing);
+    });
+  }
 }
 
 class _Over extends PopupRoute<void> {
