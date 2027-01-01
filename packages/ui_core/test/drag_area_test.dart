@@ -27,12 +27,14 @@ class _Page extends StatefulWidget {
     this.chosen = const {},
     this.direction = TextDirection.ltr,
     this.textScale = 1,
+    this.isReduced = false,
   });
 
   final int tasks;
   final Set<String> chosen;
   final TextDirection direction;
   final double textScale;
+  final bool isReduced;
 
   @override
   State<_Page> createState() => _PageState();
@@ -70,6 +72,7 @@ class _PageState extends State<_Page> {
         data: MediaQueryData(
           size: const Size(800, 600),
           textScaler: TextScaler.linear(widget.textScale),
+          disableAnimations: widget.isReduced,
         ),
         child: RawDragArea(
           selected: widget.chosen,
@@ -252,6 +255,83 @@ void main() {
     await _key(tester, LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(page.paper.tasks, ['Task 1']);
+  });
+
+  group('what goes along', () {
+    Rect card(WidgetTester tester) => tester.getRect(find.text('carries 1'));
+
+    Future<void> to(WidgetTester tester, TestGesture pointer, Offset at) async {
+      await _moveTo(tester, pointer, at);
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    testWidgets('stands beside a mouse, and is back in the hand over its '
+        'place', (tester) async {
+      await _open(tester, const _Page());
+      final pointer = await _take(tester, 'Task 1');
+      final place = tester.getRect(find.byKey(const ValueKey('Task 1')));
+      await to(tester, pointer, const Offset(100, 60));
+      expect(card(tester), const Rect.fromLTWH(112, 70, 120, 30));
+      await to(tester, pointer, place.center);
+      expect(card(tester).inflate(1).contains(place.center), isTrue);
+      await pointer.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('stands at the other side in Arabic', (tester) async {
+      await _open(tester, const _Page(direction: TextDirection.rtl));
+      final pointer = await _take(tester, 'Task 1');
+      await to(tester, pointer, const Offset(700, 60));
+      expect(card(tester), const Rect.fromLTWH(568, 70, 120, 30));
+      await to(tester, pointer, const Offset(100, 300));
+      expect(card(tester), const Rect.fromLTWH(112, 310, 120, 30));
+      await pointer.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('turns to the other side at the edge of the window', (
+      tester,
+    ) async {
+      await _open(tester, const _Page());
+      final pointer = await _take(tester, 'Task 1');
+      await to(tester, pointer, const Offset(760, 590));
+      expect(card(tester), const Rect.fromLTWH(628, 550, 120, 30));
+      await pointer.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('stands above a finger, and below it at the top', (
+      tester,
+    ) async {
+      await _open(tester, const _Page());
+      final pointer = await _take(
+        tester,
+        'Task 1',
+        kind: PointerDeviceKind.touch,
+      );
+      await to(tester, pointer, const Offset(100, 200));
+      expect(card(tester).bottom, 164);
+      expect(card(tester).left, lessThan(100));
+      expect(card(tester).right, greaterThan(100));
+      await to(tester, pointer, const Offset(100, 20));
+      expect(card(tester).top, 56);
+      await pointer.up();
+      await tester.pumpAndSettle();
+    });
+
+    for (final isReduced in [false, true]) {
+      testWidgets('glides there, with Reduce Motion: $isReduced', (
+        tester,
+      ) async {
+        await _open(tester, _Page(isReduced: isReduced));
+        final pointer = await _take(tester, 'Task 1');
+        await _moveTo(tester, pointer, const Offset(100, 60));
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(card(tester).left, isReduced ? 112 : lessThan(112));
+        await pointer.up();
+        await tester.pumpAndSettle();
+      });
+    }
   });
 
   testWidgets('a smaller card stays under the pointer', (tester) async {

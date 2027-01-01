@@ -238,25 +238,23 @@ void main() {
     },
   );
 
-  testWidgets('outside the list it is narrower, and the pointer stays on it', (
+  testWidgets('outside the list it is narrower, and beside the pointer', (
     tester,
   ) async {
     await _open(tester);
-    double wide() => tester
-        .getSize(
-          find.byWidgetPredicate(
-            (widget) =>
-                widget is Semantics && widget.properties.label == 'lifted',
-          ),
-        )
-        .width;
+    Rect held() => tester.getRect(
+      find.byWidgetPredicate(
+        (widget) => widget is Semantics && widget.properties.label == 'lifted',
+      ),
+    );
     final pointer = await _take(tester, '=b');
-    expect(wide(), 300);
+    expect(held().width, 300);
     await _to(tester, pointer, bin);
-    expect(wide(), 240);
-    expect(tester.getRect(find.text('=b')).inflate(10).contains(bin), isTrue);
+    expect(held().width, 240);
+    expect(held().topLeft, bin + const Offset(12, 10));
     await _to(tester, pointer, const Offset(250, 125));
-    expect(wide(), 300);
+    expect(held().width, 300);
+    expect(held().contains(const Offset(250, 125)), isTrue);
     await pointer.up();
     await tester.pumpAndSettle();
   });
@@ -296,11 +294,12 @@ void main() {
       final pointer = await _take(tester, 'b');
       await _to(tester, pointer, bin);
       expect(find.text('Bin <1'), findsNothing);
+      final there = tester.getCenter(find.text('b')).dx;
       await pointer.up();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 60));
       final onItsWay = tester.getCenter(find.text('b')).dx;
-      expect(onItsWay, inExclusiveRange(150, 500));
+      expect(onItsWay, inExclusiveRange(150, there));
       await tester.pumpAndSettle();
       expect(page.moves, isEmpty);
       expect(page.drops, 0);

@@ -238,7 +238,7 @@ void main() {
     });
   }
 
-  testWidgets('outside the board it is narrower, and the pointer stays on it', (
+  testWidgets('outside the board it is narrower, and beside the pointer', (
     tester,
   ) async {
     await _open(tester, const _Page());
@@ -251,7 +251,7 @@ void main() {
     await _to(tester, pointer, bin);
     await tester.pump(const Duration(milliseconds: 200));
     expect(held().width, 240);
-    expect(held().contains(bin), isTrue);
+    expect(held().topLeft, bin + const Offset(12, 10));
     await _to(tester, pointer, const Offset(300, 150));
     await tester.pump(const Duration(milliseconds: 200));
     expect(held().width, 280);

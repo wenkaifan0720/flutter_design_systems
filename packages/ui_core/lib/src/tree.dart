@@ -362,9 +362,12 @@ class RawTree<T extends Object> extends StatefulWidget {
   /// of that `depth` begins. Needed with [onMove].
   final Widget Function(BuildContext context, int depth)? lineBuilder;
 
-  /// Builds what goes along under the pointer as a node is moved, at most as large
-  /// as its row: give it a background, as it lies over other rows. Null shows the
-  /// row itself.
+  /// Builds what goes along as a node is moved, at most as large as its row: give it
+  /// a background, as it lies over other rows. Null shows the row itself.
+  ///
+  /// Outside the tree, in a [RawDragArea], it stands beside a mouse and above a
+  /// finger, so that what is there can be read. The row itself is no wider than 240
+  /// then.
   final Widget Function(BuildContext context, RawDrag<T> drag)? feedbackBuilder;
 
   /// What a screen reader hears about the place of a row; null uses
@@ -477,6 +480,13 @@ class _HeldNodes<T extends Object> extends DraggedThing implements NearSpot {
 
   @override
   RawMotion get motion => dragGoesBack;
+
+  @override
+  bool get isInside => page.isOver(tree);
+
+  @override
+  HeldFit get fit =>
+      tree.widget.feedbackBuilder == null ? HeldFit.narrows : HeldFit.small;
 
   @override
   RenderBox? get home => tree._rows[node]?.box;
@@ -821,12 +831,9 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
       face: (context) => themes.wrap(
         feedback == null
             ? Builder(builder: (context) => build(context, item))
-            : HeldWhere(
-                dragging: page.dragging,
-                child: Builder(
-                  builder: (context) =>
-                      feedback(context, RawDrag(taken: node, items: items)),
-                ),
+            : Builder(
+                builder: (context) =>
+                    feedback(context, RawDrag(taken: node, items: items)),
               ),
       ),
     );

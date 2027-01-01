@@ -157,11 +157,13 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
   final Widget Function(Widget child, int index, Animation<double> animation)?
   proxyDecorator;
 
-  /// Builds what goes along under the pointer as an item is moved, at most as large
-  /// as the item, such as a small card with its name.
+  /// Builds what goes along as an item is moved, at most as large as the item, such
+  /// as a small card with its name. Null shows the item itself in its
+  /// [proxyDecorator].
   ///
-  /// Null shows the item itself in its [proxyDecorator]. Outside the list, in a
-  /// [RawDragArea], it is no wider than 240, so that a folder under it is seen.
+  /// Outside the list, in a [RawDragArea], it stands beside a mouse and above a
+  /// finger, so that a folder there can be read. The item itself is no wider than
+  /// 240 then.
   final Widget Function(BuildContext context, RawDrag<T> drag)? feedbackBuilder;
 
   /// Whether a long press anywhere on an item drags it. When false, only its
@@ -528,6 +530,16 @@ class _HeldItem<T extends Object> extends DraggedThing implements NearSpot {
   double? _left;
 
   @override
+  bool get isInside => list._isOver;
+
+  @override
+  HeldFit get fit =>
+      list.widget.feedbackBuilder == null ? HeldFit.narrows : HeldFit.small;
+
+  @override
+  BoxConstraints get heights => constraints;
+
+  @override
   RenderBox? get home => list._rows[key]?.box;
 
   @override
@@ -539,24 +551,15 @@ class _HeldItem<T extends Object> extends DraggedThing implements NearSpot {
             removeTop: true,
             child: _HeldByHandle(
               isHovered: isHovered,
-              child: HeldNarrower(
-                held: this,
-                page: list._page,
-                isInside: () => list._hasSpot,
-                constraints: constraints,
-                child: Builder(
-                  builder: (context) => list._lifted(context, this, lift),
-                ),
+              child: Builder(
+                builder: (context) => list._lifted(context, this, lift),
               ),
             ),
           )
-        : HeldWhere(
-            dragging: list._dragging,
-            child: Builder(
-              builder: (context) => feedback(
-                context,
-                RawDrag(taken: item, items: [...items.whereType<T>()]),
-              ),
+        : Builder(
+            builder: (context) => feedback(
+              context,
+              RawDrag(taken: item, items: [...items.whereType<T>()]),
             ),
           );
     return themes?.wrap(shown) ?? shown;
@@ -994,19 +997,12 @@ class _RawReorderableListState<T extends Object>
       setState(() => held.to = held.index);
       return;
     }
-    if (!_hasSpot) _goTo(held, null);
+    if (!_isOver) _goTo(held, null);
   }
 
   // Whether the held item is over the list, or a place in the list itself: that
   // would move away from under the pointer if the items closed up.
-  bool get _hasSpot => switch (_page?.spot) {
-    final spot? when identical(spot, this) => true,
-    DragSpot(:final context) when context.mounted => identical(
-      context.findAncestorStateOfType<_RawReorderableListState<T>>(),
-      this,
-    ),
-    _ => false,
-  };
+  bool get _isOver => _page?.isOver(this) ?? true;
 
   int? _stepFrom(_HeldItem<T> held, DragStep step) {
     final to = switch (step) {

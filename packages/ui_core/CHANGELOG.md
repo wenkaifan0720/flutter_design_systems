@@ -33,7 +33,8 @@
   `RawDraggable` round each card and a `RawDragTarget` round each folder. A mouse takes a card as it moves, a finger after it has held it, and with the
   keyboard Space takes it, the arrow keys go to the targets, Enter puts it there and Escape puts it back. A screen reader has "Pick up" as an
   action and says each place. What is `selected` goes along, a closed folder opens as a card rests on it, and the page scrolls near its edges.
-  `RawDragArea.of(context).startDrag` begins a drag of your own, such as of files from another app.
+  What goes along stands beside a mouse and above a finger, so that the name of the folder there can be read. `RawDragArea.of(context).startDrag`
+  begins a drag of your own, such as of files from another app.
 - In a `RawDragArea` the cards of a `RawBoard` go into the other targets of the page too, such as a bin or a folder, and the `selected` cards go
   together. `onMove` is called once for each. A board alone works as before, and `feedbackBuilder` draws what goes along under the pointer.
 - The items of a `RawReorderableList` go to the other targets of a `RawDragArea` too, and the `selected` ones together. With the keyboard Alt+Enter

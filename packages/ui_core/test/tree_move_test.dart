@@ -249,6 +249,24 @@ void main() {
     expect(find.text('card README 1'), findsNothing);
   });
 
+  testWidgets('outside the tree it is narrower, and beside the pointer', (
+    tester,
+  ) async {
+    await _open(tester, const _Files(trash: true));
+    final pointer = await _take(tester, 'README');
+    Rect held() => tester.getRect(find.text('copy of README'));
+    expect(held().width, 400);
+    final bin = tester.getCenter(find.text('Bin'));
+    await _to(tester, pointer, bin);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(held().width, 240);
+    expect(held().topLeft, bin + const Offset(12, 10));
+    await _to(tester, pointer, _in(tester, 'docs/'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(held().width, 400);
+    await _drop(tester, pointer);
+  });
+
   testWidgets('a node goes into a folder', (tester) async {
     final files = await _open(tester, const _Files());
     final pointer = await _take(tester, 'README');
