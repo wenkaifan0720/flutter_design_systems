@@ -1183,6 +1183,11 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
   bool? get hasScrolled => _hasScrolled;
   bool _hasScrolled = false;
 
+  BuildContext? _cardAt(Object key) => switch (_placeOf(key)) {
+    final place? => _strip(place.column).items[key]?.context,
+    null => null,
+  };
+
   RenderBox? _boxOf(Object column, Object key) =>
       switch (_strip(column).items[key]?.context.findRenderObject()) {
         final RenderBox box when box.attached && box.hasSize => box,
@@ -1198,6 +1203,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     if (widget.onMove == null || _dragging.held != null) return;
     _dragging.pointerDown(
       event,
+      context: _cardAt(key),
       key: key,
       rest: widget.touchDrags ? _rest : null,
       take: (position) => _pickUpAt(key, position),

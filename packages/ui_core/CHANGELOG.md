@@ -152,6 +152,8 @@
 - The row of a submenu has the `mouseCursor` of its menu. It had the hand in every design.
 - A card of a `RawBoard` that the mouse flicks into another column goes there, also if the button is up before the next frame. It went back.
 - Escape that puts back a held card of a `RawBoard` goes no further: a dialog round the board stays open.
+- A finger that holds something with a tooltip drags it, where it can be dragged: an item of a `RawReorderableList` or its handle, and the same
+  for a `RawTree`, a `RawTabStrip` and a `RawDraggable`. The tooltip opened in its place. A mouse and the keyboard show it as before.
 - The items of a `RawReorderableList` keep their state as they go to another place, and they take it at once where the app moves them. The item you
   let go of is where you held it, also after the list has scrolled far. Under Reduce Motion the others make room at once.
 - **With "Animation effects" off in Windows, motion is reduced**, as with an iPhone's Reduce Motion. Flutter doesn't tell an app of that

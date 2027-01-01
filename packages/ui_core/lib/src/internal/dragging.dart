@@ -256,8 +256,11 @@ class Dragging {
   /// finger after it has rested for [rest]: zero picks it up as the finger moves
   /// too, and null leaves a finger to [pickUp]. If a [mouseRests] it does so too.
   /// [take] picks it up with [takeAt].
+  ///
+  /// A tooltip in [context], the thing, doesn't open for a finger that rests on it.
   void pointerDown(
     PointerDownEvent event, {
+    required BuildContext? context,
     required Object key,
     required Duration? rest,
     bool mouseRests = false,
@@ -273,29 +276,58 @@ class Dragging {
         (event.kind == PointerDeviceKind.mouse ||
             event.kind == PointerDeviceKind.trackpad);
     if (!mouse && rest == null) return;
-    final context = _state.context;
+    // A moment before the tooltip, which hears the finger first.
+    final beforeTooltip =
+        !mouse && context != null && _hasTooltip(context, event.position)
+        ? kLongPressTimeout - const Duration(milliseconds: 1)
+        : null;
+    final page = _state.context;
     _recognizer =
         (mouse || rest == Duration.zero
               ? SlopDragRecognizer(
                   debugOwner: _state,
                   // A handle isn't clicked.
                   slop: mouse && rest == Duration.zero ? 1 : 5,
+                  hold: beforeTooltip,
                 )
               : DelayedMultiDragGestureRecognizer(
                   debugOwner: _state,
-                  delay: rest!,
+                  delay: beforeTooltip != null && beforeTooltip < rest!
+                      ? beforeTooltip
+                      : rest!,
                 ))
-          ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context)
+          ..gestureSettings = MediaQuery.maybeGestureSettingsOf(page)
           ..onStart = ((position) {
             final drag = take(position);
             if (drag != null &&
                 event.kind == PointerDeviceKind.touch &&
                 rest != Duration.zero) {
-              RawHaptics.of(context).longPress?.call();
+              RawHaptics.of(page).longPress?.call();
             }
             return drag == null ? null : _AtPointer(drag, down);
           })
           ..addPointer(event);
+  }
+
+  // Whether a finger that rests at [position] opens a tooltip in [context].
+  static bool _hasTooltip(BuildContext context, Offset position) {
+    var isFound = false;
+    void look(Element element) {
+      if (isFound) return;
+      if (element.widget case RawTooltip(
+        triggerMode: TooltipTriggerMode.longPress,
+      )) {
+        final box = element.findRenderObject();
+        isFound =
+            box is RenderBox &&
+            box.hasSize &&
+            box.size.contains(box.globalToLocal(position));
+      }
+      if (!isFound) element.visitChildElements(look);
+    }
+
+    context.visitChildElements(look);
+    return isFound;
   }
 
   /// Picks up the thing [key] with the pointer that is down on it, for the
