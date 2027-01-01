@@ -43,6 +43,7 @@ class GlassMenuItem {
     this.checked,
     this.shortcut,
     this.closeOnActivate = true,
+    this.alternate,
   }) : items = null,
        _kind = _Kind.row;
 
@@ -58,6 +59,7 @@ class GlassMenuItem {
        checked = null,
        shortcut = null,
        closeOnActivate = true,
+       alternate = null,
        _kind = _Kind.row;
 
   /// The [items] side by side, by their icons, as the few that a menu is opened for most. Two or three have their labels under them, four stand
@@ -75,6 +77,7 @@ class GlassMenuItem {
       checked = null,
       shortcut = null,
       closeOnActivate = true,
+      alternate = null,
       _kind = _Kind.icons;
 
   /// What the rows after it have in common, small and grey over them, up to the next heading or divider. Where rows stand before it, the line
@@ -88,6 +91,7 @@ class GlassMenuItem {
       checked = null,
       shortcut = null,
       closeOnActivate = true,
+      alternate = null,
       _kind = _Kind.heading;
 
   /// A line that sets the rows before it apart from the rows after it.
@@ -101,6 +105,7 @@ class GlassMenuItem {
       checked = null,
       shortcut = null,
       closeOnActivate = true,
+      alternate = null,
       _kind = _Kind.divider;
 
   // The room between the icons side by side and the rest of them under them.
@@ -114,6 +119,7 @@ class GlassMenuItem {
       checked = null,
       shortcut = null,
       closeOnActivate = true,
+      alternate = null,
       _kind = _Kind.gap;
 
   /// What the row says, and what a screen reader says; null for a divider and for [GlassMenuItem.icons].
@@ -149,6 +155,27 @@ class GlassMenuItem {
   /// Whether the menu closes as the row is chosen. Off, it stays open, for a check that one may want to try out or several to set at once:
   /// give the menu its new [checked] in [onPressed], as with setState. A menu of [showGlassMenu] asks its `itemBuilder` again.
   final bool closeOnActivate;
+
+  /// What the row is instead while Option is held, Alt on other systems, as Close Window is Close All Windows in a Mac's menus: its name, its
+  /// icon, its shortcut and what it does change together, in the same place, and back as the key is let go. With Control, Shift or Command
+  /// held too the row stays what it is. Each has a [shortcut] of its own, mostly the same with Option.
+  ///
+  /// Only a desktop's menu has it, and the system's own menu bar on macOS leaves it out ([GlassMenuBar]), so have what it does in another place
+  /// as well. It is a row with something to do, no submenu, and has no [alternate] itself.
+  ///
+  /// ```dart
+  /// GlassMenuItem(
+  ///   label: 'Close Window',
+  ///   shortcut: const SingleActivator(LogicalKeyboardKey.keyW, meta: true),
+  ///   onPressed: close,
+  ///   alternate: GlassMenuItem(
+  ///     label: 'Close All Windows',
+  ///     shortcut: const SingleActivator(LogicalKeyboardKey.keyW, meta: true, alt: true),
+  ///     onPressed: closeAll,
+  ///   ),
+  /// )
+  /// ```
+  final GlassMenuItem? alternate;
 
   final _Kind _kind;
 
@@ -192,6 +219,10 @@ List<GlassMenuItem> menuLines(
 
   var after = false; // icons, which a line sets apart from what comes next
   for (final item in items) {
+    assert(switch (item.alternate) {
+      null => true,
+      final other => other.isRow && !other.opens && other.alternate == null,
+    }, 'An alternate is a row with something to do, without one of its own.');
     if (item.isIcons) {
       final all = item.items!, n = all.length;
       assert(

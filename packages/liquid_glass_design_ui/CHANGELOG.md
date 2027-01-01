@@ -3,6 +3,8 @@
 - **New: `GlassSegmentedControl.tooltips` and `menus`**, by the keys of its `children`. A tooltip says what a segment is for, to a pointer that rests
   on it and to a screen reader. With a Mac's sizes a segment can have a menu besides what it stands for, as AppKit's: a small arrow after its words
   says so, a click still chooses the segment, and a press that is held opens the menu under it. A secondary click and the arrow down open it too.
+- **New: `GlassMenuItem.alternate`**, what a row of a desktop's menu is while Option is held, Alt on other systems, as Close Window is Close All
+  Windows in a Mac's menus: its name, its shortcut and what it does change in their place.
 
 ## 1.5.1
 
