@@ -7,6 +7,18 @@
 - `Fluent2Calendar.multiple` is a calendar for several days: a press adds one or takes it away.
 - `showWeekNumbers` puts the number of each week beside it, `firstDayOfWeek` sets where a week begins, and `selectable`
   says which days can be picked.
+
+### Changed
+
+- The name of the month over a calendar is now a button: it leads to the months of the year, and from there to other
+  years.
+- With `Fluent2Device.windows` the calendar looks as it does in Windows 11: today is filled, the selected day has a
+  ring, and a day that can't be selected has a line through it.
+
+## 5.15.0
+
+### Added
+
 - An entry of a `Fluent2Menu` can have `children`, a menu that opens beside it. `isRadio` marks it as one of several.
 - `Fluent2MenuBar` is the row of an app's menus, such as File, Edit and View. The mouse opens a menu as it goes down and
   moves on to the next one, the arrow keys go through them all, and on Windows Alt and a letter opens one. The letters
@@ -36,8 +48,6 @@
 
 ### Changed
 
-- The name of the month over a calendar is now a button: it leads to the months of the year, and from there to other
-  years.
 - On Windows a menu has the sizes of Windows 11: it is 96 to 456 wide, its words stand in columns after the mark and the
   icon, and a submenu covers the edge of its menu. An entry that is on has only its mark, a dot for one of several. It
   was filled, with a blue bar at its start.
@@ -52,8 +62,6 @@
   `Fluent2TextField` with `password` too, and needs ui_core 3.28.0.
 - On Windows an icon keeps its shape under the pointer, as in Windows 11. It was drawn filled there, as on the web. The
   icon of a toggle or a tab that is on is still filled.
-- With `Fluent2Device.windows` the calendar looks as it does in Windows 11: today is filled, the selected day has a
-  ring, and a day that can't be selected has a line through it.
 
 ### Fixed
 
