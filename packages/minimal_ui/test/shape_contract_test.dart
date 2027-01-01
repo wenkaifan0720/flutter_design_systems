@@ -649,6 +649,7 @@ const Map<String, String> _frameless = {
   'MinimalFormField': 'a label, help and error round a field',
   'MinimalForm': 'checks the fields inside it',
   'MinimalDataTable': 'rows and columns; its checkboxes are shapes.mark',
+  'MinimalDataGrid': 'rows and columns',
   'MinimalCarouselView': 'clips each slide to shapes.medium',
   'MinimalReorderableListView': 'rows; a lifted row is shapes.small',
   'MinimalRefreshIndicator': 'a bare mark over a list, no frame',

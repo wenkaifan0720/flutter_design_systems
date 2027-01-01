@@ -33,12 +33,6 @@
 - **`RawFilterEditor` lets people put such conditions together**, as a bar with a chip for each, or as a panel with groups
   (`RawFilterEditor.panel`). A chip opens in a popover, or in a sheet on a phone. The keyboard and a screen reader reach all of it, and your app
   only gets conditions that are whole. `RawFilterWords` says a condition in 30 languages, each in its own order, and names a saved filter.
-- **`RawDataGrid` is a table of thousands of rows** that scrolls down under its headings and sideways. It builds only
-  the cells on the screen, so 10,000 rows scroll as easily as 100. Columns can stay at either side
-  (`RawDataGridColumn.pinned`), and people make them wider, move them and hide them as in `RawTableColumns`, with the
-  same `RawTableLayout`. `RawDataGridColumn.number`, `.money` and `.date` write their values in the app's language.
-  The keyboard goes from cell to cell, and Shift, a mouse or a finger selects several (`RawDataGridController.range`),
-  which Ctrl+C copies for a spreadsheet. A screen reader hears where people go.
 - **`RawSchedule` shows an app's events by days and hours**, as in a calendar app: a day or several, a week, a month, a list, or people and rooms
   beside each other (`RawScheduleView`). The events are of any type and in any number; only those in sight are built. Those at the same time stand
   beside each other, each as wide as it can be, and what has no room is together as "12 more". Whole days and events of 24 hours or more stand above
@@ -105,6 +99,19 @@
   keys. At the side it turns to the next days. `canMove` refuses a time. `onCreate` draws a new event over free time in the same way.
 - A header of several months can have both arrows (`turnBack` and `turnForward` of `RawCalendarHeaderDetails`), and knows its place (`index`). It and each day say
   what they stand for (`unit`): a day, a month or a year.
+- **`RawDataGrid` is a table of thousands of rows** that scrolls down under its headings and sideways. It builds only
+  the cells on the screen, so 10,000 rows scroll as easily as 100. Columns can stay at either side
+  (`RawDataGridColumn.pinned`), and people make them wider, move them and hide them as in `RawTableColumns`, with the
+  same `RawTableLayout`. `RawDataGridColumn.number`, `.money` and `.date` write their values in the app's language.
+  The keyboard goes from cell to cell, and Shift, a mouse or a finger selects several (`RawDataGridController.range`),
+  which Ctrl+C copies for a spreadsheet. A screen reader hears where people go. A right click on a heading, or a finger
+  that holds it, asks for your menu of columns.
+- **People change what is in a `RawDataGrid`** where a column has `withValue`. They type over a cell, open it with Enter, a double
+  click or a second tap, go on with Enter and Tab, and paste from Excel, Numbers or Google Sheets. Numbers, money and dates are
+  read in the app's language, so your app gets a `num`, a `RawMoney` or a `DateTime`; a `FormatException` from `withValue`
+  keeps the cell open with its message. `onRowsChanged` gets all rows that changed at once, each as it was and as it is now,
+  which is also all that an undo needs. A changed row keeps its place in a sorted grid until people go to another one.
+- Words in all languages for it: `numberUnreadableLabel`, `dateUnreadableLabel`, `editButtonLabel` and `valuesLeftOutLabel`.
 
 ### Changed
 
@@ -140,6 +147,9 @@
 - **A submenu on a phone has its own width.** With too little room on both sides of its menu it was squeezed into what was left, down to a
   few letters a line. Now it lies over the menu, from the edge of the screen. A `RawPopover` beside its anchor does the same with
   `RawPopoverFit.whole`.
+- A screen reader in a browser reads a toast once. It read it out again as the toast went away.
+- In a browser with a screen reader on, a text field that keeps the focus also keeps the keyboard when you click beside it, such as
+  on a row of an open list. What you typed after that was lost.
 
 ## 3.27.0
 

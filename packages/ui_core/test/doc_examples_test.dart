@@ -936,6 +936,17 @@ final Map<String, DocExample> _examples = {
       cellBuilder: (context, cell) => Text(cell.text),
     );
   },
+  'RawDataGridColumn': (context) {
+    final column = RawDataGridColumn<Uri>.number(
+      id: 'port',
+      label: 'Port',
+      valueOf: (server) => server.port,
+      withValue: (server, port) => port == null || port < 65536
+          ? server.replace(port: port?.toInt() ?? 0)
+          : throw const FormatException('Up to 65535'),
+    );
+    return Text(column.label);
+  },
   'RawDataGridController': (context) => _own(
     RawDataGridController<Uri>(
       rows: servers,

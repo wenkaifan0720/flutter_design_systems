@@ -32,6 +32,7 @@ export 'minimal/components/command.dart';
 export 'minimal/components/composer.dart';
 export 'minimal/components/confirm.dart';
 export 'minimal/components/counter.dart';
+export 'minimal/components/data_grid.dart';
 export 'minimal/components/data_table.dart';
 export 'minimal/components/date_picker.dart';
 export 'minimal/components/dialog.dart';
@@ -58,7 +59,7 @@ export 'minimal/components/link.dart';
 export 'minimal/components/list_behaviours.dart';
 export 'minimal/components/list_row.dart';
 export 'minimal/components/mentions.dart';
-export 'minimal/components/menu.dart' hide minimalPopover;
+export 'minimal/components/menu.dart' hide minimalContextMenuOf, minimalPopover;
 export 'minimal/components/menu_bar.dart';
 export 'minimal/components/meta_row.dart';
 export 'minimal/components/money_field.dart';
@@ -136,6 +137,12 @@ export 'package:ui_core/ui_core.dart'
         RawCorner,
         RawCornerScale,
         RawCorners,
+        RawDataGridCell,
+        RawDataGridChange,
+        RawDataGridColumn,
+        RawDataGridController,
+        RawDataGridPin,
+        RawDataGridRange,
         RawFormField,
         RawGlyph,
         RawGlyphs,
@@ -148,6 +155,7 @@ export 'package:ui_core/ui_core.dart'
         RawShapeScheme,
         RawStyle,
         RawTabController,
+        RawTableLayout,
         RawTapTargetScope,
         RawTapTargets,
         RawTextField,

@@ -376,6 +376,22 @@ class _MinimalMenuState extends State<MinimalMenu> {
 OutlinedBorder _pill(MinimalThemeData t) =>
     MinimalShapes.inset(t.shapes.small, 1);
 
+/// The menu of a right click or a held finger on [child], which has places of
+/// its own for the keyboard, such as the cells of a table.
+Widget minimalContextMenuOf({
+  required List<MinimalMenuItem> items,
+  required String label,
+  required Widget child,
+}) => _MinimalContextMenu(
+  items: items,
+  regionLabel: null,
+  mergeSemantics: false,
+  label: label,
+  style: null,
+  takesFocus: false,
+  child: child,
+);
+
 /// The menu of a long press or a right click on [child].
 class _MinimalContextMenu extends StatefulWidget {
   const _MinimalContextMenu({
@@ -384,6 +400,7 @@ class _MinimalContextMenu extends StatefulWidget {
     required this.mergeSemantics,
     required this.label,
     required this.style,
+    this.takesFocus = true,
     required this.child,
   });
 
@@ -392,6 +409,9 @@ class _MinimalContextMenu extends StatefulWidget {
   final bool mergeSemantics;
   final String label;
   final MinimalStyle? style;
+
+  /// Whether Tab reaches [child] itself, which then shows that it is held.
+  final bool takesFocus;
   final Widget child;
 
   @override
@@ -506,28 +526,32 @@ class _MinimalContextMenuState extends State<_MinimalContextMenu> {
           ),
         ),
       ),
-      child: Listener(
-        onPointerDown: enabled ? _down : null,
-        onPointerMove: enabled ? _move : null,
-        onPointerUp: enabled ? _up : null,
-        onPointerCancel: enabled ? _up : null,
-        child: FocusableActionDetector(
-          enabled: enabled,
-          onFocusChange: _shown.onFocusChange,
-          child: AnimatedContainer(
-            duration: MinimalMotion.of(context).fast,
-            curve: MinimalMotion.of(context).curve,
-            foregroundDecoration: minimalRingFrame(
-              t.shapes.small,
-              overlayColor: t.foreground.withValues(alpha: _held ? 0.08 : 0),
-              ring: _focus && enabled ? t.ring : null,
-              gapColor: minimalBackgroundColor(context),
-              width: t.focusWidth,
+      child: !widget.takesFocus
+          ? widget.child
+          : Listener(
+              onPointerDown: enabled ? _down : null,
+              onPointerMove: enabled ? _move : null,
+              onPointerUp: enabled ? _up : null,
+              onPointerCancel: enabled ? _up : null,
+              child: FocusableActionDetector(
+                enabled: enabled,
+                onFocusChange: _shown.onFocusChange,
+                child: AnimatedContainer(
+                  duration: MinimalMotion.of(context).fast,
+                  curve: MinimalMotion.of(context).curve,
+                  foregroundDecoration: minimalRingFrame(
+                    t.shapes.small,
+                    overlayColor: t.foreground.withValues(
+                      alpha: _held ? 0.08 : 0,
+                    ),
+                    ring: _focus && enabled ? t.ring : null,
+                    gapColor: minimalBackgroundColor(context),
+                    width: t.focusWidth,
+                  ),
+                  child: widget.child,
+                ),
+              ),
             ),
-            child: widget.child,
-          ),
-        ),
-      ),
     );
   }
 }

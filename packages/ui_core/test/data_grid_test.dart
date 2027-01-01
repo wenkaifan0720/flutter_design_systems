@@ -23,6 +23,7 @@ void main() {
   late RawTableLayout layout;
   late int built;
   late Map<String, Set<WidgetState>> states;
+  late List<String> asked;
   late FocusNode after;
 
   final entries = [
@@ -73,6 +74,7 @@ void main() {
     layout = const RawTableLayout();
     built = 0;
     states = {};
+    asked = [];
     after = FocusNode();
     addTearDown(after.dispose);
   });
@@ -85,6 +87,7 @@ void main() {
     Locale locale = const Locale('en'),
     bool changes = true,
     Widget Function(BuildContext context)? handle,
+    double text = 1,
   }) => t.pumpWidget(
     Localizations(
       locale: locale,
@@ -95,9 +98,10 @@ void main() {
       child: Directionality(
         textDirection: way,
         child: MediaQuery(
-          data: const MediaQueryData(
-            size: Size(800, 600),
+          data: MediaQueryData(
+            size: const Size(800, 600),
             supportsAnnounce: true,
+            textScaler: TextScaler.linear(text),
           ),
           child: Shortcuts(
             shortcuts: WidgetsApp.defaultShortcuts,
@@ -129,6 +133,10 @@ void main() {
                             onLayoutChanged: changes
                                 ? (now) => set(() => layout = now)
                                 : null,
+                            onChooseColumns: (heading, id) => asked.add(
+                              '$id of '
+                              '${RawTableColumns.choicesOf(heading).length}',
+                            ),
                             headingBuilder: (context, heading) => Text(
                               '${heading.column.label}${switch (heading.sort) {
                                 null => '',
@@ -177,6 +185,7 @@ void main() {
       await show(t);
       // 20 rows are seen and 6 are ahead; 6 columns scroll and 2 are ahead.
       expect(built, lessThan(27 * 12));
+      await t.pump();
       built = 0;
       await wheel(t, const Offset(0, 100));
       // Five rows come, each with ten cells and the two pinned ones.
@@ -204,6 +213,23 @@ void main() {
       expect(at(t, 'Column 4').dx, 120 + 300 - 250);
     });
 
+    testWidgets('a pinned column knows that others are under it', (t) async {
+      await show(t);
+      List<String> over() => [
+        for (final MapEntry(:key, :value) in states.entries)
+          if (key.startsWith('5 ') && value.contains(WidgetState.scrolledUnder))
+            key,
+      ];
+      await t.pump();
+      expect(over(), ['5 hours']);
+      await wheel(t, const Offset(50, 0));
+      await t.pump();
+      expect(over(), unorderedEquals(['5 name', '5 hours']));
+      await wheel(t, const Offset(1e9, 0));
+      await t.pump();
+      expect(over(), ['5 name']);
+    });
+
     testWidgets('both ways at once', (t) async {
       await show(t);
       await wheel(t, const Offset(30, 40));
@@ -219,11 +245,76 @@ void main() {
       expect(at(t, '9999.48'), const Offset(620, 400));
     });
 
-    testWidgets('a narrow window lets the pinned columns go too', (t) async {
+    testWidgets('a narrow window lets the pinned columns go too, those at the '
+        'end first', (t) async {
       await show(t, width: 360);
       await wheel(t, const Offset(100, 0));
+      expect(at(t, 'Name').dx, 0);
+      expect(find.text('Hours'), findsNothing);
+      await show(t, width: 200);
       expect(at(t, 'Name').dx, -100);
     });
+
+    testWidgets('larger text makes the columns wider, but not those that '
+        'people have set', (t) async {
+      await show(t);
+      expect(at(t, 'Column 3').dx, 120 + 200);
+      await show(t, text: 1.5);
+      expect(at(t, 'Column 3').dx, (120 + 200) * 1.5);
+      await show(t);
+      expect(at(t, 'Column 3').dx, 120 + 200);
+      layout = const RawTableLayout(widths: {'c1': 130});
+      await show(t, text: 1.5);
+      expect(at(t, 'Column 2').dx, 120 * 1.5 + 130);
+    });
+
+    testWidgets('in a wide window the columns stand side by side', (t) async {
+      layout = RawTableLayout(
+        shown: {for (var i = 4; i < 49; i++) 'c$i': false},
+      );
+      await show(t);
+      expect(at(t, 'Column 3').dx, 120 + 200);
+      expect(at(t, 'Hours').dx, 120 + 300);
+      expect(states['1 hours'], isEmpty);
+      await t.tapAt(const Offset(430, 30), kind: PointerDeviceKind.mouse);
+      await t.pump();
+      expect(controller.range.value?.column, 'hours');
+    });
+
+    testWidgets('it has the scroll bars of the app, which select nothing', (
+      t,
+    ) async {
+      await show(t);
+      expect(
+        find.byWidgetPredicate(
+          (bar) =>
+              bar is RawScrollbar &&
+              // Not the one of the field.
+              find
+                  .ancestor(
+                    of: find.byWidget(bar),
+                    matching: find.byType(EditableText),
+                  )
+                  .evaluate()
+                  .isEmpty,
+        ),
+        findsNWidgets(2),
+      );
+      await wheel(t, const Offset(0, 10));
+      await t.pump(const Duration(milliseconds: 400));
+      // Under the headings, where the thumb begins.
+      final mouse = await t.startGesture(
+        const Offset(797, 24),
+        kind: PointerDeviceKind.mouse,
+      );
+      await t.pump();
+      await mouse.moveBy(const Offset(0, 100));
+      await t.pump();
+      await mouse.up();
+      await t.pumpAndSettle();
+      expect(controller.range.value, isNull);
+      expect(find.text('0.1'), findsNothing);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
     testWidgets('right to left', (t) async {
       await show(t, way: TextDirection.rtl);
@@ -305,6 +396,37 @@ void main() {
       expect(states['0 c1'], isEmpty);
     });
 
+    testWidgets('a right click on a heading and a held finger ask for the '
+        'menu of columns', (t) async {
+      await show(t);
+      final heading = at(t, 'Column 2') + const Offset(20, 8);
+      await t.tapAt(
+        heading,
+        buttons: kSecondaryButton,
+        kind: PointerDeviceKind.mouse,
+      );
+      expect(asked, ['c2 of 50']);
+      final finger = await t.startGesture(heading);
+      await t.pump(const Duration(seconds: 1));
+      expect(asked, hasLength(1));
+      await finger.up();
+      await t.pumpAndSettle();
+      expect(asked, ['c2 of 50', 'c2 of 50']);
+      expect(layout, const RawTableLayout());
+      // One that moves takes the column along instead.
+      final moving = await t.startGesture(heading);
+      await t.pump(const Duration(seconds: 1));
+      await moving.moveBy(const Offset(120, 0));
+      await t.pump();
+      await moving.up();
+      await t.pumpAndSettle();
+      expect(asked, hasLength(2));
+      expect(
+        layout.order.indexOf('c2'),
+        greaterThan(layout.order.indexOf('c3')),
+      );
+    });
+
     testWidgets('a hidden column is gone', (t) async {
       layout = const RawTableLayout(shown: {'c1': false});
       await show(t);
@@ -322,12 +444,27 @@ void main() {
     await mouse.moveTo(const Offset(400, 50));
     await t.pump();
     expect(states['1 c1'], {WidgetState.hovered});
-    expect(states['1 hours'], {WidgetState.hovered});
+    expect(states['1 hours'], contains(WidgetState.hovered));
     expect(built, lessThanOrEqualTo(12));
     await wheel(t, const Offset(0, 20));
     await t.pump();
     expect(states['10 c1'], {WidgetState.hovered});
     await mouse.removePointer();
+  });
+
+  testWidgets('the row under a mouse that selects is hovered too', (t) async {
+    await show(t);
+    final mouse = await t.startGesture(
+      const Offset(400, 50),
+      kind: PointerDeviceKind.mouse,
+    );
+    await mouse.moveTo(const Offset(400, 110));
+    await t.pump();
+    expect(states['4 hours'], contains(WidgetState.hovered));
+    await mouse.up();
+    await t.pump();
+    expect(states['1 hours'], isNot(contains(WidgetState.hovered)));
+    expect(states['4 hours'], contains(WidgetState.hovered));
   });
 
   group('values', () {
@@ -704,6 +841,21 @@ void main() {
       await t.pump(const Duration(milliseconds: 600));
       expect(where(), '9 c2');
       await finger.up();
+      await t.pump();
+      // Under the pinned column, a dot goes with the corner it belongs to.
+      await wheel(t, const Offset(130, 0));
+      expect(
+        t.getRect(dots.first).overlaps(const Rect.fromLTWH(0, 0, 800, 420)),
+        isFalse,
+      );
+      expect(t.getCenter(dots.last), const Offset(190, 220));
+      await wheel(t, const Offset(100, 0));
+      expect(
+        t.getRect(dots.last).overlaps(const Rect.fromLTWH(0, 0, 800, 420)),
+        isFalse,
+      );
+      await wheel(t, const Offset(-230, 0));
+      expect(t.getCenter(dots.first), const Offset(220, 200));
       // A mouse needs none.
       await t.tapAt(const Offset(230, 50), kind: PointerDeviceKind.mouse);
       await t.pump();

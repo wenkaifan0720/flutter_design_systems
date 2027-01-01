@@ -904,7 +904,8 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
     );
     Widget face = Semantics(
       container: true,
-      liveRegion: true,
+      // As it leaves it is built anew, and a browser would read it out again.
+      liveRegion: !record.exiting,
       onDismiss: record.exiting
           ? null
           : () => _close(record, RawToastClosedReason.dismissed),

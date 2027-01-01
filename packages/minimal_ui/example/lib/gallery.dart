@@ -103,6 +103,7 @@ final List<ExamplePage> examplePages = [
       _group('list-rows'),
       _group('table'),
       _group('data-table'),
+      _group('data-grid'),
       _group('swipe'),
       _group('status'),
       _group('activity'),

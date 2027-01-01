@@ -12,13 +12,15 @@ import 'package:flutter/widgets.dart';
 import 'column_layout.dart';
 
 /// The cells that are selected, from the first row to the last one, with the
-/// places of their columns; and the cell that has the keyboard.
+/// places of their columns; and the cell that has the keyboard, which an editor
+/// may cover.
 typedef GridRange = ({
   int row,
   int column,
   int first,
   int last,
   Set<int> columns,
+  bool isEdited,
 });
 
 /// What else stands in a grid, each with its x in the line of the headings.
@@ -312,13 +314,15 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
 
   ChildVicinity _at(RenderBox child) => parentDataOf(child).vicinity;
 
-  /// Whether the pinned columns stay where they are. In a narrow window they
-  /// would leave too little room, so they scroll with the others.
-  bool get pins => _pins;
-  bool _pins = true;
+  /// Whether the pinned columns at each side stay where they are. In a narrow
+  /// window, where they would leave too little room, they scroll with the others:
+  /// those at the end first.
+  ({bool start, bool end}) get pins => _pins;
+  ({bool start, bool end}) _pins = (start: true, end: true);
 
-  // How wide the pinned columns are at each side.
-  double _before = 0, _after = 0;
+  // How wide the pinned columns are at each side, and where the last one ends:
+  // in a wide window before the grid does.
+  double _before = 0, _after = 0, _end = 0;
 
   // Cells that share an edge have to share its pixel too. The edge is rounded
   // where it is in the table, so that no cell changes its size on the way.
@@ -327,7 +331,11 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
   // A little more than is seen, so that a screen reader finds what comes next.
   static const _ahead = 120.0;
 
-  int _sideOf(int column) => _pins ? _columns.zoneOf(column).sign : 0;
+  int _sideOf(int column) => switch (_columns.zoneOf(column)) {
+    < 0 when _pins.start => -1,
+    > 0 when _pins.end => 1,
+    _ => 0,
+  };
 
   // Where the column [i] begins and ends, counted from the start of the grid.
   ({double left, double right}) _spanOf(int i) {
@@ -335,7 +343,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     final by =
         switch (_sideOf(i)) {
           < 0 => 0.0,
-          > 0 => viewportDimension.width - _snap(total),
+          > 0 => _end - _snap(total),
           _ => -_snap(horizontalOffset.pixels),
         } +
         _snap(shifts[i] ?? 0);
@@ -361,9 +369,11 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
         .where((i) => _columns.zoneOf(i).sign == side)
         .fold(0, (sum, i) => sum + widths[i]);
     final before = wide(-1), after = wide(1);
-    _pins = before + after <= width / 2;
-    _before = _pins ? _snap(before) : 0;
-    _after = _pins ? _snap(after) : 0;
+    final start = before <= width / 2;
+    _pins = (start: start, end: (start ? before : 0) + after <= width / 2);
+    _before = _pins.start ? _snap(before) : 0;
+    _after = _pins.end ? _snap(after) : 0;
+    _end = math.min(width, _snap(total));
     final head = math.min(_snap(_headingExtent), height);
     _head = head;
     verticalOffset.applyContentDimensions(
@@ -378,7 +388,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
       final (:left, :right) = _spanOf(i);
       if (_sideOf(i) != 0 ||
           i == kept ||
-          right > _before - _ahead && left < width - _after + _ahead) {
+          right > _before - _ahead && left < _end - _after + _ahead) {
         places.add((column: i, left: left, width: right - left));
       }
     }
@@ -438,28 +448,36 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
       );
       return;
     }
-    // It stays on the screen, where the browser looks for what has its focus.
     final cell = _cellRect(range.row, range.column);
-    put(
-      GridExtra.field,
-      Offset(
-            clampDouble(cell.left, 0, math.max(0, width - cell.width)),
-            clampDouble(cell.top, _head, math.max(_head, height - cell.height)),
-          ) &
-          cell.size,
-    );
+    if (range.isEdited) {
+      _layoutEditor(cell);
+    } else {
+      // It stays on the screen, where the browser looks for what has its focus.
+      put(
+        GridExtra.field,
+        Offset(
+              clampDouble(cell.left, 0, math.max(0, width - cell.width)),
+              clampDouble(
+                cell.top,
+                _head,
+                math.max(_head, height - cell.height),
+              ),
+            ) &
+            cell.size,
+      );
+    }
 
     final first = _sideOf(shown.first), last = _sideOf(shown.last);
     final seen = _framed = Rect.fromLTRB(
       first < 0 ? 0 : _before,
       _head,
-      last > 0 ? width : width - _after,
+      last > 0 ? width : _end - _after,
       math.max(_head, height),
     );
     var left = _spanOf(shown.first).left, right = _spanOf(shown.last).right;
     // Where it goes from pinned columns to the others it has no gap.
     if (first < 0 && last == 0) right = math.max(right, _before);
-    if (first == 0 && last > 0) left = math.min(left, width - _after);
+    if (first == 0 && last > 0) left = math.min(left, _end - _after);
     // Thousands of rows are too high to be painted, so it ends soon after what
     // is seen of it.
     final around = seen.inflate(GridExtra.handleExtent);
@@ -474,13 +492,14 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
       (GridExtra.firstHandle, frame.topLeft),
       (GridExtra.lastHandle, frame.bottomRight),
     ]) {
-      // At the edge of the grid it is seen whole.
+      // At the edge of the grid it is seen whole. With its corner out of sight
+      // it is too, but it is still there for a finger that pulls it.
       final at = seen.inflate(1).contains(corner)
           ? Offset(
               clampDouble(corner.dx, 8, math.max(8, width - 8)),
               clampDouble(corner.dy, 8, math.max(8, height - 8)),
             )
-          : corner;
+          : const Offset(-GridExtra.handleExtent, -GridExtra.handleExtent);
       put(
         x,
         Rect.fromCenter(
@@ -490,6 +509,51 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
         ),
       );
     }
+  }
+
+  // As high as its words, over the rows below; or up from the last ones, where
+  // there is no more room.
+  void _layoutEditor(Rect cell) {
+    final editor = buildOrObtainChildFor(
+      const ChildVicinity(xIndex: GridExtra.field, yIndex: 0),
+    );
+    if (editor == null) return;
+    final bottom = viewportDimension.height;
+    editor.layout(
+      BoxConstraints(
+        minWidth: cell.width,
+        maxWidth: cell.width,
+        minHeight: cell.height,
+        maxHeight: math.max(cell.height, bottom - _head),
+      ),
+      parentUsesSize: true,
+    );
+    final top = cell.top + cell.height > bottom
+        ? cell.top
+        : math.min(cell.top, math.max(_head, bottom - editor.size.height));
+    parentDataOf(editor).layoutOffset = Offset(cell.left, top);
+  }
+
+  // Where the editor is seen: not under a pinned column.
+  Rect? get _editorClip => switch (_range.value) {
+    final range? when range.isEdited => _clipOf((
+      side: _sideOf(range.column),
+      heading: false,
+    )),
+    _ => null,
+  };
+
+  /// Whether [position] is on the editor.
+  bool isOnField(Offset position) {
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      if (_at(child).xIndex == GridExtra.field) {
+        return (parentDataOf(child).paintOffset! & child.size).contains(
+              position,
+            ) &&
+            (_editorClip?.contains(position) ?? true);
+      }
+    }
+    return false;
   }
 
   Rect _cellRect(int row, int column) {
@@ -624,10 +688,18 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
         curve: curve,
       );
     }
-    // And the grid in the page round it.
+    // And the grid in the page round it, or only the caret in the editor.
+    final isEdited = child is RenderBox && _at(child).xIndex == GridExtra.field;
     parent?.showOnScreen(
       descendant: this,
-      rect: child == null ? rect : Offset.zero & size,
+      rect: child == null
+          ? rect
+          : isEdited && rect != null
+          ? MatrixUtils.transformRect(
+              descendant!.getTransformTo(this),
+              rect,
+            ).intersect(Offset.zero & size)
+          : Offset.zero & size,
       duration: duration,
       curve: curve,
     );
@@ -641,8 +713,8 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
   Rect _clipOf(_Part part) {
     final (left, right) = switch (part.side) {
       < 0 => (0.0, _before),
-      > 0 => (size.width - _after, size.width),
-      _ => (_before, size.width - _after),
+      > 0 => (_end - _after, size.width),
+      _ => (_before, _end - _after),
     };
     final top = part.heading ? 0.0 : _head,
         bottom = part.heading ? _head : size.height;
@@ -656,7 +728,8 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
       : Offset.zero & size;
 
   final _clips = <_Part, LayerHandle<ClipRectLayer>>{};
-  final _frameClip = LayerHandle<ClipRectLayer>();
+  final _frameClip = LayerHandle<ClipRectLayer>(),
+      _editorLayer = LayerHandle<ClipRectLayer>();
 
   @override
   void paint(PaintingContext context, Offset offset) {
@@ -664,12 +737,15 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
         context.paintChild(child, offset + parentDataOf(child).paintOffset!);
     final parts = <_Part, List<RenderBox>>{};
     final held = <RenderBox>[], over = <RenderBox>[];
-    RenderBox? frame;
+    RenderBox? frame, editor;
+    final editorClip = _editorClip;
     for (var child = firstChild; child != null; child = childAfter(child)) {
       if (!parentDataOf(child).isVisible) continue;
       final x = _at(child).xIndex;
       if (x == GridExtra.frame) {
         frame = child;
+      } else if (x == GridExtra.field && editorClip != null) {
+        editor = child;
       } else if (x >= GridExtra.field) {
         over.add(child);
       } else if (x == _columns.held) {
@@ -708,6 +784,15 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
             (context, offset) => paintAt(context, frame!, offset),
             oldLayer: _frameClip.layer,
           );
+    _editorLayer.layer = editor == null
+        ? null
+        : context.pushClipRect(
+            needsCompositing,
+            offset,
+            editorClip!,
+            (context, offset) => paintAt(context, editor!, offset),
+            oldLayer: _editorLayer.layer,
+          );
     for (final child in over) {
       paintAt(context, child, offset);
     }
@@ -719,6 +804,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
       clip.layer = null;
     }
     _frameClip.layer = null;
+    _editorLayer.layer = null;
     super.dispose();
   }
 
@@ -732,7 +818,9 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     RenderBox? hit;
     for (var child = firstChild; child != null; child = childAfter(child)) {
       if (!parentDataOf(child).isVisible) continue;
-      if (_at(child).xIndex >= GridExtra.field) {
+      if (_at(child).xIndex == GridExtra.field && _editorClip != null) {
+        if (isOnField(position) && reaches(child)) return true;
+      } else if (_at(child).xIndex >= GridExtra.field) {
         if (reaches(child)) return true;
       } else if ((parentDataOf(child).paintOffset! & child.size).contains(
             position,

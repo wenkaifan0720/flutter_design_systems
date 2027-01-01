@@ -1,10 +1,39 @@
 /// An amount as it is typed. Inside ui_core; not exported.
 library;
 
+import '../localizations.dart';
 import '../money.dart';
 import 'decimal.dart';
 import 'money_text.dart';
 import 'typed_text.dart';
+
+/// The first of [currencies] that people mean by [sign], such as "€" or "EUR";
+/// null if it is none of them.
+String? currencyMeant(
+  String sign,
+  Iterable<String> currencies,
+  RawWidgetsLocalizations words,
+) {
+  String plain(String text) => text
+      .replaceAll(RegExp('[.\\s\u{A0}\u{200E}\u{200F}]'), '')
+      .replaceAll('￥', '¥')
+      .toUpperCase();
+  final meant = plain(sign);
+  Iterable<String> signs(String currency) => [
+    currency,
+    currencySignOf(words, currency).sign,
+    currencySignOf(const DefaultRawWidgetsLocalizations(), currency).sign,
+  ].map(plain);
+  for (final currency in currencies) {
+    if (signs(currency).contains(meant)) return currency;
+  }
+  // "$" for a dollar whose sign says which one it is.
+  if (!const [r'$', '¥', '£'].contains(meant)) return null;
+  for (final currency in currencies) {
+    if (signs(currency).any((s) => s.contains(meant))) return currency;
+  }
+  return null;
+}
 
 /// Writes an amount in groups while it is typed, and reads one that is pasted.
 ///

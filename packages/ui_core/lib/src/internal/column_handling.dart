@@ -13,7 +13,9 @@ import '../localizations.dart';
 import '../motion.dart';
 import '../table_columns.dart' show RawTableColumn, RawTableLayout;
 import 'announce.dart';
+import 'browser_menu.dart';
 import 'column_layout.dart';
+import 'control_click.dart';
 import 'double_click.dart';
 
 /// Changes the columns of the table that this state builds.
@@ -36,6 +38,10 @@ mixin ColumnHandling<W extends StatefulWidget>
 
   /// See [columns].
   bool get moveAfterHold;
+
+  /// Whether a right click on a heading asks for the menu of columns, and a
+  /// finger that holds one without moving it.
+  bool get pointersAsk => false;
 
   /// See [columns].
   RawMotion get motion;
@@ -489,6 +495,10 @@ class _HeadingState extends State<ColumnHeading> {
     skipTraversal: true,
   );
 
+  final _browser = RawBrowserMenuHold();
+
+  bool get _asks => widget.table.pointersAsk && widget.onChooseColumns != null;
+
   // Behind an open menu too.
   bool get hasKeyboard =>
       _node.enclosingScope?.focusedChild?.ancestors.contains(_node) ?? false;
@@ -517,9 +527,13 @@ class _HeadingState extends State<ColumnHeading> {
   @override
   void dispose() {
     widget.table._headings.remove(this);
+    _browser.dispose();
     _node.dispose();
     super.dispose();
   }
+
+  // Whether the finger that holds it hasn't moved.
+  bool _still = true;
 
   void _choose() {
     final ColumnHeading(:table, :index) = widget;
@@ -550,7 +564,7 @@ class _HeadingState extends State<ColumnHeading> {
   Widget build(BuildContext context) {
     final ColumnHeading(:table, :index, :child) = widget;
     if (table.onLayoutChanged == null) return child;
-    return Focus(
+    final heading = Focus(
       focusNode: _node,
       includeSemantics: false,
       onKeyEvent: (_, event) => _key(event),
@@ -560,7 +574,7 @@ class _HeadingState extends State<ColumnHeading> {
         child: RawGestureDetector(
           behavior: HitTestBehavior.opaque,
           excludeFromSemantics: true,
-          gestures: {if (table._canMove(index)) ..._gestures()},
+          gestures: _gestures(),
           child: ValueListenableBuilder(
             valueListenable: table.model.orders,
             builder: (context, _, child) => MergeSemantics(
@@ -573,6 +587,13 @@ class _HeadingState extends State<ColumnHeading> {
           ),
         ),
       ),
+    );
+    if (!_asks) return heading;
+    return MouseRegion(
+      opaque: false,
+      onEnter: (_) => _browser.hold(true),
+      onExit: (_) => _browser.hold(false),
+      child: ControlClicks(onTapUp: (_) => _choose(), child: heading),
     );
   }
 
@@ -604,10 +625,18 @@ class _HeadingState extends State<ColumnHeading> {
 
   Map<Type, GestureRecognizerFactory> _gestures() {
     final ColumnHeading(:table, :index) = widget;
-    final hold = table.moveAfterHold;
+    final hold = table.moveAfterHold,
+        moves = table._canMove(index),
+        asks = _asks;
     const mouse = {PointerDeviceKind.mouse};
     return {
-      if (!hold)
+      if (asks)
+        TapGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+              TapGestureRecognizer.new,
+              (tap) => tap.onSecondaryTapUp = (_) => _choose(),
+            ),
+      if (moves && !hold)
         HorizontalDragGestureRecognizer:
             GestureRecognizerFactoryWithHandlers<
               HorizontalDragGestureRecognizer
@@ -622,20 +651,31 @@ class _HeadingState extends State<ColumnHeading> {
                 ..onCancel = table._letGo,
             ),
       // A finger that goes on at once scrolls the table.
-      LongPressGestureRecognizer:
-          GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
-            LongPressGestureRecognizer.new,
-            (press) => press
-              ..supportedDevices = hold
-                  ? null
-                  : PointerDeviceKind.values.toSet().difference(mouse)
-              ..onLongPressStart = ((start) =>
-                  table._lift(index, start.globalPosition.dx))
-              ..onLongPressMoveUpdate = ((move) =>
-                  table._drag(move.globalPosition.dx))
-              ..onLongPressEnd = ((_) => table._letGo())
-              ..onLongPressCancel = table._letGo,
-          ),
+      if (moves || asks)
+        LongPressGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
+              LongPressGestureRecognizer.new,
+              (press) => press
+                ..supportedDevices = hold
+                    ? null
+                    : PointerDeviceKind.values.toSet().difference(mouse)
+                ..onLongPressStart = ((start) {
+                  if (moves) table._lift(index, start.globalPosition.dx);
+                })
+                ..onLongPressMoveUpdate = ((move) {
+                  _still &= move.offsetFromOrigin.distance < kTouchSlop;
+                  if (moves) table._drag(move.globalPosition.dx);
+                })
+                ..onLongPressEnd = ((_) {
+                  if (moves) table._letGo();
+                  if (asks && _still) _choose();
+                  _still = true;
+                })
+                ..onLongPressCancel = (() {
+                  if (moves) table._letGo();
+                  _still = true;
+                }),
+            ),
     };
   }
 }

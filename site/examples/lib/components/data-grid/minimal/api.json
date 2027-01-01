@@ -1,0 +1,11 @@
+{
+  "widget": "MinimalDataGrid",
+  "parameters": [
+    "controller",
+    "semanticLabel",
+    "layout",
+    "onLayoutChanged",
+    "onRowsChanged",
+    "cellBuilder"
+  ]
+}
