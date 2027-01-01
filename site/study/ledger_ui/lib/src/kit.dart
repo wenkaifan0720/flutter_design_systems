@@ -1058,7 +1058,11 @@ class _LedgerKit extends StudioKit {
     // Its key stands at the end of the page.
     alignEnd: true,
     anchor: (context, anchor) =>
-        this.button(context, button, anchor.toggle, sign: this.sign(sign)),
+        // Beside an open task the list has little room: the search needs it more.
+        StintPane.of(context) == StintPaneKind.list &&
+            context.host.c.draft != null
+        ? signButton(context, sign, button, anchor.toggle)
+        : this.button(context, button, anchor.toggle, sign: this.sign(sign)),
     child: Builder(builder: builder),
   );
 
