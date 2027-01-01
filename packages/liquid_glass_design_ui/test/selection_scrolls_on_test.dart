@@ -239,10 +239,7 @@ void main() {
       final copy = t.getRect(find.text('Copy').hitTestable());
       expect(copy.inflate(40).contains(click), isTrue);
     },
-    variant: const TargetPlatformVariant({
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: TargetPlatformVariant.desktop(),
   );
 
   testWidgets('a tap near the foot moves nothing', (t) async {
