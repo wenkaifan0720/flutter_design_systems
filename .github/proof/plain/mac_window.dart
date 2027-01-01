@@ -57,12 +57,11 @@ String _told(_Id object) {
   return '${_kind(object)}${knows ? ' "${_read(_send(object, title))}"' : ''}';
 }
 
-/// What the menu bar says of the keyboard and of its open menu.
+/// What the menu bar says of its open menu.
 String menuWithKeys() {
   final menu = _send(_app.lookup<_Id>('NSApp').value, _selector('mainMenu'));
   if (menu == nullptr) return 'no menu bar';
-  return 'focused ${_told(_send(menu, _selector('accessibilityFocusedUIElement')))}, '
-      'highlighted ${_told(_send(menu, _selector('highlightedItem')))}';
+  return 'highlighted ${_told(_send(menu, _selector('highlightedItem')))}';
 }
 
 /// Its number, class and title, what in it has the keyboard, and whether the app is the one in front.

@@ -15,7 +15,7 @@ const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
 // The steps of each page. key: one; type: letters; click: the mouse on the named part; do: pressed through the app's semantics; walk: Tab so
 // many times, each heard to its end; fast: as many one right after the other; pair: a key, so many milliseconds, a key; next, in, act:
-// VoiceOver's own next part, into a group, and press; ax: what macOS gives a screen reader of each text field, and given of each other part; cost: what finding the keyboard's place costs; rush: a key and letters at once; away: to another app and back; voice: the reader comes only now; tree: the app's own semantics; wait:
+// VoiceOver's own next part, into a group, and press; to, tabto: as many of its own steps, or Tabs, as it takes to a part; ax: what macOS gives a screen reader of each text field, and given of each other part; cost: what finding the keyboard's place costs; rush: a key and letters at once; away: to another app and back; voice: the reader comes only now; tree: the app's own semantics; wait:
 // milliseconds. After a + the app tells macOS where the keyboard goes, which Flutter doesn't; see mac_focus.dart for the ways.
 const STEPS = {
   buttons: ['walk 3', 'act', 'key space', 'fast 5', 'next 2', 'walk 1', 'act'],
@@ -61,6 +61,11 @@ const STEPS = {
   own: ['next 6', 'walk 3', 'act', 'walk 1', 'type fig', 'next 2', 'act', 'walk 1', 'tree'],
   buttoned: ['next 6', 'walk 3', 'act', 'walk 1', 'type fig', 'next 2', 'act', 'walk 1', 'tree'],
 };
+// What opens over the page, by VoiceOver's own press and then by Return: what is said, where the keyboard is, where VoiceOver goes from there, and
+// what Escape gives back.
+// The unfolding button has the name of what it opens, also while it is closed.
+const OPENS = ['to Open|Delivery.note', 'keys', 'act', 'wait 2000', 'keys', 'next 1', 'tree', 'key escape', 'wait 1200', 'keys', 'tabto Open|Delivery.note', 'key enter', 'wait 2000', 'keys', 'next 1', 'tree', 'key escape', 'wait 1200', 'keys'];
+for (const what of ['sheet', 'answered', 'popover', 'unfold', 'choice', 'alert']) for (const size of ['desktop', 'mobile']) STEPS[`opens_${what}_${size}`] = OPENS;
 // What has to be heard of a page, in this order.
 const WORDS = {
   worth: [/City.*Berlin|Berlin.*City/, /Volume.*40|40.*Volume/, /4[1-9]|50/, /Today.*3 questions/, /Title.*fig|fig.*Title/],
@@ -240,6 +245,19 @@ async function page(app, name, folder) {
         continue;
       }
       last = step;
+      if (verb === 'to' || verb === 'tabto') {
+        // VoiceOver's own next part, or Tab, until it is on [what].
+        const wanted = new RegExp(what);
+        for (let turn = 0; turn < 8; turn++) {
+          const from = heard.length;
+          if (verb === 'tabto' && wanted.test(await keysOf(program.pid))) break;
+          say(`\n> ${verb} ${what}, ${turn + 1}`);
+          await events(verb === 'to' ? 'key code 124 using {control down, option down}' : `key code ${KEYS.tab}`);
+          await listened(from);
+          if (verb === 'to' && heard.slice(from).some((one) => wanted.test(one.words))) break;
+        }
+        continue;
+      }
       if (verb === 'ax') {
         say(`\n  ${(await fieldsOf(program.pid)).replaceAll('\n', '\n  ')}`);
         continue;
