@@ -11,7 +11,7 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/lens.dart' show LensPane;
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
-import 'package:ui_core/ui_core.dart' show RawBoard;
+import 'package:ui_core/ui_core.dart' show RawBoard, RawToast;
 
 import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
@@ -470,6 +470,24 @@ void main() {
       await marksRun(tester, find.byType(GlassTabBar), [for (final place in [Place.tasks, Place.today, Place.time, Place.projects, Place.chats]) w.nameOf(place)]);
     });
   }
+
+  testWidgets('a notice goes along as the timer under it comes and goes with the pages', (tester) async {
+    await studio.open(tester, 'page=today', width: 402, height: 874);
+    // The app's own has the whole window; this is the one of the pages.
+    tester.state<GlassToasterState>(find.byType(GlassToaster).last).show(const RawToast(message: 'Saved'));
+    await settle(tester);
+    double foot() => tester.getRect(find.text('Saved')).bottom;
+    for (final place in [Place.tasks, Place.today]) {
+      final from = foot(), way = <double>[];
+      await tester.tap(find.descendant(of: find.byType(GlassTabBar), matching: find.text(w.nameOf(place))).first);
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        way.add(foot());
+      }
+      expect((foot() - from).abs(), closeTo(56, 1));
+      expect(way.where((at) => (at - from).abs() > 5 && (at - foot()).abs() > 5), isNotEmpty, reason: 'from $from by $way');
+    }
+  });
 
   testWidgets('the mark of the switch in a Mac\'s bar runs from one view to the next', (tester) async {
     final bar = find.descendant(of: find.byType(GlassNavigationBar).first, matching: find.byWidgetPredicate((part) => part is GlassSegmentedControl));

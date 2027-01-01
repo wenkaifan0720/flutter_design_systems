@@ -255,9 +255,12 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         child: ColoredBox(
           color: _Ink.ground.at(context),
           // Its notices stand over what floats at the page's foot: the places, or a talk's field.
-          child: GlassToaster(
-            key: toaster,
-            padding: EdgeInsets.fromLTRB(16, 16, 16, _noticesOver(context)),
+          // What floats at the foot comes and goes with the pages: a notice that stands over it goes along.
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: _noticesOver(context)),
+            duration: rawReduceMotionOf(context) ? Duration.zero : const Duration(milliseconds: 300),
+            curve: Curves.easeOutCubic,
+            builder: (context, over, child) => GlassToaster(key: toaster, padding: EdgeInsets.fromLTRB(16, 16, 16, over), child: child!),
             child: wide ? _Window(page: _pages(context)) : _pages(context),
           ),
         ),
