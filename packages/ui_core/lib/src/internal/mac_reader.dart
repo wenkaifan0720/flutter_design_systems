@@ -12,6 +12,10 @@ library;
 // * A button that changes the text of a field lost the keyboard to it: the same
 //   file makes the field the first responder by its VALUE_CHANGED, and no key
 //   comes to the app any more.
+//
+// Not mended: a second window with an engine of its own has no semantics, so
+// nothing in it is named. And as the keyboard comes back to a password, its
+// length may be said once by the name of the field before.
 
 import 'dart:async';
 
