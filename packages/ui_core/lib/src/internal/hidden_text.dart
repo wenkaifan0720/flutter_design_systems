@@ -6,8 +6,9 @@ library;
 // that the text is secret; AppKit's own ways to say so don't keep it from being
 // read. So while a field hides its text it is no text field there: it is heard
 // by its name, by what the system calls a field for a password and by its
-// length, and the view is kept out of VoiceOver's sight. It can go once the
-// engine has a field of its own for a hidden text.
+// length, and the view is kept out of VoiceOver's sight. While VoiceOver is off
+// the field is Flutter's own, for a password manager that fills it in. It can go
+// once the engine has a field of its own for a hidden text.
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -100,7 +101,7 @@ class _HiddenTextState extends State<HiddenText> {
   bool _hasCome = true;
 
   List<_As> _steps = const [];
-  Timer? _trying, _resting;
+  Timer? _trying, _resting, _asking;
   late String _text = widget.controller.text;
 
   @override
@@ -135,6 +136,7 @@ class _HiddenTextState extends State<HiddenText> {
     widget.focusNode.removeListener(_takeKeyboard);
     _trying?.cancel();
     _resting?.cancel();
+    _asking?.cancel();
     _standIn?.dispose();
     super.dispose();
   }
@@ -142,11 +144,21 @@ class _HiddenTextState extends State<HiddenText> {
   void _semanticsChange() => setState(_look);
 
   void _look() {
-    final isOn =
+    final mayBeHeard =
         widget.isHidden &&
         SemanticsBinding.instance.semanticsEnabled &&
         defaultTargetPlatform == TargetPlatform.macOS &&
         MacReader.system != null;
+    if (!mayBeHeard) {
+      _asking?.cancel();
+      _asking = null;
+    } else {
+      _asking ??= Timer.periodic(
+        const Duration(milliseconds: 250),
+        (_) => _ask(),
+      );
+    }
+    final isOn = mayBeHeard && MacReader.hasVoiceOver;
     final next = isOn ? _As.words : _As.itself;
     if (next == _next) return;
     _next = next;
@@ -163,6 +175,12 @@ class _HiddenTextState extends State<HiddenText> {
       SchedulerBinding.instance.addPostFrameCallback((_) => standIn.dispose());
     }
     _become();
+  }
+
+  // Another program may have the semantics on already, and then nothing tells of
+  // VoiceOver as it begins: FlutterEngine.mm says nothing twice.
+  void _ask() {
+    if (MacReader.hasVoiceOver != (_next == _As.words)) setState(_look);
   }
 
   // The system has the text field a moment after its node, so it is tried for two
@@ -204,6 +222,7 @@ class _HiddenTextState extends State<HiddenText> {
   }
 
   void _takeKeyboard() {
+    if (_asking != null) _ask();
     if (_as == _As.words && widget.focusNode.hasFocus) setState(_become);
   }
 

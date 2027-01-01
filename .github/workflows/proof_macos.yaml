@@ -42,11 +42,19 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :com.apple.security.app-sandbox false" macos/Runner/Release.entitlements
           cp ../../../.github/proof/MainFlutterWindow.swift macos/Runner/MainFlutterWindow.swift
           flutter build macos --release -t lib/reader.dart
+      # Ordinary text fields; with ui_core 3.27.0 they were heard in the run of 23ecfc7189.
+      - name: Build the plain fields
+        run: |
+          dir="$RUNNER_TEMP/after"
+          flutter create --platforms=macos --project-name plain "$dir" > /dev/null
+          cp .github/proof/plain/main.dart "$dir/lib/main.dart"
+          /usr/libexec/PlistBuddy -c "Set :com.apple.security.app-sandbox false" "$dir/macos/Runner/Release.entitlements"
+          cd "$dir" && flutter pub add ui_core --path="$GITHUB_WORKSPACE/packages/ui_core" && flutter build macos --release
       - name: What VoiceOver says
         timeout-minutes: 17
         run: |
           app=$(find packages/liquid_glass_design_ui/example/build/macos/Build/Products/Release -maxdepth 1 -name '*.app')
-          node .github/proof/voice.mjs "$app/Contents/MacOS/$(basename "$app" .app)" read fields,fields+none,beside,beside+none,stands,stands+none
+          node .github/proof/voice.mjs "$app/Contents/MacOS/$(basename "$app" .app)" read after/plain,after/plain_secret,fields,beside,stands,shown "after=$RUNNER_TEMP/after/build/macos/Build/Products/Release/plain.app/Contents/MacOS/plain"
       - name: Should the app have crashed
         if: always()
         run: cp ~/Library/Logs/DiagnosticReports/liquid_glass*.ips read/ 2> /dev/null || true

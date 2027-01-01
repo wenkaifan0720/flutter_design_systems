@@ -45,6 +45,11 @@ final _set = _app
       void Function(_Id, _Id, bool)
     >('objc_msgSend');
 
+final _isTrue = _app
+    .lookupFunction<Bool Function(_Id, _Id), bool Function(_Id, _Id)>(
+      'objc_msgSend',
+    );
+
 _Id _new(String name) {
   final kind = _with(name, _classOf);
   expect(kind, isNot(nullptr), reason: name);
@@ -54,6 +59,17 @@ _Id _new(String name) {
 void main() {
   setUpAll(() {
     DynamicLibrary.open('/System/Library/Frameworks/AppKit.framework/AppKit');
+  });
+
+  test('the system says whether VoiceOver runs', () {
+    final workspace = _send(
+      _with('NSWorkspace', _classOf),
+      _with('sharedWorkspace', _selectorOf),
+    );
+    expect(
+      macElementsWithoutApp().hasVoiceOver,
+      _isTrue(workspace, _with('isVoiceOverEnabled', _selectorOf)),
+    );
   });
 
   // AppKit gives the cell of a text field among its page's parts, and not the

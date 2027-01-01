@@ -247,7 +247,6 @@ Future<void> main(List<String> words) async {
   if (Platform.environment.containsKey('READER_TRY')) {
     SemanticsBinding.instance.ensureSemantics();
   }
-  MacReader.lendsNone = Platform.environment['READER_FOLLOW'] == 'none';
   if (page == 'cost') return _cost();
   runApp(
     GlassApp(
@@ -297,6 +296,14 @@ Future<void> main(List<String> words) async {
       _say('SEMANTICS ${SemanticsBinding.instance.semanticsEnabled}');
   SemanticsBinding.instance.addSemanticsEnabledListener(semantics);
   semantics();
+  // What the app is told of VoiceOver, and when.
+  bool? runs;
+  Timer.periodic(const Duration(milliseconds: 20), (_) {
+    final now = MacReader.system?.hasVoiceOver;
+    if (now == runs) return;
+    runs = now;
+    _say('${DateTime.now().millisecondsSinceEpoch} VOICEOVER $now');
+  });
   _say('READY');
   Timer.periodic(const Duration(milliseconds: 40), (_) {
     if (!_ask.existsSync()) return;

@@ -14,7 +14,8 @@ library;
 //   comes to the app any more.
 //
 // Not mended: a second window with an engine of its own has no semantics, so
-// nothing in it is named.
+// nothing in it is named. And as the keyboard comes back to a password, its
+// length may be said once by the name of the field typed in before.
 
 import 'dart:async';
 
@@ -55,9 +56,6 @@ class MacReader {
 
   // The name that the field typed in last has for the moment.
   String? _lent;
-
-  /// PROOF ONLY: in the place of the next field's name there is none.
-  static bool lendsNone = false;
 
   Timer? _timer;
 
@@ -107,11 +105,12 @@ class MacReader {
   /// VoiceOver is to go to [node], and to nothing it was to go to before. Where
   /// that can't be, [otherwise] is called.
   void goTo(SemanticsNode? node, {void Function()? otherwise}) {
-    _goal = _place = node;
+    _goal = _place = hasVoiceOver ? node : null;
     _otherwise = otherwise;
-    if (node == null) return;
-    if (_isTyping) _lend(node);
-    _begin();
+    if (_goal case final goal?) {
+      if (_isTyping) _lend(goal);
+      _begin();
+    }
   }
 
   // VoiceOver also asks the view for what is being typed, which still belongs to
@@ -128,7 +127,7 @@ class MacReader {
     }
     // A hidden text has its length in the lines after its name.
     final name = _fields[node]?.name ?? node.getSemanticsData().label.trim();
-    mac.name(last, _lent = lendsNone ? '' : name.split('\n').first);
+    mac.name(last, _lent = name.split('\n').first);
   }
 
   // A name of several lines is read as one.
@@ -180,6 +179,9 @@ class MacReader {
 
   /// The elements of the Mac the app runs on; null in any other place.
   static MacElements? get system => elements ?? native.macElements();
+
+  /// Whether VoiceOver runs. True where that can't be asked.
+  static bool get hasVoiceOver => system?.hasVoiceOver ?? true;
 
   void _tell() {
     final mac = system;

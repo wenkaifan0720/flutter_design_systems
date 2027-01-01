@@ -33,6 +33,10 @@ class _Mac implements MacElements {
   }
 
   final WidgetTester tester;
+
+  @override
+  bool hasVoiceOver = true;
+
   bool keepsUp = true;
   bool get asked => times > 0;
   int times = 0;
@@ -378,6 +382,86 @@ void main() {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.meta);
       await tester.pump();
     }
+
+    test('is as Flutter made it while VoiceOver is off', (tester) async {
+      mac.hasVoiceOver = false;
+      final words = text('plum');
+      await tester.pumpWidget(
+        page([_field('Email'), password(words, autofocus: true)]),
+      );
+      await _rest(tester);
+      type(tester, 's');
+      await _rest(tester);
+      expect(words.text, 'plums');
+      expect(heard(tester), ['Email []', 'Password [•••••]']);
+      expect(mac.elementOf('Password').name, 'Password');
+      expect(mac.isEditorInSight, isTrue);
+      expect(sent(tester), isNotEmpty);
+      expect(sent(tester), everyElement('plum'));
+    });
+
+    test('is in words once VoiceOver begins, and no more as it ends', (
+      tester,
+    ) async {
+      mac.hasVoiceOver = false;
+      final words = text('plum');
+      await tester.pumpWidget(page([password(words, autofocus: true)]));
+      await _rest(tester);
+      const at2 = TextSelection.collapsed(offset: 2);
+      words.selection = at2;
+      await _rest(tester);
+      expect(
+        system(tester),
+        const TextEditingValue(text: 'plum', selection: at2),
+      );
+
+      // Nothing else changes as it begins.
+      mac.hasVoiceOver = true;
+      await _rest(tester, 260);
+      tester.testTextInput.log.clear();
+      await _rest(tester);
+      expect(sent(tester), everyElement(matches(r'^•*$')));
+      expect(mac.isEditorInSight, isFalse);
+      expect(heard(tester), ['Password, secure text field, ••••']);
+      expect(words.value, const TextEditingValue(text: 'plum', selection: at2));
+      expect(
+        system(tester),
+        const TextEditingValue(text: '••••', selection: at2),
+      );
+      type(tester, 'a');
+      await tester.pump();
+      expect(words.text, 'plaum');
+
+      mac.hasVoiceOver = false;
+      await _rest(tester);
+      const at3 = TextSelection.collapsed(offset: 3);
+      expect(heard(tester), ['Password [•••••]']);
+      expect(
+        words.value,
+        const TextEditingValue(text: 'plaum', selection: at3),
+      );
+      expect(
+        system(tester),
+        const TextEditingValue(text: 'plaum', selection: at3),
+      );
+      expect(tester.testTextInput.isVisible, isTrue);
+      type(tester, 'b');
+      await tester.pump();
+      expect(words.text, 'plabum');
+    });
+
+    test('asks for VoiceOver as it gets the keyboard', (tester) async {
+      mac.hasVoiceOver = false;
+      await tester.pumpWidget(page([_field('Email'), password(text('plum'))]));
+      await _rest(tester);
+      await tab(tester);
+      mac.hasVoiceOver = true;
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      tester.testTextInput.log.clear();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(sent(tester), isNotEmpty);
+      expect(sent(tester), everyElement(matches(r'^•*$')));
+    });
 
     test('takes what is typed', (tester) async {
       final words = text('plum');
@@ -941,6 +1025,21 @@ void main() {
     await tab(tester);
     await _rest(tester);
     expect(mac.wentTo, 'City');
+  });
+
+  test('VoiceOver is sent nowhere while it is off', (tester) async {
+    mac.hasVoiceOver = false;
+    await tester.pumpWidget(page([_field('Title'), _field('City')]));
+    await _rest(tester);
+    await tab(tester);
+    await tab(tester);
+    expect(mac.take(), isEmpty);
+    expect(mac.names, ['Title', 'City']);
+    mac.hasVoiceOver = true;
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+    await tab(tester);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+    expect(mac.take(), hasLength(1));
   });
 
   test('the field typed in before has the name of the next one until VoiceOver '

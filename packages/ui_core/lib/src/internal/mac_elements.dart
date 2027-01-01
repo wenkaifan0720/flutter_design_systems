@@ -7,6 +7,12 @@ library;
 /// An element is only good until the next turn of the event loop: the system
 /// frees it as its node goes.
 abstract interface class MacElements {
+  /// Whether VoiceOver runs. The semantics alone don't say so: window managers
+  /// and password managers ask for them too.
+  ///
+  /// True where the system can't say: a password is better silent than heard.
+  bool get hasVoiceOver;
+
   /// The first element of each of Flutter's views, in every window of the app.
   List<Object> get pages;
 
