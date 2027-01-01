@@ -190,6 +190,35 @@ void main() {
       }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
     }
 
+    testWidgets(
+      "a right click on an iPad marks the word and opens the whole menu at the pointer",
+      (t) async {
+        t.view
+          ..devicePixelRatio = 1
+          ..physicalSize = const Size(1180, 820);
+        addTearDown(t.view.reset);
+        await show(t);
+        final there = at(t, first, 'moor');
+        final right = await t.startGesture(
+          there,
+          kind: PointerDeviceKind.mouse,
+          buttons: 2,
+        );
+        await right.up();
+        await t.pumpAndSettle();
+        expect(now(), 'moor');
+        final glass = t.getRect(
+          find.descendant(
+            of: find.byType(GlassEditMenu),
+            matching: find.byType(Glass),
+          ),
+        );
+        expect(glass.topLeft, offsetMoreOrLessEquals(there, epsilon: .01));
+        expect(glass.width, 250);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
     testWidgets('has nothing in its menu that Android has no way to', (
       t,
     ) async {
