@@ -2429,13 +2429,15 @@ class GlassNavigationBar extends StatefulWidget {
   /// How what scrolls under the bar is veiled. Without one it is as an iPhone shows it by itself: [GlassScrollEdgeStyle.hard], an even veil
   /// down to the bar's foot, and [GlassScrollEdgeStyle.soft] with a [search] that stays under the title ([searchStays]) or is open. Take
   /// [GlassScrollEdgeStyle.soft] over a page of one colour or one picture that should run on unbroken up to the top: its veil is the page's own
-  /// colour, and it thins out past the bar's foot. This is hard where none was given.
+  /// colour, and it thins out past the bar's foot. With a Mac's sizes a bar without one is veiled as a Mac's is by itself, and
+  /// [GlassScrollEdgeStyle.hard] covers far more, as a Mac's does: take it where words under the bar are in the way. This is hard where none
+  /// was given.
   GlassScrollEdgeStyle get scrollEdgeStyle =>
       _edgeStyle ?? GlassScrollEdgeStyle.hard;
   final GlassScrollEdgeStyle? _edgeStyle;
 
   /// The colour what scrolls under the bar fades to. When null, a hard edge's is white on a light page and near black on a dark one, as iOS's is
-  /// over a grouped list's grey too, and a soft edge's is the colour that fills the page of the [GlassBarRoom], such as a [GlassList]'s grey,
+  /// over a grouped list's grey too, and a soft edge's, and that of one you made hard with a Mac's sizes, is the colour that fills the page of the [GlassBarRoom], such as a [GlassList]'s grey,
   /// where the bar can tell it, and white or black where it can't. Give a page's own colour only where the page is painted in it.
   final Color? scrollEdgeColor;
 
@@ -3484,6 +3486,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                 height: band,
                                 child: GlassScrollEdge.field(
                                   field: stays,
+                                  mac: desk && bar._edgeStyle != null,
                                   ground: room?.ground,
                                   dark: dark,
                                   shown: bar.scrollEdge ? under : 0,

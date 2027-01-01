@@ -14,7 +14,8 @@ import 'ramp.dart';
 /// How what scrolls under a bar at the top is veiled, as iOS's `scrollEdgeEffectStyle`.
 enum GlassScrollEdgeStyle {
   /// An even veil over the band down to the bar's foot, where it stops, with the colours under it a little stronger: what an iPhone shows by
-  /// itself under a navigation bar, over a list, a grouped list or a photograph, light or dark.
+  /// itself under a navigation bar, over a list, a grouped list or a photograph, light or dark. Given to a bar with a Mac's sizes it is a
+  /// Mac's own, which covers far more: a veil of the page's own colour that lets a sixth of what scrolls under show through.
   hard,
 
   /// A veil of the page's own colour that thins out on past the bar's foot, with no line where it ends: nothing over a black page in the dark,
@@ -45,6 +46,7 @@ class GlassScrollEdge extends StatelessWidget {
     this.style = GlassScrollEdgeStyle.hard,
   }) : _backing = false,
        ground = null,
+       _mac = false,
        _field = false;
 
   /// The edge under a bar with a search field at its foot. A soft one is whole down to the field and thins out behind it: the band ends [past]
@@ -60,7 +62,9 @@ class GlassScrollEdge extends StatelessWidget {
     required this.lift,
     required this.style,
     bool field = true,
+    bool mac = false,
   }) : _backing = false,
+       _mac = mac,
        _field = field;
 
   // Measured on Apple's.
@@ -73,6 +77,7 @@ class GlassScrollEdge extends StatelessWidget {
       lift = false,
       style = GlassScrollEdgeStyle.hard,
       ground = null,
+      _mac = false,
       _field = false,
       _backing = true;
 
@@ -102,7 +107,7 @@ class GlassScrollEdge extends StatelessWidget {
   /// Hard or soft. A soft edge thins out over [beyond] more points past the bar's foot: the band it is given reaches that far.
   final GlassScrollEdgeStyle style;
 
-  final bool _backing, _field;
+  final bool _backing, _field, _mac;
 
   /// How far past a search field at the bar's foot a soft edge ends. Not exported.
   // Measured on Apple's.
@@ -125,7 +130,11 @@ class GlassScrollEdge extends StatelessWidget {
           color ??
           Color.lerp(
             const Color(0xFFFFFFFF),
-            _softly ? const Color(0xFF000000) : const Color(0xFF0E0E0E),
+            _hardOnMac
+                ? const Color(0xFF1E1E1E)
+                : _softly
+                ? const Color(0xFF000000)
+                : const Color(0xFF0E0E0E),
             dark,
           )!,
       flat: flat,
@@ -133,12 +142,15 @@ class GlassScrollEdge extends StatelessWidget {
       backing: _backing,
       soft: _softly,
       field: _field && _softly,
-    ), _softly && color == null ? ground : null);
+      mac: _hardOnMac,
+    ), (_softly || _hardOnMac) && color == null ? ground : null);
     // On a page drawn back beneath another it stays as wide as the screen, and the page goes smaller under it.
     return _backing ? edge : KeepsPlace(child: edge);
   }
 
   // Soft only where the page shows through: with less transparency or more contrast every edge is all but flat.
+  bool get _hardOnMac =>
+      _mac && style == GlassScrollEdgeStyle.hard && !flat && !_backing;
   bool get _softly => style == GlassScrollEdgeStyle.soft && !flat && !_backing;
 }
 
@@ -166,6 +178,7 @@ typedef _Look = ({
   bool backing,
   bool soft,
   bool field,
+  bool mac,
 });
 
 class _Edge extends LeafRenderObjectWidget {
@@ -242,6 +255,7 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
             backing: _given.backing,
             soft: _given.soft,
             field: _given.field,
+            mac: _given.mac,
           );
   }
 
@@ -254,6 +268,9 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   // The blur that leaves what is under it all but flat.
   static const _flat = 10.0;
 
+  // The one blur under a Mac's hard edge.
+  static const _mac = 5.7;
+
   // The wide blur, which spreads colours over the band.
   static const _wide = 31.0;
 
@@ -262,9 +279,15 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
 
   bool get _flatly => _look.flat || _look.backing;
   bool get _soft => _look.soft;
-  double get _low =>
-      _flatly ? _flat : ui.lerpDouble(_soft ? 2.2 : 2.0, 2.0, _look.dark)!;
-  double get _high => _flatly
+  bool get _onMac => _look.mac;
+  double get _low => _onMac
+      ? _mac
+      : _flatly
+      ? _flat
+      : ui.lerpDouble(_soft ? 2.2 : 2.0, 2.0, _look.dark)!;
+  double get _high => _onMac
+      ? _mac
+      : _flatly
       ? _flat
       : ui.lerpDouble(_soft ? 3.95 : 4.4, _soft ? 3.65 : 4.1, _look.dark)!;
 
@@ -287,13 +310,13 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   // Glass on a soft edge sees as much of that as there is behind the buttons, 32 points over the bar's foot. A hard edge's sees nothing that
   // lies outside the band.
   @override
-  (double, double, Rect?) wholeOn(PageLayer page) => _flatly
+  (double, double, Rect?) wholeOn(PageLayer page) => _flatly || _onMac
       ? (_wide, 0, null)
       : _soft
       ? (_wide, .77 * _melt, null)
       : (_wide, ui.lerpDouble(.64, .52, _look.dark)! * _look.shown, box(page));
 
-  Rect? get _upper => _flatly || _footAt - _rect.top <= _foot
+  Rect? get _upper => _flatly || _onMac || _footAt - _rect.top <= _foot
       ? null
       : Rect.fromLTRB(_rect.left, _rect.top, _rect.right, _footAt - _foot);
 
@@ -315,7 +338,21 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   ]);
 
   @override
-  ui.ColorFilter? get tone => _flatly || _soft ? null : _stronger;
+  ui.ColorFilter? get tone => _flatly || _soft || _onMac ? null : _stronger;
+
+  // A Mac's hard edge lets this much of the page through, in light and dark mode alike. What lies over it is the page's own colour, a little
+  // greyer: over black, 10 and .815 of it, at most 211.
+  static const _through = .17;
+  ui.Color _greyed(ui.Color page) {
+    double part(double v) =>
+        math.min(10 / 255 + .815 * v, 211 / 255) / (1 - _through);
+    return ui.Color.from(
+      alpha: (1 - _through) * _look.shown,
+      red: part(page.r),
+      green: part(page.g),
+      blue: part(page.b),
+    );
+  }
 
   // The stronger colours with the veil over them, as one filter that each look at the page is drawn through: no layer, and the clamp only
   // after both.
@@ -471,6 +508,7 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
       :backing,
       soft: _,
       field: _,
+      mac: _,
     ) = _look;
     if (backing) return;
     final paint = Paint();
@@ -495,10 +533,10 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
       );
       paint.shader = Ramp.linear(to.topCenter, to.bottomCenter, colors, stops);
     } else {
-      paint.color = color.withValues(alpha: _cover);
+      paint.color = _onMac ? _greyed(color) : color.withValues(alpha: _cover);
     }
     c.drawRect(to, paint);
-    if (!flat && !_soft && _light > 0) {
+    if (!flat && !_soft && !_onMac && _light > 0) {
       c.drawRect(
         to,
         Paint()
@@ -537,7 +575,8 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
     builder.edge(_rect, _picture!);
   }
 
-  // The line that a hard edge ends with: the last row of the screen's pixels in it, a tenth black, on a dark page a tenth white.
+  // The line that a hard edge ends with: the last row of the screen's pixels in it, a tenth black, on a dark page a tenth white. A Mac's lies
+  // on the page as it is, .07 white in the dark.
   void _line(Canvas c, double dpr) {
     if (_flatly || _soft) return;
     c.drawRect(
@@ -548,11 +587,16 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
         _rect.bottom,
       ),
       Paint()
-        ..color = Color.lerp(
-          const Color(0xFF000000),
-          const Color(0xFFFFFFFF),
-          _look.dark,
-        )!.withValues(alpha: .1 * _look.shown),
+        ..color =
+            Color.lerp(
+              const Color(0xFF000000),
+              const Color(0xFFFFFFFF),
+              _look.dark,
+            )!.withValues(
+              alpha:
+                  (_onMac ? ui.lerpDouble(.1, .07, _look.dark)! : .1) *
+                  _look.shown,
+            ),
     );
   }
 
@@ -560,8 +604,19 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
     final rec = ui.PictureRecorder(),
         c = Canvas(rec)..clipRect(_rect, doAntiAlias: false),
         back = Matrix4.tryInvert(turn),
+        band = !_onMac
+            ? _rect
+            : Rect.fromLTRB(
+                _rect.left,
+                _rect.top,
+                _rect.right,
+                _rect.bottom - 1 / page.dpr,
+              ),
         folded = back == null ? null : _folded;
     Paint paint() => Paint()..colorFilter = folded;
+    c
+      ..save()
+      ..clipRect(band, doAntiAlias: false);
     if (back != null) {
       if (_soft) c.saveLayer(_rect, Paint());
       final upper = _upper;
@@ -627,7 +682,8 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
           ..restore();
       }
     }
-    if (folded == null) _veil(c, _rect);
+    if (folded == null) _veil(c, band);
+    c.restore();
     _line(c, page.dpr);
     return rec.endRecording();
   }
