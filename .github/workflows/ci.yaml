@@ -1,539 +1,88 @@
 name: ci
 
-# CI tests what a change can break; tool/ci_pick.py picks it, and says how. The release of one package waits for the run with
-# its name, which tests that one, its edition of Stint and its pages; that of ui_core for packages=all, which tests
-# everything. On the way there packages=untested tests what has not passed yet, and so does every night (nightly.yaml).
-# Each package runs as a job of its own, in parallel; so does each tool under tool/ and the skill's samples
-# (tool/skill_evals/samples, job ui_core_design_system). Every week, and whenever ui_core changes, the Raw-name canary runs
-# on Flutter's beta and master. Every week, too, every design system's shared checks run on Flutter's latest stable, and
-# those of three on its beta.
-run-name: "${{ github.event_name == 'workflow_dispatch' && format('ci: {0}', inputs.packages) || '' }}"
+# A trial of how many programs at a time pay on GitHub's computers, and of Liquid Glass's tests in shared programs. Never merged.
 on:
-  push:
-    branches: [main]
-  pull_request:
-  schedule:
-    - cron: "0 6 * * 1"
   workflow_dispatch:
     inputs:
       packages:
-        description: "all, as before a release; untested, what has not passed yet with its code or was red; or names separated by commas; packages is every package, published their API docs and archives, site the documentation and Stint, newest the shared checks on Flutter's latest stable and beta"
         default: all
 
 permissions:
   contents: read
-  actions: read
-
-# A pull request's runs share a group, a newer push cancelling the older. Every other run (a push to main, a dispatch,
-# the weekly canary) has a group of its own, so it never cancels another: a release waits on its own run.
-concurrency:
-  group: ci-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  changes:
-    name: Pick the packages to test
+  package:
+    name: Programs at a time, ${{ matrix.package }} (${{ matrix.order }})
     runs-on: ubuntu-latest
-    outputs:
-      packages: ${{ steps.pick.outputs.packages }}
-      published: ${{ steps.pick.outputs.published }}
-      previews: ${{ steps.pick.outputs.previews }}
-      apps: ${{ steps.pick.outputs.apps }}
-      stint: ${{ steps.pick.outputs.stint }}
-      analysis: ${{ steps.pick.outputs.analysis }}
-      webkit: ${{ steps.pick.outputs.webkit }}
-      ahead: ${{ steps.pick.outputs.ahead }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - id: pick
-        env:
-          BASE: ${{ github.base_ref }}
-          BEFORE: ${{ github.event.before }}
-          ONLY: ${{ inputs.packages }}
-          GITHUB_TOKEN: ${{ github.token }}
-        run: python3 tool/ci_pick.py
-
-  api_docs:
-    # The API docs of all packages picked, as pub.dev makes them: a {@macro} without its template, or a [name] that leads
-    # nowhere, in a package's own sources fails here (tool/api_docs.sh).
-    name: API docs
-    needs: changes
-    if: needs.changes.outputs.published != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          flutter-version: 3.47.0
-          channel: stable
-          cache: true
-      - name: Resolve the workspace
-        run: flutter pub get
-      - name: Make them
-        run: bash tool/api_docs.sh --jobs 4 ${{ needs.changes.outputs.published }}
-
-  archives:
-    # The archives of all packages picked, which have to stand on their own. One job makes them all, as that of a new ui_core,
-    # which the others need, is then made and checked once.
-    name: Archives
-    needs: changes
-    if: needs.changes.outputs.published != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          flutter-version: 3.47.0
-          channel: stable
-          cache: true
-      - name: Resolve the workspace
-        run: flutter pub get
-      - name: Make them
-        # tool/stage.sh: the dry run (0 warnings), then the archive pub would upload, without the workspace lines, resolved
-        # from pub.dev alone with its example and analyzed. A package of this repository that is not on pub.dev yet resolves
-        # from its own stage (--coming), as the release publishes it first.
-        run: bash tool/stage.sh --coming --jobs 4 --out "$RUNNER_TEMP/stage" ${{ needs.changes.outputs.published }}
-
-  check:
-    name: ${{ matrix.label }}
-    needs: changes
-    if: needs.changes.outputs.packages != '[]'
-    runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.changes.outputs.packages) }}
+        include:
+          - {package: clay_ui, order: "2 3 4 2", more: ""}
+          - {package: terminal_ui, order: "4 3 2", more: ""}
+          - {package: liquid_glass_design_ui, order: "2 3 4", more: "--part 3/6"}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          flutter-version: 3.47.0
-          channel: stable
-          cache: true
-      - name: Resolve the workspace
-        run: flutter pub get
-      - name: Analyze
-        if: matrix.shard == 0 && matrix.dir != ''
-        run: dart analyze --fatal-infos ${{ matrix.dir }}
-      - name: Test
-        # The package's own tests and its example app's (its gallery and screens), in the parts that
-        # tool/test_times.json deals out. A job named "short" leaves out the tests for a release, one named "some tests of"
-        # has only some files of a few packages, and does nothing else (tool/ci_pick.py).
-        run: >-
-          dart tool/test_package.dart ${{ matrix.folders }}
-          --part $(( ${{ matrix.shard }} + 1 ))/${{ matrix.shards }} ${{ matrix.files }} ${{ matrix.tests }}
-      - name: Test in a browser
-        # The test files for a browser alone (@TestOn('browser')), which the step above leaves out. Red, too, if one of them
-        # ran no test.
-        if: matrix.shard == 0
-        run: dart tool/test_package.dart --browser ${{ matrix.folders }} ${{ matrix.files }}
-      - name: dart fix goldens
-        # A package with fix data (lib/fix_data.yaml) keeps each change dart fix makes in test_fixes/, before and after.
-        if: matrix.shard == 0 && matrix.dir != ''
-        working-directory: ${{ matrix.dir }}
+        with: {flutter-version: 3.47.0, channel: stable, cache: true}
+      - run: flutter pub get
+      - name: Measure
         run: |
-          if [ -d test_fixes ]; then
-            cd test_fixes && dart fix --compare-to-golden
-          fi
-      - name: Fix data for re-exported names
-        # dart fix follows no re-export: a package that re-exports ui_core or ui_core_test names carries
-        # lib/fix_data/<source>.yaml for them (tool/reexport_fix_data.dart), which must be what the tool writes from the
-        # sources' fix data today.
-        if: matrix.shard == 0 && matrix.dir != ''
-        run: dart tool/reexport_fix_data.dart --check ${{ matrix.dir }}
-      - name: Names in the README and the docs
-        # They name only what a page gets from the look's library: a type of ui_core's that the library does not export,
-        # or a part since renamed, fails here (tool/public_names.dart). The tools have no library a page imports.
-        if: matrix.shard == 0 && startsWith(matrix.dir, 'packages/')
-        run: dart tool/public_names.dart ${{ matrix.dir }}
-
-  analysis:
-    # What a change to ui_core breaks in a package shows in its analysis first. All of them in one go; the run before a
-    # release has every package's tests instead.
-    name: Every package on this ui_core
-    needs: changes
-    if: needs.changes.outputs.analysis == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          flutter-version: 3.47.0
-          channel: stable
-          cache: true
-      - name: Resolve the workspace
-        run: flutter pub get
-      - name: Analyze
-        run: |
-          # A few at a time: all of them at once take more memory than a runner has.
-          printf '%s\n' packages/*/ | xargs -n 6 dart analyze --fatal-infos
-
-  format:
-    # The packages and the tools as dart format writes them. site/ joins once it is formatted.
-    name: Format
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          flutter-version: 3.47.0
-          channel: stable
-          cache: true
-      - name: Resolve the workspace
-        run: flutter pub get
-      - name: dart format
-        run: dart format --output=none --set-exit-if-changed packages tool
-
-  examples:
-    # The examples in the packages' doc comments, READMEs and guides compile as a reader would paste them, and the members
-    # their sentences name exist (tool/doc_examples.dart). All packages in one go, as one analysis reads them.
-    name: Examples in the docs, public API
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          flutter-version: 3.47.0
-          channel: stable
-          cache: true
-      - name: Resolve the workspace
-        run: flutter pub get
-      - name: Compile them
-        run: dart tool/doc_examples.dart
-      # What a doc comment is to be, held in the packages of tool/comments_done.txt.
-      - name: The comments themselves
-        run: dart tool/comments.dart
-      # Every README in the one short form, its opening and its table the same as elsewhere.
-      - name: The READMEs' form
-        run: dart tool/readmes.dart
-      # What an app of a package's last version on pub.dev uses is still there and asks for no more than before, unless the
-      # package's version here is a new major one (tool/public_api.dart).
-      - name: The public API keeps the apps' code
-        if: ${{ !cancelled() }}
-        run: dart tool/public_api.dart
-
-  site:
-    # The documentation site, built once for the checks after it, for a change to a few design systems with their previews
-    # alone (tool/ci_pick.py). It stands on the packages in this commit while any of them has a version pub.dev doesn't (a
-    # release on its way), and otherwise on the released ones, as it is deployed.
-    name: Docs built
-    needs: changes
-    if: needs.changes.outputs.previews != '[]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          flutter-version: 3.47.0
-          channel: stable
-          cache: true
-      - name: Build the site
-        run: bash site/tool/build.sh --unreleased ${{ needs.changes.outputs.apps }}
-      - name: Pack it
-        run: tar --zstd -cf site.tar.zst build/site build/site-adjust.json site/examples/lib/generated
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: site
-          path: site.tar.zst
-          compression-level: 0
-          retention-days: 1
-
-  previews:
-    # The browser checks of the site (site/tool); each says at its head what it looks for. tool/ci_pick.py deals them out: the
-    # examples of all design systems in shares, the pages in shares, and the rest; or, for a change to a few design systems,
-    # their examples and pages together. Once a week a frame of Stint is counted in every preset.
-    name: Docs ${{ matrix.name }}
-    needs: [changes, site]
-    runs-on: ubuntu-latest
-    timeout-minutes: ${{ github.event_name == 'schedule' && 100 || 30 }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.changes.outputs.previews) }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: site
-      - name: Unpack and serve the site
-        run: |
-          tar --zstd -xf site.tar.zst
-          python3 site/tool/serve.py --port 8000 &
-          until curl -sf http://127.0.0.1:8000/docs/ > /dev/null; do sleep 1; done
-      - name: Install the browser
-        id: ready
-        run: |
-          npm --prefix site/tool install --no-audit --no-fund
-          npx --prefix site/tool playwright-core install --with-deps chromium-headless-shell
-      - name: Every example fits its frame and logs no error
-        if: matrix.examples
-        run: node site/tool/preview_fit_test.mjs ${{ matrix.examples }}
-      - name: No page logs an error
-        if: ${{ !cancelled() && steps.ready.outcome == 'success' && matrix.examples }}
-        run: node site/tool/preview_errors_test.mjs ${{ matrix.examples }}
-      - name: A menu is a menu for a screen reader
-        if: ${{ !cancelled() && steps.ready.outcome == 'success' && matrix.examples }}
-        run: node site/tool/menu_roles_test.mjs ${{ matrix.examples }}
-      - name: Stint takes a phone's browser little to draw
-        if: ${{ !cancelled() && steps.ready.outcome == 'success' && matrix.examples }}
-        run: node site/tool/drawing_cost_test.mjs ${{ matrix.examples }} ${{ github.event_name == 'schedule' && '--presets' || '' }}
-      - name: Every page keeps its rows at every width
-        if: ${{ !cancelled() && steps.ready.outcome == 'success' && matrix.pages }}
-        run: node site/tool/page_layout_test.mjs ${{ matrix.pages }}
-      - name: A preset's page and Adjust say the same
-        if: ${{ !cancelled() && steps.ready.outcome == 'success' && matrix.presets }}
-        run: node site/tool/adjust_page_test.mjs ${{ matrix.presets }}
-      - name: What stands side by side is of one height
-        if: ${{ !cancelled() && steps.ready.outcome == 'success' && matrix.neighbours }}
-        run: node site/tool/neighbours_test.mjs ${{ matrix.neighbours }}
-      - name: The focus, the keyboard, a slow server, old addresses, the settings
-        if: ${{ !cancelled() && steps.ready.outcome == 'success' && matrix.rest }}
-        run: |
-          failed=0
-          for check in page_focus modal_focus keyboard_entry slow_server mixed_builds old_addresses phone_keyboard stint_page adjust_page; do
-            echo "::group::$check"
-            node "site/tool/${check}_test.mjs" || { failed=1; echo "::error::${check}_test.mjs found a fault"; }
-            echo "::endgroup::"
+          lscpu | grep -E 'Model name|^CPU\(s\)|Thread'; free -m
+          for jobs in ${{ matrix.order }}; do
+            rm -rf packages/${{ matrix.package }}/build packages/${{ matrix.package }}/example/build
+            (least=99999; while sleep 2; do now=$(free -m | awk '/Mem/ { print $7 }'); ((now < least)) && least=$now && echo "$least" > "$RUNNER_TEMP/free"; done) & watch=$!
+            start=$SECONDS
+            /usr/bin/time -f "TRIAL cpu %U user %S system" dart tool/test_package.dart packages/${{ matrix.package }} packages/${{ matrix.package }}/example --jobs $jobs ${{ matrix.more }} || echo "TRIAL red at $jobs"
+            echo "TRIAL ${{ matrix.package }} at $jobs: $((SECONDS - start)) s, memory left $(cat "$RUNNER_TEMP/free") MB"
+            kill $watch
           done
-          node site/tool/adjust_acts.mjs --check || failed=1
-          exit $failed
-
-  webkit:
-    # What Liquid Glass sets between Flutter and WebGL in Safari and Chrome while it has its shaders made
-    # (programs_ahead.js): WebGL answers and draws as without it, and so does the package's example. On Flutter's latest
-    # stable too once a week and before a release (tool/ci_pick.py), as it stands on how the engine draws: the test says
-    # when a new Flutter doesn't fit it, or doesn't need it any more. On a Mac, as WebKit elsewhere can't make a shader
-    # beside the page.
-    name: Shaders ahead in WebKit (${{ matrix.flutter || 'latest stable' }})
-    needs: changes
-    if: needs.changes.outputs.webkit != '[]'
-    runs-on: macos-15
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        flutter: ${{ fromJSON(needs.changes.outputs.webkit) }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          flutter-version: ${{ matrix.flutter }}
-          channel: stable
-          cache: true
-      - name: Resolve the workspace
-        run: flutter pub get
-      - name: Build the example
-        working-directory: packages/liquid_glass_design_ui/example
-        run: flutter build web --wasm --no-web-resources-cdn
-      - name: Install the browsers
-        run: |
-          npm --prefix site/tool install --no-audit --no-fund
-          npx --prefix site/tool playwright-core install webkit chromium
-      - name: WebGL and the example are as without it
-        run: |
-          python3 -m http.server 8000 --directory packages/liquid_glass_design_ui/example/build/web &
-          until curl -sf http://127.0.0.1:8000/ > /dev/null; do sleep 1; done
-          node site/tool/programs_ahead_test.mjs --app http://127.0.0.1:8000/
-          node site/tool/programs_ahead_test.mjs --browser chromium --app http://127.0.0.1:8000/
 
   stint:
-    # Stint, the team planner the site builds in every look (site/study): strict analysis, every edition's tests and the
-    # site examples' tests (site/tool/stint_gate.sh). Like the previews it runs on the packages in this commit while any
-    # of them has a version pub.dev doesn't, and otherwise on the released ones, and when they do: when site/ or this
-    # workflow changes, by hand, and weekly, which also catches a release that breaks an edition. Its parts run side by
-    # side; a share's last number is how many shares there are.
-    name: Stint, ${{ matrix.name }}
-    needs: changes
-    if: needs.changes.outputs.stint != '[]'
+    name: Suites at a time (${{ matrix.order }})
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.changes.outputs.stint) }}
+        order: ["2 3 4", "4 3 2"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          flutter-version: 3.47.0
-          channel: stable
-          cache: true
-      - name: Stint's checks
-        run: bash site/tool/stint_gate.sh --unreleased ${{ matrix.run }}
-
-  words:
-    # Names from the repository's private working history stay out of what the core packages publish and the root
-    # docs (tool/internal_words.sh lists them), and the README's numbers are those of packages/ (tool/readme_counts.sh).
-    name: Internal names
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: bash tool/internal_words.sh
-      - run: bash tool/readme_counts.sh
-      # What a run with packages=untested picks, and which tests a change needs.
-      - run: python3 tool/ci_pick_test.py
-      - run: python3 tool/tests_for_test.py
-
-  satellites:
-    # ui_core_host and ui_core_inventory are discontinued (1.0.0 was their last release); the documentation site keeps
-    # them under site/packages. Nothing else here depends on them or imports them: an app that takes a look gets the
-    # look and ui_core, and a look's example carries what it used of them as code to copy. Carries W2's look-deps guard
-    # (dependencies, lib/), widened to every pubspec section, the tests, the examples and the tools.
-    name: No discontinued packages
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: No pubspec outside site/ names ui_core_host or ui_core_inventory, and no Dart file imports one
+        with: {flutter-version: 3.47.0, channel: stable, cache: true}
+      - name: Measure
         run: |
-          bad=0
-          for p in $(git ls-files '*pubspec.yaml' | grep -v '^site/'); do
-            if grep -qE '^  (ui_core_host|ui_core_inventory):' "$p"; then
-              echo "::error file=$p::$p names ui_core_host or ui_core_inventory"
-              bad=1
-            fi
-          done
-          for f in $(git ls-files '*.dart' | grep -v '^site/' | xargs grep -lE "^(import|export) 'package:(ui_core_host|ui_core_inventory)/" || true); do
-            echo "::error file=$f::$f imports ui_core_host or ui_core_inventory"
-            bad=1
-          done
-          exit $bad
-
-  downgrade:
-    # A package's lowest versions, resolved outside the workspace (which resolves the members to each other), so
-    # ui_core_test is analyzed on the lowest ui_core it takes as well. Where that is the ui_core of this very commit,
-    # which pub.dev has only after the release, it is taken from here.
-    name: ${{ matrix.package }} (lowest versions)
-    needs: changes
-    if: contains(needs.changes.outputs.packages, '"package":"ui_core_test"')
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        package: [ui_core_test]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          flutter-version: 3.47.0
-          channel: stable
-          cache: true
-      - name: Copy the package out of the workspace
-        run: |
-          cp -R packages/${{ matrix.package }} "$RUNNER_TEMP/package"
-          rm -rf "$RUNNER_TEMP/package/example"
-          sed -i '/^resolution: workspace/d' "$RUNNER_TEMP/package/pubspec.yaml"
-          lowest=$(sed -nE 's/^  ui_core: "?(>=|\^)([0-9.]+).*/\2/p' "$RUNNER_TEMP/package/pubspec.yaml")
-          if [ "$lowest" = "$(sed -n 's/^version: //p' packages/ui_core/pubspec.yaml)" ]; then
-            cp -R packages/ui_core "$RUNNER_TEMP/ui_core"
-            rm -rf "$RUNNER_TEMP/ui_core/example"
-            sed -i '/^resolution: workspace/d' "$RUNNER_TEMP/ui_core/pubspec.yaml"
-            printf '\ndependency_overrides:\n  ui_core:\n    path: ../ui_core\n' >> "$RUNNER_TEMP/package/pubspec.yaml"
-          fi
-      - name: Resolve the lowest versions
-        working-directory: ${{ runner.temp }}/package
-        run: flutter pub downgrade
-      - name: Analyze
-        working-directory: ${{ runner.temp }}/package
-        run: dart analyze --fatal-infos
-
-  canary:
-    # ui_core's Raw types beside a newer Flutter's: a type of the same name in Flutter's widgets library, material_ui
-    # or cupertino_ui makes an app that imports both ambiguous (tool/raw_canary).
-    name: Raw names (Flutter ${{ matrix.channel }})
-    needs: changes
-    if: github.event_name == 'schedule' || contains(needs.changes.outputs.packages, '"package":"ui_core"')
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        channel: [beta, master]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          channel: ${{ matrix.channel }}
-          cache: true
-      - name: The list names every Raw type ui_core exports
-        run: |
-          bash tool/raw_canary/generate.sh
-          git diff --exit-code tool/raw_canary || { echo "Run bash tool/raw_canary/generate.sh and commit the list."; exit 1; }
-      - name: Resolve the workspace
-        run: flutter pub get
-      - name: Analyze
-        # Errors only, ambiguous_import among them; a newer Flutter's lints and deprecations are the latest job's.
-        run: dart analyze --no-fatal-warnings tool/raw_canary
-
-  latest:
-    # The core packages on Flutter's latest stable as well: a new stable once broke ui_core (0.2.1 on 3.50), so a break
-    # shows here before an app meets it. The design systems follow once a week, below.
-    name: ${{ matrix.package }} (latest stable)
-    needs: changes
-    if: contains(needs.changes.outputs.packages, '"package":"ui_core"') || contains(needs.changes.outputs.packages, '"package":"ui_core_test"')
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        package: [ui_core, ui_core_test]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          channel: stable
-          cache: true
-      - name: Resolve the workspace
-        run: flutter pub get
-      - name: Analyze
-        run: dart analyze --fatal-infos packages/${{ matrix.package }}
-      - name: Test
-        run: dart tool/test_package.dart packages/${{ matrix.package }}
-
-  ahead:
-    # What a newer Flutter breaks in the design systems, before their apps meet it: the tests of each that call a check of
-    # ui_core_test, and those of ui_core and ui_core_test, on the latest stable; on the beta these two and three design systems
-    # that stand for all. Every week, and by hand with packages=newest. Several packages to a job, each a run of its own, and
-    # each that is red named with its Flutter. No release and no push looks at these jobs (tool/ci_pick.py).
-    name: ${{ matrix.name }}
-    needs: changes
-    if: needs.changes.outputs.ahead != '[]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.changes.outputs.ahead) }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          flutter-version: ${{ matrix.flutter }}
-          channel: ${{ matrix.channel }}
-          cache: true
-      - name: Resolve the workspace
-        run: flutter pub get
-      - name: Test each package
-        env:
-          FLUTTER: Flutter ${{ matrix.flutter }} (${{ matrix.channel }})
-          RUNS: ${{ matrix.runs }}
-        run: |
-          red=''
-          while read -r package files; do
-            echo "::group::$package"
+          lscpu | grep -E 'Model name|^CPU\(s\)|Thread'
+          bash site/tool/unreleased.sh
+          (cd site && flutter pub get)
+          for jobs in ${{ matrix.order }}; do
+            rm -rf site/study/*/build
+            (least=99999; while sleep 2; do now=$(free -m | awk '/Mem/ { print $7 }'); ((now < least)) && least=$now && echo "$least" > "$RUNNER_TEMP/free"; done) & watch=$!
             start=$SECONDS
-            # With an input of its own, as it would read on in the list of the packages.
-            dart tool/test_package.dart "packages/$package" "packages/$package/example" $files < /dev/null || red="$red $package"
-            echo "$package took $((SECONDS - start)) s"
-            echo "::endgroup::"
-          done <<< "$RUNS"
-          for package in $red; do
-            echo "::error title=$package is red on $FLUTTER::The log above names its tests, in the group $package."
+            printf '%s\n' carbon_ui civic_ui cyberdeck_ui fluent2_design_ui | head -n $jobs | xargs -P 4 -I{} bash -c '
+              SECONDS=0
+              (cd site/study/{} && /usr/bin/time -f "TRIAL {} cpu %U user %S system" flutter test --no-pub --concurrency=2 > /dev/null) 2>&1 | grep TRIAL
+              echo "TRIAL {} at '$jobs': $SECONDS s"'
+            echo "TRIAL all at $jobs: $((SECONDS - start)) s, memory left $(cat "$RUNNER_TEMP/free") MB"
+            kill $watch
           done
-          [ -z "$red" ]
+
+  glass:
+    name: Liquid Glass in shared programs (${{ matrix.part }}/6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with: {flutter-version: 3.47.0, channel: stable, cache: true}
+      - run: flutter pub get
+      - run: dart tool/test_package.dart packages/liquid_glass_design_ui packages/liquid_glass_design_ui/example --part ${{ matrix.part }}/6
+      - if: always()
+        run: |
+          echo "TIMES packages/liquid_glass_design_ui $(cat packages/liquid_glass_design_ui/build/test_times.json)"
+          echo "TIMES packages/liquid_glass_design_ui/example $(cat packages/liquid_glass_design_ui/example/build/test_times.json)"
