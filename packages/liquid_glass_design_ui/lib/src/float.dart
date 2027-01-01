@@ -1616,10 +1616,7 @@ class _Place extends MultiChildLayoutDelegate {
       _Slot.menu,
       BoxConstraints(
         maxWidth: bounds.width,
-        maxHeight: math.max(
-          0.0,
-          shown == null ? room : math.min(room, tallestMenu),
-        ),
+        maxHeight: math.max(0.0, math.min(room, tallestMenu)),
       ),
     );
     double clampIn(double v, double lo, double hi) =>

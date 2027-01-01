@@ -31,6 +31,8 @@
   light mode, paler in dark mode, 4.5 to 1 on the answer's fill and more, where they had 2 to 5.
 - **A long menu with checks opens at its top**, as Apple's. It opened with the first checked row in the middle, so that with larger text its first
   rows were out of sight. A `GlassMenuPicker` still opens at its choice.
+- **On an iPad a long `GlassContextMenu` opened with the second button is as high as one opened with a finger**, 520 points at most, and its rows
+  scroll, as Apple's. It took the whole height of the screen.
 
 ## 1.4.0
 
