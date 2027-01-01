@@ -3716,6 +3716,162 @@ class _RenderTitleValue extends RenderBox
   }
 }
 
+enum _FirstPart { picture, words }
+
+// A row's picture at the accessibility text sizes: in the middle of the title's first line, [line] high, with the title beside it. Where that
+// leaves a word of the title too little room it stands over the title, which then starts [inset] in, as what comes under the two does. In
+// Apple's the title's further lines go on under the picture too.
+class _OnFirstLine
+    extends SlottedMultiChildRenderObjectWidget<_FirstPart, RenderBox> {
+  const _OnFirstLine({
+    required this.line,
+    required this.inset,
+    required this.picture,
+    required this.words,
+  });
+
+  final double line, inset;
+  final Widget picture, words;
+
+  @override
+  Iterable<_FirstPart> get slots => _FirstPart.values;
+
+  @override
+  Widget childForSlot(_FirstPart slot) =>
+      slot == _FirstPart.picture ? picture : words;
+
+  @override
+  _RenderOnFirstLine createRenderObject(BuildContext context) =>
+      _RenderOnFirstLine()..update(line, inset, Directionality.of(context));
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderOnFirstLine renderObject,
+  ) => renderObject.update(line, inset, Directionality.of(context));
+}
+
+class _RenderOnFirstLine extends RenderBox
+    with SlottedContainerRenderObjectMixin<_FirstPart, RenderBox> {
+  double _line = 0, _inset = 0;
+  TextDirection _way = TextDirection.ltr;
+
+  void update(double line, double inset, TextDirection way) {
+    if (line == _line && inset == _inset && way == _way) return;
+    _line = line;
+    _inset = inset;
+    _way = way;
+    markNeedsLayout();
+  }
+
+  RenderBox get _picture => childForSlot(_FirstPart.picture)!;
+  RenderBox get _words => childForSlot(_FirstPart.words)!;
+
+  @override
+  Iterable<RenderBox> get children => [
+    ?childForSlot(_FirstPart.picture),
+    ?childForSlot(_FirstPart.words),
+  ];
+
+  Size _lay(
+    BoxConstraints constraints,
+    Size Function(RenderBox child, BoxConstraints constraints) lay,
+    void Function(RenderBox child, Offset at)? put,
+  ) {
+    final width = constraints.maxWidth,
+        picture = lay(_picture, BoxConstraints(maxWidth: width)),
+        over =
+            width.isFinite &&
+            width - picture.width <
+                _words.getMinIntrinsicWidth(double.infinity),
+        start = over ? _inset : picture.width,
+        room = math.max(0.0, width - start),
+        words = lay(
+          _words,
+          BoxConstraints(minWidth: room.isFinite ? room : 0, maxWidth: room),
+        ),
+            // The taller of the picture and the line has the other in its middle.
+            down =
+            (picture.height - _line) / 2,
+        wordsDown = over
+            ? math.max(picture.height, _line)
+            : math.max(0.0, down),
+        pictureDown = math.max(0.0, -down),
+        size = constraints.constrain(
+          Size(
+            width.isFinite ? width : start + words.width,
+            math.max(pictureDown + picture.height, wordsDown + words.height),
+          ),
+        );
+    if (put != null) {
+      void place(RenderBox child, Size its, double start, double down) => put(
+        child,
+        Offset(
+          _way == TextDirection.ltr ? start : size.width - start - its.width,
+          down,
+        ),
+      );
+      place(_picture, picture, 0, pictureDown);
+      place(_words, words, start, wordsDown);
+    }
+    return size;
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) => math.max(
+    _picture.getMinIntrinsicWidth(height),
+    _inset + _words.getMinIntrinsicWidth(height),
+  );
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _picture.getMaxIntrinsicWidth(height) +
+      _words.getMaxIntrinsicWidth(height);
+
+  double _height(double width) => _lay(
+    BoxConstraints(maxWidth: width),
+    (child, c) => child.getDryLayout(c),
+    null,
+  ).height;
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _height(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _height(width);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _lay(constraints, (child, c) => child.getDryLayout(c), null);
+
+  @override
+  void performLayout() => size = _lay(
+    constraints,
+    (child, c) => (child..layout(c, parentUsesSize: true)).size,
+    (child, at) => (child.parentData! as BoxParentData).offset = at,
+  );
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    for (final child in children) {
+      context.paintChild(
+        child,
+        offset + (child.parentData! as BoxParentData).offset,
+      );
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      children.any(
+        (child) => result.addWithPaintOffset(
+          offset: (child.parentData! as BoxParentData).offset,
+          position: position,
+          hitTest: (result, at) => child.hitTest(result, position: at),
+        ),
+      );
+}
+
 enum _RowPart { title, badge, control }
 
 // A row's words, and at their end a [badge] and a [control], each in the middle of the row's height. Where a wide control leaves the words so
@@ -3727,6 +3883,7 @@ class _RowLine
     required this.title,
     this.badge,
     this.control,
+    this.inset = 0,
     required this.foot,
     required this.gap,
     required this.slack,
@@ -3738,6 +3895,9 @@ class _RowLine
 
   final Widget title;
   final Widget? badge, control;
+
+  // Where what goes under the title starts.
+  final double inset;
 
   // The room under the title's last line; how far under that line the control stands, and how much of its height is empty over and under
   // what one sees of it.
@@ -3782,6 +3942,7 @@ class _RenderRowLine extends RenderBox
   static const _wide = 70.0;
 
   double _foot = 0, _gap = 0, _slack = 0, _head = 0, _lead = 0, _badgeGap = 0;
+  double _inset = 0;
   _IsUnder? _under;
   TextDirection _way = TextDirection.ltr;
 
@@ -3793,9 +3954,11 @@ class _RenderRowLine extends RenderBox
         from.lead == _lead &&
         from.badgeGap == _badgeGap &&
         from.under == _under &&
+        from.inset == _inset &&
         way == _way) {
       return;
     }
+    _inset = from.inset;
     _foot = from.foot;
     _gap = from.gap;
     _slack = from.slack;
@@ -3840,6 +4003,8 @@ class _RenderRowLine extends RenderBox
         }
         longest = math.max(longest, word);
       }
+      // What is in the picture before the title is none of its words, and they have the whole width under it.
+      if (node is _RenderOnFirstLine) return look(node._words);
       node.visitChildren(look);
     }
 
@@ -3865,15 +4030,21 @@ class _RenderRowLine extends RenderBox
         control != null &&
         controlSize.width > _wide &&
         _breaks(width, badgeSize.width + controlSize.width + _between);
-    if (under && controlSize.width > width) {
-      controlSize = lay(control, loose.copyWith(maxWidth: width));
+    if (under && controlSize.width > width - _inset) {
+      controlSize = lay(
+        control,
+        loose.copyWith(maxWidth: math.max(0, width - _inset)),
+      );
     }
     final ends = control == null || under ? 0.0 : controlSize.width + _between,
         badgeUnder = badge != null && _breaks(width, badgeSize.width + ends),
         beside = ends + (badgeUnder ? 0 : badgeSize.width),
         room = math.max(0.0, width - beside);
-    if (badgeUnder && badgeSize.width > room + _lead) {
-      badgeSize = lay(badge, loose.copyWith(maxWidth: room + _lead));
+    if (badgeUnder && badgeSize.width > room + _lead - _inset) {
+      badgeSize = lay(
+        badge,
+        loose.copyWith(maxWidth: math.max(0, room + _lead - _inset)),
+      );
     }
     final titleSize = lay(
       title,
@@ -3904,7 +4075,7 @@ class _RenderRowLine extends RenderBox
       if (badgeUnder) {
         final top = (height - words) / 2;
         place(title, titleSize, 0, top);
-        place(badge, badgeSize, -_lead, top + badgeDown);
+        place(badge, badgeSize, _inset - _lead, top + badgeDown);
       } else {
         place(title, titleSize, 0);
         if (badge != null) place(badge, badgeSize, size.width - beside);
@@ -3913,7 +4084,7 @@ class _RenderRowLine extends RenderBox
         place(
           control,
           controlSize,
-          under ? 0 : size.width - controlSize.width,
+          under ? _inset : size.width - controlSize.width,
           under ? down : null,
         );
       }
@@ -4297,7 +4468,10 @@ class _Row extends StatelessWidget {
           double over, {
           bool value = false,
         }) => Padding(
-          padding: EdgeInsets.only(top: over),
+          padding: EdgeInsetsDirectional.only(
+            start: leading != null && big ? gap : 0,
+            top: over,
+          ),
           child: DefaultTextStyle.merge(
             style: _lines(
               size,
@@ -4347,6 +4521,20 @@ class _Row extends StatelessWidget {
             },
             slack = plain ? math.max(0.0, (44 - 1.194 * s) / 2) : 0.0,
             isUnder = _IsUnder();
+        final picture = leading == null
+                ? null
+                : _Picture(
+                    column: desk ? 28 + 1.2 * (s - 13) : 40 + 1.2 * (s - 17),
+                    gap: gap,
+                    before: before,
+                    wordsAt: wordsAt,
+                    child: leading!,
+                  ),
+                // Then it stands on the title's first line, and all that comes under that starts at the card's inset.
+                onLine =
+                big && picture != null,
+            inset = onLine ? gap : 0.0,
+            underAt = onLine ? _WordsAt(place.indent + edge) : wordsAt;
         Widget content = ConstrainedBox(
           // Apple's rows: 52 points at 17, the line and 29.9 above that (59 at 23, 93.3 at 53).
           constraints: BoxConstraints(
@@ -4363,14 +4551,7 @@ class _Row extends StatelessWidget {
             ),
             child: Row(
               children: [
-                if (leading case final leading?)
-                  _Picture(
-                    column: desk ? 28 + 1.2 * (s - 13) : 40 + 1.2 * (s - 17),
-                    gap: gap,
-                    before: before,
-                    wordsAt: wordsAt,
-                    child: leading,
-                  ),
+                if (!onLine) ?picture,
                 Expanded(
                   child: _RowLine(
                     foot: pads.bottom,
@@ -4380,22 +4561,31 @@ class _Row extends StatelessWidget {
                     lead: 8,
                     badgeGap: desk ? 2 : 3.16 + .064 * (s - 28),
                     under: mayBeWrong ? isUnder : null,
+                    inset: inset,
                     title: Builder(
                       builder: (context) {
+                        final called = DefaultTextStyle.merge(
+                          style: _lines(
+                            sizes.body,
+                            s,
+                            desk: desk,
+                          ).copyWith(color: words),
+                          child: _Own(title, said: said),
+                        );
                         final named = Padding(
                           padding: pads,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              DefaultTextStyle.merge(
-                                style: _lines(
-                                  sizes.body,
-                                  s,
-                                  desk: desk,
-                                ).copyWith(color: words),
-                                child: _Own(title, said: said),
-                              ),
+                              onLine
+                                  ? _OnFirstLine(
+                                      line: 1.194 * s,
+                                      inset: gap,
+                                      picture: picture,
+                                      words: called,
+                                    )
+                                  : called,
                               if (subtitle case final subtitle?)
                                 MediaQuery(
                                   data: MediaQuery.of(context)
@@ -4482,7 +4672,7 @@ class _Row extends StatelessWidget {
                 : RowError(error, brightness: errorIn ?? brightness),
             start: before,
             end: edge,
-            wordsAt: wordsAt,
+            wordsAt: underAt,
             under: isUnder,
           );
         }
@@ -4493,9 +4683,7 @@ class _Row extends StatelessWidget {
                 place.rule < 1
                     ? line.withValues(alpha: line.a * place.rule)
                     : line,
-                leading != null && big
-                    ? _WordsAt(place.indent + edge)
-                    : wordsAt,
+                underAt,
                 edge,
                 way,
                 next: place.next,

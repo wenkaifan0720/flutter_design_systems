@@ -10,6 +10,9 @@
 - **With very large text a finger on a tab or a button of a bar shows it large in the middle of the screen**, as on an iPhone: its picture and its name on a grey
   square, from the first accessibility size of text on. It goes along with the finger to the next tab, and letting go chooses as always. A button that opens a
   menu does so as the finger lifts there. Nothing changes at other sizes of text, for a mouse or for a screen reader.
+- **At the accessibility sizes of text a `GlassListRow` with a picture has more room for its words**, as Apple's rows: the picture stands beside the title's first line,
+  and a subtitle, a value and a control that goes under the title start at the card's edge under both. All of it stood beside the picture, which was in the middle of
+  the row. A title's word that would break beside the picture goes under it.
 
 ## 1.9.0
 
