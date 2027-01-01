@@ -641,6 +641,35 @@ void testDataGrid({
       variant: onMac,
     );
 
+    testWidgets('has one line between the last row and the totals', (
+      tester,
+    ) async {
+      await test.show(
+        tester,
+        RawDataGridController(
+          rows: _rows(3),
+          columns: _columns(hasTotal: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // Beside the names.
+      Future<int> lineOver(Finder row, Finder before) async {
+        final from = tester.getCenter(before).dy, to = tester.getCenter(row).dy;
+        final colors = await test.colorsDown(tester, 110, from, to);
+        return colors
+            .where((color) => color != colors.first && color != colors.last)
+            .length;
+      }
+
+      final usual = await lineOver(find.text('Row 2'), find.text('Row 1'));
+      expect(usual, greaterThan(0));
+      expect(
+        await lineOver(find.text('Total'), find.text('Row 2')),
+        lessThanOrEqualTo(usual),
+        reason: 'The one above the totals lies over that of the last row.',
+      );
+    }, variant: onMac);
+
     testWidgets('closes and opens a group with a press anywhere on its line', (
       tester,
     ) async {
@@ -743,6 +772,27 @@ class _Grid {
   final calls = <List<RawDataGridChange<DataGridTestRow>>>[];
 
   final _controllers = <RawDataGridController<DataGridTestRow>>{};
+  final _picture = GlobalKey();
+
+  /// The colours from [top] to [bottom] at [x].
+  Future<List<int>> colorsDown(
+    WidgetTester tester,
+    double x,
+    double top,
+    double bottom,
+  ) async {
+    final box =
+        _picture.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    return (await tester.runAsync(() async {
+      final image = await box.toImage();
+      final pixels = (await image.toByteData())!;
+      image.dispose();
+      return [
+        for (var y = top.round(); y < bottom; y++)
+          pixels.getUint32((y * 600 + x.round()) * 4),
+      ];
+    }))!;
+  }
 
   Future<void> show(
     WidgetTester tester,
@@ -775,27 +825,30 @@ class _Grid {
               textDirection: direction,
               child: Align(
                 alignment: Alignment.topLeft,
-                child: SizedBox(
-                  width: 600,
-                  height: 400,
-                  child: StatefulBuilder(
-                    builder: (context, setState) => grid(
-                      controller,
-                      layout,
-                      (now) => setState(() => layout = now),
-                      !canChange
-                          ? null
-                          : (changes) {
-                              calls.add(changes);
-                              final now = {
-                                for (final change in changes)
-                                  change.before: change.after,
-                              };
-                              controller.rows = [
-                                for (final row in controller.rows)
-                                  now[row] ?? row,
-                              ];
-                            },
+                child: RepaintBoundary(
+                  key: _picture,
+                  child: SizedBox(
+                    width: 600,
+                    height: 400,
+                    child: StatefulBuilder(
+                      builder: (context, setState) => grid(
+                        controller,
+                        layout,
+                        (now) => setState(() => layout = now),
+                        !canChange
+                            ? null
+                            : (changes) {
+                                calls.add(changes);
+                                final now = {
+                                  for (final change in changes)
+                                    change.before: change.after,
+                                };
+                                controller.rows = [
+                                  for (final row in controller.rows)
+                                    now[row] ?? row,
+                                ];
+                              },
+                      ),
                     ),
                   ),
                 ),

@@ -198,8 +198,11 @@ class _AntDataGridState<R extends Object> extends State<AntDataGrid<R>> {
     final cell = Container(
       decoration: BoxDecoration(
         color: fill,
+        // Above the totals, over the line of the last row.
+        boxShadow: isFoot
+            ? [BoxShadow(color: _look.line.color, offset: const Offset(0, -1))]
+            : null,
         border: BorderDirectional(
-          top: isFoot ? _look.line : BorderSide.none,
           bottom: _look.line,
           start: isMoved ? side : BorderSide.none,
           end: isMoved ? side : BorderSide.none,

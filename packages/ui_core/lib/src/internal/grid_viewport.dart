@@ -928,7 +928,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
   }
 
   // Where the cells of [part] are. They [paint] further where others scroll away
-  // under them: their shadow lies over those.
+  // under them: their shadow, or the line above the totals, lies over those.
   Rect _clipOf(_Part part, {bool paint = false}) {
     final (left, right) = switch (part.side) {
       2 => (0.0, _end - _after),
@@ -938,18 +938,20 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     };
     final (top, bottom) = switch (part.band) {
       < 0 => (0.0, _head),
-      > 0 => (_foot, size.height),
+      > 0 => (paint ? _head : _foot, size.height),
       _ => (_head, _foot),
     };
     return _onScreen(Rect.fromLTRB(left, top, right, bottom));
   }
 
-  // The pinned ones lie over all others.
-  static int _depthOf(_Part part) => switch (part.side) {
-    0 => 0,
-    2 => 1,
-    _ => 2,
-  };
+  // The pinned ones lie over all others, and the totals over the rows.
+  static int _depthOf(_Part part) =>
+      switch (part.side) {
+        0 => 0,
+        2 => 2,
+        _ => 4,
+      } +
+      math.max(0, part.band);
 
   @override
   Rect describeApproximatePaintClip(RenderObject child) =>

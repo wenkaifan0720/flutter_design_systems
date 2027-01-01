@@ -2036,7 +2036,9 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
   cellBuilder;
 
   /// Draws a cell in the line of a group, and in the last line, which has the
-  /// totals and stays at the bottom. Null shows only the texts.
+  /// totals and stays at the bottom. What that one draws above itself, such as a
+  /// shadow 1 pixel high, lies over the line of the last row. Null shows only the
+  /// texts.
   final Widget Function(BuildContext context, RawDataGridSummary<R> summary)?
   summaryBuilder;
 
