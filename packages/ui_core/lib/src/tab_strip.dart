@@ -15,6 +15,7 @@ import 'internal/announce.dart';
 import 'internal/drag_page.dart';
 import 'internal/dragged_tab.dart';
 import 'internal/page_in_use.dart';
+import 'internal/strip_home.dart';
 import 'internal/tab_bar_semantics.dart';
 import 'localizations.dart';
 import 'motion.dart';
@@ -77,7 +78,7 @@ typedef RawTabStripScrollButtonBuilder = Widget Function(
 ///
 /// It shows only the tabs: build what [selected] shows yourself. A tab is a
 /// [RawDraggable] with the tab as its data, so in a [RawDragArea] it can go to
-/// any target of its type. The keys of [onChanged], [onClose] and [onAdd] work
+/// any target of its type. The shortcuts of [onChanged], [onClose] and [onAdd] work
 /// anywhere on the page, for the row nearest to the focus. A browser keeps them
 /// for itself.
 ///
@@ -117,6 +118,7 @@ class RawTabStrip<T extends Object> extends StatefulWidget {
     this.onReorder,
     this.canDrag,
     this.onAccept,
+    this.onWillAccept,
     this.onAdd,
     this.minTabWidth = 100,
     this.maxTabWidth = 240,
@@ -176,6 +178,10 @@ class RawTabStrip<T extends Object> extends StatefulWidget {
   /// another one. Take [RawDrag.taken] out there and insert it at `index` here.
   /// Null takes nothing from elsewhere.
   final void Function(RawDrag<T> drag, int index)? onAccept;
+
+  /// Whether something from elsewhere can come in, such as only a tab of the same
+  /// window. Null takes each one with data of the type [T].
+  final bool Function(RawDrag<T> drag)? onWillAccept;
 
   /// Opens a new tab, for Ctrl+T (Command+T on a Mac). Its button is yours to
   /// draw, in [trailing].
@@ -244,6 +250,7 @@ class RawTabStrip<T extends Object> extends StatefulWidget {
       ..add(ObjectFlagProperty.has('onReorder', onReorder))
       ..add(ObjectFlagProperty.has('canDrag', canDrag))
       ..add(ObjectFlagProperty.has('onAccept', onAccept))
+      ..add(ObjectFlagProperty.has('onWillAccept', onWillAccept))
       ..add(ObjectFlagProperty.has('onAdd', onAdd))
       ..add(ObjectFlagProperty.has('scrollButtonBuilder', scrollButtonBuilder))
       ..add(ObjectFlagProperty.has('semanticActionsOf', semanticActionsOf))
@@ -481,7 +488,9 @@ class _RawTabStripState<T extends Object> extends State<RawTabStrip<T>>
       return KeyEventResult.ignored;
     }
     final isHeld = keys.isAltPressed && keys.isShiftPressed;
-    if (key == LogicalKeyboardKey.delete &&
+    // The key for it on a Mac is Backspace.
+    if ((key == LogicalKeyboardKey.delete ||
+            key == LogicalKeyboardKey.backspace) &&
         !keys.isAltPressed &&
         !keys.isShiftPressed &&
         _canClose(tab)) {
@@ -785,8 +794,9 @@ class _RawTabStripState<T extends Object> extends State<RawTabStrip<T>>
       tabIndex: place + 1,
       tabCount: math.max(widget.tabs.length, place + 1),
     ),
-    onWillAccept: (drag) =>
-        _isOwn(drag) ? widget.onReorder != null : widget.onAccept != null,
+    onWillAccept: (drag) => _isOwn(drag)
+        ? widget.onReorder != null
+        : widget.onAccept != null && (widget.onWillAccept?.call(drag) ?? true),
     onAccept: _put,
     builder: (context, drag, place) {
       final isOwn = drag != null && _isOwn(drag);
@@ -1320,11 +1330,15 @@ abstract final class _StripKeys {
   static _RawTabStripState? get _nearest {
     final focused = FocusManager.instance.primaryFocus?.context;
     final around = <Element, int>{};
+    final homes = <Object, int>{};
     if (focused is Element) {
       var depth = 0;
       around[focused] = 0;
       focused.visitAncestorElements((element) {
         around[element] = ++depth;
+        if (element.widget case StripHome(:final home)) {
+          homes.putIfAbsent(home, () => depth);
+        }
         return true;
       });
     }
@@ -1338,7 +1352,10 @@ abstract final class _StripKeys {
       }
       var away = double.maxFinite;
       strip.context.visitAncestorElements((element) {
-        final depth = around[element];
+        final depth = switch (element.widget) {
+          StripHome(:final home) => homes[home] ?? around[element],
+          _ => around[element],
+        };
         if (depth != null) away = depth.toDouble();
         return depth == null;
       });

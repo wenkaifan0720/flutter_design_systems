@@ -34,7 +34,7 @@ enum RawDockSide {
 /// {@category Layout}
 @immutable
 sealed class RawDockNode {
-  const RawDockNode({this.extent, this.flex = 1})
+  const RawDockNode({this.extent, this.flex = 1, this.expanded = true})
     : assert(extent == null || extent >= 0),
       assert(flex > 0);
 
@@ -46,14 +46,22 @@ sealed class RawDockNode {
   /// How much it gets of the room that the areas without an [extent] share.
   final double flex;
 
-  // It with another size.
-  RawDockNode _sized(double? extent, double flex);
+  /// Whether it is open. An area that is closed shows only the tabs of what is in
+  /// it. It keeps its size, and opens again as it was.
+  final bool expanded;
+
+  // It with another size, and open or closed.
+  RawDockNode _sized(double? extent, double flex, {bool? expanded});
+
+  RawDockNode _expanded(bool expanded) =>
+      _sized(extent, flex, expanded: expanded);
 
   Map<String, Object?> _toJson();
 
   Map<String, Object?> get _sizeToJson => {
     'extent': ?extent,
     if (extent == null && flex != 1) 'flex': flex,
+    if (!expanded) 'expanded': false,
   };
 }
 
@@ -66,6 +74,7 @@ class RawDockSplit extends RawDockNode {
   const RawDockSplit({
     this.axis = Axis.horizontal,
     required this.children,
+    super.expanded,
     super.extent,
     super.flex,
   });
@@ -77,9 +86,23 @@ class RawDockSplit extends RawDockNode {
   /// The areas, from the start or from the top.
   final List<RawDockNode> children;
 
+  RawDockSplit _with(List<RawDockNode> children) => RawDockSplit(
+    axis: axis,
+    children: children,
+    expanded: expanded,
+    extent: extent,
+    flex: flex,
+  );
+
   @override
-  RawDockSplit _sized(double? extent, double flex) =>
-      RawDockSplit(axis: axis, children: children, extent: extent, flex: flex);
+  RawDockSplit _sized(double? extent, double flex, {bool? expanded}) =>
+      RawDockSplit(
+        axis: axis,
+        children: children,
+        expanded: expanded ?? this.expanded,
+        extent: extent,
+        flex: flex,
+      );
 
   @override
   Map<String, Object?> _toJson() => {
@@ -92,15 +115,18 @@ class RawDockSplit extends RawDockNode {
   bool operator ==(Object other) =>
       other is RawDockSplit &&
       other.axis == axis &&
+      other.expanded == expanded &&
       other.extent == extent &&
       other.flex == flex &&
       listEquals(other.children, children);
 
   @override
-  int get hashCode => Object.hash(axis, extent, flex, Object.hashAll(children));
+  int get hashCode =>
+      Object.hash(axis, expanded, extent, flex, Object.hashAll(children));
 
   @override
-  String toString() => 'RawDockSplit(${axis.name}, $children)';
+  String toString() =>
+      'RawDockSplit(${axis.name}, $children${expanded ? '' : ', closed'})';
 }
 
 /// Panels of a [RawDockLayout] in one place, one of them shown and each with its
@@ -113,7 +139,7 @@ class RawDockGroup extends RawDockNode {
     this.panels, {
     this.id,
     this.selected,
-    this.expanded = true,
+    super.expanded,
     super.extent,
     super.flex,
   });
@@ -128,10 +154,6 @@ class RawDockGroup extends RawDockNode {
   /// The panel that is shown. Null, or one that isn't in [panels], shows the
   /// first.
   final String? selected;
-
-  /// Whether the group is open. One that is closed shows only its tabs, and
-  /// keeps its size for when it opens.
-  final bool expanded;
 
   String? get _shown =>
       panels.contains(selected) ? selected : panels.firstOrNull;
@@ -163,21 +185,21 @@ class RawDockGroup extends RawDockNode {
   }
 
   @override
-  RawDockGroup _sized(double? extent, double flex) => RawDockGroup(
-    panels,
-    id: id,
-    selected: selected,
-    expanded: expanded,
-    extent: extent,
-    flex: flex,
-  );
+  RawDockGroup _sized(double? extent, double flex, {bool? expanded}) =>
+      RawDockGroup(
+        panels,
+        id: id,
+        selected: selected,
+        expanded: expanded ?? this.expanded,
+        extent: extent,
+        flex: flex,
+      );
 
   @override
   Map<String, Object?> _toJson() => {
     'panels': panels,
     'id': ?id,
     'selected': ?_shown,
-    if (!expanded) 'expanded': false,
     ..._sizeToJson,
   };
 
@@ -220,7 +242,7 @@ class RawDockGroup extends RawDockNode {
 ///     ],
 ///   ),
 /// );
-/// final opened = layout.put('licence', near: 'middle');
+/// final opened = layout.put('license', near: 'middle');
 /// final saved = jsonEncode(opened);
 /// ```
 ///
@@ -259,6 +281,21 @@ class RawDockLayout {
       if (group.panels.contains(panel)) return group;
     }
     return null;
+  }
+
+  /// Whether the group of [panel] is open, and the side that it is in. False if
+  /// [panel] isn't in the layout.
+  ///
+  /// A button that hides a side and shows it again calls [collapse] if this is true,
+  /// and [select] if not.
+  bool isExpanded(String panel) {
+    bool isOpenIn(RawDockNode node) => switch (node) {
+      final RawDockGroup group => group.panels.contains(panel),
+      RawDockSplit(:final children) => children.any(
+        (child) => child.expanded && isOpenIn(child),
+      ),
+    };
+    return isOpenIn(root);
   }
 
   Iterable<RawDockGroup> get _groups => _groupsIn(root);
@@ -361,10 +398,12 @@ class RawDockLayout {
         : _changed(
             (group) => group._without(panel),
             front: front == panel ? group._without(panel)._shown : front,
+            opens: false,
           );
   }
 
-  /// Shows [panel]: selects its tab, and opens its group if that is closed.
+  /// Shows [panel]: selects its tab, and opens its group and its side if they are
+  /// closed.
   RawDockLayout select(String panel) => _changed(
     (group) => group.panels.contains(panel)
         ? group._with(selected: panel, expanded: true)
@@ -372,25 +411,46 @@ class RawDockLayout {
     front: panel,
   );
 
-  /// Closes the group of [panel], or the one with that [RawDockGroup.id], to its
-  /// tabs. [select] opens it again.
+  /// Closes the side that [panel] is in to its tabs, or the group with that
+  /// [RawDockGroup.id]. [select] opens it again, as it was.
+  ///
+  /// A side is the nearest area with an [RawDockNode.extent]: the group, or a split
+  /// with more of them. Where there is none only the group closes, and the others
+  /// have its room as long.
   RawDockLayout collapse(String panel) {
-    final closed = _find(panel);
-    return _changed(
-      (group) =>
-          identical(group, closed) ? group._with(expanded: false) : group,
-      front: (closed?.panels.contains(front) ?? false) ? null : front,
+    final group = _find(panel);
+    if (group == null) return this;
+    final side = _sideOf(root, group) ?? group;
+    RawDockNode closed(RawDockNode node) => identical(node, side)
+        ? node._expanded(false)
+        : switch (node) {
+            final RawDockGroup group => group,
+            final RawDockSplit split => split._with([
+              for (final child in split.children) closed(child),
+            ]),
+          };
+    return _to(
+      closed(root),
+      _groupsIn(side).any((group) => group.panels.contains(front))
+          ? null
+          : front,
     );
   }
 
+  // The layout after [change] in each group. [front] is to be seen in it.
   RawDockLayout _changed(
     RawDockNode Function(RawDockGroup group) change, {
     required String? front,
-  }) => _to(_mapped(root, change), front);
+    bool opens = true,
+  }) {
+    final next = _mapped(root, change);
+    return _to(opens && front != null ? _opened(next, front) : next, front);
+  }
 
   // The layout with [root] and [front], or this one if it is the same.
   RawDockLayout _to(RawDockNode root, String? front) {
-    final tidy = _tidy(root) ?? const RawDockGroup([]);
+    // All of it is always open.
+    final tidy = (_tidy(root) ?? const RawDockGroup([]))._expanded(true);
     final isOpen = _groupsIn(tidy).any((group) => group.panels.contains(front));
     final to = RawDockLayout(tidy, front: isOpen ? front : null);
     return to == this ? this : to;
@@ -424,13 +484,30 @@ RawDockNode _mapped(
   RawDockNode Function(RawDockGroup group) change,
 ) => switch (node) {
   final RawDockGroup group => change(group),
-  final RawDockSplit split => RawDockSplit(
-    axis: split.axis,
-    children: [for (final child in split.children) _mapped(child, change)],
-    extent: split.extent,
-    flex: split.flex,
-  ),
+  final RawDockSplit split => split._with([
+    for (final child in split.children) _mapped(child, change),
+  ]),
 };
+
+// [node] with the splits round [panel] open.
+RawDockNode _opened(RawDockNode node, String panel) =>
+    node is! RawDockSplit ||
+        !_groupsIn(node).any((group) => group.panels.contains(panel))
+    ? node
+    : node
+          ._with([for (final child in node.children) _opened(child, panel)])
+          ._expanded(true);
+
+// The nearest area in [node] with an extent that [group] is in, or that it is.
+RawDockNode? _sideOf(RawDockNode node, RawDockGroup group) {
+  if (node is! RawDockSplit) return null;
+  for (final child in node.children) {
+    if (_groupsIn(child).any((other) => identical(other, group))) {
+      return _sideOf(child, group) ?? (child.extent == null ? null : child);
+    }
+  }
+  return null;
+}
 
 // [node] without groups that have nothing in them, splits of one area, and splits
 // in one that goes the same way. Null if nothing is left.
@@ -451,13 +528,12 @@ RawDockNode? _tidy(RawDockNode node) {
   }
   return switch (parts) {
     [] => null,
-    [final only] => only._sized(node.extent, node.flex),
-    _ => RawDockSplit(
-      axis: node.axis,
-      children: parts,
-      extent: node.extent,
-      flex: node.flex,
+    [final only] => only._sized(
+      node.extent,
+      node.flex,
+      expanded: only.expanded && node.expanded,
     ),
+    _ => node._with(parts),
   };
 }
 
@@ -476,12 +552,12 @@ Iterable<RawDockNode> _partsOf(RawDockSplit split) {
         );
   return [
     for (final part in parts)
-      if (part.extent != null)
-        part
-      else if (whole == null)
-        part._sized(null, split.flex * part.flex / shared)
-      else
-        part._sized(room * part.flex / shared, 1),
+      (part.extent != null
+              ? part
+              : whole == null
+              ? part._sized(null, split.flex * part.flex / shared)
+              : part._sized(room * part.flex / shared, 1))
+          ._expanded(part.expanded && split.expanded),
   ];
 }
 
@@ -493,12 +569,14 @@ RawDockNode? _read(Object? json, Set<String> seen) {
     _ => null,
   };
   final extent = size('extent'), flex = size('flex') ?? 1;
+  final expanded = json['expanded'] != false;
   if (json['children'] case final List<Object?> parts) {
     return RawDockSplit(
       axis: json['axis'] == Axis.vertical.name
           ? Axis.vertical
           : Axis.horizontal,
       children: [for (final part in parts) ?_read(part, seen)],
+      expanded: expanded,
       extent: extent,
       flex: flex,
     );
@@ -512,7 +590,7 @@ RawDockNode? _read(Object? json, Set<String> seen) {
       ],
       id: id is String ? id : null,
       selected: selected is String ? selected : null,
-      expanded: json['expanded'] != false,
+      expanded: expanded,
       extent: extent,
       flex: flex,
     );

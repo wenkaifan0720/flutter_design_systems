@@ -268,12 +268,12 @@ final Map<String, DocExample> _examples = {
         ],
       ),
     );
-    final opened = layout.put('licence', near: 'middle');
+    final opened = layout.put('license', near: 'middle');
     final saved = jsonEncode(opened);
     return Text(saved, textDirection: TextDirection.ltr);
   },
   'RawDockView': (context) {
-    var layout = const RawDockLayout(RawDockGroup(['readme', 'licence']));
+    var layout = const RawDockLayout(RawDockGroup(['readme', 'license']));
     void setState(VoidCallback change) => change();
     return RawDockView(
       layout: layout,
@@ -286,6 +286,7 @@ final Map<String, DocExample> _examples = {
       tabBuilder: (context, panel, details) => Text(panel.label),
       dividerBuilder: (context, states, axis) =>
           const ColoredBox(color: Color(0xFFDDDDDD)),
+      targetBuilder: (context) => const ColoredBox(color: Color(0x332266FF)),
     );
   },
   'RawDragArea': (context) => RawDragArea(

@@ -707,6 +707,88 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a screen reader comes from the last place of a list to what is '
+      'beside it, and back', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      harness(
+        RawDragArea(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 200,
+                child: RawDragPlaces<String, int>(
+                  label: 'Steps',
+                  placeAt: (drag, at) => (at.dy ~/ 100).clamp(0, 3),
+                  nextPlace: (drag, from, way) {
+                    final to = switch (way) {
+                      AxisDirection.up => (from ?? 4) - 1,
+                      AxisDirection.down => (from ?? -1) + 1,
+                      _ => -1,
+                    };
+                    return to < 0 || to > 3 ? null : to;
+                  },
+                  rectOf: (place) => Rect.fromLTWH(0, place * 100, 200, 100),
+                  placeLabel: (place) => 'Step $place',
+                  onAccept: (drag, place) {},
+                  builder: (context, drag, place) => SizedBox(
+                    height: 400,
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: RawDraggable<String>(
+                        data: 'a',
+                        label: 'a',
+                        builder: (context, states) => const SizedBox(
+                          width: 200,
+                          height: 100,
+                          child: Text('a'),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              for (final name in ['Bin', 'Shelf'])
+                RawDragTarget<String>(
+                  label: name,
+                  onAccept: (drag) {},
+                  builder: (context, drag) =>
+                      const SizedBox(width: 200, height: 400),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    SemanticsNode node() => tester.getSemantics(find.bySemanticsLabel('a'));
+    String value() => node().getSemanticsData().value;
+    Future<void> act(SemanticsAction action, [Object? args]) async {
+      node().owner!.performAction(node().id, action, args);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    await act(
+      SemanticsAction.customAction,
+      CustomSemanticsAction.getIdentifier(
+        const CustomSemanticsAction(label: 'Pick up'),
+      ),
+    );
+    final heard = [value()];
+    for (var i = 0; i < 7; i++) {
+      await act(SemanticsAction.increase);
+      heard.add(value());
+    }
+    expect(heard, containsAllInOrder(['Step 3', 'Bin', 'Shelf', 'Shelf']));
+    for (var i = 0; i < 6; i++) {
+      await act(SemanticsAction.decrease);
+      heard.add(value());
+    }
+    expect(heard, containsAllInOrder(['Shelf', 'Bin', 'Steps, Step 3', 'Step 0']));
+    semantics.dispose();
+  });
+
   testWidgets('in large text everything still works', (tester) async {
     final page = await _open(tester, const _Page(textScale: 2));
     final pointer = await _take(tester, 'Task 1');

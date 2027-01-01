@@ -21,6 +21,7 @@ class _Page extends StatefulWidget {
     this.hasButtons = true,
     this.other,
     this.hasField = false,
+    this.refused,
     this.padding = EdgeInsets.zero,
     this.hasTrailing = false,
   });
@@ -33,6 +34,8 @@ class _Page extends StatefulWidget {
   final TextDirection direction;
   // The tabs of a second row in the same area.
   final List<String>? other;
+  // One that neither row takes from the other.
+  final String? refused;
   final EdgeInsets padding;
 
   @override
@@ -99,6 +102,9 @@ class _PageState extends State<_Page> {
               tabs.insert(index, drag.taken);
             });
           },
+    onWillAccept: widget.refused == null
+        ? null
+        : (drag) => drag.taken != widget.refused,
     onAdd: () => setState(() => tabs.add('new${++opened}')),
     panelIdOf: (tab) => 'panel $tab',
     semanticActionsOf: (tab) => {
@@ -418,6 +424,20 @@ void main() {
       await _keys(tester, [LogicalKeyboardKey.space]);
       expect(page.said.last, 'select c');
     });
+
+    testWidgets('comes from Backspace too, the key for it on a Mac', (
+      tester,
+    ) async {
+      final page = await _pump(tester, const _Page(hasField: true));
+      await _keys(tester, [_tabKey]);
+      await _keys(tester, [LogicalKeyboardKey.backspace]);
+      expect(page.said, ['close a, then b']);
+      // In a field it only takes a letter.
+      page.field.requestFocus();
+      await tester.pump();
+      await _keys(tester, [LogicalKeyboardKey.backspace]);
+      expect(page.tabs, ['b', 'c']);
+    });
   });
 
   group('the keys of the page', () {
@@ -675,6 +695,28 @@ void main() {
   });
 
   group('between two rows', () {
+    testWidgets('one that is refused goes home', (tester) async {
+      final page = await _pump(
+        tester,
+        const _Page(other: ['x', 'y'], refused: 'b'),
+      );
+      final mouse = await _mouse(tester, _rect(tester, 'b').center);
+      Future<void> bring(String tab) async {
+        await mouse.down(_rect(tester, tab).center);
+        await mouse.moveBy(const Offset(10, 0));
+        await mouse.moveTo(_rect(tester, 'y').centerLeft + const Offset(10, 0));
+        await tester.pumpAndSettle();
+        await mouse.up();
+        await tester.pumpAndSettle();
+      }
+
+      await bring('b');
+      expect(page.said, isEmpty);
+      expect(page.tabs, ['a', 'b', 'c']);
+      await bring('c');
+      expect(page.other, ['x', 'c', 'y']);
+    });
+
     testWidgets('a tab goes with the mouse, where room is made', (
       tester,
     ) async {

@@ -53,7 +53,7 @@ value that is dragged or changed with the keyboard.
 | Side sheet | `RawSideSheetRoute` | |
 | Split button | `RawSplitButton` | |
 | Split view | `RawSplitView` | |
-| Panels that people arrange, in groups with tabs that they make wider and close | `RawDockView`, `RawDockLayout`, `RawDockPanel` | (none) |
+| Panels that people arrange, in groups with tabs that they move, make wider and close | `RawDockView`, `RawDockLayout`, `RawDockPanel` | (none) |
 | Swipe actions | `RawSwipeActions`; `RawSwipeActionsSemantics` inside a row's own semantics node | `Dismissible` |
 | Tag input | `RawTagInput` | `InputChip` |
 | Toasts | `RawToaster` | `ScaffoldMessenger` |

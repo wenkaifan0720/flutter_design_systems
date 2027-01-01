@@ -86,6 +86,13 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _words = {
   'boardPickUpLabel': (l) => l.boardPickUpLabel,
   'dragStartLabel': (l) => l.dragStartLabel,
   'dragEndLabel': (l) => l.dragEndLabel,
+  'dockLeftOfLabel': (l) => l.dockLeftOfLabel('Done'),
+  'dockRightOfLabel': (l) => l.dockRightOfLabel('Done'),
+  'dockAboveLabel': (l) => l.dockAboveLabel('Done'),
+  'dockBelowLabel': (l) => l.dockBelowLabel('Done'),
+  'dockLeftEdgeLabel': (l) => l.dockLeftEdgeLabel,
+  'dockRightEdgeLabel': (l) => l.dockRightEdgeLabel,
+  'dockBottomEdgeLabel': (l) => l.dockBottomEdgeLabel,
   'boardPickedUpLabel': (l) => l.boardPickedUpLabel,
   'boardPutDownLabel': (l) => l.boardPutDownLabel,
   'boardPutBackLabel': (l) => l.boardPutBackLabel,
@@ -317,6 +324,7 @@ const Map<String, Set<String>> _latinInRtl = {
 };
 const _filled = {
   'column': 'Done',
+  'panel': 'Done',
   'text': 'for you',
   'amount': '10',
   'key': 'Enter',
