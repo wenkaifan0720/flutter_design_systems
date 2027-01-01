@@ -100,6 +100,8 @@ class _FieldState extends State<_Field> {
   late DateTime? value = widget.value;
   final List<DateTime?> sent = [];
 
+  void set(DateTime? next) => setState(() => value = next);
+
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.topLeft,
@@ -290,6 +292,11 @@ void main() {
       expect(find.text('17'), findsOneWidget);
       expect(find.text('05'), findsOneWidget);
       expect(find.text('2026'), findsOneWidget);
+      // Also one that comes before anything is typed.
+      _field(tester).set(DateTime(2027, 3, 4, 18, 5));
+      await tester.pump();
+      expect(find.text('18'), findsOneWidget);
+      expect(find.text('2027'), findsOneWidget);
     });
 
     testWidgets('one frame: focused while either part has the focus; error '

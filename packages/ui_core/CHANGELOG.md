@@ -101,6 +101,7 @@
   type. It lost it at the first letter that changed the list.
 - **An open submenu closes when the pointer goes on to another command of its menu.** It stayed open beside that command until the whole menu
   closed. The pointer has a moment to go across other commands into the submenu.
+- A `RawDateTimeField` shows a value that your app sets before anybody typed in it. It kept the one it began with.
 - The row of a submenu has the `mouseCursor` of its menu. It had the hand in every design.
 - A card of a `RawBoard` that the mouse flicks into another column goes there, also if the button is up before the next frame. It went back.
 

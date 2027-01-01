@@ -438,7 +438,7 @@ class _RawDateTimeFieldState extends State<RawDateTimeField> {
   DateTime? _day;
   RawTimeOfDay? _time;
   // What was last sent, so the app's echo of it keeps the parts as typed.
-  late DateTime? _sent = widget.value;
+  DateTime? _sent;
   // Typing goes on from the day's last segment to the time's first.
   final List<SegmentedField?> _joined = [null, null];
 
@@ -451,8 +451,7 @@ class _RawDateTimeFieldState extends State<RawDateTimeField> {
   @override
   void initState() {
     super.initState();
-    _day = _dayOf(widget.value);
-    _time = _timeOf(widget.value);
+    _load();
   }
 
   @override
