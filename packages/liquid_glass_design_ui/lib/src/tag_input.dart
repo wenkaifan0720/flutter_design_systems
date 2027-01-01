@@ -9,7 +9,8 @@ import 'package:ui_core/ui_core.dart'
     show RawComboboxField, RawTagDetails, RawTagInput, rawReduceMotionOf;
 
 import 'field_error.dart';
-import 'fields.dart' show GlassTextField, GlassTextFieldStyle, fieldStyleOf;
+import 'fields.dart'
+    show GlassTextField, GlassTextFieldStyle, PartOfField, fieldStyleOf;
 import 'glass.dart';
 import 'hover.dart' show presentsAsDesktop;
 import 'return_presses.dart';
@@ -176,6 +177,7 @@ class _GlassTagInputState<T extends Object> extends State<GlassTagInput<T>> {
           fieldStyle: style,
           semanticLabel: widget.semanticLabel,
           brightness: widget.brightness,
+          hasError: widget.errorText != null,
         ),
         tagBuilder: (context, value, tag) => _Tag(
           label: widget.labelOf(value),
@@ -224,6 +226,7 @@ class _Entry extends StatelessWidget {
     required this.fieldStyle,
     required this.semanticLabel,
     required this.brightness,
+    required this.hasError,
   });
 
   final RawComboboxField field;
@@ -234,6 +237,8 @@ class _Entry extends StatelessWidget {
   final GlassTextFieldStyle fieldStyle;
   final String? semanticLabel;
   final Brightness? brightness;
+  // With one the entry has a node that says it, which the text field joins; without one the text field has its own.
+  final bool hasError;
 
   @override
   Widget build(BuildContext context) {
@@ -295,7 +300,7 @@ class _Entry extends StatelessWidget {
             remove();
             return KeyEventResult.handled;
           },
-          child: entry,
+          child: PartOfField(isPart: hasError, child: entry),
         );
       },
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -30,7 +31,7 @@ void main() {
     return found;
   }
 
-  for (final (name, field) in <(String, Widget Function(String? error))>[
+  final fields = <(String, Widget Function(String? error))>[
     (
       'number',
       (e) => GlassNumberField(value: 2, onChanged: (_) {}, errorText: e),
@@ -83,7 +84,8 @@ void main() {
       ),
     ),
     ('text', (e) => GlassTextField(semanticLabel: 'City', errorText: e)),
-  ]) {
+  ];
+  for (final (name, field) in fields) {
     for (final desk in const [false, true]) {
       testWidgets('$name${desk ? ", a Mac's" : ''}', (t) async {
         await ready(t);
@@ -112,6 +114,71 @@ void main() {
         expect(await put(null), alone);
         handle.dispose();
       });
+    }
+  }
+
+  for (final (name, field) in <(String, Widget Function(String? error))>[
+    ...fields,
+    (
+      'time',
+      (e) => GlassDatePicker(
+        value: DateTime(2026, 12, 29, 9, 41),
+        onChanged: (_) {},
+        firstDate: DateTime(2026),
+        lastDate: DateTime(2028),
+        mode: GlassDatePickerMode.time,
+        errorText: e,
+      ),
+    ),
+    (
+      'password',
+      (e) => GlassPasswordField(semanticLabel: 'Password', errorText: e),
+    ),
+    (
+      'one-time code',
+      (e) => GlassOtpField(
+        semanticLabel: 'Code',
+        errorText: e,
+        onCompleted: (_) {},
+      ),
+    ),
+  ]) {
+    for (final desk in const [false, true]) {
+      testWidgets(
+        '$name${desk ? ", a Mac's" : ''}: the keyboard stays as the words come and go',
+        (t) async {
+          await ready(t);
+          Future<void> put(String? error) async {
+            final it = Align(alignment: Alignment.topLeft, child: field(error));
+            await t.pumpWidget(
+              stage(
+                Overlay.wrap(child: desk ? GlassSizes.desktop(child: it) : it),
+              ),
+            );
+            await t.pumpAndSettle();
+          }
+
+          await put(null);
+          await t.sendKeyEvent(LogicalKeyboardKey.tab);
+          await t.pumpAndSettle();
+          // Where the keys go, the part that draws it, and the text with its keyboard, if one types in it.
+          (FocusNode?, State?, bool) has() => (
+            FocusManager.instance.primaryFocus,
+            find.byType(EditableText).evaluate().isEmpty
+                ? null
+                : t.state(find.byType(EditableText).first),
+            t.testTextInput.isVisible,
+          );
+          final before = has();
+          expect(before.$1?.context, isNotNull);
+          final part = before.$1!.context;
+          for (final error in [wrong, null]) {
+            await put(error);
+            expect(has(), before, reason: '$error');
+            expect(before.$1!.context, same(part), reason: '$error');
+          }
+        },
+      );
     }
   }
 
