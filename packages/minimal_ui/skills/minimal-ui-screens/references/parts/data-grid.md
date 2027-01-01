@@ -8,6 +8,7 @@ A data grid is a table of thousands of rows whose cells people can select, copy 
 
 - [`MinimalDataTable`](data-table.md) for some dozens of rows, or for rows that open.
 - [`MinimalTable`](table.md) for figures people only read.
+- [`MinimalTreeView`](tree-view.md) for things that only have a name, such as folders.
 
 ## How it is made
 
@@ -27,24 +28,30 @@ A data grid is a table of thousands of rows whose cells people can select, copy 
 `RawDataGridCell<R>(…)`: What a cell of a `RawDataGrid` is drawn from.
 
 - `required R row`: The row's data.
-- `required int index`: The place of the row in the grid, from 0.
+- `required int index`: The place of its line in the grid, from 0.
 - `required RawDataGridColumn<R> column`: The column.
 - `required String text`: What the cell says.
 - `required Set<WidgetState> states`: The states: `WidgetState.hovered` while a mouse is over the row, `WidgetState.focused` in the cell with the keyboard, `WidgetState.selected` in a selected row and in each of several selected cells, `WidgetState.dragged` while the column is moved, when the cell lies over others, and `WidgetState.scrolledUnder` in the pinned column that others scroll away under, for a line between them.
 - `ValueChanged<Object?>? onChanged`: Puts another value into the cell, for a check box or a switch in it: a `bool` in a column with yes or no.
+- `int? depth`: How deep the row stands in a `RawDataGridController.tree`, with 0 at the top.
+- `bool isOpen = false`: Whether what the row holds is shown under it.
+- `VoidCallback? onToggle`: Opens the row, or closes it, for an arrow before the `text`.
 
 `RawDataGridChange<R>(…)`: A row that people have changed in a `RawDataGrid`.
 
 - `required R before`: The row as it was.
 - `required R after`: The row with the new values.
 
-`RawDataGridController<R>(…)`: Holds the rows of a `RawDataGrid`, and how they are filtered, sorted and selected.
+`RawDataGridController<R>(…)`: Holds the rows of a `RawDataGrid`, and how they are filtered, sorted, grouped and selected.
 
 - `required List<R> rows`: All rows, not filtered and not sorted.
 - `required List<RawDataGridColumn<R>> columns`: The columns, in order.
 - `Object Function(R)? rowKey`: What tells a row from the others; null takes the row itself.
 - `bool Function(R, String)? filter`: Whether `query` matches a row; null keeps every row.
 - `bool cycleToUnsorted = true`: Whether a third press on a heading ends the sorting.
+- `List<String> groupBy = const []`: The ids of the columns whose values make groups, such as the client and, in each group, the project.
+
+`RawDataGridController<R>.tree(…)`: A grid of things that hold others, such as projects and their parts: those at the top are `roots`, and `childrenOf` gives what is in one. Also takes `required List<R> roots`, `required Iterable<R> Function(R) childrenOf`. Without `rows`, `groupBy`.
 
 `RawTableLayout(…)`: The widths and the order that people gave the columns of a table, and which of them they hid.
 
@@ -252,6 +259,152 @@ class _ChangeHoursState extends State<ChangeHours> {
         ),
       ],
     ),
+  );
+}
+```
+
+## Add up the hours of each client
+
+Group the rows by one or more columns. Each group has its name, its number of rows and the totals of its columns, and the line at the foot has those of all rows. Press a group to close it. Then sort by Hours: the groups go by their totals, and the rows in each by their own hours.
+
+```dart
+import 'package:minimal_ui/minimal_ui.dart';
+
+typedef Entry = ({String client, String task, double hours, int rate});
+
+class AddUpHours extends StatefulWidget {
+  const AddUpHours({super.key});
+  @override
+  State<AddUpHours> createState() => _AddUpHoursState();
+}
+
+class _AddUpHoursState extends State<AddUpHours> {
+  static const clients = ['Harbour Museum', 'Café Almeida', 'City Library'];
+  static const tasks = ['Draw the map', 'Press check', 'Write captions'];
+
+  final entries = RawDataGridController<Entry>(
+    rows: [
+      for (var i = 0; i < 600; i++)
+        (
+          client: clients[i * 5 % 7 % 3],
+          task: tasks[i % 3],
+          hours: (i * 7 % 15 + 1) / 4,
+          rate: 80 + i % 4 * 5,
+        ),
+    ],
+    groupBy: ['client'],
+    columns: [
+      RawDataGridColumn.text(
+        id: 'task',
+        label: 'Task',
+        minWidth: 150,
+        valueOf: (entry) => entry.task,
+      ),
+      RawDataGridColumn.text(
+        id: 'client',
+        label: 'Client',
+        width: 140,
+        valueOf: (entry) => entry.client,
+      ),
+      RawDataGridColumn.number(
+        id: 'hours',
+        label: 'Hours',
+        width: 100,
+        fractionDigits: 2,
+        hasTotal: true,
+        valueOf: (entry) => entry.hours,
+      ),
+      RawDataGridColumn.money(
+        id: 'amount',
+        label: 'Amount',
+        width: 130,
+        hasTotal: true,
+        valueOf: (entry) =>
+            RawMoney((entry.hours * entry.rate * 100).round(), 'EUR'),
+      ),
+    ],
+  );
+
+  @override
+  void dispose() {
+    entries.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 640, maxHeight: 340),
+    child: MinimalDataGrid(
+      controller: entries,
+      semanticLabel: 'Hours of each client',
+    ),
+  );
+}
+```
+
+## Open a project
+
+A row can hold others, such as a project and its parts. Press the arrow to open it, or Enter in its first cell. People copy and change these rows like any others.
+
+```dart
+import 'package:minimal_ui/minimal_ui.dart';
+
+class Work {
+  const Work(this.name, this.hours, [this.parts = const []]);
+
+  final String name;
+  final double hours;
+  final List<Work> parts;
+}
+
+class OpenProjects extends StatefulWidget {
+  const OpenProjects({super.key});
+  @override
+  State<OpenProjects> createState() => _OpenProjectsState();
+}
+
+class _OpenProjectsState extends State<OpenProjects> {
+  final projects = RawDataGridController<Work>.tree(
+    roots: const [
+      Work('Harbour Museum', 41, [
+        Work('Ship room', 26.5, [
+          Work('Draw the map', 18),
+          Work('Write captions', 8.5),
+        ]),
+        Work('Tickets', 14.5),
+      ]),
+      Work('Café Almeida', 12.25, [Work('Menu', 9), Work('Window', 3.25)]),
+      Work('City Library', 7.5),
+    ],
+    childrenOf: (work) => work.parts,
+    columns: [
+      RawDataGridColumn.text(
+        id: 'name',
+        label: 'Project',
+        minWidth: 200,
+        valueOf: (work) => work.name,
+      ),
+      RawDataGridColumn.number(
+        id: 'hours',
+        label: 'Hours',
+        width: 100,
+        fractionDigits: 2,
+        hasTotal: true,
+        valueOf: (work) => work.hours,
+      ),
+    ],
+  );
+
+  @override
+  void dispose() {
+    projects.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 480, maxHeight: 340),
+    child: MinimalDataGrid(controller: projects, semanticLabel: 'Projects'),
   );
 }
 ```

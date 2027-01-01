@@ -35,6 +35,9 @@ const double _row = 32;
 /// mouse or a finger, and copy them for a spreadsheet. With [onRowsChanged] they
 /// type over cells and paste, and a message counts what didn't fit.
 ///
+/// The controller's `groupBy` puts the rows in groups, each with the totals of its
+/// columns, and [RawDataGridController.tree] shows things that hold others.
+///
 /// ```dart
 /// MinimalDataGrid<({String task, double hours})>(controller: entries, semanticLabel: 'Time entries')
 /// ```
@@ -156,6 +159,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
     Set<WidgetState> states, {
     required Color fill,
     required BorderSide rule,
+    bool isFoot = false,
   }) {
     final over = states.contains(WidgetState.scrolledUnder),
         moved = states.contains(WidgetState.dragged);
@@ -163,6 +167,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
     return BoxDecoration(
       color: fill,
       border: BorderDirectional(
+        top: isFoot ? strong : BorderSide.none,
         bottom: rule,
         start: moved || over && pinned == RawDataGridPin.end
             ? strong
@@ -294,11 +299,8 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
     );
   }
 
-  Widget _cell(BuildContext context, RawDataGridCell<R> cell) {
-    final t = context.minimalTheme;
-    final RawDataGridCell(:column, :states, :text) = cell;
-    final so = _styleAt(t, states);
-    final ground = so.backgroundColor ?? minimalBackgroundColor(context);
+  // A cell's ground with what a mouse and the selection add to it.
+  Color _fill(MinimalThemeData t, Color ground, Set<WidgetState> states) {
     var fill = states.contains(WidgetState.selected)
         ? Color.alphaBlend(t.selection, ground)
         : ground;
@@ -311,45 +313,222 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
         fill,
       );
     }
+    return fill;
+  }
+
+  // The arrow that opens a group or a row of a tree, with the space before it. A
+  // row that holds nothing keeps the space, so that all names stand in a line.
+  Widget _arrow(
+    BuildContext context, {
+    required double before,
+    required bool isOpen,
+    required VoidCallback? onTap,
+  }) {
+    final t = context.minimalTheme;
+    final finger = minimalTapTargetHeight(context) >= 40;
+    final turn = Directionality.of(context) == TextDirection.rtl ? -.25 : .25;
+    final arrow = Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: before,
+        end: finger ? MinimalSpacing.s16 : MinimalSpacing.s8,
+      ),
+      child: SizedBox(
+        width: MinimalIconSize.i14,
+        height: double.infinity,
+        child: onTap == null
+            ? null
+            : AnimatedRotation(
+                turns: isOpen ? turn : 0,
+                duration: context.minimalStill
+                    ? Duration.zero
+                    : MinimalMotion.of(context).base,
+                child: MinimalGlyph(
+                  RawGlyph.chevronEnd,
+                  size: MinimalIconSize.i14,
+                  color: t.mutedForeground,
+                ),
+              ),
+      ),
+    );
+    return onTap == null
+        ? arrow
+        : GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: onTap,
+            child: arrow,
+          );
+  }
+
+  // How much further in each level of a tree and of groups is.
+  static const double _indent = 16;
+
+  // A cell of a group's line, or of the line with the totals.
+  Widget _summary(BuildContext context, RawDataGridSummary<R> summary) {
+    final t = context.minimalTheme;
+    final RawDataGridSummary(:column, :states, :label, :text) = summary;
+    final so = _styleAt(t, states), room = _room(context, so);
+    final isFoot = summary.groupedBy == null;
+    final words = RawWidgetsLocalizations.of(context);
+    Widget line(String text, TextStyle style, {String? semanticsLabel}) =>
+        minimalCapLabel(
+          Text(
+            text,
+            style: style,
+            semanticsLabel: semanticsLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        );
+    // A sum that is wider than its column is smaller, never cut.
+    final total = text.isEmpty
+        ? null
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            child: line(text, _type(t, so, column).medium),
+          );
+    final before = Directionality.of(context) == TextDirection.ltr
+        ? room.left
+        : room.right;
+    final name = label == null
+        ? null
+        : Row(
+            children: [
+              if (!isFoot)
+                _arrow(
+                  context,
+                  before: before + _indent * summary.depth,
+                  isOpen: summary.isOpen,
+                  onTap: summary.onToggle,
+                )
+              else
+                SizedBox(width: before),
+              Flexible(
+                child: line(
+                  label,
+                  so.text(
+                    t.bodySmall.medium,
+                    so.foregroundColor ?? t.foreground,
+                  ),
+                ),
+              ),
+              if (!isFoot) ...[
+                const SizedBox.square(dimension: MinimalSpacing.s8),
+                line(
+                  words.formatDecimal(summary.rows.length),
+                  t.monoValue.c(t.mutedForeground),
+                  semanticsLabel: words.rowCountLabel(summary.rows.length),
+                ),
+              ],
+              if (total != null) ...[
+                const SizedBox.square(dimension: MinimalSpacing.s8),
+                const Spacer(),
+                total,
+              ],
+            ],
+          );
+    final cell = Container(
+      decoration: _ground(
+        t,
+        column.pinned,
+        states,
+        fill: _fill(t, t.muted, states),
+        rule: so.rule(t.rule),
+        isFoot: isFoot,
+      ),
+      padding: name == null
+          ? room
+          : EdgeInsetsDirectional.only(
+              end: Directionality.of(context) == TextDirection.ltr
+                  ? room.right
+                  : room.left,
+            ),
+      alignment: name != null
+          ? null
+          : column.numeric
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
+      child: name ?? total,
+    );
+    return summary.onToggle == null
+        ? cell
+        : GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: summary.onToggle,
+            child: cell,
+          );
+  }
+
+  Widget _cell(BuildContext context, RawDataGridCell<R> cell) {
+    final t = context.minimalTheme;
+    final RawDataGridCell(:column, :states, :text, :depth) = cell;
+    final so = _styleAt(t, states), room = _room(context, so);
+    final ground = so.backgroundColor ?? minimalBackgroundColor(context);
     final ink = so.foregroundColor ?? t.foreground;
+    final isLeft = Directionality.of(context) == TextDirection.ltr;
+    final child =
+        cellBuilder?.call(context, cell) ??
+        switch (cell.value) {
+          final bool yes when cell.onChanged != null => ExcludeFocus(
+            child: MinimalCheckbox(
+              value: yes,
+              semanticLabel: column.label,
+              onChanged: cell.onChanged,
+            ),
+          ),
+          true => MinimalGlyph(
+            RawGlyph.check,
+            size: so.iconSize ?? MinimalIconSize.i14,
+            color: ink,
+            semanticLabel: text,
+          ),
+          false => Semantics(label: text),
+          _ => minimalCapLabel(
+            Text(
+              text,
+              style: _type(t, so, column),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        };
     return Container(
       decoration: _ground(
         t,
         column.pinned,
         states,
-        fill: fill,
+        fill: _fill(t, ground, states),
         rule: so.rule(t.rule),
       ),
-      padding: _room(context, so),
-      alignment: column.numeric
+      padding: depth == null
+          ? room
+          : EdgeInsetsDirectional.only(end: isLeft ? room.right : room.left),
+      alignment: depth != null
+          ? null
+          : column.numeric
           ? AlignmentDirectional.centerEnd
           : AlignmentDirectional.centerStart,
-      child:
-          cellBuilder?.call(context, cell) ??
-          switch (cell.value) {
-            final bool yes when cell.onChanged != null => ExcludeFocus(
-              child: MinimalCheckbox(
-                value: yes,
-                semanticLabel: column.label,
-                onChanged: cell.onChanged,
-              ),
+      child: depth == null
+          ? child
+          : Row(
+              children: [
+                _arrow(
+                  context,
+                  before: (isLeft ? room.left : room.right) + _indent * depth,
+                  isOpen: cell.isOpen,
+                  onTap: cell.onToggle,
+                ),
+                Expanded(
+                  child: Align(
+                    alignment: column.numeric
+                        ? AlignmentDirectional.centerEnd
+                        : AlignmentDirectional.centerStart,
+                    child: child,
+                  ),
+                ),
+              ],
             ),
-            true => MinimalGlyph(
-              RawGlyph.check,
-              size: so.iconSize ?? MinimalIconSize.i14,
-              color: ink,
-              semanticLabel: text,
-            ),
-            false => Semantics(label: text),
-            _ => minimalCapLabel(
-              Text(
-                text,
-                style: _type(t, so, column),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          },
     );
   }
 
@@ -432,6 +611,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
             ),
       headingBuilder: _heading,
       cellBuilder: _cell,
+      summaryBuilder: _summary,
       rangeBuilder: (context, states) => DecoratedBox(
         decoration: BoxDecoration(
           border: Border.all(

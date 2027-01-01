@@ -518,7 +518,7 @@ void main() {
       for (final column in kinds()) {
         final sorted = grid(rows: one.reversed.toList(), columns: kinds())
           ..sortBy(column.id);
-        expect(sorted.rowAt(0).id, 1, reason: column.id);
+        expect(sorted.rowAt(0)!.id, 1, reason: column.id);
       }
     });
   });
@@ -950,7 +950,7 @@ void main() {
       for (var i = 0; i < 3; i++) {
         await key(t, LogicalKeyboardKey.arrowDown);
       }
-      expect(controller.rowAt(3).id, 3);
+      expect(controller.rowAt(3)!.id, 3);
       controller.sortBy('name', RawSortDirection.descending);
       await t.pump();
       expect(where(), '9996 name');

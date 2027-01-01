@@ -981,17 +981,17 @@ final Map<String, DocExample> _examples = {
   'RawDataGridController': (context) => _own(
     RawDataGridController<Uri>(
       rows: servers,
+      groupBy: const ['scheme'],
       columns: [
         RawDataGridColumn.text(
           id: 'host',
           label: 'Host',
           valueOf: (server) => server.host,
         ),
-        RawDataGridColumn.number(
-          id: 'port',
-          label: 'Port',
-          width: 80,
-          valueOf: (server) => server.port,
+        RawDataGridColumn.text(
+          id: 'scheme',
+          label: 'Scheme',
+          valueOf: (server) => server.scheme,
         ),
       ],
     ),
