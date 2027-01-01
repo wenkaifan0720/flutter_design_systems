@@ -1416,7 +1416,11 @@ class _RawTextFieldSelectionGestureDetectorBuilder
   _RawTextFieldSelectionGestureDetectorBuilder({
     required _RawTextFieldState state,
   }) : _state = state,
-       super(delegate: state, platform: () => state._platform);
+       super(
+         delegate: state,
+         platform: () => state._platform,
+         isMenuShown: () => state._menuKeys.isShown,
+       );
 
   final _RawTextFieldState _state;
 

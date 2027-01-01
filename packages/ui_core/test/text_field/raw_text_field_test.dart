@@ -384,6 +384,9 @@ void main() {
         await mouse.up();
       } else {
         await tester.longPressAt(at);
+        // An iPhone's menu comes at a tap on the caret that the hold put there.
+        await tester.pump(const Duration(seconds: 1));
+        if (layout == null) await tester.tapAt(at);
       }
       await tester.pumpAndSettle();
       expect(

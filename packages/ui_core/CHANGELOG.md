@@ -57,6 +57,10 @@
 - When the number of items changes while one is dragged, the drag ends. Lifting the finger then threw an exception in a debug build.
 - On macOS and iOS Command with Up or Down scrolls a page to its top or its end, as in Safari and in a Mac's own pages of text. It scrolled by
   one line while a control had the focus, and not at all before that.
+- On an iPhone a tap on the caret or on selected words closes a text field's menu, and the next one opens it, as in Apple's fields. With iOS's
+  own menu each of these taps opened it again.
+- On an iPhone a hold that puts the caret into some words shows no menu when the finger lifts. A tap on the caret does, and in an empty field
+  the hold still does, to paste.
 
 ## 3.25.0
 

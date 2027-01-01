@@ -70,4 +70,47 @@ void main() {
     await t.pumpAndSettle();
     expect(words.selection.textInside(words.text), 'straightforwardly');
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  // iOS 27.2: once the finger has put the caret somewhere a tap there brings the menu. In an empty field the hold does, to paste.
+  bool menu(WidgetTester t) =>
+      t
+          .state<EditableTextState>(find.byType(EditableText))
+          .selectionOverlay
+          ?.toolbarIsVisible ??
+      false;
+
+  testWidgets(
+    'shows no menu in words on an iPhone, and one in an empty field',
+    (t) async {
+      final start = await pump(t), at = start + Offset(letter(t) * 8, 0);
+      await t.longPressAt(at);
+      await t.pumpAndSettle();
+      expect(menu(t), isFalse);
+      await t.pump(const Duration(seconds: 1));
+      await t.tapAt(at);
+      await t.pumpAndSettle();
+      expect(menu(t), isTrue);
+      await t.pump(const Duration(seconds: 1));
+      words.clear();
+      await t.pumpAndSettle();
+      await t.longPressAt(start);
+      await t.pumpAndSettle();
+      expect(menu(t), isTrue);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets('shows the menu of a word that can only be read', (t) async {
+    final start = await pump(t, readOnly: true);
+    await t.longPressAt(start + Offset(letter(t) * 8, 0));
+    await t.pumpAndSettle();
+    expect(menu(t), isTrue);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('shows the menu on Android', (t) async {
+    final start = await pump(t);
+    await t.longPressAt(start + Offset(letter(t) * 8, 0));
+    await t.pumpAndSettle();
+    expect(menu(t), isTrue);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }

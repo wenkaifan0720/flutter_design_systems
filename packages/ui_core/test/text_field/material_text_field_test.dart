@@ -9234,14 +9234,14 @@ void main() {
 
       // Long press at the end of the first line to move the cursor to the end of the first line
       // where the word wrap is. Since there is a word wrap here, and the direction of the text is LTR,
-      // the TextAffinity will be upstream and against the natural direction. The toolbar is also
-      // shown after a long press.
+      // the TextAffinity will be upstream and against the natural direction. An iPhone
+      // shows no toolbar after it.
       await tester.longPressAt(endPos);
       await tester.pumpAndSettle(const Duration(milliseconds: 500));
       expect(controller.selection.isCollapsed, true);
       expect(controller.selection.baseOffset, 46);
       expect(controller.selection.affinity, TextAffinity.upstream);
-      _expectCupertinoToolbarForCollapsedSelection();
+      _expectNoCupertinoToolbar();
 
       // Tap at the same position to toggle the toolbar.
       await tester.tapAt(endPos);
@@ -9249,7 +9249,7 @@ void main() {
       expect(controller.selection.isCollapsed, true);
       expect(controller.selection.baseOffset, 46);
       expect(controller.selection.affinity, TextAffinity.upstream);
-      _expectNoCupertinoToolbar();
+      _expectCupertinoToolbarForCollapsedSelection();
 
       // Tap at the beginning of the second line to move the cursor to the front of the first word on the
       // second line, where the word wrap is. Since there is a word wrap here, and the direction of the text is LTR,
@@ -11499,7 +11499,7 @@ void main() {
       // Collapsed cursor for iOS long press.
       expect(controller.selection, const TextSelection.collapsed(offset: 3));
 
-      _expectCupertinoToolbarForCollapsedSelection();
+      _expectToolbarAfterHoldInWords();
     },
     variant: const TargetPlatformVariant(<TargetPlatform>{
       TargetPlatform.iOS,
@@ -12050,8 +12050,13 @@ void main() {
       expect(controller.selection.isCollapsed, isTrue);
       expect(controller.selection.baseOffset, 6);
 
-      // The toolbar from the long press is now dismissed by the second tap.
-      _expectNoCupertinoToolbar();
+      // A Mac's menu from the long press is dismissed by the second tap. An
+      // iPhone shows one at that tap.
+      if (isTargetPlatformMobile) {
+        _expectCupertinoToolbarForCollapsedSelection();
+      } else {
+        _expectNoCupertinoToolbar();
+      }
     },
     variant: const TargetPlatformVariant(<TargetPlatform>{
       TargetPlatform.iOS,
@@ -12201,8 +12206,7 @@ void main() {
 
       // The selection isn't affected by the gesture lift.
       expect(controller.selection, const TextSelection.collapsed(offset: 9));
-      // The toolbar now shows up.
-      _expectCupertinoToolbarForCollapsedSelection();
+      _expectToolbarAfterHoldInWords();
     },
     variant: const TargetPlatformVariant(<TargetPlatform>{
       TargetPlatform.iOS,
@@ -12607,8 +12611,7 @@ void main() {
           affinity: TextAffinity.upstream,
         ),
       );
-      // The toolbar now shows up.
-      _expectCupertinoToolbarForCollapsedSelection();
+      _expectToolbarAfterHoldInWords();
 
       lastCharEndpoint = renderEditable.getEndpointsForSelection(
         const TextSelection.collapsed(offset: 66), // Last character's position.
@@ -13064,8 +13067,7 @@ void main() {
       // Plain collapsed selection at the exact tap position.
       expect(controller.selection, const TextSelection.collapsed(offset: 6));
 
-      // The toolbar shows up.
-      _expectCupertinoToolbarForCollapsedSelection();
+      _expectToolbarAfterHoldInWords();
     },
     variant: const TargetPlatformVariant(<TargetPlatform>{
       TargetPlatform.iOS,
@@ -19006,6 +19008,16 @@ Finder findCupertinoMenu() => find.byWidgetPredicate(
 // where Cupertino says "Select All", "Share...").
 void _expectNoCupertinoToolbar() {
   expect(findMenuButtons(), findsNothing);
+}
+
+// After a hold has put the caret into some words: a Mac shows its menu, an
+// iPhone none (iOS 27.2).
+void _expectToolbarAfterHoldInWords() {
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
+    _expectNoCupertinoToolbar();
+  } else {
+    _expectCupertinoToolbarForCollapsedSelection();
+  }
 }
 
 // Check that the Cupertino text selection toolbars show the expected buttons

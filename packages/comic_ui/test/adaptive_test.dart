@@ -90,9 +90,15 @@ void main() {
           TextSelection(baseOffset: 0, extentOffset: controller.text.length),
         );
         if (comicTouchEditing(defaultTargetPlatform)) {
-          await tester.longPressAt(
-            tester.getTopLeft(find.byType(EditableText)) + const Offset(15, 12),
-          );
+          final at =
+              tester.getTopLeft(find.byType(EditableText)) +
+              const Offset(15, 12);
+          await tester.longPressAt(at);
+          // An iPhone's menu comes at a tap on the caret that the hold put there.
+          if (defaultTargetPlatform == TargetPlatform.iOS) {
+            await tester.pump(const Duration(seconds: 1));
+            await tester.tapAt(at);
+          }
         } else {
           await tester.tap(
             find.byType(EditableText),

@@ -62,6 +62,12 @@ void main() {
     final at = t.getTopLeft(find.byKey(field)) + const Offset(20, 20);
     await t.longPressAt(at);
     await t.pumpAndSettle();
+    // An iPhone's shows it at a tap on the caret that the hold has put there.
+    if (shown.evaluate().isEmpty) {
+      await t.pump(const Duration(seconds: 1));
+      await t.tapAt(at);
+      await t.pumpAndSettle();
+    }
     if (selected) {
       words.selection = const TextSelection(baseOffset: 0, extentOffset: 6);
       await t.pump();
@@ -140,6 +146,36 @@ void main() {
     expect(page.offset, 60);
     expect(shown, findsOneWidget);
   }, variant: iOS);
+
+  // iOS puts its own menu away as the finger comes down, before the tap is known.
+  for (final selected in const [false, true]) {
+    for (final early in const [false, true]) {
+      testWidgets(
+        'on iOS a tap on ${selected ? 'selected words' : 'the caret'} closes it'
+        '${early ? ', also where it goes at the touch' : ''}, '
+        'and the next opens it again',
+        (t) async {
+          await pump(t);
+          await open(t, selected: selected);
+          final at = t.getTopLeft(find.byKey(field)) + const Offset(20, 20);
+          for (final there in [false, true, false]) {
+            await t.pump(const Duration(seconds: 1));
+            final finger = await t.startGesture(at);
+            if (early) {
+              t
+                  .state<EditableTextState>(find.byType(EditableText))
+                  .hideToolbar(false);
+            }
+            await t.pump();
+            await finger.up();
+            await t.pumpAndSettle();
+            expect(shown, there ? findsOneWidget : findsNothing);
+          }
+        },
+        variant: iOS,
+      );
+    }
+  }
 
   testWidgets('the page hears of each scroll once', (t) async {
     final heard = <Type>[];
