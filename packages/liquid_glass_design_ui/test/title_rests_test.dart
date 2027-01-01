@@ -160,6 +160,13 @@ void main() {
     expect(page.offset, 30);
   }, variant: phones);
 
+  testWidgets('the place is where the titles change', (t) async {
+    await open(t);
+    await leave(t, 40);
+    await t.pumpAndSettle();
+    expect(page.offset, GlassNavigationBar.largeHeight - 10);
+  }, variant: iPhone);
+
   testWidgets('a page opened halfway stays there until a finger has it', (
     t,
   ) async {
