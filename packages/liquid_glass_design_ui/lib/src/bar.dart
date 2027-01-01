@@ -22,6 +22,7 @@ import 'chosen.dart';
 import 'style.dart' show isGlass;
 import 'fields.dart' show BarNameField, BarNameFieldState;
 import 'glass.dart';
+import 'ground.dart' show Ground;
 import 'group.dart' show GlassGroup;
 import 'found_scroll.dart';
 import 'hover.dart';
@@ -40,7 +41,7 @@ import 'run.dart';
 import 'scroll_edge.dart';
 import 'shade.dart';
 import 'sizes.dart';
-import 'source.dart' show WordsSource;
+import 'source.dart' show WordsSource, fillOf;
 import 'status_bar.dart';
 import 'swap.dart';
 import 'title_menu.dart';
@@ -2339,14 +2340,14 @@ class GlassNavigationBar extends StatefulWidget {
     this.hidesOnScroll = false,
     this.backOnScrollUp = true,
     this.scrollEdge = true,
-    this.scrollEdgeStyle = GlassScrollEdgeStyle.hard,
+    GlassScrollEdgeStyle? scrollEdgeStyle,
     this.scrollEdgeColor,
     this.shown = true,
     this.search,
     this.searchStays = false,
     this.searchInMiddle = false,
     this.brightness,
-  });
+  }) : _edgeStyle = scrollEdgeStyle;
 
   // [bar] over a page whose list its room has found by itself.
   GlassNavigationBar._over(GlassNavigationBar bar, FoundScroll this.controller)
@@ -2362,7 +2363,7 @@ class GlassNavigationBar extends StatefulWidget {
       hidesOnScroll = bar.hidesOnScroll,
       backOnScrollUp = bar.backOnScrollUp,
       scrollEdge = bar.scrollEdge,
-      scrollEdgeStyle = bar.scrollEdgeStyle,
+      _edgeStyle = bar._edgeStyle,
       scrollEdgeColor = bar.scrollEdgeColor,
       shown = bar.shown,
       search = bar.search,
@@ -2451,13 +2452,17 @@ class GlassNavigationBar extends StatefulWidget {
   /// [GlassBarRoom] without a list, the edge is always there; over a page that doesn't scroll, turn it off.
   final bool scrollEdge;
 
-  /// How what scrolls under the bar is veiled. [GlassScrollEdgeStyle.hard] is what an iPhone shows by itself: an even veil down to the bar's
-  /// foot. Take [GlassScrollEdgeStyle.soft] over a page of one colour or one picture that should run on unbroken up to the top: its veil is
-  /// the page's own colour, give it as [scrollEdgeColor] where that isn't white or black, and it thins out past the bar's foot.
-  final GlassScrollEdgeStyle scrollEdgeStyle;
+  /// How what scrolls under the bar is veiled. Without one it is as an iPhone shows it by itself: [GlassScrollEdgeStyle.hard], an even veil
+  /// down to the bar's foot, and [GlassScrollEdgeStyle.soft] with a [search] that stays under the title ([searchStays]) or is open. Take
+  /// [GlassScrollEdgeStyle.soft] over a page of one colour or one picture that should run on unbroken up to the top: its veil is the page's own
+  /// colour, and it thins out past the bar's foot. This is hard where none was given.
+  GlassScrollEdgeStyle get scrollEdgeStyle =>
+      _edgeStyle ?? GlassScrollEdgeStyle.hard;
+  final GlassScrollEdgeStyle? _edgeStyle;
 
-  /// The colour what scrolls under the bar fades to. White on a light page and near black on a dark one when null, as iOS's is over a
-  /// grouped list's grey too; give a page's own colour only where the page is painted in it.
+  /// The colour what scrolls under the bar fades to. When null, a hard edge's is white on a light page and near black on a dark one, as iOS's is
+  /// over a grouped list's grey too, and a soft edge's is the colour that fills the page of the [GlassBarRoom], such as a [GlassList]'s grey,
+  /// where the bar can tell it, and white or black where it can't. Give a page's own colour only where the page is painted in it.
   final Color? scrollEdgeColor;
 
   /// Whether it is there. While a [GlassToolbarSearch] is open, Apple's bar fades out, and back in as the search ends: give this what its
@@ -2475,6 +2480,7 @@ class GlassNavigationBar extends StatefulWidget {
 
   /// Whether the [search] is there without a pull, and stays under the bar's buttons as the page is scrolled. Under a bar that
   /// [hidesOnScroll] it is a flat grey capsule till it has gone up into the bar's place, and glass from there till the page is back at its top.
+  /// What scrolls under such a bar fades to the page's own colour and thins out behind the field ([scrollEdgeStyle]), as on iOS.
   final bool searchStays;
 
   /// Whether on an iPad the [search] lies in the middle of the bar, in all the room between the title, which goes to the start, and the
@@ -3422,6 +3428,15 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                       );
                       final large = bar.large && title != null,
                           rise = math.max(_offset, 0.0);
+                      // Under a field that stays the edge is soft, and keeps its place as it fades out while a search opens.
+                      final stays = room?.under?.field.stays ?? false,
+                          veiled = stays ? room!.under!.field.whole : more,
+                          edge =
+                              bar._edgeStyle ??
+                              (stays
+                                  ? GlassScrollEdgeStyle.soft
+                                  : GlassScrollEdgeStyle.hard),
+                          soft = edge == GlassScrollEdgeStyle.soft;
                       // The soft edge comes in over the first 6 points that go under the bar; where no list is known it is always there. Under a bar
                       // that hides on scroll only what has gone under it counts: the page follows the large title as it folds and the bar as it goes,
                       // as iOS's does, so neither has an edge on the way, and once the bar has gone there is none.
@@ -3432,7 +3447,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                       _nothing = bar._overNothing;
                       final under = _nothing
                           ? 1.0
-                          : _page == null || more > 0
+                          : _page == null || veiled > 0
                           ? (rise / _edgeIn).clamp(0.0, 1.0)
                           : _gone && _ride.value >= 1
                           ? 0.0
@@ -3467,14 +3482,16 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                               ? high
                               : GlassScrollEdge.foot) +
                           lined +
-                          more +
+                          veiled +
                           (large
                               ? math.max(_largeHigh - _offset.abs(), 0.0)
                               : 0.0) -
                           _high * _ride.value +
-                          (bar.scrollEdgeStyle == GlassScrollEdgeStyle.soft
-                              ? GlassScrollEdge.beyond
-                              : 0.0);
+                          (!soft
+                              ? 0.0
+                              : stays
+                              ? GlassScrollEdge.past - TitleSearch.under
+                              : GlassScrollEdge.beyond);
                       return DefaultTextStyle.merge(
                         style: const TextStyle(decoration: TextDecoration.none),
                         child: Stack(
@@ -3491,13 +3508,15 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                 right: 0,
                                 top: 0,
                                 height: band,
-                                child: GlassScrollEdge(
+                                child: GlassScrollEdge.field(
+                                  field: stays,
+                                  ground: room?.ground,
                                   dark: dark,
                                   shown: bar.scrollEdge ? under : 0,
                                   color: bar.scrollEdgeColor,
                                   flat: dense || contrast,
                                   lift: contrast && !dense,
-                                  style: bar.scrollEdgeStyle,
+                                  style: edge,
                                 ),
                               ),
                             _rides(
@@ -4484,6 +4503,13 @@ class _GlassBarRoomState extends State<GlassBarRoom>
     return GlassNavigationBar._over(bar, found);
   }
 
+  Color? _ground() => switch (_pageAt) {
+    final page? when page.mounted => fillOf(page) ?? _around,
+    _ => _around,
+  };
+  // What the page lies on, where it is filled with no colour of its own.
+  Color? _around;
+
   void _foundOther() {
     if (_nothing != _found!.none) setState(() {});
   }
@@ -4491,6 +4517,7 @@ class _GlassBarRoomState extends State<GlassBarRoom>
   // [under]: what stays under the bar's buttons once the page has scrolled.
   Widget _page(BuildContext context, double top, {double under = 0}) {
     _pageAt = context as Element;
+    _around = Ground.of(context);
     _covers = math.min(top, GlassNavigationBar._buttonsTop(context) + 54);
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: (told) {
@@ -4676,6 +4703,7 @@ class _GlassBarRoomState extends State<GlassBarRoom>
             child: _InRoom(
               searching: false,
               search: bar.shown ? scopes : 0,
+              ground: _ground,
               child: bar,
             ),
           ),
@@ -4725,6 +4753,8 @@ class _GlassBarRoomState extends State<GlassBarRoom>
       field: field,
       rest: high,
       top: used,
+      edge: bar._edgeStyle ?? GlassScrollEdgeStyle.soft,
+      ground: _ground,
     );
     return Listener(
       onPointerSignal: _wheeled,
@@ -4768,6 +4798,7 @@ class _GlassBarRoomState extends State<GlassBarRoom>
               builder: (context, child) => _InRoom(
                 searching: field.searching,
                 under: under,
+                ground: _ground,
                 search: field.searching
                     ? TitleSearch.scopesOf(context, search)
                     : field.stays
@@ -4835,8 +4866,12 @@ class _InRoom extends InheritedWidget {
     required this.searching,
     required this.search,
     this.under,
+    required this.ground,
     required super.child,
   });
+
+  // The colour that fills the page under the bar, where that is known.
+  final Color? Function() ground;
 
   final bool searching;
   final double search;

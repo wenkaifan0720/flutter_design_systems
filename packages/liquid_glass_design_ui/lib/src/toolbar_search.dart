@@ -740,7 +740,15 @@ class TitleSearch extends StatefulWidget {
     required this.field,
     required this.rest,
     required this.top,
+    required this.edge,
+    required this.ground,
   });
+
+  /// How the page is veiled while the search is open, and the colour that fills it, where that is known.
+  final GlassScrollEdgeStyle edge;
+
+  /// See [edge].
+  final Color? Function() ground;
 
   /// The bar, for its look and what scrolls under it.
   final GlassNavigationBar bar;
@@ -835,22 +843,28 @@ class TitleEdge extends StatelessWidget {
             if (field.open == 0 || under == 0 && !dense && !contrast) {
               return const SizedBox.shrink();
             }
+            final flat = dense || contrast,
+                soft = search.edge == GlassScrollEdgeStyle.soft && !flat,
+                scopes = field.searching ? field.scopes : 0.0,
+                    // Measured on Apple's: the page goes on as it is behind the field, and is veiled by three quarters under the status bar alone.
+                    above =
+                    soft && scopes == 0;
             return SizedBox(
-              height:
-                  search._y +
-                  TitleSearch.highOf(context) +
-                  TitleSearch.under +
-                  (field.searching ? field.scopes : 0) +
-                  (bar.scrollEdgeStyle == GlassScrollEdgeStyle.soft
-                      ? GlassScrollEdge.beyond
-                      : 0),
-              child: GlassScrollEdge(
+              height: above
+                  ? GlassNavigationBar.topOf(context)
+                  : search._y +
+                        TitleSearch.highOf(context) +
+                        TitleSearch.under +
+                        scopes +
+                        (soft ? GlassScrollEdge.past : 0),
+              child: GlassScrollEdge.field(
                 dark: dark,
-                shown: under,
+                shown: above ? .76 * under : under,
                 color: bar.scrollEdgeColor,
-                flat: dense || contrast,
+                ground: search.ground,
+                flat: flat,
                 lift: contrast && !dense,
-                style: bar.scrollEdgeStyle,
+                style: search.edge,
               ),
             );
           },

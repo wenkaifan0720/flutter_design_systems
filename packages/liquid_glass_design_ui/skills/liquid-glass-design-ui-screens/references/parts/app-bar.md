@@ -27,7 +27,7 @@ An app bar names the current page and holds its main actions.
 - `bool hidesOnScroll = false`: Whether the bar goes away while the page of `controller` scrolls down, as on iOS, and comes back, by the rules a `GlassTabBar` that `GlassTabBar.shrinksOnScroll` follows its page by.
 - `bool backOnScrollUp = true`: Whether a bar that `hidesOnScroll` comes back as soon as its page is scrolled up 16 points, as iOS's does; otherwise only at the top.
 - `bool scrollEdge = true`: Whether the content that scrolls under the bar is blurred, so that the bar stays easy to read, as on iOS.
-- `GlassScrollEdgeStyle scrollEdgeStyle = GlassScrollEdgeStyle.hard`: How what scrolls under the bar is veiled.
+- `GlassScrollEdgeStyle? scrollEdgeStyle`: How what scrolls under the bar is veiled.
 - `Color? scrollEdgeColor`: The colour what scrolls under the bar fades to.
 - `bool shown = true`: Whether it is there.
 - `GlassToolbarSearch? search`: A search under the title, for a bar in a `GlassBarRoom`.

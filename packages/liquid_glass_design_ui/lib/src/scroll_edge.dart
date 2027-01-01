@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
 
 import 'page.dart';
@@ -18,7 +19,8 @@ enum GlassScrollEdgeStyle {
 
   /// A veil of the page's own colour that thins out on past the bar's foot, with no line where it ends: nothing over a black page in the dark,
   /// and what lies under the bar runs on up to the top unbroken. Take it over a page of one colour, or one picture, that should read as one
-  /// piece up to the status bar; give the page's colour as the bar's `scrollEdgeColor` where it isn't white or black.
+  /// piece up to the status bar; give the page's colour as the bar's `scrollEdgeColor` where the bar
+  /// can't tell it. An iPhone shows it by itself under a bar with a search that stays.
   soft,
 }
 
@@ -41,7 +43,25 @@ class GlassScrollEdge extends StatelessWidget {
     this.flat = false,
     this.lift = false,
     this.style = GlassScrollEdgeStyle.hard,
-  }) : _backing = false;
+  }) : _backing = false,
+       ground = null,
+       _field = false;
+
+  /// The edge under a bar with a search field at its foot. A soft one is whole down to the field and thins out behind it: the band ends [past]
+  /// points under the field. It takes its colour from [ground] where it is given no [color]. Not exported.
+  @internal
+  const GlassScrollEdge.field({
+    super.key,
+    required this.dark,
+    required this.shown,
+    required this.color,
+    required this.ground,
+    required this.flat,
+    required this.lift,
+    required this.style,
+    bool field = true,
+  }) : _backing = false,
+       _field = field;
 
   // Measured on Apple's.
   /// What lies under a bar blurred all but flat and nothing more: a bottom bar's backing with less transparency.
@@ -52,6 +72,8 @@ class GlassScrollEdge extends StatelessWidget {
       flat = true,
       lift = false,
       style = GlassScrollEdgeStyle.hard,
+      ground = null,
+      _field = false,
       _backing = true;
 
   /// How dark the bar's words are, from 0 to 1, as they change over.
@@ -60,9 +82,15 @@ class GlassScrollEdge extends StatelessWidget {
   /// How far the edge has come in, from 0 to 1: it comes as something goes under the bar.
   final double shown;
 
-  /// The colour what scrolls under the bar fades to. White on a light page and near black (0E0E0E) on a dark one when null, as iOS's is
-  /// over a grouped list's grey too.
+  /// The colour what scrolls under the bar fades to. When null, a hard edge's is white on a light page and near black (0E0E0E) on a dark one,
+  /// as on iOS, where a grouped list's grey turns all but white under it too. A soft edge's is white and black then; the one a
+  /// [GlassNavigationBar] draws in a [GlassBarRoom] takes the colour the page is filled with.
   final Color? color;
+
+  /// What a soft edge without a [color] finds under it, asked for in each frame: the page's own colour, or null where nobody knows it. Not
+  /// exported.
+  @internal
+  final Color? Function()? ground;
 
   /// With less transparency or more contrast: what is under the bar blurred all but flat (its detail at .04 to .15 of the page's).
   final bool flat;
@@ -74,7 +102,12 @@ class GlassScrollEdge extends StatelessWidget {
   /// Hard or soft. A soft edge thins out over [beyond] more points past the bar's foot: the band it is given reaches that far.
   final GlassScrollEdgeStyle style;
 
-  final bool _backing;
+  final bool _backing, _field;
+
+  /// How far past a search field at the bar's foot a soft edge ends. Not exported.
+  // Measured on Apple's.
+  @internal
+  static const past = 8.0;
 
   /// Where the band ends under a top bar's safe area.
   static const foot = 54.0;
@@ -99,7 +132,8 @@ class GlassScrollEdge extends StatelessWidget {
       lift: lift,
       backing: _backing,
       soft: _softly,
-    ));
+      field: _field && _softly,
+    ), _softly && color == null ? ground : null);
     // On a page drawn back beneath another it stays as wide as the screen, and the page goes smaller under it.
     return _backing ? edge : KeepsPlace(child: edge);
   }
@@ -131,23 +165,35 @@ typedef _Look = ({
   bool lift,
   bool backing,
   bool soft,
+  bool field,
 });
 
 class _Edge extends LeafRenderObjectWidget {
-  const _Edge(this.look);
+  const _Edge(this.look, this.ground);
 
   final _Look look;
+  final Color? Function()? ground;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderEdge(look);
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderEdge(look, ground);
 
   @override
   void updateRenderObject(BuildContext context, _RenderEdge renderObject) =>
-      renderObject.look = look;
+      renderObject
+        ..look = look
+        ..ground = ground;
 }
 
 class _RenderEdge extends RenderBox {
-  _RenderEdge(this._look);
+  _RenderEdge(this._look, this._ground);
+
+  Color? Function()? _ground;
+  set ground(Color? Function()? value) {
+    if (value == _ground) return;
+    _ground = value;
+    markNeedsPaint();
+  }
 
   _Look _look;
   set look(_Look value) {
@@ -170,7 +216,8 @@ class _RenderEdge extends RenderBox {
     final edge = (layer as _EdgeLayer?) ?? _EdgeLayer();
     layer = edge
       .._rect = offset & size
-      .._look = _look;
+      .._ground = _ground
+      .._given = _look;
     context.addLayer(edge);
   }
 }
@@ -178,7 +225,25 @@ class _RenderEdge extends RenderBox {
 // The page under it, blurred, with the veil over that. Glass on it is drawn with the same pictures of the page.
 class _EdgeLayer extends PaneLayer implements SoftEdge {
   late Rect _rect;
-  late _Look _look;
+  late _Look _given, _look;
+  Color? Function()? _ground;
+
+  // The page's colour may change while nothing of the edge does.
+  void _find() {
+    final page = _ground?.call();
+    _look = page == null
+        ? _given
+        : (
+            dark: _given.dark,
+            shown: _given.shown,
+            page: page,
+            flat: _given.flat,
+            lift: _given.lift,
+            backing: _given.backing,
+            soft: _given.soft,
+            field: _given.field,
+          );
+  }
 
   ui.Picture? _picture;
   Object? _drawn;
@@ -286,6 +351,19 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
     (34.0, 0.0),
   ];
 
+  // The same under a search field at the bar's foot: whole down to the field, and gone 8 points under it.
+  static const _thinBehindField = [
+    (-28.0, 1.0),
+    (-18.0, .985),
+    (-10.0, .942),
+    (-2.0, .806),
+    (6.0, .583),
+    (14.0, .342),
+    (22.0, .133),
+    (30.0, .02),
+    (34.0, 0.0),
+  ];
+
   // Past the foot a soft edge's blurs give way to the page itself, from this many points over it on.
   static const _over = 8.0;
 
@@ -295,10 +373,11 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   ) {
     final h = _rect.height, top = _rect.top - _footAt;
     final colors = <Color>[], stops = <double>[];
-    for (final (i, (d, share)) in _thin.indexed) {
+    final thin = _look.field ? _thinBehindField : _thin;
+    for (final (i, (d, share)) in thin.indexed) {
       if (d < top) continue;
       if (stops.isEmpty) {
-        final (d0, s0) = _thin[math.max(i - 1, 0)];
+        final (d0, s0) = thin[math.max(i - 1, 0)];
         final first = d0 == d
             ? share
             : ui.lerpDouble(s0, share, (top - d0) / (d - d0))!;
@@ -315,8 +394,10 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   bool get alwaysNeedsAddToScene => true;
 
   @override
-  Iterable<Pane> panes(PageLayer page) =>
-      GlassPrograms.ready ? [this] : const [];
+  Iterable<Pane> panes(PageLayer page) {
+    _find();
+    return GlassPrograms.ready ? [this] : const [];
+  }
 
   @override
   Iterable<GlassProgram> get programs => const [.blur];
@@ -381,7 +462,16 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   void veil(Canvas c, PageLayer page) => _veil(c, box(page));
 
   void _veil(Canvas c, Rect to) {
-    final (:dark, :shown, page: color, :flat, :lift, :backing, soft: _) = _look;
+    final (
+      :dark,
+      :shown,
+      page: color,
+      :flat,
+      :lift,
+      :backing,
+      soft: _,
+      field: _,
+    ) = _look;
     if (backing) return;
     final paint = Paint();
     if (flat) {
@@ -425,6 +515,7 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
       l.dispose();
     }
     _begun = const [];
+    _find();
     // Without its shaders it is one blur of what lies there and the veil, and over a map or another view of the system's too, which no picture
     // of the page shows.
     if (builder is! PageRecorder ||

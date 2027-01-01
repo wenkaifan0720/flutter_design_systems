@@ -60,7 +60,7 @@ void main() {
     final left = <double>[];
     for (final names in [
       ['Now', 'Mine'],
-      ['Every collection of ours', 'Everything there is besides'],
+      ['Every collection', 'Everything there is'],
     ]) {
       await show(
         t,
@@ -358,7 +358,7 @@ void main() {
     );
   }
 
-  testWidgets("a held place goes faint in the tabs' sidebar alone", (t) async {
+  testWidgets("a held place of an iPad's sidebar goes faint", (t) async {
     double seen(String words) => t
         .widgetList<Strength>(
           find.ancestor(of: find.text(words), matching: find.byType(Strength)),
@@ -369,7 +369,7 @@ void main() {
       final finger = await t.startGesture(t.getCenter(find.text('Coast')));
       await t.pump(const Duration(milliseconds: 150));
       await t.pump(const Duration(milliseconds: 500));
-      expect(seen('Coast'), closeTo(tabs ? .3 : 1, .01));
+      expect(seen('Coast'), closeTo(.3, .01));
       expect(seen('Liked'), 1);
       await finger.moveBy(const Offset(0, 300));
       await finger.up();
