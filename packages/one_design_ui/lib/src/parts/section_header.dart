@@ -60,7 +60,7 @@ class OneSectionHeader extends StatelessWidget {
         child: title,
       ),
     );
-    return Padding(
+    final header = Padding(
       padding: part.padding(const EdgeInsets.fromLTRB(18, 16, 18, 8)),
       child: dotted && end == null
           ? Row(
@@ -79,6 +79,18 @@ class OneSectionHeader extends StatelessWidget {
               child: name,
             ),
     );
+    // For the contents of a page.
+    final label = switch (title) {
+      final Text words => words.data ?? words.textSpan?.toPlainText(),
+      _ => null,
+    };
+    return label == null
+        ? header
+        : RawContentsHeading(
+            label: label,
+            includeSemantics: false,
+            child: header,
+          );
   }
 
   @override

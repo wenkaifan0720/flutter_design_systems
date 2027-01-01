@@ -6,6 +6,8 @@
   Set `device` on `OneApp`, on a `OneHost` or in `OneThemeData`. `OneDevice.adaptive(context)` asks the device.
   Without it nothing changes. A `density` still sets the sizes whatever the device is.
 - `RawDensity` comes with the package, for the `density` of a theme.
+- `OneContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a
+  phone a button above the page opens the list.
 
 ### Fixed
 
