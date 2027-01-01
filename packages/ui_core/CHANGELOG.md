@@ -18,6 +18,10 @@
   browser goes a step back, and `confirmLeave` asks before something typed is lost. `RawWizard.of(context)` goes to a step from
   inside another. When your app's answer throws, `errorMessage` says what to tell people near the buttons. In a sheet that is a
   dialog, the head stays where it is from step to step.
+- `RawSubmenuRow` is a row that opens a menu beside it, for a menu of your own with `RawMenuRow`s. A `RawMenuBar` and a
+  `RawContextMenu` had such rows already.
+- `isRadio` of a `RawMenuEntry` and a `RawMenuRow` is for a choice of one in a menu, such as the way a list is sorted. A screen reader
+  says so, and the design can draw a dot in place of the check mark.
 
 ### Fixed
 
@@ -26,6 +30,9 @@
   It covered half of it.
 - In a browser with a screen reader on, the field of a `RawCombobox` or a `RawTagInput` keeps the keyboard while you
   type. It lost it at the first letter that changed the list.
+- **An open submenu closes when the pointer goes on to another command of its menu.** It stayed open beside that command until the whole menu
+  closed. The pointer has a moment to go across other commands into the submenu.
+- The row of a submenu has the `mouseCursor` of its menu. It had the hand in every design.
 
 ## 3.27.0
 
