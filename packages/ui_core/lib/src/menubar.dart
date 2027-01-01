@@ -4,6 +4,8 @@ library;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart' show RenderMetaData;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -11,6 +13,7 @@ import 'anchored_overlay.dart';
 import 'internal/key_owner.dart';
 import 'internal/menu_items.dart';
 import 'internal/menu_scope.dart';
+import 'internal/quiet_focus.dart';
 import 'internal/web_semantics.dart';
 import 'localizations.dart';
 import 'motion.dart' show RawMotion;
@@ -34,7 +37,9 @@ class RawMenuEntry {
     this.isDestructiveAction = false,
     this.labelWidget,
     this.leading,
-  }) : divider = false;
+    this.accessKey,
+  }) : assert(accessKey == null || accessKey.length == 1),
+       divider = false;
 
   /// A line between items.
   const RawMenuEntry.divider()
@@ -47,6 +52,7 @@ class RawMenuEntry {
       isDestructiveAction = false,
       labelWidget = null,
       leading = null,
+      accessKey = null,
       divider = true;
 
   /// The item's text, also its name for a screen reader and for typed letters.
@@ -68,6 +74,14 @@ class RawMenuEntry {
   /// a [SingleActivator] the platform's way ("⌘ S" on macOS). It only shows the
   /// shortcut and doesn't set it up.
   final String? shortcut;
+
+  /// The letter that chooses it at once while its menu is open, such as "N" for
+  /// New. In a [RawMenuBar], Alt with the letter of a menu opens that menu.
+  ///
+  /// Give each item of a menu a letter of its own, and underline it in your
+  /// builder. On Windows and Linux only: on a Mac, Alt types other characters.
+  /// See [RawMenuBar.usesAccessKeys].
+  final String? accessKey;
 
   /// Whether it has a check mark, for an item that is switched on and off; null
   /// for an item that isn't.
@@ -159,7 +173,26 @@ class RawMenuBar extends StatefulWidget {
     this.mouseCursor,
     this.motion,
     this.closeMotion,
+    this.openOnPress = false,
+    this.usesAccessKeys,
   });
+
+  /// Whether a menu opens as soon as the mouse is pressed, as on Windows and on
+  /// a Mac, and not when it is let go.
+  ///
+  /// The pressed mouse can then go on to an item, or to another menu, and
+  /// letting go chooses the item. Let go on the menu's name, the menu stays
+  /// open; let go anywhere else, it closes. A finger opens a menu with a tap in
+  /// any case.
+  final bool openOnPress;
+
+  /// Whether the keyboard opens the menus by their [RawMenuEntry.accessKey];
+  /// null does so on Windows and Linux.
+  ///
+  /// Alt alone, or F10, then goes to the bar, and again back to where the focus
+  /// was. So does Escape. A key that something on the page uses itself stays
+  /// there.
+  final bool? usesAccessKeys;
 
   /// How a menu opens and closes, and a submenu in it, as [RawPopover.motion].
   /// [surfaceBuilder] draws it with [RawPopoverInfo.animation].
@@ -238,6 +271,20 @@ class RawMenuBar extends StatefulWidget {
         ),
       )
       ..add(
+        FlagProperty(
+          'openOnPress',
+          value: openOnPress,
+          ifTrue: 'opens on press',
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<bool>(
+          'usesAccessKeys',
+          usesAccessKeys,
+          defaultValue: null,
+        ),
+      )
+      ..add(
         DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
       )
       ..add(
@@ -258,12 +305,188 @@ class _RawMenuBarState extends State<RawMenuBar> {
   int? _openIndex;
   bool _showOpenTitle = true;
 
+  // What had the focus before Alt or a press of the mouse went to the bar.
+  FocusNode? _before;
+  // Has the focus while a name or an item of a menu has it.
+  final FocusNode _bar = FocusNode(
+    debugLabel: 'RawMenuBar',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+  // Where the mouse was pressed on a name, and whether that press has done
+  // something, so that the button under it does nothing more.
+  Offset _pressedAt = Offset.zero;
+  bool _pressUsed = false;
+  // Whether the bar hears every key, and whether Alt went down and nothing else
+  // happened since.
+  bool _hears = false, _altAlone = false;
+
+  bool get _usesAccessKeys =>
+      (widget.usesAccessKeys ?? accessKeysByPlatform) &&
+      widget.menus.any((menu) => menu.accessKey != null);
+
+  @override
+  void initState() {
+    super.initState();
+    _hear(_usesAccessKeys);
+  }
+
+  @override
+  void didUpdateWidget(RawMenuBar old) {
+    super.didUpdateWidget(old);
+    _hear(_usesAccessKeys);
+  }
+
   @override
   void dispose() {
+    _hear(false);
     for (final n in _nodes) {
       n.dispose();
     }
+    _bar.dispose();
     super.dispose();
+  }
+
+  void _hear(bool on) {
+    if (on == _hears) return;
+    _hears = on;
+    _altAlone = false;
+    final focus = FocusManager.instance,
+        pointers = GestureBinding.instance.pointerRouter;
+    if (on) {
+      focus
+        ..addEarlyKeyEventHandler(_watchAlt)
+        ..addLateKeyEventHandler(_accessKey);
+      pointers.addGlobalRoute(_pointer);
+    } else {
+      focus
+        ..removeEarlyKeyEventHandler(_watchAlt)
+        ..removeLateKeyEventHandler(_accessKey);
+      pointers.removeGlobalRoute(_pointer);
+    }
+  }
+
+  void _pointer(PointerEvent event) {
+    if (event is PointerDownEvent) _altAlone = false;
+  }
+
+  static bool _isAlt(KeyEvent event) =>
+      event.logicalKey == LogicalKeyboardKey.altLeft ||
+      event.logicalKey == LogicalKeyboardKey.altRight;
+
+  // Sees each key before the page does, and leaves all of them to it.
+  KeyEventResult _watchAlt(KeyEvent event) {
+    if (event is KeyDownEvent) {
+      _altAlone =
+          _isAlt(event) &&
+          HardwareKeyboard.instance.logicalKeysPressed.length == 1;
+    } else if (!_isAlt(event) || event.synthesized) {
+      _altAlone = false;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  // The keys that nothing on the page has used.
+  KeyEventResult _accessKey(KeyEvent event) {
+    final keys = HardwareKeyboard.instance;
+    if (event is KeyRepeatEvent ||
+        !_nodes.any((node) => node.canRequestFocus) ||
+        ModalRoute.isCurrentOf(context) == false) {
+      return KeyEventResult.ignored;
+    }
+    if (_altAlone && _isAlt(event) && event is KeyUpEvent ||
+        event is KeyDownEvent &&
+            event.logicalKey == LogicalKeyboardKey.f10 &&
+            keys.logicalKeysPressed.length == 1) {
+      _altAlone = false;
+      _before == null && _openIndex == null ? _enter() : _leave();
+      return KeyEventResult.handled;
+    }
+    if (event is! KeyDownEvent ||
+        !keys.isAltPressed ||
+        keys.isControlPressed ||
+        keys.isMetaPressed ||
+        keys.isShiftPressed) {
+      return KeyEventResult.ignored;
+    }
+    final at = accessKeyIndex(widget.menus, event);
+    if (at < 0) return KeyEventResult.ignored;
+    _remember();
+    _goTo(at, open: true);
+    return KeyEventResult.handled;
+  }
+
+  void _remember() {
+    if (!_bar.hasFocus) _before = FocusManager.instance.primaryFocus;
+  }
+
+  // Alt: the focus goes to the first menu's name.
+  void _enter() {
+    final first = widget.menus.indexWhere((menu) => menu.enabled);
+    if (first < 0) return;
+    _remember();
+    _goTo(first, open: false);
+  }
+
+  // Closes the open menu and gives the focus back.
+  void _leave() {
+    final before = _before;
+    _before = null;
+    if (_openIndex case final open?) _menus[open].close();
+    if (before == null) return;
+    if (before is FocusScopeNode ||
+        before.context == null ||
+        !before.canRequestFocus) {
+      // Nothing had it, or what had it is gone.
+      _nodes[_current].unfocus();
+    } else {
+      RawQuietFocus.restore(before);
+    }
+  }
+
+  // The mouse is pressed on the name of the menu [i].
+  void _pressed(int i, PointerDownEvent event) {
+    _pressedAt = event.position;
+    if (event.kind != PointerDeviceKind.mouse ||
+        event.buttons != kPrimaryButton ||
+        !widget.menus[i].enabled ||
+        _openIndex == i) {
+      return;
+    }
+    _pressUsed = true;
+    _remember();
+    // A text field lets go of the focus later in this event.
+    scheduleMicrotask(() {
+      if (mounted && i < _menus.length) _goTo(i, open: true);
+    });
+  }
+
+  // The mouse that was pressed on a menu's name is let go.
+  void _released(PointerUpEvent event) {
+    if (event.kind != PointerDeviceKind.mouse) return;
+    // The button's own press comes with this event, too.
+    scheduleMicrotask(() => _pressUsed = false);
+    // Without room below it, the menu may lie over its name.
+    if (_openIndex == null ||
+        (event.position - _pressedAt).distance <= kPrecisePointerPanSlop) {
+      return;
+    }
+    final hit = HitTestResult();
+    WidgetsBinding.instance.hitTestInView(hit, event.position, event.viewId);
+    var inside = false;
+    for (final entry in hit.path) {
+      if (entry.target case RenderMetaData(:final metaData)) {
+        if (metaData is RawMenuCommand && metaData.owner == this) {
+          _pressUsed = true;
+          metaData.choose();
+          return;
+        }
+        inside = inside || metaData == this;
+      }
+    }
+    if (inside) return;
+    _pressUsed = true;
+    _leave();
   }
 
   void _sync() {
@@ -312,6 +535,16 @@ class _RawMenuBarState extends State<RawMenuBar> {
       return KeyEventResult.ignored;
     }
     if (isShortcutHeld) return KeyEventResult.ignored;
+    if (_hears && _nodes[i].hasPrimaryFocus && event is KeyDownEvent) {
+      if (accessKeyIndex(widget.menus, event) case final at when at >= 0) {
+        _goTo(at, open: true);
+        return KeyEventResult.handled;
+      }
+      if (_before != null && event.logicalKey == LogicalKeyboardKey.escape) {
+        _leave();
+        return KeyEventResult.handled;
+      }
+    }
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final key = event.logicalKey;
     final next = rtl
@@ -351,9 +584,17 @@ class _RawMenuBarState extends State<RawMenuBar> {
           requestFocusCallback: FocusTraversalGroup.maybeOf(context)
               ?.requestFocusCallback,
         ),
-        child:
+        child: Focus(
+          focusNode: _bar,
+          includeSemantics: false,
+          onFocusChange: (focused) {
+            if (!focused) _before = null;
+          },
+          child: _marked(
             widget.barBuilder?.call(context, items) ??
-            Row(mainAxisSize: MainAxisSize.min, children: items),
+                Row(mainAxisSize: MainAxisSize.min, children: items),
+          ),
+        ),
       ),
     );
     return RawWebSemantics.inBrowser
@@ -365,6 +606,10 @@ class _RawMenuBarState extends State<RawMenuBar> {
             child: bar,
           );
   }
+
+  // Marks [child] as a part of the bar, for where the mouse is let go.
+  Widget _marked(Widget child) =>
+      widget.openOnPress ? MetaData(metaData: this, child: child) : child;
 
   Widget _top(BuildContext context, int i) {
     final entry = widget.menus[i];
@@ -388,21 +633,16 @@ class _RawMenuBarState extends State<RawMenuBar> {
             _openIndex = null;
           }
         },
-        anchorBuilder: (context, anchor) => MouseRegion(
-          onEnter: (_) {
-            final open = _openIndex;
-            _highlightTitle(i, true);
-            if (entry.enabled && open != null && open != i) {
-              _goTo(i, open: true);
-            }
-          },
-          onExit: (_) => _highlightTitle(i, false),
-          child: RawButton(
+        anchorBuilder: (context, anchor) {
+          Widget name = RawButton(
             focusNode: _nodes[i],
             onPressed: entry.enabled
                 ? () {
+                    if (_pressUsed) return;
                     setState(() => _current = i);
-                    anchor.toggle();
+                    anchor.isOpen && _before != null
+                        ? _leave()
+                        : anchor.toggle();
                   }
                 : null,
             mouseCursor: widget.mouseCursor,
@@ -412,18 +652,39 @@ class _RawMenuBarState extends State<RawMenuBar> {
             excludeSemantics: true,
             builder: (context, states, _) =>
                 widget.itemBuilder(context, entry, RawMenuLevel.bar, states),
-          ),
-        ),
+          );
+          if (widget.openOnPress) {
+            name = Listener(
+              onPointerDown: (event) => _pressed(i, event),
+              onPointerUp: _released,
+              child: name,
+            );
+          }
+          return MouseRegion(
+            onEnter: (_) {
+              final open = _openIndex;
+              _highlightTitle(i, true);
+              if (entry.enabled && open != null && open != i) {
+                _goTo(i, open: true);
+              }
+            },
+            onExit: (_) => _highlightTitle(i, false),
+            child: name,
+          );
+        },
         overlayBuilder: (context, info) => RawMenuItems(
           info: info,
           entries: entry.children ?? const [],
           root: _menus[i],
+          closeRoot: () => _before == null ? _menus[i].close() : _leave(),
           painters: RawMenuPainters(
+            usesAccessKeys: widget.usesAccessKeys,
+            owner: widget.openOnPress ? this : null,
             itemBuilder: widget.itemBuilder,
             surfaceBuilder: (context, info, items) => MouseRegion(
               onEnter: (_) => _highlightTitle(i, true),
               onExit: (_) => _highlightTitle(i, false),
-              child: widget.surfaceBuilder(context, info, items),
+              child: _marked(widget.surfaceBuilder(context, info, items)),
             ),
             onKeyNavigation: () => _highlightTitle(i, true),
             mouseCursor: widget.mouseCursor,
