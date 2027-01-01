@@ -95,6 +95,7 @@
 - The items of a `RawReorderableList` go to the other targets of a `RawDragArea` too, and the `selected` ones together. With the keyboard Alt+Enter
   takes an item, or Space on its handle, and a screen reader has "Pick up". A list alone is used as before. What drags an item is `reorder.handle`:
   Flutter's own `ReorderableDragStartListener` in an item does nothing any more. `feedbackBuilder` draws what goes along under the pointer.
+- `undoButtonLabel` and `redoButtonLabel` in all languages, for the menu of a text field on a desktop.
 - Eight texts in all languages: `allDayLabel`, `freeTimeLabel`, `weekLabel`, `agendaLabel`, `scheduleViewLabel`, `eventCountLabel`,
   `moreCountLabel` and `dayCountLabel`; and `formatMonthRange`, which writes the months of a week ("Dec 2026 – Jan 2027").
 - `alwaysShowsOverflow` of a `RawToolbarOverflow` keeps its button there when every child fits, for a menu that always

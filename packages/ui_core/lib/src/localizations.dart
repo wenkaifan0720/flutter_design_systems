@@ -630,6 +630,14 @@ abstract class RawWidgetsLocalizations {
   /// The label of a menu item that pastes ("Paste").
   String get pasteButtonLabel => 'Paste';
 
+  /// The label of a menu item that takes back the last change ("Undo"). Flutter's
+  /// own menus have none; a menu on Windows or Linux has it as its first.
+  String get undoButtonLabel => 'Undo';
+
+  /// The label of a menu item that makes the change again that was taken back
+  /// ("Redo").
+  String get redoButtonLabel => 'Redo';
+
   /// The label of a menu item that selects all the text ("Select All" on iOS
   /// and macOS, "Select all" on other platforms).
   String get selectAllButtonLabel => _onApple ? 'Select All' : 'Select all';
@@ -1399,6 +1407,12 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get pasteButtonLabel => _translated?.pasteButtonLabel ?? 'Paste';
+
+  @override
+  String get undoButtonLabel => _translated?.undoButtonLabel ?? 'Undo';
+
+  @override
+  String get redoButtonLabel => _translated?.redoButtonLabel ?? 'Redo';
 
   @override
   String get selectAllButtonLabel =>
@@ -3038,6 +3052,12 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String get pasteButtonLabel =>
       _menuWord('pasteButtonLabel', super.pasteButtonLabel);
+
+  @override
+  String get undoButtonLabel => _word('undoButtonLabel', super.undoButtonLabel);
+
+  @override
+  String get redoButtonLabel => _word('redoButtonLabel', super.redoButtonLabel);
 
   @override
   String get selectAllButtonLabel =>
