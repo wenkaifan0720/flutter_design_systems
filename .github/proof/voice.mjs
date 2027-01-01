@@ -20,7 +20,7 @@ const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 const STEPS = {
   buttons: ['walk 3', 'act', 'key space', 'fast 5', 'next 2', 'walk 1', 'act'],
   toggles: ['walk 3', 'key space', 'act', 'next 1', 'walk 1', 'act'],
-  fields: ['walk 4', 'type a', 'walk 4'],
+  fields: ['walk 4', 'type a', 'walk 3', 'type li', 'key left', 'key escape', 'walk 2', 'key shift+tab', 'tree'],
   menus: ['walk 1', 'key enter', 'key down', 'act', 'wait 800', 'key enter', 'key escape', 'wait 800'],
   alert: ['walk 1', 'key enter', 'wait 2500', 'walk 2', 'act', 'wait 800'],
   sheet: ['walk 1', 'key enter', 'wait 1500', 'act', 'wait 800'],

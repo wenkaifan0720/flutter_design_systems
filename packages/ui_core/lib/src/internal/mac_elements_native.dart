@@ -30,6 +30,10 @@ MacElements? macElements() =>
     ? const _Elements()
     : null;
 
+/// The same without an app, for a test on a Mac that makes elements itself.
+@visibleForTesting
+MacElements macElementsWithoutApp() => const _Elements();
+
 final DynamicLibrary _app = DynamicLibrary.process();
 
 class _Elements implements MacElements {
