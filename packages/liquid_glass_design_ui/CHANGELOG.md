@@ -35,6 +35,9 @@
   presses it.
 - **Arabic words are whole in a `GlassTabBar.strip` at large text sizes**, in an app with a font of its own: at twice the size the strip had 41 points
   for a line of 44. In a `GlassSlideToConfirm` they stand in its middle; they were up to 6 points lower.
+- **Grey Arabic words in a list have one grey**, as on an iPhone. In Chrome and Safari they had a darker spot wherever two letters join, most of all in
+  a section's bold header. In a page from right to left a list's headers, footers, subtitles and values are opaque now, in the colour they had; on
+  the page itself, where `GlassApp` has its `pageColor`.
 
 ## 1.6.0
 

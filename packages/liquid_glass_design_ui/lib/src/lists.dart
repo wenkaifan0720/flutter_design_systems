@@ -227,7 +227,7 @@ TextStyle _grey(
   bool value = false,
 }) => OnGlass.of(context) || value && OnSheet.glassOf(context)
     ? glassTextStyle(tone, dark, strong)
-    : TextStyle(color: grey);
+    : TextStyle(color: joinedInk(context, grey));
 
 const _red = Tones(
   Color(0xFFFF383C),
@@ -1438,7 +1438,10 @@ class _Header extends StatelessWidget {
     final words = DefaultTextStyle.merge(
       // A Mac's Headline: bold, in the ink.
       style: desk
-          ? style.copyWith(fontWeight: FontWeight.w700, color: ink)
+          ? style.copyWith(
+              fontWeight: FontWeight.w700,
+              color: joinedInk(context, ink),
+            )
           : style
                 .copyWith(fontWeight: FontWeight.w600)
                 .merge(
