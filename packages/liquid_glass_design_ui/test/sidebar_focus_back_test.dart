@@ -3,7 +3,6 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 // On an iPad the chosen place of a tab view's sidebar lies on the accent only while the keyboard brought it there. A menu that shuts after a
 // tap gives the keyboard back to what had it, a place tapped before it opened: that is no key coming to the sidebar, and the place stays grey.

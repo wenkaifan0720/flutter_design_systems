@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 /// A walking club's members by their surnames, as a phone keeps its contacts: an index of letters at the side goes to any of them, and a search
 /// finds one by name.

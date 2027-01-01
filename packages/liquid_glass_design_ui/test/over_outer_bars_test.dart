@@ -2,7 +2,6 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 // An app that keeps its tab bar on all of its pages has them on a Navigator under it. What a page opens goes over the bar, in the look of
 // that page, and is gone with it.

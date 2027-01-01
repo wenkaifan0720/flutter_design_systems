@@ -7,7 +7,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/desk_menu.dart' show DeskMenu;
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 // The numbers are Apple's, measured on the menu bar of a small Mac app on macOS 27.2: a
 // strip 30 high, titles about 22 apart from 21 in, the open one in a capsule 24 high, its menu 17 before its words and 1 under the strip.

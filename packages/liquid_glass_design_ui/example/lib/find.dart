@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 /// A long text with a find bar, as an iPhone's apps have it: words are looked for all over the page, and in the notes under it they can be
 /// replaced too. Command F, or Control F, opens it.
