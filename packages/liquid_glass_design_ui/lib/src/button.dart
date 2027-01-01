@@ -540,11 +540,7 @@ class _GlassButtonState extends State<GlassButton>
                     white: 1,
                   ) ==
                   Brightness.dark,
-        darker =
-            tint == null ||
-                !off ||
-                white ||
-                tint == GlassScope.accentOf(context)
+        darker = tint == null || !off || white || isAccent(context, tint)
             ? 0.0
             : _darker(tint);
     // Off, the words keep the same distance below the fill as Apple's do: 81 levels, 108 with more contrast.
@@ -642,7 +638,7 @@ class _GlassButtonState extends State<GlassButton>
               tint,
               dark: dark,
               darker: darker,
-              accent: tint == GlassScope.accentOf(context),
+              accent: isAccent(context, tint),
             )
           : contrast
           ? strongTint(tint, ink)

@@ -107,8 +107,9 @@ void main() {
       await show(t, popover(open));
       open.value = true;
       await t.pumpAndSettle();
-      expect(seen['page'], blue);
-      expect(seen['in'], blue);
+      const mac = Color(0xFF007AFF);
+      expect(seen['page'], mac);
+      expect(seen['in'], mac);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.macOS),
   );

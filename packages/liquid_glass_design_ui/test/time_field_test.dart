@@ -4,7 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:liquid_glass_design_ui/src/tones.dart' show AccentTones;
+import 'package:liquid_glass_design_ui/src/tones.dart'
+    show AccentTones, macBlue;
 import 'package:liquid_glass_design_ui/src/step_pane.dart';
 import 'package:liquid_glass_design_ui/src/time_field.dart';
 
@@ -93,7 +94,7 @@ void main() {
       await t.tap(find.text('22'));
       await t.pump();
       expect(ink(), const Color(0xFFFFFFFF));
-      expect(part(), GlassAccent.blue.chosenRow.light);
+      expect(part(), macBlue.chosenRow.light);
 
       await t.pumpWidget(const SizedBox());
       await show(
@@ -106,7 +107,7 @@ void main() {
       await t.tap(find.text('22'));
       await t.pump();
       expect(ink(), const Color(0xFFFFFFFF));
-      expect(part(), GlassAccent.blue.chosenRow.light);
+      expect(part(), macBlue.chosenRow.light);
     },
   );
 

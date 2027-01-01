@@ -11,9 +11,11 @@ import 'package:ui_core/ui_core.dart'
 import 'bar.dart'
     show SidebarGlyph, SplitBarScope, StripMark, StripSource, StripWords;
 import 'bar_flight.dart' show BarTabs;
+import 'bar_name.dart';
 import 'built_in_words.dart';
 import 'choice.dart';
 import 'concentric.dart';
+import 'cut_words.dart' show CutWords;
 import 'dim.dart' show Tinted, greyed;
 import 'faint.dart';
 import 'button.dart' show GlassButton;
@@ -34,7 +36,6 @@ import 'source.dart';
 import 'squircle.dart';
 import 'tone.dart' show isToned;
 import 'tones.dart';
-import 'whole.dart';
 
 /// One tab of a [GlassTabBar].
 @immutable
@@ -134,7 +135,8 @@ class _DotsPainter extends CustomPainter {
 /// The chosen one lies on a mark; touched, the mark rises into a clear lens that can be pulled to another tab, and a touch on another tab calls
 /// it there. The arrows move along the tabs, Home and End go to the ends.
 ///
-/// Its words keep their size at every text size of the device, as on iOS. Where a word has no room, the tabs share the room by their words.
+/// Its words keep their size at every text size of the device, as on iOS. Where a word has no room, the tabs share the room by their words, and
+/// one that is still too long is set closer, then cut off.
 /// Needs a [GlassScope] above it.
 ///
 /// ```dart
@@ -521,6 +523,9 @@ class GlassTabBar extends StatelessWidget {
   // A strip's names, but for the chosen one's.
   static const _stripWeight = FontWeight.w500;
 
+  // How wide a strip's name is at most for each point of its size: 200 at an iPad's 17.
+  static const _stripMost = 200 / 17;
+
   // A rail's name under its icon, read at arm's length.
   static const _railName = TextStyle(
     fontSize: 12,
@@ -633,19 +638,24 @@ class GlassTabBar extends StatelessWidget {
           padding: EdgeInsets.symmetric(
             horizontal: GlassSizes.isDesktopOf(context) ? 14 : 16,
           ),
-          // Its place is as wide as its name in the weight of the others, as Apple's: chosen, the bolder one reaches a little over that.
-          child: WholeWords(
-            child: Stack(
-              alignment: Alignment.center,
-              clipBehavior: Clip.none,
-              children: [
-                Visibility.maintain(
-                  visible: !chosen,
-                  child: ExcludeSemantics(
-                    excluding: chosen,
+          // Its place is as wide as its name in the weight of the others, as Apple's: chosen, the bolder one reaches a little over that. A
+          // name that is cut off is so in either weight.
+          child: CutWords(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: name * _stripMost),
+              child: Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  Visibility(
+                    visible: !chosen,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
                     child: Text(
                       tab.label,
                       maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: name,
                         fontWeight: _stripWeight,
@@ -653,23 +663,30 @@ class GlassTabBar extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
-                if (chosen)
-                  Positioned.fill(
-                    child: OverflowBox(
-                      maxWidth: double.infinity,
-                      child: Text(
-                        tab.label,
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontSize: name,
-                          fontWeight: FontWeight.w600,
-                          color: ink,
+                  if (chosen)
+                    Positioned.fill(
+                      child: LayoutBuilder(
+                        builder: (context, place) => OverflowBox(
+                          maxWidth:
+                              _stripName(context, tab.label, name) >
+                                  place.maxWidth + .01
+                              ? place.maxWidth
+                              : double.infinity,
+                          child: Text(
+                            tab.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: name,
+                              fontWeight: FontWeight.w600,
+                              color: ink,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -690,13 +707,10 @@ class GlassTabBar extends StatelessWidget {
               ),
             ),
           ),
-        WholeWords(
-          child: Text(
-            tab.label,
-            semanticsLabel: tab is _More ? tab.spoken : null,
-            maxLines: 1,
-            style: _name.copyWith(color: ink),
-          ),
+        BarName(
+          tab.label,
+          spoken: tab is _More ? tab.spoken : null,
+          style: _name.copyWith(color: ink),
         ),
       ],
     );
@@ -793,7 +807,7 @@ class GlassTabBar extends StatelessWidget {
                 child: TonesChange(
                   brightness: on,
                   builder: (context, night, strong) {
-                    final tone = accentTone(context, night, strong),
+                    final tone = accentWords(context, night, strong),
                         ink = _ink.at(night, strong),
                         mark = _mark(ink, glassy),
                         // The chosen tab greys under what is presented, as an iPhone's does; an iPad's at the top keeps its colour.
@@ -836,21 +850,14 @@ class GlassTabBar extends StatelessWidget {
                             : null,
                         toggle = (56 * sizes.sign).round() + grow * 1.375,
                         grown = name / least,
-                        desk = GlassSizes.isDesktopOf(context),
-                        words = DefaultTextStyle.of(context).style;
+                        desk = GlassSizes.isDesktopOf(context);
                     return _Pages(
                       chosen: at,
                       widths: [
                         for (final tab in tabs)
-                          _nameWidth(
-                                tab.label,
-                                words.merge(
-                                  TextStyle(
-                                    fontSize: name,
-                                    fontWeight: _stripWeight,
-                                  ),
-                                ),
-                                Directionality.of(context),
+                          math.min(
+                                _stripName(context, tab.label, name),
+                                name * _stripMost,
                               ) +
                               2 * (desk ? 14 : 16),
                       ],
@@ -913,11 +920,15 @@ class GlassTabBar extends StatelessWidget {
     );
   }
 
-  // How wide [label] is in [style] on one line, at no text scaling (the strip's names have theirs in their size).
-  static double _nameWidth(String label, TextStyle style, TextDirection way) {
+  // How wide [label] is on one line of a strip, not chosen, where nothing cuts it off. Its size [name] has the text scaling in it.
+  static double _stripName(BuildContext context, String label, double name) {
     final painter = TextPainter(
-      text: TextSpan(text: label, style: style),
-      textDirection: way,
+      text: TextSpan(
+        text: label,
+        style: DefaultTextStyle.of(context).style
+            .merge(TextStyle(fontSize: name, fontWeight: _stripWeight)),
+      ),
+      textDirection: Directionality.of(context),
       maxLines: 1,
       textScaler: TextScaler.noScaling,
     )..layout();
@@ -950,7 +961,11 @@ class GlassTabBar extends StatelessWidget {
         builder: (context, night, strong) {
           final ink = _ink.at(night, strong),
               accent = _chosen(
-                greyed(context, accentTone(context, night, strong), Tinted.tab),
+                greyed(
+                  context,
+                  accentWords(context, night, strong),
+                  Tinted.tab,
+                ),
                 ink,
                 _mark(ink, glassy),
               );
@@ -1037,16 +1052,9 @@ class GlassTabBar extends StatelessWidget {
                 ),
               ),
             SizedBox(height: 2 * grow),
-            WholeWords(
-              child: Text(
-                tabs[i].label,
-                maxLines: 1,
-                textAlign: TextAlign.center,
-                style: GlassTabBar._railName.copyWith(
-                  fontSize: name,
-                  color: ink,
-                ),
-              ),
+            BarName(
+              tabs[i].label,
+              style: GlassTabBar._railName.copyWith(fontSize: name, color: ink),
             ),
           ],
         ),
@@ -1078,7 +1086,7 @@ class GlassTabBar extends StatelessWidget {
                     accent = _chosen(
                       greyed(
                         context,
-                        accentTone(context, night, strong),
+                        accentWords(context, night, strong),
                         Tinted.tab,
                       ),
                       ink,
@@ -1737,7 +1745,7 @@ class _RenderCut extends RenderProxyBox {
       (child?.getMaxIntrinsicWidth(height) ?? 0) * _share;
 
   BoxConstraints _whole(BoxConstraints constraints) {
-    // Where even a whole place has no room (a tab wider than its page), it is laid out in the room it has, its words getting smaller.
+    // Where even a whole place has no room (a tab wider than its page), it is laid out in the room it has, its words cut off.
     final room = _share > 0 ? constraints.maxWidth / _share : double.infinity,
         width = math.min(
           child!.getMaxIntrinsicWidth(constraints.maxHeight),

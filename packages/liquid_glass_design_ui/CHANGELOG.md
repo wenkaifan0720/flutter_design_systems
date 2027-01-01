@@ -1,3 +1,16 @@
+## 1.5.0
+
+- **With a Mac's sizes the system's blue is a Mac's own, #007AFF in light and dark mode**, for every part and for `GlassScope.accentOf`: a switch, a
+  slider, a checkbox, a menu's marked row, buttons, links and progress. It was an iPhone's lighter blue in most of them and a paler one in menus and
+  checkboxes. White words read better on it. An accent of your own stays as you give it, and a phone and an iPad look as before.
+- **With a Mac's sizes a `GlassLink` is in the blue of a Mac's links**, #0068DA in light and #419CFF in dark mode.
+- **New: `GlassScope.accentWordsOf`**, the accent for words: as `accentOf`, but with a Mac's sizes the lighter blue of links on dark glass, where the
+  other is hard to read. The chosen tab of a strip or a rail and the commands on glass take it.
+- **A tab's name keeps its size however long it is**, in a `GlassTabBar` along the bottom, in a strip and on a rail. A long one was made smaller until
+  all of it fitted, down to 2 or 3 points. Now, as on an iPhone, its letters are set a little closer, and what has no room then is cut off with an
+  ellipsis; a strip's name is at most 200 wide, as on an iPad. With a Mac's sizes a mouse that rests on a cut name shows all of it, and a screen
+  reader reads all of it everywhere.
+
 ## 1.4.0
 
 - **New: `GlassNavigationBar.titleMenu` and `rename`.** The title opens a menu with what can be done with the document or the project it names, and

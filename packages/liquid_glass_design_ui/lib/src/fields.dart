@@ -14,7 +14,6 @@ import 'bar_flight.dart' show BarSign;
 import 'built_in_words.dart';
 import 'button.dart';
 import 'change.dart';
-import 'dim.dart' show greyed;
 import 'desk_menu.dart' show ShortcutKeySign;
 import 'edit_menu.dart' show GlassEditMenu, systemEditItems;
 import 'faint.dart';
@@ -3125,18 +3124,10 @@ const _labelOff = Tones(
   Color(0x40FFFFFF),
 );
 
-// A Mac's blue for a chosen box (#3375F0, #397BF7 in the dark) when the app keeps the platform's accent; else, and on a phone and an iPad,
-// the app's accent.
-const _macBlue = Tones(
-  Color(0xFF3375F0),
-  Color(0xFF397BF7),
-  Color(0xFF3375F0),
-  Color(0xFF397BF7),
-);
-
+// A chosen box. A Mac's blue stays deep enough for its white mark with more contrast too.
 Color _chosen(BuildContext context, double dark, double strong) =>
     systemBlue(context) && GlassSizes.isDesktopOf(context)
-    ? greyed(context, _macBlue.at(dark, strong))
+    ? accentUnderWhite(context, dark, strong)
     : controlTone(context, dark, strong);
 
 // Whether the window is not the key one: a Mac greys its chosen boxes then. Only a Mac's own app; a web page or a phone keeps its colours.

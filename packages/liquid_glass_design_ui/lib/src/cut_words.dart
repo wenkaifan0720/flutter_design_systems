@@ -20,7 +20,10 @@ const double _margin = 4;
 /// Until a pointer rests nothing is measured: whether the words were cut the layout has found out anyway.
 class CutWords extends StatefulWidget {
   /// Creates it round the words in [child], a [Text] or something that holds one.
-  const CutWords({super.key, required this.child});
+  const CutWords({super.key, this.spacing, required this.child});
+
+  /// How far apart the letters stand where all of them have room, if the cut ones are set closer.
+  final double? spacing;
 
   /// The words.
   final Widget child;
@@ -195,7 +198,7 @@ class _Rest {
                     key: _plate,
                     side: _side,
                     builder: (context, ink) => RichText(
-                      text: _inked(text, ink),
+                      text: _inked(text, ink, _words.widget.spacing),
                       textDirection: words.textDirection,
                       textScaler: words.textScaler,
                       textWidthBasis: TextWidthBasis.longestLine,
@@ -259,10 +262,14 @@ class _Rest {
   }
 
   // The words in the colour that a tooltip has them, whatever they lie on. What has a colour of its own among them keeps it.
-  static InlineSpan _inked(InlineSpan text, Color ink) => text is TextSpan
+  static InlineSpan _inked(InlineSpan text, Color ink, double? spacing) =>
+      text is TextSpan
       ? TextSpan(
           text: text.text,
-          style: (text.style ?? const TextStyle()).copyWith(color: ink),
+          style: (text.style ?? const TextStyle()).copyWith(
+            color: ink,
+            letterSpacing: spacing,
+          ),
           locale: text.locale,
           children: text.children,
         )

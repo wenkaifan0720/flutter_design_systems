@@ -17,11 +17,13 @@ import 'keyboard_gate.dart';
 import 'laws.dart';
 import 'motion.dart';
 import 'needs.dart';
+import 'on_glass.dart' show OnGlass;
 import 'page.dart';
 import 'presence.dart';
 import 'press_reach.dart';
 import 'programs.dart';
 import 'run.dart';
+import 'scaled.dart' show MacScaled;
 import 'sizes.dart' show GlassSizes;
 import 'slab.dart';
 import 'soft.dart';
@@ -84,13 +86,25 @@ class GlassScope extends StatelessWidget {
   /// The [style] of the glass at [context].
   static GlassStyle styleOf(BuildContext context) => pageStyle(context);
 
-  /// The [accent]'s colour at [context], for its brightness and contrast.
+  /// The [accent]'s colour at [context], for its brightness and contrast. [GlassAccent.blue] is a Mac's blue there with a Mac's sizes.
   ///
   /// While an alert, a confirmation dialog, a sheet or a popover is over the page, the page's controls in this colour are grey, as iOS has
   /// them: a [GlassButton] or a [GlassSwitch] given it, a [GlassSlider]. Words and pictures in it keep it.
   static Color accentOf(BuildContext context) => pageAccent(context).resolve(
     MediaQuery.platformBrightnessOf(context),
     highContrast: Needs.of(context).contrast,
+  );
+
+  /// The [accent] for words at [context], such as a time or a command: [accentOf], except where a Mac's blue would be too dark to read, on dark
+  /// glass. There it is the lighter blue of a Mac's links. An accent of your own is given as it is.
+  static Color accentWordsOf(BuildContext context) => accentWords(
+    context,
+    (GlassWords.of(context)?.brightness ??
+                MediaQuery.platformBrightnessOf(context)) ==
+            Brightness.dark
+        ? 1
+        : 0,
+    Needs.of(context).contrast ? 1 : 0,
   );
 
   /// Whether glass at [context] lets through only a hint of the page, so that the colours on it can follow.
@@ -138,34 +152,72 @@ class _Accent extends InheritedWidget {
 Widget withAccent(GlassAccent? accent, Widget child) =>
     accent == null ? child : _Accent(accent: accent, child: child);
 
-/// The page's accent at [context]: an app's own, or the system's blue.
-GlassAccent pageAccent(BuildContext context) =>
+// The accent that the page was given: an app's own, or the system's blue, whatever the sizes are at [context].
+GlassAccent _given(BuildContext context) =>
     context.dependOnInheritedWidgetOfExactType<_Accent>()?.accent ??
     GlassAccent.blue;
+
+/// The page's accent at [context]: an app's own, or the system's blue, which with a Mac's sizes is a Mac's.
+GlassAccent pageAccent(BuildContext context) =>
+    systemBlue(context) &&
+        (GlassSizes.isDesktopOf(context) || MacScaled.isOver(context))
+    ? macBlue
+    : _given(context);
+
+/// Whether [tint] is the page's accent. An app may have read the system's blue where the sizes were others: that is it as well.
+bool isAccent(BuildContext context, Color? tint) {
+  if (tint == GlassScope.accentOf(context)) return true;
+  if (!systemBlue(context)) return false;
+  final brightness = MediaQuery.platformBrightnessOf(context),
+      contrast = Needs.of(context).contrast;
+  return tint == GlassAccent.blue.resolve(brightness, highContrast: contrast) ||
+      tint == macBlue.resolve(brightness, highContrast: contrast);
+}
 
 /// The page's accent between its tones, [dark] and [strong] each from 0 to 1 as the parts ease between them: for words, pictures and
 /// charts, which keep it under an alert, a sheet or a popover.
 Color accentTone(BuildContext context, double dark, double strong) =>
     pageAccent(context).tones.at(dark, strong);
 
-/// The same for a control, which is grey while an alert, a sheet or a popover is over its page; [what] is in it.
+/// The same for a link: a Mac has a blue of its own for them.
+Color linkTone(BuildContext context, double dark, double strong) =>
+    pageAccent(context) == macBlue
+    ? macLink.at(dark, strong)
+    : accentTone(context, dark, strong);
+
+/// The same for words in the accent and what stands for words, as a check mark. A Mac's blue is hard to read on dark glass; there they are in the
+/// lighter one of its links.
+Color accentWords(BuildContext context, double dark, double strong) {
+  final tone = accentTone(context, dark, strong);
+  return GlassWords.of(context) == null && !OnGlass.of(context)
+      ? tone
+      : Color.lerp(tone, linkTone(context, dark, strong), dark)!;
+}
+
+/// The accent of a control, which is grey while an alert, a sheet or a popover is over its page; [what] is in it.
 Color controlTone(
   BuildContext context,
   double dark,
   double strong, [
   Tinted what = Tinted.fill,
-]) => greyed(context, accentTone(context, dark, strong), what);
+]) => greyed(
+  context,
+  what == Tinted.words
+      ? accentWords(context, dark, strong)
+      : accentTone(context, dark, strong),
+  what,
+);
 
 /// The [tint] an app gives a control: grey as [controlTone] is when it is the page's accent, and any other colour as it is.
 Color controlTint(
   BuildContext context,
   Color tint, [
   Tinted what = Tinted.fill,
-]) => tint == GlassScope.accentOf(context) ? greyed(context, tint, what) : tint;
+]) => isAccent(context, tint) ? greyed(context, tint, what) : tint;
 
 /// What glass a control dyes in [tint] is on its way to, as [controlTint] says: a grey, on which [words] read well where they are given.
 GlassFade? controlFade(BuildContext context, Color tint, [Color? words]) {
-  if (tint != GlassScope.accentOf(context)) return null;
+  if (!isAccent(context, tint)) return null;
   final fade = greyedGlass(context);
   return fade == null || words == null
       ? fade
@@ -183,8 +235,11 @@ Color accentRow(BuildContext context, double dark, double strong) =>
     : accentUnderWhite(context, dark, strong);
 
 /// Whether the page keeps the system's blue, which some parts draw apart from an app's own accent, as Apple does.
-bool systemBlue(BuildContext context) =>
-    pageAccent(context) == GlassAccent.blue;
+bool systemBlue(BuildContext context) {
+  final given = _given(context);
+  // What a part on a Mac opens has been given the Mac's.
+  return given == GlassAccent.blue || given == macBlue;
+}
 
 class _Page extends SingleChildRenderObjectWidget {
   const _Page({required this.amount, super.child});

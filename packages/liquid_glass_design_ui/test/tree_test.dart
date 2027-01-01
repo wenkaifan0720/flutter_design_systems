@@ -5,7 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/float.dart' show MenuChevron;
-import 'package:liquid_glass_design_ui/src/tones.dart' show AccentTones;
+import 'package:liquid_glass_design_ui/src/tones.dart'
+    show AccentTones, macBlue;
 
 import 'scene.dart';
 
@@ -337,7 +338,7 @@ void main() {
         expect(ink.text.style!.color, const Color(0xFFFFFFFF));
         // As AppKit's outline in a window's content: regular words, the other nodes' pictures grey.
         expect(ink.text.style!.fontWeight, FontWeight.w400);
-        final chosen = GlassAccent.blue.chosenRow;
+        final chosen = macBlue.chosenRow;
         expect(lit, brightness == Brightness.dark ? chosen.dark : chosen.light);
         expect(pictures['Hills'], const Color(0xFFFFFFFF));
         final grey = pictures['Walks']!;

@@ -3810,7 +3810,7 @@ class _Row extends StatelessWidget {
           _ when off => ink.withValues(alpha: .25),
           GlassRowRole.action => onPane(
             context,
-            accentTone(context, dark, strong),
+            accentWords(context, dark, strong),
             dark,
           ),
           GlassRowRole.destructive => onPane(
@@ -3842,7 +3842,7 @@ class _Row extends StatelessWidget {
           ),
           (GlassRowAccessory.checkmark, _) => _Glyph.checkmark(
             s,
-            onLit ?? onPane(context, accentTone(context, dark, strong), dark),
+            onLit ?? onPane(context, accentWords(context, dark, strong), dark),
           ),
           _ => null,
         };
