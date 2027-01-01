@@ -17,6 +17,10 @@
 - **`RawListSelection.frameBuilder`: a mouse draws a frame round cards to choose them**, as on the desktop of a Mac. Each card is chosen as the
   frame touches it and let go as it leaves it, with Shift or Cmd (Ctrl) it turns cards over, and near an edge the page scrolls.
 - `RawListSelection.grid` is for cards side by side: Up and Down go to the card above and below, Left and Right along the row.
+- `RawTableColumns` round a table lets people make its columns wider and narrower by their edge, fit one to its words with a double click, and
+  move one by its heading, with the keyboard and a screen reader too. Where the columns need more room than there is, the table scrolls
+  sideways, its headings with it. No cell is built again while a hand drags. `RawTableLine`, `RawTableHeadings` and `RawTableCells` lay out
+  the table's lines, and a design system says how an edge and a held column look. Your app keeps the `RawTableLayout` and can save it as JSON.
 
 ### Fixed
 

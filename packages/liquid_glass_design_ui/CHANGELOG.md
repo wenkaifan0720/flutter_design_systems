@@ -14,11 +14,16 @@
 - **New: a plain list, `GlassListStyle.plain`**, as iOS's Mail and Contacts have it: rows from one side of the page to the other on white, black in
   the dark, where a `GlassList` or a `GlassSliverListSection` had cards alone. Set it as the `style` of either; a `GlassReorderableSection` and
   a `GlassSwipeRow` in the list follow. A chosen row is grey on a phone and in the accent on an iPad.
-  Under a `GlassBarRoom` the header of the section that shows stays under the bar until the next one pushes it out, and the bar's soft edge
-  reaches round it. With a Mac's sizes the headers go along with their rows: we haven't compared that with a Mac yet.
+  Under a `GlassBarRoom` the header of the section that shows stays under the bar until the next one pushes it out, and the bar's edge
+  reaches round it, with a line under it. With a Mac's sizes the headers go along with their rows: we haven't compared that with a Mac yet.
 - Two chosen rows beside each other have no lighter hairline between them any more where a row ends between two pixels.
-- **Under a large title with a search that stays, the page has no edge until the title has gone**, and then the edge ends where the search does,
-  as on iOS. It came with the first scroll and lay 10 points over the first card.
+- **Under a large title with a search that stays, the page has no edge until the title has gone**, as on iOS. It came with the first scroll.
+- **New: people change the columns of a `GlassTable`.** With `onLayoutChanged` they make one wider or narrower and move it, as in Apple's
+  apps: with a Mac's sizes by the line after a title and by the title itself, on an iPad by a grip and by a title that is held first. A double click
+  on the line fits a column to its words. On a title that has the keyboard, Option with the left or right arrow moves the column and Shift with
+  them changes its width; a screen reader has the same as actions, and Escape puts back what is held. The other columns keep their widths, and
+  where there is no room for all, the table scrolls sideways, on a desktop with a bar. Your app keeps the `GlassTableLayout` and can save it
+  as JSON. A `GlassTableColumn` has a `width`, a `minWidth` and a `maxWidth`, and `resizable` and `movable` hold one in place.
 
 ## 1.5.0
 

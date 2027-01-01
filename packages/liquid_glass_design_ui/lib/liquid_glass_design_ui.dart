@@ -155,6 +155,7 @@ export 'src/lists.dart'
         GlassSliverListSection,
         GlassTable,
         GlassTableColumn,
+        GlassTableLayout,
         GlassTableRow,
         GlassTableSort;
 export 'src/mentions.dart' show GlassMentions;

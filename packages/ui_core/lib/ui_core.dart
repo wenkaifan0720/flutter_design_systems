@@ -127,6 +127,7 @@ export 'src/swap.dart';
 export 'src/swipe_actions.dart';
 export 'src/switch_drag.dart';
 export 'src/system_fonts.dart';
+export 'src/table_columns.dart';
 export 'src/tabs.dart';
 export 'src/tag_input.dart';
 export 'src/tap_target.dart';

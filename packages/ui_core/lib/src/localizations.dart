@@ -771,6 +771,14 @@ abstract class RawWidgetsLocalizations {
   /// The tooltip of the button that zooms out ("Zoom out").
   String get zoomOutTooltip => 'Zoom out';
 
+  /// A screen reader's action on a table's heading that makes its column wider
+  /// ("Make column wider").
+  String get tableColumnWiderLabel => 'Make column wider';
+
+  /// A screen reader's action on a table's heading that makes its column
+  /// narrower ("Make column narrower").
+  String get tableColumnNarrowerLabel => 'Make column narrower';
+
   /// Shown in place of an image that can't be loaded ("The image can't be
   /// shown").
   String get imageErrorLabel => "The image can't be shown";
@@ -1438,6 +1446,14 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get zoomOutTooltip => _translated?.zoomOutTooltip ?? 'Zoom out';
+
+  @override
+  String get tableColumnWiderLabel =>
+      _translated?.tableColumnWiderLabel ?? 'Make column wider';
+
+  @override
+  String get tableColumnNarrowerLabel =>
+      _translated?.tableColumnNarrowerLabel ?? 'Make column narrower';
 
   @override
   String get imageErrorLabel =>
@@ -3350,6 +3366,14 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String get zoomOutTooltip => _word('zoomOutTooltip', super.zoomOutTooltip);
+
+  @override
+  String get tableColumnWiderLabel =>
+      _word('tableColumnWiderLabel', super.tableColumnWiderLabel);
+
+  @override
+  String get tableColumnNarrowerLabel =>
+      _word('tableColumnNarrowerLabel', super.tableColumnNarrowerLabel);
 
   @override
   String get imageErrorLabel => _word('imageErrorLabel', super.imageErrorLabel);

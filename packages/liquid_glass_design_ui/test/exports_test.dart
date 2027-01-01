@@ -26,6 +26,16 @@ void main() {
     );
   }
 
+  // A type that has a name of ours too is written down by that.
+  for (final code in sources.values) {
+    for (final m in RegExp(
+      r'^typedef (Glass\w+) = (Raw\w+);',
+      multiLine: true,
+    ).allMatches(code)) {
+      if (public.contains(m[1])) public.add(m[2]!);
+    }
+  }
+
   test('every type in a public signature is exported', () {
     final hidden = <String>{};
     for (final code in sources.values) {

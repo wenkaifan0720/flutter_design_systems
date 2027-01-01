@@ -622,6 +622,18 @@ class _GlassAppState extends State<GlassApp> {
   }
 }
 
+/// Round a view that scrolls sideways and shows where it is on a desktop, as a wide table. Others show nothing.
+class SidewaysBar extends InheritedWidget {
+  /// Gives the view in [child] its bar.
+  const SidewaysBar({super.key, required super.child});
+
+  static bool _over(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<SidewaysBar>() != null;
+
+  @override
+  bool updateShouldNotify(SidewaysBar old) => false;
+}
+
 /// Scrolling in a glass app: the platform's physics, nothing piled up at an edge, and on a desktop a thin bar in the ink where a view
 /// runs up and down; on an iPhone a thinner one shows while it moves, as iOS's indicator does.
 class GlassScrollBehavior extends ScrollBehavior {
@@ -679,7 +691,10 @@ class GlassScrollBehavior extends ScrollBehavior {
       TargetPlatform.windows => true,
       _ => false,
     };
-    if (axisDirectionToAxis(details.direction) != Axis.vertical) return child;
+    if (axisDirectionToAxis(details.direction) != Axis.vertical &&
+        !(desktop && SidewaysBar._over(context))) {
+      return child;
+    }
     final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
     // An iPhone's indicator while a list moves, under a finger or a wheel (iOS 27.2): 3 points wide, 3 from the side and 3 inside the room
     // the bars leave (MediaQuery's padding), black at 35 % on a light page and white at 49 % on a dark one; it stays a second after the list

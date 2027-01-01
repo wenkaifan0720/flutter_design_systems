@@ -9,7 +9,7 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'app.dart' show PageOver;
+import 'app.dart' show PageOver, SidewaysBar;
 import 'built_in_words.dart';
 import 'card_shape.dart';
 import 'check_circle.dart' show CheckFace;
@@ -5037,6 +5037,9 @@ const _deskSide = 10.0;
 /// How a [GlassTableColumn] sorts: called with the column's index and whether the rows should now go up.
 typedef GlassTableSort = void Function(int columnIndex, bool ascending);
 
+/// The widths and the order that people gave the columns of a [GlassTable]. The app keeps it, and can write it down with `toJson`.
+typedef GlassTableLayout = RawTableLayout;
+
 /// A column of a [GlassTable]: its title in the header and what a tap on the title does.
 ///
 /// ```dart
@@ -5045,7 +5048,20 @@ typedef GlassTableSort = void Function(int columnIndex, bool ascending);
 @immutable
 class GlassTableColumn {
   /// Creates a column titled [label].
-  const GlassTableColumn({required this.label, this.onSort});
+  const GlassTableColumn({
+    this.id,
+    required this.label,
+    this.onSort,
+    this.width,
+    this.minWidth = 40,
+    this.maxWidth = double.infinity,
+    this.resizable = true,
+    this.movable = true,
+  }) : assert(minWidth >= 0 && minWidth <= maxWidth);
+
+  /// Its name in a [GlassTableLayout], for a table with [GlassTable.onLayoutChanged]. Keep it from one version of the app to the next, so
+  /// that a layout someone saved still fits.
+  final String? id;
 
   /// The title, usually a [Text]; in the accent colour, semibold.
   final Widget label;
@@ -5053,6 +5069,21 @@ class GlassTableColumn {
   /// Called when the title is tapped: with this column's index and true, or the other way round when the table is already sorted by it.
   /// Null when the column doesn't sort.
   final GlassTableSort? onSort;
+
+  /// The width it has at first. The columns without one share what the others leave, all the same width.
+  final double? width;
+
+  /// The least and the greatest width.
+  final double minWidth;
+
+  /// See [minWidth].
+  final double maxWidth;
+
+  /// Whether people can change its width, in a table with [GlassTable.onLayoutChanged].
+  final bool resizable;
+
+  /// Whether people can move it, in a table with [GlassTable.onLayoutChanged]. One that they can't keeps its place: no other goes past it.
+  final bool movable;
 }
 
 /// A row of a [GlassTable]: a cell for each column.
@@ -5128,6 +5159,25 @@ class GlassTableRow {
 /// it, a little further in, as the rows under it move down. The right arrow key opens the row that has the keyboard and the left one closes
 /// it, the other way round where the page runs right to left. The app keeps which are open, as it keeps which is chosen.
 ///
+/// With [onLayoutChanged] people make columns wider and narrower and move them. With a Mac's sizes they drag the line after a title, or the
+/// title itself, and a double click on the line fits the column to its words. With a finger's sizes a grip stands after each title, and a
+/// title is held before it moves. On a title that has the keyboard, Option with the left or right arrow moves its column and Shift with them
+/// makes it 10 wider or narrower; a screen reader has the same as actions. The other columns keep their widths: where there is no room for
+/// all, the table scrolls sideways. The app hears once, when the pointer lets go, and gives the table what it heard as its [layout]. Escape
+/// puts back what is held, and the app hears nothing.
+///
+/// ```dart
+/// GlassTable(
+///   columns: const [
+///     GlassTableColumn(id: 'name', label: Text('Name'), movable: false),
+///     GlassTableColumn(id: 'size', label: Text('Size'), width: 90),
+///   ],
+///   rows: rows,
+///   layout: layout,
+///   onLayoutChanged: (now) => setState(() => layout = now),
+/// )
+/// ```
+///
 /// ```dart
 /// GlassTable(
 ///   columns: [
@@ -5153,6 +5203,8 @@ class GlassTable extends StatelessWidget {
     this.selected,
     this.onSelectionChanged,
     this.multipleSelection = false,
+    this.layout = const GlassTableLayout(),
+    this.onLayoutChanged,
     this.enabled = true,
     this.background,
     this.controller,
@@ -5179,6 +5231,14 @@ class GlassTable extends StatelessWidget {
 
   /// Whether several rows can be chosen.
   final bool multipleSelection;
+
+  /// The widths and the order people gave the columns, as [onLayoutChanged] told them; none at first. A new one that comes while a column is
+  /// held waits until it is let go. The cells of a row and [sortColumnIndex] stay in the order of [columns].
+  final GlassTableLayout layout;
+
+  /// Called with the new layout when someone has changed a column's width or place. Null: they can't. In a table whose rows open, the first
+  /// column stays first, with the arrows.
+  final ValueChanged<GlassTableLayout>? onLayoutChanged;
 
   /// Whether titles and rows take taps. Where it can't be used the titles turn a faint grey; the rows look as they do.
   final bool enabled;
@@ -5209,6 +5269,20 @@ class GlassTable extends StatelessWidget {
               chosen = accentRow(context, dark, strong);
           // Where one row opens, the words of all stand clear of its arrow.
           final opens = rows.any((row) => row.onExpansionChanged != null);
+          // Columns of their own width, which people can change; else all are as wide.
+          final change = enabled ? onLayoutChanged : null;
+          final laid =
+              !compact &&
+              (onLayoutChanged != null ||
+                  layout != const GlassTableLayout() ||
+                  columns.any((column) => column.width != null));
+          assert(
+            !laid ||
+                onLayoutChanged == null ||
+                columns.every((column) => column.id != null),
+            'The columns of a table with onLayoutChanged have ids.',
+          );
+          String idOf(int i) => columns[i].id ?? '$i';
           final own = selected != null || onSelectionChanged != null;
           assert(
             !own || rows.every((row) => row.key != null),
@@ -5240,6 +5314,7 @@ class GlassTable extends StatelessWidget {
               press: press,
               node: node,
               compact: compact,
+              laid: laid,
               s: s,
               // A chosen row hides the separator above it too; a list has none under its last row.
               ruled:
@@ -5325,60 +5400,134 @@ class GlassTable extends StatelessWidget {
               child: list,
             );
           }
-          final Widget table = compact
+          Widget title(int i) => _TableTitle(
+            column: columns[i],
+            index: i,
+            last: i == columns.length - 1,
+            sorted: sortColumnIndex == i,
+            ascending: sortAscending,
+            enabled: enabled,
+            laid: laid ? idOf(i) : null,
+            changes:
+                change != null && (columns[i].resizable || columns[i].movable),
+            s: s,
+            color: !enabled
+                ? _titleOff.at(dark, strong)
+                : desk
+                ? macInk.at(dark, strong)
+                : tint,
+            dark: dark,
+            strong: strong,
+          );
+          final sheet = (desk ? _deskSheet : _sheet).at(dark, strong),
+              rule = _tableRule.at(dark, strong);
+          Widget table = compact
               ? list
               : Column(
                   mainAxisSize: fits ? MainAxisSize.min : MainAxisSize.max,
                   children: [
-                    Padding(
-                      // Apple's words take 400 of a phone's 440 points at most (a line 399.3 wide).
-                      padding: EdgeInsets.symmetric(
-                        horizontal: desk ? _deskSide : sizes.inset,
+                    if (laid)
+                      RawTableLine(
+                        child: Padding(
+                          padding: _columnsSide(sizes, desk: desk),
+                          child: RawTableHeadings(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            // A Mac's takes the pointer from 3 before the line to 2 after it. Files' on an iPad is a grip 4 by 29, grey, and in the
+                            // accent while it is dragged; its area is 44 wide, ours ends where the next words begin.
+                            edgeBefore: desk ? 3 : 22,
+                            edgeAfter: desk ? 2 : 14,
+                            edgeBuilder: desk
+                                ? null
+                                : (context, states) => SizedBox(
+                                    width: 4,
+                                    height: 29,
+                                    child: ColoredBox(
+                                      color:
+                                          states.contains(WidgetState.dragged)
+                                          ? tint
+                                          : rule,
+                                    ),
+                                  ),
+                            children: [
+                              for (var i = 0; i < columns.length; i++) title(i),
+                            ],
+                          ),
+                        ),
+                      )
+                    else
+                      Padding(
+                        // Apple's words take 400 of a phone's 440 points at most (a line 399.3 wide).
+                        padding: EdgeInsets.symmetric(
+                          horizontal: desk ? _deskSide : sizes.inset,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (var i = 0; i < columns.length; i++)
+                              Expanded(child: title(i)),
+                          ],
+                        ),
                       ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (var i = 0; i < columns.length; i++)
-                            Expanded(
-                              child: _TableTitle(
-                                column: columns[i],
-                                index: i,
-                                last: i == columns.length - 1,
-                                sorted: sortColumnIndex == i,
-                                ascending: sortAscending,
-                                enabled: enabled,
-                                s: s,
-                                color: !enabled
-                                    ? _titleOff.at(dark, strong)
-                                    : desk
-                                    ? macInk.at(dark, strong)
-                                    : tint,
-                                dark: dark,
-                                strong: strong,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
                     if (desk)
                       SizedBox(
                         height: 1,
                         width: double.infinity,
-                        child: ColoredBox(color: _tableRule.at(dark, strong)),
+                        child: ColoredBox(color: rule),
                       ),
                     if (fits) list else Expanded(child: list),
                   ],
                 );
+          if (laid) {
+            table = RawTableColumns(
+              columns: [
+                for (final (i, column) in columns.indexed)
+                  RawTableColumn(
+                    id: idOf(i),
+                    label: _words(column.label),
+                    width: column.width,
+                    minWidth: column.minWidth,
+                    maxWidth: column.maxWidth,
+                    resizable: column.resizable,
+                    movable: column.movable && !(opens && i == 0),
+                  ),
+              ],
+              layout: opens && layout.order.isNotEmpty
+                  ? GlassTableLayout(
+                      order: [idOf(0), ...layout.order],
+                      widths: layout.widths,
+                      room: layout.room,
+                    )
+                  : layout,
+              onLayoutChanged: change,
+              padding: _columnsSide(sizes, desk: desk),
+              // A Mac's goes at half strength between two lines, the others showing through; Files' is lifted as a card.
+              moveAfterHold: !desk,
+              heldOpacity: desk ? .5 : 1,
+              heldOffset: desk ? Offset.zero : const Offset(0, -8),
+              heldDecoration: BoxDecoration(
+                color: desk ? null : sheet,
+                border: Border.symmetric(vertical: BorderSide(color: rule)),
+              ),
+              child: table,
+            );
+            table = SidewaysBar(child: table);
+          }
           if (!(background ?? !desk)) return table;
-          return ColoredBox(
-            color: (desk ? _deskSheet : _sheet).at(dark, strong),
-            child: table,
-          );
+          return ColoredBox(color: sheet, child: table);
         },
       ),
     ),
   );
 }
+
+// Where the columns that people can change begin and end: their lines stand 3 before a Mac's next cell, and Files' grips so that the words after
+// one begin 14 from its middle. The words of the first column stay where they are in a table of equal columns.
+EdgeInsetsDirectional _columnsSide(Sizes sizes, {required bool desk}) {
+  final side = desk ? _deskSide : sizes.inset, by = _before(desk: desk);
+  return EdgeInsetsDirectional.only(start: side - by, end: side + by);
+}
+
+double _before({required bool desk}) => desk ? 3 : 6;
 
 // A column's title: semibold in the accent colour, a chevron after it where the rows are sorted by it. Apple's: 15 points at 17 (the
 // subheadline), its line at the top of a header 30 points high, 4 points into a cell as wide as a quarter of the row (20 to 814 on the
@@ -5387,6 +5536,9 @@ class GlassTable extends StatelessWidget {
 // A Mac's: 11 points in the ink, in the middle of a header 28 high with its line, from 8 into its cell; an upright line 16 high 3 before the
 // next cell; the sorted title semibold, its grey chevron 7 wide and 7 from that line. Held down, all between the lines is grey and the words
 // semibold, at once; let go, at once as it was.
+//
+// Of a column that people can change: a Mac's line stands at its end, after the last too; Files' words are in the middle of a header 42 high,
+// beside its grips.
 class _TableTitle extends StatefulWidget {
   const _TableTitle({
     required this.column,
@@ -5395,6 +5547,8 @@ class _TableTitle extends StatefulWidget {
     required this.sorted,
     required this.ascending,
     required this.enabled,
+    required this.laid,
+    required this.changes,
     required this.s,
     required this.color,
     required this.dark,
@@ -5402,6 +5556,9 @@ class _TableTitle extends StatefulWidget {
   });
 
   final GlassTableColumn column;
+  // Its name where columns have their own width; whether people can change it.
+  final String? laid;
+  final bool changes;
   final int index;
   final bool last, sorted, ascending, enabled;
   final double s, dark, strong;
@@ -5475,13 +5632,16 @@ class _TableTitleState extends State<_TableTitle>
     final s = widget.s, h = _subheadline(s);
     // Apple's: the title's line 0.2 points under the header's top at 17, 1.65 from accessibility size 3; the header 10.1 + .07 (size - 17)
     // higher than the line.
+    final laid = widget.laid != null;
     return Container(
-      height: _line(h) + 10.1 + .07 * (s - 17),
-      alignment: AlignmentDirectional.topStart,
+      height: laid ? _line(h) + 22 : _line(h) + 10.1 + .07 * (s - 17),
+      alignment: laid
+          ? AlignmentDirectional.centerStart
+          : AlignmentDirectional.topStart,
       padding: EdgeInsetsDirectional.only(
-        start: 4,
-        end: 4,
-        top: math.min(1.65, .2 + .06 * (s - 17)),
+        start: laid ? 8 + _before(desk: false) : 4,
+        end: laid ? 8 : 4,
+        top: laid ? 0 : math.min(1.65, .2 + .06 * (s - 17)),
       ),
       child: FadeTransition(
         opacity: _ink,
@@ -5504,8 +5664,10 @@ class _TableTitleState extends State<_TableTitle>
   Widget _desk({required bool pressed}) {
     final _TableTitle(:s, :dark, :strong) = widget;
     final sizes = Sizes.of(context), h = s * sizes.second / sizes.body;
+    final laid = widget.laid != null, by = laid ? _before(desk: true) : 0.0;
     return CustomPaint(
       painter: _DeskTitlePainter(
+        laid: laid,
         fill: pressed ? _deskHeld.at(dark, strong) : null,
         rule: _tableRule.at(dark, strong),
         first: widget.index == 0,
@@ -5514,7 +5676,7 @@ class _TableTitleState extends State<_TableTitle>
       ),
       child: Container(
         height: h * 14 / 11 + 13,
-        padding: const EdgeInsetsDirectional.only(start: 8, end: 10),
+        padding: EdgeInsetsDirectional.only(start: 8 + by, end: 10 - by),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -5537,9 +5699,31 @@ class _TableTitleState extends State<_TableTitle>
 
   @override
   Widget build(BuildContext context) {
+    if (widget.laid case final id?) {
+      final moving = RawTableColumns.movingOf(context);
+      return ListenableBuilder(
+        listenable: moving,
+        builder: (context, _) => _title(context, moving: moving.value == id),
+      );
+    }
+    return _title(context, moving: false);
+  }
+
+  Widget _title(BuildContext context, {required bool moving}) {
     final desk = GlassSizes.isDesktopOf(context), sort = widget.column.onSort;
-    final Widget cell = sort == null || !widget.enabled
-        ? (desk ? _desk(pressed: false) : _touch())
+    final sorts = sort != null && widget.enabled;
+    final Widget cell = !sorts && !widget.changes
+        ? (desk ? _desk(pressed: moving) : _touch())
+        : !sorts
+        // It takes the keyboard for its width and its place alone.
+        ? Focus(
+            onFocusChange: (focused) => setState(() => _focused = focused),
+            child: Ring(
+              shown: _focused,
+              shape: GlassShape.rounded(desk ? 5 : 10),
+              child: desk ? _desk(pressed: moving) : _touch(),
+            ),
+          )
         : RawButton(
             reach: rowReach,
             onPressed: () =>
@@ -5549,7 +5733,9 @@ class _TableTitleState extends State<_TableTitle>
               shown: _focused,
               shape: GlassShape.rounded(desk ? 5 : 10),
               child: desk
-                  ? _desk(pressed: states.contains(WidgetState.pressed))
+                  ? _desk(
+                      pressed: moving || states.contains(WidgetState.pressed),
+                    )
                   : _touch(),
             ),
           );
@@ -5574,6 +5760,7 @@ class _TableTitleState extends State<_TableTitle>
 // high as it.
 class _DeskTitlePainter extends CustomPainter {
   const _DeskTitlePainter({
+    required this.laid,
     required this.fill,
     required this.rule,
     required this.first,
@@ -5581,6 +5768,8 @@ class _DeskTitlePainter extends CustomPainter {
     required this.rtl,
   });
 
+  // Whether its line is at its end.
+  final bool laid;
   final Color? fill;
   final Color rule;
   final bool first, last, rtl;
@@ -5593,8 +5782,8 @@ class _DeskTitlePainter extends CustomPainter {
         ..scale(-1, 1);
     }
     final line = Paint()..color = rule,
-        start = first ? 0.0 : -3.0,
-        end = last ? size.width : size.width - 3;
+        start = first || laid ? 0.0 : -3.0,
+        end = last || laid ? size.width : size.width - 3;
     if (fill case final fill?) {
       canvas
         ..drawRect(
@@ -5603,9 +5792,11 @@ class _DeskTitlePainter extends CustomPainter {
         )
         ..drawRect(Rect.fromLTWH(start, 0, 1, size.height), line)
         ..drawRect(
-          Rect.fromLTWH(last ? end - 1 : end, 0, 1, size.height),
+          Rect.fromLTWH(last && !laid ? end - 1 : end, 0, 1, size.height),
           line,
         );
+    } else if (laid) {
+      canvas.drawRect(Rect.fromLTRB(end, 6, end + 1, size.height - 5), line);
     } else if (!first) {
       canvas.drawRect(
         Rect.fromLTRB(start, 6, start + 1, size.height - 5),
@@ -5616,6 +5807,7 @@ class _DeskTitlePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DeskTitlePainter old) =>
+      old.laid != laid ||
       old.fill != fill ||
       old.rule != rule ||
       old.first != first ||
@@ -5678,6 +5870,7 @@ class _TableRow extends StatefulWidget {
     required this.press,
     required this.node,
     required this.compact,
+    required this.laid,
     required this.s,
     required this.ruled,
     required this.enabled,
@@ -5696,6 +5889,8 @@ class _TableRow extends StatefulWidget {
   final VoidCallback? press;
   final FocusNode? node;
   final bool compact, ruled, enabled;
+  // Whether the columns have their own widths.
+  final bool laid;
   // Whether a row of the table opens: the words of each leave room for an arrow.
   final bool opens;
   final double s, dark, strong;
@@ -5754,7 +5949,19 @@ class _TableRowState extends State<_TableRow>
   @override
   Widget build(BuildContext context) {
     final row = widget.row, line = _face(context);
-    if (row.onExpansionChanged == null && row.detail == null) return line;
+    // What is inside the row stays in view where the columns scroll sideways.
+    Widget along(Widget line) => widget.laid
+        ? RawTableLine(
+            // A lifted column's card has the chosen row's colour in it.
+            heldDecoration: widget.chosen && !GlassSizes.isDesktopOf(context)
+                ? BoxDecoration(color: widget.tint)
+                : null,
+            child: line,
+          )
+        : line;
+    if (row.onExpansionChanged == null && row.detail == null) {
+      return along(line);
+    }
     final desk = GlassSizes.isDesktopOf(context),
         rtl = Directionality.of(context) == TextDirection.rtl,
         sizes = Sizes.of(context),
@@ -5846,18 +6053,20 @@ class _TableRowState extends State<_TableRow>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Stack(
-          children: [
-            if (arrow == null || alone)
-              line
-            else
-              _Beside(
-                left: compact == rtl ? reach : 0,
-                right: compact == rtl ? 0 : reach,
-                child: line,
-              ),
-            ?arrow,
-          ],
+        along(
+          Stack(
+            children: [
+              if (arrow == null || alone)
+                line
+              else
+                _Beside(
+                  left: compact == rtl ? reach : 0,
+                  right: compact == rtl ? 0 : reach,
+                  child: line,
+                ),
+              ?arrow,
+            ],
+          ),
         ),
         if (row.detail case final detail? when row.expanded || _out.value > 0)
           AnimatedBuilder(
@@ -5992,53 +6201,82 @@ class _TableRowState extends State<_TableRow>
             )
           : const StadiumBorder();
       // The keyboard ring round the capsule.
+      Widget capsule(Widget child) => Padding(
+        padding: EdgeInsets.symmetric(horizontal: side),
+        child: Ring(
+          shown: _focused && w.ringed,
+          shape: GlassShape.rounded(desk ? 8 : height / 2),
+          lap: Ring.wide,
+          child: child,
+        ),
+      );
+      final before = _before(desk: desk);
       content = SizedBox(
         height: height,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: side),
-          child: Ring(
-            shown: _focused && w.ringed,
-            shape: GlassShape.rounded(desk ? 8 : height / 2),
-            lap: Ring.wide,
-            child: desk
-                ? Row(
-                    children: [
-                      for (var i = 0; i < row.cells.length; i++)
-                        Expanded(
-                          child: Padding(
+        child: w.laid
+            ? Stack(
+                fit: StackFit.expand,
+                children: [
+                  capsule(const SizedBox.expand()),
+                  Padding(
+                    padding: _columnsSide(sizes, desk: desk),
+                    child: RawTableCells(
+                      children: [
+                        for (var i = 0; i < row.cells.length; i++)
+                          Padding(
                             padding: EdgeInsetsDirectional.only(
-                              start: i == 0 && w.opens
-                                  ? 8 + _arrowRoom(context)
-                                  : 8,
-                              end: 8,
+                              start:
+                                  8 +
+                                  before +
+                                  (i == 0 && w.opens ? _arrowRoom(context) : 0),
+                              end: desk ? 8 - before : 8,
                             ),
                             child: cell(i, row.cells[i]),
                           ),
-                        ),
-                    ],
-                  )
-                : Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Row(
-                      children: [
-                        for (var i = 0; i < row.cells.length; i++) ...[
-                          if (i > 0) const SizedBox(width: 8),
-                          Expanded(
-                            child: i == 0 && w.opens
-                                ? Padding(
-                                    padding: EdgeInsetsDirectional.only(
-                                      start: _arrowRoom(context),
-                                    ),
-                                    child: cell(i, row.cells[i]),
-                                  )
-                                : cell(i, row.cells[i]),
-                          ),
-                        ],
                       ],
                     ),
                   ),
-          ),
-        ),
+                ],
+              )
+            : capsule(
+                desk
+                    ? Row(
+                        children: [
+                          for (var i = 0; i < row.cells.length; i++)
+                            Expanded(
+                              child: Padding(
+                                padding: EdgeInsetsDirectional.only(
+                                  start: i == 0 && w.opens
+                                      ? 8 + _arrowRoom(context)
+                                      : 8,
+                                  end: 8,
+                                ),
+                                child: cell(i, row.cells[i]),
+                              ),
+                            ),
+                        ],
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < row.cells.length; i++) ...[
+                              if (i > 0) const SizedBox(width: 8),
+                              Expanded(
+                                child: i == 0 && w.opens
+                                    ? Padding(
+                                        padding: EdgeInsetsDirectional.only(
+                                          start: _arrowRoom(context),
+                                        ),
+                                        child: cell(i, row.cells[i]),
+                                      )
+                                    : cell(i, row.cells[i]),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+              ),
       );
     }
     final painted = CustomPaint(
