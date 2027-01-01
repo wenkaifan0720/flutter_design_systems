@@ -4,8 +4,8 @@
   apps: with a Mac's sizes by the line after a title and by the title itself, on an iPad by a grip and by a title that is held first. A double click
   on the line fits a column to its words. On a title that has the keyboard, Option with the left or right arrow moves the column and Shift with
   them changes its width; a screen reader has the same as actions, and Escape puts back what is held. The other columns keep their widths, and
-  where there is no room for all, the table scrolls sideways. Your app keeps the `GlassTableLayout` and can save it as JSON. A
-  `GlassTableColumn` has a `width`, a `minWidth` and a `maxWidth`, and `resizable` and `movable` hold one in place.
+  where there is no room for all, the table scrolls sideways, on a desktop with a bar. Your app keeps the `GlassTableLayout` and can save it
+  as JSON. A `GlassTableColumn` has a `width`, a `minWidth` and a `maxWidth`, and `resizable` and `movable` hold one in place.
 
 ## 1.4.0
 
