@@ -67,6 +67,13 @@ Future<({List<Uri> servers, int total})> findServers(
 
 Future<Map<Uri, String>> saveServers(List<Uri> servers) async => const {};
 
+Future<List<({String code, String name, int count})>> countServers() async => [
+  (code: 'PT', name: 'Portugal', count: servers.length),
+];
+
+Future<List<Uri>> serversIn(String country, int from) async =>
+    servers.skip(from).toList();
+
 class _Player {
   Duration position = Duration.zero;
 
@@ -1094,6 +1101,34 @@ final Map<String, DocExample> _examples = {
             for (final change in changes) change.after,
           ]);
           return RawDataGridSaved(refused: refused);
+        },
+        columns: columns,
+      ),
+    );
+  },
+  'RawDataGridGroup': (context) {
+    final columns = <RawDataGridColumn<Uri>>[
+      RawDataGridColumn.text(
+        id: 'country',
+        label: 'Country',
+        valueOf: (server) => 'PT',
+      ),
+    ];
+    return _own(
+      RawDataGridController<Uri>.lazy(
+        rowKey: (server) => server,
+        groupBy: const ['country'],
+        load: (request) async {
+          if (request.groupColumn == null) {
+            final country = request.group['country']! as String;
+            return RawDataGridResponse(
+              rows: await serversIn(country, request.first),
+            );
+          }
+          return RawDataGridResponse.groups([
+            for (final (:code, :name, :count) in await countServers())
+              RawDataGridGroup(code, label: name, rowCount: count),
+          ]);
         },
         columns: columns,
       ),

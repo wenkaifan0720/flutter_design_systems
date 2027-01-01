@@ -156,6 +156,11 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   cell, where Enter opens what was typed, and a tooltip in the cell shows for the keyboard and a finger too. `onRefused` tells your app,
   `retry()` saves what was lost without a connection, `change()` saves what your app or an undo changes, and `update()` puts in rows that
   somebody else has changed. `saveFailedMessage` is its text in all languages.
+  With `groupBy` the server makes the groups: a request with a `groupColumn` asks for them, and `RawDataGridResponse.groups` answers, each
+  group with how many rows it has and what they add up to. They are closed at first, and a group's rows are loaded once people open it.
+  `totals` in any answer are the grid's last line. The sums are asked for again after people or `update()` have changed rows, and a row
+  whose group has changed goes there when the keyboard leaves it.
+- `RawDataGridSummary.rowCount` says how many rows are in a group, also in one whose rows aren't loaded.
 - `RawToastController.isReplaced` says whether another toast with the same id has taken its place.
 - **`RawListController` scrolls a `RawSliverList` to a row by its index**, at once or in some time, and builds none of the rows in between:
   `rows.show(560)`. `initialIndex` opens the list there in its first frame, such as a chat at the first unread message. `alignment` puts the row
