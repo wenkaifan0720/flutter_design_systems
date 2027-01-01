@@ -195,8 +195,12 @@ class RawSchedule<T extends Object> extends StatefulWidget {
   final ValueChanged<DateTime>? onDayPressed;
 
   /// Called when "12 more" beside events at the same time is pressed, with the
-  /// events that have no room. The context is that of the button.
-  final void Function(BuildContext context, List<T> events)? onMorePressed;
+  /// events that have no room, to list them. The context is that of the button.
+  final void Function(
+    BuildContext context,
+    List<RawScheduleEventDetails<T>> events,
+  )?
+  onMorePressed;
 
   /// Called with the days in sight, at first and when others are. Load their
   /// events here. While a future that it returns runs, the header says so.
@@ -764,17 +768,32 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
     );
   }
 
-  String get _title {
-    final first = _range.start, last = _range.end ?? _range.start;
-    if (_kind == RawScheduleViewKind.month ||
-        _kind == RawScheduleViewKind.agenda) {
-      return _words.formatMonthYear(_controller.date);
+  String _from(ScheduleItem<T> item) {
+    final first = item.firstDay;
+    if (item.slot.isAllDay) {
+      return first == item.lastDay
+          ? _words.allDayLabel
+          : _words.formatShortMonthDay(_local(first));
     }
-    if (first == last) return _words.formatFullDate(first);
-    return first.month == last.month
-        ? _words.formatMonthYear(first)
-        : '${_words.formatMonthYear(first)} – ${_words.formatMonthYear(last)}';
+    final time = _time(item.from);
+    return item.isBar
+        ? '${_words.formatShortMonthDay(_local(first))}, $time'
+        : time;
   }
+
+  // The heads of the days have their numbers, so the title is the month. Of a
+  // week in two months it is the one with more of its days.
+  String get _title => switch (_kind) {
+    RawScheduleViewKind.month ||
+    RawScheduleViewKind.agenda => _words.formatMonthYear(_controller.date),
+    RawScheduleViewKind.resources => [
+      _words.formatShortWeekday(_date.weekday),
+      _words.formatMediumDate(_local(_date)),
+    ].join(_words.listSeparator),
+    _ => _words.formatMonthYear(
+      _local(addWallDays(wallDay(_range.start), _range.dayCount ~/ 2)),
+    ),
+  };
 
   RawScheduleDayDetails _dayDetails(
     DateTime day, {
@@ -875,6 +894,7 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
     data: item.data,
     label: widget.labelOf(item.data),
     timeLabel: _when(item),
+    startLabel: _from(item),
     slot: item.slot,
     form: form,
     height: height,
@@ -929,7 +949,7 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
         semanticLabel: label,
         excludeSemantics: true,
         onPressed: () {
-          if (isReached == null) _focus.current = id;
+          if (isReached == null) _focused(id);
           onPressed(item.data);
         },
         builder: (context, states, _) => draw(context, states),
@@ -974,7 +994,10 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
             more.label,
           ].join(_words.listSeparator),
           excludeSemantics: true,
-          onPressed: () => onPressed(context),
+          onPressed: () {
+            if (_kind != RawScheduleViewKind.month) _focused(id);
+            onPressed(context);
+          },
           builder: (context, states, _) => draw(context, states),
         ),
       ),
@@ -1505,7 +1528,7 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
               );
             }(),
           if (onCreate != null)
-            Positioned.fill(child: _background(column, pieces)),
+            Positioned.fill(child: _background(column, pieces, at)),
           for (final place in places)
             () {
               final first = place.pieces.first;
@@ -1541,7 +1564,10 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
                               ? null
                               : (context) => widget.onMorePressed!(context, [
                                   for (final piece in place.pieces)
-                                    piece.item.data,
+                                    _details(
+                                      piece.item,
+                                      RawScheduleEventForm.row,
+                                    ),
                                 ]),
                         )
                       : _event(
@@ -1599,10 +1625,12 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
       focusNode: node,
       semanticLabel: [
         _words.freeTimeLabel,
-        _words.chartRangeLabel(
-          _time(column.day.add(Duration(minutes: time.from))),
-          _time(column.day.add(Duration(minutes: time.to))),
-        ),
+        time.from == 0 && time.to == minutesOfDay
+            ? _words.allDayLabel
+            : _words.chartRangeLabel(
+                _time(column.day.add(Duration(minutes: time.from))),
+                _time(column.day.add(Duration(minutes: time.to))),
+              ),
       ].join(_words.listSeparator),
       semanticHint: _words.createButtonLabel,
       excludeSemantics: true,
@@ -1615,15 +1643,22 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
   );
 
   // Hears a click on the free time of a day, and a finger that rests on it.
-  Widget _background(_Column column, List<SchedulePiece<T>> pieces) {
-    void create(Offset at) {
-      final minute = at.dy / _hourHeight * 60;
+  Widget _background(_Column column, List<SchedulePiece<T>> pieces, int at) {
+    void create(Offset place) {
+      final minute = place.dy / _hourHeight * 60;
       final step = math.max(30, widget.step.inMinutes);
       final from = (minute ~/ step * step).clamp(0, minutesOfDay - step);
       var to = math.min(from + 60, minutesOfDay);
       for (final piece in pieces) {
         if (piece.from >= from + widget.step.inMinutes) {
           to = math.min(to, piece.from);
+        }
+      }
+      // Tab goes on from here.
+      for (final stop in _stopsIn(at)) {
+        if (stop.id case (_Is.free, _, _)
+            when stop.at <= minute && minute < stop.to) {
+          _focused(stop.id);
         }
       }
       widget.onCreate?.call(_slot(column, from, to));
@@ -1685,6 +1720,13 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
     final column = constraints.maxWidth / 7;
     final line = sizes.event * scale, head = sizes.monthHead * scale;
     final isNarrow = column < sizes.monthDay * scale;
+    // With large text a month may leave no room for its list, and scrolls with
+    // it.
+    final isTall =
+        weeksOfMonth(_date, _firstWeekday).length * (head + line) +
+            head +
+            2 * line >
+        constraints.maxHeight;
     _rows = [];
 
     Widget grid(double height) => _pulled((date, {required isShown}) {
@@ -1733,7 +1775,19 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
             ],
           ),
         ),
-        if (isNarrow) ...[
+        if (isNarrow && isTall)
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  grid(0),
+                  _section(_date, isReached: (_) => true),
+                ],
+              ),
+            ),
+          )
+        else if (isNarrow) ...[
           grid(0),
           Expanded(
             child: ListView(

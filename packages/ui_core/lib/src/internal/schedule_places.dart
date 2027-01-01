@@ -285,10 +285,16 @@ List<List<SchedulePlace<T>>> _foldLast<T>(
   List<List<SchedulePlace<T>>> columns,
   int most,
 ) {
-  final rest = [for (final column in columns.skip(most - 1)) ...column]
-    ..sort((a, b) => a.from.compareTo(b.from));
+  final rest =
+      [
+        for (final (i, column) in columns.indexed.skip(most - 1))
+          for (final place in column) (i, place),
+      ]..sort((a, b) {
+        final by = a.$2.from.compareTo(b.$2.from);
+        return by != 0 ? by : a.$1.compareTo(b.$1);
+      });
   final together = <SchedulePlace<T>>[];
-  for (final place in rest) {
+  for (final (_, place) in rest) {
     final last = together.lastOrNull;
     if (last == null || place.from >= last.to) {
       together.add(place);

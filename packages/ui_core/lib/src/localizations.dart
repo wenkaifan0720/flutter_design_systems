@@ -928,6 +928,9 @@ abstract class RawWidgetsLocalizations {
   /// The view of a schedule that lists its events by days ("Agenda").
   String get agendaLabel => 'Agenda';
 
+  /// What a schedule calls the choice between a day, a week and a month ("View").
+  String get scheduleViewLabel => 'View';
+
   /// The view of a schedule with a week ("Week").
   String get weekLabel => 'Week';
 
@@ -1715,6 +1718,9 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get agendaLabel => _translated?.agendaLabel ?? 'Agenda';
+
+  @override
+  String get scheduleViewLabel => _translated?.scheduleViewLabel ?? 'View';
 
   @override
   String get weekLabel => _translated?.weekLabel ?? 'Week';
@@ -3740,6 +3746,10 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String get agendaLabel => _word('agendaLabel', super.agendaLabel);
+
+  @override
+  String get scheduleViewLabel =>
+      _word('scheduleViewLabel', super.scheduleViewLabel);
 
   @override
   String get weekLabel => _word('weekLabel', super.weekLabel);
