@@ -12,6 +12,7 @@ import 'in_sight.dart';
 import 'lists.dart' show GlassBadge;
 import 'motion.dart';
 import 'run.dart';
+import 'source.dart' show GlassSourceBox, loneGlassIn;
 import 'unfold.dart' show GlassUnfold;
 import 'warm_up.dart';
 import 'soft.dart';
@@ -1586,7 +1587,7 @@ class BarFlight extends ChangeNotifier {
           at,
           key,
           vsync: _nav,
-        ),
+        )..menu = GlassUnfold.foldingIn(piece.context),
       );
     }
   }
@@ -2420,6 +2421,9 @@ class _Piece {
 
   /// Where it stands, on the page that has it or had it last.
   _Place slot;
+
+  /// The menu that folds back into it, if one does: it is told of the glass, and draws it meanwhile.
+  ValueSetter<GlassSourceBox>? menu;
   final bool _rtl;
   final double _dpr;
   GlassLook _look;
@@ -2988,24 +2992,55 @@ class _Groups extends StatelessWidget {
       onPointerCancel: (_) => flight._fingers--,
       child: GestureDetector(
         onTapUp: (tap) => piece.press(tap.localPosition.dx),
-        child: GlassPane(
-          look: piece._look,
-          from: switch (piece._was) {
-            final was? => (look: was, share: piece.own),
-            null => null,
-          },
-          shape: const GlassShape.capsule(),
-          dpr: piece._dpr,
-          motion: piece._motion,
-          touch: piece._waits > 0 ? afterglow : null,
-          share: piece.there < 1
-              ? (glass: piece.there, words: piece.there)
-              : null,
-          child: CustomPaint(painter: _Signs(piece)),
+        child: _Lends(
+          to: piece.menu,
+          child: GlassPane(
+            look: piece._look,
+            from: switch (piece._was) {
+              final was? => (look: was, share: piece.own),
+              null => null,
+            },
+            shape: const GlassShape.capsule(),
+            dpr: piece._dpr,
+            motion: piece._motion,
+            touch: piece._waits > 0 ? afterglow : null,
+            share: piece.there < 1
+                ? (glass: piece.there, words: piece.there)
+                : null,
+            child: CustomPaint(painter: _Signs(piece)),
+          ),
         ),
       ),
     ),
   );
+}
+
+// [child], with one piece of glass in it, which [to] hears of before it is painted for the first time.
+class _Lends extends SingleChildRenderObjectWidget {
+  const _Lends({required this.to, super.child});
+
+  final ValueSetter<GlassSourceBox>? to;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderLends(to);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderLends).to = to;
+}
+
+class _RenderLends extends RenderProxyBox {
+  _RenderLends(this.to);
+
+  ValueSetter<GlassSourceBox>? to;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    if (to case final to?) {
+      if (loneGlassIn(child) case final glass?) to(glass);
+    }
+  }
 }
 
 class _Signs extends CustomPainter {

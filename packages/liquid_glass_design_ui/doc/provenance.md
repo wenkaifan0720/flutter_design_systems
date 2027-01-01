@@ -1280,6 +1280,8 @@ part Apple doesn't make, from our own sketches.
 | unfold.dart | `_lag`, `_lagBack`, `_small`, `_wait`, `_back` | Apple's: a menu opens 35 ms after it is asked, from .77 x .92 of its button (a fit) | k_menu2 |
 | unfold.dart | the foot of a menu over a button that is nearer to it than 16 | Apple's: the find field's menu goes down to 1.3 under the field, 13 over the keyboard, where a menu elsewhere keeps 16 from it | fedit_menu |
 | menu.dart, unfold.dart | `GlassUnfold.past`: 1.7, 3.7; 2 and 1.5 | Apple's: a menu out of a bar's button lies over the bar. Its top is the button's and its foot is where the safe area ends, 878 of 912 where the button goes down to 884. At its button's side it goes past it: from 14.3 where the button begins at 16 (a phone 402 wide), from 26.3 where it begins at 28 and to 403.7 where it ends at 400 (420 wide). On an iPad it goes 2 past its button's side, at the start and at the end, and 1.5 over its top. A menu on a page keeps 16 from the sides | m3menu (iPhone Air), menu_list (iPhone 17 Pro), the pad set (iPad Pro 11-inch, M5, upright and on its side, iPadOS 27.2 simulator, 29 December 2026) |
+| unfold.dart | `_lateRest`, `_holdLate` | Apple's Back: held .31 s it goes back, from .42 s on its menu comes; lifted .6 s after the touch the menu stays, after .8 s the row under the finger is chosen. Ours: that it is as long with a mouse, and .3 s for the rest over the menu | held1, held2; iPhone 17 Pro's simulator, iOS 27.2 |
+| unfold.dart, bar_flight.dart | `_into`, `_rise` | Apple's: a menu whose row opens or leaves a page folds back over both pages, as on a page that stays, into the glass that becomes the next page's button; its signs are the next page's | going, iPhone 17 Pro's simulator, iOS 27.2 |
 | unfold.dart | `out` | Ours: a menu picker on the page rings its words 8 points out each side |  |
 | unfold.dart | `_RenderHoming`, the 3 and the 1 | Code: a blur reaches three times its width, and a point more for its edge; the words are cut there |
 | unfold.dart | `GlassUnfold.pane`, `_swept` | It opens and folds back as every `GlassUnfold` does, which is Apple's. Ours: that a swipe towards where it came from closes it, after 80 points or, faster than 300 a second, after 10 |  |
@@ -1357,6 +1359,8 @@ Where ours knowingly differs from Apple's.
 - An app on macOS that was opened behind another one, and has never been in use, keeps its colours: Flutter tells it nothing of its window until that
   changes for the first time (`WidgetsBinding.lifecycleState` is null; 3.47.0, macOS 27.3). Apple's is grey from the start.
 - A button of glass in the accent or another colour keeps it in a Mac's window that isn't in use. Only Apple's buttons without glass were measured there.
+- Back's menu of the pages before: a title too long for a line goes on a second one, where Apple's cuts it, and a page without a title is called Back,
+  where Apple's leaves its row empty.
 - Under a panel of the system's, as the one that opens a file, a Mac's window goes grey while its app is still in use. Flutter's documentation speaks
   of the app alone, so ours should keep its colours there; not tried.
 - On Windows a popover opened within about a second of the app's first picture is a plain pane with its tail for up to half a second, until

@@ -1016,6 +1016,8 @@ class _RenderGlass extends RenderProxyBox implements GlassSourceBox {
   @override
   GlassChange? get change => _change;
   @override
+  GlassShare? get share => _share;
+  @override
   ContainerLayer? get held => _glass.layer;
 
   @override

@@ -1,4 +1,4 @@
-import 'dart:async' show Timer, scheduleMicrotask;
+import 'dart:async' show Completer, Timer, scheduleMicrotask;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -342,6 +342,14 @@ class UnfoldMotion extends Passage {
   void follow(Rect from) {
     if (from == _from) return;
     _from = from;
+    notifyListeners();
+  }
+
+  /// On its way back, the glass that it goes into is itself on its way, and lies at [from] now.
+  void along(Rect from) {
+    if (_asked || from == _from) return;
+    _from = from;
+    sourceSize = from.size;
     notifyListeners();
   }
 
@@ -1063,6 +1071,27 @@ class GlassUnfold extends StatefulWidget {
     return open;
   }
 
+  /// What folds back now somewhere in what [context] holds, for whoever draws its glass meanwhile, as the buttons of two pages' bars are drawn
+  /// while one page comes: told of that glass, it folds into it. Null where nothing folds back.
+  @internal
+  static ValueSetter<GlassSourceBox>? foldingIn(BuildContext context) {
+    ValueSetter<GlassSourceBox>? into;
+    void visit(Element e) {
+      if (into != null) return;
+      if (e is StatefulElement && e.state is _GlassUnfoldState) {
+        final state = e.state as _GlassUnfoldState;
+        if (state._folding) {
+          into = state._into;
+          return;
+        }
+      }
+      e.visitChildren(visit);
+    }
+
+    (context as Element).visitChildren(visit);
+    return into;
+  }
+
   /// Whether the content is there. It comes and goes by itself when this changes.
   final bool open;
 
@@ -1260,13 +1289,89 @@ class _GlassUnfoldState extends State<GlassUnfold>
   late bool _away = widget.open;
   bool _down = false; // held, without glass
 
+  // On its way back.
+  bool get _folding => !widget.open && _away;
+
+  // Until it is back. What was chosen may have opened a page, or left this one: a popover closes under a route, but the glass folds back all
+  // the same, over both pages.
+  Completer<void>? _folds;
+  void _stays() {
+    final inside = _inside.context;
+    if (_folds != null || inside == null) return;
+    RawPopover.stayOpenWhile(inside, (_folds = Completer()).future);
+  }
+
+  void _stayed() {
+    _sink();
+    _folds?.complete();
+    _folds = null;
+  }
+
+  // In an app with one navigator the page that comes lies over what the page under it has opened: what is left of the menu is drawn over that
+  // one too. Under an alert it stays, and a page that goes is over the other one itself.
+  final _stageKey = GlobalKey();
+  OverlayEntry? _above;
+  void _rise() {
+    final route = ModalRoute.of(context),
+        stage = _stageKey.currentContext?.findRenderObject();
+    if (_above != null ||
+        !_folding ||
+        route == null ||
+        !route.isActive ||
+        route.isCurrent ||
+        goesOver(_here) ||
+        stage is! SourceBox) {
+      return;
+    }
+    Route<Object?>? top;
+    route.navigator!.popUntil((route) {
+      top = route;
+      return true;
+    });
+    if (top is! PageRoute) return;
+    final over = Overlay.of(_here),
+        at = boxIn(stage, over.context.findRenderObject()!);
+    stage.lent = true;
+    over.insert(
+      _above = OverlayEntry(
+        builder: (_) => Stack(
+          children: [
+            Positioned.fromRect(
+              rect: at,
+              child: IgnorePointer(child: HeldBy(stage)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _sink() {
+    final above = _above;
+    if (above == null) return;
+    _above = null;
+    above
+      ..remove()
+      ..dispose();
+    if (_stageKey.currentContext?.findRenderObject()
+        case final SourceBox stage) {
+      stage.lent = false;
+    }
+  }
+
+  // This state's own place, under what says that it [StaysOver] all.
+  late BuildContext _here = context;
+
   // The piece of the page that is lent to this one (see [GlassUnfold.from]). A second menu asked for while the first folds back takes it over.
   SourceBox? _lent;
+  // Whether that is the button's glass as it is drawn over two pages.
+  bool _flies = false;
   static final _holds = Expando<_GlassUnfoldState>();
-  void _lend(SourceBox? box) {
+  void _lend(SourceBox? box, {bool flies = false}) {
     final had = _lent;
     if (box == had) return;
     _lent = box;
+    _flies = flies;
     if (had != null && _holds[had] == this) {
       _holds[had] = null;
       had.lent = false;
@@ -1277,6 +1382,11 @@ class _GlassUnfoldState extends State<GlassUnfold>
     box.lent = true;
     other?._ends();
     _watch();
+  }
+
+  // While its page goes, or another comes, the button's glass is drawn over both: this one.
+  void _into(GlassSourceBox glass) {
+    if (mounted && _folding) _lend(glass, flies: true);
   }
 
   // The page may put another one in its place while the menu is out, as after a change of what the button shows.
@@ -1310,6 +1420,17 @@ class _GlassUnfoldState extends State<GlassUnfold>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _touched.watch(context);
+    if (!(ModalRoute.isCurrentOf(context) ?? true)) {
+      SchedulerBinding.instance.addPostFrameCallback(
+        (_) => mounted ? _rise() : null,
+      );
+    }
+    // Nothing moves on a page that isn't shown any more.
+    if (!TickerMode.valuesOf(context).enabled && _folding) {
+      SchedulerBinding.instance.addPostFrameCallback(
+        (_) => mounted && _folding ? _ends() : null,
+      );
+    }
     if (!widget.pane) return;
     // The page beside it is laid out anew as the window changes size or a keyboard comes.
     final at = (
@@ -1335,10 +1456,10 @@ class _GlassUnfoldState extends State<GlassUnfold>
 
   // Where [box] lies from where the open glass is laid out, and where that starts.
   (Rect, Offset) _measured(RenderBox box) {
-    final safe = paddingOver(context) + insetsOver(context),
-        more = RawPopoverPadding.of(context),
-        at = placeOf(box, context),
-        half = _half = halfAt(context, at.center),
+    final safe = paddingOver(_here) + insetsOver(_here),
+        more = RawPopoverPadding.of(_here),
+        at = placeOf(box, _here),
+        half = _half = halfAt(_here, at.center),
         inset = Offset(
           math.max(safe.left + more.left, half?.left ?? 0),
           math.max(safe.top + more.top, half?.top ?? 0),
@@ -1365,11 +1486,13 @@ class _GlassUnfoldState extends State<GlassUnfold>
   void _go() {
     final moves = Moves.of(context);
     if (widget.open) {
+      _stayed();
+      if (_flies) _lend(null);
       _escaped = false;
       if (!_inside.hasFocus) _before = FocusManager.instance.primaryFocus;
       if (widget.pane) _keys = _button.hasFocus && !_pointed;
       final box = _place.currentContext!.findRenderObject()! as RenderBox,
-          stage = overlayOver(context).context.findRenderObject()! as RenderBox;
+          stage = overlayOver(_here).context.findRenderObject()! as RenderBox;
       _inset = _measured(box).$2;
       final column = context
           .getElementForInheritedWidgetOfExactType<UnfoldColumn>()
@@ -1407,6 +1530,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
       }
     } else {
       _pulled.darken();
+      _stays();
       _entered = false;
       final escaped = _escaped;
       _escaped = false;
@@ -1415,6 +1539,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
       // somebody is at the keys: the button has it then.
       SchedulerBinding.instance.addPostFrameCallback((_) {
         if (!mounted || widget.open || !_menu.isOpen) return;
+        // Another page has it now.
+        if (!(ModalRoute.isCurrentOf(context) ?? true)) return;
         // The page beside a pane has it, where someone has gone on there.
         if (widget.pane && !_inside.hasFocus) return;
         final before = _before is FocusScopeNode ? null : _before,
@@ -1446,7 +1572,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
       if (now == null) return _motion.vanish(moves);
       _motion
         ..sourceSize = now.size
-        ..fold(moves, to: placeOf(now, context).shift(-_inset));
+        ..fold(moves, to: placeOf(now, _here).shift(-_inset));
       _aim();
     }
   }
@@ -1457,7 +1583,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
     final now = _ownBox;
     if (!mounted || widget.open || !_away || _lent != null) return;
     if (now == null || !now.hasSize || now.size == _motion.sourceSize) return;
-    _motion.home(placeOf(now, context).shift(-_inset), now.size);
+    _motion.home(placeOf(now, _here).shift(-_inset), now.size);
   });
 
   RenderBox? get _ownBox =>
@@ -1478,8 +1604,13 @@ class _GlassUnfoldState extends State<GlassUnfold>
     if (_slides && widget.open && _motion.there) _pull();
     if (!_away) return;
     // With the page that it lies on it has left the screen on the way.
-    final left = !widget.open && _lent != null && widget.from!() == null;
-    if (_motion.gone || left) _ends();
+    final lent = _lent,
+        left =
+            !widget.open &&
+            lent != null &&
+            (_flies ? !lent.attached : widget.from!() == null);
+    if (_motion.gone || left) return _ends();
+    if (_flies) _motion.along(placeOf(lent!, _here).shift(-_inset));
   }
 
   // Asked for again while the first menu folds back into the same button, it goes on from where that is, as a button's own menu turns round.
@@ -1498,6 +1629,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
   // Wherever it is on its way back.
   void _ends() {
     _lend(null);
+    _stayed();
     if (_away) setState(() => _away = false);
     widget.onGone?.call();
     SchedulerBinding.instance.addPostFrameCallback(
@@ -1507,6 +1639,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
 
   @override
   void dispose() {
+    _stayed();
     _resting?.cancel();
     _inside.dispose();
     _button.dispose();
@@ -1883,64 +2016,69 @@ class _GlassUnfoldState extends State<GlassUnfold>
   ) => !_away
       ? const SizedBox.shrink()
       // On its way back a tap goes to what is under it: the button can open it again.
-      : IgnorePointer(
-          ignoring: !widget.open,
-          child: SizedBox.expand(
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                if (!widget.pane)
-                  Positioned.fill(
-                    child: BesideOpen(
-                      onLeave: () => widget.onOpenChanged?.call(false),
-                    ),
-                  ),
-                // The glass is laid out where the safe area of its button starts.
-                Positioned.fromRect(
-                  rect: roomFrom(_inset, overlayOrigin(context), room, _half),
-                  child: GoesWith(
-                    motion: _motion,
-                    piece: () => _goesInto,
-                    from: () => _motion.from.topLeft,
-                    child: ListenableBuilder(
-                      listenable: _motion,
-                      builder: (context, content) => UnfoldStage(
-                        motion: _motion,
-                        margin: EdgeInsets.all(widget.margin),
-                        alike: switch (_lent) {
-                          GlassSourceBox(look: final its) =>
-                            its.kind == pane.kind && its.dark == pane.dark,
-                          _ => true,
-                        },
-                        source: switch (_lent) {
-                          final GlassSourceBox glass => () => UnfoldSource(
-                            motion: _motion,
-                            source: glass,
-                          ),
-                          _ when widget.bare || widget.from != null => null,
-                          _ => () => _source(look, dpr, moves),
-                        },
-                        drop: () => _drop(pane, dpr, moves, content),
+      : WordsSource(
+          key: _stageKey,
+          child: IgnorePointer(
+            ignoring: !widget.open,
+            child: SizedBox.expand(
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  if (!widget.pane)
+                    Positioned.fill(
+                      child: BesideOpen(
+                        onLeave: () => widget.onOpenChanged?.call(false),
                       ),
-                      // Folding back, nothing in it takes the focus.
-                      child: ExcludeFocus(
-                        excluding: !widget.open,
-                        child: Focus(
-                          focusNode: _inside,
-                          includeSemantics: false,
-                          child: ExcludeSemantics(
-                            excluding: !widget.open,
-                            child: RepaintBoundary(
-                              child: RowsScope(
-                                opened: _rows,
-                                label: widget.semanticLabel,
-                                // What opens takes the app's size of text, not the cap a bar puts on its own keys: a menu from a sidebar's head
-                                // grows as the same menu does on a page.
-                                child: MediaQuery(
-                                  data: MediaQuery.of(context).copyWith(
-                                    textScaler: glassScreenText(context),
+                    ),
+                  // The glass is laid out where the safe area of its button starts.
+                  Positioned.fromRect(
+                    rect: roomFrom(_inset, overlayOrigin(context), room, _half),
+                    child: GoesWith(
+                      motion: _motion,
+                      piece: () => _goesInto,
+                      from: () => _motion.from.topLeft,
+                      child: ListenableBuilder(
+                        listenable: _motion,
+                        builder: (context, content) => UnfoldStage(
+                          motion: _motion,
+                          margin: EdgeInsets.all(widget.margin),
+                          alike: switch (_lent) {
+                            GlassSourceBox(look: final its, :final share) =>
+                              share == null &&
+                                  its.kind == pane.kind &&
+                                  its.dark == pane.dark,
+                            _ => true,
+                          },
+                          source: switch (_lent) {
+                            final GlassSourceBox glass => () => UnfoldSource(
+                              motion: _motion,
+                              source: glass,
+                            ),
+                            _ when widget.bare || widget.from != null => null,
+                            _ => () => _source(look, dpr, moves),
+                          },
+                          drop: () => _drop(pane, dpr, moves, content),
+                        ),
+                        // Folding back, nothing in it takes the focus.
+                        child: ExcludeFocus(
+                          excluding: !widget.open,
+                          child: Focus(
+                            focusNode: _inside,
+                            includeSemantics: false,
+                            child: ExcludeSemantics(
+                              excluding: !widget.open,
+                              child: RepaintBoundary(
+                                child: RowsScope(
+                                  opened: _rows,
+                                  label: widget.semanticLabel,
+                                  // What opens takes the app's size of text, not the cap a bar puts on its own keys: a menu from a sidebar's head
+                                  // grows as the same menu does on a page.
+                                  child: MediaQuery(
+                                    data: MediaQuery.of(context).copyWith(
+                                      textScaler: glassScreenText(context),
+                                    ),
+                                    child: Builder(builder: widget.content),
                                   ),
-                                  child: Builder(builder: widget.content),
                                 ),
                               ),
                             ),
@@ -1949,16 +2087,21 @@ class _GlassUnfoldState extends State<GlassUnfold>
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
 
   @override
-  Widget build(BuildContext context) => NearTap(
-    on: widget.near && !widget.open && widget.onOpenChanged != null,
-    child: _built(context),
+  Widget build(BuildContext context) => StaysOver(
+    stays: _folds != null,
+    child: Builder(
+      builder: (context) => NearTap(
+        on: widget.near && !widget.open && widget.onOpenChanged != null,
+        child: _built(_here = context),
+      ),
+    ),
   );
 
   Widget _built(BuildContext context) => placedGlass(
@@ -2072,6 +2215,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
         if (on) return;
         if (widget.open) choose?.call(false);
         _lend(null);
+        _stayed();
         if (_away) {
           _motion.fold(Moves.none);
           setState(() => _away = false);

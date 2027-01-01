@@ -25,7 +25,24 @@ OverlayState? _outer(BuildContext context) {
 /// Whether what opens over the page at [context] goes in the outermost overlay, and not in that of the page's navigator. Under a route that has
 /// come over the page on that navigator it goes back into its own, and so under the route.
 bool goesOver(BuildContext context) =>
-    _outer(context) != null && (ModalRoute.isCurrentOf(context) ?? true);
+    _outer(context) != null &&
+    ((ModalRoute.isCurrentOf(context) ?? true) || StaysOver._of(context));
+
+/// Whether what has opened in [child] stays in the outermost overlay under a route too: a menu on its way back, as the page that one of its rows
+/// has opened comes in.
+class StaysOver extends InheritedWidget {
+  /// Creates it.
+  const StaysOver({super.key, required this.stays, required super.child});
+
+  /// Whether it does.
+  final bool stays;
+
+  static bool _of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<StaysOver>()?.stays ?? false;
+
+  @override
+  bool updateShouldNotify(StaysOver old) => stays != old.stays;
+}
 
 /// The same, as an [OverlayPortal] takes it.
 OverlayChildLocation placeOver(BuildContext context) => goesOver(context)

@@ -32,6 +32,8 @@
   a mouse that is held on it opens it, as Safari's, and a right click. One of them chosen, those over it go together, and a page that asks before it is
   left (`PopScope`) still asks. A tap goes back as before. Give `GlassBarItem.back` `pagesBefore: false` where it does something other than go back to
   the page before.
+- A menu whose row opens a page, or leaves the one it is on, folds back into its button while the pages slide, over both, as Apple's. It was gone in one
+  frame and left an empty capsule in the bar for a moment.
 - While a menu folds back the page can go: Android's back pressed then was lost.
 - **A finger that rests on segments, a switch or a slider's knob for a moment keeps hold of it when it goes on down the page**, as on an iPhone. The
   page scrolled and nothing was chosen.
