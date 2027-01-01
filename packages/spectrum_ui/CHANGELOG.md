@@ -4,7 +4,8 @@
 
 - `SpectrumDevice` says which device the components have the size for: `desktop`, or `mobile` for a phone and a tablet.
   Set `device` on `SpectrumApp`, on a `SpectrumHost` or in `SpectrumThemeData`. `SpectrumDevice.adaptive(context)` asks
-  the device. Without it the size fits the device as before.
+  the device. Without it the size fits the device as before. On a computer that is used with a finger, such as a till,
+  `mobile` gives a mouse the same room to press.
 
 ### Changed
 

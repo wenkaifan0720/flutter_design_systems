@@ -7,7 +7,8 @@
   keeps the computer's components and a phone held sideways the phone's. Without it nothing changes: under 600 wide they
   are the phone's.
 - `AntDevice.tablet` has Ant Design's components in its large size, for a finger: controls 40 high, and words of 16 in
-  fields and buttons.
+  fields and buttons. On a computer that is used with a finger, such as a till, `tablet` and `mobile` give a mouse the
+  same room to press.
 
 ### Changed
 

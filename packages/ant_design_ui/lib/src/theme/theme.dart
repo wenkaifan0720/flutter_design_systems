@@ -1293,9 +1293,16 @@ class AntTheme extends StatelessWidget {
       data: data,
       child: AntDefaults(data: data, child: child),
     );
-    return RawTapTargets.maybeOf(context) == null
-        ? RawTapTargetScope(targets: tapTargets, child: themed)
-        : themed;
+    final targets = RawTapTargets.maybeOf(context) ?? tapTargets;
+    return RawTapTargetScope(
+      targets: switch (this.data.device) {
+        // What is made for a finger is as large to press with a mouse.
+        AntDevice.tablet ||
+        AntDevice.mobile => targets.copyWith(pointer: targets.touch),
+        AntDevice.desktop || null => targets,
+      },
+      child: themed,
+    );
   }
 
   @override
