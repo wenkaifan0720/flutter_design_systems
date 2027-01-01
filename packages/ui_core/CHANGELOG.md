@@ -6,6 +6,10 @@
   A submenu, also one of a `RawMenuBar`, comes as near to the edges of the screen as its menu (`margin`).
 - `anchorPoint` of a `RawBottomSheetRoute` and a `RawBottomSheetPage` chooses the half of a folding screen in which the sheet stands, as it
   does for a dialog.
+- **In a `RawListSelection` with `grid` a finger goes over the cards to choose them**, as in Photos on a phone. While `editing` a finger that goes
+  sideways turns over all cards from the first to where it is, in the order of `values`, and a card that it leaves again is as it was. Up and
+  down it scrolls the page as before, and near the top and the end the page scrolls under it. The cards need no `handle`. Meanwhile the page is
+  swiped back from its edge alone.
 
 ### Fixed
 
