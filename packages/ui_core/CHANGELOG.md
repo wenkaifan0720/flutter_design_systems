@@ -50,8 +50,6 @@
 - **`RawTree.onMove`: people put the nodes of a tree in another order and into one another**, by mouse, by a finger that holds a row, and with
   Alt+Enter (Option+Return on a Mac) and the arrow keys. `canMove` refuses a place, `lineBuilder` draws the line between two rows,
   `RawTreeItem.isTarget` marks the folder that a node goes into, and `feedbackBuilder` draws what goes along under the pointer.
-- The items of a `RawReorderableList` go to the other targets of a `RawDragArea` too, and the `selected` ones together. With the keyboard Alt+Enter
-  takes an item, or Space on its handle, and a screen reader has "Pick up". A list alone is used as before.
 - **`RawDragPlaces` has many places in one widget, such as the times of a schedule.** A place is a value of your app: you say which one is at a point,
   which one comes next and where it is. The arrow keys and a screen reader go from one to the next and say each one, the schedule scrolls near its
   edges, and `onTurnPage` turns to the next week while something rests there. `onWillAccept` refuses what doesn't belong there.
