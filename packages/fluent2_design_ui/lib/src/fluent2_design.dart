@@ -143,6 +143,7 @@ export 'package:ui_core/ui_core.dart'
     show
         RawCalendarController,
         RawCalendarMode,
+        RawCalendarUnit,
         RawDateRange,
         RawNamedDateRange;
 export 'package:ui_core/ui_core.dart' show RawCarouselController;

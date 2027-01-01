@@ -29,6 +29,7 @@
 
 - The checks no longer take a tab or an item of a menu for a button in a test for macOS, Windows or Linux, where ui_core 3.28.0 makes them
   buttons for a screen reader as well.
+- `testFieldMenu` no longer leaves its clipboard to the tests after it.
 
 ## 2.16.0
 

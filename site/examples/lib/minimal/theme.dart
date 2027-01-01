@@ -1,6 +1,7 @@
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:stint_minimal/design/theme.dart';
-export 'package:stint_minimal/fonts.dart' show loadMinimalSiteFonts;
+export 'package:minimal_ui/minimal_ui.dart' show minimalLoadFonts;
+export 'package:stint_minimal/fonts.dart' show siteStyleFonts;
 
 Widget wrapLook(
   Brightness brightness,

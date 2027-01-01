@@ -16,14 +16,19 @@ import '../helpers/styled.dart';
 import '../theme.dart';
 
 export 'package:ui_core/ui_core.dart'
-    show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
+    show
+        RawMention,
+        RawMentionOption,
+        RawMentionTrigger,
+        RawMentionsController,
+        RawMentionsEditor;
 
 /// Mentions and commands in the text field in [child]: people after `@`,
 /// something to insert after `/`.
 ///
 /// Typing the sign of one of the [triggers] opens a list at that line. What is chosen becomes one piece of the text,
 /// which one Backspace removes. Give the field a [RawMentionsController]; its `mentions` are the pieces, with their
-/// places in the text.
+/// places in the text. Any other text editor is an [editor].
 ///
 /// ```dart
 /// MinimalMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: MinimalTextArea(labelText: 'Comment', controller: comment))
@@ -33,6 +38,7 @@ class MinimalMentions extends StatelessWidget {
   const MinimalMentions({
     super.key,
     required this.triggers,
+    this.editor,
     this.colorOf,
     this.style,
     required this.child,
@@ -41,7 +47,10 @@ class MinimalMentions extends StatelessWidget {
   /// The characters that open a list, such as @, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
-  /// The colour of a mention, made lighter or darker until it can be read; null uses the accent colour.
+  /// The text editor in [child], such as one for formatted text; null for a field of this package.
+  final RawMentionsEditor? editor;
+
+  /// The colour of a mention, made lighter or darker until it can be read; null uses the accent colour. An [editor] draws its own.
   final Color Function(RawMention mention)? colorOf;
 
   /// The text field, or a widget around it.
@@ -74,6 +83,7 @@ class MinimalMentions extends StatelessWidget {
     };
     return RawMentions(
       triggers: triggers,
+      editor: editor,
       highlightFollowsPointer: false,
       pieceStyle: (mention) => TextStyle(
         color: RawPalette.readableTone(
@@ -130,6 +140,7 @@ class MinimalMentions extends StatelessWidget {
           for (final trigger in triggers) trigger.sign,
         ]),
       )
+      ..add(ObjectFlagProperty<RawMentionsEditor>.has('editor', editor))
       ..add(
         ObjectFlagProperty<Color Function(RawMention mention)>.has(
           'colorOf',

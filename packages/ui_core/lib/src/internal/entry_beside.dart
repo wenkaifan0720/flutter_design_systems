@@ -15,6 +15,14 @@ import 'package:flutter/rendering.dart';
 mixin EntryBeside on RenderObject {
   SemanticsNode? _entry;
 
+  /// The entry: what finds a field by its node, such as
+  /// `find.bySemanticsLabel`, finds the same node as on other systems.
+  @override
+  SemanticsNode? get debugSemantics {
+    final node = super.debugSemantics;
+    return node == null ? null : _entry ?? node;
+  }
+
   @override
   void assembleSemanticsNode(
     SemanticsNode node,
@@ -30,7 +38,7 @@ mixin EntryBeside on RenderObject {
       return;
     }
     final entry = _entry ??= SemanticsNode(showOnScreen: showOnScreen);
-    entry.rect = semanticBounds;
+    entry.rect = node.rect;
     // What is merged into the entry stays in it.
     final merges = config.isMergingSemanticsOfDescendants;
     final group = SemanticsConfiguration()..isHidden = config.isHidden;

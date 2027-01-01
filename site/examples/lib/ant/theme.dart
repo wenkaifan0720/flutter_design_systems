@@ -1,6 +1,7 @@
 import 'package:ant_design_ui/ant_design_ui.dart';
 import 'package:stint_ant_design/design/theme.dart';
-export 'package:stint_ant_design/fonts.dart' show loadAntDesignSiteFonts;
+export 'package:stint_ant_design/fonts.dart'
+    show loadAntDesignSiteFonts, siteStyleFonts;
 
 Widget wrapLook(
   Brightness brightness,

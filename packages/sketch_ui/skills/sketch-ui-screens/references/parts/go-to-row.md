@@ -15,6 +15,7 @@ A list that scrolls to a row by its index: `rows.show(560)`. The rows may have a
 - `required SliverChildDelegate delegate`: The delegate that provides the children for this widget.
 - `RawListController? controller`: Goes to a row, and knows which rows are in sight.
 - `Map<int, String> indexLabels = const {}`: The label of each section in the `RawListIndex` around, by the row it begins with: `{0: 'A', 12: 'B'}`, or `{0: 'A'}` for a list that is one section.
+- `Map<int, RawContentsEntry> headings = const {}`: The headings of the page in this list, for the `RawContents` around, by the row that each is: `{0: RawContentsEntry('Install')}`.
 
 `RawSliverList.builder(…)`: Creates a list of `itemCount` rows that are built as they come into sight, as `SliverList.builder` does. Also takes `required int itemCount`, `required NullableIndexedWidgetBuilder itemBuilder`, `ChildIndexGetter? findChildIndexCallback`. Without `delegate`.
 

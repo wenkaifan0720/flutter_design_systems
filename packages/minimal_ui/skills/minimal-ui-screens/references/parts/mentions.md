@@ -15,6 +15,7 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 `MinimalMentions(…)`
 
 - `required List<RawMentionTrigger> triggers`: The characters that open a list, such as @, and what each list offers.
+- `RawMentionsEditor? editor`: The text editor in `child`, such as one for formatted text; null for a field of this package.
 - `Color Function(RawMention)? colorOf`: The colour of a mention, made lighter or darker until it can be read; null uses the accent colour.
 - `required Widget child`: The text field, or a widget around it.
 
@@ -36,6 +37,14 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 - `Duration? debounceDuration`: How long the user must stop typing before the search runs; null searches at every change.
 
 Has to be true: `sign != ''`.
+
+`RawMentionsEditor(…)`: A text editor that isn't a `RawTextField`, such as one for formatted text (`RawMentions.editor`).
+
+- `required Listenable changes`: Notifies when the text or the cursor changes.
+- `required FocusNode focusNode`: The focus node of the editor.
+- `required ValueGetter<TextEditingValue> value`: The text without its formats, and the cursor.
+- `required Rect? Function(TextRange) rectOf`: Where a part of the text is, in global coordinates; null before it is laid out.
+- `required void Function(TextRange, RawMention?) replace`: Puts a mention in place of a part of the text, or nothing if it is null.
 
 Used with it: [`MinimalTextArea`](text-area.md).
 

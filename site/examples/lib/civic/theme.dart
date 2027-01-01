@@ -1,6 +1,7 @@
 import 'package:civic_ui/civic_ui.dart';
 import 'package:stint_civic/design/theme.dart';
-export 'package:stint_civic/fonts.dart' show loadCivicSiteFonts;
+export 'package:civic_ui/civic_ui.dart' show civicLoadFonts;
+export 'package:stint_civic/fonts.dart' show siteStyleFonts;
 
 Widget wrapLook(
   Brightness brightness,

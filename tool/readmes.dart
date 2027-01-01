@@ -55,6 +55,7 @@ const _notes = {
   'followed list': 'stays at its end',
   'schedule': 'events by days and hours',
   'swap': 'one for another',
+  'text editor': 'with flutter_quill',
   'wizard': 'a form in steps',
   'work mark': "a task's state",
 };

@@ -24,6 +24,7 @@ import 'package:flutter/widgets.dart';
 import 'focus_shown.dart';
 import 'internal/anchor_open.dart';
 import 'internal/chat_semantics.dart';
+import 'internal/control_inside.dart';
 import 'internal/desktop_semantics.dart';
 import 'internal/face_scope.dart';
 import 'internal/focus_after_press.dart';
@@ -1154,7 +1155,11 @@ class RawButtonState extends State<RawButton> {
     final role = resends == true && _role == RawButtonRole.link
         ? RawButtonRole.button
         : _role;
-    final merges = !widget.excludeSemantics && widget.mergeSemantics;
+    final controlInside = ControlInside.maybeOf(context);
+    final merges =
+        !widget.excludeSemantics &&
+        widget.mergeSemantics &&
+        controlInside != true;
     // A tab says whether it is the chosen one. A button that looks selected
     // while what it opens is open says that it is open, and not both.
     final selected =
@@ -1249,7 +1254,11 @@ class RawButtonState extends State<RawButton> {
           ? RowActionsTarget(longPress: widget.onLongPress == null, child: node)
           : node,
     );
-    if (merges) node = MergeSemantics(child: node);
+    if (controlInside != null) {
+      node = MergeSemanticsWhen(isMerging: merges, child: node);
+    } else if (merges) {
+      node = MergeSemantics(child: node);
+    }
     if (widget.excludeSemantics || widget.mergeSemantics) {
       // A short word in a line takes the taps beside it.
       final targets = RawTapTargets.of(context);

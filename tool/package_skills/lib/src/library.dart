@@ -19,7 +19,13 @@ typedef ParameterNotes = ({
 
 /// A package's public names, as the analyzer resolves them.
 class PackageLibrary {
-  PackageLibrary._(this.package, this._folder, this._files, this._contexts);
+  PackageLibrary._(
+    this.package,
+    this._docsPackages,
+    this._folder,
+    this._files,
+    this._contexts,
+  );
 
   /// Opens [package] of [workspace].
   static Future<PackageLibrary> open(
@@ -33,7 +39,13 @@ class PackageLibrary {
       resourceProvider: files,
       sdkPath: workspace.dartSdk,
     );
-    final library = PackageLibrary._(package, folder, files, contexts);
+    final library = PackageLibrary._(
+      package,
+      workspace.docsPackages,
+      folder,
+      files,
+      contexts,
+    );
     final result = await contexts
         .contextFor(folder)
         .currentSession
@@ -64,6 +76,7 @@ class PackageLibrary {
   /// The package.
   final String package;
 
+  final Set<String> _docsPackages;
   final String _folder;
   final OverlayResourceProvider _files;
   final AnalysisContextCollection _contexts;
@@ -137,7 +150,11 @@ class PackageLibrary {
 
   /// The errors in [code], read as a file of the package's tests. Nothing is
   /// written to disk.
-  Future<List<CodeError>> errors(String code) async {
+  ///
+  /// Code may use a package that only the documentation has, such as a text
+  /// editor. The documentation compiles it; here its errors are those in the
+  /// names of this package, which start with [prefix], and of ui_core.
+  Future<List<CodeError>> errors(String code, {required String prefix}) async {
     final path = p.join(_folder, 'test', 'skill_code_${_count++}.dart');
     _files.setOverlay(path, content: code, modificationStamp: _count);
     final context = _contexts.contextFor(_folder)..changeFile(path);
@@ -146,7 +163,7 @@ class PackageLibrary {
     if (result is! ResolvedUnitResult) {
       throw StateError('The code does not resolve: $result');
     }
-    return [
+    final errors = [
       for (final diagnostic in result.diagnostics)
         CodeError(
           diagnostic.diagnosticCode.lowerCaseName,
@@ -154,6 +171,24 @@ class PackageLibrary {
           result.lineInfo.getLocation(diagnostic.offset).lineNumber,
           diagnostic.severity.name.toLowerCase() == 'error',
         ),
+    ];
+    // Whether it is that the workspace lacks a package the documentation has.
+    bool lacks(CodeError error) =>
+        error.code == 'uri_does_not_exist' &&
+        _docsPackages.contains(
+          RegExp(r'package:(\w+)/').firstMatch(error.message)?[1],
+        );
+    if (!errors.any(lacks)) return errors;
+    final own = RegExp("'(?:show)?(?:$prefix|Raw)[A-Z]");
+    return [
+      for (final error in errors)
+        if (const {
+              'undefined_named_parameter',
+              'missing_required_argument',
+              'uri_does_not_exist',
+            }.contains(error.code) ||
+            own.hasMatch(error.message))
+          if (!lacks(error)) error,
     ];
   }
 
