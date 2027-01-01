@@ -16,11 +16,12 @@ import '../helpers/cap_label.dart';
 import '../helpers/controls.dart';
 import '../helpers/face.dart';
 import '../helpers/field.dart';
-import '../helpers/kit_paint.dart';
+import '../helpers/month_grid.dart';
+import '../helpers/period_text.dart';
 import '../helpers/styled.dart';
 import '../helpers/tap_band.dart';
 import '../helpers/text_entry.dart';
-import '../helpers/today_mark.dart';
+import '../helpers/time_columns.dart';
 import '../localizations.dart';
 import '../shapes.dart';
 import '../helpers/slots.dart';
@@ -42,6 +43,30 @@ enum MinimalDatePickerMode {
 
   /// A date and a time.
   dateAndTime,
+
+  /// A month. The value is its first day, and so it is with the others below.
+  month,
+
+  /// A quarter, such as January to March.
+  quarter,
+
+  /// A year.
+  year,
+
+  /// A week, which begins on the language's first day or on
+  /// [MinimalDatePicker.firstWeekday].
+  week;
+
+  // Whether a calendar is part of it, and of what.
+  bool get _hasDate => this != time;
+  bool get _hasTime => this == time || this == dateAndTime;
+  RawCalendarUnit get _unit => switch (this) {
+    date || time || dateAndTime => RawCalendarUnit.day,
+    month => RawCalendarUnit.month,
+    quarter => RawCalendarUnit.quarter,
+    year => RawCalendarUnit.year,
+    week => RawCalendarUnit.week,
+  };
 }
 
 /// How a [MinimalDatePicker] stands in the page.
@@ -63,7 +88,7 @@ enum MinimalDatePickerPresentation {
 
 /// A form row that shows a date, a time or both, and opens a picker for each.
 /// [presentation] can also make it a boxed field, or put the calendar in the
-/// page.
+/// page. With another [mode] it is for a month, a quarter, a year or a week.
 ///
 /// On a phone, or with [confirmSelection], the picker is a sheet and the choice
 /// counts after Done. Elsewhere it is a popover and counts at once.
@@ -84,6 +109,8 @@ class MinimalDatePicker extends StatefulWidget {
     this.firstDate,
     this.lastDate,
     this.selectable,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.use24HourFormat = true,
     this.confirmSelection = false,
     this.currentDate,
@@ -121,20 +148,32 @@ class MinimalDatePicker extends StatefulWidget {
   /// Called with the new date and time; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// Whether it is for a date, a time or both.
+  /// Whether it is for a date, a time or both, or for a month, a quarter, a year or
+  /// a week.
   final MinimalDatePickerMode mode;
 
   /// How it stands in the page.
   final MinimalDatePickerPresentation presentation;
 
-  /// The earliest date and time; an earlier choice becomes this one.
+  /// The earliest date and time; an earlier choice becomes this one. A month can be
+  /// chosen when one of its days can.
   final DateTime? firstDate;
 
   /// The latest date and time; a later choice becomes this one.
   final DateTime? lastDate;
 
-  /// Which days between [firstDate] and [lastDate] can be chosen; null for all.
+  /// Which days between [firstDate] and [lastDate] can be chosen; null for all. Of a
+  /// month it gets the first day.
   final bool Function(DateTime day)? selectable;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses the language's.
+  final int? firstWeekday;
+
+  /// Whether the number of each week stands beside it. A chosen week is then shown
+  /// as "Week 47 of 2026", else as its days. Null shows them where weeks that begin
+  /// on Monday are chosen.
+  final bool? showWeekNumbers;
 
   /// Whether it shows 24 hours instead of AM and PM.
   final bool use24HourFormat;
@@ -201,6 +240,14 @@ class MinimalDatePicker extends StatefulWidget {
           selectable,
         ),
       )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(
         FlagProperty(
           'use24HourFormat',
@@ -239,45 +286,57 @@ class MinimalDatePicker extends StatefulWidget {
   }
 }
 
-/// Sizes of the calendar and the time columns.
+/// Sizes of the calendar's popover.
 abstract final class _DateMetrics {
-  static double dayOf(BuildContext context) =>
-      math.max(minimalTapTargetHeight(context), dayMark + MinimalSpacing.s8);
-  static const double dayMark = MinimalChromeMetrics.control;
   static const double popoverPad = MinimalSpacing.s8;
-  static double calendarWidthOf(BuildContext context) =>
-      7 * dayOf(context) + 2 * popoverPad;
-  static const double timeWidth = 208;
-  static const double timeItem = 32;
-  static const int timeVisible = 5;
-  static const int minuteStep = 5;
-  static const double weekdayType = 11;
+  static double calendarWidthOf(
+    BuildContext context, {
+    bool numbersWeeks = false,
+  }) =>
+      MinimalMonthGrid.widthOf(context, numbersWeeks: numbersWeeks) +
+      2 * popoverPad;
 }
 
-bool _sameDay(DateTime a, DateTime b) =>
-    a.year == b.year && a.month == b.month && a.day == b.day;
-
 class _MinimalDatePickerState extends State<MinimalDatePicker> {
-  late DateTime _month = DateTime(_seed.year, _seed.month);
+  // What the calendar in the page shows; null until it is there.
+  RawCalendarController? _shown;
+  final FocusNode _days = FocusNode(debugLabel: 'Calendar days');
 
-  /// The day the arrow keys are on; null starts at the chosen day.
-  int? _cursor;
-  final FocusNode _grid = FocusNode(debugLabel: 'Calendar days');
-
-  // Whether the grid shows its focus: the keyboard's day wears the ring.
-  late final RawFocusShown _gridShown = RawFocusShown((_) {
-    if (mounted) setState(() {});
-  });
+  RawCalendarController _make([DateTime? month]) => RawCalendarController(
+    firstDate: widget.firstDate ?? DateTime(1),
+    lastDate: widget.lastDate ?? DateTime(9999, 12, 31),
+    unit: widget.mode._unit,
+    initialMonth: month,
+    selectedDate: widget.value,
+    currentDate: widget.currentDate,
+    selectable: (day) =>
+        widget.onChanged != null && (widget.selectable?.call(day) ?? true),
+  );
 
   @override
   void didUpdateWidget(MinimalDatePicker old) {
     super.didUpdateWidget(old);
-    final was = old.value;
-    final now = widget.value;
-    if (now != null &&
-        (was == null || was.year != now.year || was.month != now.month)) {
-      _month = DateTime(now.year, now.month);
-      _cursor = null;
+    final shown = _shown;
+    if (shown == null) return;
+    if (old.firstDate != widget.firstDate ||
+        old.lastDate != widget.lastDate ||
+        old.currentDate != widget.currentDate ||
+        old.mode._unit != widget.mode._unit) {
+      _shown = _make(shown.focusedDay);
+      shown.dispose();
+    }
+    _follow();
+  }
+
+  // The calendar shows the value, also when the app refused what was pressed.
+  void _follow() {
+    final shown = _shown;
+    final value = widget.value;
+    if (shown == null) return;
+    if (value == null) {
+      if (shown.selectedDate != null) shown.clear();
+    } else if (!minimalIsSelected(shown, value)) {
+      shown.select(value);
     }
   }
 
@@ -285,10 +344,19 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
   DateTime get _seed =>
       widget.value ?? widget.currentDate ?? _clamp(DateTime.now());
 
+  int get _firstWeekday =>
+      widget.firstWeekday ?? MinimalLocalizations.of(context).firstDayOfWeek;
+
+  bool get _numbersWeeks => minimalNumbersWeeks(
+    show: widget.showWeekNumbers,
+    unit: widget.mode._unit,
+    firstWeekday: _firstWeekday,
+  );
+
   @override
   void dispose() {
-    _gridShown.dispose();
-    _grid.dispose();
+    _shown?.dispose();
+    _days.dispose();
     super.dispose();
   }
 
@@ -304,8 +372,30 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
 
   // The day as the app's language writes a date in a field, as the calendar
   // it opens reads: Material's date field does the same.
-  String _dateText(DateTime value) =>
-      RawWidgetsLocalizations.of(context).formatMediumDate(value);
+  String _dateText(DateTime value) => minimalDateText(
+    context,
+    value,
+    unit: widget.mode._unit,
+    firstWeekday: _firstWeekday,
+    numbersWeeks: _numbersWeeks,
+  );
+
+  // What a screen reader calls the box for [mode]. A month is named by the label
+  // alone.
+  String _nameOf(MinimalDatePickerMode mode) {
+    final words = MinimalLocalizations.of(context);
+    return switch (mode) {
+      MinimalDatePickerMode.time => '${widget.labelText}, ${words.time}',
+      MinimalDatePickerMode.date => '${widget.labelText}, ${words.date}',
+      _ => widget.labelText,
+    };
+  }
+
+  // The part of it that the calendar is for.
+  MinimalDatePickerMode get _dateMode =>
+      widget.mode == MinimalDatePickerMode.dateAndTime
+      ? MinimalDatePickerMode.date
+      : widget.mode;
 
   String _timeText(DateTime value) => widget.use24HourFormat
       ? MinimalFormat.clock(context, value)
@@ -326,6 +416,8 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
     selectable: widget.selectable,
+    firstWeekday: widget.firstWeekday,
+    showWeekNumbers: widget.showWeekNumbers,
     use24HourFormat: widget.use24HourFormat,
     currentDate: widget.currentDate,
     autofocus: mode != MinimalDatePickerMode.time,
@@ -346,7 +438,9 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
     // An unset picker opens with nothing chosen: today is marked as today,
     // and Done with no day picked leaves the value unset.
     final value = widget.value;
-    DateTime? draft = value == null ? null : _clamp(value);
+    DateTime? draft = value == null || mode._unit != RawCalendarUnit.day
+        ? value
+        : _clamp(value);
     // On a phone's width the anchored calendar would stand over the fields
     // under its pill: the picker rises in the sheet, as with
     // confirmSelection.
@@ -359,8 +453,11 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
         anchor: box.localToGlobal(Offset.zero) & box.size,
         semanticLabel: widget.labelText,
         width: mode == MinimalDatePickerMode.time
-            ? _DateMetrics.timeWidth
-            : _DateMetrics.calendarWidthOf(context),
+            ? MinimalTimeColumns.maxWidth
+            : _DateMetrics.calendarWidthOf(
+                context,
+                numbersWeeks: _numbersWeeks,
+              ),
         builder: (popoverContext) => StatefulBuilder(
           builder: (context, update) => Padding(
             padding: const EdgeInsets.all(_DateMetrics.popoverPad),
@@ -368,7 +465,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
               update(() => draft = v);
               widget.onChanged?.call(v);
               // A day is one choice: the calendar has done its job.
-              if (mode == MinimalDatePickerMode.date) {
+              if (mode != MinimalDatePickerMode.time) {
                 Navigator.of(popoverContext).pop();
               }
             }),
@@ -392,7 +489,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
               Navigator.of(context, rootNavigator: true).pop(draft),
         ),
         builder: (_) => StatefulBuilder(
-          builder: (context, update) => _InSheet(
+          builder: (context, update) => MinimalWideMonth(
             child: _panel(mode, draft, (v) => update(() => draft = v)),
           ),
         ),
@@ -429,7 +526,9 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
       MinimalDatePickerPresentation.field => _field(context),
       // In a sheet, whose width they share, not held to a control's.
       MinimalDatePickerPresentation.wheel =>
-        _InSheet.of(context) ? _timeColumns() : _disabledAware(_timeColumns()),
+        MinimalWideMonth.isAround(context)
+            ? _timeColumns()
+            : _disabledAware(_timeColumns()),
       MinimalDatePickerPresentation.inline =>
         widget.mode == MinimalDatePickerMode.time
             ? _disabledAware(_timeColumns())
@@ -462,7 +561,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
         ? child
         : Opacity(
             opacity: context.minimalTheme.disabledOpacity,
-            child: IgnorePointer(child: child),
+            child: ExcludeFocus(child: IgnorePointer(child: child)),
           ),
   );
 
@@ -483,11 +582,9 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
     Widget pill(String? text, MinimalDatePickerMode mode) {
       final unset = text == null;
       final first =
-          mode == MinimalDatePickerMode.date ||
+          mode != MinimalDatePickerMode.time ||
           widget.mode == MinimalDatePickerMode.time;
-      final label =
-          '${widget.labelText}, '
-          '${mode == MinimalDatePickerMode.time ? MinimalLocalizations.of(context).time : MinimalLocalizations.of(context).date}';
+      final label = _nameOf(mode);
       // In error (its own, or a form field's round it) the pill's edge takes
       // the danger colour, as a text field's does.
       final wrong = _wrong(context);
@@ -646,12 +743,9 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
                   alignment: WrapAlignment.end,
                   spacing: MinimalChromeMetrics.iconGap,
                   children: [
-                    if (widget.mode != MinimalDatePickerMode.time)
-                      pill(
-                        value == null ? null : _dateText(value),
-                        MinimalDatePickerMode.date,
-                      ),
-                    if (widget.mode != MinimalDatePickerMode.date)
+                    if (widget.mode._hasDate)
+                      pill(value == null ? null : _dateText(value), _dateMode),
+                    if (widget.mode._hasTime)
                       pill(
                         value == null ? null : _timeText(value),
                         MinimalDatePickerMode.time,
@@ -697,11 +791,9 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
     Widget box(String? text, MinimalDatePickerMode mode) {
       final unset = text == null;
       final first =
-          mode == MinimalDatePickerMode.date ||
+          mode != MinimalDatePickerMode.time ||
           widget.mode == MinimalDatePickerMode.time;
-      final label =
-          '${widget.labelText}, '
-          '${mode == MinimalDatePickerMode.time ? MinimalLocalizations.of(context).time : MinimalLocalizations.of(context).date}';
+      final label = _nameOf(mode);
       final face = Container(
         constraints: so.boxConstraints(BoxConstraints(minHeight: height)),
         padding:
@@ -769,8 +861,8 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
             );
     }
 
-    final date = widget.mode != MinimalDatePickerMode.time;
-    final time = widget.mode != MinimalDatePickerMode.date;
+    final date = widget.mode._hasDate;
+    final time = widget.mode._hasTime;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -790,10 +882,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
             if (date)
               Expanded(
                 flex: 3,
-                child: box(
-                  value == null ? null : _dateText(value),
-                  MinimalDatePickerMode.date,
-                ),
+                child: box(value == null ? null : _dateText(value), _dateMode),
               ),
             if (date && time)
               const SizedBox.square(dimension: MinimalSpacing.s8),
@@ -811,316 +900,76 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
     );
   }
 
-  int _daysIn(DateTime month) => DateTime(month.year, month.month + 1, 0).day;
-
-  /// The day the arrow keys start from.
-  int _cursorDay() {
-    final days = _daysIn(_month);
-    final cursor = _cursor;
-    if (cursor != null) return cursor.clamp(1, days);
-    bool shown(DateTime? d) =>
-        d != null && d.year == _month.year && d.month == _month.month;
-    final value = widget.value;
-    if (value != null && shown(value)) return value.day;
-    final today = widget.currentDate;
-    if (today != null && shown(today)) return today.day;
-    return 1;
-  }
-
-  DateTime _dayAt(int n) {
+  // The pressed [day] at the time of the value, or the first day of a month.
+  void _choosePressed(DateTime day) {
     final at = _seed;
-    return at.isUtc
-        ? DateTime.utc(_month.year, _month.month, n, at.hour, at.minute)
-        : DateTime(_month.year, _month.month, n, at.hour, at.minute);
-  }
-
-  /// Whether [day] can be chosen.
-  bool _isOpen(DateTime day) {
-    final min = widget.firstDate;
-    final max = widget.lastDate;
-    final start = DateTime(day.year, day.month, day.day);
-    final end = DateTime(day.year, day.month, day.day, 23, 59, 59);
-    return widget.onChanged != null &&
-        !(min != null && min.isAfter(end)) &&
-        !(max != null && max.isBefore(start)) &&
-        (widget.selectable?.call(start) ?? true);
-  }
-
-  void _stepMonth(int delta, {int? cursor}) => setState(() {
-    _month = DateTime(_month.year, _month.month + delta);
-    _cursor = cursor;
-  });
-
-  /// Moves to the day [target], in the next or previous month when it is
-  /// outside this one.
-  void _moveCursor(int target) {
-    final days = _daysIn(_month);
-    if (target < 1) {
-      final previous = DateTime(_month.year, _month.month - 1);
-      _stepMonth(-1, cursor: _daysIn(previous) + target);
-    } else if (target > days) {
-      _stepMonth(1, cursor: target - days);
+    final isUtc = at.isUtc;
+    if (widget.mode._unit != RawCalendarUnit.day) {
+      widget.onChanged?.call(
+        isUtc ? DateTime.utc(day.year, day.month, day.day) : day,
+      );
     } else {
-      setState(() => _cursor = target);
+      _change(
+        isUtc
+            ? DateTime.utc(day.year, day.month, day.day, at.hour, at.minute)
+            : DateTime(day.year, day.month, day.day, at.hour, at.minute),
+      );
     }
-  }
-
-  KeyEventResult _onGridKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-      return KeyEventResult.ignored;
-    }
-    final key = event.logicalKey;
-    final cursor = _cursorDay();
-    final ahead = Directionality.of(context) == TextDirection.rtl ? -1 : 1;
-    final step = switch (key) {
-      LogicalKeyboardKey.arrowLeft => -ahead,
-      LogicalKeyboardKey.arrowRight => ahead,
-      LogicalKeyboardKey.arrowUp => -7,
-      LogicalKeyboardKey.arrowDown => 7,
-      _ => null,
-    };
-    if (step != null) {
-      _moveCursor(cursor + step);
-      return KeyEventResult.handled;
-    }
-    if (key == LogicalKeyboardKey.pageUp ||
-        key == LogicalKeyboardKey.pageDown) {
-      final delta = key == LogicalKeyboardKey.pageUp ? -1 : 1;
-      final month = DateTime(_month.year, _month.month + delta);
-      _stepMonth(delta, cursor: cursor.clamp(1, _daysIn(month)));
-      return KeyEventResult.handled;
-    }
-    if (key == LogicalKeyboardKey.enter ||
-        key == LogicalKeyboardKey.numpadEnter ||
-        key == LogicalKeyboardKey.space) {
-      final day = _dayAt(cursor);
-      if (event is KeyDownEvent && _isOpen(day)) _change(day);
-      return KeyEventResult.handled;
-    }
-    return KeyEventResult.ignored;
+    // The app may refuse it: the keyboard stays where it is.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final shown = _shown;
+      if (!mounted || shown == null) return;
+      final at = shown.focusedDay;
+      _follow();
+      if (shown.focusedDay != at) shown.focus(at);
+    });
   }
 
   Widget _calendar(BuildContext context) {
-    final t = context.minimalTheme;
     final enabled = widget.onChanged != null;
-    final days = _daysIn(_month);
-    final words = MinimalLocalizations.of(context);
-    // The week starts on the locale's day, as every Minimal calendar's does.
-    final firstDay = words.firstDayOfWeek;
-    final lead = (DateTime(_month.year, _month.month).weekday - firstDay) % 7;
-    final rows = ((days + lead) / 7).ceil();
-    final today = widget.currentDate;
-    // The keyboard's day wears the focus ring while the grid holds
-    // keyboard focus.
-    final cursor = _gridShown.value ? _cursorDay() : null;
-
-    Widget cell(int n) {
-      final day = _dayAt(n);
-      final open = _isOpen(day);
-      final value = widget.value;
-      final selected = value != null && _sameDay(day, value);
-      final isToday = today != null && _sameDay(day, today);
-      final ink = selected
-          ? t.primaryForeground
-          : open
-          ? t.foreground
-          : t.textTertiary;
-      final cell = MinimalShapes.inset(t.shapes.small, 1);
-      return SizedBox(
-        height: _DateMetrics.dayOf(context),
-        child: Center(
-          // One keyboard stop for the whole grid: the days are reached by
-          // the arrow keys, not by Tab, and say no focus of their own (on
-          // the web a day that says it is a Tab stop of the browser's).
-          child: MinimalPressable(
-            focusable: false,
-            onPressed: open
-                ? () {
-                    setState(() => _cursor = n);
-                    _change(day);
-                  }
-                : null,
-            enabled: open,
-            selected: selected,
-            shape: cell,
-            semanticLabel: isToday
-                ? '${words.fullDate(day)}, ${words.relativeDay(0)}'
-                : words.fullDate(day),
-            child: Container(
-              width: _DateMetrics.dayMark,
-              height: _DateMetrics.dayMark,
-              alignment: Alignment.center,
-              decoration: minimalFrame(cell, fill: selected ? t.primary : null),
-              foregroundDecoration: n == cursor
-                  ? minimalRingFrame(
-                      cell,
-                      ring: t.ring,
-                      gapColor: minimalBackgroundColor(context),
-                      width: t.focusWidth,
-                    )
-                  : null,
-              child: ExcludeSemantics(
-                child: minimalTodayMark(
-                  today: isToday,
-                  color: ink,
-                  figure: Text(
-                    words.digits(n),
-                    style: (selected ? t.monoValue.medium : t.monoValue).c(ink),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // A day slot's band, so the small month buttons keep their whole
-        // target and the row lines up with the weeks under it. At large text
-        // a long month takes a second line rather than lose its year.
-        ConstrainedBox(
-          constraints: BoxConstraints(minHeight: _DateMetrics.dayOf(context)),
-          child: Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    MinimalLocalizations.of(context).monthYear(_month),
-                    style: t.body.semibold,
-                  ),
-                ),
-              ),
-              MinimalTapAlignment(
-                // On the end keyline: the target grows toward the start.
-                alignment: AlignmentDirectional.centerEnd,
-                child: MinimalIconButton(
-                  const MinimalGlyph(RawGlyph.chevronStart),
-                  semanticLabel: MinimalLocalizations.of(context).previousMonth,
-                  size: MinimalButtonSize.small,
-                  onPressed: enabled ? () => _stepMonth(-1) : null,
-                ),
-              ),
-              SizedBox.square(dimension: minimalArrowGap(context)),
-              MinimalTapAlignment(
-                // On the end keyline: the target grows toward the start.
-                alignment: AlignmentDirectional.centerEnd,
-                child: MinimalIconButton(
-                  const MinimalGlyph(RawGlyph.chevronEnd),
-                  semanticLabel: MinimalLocalizations.of(context).nextMonth,
-                  size: MinimalButtonSize.small,
-                  onPressed: enabled ? () => _stepMonth(1) : null,
-                ),
-              ),
-            ],
-          ),
-        ),
-        ExcludeSemantics(
-          child: Row(
-            children: [
-              for (var i = 0; i < 7; i++)
-                Expanded(
-                  child: Text(
-                    words.weekdaysShort[(firstDay - 1 + i) % 7],
-                    textAlign: TextAlign.center,
-                    style: t.mono
-                        .copyWith(fontSize: _DateMetrics.weekdayType)
-                        .c(t.mutedForeground),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox.square(dimension: MinimalSpacing.s4),
-        Focus(
-          focusNode: _grid,
-          autofocus: widget.autofocus && enabled,
-          canRequestFocus: enabled,
-          includeSemantics: false,
-          onKeyEvent: _onGridKey,
-          onFocusChange: _gridShown.onFocusChange,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var row = 0; row < rows; row++)
-                Row(
-                  children: [
-                    for (var col = 0; col < 7; col++)
-                      Expanded(
-                        child: Builder(
-                          builder: (context) {
-                            final n = row * 7 + col - lead + 1;
-                            if (n < 1 || n > days) {
-                              return SizedBox(
-                                height: _DateMetrics.dayOf(context),
-                              );
-                            }
-                            return cell(n);
-                          },
-                        ),
-                      ),
-                  ],
-                ),
-            ],
-          ),
-        ),
-      ],
+    // As wide as the room it has, not seven squares at the start of it.
+    return MinimalWideMonth(
+      child: MinimalMonthGrid(
+        controller: _shown ??= _make(),
+        firstWeekday: widget.firstWeekday,
+        showWeekNumbers: widget.showWeekNumbers,
+        enabled: enabled,
+        marksToday: widget.currentDate != null,
+        focusNode: _days,
+        autofocus: widget.autofocus && enabled,
+        styles: [context.minimalTheme.components.calendar],
+        onChanged: _choosePressed,
+      ),
     );
   }
 
   Widget _timeColumns({bool fill = false}) {
     final value = _seed;
-    final minutes = <int>{
-      for (var m = 0; m < 60; m += _DateMetrics.minuteStep) m,
-      value.minute,
-    }.toList()..sort();
-    final words = MinimalLocalizations.of(context);
-    // The figures in the reader's digits (Arabic-Indic in Arabic), as
-    // Material's time picker sets its hours.
-    String hourText(int h) => widget.use24HourFormat
-        ? words.digits(h, width: 2)
-        : '${words.digits(h % 12 == 0 ? 12 : h % 12)} '
-              '${h < 12 ? words.anteMeridiem : words.postMeridiem}';
-    DateTime at(int hour, int minute) => value.isUtc
-        ? DateTime.utc(value.year, value.month, value.day, hour, minute)
-        : DateTime(value.year, value.month, value.day, hour, minute);
-    // Hour then minute in every language, as the time itself prints.
-    final columns = Row(
-      textDirection: TextDirection.ltr,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: _TimeColumn(
-            label: words.hour,
-            values: List<int>.generate(24, (h) => h),
-            selected: value.hour,
-            text: hourText,
-            onChanged: widget.onChanged == null
-                ? null
-                : (h) => _change(at(h, value.minute)),
-          ),
-        ),
-        const SizedBox.square(dimension: MinimalSpacing.s8),
-        Expanded(
-          child: _TimeColumn(
-            label: words.minute,
-            values: minutes,
-            selected: value.minute,
-            text: (m) => words.digits(m, width: 2),
-            onChanged: widget.onChanged == null
-                ? null
-                : (m) => _change(at(value.hour, m)),
-          ),
-        ),
-      ],
+    final columns = MinimalTimeColumns(
+      value: RawTimeOfDay.fromDateTime(value),
+      use24HourFormat: widget.use24HourFormat,
+      onChanged: widget.onChanged == null
+          ? null
+          : (time) => _change(
+              value.isUtc
+                  ? DateTime.utc(
+                      value.year,
+                      value.month,
+                      value.day,
+                      time.hour,
+                      time.minute,
+                    )
+                  : DateTime(
+                      value.year,
+                      value.month,
+                      value.day,
+                      time.hour,
+                      time.minute,
+                    ),
+            ),
     );
     // In a sheet they share its width, as its other parts do.
-    if (fill || _InSheet.of(context)) return columns;
+    if (fill || MinimalWideMonth.isAround(context)) return columns;
     // At most a wheel's measure, on the start edge where every part of the
     // page stands, not centred in what is left of the slot; as high as the
     // columns are, also in a sheet that has more room to give.
@@ -1128,234 +977,11 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
       alignment: AlignmentDirectional.centerStart,
       heightFactor: 1,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: _DateMetrics.timeWidth),
+        constraints: const BoxConstraints(
+          maxWidth: MinimalTimeColumns.maxWidth,
+        ),
         child: columns,
       ),
-    );
-  }
-}
-
-// Says that a picker stands in the sheet it opened.
-class _InSheet extends InheritedWidget {
-  const _InSheet({required super.child});
-
-  static bool of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_InSheet>() != null;
-
-  @override
-  bool updateShouldNotify(_InSheet oldWidget) => false;
-}
-
-/// A column with the hours or the minutes, which starts again after the last
-/// one.
-class _TimeColumn extends StatefulWidget {
-  const _TimeColumn({
-    required this.label,
-    required this.values,
-    required this.selected,
-    required this.text,
-    required this.onChanged,
-  });
-
-  final String label;
-  final List<int> values;
-  final int selected;
-  final String Function(int) text;
-  final ValueChanged<int>? onChanged;
-
-  @override
-  State<_TimeColumn> createState() => _TimeColumnState();
-}
-
-class _TimeColumnState extends State<_TimeColumn> {
-  // Focus shows as ui_core's parts show it: after a key, not after a
-  // click (on the web, a click that focuses through semantics too).
-  late final RawFocusShown _shown = RawFocusShown((shown) {
-    if (mounted) setState(() => _focus = shown);
-  });
-
-  /// How often the values repeat, so that no scroll reaches an end.
-  static const int _laps = 200;
-
-  /// The rows above the middle one.
-  static const int _above = _DateMetrics.timeVisible ~/ 2;
-
-  /// The index of the selected value, or of the nearest one.
-  int get _selectedIndex {
-    final values = widget.values;
-    final index = values.indexOf(widget.selected);
-    if (index >= 0) return index;
-    var best = 0;
-    for (var i = 1; i < values.length; i++) {
-      if ((values[i] - widget.selected).abs() <
-          (values[best] - widget.selected).abs()) {
-        best = i;
-      }
-    }
-    return best;
-  }
-
-  /// The scroll offset that puts the selected value in the middle, near [near]
-  /// when it is given.
-  double _centred({double? near}) {
-    final n = widget.values.length;
-    const item = _DateMetrics.timeItem;
-    final middle = near == null
-        ? _laps ~/ 2 * n
-        : (near / item).round() + _above;
-    final row = middle - (middle - _selectedIndex + n ~/ 2) % n + n ~/ 2;
-    return (row - _above) * item;
-  }
-
-  late final ScrollController _scroll = ScrollController(
-    initialScrollOffset: _centred(),
-  );
-
-  @override
-  void didUpdateWidget(_TimeColumn oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.selected == widget.selected || !_scroll.hasClients) return;
-    // A picked value glides to the middle row, so the pair stays one band.
-    final target = _centred(near: _scroll.offset);
-    if (context.minimalStill) {
-      _scroll.jumpTo(target);
-    } else {
-      _scroll.animateTo(
-        target,
-        duration: MinimalMotion.of(context).fast,
-        curve: MinimalMotion.of(context).curve,
-      );
-    }
-  }
-
-  @override
-  void dispose() {
-    _shown.dispose();
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  bool _focus = false;
-
-  /// The value [by] rows after the selected one.
-  int _stepped(int by) {
-    final values = widget.values;
-    final n = values.length;
-    return values[((_selectedIndex + by) % n + n) % n];
-  }
-
-  void _step(int by) => widget.onChanged?.call(_stepped(by));
-
-  // The wheel takes the tap and picks the row under it.
-  void _tapAt(Offset at) {
-    final values = widget.values;
-    final row = ((_scroll.offset + at.dy) / _DateMetrics.timeItem).floor();
-    widget.onChanged?.call(values[row % values.length]);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.minimalTheme;
-    final onChanged = widget.onChanged;
-    final cell = MinimalShapes.inset(t.shapes.small, 1);
-    final text = widget.text;
-    final list = SizedBox(
-      height: _DateMetrics.timeItem * _DateMetrics.timeVisible,
-      child: ListView.builder(
-        controller: _scroll,
-        itemExtent: _DateMetrics.timeItem,
-        itemCount: widget.values.length * _laps,
-        itemBuilder: (context, i) {
-          final v = widget.values[i % widget.values.length];
-          final selected = v == widget.selected;
-          return Container(
-            alignment: Alignment.center,
-            // The picked value says so in ink, as a chosen chip does: its
-            // hairline and figure in the ink, the figure at medium weight,
-            // the rest muted. No wash, and no second accent slab beside the
-            // calendar's. The keyboard's ring stands round it.
-            decoration: minimalFrame(
-              cell,
-              side: selected
-                  ? minimalLineSide(t.foreground, t.borderWidth)
-                  : BorderSide.none,
-            ),
-            foregroundDecoration: selected && _focus
-                ? minimalRingFrame(
-                    cell,
-                    ring: t.ring,
-                    gapColor: minimalBackgroundColor(context),
-                    width: t.focusWidth,
-                  )
-                : null,
-            child: Text(
-              text(v),
-              style: selected
-                  ? t.monoValue.medium.c(t.foreground)
-                  : t.monoValue.c(t.mutedForeground),
-              // A time reads left to right in every language, its period
-              // after the hour (5 AM, never AM 5).
-              textDirection: TextDirection.ltr,
-            ),
-          );
-        },
-      ),
-    );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: MinimalSpacing.s4),
-          child: ExcludeSemantics(
-            child: Text(
-              upperCaseFor(widget.label, Localizations.maybeLocaleOf(context)),
-              style: t.label,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-        // The column is one control: a tap picks the row under it, the
-        // arrow keys step it, and a screen reader adjusts it.
-        Semantics(
-          label: widget.label,
-          container: true,
-          enabled: onChanged != null,
-          value: text(widget.selected),
-          increasedValue: onChanged == null ? null : text(_stepped(1)),
-          decreasedValue: onChanged == null ? null : text(_stepped(-1)),
-          onIncrease: onChanged == null ? null : () => _step(1),
-          onDecrease: onChanged == null ? null : () => _step(-1),
-          child: ExcludeSemantics(
-            child: FocusableActionDetector(
-              enabled: onChanged != null,
-              mouseCursor: onChanged == null
-                  ? SystemMouseCursors.basic
-                  : SystemMouseCursors.click,
-              onFocusChange: _shown.onFocusChange,
-              shortcuts: const <ShortcutActivator, Intent>{
-                SingleActivator(LogicalKeyboardKey.arrowDown): _WheelStep(1),
-                SingleActivator(LogicalKeyboardKey.arrowUp): _WheelStep(-1),
-              },
-              actions: <Type, Action<Intent>>{
-                _WheelStep: CallbackAction<_WheelStep>(
-                  onInvoke: (intent) {
-                    _step(intent.by);
-                    return null;
-                  },
-                ),
-              },
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapUp: onChanged == null
-                    ? null
-                    : (d) => _tapAt(d.localPosition),
-                child: list,
-              ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
@@ -1791,11 +1417,4 @@ class _MinimalDateTimePickerState extends State<MinimalDateTimePicker> {
       ),
     );
   }
-}
-
-/// A step of [by] rows in a time column.
-class _WheelStep extends Intent {
-  const _WheelStep(this.by);
-
-  final int by;
 }

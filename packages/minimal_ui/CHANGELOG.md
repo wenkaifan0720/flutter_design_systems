@@ -13,6 +13,15 @@
   the rows they ask for. Each condition is a chip that opens in a popover, or in a sheet on a phone. `MinimalFilterEditor.panel` shows
   them open below each other, with groups of which all or any count. Your app gets a `RawFilterGroup`, tests its rows with it or reads
   it for a query, and can write it as JSON.
+- **`MinimalDatePicker` also takes a month, a quarter, a year or a week** (`MinimalDatePickerMode`). The value is its first day. A week reads
+  "Dec 28, 2026 – Jan 3, 2027", or "Week 53 of 2026" where weeks are numbered.
+- **`MinimalTimeRangePicker` takes a range of times**, such as 9:00 to 17:30. Start and end are chosen side by side, in a sheet on a phone, and the
+  field shows the length. An end before the start is on the next day.
+- **The name of the month leads to the other months and years**, in every calendar, so that a date of birth is a few presses away.
+- `unit` of a `MinimalCalendar` and a `MinimalDateRangePicker`, for whole weeks, months, quarters or years, such as January to March.
+- `showWeekNumbers` of the calendar and both date pickers, and `firstWeekday` of a `MinimalDatePicker`. The numbers show by themselves where
+  people choose a week that begins on Monday.
+- A `RawNamedDateRange` needs no label any more: `RawNamedDateRange.lastDays(7)` reads "Last 7 days" in the app's language.
 - `search` of a `MinimalMultiSelect` finds its options as people type, and can take time and fail. `semanticLabel` names one without a label.
 - `axis` of a `MinimalEdgeFade`, for a list that scrolls up and down.
 
@@ -21,6 +30,8 @@
 - With a large text size, `MinimalStepProgress` names only the current step sooner, before the names are cut off.
 - While a button in a `MinimalInputGroup` or a `MinimalPasswordField` has the focus, only the button has a ring. The field around it had
   one too.
+- The calendar of a `MinimalDatePicker` uses the `calendar` style of the `MinimalComponentThemes`, as a `MinimalCalendar` does, and its arrows stop at
+  `firstDate` and `lastDate`. They led on to months without a day to choose.
 - What scrolls in a sheet without buttons runs down to its edge. It was cut off a little above it.
 - The text field of a `MinimalMultiSelect` stays on the line of the choices in less room, so that an empty line below them is rarer.
 

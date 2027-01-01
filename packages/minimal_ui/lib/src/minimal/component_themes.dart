@@ -409,10 +409,11 @@ class MinimalComponentThemes with Diagnosticable {
   /// The style of every `MinimalDatePicker` and `MinimalTimePicker`.
   final MinimalStyle? datePicker;
 
-  /// The style of every `MinimalCalendar`, and of the calendar of a `MinimalDateRangePicker`.
+  /// The style of every `MinimalCalendar`, and of the calendar of a `MinimalDatePicker` and a
+  /// `MinimalDateRangePicker`.
   final MinimalStyle? calendar;
 
-  /// The style of every `MinimalDateRangePicker`.
+  /// The style of every `MinimalDateRangePicker` and `MinimalTimeRangePicker`.
   final MinimalStyle? dateRangePicker;
 
   /// The style of every `MinimalCarouselView`.

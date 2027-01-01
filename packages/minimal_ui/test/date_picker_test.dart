@@ -78,9 +78,17 @@ void main() {
       await tester.pump();
       expect(find.text('September 2026'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Previous month'));
-      await tester.tap(find.bySemanticsLabel('Previous month'));
       await tester.pump();
-      expect(find.text('July 2026'), findsOneWidget);
+      expect(find.text('August 2026'), findsOneWidget);
+      // No day before it can be chosen.
+      expect(
+        tester
+            .getSemantics(find.bySemanticsLabel('Previous month'))
+            .getSemanticsData()
+            .flagsCollection
+            .isEnabled,
+        Tristate.isFalse,
+      );
       handle.dispose();
     });
 
