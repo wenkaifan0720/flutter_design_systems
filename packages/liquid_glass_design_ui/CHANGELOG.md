@@ -1,3 +1,9 @@
+## 1.5.0
+
+- **Let go of with its large title half gone, a page goes on until the title is gone or back until it is whole**, whichever is nearer, as Apple's
+  does. It stayed where the finger left it. On an iPhone and an iPad this holds for a page that is only a little longer than the screen too, which
+  then keeps some room at its foot. What an app, a screen reader or a mouse's wheel scrolls stays where it is put.
+
 ## 1.4.0
 
 - **New: `GlassNavigationBar.titleMenu` and `rename`.** The title opens a menu with what can be done with the document or the project it names, and
