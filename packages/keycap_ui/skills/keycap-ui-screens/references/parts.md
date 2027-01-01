@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `KeycapApp`: The app itself: theme, dark theme, the case, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
+- `KeycapApp`: The app itself: theme, dark theme, the case, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
 - `KeycapScreen`: Every page: its bar, its scrolling body, its footer. Needs `body`. Takes `topBar`, `footer`, `scroll`, `fullBleed`, `maxWidth`, `alignment`, `scrollController`.
 - `KeycapPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `fullscreenDialog`.
 - `KeycapLegendKey`: A tall key that leads into a place, with a name and a count. Needs `legend`, `onPressed`. Takes `icon`, `subLegend`, `modifier`.
