@@ -63,7 +63,7 @@ class PixelModalRoute<T> extends RawModalDialogRoute<T> {
 }
 
 /// A sheet. As a dialog in the middle of a wide window it goes as a
-/// [PixelModalRoute] does; at the foot of the window it slides all the way.
+/// [PixelModalRoute] does; at the bottom of the window it slides all the way.
 class PixelSheetRoute<T> extends RawBottomSheetRoute<T> {
   /// A route that [builder] draws.
   PixelSheetRoute({
