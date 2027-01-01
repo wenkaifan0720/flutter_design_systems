@@ -62,7 +62,9 @@ class RawMoneyFieldDetails {
   /// beside the text, not in it.
   final String sign;
 
-  /// Whether the language has [sign] before the number.
+  /// Whether [sign] stands at the start of the line, as "€" does in English, or at
+  /// the end. In a language that runs from right to left it is the end, on the
+  /// left.
   final bool signFirst;
 
   /// Changes the currency, for a list beside the field; null if there is no
@@ -390,7 +392,8 @@ class _RawMoneyFieldState extends State<RawMoneyField> with TypedField {
               RawCurrencyNames.english.names[_currency] ??
               _currency,
           sign: sign.sign,
-          signFirst: sign.first,
+          signFirst:
+              sign.first && Directionality.of(context) == TextDirection.ltr,
           onCurrencyChanged: enabled && widget.currencies.length > 1
               ? _chooseCurrency
               : null,

@@ -158,7 +158,15 @@ class TypedMoney extends TypedText {
 
   (String, int)? _withDigit(String kept, int caret, String digit) {
     if (kept.startsWith('-') && caret == 0) return null;
-    var text = kept.replaceRange(caret, caret, digit), at = caret + 1;
+    // With all the decimals there, a digit takes the place of the next one.
+    final point = kept.indexOf('.');
+    final isOver =
+        point >= 0 &&
+        caret > point &&
+        caret < kept.length &&
+        kept.length - point - 1 >= _decimals;
+    var text = kept.replaceRange(caret, isOver ? caret + 1 : caret, digit);
+    var at = caret + 1;
     final open = text.indexOf(',');
     if (open >= 0 && text.length - open - 1 >= _group) {
       text = text.replaceRange(open, open + 1, '');

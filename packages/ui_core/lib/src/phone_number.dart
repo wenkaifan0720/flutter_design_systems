@@ -16,8 +16,9 @@ enum RawPhoneProblem {
   /// There are too many digits.
   tooLong,
 
-  /// Its country has no numbers like this one. New ones are given out now and
-  /// then, so let people go on with it.
+  /// Its country has no numbers like this one. Countries give out new ones now and
+  /// then, so this is a reason to ask, not to refuse: a `RawPhoneField` shows it
+  /// as advice, and its `errorOf` lets it pass.
   unknown,
 }
 

@@ -83,6 +83,7 @@ class RawPhoneFieldDetails {
     required this.countries,
     required this.onCountryChanged,
     required this.errorText,
+    required this.noticeText,
     required this.states,
   });
 
@@ -117,9 +118,14 @@ class RawPhoneFieldDetails {
   final ValueChanged<String>? onCountryChanged;
 
   /// What is wrong in the app's language, to show below the field: the number is
-  /// too short, too long or unlike any other, once the focus has left the field,
-  /// or a pasted text isn't a phone number. Null if nothing is.
+  /// too short or too long, once the focus has left the field, or a pasted text
+  /// isn't a phone number. Null if nothing is.
   final String? errorText;
+
+  /// A word of advice to show below the field, which isn't an error: no number of
+  /// the country is like this one, as with [RawPhoneProblem.unknown]. Null if
+  /// there is none.
+  final String? noticeText;
 
   /// The field's states: [WidgetState.focused], [WidgetState.disabled], and
   /// [WidgetState.error] with an [errorText] or while a [RawInputDecorator] round
@@ -199,15 +205,18 @@ class RawPhoneField extends StatefulWidget {
   final bool autofocus;
 
   /// What is wrong with [value] in the language of [words], for a form's
-  /// validator. Null if nothing is, or there is no number.
+  /// validator: it is too short or too long. Null if nothing is, or there is no
+  /// number.
+  ///
+  /// A number with [RawPhoneProblem.unknown] passes, as countries give out new
+  /// ones. To refuse it too, ask for its [RawPhoneNumber.problem].
   static String? errorOf(
     RawPhoneNumber? value,
     RawWidgetsLocalizations words,
   ) => switch (value?.problem) {
-    null => null,
+    null || RawPhoneProblem.unknown => null,
     RawPhoneProblem.tooShort => words.phoneTooShortLabel,
     RawPhoneProblem.tooLong => words.phoneTooLongLabel,
-    RawPhoneProblem.unknown => words.phoneUnknownLabel,
   };
 
   @override
@@ -271,6 +280,8 @@ class _RawPhoneFieldState extends State<RawPhoneField> with TypedField {
   bool _refused = false;
   // The focus has left the field since its number was last right.
   bool _checked = false;
+  // The focus has left the field since its number was last changed.
+  bool _rests = true;
 
   late final _formatter = TypedTextFormatter(_format(), onRefused: _refuse);
 
@@ -363,6 +374,7 @@ class _RawPhoneFieldState extends State<RawPhoneField> with TypedField {
   void left() => setState(() {
     _refused = false;
     _checked = _error != null;
+    _rests = true;
   });
 
   void _refuse() {
@@ -388,7 +400,7 @@ class _RawPhoneFieldState extends State<RawPhoneField> with TypedField {
     setState(() {
       _value = value;
       if (parts != null) _setRegion(parts.$1);
-      _refused = false;
+      _refused = _rests = false;
       if (_error == null) _checked = false;
     });
     if (changed) widget.onChanged?.call(value);
@@ -399,7 +411,7 @@ class _RawPhoneFieldState extends State<RawPhoneField> with TypedField {
   void _chooseCountry(String country) {
     final region = PhoneRegion.of(country);
     if (region == null) return;
-    focusNode.requestFocus();
+    takeFocus();
     if (region == _region) return;
     final digits = _formatter.format.take(controller.text).$1;
     final old = _value;
@@ -434,6 +446,12 @@ class _RawPhoneFieldState extends State<RawPhoneField> with TypedField {
           countries: _countries,
           onCountryChanged: enabled ? _chooseCountry : null,
           errorText: errorText,
+          noticeText:
+              _rests &&
+                  errorText == null &&
+                  _value?.problem == RawPhoneProblem.unknown
+              ? _words.phoneUnknownLabel
+              : null,
           states: statesOf(
             isError: errorText != null || RawInputDecorator.isErrorOf(context),
           ),

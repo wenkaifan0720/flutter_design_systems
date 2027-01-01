@@ -102,6 +102,19 @@ mixin TypedField<W extends StatefulWidget> on State<W> {
     _writes = false;
   }
 
+  /// Gives the field the focus, with the caret after the text.
+  void takeFocus() {
+    // On the web and on desktops a text field selects all of its text as it gets
+    // the focus, and the next key replaces it, unless it asked for it itself.
+    final field = _node.context?.findAncestorStateOfType<EditableTextState>();
+    field == null ? _node.requestFocus() : field.requestKeyboard();
+    _writes = true;
+    _controller.selection = TextSelection.collapsed(
+      offset: _controller.text.length,
+    );
+    _writes = false;
+  }
+
   void _textChanged() {
     if (!_writes && _controller.value.composing.isCollapsed) typed();
   }
