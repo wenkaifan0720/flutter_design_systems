@@ -7,6 +7,7 @@ import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
+import 'wizard.dart';
 
 Widget kitInputGroupDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
@@ -80,6 +81,7 @@ Widget kitInputGroupDemo(Brightness brightness) => kitScreen(
       ],
     ),
     kitSection('Form', children: const [_Form()]),
+    kitSection('Form in steps', children: const [KitWizardDemo()]),
   ],
 );
 

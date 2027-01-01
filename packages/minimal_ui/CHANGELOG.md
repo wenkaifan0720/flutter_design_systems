@@ -1,5 +1,18 @@
 ## 5.13.0
 
+### Added
+
+- **`MinimalWizard` is a form in steps**, for a page or a sheet. Next checks the fields of a step; a step can be skipped or depend on
+  an answer. The last button checks all steps again, is busy while your app saves, and says above it what failed.
+
+### Changed
+
+- With a large text size, `MinimalStepProgress` names only the current step sooner, before the names are cut off.
+
+### Fixed
+
+- The circles of a `MinimalStepProgress` with `onStepPressed` stay where they are when a step is done. On a phone they moved apart.
+
 ## 5.12.0
 
 ### Added
