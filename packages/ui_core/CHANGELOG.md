@@ -42,6 +42,8 @@
 - On macOS, Windows and Linux a read-only text field that opens something, such as a select, is a button for a screen reader. It was a text
   that can't be pressed.
 - A `RawDataGridController` that is to group or sort by a column it doesn't have says which one. It said "No element".
+- A `RawDialPicker` in more room than its drawing takes, such as a wide column, goes to the value under the pointer. It took the middle of
+  the room for that of the dial.
 
 ## 3.28.0
 
