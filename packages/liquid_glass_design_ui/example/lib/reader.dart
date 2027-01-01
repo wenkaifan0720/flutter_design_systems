@@ -9,6 +9,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'docs/action_sheet_file_actions.dart' as action_sheet_file_actions;
 import 'docs/app_bar_rename_note.dart' as app_bar_rename_note;
@@ -167,6 +168,7 @@ const _pages = <String, List<(Widget, double, double)>>{
   'off': [(_Off(), 420, 420), (_Steps(), 300, 120)],
   'sidebar': [(_Places(), 900, 560)],
   'many': [(_Many(), 1200, 620)],
+  'buttoned': [(_Buttoned(), 420, 420)],
 };
 
 void _say(String what) =>
@@ -453,6 +455,83 @@ String _tree() {
 }
 
 // The same parts, out of use.
+// Fields of ui_core's with a button in them: one that is always there, and one that comes with the first letter.
+class _Buttoned extends StatefulWidget {
+  const _Buttoned();
+
+  @override
+  State<_Buttoned> createState() => _ButtonedState();
+}
+
+class _ButtonedState extends State<_Buttoned> {
+  final _secret = TextEditingController(text: 'plum');
+  final _title = TextEditingController();
+  bool _hidden = true;
+
+  Widget _field(
+    String name,
+    TextEditingController words,
+    String button,
+    VoidCallback pressed, {
+    bool always = false,
+  }) => SizedBox(
+    width: 320,
+    child: RawInputDecorator(
+      labelText: name,
+      builder: (context, parts) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [parts.label!, parts.control],
+      ),
+      child: RawTextField(
+        controller: words,
+        obscureText: always && _hidden,
+        style: const TextStyle(fontSize: 17, color: Color(0xFF000000)),
+        builder: (context, details) => DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(color: const Color(0xFF808080)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Row(
+              children: [
+                Expanded(child: details.editableText),
+                if (always || !details.isEmpty)
+                  RawButton(
+                    semanticLabel: button,
+                    onPressed: pressed,
+                    builder: (context, states, _) => const SizedBox.square(
+                      dimension: 24,
+                      child: ColoredBox(color: Color(0xFF808080)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 20,
+    children: [
+      GlassButton(onPressed: () {}, child: const Text('Save')),
+      _field(
+        'Password',
+        _secret,
+        'Show password',
+        () => setState(() => _hidden = !_hidden),
+        always: true,
+      ),
+      _field('Search titles', _title, 'Clear', _title.clear),
+      GlassButton(onPressed: () {}, child: const Text('Done')),
+    ],
+  );
+}
+
 class _Off extends StatelessWidget {
   const _Off();
 

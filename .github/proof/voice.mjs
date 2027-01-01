@@ -30,6 +30,7 @@ const STEPS = {
   segments: ['walk 1', 'key right', 'act'],
   toasts: ['walk 2', 'pair enter 700 tab', 'wait 2500'],
   many: ['cost', 'walk 1', 'cost'],
+  buttoned: ['next 6', 'walk 3', 'act', 'walk 1', 'type fig', 'next 2', 'act', 'walk 1', 'tree'],
 };
 const KEYS = { tab: 48, space: 49, enter: 36, escape: 53, left: 123, right: 124, down: 125, up: 126 };
 
