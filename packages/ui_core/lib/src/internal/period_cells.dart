@@ -8,8 +8,14 @@ import 'package:flutter/widgets.dart';
 
 /// How many cells stand in a row, which the arrow keys go by.
 class PeriodColumns {
+  /// Calls [onOther] when a layout has another count than the cells were built for.
+  PeriodColumns(this.onOther);
+
   /// As last laid out.
   int count = 1;
+
+  /// Called while the cells are laid out.
+  final VoidCallback onOther;
 }
 
 /// Cells of one width in rows: as many in a row as their labels have room for.
@@ -18,6 +24,7 @@ class PeriodCells extends MultiChildRenderObjectWidget {
   const PeriodCells({
     super.key,
     required this.counts,
+    required this.builtFor,
     required this.columns,
     this.minHeight = 0,
     required super.children,
@@ -25,6 +32,9 @@ class PeriodCells extends MultiChildRenderObjectWidget {
 
   /// How many may stand in a row, from the most to the fewest.
   final List<int> counts;
+
+  /// The count that the children were built for.
+  final int builtFor;
 
   /// Gets how many there are.
   final PeriodColumns columns;
@@ -35,6 +45,7 @@ class PeriodCells extends MultiChildRenderObjectWidget {
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderPeriodCells(
     counts,
+    builtFor,
     columns,
     minHeight,
     Directionality.of(context),
@@ -46,6 +57,7 @@ class PeriodCells extends MultiChildRenderObjectWidget {
     covariant RenderObject renderObject,
   ) => (renderObject as _RenderPeriodCells).update(
     counts,
+    builtFor,
     columns,
     minHeight,
     Directionality.of(context),
@@ -60,23 +72,27 @@ class _RenderPeriodCells extends RenderBox
         RenderBoxContainerDefaultsMixin<RenderBox, _CellData> {
   _RenderPeriodCells(
     this._counts,
+    this._builtFor,
     this._columns,
     this._minHeight,
     this._direction,
   );
 
   List<int> _counts;
+  int _builtFor;
   PeriodColumns _columns;
   double _minHeight;
   TextDirection _direction;
 
   void update(
     List<int> counts,
+    int builtFor,
     PeriodColumns columns,
     double minHeight,
     TextDirection direction,
   ) {
     _counts = counts;
+    _builtFor = builtFor;
     _columns = columns;
     _minHeight = minHeight;
     _direction = direction;
@@ -114,7 +130,10 @@ class _RenderPeriodCells extends RenderBox
         ? constraints.maxWidth
         : _widest * _counts.first;
     final count = _countIn(width);
-    if (place != null) _columns.count = count;
+    if (place != null) {
+      _columns.count = count;
+      if (count != _builtFor) _columns.onOther();
+    }
     final cell = BoxConstraints.tightFor(width: width / count).copyWith(
       minHeight: _minHeight / math.max(1, (childCount / count).ceil()),
     );
