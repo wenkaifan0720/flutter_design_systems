@@ -22,6 +22,7 @@ import 'faint.dart' show Strength;
 import 'float.dart' show menuPad, menuUp, tallestMenu;
 import 'glass.dart';
 import 'laws.dart';
+import 'line.dart';
 import 'menu_item.dart';
 import 'menu_panels.dart';
 import 'opened_by.dart' show clicked;
@@ -864,13 +865,15 @@ class MenuWords extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = inked(
-      (ink) => Text(
-        this.label,
-        style: TextStyle(
-          fontSize: size,
-          color: ink,
-          fontWeight: weight,
-          decoration: TextDecoration.none,
+      (ink) => SystemLine.own(
+        child: Text(
+          this.label,
+          style: TextStyle(
+            fontSize: size,
+            color: ink,
+            fontWeight: weight,
+            decoration: TextDecoration.none,
+          ),
         ),
       ),
     );

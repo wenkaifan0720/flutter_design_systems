@@ -68,6 +68,7 @@ import 'faint.dart' show Strength;
 import 'fold_section.dart';
 import 'button.dart' show GlassButton;
 import 'choice.dart' show GlassChoice;
+import 'line.dart';
 import 'menu.dart' show GlassMenu;
 import 'card_shape.dart';
 import 'hover.dart' show hoverShown;
@@ -6595,11 +6596,13 @@ class GlassBreadcrumb extends StatelessWidget {
           : PlainPress(
               semanticLabel: named,
               onPressed: onPressed,
-              child: Text(
-                label,
-                maxLines: 1,
-                style: style.copyWith(
-                  color: pick == null ? _offWords.at(dark, strong) : accent,
+              child: SystemLine.own(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: style.copyWith(
+                    color: pick == null ? _offWords.at(dark, strong) : accent,
+                  ),
                 ),
               ),
             );
@@ -6608,13 +6611,15 @@ class GlassBreadcrumb extends StatelessWidget {
           return Flexible(
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: pad, vertical: 4),
-              child: Text(
-                items[i],
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: style.copyWith(
-                  fontWeight: here,
-                  color: desk ? grey : ink,
+              child: SystemLine.own(
+                child: Text(
+                  items[i],
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: style.copyWith(
+                    fontWeight: here,
+                    color: desk ? grey : ink,
+                  ),
                 ),
               ),
             ),
@@ -6743,10 +6748,12 @@ class _PathPlace extends StatelessWidget {
               lap: 1,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: _pathPad),
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: style.copyWith(color: color),
+                child: SystemLine.own(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: style.copyWith(color: color),
+                  ),
                 ),
               ),
             ),
