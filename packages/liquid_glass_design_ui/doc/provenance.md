@@ -1352,6 +1352,10 @@ Where ours knowingly differs from Apple's.
   from right to left where the ground is known (test/joined_letters_test.dart). Elsewhere, as in a field's hint, a breadcrumb, a slide to confirm, or a
   header where the app gives no `pageColor`, it stays: a layer round the words would cost one more pass each. In our pictures it shows there
   at twice the text size.
+- An app on macOS that was opened behind another one, and has never been in use, keeps its colours: Flutter tells it nothing of its window until that
+  changes for the first time (`WidgetsBinding.lifecycleState` is null; 3.47.0, macOS 27.3). Apple's is grey from the start.
+- A panel of the system's over the app, as the one that opens a file, takes the window out of use on a Mac but not the app, and Flutter tells only of
+  the app: ours keeps its colours under it.
 - No clear style for a whole page. Clear glass under a part's words hardly show over black in the light in our tests, and in the dark a white page has to be darkened to a grey for them, so `GlassKind.clear` stays a choice for single panes, as on Apple's platforms, where the Clear look dims what lies behind it.
 - A page that came out of something, pulled back slowly and in steps: Apple's sets off when the finger has gone about 24 points, ours always after
   6 or 7, as Apple's does under a quick finger (tp_down, tp_side against finger 1 and 2).
