@@ -1,6 +1,5 @@
 // The timer that runs is read and stopped on Today and on Time, and no other page
 // shows it: Time is one press away from everywhere.
-import 'dart:ui' show Rect, Size;
 
 import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/rendering.dart';

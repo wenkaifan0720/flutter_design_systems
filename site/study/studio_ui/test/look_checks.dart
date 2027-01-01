@@ -8,7 +8,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
 import 'package:stint_studio/stint_studio.dart';
 import 'package:studio_ui/studio_ui.dart'
-    show StudioButton, StudioMeter, studioLoadFonts;
+    show StudioButton, StudioMeter, StudioSurface, studioLoadFonts;
 
 import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/entries.dart';

@@ -550,7 +550,7 @@ class RawButton extends StatefulWidget {
 ///
 /// A [RawButton] with an [RawButton.expanded] of its own keeps that. One without
 /// an [RawButton.onPressed], or inside another button, says nothing. A button
-/// that looks selected while it is open doesn't say that it is selected too.
+/// drawn as selected while it is open doesn't say that it is selected too.
 ///
 /// {@category Controls}
 class RawOpener extends InheritedWidget {
