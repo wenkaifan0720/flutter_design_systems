@@ -1327,12 +1327,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
         stage is! SourceBox) {
       return;
     }
-    Route<Object?>? top;
-    route.navigator!.popUntil((route) {
-      top = route;
-      return true;
-    });
-    if (top is! PageRoute) return;
+    if (_onTop(route) is! PageRoute) return;
     final over = Overlay.of(_here),
         at = boxIn(stage, over.context.findRenderObject()!);
     stage.lent = true;
@@ -1348,6 +1343,25 @@ class _GlassUnfoldState extends State<GlassUnfold>
         ),
       ),
     );
+  }
+
+  static Route<Object?>? _onTop(ModalRoute<Object?> route) {
+    Route<Object?>? top;
+    route.navigator?.popUntil((route) {
+      top = route;
+      return true;
+    });
+    return top;
+  }
+
+  // What was chosen has opened a page or an alert, or left the page: the keyboard was on the rows, and goes to what is on top now.
+  void _handOver() {
+    if (!(_inside.enclosingScope?.hasFocus ?? false)) return;
+    final route = ModalRoute.of(context),
+        top = route == null ? null : _onTop(route);
+    if (top is! ModalRoute || top.subtreeContext == null) return;
+    FocusScope.of(top.subtreeContext!).requestFocus();
+    FocusManager.instance.applyFocusChangesIfNeeded();
   }
 
   void _sink() {
@@ -1490,7 +1504,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
   void _go() {
     final moves = Moves.of(context);
     if (widget.open) {
-      _stayed();
+      // Still held, as it turns round: let go of while the keyboard is on another page, the popover would close. See [_enter].
+      _sink();
       if (_flies) _lend(null);
       _escaped = false;
       if (!_inside.hasFocus) _before = FocusManager.instance.primaryFocus;
@@ -1544,7 +1559,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
       SchedulerBinding.instance.addPostFrameCallback((_) {
         if (!mounted || widget.open || !_menu.isOpen) return;
         // Another page has it now.
-        if (!(ModalRoute.isCurrentOf(context) ?? true)) return;
+        if (!(ModalRoute.isCurrentOf(context) ?? true)) return _handOver();
         // The page beside a pane has it, where someone has gone on there.
         if (widget.pane && !_inside.hasFocus) return;
         final before = _before is FocusScopeNode ? null : _before,
@@ -1699,7 +1714,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
         if (!mounted || !widget.open) return;
         // The rows are built again as the glass shows up.
         if (_inside.context == null || !_motion.there) {
-          return tries > 0 ? _enter(tries - 1) : null;
+          return tries > 0 ? _enter(tries - 1) : _stayed();
         }
         final rows = !_keys
             ? const <FocusNode>[]
@@ -1711,6 +1726,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
             ? null
             : rows.where((node) => _isRow(node, value)).firstOrNull;
         (first ?? rows.firstOrNull ?? _inside).requestFocus();
+        _stayed();
         if (widget.pane) setState(() => _entered = true);
       })
       ..ensureVisualUpdate();
