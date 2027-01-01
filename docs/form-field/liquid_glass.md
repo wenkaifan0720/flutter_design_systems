@@ -63,10 +63,66 @@ void main() => runApp(
 );
 ```
 
+## Correct a number in a row
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class CountGuests extends StatefulWidget {
+  const CountGuests({super.key});
+
+  @override
+  State<CountGuests> createState() => _CountGuestsState();
+}
+
+class _CountGuestsState extends State<CountGuests> {
+  double guests = 4;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 400),
+    child: SizedBox(
+      height: 210,
+      child: GlassList(
+        children: [
+          GlassListSection(
+            header: const Text('Dinner'),
+            children: [
+              const GlassListRow(
+                title: Text('Table'),
+                additionalInfo: Text('By the window'),
+              ),
+              GlassListRow(
+                title: const Text('Guests'),
+                trailing: GlassNumberField(
+                  semanticLabel: 'Guests',
+                  min: 1,
+                  value: guests,
+                  errorText: guests > 4 ? 'This table seats four.' : null,
+                  onChanged: (next) => setState(() => guests = next ?? guests),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: CountGuests()),
+  ),
+);
+```
+
 ## Parameters
 
 - `fieldStyle`: A soft grey capsule, a white box with a hairline, a capsule of glass, or no box.
 - `hintText`: Words shown while it is empty, in a faint grey; a screen reader hears them as the field's hint.
+- `errorText`: What is wrong with the words, in words under it, or null.
 - `onChanged`: Called on every change of its text.
 - `semanticLabel`: The name for a screen reader.
 - `GlassListSection`: A group of rows on a card of the page, as iOS's inset grouped list draws a section: a header above the card, words under it.

@@ -13,7 +13,7 @@
   <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="list-row" data-default-look="ant" data-fixed-look="" data-build="05b45b0dc79b">
+<body tabindex="-1" data-root="../../" data-page="list-row" data-default-look="ant" data-fixed-look="" data-build="461a685068d5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -207,9 +207,90 @@
     </div>
   </div>
 </section>
+<section class="example" id="jump-to-letter" data-example="jump-to-letter">
+  <div class="section-title"><h2>Jump to a letter</h2><a class="permalink" href="#jump-to-letter" aria-label="Link to Jump to a letter">#</a></div>
+  <p>Press a letter at the side, or slide a finger or the mouse along them: the list shows each letter’s names at once.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Jump to a letter example">
+      <button type="button" role="tab" id="jump-to-letter-preview-tab" aria-selected="true" aria-controls="jump-to-letter-preview">Preview</button>
+      <button type="button" role="tab" id="jump-to-letter-code-tab" aria-selected="false" aria-controls="jump-to-letter-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="jump-to-letter-preview" aria-labelledby="jump-to-letter-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="420" data-phone-height="420"><div class="frame"><iframe loading="lazy" title="Liquid Glass List row interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="jump-to-letter-code" aria-labelledby="jump-to-letter-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;list-row&#47;liquid_glass&#47;</span>jump_to_letter.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">JumpToLetter</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> JumpToLetter({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> people = {
+    <span class="hljs-string">'A'</span>: [<span class="hljs-string">'Ada'</span>, <span class="hljs-string">'Amir'</span>, <span class="hljs-string">'Anna'</span>],
+    <span class="hljs-string">'B'</span>: [<span class="hljs-string">'Ben'</span>, <span class="hljs-string">'Bo'</span>],
+    <span class="hljs-string">'C'</span>: [<span class="hljs-string">'Carla'</span>, <span class="hljs-string">'Chen'</span>, <span class="hljs-string">'Cleo'</span>],
+    <span class="hljs-string">'E'</span>: [<span class="hljs-string">'Elif'</span>, <span class="hljs-string">'Emma'</span>],
+    <span class="hljs-string">'J'</span>: [<span class="hljs-string">'Jan'</span>, <span class="hljs-string">'Jonas'</span>, <span class="hljs-string">'Jun'</span>],
+    <span class="hljs-string">'L'</span>: [<span class="hljs-string">'Lena'</span>, <span class="hljs-string">'Luis'</span>],
+    <span class="hljs-string">'M'</span>: [<span class="hljs-string">'Marta'</span>, <span class="hljs-string">'Mia'</span>, <span class="hljs-string">'Milo'</span>],
+    <span class="hljs-string">'S'</span>: [<span class="hljs-string">'Sam'</span>, <span class="hljs-string">'Sofia'</span>],
+    <span class="hljs-string">'T'</span>: [<span class="hljs-string">'Tariq'</span>, <span class="hljs-string">'Tom'</span>],
+    <span class="hljs-string">'Y'</span>: [<span class="hljs-string">'Yara'</span>, <span class="hljs-string">'Yuki'</span>],
+  };
+
+  <span class="hljs-comment">// The index is for a finger: with a Mac's sizes a list has none.</span>
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; GlassSizes.touch(
+    child: ConstrainedBox(
+      constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+      child: SizedBox(
+        height: <span class="hljs-number">380</span>,
+        child: GlassList(
+          children: [
+            <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> MapEntry(key: letter, value: names) <span class="hljs-keyword">in</span> people.entries)
+              GlassListSection(
+                indexLabel: letter,
+                header: Text(letter),
+                children: [
+                  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> names) GlassListRow(title: Text(name)),
+                ],
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlassApp(
+    home: Center(child: JumpToLetter()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassListRow-class.html">GlassListRow API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>What the row is.</dd></div><div><dt><code>subtitle</code></dt><dd>More about it, under the title in smaller grey words.</dd></div><div><dt><code>leading</code></dt><dd>A picture before the text.</dd></div><div><dt><code>additional<wbr>Info</code></dt><dd>More about it at the end in grey, such as a setting&#39;s value (under the title at the accessibility text sizes), as CupertinoListTile&#39;s additionalInfo.</dd></div><div><dt><code>badge</code></dt><dd>A count or a short word at the end in grey, as SwiftUI&#39;s <code>.badge</code> on a list row: unlike <code>additionalInfo</code> it stays on the title&#39;s line at the accessibility text sizes too, and goes under the title only where one of the title&#39;s words would break in two beside it.</dd></div><div><dt><code>trailing</code></dt><dd>A control at the end, before the <code>accessory</code>.</dd></div><div><dt><code>accessory</code></dt><dd>A chevron or a checkmark at the end.</dd></div><div><dt><code>role</code></dt><dd>The colour of the title: that of text, the accent colour for an action, or red for one that removes something.</dd></div><div><dt><code>on<wbr>Tap</code></dt><dd>Called when the row is tapped; the row is a button when it is set.</dd></div><div><dt><code>enabled</code></dt><dd>Whether it can be used: at half its strength when not, as Apple&#39;s.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader reads instead of the text.</dd></div><div><dt><code>focus<wbr>Node</code></dt><dd>Its focus, while <code>onTap</code> is set.</dd></div></dl>
+</section><section class="reference" id="parameters-2">
+  <div class="section-title"><h2>Parameters of GlassListSection</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassListSection-class.html">GlassListSection API ↗</a></div>
+  <dl><div><dt><code>index<wbr>Label</code></dt><dd>Its letter in the index at the side of the <code>GlassList</code> that has it among its <code>GlassList<wbr>.children</code>: &#39;A&#39;, or a few letters such as &#39;Jan&#39;.</dd></div></dl>
+</section><section class="reference" id="parameters-3">
+  <div class="section-title"><h2>Parameters of GlassListIndex</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassListIndex-class.html">GlassListIndex API ↗</a></div>
+  <dl><div><dt><code>child</code></dt><dd>The scroll view.</dd></div><div><dt><code>padding</code></dt><dd>The room at the top and the bottom of <code>child</code> that bars take, which the letters keep clear of: what the list itself leaves there, such as the <code>top</code> of a <code>GlassBarRoom</code>.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> A row is one Tab stop. A control at its end, such as a switch, is another.</li>

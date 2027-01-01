@@ -13,7 +13,7 @@
   <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="form-field" data-default-look="ant" data-fixed-look="" data-build="05b45b0dc79b">
+<body tabindex="-1" data-root="../../" data-page="form-field" data-default-look="ant" data-fixed-look="" data-build="461a685068d5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -126,9 +126,86 @@
     </div>
   </div>
 </section>
+<section class="example" id="count-guests" data-example="count-guests">
+  <div class="section-title"><h2>Correct a number in a row</h2><a class="permalink" href="#count-guests" aria-label="Link to Correct a number in a row">#</a></div>
+  <p>Raise the guests to five to see the message under the row. Lower them again to clear it.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Correct a number in a row example">
+      <button type="button" role="tab" id="count-guests-preview-tab" aria-selected="true" aria-controls="count-guests-preview">Preview</button>
+      <button type="button" role="tab" id="count-guests-code-tab" aria-selected="false" aria-controls="count-guests-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="count-guests-preview" aria-labelledby="count-guests-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-phone-height="640"><div class="frame"><iframe loading="lazy" title="Liquid Glass Form field interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="count-guests-code" aria-labelledby="count-guests-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;form-field&#47;liquid_glass&#47;</span>count_guests.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CountGuests</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> CountGuests({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;CountGuests&gt; createState() =&gt; _CountGuestsState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_CountGuestsState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">CountGuests</span>&gt; </span>{
+  <span class="hljs-built_in">double</span> guests = <span class="hljs-number">4</span>;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">400</span>),
+    child: SizedBox(
+      height: <span class="hljs-number">210</span>,
+      child: GlassList(
+        children: [
+          GlassListSection(
+            header: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Dinner'</span>),
+            children: [
+              <span class="hljs-keyword">const</span> GlassListRow(
+                title: Text(<span class="hljs-string">'Table'</span>),
+                additionalInfo: Text(<span class="hljs-string">'By the window'</span>),
+              ),
+              GlassListRow(
+                title: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Guests'</span>),
+                trailing: GlassNumberField(
+                  semanticLabel: <span class="hljs-string">'Guests'</span>,
+                  min: <span class="hljs-number">1</span>,
+                  value: guests,
+                  errorText: guests &gt; <span class="hljs-number">4</span> ? <span class="hljs-string">'This table seats four.'</span> : <span class="hljs-keyword">null</span>,
+                  onChanged: (next) =&gt; setState(() =&gt; guests = next ?? guests),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlassApp(
+    home: Center(child: CountGuests()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassTextField-class.html">GlassTextField API ↗</a></div>
-  <dl><div><dt><code>field<wbr>Style</code></dt><dd>A soft grey capsule, a white box with a hairline, a capsule of glass, or no box.</dd></div><div><dt><code>hint<wbr>Text</code></dt><dd>Words shown while it is empty, in a faint grey; a screen reader hears them as the field&#39;s hint.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called on every change of its text.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>Glass<wbr>List<wbr>Section</code></dt><dd>A group of rows on a card of the page, as iOS&#39;s inset grouped list draws a section: a header above the card, words under it.</dd></div></dl>
+  <dl><div><dt><code>field<wbr>Style</code></dt><dd>A soft grey capsule, a white box with a hairline, a capsule of glass, or no box.</dd></div><div><dt><code>hint<wbr>Text</code></dt><dd>Words shown while it is empty, in a faint grey; a screen reader hears them as the field&#39;s hint.</dd></div><div><dt><code>error<wbr>Text</code></dt><dd>What is wrong with the words, in words under it, or null.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called on every change of its text.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>Glass<wbr>List<wbr>Section</code></dt><dd>A group of rows on a card of the page, as iOS&#39;s inset grouped list draws a section: a header above the card, words under it.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> The focus stays in the field as the message under it changes. When a form is sent with mistakes, the focus goes to the first field that is wrong.</li>

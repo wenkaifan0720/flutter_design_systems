@@ -54,10 +54,63 @@ void main() => runApp(
 );
 ```
 
+## Hold a button
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class HoldToZoom extends StatefulWidget {
+  const HoldToZoom({super.key});
+
+  @override
+  State<HoldToZoom> createState() => _HoldToZoomState();
+}
+
+class _HoldToZoomState extends State<HoldToZoom> {
+  int zoom = 100;
+
+  void change(int by) => setState(() => zoom += by);
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 12,
+    children: [
+      Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 12,
+        runSpacing: 12,
+        children: [
+          GlassButton(
+            repeats: true,
+            onPressed: zoom > 50 ? () => change(-5) : null,
+            child: const Text('Zoom out'),
+          ),
+          GlassButton(
+            repeats: true,
+            onPressed: zoom < 200 ? () => change(5) : null,
+            child: const Text('Zoom in'),
+          ),
+        ],
+      ),
+      Text('Zoom: $zoom%'),
+    ],
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: HoldToZoom()),
+  ),
+);
+```
+
 ## Parameters
 
 - `onPressed`: What a tap, Enter or Space does.
 - `onLongPress`: What a long press does.
+- `repeats`: Whether it does `onPressed` again and again while it is held, as SwiftUI's `buttonRepeatBehavior(.enabled)`: for steps through pages, frames or numbers.
 - `child`: What is on it.
 - `icon`: Comes before the `child`.
 - `tint`: A colour to dye it in, for the one thing that matters most on a screen.

@@ -13,7 +13,7 @@
   <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="navigation-bar" data-default-look="ant" data-fixed-look="" data-build="05b45b0dc79b">
+<body tabindex="-1" data-root="../../" data-page="navigation-bar" data-default-look="ant" data-fixed-look="" data-build="461a685068d5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -121,9 +121,119 @@
     </div>
   </div>
 </section>
+<section class="example" id="open-more" data-example="open-more">
+  <div class="section-title"><h2>Open more places</h2><a class="permalink" href="#open-more" aria-label="Link to Open more places">#</a></div>
+  <p>Choose More and then Settings. The bar has room for four places and More, and the page behind More lists the others.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Open more places example">
+      <button type="button" role="tab" id="open-more-preview-tab" aria-selected="true" aria-controls="open-more-preview">Preview</button>
+      <button type="button" role="tab" id="open-more-code-tab" aria-selected="false" aria-controls="open-more-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="open-more-preview" aria-labelledby="open-more-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-phone-height="288"><div class="frame"><iframe loading="lazy" title="Liquid Glass Bottom navigation bar interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="open-more-code" aria-labelledby="open-more-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;navigation-bar&#47;liquid_glass&#47;</span>open_more.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cupertino_ui/cupertino_ui.dart'</span> <span class="hljs-keyword">show</span> CupertinoIcons;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">OpenMore</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> OpenMore({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;OpenMore&gt; createState() =&gt; _OpenMoreState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_OpenMoreState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">OpenMore</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> tabs = [
+    GlassTab(label: <span class="hljs-string">'Today'</span>, icon: Icon(CupertinoIcons.house_fill)),
+    GlassTab(label: <span class="hljs-string">'Walks'</span>, icon: Icon(CupertinoIcons.map_fill)),
+    GlassTab(label: <span class="hljs-string">'Photos'</span>, icon: Icon(CupertinoIcons.photo_fill)),
+    GlassTab(label: <span class="hljs-string">'Friends'</span>, icon: Icon(CupertinoIcons.person_2_fill)),
+    GlassTab(label: <span class="hljs-string">'Saved'</span>, icon: Icon(CupertinoIcons.bookmark_fill)),
+    GlassTab(label: <span class="hljs-string">'Settings'</span>, icon: Icon(CupertinoIcons.gear_solid)),
+  ];
+  <span class="hljs-built_in">int</span> place = <span class="hljs-number">0</span>;
+  <span class="hljs-built_in">bool</span> more = <span class="hljs-keyword">false</span>;
+
+  <span class="hljs-keyword">void</span> open(<span class="hljs-built_in">int</span> next) =&gt; setState(() {
+    place = next;
+    more = <span class="hljs-keyword">false</span>;
+  });
+
+  <span class="hljs-comment">// More is for a phone's bar: with a Mac's sizes all the tabs are in it.</span>
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; GlassSizes.touch(
+    child: ConstrainedBox(
+      constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">400</span>),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: <span class="hljs-number">12</span>,
+        children: [
+          SizedBox(
+            height: <span class="hljs-number">160</span>,
+            child: more
+                ? GlassList(
+                    children: [
+                      GlassListSection(
+                        children: [
+                          <span class="hljs-keyword">for</span> (
+                            <span class="hljs-keyword">var</span> i = GlassTabBar.shownOf(tabs);
+                            i &lt; tabs.length;
+                            i++
+                          )
+                            GlassListRow(
+                              title: Text(tabs[i].label),
+                              accessory: GlassRowAccessory.chevron,
+                              onTap: () =&gt; open(i),
+                            ),
+                        ],
+                      ),
+                    ],
+                  )
+                : Center(child: Text(<span class="hljs-string">'<span class="hljs-subst">${tabs[place].label}</span> page'</span>)),
+          ),
+          GlassTabBar(
+            tabs: tabs,
+            index: place,
+            onChanged: open,
+            more: GlassMoreTab(
+              open: more,
+              onPressed: () =&gt; setState(() =&gt; more = <span class="hljs-keyword">true</span>),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlassApp(
+    home: Center(child: OpenMore()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassTabBar-class.html">GlassTabBar API ↗</a></div>
-  <dl><div><dt><code>tabs</code></dt><dd>The tabs, at least two.</dd></div><div><dt><code>index</code></dt><dd>The chosen tab.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called when a finger, a key or a screen reader chooses another tab.</dd></div><div><dt><code>kind</code></dt><dd>Regular or clear glass.</dd></div><div><dt><code>color</code></dt><dd>The colour of the chosen tab: the page&#39;s accent when null, and on a <code>tint</code> of at least half its strength the names&#39; colour.</dd></div><div><dt><code>tint</code></dt><dd>The colour of the glass; plain glass when null.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>Glass<wbr>Tab</code></dt><dd>One tab of a <code>GlassTabBar</code>.</dd></div></dl>
+  <dl><div><dt><code>tabs</code></dt><dd>The tabs, at least two.</dd></div><div><dt><code>index</code></dt><dd>The chosen tab.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called when a finger, a key or a screen reader chooses another tab.</dd></div><div><dt><code>kind</code></dt><dd>Regular or clear glass.</dd></div><div><dt><code>color</code></dt><dd>The colour of the chosen tab: the page&#39;s accent when null, and on a <code>tint</code> of at least half its strength the names&#39; colour.</dd></div><div><dt><code>tint</code></dt><dd>The colour of the glass; plain glass when null.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>Glass<wbr>Tab</code></dt><dd>One tab of a <code>GlassTabBar</code>.</dd></div><div><dt><code>more</code></dt><dd>The last tab of a bar along the bottom that has more than five places, <code>search</code> counted: the bar shows the first four tabs and More, or the first three, search and More.</dd></div></dl>
+</section><section class="reference" id="parameters-2">
+  <div class="section-title"><h2>Parameters of GlassMoreTab</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassMoreTab-class.html">GlassMoreTab API ↗</a></div>
+  <dl><div><dt><code>open</code></dt><dd>Whether the page behind More shows.</dd></div><div><dt><code>on<wbr>Pressed</code></dt><dd>Called when More is pressed, chosen or not, and when a search opened from it closes.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> In an app shell the bar is one Tab stop: the arrow keys go along it, and Enter or Space opens a place. A bar on its own has a stop for each place in most design systems.</li>

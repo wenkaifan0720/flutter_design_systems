@@ -80,7 +80,79 @@
     </div>
   </div>
 </section>
+<section class="example" id="fold-section" data-example="fold-section">
+  <div class="section-title"><h2>Fold a section</h2><a class="permalink" href="#fold-section" aria-label="Link to Fold a section">#</a></div>
+  <p>Press Family to see its albums, and Trips to put its own away.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Fold a section example">
+      <button type="button" role="tab" id="fold-section-preview-tab" aria-selected="true" aria-controls="fold-section-preview">Preview</button>
+      <button type="button" role="tab" id="fold-section-code-tab" aria-selected="false" aria-controls="fold-section-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="fold-section-preview" aria-labelledby="fold-section-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="370" data-phone-height="370"><div class="frame"><iframe loading="lazy" title="Liquid Glass Grouped list interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="fold-section-code" aria-labelledby="fold-section-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;grouped-list&#47;liquid_glass&#47;</span>fold_section.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">FoldSection</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> FoldSection({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;FoldSection&gt; createState() =&gt; _FoldSectionState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_FoldSectionState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">FoldSection</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> albums = {
+    <span class="hljs-string">'Trips'</span>: [<span class="hljs-string">'Lisbon'</span>, <span class="hljs-string">'Alps'</span>],
+    <span class="hljs-string">'Family'</span>: [<span class="hljs-string">'Birthdays'</span>, <span class="hljs-string">'Garden'</span>],
+  };
+  <span class="hljs-keyword">final</span> shut = {<span class="hljs-string">'Family'</span>};
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+    child: SizedBox(
+      height: <span class="hljs-number">330</span>,
+      child: GlassList(
+        children: [
+          <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> MapEntry(key: group, value: names) <span class="hljs-keyword">in</span> albums.entries)
+            GlassListSection(
+              header: Text(group),
+              expanded: !shut.contains(group),
+              onExpansionChanged: (open) =&gt;
+                  setState(() =&gt; open ? shut.remove(group) : shut.add(group)),
+              children: [
+                <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> names) GlassListRow(title: Text(name)),
+              ],
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlassApp(
+    home: Center(child: FoldSection()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassListSection-class.html">GlassListSection API ↗</a></div>
-  <dl><div><dt><code>header</code></dt><dd>A short title above the rows, in semibold grey; a screen reader hears it as a heading.</dd></div><div><dt><code>footer</code></dt><dd>Words under the rows, in small grey.</dd></div><div><dt><code>children</code></dt><dd>The rows.</dd></div><div><dt><code>margin</code></dt><dd>The room beside the rows.</dd></div><div><dt><code>Glass<wbr>List<wbr>Row</code></dt><dd>A row of a <code>GlassListSection</code>&#39;s card: words, and what iOS&#39;s list puts beside them.</dd></div></dl>
+  <dl><div><dt><code>header</code></dt><dd>A short title above the rows, in semibold grey; a screen reader hears it as a heading.</dd></div><div><dt><code>footer</code></dt><dd>Words under the rows, in small grey.</dd></div><div><dt><code>children</code></dt><dd>The rows.</dd></div><div><dt><code>expanded</code></dt><dd>Whether its rows and its <code>footer</code> show, where <code>onExpansionChanged</code> lets a person fold them.</dd></div><div><dt><code>on<wbr>Expansion<wbr>Changed</code></dt><dd>Called with the new state when a person folds the section or opens it: by a press anywhere on the <code>header</code>, which has a chevron at its end then, by the arrow keys on it or by a screen reader.</dd></div><div><dt><code>margin</code></dt><dd>The room beside the rows.</dd></div><div><dt><code>Glass<wbr>List<wbr>Row</code></dt><dd>A row of a <code>GlassListSection</code>&#39;s card: words, and what iOS&#39;s list puts beside them.</dd></div></dl>
 </section>

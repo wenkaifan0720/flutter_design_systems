@@ -60,6 +60,55 @@ void main() => runApp(
 );
 ```
 
+## Rename from the title
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class RenameNote extends StatefulWidget {
+  const RenameNote({super.key});
+
+  @override
+  State<RenameNote> createState() => _RenameNoteState();
+}
+
+class _RenameNoteState extends State<RenameNote> {
+  String name = 'Packing list';
+  int copies = 0;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      GlassNavigationBar(
+        // Nothing scrolls under this bar.
+        scrollEdge: false,
+        title: Text(name),
+        rename: GlassRename(
+          name: name,
+          onRenamed: (next) => setState(() => name = next),
+        ),
+        titleMenu: [
+          GlassMenuItem(
+            label: 'Duplicate',
+            onPressed: () => setState(() => copies++),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      Text('Copies: $copies'),
+    ],
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: RenameNote()),
+  ),
+);
+```
+
 ## Parameters
 
 - `title`: The title, mostly a `Text`: 17 points semibold, or 15 over a `subtitle`; 34 points bold when `large`, or 22 over a `subtitle` with `titleInRow`.
@@ -70,8 +119,17 @@ void main() => runApp(
 - `smallTitle`: Whether the small title shows in the middle of the bar; with `large`, once the large one has gone under the buttons.
 - `controller`: What scrolls under the bar, for a `large` title to go up with it, and for the soft edge to come once something is under the bar.
 - `scrollEdge`: Whether the content that scrolls under the bar is blurred, so that the bar stays easy to read, as on iOS.
+- `titleMenu`: What can be done with what the `title` names, a document or a project, in a menu that the title opens: a disc with an arrow stands after it.
+- `rename`: Lets the title be renamed where it stands, by a row Rename at the head of its menu.
 
 API: [GlassNavigationBar](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassNavigationBar-class.html)
+
+## Parameters of GlassRename
+
+- `name`: What the field starts with: the title in words, as the bar's own title can be any widget.
+- `onRenamed`: Called once with the new name as the field goes, but not where the name is the same or empty.
+
+API: [GlassRename](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassRename-class.html)
 
 ## Shared behaviour
 

@@ -57,6 +57,51 @@ void main() => runApp(
 );
 ```
 
+## Choose several days
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class PickDays extends StatefulWidget {
+  const PickDays({super.key});
+
+  @override
+  State<PickDays> createState() => _PickDaysState();
+}
+
+class _PickDaysState extends State<PickDays> {
+  var days = {DateTime(2026, 11, 10), DateTime(2026, 11, 12)};
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GlassCalendar.multiple(
+            firstDate: DateTime(2026, 11),
+            lastDate: DateTime(2026, 12, 31),
+            currentDate: DateTime(2026, 11, 12),
+            days: days,
+            onDaysChanged: (next) => setState(() => days = next),
+          ),
+          const SizedBox(height: 12),
+          Text('Days chosen: ${days.length}'),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: PickDays()),
+  ),
+);
+```
+
 ## Parameters
 
 - `value`: The chosen day.
@@ -69,6 +114,13 @@ void main() => runApp(
 - `alwaysUse24HourFormat`: Whether the time is shown in 24 hours; null: as the platform shows it.
 
 API: [GlassCalendar](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassCalendar-class.html)
+
+## Parameters of GlassCalendar.multiple
+
+- `days`: The chosen days (`GlassCalendar.multiple`).
+- `onDaysChanged`: Called with all the chosen days once a tap or a key chose one or let one go (`GlassCalendar.multiple`); null: it can't be used.
+
+API: [GlassCalendar.multiple](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassCalendar/GlassCalendar.multiple.html)
 
 ## Shared behaviour
 
