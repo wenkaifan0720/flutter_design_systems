@@ -596,6 +596,27 @@ void main() {
       await t.pumpAndSettle();
     }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
+    testWidgets('a checkbox has a name, and is one thing for a screen reader', (
+      t,
+    ) async {
+      final semantics = t.ensureSemantics();
+      await change(t);
+      expect(
+        t.getSemantics(find.byType(MinimalCheckbox).at(1)),
+        isSemantics(
+          label: 'Billed',
+          hasCheckedState: true,
+          isChecked: false,
+          hasTapAction: true,
+          customActions: const [
+            CustomSemanticsAction(label: 'Copy'),
+            CustomSemanticsAction(label: 'Paste'),
+          ],
+        ),
+      );
+      semantics.dispose();
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
     testWidgets('a right click cuts, pastes and empties, and says what '
         "didn't fit", (t) async {
       String? copied;
@@ -675,11 +696,15 @@ void main() {
       );
     }
 
-    List<RawDataGridColumn<_Work>> columns({bool narrow = false}) => [
+    List<RawDataGridColumn<_Work>> columns({
+      bool narrow = false,
+      bool isPinned = false,
+    }) => [
       RawDataGridColumn.text(
         id: 'name',
         label: 'Name',
         width: narrow ? 100 : 200,
+        pinned: isPinned ? RawDataGridPin.start : null,
         valueOf: (work) => work.name,
       ),
       RawDataGridColumn.text(
@@ -718,6 +743,61 @@ void main() {
       childrenOf: (work) => work.parts,
       columns: columns(),
     );
+
+    // The colours down the pinned column, beside the names.
+    Future<List<int>> colorsDown(
+      WidgetTester t,
+      double top,
+      double bottom,
+    ) async {
+      final image = (await t.runAsync(
+        () => captureImage(t.element(find.byType(MinimalDataGrid<_Work>))),
+      ))!;
+      final pixels = (await t.runAsync(image.toByteData))!;
+      final width = image.width;
+      image.dispose();
+      return [
+        for (var y = top.round(); y < bottom; y++)
+          pixels.getUint32((y * width + 180) * 4),
+      ];
+    }
+
+    int lines(List<int> colors) => colors
+        .where((color) => color != colors.first && color != colors.last)
+        .length;
+
+    RawDataGridController<_Work> pinned(int count) => RawDataGridController(
+      rows: [for (var i = 0; i < count; i++) _Work('Work $i', 'Nord', 1)],
+      columns: columns(isPinned: true),
+    );
+
+    testWidgets('one line lies between the last row and the totals', (t) async {
+      t.view
+        ..physicalSize = const Size(800, 600)
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await see(t, pinned(3));
+      double at(String text) => t.getCenter(find.text(text)).dy;
+      final usual = lines(await colorsDown(t, at('Work 1'), at('Work 2')));
+      expect(usual, greaterThan(0));
+      expect(
+        lines(await colorsDown(t, at('Work 2'), at('Total'))),
+        lessThanOrEqualTo(usual),
+      );
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+    testWidgets('a line lies over the totals where a row is cut off', (
+      t,
+    ) async {
+      t.view
+        ..physicalSize = const Size(800, 600)
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await see(t, pinned(1000));
+      double at(String text) => t.getCenter(find.text(text)).dy;
+      final row = at('Work 2') - at('Work 1'), total = at('Total');
+      expect(lines(await colorsDown(t, total - row * .7, total)), isPositive);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
     testWidgets('a press anywhere on a group closes it', (t) async {
       await see(t, byClient());

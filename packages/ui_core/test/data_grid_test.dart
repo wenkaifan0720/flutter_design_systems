@@ -255,6 +255,15 @@ void main() {
       expect(at(t, 'Name').dx, -100);
     });
 
+    testWidgets('the columns at the end go even if only those at the start are '
+        'too wide', (t) async {
+      layout = const RawTableLayout(widths: {'name': 230});
+      await show(t, width: 400);
+      await wheel(t, const Offset(50, 0));
+      expect(at(t, 'Name').dx, -50);
+      expect(find.text('Hours'), findsNothing);
+    });
+
     testWidgets('larger text makes the columns wider, but not those that '
         'people have set', (t) async {
       await show(t);

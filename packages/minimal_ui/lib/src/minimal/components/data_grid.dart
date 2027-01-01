@@ -168,8 +168,11 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
     final strong = rule.copyWith(color: t.borderStrong);
     return BoxDecoration(
       color: fill,
+      // Above the totals, over the line of the last row.
+      boxShadow: isFoot
+          ? [BoxShadow(color: strong.color, offset: Offset(0, -strong.width))]
+          : null,
       border: BorderDirectional(
-        top: isFoot ? strong : BorderSide.none,
         bottom: rule,
         start: moved || over && pinned == RawDataGridPin.end
             ? strong
