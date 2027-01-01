@@ -1604,10 +1604,18 @@ bool _isLetter(String key, TargetPlatform platform) =>
 /// arrows and the delete keys), for a text face may not have those and a page's fallback for them comes late; otherwise in words.
 class ShortcutKeySign extends StatelessWidget {
   /// Shows the key called [name]: a sign such as ⌘ or ⌫, or a letter or word.
-  const ShortcutKeySign(this.name, {super.key, required this.side});
+  const ShortcutKeySign(
+    this.name, {
+    super.key,
+    required this.side,
+    this.platform = TargetPlatform.macOS,
+  });
 
   /// The key's sign or word.
   final String name;
+
+  /// Whose signs: the delete keys have one on Apple's systems only.
+  final TargetPlatform platform;
 
   /// How high a drawn sign is.
   final double side;
@@ -1622,7 +1630,7 @@ class ShortcutKeySign extends StatelessWidget {
         '↩' => '↵',
         _ => name,
       },
-      TargetPlatform.macOS,
+      platform,
       ink: words.foreground,
     );
     return drawn == null

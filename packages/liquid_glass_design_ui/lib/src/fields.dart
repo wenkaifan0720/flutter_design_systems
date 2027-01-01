@@ -4135,8 +4135,8 @@ class GlassCommand {
   /// Comes before the [label].
   final Widget? icon;
 
-  /// The keys that do it too, shown at the end of its row as a Mac shows them (⇧⌘N), and told to a screen reader. Only shown:
-  /// binding them is the app's.
+  /// The keys that do it too, shown at the end of its row as the system writes them (⇧⌘N on a Mac, Ctrl Shift N on Windows), and told to a
+  /// screen reader. Only shown: binding them is the app's.
   final SingleActivator? shortcut;
 
   /// Other words it is found by.
@@ -4180,31 +4180,49 @@ List<GlassCommand> _bySection(List<GlassCommand> all) {
   return [for (final commands in sections.values) ...commands];
 }
 
-// Keys as a Mac's menus show them: the modifiers in the Mac's order, then the key.
-List<String> _keysShown(BuildContext context, SingleActivator keys) => [
-  if (keys.control) '⌃',
-  if (keys.alt) '⌥',
-  if (keys.shift) '⇧',
-  if (keys.meta) '⌘',
-  switch (keys.trigger) {
-    LogicalKeyboardKey.backspace => '⌫',
-    LogicalKeyboardKey.delete => '⌦',
-    LogicalKeyboardKey.enter => '↩',
-    LogicalKeyboardKey.escape => '⎋',
-    LogicalKeyboardKey.tab => '⇥',
-    LogicalKeyboardKey.space => RawWidgetsLocalizations.of(
-      context,
-    ).keyboardKeySpace,
-    LogicalKeyboardKey.arrowLeft => '←',
-    LogicalKeyboardKey.arrowUp => '↑',
-    LogicalKeyboardKey.arrowRight => '→',
-    LogicalKeyboardKey.arrowDown => '↓',
-    final key => key.keyLabel.toUpperCase(),
-  },
-];
+// Keys as a Mac's menus show them, the modifiers in the Mac's order, then the key; or in the words of another system, as its menus have them.
+List<String> _keysShown(BuildContext context, SingleActivator keys) {
+  final platform = RawPlatformScope.of(context);
+  if (!_apple(platform)) {
+    return rawShortcutKeys(context, keys, platform: platform);
+  }
+  return [
+    if (keys.control) '⌃',
+    if (keys.alt) '⌥',
+    if (keys.shift) '⇧',
+    if (keys.meta) '⌘',
+    switch (keys.trigger) {
+      LogicalKeyboardKey.backspace => '⌫',
+      LogicalKeyboardKey.delete => '⌦',
+      LogicalKeyboardKey.enter => '↩',
+      LogicalKeyboardKey.escape => '⎋',
+      LogicalKeyboardKey.tab => '⇥',
+      LogicalKeyboardKey.space => RawWidgetsLocalizations.of(
+        context,
+      ).keyboardKeySpace,
+      LogicalKeyboardKey.arrowLeft => '←',
+      LogicalKeyboardKey.arrowUp => '↑',
+      LogicalKeyboardKey.arrowRight => '→',
+      LogicalKeyboardKey.arrowDown => '↓',
+      final key => key.keyLabel.toUpperCase(),
+    },
+  ];
+}
+
+bool _apple(TargetPlatform platform) =>
+    platform == TargetPlatform.macOS || platform == TargetPlatform.iOS;
 
 // Keys as a screen reader says them.
 String _keysSaid(BuildContext context, SingleActivator keys) {
+  final platform = RawPlatformScope.of(context);
+  if (!_apple(platform)) {
+    return rawShortcutKeys(
+      context,
+      keys,
+      platform: platform,
+      appleSymbols: false,
+    ).join(' ');
+  }
   final own = BuiltInWords.of(context),
       words = RawWidgetsLocalizations.of(context);
   return [
@@ -4371,6 +4389,31 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
     if (i != null) _shown[i].onPressed?.call();
   }
 
+  // The keys of [c] beside or under its [words].
+  Widget _keysOf(GlassCommand c, double words) {
+    final platform = RawPlatformScope.of(context),
+        side = MediaQuery.textScalerOf(context).scale(words * 11 / 13);
+    return ExcludeSemantics(
+      child: DefaultGlassTextTone(
+        tone: GlassTextTone.secondary,
+        opacity: c.onPressed == null ? .5 : 1,
+        child: DefaultTextStyle.merge(
+          style: TextStyle(fontSize: words),
+          // They read left to right in every language, as a Mac shows them. Signs stand close, words a little apart.
+          child: Wrap(
+            textDirection: TextDirection.ltr,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: _apple(platform) ? 1 : 3,
+            children: [
+              for (final key in _keysShown(context, c.shortcut!))
+                ShortcutKeySign(key, platform: platform, side: side),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // A menu's sizes: on a phone its words are 17 points and its rows 42 high, 10 in from glass rounded by 34; on a wide screen 15, 38, 8
@@ -4395,7 +4438,10 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
       :head,
     ) = sizes;
     final room = scaler.scale(box),
-        icons = widget.commands.any((c) => c.icon != null);
+        icons = widget.commands.any((c) => c.icon != null),
+            // Ours: in words the keys take the room of the command's own where the text is as large as in an accessibility size, and go under it.
+            keysUnder =
+            !_apple(RawPlatformScope.of(context)) && scaler.scale(17) >= 28;
     return TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) {
@@ -4462,43 +4508,24 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 6,
                                 ),
-                                child: Text(
-                                  c.label,
-                                  style: TextStyle(
-                                    fontSize: words,
-                                    color: color,
-                                  ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      c.label,
+                                      style: TextStyle(
+                                        fontSize: words,
+                                        color: color,
+                                      ),
+                                    ),
+                                    if (keys != null && keysUnder)
+                                      _keysOf(c, words),
+                                  ],
                                 ),
                               ),
                             ),
-                            if (keys != null)
-                              ExcludeSemantics(
-                                // Keys read left to right in every language, as a Mac shows them.
-                                child: DefaultGlassTextTone(
-                                  tone: GlassTextTone.secondary,
-                                  opacity: act == null ? .5 : 1,
-                                  child: DefaultTextStyle.merge(
-                                    style: TextStyle(fontSize: words),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      textDirection: TextDirection.ltr,
-                                      spacing: 1,
-                                      children: [
-                                        for (final key in _keysShown(
-                                          context,
-                                          keys,
-                                        ))
-                                          ShortcutKeySign(
-                                            key,
-                                            side: MediaQuery.textScalerOf(
-                                              context,
-                                            ).scale(words * 11 / 13),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
+                            if (keys != null && !keysUnder) _keysOf(c, words),
                           ],
                         ),
                       ),

@@ -1,3 +1,14 @@
+## 1.8.0
+
+- **On Windows glass follows the system's "Transparency effects"**, as on an iPhone and a Mac it follows Reduce Transparency: with them off it
+  lets through only a hint of the page. A change is taken up when the app gets the keyboard back. `GlassScope.reduceTransparency` goes before it,
+  as everywhere.
+- **Alt by itself takes the keyboard to a `GlassMenuBar` and back on Windows and Linux**, where the bar is drawn in the window, as in other
+  apps there. F10 did already.
+- **The command palette writes its commands' keys as the system does**, "Ctrl Shift N" on Windows, Linux and Android, and a screen reader hears them so.
+  They were a Mac's signs, ⇧⌘N, everywhere.
+- **F3 and Shift+F3 go to the next and the previous match in a `GlassFindBar`** on Windows and Linux, beside Ctrl+G.
+
 ## 1.7.0
 
 - **`GlassDevice.mobile` and `.desktop` choose whose design the parts have**, a phone's or a Mac's: `device:` of `GlassApp` and `GlassHost` for
