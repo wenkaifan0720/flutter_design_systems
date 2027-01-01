@@ -9,63 +9,47 @@ import 'package:flutter/widgets.dart';
 
 import 'edge_scroll.dart';
 
-/// Lets the drag that [recognizer] starts scroll the list round [context] while
-/// it is near an end of what the page's bars leave of it.
-///
-/// Flutter's list scrolls only once the item is past its edge, and under a bar
-/// that is too late. [held] tells whether the list still holds the item.
-void scrollAtEdges(
-  MultiDragGestureRecognizer recognizer,
-  BuildContext context, {
-  required bool Function() held,
-}) {
-  final begin = recognizer.onStart;
-  recognizer.onStart = (at) {
-    final drag = begin?.call(at),
-        list = context.mounted ? Scrollable.maybeOf(context) : null;
-    return drag == null || list == null ? drag : _ReorderDrag(drag, list, held);
-  };
-}
-
-class _ReorderDrag implements Drag {
-  _ReorderDrag(this._drag, ScrollableState list, this._held) {
-    _edges = EdgeScroll(
-      list,
-      pull: EdgePull.carries,
-      held: _held,
-      // Another item is under the pointer, which rests.
-      onScrolled: () => _drag.update(DragUpdateDetails(globalPosition: _at)),
-    );
-  }
+/// A drag that scrolls the list round it while it is near an end of what the
+/// page's bars leave of that.
+class ScrollsAtEdges implements Drag {
+  /// Scrolls [list] for [_drag] while that is [held], and calls [onScrolled] once
+  /// another item is under the pointer.
+  ScrollsAtEdges(
+    this._drag,
+    ScrollableState list, {
+    required bool Function() held,
+    required VoidCallback onScrolled,
+  }) : _edges = EdgeScroll(
+         list,
+         pull: EdgePull.carries,
+         held: held,
+         onScrolled: onScrolled,
+       );
 
   final Drag _drag;
-  final bool Function() _held;
-  late final EdgeScroll _edges;
-  Offset _at = Offset.zero;
+  final EdgeScroll _edges;
 
   @override
   void update(DragUpdateDetails details) {
-    if (!_held()) return;
-    _at = details.globalPosition;
     _drag.update(details);
-    _edges.follow(_at);
+    _edges.follow(details.globalPosition);
   }
 
   @override
   void end(DragEndDetails details) {
     _edges.stop();
-    if (_held()) _drag.end(details);
+    _drag.end(details);
   }
 
   @override
   void cancel() {
     _edges.stop();
-    if (_held()) _drag.cancel();
+    _drag.cancel();
   }
 }
 
 /// Keeps a dragged item from going past the edge of [list] while there is more
-/// to scroll to, so that Flutter's list doesn't scroll as well.
+/// to scroll to.
 class StaysInView implements DragBoundaryDelegate<Rect> {
   /// Keeps it in [list], and in the app's own [boundary].
   StaysInView(this.list, this.boundary);

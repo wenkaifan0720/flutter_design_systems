@@ -52,7 +52,9 @@ const _others = {
 const _notes = {
   'arriving text': 'text that streams in',
   'followed list': 'stays at its end',
+  'schedule': 'events by days and hours',
   'swap': 'one thing changes into another',
+  'wizard': 'a form in steps',
   'work mark': 'the state of a task',
 };
 
@@ -107,7 +109,7 @@ String _components(String look) {
                   .substring(2),
             ),
       ]..sort(
-        (a, b) => (a.about['order'] as int).compareTo(b.about['order'] as int),
+        (a, b) => (a.about['order'] as num).compareTo(b.about['order'] as num),
       );
   final groups = <String, List<String>>{};
   for (final (:about, :name) in all) {

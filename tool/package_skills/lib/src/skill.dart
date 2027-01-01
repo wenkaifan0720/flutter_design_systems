@@ -22,7 +22,7 @@ class DocsPart {
   final String group;
 
   /// Its place in the documentation.
-  final int order;
+  final num order;
 
   final Directory _folder;
 
@@ -59,7 +59,7 @@ class DocsPart {
         p.basename(folder.path),
         json['title']! as String,
         json['group']! as String,
-        json['order']! as int,
+        json['order']! as num,
         folder,
       );
       // Some examples are only for the looks that examplesIn names.

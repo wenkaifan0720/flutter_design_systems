@@ -8,7 +8,6 @@ A number field takes a number, typed or changed in steps.
 
 - [`HyperSlider`](slider.md) when a rough value will do.
 - [`HyperRulerPicker`](ruler-picker.md) for a value people look for on a scale, such as a weight.
-- [`HyperTextField`](text-field.md) for digits that are not an amount, such as a phone number.
 
 ## How it is made
 

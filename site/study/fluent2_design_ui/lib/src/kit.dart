@@ -564,10 +564,14 @@ class _FluentKit extends StudioKit {
         widthOfAll(context, [TextSpan(text: name)], style),
     ].fold(0.0, math.max);
     return SizedBox(
-      width: width + (context.isPhone ? 76 : 52),
+      width: width + (context.isPhone || context.onMobile ? 76 : 52),
       child: Fluent2Select<T>(
         semanticLabel: label,
         size: _fieldOf(context),
+        // It stands in a row, which has a line under it already.
+        appearance: context.onMobile
+            ? Fluent2InputAppearance.filledDarker
+            : Fluent2InputAppearance.outline,
         value: value,
         options: [
           for (final (option, name) in options) Fluent2Option(option, name),

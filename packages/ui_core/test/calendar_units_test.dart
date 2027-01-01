@@ -1,0 +1,710 @@
+// Whole weeks, months, quarters and years in a calendar, the way from the days up
+// to the years, and the numbers of weeks.
+import 'dart:ui' show Tristate;
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
+
+import 'behaviour_harness.dart';
+
+// What a calendar draws: a cell's words, with * while it is selected, = in a range,
+// ~ in a preview, < with the keyboard on it and - while it is disabled.
+String _marks(RawCalendarDayDetails day, Set<WidgetState> states) => [
+  day.label,
+  if (day.selected) '*',
+  if (day.inRange) '=',
+  if (day.inPreview) '~',
+  if (day.isToday) '!',
+  if (states.contains(WidgetState.focused)) '<',
+  if (!day.enabled) '-',
+].join();
+
+void main() {
+  // A Thursday.
+  final today = DateTime(2026, 11, 12);
+
+  RawCalendarController calendar(
+    RawCalendarUnit unit, {
+    RawCalendarMode mode = RawCalendarMode.single,
+    DateTime? first,
+    DateTime? last,
+    DateTime? selected,
+    bool Function(DateTime day)? selectable,
+  }) {
+    final c = RawCalendarController(
+      firstDate: first ?? DateTime(1950),
+      lastDate: last ?? DateTime(2040, 12, 31),
+      unit: unit,
+      mode: mode,
+      currentDate: today,
+      selectedDate: selected,
+      selectable: selectable,
+    );
+    addTearDown(c.dispose);
+    return c;
+  }
+
+  var changes = <DateTime>[];
+
+  Future<void> show(
+    WidgetTester t,
+    RawCalendarController c, {
+    Locale locale = const Locale('en'),
+    int months = 1,
+    double width = 350,
+    int? firstWeekday,
+    bool? showWeekNumbers,
+    List<RawNamedDateRange>? ranges,
+    TextDirection direction = TextDirection.ltr,
+  }) async {
+    changes = [];
+    await t.pumpWidget(
+      harness(
+        Localizations(
+          locale: locale,
+          delegates: [
+            ...RawWidgetsLocalizations.delegates,
+            DefaultWidgetsLocalizations.delegate,
+          ],
+          child: Directionality(
+            textDirection: direction,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                width: width,
+                child: Column(
+                  children: [
+                    if (ranges != null)
+                      RawNamedDateRanges(
+                        controller: c,
+                        ranges: ranges,
+                        firstWeekday: firstWeekday,
+                        rangeBuilder: (context, range) => RawButton(
+                          focusNode: range.focusNode,
+                          onPressed: range.onPressed,
+                          builder: (context, states, _) => Text(
+                            '${range.label}'
+                            '${range.selected ? ' *' : ''}'
+                            '${range.range == null ? ' -' : ''}',
+                          ),
+                        ),
+                      ),
+                    RawCalendarDatePicker(
+                      controller: c,
+                      months: months,
+                      firstWeekday: firstWeekday,
+                      showWeekNumbers: showWeekNumbers,
+                      autofocus: true,
+                      onChanged: changes.add,
+                      headerBuilder: (context, header) => Wrap(
+                        children: [
+                          for (final (name, press) in [
+                            (header.previousLabel, header.previous),
+                            (header.label, header.zoomOut),
+                            (header.nextLabel, header.next),
+                          ])
+                            GestureDetector(
+                              onTap: press,
+                              child: Text(
+                                name,
+                                key: ValueKey(press == null ? 'off' : 'on'),
+                              ),
+                            ),
+                        ],
+                      ),
+                      weekNumberBuilder: (context, week, label) =>
+                          Text('#$label'),
+                      dayBuilder: (context, day, states) => SizedBox(
+                        height: 40,
+                        child: Center(child: Text(_marks(day, states))),
+                      ),
+                      weekBuilder: (context, states, days) => DecoratedBox(
+                        key: ValueKey(
+                          'week${states.contains(WidgetState.focused) ? '<' : ''}'
+                          '${states.contains(WidgetState.hovered) ? '^' : ''}',
+                        ),
+                        decoration: const BoxDecoration(),
+                        child: days,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+
+  List<String> drawn(WidgetTester t) => [
+    for (final text in t.widgetList<Text>(find.byType(Text))) text.data!,
+  ];
+  // The cells under the header.
+  String cells(WidgetTester t) => drawn(t).skip(3).join(' ');
+  // The cells that have [mark].
+  String marked(WidgetTester t, String mark) =>
+      drawn(t).skip(3).where((text) => text.contains(mark)).join(' ');
+  Future<void> press(WidgetTester t, String text) async {
+    await t.tap(
+      find.textContaining(RegExp('^${RegExp.escape(text)}[*=~!<-]*\$')),
+    );
+    await t.pumpAndSettle();
+  }
+
+  Future<void> keys(WidgetTester t, List<LogicalKeyboardKey> pressed) async {
+    for (final key in pressed) {
+      await t.sendKeyEvent(key);
+    }
+    await t.pumpAndSettle();
+  }
+
+  const left = LogicalKeyboardKey.arrowLeft;
+  const right = LogicalKeyboardKey.arrowRight;
+  const up = LogicalKeyboardKey.arrowUp;
+  const down = LogicalKeyboardKey.arrowDown;
+  const home = LogicalKeyboardKey.home;
+  const end = LogicalKeyboardKey.end;
+  const enter = LogicalKeyboardKey.enter;
+  const pageUp = LogicalKeyboardKey.pageUp;
+  const pageDown = LogicalKeyboardKey.pageDown;
+
+  Future<void> shifted(WidgetTester t, LogicalKeyboardKey key) async {
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await t.sendKeyEvent(key);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await t.pumpAndSettle();
+  }
+
+  group('the number of a week', () {
+    ({int year, int number}) on(String day, [int first = DateTime.monday]) =>
+        rawWeekOf(DateTime.parse(day), firstWeekday: first);
+
+    test('from Monday is that of ISO 8601', () {
+      expect(on('2026-11-16'), (year: 2026, number: 47));
+      expect(on('2026-12-28'), (year: 2026, number: 53));
+      expect(on('2027-01-03'), (year: 2026, number: 53));
+      expect(on('2027-01-04'), (year: 2027, number: 1));
+      expect(on('2024-12-30'), (year: 2025, number: 1));
+      expect(on('2023-01-01'), (year: 2022, number: 52));
+    });
+
+    test('from another day is counted from 1 January', () {
+      const sunday = DateTime.sunday;
+      expect(on('2026-12-26', sunday), (year: 2026, number: 52));
+      expect(on('2026-12-27', sunday), (year: 2027, number: 1));
+      expect(on('2027-01-02', sunday), (year: 2027, number: 1));
+      expect(on('2027-01-03', sunday), (year: 2027, number: 2));
+      expect(on('2027-01-01', DateTime.saturday), (year: 2027, number: 1));
+    });
+
+    test('goes up by one each week, or begins again', () {
+      for (var first = DateTime.monday; first <= DateTime.sunday; first++) {
+        var before = rawWeekOf(DateTime(1999, 12, 31), firstWeekday: first);
+        for (var i = 1; i < 366 * 30; i++) {
+          final day = DateTime(1999, 12, 31 + i);
+          final week = rawWeekOf(day, firstWeekday: first);
+          expect(
+            week,
+            day.weekday != first
+                ? before
+                : anyOf(
+                    (year: before.year, number: before.number + 1),
+                    (year: before.year + 1, number: 1),
+                  ),
+            reason: '$day',
+          );
+          expect(week.number, inInclusiveRange(1, 53));
+          before = week;
+        }
+      }
+    });
+  });
+
+  group('months', () {
+    testWidgets('a press selects one, by its first day', (t) async {
+      final c = calendar(RawCalendarUnit.month);
+      await show(t, c);
+      expect(drawn(t).take(3), ['Previous year', '2026', 'Next year']);
+      expect(cells(t), 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov! Dec');
+      await press(t, 'Mar');
+      expect(c.selectedDate, DateTime(2026, 3));
+      expect(changes, [DateTime(2026, 3)]);
+      expect(marked(t, '*'), 'Mar*');
+      await press(t, 'Next year');
+      expect(drawn(t)[1], '2027');
+      expect(marked(t, '*'), '');
+    });
+
+    testWidgets('any day of it can be given', (t) async {
+      final c = calendar(
+        RawCalendarUnit.month,
+        selected: DateTime(2025, 2, 28),
+      );
+      await show(t, c);
+      expect(c.selectedDate, DateTime(2025, 2));
+      expect(drawn(t)[1], '2025');
+      expect(marked(t, '*'), 'Feb*');
+    });
+
+    testWidgets('one counts as soon as one of its days does', (t) async {
+      final asked = <DateTime>{};
+      final c = calendar(
+        RawCalendarUnit.month,
+        first: DateTime(2026, 3, 31),
+        last: DateTime(2026, 11),
+        selectable: (day) {
+          asked.add(day);
+          return day.month != 7;
+        },
+      );
+      await show(t, c);
+      expect(marked(t, '-'), 'Jan- Feb- Jul- Dec-');
+      expect(asked, {for (var m = 3; m <= 11; m++) DateTime(2026, m)});
+      expect(c.canGoBack || c.canGoForward(), isFalse);
+      await press(t, 'Jul');
+      expect(c.selectedDate, isNull);
+      await press(t, 'Nov');
+      expect(c.selectedDate, DateTime(2026, 11));
+    });
+
+    testWidgets('a range has whole months', (t) async {
+      final c = calendar(RawCalendarUnit.month, mode: RawCalendarMode.range);
+      await show(t, c);
+      await press(t, 'Jan');
+      expect(c.selectedRange, RawDateRange(DateTime(2026)));
+      final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: t.getCenter(find.text('Mar')));
+      await t.pumpAndSettle();
+      expect(c.preview, RawDateRange(DateTime(2026), DateTime(2026, 3, 31)));
+      expect(marked(t, '~'), 'Jan*~ Feb~ Mar~');
+      await press(t, 'Mar');
+      expect(
+        c.selectedRange,
+        RawDateRange(DateTime(2026), DateTime(2026, 3, 31)),
+      );
+      expect(marked(t, '='), 'Jan*= Feb= Mar*=');
+      // One month alone is a range too.
+      await press(t, 'Feb');
+      await press(t, 'Feb');
+      expect(
+        c.selectedRange,
+        RawDateRange(DateTime(2026, 2), DateTime(2026, 2, 28)),
+      );
+    });
+
+    testWidgets('several, each of them once', (t) async {
+      final c = calendar(RawCalendarUnit.month, mode: RawCalendarMode.multiple);
+      await show(t, c);
+      await press(t, 'May');
+      await press(t, 'Jan');
+      expect(c.selectedDates, [DateTime(2026), DateTime(2026, 5)]);
+      c.select(DateTime(2026, 5, 20));
+      expect(c.selectedDates, [DateTime(2026)]);
+    });
+
+    testWidgets('the keys go by a month, a row and a year', (t) async {
+      final c = calendar(RawCalendarUnit.month);
+      await show(t, c);
+      Future<void> go(List<LogicalKeyboardKey> pressed, String to) async {
+        await keys(t, pressed);
+        expect('${drawn(t)[1]} ${marked(t, '<')}', to);
+      }
+
+      await go([left], '2026 Oct<');
+      await go([up], '2026 Jul<');
+      await go([end], '2026 Sep<');
+      await go([home], '2026 Jul<');
+      await go([down, down], '2027 Jan<');
+      await go([left], '2026 Dec<');
+      await go([pageDown], '2027 Dec<');
+      await go([pageUp, pageUp], '2025 Dec<');
+      await shifted(t, pageUp);
+      expect(drawn(t)[1], '2015');
+      await go([enter], '2015 Dec*<');
+      expect(changes, [DateTime(2015, 12)]);
+    });
+
+    testWidgets('from right to left the keys follow the page', (t) async {
+      final c = calendar(RawCalendarUnit.month);
+      await show(t, c, direction: TextDirection.rtl);
+      await keys(t, [left]);
+      expect(marked(t, '<'), 'Dec<');
+      expect(
+        t.getCenter(find.text('Jan')).dx,
+        greaterThan(t.getCenter(find.text('Feb')).dx),
+      );
+    });
+
+    testWidgets('fewer stand in a row where the words are wide, and the keys '
+        'know', (t) async {
+      final c = calendar(RawCalendarUnit.month);
+      await show(t, c, width: 120);
+      expect(
+        t.getTopLeft(find.text('Mar')).dy,
+        greaterThan(t.getTopLeft(find.text('Feb')).dy),
+      );
+      await keys(t, [up]);
+      expect(marked(t, '<'), 'Sep<');
+      await show(t, c, width: 60);
+      await keys(t, [up, end]);
+      expect(marked(t, '<'), 'Aug<');
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('have room in every language with text twice as large', (
+      t,
+    ) async {
+      t.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final locale in RawWidgetsLocalizations.supportedLocales) {
+        for (final unit in [
+          RawCalendarUnit.month,
+          RawCalendarUnit.quarter,
+          RawCalendarUnit.year,
+        ]) {
+          await show(t, calendar(unit), locale: locale, width: 300);
+          expect(t.takeException(), isNull, reason: '$locale $unit');
+          for (final text in find.byType(Text).evaluate().skip(3)) {
+            final box = text.renderObject! as RenderBox;
+            expect(
+              box.size.height,
+              lessThan(1.5 * box.getMinIntrinsicHeight(double.infinity)),
+              reason: '$locale $unit: in one line',
+            );
+          }
+        }
+      }
+    });
+
+    testWidgets('two years side by side', (t) async {
+      final c = calendar(RawCalendarUnit.month, last: DateTime(2026, 12, 31));
+      await show(t, c, months: 2, width: 700);
+      expect(find.text('2025'), findsOneWidget);
+      expect(find.text('2026'), findsOneWidget);
+    });
+
+    testWidgets('a screen reader hears each with its year', (t) async {
+      final handle = t.ensureSemantics();
+      await show(t, calendar(RawCalendarUnit.month, selected: today));
+      final node = t.getSemantics(find.text('Nov*!')).getSemanticsData();
+      expect(node.label, 'November 2026');
+      expect(node.flagsCollection.isSelected, Tristate.isTrue);
+      t.takeAnnouncements();
+      await keys(t, [right]);
+      expect(
+        [for (final a in t.takeAnnouncements()) a.message],
+        ['December 2026'],
+      );
+      handle.dispose();
+    });
+  });
+
+  group('quarters and years', () {
+    testWidgets('a quarter', (t) async {
+      final c = calendar(RawCalendarUnit.quarter, mode: RawCalendarMode.range);
+      await show(t, c);
+      expect(cells(t), 'Q1 Q2 Q3 Q4!');
+      await press(t, 'Q2');
+      await press(t, 'Q3');
+      expect(
+        c.selectedRange,
+        RawDateRange(DateTime(2026, 4), DateTime(2026, 9, 30)),
+      );
+      await keys(t, [right, right]);
+      expect('${drawn(t)[1]} ${marked(t, '<')}', '2027 Q1<');
+    });
+
+    testWidgets('a year', (t) async {
+      final c = calendar(RawCalendarUnit.year);
+      await show(t, c);
+      expect(drawn(t).take(3), ['Previous page', '2016 – 2027', 'Next page']);
+      expect(
+        cells(t),
+        '2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026! 2027',
+      );
+      await press(t, '2019');
+      expect(c.selectedDate, DateTime(2019));
+      await keys(t, [pageUp]);
+      expect('${drawn(t)[1]} ${marked(t, '<')}', '2004 – 2015 2007<');
+    });
+  });
+
+  group('weeks', () {
+    testWidgets('a press on any of its days selects it', (t) async {
+      final c = calendar(RawCalendarUnit.week);
+      await show(t, c, firstWeekday: DateTime.monday);
+      await press(t, '18');
+      expect(c.selectedDate, DateTime(2026, 11, 16));
+      expect(marked(t, '='), '16*= 17= 18= 19= 20= 21= 22*=');
+      // The last week of a month has days of the next one.
+      await t.tap(find.text('30').last);
+      await t.pumpAndSettle();
+      expect(c.selectedDate, DateTime(2026, 11, 30));
+      expect(marked(t, '='), '30*= 1= 2= 3= 4= 5= 6*=');
+    });
+
+    testWidgets('it begins as the language has it', (t) async {
+      final c = calendar(RawCalendarUnit.week, selected: today);
+      await show(t, c);
+      expect(c.selectedDate, DateTime(2026, 11, 8));
+      await show(t, c, locale: const Locale('de'));
+      expect(c.selectedDate, DateTime(2026, 11, 9));
+    });
+
+    testWidgets('a range of weeks over the end of a year', (t) async {
+      final c = calendar(RawCalendarUnit.week, mode: RawCalendarMode.range);
+      await show(t, c, firstWeekday: DateTime.monday);
+      c
+        ..select(DateTime(2026, 12, 23))
+        ..select(DateTime(2027));
+      expect(
+        c.selectedRange,
+        RawDateRange(DateTime(2026, 12, 21), DateTime(2027, 1, 3)),
+      );
+    });
+
+    testWidgets('numbers show by themselves where it begins on Monday', (
+      t,
+    ) async {
+      final c = calendar(RawCalendarUnit.week);
+      await show(t, c, locale: const Locale('de'));
+      expect(marked(t, '#'), '#44 #45 #46 #47 #48 #49');
+      await show(t, c);
+      expect(marked(t, '#'), '');
+      await show(t, c, showWeekNumbers: true);
+      expect(marked(t, '#'), '#45 #46 #47 #48 #49');
+      final days = calendar(RawCalendarUnit.day);
+      await show(t, days, locale: const Locale('de'));
+      expect(marked(t, '#'), '');
+      await show(t, days, locale: const Locale('de'), showWeekNumbers: true);
+      expect(marked(t, '#'), '#44 #45 #46 #47 #48 #49');
+    });
+
+    testWidgets('the keys go by a week, and the row shows it', (t) async {
+      final c = calendar(RawCalendarUnit.week);
+      await show(t, c, firstWeekday: DateTime.monday);
+      await keys(t, [down]);
+      expect(c.focusedDay, DateTime(2026, 11, 19));
+      expect(find.byKey(const ValueKey('week<')), findsOneWidget);
+      await keys(t, [right, left, left]);
+      expect(c.focusedDay, DateTime(2026, 11, 12));
+      await keys(t, [home, end]);
+      expect(c.focusedDay, DateTime(2026, 11, 12));
+      await keys(t, [enter]);
+      expect(changes, [DateTime(2026, 11, 9)]);
+      await keys(t, [pageDown]);
+      expect(drawn(t)[1], 'December 2026');
+    });
+
+    testWidgets('a mouse lights the whole row', (t) async {
+      await show(t, calendar(RawCalendarUnit.week));
+      final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: t.getCenter(find.text('18')));
+      await t.pumpAndSettle();
+      expect(
+        find.ancestor(
+          of: find.text('20'),
+          matching: find.byKey(const ValueKey('week^')),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a screen reader hears it once, with its number', (t) async {
+      final handle = t.ensureSemantics();
+      await show(
+        t,
+        calendar(RawCalendarUnit.week),
+        firstWeekday: DateTime.monday,
+      );
+      expect(
+        find.bySemanticsLabel('Week 47 of 2026, Nov 16, 2026 to Nov 22, 2026'),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel(RegExp(r'^1?8$|Wednesday')), findsNothing);
+      handle.dispose();
+    });
+  });
+
+  group('the way up', () {
+    testWidgets('from the days to a month of another year', (t) async {
+      final c = calendar(RawCalendarUnit.day, selected: DateTime(2026, 11, 30));
+      await show(t, c);
+      final height = t.getSize(find.byType(RawCalendarDatePicker)).height;
+      await press(t, 'November 2026');
+      expect(drawn(t).take(3), ['Previous year', '2026', 'Next year']);
+      expect(marked(t, '*'), 'Nov*!');
+      // What it stands in keeps its size.
+      expect(t.getSize(find.byType(RawCalendarDatePicker)).height, height);
+      await press(t, '2026');
+      expect(drawn(t)[1], '2016 – 2027');
+      await press(t, 'Previous page');
+      await press(t, 'Previous page');
+      await press(t, '1993');
+      expect(drawn(t)[1], '1993');
+      await press(t, 'Feb');
+      expect(drawn(t)[1], 'February 1993');
+      // Nothing was selected on the way.
+      expect(c.selectedDate, DateTime(2026, 11, 30));
+      expect(changes, isEmpty);
+      expect(c.focusedDay, DateTime(1993, 2, 28));
+      await press(t, '14');
+      expect(changes, [DateTime(1993, 2, 14)]);
+    });
+
+    testWidgets('a mouse that leaves the months changes nothing', (t) async {
+      final c = calendar(RawCalendarUnit.day, mode: RawCalendarMode.range);
+      await show(t, c);
+      await press(t, '16');
+      final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: t.getCenter(find.text('20')));
+      await t.pumpAndSettle();
+      expect(c.preview, isNotNull);
+      await press(t, 'November 2026');
+      expect(marked(t, '*'), 'Nov*!');
+      await mouse.moveTo(t.getCenter(find.text('Mar')));
+      await mouse.moveTo(const Offset(795, 595));
+      await t.pumpAndSettle();
+      expect(drawn(t)[1], '2026');
+      // The month that was there is there again.
+      await press(t, 'Nov');
+      expect(drawn(t)[1], 'November 2026');
+      expect(c.selectedRange, RawDateRange(DateTime(2026, 11, 16)));
+    });
+
+    testWidgets('with the keyboard alone', (t) async {
+      final c = calendar(RawCalendarUnit.day);
+      await show(t, c);
+      await press(t, 'November 2026');
+      t.takeAnnouncements();
+      await keys(t, [up, left, enter]);
+      expect(drawn(t)[1], 'July 2026');
+      expect(
+        [for (final a in t.takeAnnouncements()) a.message],
+        ['August 2026', 'July 2026', 'Sunday, July 12, 2026'],
+      );
+      await keys(t, [right]);
+      expect(marked(t, '<'), '13<');
+    });
+
+    testWidgets('from months to years, and no further', (t) async {
+      final c = calendar(RawCalendarUnit.month);
+      await show(t, c);
+      await press(t, '2026');
+      await press(t, '2021');
+      expect(drawn(t)[1], '2021');
+      expect(cells(t), startsWith('Jan Feb'));
+      await show(t, calendar(RawCalendarUnit.year));
+      expect(
+        t.widget<Text>(find.text('2016 – 2027')).key,
+        const ValueKey('off'),
+      );
+    });
+
+    testWidgets('there is none where there is nowhere to go', (t) async {
+      await show(
+        t,
+        calendar(
+          RawCalendarUnit.day,
+          first: DateTime(2026, 11, 3),
+          last: DateTime(2026, 11, 20),
+        ),
+      );
+      expect(
+        t.widget<Text>(find.text('November 2026')).key,
+        const ValueKey('off'),
+      );
+    });
+
+    testWidgets('a range by name leads back to the days', (t) async {
+      final c = calendar(RawCalendarUnit.day, mode: RawCalendarMode.range);
+      await show(t, c, ranges: const [RawNamedDateRange.lastMonth()]);
+      await t.tap(find.text('November 2026'));
+      await t.pumpAndSettle();
+      expect(find.text('Oct'), findsOneWidget);
+      await t.tap(find.text('Last month'));
+      await t.pumpAndSettle();
+      expect(find.text('October 2026'), findsOneWidget);
+      expect(c.selectedRange!.dayCount, 31);
+    });
+  });
+
+  group('ranges by name', () {
+    testWidgets('say the words of a filter when the app gives none', (t) async {
+      for (final locale in RawWidgetsLocalizations.supportedLocales) {
+        final words = RawFilterWords.forLocale(locale);
+        final c = calendar(RawCalendarUnit.day, mode: RawCalendarMode.range);
+        await show(
+          t,
+          c,
+          locale: locale,
+          width: 3000,
+          ranges: [
+            const RawNamedDateRange.today(),
+            RawNamedDateRange.lastDays(7),
+            const RawNamedDateRange.lastMonth(),
+            const RawNamedDateRange.thisQuarter(),
+            const RawNamedDateRange.thisWeek('Mine'),
+          ],
+        );
+        expect(
+          [for (final text in drawn(t).take(5)) text.toLowerCase()],
+          [
+            for (final date in const [
+              RawFilterDate.today(),
+              RawFilterDate.lastDays(7),
+              RawFilterDate.lastMonth(),
+              RawFilterDate.thisQuarter(),
+            ])
+              words.dateLabel(date).toLowerCase(),
+            'mine',
+          ],
+          reason: '$locale',
+        );
+      }
+      await show(
+        t,
+        calendar(RawCalendarUnit.day, mode: RawCalendarMode.range),
+        ranges: [RawNamedDateRange.lastDays(7)],
+      );
+      expect(drawn(t).first, 'Last 7 days');
+    });
+
+    testWidgets('over months only those of whole months can be pressed', (
+      t,
+    ) async {
+      final c = calendar(
+        RawCalendarUnit.month,
+        mode: RawCalendarMode.range,
+        last: today,
+      );
+      await show(
+        t,
+        c,
+        width: 700,
+        ranges: [
+          RawNamedDateRange.lastDays(7),
+          const RawNamedDateRange.thisMonth(),
+          const RawNamedDateRange.thisQuarter(),
+        ],
+      );
+      expect(drawn(t).take(3), ['Last 7 days -', 'This month', 'This quarter']);
+      await t.tap(find.text('This month'));
+      await t.pumpAndSettle();
+      // Also while its last days are still to come.
+      expect(
+        c.selectedRange,
+        RawDateRange(DateTime(2026, 11), DateTime(2026, 11, 30)),
+      );
+      expect(drawn(t)[1], 'This month *');
+    });
+  });
+}

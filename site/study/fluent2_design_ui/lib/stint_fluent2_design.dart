@@ -85,7 +85,10 @@ class _AppState extends State<StintFluent2Design> {
         );
         return theme.copyWith(
           density: prefs.compact ? Fluent2Density.compact : null,
-          typeRamp: MediaQuery.sizeOf(context).width < 600
+          // Fluent's design for phones has their sizes already.
+          typeRamp:
+              theme.device != Fluent2Device.mobile &&
+                  MediaQuery.sizeOf(context).width < 600
               ? _onPhone(theme.typeRamp)
               : null,
           fontFamilyFallback: const [_arabic],

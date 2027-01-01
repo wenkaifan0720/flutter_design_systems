@@ -40,7 +40,9 @@ Fluent2App(
 )
 ```
 
-`Fluent2Device.web`, `windows` or `mobile` sets one of them for every device.
+`Fluent2Device.web`, `windows` or `mobile` sets one of them for every device. Above every preview on these pages are all
+three, and Stint, our example app, shows them in full: [on the web](../../stint/?look=fluent2),
+[on Windows](../../stint/?look=fluent2&adjust=device-windows) and [on a phone](../../stint/?look=fluent2&width=390).
 
 On a phone the text is larger and in the phone's own font, and a text field is a line under its text. The sizes are those
 of Microsoft's Fluent UI Apple on iOS and of its Fluent UI Android on Android. In Microsoft's pictures of Android the

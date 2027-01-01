@@ -500,6 +500,21 @@ void main() {
     expect(_event('Task'), findsOneWidget);
   });
 
+  testWidgets('an event stays in the hand over the schedule', (tester) async {
+    await _open(tester, const _Page());
+    final from = tester.getTopLeft(_event('Lunch')) + const Offset(20, 30);
+    final pointer = await _take(tester, from);
+    final at = from + const Offset(_dayWidth + 10, 50);
+    await _moveTo(tester, pointer, at);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(
+      tester.getRect(find.text('carries 1')).inflate(1).contains(at),
+      isTrue,
+    );
+    await pointer.up();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('a day that takes nothing puts it back', (tester) async {
     final page = await _open(tester, const _Page());
     page.change(() => page.locked = 2);

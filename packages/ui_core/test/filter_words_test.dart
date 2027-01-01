@@ -137,6 +137,35 @@ void main() {
     }
   });
 
+  test('the name of a date for a list begins with a capital letter', () {
+    expect(en.dateTitle(const RawFilterDate.today()), 'Today');
+    expect(en.dateTitle(_friday), 'Friday');
+    expect(
+      en.dateTitle(RawFilterDate.day(DateTime(2026, 3, 5))),
+      'Mar 5, 2026',
+    );
+    // In each language by its own rules.
+    for (final locale in RawWidgetsLocalizations.supportedLocales) {
+      final words = RawFilterWords.forLocale(locale);
+      for (final date in const [
+        RawFilterDate.today(),
+        RawFilterDate.thisWeek(),
+      ]) {
+        final label = words.dateLabel(date);
+        final title = words.dateTitle(date);
+        expect(title, isNotEmpty, reason: '$locale');
+        expect(
+          title.characters.skip(1).string,
+          label.characters.skip(1).string,
+          reason: '$locale',
+        );
+        if (locale.languageCode == 'tr' && label.startsWith('i')) {
+          expect(title, startsWith('İ'));
+        }
+      }
+    }
+  });
+
   test('a choice whose name is not known never shows its id', () {
     String project({
       List<RawFilterOption> options = const [],

@@ -5,7 +5,7 @@ Keep the entire contribution in `site/examples/lib/components/<component>/`. The
 ## Add the page
 
 1. Pick the component’s group, one of `RawInventoryRow.groups` in `site/packages/ui_core_inventory/lib/src/inventory.dart` (Actions, Inputs, Navigation, Containers, Overlays, Feedback, Charts), and a short kebab-case folder name, which becomes the page URL.
-2. Add `component.json` with its place in the navigation, group, page title and examples in reading order. The place (`order`, from 1) puts the component beside its kin inside its group: a picker with the pickers. Move the components after it down one. The build fails when a group comes back after another, which would give it a second heading. The example key becomes the link and Flutter route. For instance, this is the Button page’s manifest.
+2. Add `component.json` with its place in the navigation, group, page title and examples in reading order. The place (`order`, from 1) puts the component beside its kin inside its group: a picker with the pickers. Between two places a half will do, such as 29.5, so that the pages after it stay as they are. The build fails when a group comes back after another, which would give it a second heading. The example key becomes the link and Flutter route. For instance, this is the Button page’s manifest.
 
    ```json
    {

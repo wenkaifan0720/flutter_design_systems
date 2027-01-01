@@ -1,0 +1,359 @@
+// MinimalSchedule: its views in a window and on a phone, what opens a day and
+// what has no room, and how an event is drawn.
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:minimal_ui/minimal_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawSchedule;
+
+typedef _Booking = ({
+  String title,
+  DateTime start,
+  DateTime end,
+  MinimalTone tone,
+});
+
+DateTime _at(int day, [int hour = 0, int minute = 0]) =>
+    DateTime(2027, 1, day, hour, minute);
+
+_Booking _booking(
+  String title,
+  DateTime start,
+  DateTime end, [
+  MinimalTone tone = MinimalTone.primary,
+]) => (title: title, start: start, end: end, tone: tone);
+
+final List<_Booking> _bookings = [
+  _booking('Review', _at(5, 9), _at(5, 10, 30)),
+  _booking('Call', _at(5, 9, 30), _at(5, 10), MinimalTone.success),
+  _booking('Move', _at(6, 22), _at(7, 6), MinimalTone.destructive),
+  _booking('Lunch', _at(8, 12), _at(8, 13)),
+];
+
+MinimalSchedule<_Booking> _schedule({
+  List<_Booking>? events,
+  RawScheduleController? controller,
+  RawScheduleView? view,
+  List<RawScheduleView>? views,
+  ValueChanged<RawScheduleView>? onViewChanged,
+  ValueChanged<_Booking>? onEventPressed,
+  FutureOr<void> Function(RawDateRange)? onDaysChanged,
+}) => MinimalSchedule<_Booking>(
+  events: events ?? _bookings,
+  controller: controller,
+  view: view,
+  views: views,
+  onViewChanged: onViewChanged,
+  onDaysChanged: onDaysChanged,
+  slotOf: (b) => RawScheduleSlot(b.start, b.end),
+  labelOf: (b) => b.title,
+  eventBuilder: (context, event) =>
+      MinimalScheduleEvent(event, tone: event.data.tone),
+  onEventPressed: onEventPressed ?? (_) {},
+  onCreate: (_) {},
+);
+
+const _window = Size(1100, 760), _phone = Size(390, 760);
+
+Future<RawScheduleController> _pump(
+  WidgetTester tester,
+  Widget Function(RawScheduleController controller) schedule, {
+  Size size = _window,
+  double scale = 1,
+  TextDirection direction = TextDirection.ltr,
+  Brightness brightness = Brightness.light,
+}) async {
+  tester.view
+    ..physicalSize = size
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final controller = RawScheduleController(date: _at(5));
+  addTearDown(controller.dispose);
+  await tester.pumpWidget(
+    MinimalApp(
+      light: MinimalThemeData.standard(Brightness.light),
+      dark: MinimalThemeData.standard(Brightness.dark),
+      brightness: brightness,
+      builder: (context, app) => MediaQuery.withClampedTextScaling(
+        minScaleFactor: scale,
+        maxScaleFactor: scale,
+        child: Directionality(textDirection: direction, child: app!),
+      ),
+      home: MinimalScaffold(scroll: false, body: schedule(controller)),
+    ),
+  );
+  await tester.pump();
+  return controller;
+}
+
+Finder _segment(String label) => find.descendant(
+  of: find.byType(MinimalSegmentedButton<RawScheduleView>),
+  matching: find.text(label),
+);
+
+/// The text of the event [label], with its time.
+String _said(WidgetTester tester, String label) => tester
+    .widgetList<RichText>(
+      find.descendant(
+        of: find.byWidgetPredicate(
+          (w) => w is MinimalScheduleEvent && w.event.label == label,
+        ),
+        matching: find.byType(RichText),
+      ),
+    )
+    .map((text) => text.text.toPlainText())
+    .join(' ')
+    .replaceAll(String.fromCharCode(0x202F), ' ');
+
+void main() {
+  testWidgets('a window has a week, a phone three days', (tester) async {
+    await _pump(tester, (c) => _schedule(controller: c));
+    for (final view in ['Day', 'Week', 'Month', 'Agenda']) {
+      expect(_segment(view), findsOne);
+    }
+    expect(_shown(tester), const RawScheduleView.week());
+
+    await _pump(tester, (c) => _schedule(controller: c), size: _phone);
+    expect(_segment('3 days'), findsOne);
+    expect(_segment('Week'), findsNothing);
+    expect(_shown(tester), const RawScheduleView.days(3));
+  });
+
+  testWidgets('another view is chosen, and stays when the window narrows', (
+    tester,
+  ) async {
+    final chosen = <RawScheduleView>[];
+    Widget schedule(RawScheduleController c) =>
+        _schedule(controller: c, onViewChanged: chosen.add);
+    await _pump(tester, schedule);
+    await tester.tap(_segment('Month'));
+    await tester.pumpAndSettle();
+    expect(chosen, [const RawScheduleView.month()]);
+    expect(_shown(tester), const RawScheduleView.month());
+    tester.view.physicalSize = _phone;
+    await tester.pumpAndSettle();
+    expect(_shown(tester), const RawScheduleView.month());
+  });
+
+  testWidgets('an app that has the view keeps it', (tester) async {
+    final chosen = <RawScheduleView>[];
+    await _pump(
+      tester,
+      (c) => _schedule(
+        controller: c,
+        view: const RawScheduleView.week(),
+        onViewChanged: chosen.add,
+      ),
+    );
+    await tester.tap(_segment('Day'));
+    await tester.pumpAndSettle();
+    expect(chosen, [const RawScheduleView.day()]);
+    expect(_shown(tester), const RawScheduleView.week());
+  });
+
+  testWidgets('a day of a month opens, and the head of a day', (tester) async {
+    final controller = await _pump(tester, (c) => _schedule(controller: c));
+    await tester.tap(_segment('Month'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('13'));
+    await tester.pumpAndSettle();
+    expect(_shown(tester), const RawScheduleView.day());
+    expect(controller.date, _at(13));
+    await tester.tap(_segment('Week'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('15'));
+    await tester.pumpAndSettle();
+    expect(_shown(tester), const RawScheduleView.day());
+    expect(controller.date, _at(15));
+  });
+
+  testWidgets('with one view there is nothing to choose', (tester) async {
+    await _pump(
+      tester,
+      (c) => _schedule(controller: c, views: const [RawScheduleView.agenda()]),
+    );
+    expect(_shown(tester), const RawScheduleView.agenda());
+    expect(find.byType(MinimalSegmentedButton<RawScheduleView>), findsNothing);
+    expect(find.byType(MinimalMenu), findsNothing);
+  });
+
+  testWidgets('what has no room is in a list with its times', (tester) async {
+    final pressed = <_Booking>[];
+    await _pump(
+      tester,
+      (c) => _schedule(
+        controller: c,
+        events: [
+          for (var i = 0; i < 20; i++)
+            _booking('Talk $i', _at(5, 10), _at(5, 11)),
+        ],
+        onEventPressed: pressed.add,
+      ),
+    );
+    await tester.tap(find.text('+18'));
+    await tester.pumpAndSettle();
+    final third = find.textContaining('Talk 3', findRichText: true);
+    expect(third, findsOne);
+    expect(
+      tester.widget<RichText>(third).text.toPlainText(),
+      contains('11:00'),
+    );
+    await tester.tap(third);
+    await tester.pumpAndSettle();
+    expect(pressed.single.title, 'Talk 3');
+  });
+
+  testWidgets('the end of an event is left out where it has no room', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      (c) => _schedule(controller: c),
+      size: const Size(1500, 760),
+    );
+    expect(_said(tester, 'Review'), 'Review 9:00 AM');
+    await tester.tap(_segment('Day'));
+    await tester.pumpAndSettle();
+    expect(_said(tester, 'Review'), 'Review 9:00 AM – 10:30 AM');
+  });
+
+  testWidgets('a time without room is left out, not cut off', (tester) async {
+    await _pump(
+      tester,
+      (c) => _schedule(
+        controller: c,
+        events: [
+          _booking('Standup meeting', _at(5, 9), _at(5, 9, 15)),
+          _booking('Print', _at(5, 10), _at(5, 12)),
+          for (var i = 0; i < 2; i++)
+            _booking('Talk $i', _at(5, 10), _at(5, 12)),
+        ],
+      ),
+      size: _phone,
+    );
+    expect(_said(tester, 'Standup meeting'), 'Standup meeting');
+    expect(_said(tester, 'Print'), 'Print');
+  });
+
+  testWidgets('a colour of its own is the bar, and a tint', (tester) async {
+    await _pump(
+      tester,
+      (c) => MinimalSchedule<_Booking>(
+        controller: c,
+        events: _bookings.take(1).toList(),
+        slotOf: (b) => RawScheduleSlot(b.start, b.end),
+        labelOf: (b) => b.title,
+        eventBuilder: (context, event) =>
+            MinimalScheduleEvent(event, color: const Color(0xFF7A3EF0)),
+      ),
+    );
+    final colors = tester
+        .widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byType(MinimalScheduleEvent),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((box) => box.decoration)
+        .whereType<BoxDecoration>()
+        .map((decoration) => decoration.color);
+    expect(colors, contains(const Color(0xFF7A3EF0)));
+  });
+
+  testWidgets('Today keeps the focus', (tester) async {
+    final controller = await _pump(tester, (c) => _schedule(controller: c));
+    final today = find.widgetWithText(MinimalButton, 'Today');
+    Focus.of(
+      tester.element(find.descendant(of: today, matching: find.text('Today'))),
+    ).requestFocus();
+    await tester.pump();
+    final focus = FocusManager.instance.primaryFocus;
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(controller.date, isNot(_at(5)));
+    expect(FocusManager.instance.primaryFocus, focus);
+  });
+
+  testWidgets('a ring turns while events are on their way', (tester) async {
+    final answer = Completer<void>();
+    await _pump(
+      tester,
+      (c) => _schedule(controller: c, onDaysChanged: (_) => answer.future),
+    );
+    await tester.pump();
+    expect(find.byType(MinimalCircularProgressIndicator), findsOne);
+    answer.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(MinimalCircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('the choice has a name for a screen reader, and the title is a '
+      'heading', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester, (c) => _schedule(controller: c));
+    expect(find.bySemanticsLabel('View'), findsOne);
+    expect(
+      tester.getSemantics(find.text('January 2027')),
+      isSemantics(isHeader: true),
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('with large text on a phone two days and a menu', (tester) async {
+    await _pump(
+      tester,
+      (c) => _schedule(controller: c),
+      size: _phone,
+      scale: 2,
+    );
+    expect(_shown(tester), const RawScheduleView.days(2));
+    await tester.tap(find.text('2 days'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Agenda'));
+    await tester.pumpAndSettle();
+    expect(_shown(tester), const RawScheduleView.agenda());
+  });
+
+  for (final (name, size, scale) in [
+    ('a window', _window, 1.0),
+    ('a phone', _phone, 1.0),
+    ('a phone with large text', _phone, 2.0),
+  ]) {
+    testWidgets('fits in $name, both ways, in the dark too', (tester) async {
+      for (final direction in TextDirection.values) {
+        for (final view in const [
+          RawScheduleView.day(),
+          RawScheduleView.days(3),
+          RawScheduleView.week(),
+          RawScheduleView.month(),
+          RawScheduleView.agenda(),
+          RawScheduleView.resources([
+            RawScheduleResource('ines', label: 'Inês Duarte'),
+            RawScheduleResource('room', label: 'Room 2'),
+          ], label: 'People'),
+        ]) {
+          await _pump(
+            tester,
+            (c) => _schedule(controller: c, view: view),
+            size: size,
+            scale: scale,
+            direction: direction,
+            brightness: direction == TextDirection.rtl
+                ? Brightness.dark
+                : Brightness.light,
+          );
+          expect(tester.takeException(), isNull, reason: '$view, $direction');
+        }
+      }
+    });
+  }
+}
+
+/// The view that is shown.
+RawScheduleView _shown(WidgetTester tester) => tester
+    .widget<RawSchedule<_Booking>>(
+      find.byWidgetPredicate((w) => w is RawSchedule<_Booking>),
+    )
+    .view;

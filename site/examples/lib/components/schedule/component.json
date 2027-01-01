@@ -1,0 +1,10 @@
+{
+  "order": 72,
+  "group": "Containers",
+  "title": "Schedule",
+  "examples": {
+    "plan-week": "Plan a week"
+  },
+  "previewHeight": 520,
+  "phonePreviewHeight": 520
+}

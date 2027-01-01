@@ -182,15 +182,20 @@ final class LookChoice<T> extends LookSetting<T> {
 /// The settings of a design system the documentation offers.
 @immutable
 class LookSettings<T> {
-  const LookSettings(this.all);
+  const LookSettings(this.all, {this.computers});
 
   /// In the order they stand.
   final List<LookSetting<T>> all;
 
+  /// Its designs for a computer where it has several, the usual one first. A
+  /// page offers them among its devices, in place of Desktop, and not under
+  /// Adjust. In an address this is `device-windows`.
+  final LookChoice<T>? computers;
+
   /// [theme] with [values], by the settings' ids.
   T apply(T theme, Map<String, String> values) {
     var changed = theme;
-    for (final setting in all) {
+    for (final setting in [?computers, ...all]) {
       if (values[setting.id] case final value?) {
         changed = setting.set(changed, value);
       }

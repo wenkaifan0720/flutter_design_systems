@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_fluent2_design/stint_fluent2_design.dart';
 
 import '../../stint_core/test/support/screen.dart';
+import 'fonts.dart';
 
 // High contrast draws a line round every face, as Fluent does; elsewhere a
 // face's colour says where it ends, and no line is seen.
@@ -10,7 +11,7 @@ void main() {
   final studio = StudioTester(
     (launch, repository) =>
         StintFluent2Design(launch: launch, repository: repository),
-    loadFonts: loadStintFluent2Fonts,
+    loadFonts: loadFonts,
   );
   for (final (preset, line) in [('high_contrast', isTrue), ('', isFalse)]) {
     testWidgets('a face has a line: "$preset"', (tester) async {

@@ -108,7 +108,12 @@ Widget _select(BuildContext context, RawFilterSelectDetails details) =>
       optionBuilder: (context, option, states) => Text(details.labels[option]),
     );
 
+// What the value and the condition were last built with.
+RawFilterValueDetails? _lastValue;
+RawFilterConditionDetails? _lastCondition;
+
 Widget _value(BuildContext context, RawFilterValueDetails details) {
+  _lastValue = details;
   final RawFilterValueDetails(:value, :onChanged) = details;
   switch (details.field.kind) {
     case RawFilterKind.text:
@@ -241,6 +246,7 @@ class _AppState extends State<_App> {
     BuildContext context,
     RawFilterConditionDetails details,
   ) => Wrap(
+    key: ValueKey((_lastCondition = details).kind),
     children: [
       ...details.parts,
       RawButton(
@@ -422,6 +428,42 @@ void main() {
       // The list of fields again, not what was left.
       await _tap(tester, 'Add filter');
       expect(find.text('+ Title'), findsOneWidget);
+    });
+
+    testWidgets('the dates asked for most come first, the weekdays last', (
+      tester,
+    ) async {
+      await _pump(tester, (key) => _App(key: key));
+      await _tap(tester, 'Add filter');
+      await _tap(tester, '+ Due date');
+      final dates = [
+        for (final text in tester.widgetList<Text>(
+          find.descendant(
+            of: find.byType(Wrap).last,
+            matching: find.byType(Text),
+          ),
+        ))
+          text.data,
+      ];
+      expect(dates.take(8), [
+        'today',
+        'tomorrow',
+        'yesterday',
+        'this week',
+        'next week',
+        'last week',
+        'last 7 days',
+        'last 30 days',
+      ]);
+      expect(dates.skip(dates.length - 7), [
+        'Sunday',
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+      ]);
     });
 
     testWidgets('yes is a whole condition at once', (tester) async {
@@ -754,6 +796,42 @@ void main() {
       await _tap(tester, 'remove');
       expect(app.filter, const RawFilterGroup.all([_due]));
     });
+  });
+
+  testWidgets('a condition says what it is for, and where it stands', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      (key) => _App(key: key, filter: const RawFilterGroup.all([_due])),
+    );
+    await _tap(tester, friday);
+    expect(_lastCondition!.kind, RawFilterKind.date);
+    expect(_lastValue!.isInPanel, isFalse);
+
+    await _pump(
+      tester,
+      (key) => _App(
+        key: key,
+        isPanel: true,
+        filter: const RawFilterGroup.all([_due]),
+      ),
+    );
+    expect(_lastCondition!.kind, RawFilterKind.date);
+    expect(_lastValue!.isInPanel, isTrue);
+
+    // A field that the app no longer has is of no kind.
+    await _pump(
+      tester,
+      (key) => _App(
+        key: key,
+        isPanel: true,
+        filter: const RawFilterGroup.all([
+          RawFilterCondition('gone', RawFilterOperator.empty),
+        ]),
+      ),
+    );
+    expect(_lastCondition!.kind, isNull);
   });
 
   group('the name of a choice', () {

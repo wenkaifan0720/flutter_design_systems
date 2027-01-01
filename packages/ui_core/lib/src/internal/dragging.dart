@@ -3,6 +3,7 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
@@ -12,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import '../haptics.dart';
 import '../motion.dart';
 import 'announce.dart';
+import 'cancel_key.dart';
 import 'drags.dart' show SlopDragRecognizer;
 
 // How long the place is still looked for once nothing moves.
@@ -38,6 +40,29 @@ abstract class DraggedThing {
   /// Where the pointer is, in the view.
   Offset pointer = Offset.zero;
 
+  /// What the pointer is; null if the app moves it.
+  PointerDeviceKind? kind;
+
+  /// Whether the pointer is over the widget that it comes from. Elsewhere what goes
+  /// along stands beside the pointer, so that what is under that can be read.
+  bool get isInside => true;
+
+  /// How large what goes along is, which [carried] says.
+  HeldFit fit = HeldFit.whole;
+
+  /// What goes along: what the app builds, [own], or if that is null the thing
+  /// itself, [face].
+  Widget carried(Widget? own, Widget Function() face) {
+    fit = own == null ? HeldFit.narrows : HeldFit.small;
+    return own ?? face();
+  }
+
+  /// What its height follows; null keeps its own.
+  BoxConstraints? get heights => null;
+
+  /// The steps in which it moves, for a design on a grid; null moves it smoothly.
+  Size? get step => null;
+
   /// What is taken: the thing itself, and what goes along with it.
   List<Object> get items;
 
@@ -49,6 +74,16 @@ abstract class DraggedThing {
 
   /// How it moves to its place.
   RawMotion get motion;
+
+  /// How [Dragging.lift] goes as it is picked up and put down.
+  RawMotion get lifts => motion;
+
+  /// Whether it is seen on its way back if nothing took it. Else it is there in
+  /// the next frame.
+  bool get fliesBack => true;
+
+  /// Where its top left corner goes for a pointer that has it at [corner].
+  Offset within(Offset corner) => corner;
 
   /// Its box in the place it goes to; null while that isn't built.
   RenderBox? get home;
@@ -77,6 +112,18 @@ abstract class DraggedThing {
   void released() {}
 }
 
+/// How large what goes along with a pointer is.
+enum HeldFit {
+  /// As large as the thing.
+  whole,
+
+  /// As large as the thing, and no wider than 240 away from its widget.
+  narrows,
+
+  /// As large as it is itself, and at most as the thing.
+  small,
+}
+
 /// Where a [DraggedThing] can be put.
 abstract interface class DropTarget {
   /// Called in each frame while [thing] is over it: finds the place for it, and
@@ -92,12 +139,14 @@ abstract interface class DropTarget {
 class _Down {
   _Down(this.key, this.take, PointerDownEvent event)
     : pointer = event.pointer,
+      kind = event.kind,
       start = event.position,
       now = event.position;
 
   final Object key;
   final GestureMultiDragStartCallback take;
   final int pointer;
+  final PointerDeviceKind kind;
   final Offset start;
   Offset now;
 
@@ -169,7 +218,7 @@ class Dragging {
   void dispose() {
     // A pointer may still move what was held.
     _held = null;
-    HardwareKeyboard.instance.removeHandler(_escape);
+    _deafen();
     _recognizer?.dispose();
     _up();
     _ticker.dispose();
@@ -193,12 +242,13 @@ class Dragging {
 
   /// A pointer went down on the thing [key]. A mouse picks it up as it moves, a
   /// finger after it has rested for [rest]: zero picks it up as the finger moves
-  /// too, and null leaves a finger to [pickUp].
+  /// too, and null leaves a finger to [pickUp]. If a [mouseRests] it does so too.
   /// [take] picks it up with [takeAt].
   void pointerDown(
     PointerDownEvent event, {
     required Object key,
     required Duration? rest,
+    bool mouseRests = false,
     required GestureMultiDragStartCallback take,
   }) {
     _up();
@@ -207,13 +257,18 @@ class Dragging {
     _recognizer?.dispose();
     _recognizer = null;
     final mouse =
-        event.kind == PointerDeviceKind.mouse ||
-        event.kind == PointerDeviceKind.trackpad;
+        !mouseRests &&
+        (event.kind == PointerDeviceKind.mouse ||
+            event.kind == PointerDeviceKind.trackpad);
     if (!mouse && rest == null) return;
     final context = _state.context;
     _recognizer =
         (mouse || rest == Duration.zero
-              ? SlopDragRecognizer(debugOwner: _state)
+              ? SlopDragRecognizer(
+                  debugOwner: _state,
+                  // A handle isn't clicked.
+                  slop: mouse && rest == Duration.zero ? 1 : 5,
+                )
               : DelayedMultiDragGestureRecognizer(
                   debugOwner: _state,
                   delay: rest!,
@@ -284,33 +339,45 @@ class Dragging {
   }) {
     thing
       ..grab = pointer - corner
-      ..pointer = pointer;
-    _flying.value = corner;
+      ..pointer = pointer
+      ..kind = _down?.kind;
+    _flying.value = thing.within(corner);
     _landing.value = 0;
     take(thing);
     _overlay.show();
-    HardwareKeyboard.instance.addHandler(_escape);
+    FocusManager.instance
+      ..removeEarlyKeyEventHandler(_escape)
+      ..addEarlyKeyEventHandler(_escape);
     follow();
     return _ThingDrag(this, thing);
   }
 
-  // Escape puts back a thing a pointer holds, wherever the focus is.
-  bool _escape(KeyEvent event) {
-    final held = _held;
-    if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.escape ||
-        held == null ||
-        held.landing) {
-      return false;
+  // The key that put a thing back, until it comes up.
+  LogicalKeyboardKey? _cancelledBy;
+
+  // Escape puts back a thing a pointer holds, wherever the focus is. Only that: a
+  // dialog round it stays open, also while the key is held on.
+  KeyEventResult _escape(KeyEvent event) {
+    if (_held case final held? when follows && pressesCancel(event)) {
+      _cancelledBy = event.logicalKey;
+      put(held, commit: false);
+      return KeyEventResult.handled;
     }
-    put(held, commit: false);
-    return true;
+    if (event.logicalKey != _cancelledBy) return KeyEventResult.ignored;
+    if (event is KeyRepeatEvent) return KeyEventResult.handled;
+    _cancelledBy = null;
+    if (!follows) _deafen();
+    return event is KeyUpEvent
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored;
   }
+
+  void _deafen() => FocusManager.instance.removeEarlyKeyEventHandler(_escape);
 
   void _moveTo(DraggedThing thing, Offset pointer) {
     if (!identical(_held, thing) || thing.landing) return;
     thing.pointer = pointer;
-    _flying.value = pointer - thing.grab;
+    _flying.value = thing.within(pointer - thing.grab);
     follow();
   }
 
@@ -333,7 +400,7 @@ class Dragging {
     if (elapsed - _stirred > _settles) _ticker.stop();
   }
 
-  void _driveLift(double to) => _lifted?.motion.drive(
+  void _driveLift(double to) => _lifted?.lifts.drive(
     lift,
     to,
     mode: RawMotionScope.of(_state.context),
@@ -362,6 +429,11 @@ class Dragging {
     }
     thing.landing = true;
     final isPut = commit && (target?.put(thing) ?? false);
+    if (!isPut && !thing.byKeys && !thing.fliesBack) {
+      letGo();
+      thing.changed();
+      return;
+    }
     if (!isPut) thing.putBack();
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
@@ -450,7 +522,7 @@ class Dragging {
   void _stopFlying() {
     _ticker.stop();
     _landing.stop();
-    HardwareKeyboard.instance.removeHandler(_escape);
+    if (_cancelledBy == null) _deafen();
     // The overlay is built by the frame under way.
     if (_overlay.isShowing) {
       if (SchedulerBinding.instance.schedulerPhase ==
@@ -510,17 +582,30 @@ class DragLayer extends StatelessWidget {
     super.key,
     required this.dragging,
     required this.useRootOverlay,
+    this.changes,
     required this.child,
   });
 
   /// What carries the things.
   final Dragging dragging;
 
+  /// Says when the pointer may be over another widget.
+  final Listenable? changes;
+
   /// Whether the copy is in the root overlay and not in the nearest one.
   final bool useRootOverlay;
 
   /// The widget whose things are carried.
   final Widget child;
+
+  // What the copy is drawn in.
+  RenderBox? get _overlay => switch (Overlay.of(
+    dragging._state.context,
+    rootOverlay: useRootOverlay,
+  ).context.findRenderObject()) {
+    final RenderBox box when box.attached && box.hasSize => box,
+    _ => null,
+  };
 
   // The thing under the pointer, with a cursor that holds it wherever it goes.
   Widget _copy(BuildContext context) {
@@ -543,23 +628,22 @@ class DragLayer extends StatelessWidget {
                     child: ValueListenableBuilder(
                       valueListenable: dragging._flying,
                       builder: (context, at, child) {
-                        final overlay = Overlay.of(
-                          dragging._state.context,
-                          rootOverlay: useRootOverlay,
-                        ).context.findRenderObject();
+                        final overlay = _overlay;
                         final shown = held.stepped(
                           at,
                           home: held.landing ? dragging._home : null,
                         );
                         return Transform.translate(
-                          offset: overlay is RenderBox && overlay.hasSize
-                              ? overlay.globalToLocal(shown)
-                              : shown,
+                          offset: overlay?.globalToLocal(shown) ?? shown,
                           child: child,
                         );
                       },
-                      child: RepaintBoundary(
-                        child: held.build(context, dragging.lift),
+                      child: _Beside(
+                        layer: this,
+                        held: held,
+                        child: RepaintBoundary(
+                          child: held.build(context, dragging.lift),
+                        ),
                       ),
                     ),
                   ),
@@ -601,6 +685,246 @@ class DragLayer extends StatelessWidget {
       ),
     ],
   );
+}
+
+// Where a copy is: from 0 in the hand, where the pointer took it, to 1 away from
+// its widget; and there from 0 to 1 on the other side of the pointer, as at the
+// edge of the window.
+typedef _Stand = ({double away, double acrossX, double acrossY});
+
+class _StandTween extends Tween<_Stand> {
+  _StandTween({super.end});
+
+  @override
+  _Stand lerp(double t) {
+    final from = begin!, to = end!;
+    return (
+      away: lerpDouble(from.away, to.away, t)!,
+      acrossX: lerpDouble(from.acrossX, to.acrossX, t)!,
+      acrossY: lerpDouble(from.acrossY, to.acrossY, t)!,
+    );
+  }
+}
+
+// Places the copy of [held], the [child]. Over the widget it comes from it stays in
+// the hand. Elsewhere it stands beside a mouse, and above a finger.
+class _Beside extends StatefulWidget {
+  const _Beside({required this.layer, required this.held, required this.child});
+
+  final DragLayer layer;
+  final DraggedThing held;
+  final Widget child;
+
+  @override
+  State<_Beside> createState() => _BesideState();
+}
+
+class _BesideState extends State<_Beside> {
+  _Stand _stand = (away: 0, acrossX: 0, acrossY: 0);
+
+  // The size of the copy as it was laid out.
+  Size _size = Size.zero;
+
+  late TextDirection _direction;
+  late EdgeInsets _padding;
+
+  @override
+  void initState() {
+    super.initState();
+    _listen(widget.layer);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _direction = Directionality.of(context);
+    _padding = MediaQuery.paddingOf(context);
+  }
+
+  @override
+  void didUpdateWidget(_Beside old) {
+    super.didUpdateWidget(old);
+    _deafen(old.layer);
+    _listen(widget.layer);
+    _look();
+  }
+
+  @override
+  void dispose() {
+    _deafen(widget.layer);
+    super.dispose();
+  }
+
+  void _listen(DragLayer layer) {
+    layer.dragging._flying.addListener(_look);
+    layer.changes?.addListener(_look);
+  }
+
+  void _deafen(DragLayer layer) {
+    layer.dragging._flying.removeListener(_look);
+    layer.changes?.removeListener(_look);
+  }
+
+  void _look() {
+    if (!mounted) return;
+    // While the page is built what is under the pointer may be on its way out.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _look());
+      return;
+    }
+    final stand = _find();
+    if (stand != _stand) setState(() => _stand = stand);
+  }
+
+  _Stand _find() {
+    final held = widget.held, overlay = widget.layer._overlay;
+    final (away: _, :acrossX, :acrossY) = _stand;
+    if (held.landing || held.isInside || overlay == null) {
+      return (away: 0, acrossX: acrossX, acrossY: acrossY);
+    }
+    final at = overlay.globalToLocal(held.pointer);
+    final room = _padding.deflateRect(Offset.zero & overlay.size);
+    final width = held.fit == HeldFit.narrows
+        ? math.min(_size.width, _narrow)
+        : _size.width;
+    final fitsLeft = at.dx - _besideX - width >= room.left;
+    final fitsRight = at.dx + _besideX + width <= room.right;
+    final (fitsHere, fitsAcross) = switch (_direction) {
+      TextDirection.ltr => (fitsRight, fitsLeft),
+      TextDirection.rtl => (fitsLeft, fitsRight),
+    };
+    final y = held._isByMouse ? _belowMouse : _aboveFinger;
+    final fitsAbove = at.dy - y - _size.height >= room.top;
+    final fitsBelow = at.dy + y + _size.height <= room.bottom;
+    return (
+      away: 1,
+      acrossX: held._isByMouse && !fitsHere && fitsAcross ? 1 : 0,
+      acrossY: held._isByMouse
+          ? (!fitsBelow && fitsAbove ? 1 : 0)
+          : (!fitsAbove && fitsBelow ? 1 : 0),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder(
+    tween: _StandTween(end: _stand),
+    duration:
+        widget.held.step == null &&
+            RawMotionScope.of(context) == RawMotionMode.full
+        ? const Duration(milliseconds: 120)
+        : Duration.zero,
+    curve: Curves.easeOut,
+    builder: (context, stand, child) => CustomSingleChildLayout(
+      delegate: _BesideDelegate(
+        held: widget.held,
+        stand: stand,
+        direction: _direction,
+        onSize: (size) => _size = size,
+      ),
+      child: child,
+    ),
+    child: widget.child,
+  );
+}
+
+// How wide a copy that narrows is, away from its widget.
+const double _narrow = 240;
+
+// How far from a mouse a copy stands, and how far above a finger: the row under
+// that can be read.
+const double _besideX = 12, _belowMouse = 10, _aboveFinger = 36;
+
+extension on DraggedThing {
+  bool get _isByMouse => switch (kind) {
+    PointerDeviceKind.mouse || PointerDeviceKind.trackpad || null => true,
+    _ => false,
+  };
+}
+
+class _BesideDelegate extends SingleChildLayoutDelegate {
+  const _BesideDelegate({
+    required this.held,
+    required this.stand,
+    required this.direction,
+    required this.onSize,
+  });
+
+  final DraggedThing held;
+  final _Stand stand;
+  final TextDirection direction;
+  final ValueSetter<Size> onSize;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
+    final size = constraints.biggest;
+    if (held.fit == HeldFit.small) return BoxConstraints.loose(size);
+    final width = held.fit == HeldFit.whole
+        ? size.width
+        : lerpDouble(size.width, math.min(size.width, _narrow), stand.away)!;
+    final heights =
+        held.heights ??
+        // Narrower, its text may need another line.
+        BoxConstraints(
+          minHeight: size.height,
+          maxHeight: width < size.width ? double.infinity : size.height,
+        );
+    return BoxConstraints(
+      minWidth: width,
+      maxWidth: width,
+      minHeight: heights.minHeight,
+      maxHeight: heights.maxHeight,
+    );
+  }
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    onSize(childSize);
+    final grab = held.grab;
+    final left = grab.dx - _besideX - childSize.width;
+    final right = grab.dx + _besideX;
+    final inHand = Offset(
+      size.width > 0
+          ? (size.width - childSize.width) * grab.dx / size.width
+          : 0,
+      size.height > 0
+          ? (size.height - childSize.height) * grab.dy / size.height
+          : 0,
+    );
+    final beside = held._isByMouse
+        ? Offset(
+            switch (direction) {
+              TextDirection.ltr => lerpDouble(right, left, stand.acrossX)!,
+              TextDirection.rtl => lerpDouble(left, right, stand.acrossX)!,
+            },
+            lerpDouble(
+              grab.dy + _belowMouse,
+              grab.dy - _belowMouse - childSize.height,
+              stand.acrossY,
+            )!,
+          )
+        : Offset(
+            inHand.dx,
+            lerpDouble(
+              grab.dy - _aboveFinger - childSize.height,
+              grab.dy + _aboveFinger,
+              stand.acrossY,
+            )!,
+          );
+    final at = Offset.lerp(inHand, beside, stand.away)!;
+    final step = held.step;
+    if (step == null || step.isEmpty || stand.away == 0) return at;
+    return Offset(
+      (at.dx / step.width).roundToDouble() * step.width,
+      (at.dy / step.height).roundToDouble() * step.height,
+    );
+  }
+
+  @override
+  bool shouldRelayout(_BesideDelegate old) =>
+      old.stand != stand ||
+      old.direction != direction ||
+      !identical(old.held, held);
 }
 
 /// How far past the start (below 0) or the end (above) of a box [reach] wide

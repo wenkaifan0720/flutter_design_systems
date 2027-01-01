@@ -249,6 +249,30 @@ void main() {
     expect(find.text('card README 1'), findsNothing);
   });
 
+  testWidgets('away from its row it is narrower, and beside the pointer', (
+    tester,
+  ) async {
+    await _open(tester, const _Files(trash: true));
+    final pointer = await _take(tester, 'README');
+    Rect held() => tester.getRect(find.text('copy of README'));
+    expect(held().width, 400);
+    final bin = tester.getCenter(find.text('Bin'));
+    await _to(tester, pointer, bin);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(held().width, 240);
+    expect(held().topLeft, bin + const Offset(12, 10));
+    final docs = _in(tester, 'docs/');
+    await _to(tester, pointer, docs);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(held().topLeft, docs + const Offset(12, 10));
+    final row = tester.getCenter(find.text('README'));
+    await _to(tester, pointer, row);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(held().width, 400);
+    expect(held().contains(row), isTrue);
+    await _drop(tester, pointer);
+  });
+
   testWidgets('a node goes into a folder', (tester) async {
     final files = await _open(tester, const _Files());
     final pointer = await _take(tester, 'README');
@@ -454,6 +478,52 @@ void main() {
     await _drop(tester, pointer);
     expect(files.top, ['README', 'new', 'lib/', 'test/']);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('below the tree is its last place, and beside that none', (
+    tester,
+  ) async {
+    final tree = RawTreeController<String>(
+      roots: const ['a', 'b', 'c'],
+      childrenOf: (node) => const [],
+    );
+    addTearDown(tree.dispose);
+    final moves = <RawTreeMove<String>>[];
+    await tester.pumpWidget(
+      harness(
+        RawDragArea(
+          child: SingleChildScrollView(
+            child: SizedBox(
+              height: 2000,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 300,
+                    child: RawTree<String>(
+                      controller: tree,
+                      labelOf: (node) => node,
+                      onMove: moves.add,
+                      lineBuilder: (context, depth) =>
+                          const SizedBox(height: 2),
+                      rowBuilder: (context, item) =>
+                          SizedBox(height: 40, child: Text(item.row.node)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    for (final (x, count) in [(500.0, 0), (100.0, 1)]) {
+      final pointer = await _take(tester, 'a');
+      await _to(tester, pointer, Offset(x, 400));
+      await _drop(tester, pointer);
+      expect(moves, hasLength(count));
+    }
+    expect(moves.single.index, 2);
   });
 
   testWidgets('a node goes to a target beside the tree', (tester) async {

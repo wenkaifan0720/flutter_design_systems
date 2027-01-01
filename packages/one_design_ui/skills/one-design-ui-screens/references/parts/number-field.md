@@ -8,7 +8,6 @@ A number field takes a number, typed or changed in steps.
 
 - [`OneSlider`](slider.md) when a rough value will do.
 - [`OneRulerPicker`](ruler-picker.md) for a value people look for on a scale, such as a weight.
-- [`OneTextField`](text-field.md) for digits that are not an amount, such as a phone number.
 
 ## How it is made
 

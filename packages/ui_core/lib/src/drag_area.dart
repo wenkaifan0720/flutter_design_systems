@@ -259,7 +259,9 @@ class _Taken extends _Edged {
     super.edge, {
     required this.label,
     required this.edges,
+    required this.themes,
     required this.feedback,
+    required this.face,
     required super.byKeys,
     this.edgeCursor,
   });
@@ -268,7 +270,11 @@ class _Taken extends _Edged {
   final Object from;
   final String label;
   final Set<RawDragEdge> edges;
-  final Widget Function(BuildContext context) feedback;
+
+  // What the app builds for it, if anything, and the thing itself.
+  final CapturedThemes themes;
+  final Widget? Function(BuildContext context) feedback;
+  final WidgetBuilder face;
   final MouseCursor? edgeCursor;
 
   @override
@@ -294,12 +300,25 @@ class _Taken extends _Edged {
     _ => RawMotion.none,
   };
 
+  // From places it is over its widget while it is in them, else over the thing.
+  @override
+  bool get isInside => switch (places) {
+    final places? => page.isOver(places),
+    null => rectInView(home)?.contains(pointer) ?? false,
+  };
+
   @override
   RenderBox? get home => page.sourceOf(from)?.box;
 
   @override
-  Widget build(BuildContext context, Animation<double> lift) =>
-      edge == null ? feedback(context) : const SizedBox.shrink();
+  Widget build(BuildContext context, Animation<double> lift) => edge != null
+      ? const SizedBox.shrink()
+      : themes.wrap(
+          Builder(
+            builder: (context) =>
+                carried(feedback(context), () => face(context)),
+          ),
+        );
 
   @override
   void changed() => page.changed(items);
@@ -398,10 +417,15 @@ class RawDraggable<T extends Object> extends StatefulWidget {
   /// is dragged, and not only an edge of it, and those of a [RawButton].
   final Widget Function(BuildContext context, Set<WidgetState> states) builder;
 
-  /// Builds what goes along under the pointer, at most as large as the thing, such
-  /// as a smaller card with the number of [RawDrag.items]. Null shows the thing
-  /// itself.
-  final Widget Function(BuildContext context, RawDrag<T> drag)? feedbackBuilder;
+  /// Builds what goes along, at most as large as the thing, such as a smaller card
+  /// with the number of [RawDrag.items]. Without it, or where it returns null, the
+  /// thing itself goes along.
+  ///
+  /// Away from its place it stands beside a mouse and above a finger, so that a
+  /// folder there can be read. The thing itself is no wider than 240 then. Over the
+  /// [RawDragPlaces] it comes from it stays in the hand.
+  final Widget? Function(BuildContext context, RawDrag<T> drag)?
+  feedbackBuilder;
 
   /// The edges that can be moved by themselves in a [RawDragPlaces]. A pointer
   /// drags one by a [RawDragHandle].
@@ -563,11 +587,8 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
     final items = edge == null
         ? page.takenWith<Object>(widget.data)
         : List<Object>.unmodifiable([widget.data]);
-    final build = widget.feedbackBuilder, face = widget.builder;
-    final themes = InheritedTheme.capture(
-      from: context,
-      to: page.state.context,
-    );
+    final drag = RawDrag(taken: widget.data, items: _typed<T>(items));
+    final feedback = widget.feedbackBuilder, face = widget.builder;
     return _Taken(
       page,
       widget.data,
@@ -577,19 +598,9 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
       edges: widget.edges,
       byKeys: byKeys,
       edgeCursor: cursor,
-      feedback: (context) => themes.wrap(
-        build == null
-            ? Builder(builder: (context) => face(context, const {}))
-            : HeldWhere(
-                page: page,
-                child: Builder(
-                  builder: (context) => build(
-                    context,
-                    RawDrag(taken: widget.data, items: _typed(items)),
-                  ),
-                ),
-              ),
-      ),
+      themes: InheritedTheme.capture(from: context, to: page.state.context),
+      feedback: (context) => feedback?.call(context, drag),
+      face: (context) => face(context, const {}),
     )..places = context.findAncestorStateOfType<_RawDragPlacesState>();
   }
 

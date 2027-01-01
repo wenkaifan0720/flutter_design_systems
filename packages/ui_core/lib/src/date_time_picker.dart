@@ -7,7 +7,6 @@ import 'package:flutter/widgets.dart';
 
 import 'calendar.dart';
 import 'date_field.dart';
-import 'form_field.dart' show RawInputDecorator;
 import 'internal/joined_segments.dart';
 
 /// What a [RawDateTimePicker]'s builder gets to lay out.
@@ -436,12 +435,10 @@ class RawDateTimeField extends StatefulWidget {
 }
 
 class _RawDateTimeFieldState extends State<RawDateTimeField> {
-  late DateTime? _day = _dayOf(widget.value);
-  late RawTimeOfDay? _time = _timeOf(widget.value);
+  DateTime? _day;
+  RawTimeOfDay? _time;
   // What was last sent, so the app's echo of it keeps the parts as typed.
-  late DateTime? _sent = widget.value;
-  bool _focused = false;
-  bool _hovered = false;
+  DateTime? _sent;
   // Typing goes on from the day's last segment to the time's first.
   final List<SegmentedField?> _joined = [null, null];
 
@@ -452,9 +449,18 @@ class _RawDateTimeFieldState extends State<RawDateTimeField> {
       v == null ? null : RawTimeOfDay.fromDateTime(v);
 
   @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
   void didUpdateWidget(RawDateTimeField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.value == _sent) return;
+    if (widget.value != _sent) _load();
+  }
+
+  void _load() {
     _sent = widget.value;
     _day = _dayOf(widget.value);
     _time = _timeOf(widget.value);
@@ -478,33 +484,6 @@ class _RawDateTimeFieldState extends State<RawDateTimeField> {
     widget.onChanged?.call(next);
   }
 
-  // A press on the frame, beside the day and the time: to the one with an empty
-  // segment, else to the nearer, on its own line first.
-  void _pressBeside(Offset position) {
-    double off(double at, double from, double to) =>
-        (at - at.clamp(from, to)).abs();
-    (double, double) away(SegmentedField field) {
-      final Rect(:left, :top, :right, :bottom) = field.place;
-      return (off(position.dy, top, bottom), off(position.dx, left, right));
-    }
-
-    final [day!, time!] = _joined;
-    final SegmentedField field;
-    if (day.isIncomplete) {
-      field = day;
-    } else if (time.isIncomplete) {
-      field = time;
-    } else {
-      final (dayLine, dayGap) = away(day);
-      final (timeLine, timeGap) = away(time);
-      final isTime = dayLine == timeLine
-          ? timeGap < dayGap
-          : timeLine < dayLine;
-      field = isTime ? time : day;
-    }
-    field.pressBeside(position);
-  }
-
   bool get _outOfRange {
     final day = _day;
     if (day == null) return false;
@@ -517,13 +496,12 @@ class _RawDateTimeFieldState extends State<RawDateTimeField> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onChanged != null;
-    final states = <WidgetState>{
-      if (!enabled) WidgetState.disabled,
-      if (enabled && _focused) WidgetState.focused,
-      if (enabled && _hovered) WidgetState.hovered,
-      if (_outOfRange || RawInputDecorator.isErrorOf(context))
-        WidgetState.error,
-    };
+    Widget joined(int place, Widget field) => JoinedSegments(
+      fields: _joined,
+      place: place,
+      between: ',',
+      child: field,
+    );
     // The time moves under the day where both do not fit; the separator
     // stays with the day. A day wider than the line breaks after one of its
     // separators ("4 /", "3 /", "2026"): it takes what the line leaves.
@@ -535,81 +513,58 @@ class _RawDateTimeFieldState extends State<RawDateTimeField> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Flexible(
-              child: RawDateField(
-                value: _day,
-                onChanged: enabled
-                    ? (day) {
-                        setState(() => _day = day);
-                        _send();
-                      }
-                    : null,
-                segmentBuilder: widget.segmentBuilder,
-                literalBuilder: widget.literalBuilder,
-                firstDate: widget.firstDate,
-                lastDate: widget.lastDate,
-                currentDate: widget.currentDate,
-                autofocus: widget.autofocus,
-                onEditingComplete: widget.onEditingComplete,
-                mouseCursor: widget.mouseCursor,
+              child: joined(
+                0,
+                RawDateField(
+                  value: _day,
+                  onChanged: enabled
+                      ? (day) {
+                          setState(() => _day = day);
+                          _send();
+                        }
+                      : null,
+                  segmentBuilder: widget.segmentBuilder,
+                  literalBuilder: widget.literalBuilder,
+                  firstDate: widget.firstDate,
+                  lastDate: widget.lastDate,
+                  currentDate: widget.currentDate,
+                  autofocus: widget.autofocus,
+                  onEditingComplete: widget.onEditingComplete,
+                  mouseCursor: widget.mouseCursor,
+                ),
               ),
             ),
             widget.separatorBuilder?.call(context) ?? const Text(' '),
           ],
         ),
-        RawTimeField(
-          value: _time,
-          onChanged: enabled
-              ? (time) {
-                  setState(() => _time = time);
-                  _send();
-                }
-              : null,
-          segmentBuilder: widget.segmentBuilder,
-          literalBuilder: widget.literalBuilder,
-          showSeconds: widget.showSeconds,
-          alwaysUse24HourFormat: widget.alwaysUse24HourFormat,
-          onEditingComplete: widget.onEditingComplete,
-          mouseCursor: widget.mouseCursor,
+        joined(
+          1,
+          RawTimeField(
+            value: _time,
+            onChanged: enabled
+                ? (time) {
+                    setState(() => _time = time);
+                    _send();
+                  }
+                : null,
+            segmentBuilder: widget.segmentBuilder,
+            literalBuilder: widget.literalBuilder,
+            showSeconds: widget.showSeconds,
+            alwaysUse24HourFormat: widget.alwaysUse24HourFormat,
+            onEditingComplete: widget.onEditingComplete,
+            mouseCursor: widget.mouseCursor,
+          ),
         ),
       ],
     );
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: widget.semanticLabel,
-      child: Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        includeSemantics: false,
-        onFocusChange: (focused) => setState(() => _focused = focused),
-        child: MouseRegion(
-          // As over a RawDateField's frame: a click anywhere on it types.
-          cursor: switch (widget.mouseCursor) {
-            null => enabled ? SystemMouseCursors.text : MouseCursor.defer,
-            final cursor => WidgetStateProperty.resolveAs(cursor, states),
-          },
-          onEnter: (_) => setState(() => _hovered = true),
-          onExit: (_) => setState(() => _hovered = false),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onTapUp: enabled
-                ? (press) => _pressBeside(press.globalPosition)
-                : null,
-            child: FocusTraversalGroup(
-              policy: ReadingOrderTraversalPolicy(
-                requestFocusCallback: FocusTraversalGroup.maybeOf(context)
-                    ?.requestFocusCallback,
-              ),
-              child: JoinedSegments(
-                fields: _joined,
-                child:
-                    widget.frameBuilder?.call(context, states, parts) ?? parts,
-              ),
-            ),
-          ),
-        ),
-      ),
+    return JoinedFrame(
+      fields: _joined,
+      enabled: enabled,
+      hasError: _outOfRange,
+      semanticLabel: widget.semanticLabel,
+      mouseCursor: widget.mouseCursor,
+      frameBuilder: widget.frameBuilder,
+      child: parts,
     );
   }
 }

@@ -1,0 +1,1177 @@
+/// An app's events by days and hours, as in a calendar app.
+library;
+
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../chrome_metrics.dart';
+import '../glyphs.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
+import '../helpers/today_mark.dart';
+import '../localizations.dart';
+import '../theme.dart';
+import 'button.dart';
+import 'feedback.dart';
+import 'icon_button.dart';
+import 'menu.dart';
+import 'segmented.dart';
+import 'tag.dart';
+
+export 'package:ui_core/ui_core.dart'
+    show
+        RawDateRange,
+        RawScheduleController,
+        RawScheduleEventBuilder,
+        RawScheduleEventDetails,
+        RawScheduleEventForm,
+        RawScheduleHours,
+        RawScheduleResource,
+        RawScheduleSlot,
+        RawScheduleView,
+        RawScheduleZone,
+        RawTimeOfDay;
+
+/// The events of an app by days and hours, as in a calendar app: a day, a week,
+/// a month, a list, or people beside each other.
+///
+/// The [events] are of any type and in any order, and there may be years of
+/// them. It fills the height it is given, so put it in an [Expanded] or a
+/// [SizedBox]. On a phone it has other views than in a window: see [views].
+///
+/// ```dart
+/// SizedBox(height: 600, child: MinimalSchedule<DateTime>(events: [DateTime(2027, 1, 5, 9)], slotOf: (start) => RawScheduleSlot(start, start.add(const Duration(hours: 1))), labelOf: (start) => 'Review', onEventPressed: (start) {}))
+/// ```
+class MinimalSchedule<T extends Object> extends StatefulWidget {
+  /// A schedule of [events].
+  const MinimalSchedule({
+    super.key,
+    required this.events,
+    required this.slotOf,
+    required this.labelOf,
+    this.eventBuilder,
+    this.onEventPressed,
+    this.onCreate,
+    this.onDaysChanged,
+    this.controller,
+    this.views,
+    this.view,
+    this.onViewChanged,
+    this.workingHours,
+    this.zone,
+    this.zonesBeside = const [],
+    this.firstWeekday,
+  });
+
+  /// All events, in any order.
+  final List<T> events;
+
+  /// When an event is, and whose.
+  final RawScheduleSlot Function(T event) slotOf;
+
+  /// What an event is called.
+  final String Function(T event) labelOf;
+
+  /// Draws an event; null for a [MinimalScheduleEvent]. Return one with a tone
+  /// or a colour to tell kinds of events apart.
+  final RawScheduleEventBuilder<T>? eventBuilder;
+
+  /// Called when an event is pressed; null for events that can't be pressed.
+  final ValueChanged<T>? onEventPressed;
+
+  /// Called with the time when somebody clicks on free time, or holds a finger
+  /// on it; null when nothing can be added. Ask there what it is.
+  final ValueChanged<RawScheduleSlot>? onCreate;
+
+  /// Called with the days in sight, first when it is built, to load their
+  /// events. While the future that it returns isn't done, a ring turns beside
+  /// the title.
+  final FutureOr<void> Function(RawDateRange days)? onDaysChanged;
+
+  /// Turns it, and says which days it shows; dispose it yourself.
+  final RawScheduleController? controller;
+
+  /// The views to choose from. Null has a day, a week, a month and a list, and
+  /// three days in place of the week where it is narrow. With only one there is
+  /// nothing to choose.
+  final List<RawScheduleView>? views;
+
+  /// The view that is shown; null leaves the choice to the schedule.
+  final RawScheduleView? view;
+
+  /// Called with the view that is chosen.
+  final ValueChanged<RawScheduleView>? onViewChanged;
+
+  /// The hours in which one works on a day, or a person does; null for a day
+  /// off. The others are grey.
+  final RawScheduleHours? Function(DateTime day, Object? resource)?
+  workingHours;
+
+  /// The time zone of the hours; null for the device's.
+  final RawScheduleZone? zone;
+
+  /// Other time zones, each with its hours beside the first ones.
+  final List<RawScheduleZone> zonesBeside;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// for the language's.
+  final int? firstWeekday;
+
+  @override
+  State<MinimalSchedule<T>> createState() => _MinimalScheduleState<T>();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('events', events))
+      ..add(ObjectFlagProperty.has('slotOf', slotOf))
+      ..add(ObjectFlagProperty.has('labelOf', labelOf))
+      ..add(ObjectFlagProperty.has('eventBuilder', eventBuilder))
+      ..add(ObjectFlagProperty.has('onEventPressed', onEventPressed))
+      ..add(ObjectFlagProperty.has('onCreate', onCreate))
+      ..add(ObjectFlagProperty.has('onDaysChanged', onDaysChanged))
+      ..add(
+        DiagnosticsProperty<RawScheduleController>(
+          'controller',
+          controller,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        IterableProperty<RawScheduleView>('views', views, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<RawScheduleView>('view', view, defaultValue: null),
+      )
+      ..add(ObjectFlagProperty.has('onViewChanged', onViewChanged))
+      ..add(ObjectFlagProperty.has('workingHours', workingHours))
+      ..add(StringProperty('zone', zone?.label, defaultValue: null))
+      ..add(
+        IterableProperty<String>('zonesBeside', [
+          for (final zone in zonesBeside) zone.label,
+        ], ifEmpty: null),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null));
+  }
+}
+
+class _MinimalScheduleState<T extends Object>
+    extends State<MinimalSchedule<T>> {
+  RawScheduleController? _own;
+  RawScheduleController get _controller =>
+      widget.controller ?? (_own ??= RawScheduleController());
+
+  // The view chosen here, while the app leaves the choice to the schedule.
+  RawScheduleView? _chosen;
+
+  @override
+  void dispose() {
+    _own?.dispose();
+    super.dispose();
+  }
+
+  bool get _isLarge => MediaQuery.textScalerOf(context).scale(1) > 1.3;
+
+  List<RawScheduleView> _views({required bool isNarrow}) =>
+      widget.views ??
+      [
+        const RawScheduleView.day(),
+        // At a large text size three days have no room for a word.
+        isNarrow
+            ? RawScheduleView.days(_isLarge ? 2 : 3)
+            : const RawScheduleView.week(),
+        const RawScheduleView.month(),
+        const RawScheduleView.agenda(),
+      ];
+
+  RawScheduleView _view(List<RawScheduleView> views) {
+    if (widget.view case final view?) return view;
+    if (_chosen case final chosen? when views.contains(chosen)) return chosen;
+    // At first, and for a week in a window that became narrow.
+    return widget.views?.firstOrNull ?? views[1];
+  }
+
+  void _choose(RawScheduleView view) {
+    if (widget.view == null) setState(() => _chosen = view);
+    widget.onViewChanged?.call(view);
+  }
+
+  void _list(BuildContext button, List<RawScheduleEventDetails<T>> events) {
+    final box = button.findRenderObject()! as RenderBox;
+    final t = context.minimalTheme;
+    unawaited(
+      showMinimalMenu(
+        button,
+        anchor: box.localToGlobal(Offset.zero) & box.size,
+        semanticLabel: RawWidgetsLocalizations.of(context)
+            .moreCountLabel(events.length),
+        items: [
+          for (final event in events)
+            MinimalMenuItem(
+              '${event.label}, ${event.timeLabel}',
+              labelWidget: Text.rich(
+                TextSpan(
+                  text: '${event.label}  ',
+                  children: [
+                    TextSpan(
+                      text: event.timeLabel,
+                      style: TextStyle(color: t.mutedForeground),
+                    ),
+                  ],
+                ),
+              ),
+              onPressed: () => widget.onEventPressed?.call(event.data),
+            ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    final isFinger =
+        minimalTapTargetHeight(context) > MinimalChromeMetrics.control;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isNarrow = constraints.maxWidth < MinimalLayout.compact;
+        final views = _views(isNarrow: isNarrow);
+        final view = _view(views);
+        // What a day of a month opens.
+        final day =
+            views.where((v) => v == const RawScheduleView.day()).firstOrNull ??
+            views
+                .where((v) => v.kind == RawScheduleViewKind.resources)
+                .firstOrNull;
+        return RawSchedule<T>(
+          controller: _controller,
+          view: view,
+          events: widget.events,
+          slotOf: widget.slotOf,
+          labelOf: widget.labelOf,
+          onEventPressed: widget.onEventPressed,
+          onCreate: widget.onCreate,
+          onDayPressed: day == null || view == day
+              ? null
+              : (date) {
+                  _controller.date = date;
+                  _choose(day);
+                },
+          onMorePressed: _list,
+          onDaysChanged: widget.onDaysChanged,
+          workingHours: widget.workingHours,
+          zone: widget.zone,
+          zonesBeside: widget.zonesBeside,
+          firstWeekday: widget.firstWeekday,
+          sizes: RawScheduleSizes(
+            hour: isFinger ? 60 : 48,
+            event: isFinger ? 24 : 22,
+            monthHead: 32,
+          ),
+          hourStyle: t.caption.c(t.mutedForeground),
+          headerBuilder: (context, header) => _Header(
+            header: header,
+            controller: _controller,
+            views: views,
+            view: view,
+            onViewChanged: _choose,
+            width: constraints.maxWidth,
+          ),
+          dayHeadBuilder: (context, day) => _DayHead(day),
+          monthDayBuilder: (context, day) => _MonthDay(day),
+          listHeadBuilder: (context, day) => _ListHead(day),
+          backgroundBuilder: (context, background) => CustomPaint(
+            painter: _BackgroundPainter(
+              background: background,
+              line: minimalLineSide(t.border, t.hairline),
+              rest: t.sunken.withValues(alpha: t.sunken.a * 0.6),
+              isStart: Directionality.of(context) == TextDirection.ltr,
+            ),
+          ),
+          nowBuilder: (context) => const _Now(),
+          freeBuilder: (context, states) => DecoratedBox(
+            decoration: minimalStateLayer(
+              t,
+              t.shapes.mark,
+              states,
+              inside: true,
+            ),
+          ),
+          moreBuilder: (context, more) => _More(more),
+          eventBuilder:
+              widget.eventBuilder ??
+              (context, event) => MinimalScheduleEvent(event),
+        );
+      },
+    );
+  }
+}
+
+/// An event of a [MinimalSchedule]: a block at its hours, a line over a day, a
+/// row of a list, or a dot in a narrow month.
+///
+/// ```dart
+/// MinimalSchedule(events: bookings, slotOf: slotOf, labelOf: labelOf, eventBuilder: (context, event) => MinimalScheduleEvent(event, tone: MinimalTone.success))
+/// ```
+class MinimalScheduleEvent extends StatelessWidget {
+  /// Draws [event].
+  const MinimalScheduleEvent(
+    this.event, {
+    super.key,
+    this.tone = MinimalTone.primary,
+    this.color,
+  });
+
+  /// What the schedule gives its `eventBuilder`.
+  final RawScheduleEventDetails<Object?> event;
+
+  /// What it means, which gives it its colour.
+  final MinimalTone tone;
+
+  /// A colour of your own, such as that of a project, for its bar and as a tint
+  /// behind its text; null for the colours of [tone].
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    final colors = t.tone(tone);
+    final bar = color ?? colors.indicator;
+    // The grey of a neutral tone is that of the hours outside work.
+    final isTinted = color != null || tone == MinimalTone.neutral;
+    final fill = isTinted ? _tint(t, color ?? t.foreground) : colors.background;
+    final quiet = isTinted
+        ? Color.lerp(fill, t.foreground, 0.75)!
+        : colors.foreground;
+    return switch (event.form) {
+      RawScheduleEventForm.mark => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 1),
+        child: SizedBox.square(
+          dimension: 5,
+          child: DecoratedBox(
+            decoration: BoxDecoration(color: bar, shape: BoxShape.circle),
+          ),
+        ),
+      ),
+      RawScheduleEventForm.row => _row(context, t, bar, quiet),
+      RawScheduleEventForm.line => _line(context, t, bar, fill, quiet),
+      RawScheduleEventForm.block => _block(context, t, bar, fill, quiet),
+    };
+  }
+
+  // The shape, cut off on the side where the event goes on.
+  OutlinedBorder _shape(MinimalThemeData t, Axis axis) => minimalCell(
+    t.shapes.mark,
+    index: event.startsBefore ? 1 : 0,
+    count: 1 + (event.startsBefore ? 1 : 0) + (event.endsAfter ? 1 : 0),
+    axis: axis,
+  );
+
+  Widget _bar(Color color) => SizedBox(
+    width: 3,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: const BorderRadius.all(Radius.circular(1.5)),
+      ),
+    ),
+  );
+
+  Widget _block(
+    BuildContext context,
+    MinimalThemeData t,
+    Color bar,
+    Color fill,
+    Color quiet,
+  ) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final height = event.height ?? 0;
+    final line = scaler.scale(t.caption.fontSize!) * t.caption.height!;
+    // A short event has less room above and below its one line.
+    final pad = ((height - 2 - line) / 2).clamp(0.0, 4.0);
+    final lines = math.max(1, ((height - 2 - 2 * pad) / line).floor());
+    final shape = _shape(t, Axis.vertical);
+    return Padding(
+      // A gap to the next event.
+      padding: const EdgeInsetsDirectional.only(end: 2, bottom: 2),
+      child: DecoratedBox(
+        decoration: minimalFrame(shape, fill: fill),
+        child: DecoratedBox(
+          decoration: minimalStateLayer(
+            t,
+            shape,
+            event.states,
+            inside: true,
+            backgroundColor: fill,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(3),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _bar(bar),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: OverflowBox(
+                    alignment: AlignmentDirectional.topStart,
+                    minHeight: 0,
+                    maxHeight: double.infinity,
+                    child: Padding(
+                      padding: EdgeInsets.only(top: math.max(0, pad - 3)),
+                      child: LayoutBuilder(
+                        builder: (context, box) {
+                          final name = t.caption.medium.c(t.foreground);
+                          final time = t.caption.c(quiet);
+                          final room = box.maxWidth;
+                          final times = [event.timeLabel, event.startLabel];
+                          if (lines == 1) {
+                            return _oneLine(
+                              context,
+                              room: room,
+                              name: name,
+                              time: time,
+                              times: times,
+                            );
+                          }
+                          final when = times
+                              .where(
+                                (text) =>
+                                    _measure(context, text, time).width <= room,
+                              )
+                              .firstOrNull;
+                          // A word that has no room in a line would break.
+                          final wraps =
+                              _measure(
+                                context,
+                                event.label,
+                                name,
+                              ).longestWord <=
+                              room;
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                event.label,
+                                style: name,
+                                maxLines: wraps ? math.min(3, lines - 1) : 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              if (when != null) Text(when, style: time),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // The label, and after it the first of [times] that has room.
+  Widget _oneLine(
+    BuildContext context, {
+    required double room,
+    required TextStyle name,
+    required TextStyle time,
+    required List<String> times,
+  }) {
+    final left = room - _measure(context, event.label, name).width;
+    final when = times
+        .map((text) => '  $text')
+        .where((text) => _measure(context, text, time).width <= left)
+        .firstOrNull;
+    return Text.rich(
+      TextSpan(
+        text: event.label,
+        style: name,
+        children: [if (when != null) TextSpan(text: when, style: time)],
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+
+  Widget _line(
+    BuildContext context,
+    MinimalThemeData t,
+    Color bar,
+    Color fill,
+    Color quiet,
+  ) {
+    final slot = event.slot;
+    final last = slot.end.subtract(const Duration(microseconds: 1));
+    // One of several days is a bar over them.
+    final isFilled =
+        slot.isAllDay ||
+        event.startsBefore ||
+        event.endsAfter ||
+        last.isAfter(slot.start) && _dayOf(slot.start) != _dayOf(last);
+    final shape = _shape(t, Axis.horizontal);
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: event.startsBefore ? 0 : 2,
+        end: event.endsAfter ? 0 : 2,
+        bottom: 2,
+      ),
+      child: DecoratedBox(
+        decoration: minimalFrame(shape, fill: isFilled ? fill : null),
+        child: DecoratedBox(
+          decoration: minimalStateLayer(
+            t,
+            shape,
+            event.states,
+            inside: true,
+            backgroundColor: isFilled ? fill : null,
+          ),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 3, end: 4),
+            child: Row(
+              children: [
+                if (!event.startsBefore) ...[
+                  if (isFilled)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      child: SizedBox(
+                        height: double.infinity,
+                        child: _bar(bar),
+                      ),
+                    )
+                  else
+                    SizedBox(
+                      width: 6,
+                      height: 6,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: bar,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(width: 5),
+                ],
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, box) => _oneLine(
+                      context,
+                      room: box.maxWidth,
+                      name: t.caption.medium.c(t.foreground),
+                      time: t.caption.c(t.mutedForeground),
+                      times: [if (!isFilled) event.startLabel],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _row(
+    BuildContext context,
+    MinimalThemeData t,
+    Color bar,
+    Color quiet,
+  ) => DecoratedBox(
+    decoration: minimalStateLayer(
+      t,
+      minimalKitRowShape(t),
+      event.states,
+      inside: true,
+    ),
+    child: ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: math.max(
+          MinimalChromeMetrics.row,
+          minimalTapTargetHeight(context),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: MinimalSpacing.s8,
+          vertical: MinimalSpacing.s4 + MinimalSpacing.s2,
+        ),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _bar(bar),
+              const SizedBox(width: MinimalSpacing.s12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      event.label,
+                      style: t.bodySmall.medium.c(t.foreground),
+                    ),
+                    Text(
+                      event.timeLabel,
+                      style: t.caption.c(t.mutedForeground),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('event', event.label))
+      ..add(
+        EnumProperty<MinimalTone>(
+          'tone',
+          tone,
+          defaultValue: MinimalTone.primary,
+        ),
+      )
+      ..add(ColorProperty('color', color, defaultValue: null));
+  }
+}
+
+Color _tint(MinimalThemeData t, Color color) =>
+    Color.alphaBlend(color.withValues(alpha: 0.1), t.background);
+
+DateTime _dayOf(DateTime time) => DateTime(time.year, time.month, time.day);
+
+// How wide [text] is in one line, and its longest word.
+({double width, double longestWord}) _measure(
+  BuildContext context,
+  String text,
+  TextStyle style,
+) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: DefaultTextStyle.of(context).style.merge(style),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final measured = (
+    width: painter.width,
+    longestWord: painter.minIntrinsicWidth,
+  );
+  painter.dispose();
+  return measured;
+}
+
+// The title, what turns the days, and the switch between the views: in one line
+// where there is room, else the switch under the others.
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.header,
+    required this.controller,
+    required this.views,
+    required this.view,
+    required this.onViewChanged,
+    required this.width,
+  });
+
+  final RawScheduleHeaderDetails header;
+  final RawScheduleController controller;
+  final List<RawScheduleView> views;
+  final RawScheduleView view;
+  final ValueChanged<RawScheduleView> onViewChanged;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    final words = MinimalLocalizations.of(context);
+    final shared = RawWidgetsLocalizations.of(context);
+    final isMonth = view.kind == RawScheduleViewKind.month;
+    final isNarrow = width < MinimalLayout.compact;
+    final isLarge = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+
+    final title = Row(
+      children: [
+        Flexible(
+          child: Semantics(
+            header: true,
+            child: Text(header.title, style: t.h2.c(t.foreground)),
+          ),
+        ),
+        if (header.isLoading)
+          const Padding(
+            padding: EdgeInsetsDirectional.only(start: MinimalSpacing.s8),
+            child: MinimalCircularProgressIndicator(size: 14),
+          ),
+      ],
+    );
+    final turns = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        MinimalButton(
+          variant: MinimalButtonVariant.secondary,
+          size: MinimalButtonSize.small,
+          // It stays where it is while today is in sight, so that the focus
+          // does too.
+          onPressed: controller.showToday,
+          child: Text(shared.currentDateLabel),
+        ),
+        const SizedBox(width: MinimalSpacing.s4),
+        MinimalIconButton(
+          const MinimalGlyph(RawGlyph.chevronStart),
+          semanticLabel: isMonth ? words.previousMonth : words.previousPage,
+          size: MinimalButtonSize.small,
+          onPressed: header.previous,
+        ),
+        SizedBox(width: minimalArrowGap(context)),
+        MinimalIconButton(
+          const MinimalGlyph(RawGlyph.chevronEnd),
+          semanticLabel: isMonth ? words.nextMonth : words.nextPage,
+          size: MinimalButtonSize.small,
+          onPressed: header.next,
+        ),
+      ],
+    );
+    Widget? choice;
+    if (views.length > 1) {
+      final labels = [for (final view in views) view.labelOf(context)];
+      // In a narrow schedule each has the same share of the width.
+      final fits =
+          views.length <= 4 &&
+          !isLarge &&
+          (!isNarrow ||
+              labels.every(
+                (label) =>
+                    _measure(context, label, t.control).width +
+                        MinimalSpacing.s16 <=
+                    width / views.length,
+              ));
+      choice = fits && views.contains(view)
+          ? MinimalSegmentedButton<RawScheduleView>(
+              segments: [
+                for (final view in views)
+                  MinimalButtonSegment(view, Text(view.labelOf(context))),
+              ],
+              value: view,
+              onChanged: onViewChanged,
+              semanticLabel: shared.scheduleViewLabel,
+              small: !isNarrow,
+              expand: isNarrow,
+            )
+          : MinimalMenu.button(
+              const MinimalGlyph(RawGlyph.calendar),
+              text: Text(view.labelOf(context)),
+              semanticLabel: shared.scheduleViewLabel,
+              small: true,
+              items: [
+                for (final other in views)
+                  MinimalMenuItem(
+                    other.labelOf(context),
+                    selected: other == view,
+                    onPressed: () => onViewChanged(other),
+                  ),
+              ],
+            );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: MinimalSpacing.s12),
+      child: isLarge && isNarrow
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: MinimalSpacing.s8,
+              children: [
+                title,
+                Wrap(
+                  spacing: MinimalSpacing.s8,
+                  runSpacing: MinimalSpacing.s8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [turns, ?choice],
+                ),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: MinimalSpacing.s12,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: title),
+                    const SizedBox(width: MinimalSpacing.s12),
+                    if (!isNarrow && choice != null) ...[
+                      choice,
+                      const SizedBox(width: MinimalSpacing.s12),
+                    ],
+                    turns,
+                  ],
+                ),
+                if (isNarrow && choice != null)
+                  choice is MinimalMenu
+                      ? Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: choice,
+                        )
+                      : choice,
+              ],
+            ),
+    );
+  }
+}
+
+// Over the hours of a day: its weekday and its number, or a person's name.
+class _DayHead extends StatelessWidget {
+  const _DayHead(this.day);
+
+  final RawScheduleDayDetails day;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    final number = day.numberLabel;
+    final label = Text(
+      day.label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: day.resource != null
+          ? t.bodySmall.medium.c(t.foreground)
+          : t.caption.c(day.isToday ? t.foreground : t.mutedForeground),
+    );
+    return DecoratedBox(
+      decoration: minimalStateLayer(t, t.shapes.mark, day.states, inside: true),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s2),
+        child: number == null
+            ? Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: MinimalSpacing.s4,
+                ),
+                child: Center(heightFactor: 1, child: label),
+              )
+            : LayoutBuilder(
+                builder: (context, box) => Flex(
+                  // The number is under the weekday where a day is narrow.
+                  direction:
+                      box.maxWidth < MediaQuery.textScalerOf(context).scale(48)
+                      ? Axis.vertical
+                      : Axis.horizontal,
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: MinimalSpacing.s4,
+                  children: [
+                    label,
+                    _DayNumber(number, width: null, isToday: day.isToday),
+                  ],
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+// The number of a day, with the calendar's mark under today and round the day
+// whose events are listed.
+class _DayNumber extends StatelessWidget {
+  const _DayNumber(
+    this.number, {
+    this.width = 26,
+    this.isToday = false,
+    this.isChosen = false,
+    this.isQuiet = false,
+  });
+
+  final String number;
+
+  /// Null: as wide as the number.
+  final double? width;
+  final bool isToday, isChosen, isQuiet;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    final ink = isChosen
+        ? t.primaryForeground
+        : isQuiet
+        ? t.textTertiary
+        : t.foreground;
+    final width = this.width;
+    final child = Container(
+      width: width == null ? null : minimalGrownHeight(context, width),
+      height: minimalGrownHeight(context, 26),
+      alignment: Alignment.center,
+      decoration: minimalFrame(
+        t.shapes.small,
+        fill: isChosen ? t.primary : null,
+      ),
+      child: minimalTodayMark(
+        today: isToday,
+        color: isChosen ? ink : t.primary,
+        figure: minimalCapLabel(
+          Text(
+            number,
+            style: (isToday || isChosen ? t.mono.medium : t.mono).c(ink),
+          ),
+        ),
+      ),
+    );
+    return width == null ? IntrinsicWidth(child: child) : child;
+  }
+}
+
+class _MonthDay extends StatelessWidget {
+  const _MonthDay(this.day);
+
+  final RawScheduleDayDetails day;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    final number = _DayNumber(
+      day.numberLabel!,
+      isToday: day.isToday,
+      isChosen: day.isChosen,
+      isQuiet: !day.isInMonth,
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        // In a narrow month each day stands by itself, with its events as dots.
+        final isNarrow =
+            box.maxWidth <
+            MediaQuery.textScalerOf(context).scale(1) *
+                const RawScheduleSizes().monthDay;
+        if (isNarrow) {
+          return DecoratedBox(
+            decoration: minimalStateLayer(
+              t,
+              t.shapes.small,
+              day.states,
+              inside: true,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                number,
+                const SizedBox(height: 3),
+                SizedBox(
+                  height: 5,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: day.marks,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+        final line = minimalLineSide(t.border, t.hairline);
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            border: BorderDirectional(top: line, start: line),
+          ),
+          child: DecoratedBox(
+            decoration: minimalStateLayer(
+              t,
+              t.shapes.mark,
+              day.states,
+              inside: true,
+            ),
+            child: Align(
+              alignment: AlignmentDirectional.topStart,
+              child: Padding(padding: const EdgeInsets.all(3), child: number),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ListHead extends StatelessWidget {
+  const _ListHead(this.day);
+
+  final RawScheduleDayDetails day;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    final words = RawWidgetsLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(
+        start: MinimalSpacing.s8,
+        end: MinimalSpacing.s8,
+        top: MinimalSpacing.s16,
+        bottom: MinimalSpacing.s4,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: MinimalSpacing.s4,
+        children: [
+          Text.rich(
+            TextSpan(
+              text: day.label,
+              children: [
+                if (day.isToday)
+                  TextSpan(
+                    text: '  ${words.currentDateLabel}',
+                    style: TextStyle(color: t.primaryText),
+                  ),
+              ],
+            ),
+            style: t.caption.medium.c(t.mutedForeground),
+          ),
+          if (day.eventCount == 0)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s4),
+              child: Text(
+                words.eventCountLabel(0),
+                style: t.bodySmall.c(t.textTertiary),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _More extends StatelessWidget {
+  const _More(this.more);
+
+  final RawScheduleMoreDetails more;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    final isBlock = more.form == RawScheduleEventForm.block;
+    final fill = isBlock ? t.background : null;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 2, end: 2, bottom: 2),
+      child: DecoratedBox(
+        // An outline, quieter than the events beside it.
+        decoration: minimalFrame(
+          t.shapes.mark,
+          fill: fill,
+          side: isBlock ? BorderSide(color: t.border) : BorderSide.none,
+        ),
+        child: DecoratedBox(
+          decoration: minimalStateLayer(
+            t,
+            t.shapes.mark,
+            more.states,
+            inside: true,
+            backgroundColor: fill,
+          ),
+          child: Align(
+            alignment: isBlock
+                ? Alignment.center
+                : AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: MinimalSpacing.s4,
+              ),
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  // "+12" where the words have no room.
+                  final isShort =
+                      more.count > 0 &&
+                      box.maxWidth < MediaQuery.textScalerOf(context).scale(48);
+                  return Text(
+                    isShort
+                        ? '+${RawWidgetsLocalizations.of(context).formatDecimal(more.count)}'
+                        : more.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.caption.medium.c(t.mutedForeground),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// The line of now, with a dot at its start.
+class _Now extends StatelessWidget {
+  const _Now();
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.minimalTheme.destructive;
+    return SizedBox(
+      height: 8,
+      child: Stack(
+        alignment: AlignmentDirectional.centerStart,
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(top: 3, bottom: 3, child: ColoredBox(color: color)),
+          PositionedDirectional(
+            start: -4,
+            child: SizedBox.square(
+              dimension: 8,
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// The lines of the hours and of the days, and the hours in which nobody works.
+class _BackgroundPainter extends CustomPainter {
+  const _BackgroundPainter({
+    required this.background,
+    required this.line,
+    required this.rest,
+    required this.isStart,
+  });
+
+  final RawScheduleBackgroundDetails background;
+  final BorderSide line;
+  final Color rest;
+
+  // Whether the day's start is on the left.
+  final bool isStart;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final grey = Paint()..color = rest;
+    for (final (:top, :bottom) in [...background.rest, ?background.leftOut]) {
+      canvas.drawRect(Rect.fromLTRB(0, top, size.width, bottom), grey);
+    }
+    if (line == BorderSide.none) return;
+    final paint = line.toPaint()..strokeWidth = line.width;
+    final half = line.width / 2;
+    for (var hour = 0; hour < 24; hour++) {
+      final y = hour * background.hourHeight + half;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+    final x = isStart ? half : size.width - half;
+    canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+  }
+
+  @override
+  bool shouldRepaint(_BackgroundPainter old) =>
+      !identical(background, old.background) ||
+      line != old.line ||
+      rest != old.rest ||
+      isStart != old.isStart;
+}

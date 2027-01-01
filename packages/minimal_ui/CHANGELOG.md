@@ -12,6 +12,16 @@
 - **`MinimalDataGrid` is a table of thousands of rows**, whose cells people select with a mouse, a finger or the keyboard and copy into a
   spreadsheet. Its columns sort, stay in view, and can be made wider, moved and hidden. With `onRowsChanged` people type into the cells
   and paste from a spreadsheet; what can't be read says so in its cell, and a message counts what didn't fit.
+- **`MinimalFilterEditor` lets people put conditions together**, such as "Due date: before Friday" or "Hours: more than 2", to see only
+  the rows they ask for. Each condition is a chip that opens in a popover, or in a sheet on a phone. `MinimalFilterEditor.panel` shows
+  them open below each other, with groups of which all or any count. Your app gets a `RawFilterGroup`, tests its rows with it or reads
+  it for a query, and can write it as JSON.
+- `search` of a `MinimalMultiSelect` finds its options as people type, and can take time and fail. `semanticLabel` names one without a label.
+- `axis` of a `MinimalEdgeFade`, for a list that scrolls up and down.
+- **`MinimalSchedule` shows events by days and hours**, as a calendar app does: a day, a week, a month, an agenda, or people beside each
+  other. They are of any type of your app. On a phone three days stand in place of the week, and a month has dots with
+  the events of a day below. It turns by a swipe, the arrows or Page Up and Page Down, and `onCreate` makes an event from
+  free time. `MinimalScheduleEvent` draws one in a tone or a colour of your own. It needs ui_core 3.28.0.
 
 ### Changed
 
@@ -19,6 +29,7 @@
 - While a button in a `MinimalInputGroup` or a `MinimalPasswordField` has the focus, only the button has a ring. The field around it had
   one too.
 - What scrolls in a sheet without buttons runs down to its edge. It was cut off a little above it.
+- The text field of a `MinimalMultiSelect` stays on the line of the choices in less room, so that an empty line below them is rarer.
 
 ### Fixed
 
@@ -27,6 +38,7 @@
   showed another number.
 - A `MinimalTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
+- A long choice in a `MinimalMultiSelect` is shortened. It ran out of the field on a phone or with a large text size.
 
 ## 5.12.0
 

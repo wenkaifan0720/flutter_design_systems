@@ -26,16 +26,22 @@ part of 'filter.dart';
 class RawFilterWords {
   /// The texts for the language at [context].
   RawFilterWords.of(BuildContext context)
-    : _texts = RawTranslations.of(context, rawFilterTexts),
-      _words = RawWidgetsLocalizations.of(context);
+    : _locale = Localizations.maybeLocaleOf(context),
+      _texts = RawTranslations.of(context, rawFilterTexts),
+      _names = PeriodNames.of(context);
 
   /// The texts for [locale], where there is no context.
   RawFilterWords.forLocale(Locale locale)
-    : _texts = RawTranslations.forLocale(locale, rawFilterTexts),
-      _words = RawWidgetsLocalizations.forLocale(locale);
+    : _locale = locale,
+      _texts = RawTranslations.forLocale(locale, rawFilterTexts),
+      _names = PeriodNames.forLocale(locale);
 
+  final Locale? _locale;
   final RawTranslations _texts;
-  final RawWidgetsLocalizations _words;
+  // The periods, which a calendar's ranges by name share.
+  final PeriodNames _names;
+
+  RawWidgetsLocalizations get _words => _names.words;
 
   // The text called [name], with its places.
   String _text(String name) =>
@@ -43,16 +49,6 @@ class RawFilterWords {
 
   String _filled(String name, Map<String, String> values) =>
       fillTemplate(_text(name), (place) => values[place]);
-
-  // The form of [name] for [count].
-  String _counted(String name, int count) {
-    final form = '$name.${pluralCategory(_text('plural'), count)}';
-    final own = _texts.text(form, _texts.text(name, ''));
-    return fillTemplate(
-      own.isEmpty ? _text(form) : own,
-      (_) => _words.formatDecimal(count),
-    );
-  }
 
   /// Whether the operator stands after the value, as in Japanese: "Friday,
   /// before". An editor puts its controls in this order.
@@ -115,20 +111,28 @@ class RawFilterWords {
         _words.formatMediumDate(date._to!),
       ),
       _Period.days => switch (count) {
-        -1 => _text('yesterday'),
-        0 => _text('today'),
-        1 => _text('tomorrow'),
-        _ when count < 0 => _counted('daysAgo', -count),
-        _ => _counted('inDays', count),
+        -1 => _names.text('yesterday'),
+        0 => _names.text('today'),
+        1 => _names.text('tomorrow'),
+        _ when count < 0 => _names.counted('daysAgo', -count),
+        _ => _names.counted('inDays', count),
       },
       _Period.weekday => _words.formatWeekday(count),
-      _Period.last => _counted('lastDays', count),
-      _Period.next => _counted('nextDays', count),
-      _Period.week => _text('${RawFilterDate._which[count + 1]}Week'),
-      _Period.month => _text('${RawFilterDate._which[count + 1]}Month'),
-      _Period.quarter => _text('${RawFilterDate._which[count + 1]}Quarter'),
-      _Period.year => _text('${RawFilterDate._which[count + 1]}Year'),
+      _Period.last => _names.counted('lastDays', count),
+      _Period.next => _names.counted('nextDays', count),
+      _Period.week => _names.text('${RawFilterDate._which[count + 1]}Week'),
+      _Period.month => _names.text('${RawFilterDate._which[count + 1]}Month'),
+      _Period.quarter => _names.text(
+        '${RawFilterDate._which[count + 1]}Quarter',
+      ),
+      _Period.year => _names.text('${RawFilterDate._which[count + 1]}Year'),
     };
+  }
+
+  /// [dateLabel] with a capital letter, for a list of dates.
+  String dateTitle(RawFilterDate date) {
+    final label = dateLabel(date).characters;
+    return '${upperCaseFor(label.take(1).string, _locale)}${label.skip(1)}';
   }
 
   /// What [filter] asks for, such as "Due date: before Friday". It is empty for

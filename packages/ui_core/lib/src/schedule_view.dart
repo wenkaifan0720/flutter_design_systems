@@ -290,6 +290,7 @@ class RawScheduleEventDetails<T> {
     required this.data,
     required this.label,
     required this.timeLabel,
+    required this.startLabel,
     required this.slot,
     required this.form,
     this.height,
@@ -306,6 +307,9 @@ class RawScheduleEventDetails<T> {
 
   /// When it is: "11:00 – 12:30", "All day", "5 Jan – 7 Jan".
   final String timeLabel;
+
+  /// When it begins, where [timeLabel] has no room: "11:00", "All day", "5 Jan".
+  final String startLabel;
 
   /// Its place in time.
   final RawScheduleSlot slot;
@@ -450,7 +454,7 @@ class RawScheduleHeaderDetails {
     required this.isLoading,
   });
 
-  /// What is in sight: "January 2027", or a whole date.
+  /// What is in sight: "January 2027", or the date of the day of several people.
   final String title;
 
   /// Turns to what is before, or after.

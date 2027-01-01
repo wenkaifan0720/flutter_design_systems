@@ -1,7 +1,7 @@
 /// A list whose items the user can put in another order.
 library;
 
-import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -9,14 +9,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'drag_area.dart';
 import 'focus_shown.dart';
 import 'internal/announce.dart';
-import 'internal/cancel_key.dart';
-import 'internal/drags.dart' show SlopDragRecognizer;
+import 'internal/drag_page.dart';
+import 'internal/dragging.dart';
+import 'internal/key_owner.dart';
 import 'internal/reorder_drag.dart';
 import 'internal/row_actions.dart';
 import 'internal/row_ends.dart';
 import 'localizations.dart';
+import 'motion.dart';
 import 'pressable.dart';
 import 'web_semantics_actions.dart';
 
@@ -43,7 +46,8 @@ class RawReorderItemDetails {
   final int count;
 
   /// Makes a widget the handle that drags the item. While it has the focus,
-  /// Alt+Up and Alt+Down move the item.
+  /// Alt+Up and Alt+Down move the item. In a [RawDragArea] Space or Enter on it
+  /// takes the item.
   ///
   /// For a handle that changes when it is hovered or focused, use
   /// [buildHandle].
@@ -90,6 +94,9 @@ class RawReorderItemDetails {
 /// clip the whole list and not its first and last item, because an item takes
 /// its corners along.
 ///
+/// In a [RawDragArea] the items also go to its other targets, such as a folder
+/// or a bin, and with the keyboard Alt+Enter takes one.
+///
 /// ```dart
 /// RawReorderableList<String>(
 ///   items: const ['a', 'b'],
@@ -110,6 +117,7 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
     required this.labelOf,
     this.keyOf,
     this.proxyDecorator,
+    this.feedbackBuilder,
     this.longPressToDrag = true,
     this.dragWithMouse = false,
     this.shrinkWrap = false,
@@ -148,6 +156,16 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
   /// as it is.
   final Widget Function(Widget child, int index, Animation<double> animation)?
   proxyDecorator;
+
+  /// Builds what goes along as an item is moved, at most as large as the item, such
+  /// as a small card with its name. Without it, or where it returns null, the item
+  /// itself goes along in its [proxyDecorator].
+  ///
+  /// Outside the list, in a [RawDragArea], it stands beside a mouse and above a
+  /// finger, so that a folder there can be read. The item itself is no wider than
+  /// 240 then.
+  final Widget? Function(BuildContext context, RawDrag<T> drag)?
+  feedbackBuilder;
 
   /// Whether a long press anywhere on an item drags it. When false, only its
   /// handle does.
@@ -209,6 +227,7 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
           Widget Function(Widget child, int index, Animation<double> animation)
         >.has('proxyDecorator', proxyDecorator),
       )
+      ..add(ObjectFlagProperty.has('feedbackBuilder', feedbackBuilder))
       ..add(
         FlagProperty(
           'longPressToDrag',
@@ -274,7 +293,7 @@ MouseCursor _effectiveMouseCursor(
 );
 
 // Whether an item of the list is dragged (from the frame it lifts to its
-// drop), for its handles' cursors; ReorderableListView's _dragging.
+// drop), for its handles' cursors.
 class _ReorderDragging extends InheritedNotifier<ValueNotifier<bool>> {
   const _ReorderDragging({required super.notifier, required super.child});
 
@@ -284,6 +303,21 @@ class _ReorderDragging extends InheritedNotifier<ValueNotifier<bool>> {
           ?.notifier
           ?.value ??
       false;
+}
+
+// The item that goes along with a mouse which holds it by its handle: the pointer
+// stays on that.
+class _HeldByHandle extends InheritedWidget {
+  const _HeldByHandle({required this.isHovered, required super.child});
+
+  final bool isHovered;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_HeldByHandle>()?.isHovered ??
+      false;
+
+  @override
+  bool updateShouldNotify(_HeldByHandle old) => isHovered != old.isHovered;
 }
 
 // A handle [RawReorderItemDetails.handle] wraps as it is: no face states.
@@ -366,7 +400,7 @@ class _ReorderHandleState extends State<_ReorderHandle> {
   @override
   Widget build(BuildContext context) {
     final states = <WidgetState>{
-      if (_hovered) WidgetState.hovered,
+      if (_hovered || _HeldByHandle.of(context)) WidgetState.hovered,
       if (_focused) WidgetState.focused,
       if (_pressed) WidgetState.pressed,
     };
@@ -387,77 +421,19 @@ class _ReorderHandleState extends State<_ReorderHandle> {
   }
 }
 
-// A handle's drag start, as ReorderableDragStartListener's, which tells
-// [started] of the recognizer it gives the list.
-class _HandleDragStart extends ReorderableDragStartListener {
-  const _HandleDragStart({
+// A handle. Flutter's own type, by which apps find it in their tests.
+class _DragHandle extends ReorderableDragStartListener {
+  const _DragHandle({
     required super.index,
-    required this.started,
-    required this.held,
+    required this.onPointerDown,
     required super.child,
   });
 
-  final void Function(MultiDragGestureRecognizer recognizer, int pointer)
-  started;
-  final bool Function() held;
+  final PointerDownEventListener onPointerDown;
 
   @override
-  Widget build(BuildContext context) => Listener(
-    onPointerDown: (event) {
-      final list = SliverReorderableList.maybeOf(context);
-      if (list == null) return;
-      final recognizer = createRecognizer()
-        ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context);
-      list.startItemDragReorder(
-        index: index,
-        event: event,
-        recognizer: recognizer,
-      );
-      scrollAtEdges(recognizer, context, held: held);
-      started(recognizer, event.pointer);
-    },
-    child: child,
-  );
-}
-
-// An item's drag start: a finger's long press, and a mouse that moves.
-class _ItemDragStart extends StatelessWidget {
-  const _ItemDragStart({
-    required this.index,
-    required this.longPress,
-    required this.mouse,
-    required this.held,
-    required this.child,
-  });
-
-  final int index;
-  final bool longPress, mouse;
-  final bool Function() held;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Listener(
-    onPointerDown: (event) {
-      final list = SliverReorderableList.maybeOf(context);
-      if (list == null) return;
-      final MultiDragGestureRecognizer recognizer;
-      if (mouse && event.kind == PointerDeviceKind.mouse) {
-        recognizer = SlopDragRecognizer(debugOwner: this);
-      } else if (longPress) {
-        recognizer = DelayedMultiDragGestureRecognizer(debugOwner: this);
-      } else {
-        return;
-      }
-      list.startItemDragReorder(
-        index: index,
-        event: event,
-        recognizer: recognizer
-          ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context),
-      );
-      scrollAtEdges(recognizer, context, held: held);
-    },
-    child: child,
-  );
+  Widget build(BuildContext context) =>
+      Listener(onPointerDown: onPointerDown, child: child);
 }
 
 class _MoveIntent extends Intent {
@@ -466,13 +442,172 @@ class _MoveIntent extends Intent {
   final int by;
 }
 
+// An item that is held.
+class _HeldItem<T extends Object> extends DraggedThing implements NearSpot {
+  _HeldItem(
+    this.list,
+    this.item,
+    this.key,
+    this.index, {
+    required this.items,
+    required this.themes,
+    required this.constraints,
+    this.isHovered = false,
+    this.view,
+    required super.byKeys,
+  }) : to = index,
+       keys = {
+         key,
+         for (final item in items)
+           if (item is T) list._keyOf(item),
+       };
+
+  final _RawReorderableListState<T> list;
+  final T item;
+  final Object key;
+
+  @override
+  final List<Object> items;
+
+  @override
+  Object get taken => item;
+
+  // The items that go along, this one too.
+  final Set<Object> keys;
+
+  // Those of the list, where the page draws the item.
+  final CapturedThemes? themes;
+
+  // What the item was laid out with.
+  final BoxConstraints constraints;
+
+  // A mouse holds it by its handle.
+  final bool isHovered;
+
+  // What keeps it from going past the edge of a list on its own.
+  final StaysInView? view;
+
+  // Where the app's list has it, and where it would go: the place it has then.
+  // Null while it is over another place of the page.
+  int index;
+  int? to;
+
+  // It is over another place of the page, outside the list.
+  bool isOut = false;
+
+  // The order the app was asked for, and whether it has it.
+  List<Object>? asked;
+  bool isArranged = false;
+
+  @override
+  MouseCursor get cursor => _effectiveMouseCursor(
+    list.widget.mouseCursor,
+    const {WidgetState.hovered, WidgetState.dragged},
+  );
+
+  @override
+  RawMotion get motion => dragGoesBack;
+
+  @override
+  RawMotion get lifts =>
+      const RawMotion.timed(duration: _glides, curve: Curves.linear);
+
+  // In a list on its own it is back at once.
+  @override
+  bool get fliesBack => list._page != null;
+
+  // A list on its own lets it go up and down.
+  @override
+  Offset within(Offset corner) {
+    final view = this.view;
+    if (view == null) return corner;
+    return view
+        .nearestPositionWithinBoundary(
+          Offset(_left ??= corner.dx, corner.dy) & size,
+        )
+        .topLeft;
+  }
+
+  double? _left;
+
+  @override
+  bool get isInside => list._isOver;
+
+  @override
+  BoxConstraints get heights => constraints;
+
+  @override
+  RenderBox? get home => list._rows[key]?.box;
+
+  @override
+  Widget build(BuildContext context, Animation<double> lift) {
+    final feedback = list.widget.feedbackBuilder;
+    final shown = Builder(
+      builder: (context) => carried(
+        feedback?.call(
+          context,
+          RawDrag(taken: item, items: [...items.whereType<T>()]),
+        ),
+        () => MediaQuery.removePadding(
+          context: context,
+          removeTop: true,
+          child: _HeldByHandle(
+            isHovered: isHovered,
+            child: Builder(
+              builder: (context) => list._lifted(context, this, lift),
+            ),
+          ),
+        ),
+      ),
+    );
+    return themes?.wrap(shown) ?? shown;
+  }
+
+  @override
+  DragSpot? spotNear(Offset at) => list._isNear(at) ? list : null;
+
+  @override
+  void changed() => list._heldChanged(this);
+
+  @override
+  void putBack() {
+    list._page?.end(this);
+    list._putBack(this);
+  }
+
+  @override
+  void released() {
+    list._page?.end(this);
+    list._letGo();
+  }
+
+  @override
+  bool settle({required bool putBack}) => list._settle(this, putBack: putBack);
+
+  @override
+  void reveal() {
+    if (byKeys) bringIntoView(home);
+  }
+}
+
+// How long the items take to make room for a held one.
+const Duration _glides = Duration(milliseconds: 250);
+
+// How far beside the list a held item still goes into it, in a page where nothing
+// else is there.
+const double _near = 24;
+
 class _RawReorderableListState<T extends Object>
-    extends State<RawReorderableList<T>> {
+    extends State<RawReorderableList<T>>
+    with TickerProviderStateMixin
+    implements DragSpot {
   // Each item's focus group, by its key, so a moved item gets focus back.
   final Map<Object, FocusNode> _groups = {};
+  // The items that are built, by key.
+  final Map<Object, _RowState<T>> _rows = {};
 
   // Whether an item is dragged: set as it lifts, cleared as it drops.
-  final ValueNotifier<bool> _dragging = ValueNotifier<bool>(false);
+  final ValueNotifier<bool> _isDragged = ValueNotifier<bool>(false);
   // The order after a move the parent has not rebuilt with yet, so a
   // second move in the same frame (a held key) starts from it.
   List<T>? _pending;
@@ -480,9 +615,51 @@ class _RawReorderableListState<T extends Object>
   // The offset of a list with no scroll view of its own.
   final ViewportOffset _still = ViewportOffset.zero();
 
+  // What carries the items: the page round the list, else its own.
+  DragPage? _page;
+  Dragging? _own;
+  Dragging get _dragging =>
+      _page?.dragging ??
+      (_own ??= Dragging(this, vsync: this, targetAt: (_) => this));
+
+  // The keys as the list was built last; the app may change its list in place.
+  List<Object> _order = const [];
+
   List<T> get _items => _pending ?? widget.items;
 
   Object _keyOf(T item) => widget.keyOf?.call(item) ?? item;
+
+  // The held item.
+  _HeldItem<T>? get _held => switch (_dragging.held) {
+    final _HeldItem<T> held when identical(held.list, this) => held,
+    _ => null,
+  };
+
+  // The items as shown: one that the keyboard holds stands where it would go.
+  List<T> get _shown {
+    final held = _held, to = held?.to;
+    if (held == null || !held.byKeys || held.landing) return widget.items;
+    if (to == null || to == held.index) return widget.items;
+    return _with(held.index, to);
+  }
+
+  List<T> _with(int from, int to) {
+    final items = [...widget.items];
+    return items..insert(math.min(to, items.length - 1), items.removeAt(from));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final page = DragPageScope.maybeOf(context);
+    if (!identical(page, _page)) {
+      _own?.dispose();
+      _own = null;
+      _page?.removeSpot(this);
+      _page = page?..spots.add(this);
+    }
+    if (page == null) _dragging.letGoIfHidden();
+  }
 
   @override
   void didUpdateWidget(RawReorderableList<T> oldWidget) {
@@ -492,16 +669,24 @@ class _RawReorderableListState<T extends Object>
 
   @override
   void dispose() {
-    FocusManager.instance.removeEarlyKeyEventHandler(_escape);
+    if (_held case final held? when _page != null) {
+      final page = _page!;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!page.state.mounted || !identical(page.dragging.held, held)) return;
+        page.dragging.letGo();
+      });
+    }
+    _page?.removeSpot(this);
+    _own?.dispose();
     for (final n in _groups.values) {
       n.dispose();
     }
-    _dragging.dispose();
+    _isDragged.dispose();
     _still.dispose();
     super.dispose();
   }
 
-  void _move(int from, int to, {bool refocus = false}) {
+  void _move(int from, int to, {bool refocus = false, bool isTold = true}) {
     final items = _items;
     final n = items.length;
     final target = to.clamp(0, n - 1);
@@ -517,23 +702,37 @@ class _RawReorderableListState<T extends Object>
     WidgetsBinding.instance
       ..addPostFrameCallback((_) => _pending = null)
       ..ensureVisualUpdate();
-    rawAnnounce(
-      context,
-      (widget.movedMessage ??
-          RawWidgetsLocalizations.of(context)
-              .reorderableListMovedMessage)(label, target + 1, n),
+    if (isTold) {
+      rawAnnounce(
+        context,
+        (widget.movedMessage ??
+            RawWidgetsLocalizations.of(context)
+                .reorderableListMovedMessage)(label, target + 1, n),
+      );
+    }
+    if (refocus) _keepFocus(_keyOf(item));
+  }
+
+  // The focus stays on what it is on in the item, though that is built anew.
+  void _keepFocus(Object key) {
+    final group = _groups[key];
+    final focused = _focusedIn(group);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _focusIn(group, focused),
     );
-    if (!refocus) return;
-    final group = _groups[_keyOf(item)];
-    final stops = group?.traversalDescendants.toList() ?? const <FocusNode>[];
-    final focused = stops.indexWhere((node) => node.hasPrimaryFocus);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || group == null || group.context == null) return;
-      final next = group.traversalDescendants.toList();
-      if (next.isNotEmpty) {
-        next[focused.clamp(0, next.length - 1)].requestFocus();
-      }
-    });
+  }
+
+  int _focusedIn(FocusNode? group) =>
+      (group?.traversalDescendants.toList() ?? const <FocusNode>[]).indexWhere(
+        (node) => node.hasPrimaryFocus,
+      );
+
+  void _focusIn(FocusNode? group, int focused) {
+    if (!mounted || group == null || group.context == null) return;
+    final next = group.traversalDescendants.toList();
+    if (next.isNotEmpty) {
+      next[focused.clamp(0, next.length - 1)].requestFocus();
+    }
   }
 
   // The rows far out of sight are not there yet: a jump to that end of the list
@@ -568,65 +767,8 @@ class _RawReorderableListState<T extends Object>
     if (from >= 0) _move(from, from + by, refocus: refocus);
   }
 
-  // A handle's press gives the list a recognizer, and the item's long press
-  // (round the handle, so told of the press after it) gives it another for
-  // the same pointer: the list keeps the second, but the first drives a
-  // drag that starts on the handle, so it is disposed after its pointer is
-  // up, once its drag has ended.
-  void _handleStarted(MultiDragGestureRecognizer recognizer, int pointer) {
-    if (!widget.longPressToDrag && !widget.dragWithMouse) return;
-    final router = GestureBinding.instance.pointerRouter;
-    late final VoidCallback letGo;
-    void route(PointerEvent event) {
-      if (event is! PointerUpEvent && event is! PointerCancelEvent) return;
-      scheduleMicrotask(letGo);
-    }
-
-    letGo = () {
-      if (!_handleDrags.remove(letGo)) return;
-      router.removeRoute(pointer, route);
-      recognizer.dispose();
-    };
-    _handleDrags.add(letGo);
-    router.addRoute(pointer, route);
-  }
-
-  // What ends the drags that a press on a handle can start.
-  final Set<VoidCallback> _handleDrags = {};
-
-  // The key that put an item back, until it comes up.
-  LogicalKeyboardKey? _cancelledBy;
-
-  // Escape puts a held item back, wherever the focus is. Only that: a dialog
-  // round the list stays open, also while the key is held on.
-  KeyEventResult _escape(KeyEvent event) {
-    if (_dragging.value && pressesCancel(event)) {
-      _cancelledBy = event.logicalKey;
-      _putBack();
-      return KeyEventResult.handled;
-    }
-    if (event.logicalKey != _cancelledBy) return KeyEventResult.ignored;
-    if (event is KeyRepeatEvent) return KeyEventResult.handled;
-    _cancelledBy = null;
-    if (!_dragging.value) {
-      FocusManager.instance.removeEarlyKeyEventHandler(_escape);
-    }
-    return event is KeyUpEvent
-        ? KeyEventResult.handled
-        : KeyEventResult.ignored;
-  }
-
-  void _putBack() {
-    if (_holds case final list? when list.mounted) list.cancelReorder();
-    // The pointer that held it is still down.
-    for (final letGo in _handleDrags.toList()) {
-      letGo();
-    }
-    _dragging.value = false;
-  }
-
-  // The moves Flutter's list offers a screen reader on each item, which a
-  // browser leaves out.
+  // The moves of an item for a screen reader. A browser leaves them out, so it
+  // has them in a menu.
   Map<CustomSemanticsAction, VoidCallback> _moves(
     BuildContext context,
     int index,
@@ -647,21 +789,468 @@ class _RawReorderableListState<T extends Object>
             _moveBy(key, 1),
         CustomSemanticsAction(label: words.reorderItemToEnd): () => to(last),
       },
+      if (_page != null)
+        CustomSemanticsAction(
+          label: RawWidgetsLocalizations.of(context).boardPickUpLabel,
+        ): () =>
+            _pickUp(key),
     };
   }
 
-  Widget _item(BuildContext context, int index) {
-    final item = widget.items[index];
-    final key = _keyOf(item);
+  // -- With a pointer ----------------------------------------------------
+
+  // The pointer that went down on a handle. That hears it before the item round
+  // it does.
+  int? _onHandle;
+
+  void _pointerDown(
+    Object key,
+    PointerDownEvent event, {
+    bool byHandle = false,
+  }) {
+    if (!byHandle && _onHandle == event.pointer) return;
+    if (byHandle) _onHandle = event.pointer;
+    if (event.buttons != kPrimaryButton || (_dragging.held?.landing == false)) {
+      return;
+    }
+    final isMouse = event.kind == PointerDeviceKind.mouse;
+    final atOnce = byHandle || widget.dragWithMouse && isMouse;
+    if (!atOnce && !widget.longPressToDrag) return;
+    _dragging.pointerDown(
+      event,
+      key: key,
+      rest: byHandle ? Duration.zero : kLongPressTimeout,
+      mouseRests: !atOnce,
+      take: (position) =>
+          _pickUpAt(key, position, isHovered: byHandle && isMouse),
+    );
+  }
+
+  Drag? _pickUpAt(Object key, Offset position, {required bool isHovered}) {
+    final row = _rows[key], box = row?.box;
+    final index = widget.items.indexWhere((item) => _keyOf(item) == key);
+    if (!mounted || box == null || index < 0) return null;
+    // The one before is still on its way.
+    if (_dragging.held?.landing ?? false) _dragging.land();
+    if (_dragging.held != null) return null;
+    final page = _page, list = Scrollable.maybeOf(row!.context);
+    final held = _hold(
+      index,
+      byKeys: false,
+      isHovered: isHovered,
+      constraints: box.constraints,
+      view: page == null
+          ? StaysInView(list, DragBoundary.forRectMaybeOf(row.context))
+          : null,
+    )..size = box.size;
+    final corner = box.localToGlobal(Offset.zero);
+    if (page != null) {
+      return page.takeAt(held, corner: corner, pointer: position);
+    }
+    final drag = _dragging.takeAt(held, corner: corner, pointer: position);
+    if (list == null) return drag;
+    return ScrollsAtEdges(
+      drag,
+      list,
+      held: () => identical(_dragging.held, held) && !held.landing,
+      onScrolled: _dragging.follow,
+    );
+  }
+
+  // The item at [index] in hand, with what goes along: all that is selected in
+  // the page, if it is.
+  _HeldItem<T> _hold(
+    int index, {
+    required bool byKeys,
+    bool isHovered = false,
+    BoxConstraints constraints = const BoxConstraints(),
+    StaysInView? view,
+  }) {
+    final page = _page, item = widget.items[index], key = _keyOf(item);
+    final selected = page?.selected ?? const <Object>[];
+    final isSelected = selected.any(
+      (other) => other is T && _keyOf(other) == key,
+    );
+    return _HeldItem<T>(
+      this,
+      item,
+      key,
+      index,
+      items: List.unmodifiable(isSelected ? selected : [item]),
+      themes: page == null
+          ? null
+          : InheritedTheme.capture(from: context, to: page.state.context),
+      constraints: constraints,
+      isHovered: isHovered,
+      view: view,
+      byKeys: byKeys,
+    );
+  }
+
+  // The item as it goes along under a pointer.
+  Widget _lifted(
+    BuildContext context,
+    _HeldItem<T> held,
+    Animation<double> lift,
+  ) {
+    final index = math.min(held.index, widget.items.length - 1);
+    final child = _ReorderDragging(
+      notifier: _isDragged,
+      child: widget.itemBuilder(
+        context,
+        held.item,
+        _detailsOf(held.key, math.max(0, index)),
+      ),
+    );
+    return widget.proxyDecorator?.call(child, index, lift) ?? child;
+  }
+
+  // Whether the list is meant at [at], where nothing else is: a little beside it
+  // too.
+  bool _isNear(Offset at) => _rect?.inflate(_near).contains(at) ?? false;
+
+  Rect? get _rect => mounted
+      ? rectInView(switch (context.findRenderObject()) {
+          final RenderBox box => box,
+          _ => null,
+        })
+      : null;
+
+  // The held item takes the place of each that it has passed: whose middle its
+  // lower edge is below on the way down, or its upper edge above on the way up.
+  @override
+  void aim(DraggedThing thing, double seconds) {
+    final held = _held;
+    if (held == null || !identical(held, thing)) return;
+    held.isOut = false;
+    final top = _dragging.corner.dy, bottom = top + held.size.height;
+    var to = held.index;
+    for (final row in _rows.values) {
+      final middle = row.middle, index = row.widget.index;
+      if (middle == null || index == held.index) continue;
+      if (index > held.index) {
+        if (middle <= bottom) to = math.max(to, index);
+      } else if (middle >= top) {
+        to = math.min(to, index);
+      }
+    }
+    _goTo(held, to);
+  }
+
+  void _goTo(_HeldItem<T> held, int? to) {
+    if (to == held.to) return;
+    held.to = to;
+    _makeRoom();
+  }
+
+  // The items glide to where they leave room for the held one.
+  void _makeRoom({bool glides = true}) {
+    final isSeen = glides && RawMotionScope.of(context) == RawMotionMode.full;
+    for (final row in _rows.values) {
+      row.moveTo(_offsetOf(row.widget.index), glides: isSeen);
+    }
+  }
+
+  // How far from its place the item at [index] is drawn.
+  double _offsetOf(int index) {
+    final held = _held;
+    if (held == null || held.byKeys || held.landing) return 0;
+    final to = held.to, high = held.size.height;
+    if (index > held.index) return to == null || index <= to ? -high : 0;
+    return to != null && index < held.index && index >= to ? high : 0;
+  }
+
+  // The item was taken, or is home.
+  void _heldChanged(_HeldItem<T> held) {
+    if (!mounted) return;
+    _isDragged.value = identical(_held, held) && !held.byKeys && !held.landing;
+    // With the keyboard the items themselves change places.
+    held.byKeys ? setState(() {}) : _rows[held.key]?.changed();
+  }
+
+  // -- In a page with other places ---------------------------------------
+
+  @override
+  bool takes(DraggedThing thing) =>
+      thing is _HeldItem<T> && identical(thing.list, this);
+
+  // The keyboard brings it back: to where it was taken.
+  @override
+  void enter(DraggedThing thing, DragStep step) => setState(() {
+    final held = thing as _HeldItem<T>;
+    held
+      ..isOut = false
+      ..to = held.index;
+  });
+
+  @override
+  void leave(DraggedThing thing) {
+    final held = _held;
+    if (!mounted || held == null || !identical(held, thing) || held.landing) {
+      return;
+    }
+    held.isOut = true;
+    if (held.byKeys) {
+      // It stays, as that is where the keys go.
+      setState(() => held.to = held.index);
+      return;
+    }
+    if (!_isOver) _goTo(held, null);
+  }
+
+  // Whether the held item is over the list, or a place in the list itself: that
+  // would move away from under the pointer if the items closed up.
+  bool get _isOver => _page?.isOver(this) ?? true;
+
+  int? _stepFrom(_HeldItem<T> held, DragStep step) {
+    final to = switch (step) {
+      DragStep.down || DragStep.next => (held.to ?? held.index) + 1,
+      DragStep.up || DragStep.last => (held.to ?? held.index) - 1,
+      _ => -1,
+    };
+    return to < 0 || to >= widget.items.length ? null : to;
+  }
+
+  @override
+  bool step(DraggedThing thing, DragStep step) {
+    final held = thing as _HeldItem<T>, to = _stepFrom(held, step);
+    if (to == null) return false;
+    final passed = _rows[_keyOf(_shown[to])], mine = _rows[held.key];
+    final isDown = to > (held.to ?? held.index);
+    setState(() => held.to = to);
+    final high = passed?.box?.size.height, own = mine?.box?.size.height;
+    if (RawMotionScope.of(context) != RawMotionMode.full) return true;
+    if (high == null || own == null) return true;
+    // Both are drawn where they were, and glide from there.
+    passed!.layoutMoved(isDown ? -own : own);
+    mine!.layoutMoved(isDown ? high : -high);
+    return true;
+  }
+
+  @override
+  String? labelAfter(
+    DraggedThing thing,
+    DragStep step, {
+    required bool enters,
+  }) {
+    final held = thing as _HeldItem<T>;
+    final to = enters ? held.index : _stepFrom(held, step);
+    return to == null ? null : _labelOf(to);
+  }
+
+  String _labelOf(int place) =>
+      RawWidgetsLocalizations.of(context)
+          .positionLabel(place + 1, widget.items.length);
+
+  @override
+  String get placeLabel => switch (_held?.to) {
+    final to? => _labelOf(to),
+    null => '',
+  };
+
+  @override
+  Rect? get placeRect => rectInView(_rows[_held?.key]?.box);
+
+  @override
+  void reveal() => bringIntoView(_rows[_held?.key]?.box);
+
+  @override
+  bool? get hasScrolled => null;
+
+  // What had the focus in the item as the keyboard took it.
+  int _hadFocus = 0;
+
+  void _pickUp(Object key) {
+    final page = _page;
+    final index = widget.items.indexWhere((item) => _keyOf(item) == key);
+    if (page == null || index < 0 || page.dragging.held != null) return;
+    final group = _groups[key]!;
+    _hadFocus = _focusedIn(group);
+    // The keys are for the item, and not for a button in it.
+    group
+      ..canRequestFocus = true
+      ..requestFocus();
+    final held = _hold(index, byKeys: true);
+    page.take(held, label: widget.labelOf(held.item), at: this);
+  }
+
+  // The focus left an item that the keyboard holds: it is put down.
+  void _focusChanged(Object key) {
+    bool isLeft() {
+      final held = _held;
+      return held != null &&
+          held.byKeys &&
+          !held.landing &&
+          held.key == key &&
+          !(_groups[key]?.hasFocus ?? true);
+    }
+
+    if (!isLeft()) return;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (mounted && isLeft()) _dragging.put(_held!, commit: true);
+      })
+      ..ensureVisualUpdate();
+  }
+
+  KeyEventResult _key(Object key, KeyEvent event) {
+    final page = _page, held = _held;
+    if (page == null) return KeyEventResult.ignored;
+    if (held != null && held.byKeys && held.key == key) {
+      return page.key(held, event);
+    }
+    if (!takesWithAltEnter(event) || isTextFocused) {
+      return KeyEventResult.ignored;
+    }
+    _pickUp(key);
+    return KeyEventResult.handled;
+  }
+
+  // Nothing else happens with these on a handle.
+  KeyEventResult _handleKey(Object key, FocusNode node, KeyEvent event) {
+    final pressed = event.logicalKey;
+    if (_page == null ||
+        event is! KeyDownEvent ||
+        !node.hasPrimaryFocus ||
+        isShortcutHeld ||
+        pressed != LogicalKeyboardKey.space &&
+            pressed != LogicalKeyboardKey.enter &&
+            pressed != LogicalKeyboardKey.numpadEnter) {
+      return KeyEventResult.ignored;
+    }
+    _pickUp(key);
+    return KeyEventResult.handled;
+  }
+
+  // -- Putting down ------------------------------------------------------
+
+  @override
+  bool put(DraggedThing thing) {
+    final held = _held, to = held?.to;
+    if (held == null || !identical(held, thing) || to == null) return false;
+    _isDragged.value = false;
+    final keys = [for (final item in widget.items) _keyOf(item)];
+    // The first item behind the place that stays.
+    final behind = [
+      for (final key in keys)
+        if (key != held.key) key,
+    ].skip(to).where((key) => !held.keys.contains(key)).firstOrNull;
+    if (held.keys.length == 1) {
+      _move(held.index, to);
+    } else {
+      // All that goes along, each counted after the one before.
+      for (final key in keys.where(held.keys.contains)) {
+        final now = [for (final item in _items) _keyOf(item)];
+        final from = now.indexOf(key);
+        now.removeAt(from);
+        final at = behind == null ? now.length : now.indexOf(behind);
+        _move(from, at, isTold: key == held.key);
+      }
+    }
+    held.asked = [for (final item in _items) _keyOf(item)];
+    return true;
+  }
+
+  // It goes back to its place, and the items close up again.
+  void _putBack(_HeldItem<T> held) {
+    if (!mounted) return;
+    _isDragged.value = false;
+    held.to = held.index;
+    held.byKeys ? setState(() {}) : _makeRoom();
+  }
+
+  // Nothing is held any more.
+  void _letGo() {
+    if (!mounted) return;
+    _isDragged.value = false;
+    for (final row in _rows.values) {
+      row.moveTo(0, glides: false);
+    }
+  }
+
+  // Once the app has built with a move or let it be: says where the item is.
+  bool _settle(_HeldItem<T> held, {required bool putBack}) {
+    if (!mounted) return false;
+    final isHere = _order.contains(held.key), there = _page?.placedAt;
+    if (!held.isArranged) _makeRoom();
+    final words = RawWidgetsLocalizations.of(context);
+    if (held.isOut && !putBack && there != null) {
+      _dragging.say([words.boardPutDownLabel, there].join(words.listSeparator));
+    } else if (putBack && _page != null) {
+      _dragging.say(words.boardPutBackLabel);
+    }
+    if (held.byKeys) {
+      final group = _groups[held.key];
+      if (group != null) {
+        final had = group.hasPrimaryFocus;
+        // Once the item is built as it was.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (had) _focusIn(group, _hadFocus);
+          group.canRequestFocus = false;
+        });
+      } else if (widget.items.isNotEmpty) {
+        // It went with the focus: on to the one that stands there now.
+        final at = math.min(held.index, widget.items.length - 1);
+        _focusIn(_groups[_keyOf(widget.items[at])], _hadFocus);
+      }
+    }
+    return isHere;
+  }
+
+  // The list is built with other items, or the same in another order.
+  void _arrange(List<Object> keys) {
+    if (listEquals(keys, _order)) return;
+    final count = _order.length;
+    _order = keys;
+    final held = _held;
+    if (held == null) return;
+    final index = keys.indexOf(held.key);
+    if (held.landing) {
+      held
+        ..isArranged = true
+        ..index = index < 0 ? held.index : index
+        ..to = index < 0 ? null : index;
+      // Where the items have made room for it they are now.
+      final isAsked = index < 0 || listEquals(keys, held.asked);
+      for (final row in _rows.values) {
+        isAsked ? row.layoutMoved(row.offset) : row.moveTo(0, glides: false);
+      }
+      return;
+    }
+    if (index < 0 || keys.length != count) {
+      // It isn't held any more.
+      _loseHeld(held);
+      return;
+    }
+    held
+      ..index = index
+      ..to = held.to == null || held.byKeys ? held.to : index;
+    if (_dragging.follows) _dragging.follow();
+  }
+
+  void _loseHeld(_HeldItem<T> held) {
+    final page = _page;
+    if (page == null) return _dragging.letGo();
+    // The others in the page may be built already.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!page.state.mounted || !identical(page.dragging.held, held)) return;
+      page.dragging.letGo();
+      held.changed();
+    });
+  }
+
+  // -- The items ---------------------------------------------------------
+
+  RawReorderItemDetails _detailsOf(Object key, int index) {
     final n = widget.items.length;
-    final reorder = RawReorderItemDetails(
+    return RawReorderItemDetails(
       index: index,
       count: n,
       handle: (handle) => Focus(
-        child: _HandleDragStart(
+        onKeyEvent: (node, event) => _handleKey(key, node, event),
+        child: _DragHandle(
           index: index,
-          started: _handleStarted,
-          held: _isHeld,
+          onPointerDown: (event) => _pointerDown(key, event, byHandle: true),
           child: handle is _ReorderHandle
               ? handle
               : _ReorderHandle(
@@ -675,49 +1264,67 @@ class _RawReorderableListState<T extends Object>
       moveDown: index < n - 1 ? () => _moveBy(key, 1) : null,
       mouseCursor: widget.mouseCursor,
     );
-    Widget child = widget.itemBuilder(context, item, reorder);
+  }
+
+  Widget _item(BuildContext context, int index) {
+    final item = _shown[index];
+    final key = _keyOf(item);
+    final page = _page, held = _held;
+    final isHeld = held != null && held.byKeys && held.key == key;
+    Widget child = widget.itemBuilder(context, item, _detailsOf(key, index));
     if (widget.longPressToDrag || widget.dragWithMouse) {
-      child = _ItemDragStart(
-        index: index,
-        longPress: widget.longPressToDrag,
-        mouse: widget.dragWithMouse,
-        held: _isHeld,
+      child = Listener(
+        onPointerDown: (event) => _pointerDown(key, event),
         child: child,
       );
     }
-    return KeyedSubtree(
+    if (isHeld) {
+      child =
+          widget.proxyDecorator?.call(child, index, _dragging.lift) ?? child;
+    }
+    final moves = _moves(context, index, key);
+    return _Row<T>(
       key: ValueKey<Object>(key),
-      child: Shortcuts(
-        shortcuts: const {
-          SingleActivator(LogicalKeyboardKey.arrowUp, alt: true): _MoveIntent(
-            -1,
-          ),
-          SingleActivator(LogicalKeyboardKey.arrowDown, alt: true): _MoveIntent(
-            1,
-          ),
-        },
-        child: Actions(
-          actions: {
-            _MoveIntent: CallbackAction<_MoveIntent>(
-              onInvoke: (intent) => _moveBy(key, intent.by, refocus: true),
-            ),
-          },
-          child: Focus(
-            focusNode: _groups.putIfAbsent(
-              key,
-              () => FocusNode(
-                debugLabel: 'RawReorderableList item',
-                canRequestFocus: false,
-                skipTraversal: true,
-              ),
-            ),
-            includeSemantics: false,
-            // The moves are on the row's node, so it has a name.
-            child: RowName(
-              name: widget.labelOf(item),
-              child: RawWebSemanticsActions(
-                actions: _moves(context, index, key),
-                child: child,
+      list: this,
+      itemKey: key,
+      index: index,
+      child: Semantics(
+        container: true,
+        child: HeldSemantics(
+          page: isHeld && !held.landing ? page : null,
+          actions: isHeld ? const {} : moves,
+          child: Shortcuts(
+            shortcuts: const {
+              SingleActivator(LogicalKeyboardKey.arrowUp, alt: true):
+                  _MoveIntent(-1),
+              SingleActivator(LogicalKeyboardKey.arrowDown, alt: true):
+                  _MoveIntent(1),
+            },
+            child: Actions(
+              actions: {
+                _MoveIntent: CallbackAction<_MoveIntent>(
+                  onInvoke: (intent) => _moveBy(key, intent.by, refocus: true),
+                ),
+              },
+              child: Focus(
+                focusNode: _groups.putIfAbsent(
+                  key,
+                  () => FocusNode(
+                    debugLabel: 'RawReorderableList item',
+                    canRequestFocus: false,
+                    skipTraversal: true,
+                  )..addListener(() => _focusChanged(key)),
+                ),
+                onKeyEvent: (_, event) => _key(key, event),
+                includeSemantics: false,
+                // The moves are on the row's node, so it has a name.
+                child: RowName(
+                  name: widget.labelOf(item),
+                  child: RawWebSemanticsActions(
+                    actions: isHeld ? const {} : moves,
+                    child: child,
+                  ),
+                ),
               ),
             ),
           ),
@@ -726,72 +1333,11 @@ class _RawReorderableListState<T extends Object>
     );
   }
 
-  // The lifted item, with the list's cursor over all of it while it is
-  // dragged, so the cursor holds wherever on the item the pointer is and
-  // whatever cursors its own parts set. The region lies above the item and
-  // lets the pointer through, so its parts still hear it and paint as they
-  // did; after the drop, the parts under the pointer decide.
-  Widget _proxy(Widget child, int index, Animation<double> animation) =>
-      _Lifted(
-        drag: _drag,
-        gone: _gone,
-        child: _lifted(child, index, animation),
-      );
-
-  Widget _lifted(Widget child, int index, Animation<double> animation) => Stack(
-    fit: StackFit.passthrough,
-    clipBehavior: Clip.none,
-    children: [
-      widget.proxyDecorator?.call(child, index, animation) ?? child,
-      Positioned.fill(
-        child: ListenableBuilder(
-          listenable: _dragging,
-          builder: (context, _) => MouseRegion(
-            opaque: false,
-            cursor: _dragging.value
-                ? _effectiveMouseCursor(widget.mouseCursor, const {
-                    WidgetState.hovered,
-                    WidgetState.dragged,
-                  })
-                : MouseCursor.defer,
-          ),
-        ),
-      ),
-    ],
-  );
-
-  // The list, with the list's cursor over all of it while an item is
-  // dragged: a quick hand takes the pointer past the lifted item before a
-  // frame brings the item under it, and the cursor holds over the rows it
-  // crosses. Above the rows and letting the pointer through, as the lifted
-  // item's; deferring at rest.
-  Widget _listCursor(Widget list) => Stack(
-    fit: StackFit.passthrough,
-    clipBehavior: Clip.none,
-    children: [
-      list,
-      Positioned.fill(
-        child: ListenableBuilder(
-          listenable: _dragging,
-          builder: (context, _) => MouseRegion(
-            opaque: false,
-            cursor: _dragging.value
-                ? _effectiveMouseCursor(widget.mouseCursor, const {
-                    WidgetState.hovered,
-                    WidgetState.dragged,
-                  })
-                : MouseCursor.defer,
-          ),
-        ),
-      ),
-    ],
-  );
-
   @override
   Widget build(BuildContext context) {
-    if (_dragging.value && widget.items.length != _count) _lost = _drag;
-    _count = widget.items.length;
-    final keys = {for (final item in widget.items) _keyOf(item)};
+    final order = [for (final item in widget.items) _keyOf(item)];
+    _arrange(order);
+    final keys = order.toSet();
     final gone = [
       for (final e in _groups.entries)
         if (!keys.contains(e.key)) e,
@@ -807,65 +1353,42 @@ class _RawReorderableListState<T extends Object>
         }
       });
     }
+    final list = NotificationListener<ScrollUpdateNotification>(
+      onNotification: (_) {
+        if (_dragging.follows) _dragging.follow();
+        return false;
+      },
+      child: RowEnds(toEnd: _toEnd, child: _list(context)),
+    );
     return _ReorderDragging(
-      notifier: _dragging,
-      child: _listCursor(RowEnds(toEnd: _toEnd, child: _list(context))),
+      notifier: _isDragged,
+      child: _page == null
+          ? DragLayer(dragging: _dragging, useRootOverlay: false, child: list)
+          : MetaData(
+              metaData: this,
+              behavior: HitTestBehavior.translucent,
+              child: list,
+            ),
     );
   }
 
-  // Counts the drags, so that one that is gone doesn't end the next.
-  int _drag = 0;
-
-  // The drag that Flutter's list has let go of: it does so without a word when
-  // the number of items changes, and mustn't be told of the drag any more.
-  int? _lost;
-  // How many items it was last built with; the app may change its list in place.
-  int _count = 0;
-  bool _isHeld() => _dragging.value && _lost != _drag;
-
-  // Flutter's list, while it holds an item.
-  SliverReorderableListState? _holds;
-
-  void _started(int index) {
-    final item = _groups[_keyOf(widget.items[index])]?.context;
-    _holds = item == null ? null : SliverReorderableList.maybeOf(item);
-    _drag++;
-    _dragging.value = true;
-    FocusManager.instance
-      ..removeEarlyKeyEventHandler(_escape)
-      ..addEarlyKeyEventHandler(_escape);
-  }
-
-  void _ended(int _) {
-    _dragging.value = false;
-    FocusManager.instance.removeEarlyKeyEventHandler(_escape);
-  }
-
-  // The lifted item is gone. Flutter's list tells nobody when the system took
-  // the finger away.
-  void _gone(int drag) {
-    if (mounted && drag == _drag && _dragging.value) _ended(0);
-  }
-
-  static DragBoundaryDelegate<Rect> _inView(BuildContext context) =>
-      StaysInView(
-        Scrollable.maybeOf(context),
-        DragBoundary.forRectMaybeOf(context),
-      );
-
   Widget _list(BuildContext context) {
-    Widget scrolling() => ReorderableList(
-      itemCount: widget.items.length,
+    final places = {
+      for (final (index, item) in _shown.indexed) _keyOf(item): index,
+    };
+    final rows = SliverPadding(
+      padding: widget.padding ?? EdgeInsets.zero,
+      sliver: SliverList.builder(
+        itemCount: widget.items.length,
+        findChildIndexCallback: (key) =>
+            key is ValueKey<Object> ? places[key.value] : null,
+        itemBuilder: _item,
+      ),
+    );
+    Widget scrolling() => CustomScrollView(
       shrinkWrap: widget.shrinkWrap,
       controller: widget.controller,
-      padding: widget.padding,
-      proxyDecorator: _proxy,
-      dragBoundaryProvider: _inView,
-      onReorderStart: _started,
-      onReorderEnd: _ended,
-      // The new place counted after the item left, as onReorder's is.
-      onReorderItem: _move,
-      itemBuilder: _item,
+      slivers: [rows],
     );
     if (!widget.shrinkWrap || widget.controller != null) return scrolling();
     final page = Scrollable.maybeOf(context);
@@ -878,49 +1401,123 @@ class _RawReorderableListState<T extends Object>
     return LayoutBuilder(
       builder: (context, box) => box.hasBoundedHeight
           ? scrolling()
-          : _ListInPage(
-              offset: _still,
-              slivers: [
-                SliverPadding(
-                  padding: widget.padding ?? EdgeInsets.zero,
-                  sliver: SliverReorderableList(
-                    itemCount: widget.items.length,
-                    proxyDecorator: _proxy,
-                    dragBoundaryProvider: _inView,
-                    onReorderStart: _started,
-                    onReorderEnd: _ended,
-                    onReorderItem: _move,
-                    itemBuilder: _item,
-                  ),
-                ),
-              ],
-            ),
+          : _ListInPage(offset: _still, slivers: [rows]),
     );
   }
 }
 
-// The lifted item, which tells the list when it is gone.
-class _Lifted extends StatefulWidget {
-  const _Lifted({required this.drag, required this.gone, required this.child});
+// An item in its place, or the room that it leaves while a pointer holds it. The
+// others glide aside for that.
+class _Row<T extends Object> extends StatefulWidget {
+  const _Row({
+    required ValueKey<Object> super.key,
+    required this.list,
+    required this.itemKey,
+    required this.index,
+    required this.child,
+  });
 
-  final int drag;
-  final void Function(int drag) gone;
+  final _RawReorderableListState<T> list;
+  final Object itemKey;
+  final int index;
   final Widget child;
 
   @override
-  State<_Lifted> createState() => _LiftedState();
+  State<_Row<T>> createState() => _RowState<T>();
 }
 
-class _LiftedState extends State<_Lifted> {
+class _RowState<T extends Object> extends State<_Row<T>>
+    with SingleTickerProviderStateMixin {
+  // How far from its place it is drawn, and the way from there to [_to].
+  late final ValueNotifier<double> _offset;
+  late double _from, _to;
+  AnimationController? _glide;
+
   @override
-  void dispose() {
-    final _Lifted(:drag, :gone) = widget;
-    WidgetsBinding.instance.addPostFrameCallback((_) => gone(drag));
-    super.dispose();
+  void initState() {
+    super.initState();
+    _from = _to = widget.list._offsetOf(widget.index);
+    _offset = ValueNotifier(_to);
+    widget.list._rows[widget.itemKey] = this;
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  void didUpdateWidget(_Row<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final list = widget.list;
+    if (oldWidget.index == widget.index || !list._dragging.follows) return;
+    moveTo(list._offsetOf(widget.index), glides: false);
+  }
+
+  @override
+  void dispose() {
+    final rows = widget.list._rows;
+    if (identical(rows[widget.itemKey], this)) rows.remove(widget.itemKey);
+    _glide?.dispose();
+    _offset.dispose();
+    super.dispose();
+  }
+
+  void changed() {
+    if (mounted) setState(() {});
+  }
+
+  RenderBox? get box => switch (mounted ? context.findRenderObject() : null) {
+    final RenderBox box when box.attached && box.hasSize => box,
+    _ => null,
+  };
+
+  // Where its middle is in the view, once it is in its place.
+  double? get middle => switch (box) {
+    final box? => box.localToGlobal(Offset(0, box.size.height / 2)).dy,
+    null => null,
+  };
+
+  // How far from its place it is, once it glides no more.
+  double get offset => _to;
+
+  void moveTo(double to, {required bool glides}) {
+    if (glides && to == _to) return;
+    _from = glides ? _offset.value : to;
+    _to = to;
+    _go();
+  }
+
+  // Its place is [by] farther down: it is drawn where it was, and glides there.
+  void layoutMoved(double by) {
+    _from = _offset.value - by;
+    _to = 0;
+    _go();
+  }
+
+  void _go() {
+    _offset.value = _from;
+    if (_from == _to) {
+      _glide?.stop();
+      return;
+    }
+    (_glide ??= AnimationController(
+      vsync: this,
+      duration: _glides,
+    )..addListener(_draw)).forward(from: 0);
+  }
+
+  void _draw() => _offset.value =
+      _from + (_to - _from) * Curves.easeInOut.transform(_glide!.value);
+
+  @override
+  Widget build(BuildContext context) {
+    final held = widget.list._held;
+    if (held != null && !held.byKeys && held.key == widget.itemKey) {
+      return SizedBox(height: held.size.height);
+    }
+    return ValueListenableBuilder(
+      valueListenable: _offset,
+      builder: (context, offset, child) =>
+          Transform.translate(offset: Offset(0, offset), child: child),
+      child: widget.child,
+    );
+  }
 }
 
 /// Slivers as high as their content, for a list in a page that scrolls.

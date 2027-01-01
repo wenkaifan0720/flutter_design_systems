@@ -179,7 +179,7 @@ typedef RawDateFieldFrameBuilder = Widget Function(
 );
 
 /// A field for a date that the user types: month, day and year, in the order of
-/// the user's language.
+/// the user's language. With [showDay] false it is a month, such as 11/2026.
 ///
 /// [onChanged] gets the date when it is complete, and null when a segment is
 /// cleared. A date before [firstDate] or after [lastDate] is shown as an error,
@@ -205,6 +205,7 @@ class RawDateField extends StatefulWidget {
     required this.segmentBuilder,
     this.literalBuilder,
     this.frameBuilder,
+    this.showDay = true,
     this.firstDate,
     this.lastDate,
     this.currentDate,
@@ -235,6 +236,10 @@ class RawDateField extends StatefulWidget {
 
   /// Builds the box round the segments; null draws none.
   final RawDateFieldFrameBuilder? frameBuilder;
+
+  /// Whether it has the day. Without it [value] is the first day of the month, and
+  /// a month is right when one of its days is.
+  final bool showDay;
 
   /// The first date that is right; null for no limit.
   final DateTime? firstDate;
@@ -297,6 +302,14 @@ class RawDateField extends StatefulWidget {
       ..add(DiagnosticsProperty<DateTime>('value', value))
       ..add(
         ObjectFlagProperty<ValueChanged<DateTime?>>.has('onChanged', onChanged),
+      )
+      ..add(
+        FlagProperty(
+          'showDay',
+          value: showDay,
+          ifFalse: 'without the day',
+          defaultValue: true,
+        ),
       )
       ..add(
         DiagnosticsProperty<DateTime>(
@@ -490,7 +503,10 @@ class _RawDateFieldState extends _SegmentedFieldState<RawDateField> {
   MouseCursor? get mouseCursor => widget.mouseCursor;
 
   @override
-  String patternOf(RawWidgetsLocalizations l) => l.dateFieldPattern;
+  List<PatternPart> partsOf(RawWidgetsLocalizations l) {
+    final parts = parsePattern(l.dateFieldPattern);
+    return widget.showDay ? parts : withoutDay(parts);
+  }
 
   @override
   void load() {
@@ -498,14 +514,16 @@ class _RawDateFieldState extends _SegmentedFieldState<RawDateField> {
     values
       ..[RawDateSegmentType.year] = v?.year
       ..[RawDateSegmentType.month] = v?.month
-      ..[RawDateSegmentType.day] = v?.day;
+      ..[RawDateSegmentType.day] = widget.showDay ? v?.day : null;
   }
 
   @override
   void didUpdateWidget(RawDateField oldWidget) {
     super.didUpdateWidget(oldWidget);
     final v = widget.value;
-    final day = v == null ? null : dateOnly(v);
+    final day = v == null
+        ? null
+        : DateTime(v.year, v.month, widget.showDay ? v.day : 1);
     // Not what the field sent itself: more may have been typed since.
     if (oldWidget.value != v && day != sent) {
       if (_at == RawDateSegmentType.year) _typed = '';
@@ -518,7 +536,7 @@ class _RawDateFieldState extends _SegmentedFieldState<RawDateField> {
     if (_halfTyped) return null;
     final y = values[RawDateSegmentType.year];
     final m = values[RawDateSegmentType.month];
-    final d = values[RawDateSegmentType.day];
+    final d = widget.showDay ? values[RawDateSegmentType.day] : 1;
     if (y == null || m == null || d == null) return null;
     if (d > daysInMonth(y, m)) return null;
     return DateTime(y, m, d);
@@ -606,7 +624,8 @@ class _RawDateFieldState extends _SegmentedFieldState<RawDateField> {
     if (day == null) return false;
     final first = widget.firstDate;
     final last = widget.lastDate;
-    return (first != null && day.isBefore(dateOnly(first))) ||
+    final end = widget.showDay ? day : DateTime(day.year, day.month + 1, 0);
+    return (first != null && end.isBefore(dateOnly(first))) ||
         (last != null && day.isAfter(dateOnly(last)));
   }
 
@@ -628,7 +647,8 @@ class _RawDateFieldState extends _SegmentedFieldState<RawDateField> {
   @override
   String? fieldValue(RawWidgetsLocalizations l) {
     final day = _composed();
-    return day == null ? null : l.formatFullDate(day);
+    if (day == null) return null;
+    return widget.showDay ? l.formatFullDate(day) : l.formatMonthYear(day);
   }
 
   @override
@@ -680,15 +700,17 @@ class _RawTimeFieldState extends _SegmentedFieldState<RawTimeField> {
   MouseCursor? get mouseCursor => widget.mouseCursor;
 
   @override
-  String patternOf(RawWidgetsLocalizations l) => l.timeFieldPattern(
-    alwaysUse24HourFormat:
-        widget.alwaysUse24HourFormat ??
-        MediaQuery.alwaysUse24HourFormatOf(context),
-    showSeconds: widget.showSeconds,
+  List<PatternPart> partsOf(RawWidgetsLocalizations l) => parsePattern(
+    l.timeFieldPattern(
+      alwaysUse24HourFormat:
+          widget.alwaysUse24HourFormat ??
+          MediaQuery.alwaysUse24HourFormatOf(context),
+      showSeconds: widget.showSeconds,
+    ),
   );
 
   @override
-  void patternChanged(List<PatternPart> parts) {
+  void partsChanged(List<PatternPart> parts) {
     final clock =
         parts
             .where((p) => p.type == RawDateSegmentType.hour)
@@ -852,7 +874,6 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
 
   final Map<RawDateSegmentType, FocusNode> _nodes = {};
   List<PatternPart> _parts = const [];
-  String? _pattern;
   RawDateSegmentType? _focused;
   // Where typing is: the focused segment, or the one it has just gone on to
   // (the focus follows).
@@ -873,7 +894,7 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
   String _word = '';
   // The segments typed into since the field took the focus.
   final Set<RawDateSegmentType> _typedIn = {};
-  List<SegmentedField?>? _joined;
+  JoinedSegments? _joined;
   late final RawFocusLeaving _leaving = RawFocusLeaving(
     hasFocus: () => !mounted || _hasFocus,
     left: () => _left(_focused),
@@ -907,8 +928,8 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
   // round it (RawInputDecorator.isErrorOf).
   bool get _wrong => hasError || RawInputDecorator.isErrorOf(context);
 
-  String patternOf(RawWidgetsLocalizations l);
-  void patternChanged(List<PatternPart> parts) {}
+  List<PatternPart> partsOf(RawWidgetsLocalizations l);
+  void partsChanged(List<PatternPart> parts) {}
   void load();
   Object? compose();
   void send(Object? value);
@@ -943,10 +964,9 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
 
   Iterable<PatternPart> get _segments => _parts.where((p) => p.type != null);
 
-  // The place among the joined fields: a day before its time.
-  int get _place => this is _RawDateFieldState ? 0 : 1;
-  SegmentedField? get _next => _place == 0 ? (_joined?[1]) : null;
-  SegmentedField? get _previous => _place == 1 ? (_joined?[0]) : null;
+  SegmentedField? get _next => _joined?.place == 0 ? _joined!.fields[1] : null;
+  SegmentedField? get _previous =>
+      _joined?.place == 1 ? _joined!.fields[0] : null;
 
   bool get _hasFocus => _nodes.values.any((node) => node.hasFocus);
 
@@ -965,14 +985,14 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _joined = JoinedSegments.maybeOf(context);
-    _joined?[_place] = this;
-    _readPattern();
+    if (_joined case final joined?) joined.fields[joined.place] = this;
+    _readParts();
   }
 
   @override
   void didUpdateWidget(W oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _readPattern();
+    _readParts();
     if (!enabled) {
       _closeInput();
       for (final node in _nodes.values) {
@@ -981,12 +1001,11 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
     }
   }
 
-  void _readPattern() {
-    final pattern = patternOf(RawWidgetsLocalizations.of(context));
-    if (pattern == _pattern) return;
-    _pattern = pattern;
-    _parts = parsePattern(pattern);
-    patternChanged(_parts);
+  void _readParts() {
+    final parts = partsOf(RawWidgetsLocalizations.of(context));
+    if (listEquals(parts, _parts)) return;
+    _parts = parts;
+    partsChanged(_parts);
     for (final part in _segments) {
       _nodes.putIfAbsent(part.type!, () {
         final node = FocusNode(debugLabel: 'date segment ${part.type!.name}');
@@ -998,7 +1017,9 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
 
   @override
   void dispose() {
-    if (_joined?[_place] == this) _joined![_place] = null;
+    if (_joined case final joined? when joined.fields[joined.place] == this) {
+      joined.fields[joined.place] = null;
+    }
     _leaving.dispose();
     _closeInput();
     for (final node in _nodes.values) {
@@ -1250,6 +1271,7 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
   // ---- Typing: a digit, AM/PM's letter, the text between two segments.
 
   static final RegExp _noLetter = RegExp(r'[^\p{L}]', unicode: true);
+  static final RegExp _restOfWord = RegExp(r'^[\p{L}.]+', unicode: true);
 
   // AM (0) or PM (1) by its letter, and the letters of the word after it: the
   // first where the two words differ (a, p; the second of Japanese's two, as
@@ -1293,9 +1315,14 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
         : text.contains('$typed$character');
   }
 
+  // The text before or after [part], with what parts this field from the one
+  // beside it.
   String _textBeside(PatternPart part, int way) {
     final i = _parts.indexOf(part) + way;
-    return i >= 0 && i < _parts.length ? _parts[i].literal ?? '' : '';
+    final text = i >= 0 && i < _parts.length ? _parts[i].literal ?? '' : '';
+    final isLast = _beside(part.type!, way) == null;
+    final beside = way < 0 ? _previous : _next;
+    return isLast && beside != null ? '$text${_joined!.between}' : text;
   }
 
   // Typing goes on from [type] to the next segment, or to the field after
@@ -1500,10 +1527,12 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
       if (_beyond case final beyond?) {
         // "26-06-20" is no date with an hour after it; Korean's date ends with
         // a full stop.
-        final gap = beyond.trim();
-        return gap == ',' || _textBeside(_part(at), 1).contains(gap)
-            ? text.substring(i + 1)
-            : null;
+        if (!_textBeside(_part(at), 1).contains(beyond.trim())) return null;
+        final rest = text.substring(i + 1);
+        // The other letters of AM and PM belong to this field.
+        return at == RawDateSegmentType.dayPeriod
+            ? rest.replaceFirst(_restOfWord, '')
+            : rest;
       }
       ended = typed.changed != null && _typed.isEmpty && _beside(at, 1) == null;
     }

@@ -17,7 +17,8 @@ keyboard, a screen reader and their motion, and paint nothing: your builders dra
 `RawPopover` takes an `anchorBuilder` for the widget it hangs from and an `overlayBuilder` for the surface;
 `trigger` says what opens it (a press on the anchor, or for a hover card a pointer resting on it, keyboard focus, a
 long press or a screen reader's action "Show more") and `placement` where it stands. `RawPopoverPadding` keeps every
-popover under it clear of a design system's own chrome, such as a top bar. A popover takes focus when it opens
+popover under it clear of a design system's own chrome, such as a top bar. On a folding phone a popover, a menu and a
+tooltip stand in the half that their anchor is in. A popover takes focus when it opens
 (`focusOnOpen`), Escape and a tap outside close it, and focus goes back to the anchor. Tab closes a menu
 (`arrowKeyNavigation`) and goes on to the control after its anchor. In another popover it goes round, unless `tabCloses`
 is true.

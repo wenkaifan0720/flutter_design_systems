@@ -4,14 +4,22 @@
   "title": "Toolbar",
   "examples": {
     "format-note": "Format a note",
+    "app-commands": "The commands of an app",
     "arrange-tools": "Let people arrange the tools"
   },
   "examplesIn": {
+    "app-commands": [
+      "fluent2"
+    ],
     "arrange-tools": [
       "liquid_glass"
     ]
   },
   "examplePreviewHeights": {
+    "app-commands": {
+      "previewHeight": 300,
+      "phonePreviewHeight": 320
+    },
     "arrange-tools": {
       "previewHeight": 420,
       "phonePreviewHeight": 420

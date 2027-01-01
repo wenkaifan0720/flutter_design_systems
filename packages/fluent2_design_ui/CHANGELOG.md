@@ -6,12 +6,18 @@
 - `Fluent2MenuBar` is the row of an app's menus, such as File, Edit and View. The mouse opens a menu as it goes down and
   moves on to the next one, the arrow keys go through them all, and on Windows Alt and a letter opens one. The letters
   are shown while you hold Alt.
+- A `Fluent2Toolbar` can be the command bar of an app. `moreEntries` are always in the menu of its More button,
+  `Fluent2ToolbarItem.menu` is a button with a menu, and `shortcut` and `tooltip` say more about a button or a toggle.
+- A `Fluent2MenuButton` can show only its icon; give it a `semanticLabel`.
 
 ### Changed
 
 - On Windows a menu has the sizes of Windows 11: it is 96 to 456 wide, its words stand in columns after the mark and the
   icon, and a submenu covers the edge of its menu. An entry that is on has only its mark, a dot for one of several. It
   was filled, with a blue bar at its start.
+- On Windows a `Fluent2Toolbar` has the sizes of the command bar of Windows 11: 48 tall, with buttons of 36. A toggle
+  that is on is filled with the accent color.
+- A button or toggle in a toolbar that shows only its icon has its label in a tooltip.
 
 ### Fixed
 
@@ -20,6 +26,8 @@
 - A `Fluent2Tooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
 - A context menu leaves room for icons only in the menu that has icons. A submenu without any was indented as well.
+- The phone design's `Fluent2Switch` draws its shadow without a blur, as all other components do. In a browser the first
+  switch held the page up.
 
 ## 5.14.0
 

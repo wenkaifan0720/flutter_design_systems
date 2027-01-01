@@ -5,6 +5,7 @@ library;
 import 'package:minimal_ui/minimal_ui.dart';
 
 import '../kit.dart';
+import 'schedule.dart';
 
 final DateTime _today = DateTime(2026, 8, 28);
 final DateTime _first = DateTime(2025, 1, 1);
@@ -49,6 +50,7 @@ Widget kitCalendarDemo(Brightness brightness) => kitScreen(
         ),
       ],
     ),
+    kitSection('Schedule', children: const [KitScheduleDemo()]),
   ],
 );
 

@@ -248,6 +248,7 @@ class RawBoard<T extends Object> extends StatefulWidget {
     required this.itemBuilder,
     required this.columnBuilder,
     this.slotBuilder,
+    this.feedbackBuilder,
     this.onMove,
     this.canMove,
     this.keyOf,
@@ -286,6 +287,16 @@ class RawBoard<T extends Object> extends StatefulWidget {
   /// Builds what is shown where a dragged card would go, as large as the card;
   /// null leaves the space empty.
   final WidgetBuilder? slotBuilder;
+
+  /// Builds what goes along as a card is moved, at most as large as the card, such
+  /// as a small one with its name. Without it, or where it returns null, the card
+  /// itself goes along.
+  ///
+  /// Outside the board, in a [RawDragArea], it stands beside a mouse and above a
+  /// finger, so that a folder there can be read. The card itself is no wider than
+  /// 240 then.
+  final Widget? Function(BuildContext context, RawDrag<T> drag)?
+  feedbackBuilder;
 
   /// Called when a card is put in a new place; null disables moving. For several
   /// cards it is called once for each, in order and before anything is drawn, so
@@ -365,6 +376,7 @@ class RawBoard<T extends Object> extends StatefulWidget {
       ..add(ObjectFlagProperty.has('itemBuilder', itemBuilder))
       ..add(ObjectFlagProperty.has('columnBuilder', columnBuilder))
       ..add(ObjectFlagProperty.has('slotBuilder', slotBuilder))
+      ..add(ObjectFlagProperty.has('feedbackBuilder', feedbackBuilder))
       ..add(ObjectFlagProperty.has('keyOf', keyOf))
       ..add(ObjectFlagProperty.has('onMove', onMove))
       ..add(ObjectFlagProperty.has('canMove', canMove))
@@ -486,8 +498,24 @@ class _Held<T extends Object> extends DraggedThing implements NearSpot {
         lift: lift,
       ),
     );
-    return themes?.wrap(Builder(builder: card)) ?? card(context);
+    final feedback = board.widget.feedbackBuilder;
+    final shown = Builder(
+      builder: (context) => carried(
+        feedback?.call(
+          context,
+          RawDrag(taken: item, items: [...items.whereType<T>()]),
+        ),
+        () => card(context),
+      ),
+    );
+    return themes?.wrap(shown) ?? shown;
   }
+
+  @override
+  bool get isInside => board._isOver;
+
+  @override
+  Size? get step => board.widget.moveStep;
 
   @override
   DragSpot? spotNear(Offset at) => board._isNear(at) ? board : null;
@@ -1040,6 +1068,10 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     );
   }
 
+  // Whether the held card is over the board, or a place in the board itself: that
+  // would move away from under the pointer if the cards closed up.
+  bool get _isOver => _page?.isOver(this) ?? true;
+
   // Whether the board is meant at [at], where nothing else is: a little beside it
   // too, as at its edges it scrolls.
   bool _isNear(Offset at) {
@@ -1085,20 +1117,12 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     if (!mounted || held == null || !identical(held, thing) || held.landing) {
       return;
     }
-    // A place in the board itself would move away from under the pointer.
-    final isWithin = switch (_page?.spot?.context) {
-      final there? when there.mounted => identical(
-        there.findAncestorStateOfType<_RawBoardState<T>>(),
-        this,
-      ),
-      _ => false,
-    };
     setState(() {
       held.isOut = true;
       if (held.byKeys) {
         // It stays, as that is where the keys go.
         held.to = held.from;
-      } else if (!isWithin) {
+      } else if (!_isOver) {
         // The cards close up behind it.
         held.to = null;
       }

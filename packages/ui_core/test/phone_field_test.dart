@@ -336,6 +336,11 @@ void main() {
       'Ägypten',
       'Ålandinseln',
     ]);
+    // The chosen one before it, so that Enter in the list keeps that.
+    field.onCountryChanged!('FR');
+    await t.pump();
+    expect(field.countries, hasLength(245));
+    expect(field.countries.take(3).map((c) => c.code), ['FR', 'AT', 'AF']);
     List<String> found(String query) => [
       for (final country in field.countries)
         if (country.matches(query)) country.code,

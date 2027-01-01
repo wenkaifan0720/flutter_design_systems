@@ -16,6 +16,7 @@ class _Page extends StatefulWidget {
     this.hasBoard = true,
     this.more = 0,
     this.assigns = false,
+    this.hasCard = false,
   });
 
   final Set<String> chosen;
@@ -26,6 +27,8 @@ class _Page extends StatefulWidget {
   final int more;
   // Each card takes another one too.
   final bool assigns;
+  // A card of its own goes along.
+  final bool hasCard;
 
   @override
   State<_Page> createState() => _PageState();
@@ -78,6 +81,17 @@ class _PageState extends State<_Page> {
                   columnSpacing: 0,
                   itemSpacing: 0,
                   labelOf: (item) => item,
+                  feedbackBuilder: !widget.hasCard
+                      ? null
+                      : (context, drag) => drag.items.length == 1
+                            ? null
+                            : SizedBox(
+                                width: 80,
+                                height: 30,
+                                child: Text(
+                                  '${drag.taken} +${drag.items.length}',
+                                ),
+                              ),
                   itemBuilder: (context, item, details) {
                     final card = _Card(
                       item,
@@ -227,6 +241,55 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('outside the board it is narrower, and beside the pointer', (
+    tester,
+  ) async {
+    await _open(tester, const _Page());
+    // The one under the pointer, not the one in its column.
+    Rect held() => tester.getRect(find.text('b held').last);
+    final pointer = await _take(tester, 'b');
+    expect(held().width, 280);
+    await _to(tester, pointer, const Offset(300, 150));
+    expect(held().width, 280);
+    await _to(tester, pointer, bin);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(held().width, 240);
+    expect(held().topLeft, bin + const Offset(12, 10));
+    await _to(tester, pointer, const Offset(300, 150));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(held().width, 280);
+    await pointer.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a card of its own goes along', (tester) async {
+    final page = await _open(
+      tester,
+      const _Page(chosen: {'b', 'x'}, hasCard: true),
+    );
+    final pointer = await _take(tester, 'b');
+    await _to(tester, pointer, bin);
+    expect(tester.getRect(find.text('b +2')).inflate(5).contains(bin), isTrue);
+    expect(find.text('b held'), findsNothing);
+    await pointer.up();
+    await tester.pumpAndSettle();
+    expect(find.text('b +2'), findsNothing);
+    expect(page.binned.single, unorderedEquals(['b', 'x']));
+  });
+
+  testWidgets('a builder that returns null leaves it to the card', (
+    tester,
+  ) async {
+    await _open(tester, const _Page(hasCard: true));
+    final pointer = await _take(tester, 'b');
+    expect(find.text('b +1'), findsNothing);
+    await _to(tester, pointer, bin);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(tester.getSize(find.text('b held').last).width, 240);
+    await pointer.up();
+    await tester.pumpAndSettle();
+  });
 
   testWidgets('a card goes to another column as on a board alone', (
     tester,
