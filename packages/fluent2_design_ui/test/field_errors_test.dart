@@ -202,6 +202,18 @@ final _parts = <_Part>[
     ),
   ),
   _Part(
+    'time range picker',
+    Fluent2TimeRangePicker,
+    () => Fluent2TimeRangePicker(
+      semanticLabel: 'Hours',
+      value: const RawTimeRange(
+        RawTimeOfDay(hour: 9, minute: 0),
+        RawTimeOfDay(hour: 17, minute: 0),
+      ),
+      onChanged: (_) {},
+    ),
+  ),
+  _Part(
     'date range picker',
     Fluent2DateRangePicker,
     () => Fluent2DateRangePicker(controller: _range(), months: 1),

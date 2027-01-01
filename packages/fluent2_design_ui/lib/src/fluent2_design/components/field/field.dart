@@ -8,11 +8,13 @@ import '../../parts/measure.dart';
 import '../../theme.dart';
 import '../date/date_picker.dart' show Fluent2DatePicker;
 import '../dropdown/dropdown.dart' show Fluent2Select;
+import '../entries.dart' show Fluent2TimePicker;
 import '../input/editor_reach.dart';
 import '../input/field_core.dart';
 import '../input/input.dart';
 import '../pressable/pressable.dart';
 import '../spin_button/spin_button.dart';
+import '../time_range_picker.dart' show Fluent2TimeRangePicker;
 
 import '../../parts/message_reveal.dart';
 import '../../parts/mobile.dart';
@@ -635,6 +637,8 @@ class Fluent2FormField extends StatelessWidget {
     Fluent2TextArea(:final appearance) ||
     Fluent2Select(:final appearance) ||
     Fluent2DatePicker(:final appearance) ||
+    Fluent2TimePicker(:final appearance) ||
+    Fluent2TimeRangePicker(:final appearance) ||
     Fluent2SpinButton(
       :final appearance,
     ) => fluent2OnMobile(t) && fluent2FieldIsLine(t, appearance),
