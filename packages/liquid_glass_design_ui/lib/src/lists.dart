@@ -3067,8 +3067,8 @@ class _RulePainter extends CustomPainter {
 /// end [additionalInfo] in grey, a [trailing] control (a [GlassSwitch], for one) and an [accessory]. With [onTap] the whole row is a button: grey
 /// while held, a ring for the keyboard. At the accessibility text sizes [additionalInfo] goes under the title, as Apple's does.
 ///
-/// In a `RawListSelectionItem` of ui_core whose list is edited (`RawListSelection.editing`) the row makes room for a circle, which says whether
-/// it is chosen, and a finger drawn along the circles chooses the rows it comes to:
+/// In a [RawListSelectionItem] whose list is edited ([RawListSelection.editing]) the row makes room for a circle, which says whether it is
+/// chosen, and a finger drawn along the circles chooses the rows it comes to:
 ///
 /// ```dart
 /// RawListSelectionItem<String>(
@@ -3152,7 +3152,7 @@ class GlassListRow extends StatefulWidget {
   /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
-  /// Its focus, while [onTap] is set. In a list whose rows the arrow keys choose, give it the one of its `RawListSelectionItem` of ui_core.
+  /// Its focus, while [onTap] is set. In a list whose rows the arrow keys choose, give it the one of its [RawListSelectionItem].
   final FocusNode? focusNode;
 
   /// Light or dark; null follows the platform.

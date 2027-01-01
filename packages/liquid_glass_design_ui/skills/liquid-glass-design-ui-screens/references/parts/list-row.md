@@ -84,7 +84,6 @@ Choose a sender to read the message beside the list. With the keyboard, Tab goes
 ```dart
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class ReadBeside extends StatefulWidget {
   const ReadBeside({super.key});

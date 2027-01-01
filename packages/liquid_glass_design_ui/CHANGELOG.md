@@ -1,15 +1,15 @@
 ## 1.6.0
 
-- **Several rows are chosen by drawing a finger along their circles**, as in Mail on an iPhone. Put the list in a `RawListSelection` of `ui_core` with
-  `editing` and each row in a `RawListSelectionItem`: while it is edited a `GlassListRow` moves its words aside for a circle, a tap turns a row
-  over, and a finger along the circles does so with each row it comes to, back again too. Near the bars the list scrolls on. Two fingers on the
-  rows begin it where your app gives `onEditingChanged`. A `GlassSwipeRow` answers no swipe meanwhile.
+- **Several rows are chosen by drawing a finger along their circles**, as in Mail on an iPhone. Put the list in a `RawListSelection` with
+  `editing` and each row in a `RawListSelectionItem`, which both come with this package now: while it is edited a `GlassListRow` moves its words
+  aside for a circle, a tap turns a row over, and a finger along the circles does so with each row it comes to, back again too. Near the bars
+  the list scrolls on. Two fingers on the rows begin it where your app gives `onEditingChanged`. A `GlassSwipeRow` answers no swipe meanwhile.
 - **A `GlassRefreshControl` and a `GlassListIndex` under a `GlassBarRoom` know its bar by themselves.** Without an `edgeOffset` the spinner stood
   behind the bar. For lists of your own, `RawScrollPadding` of `ui_core` says how much the bar covers.
 - **A row that is put in order in a `GlassReorderableSection` scrolls its page before the finger is under a bar**, at the pace of iOS's lists. It did
   only at the edge of the screen.
 - **New: `GlassSelectionFrame`, the frame that a mouse draws round cards to choose them**, as on a Mac. Give it to the `frameBuilder` of a
-  `RawListSelection` of `ui_core` round your grid: each card is chosen as the frame touches it, Shift and Command turn cards over, and near a bar
+  `RawListSelection` round your grid: each card is chosen as the frame touches it, Shift and Command turn cards over, and near a bar
   the page scrolls on. With its `grid` the arrow keys go to the card above, below and beside.
 - **New: a plain list, `GlassListStyle.plain`**, as iOS's Mail and Contacts have it: rows from one side of the page to the other on white, black in
   the dark, where a `GlassList` or a `GlassSliverListSection` had cards alone. Set it as the `style` of either; a `GlassReorderableSection` and

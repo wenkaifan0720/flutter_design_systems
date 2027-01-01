@@ -18,7 +18,7 @@ const _fill = Tones(
 
 /// The frame that a mouse draws round cards to choose them, as on a Mac: a light shade of grey with a thin line round it and square corners.
 ///
-/// Give it to a `RawListSelection` of `ui_core`, which draws it behind the cards, tells which ones it touches and scrolls the page on.
+/// Give it to a `RawListSelection`, which draws it behind the cards, tells which ones it touches and scrolls the page on.
 ///
 /// ```dart
 /// RawListSelection<Photo>(

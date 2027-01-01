@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/check_circle.dart' show CheckFace;
-import 'package:ui_core/ui_core.dart';
 
 // Several rows of a list chosen by drawing along their circles, as in Mail on an iPhone.
 void main() {

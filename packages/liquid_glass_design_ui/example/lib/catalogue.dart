@@ -6,8 +6,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/ui_core.dart'
-    show RawListSelection, RawListSelectionItem;
 
 import 'assistant.dart';
 import 'bars.dart' show menuOnly;
