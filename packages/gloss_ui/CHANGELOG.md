@@ -21,6 +21,7 @@
 - The page behind a sheet no longer turns dark again for a moment as a sheet that was pulled down is let go, or as one is
   closed while it still opens.
 - The mark of a `GlossPullToRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
+- The README's table names only components the package has. It also listed a floating action button.
 
 ## 5.11.0
 

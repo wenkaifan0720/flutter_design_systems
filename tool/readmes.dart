@@ -11,7 +11,8 @@
 //   - the opening: the pubspec's description, then the first paragraph of the design system's page;
 //   - the first app: "Books", with one row and a button that shows a toast, in at most _mostLines lines, and no
 //     import but the package and Flutter's widgets, which Liquid Glass doesn't bring;
-//   - the table of components: those of the documentation site, by its groups and its names, with _notes behind some;
+//   - the table of components: those of the documentation site, by its groups and its names, with _notes behind some,
+//     without those the design system's page there says it doesn't have (a "gap" in the api.json);
 //   - the description in the repository's own README.
 //
 // With --write the opening, the table and the description are written. The row of Stint's pages is written with its
@@ -84,13 +85,20 @@ String _lines(String text) {
   return lines.join('\n');
 }
 
-/// Every component of the documentation site under its group, in the site's order.
-String _components() {
+/// Whether the documentation says that [look] doesn't have the component of the directory [component].
+bool _lacks(String look, String component) {
+  final api = File('$component/$look/api.json');
+  return api.existsSync() && _json(api.path)['gap'] != null;
+}
+
+/// The components the design system [look] has on the documentation site, under their groups and in the site's order.
+String _components(String look) {
   const at = 'site/examples/lib/components';
   final all =
       [
         for (final d in Directory(at).listSync().whereType<Directory>())
-          if (File('${d.path}/component.json').existsSync())
+          if (File('${d.path}/component.json').existsSync() &&
+              !_lacks(look, d.path))
             (
               about: _json('${d.path}/component.json'),
               name: File('${d.path}/content.md')
@@ -155,7 +163,6 @@ void main(List<String> args) {
     ).entries)
       if ((look as Json)['reference'] == null) id: look['package'] as String,
   };
-  final components = _components();
   final root = File('README.md');
   var table = root.readAsStringSync();
   final wrong = <String>[];
@@ -164,6 +171,7 @@ void main(List<String> args) {
     if (given.isNotEmpty && !given.contains(package)) continue;
     count++;
     void say(String what) => wrong.add('packages/$package/README.md: $what');
+    final components = _components(id);
     final file = File('packages/$package/README.md');
     final page = File('site/look_pages/$id.md');
     if (!page.existsSync()) {

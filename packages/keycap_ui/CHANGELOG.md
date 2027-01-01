@@ -26,6 +26,7 @@
   vanished, so that it seemed stuck.
 - A `KeycapTabBar` in a window under 600 wide reaches from edge to edge also where a word is too long for an equal share
   of it. It stopped short of the edge.
+- The README's table names only components the package has. It also listed a floating action button.
 
 ## 5.12.0
 

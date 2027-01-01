@@ -17,6 +17,7 @@
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
 - The mark of a `CarbonPullToRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
+- The README's table names only components the package has. It also listed a floating action button.
 
 ## 5.12.0
 

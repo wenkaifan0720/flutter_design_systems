@@ -19,6 +19,7 @@
 - The mark of a `CyberdeckRefreshIndicator` grows with the pull and keeps its shape. As the pull began it was pressed flat.
 - The words of an action in a `CyberdeckSwipeActions` stay whole while the row slides away. They were broken letter by letter,
   and with large text also in an open row.
+- The README's table names only components the package has. It also listed a floating action button.
 
 ## 5.14.0
 

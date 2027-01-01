@@ -11,6 +11,7 @@
 - Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
   dialog, and the value stayed where the pointer was.
 - The mark of a `FrostedRefreshIndicator` grows with the pull and keeps its shape. As the pull began it was pressed flat.
+- The README's table names only components the package has. It also listed a floating action button.
 
 ## 5.14.0
 

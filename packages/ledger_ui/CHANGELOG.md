@@ -16,6 +16,8 @@
 - The items of a `LedgerMenu` in which none is chosen are commands to a screen reader. They were read out as choices that aren't checked.
 - A tap or a click leaves no focus line under a `LedgerSelect`, a `LedgerDateField` and a `LedgerDateRangeField`. The second line shows while the field is open, and for the focus while the keys are used.
 - The sign at the end of a `LedgerCombobox` ends with the line under it, as that of a `LedgerSelect` does. Under each other in a form the two were 4 px apart.
+- The README's table names only components the package has. It also listed a floating action button, a rating, a
+  colour picker, a menu bar, resizable panels, a tree view and a hover card.
 
 ## 5.11.0
 
