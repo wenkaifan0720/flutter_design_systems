@@ -249,7 +249,7 @@ void main() {
     expect(find.text('card README 1'), findsNothing);
   });
 
-  testWidgets('outside the tree it is narrower, and beside the pointer', (
+  testWidgets('away from its row it is narrower, and beside the pointer', (
     tester,
   ) async {
     await _open(tester, const _Files(trash: true));
@@ -261,9 +261,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(held().width, 240);
     expect(held().topLeft, bin + const Offset(12, 10));
-    await _to(tester, pointer, _in(tester, 'docs/'));
+    final docs = _in(tester, 'docs/');
+    await _to(tester, pointer, docs);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(held().topLeft, docs + const Offset(12, 10));
+    final row = tester.getCenter(find.text('README'));
+    await _to(tester, pointer, row);
     await tester.pump(const Duration(milliseconds: 200));
     expect(held().width, 400);
+    expect(held().contains(row), isTrue);
     await _drop(tester, pointer);
   });
 
