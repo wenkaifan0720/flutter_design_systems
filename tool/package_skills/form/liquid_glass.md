@@ -141,7 +141,6 @@ class _BookingPageState extends State<BookingPage> {
       builder: (context, box) {
         final safe = MediaQuery.paddingOf(context);
         final side = math.max(0.0, (box.maxWidth - safe.horizontal - 760) / 2);
-        final keyboard = MediaQuery.viewInsetsOf(context).bottom;
         return GlassBarRoom(
           bar: GlassNavigationBar(
             title: const Text('Book a room'),
@@ -165,10 +164,7 @@ class _BookingPageState extends State<BookingPage> {
           ),
           builder: (context, top) => GlassList(
             padding:
-                safe.copyWith(
-                  top: top,
-                  bottom: math.max(safe.bottom, keyboard) + 24,
-                ) +
+                safe.copyWith(top: top, bottom: safe.bottom + 24) +
                 EdgeInsets.symmetric(horizontal: side),
             children: [
               GlassBanner(
