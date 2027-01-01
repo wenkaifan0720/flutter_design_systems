@@ -44,6 +44,7 @@ class Fluent2ContextMenu extends StatelessWidget {
       itemBuilder: rows.row,
       dividerBuilder: rows.line,
       surfaceBuilder: rows.panel,
+      submenuDelay: rows.submenuDelay(context),
       // The whole child is its target, and the pointer says a menu is there.
       child: MouseRegion(
         cursor: SystemMouseCursors.contextMenu,

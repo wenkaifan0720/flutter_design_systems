@@ -7,6 +7,8 @@ import 'package:ui_core/ui_core.dart';
 
 import '../parts/calendar.dart';
 import '../parts/relief.dart';
+import '../parts/time_text.dart';
+import '../parts/windows.dart';
 import '../icons.dart';
 import '../localizations.dart';
 import '../parts/key_focus.dart';
@@ -1103,6 +1105,8 @@ class _RangeDay extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     final c = t.colors;
+    final win = fluent2OnWindows(t) ? Fluent2WinColors.of(t) : null;
+    final accent = win == null ? null : Fluent2WinAccent.of(t);
     final end =
         day.isRangeStart || day.isRangeEnd || day.selected || day.isPreviewEnd;
     final half = lead || tail;
@@ -1134,21 +1138,22 @@ class _RangeDay extends StatelessWidget {
         !end &&
         !band &&
         !tinted &&
+        win == null &&
         const {
           Fluent2Press.hover,
           Fluent2Press.pressed,
         }.contains((week ?? states).press);
     final ink = !live
-        ? c.neutralForegroundDisabled
+        ? win?.textFillColorDisabled ?? c.neutralForegroundDisabled
         : end
-        ? c.neutralForegroundOnBrand
+        ? win?.textOnAccentFillColorPrimary ?? c.neutralForegroundOnBrand
         : lit
         ? c.neutralForeground1Static
         : !day.inMonth
-        ? c.neutralForeground3
+        ? win?.textFillColorSecondary ?? c.neutralForeground3
         : band
-        ? c.brandForeground2
-        : c.neutralForeground1;
+        ? accent?.text ?? c.brandForeground2
+        : win?.textFillColorPrimary ?? c.neutralForeground1;
     final Widget face = Stack(
       alignment: Alignment.center,
       children: [
@@ -1179,28 +1184,33 @@ class _RangeDay extends StatelessWidget {
             shape: BoxShape.circle,
             color: end && live
                 ? press.pick(
-                    c.brandBackground,
-                    c.brandBackgroundHover,
-                    c.brandBackgroundPressed,
+                    accent?.fill ?? c.brandBackground,
+                    accent?.fillSecondary ?? c.brandBackgroundHover,
+                    accent?.fillTertiary ?? c.brandBackgroundPressed,
                   )
                 : band
                 ? null
                 : live
                 ? press.pick(
                     c.transparentBackground,
-                    tinted
-                        ? fluent2SubtleStep(t, c.subtleBackgroundHover)
-                        : fluent2SubtleStep(t, c.brandBackgroundInvertedHover),
-                    tinted
-                        ? fluent2SubtleStep(t, c.subtleBackgroundPressed)
-                        : fluent2SubtleStep(
-                            t,
-                            c.brandBackgroundInvertedPressed,
-                          ),
+                    win?.subtleFillColorSecondary ??
+                        fluent2SubtleStep(
+                          t,
+                          tinted
+                              ? c.subtleBackgroundHover
+                              : c.brandBackgroundInvertedHover,
+                        ),
+                    win?.subtleFillColorTertiary ??
+                        fluent2SubtleStep(
+                          t,
+                          tinted
+                              ? c.subtleBackgroundPressed
+                              : c.brandBackgroundInvertedPressed,
+                        ),
                   )
                 : null,
             border: day.isToday && !end
-                ? Border.all(color: c.compoundBrandStroke)
+                ? Border.all(color: accent?.fill ?? c.compoundBrandStroke)
                 : null,
           ),
           child: Text(
@@ -1407,21 +1417,6 @@ class Fluent2Time {
 
   @override
   int get hashCode => Object.hash(hour, minute);
-
-  /// The time as a text in the app's language, such as "9:30 AM".
-  String _say(
-    Fluent2Localizations words,
-    RawWidgetsLocalizations figures,
-    bool use24Hour,
-  ) {
-    final time = RawTimeOfDay(hour: hour, minute: minute);
-    final mm = figures.formatMinute(time);
-    if (use24Hour) {
-      return '${figures.formatHour(time, alwaysUse24HourFormat: true)}:$mm';
-    }
-    final h = figures.formatDecimal(time.hourOfPeriod);
-    return '$h:$mm ${hour < 12 ? words.am : words.pm}';
-  }
 }
 
 /// A field to choose a time from a list. For any minute, use [showFluent2TimePicker].
@@ -1478,9 +1473,7 @@ class Fluent2TimePicker extends StatelessWidget {
   );
 
   Widget _buildPart(BuildContext context) {
-    final words = Fluent2Localizations.of(context);
-    final figures = RawWidgetsLocalizations.of(context);
-    final clock24 = use24Hour ?? MediaQuery.alwaysUse24HourFormatOf(context);
+    final textOf = fluent2TimeText(context, use24Hour: use24Hour);
     final times = <Fluent2Time>[
       for (var m = 0; m < 24 * 60; m += minuteStep)
         Fluent2Time(m ~/ 60, m % 60),
@@ -1489,7 +1482,10 @@ class Fluent2TimePicker extends StatelessWidget {
     return Fluent2Select<Fluent2Time>(
       options: [
         for (final time in times)
-          Fluent2Option(time, time._say(words, figures, clock24)),
+          Fluent2Option(
+            time,
+            textOf(RawTimeOfDay(hour: time.hour, minute: time.minute)),
+          ),
       ],
       value: value,
       onChanged: onChanged,

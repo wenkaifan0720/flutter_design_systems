@@ -1,3 +1,10 @@
+## 2.18.0
+
+### Added
+
+- `data_grid.dart` with `testDataGrid` checks what a design system draws round a `RawDataGrid`: rows on their way and ones that failed, cells that
+  people change, check boxes, groups, trees, sums, menus and large text. It needs ui_core 3.29.0.
+
 ## 2.17.0
 
 ### Added

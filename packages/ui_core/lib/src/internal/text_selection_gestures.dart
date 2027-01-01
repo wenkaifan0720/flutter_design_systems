@@ -834,7 +834,8 @@ class SelectionGestureBuilder {
   /// Handler for [SelectionGestureDetector.onDoubleTapDown].
   ///
   /// By default, it selects a word through [RenderEditable.selectWord] if
-  /// selectionEnabled and shows toolbar if necessary.
+  /// selectionEnabled and shows toolbar if necessary. Past the end of the text
+  /// that is none, except on iOS, where it is the last word.
   ///
   /// See also:
   ///
@@ -843,11 +844,42 @@ class SelectionGestureBuilder {
   @protected
   void onDoubleTapDown(TapDragDownDetails details) {
     if (delegate.selectionEnabled) {
-      renderEditable.selectWord(cause: SelectionChangedCause.doubleTap);
+      final last = _lastWordFor(details);
+      if (last != null) {
+        renderEditable.selectWordsInRange(
+          from: last,
+          cause: SelectionChangedCause.doubleTap,
+        );
+      } else {
+        renderEditable.selectWord(cause: SelectionChangedCause.doubleTap);
+      }
       if (shouldShowSelectionToolbar) {
         editableText.showToolbar();
       }
     }
+  }
+
+  /// Where the last word is, for a finger's double tap past the end of the text on iOS; null for any other.
+  Offset? _lastWordFor(TapDragDownDetails details) {
+    final text = editableText.textEditingValue.text;
+    if (platform != TargetPlatform.iOS ||
+        details.kind == PointerDeviceKind.mouse ||
+        details.kind == PointerDeviceKind.trackpad ||
+        text.endsWith('\n') ||
+        renderEditable.getPositionForPoint(details.globalPosition).offset <
+            text.length) {
+      return null;
+    }
+    final at = text.lastIndexOf(RegExp(r'[\p{L}\p{N}]', unicode: true));
+    if (at < 0) return null;
+    // On its last letter, nearer to the letter's start than to its end.
+    final ends = renderEditable.getEndpointsForSelection(
+      TextSelection(baseOffset: at, extentOffset: at + 1),
+    );
+    return renderEditable.localToGlobal(
+      Offset.lerp(ends.first.point, ends.last.point, .25)! -
+          Offset(0, renderEditable.preferredLineHeight / 2),
+    );
   }
 
   void _onSingleLongTapEndOrCancel() {

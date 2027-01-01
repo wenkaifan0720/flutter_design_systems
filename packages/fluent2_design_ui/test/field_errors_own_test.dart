@@ -183,6 +183,19 @@ final _parts = <(String, Type, Widget Function(bool))>[
     ),
   ),
   (
+    'time range picker',
+    Fluent2TimeRangePicker,
+    (bad) => Fluent2TimeRangePicker(
+      semanticLabel: 'Hours',
+      value: const RawTimeRange(
+        RawTimeOfDay(hour: 9, minute: 0),
+        RawTimeOfDay(hour: 17, minute: 0),
+      ),
+      invalid: bad,
+      onChanged: (_) {},
+    ),
+  ),
+  (
     'file upload',
     Fluent2FileUpload,
     (bad) => Fluent2FileUpload(

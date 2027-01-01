@@ -829,7 +829,7 @@ class AntThemeData with Diagnosticable {
   /// The style of every [AntStatistic].
   final AntStyle? statisticStyle;
 
-  /// The style of every [AntTable] and [AntDataTable].
+  /// The style of every [AntTable], [AntDataTable] and [AntDataGrid].
   final AntStyle? tableStyle;
 
   /// The style of every [AntTree].

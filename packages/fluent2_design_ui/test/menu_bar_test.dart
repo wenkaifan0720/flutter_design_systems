@@ -256,6 +256,7 @@ void main() {
     final mouse = await _mouse(tester);
     await _open(tester, 'File');
     await mouse.moveTo(tester.getCenter(find.text('New')));
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.text('Rich text'), findsOneWidget);
     await mouse.moveTo(tester.getCenter(find.text('Rich text')));

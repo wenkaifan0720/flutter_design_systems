@@ -623,6 +623,14 @@ final behaviourParts = <String, LawPart>{
     (hit) => Fluent2TimePicker(semanticLabel: 'Start', onChanged: lawOn(hit)),
     keys: false,
   ),
+  'Fluent2TimeRangePicker': LawPart(
+    (hit) => Fluent2TimeRangePicker(
+      semanticLabel: 'Hours',
+      value: null,
+      onChanged: lawOn(hit),
+    ),
+    keys: false,
+  ),
   'Fluent2ToggleButton': LawPart(
     (hit) => Fluent2ToggleButton(
       value: false,
