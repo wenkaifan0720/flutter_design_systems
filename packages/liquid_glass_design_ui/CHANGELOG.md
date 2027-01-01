@@ -13,6 +13,10 @@
   they were. For actions on one thing of the page, at that thing, there is `GlassMenu`.
 - **An alert is as large as the page that asks**, where that page has a `GlassSizes` of its own, further in than the app's navigator: with a Mac's sizes
   there, `showGlassAlert` showed an iPhone's alert.
+- **An alert's message is easier to read.** On an iPhone and an iPad its grey is darker in light mode and lighter in dark mode, 4.5 to 1 on the glass
+  and more, where it was about 3 to 1; a `GlassConfirmationDialog`'s too. With a Mac's sizes it is in the same ink as the title, as a Mac's.
+- **With a Mac's sizes an alert looks more like a Mac's**: a title and a message that take a line each stand in the middle, and an answer that destroys
+  something lies on a red wash.
 
 ## 1.4.0
 

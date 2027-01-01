@@ -115,7 +115,15 @@ const _redFill = Tones(
   Color(0xFFFF797D),
 );
 
-// The message is in the secondary tone, a step from the glass under it: 135 on the alert's 236 and 109 on its 32.
+// What lies under an answer that destroys on a Mac, at a quarter: the system's red (AppKit's own button, drawn off screen, macOS 27.3).
+const _redWash = Tones(
+  Color(0xFFFF383C),
+  Color(0xFFFF4448),
+  Color(0xFFFF383C),
+  Color(0xFFFF4448),
+);
+
+// The message is in the secondary tone on a phone: see _Message.
 
 // What dims the page under an alert: white goes to 204, a photo to .51 of itself in the dark (against the same photograph
 // where nothing dims it).
@@ -259,7 +267,11 @@ class _Answer extends StatelessWidget {
             tone = (action.isDestructiveAction ? _redFill : pageInk(context))
                 .at(dark, strong);
         final words = filled ? const Color(0xFFFFFFFF) : tone;
-        final fill = filled
+        final washed = desk && !filled && !off && action.isDestructiveAction,
+            rest = washed ? .25 : .12;
+        final fill = washed
+            ? _redWash.at(dark, strong)
+            : filled
             ? (action.isDestructiveAction
                   ? tone
                   : accentTone(context, dark, strong))
@@ -270,7 +282,9 @@ class _Answer extends StatelessWidget {
               )!;
         return TweenAnimationBuilder<double>(
           tween: Tween(
-            end: filled ? (held ? .75 : 1) : fillOf(context, states),
+            end: filled
+                ? (held ? .75 : 1)
+                : fillOf(context, states) * rest / .12,
           ),
           duration: calm
               ? Duration.zero
@@ -304,7 +318,7 @@ class _Answer extends StatelessWidget {
                           opacity: off ? .3 : 1,
                           // At rest, its fill is at its strongest: on a style's pane the step comes to this share.
                           over: fill.withValues(
-                            alpha: desk ? .12 : lerpDouble(.15, .14, dark)!,
+                            alpha: desk ? rest : lerpDouble(.15, .14, dark)!,
                           ),
                           builder: (ink) => Text(
                             action.label,
@@ -564,6 +578,57 @@ TextStyle _answerStyle(BuildContext context, Color ink) => _lines(
   Sizes.of(context).body,
   TextStyle(fontWeight: FontWeight.w500, color: ink),
 );
+
+// Whether [text] takes no more than one line in [room].
+bool _isLine(BuildContext context, String text, TextStyle style, double room) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: DefaultTextStyle.of(context).style.merge(style),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+  )..layout(maxWidth: room);
+  final lines = painter.computeLineMetrics().length;
+  painter.dispose();
+  return lines <= 1;
+}
+
+// What an alert or a dialog says under its title, in the [middle] or from the side.
+//
+// On a Mac it is in the ink of its title, as Apple's (35 on a glass of 232 and 238, title and message alike, macOS 27.3). On an iPhone and an iPad
+// Apple's is grey, 135 on 236 and 109 on 32, which comes to 3 to 1: ours is a step darker in the light and lighter in the dark, as with more
+// contrast, and comes to 4.5 and more.
+class _Message extends StatelessWidget {
+  const _Message(this.message, {this.middle = false});
+
+  final String message;
+  final bool middle;
+
+  @override
+  Widget build(BuildContext context) {
+    final align = middle ? TextAlign.center : TextAlign.start;
+    return GlassSizes.isDesktopOf(context)
+        ? TonesChange(
+            brightness: GlassWords.of(context)?.brightness,
+            builder: (context, dark, strong) => Text(
+              message,
+              textAlign: align,
+              style: _messageStyle(context, pageInk(context).at(dark, strong)),
+            ),
+          )
+        : SoftGlassTextTone(
+            tone: GlassTextTone.secondary,
+            reads: true,
+            child: Text(
+              message,
+              textAlign: align,
+              style: _messageStyle(context),
+            ),
+          );
+  }
+}
 
 // The widest word of [text] as it is drawn: the narrowest it can be laid out without breaking one.
 double _widestWord(BuildContext context, String text, TextStyle style) {
@@ -878,7 +943,23 @@ class GlassAlert extends StatelessWidget {
             content == null &&
             ticked == null &&
             help == null,
-        large = size17 >= 17 * _large;
+        large = size17 >= 17 * _large,
+        room = (large ? measures.large : measures.wide) - 2 * measures.words;
+    // Apple's on a Mac: where the title and the message take a line each and nothing else is under them, they stand in the middle; on an iPhone
+    // and an iPad only a title without a message does.
+    final middle = desk
+        ? content == null &&
+              ticked == null &&
+              help == null &&
+              _isLine(
+                context,
+                title,
+                _titleStyle(context, _ink.at(0, 0), alone: quiet),
+                room,
+              ) &&
+              (message == null ||
+                  _isLine(context, message!, _messageStyle(context), room))
+        : quiet;
     // At accessibility sizes it may reach the safe area's edges (62 to 922 of 956).
     final inset = EdgeInsets.symmetric(
       horizontal: large ? 19 : 16,
@@ -949,8 +1030,12 @@ class GlassAlert extends StatelessWidget {
             ),
             child: Text(
               title,
-              textAlign: quiet ? TextAlign.center : TextAlign.start,
-              style: _titleStyle(context, _ink.at(dark, strong), alone: quiet),
+              textAlign: middle ? TextAlign.center : TextAlign.start,
+              style: _titleStyle(
+                context,
+                (desk ? pageInk(context) : _ink).at(dark, strong),
+                alone: quiet,
+              ),
             ),
           ),
           content: quiet && !together
@@ -968,10 +1053,7 @@ class GlassAlert extends StatelessWidget {
                           measures.words,
                           0,
                         ),
-                        child: DefaultGlassTextTone(
-                          tone: GlassTextTone.secondary,
-                          child: Text(message, style: _messageStyle(context)),
-                        ),
+                        child: _Message(message, middle: middle),
                       ),
                     ],
                     if (content case final content?)
@@ -1540,10 +1622,7 @@ class GlassConfirmationDialog extends StatelessWidget {
                         measures.words,
                         0,
                       ),
-                      child: DefaultGlassTextTone(
-                        tone: GlassTextTone.secondary,
-                        child: Text(message, style: _messageStyle(context)),
-                      ),
+                      child: _Message(message),
                     ),
                   Padding(
                     padding: EdgeInsets.fromLTRB(

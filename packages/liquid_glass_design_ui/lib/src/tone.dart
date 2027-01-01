@@ -86,8 +86,12 @@ class SoftGlassTextTone extends StatelessWidget {
     this.blur = 0,
     this.ground,
     this.icons = false,
+    this.reads = false,
     required this.child,
   });
+
+  /// Whether the tone is as with more contrast, at least 4.5 to 1 on the glass, for words that have to be read before one answers.
+  final bool reads;
 
   /// The tone of the words.
   final GlassTextTone tone;
@@ -140,7 +144,7 @@ class SoftGlassTextTone extends StatelessWidget {
           style: glassTextStyle(
             tone,
             dark,
-            strong,
+            reads ? 1 : strong,
             opacity: opacity,
             blur: blur,
             ground: ground,
