@@ -356,13 +356,32 @@ Widget _rows() => SingleChildScrollView(
   ),
 );
 
-// An experiment: says what the keyboard goes to, where a key has brought it there and not the screen reader.
+void _announce(String words) => unawaited(
+  SemanticsService.sendAnnouncement(
+    RendererBinding.instance.renderViews.first.flutterView,
+    words,
+    TextDirection.ltr,
+  ),
+);
+
+// An experiment: says what the keyboard goes to, where a key has brought it there and not the screen reader, whose own keys hold Control and
+// Option. A page that has the keyboard itself is said by its name already.
 void _follow() {
   final owner = RendererBinding.instance.renderViews.first.owner!;
-  var pressed = DateTime(2000);
-  HardwareKeyboard.instance.addHandler((_) {
-    pressed = DateTime.now();
+  final never = DateTime(2000);
+  var pressed = never;
+  HardwareKeyboard.instance.addHandler((event) {
+    final keys = HardwareKeyboard.instance;
+    if (event is! KeyUpEvent) {
+      pressed = keys.isControlPressed || keys.isAltPressed || keys.isMetaPressed
+          ? never
+          : DateTime.now();
+    }
     return false;
+  });
+  SemanticsBinding.instance.addSemanticsActionListener((event) {
+    _say('ACTION ${event.type.name} #${event.nodeId}');
+    pressed = never;
   });
   SemanticsNode? last;
   Timer? soon;
@@ -381,6 +400,7 @@ void _follow() {
     if (on == last) return;
     last = on;
     if (on == null ||
+        on!.flagsCollection.namesRoute ||
         DateTime.now().difference(pressed) > const Duration(seconds: 1)) {
       return;
     }
@@ -393,11 +413,7 @@ void _follow() {
         said.hint,
       ].where((one) => one.isNotEmpty).join(', ');
       _say('FOCUS $words');
-      SemanticsService.sendAnnouncement(
-        RendererBinding.instance.renderViews.first.flutterView,
-        words,
-        TextDirection.ltr,
-      );
+      _announce(words);
     });
   }
 
@@ -409,6 +425,15 @@ void _follow() {
 String _answer(String question) {
   final [verb, ...words] = question.split(' ');
   final name = words.join(' ');
+  // One announcement, and after so many milliseconds another.
+  if (verb == 'tell') {
+    final [wait, first, ...second] = name.split('|');
+    _announce(first);
+    if (second case [final words]) {
+      Timer(Duration(milliseconds: int.parse(wait)), () => _announce(words));
+    }
+    return 'told';
+  }
   (SemanticsNode, Matrix4)? found;
   var presses = false;
   final view = RendererBinding.instance.renderViews.first;

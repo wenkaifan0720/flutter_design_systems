@@ -14,27 +14,26 @@ const run = promisify(execFile);
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
 // The steps of each page. key: one; type: letters; click: the mouse on the named part; do: pressed through the app's semantics; walk: Tab so
-// many times; next, in, act: VoiceOver's own next part, into a group, and press; tree: the app's own semantics; wait: milliseconds.
-// With a + the app itself says what the keyboard goes to, which Flutter doesn't tell a Mac: an experiment of this page alone.
+// many times, each heard to its end; fast: as many one right after the other; pair: a key, so many milliseconds, a key; next, in, act:
+// VoiceOver's own next part, into a group, and press; tell: two announcements of the app, so many milliseconds apart; tree: the app's own
+// semantics; wait: milliseconds. With a + the app itself says what the keyboard goes to, which Flutter doesn't tell a Mac: an experiment of
+// this page alone.
+const LONG = 'It stays in Recently Deleted for thirty days, where you can bring it back whenever you like, from this Mac or from another one';
 const STEPS = {
-  sheet: ['walk 1', 'key enter', 'wait 900', 'next 4', 'key escape', 'wait 700'],
-  alert: ['walk 1', 'key enter', 'wait 900', 'next 6', 'key escape', 'wait 700'],
-  palette: ['walk 1', 'key enter', 'wait 600', 'tree', 'key down', 'type res', 'key enter', 'wait 500'],
-  panels: ['click Sharing details', 'wait 500', 'next 2', 'key escape', 'wait 400'],
-  fields: ['tree', 'next 16'],
-  'fields+': ['walk 10', 'click Project name', 'type a', 'key tab'],
-  menus: ['act', 'next 3', 'act', 'wait 500'],
-  'menus+': ['walk 1', 'key enter', 'key down', 'key down', 'key enter', 'click Photo options', 'key down', 'key down', 'key down', 'key escape'],
-  off: ['tree', 'next 12'],
-  toggles: ['next 10', 'act'],
-  'toggles+': ['walk 8'],
-  'buttons+': ['walk 12'],
-  segments: ['in', 'next 2', 'act'],
-  tables: ['next 10'],
-  lists: ['next 10'],
-  sliders: ['next 5'],
+  'buttons+told': [`tell 0|${LONG}`, 'wait 6000', `tell 400|${LONG}|Zoom in`, 'wait 6000', `tell 4000|${LONG}|Zoom in`, 'wait 6000', 'tell 0|Zoom in', 'wait 3000'],
+  'buttons+': ['walk 2', 'fast 5', 'wait 1500', 'next 3', 'walk 1', 'act', 'tree', 'next 2'],
+  'toggles+': ['next 2', 'act', 'walk 2', 'next 1', 'key tab', 'key space', 'tree'],
+  'fields+': ['next 2', 'walk 2', 'next 1', 'walk 1', 'fast 3'],
+  'lists+': ['next 3', 'walk 3', 'next 2', 'key down'],
+  'tables+': ['walk 4', 'next 2'],
+  'segments+': ['walk 1', 'key right', 'in', 'next 1'],
+  'alert+': ['walk 1', 'key enter', 'wait 3000', 'walk 2', 'key escape', 'wait 2000', 'pair enter 900 tab', 'wait 3000', 'in', 'next 3'],
+  'sheet+': ['walk 1', 'key enter', 'wait 1500', 'in', 'next 3', 'key escape', 'wait 1500'],
+  'palette+': ['walk 1', 'key enter', 'wait 1000', 'key down', 'type res', 'key escape', 'wait 1500'],
+  'menus+': ['walk 1', 'key enter', 'in', 'next 2', 'key escape', 'wait 1000', 'pair enter 250 down', 'wait 1500'],
+  'toasts+': ['walk 1', 'key enter', 'wait 6500', 'pair enter 700 tab', 'wait 3000'],
 };
-const KEYS = { tab: 48, enter: 36, escape: 53, left: 123, right: 124, down: 125, up: 126 };
+const KEYS = { tab: 48, space: 49, enter: 36, escape: 53, left: 123, right: 124, down: 125, up: 126 };
 
 const script = (text) => run('/usr/bin/osascript', ['-e', text], { timeout: 15000 }).then((o) => o.stdout.trim());
 const events = (text) => script(`tell application "System Events" to ${text}`);
@@ -68,6 +67,20 @@ end repeat`]);
   });
 }
 
+// Whether anything sounds: the system keeps itself awake for as long as it does. It shows whether words were cut off.
+const sounds = [];
+let sounding = false;
+let watching = true;
+async function hear() {
+  while (watching) {
+    const { stdout } = await run('/usr/bin/pmset', ['-g', 'assertions']).catch(() => ({ stdout: '' }));
+    const now = /audio/i.test(stdout);
+    if (now !== sounding) sounds.push({ at: Date.now(), words: now ? '(( sound' : '(( still' });
+    sounding = now;
+    await pause(40);
+  }
+}
+
 async function mouse(x, y) {
   await run('/usr/bin/osascript', ['-l', 'JavaScript', '-e', `ObjC.import('CoreGraphics');
 const to = { x: ${x}, y: ${y} };
@@ -85,7 +98,7 @@ async function page(app, name, folder) {
   const ask = path.join(folder, `ask_${name}.txt`);
   const answer = path.join(folder, 'own.txt');
   const before = heard.length;
-  const program = spawn(app, [], { env: { ...process.env, READER_PAGE: name.replace('+', ''), READER_ASK: ask, ...(name.endsWith('+') && { READER_FOLLOW: '1' }) }, stdio: 'ignore' });
+  const program = spawn(app, [], { env: { ...process.env, READER_PAGE: name.split('+')[0], READER_ASK: ask, ...(name.includes('+') && { READER_FOLLOW: '1' }) }, stdio: 'ignore' });
 
   // The app answers in a file: its semantics, where a part is, or that it was pressed.
   async function own(question) {
@@ -97,11 +110,11 @@ async function page(app, name, folder) {
   }
 
   // What is said from now on, until it is quiet for a while.
-  async function listened(from, quiet = 1300, most = 7000) {
+  async function listened(from, quiet = 1300, most = 7000, sound = 0) {
     const start = Date.now();
     await pause(quiet);
     while (Date.now() - start < most && heard.length && Date.now() - heard.at(-1).at < quiet) await pause(60);
-    for (const one of heard.slice(from)) say(`  ${String(one.at - start).padStart(5)}  ${one.words.replaceAll(/[\r\n]+/g, ' / ')}`);
+    for (const one of [...heard.slice(from), ...sounds.slice(sound)].sort((a, b) => a.at - b.at)) say(`  ${String(one.at - start).padStart(5)}  ${one.words.replaceAll(/[\r\n]+/g, ' / ')}`);
   }
 
   try {
@@ -124,10 +137,16 @@ async function page(app, name, folder) {
       for (let turn = 1; turn <= times; turn++) {
         say(`\n> ${verb === 'walk' ? `Tab ${turn}` : verb === 'next' ? `next ${turn}` : step}`);
         const from = heard.length;
+        const sound = sounds.length;
         if (verb === 'walk') await events(`key code ${KEYS.tab}`);
         else if (verb === 'next') await events('key code 124 using {control down, option down}');
         else if (verb === 'in') await events('key code 125 using {control down, option down, shift down}');
         else if (verb === 'act') await events('key code 49 using {control down, option down}');
+        else if (verb === 'fast') await script(`tell application "System Events"\nrepeat ${what} times\nkey code ${KEYS.tab}\ndelay 0.07\nend repeat\nend tell`);
+        else if (verb === 'pair') {
+          const [one, ms, two] = what.split(' ');
+          await script(`tell application "System Events"\nkey code ${KEYS[one]}\ndelay ${ms / 1000}\nkey code ${KEYS[two]}\nend tell`);
+        } else if (verb === 'tell') await own(step);
         else if (verb === 'key') await events(`key code ${KEYS[what]}`);
         else if (verb === 'type') for (const letter of what) await events(`keystroke "${letter}"`), await pause(350);
         else if (verb === 'wait') await pause(Number(what));
@@ -137,7 +156,7 @@ async function page(app, name, folder) {
           if (Number.isNaN(left)) say('  NOT FOUND');
           else await mouse(Math.round(x + left), Math.round(y + high - view + top));
         }
-        await listened(from);
+        await listened(from, 1300, 7000, sound);
       }
     }
     await picture(path.join(folder, `${name}_2.jpg`));
@@ -155,6 +174,7 @@ async function page(app, name, folder) {
 const [app, folder, names] = process.argv.slice(2);
 await voiceOver.start({ capture: false, restoreUserScreenReader: false });
 listen();
+hear();
 if (!app) {
   // Only whether it can be steered here.
   await pause(3000);
@@ -162,6 +182,8 @@ if (!app) {
   await pause(3000);
   console.log(heard.map((one) => one.words).join('\n') || 'NOTHING HEARD');
   asking.kill();
+  watching = false;
+  console.log('sound:', sounds.length, (await run('/usr/bin/pmset', ['-g', 'assertions'])).stdout);
   await voiceOver.stop();
   process.exit(heard.length ? 0 : 1);
 }
