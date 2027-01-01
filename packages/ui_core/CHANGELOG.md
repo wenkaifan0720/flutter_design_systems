@@ -1,5 +1,16 @@
 ## 3.27.0
 
+### Added
+
+- `anchorPoint` of a `RawBottomSheetRoute` and a `RawBottomSheetPage` chooses the half of a folding screen in which the sheet stands, as it
+  does for a dialog.
+
+### Fixed
+
+- **A sheet no longer lies across the hinge of a folding phone that is held like a book.** A `RawBottomSheetRoute` stands in the half where
+  reading starts, and a `RawSideSheetRoute` in the half at its edge, narrower where that half is narrow. `dialogFrom` counts the half's width.
+  On a table a sheet still lies over the fold, and keeps to one half only where a hinge hides a strip of the screen.
+
 ## 3.26.0
 
 ### Added
