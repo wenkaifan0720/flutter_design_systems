@@ -249,11 +249,9 @@ class _SharePainter extends CustomPainter {
 }
 
 /// The task that runs, under its clock, and the keys that stop it or begin
-/// another; [small] at the rack's foot on every other page.
+/// another.
 class _RunningTask extends StatelessWidget {
-  const _RunningTask({this.small = false});
-
-  final bool small;
+  const _RunningTask();
 
   @override
   Widget build(BuildContext context) {
@@ -292,11 +290,7 @@ class _RunningTask extends StatelessWidget {
             value,
             textDirection: TextDirection.ltr,
             style: t.textTheme.figure.copyWith(
-              fontSize: small
-                  ? t.textTheme.title.fontSize
-                  : phone
-                  ? 44
-                  : 58,
+              fontSize: phone ? 44 : 58,
               height: 1.1,
               color: active ? null : t.colors.textMuted,
             ),
@@ -322,30 +316,6 @@ class _RunningTask extends StatelessWidget {
           ? null
           : () => c.track(next.id),
     );
-
-    if (small) {
-      return Row(
-        spacing: 10,
-        children: [
-          const _Clock(size: 44),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.textTheme.secondary,
-                ),
-                elapsed,
-              ],
-            ),
-          ),
-          _SignAct(icon: stop.$2, label: stop.$1, act: stop.$3),
-        ],
-      );
-    }
 
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
