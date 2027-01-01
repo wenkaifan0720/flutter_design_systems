@@ -31,6 +31,9 @@ class _Beside extends InheritedWidget {
 /// How far the ends of a Mac's bar stand from its sides by themselves, and how high and wide a sign on it is.
 const _barSide = 10.0, _barSign = 36.0;
 
+/// How high a Mac's bar is, and its title, the largest words on a page.
+const _barHigh = 64.0, _title = TextStyle(fontSize: 22, height: 26 / 22, fontWeight: FontWeight.w700);
+
 /// How far the tab bar stands from the foot: into the home indicator where there is one, as on an iPhone, else 12.
 double _footGap(EdgeInsets safe) => safe.bottom > 0 ? math.max(safe.bottom - 6, 12) : 12;
 
@@ -294,7 +297,7 @@ class _PageState extends State<_Page> {
             if (photograph) Positioned.fill(child: _Photograph(under: frame != _Frame.foot)),
             Positioned.fill(child: body),
             // Under a talk's bar and its views, and under its field, what scrolls melts into the page.
-            if (!photograph && (page.fills || page.views != null && !taken)) Positioned(top: 0, left: 0, right: 0, height: top, child: _Veil(_ground.at(context))),
+            if (!photograph && (page.fills || page.views != null && !taken)) Positioned(top: 0, left: 0, right: 0, height: top, child: _Veil(_ground.at(context), shut: desk ? (bar - 12) / top : 0)),
             if (page.footer case final footer?)
               Positioned(
                 left: sides.left,
@@ -346,6 +349,14 @@ class _PageState extends State<_Page> {
     return textWidth(context, facts, const TextStyle(fontSize: 12)) <= room - 2 * (16 + 44 + 12) ? facts : brief;
   }
 
+  /// How wide the search over the tasks is in a bar [room] wide: as much as the switch in its middle leaves, between 130 and 220.
+  double _findWide(BuildContext context, double room) {
+    final w = context.words;
+    final words = [for (final one in Arrangement.values) textWidth(context, w.arrangementName(one), const TextStyle(fontSize: 13, fontWeight: FontWeight.w500))];
+    final middle = (words.reduce(math.max) + 24) * words.length + 8;
+    return ((room - 2 * GlassListSection.marginOf(context).left - middle) / 2 - 2 * (_barSign + 12) - 16).clamp(130.0, 220.0);
+  }
+
   Widget _bar(BuildContext context, _Frame frame, StudioText text, {required bool first, required bool aside, required double room}) {
     final page = widget, host = context.workspace, w = context.words, taken = _InBarToo.of(context), tasks = page.tasks && taken;
     // The keys share one glass, search the last of them in every place; what isn't a sign stands beside it.
@@ -358,7 +369,7 @@ class _PageState extends State<_Page> {
     final acts = <Widget>[
       if (tasks) ...[
         SizedBox(
-          width: 220,
+          width: _findWide(context, math.min(room, page.most)),
           child: context.kit.search(
             context,
             label: w.search,
@@ -414,7 +425,7 @@ class _PageState extends State<_Page> {
                         page.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: desk ? 15 : (page.facts == null && page.lead == null ? 22 : 17), height: 1.29, fontWeight: FontWeight.w600),
+                        style: desk ? _title : TextStyle(fontSize: page.facts == null && page.lead == null ? 22 : 17, height: 1.29, fontWeight: FontWeight.w600),
                       ),
                     ),
                     if (page.facts ?? page.lead case final said?)
@@ -422,7 +433,7 @@ class _PageState extends State<_Page> {
                         said,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: desk ? 11 : 12, height: 1.25, color: text.faint),
+                        style: TextStyle(fontSize: desk ? 11 : 12, height: desk ? 1.2 : 1.25, color: text.faint),
                       ),
                   ],
                 ),
@@ -437,9 +448,12 @@ class _PageState extends State<_Page> {
 
 /// The page's own colour over what scrolls under a bar, thinning out towards the page.
 class _Veil extends StatelessWidget {
-  const _Veil(this.color, {this.foot = false});
+  const _Veil(this.color, {this.foot = false, this.shut = 0});
 
   final Color color;
+
+  /// How much of it, from the top, lets nothing through: a Mac's title stands on the page there, with no glass under it.
+  final double shut;
 
   /// Whether it is at the page's foot.
   final bool foot;
@@ -451,8 +465,8 @@ class _Veil extends StatelessWidget {
         gradient: GlassLinearGradient(
           begin: foot ? Alignment.bottomCenter : Alignment.topCenter,
           end: foot ? Alignment.topCenter : Alignment.bottomCenter,
-          colors: [color.withValues(alpha: foot ? .9 : .96), color.withValues(alpha: foot ? .7 : .86), color.withValues(alpha: 0)],
-          stops: const [0, .6, 1],
+          colors: shut > 0 ? [color, color, color.withValues(alpha: 0)] : [color.withValues(alpha: foot ? .9 : .96), color.withValues(alpha: foot ? .7 : .86), color.withValues(alpha: 0)],
+          stops: [0, shut > 0 ? shut : .6, 1],
         ),
       ),
     ),

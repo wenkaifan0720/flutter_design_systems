@@ -243,9 +243,18 @@ class _TimerCard extends StatelessWidget {
 /// A page and, on a Mac, what belongs to it in an inspector at the window's end, as a mail or a note has one. A key of the page's bar takes it
 /// away and brings it back.
 class _Sided extends StatefulWidget {
-  const _Sided({required this.side, required this.page});
+  const _Sided({
+    required this.side,
+    required this.title,
+    this.act,
+    required this.page,
+  });
 
   final Widget? side;
+
+  /// What the inspector is called, and what can be done with it: both stand in the line of the page's bar.
+  final String title;
+  final _SignKey? act;
   final Widget page;
 
   /// The room its sign takes at the window's end, and a gap before it.
@@ -269,7 +278,6 @@ class _SidedState extends State<_Sided> {
   /// What it showed last: a page whose other views say nothing of it keeps it.
   Widget? _last;
 
-
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
@@ -289,7 +297,7 @@ class _SidedState extends State<_Sided> {
             onOpenChanged: (_) => context.workspace.inspect(),
             semanticLabel: context.words.details,
             inspector: StintPane.side(
-              child: _Inspected(_last ?? const SizedBox.shrink()),
+              child: _Inspected(widget.title, _last ?? const SizedBox.shrink()),
             ),
             child: page,
           ),
@@ -298,15 +306,21 @@ class _SidedState extends State<_Sided> {
             PositionedDirectional(
               top: 0,
               end: 0,
-              width: _Sided.sign,
+              width: 180,
               child: _InBar(
                 child: GlassNavigationBar(
                   scrollEdge: false,
                   trailing: [
-                    _SignKey(
-                      CupertinoIcons.sidebar_right,
-                      label: context.words.details,
-                      onPressed: context.workspace.inspect,
+                    GlassButtonGroup(
+                      items: [
+                        if (widget.act case final act? when open)
+                          act.item(context),
+                        _SignKey(
+                          CupertinoIcons.sidebar_right,
+                          label: context.words.details,
+                          onPressed: context.workspace.inspect,
+                        ).item(context),
+                      ],
                     ),
                   ],
                 ),
@@ -327,21 +341,55 @@ class _HasSide extends InheritedWidget {
   bool updateShouldNotify(_HasSide old) => has != old.has;
 }
 
-/// What lies in the inspector, under the bar that goes on over it.
+/// What lies in the inspector, under its name, which stands in the line of the page's bar.
 class _Inspected extends StatelessWidget {
-  const _Inspected(this.side);
+  const _Inspected(this.title, this.side);
 
+  final String title;
   final Widget side;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    padding: EdgeInsets.fromLTRB(
-      12,
-      GlassNavigationBar.topOf(context) + _Frame.side.barHigh + 8,
-      12,
-      24,
-    ),
-    child: _Width(sides: EdgeInsets.zero, child: side),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SizedBox(
+        // A project's facts bring a card's room over them.
+        height:
+            GlassNavigationBar.topOf(context) +
+            _barHigh -
+            (side is RoomFacts ? 16 : 0),
+        child: Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: 24,
+            end: _Sided.sign + _barSign,
+            top: GlassNavigationBar.topOf(context),
+          ),
+          child: OverflowBox(
+            alignment: AlignmentDirectional.topStart,
+            minHeight: _barHigh,
+            maxHeight: _barHigh,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _title,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      Expanded(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+          child: _Width(sides: EdgeInsets.zero, child: side),
+        ),
+      ),
+    ],
   );
 }
 

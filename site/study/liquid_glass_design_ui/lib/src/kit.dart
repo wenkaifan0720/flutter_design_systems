@@ -130,7 +130,20 @@ class _GlassKit extends StudioKit {
     required Widget Function(Widget body, Widget side) together,
     required Widget body,
     required Widget? side,
-  }) => _Sided(side: side, page: page(body));
+  }) {
+    final host = context.workspace, w = context.words, project = host.c.place == Place.projects ? host.c.openedProject : null;
+    return _Sided(
+      side: side,
+      title: host.openTask == null ? w.aboutIt : w.details,
+      act: project == null ? null : _SignKey(StudioSign.edit, label: w.editProject, onPressed: () => host.editProject(project)),
+      page: page(body),
+    );
+  }
+
+  /// In an inspector its head says it, in the line of the page's bar.
+  @override
+  Widget factsHead(BuildContext context, String title, {Widget? act, bool next = false}) =>
+      !next && StintPane.of(context) == StintPaneKind.side ? const SizedBox.shrink() : super.factsHead(context, title, act: act, next: next);
 
   @override
   bool hasRoomBeside(BuildContext context, double room, {required bool fits}) => _Sided.fits(context, room);
@@ -885,7 +898,12 @@ class _GlassKit extends StudioKit {
           padding: const EdgeInsets.only(top: 16),
           child: GlassBoard<Task>(
             semanticLabel: label,
-            columns: columns,
+            // A Mac's names are as large as the other headings in a page, and smaller than its title.
+            columns: !desk
+                ? columns
+                : [
+                    for (final one in columns) RawBoardColumn(id: one.id, label: one.label, items: one.items, labelWidget: Text(one.label, style: text(context).heading)),
+                  ],
             columnWidth: math.max(largeText(context) ? 260 : 176, ((box.maxWidth - 60) / 4).floorToDouble()),
             keyOf: (task) => task.id,
             labelOf: (task) => context.words.text(task.title),
