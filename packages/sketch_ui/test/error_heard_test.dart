@@ -89,6 +89,12 @@ void main() => testErrorHeard(
       labelText: 'City',
       errorText: error,
     ),
+    'a time range picker': (error) => SketchTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a date and time picker': (error) => SketchDateTimePicker(
       value: null,
       onChanged: (_) {},

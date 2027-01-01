@@ -5,10 +5,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
+import 'choices.dart' show SketchSegment, SketchSegmentedButton;
 import 'icons.dart';
 import 'parts/words.dart';
 import 'parts/named_ranges.dart';
@@ -20,7 +22,8 @@ import 'pencil.dart';
 import 'text_field.dart';
 import 'theme.dart';
 
-export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
+export 'package:ui_core/ui_core.dart'
+    show RawCalendarUnit, RawNamedDateRange, RawTimeRange;
 
 /// The days from [start] to [end], including both.
 ///
@@ -57,8 +60,6 @@ class SketchDateRange {
   String toString() => 'SketchDateRange($start – $end)';
 }
 
-DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
-
 /// A time of day. To write it in the user's language, use
 /// `RawWidgetsLocalizations.of(context).formatTimeOfDay(time)`.
 ///
@@ -67,6 +68,7 @@ typedef SketchTime = RawTimeOfDay;
 
 /// A calendar to choose a day in, or with [SketchCalendar.range] several days
 /// in a row. The arrow keys move between the days, and Enter chooses one.
+/// With [unit] it is for whole weeks, months, quarters or years.
 ///
 /// ```dart
 /// SketchCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), selectedDate: day, onDateChanged: setDay)
@@ -81,8 +83,11 @@ class SketchCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onDateChanged,
     this.selectedDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
@@ -98,8 +103,11 @@ class SketchCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onRangeChanged,
     this.selectedRange,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.months = 1,
     this.namedRanges = const [],
     this.autofocus = false,
@@ -126,13 +134,25 @@ class SketchCalendar extends StatefulWidget {
   /// Called with the range when its last day is chosen; null disables it.
   final ValueChanged<SketchDateRange>? onRangeChanged;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
+
   /// How many months show side by side.
+  /// With months, quarters or years as [unit] they are pages of them.
   final int months;
 
   /// Ranges to choose by name, such as "Last 7 days", beside the months or in a
@@ -160,6 +180,21 @@ class SketchCalendar extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<DateTime>('selectedDate', selectedDate))
       ..add(
         DiagnosticsProperty<SketchDateRange>('selectedRange', selectedRange),
@@ -184,6 +219,7 @@ class _SketchCalendarState extends State<SketchCalendar> {
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
     mode: widget._range ? RawCalendarMode.range : RawCalendarMode.single,
+    unit: widget.unit,
     selectedDate: widget.selectedDate,
     selectedRange: widget.selectedRange == null
         ? null
@@ -199,12 +235,13 @@ class _SketchCalendarState extends State<SketchCalendar> {
     final rebuilt =
         old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate ||
+        old.unit != widget.unit ||
         old._range != widget._range;
     final moved = widget._range
         ? widget.selectedRange != old.selectedRange &&
               widget.selectedRange?.start != _controller.selectedRange?.start
         : widget.selectedDate != null &&
-              _day(widget.selectedDate!) != _controller.selectedDate;
+              !_controller.isSelected(widget.selectedDate!);
     if (rebuilt || moved) {
       _controller.dispose();
       _controller = _make();
@@ -215,12 +252,6 @@ class _SketchCalendarState extends State<SketchCalendar> {
   void dispose() {
     _controller.dispose();
     super.dispose();
-  }
-
-  // The place of [month] among those that show.
-  int _placeOf(DateTime month) {
-    final first = _controller.month;
-    return (month.year - first.year) * 12 + month.month - first.month;
   }
 
   void _changed(DateTime day) {
@@ -238,7 +269,6 @@ class _SketchCalendarState extends State<SketchCalendar> {
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
-    final words = RawWidgetsLocalizations.of(context);
     // A day's figures grow with the text up to 1.3 times, as material_ui's
     // calendar caps them: two figures always fit their circle.
     final dayScaler = MediaQuery.textScalerOf(context)
@@ -247,8 +277,36 @@ class _SketchCalendarState extends State<SketchCalendar> {
       RawTapTargets.of(context).touch.height,
       dayScaler.scale(15) * 1.4 + 12,
     );
-    final wash = SketchColors.mix(c.accent, 0.16, c.surface);
     final layers = [widget.style, theme.calendarStyle];
+    final numbers =
+        (widget.showWeekNumbers ?? widget.unit == RawCalendarUnit.week) &&
+        widget.unit.index <= RawCalendarUnit.week.index;
+    final range = _controller.selectedRange;
+    final finished =
+        widget._range && range?.end != null && range!.start != range.end;
+    Widget cell(
+      RawCalendarDayDetails day,
+      Set<WidgetState> states, {
+      double? height,
+      Widget? days,
+    }) {
+      final cell = _DayCell(
+        day: day,
+        states: states,
+        layers: layers,
+        height: height ?? dayHeight,
+        textScaler: dayScaler,
+        isFinished: finished,
+        days: days,
+      );
+      final opens = _controller.selectedDate == null && range == null
+          ? day.isToday
+          : widget._range
+          ? day.isRangeStart
+          : day.isChosen;
+      return opens && day.inMonth ? _OpeningDay(child: cell) : cell;
+    }
+
     final rest = RawStyleOf(layers, const {});
     final room = rest.padding(Directionality.of(context));
     // On a phone it is as wide as the page.
@@ -261,24 +319,21 @@ class _SketchCalendarState extends State<SketchCalendar> {
       child: RawCalendarDatePicker(
         controller: _controller,
         months: widget.months,
+        firstWeekday: widget.firstWeekday,
+        showWeekNumbers: numbers,
         autofocus: widget.autofocus,
         onChanged: _changed,
         minDayWidth: 40,
         headerBuilder: (context, header) {
-          final place = _placeOf(header.month);
+          final place = header.index;
           return Padding(
             padding: const EdgeInsets.only(bottom: SketchSpacing.small),
             child: Row(
               children: [
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: SketchSpacing.small,
-                    ),
-                    child: Text(
-                      header.label,
-                      style: theme.textTheme.label.copyWith(color: c.text),
-                    ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _MonthName(header),
                   ),
                 ),
                 // Months side by side share a pair of arrows: back over the first,
@@ -286,7 +341,7 @@ class _SketchCalendarState extends State<SketchCalendar> {
                 if (place == 0)
                   SketchIconButton(
                     onPressed: header.previous,
-                    semanticLabel: words.previousMonthTooltip,
+                    semanticLabel: header.previousLabel,
                     icon: sketchGlyph(
                       context,
                       RawGlyph.chevronStart,
@@ -303,7 +358,7 @@ class _SketchCalendarState extends State<SketchCalendar> {
                     maintainSize: true,
                     child: SketchIconButton(
                       onPressed: header.next,
-                      semanticLabel: words.nextMonthTooltip,
+                      semanticLabel: header.nextLabel,
                       icon: sketchGlyph(
                         context,
                         RawGlyph.chevronEnd,
@@ -340,113 +395,34 @@ class _SketchCalendarState extends State<SketchCalendar> {
             ],
           ],
         ),
-        dayBuilder: (context, day, states) {
-          final chosen =
-              day.isRangeStart ||
-              day.isRangeEnd ||
-              day.isPreviewEnd ||
-              (states.contains(WidgetState.selected) && !widget._range);
-          final within = (day.inRange || day.inPreview) && !chosen;
-          final range = _controller.selectedRange;
-          final finished =
-              widget._range && range?.end != null && range!.start != range.end;
-          final bandFrom = day.isRangeStart && (finished || day.inPreview);
-          final bandTo = (day.isRangeEnd && finished) || day.isPreviewEnd;
-          final figure = !day.enabled
-              ? c.disabledText
-              : chosen
-              ? c.onAccent
-              : !day.inMonth
-              ? c.textMuted
-              : day.isToday
-              ? c.accent
-              : c.text;
-          final hover =
-              day.enabled &&
-              !chosen &&
-              (states.contains(WidgetState.hovered) ||
-                  states.contains(WidgetState.pressed));
-          final dayStates = {...states, if (chosen) WidgetState.selected};
-          final layered = RawStyleOf(layers, dayStates);
-          final face = sketchControlSize(
-            layered,
-            Size.square(math.min(dayHeight - 4, 40)),
-          );
-          final cell = SizedBox(
+        weekNumberBuilder: (context, number, label) => Center(
+          heightFactor: 1,
+          child: Text(
+            label,
+            maxLines: 1,
+            textScaler: dayScaler,
+            style: theme.textTheme.bodySmall.copyWith(color: c.textMuted),
+          ),
+        ),
+        weekBuilder: (context, week, states, days) =>
+            cell(week, states, days: days),
+        dayBuilder: (context, day, states) => switch (day.unit) {
+          RawCalendarUnit.day => cell(day, states),
+          RawCalendarUnit.week => SizedBox(
             height: dayHeight,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (within || bandFrom || bandTo)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      top: 6,
-                      bottom: 6,
-                      start: bandFrom ? dayHeight / 2 : 0,
-                      end: bandTo && !bandFrom ? dayHeight / 2 : 0,
-                    ),
-                    // Its edges on whole pixels, so that a week's band is one piece.
-                    child: ColoredBox(color: wash, isAntiAlias: false),
-                  ),
-                Center(
-                  child: SizedBox.fromSize(
-                    size: face,
-                    child: SketchStateLayer(
-                      color:
-                          layered.overlayColor?.resolve(dayStates) ??
-                          (hover ? c.hoverOverlay : null),
-                      child: SketchFrame(
-                        seed: day.date.day * 31 + day.date.month,
-                        decoration: sketchDecoration(
-                          theme,
-                          layered,
-                          SketchDecoration(
-                            round: true,
-                            fill: chosen && day.enabled ? c.accent : null,
-                            edge: chosen
-                                ? c.accent
-                                : day.isToday && day.inMonth
-                                ? c.pencil
-                                : null,
-                            stroke: theme.stroke,
-                          ),
-                          corners: const RawCorners.all(RawCorner.full),
-                          size: face,
-                        ),
-                        child: Center(
-                          child: SketchScribble(
-                            shown: states.contains(WidgetState.focused),
-                            seed: day.date.day,
-                            color: chosen ? c.onAccent : null,
-                            child: Text(
-                              day.label,
-                              maxLines: 1,
-                              softWrap: false,
-                              textScaler: dayScaler,
-                              style: theme.textTheme.figure
-                                  .copyWith(fontSize: 15)
-                                  .merge(layered.textStyle)
-                                  .copyWith(
-                                    color: day.enabled
-                                        ? layered.foregroundColor ?? figure
-                                        : figure,
-                                  ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            child: _DayFigure(
+              day: day,
+              layers: layers,
+              states: states,
+              textScaler: dayScaler,
             ),
-          );
-          final opens = _controller.selectedDate == null && range == null
-              ? day.isToday
-              : widget._range
-              ? day.isRangeStart
-              : chosen;
-          return opens && day.inMonth ? _OpeningDay(child: cell) : cell;
+          ),
+          // Where the page is as high as that of the days, it keeps its own
+          // height.
+          _ => Center(
+            heightFactor: 1,
+            child: cell(day, states, height: dayHeight + 4),
+          ),
         },
       ),
     );
@@ -464,6 +440,258 @@ class _SketchCalendarState extends State<SketchCalendar> {
             calendar: calendar,
           );
     return room == null ? shown : Padding(padding: room, child: shown);
+  }
+}
+
+// The name over the days. A press shows the months of the year, and another the
+// years.
+class _MonthName extends StatelessWidget {
+  const _MonthName(this.header);
+
+  final RawCalendarHeaderDetails header;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = SketchTheme.of(context);
+    final style = theme.textTheme.label.copyWith(color: theme.colors.text);
+    final zoomOut = header.zoomOut;
+    if (zoomOut == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: SketchSpacing.small),
+        child: Text(header.label, style: style),
+      );
+    }
+    return SketchButton.text(
+      small: true,
+      onPressed: zoomOut,
+      style: SketchStyle(
+        foregroundColor: WidgetStatePropertyAll(theme.colors.text),
+        textStyle: WidgetStatePropertyAll(style),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: SketchSpacing.small),
+        ),
+      ),
+      child: Text(header.label),
+    );
+  }
+}
+
+RawStyleOf _dayStyle(
+  List<SketchStyle?> layers,
+  RawCalendarDayDetails day,
+  Set<WidgetState> states,
+) => RawStyleOf(layers, {
+  ...states.difference(const {WidgetState.selected}),
+  if (day.isChosen) WidgetState.selected,
+});
+
+// The number of a day, or the name of a month, a quarter or a year.
+Widget _dayWords(
+  BuildContext context,
+  RawCalendarDayDetails day,
+  RawStyleOf layered,
+  TextScaler textScaler,
+) {
+  final theme = SketchTheme.of(context);
+  final c = theme.colors;
+  final figure = !day.enabled
+      ? c.disabledText
+      : day.isChosen
+      ? c.onAccent
+      : !day.inMonth
+      ? c.textMuted
+      : day.isToday
+      ? c.accent
+      : c.text;
+  return Text(
+    day.label,
+    maxLines: 1,
+    softWrap: false,
+    textScaler: textScaler,
+    style: theme.textTheme.figure
+        .copyWith(fontSize: 15)
+        .merge(layered.textStyle)
+        .copyWith(
+          color: day.enabled ? layered.foregroundColor ?? figure : figure,
+        ),
+  );
+}
+
+// A day of a week that is one button. Today is in a pencilled ring.
+class _DayFigure extends StatelessWidget {
+  const _DayFigure({
+    required this.day,
+    required this.layers,
+    required this.states,
+    required this.textScaler,
+  });
+
+  final RawCalendarDayDetails day;
+  final List<SketchStyle?> layers;
+  final Set<WidgetState> states;
+  final TextScaler textScaler;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = SketchTheme.of(context);
+    final words = _dayWords(
+      context,
+      day,
+      _dayStyle(layers, day, states),
+      textScaler,
+    );
+    if (!day.isToday) return Center(child: words);
+    return Center(
+      child: SizedBox.square(
+        dimension: 32,
+        child: SketchFrame(
+          seed: day.date.day * 31 + day.date.month,
+          decoration: SketchDecoration(
+            round: true,
+            edge: day.isChosen ? theme.colors.onAccent : theme.colors.pencil,
+            stroke: theme.stroke,
+          ),
+          child: Center(child: words),
+        ),
+      ),
+    );
+  }
+}
+
+// A day in its circle, or a week, a month, a quarter or a year in a longer ring. A
+// chosen one is filled; the wash of a range runs behind the others.
+class _DayCell extends StatelessWidget {
+  const _DayCell({
+    required this.day,
+    required this.states,
+    required this.layers,
+    required this.height,
+    required this.textScaler,
+    required this.isFinished,
+    required this.days,
+  });
+
+  final RawCalendarDayDetails day;
+  final Set<WidgetState> states;
+  final List<SketchStyle?> layers;
+
+  // The height of its row.
+  final double height;
+  final TextScaler textScaler;
+
+  // Whether a range of several days is chosen.
+  final bool isFinished;
+
+  // The days of a week.
+  final Widget? days;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = SketchTheme.of(context);
+    final c = theme.colors;
+    final isDay = day.unit == RawCalendarUnit.day;
+    final isEnd = day.isChosen;
+    final isWithin = (day.inRange || day.inPreview) && !isEnd;
+    // A month whose range goes on in the next row has no piece of it.
+    final bandFrom =
+        days == null &&
+        (isDay || !day.isRowEnd) &&
+        day.isRangeStart &&
+        (isFinished || (day.inPreview && (isDay || !day.isPreviewEnd)));
+    final bandTo =
+        days == null &&
+        (isDay || !day.isRowStart) &&
+        ((day.isRangeEnd && isFinished) ||
+            (day.isPreviewEnd && (isDay || !day.isRangeStart)));
+    final dayStates = {
+      ...states.difference(const {WidgetState.selected}),
+      if (isEnd) WidgetState.selected,
+    };
+    final layered = _dayStyle(layers, day, states);
+    final isLit =
+        day.enabled &&
+        !isEnd &&
+        (states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.pressed));
+    // A longer ring is as wide as its place, and its height counts for its
+    // corners.
+    final size = isDay
+        ? sketchControlSize(layered, Size.square(math.min(height - 4, 40)))
+        : Size.square(height - 4);
+    final scribble = SketchScribble(
+      shown: states.contains(WidgetState.focused),
+      seed: day.date.day,
+      color: isEnd ? c.onAccent : null,
+      child: days != null
+          ? SizedBox(width: 96, height: textScaler.scale(15) * 1.4)
+          : _dayWords(context, day, layered, textScaler),
+    );
+    final face = SketchStateLayer(
+      color:
+          layered.overlayColor?.resolve(dayStates) ??
+          (isLit ? c.hoverOverlay : null),
+      child: SketchFrame(
+        seed: day.date.day * 31 + day.date.month,
+        decoration: sketchDecoration(
+          theme,
+          layered,
+          SketchDecoration(
+            round: true,
+            fill: isEnd && day.enabled ? c.accent : null,
+            edge: isEnd
+                ? c.accent
+                : day.isToday && day.inMonth && days == null
+                ? c.pencil
+                : null,
+            stroke: theme.stroke,
+          ),
+          corners: const RawCorners.all(RawCorner.full),
+          size: size,
+        ),
+        child: Center(
+          child: isDay
+              ? scribble
+              : FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: SketchSpacing.small,
+                    ),
+                    child: scribble,
+                  ),
+                ),
+        ),
+      ),
+    );
+    return SizedBox(
+      height: height,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (isWithin || bandFrom || bandTo)
+            Padding(
+              padding: EdgeInsetsDirectional.only(
+                top: 6,
+                bottom: 6,
+                start: bandFrom ? height / 2 : 0,
+                end: bandTo && !bandFrom ? height / 2 : 0,
+              ),
+              // Its edges on whole pixels, so that a week's band is one piece.
+              child: ColoredBox(
+                color: SketchColors.mix(c.accent, 0.16, c.surface),
+                isAntiAlias: false,
+              ),
+            ),
+          if (isDay)
+            Center(
+              child: SizedBox.fromSize(size: size, child: face),
+            )
+          else
+            Padding(padding: const EdgeInsets.all(2), child: face),
+          ?days,
+        ],
+      ),
+    );
   }
 }
 
@@ -613,6 +841,8 @@ class _OpeningDay extends StatelessWidget {
 
 /// A field that opens a [SketchCalendar] to choose a day in. With [clearable],
 /// a button below the calendar clears the field.
+/// With [unit] it is for a whole week, month, quarter or year, and [value] is
+/// its first day.
 ///
 /// To write a day as the field does, use
 /// `RawWidgetsLocalizations.of(context).formatMediumDate(day)`.
@@ -638,7 +868,10 @@ class SketchDatePicker extends StatelessWidget {
     this.helper,
     this.errorText,
     this.error,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.selectableDayPredicate,
     this.clearable = false,
     this.style,
@@ -685,8 +918,19 @@ class SketchDatePicker extends StatelessWidget {
   /// A widget in place of [errorText].
   final Widget? error;
 
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
@@ -727,8 +971,17 @@ class SketchDatePicker extends StatelessWidget {
             styles: [style, theme.datePickerStyle, theme.textFieldStyle],
             onPressed: enabled ? anchor.toggle : null,
             icon: sketchGlyph(context, RawGlyph.calendar),
-            text: value == null ? null : words.formatMediumDate(value!),
-            spoken: value == null ? null : words.formatFullDate(value!),
+            text: value == null
+                ? null
+                : RawPeriodWords.of(context).dateLabel(
+                    value!,
+                    unit: unit,
+                    firstWeekday: firstWeekday,
+                    numbersWeeks: showWeekNumbers ?? true,
+                  ),
+            spoken: value == null || unit != RawCalendarUnit.day
+                ? null
+                : words.formatFullDate(value!),
             hint: hintText,
             hintWidget: hint,
             isError: errorText != null || error != null,
@@ -746,7 +999,10 @@ class SketchDatePicker extends StatelessWidget {
                 firstDate: firstDate,
                 lastDate: lastDate,
                 selectedDate: value,
+                unit: unit,
                 currentDate: currentDate,
+                firstWeekday: firstWeekday,
+                showWeekNumbers: showWeekNumbers,
                 selectableDayPredicate: selectableDayPredicate,
                 autofocus: true,
                 style: calendarStyle,
@@ -772,6 +1028,21 @@ class SketchDatePicker extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<DateTime>('value', value))
       ..add(StringProperty('labelText', labelText, defaultValue: null));
   }
@@ -780,6 +1051,7 @@ class SketchDatePicker extends StatelessWidget {
 /// A field that opens a [SketchCalendar] to choose the first and the last day
 /// of a range in. With [clearable], a button below the calendar clears the
 /// field.
+/// With [unit] the range is of whole weeks, months, quarters or years.
 ///
 /// ```dart
 /// SketchDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: setAway)
@@ -802,7 +1074,10 @@ class SketchDateRangePicker extends StatelessWidget {
     this.helper,
     this.errorText,
     this.error,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.clearable = false,
     this.style,
@@ -849,8 +1124,19 @@ class SketchDateRangePicker extends StatelessWidget {
   /// A widget in place of [errorText].
   final Widget? error;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges to choose by name, such as "Last 7 days", beside the calendar or in
   /// a row above it.
@@ -898,13 +1184,20 @@ class SketchDateRangePicker extends StatelessWidget {
             icon: sketchGlyph(context, SketchGlyph.dateRange),
             text: span == null
                 ? null
-                : rangeWords(
+                : unit == RawCalendarUnit.day
+                ? rangeWords(
                     context,
                     words.formatMediumDate(span.start),
                     words.formatMediumDate(span.end),
+                  )
+                : RawPeriodWords.of(context).rangeLabel(
+                    RawDateRange(span.start, span.end),
+                    unit: unit,
+                    firstWeekday: firstWeekday,
+                    numbersWeeks: showWeekNumbers ?? true,
                   ),
             lines: 4,
-            spoken: span == null
+            spoken: span == null || unit != RawCalendarUnit.day
                 ? null
                 : '${words.formatFullDate(span.start)} – '
                       '${words.formatFullDate(span.end)}',
@@ -925,7 +1218,10 @@ class SketchDateRangePicker extends StatelessWidget {
                 firstDate: firstDate,
                 lastDate: lastDate,
                 selectedRange: value,
+                unit: unit,
                 currentDate: currentDate,
+                firstWeekday: firstWeekday,
+                showWeekNumbers: showWeekNumbers,
                 months: wide ? 2 : 1,
                 namedRanges: namedRanges,
                 autofocus: true,
@@ -952,6 +1248,21 @@ class SketchDateRangePicker extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<SketchDateRange>('value', value))
       ..add(
         IterableProperty<String>('namedRanges', [
@@ -1334,6 +1645,358 @@ class SketchDateTimePicker extends StatelessWidget {
       );
   }
 }
+
+/// A field to type a start and an end into, such as opening hours, with a button
+/// that opens wheels for both. It shows how long the range is.
+///
+/// An end before the start is on the next day, as of a night shift, and the field
+/// says so.
+///
+/// ```dart
+/// SketchTimeRangePicker(labelText: 'Doors', value: hours, onChanged: (next) => setState(() => hours = next))
+/// ```
+class SketchTimeRangePicker extends StatelessWidget {
+  /// A field with [value].
+  const SketchTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.label,
+    this.helper,
+    this.error,
+    this.minuteInterval = 5,
+    this.alwaysUse24HourFormat,
+    this.style,
+  }) : assert(minuteInterval > 0 && 60 % minuteInterval == 0);
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label above it.
+  final String? labelText;
+
+  /// The help text under it.
+  final String? helperText;
+
+  /// The error text under it.
+  final String? errorText;
+
+  /// A label of your own, instead of [labelText].
+  final Widget? label;
+
+  /// A help text of your own, instead of [helperText].
+  final Widget? helper;
+
+  /// An error of your own, instead of [errorText].
+  final Widget? error;
+
+  /// The step between minutes on the wheels.
+  final int minuteInterval;
+
+  /// Whether times have 24 hours; null follows the device.
+  final bool? alwaysUse24HourFormat;
+
+  /// The style; it overrides [SketchThemeData.timeFieldStyle] and [SketchThemeData.textFieldStyle]. See [SketchTimeField.style].
+  final SketchStyle? style;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final theme = SketchTheme.of(context);
+    final c = theme.colors;
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final enabled = change != null;
+    final isWrong = range != null && range.isEmpty;
+    final errorText =
+        this.errorText ?? (isWrong ? periods.sameTimesLabel : null);
+    return SketchField(
+      labelText: labelText,
+      label: label,
+      helperText: helperText,
+      helper: helper,
+      errorText: errorText,
+      error: error,
+      enabled: enabled,
+      mergeSemantics: false,
+      child: SketchOwnFocus(
+        child: RawPopover(
+          motion: RawMotion.spring(
+            dampingRatio: SketchMotion.of(context).panelSpring.dampingRatio,
+            stiffness: SketchMotion.of(context).panelSpring.stiffness,
+          ),
+          semanticLabel: words.timePickerDialHelpText,
+          placement: _calendarPlacement,
+          anchorBuilder: (context, anchor) {
+            final box = _segmentBox(
+              context,
+              layers: [style, theme.timeFieldStyle, theme.textFieldStyle],
+              enabled: enabled,
+              error: errorText != null || error != null,
+              seed: sketchSeed('times$labelText'),
+              trailing: (size, color) => RawOpener(
+                isOpen: anchor.isOpen,
+                child: SketchIconButton(
+                  onPressed: enabled ? anchor.toggle : null,
+                  semanticLabel: words.timePickerDialHelpText,
+                  icon: sketchGlyph(context, RawGlyph.clock, size: size),
+                ),
+              ),
+            );
+            return RawTimeRangeField(
+              value: range,
+              onChanged: change,
+              alwaysUse24HourFormat: alwaysUse24HourFormat,
+              // The field round it reads the label once.
+              frameBuilder: (context, states, times) => box.frame(
+                context,
+                states,
+                // On one line, or under one another where that is too long.
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: SketchSpacing.small,
+                  children: [
+                    times,
+                    if (range != null && !isWrong)
+                      // A screen reader hears it with the range.
+                      ExcludeSemantics(
+                        child: Padding(
+                          // Where the figures begin, on a line of its own.
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 3,
+                            vertical: SketchSpacing.tight,
+                          ),
+                          child: Text(
+                            [
+                              periods.durationLabel(range.duration),
+                              if (range.endsNextDay) periods.nextDayLabel,
+                            ].join(' · '),
+                            style: theme.textTheme.bodySmall.copyWith(
+                              color: enabled ? c.textMuted : c.disabledText,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              separatorBuilder: (context) => Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SketchSpacing.tight,
+                ),
+                child: box.literal(context, '–'),
+              ),
+              literalBuilder: box.literal,
+              segmentBuilder: box.segment,
+            );
+          },
+          overlayBuilder: (context, info) => _calendarPanel(
+            info,
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: _TimeRangeWheels(
+                value: range,
+                h24:
+                    alwaysUse24HourFormat ??
+                    MediaQuery.alwaysUse24HourFormatOf(context),
+                minuteInterval: minuteInterval,
+                onCancel: info.close,
+                onCommit: (next) {
+                  info.close();
+                  change?.call(next);
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RawTimeRange>('value', value, defaultValue: null),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(IntProperty('minuteInterval', minuteInterval, defaultValue: 5))
+      ..add(
+        DiagnosticsProperty<SketchStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// What a time range picker opens: one set of wheels for the start and the end.
+// They change a draft until OK.
+class _TimeRangeWheels extends StatefulWidget {
+  const _TimeRangeWheels({
+    required this.value,
+    required this.h24,
+    required this.minuteInterval,
+    required this.onCancel,
+    required this.onCommit,
+  });
+
+  final RawTimeRange? value;
+  final bool h24;
+  final int minuteInterval;
+  final VoidCallback onCancel;
+  final ValueChanged<RawTimeRange> onCommit;
+
+  @override
+  State<_TimeRangeWheels> createState() => _TimeRangeWheelsState();
+}
+
+class _TimeRangeWheelsState extends State<_TimeRangeWheels> {
+  late RawTimeRange _draft;
+  bool _isEnd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Without a range the hour that comes.
+    final next = DateTime.now().hour + 1;
+    _draft =
+        widget.value ??
+        RawTimeRange(
+          RawTimeOfDay(hour: next % 24, minute: 0),
+          RawTimeOfDay(hour: (next + 1) % 24, minute: 0),
+        );
+  }
+
+  void _setTime(RawTimeOfDay time) => setState(
+    () => _draft = _isEnd
+        ? RawTimeRange(_draft.start, time)
+        : RawTimeRange(time, _draft.end),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final h24 = widget.h24;
+    final step = widget.minuteInterval;
+    final time = _isEnd ? _draft.end : _draft.start;
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    String named(String name, RawTimeOfDay time) =>
+        '$name ${words.formatTimeOfDay(time, alwaysUse24HourFormat: widget.h24)}';
+    final commit = _draft.isEmpty ? null : () => widget.onCommit(_draft);
+    return CallbackShortcuts(
+      bindings: {
+        if (commit != null) ...{
+          // Not as it repeats: Enter may still be down from opening the wheels.
+          const SingleActivator(
+            LogicalKeyboardKey.enter,
+            includeRepeats: false,
+          ): commit,
+          const SingleActivator(
+            LogicalKeyboardKey.numpadEnter,
+            includeRepeats: false,
+          ): commit,
+        },
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: SketchSpacing.medium,
+        children: [
+          SketchSegmentedButton<bool>(
+            segments: [
+              SketchSegment(
+                value: false,
+                label: named(periods.startTimeLabel, _draft.start),
+              ),
+              SketchSegment(
+                value: true,
+                label: named(periods.endTimeLabel, _draft.end),
+              ),
+            ],
+            selected: {_isEnd},
+            onSelectionChanged: (isEnd) =>
+                setState(() => _isEnd = isEnd.single),
+          ),
+          // A clock reads its hours and then its minutes in every language.
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: SketchWheelPicker(
+              key: ValueKey(_isEnd),
+              columns: [
+                SketchWheelColumn(
+                  itemCount: h24 ? 24 : 12,
+                  itemLabel: (i) => h24
+                      ? _twoDigits(words, i)
+                      : words.formatDecimal(i == 0 ? 12 : i),
+                  semanticLabel: words.timePickerHourLabel,
+                ),
+                SketchWheelColumn(
+                  itemCount: 60 ~/ step,
+                  itemLabel: (i) => _twoDigits(words, i * step),
+                  semanticLabel: words.timePickerMinuteLabel,
+                ),
+                if (!h24)
+                  SketchWheelColumn(
+                    itemCount: 2,
+                    itemLabel: (i) => i == 0
+                        ? words.anteMeridiemAbbreviation
+                        : words.postMeridiemAbbreviation,
+                    semanticLabel: words.timeFieldDayPeriodLabel,
+                  ),
+              ],
+              selection: [
+                if (h24) time.hour else time.hour % 12,
+                time.minute ~/ step,
+                if (!h24) time.hour ~/ 12,
+              ],
+              onChanged: (picked) => _setTime(
+                RawTimeOfDay(
+                  hour: h24 ? picked[0] : picked[0] + picked[2] * 12,
+                  minute: picked[1] * step,
+                ),
+              ),
+            ),
+          ),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: SketchSpacing.small,
+            runSpacing: SketchSpacing.small,
+            children: [
+              SketchButton(
+                small: true,
+                onPressed: widget.onCancel,
+                child: Text(words.cancelButtonLabel),
+              ),
+              SketchButton.primary(
+                small: true,
+                onPressed: commit,
+                child: Text(words.okButtonLabel),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// [value] in two digits of the reader.
+String _twoDigits(RawWidgetsLocalizations words, int value) =>
+    '${value < 10 ? words.formatDecimal(0) : ''}${words.formatDecimal(value)}';
 
 // The pencil box a time is typed in, or a day and a time: the segment the
 // keys are on washed in the accent, [trailing] at its end (the clock's
