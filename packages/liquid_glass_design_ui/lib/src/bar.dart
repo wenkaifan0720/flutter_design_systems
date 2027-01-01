@@ -507,12 +507,14 @@ class _BarButtons extends InheritedWidget {
   bool updateShouldNotify(_BarButtons oldWidget) => false;
 }
 
+/// Whether [context] lies in [BarButtons]. Not exported.
+bool isBarButton(BuildContext context) =>
+    context.dependOnInheritedWidgetOfExactType<_BarButtons>() != null;
+
 /// Whether a button in [context] is a bar's while the parts are off glass ([GlassSettings.glass]): it has no background then, as Apple's
 /// `hidesSharedBackground` leaves a bar's button; one in a colour of its own keeps that, flat. Not exported.
 bool bareInBar(BuildContext context) =>
-    !isGlass(context) &&
-    (inGlassBar(context) ||
-        context.dependOnInheritedWidgetOfExactType<_BarButtons>() != null);
+    !isGlass(context) && (inGlassBar(context) || isBarButton(context));
 
 /// How far down a sidebar's head starts, 64 points high: where the row of the buttons of a page's [GlassNavigationBar] beside it is in its
 /// middle, so that their titles stand on one line. Not exported.

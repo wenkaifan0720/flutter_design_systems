@@ -13,6 +13,7 @@ import 'glass.dart';
 import 'ground.dart';
 import 'hand.dart';
 import 'moving_page.dart';
+import 'near_tap.dart' show NearTaps;
 import 'opened_by.dart' show MouseHeard;
 import 'over_all.dart' show HostLook;
 import 'over_keyboard.dart';
@@ -197,14 +198,16 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
         // What repaints above the routes alone, such as the overlay putting in or taking out entries that draw nothing, then leaves the
         // ground's own picture as it was, so the glass on the page isn't captured again.
         child: RepaintBoundary(
-          child: _HostWords(
-            dark: dark,
-            style: widget.textStyle,
-            child: HostLook(
-              look: _look(widget),
-              child: widget.toasts
-                  ? GlassToaster(brightness: asked, child: child)
-                  : child,
+          child: NearTaps(
+            child: _HostWords(
+              dark: dark,
+              style: widget.textStyle,
+              child: HostLook(
+                look: _look(widget),
+                child: widget.toasts
+                    ? GlassToaster(brightness: asked, child: child)
+                    : child,
+              ),
             ),
           ),
         ),

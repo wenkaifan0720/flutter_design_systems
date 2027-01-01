@@ -27,6 +27,12 @@
 - **While cards in a grid are chosen, a finger goes sideways over them to choose each that it comes to**, as in Photos on an iPhone: in a
   `RawListSelection` with `grid` and `editing`. A card that it leaves again is as it was. Up and down it scrolls the page as before, and near the bars
   the page scrolls under it. Meanwhile the page is swiped back from its edge alone. It needs ui_core 3.27.0.
+- **A finger beside a button presses it**, as on an iPhone: up to 18 points outside its shape, 12 above and below and 10 beside where it stands in a row
+  that can be tapped itself, and the nearer one of two. That is a `GlassButton`, a `GlassChip`, a `GlassUnfold` and a `GlassLink` on a line of its
+  own. Menus, pickers and split buttons don't, as on an iPhone, nor does a button in a bar, where the glass is shared out already. An iPad's trackpad
+  presses one up to 15 points off; with a Mac's sizes nothing beside a button does. No layout changes, and a drag from there still scrolls. Something
+  of your app's own that takes taps, close to a button, keeps those that land on it. A test that taps just beside a button and expects nothing now
+  presses it.
 
 ## 1.6.0
 
