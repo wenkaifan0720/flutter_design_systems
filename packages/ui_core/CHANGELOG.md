@@ -58,6 +58,14 @@
   the cells on the screen, so 10,000 rows scroll as easily as 100. Columns can stay at either side
   (`RawDataGridColumn.pinned`), and people make them wider, move them and hide them as in `RawTableColumns`, with the
   same `RawTableLayout`. `RawDataGridColumn.number`, `.money` and `.date` write their values in the app's language.
+- **`RawSchedule` shows an app's events by days and hours**, as in a calendar app: a day or several, a week, a month, a list, or people and rooms
+  beside each other (`RawScheduleView`). The events are of any type and in any number; only those in sight are built. Those at the same time stand
+  beside each other, each as wide as it can be, and what has no room is together as "12 more". Whole days and events of 24 hours or more stand above
+  the hours. A swipe turns to the next days, two fingers or Control and the wheel change the height of the hours, and a line goes with the time. The
+  arrow keys go from event to event and through the free time between them, which a screen reader reads too. It knows days of 23 and 25 hours, and
+  shows the hours of other time zones beside (`RawScheduleZone`).
+- Seven texts in all languages: `allDayLabel`, `freeTimeLabel`, `weekLabel`, `agendaLabel`, `eventCountLabel`, `moreCountLabel` and
+  `dayCountLabel`.
 
 ### Fixed
 
