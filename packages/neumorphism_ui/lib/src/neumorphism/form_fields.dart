@@ -194,6 +194,10 @@ class NeumorphicDateField extends StatefulWidget {
     required this.onChanged,
     this.firstDate,
     this.lastDate,
+    this.unit = RawCalendarUnit.day,
+    this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.hintText,
     this.helperText,
     this.errorText,
@@ -217,6 +221,18 @@ class NeumorphicDateField extends StatefulWidget {
 
   /// The last day that can be chosen; null is 31 December 2100.
   final DateTime? lastDate;
+
+  /// What is chosen: a day, or a whole week, month, quarter or year. [value] is its first day.
+  final RawCalendarUnit unit;
+
+  /// The day marked as today; null takes the device's date.
+  final DateTime? currentDate;
+
+  /// The first day of the week, such as `DateTime.monday`; null follows the language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Shown while no day is chosen; null says "Choose a date" in the user's language.
   final String? hintText;
@@ -260,6 +276,28 @@ class NeumorphicDateField extends StatefulWidget {
       ..add(
         DiagnosticsProperty<DateTime>('lastDate', lastDate, defaultValue: null),
       )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
@@ -291,6 +329,10 @@ class _NeumorphicDateFieldState extends State<NeumorphicDateField> {
       value: day,
       firstDate: widget.firstDate,
       lastDate: widget.lastDate,
+      unit: widget.unit,
+      currentDate: widget.currentDate,
+      firstWeekday: widget.firstWeekday,
+      showWeekNumbers: widget.showWeekNumbers,
       title: widget.labelText,
     );
     if (picked != null && picked != day) change(picked);
@@ -303,7 +345,16 @@ class _NeumorphicDateFieldState extends State<NeumorphicDateField> {
     final change = widget.onChanged;
     final shown = day == null
         ? null
-        : NeumorphicFormat.mediumDate(context, day);
+        : widget.unit == RawCalendarUnit.day
+        ? NeumorphicFormat.mediumDate(context, day)
+        : RawPeriodWords.of(context).dateLabel(
+            day,
+            unit: widget.unit,
+            firstWeekday:
+                widget.firstWeekday ??
+                NeumorphicLocalizations.of(context).firstDayOfWeek,
+            numbersWeeks: widget.showWeekNumbers ?? true,
+          );
     final hint =
         widget.hintText ?? NeumorphicLocalizations.of(context).chooseDate;
     final error = widget.errorText;

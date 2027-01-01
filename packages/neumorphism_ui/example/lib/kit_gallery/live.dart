@@ -1133,6 +1133,8 @@ class _LiveExampleState extends State<LiveExample> {
     _part('Calendar', [kitSpecimenCalendar()]),
     _part('Date range', [kitSpecimenDateRangePicker()]),
     _part('Day and time', [kitSpecimenDateTimePicker()]),
+    _part('Month', [kitSpecimenMonthPicker()]),
+    _part('Time range', [kitSpecimenTimeRangePicker()]),
     _part('Ruler', [kitSpecimenRulerPicker()]),
     _part('File drop', [
       NeumorphicFileUpload(

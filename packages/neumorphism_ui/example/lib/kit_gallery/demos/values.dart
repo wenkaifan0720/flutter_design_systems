@@ -19,6 +19,33 @@ Widget kitSpecimenRulerPicker() => kitValue<double>(
   ),
 );
 
+/// The month of a bill.
+Widget kitSpecimenMonthPicker() => kitValue<DateTime>(
+  DateTime(2026, 11),
+  (context, value, change) => NeumorphicDateField(
+    labelText: 'Bill for',
+    unit: RawCalendarUnit.month,
+    value: value,
+    onChanged: change,
+    firstDate: DateTime(2024),
+    lastDate: DateTime(2027),
+    currentDate: DateTime(2026, 11, 6),
+  ),
+);
+
+/// A shop's hours, typed or picked.
+Widget kitSpecimenTimeRangePicker() => kitValue<RawTimeRange?>(
+  const RawTimeRange(
+    RawTimeOfDay(hour: 9, minute: 0),
+    RawTimeOfDay(hour: 17, minute: 30),
+  ),
+  (context, value, change) => NeumorphicTimeRangePicker(
+    labelText: 'Opening hours',
+    value: value,
+    onChanged: change,
+  ),
+);
+
 /// A call's day and time, typed or picked.
 Widget kitSpecimenDateTimePicker() => kitValue<DateTime?>(
   DateTime(2026, 12, 14, 9, 30),
