@@ -195,6 +195,9 @@ class _ChevronPainter extends CustomPainter {
 /// arrows, Page Up and Down turn the months, with Shift the years, Enter or Space chooses (RawCalendarDatePicker's keys). Its words grow with the
 /// text size up to accessibility 1, as Apple's do.
 ///
+/// It is 399 points wide at most, as Apple's, and stands in the middle of a wider room; in a narrower one it takes all of it, with its weeks as
+/// far apart as its days beside each other.
+///
 /// With a Mac's sizes ([GlassDevice]) the month's name is no button and there are no wheels, as in AppKit's calendar. An arrow goes on while the
 /// mouse holds it, by a year with Option and by ten with Command. The mouse dragged over the days takes a day along, or in
 /// [GlassCalendar.range] chooses all of them, and a click with Shift moves the end of the stretch.
@@ -772,17 +775,13 @@ class _GlassCalendarState extends State<GlassCalendar>
         heightFactor: 1,
         child: SizedBox(
           width: math.min(_fullRoom, room.maxWidth),
-          child: _withTime(
-            context,
-            _tuck(room.maxWidth),
-            _spare(context, room.maxWidth),
-          ),
+          child: _withTime(context, _tuck(room.maxWidth)),
         ),
       ),
     );
   }
 
-  Widget _withTime(BuildContext context, double tuck, [double spare = 0]) {
+  Widget _withTime(BuildContext context, double tuck) {
     final body = MediaQuery.textScalerOf(context).scale(Sizes.of(context).body),
         v = widget.value,
         changed = widget.onChanged,
@@ -793,7 +792,7 @@ class _GlassCalendarState extends State<GlassCalendar>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _month(context, timed: true),
+        _month(context),
         Padding(
           padding: macSizesAt(context)
               ? const EdgeInsetsDirectional.fromSTEB(16, 4, 10, 4)
@@ -840,7 +839,6 @@ class _GlassCalendarState extends State<GlassCalendar>
             ],
           ),
         ),
-        if (spare > 0) SizedBox(height: spare),
       ],
     );
   }
@@ -996,25 +994,15 @@ class _GlassCalendarState extends State<GlassCalendar>
     },
   );
 
-  // How far apart a calendar's weeks are in [room] points: as its days beside each other.
+  // How far apart a calendar's weeks are in [room] points: as its days beside each other. Apple's keeps a wide calendar's height and leaves the
+  // rest empty under it (20 points in 370); ours ends with its weeks, or a card around it would look unfinished.
   static double _weekIn(double numeral, double room) => math.max(
     _dot,
     _byNumber(_pitch, numeral) -
         math.max(0, _fullRoom - 2 * _beside - room) / 7,
   );
 
-  // What closer weeks leave under a calendar: Apple's is as high in a narrow room as in a wide one.
-  double _spare(BuildContext context, double room) {
-    final m = _days.month,
-        first = RawWidgetsLocalizations.of(context).firstDayOfWeek,
-        before = (DateTime(m.year, m.month).weekday - first + 7) % 7,
-        weeks = ((before + DateTime(m.year, m.month + 1, 0).day) / 7).ceil(),
-        numeral = _style(_title3, MediaQuery.textScalerOf(context).scale(17));
-    return weeks * (_byNumber(_pitch, numeral) - _weekIn(numeral, room));
-  }
-
-  Widget _month(BuildContext context, {bool timed = false}) =>
-      widget._popover || macSizesAt(context)
+  Widget _month(BuildContext context) => widget._popover || macSizesAt(context)
       ? MacScaled(child: Builder(builder: _monthIn))
       : LayoutBuilder(
           builder: (context, room) => Align(
@@ -1022,12 +1010,7 @@ class _GlassCalendarState extends State<GlassCalendar>
             heightFactor: 1,
             child: SizedBox(
               width: math.min(_fullRoom, room.maxWidth),
-              child: Padding(
-                padding: EdgeInsets.only(
-                  bottom: timed ? 0 : _spare(context, room.maxWidth),
-                ),
-                child: _monthIn(context, room.maxWidth),
-              ),
+              child: _monthIn(context, room.maxWidth),
             ),
           ),
         );

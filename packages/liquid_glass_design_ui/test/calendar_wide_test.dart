@@ -68,10 +68,11 @@ void main() {
     expect(at(t, '8', room).dx, near(33.8));
     expect(at(t, '14', room).dx, near(343.9));
     expect(at(t, '22', room).dy - at(t, '8', room).dy, near(2 * 51.67));
-    // As high as in a wide room, the rest under the time.
-    final high = room.height, time = t.getRect(find.byType(GlassDatePicker));
-    expect((await show(t, calendar(time: true), room: 408)).height, near(high));
-    expect(room.bottom - time.bottom, near(29, 6));
+    // It ends with its weeks and its time.
+    expect(
+      (await show(t, calendar(time: true), room: 408)).height - room.height,
+      near(5 * (55.65 - 51.67)),
+    );
     await show(t, calendar(time: true), room: 370);
     // The time's words and its capsule.
     expect(t.getRect(find.text('Time')).left - room.left, near(16));
