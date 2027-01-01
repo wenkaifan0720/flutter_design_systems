@@ -964,7 +964,7 @@ bool _isControl(RenderObject n) {
   }
   if (n is RenderSemanticsAnnotations) {
     final p = n.properties;
-    return p.button == true ||
+    return _isButton(p) ||
         p.link == true ||
         p.textField == true ||
         p.slider == true ||
@@ -974,6 +974,12 @@ bool _isControl(RenderObject n) {
   }
   return false;
 }
+
+// A tab and an item of a menu are buttons too for a desktop's screen reader.
+bool _isButton(SemanticsProperties p) =>
+    p.button == true &&
+    p.role != SemanticsRole.tab &&
+    p.role != SemanticsRole.menuItem;
 
 // Whether [n] paints a decoration of the look's own (neither a
 // BoxDecoration nor a ShapeDecoration), whose fill and shape the check
@@ -1072,7 +1078,7 @@ String _nameOf(RenderBox control, {Set<RenderBox> skip = const {}}) {
           ? 'a slider'
           : p.link == true
           ? 'a link'
-          : p.button == true
+          : _isButton(p)
           ? 'a button'
           : null;
     }
