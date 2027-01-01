@@ -429,6 +429,7 @@ class _CivicTextFieldState extends State<CivicTextField> {
       labelText: said.label,
       helperText: said.helper,
       errorText: said.error,
+      isError: widget.error != null,
       enabled: enabled,
       focusNode: _focus,
       builder: (context, parts) {

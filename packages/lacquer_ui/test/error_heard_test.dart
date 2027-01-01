@@ -106,4 +106,26 @@ void main() => testErrorHeard(
       errorText: error,
     ),
   },
+  errorWidgets: {
+    'a form field': (error) => LacquerField(
+      labelText: 'City',
+      error: error,
+      child: RawButton(
+        onPressed: () {},
+        builder: (context, states, child) => const Text('Lima'),
+      ),
+    ),
+    'a text field': (error) =>
+        LacquerTextField(labelText: 'City', error: error, onChanged: (_) {}),
+    'a select': (error) => LacquerSelect<String>(
+      items: const [
+        LacquerSelectItem(value: 'Lima', label: Text('Lima')),
+        LacquerSelectItem(value: 'Oslo', label: Text('Oslo')),
+      ],
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      error: error,
+    ),
+  },
 );

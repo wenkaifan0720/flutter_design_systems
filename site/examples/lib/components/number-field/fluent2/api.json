@@ -5,6 +5,8 @@
     "min",
     "max",
     "value",
-    "onChanged"
+    "onChanged",
+    "onClear",
+    "hintText"
   ]
 }

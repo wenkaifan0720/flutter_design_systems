@@ -11,6 +11,8 @@ import '../../icons.dart';
 import '../../parts/measure.dart';
 import '../../parts/mobile.dart';
 import '../../theme.dart';
+import '../../parts/windows.dart';
+import '../icon/icon.dart';
 import '../input/field_core.dart';
 import '../pressable/pressable.dart';
 import '../../parts/subtle.dart';
@@ -23,12 +25,20 @@ import '../../parts/subtle.dart';
 /// ```dart
 /// Fluent2SpinButton(semanticLabel: 'Seats', value: seats, min: 1, max: 50, onChanged: (v) => setState(() => seats = v.toInt()))
 /// ```
+///
+/// With [onClear] the field can be empty, for a number that isn't needed:
+///
+/// ```dart
+/// Fluent2SpinButton(hintText: 'No limit', value: limit, onChanged: (v) => setState(() => limit = v), onClear: () => setState(() => limit = null))
+/// ```
 class Fluent2SpinButton extends StatefulWidget {
   /// A number field with [value]. It doesn't allow [Fluent2InputSize.large].
   const Fluent2SpinButton({
-    required this.value,
+    required this._value,
     required this.onChanged,
+    this.onClear,
     this.semanticLabel,
+    this.hintText,
     this.min,
     this.max,
     this.step = 1,
@@ -52,15 +62,24 @@ class Fluent2SpinButton extends StatefulWidget {
   /// `shadows`.
   final Fluent2Style? style;
 
-  /// The number.
-  final num value;
+  /// The number. Give null for an empty field; this is 0 then.
+  num get value => _value ?? 0;
+  final num? _value;
 
   /// Called with the new number; null disables the field.
   final ValueChanged<num>? onChanged;
 
+  /// Called when the user empties the field; give a null [value] then. On
+  /// Windows the field also gets a button for it. When null, an emptied field
+  /// shows its last number again.
+  final VoidCallback? onClear;
+
   /// The name for a screen reader; when null, the label of the form field
   /// around it.
   final String? semanticLabel;
+
+  /// Shown while it is empty.
+  final String? hintText;
 
   /// The lowest number; no limit when null.
   final num? min;
@@ -104,8 +123,10 @@ class Fluent2SpinButton extends StatefulWidget {
       DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
     );
     properties
-      ..add(DiagnosticsProperty<num>('value', value))
+      ..add(DiagnosticsProperty<num>('value', _value))
       ..add(ObjectFlagProperty<ValueChanged<num>?>.has('onChanged', onChanged))
+      ..add(ObjectFlagProperty<VoidCallback?>.has('onClear', onClear))
+      ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DiagnosticsProperty<num>('min', min, defaultValue: null))
       ..add(DiagnosticsProperty<num>('max', max, defaultValue: null))
@@ -143,9 +164,17 @@ class Fluent2SpinButton extends StatefulWidget {
 class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
   // A whole value stepped by whole steps answers a whole number.
   num _out(double v) =>
-      widget.value is int && widget.step is int && v == v.roundToDouble()
+      widget._value is! double && widget.step is int && v == v.roundToDouble()
       ? v.round()
       : v;
+
+  // Whether the clear button shows, as WinUI's `DeleteButton`: while something
+  // is typed in.
+  bool _clears(Fluent2ThemeData t, Set<WidgetState> states, String words) =>
+      widget.onClear != null &&
+      fluent2OnWindows(t) &&
+      states.contains(WidgetState.focused) &&
+      words.isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -155,6 +184,7 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
     final change = widget.onChanged;
     final live = change != null;
     final small = widget.size == Fluent2InputSize.small;
+    final value = widget._value;
     final format = widget.format;
     final look = Fluent2StyleOf([widget.style, t.textFieldTheme], const {});
     final style =
@@ -202,15 +232,19 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
     // The field's states, for the frame round it, and its words.
     var states = const <WidgetState>{};
     var words = '';
+    VoidCallback? clear;
     return RawNumberField(
-      value: widget.value.toDouble(),
+      value: value?.toDouble(),
       onChanged: !live
           ? null
           : (v) {
-              // Cleared, the field shows the value again.
-              if (v == null) return setState(() {});
+              if (v == null) {
+                widget.onClear?.call();
+                // Without [onClear] the field shows its number again.
+                return setState(() {});
+              }
               final next = _out(v);
-              if (next != widget.value) change(next);
+              if (next != value) change(next);
             },
       min: widget.min?.toDouble(),
       max: widget.max?.toDouble(),
@@ -222,6 +256,10 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
       fieldBuilder: (context, field) {
         states = field.states;
         words = field.controller.text;
+        clear = () {
+          field.controller.clear();
+          field.onEditingComplete();
+        };
         final editor = Fluent2FieldEditor(
           isError: widget.invalid || (scope?.invalid ?? false),
           controller: field.controller,
@@ -229,6 +267,12 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
           enabled: live,
           keyboardType: field.keyboardType,
           inputFormatters: field.inputFormatters,
+          hint: widget.hintText,
+          hintStyle: TextStyle(
+            color: live
+                ? fluent2PlaceholderColor(t, widget.appearance)
+                : c.neutralForegroundDisabled,
+          ),
           // Enter takes the typed value and, as Fluent's text fields do,
           // gives up the focus (a phone's keyboard closes); ui_core's keeps
           // it.
@@ -242,7 +286,10 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
         // which a screen reader still reads. The editor keeps its place either
         // way: built anew as the field takes the focus, it took a new node,
         // and on the web the browser's focus left the field.
-        final rest = format != null && !states.contains(WidgetState.focused);
+        final rest =
+            format != null &&
+            value != null &&
+            !states.contains(WidgetState.focused);
         return Stack(
           alignment: AlignmentDirectional.centerStart,
           children: [
@@ -255,7 +302,7 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
               IgnorePointer(
                 child: ExcludeSemantics(
                   child: Text(
-                    format(widget.value),
+                    format(value),
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.clip,
@@ -302,33 +349,53 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
               height: line,
               child: Row(
                 spacing: t.spacing.xs,
-                children: touch
-                    ? [
-                        Expanded(child: field),
-                        SizedBox(width: target, child: down),
-                        SizedBox(width: target, child: up),
-                      ]
-                    : [
-                        Expanded(child: field),
-                        SizedBox(
-                          width: 24,
-                          child: Column(
-                            children: [
-                              Expanded(child: up),
-                              Expanded(child: down),
-                            ],
+                children: [
+                  Expanded(child: field),
+                  if (_clears(t, states, words))
+                    // As in Windows it is for the pointer alone: a keyboard and
+                    // a screen reader delete the text.
+                    ExcludeFocus(
+                      child: ExcludeSemantics(
+                        child: fluent2InField(
+                          context,
+                          fluent2FieldButton(
+                            t,
+                            const Fluent2Icon(Fluent2Icons.dismiss),
+                            semanticLabel: RawWidgetsLocalizations.of(context)
+                                .clearButtonTooltip,
+                            size: widget.size,
+                            onPressed: () => clear!(),
                           ),
+                          h,
                         ),
-                      ],
+                      ),
+                    ),
+                  if (touch) ...[
+                    SizedBox(width: target, child: down),
+                    SizedBox(width: target, child: up),
+                  ] else
+                    SizedBox(
+                      width: 24,
+                      child: Column(
+                        children: [
+                          Expanded(child: up),
+                          Expanded(child: down),
+                        ],
+                      ),
+                    ),
+                ],
               ),
             ),
           ),
         );
         if (format == null) return frame;
         return Semantics(
-          value: words.isEmpty || states.contains(WidgetState.focused)
+          value:
+              value == null ||
+                  words.isEmpty ||
+                  states.contains(WidgetState.focused)
               ? words
-              : format(widget.value),
+              : format(value),
           child: frame,
         );
       },

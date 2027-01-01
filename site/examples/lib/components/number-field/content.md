@@ -14,6 +14,10 @@ A number field takes a number, typed or changed in steps.
 
 Start with two copies. Add a copy, then lower the count to one and try to decrease it again.
 
+## Leave the field empty
+
+Delete the number and press Enter. The field shows “No limit”, and any number of guests can come. On Windows a button in the field deletes the number too.
+
 ## Shared behaviour
 
 - **Keyboard and focus.** In most design systems the field is one Tab stop; in the others its buttons are stops too. Up and Down change the number by a step. In most design systems Page Up and Page Down change it by a larger one.

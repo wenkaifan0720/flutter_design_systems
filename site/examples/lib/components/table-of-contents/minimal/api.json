@@ -1,0 +1,4 @@
+{
+  "widget": "MinimalContents",
+  "parameters": ["controller", "onChanged", "maxPageWidth", "child"]
+}

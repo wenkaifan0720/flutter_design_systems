@@ -1928,10 +1928,11 @@ class GlossDateTimePicker extends StatelessWidget {
         errorText != null ||
         RawInputDecorator.isErrorOf(context);
     final named = label == null ? labelText : glossLabelText(label!);
+    final errorWords = glossErrorWords(error, errorText);
     Widget field(VoidCallback? toggle, bool open) => RawInputDecorator(
       labelText: named,
       helperText: helper != null ? glossLabelText(helper!) : helperText,
-      errorText: error != null ? glossLabelText(error!) : errorText,
+      errorText: errorWords,
       isError: wrong,
       enabled: enabled,
       // The figures are each their own node; the field names them.
@@ -1958,7 +1959,9 @@ class GlossDateTimePicker extends StatelessWidget {
                     ),
             ),
           parts.control,
+          // The field says its words; an error without any is read itself.
           ExcludeSemantics(
+            excluding: error == null || errorWords != null,
             child: GlossFieldMessage(
               helper: helper,
               error: error,

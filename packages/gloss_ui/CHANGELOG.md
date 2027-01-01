@@ -21,6 +21,8 @@
 - **A `GlossNavigationRail` and a `GlossSidebar` scroll in a low window, such as that of a phone held sideways.** The
   last destinations ran out of it, where nobody could reach them.
 - On a phone held sideways they keep clear of the notch. It lay over the icons.
+- A screen reader reads an `error` of your own that isn't a `Text` on a field without an `errorText`. It said nothing of it.
+  With an `errorText` beside it, it reads that one.
 
 ## 5.12.0
 

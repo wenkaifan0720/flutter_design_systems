@@ -1,0 +1,17 @@
+{
+  "order": 51.5,
+  "group": "Navigation",
+  "title": "Table of contents",
+  "examples": {
+    "read-guide": "Read a guide",
+    "sections-as-tabs": "Show the sections as tabs"
+  },
+  "previewHeight": 480,
+  "phonePreviewHeight": 480,
+  "examplePreviewHeights": {
+    "sections-as-tabs": {
+      "previewHeight": 330,
+      "phonePreviewHeight": 420
+    }
+  }
+}

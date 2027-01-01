@@ -884,9 +884,29 @@ class _SeriesPainter extends CustomPainter {
       if (lines.isEmpty || lines.first.isEmpty) continue;
       canvas.save();
       _clip(canvas, size);
-      clear(s);
-      for (final line in lines) {
-        _paintLine(canvas, line, colours[s]);
+      // A long line is slow to draw with a hole in it: only its part there is.
+      final many = lines.any((line) => line.length > _many);
+      if (many && at != null && !isArea && colours[s].a == 1) {
+        for (final line in lines) {
+          final (from, to) = _near(line, at);
+          _paintLine(canvas, line.sublist(0, from + 1), colours[s], many: many);
+          _paintLine(canvas, line.sublist(to), colours[s], many: many);
+        }
+        clear(s);
+        for (final line in lines) {
+          final (from, to) = _near(line, at);
+          _paintLine(
+            canvas,
+            line.sublist(from, to + 1),
+            colours[s],
+            many: many,
+          );
+        }
+      } else {
+        clear(s);
+        for (final line in lines) {
+          _paintLine(canvas, line, colours[s], many: line.length > _many);
+        }
       }
       canvas.restore();
       if (plot.picked.elementAtOrNull(s) case final point?) {
@@ -951,8 +971,26 @@ class _SeriesPainter extends CustomPainter {
     );
   }
 
-  void _paintLine(Canvas canvas, List<Offset> line, Color colour) {
-    final many = line.length > _many;
+  // The places of the last point of [line] before the picked ones and the first
+  // after them.
+  static (int, int) _near(List<Offset> line, double at) {
+    const room = 4 + 2.0;
+    final back = line.first.dx > line.last.dx;
+    final (first, last) = back
+        ? (at + room, at - room)
+        : (at - room, at + room);
+    bool before(Offset p) => back ? p.dx > first : p.dx < first;
+    bool after(Offset p) => back ? p.dx < last : p.dx > last;
+    final from = line.lastIndexWhere(before), to = line.indexWhere(after);
+    return (math.max(from, 0), to < 0 ? line.length - 1 : to);
+  }
+
+  void _paintLine(
+    Canvas canvas,
+    List<Offset> line,
+    Color colour, {
+    required bool many,
+  }) {
     final path = Path()..addPolygon(line, false);
     if (isArea) {
       final foot = plot.area.bottom;

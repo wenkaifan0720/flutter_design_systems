@@ -890,7 +890,10 @@ class _TextFieldState extends State<RetroDesktopTextField> {
             message = failing && failureLine != null
                 ? Semantics(container: true, child: failureLine(drawn))
                 : ExcludeSemantics(
-                    excluding: !failing || label != null,
+                    // An error without words is read itself.
+                    excluding:
+                        !failing ||
+                        (label != null || nameOnly) && error != null,
                     child: Semantics(container: failing, child: drawn),
                   );
           }

@@ -28,6 +28,7 @@ Widget _contents({
   TextDirection textDirection = TextDirection.ltr,
   bool reduceMotion = false,
   bool hasMark = false,
+  double maxPageWidth = double.infinity,
 }) => harness(
   MediaQuery(
     data: MediaQueryData(size: size, disableAnimations: reduceMotion),
@@ -38,6 +39,7 @@ Widget _contents({
         child: RawContents(
           controller: controller,
           onChanged: onChanged,
+          maxPageWidth: maxPageWidth,
           sideBuilder: (context, contents) => RawContentsList(
             contents: contents,
             markBuilder: hasMark
@@ -123,12 +125,13 @@ ScrollPosition _position(WidgetTester tester) => tester
     .position;
 
 // Scrolls with a wheel.
-Future<void> _scroll(WidgetTester tester, double by) async {
+Future<void> _scroll(
+  WidgetTester tester,
+  double by, {
+  Offset at = const Offset(300, 300),
+}) async {
   await tester.sendEventToBinding(
-    PointerScrollEvent(
-      position: const Offset(300, 300),
-      scrollDelta: Offset(0, by),
-    ),
+    PointerScrollEvent(position: at, scrollDelta: Offset(0, by)),
   );
   await tester.pumpAndSettle();
 }
@@ -462,6 +465,112 @@ void main() {
       expect(tester.getTopLeft(find.text('B')).dy, 56 + 16);
       await _scroll(tester, 1);
       expect(_marked(), 'B');
+    });
+  });
+
+  group('beside the page', () {
+    testWidgets('a wide window has room at both sides', (tester) async {
+      await _pump(tester, _contents(child: _page(_five), maxPageWidth: 720));
+      expect(
+        tester.getRect(find.byType(SingleChildScrollView).first),
+        const Rect.fromLTWH(30, 0, 720, 600),
+      );
+      expect(tester.getTopLeft(find.text('>#A')).dx, 750);
+      await tester.pumpWidget(
+        _contents(
+          child: _page(_five),
+          maxPageWidth: 720,
+          textDirection: TextDirection.rtl,
+        ),
+      );
+      await tester.pump();
+      expect(tester.getTopRight(find.text('>#A')).dx, 250);
+    });
+
+    testWidgets('a narrow one has it below what stands above', (tester) async {
+      await _pump(
+        tester,
+        _contents(
+          child: _page(_five),
+          maxPageWidth: 720,
+          size: const Size(800, 600),
+        ),
+      );
+      expect(
+        tester.getRect(find.byKey(const ValueKey('top'))),
+        const Rect.fromLTWH(0, 0, 800, 40),
+      );
+      expect(
+        tester.getRect(find.byType(SingleChildScrollView)),
+        const Rect.fromLTWH(40, 40, 720, 560),
+      );
+    });
+
+    testWidgets('a wheel scrolls the page', (tester) async {
+      await _pump(tester, _contents(child: _page(_five), maxPageWidth: 720));
+      await _scroll(tester, 100, at: const Offset(10, 300));
+      expect(_position(tester).pixels, 100);
+      await _scroll(tester, 100, at: const Offset(800, 20));
+      expect(_position(tester).pixels, 200);
+      await _scroll(tester, 100);
+      expect(_position(tester).pixels, 300);
+      await _scroll(tester, 99999, at: const Offset(10, 300));
+      expect(_position(tester).pixels, _position(tester).maxScrollExtent);
+    });
+
+    testWidgets('a finger and a trackpad scroll the page', (tester) async {
+      await _pump(tester, _contents(child: _page(_five), maxPageWidth: 720));
+      await tester.dragFrom(const Offset(10, 300), const Offset(0, -100));
+      await tester.pumpAndSettle();
+      expect(_position(tester).pixels, inInclusiveRange(80, 100));
+      final trackpad = TestPointer(2, PointerDeviceKind.trackpad);
+      await tester.sendEventToBinding(
+        trackpad.panZoomStart(const Offset(800, 300)),
+      );
+      for (var i = 1; i <= 10; i++) {
+        await tester.sendEventToBinding(
+          trackpad.panZoomUpdate(
+            const Offset(800, 300),
+            pan: Offset(0, -20.0 * i),
+          ),
+        );
+        await tester.pump();
+      }
+      await tester.sendEventToBinding(trackpad.panZoomEnd());
+      await tester.pumpAndSettle();
+      expect(_position(tester).pixels, greaterThan(200));
+    });
+
+    testWidgets('a list that scrolls itself goes first', (tester) async {
+      await _pump(
+        tester,
+        _contents(child: _page([for (var i = 0; i < 40; i++) ('S$i', 300)])),
+      );
+      final list = tester
+          .state<ScrollableState>(
+            find.ancestor(
+              of: find.text('>#S0'),
+              matching: find.byType(Scrollable),
+            ),
+          )
+          .position;
+      await _scroll(tester, 100, at: const Offset(900, 100));
+      expect(list.pixels, 100);
+      expect(_position(tester).pixels, 0);
+      list.jumpTo(list.maxScrollExtent);
+      await _scroll(tester, 100, at: const Offset(900, 100));
+      expect(_position(tester).pixels, 100);
+    });
+
+    testWidgets('a page that fits stays', (tester) async {
+      await _pump(
+        tester,
+        _contents(child: _page(const [('A', 100), ('B', 100)])),
+      );
+      await _scroll(tester, 100, at: const Offset(900, 300));
+      await tester.dragFrom(const Offset(900, 300), const Offset(0, -100));
+      await tester.pumpAndSettle();
+      expect(_position(tester).pixels, 0);
     });
   });
 

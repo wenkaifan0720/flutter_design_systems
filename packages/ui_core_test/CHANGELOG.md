@@ -8,6 +8,7 @@
   a combobox and a command palette, and the one that Enter takes while one types.
 - `error_heard.dart` with `testErrorHeard` checks that it hears the error of a field as it comes and as it changes, and
   that the field stays the same one meanwhile. All three need ui_core 3.28.0.
+- `testErrorHeard` has `errorWidgets` for fields whose error is a widget of the app's: a screen reader has to find it once, whether it is a `Text` or not.
 
 ### Changed
 

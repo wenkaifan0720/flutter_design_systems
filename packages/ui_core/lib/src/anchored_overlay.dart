@@ -340,8 +340,10 @@ class RawPopoverPositionContext {
 
   /// The space a popover keeps to: the overlay without the safe area, the
   /// on-screen keyboard, a [RawPopoverPadding] and
-  /// [RawPopoverPlacement.margin], and on a folding phone only the half that
-  /// the anchor is in. You may place it outside.
+  /// [RawPopoverPlacement.margin]. You may place it outside.
+  ///
+  /// On a folding phone that is both halves. A popover without a delegate keeps
+  /// to the half that the anchor is in.
   final Rect bounds;
 
   /// The side the popover would open on by itself.
@@ -1936,24 +1938,28 @@ class _RawAnchoredOverlayState extends State<RawPopover>
             0,
           );
     final view = _overlayView(context);
+    final delegate = widget.positionDelegate;
     final outer = rawOverlayBounds(
       overlaySize: raw.overlaySize,
       view: view,
       padding: RawPopoverPadding.of(context),
       margin: widget.placement.margin,
-      half: screenHalfOf(
-        anchor,
-        overlay: Overlay.maybeOf(
-          context,
-          rootOverlay: widget.useRootOverlay,
-        )?.context.findRenderObject(),
-        view: view,
-        textDirection: direction,
-      ),
+      // A caller that places it keeps the whole bounds: it may cover the page
+      // beside what it shows.
+      half: delegate != null
+          ? null
+          : screenHalfOf(
+              anchor,
+              overlay: Overlay.maybeOf(
+                context,
+                rootOverlay: widget.useRootOverlay,
+              )?.context.findRenderObject(),
+              view: view,
+              textDirection: direction,
+            ),
     );
-    final delegate = widget.positionDelegate;
-    // Clear of the shell's navigation where a side there holds it; a caller
-    // that places it keeps the whole bounds.
+    // Clear of the shell's navigation where a side there holds it; here too a
+    // caller that places it keeps them all.
     final clear = delegate == null ? _clearOf(context, outer, anchor) : null;
     final bounds = rawResolveBounds(
       anchor,

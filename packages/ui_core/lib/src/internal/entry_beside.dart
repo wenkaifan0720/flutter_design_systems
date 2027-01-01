@@ -1,0 +1,53 @@
+/// On a Mac, a text entry beside the buttons of its field. Not exported.
+library;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+
+/// For a render object whose node is the text entry and holds the field's other
+/// controls: a button that shows the password, or clears the field.
+///
+/// Flutter makes a Mac's own text field of such a node, and VoiceOver finds
+/// nothing in that. So there the node is a group with the entry and the buttons
+/// in it, also without a button: the first one to come would otherwise replace
+/// the text field that is being typed in. It can go once Flutter's text field
+/// has `accessibilityChildren` on a Mac (not in 3.50.3).
+mixin EntryBeside on RenderObject {
+  SemanticsNode? _entry;
+
+  @override
+  void assembleSemanticsNode(
+    SemanticsNode node,
+    SemanticsConfiguration config,
+    Iterable<SemanticsNode> children,
+  ) {
+    if (kIsWeb ||
+        defaultTargetPlatform != TargetPlatform.macOS ||
+        !config.isTextField ||
+        node.isMergedIntoParent) {
+      _entry = null;
+      super.assembleSemanticsNode(node, config, children);
+      return;
+    }
+    final entry = _entry ??= SemanticsNode(showOnScreen: showOnScreen);
+    entry.rect = semanticBounds;
+    // What is merged into the entry stays in it.
+    final merges = config.isMergingSemanticsOfDescendants;
+    final group = SemanticsConfiguration()..isHidden = config.isHidden;
+    if (config.sortKey case final order?) group.sortKey = order;
+    node.updateWith(
+      config: group,
+      childrenInInversePaintOrder: [entry, if (!merges) ...children],
+    );
+    entry.updateWith(
+      config: config,
+      childrenInInversePaintOrder: merges ? [...children] : const [],
+    );
+  }
+
+  @override
+  void clearSemantics() {
+    super.clearSemantics();
+    _entry = null;
+  }
+}

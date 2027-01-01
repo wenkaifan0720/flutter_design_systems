@@ -9,6 +9,14 @@ String glossLabelText(Widget? child) => switch (child) {
   _ => '',
 };
 
+/// What a field says as its error: the [errorText], else the text of the
+/// [error]. Null when the [error] has none, which is then read itself.
+String? glossErrorWords(Widget? error, String? errorText) {
+  if (error == null || errorText != null) return errorText;
+  final words = glossLabelText(error);
+  return words.isEmpty ? null : words;
+}
+
 /// [child] in a component's text style.
 Widget glossContent(
   Widget child, {

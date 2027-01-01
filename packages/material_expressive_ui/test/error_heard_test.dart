@@ -85,4 +85,10 @@ void main() => testErrorHeard(
       onChanged: (_) {},
     ),
   },
+  errorWidgets: {
+    'a text field': (error) =>
+        ExpressiveTextField(labelText: 'City', error: error, onChanged: (_) {}),
+    'a text area': (error) =>
+        ExpressiveTextArea(labelText: 'City', error: error, onChanged: (_) {}),
+  },
 );

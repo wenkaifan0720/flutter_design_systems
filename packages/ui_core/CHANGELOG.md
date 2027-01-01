@@ -207,6 +207,7 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - **`RawPasswordReveal.peek` shows a password only while its button is held**, as on Windows, and Alt+F8 does the same. The button, with a
   `RawPasswordPeek` round it, is there only for a password typed just now, so that nobody can look at one that is already in the field. A
   screen reader shows it until more is typed.
+- `contentsLabel` is "On this page" in all languages.
 - **`RawContents` shows the headings of a long page in a list**, marks the one that is read and goes to any of them, as "On this page" does
   beside an article. It finds each `RawContentsHeading` by itself. In a page that is built as it is read, `headings` of a `RawSliverList` names
   them by their row, and the list goes to row 4000 without building the rows before it. Where the page is too narrow for a list at its side,
@@ -215,6 +216,7 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - `contentsLabel` is "On this page" in all languages.
 - **`RawMentions` works in any text editor**, such as one for formatted text: give it a `RawMentionsEditor` with the editor's text, its focus
   node, where a word is and how a mention goes in. Lists, search, commands, keys and screen readers work as in a `RawTextField`.
+  With `maxPageWidth` the page and its list stand together in the middle of a wide window, and a wheel beside them scrolls the page too.
 
 ### Changed
 
@@ -248,8 +250,6 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - **With "Animation effects" off in Windows, motion is reduced**, as with an iPhone's Reduce Motion. Flutter doesn't tell an app of that
   switch, so everything moved. `rawReduceMotionOf`, `RawMotionScope.of` and `RawMotionPolicy.of` know it now. Flutter's own widgets don't.
 - Ctrl+Y in a `RawTextField` does again what was undone, in apps on Windows and Linux. Only Ctrl+Shift+Z did.
-- **On a folding phone a popover stands in the half that its button is in**, held like a book and half open on a table, and so do menus, context
-  menus, hover cards, tooltips, the list of a `RawSelect` and the card of a `RawTour`. They lay across the fold.
 - A `RawDateTimeField` shows a value that your app sets before anybody typed in it. It kept the one it began with.
 - **A submenu on a phone has its own width.** With too little room on both sides of its menu it was squeezed into what was left, down to a
   few letters a line. Now it lies over the menu, from the edge of the screen. A `RawPopover` beside its anchor does the same with
@@ -306,6 +306,15 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   only for a page in the window's top left corner. With several pages beside each other the one under the middle of the window's top edge
   scrolls, or else the one on its left: `RawStatusBarScrollToTop` says how to choose another.
 - A tap on the status bar leaves the page under an open menu, popover or sheet where it is. In a sheet the list of the sheet scrolls.
+- **On a folding phone a popover stands in the half that its button is in**, held like a book and half open on a table, and so do menus, context
+  menus, hover cards, tooltips, the list of a `RawSelect` and the card of a `RawTour`. They lay across the fold. One that you place yourself, with a
+  `positionDelegate`, still has the whole screen.
+- An empty `errorText` of a `RawInputDecorator` marks the field as wrong and says nothing to a screen reader. It was told an empty message, and the help
+  text began with a full stop.
+- The `error` widget of a `RawErrorBelow` is read once. With an `errorText` beside it a screen reader read it a second time under the control.
+- **VoiceOver on a Mac comes to the buttons in a field**: the one that shows a password, clears a search or opens a list. A Mac's text field
+  passes on nothing that is in it, so there the text stands beside them, in a group without a name. Elsewhere all is as it was. A test that runs
+  as a Mac and reads a field with `getSemantics` gets that group: look for the flag `isTextField`.
 
 ## 3.27.0
 

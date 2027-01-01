@@ -60,7 +60,8 @@ class FrostedFieldLabels {
       errorText: parts.errorText,
       label: _put(parts.label, label),
       helper: _put(parts.helper, helper),
-      error: _put(parts.error, error),
+      // The field says its words; an error without any is read itself.
+      error: errorPlainText == null ? error : _put(parts.error, error),
       required: parts.required,
       enabled: parts.enabled,
       focused: parts.focused,

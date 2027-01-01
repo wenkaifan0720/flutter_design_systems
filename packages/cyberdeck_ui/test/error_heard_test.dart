@@ -98,4 +98,49 @@ void main() => testErrorHeard(
       onChanged: (_) {},
     ),
   },
+  errorWidgets: {
+    'a form field': (error) => CyberdeckFormField(
+      labelText: 'City',
+      error: error,
+      child: RawButton(
+        onPressed: () {},
+        builder: (context, states, child) => const Text('Lima'),
+      ),
+    ),
+    'a date and time picker': (error) => CyberdeckDateTimePicker(
+      value: null,
+      onChanged: (_) {},
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2030),
+      labelText: 'City',
+      error: error,
+    ),
+    'a password field': (error) => CyberdeckPasswordField(
+      labelText: 'City',
+      error: error,
+      onChanged: (_) {},
+    ),
+    'an input group': (error) =>
+        CyberdeckInputGroup(labelText: 'City', error: error, onChanged: (_) {}),
+    'a select': (error) => CyberdeckSelect<String>(
+      items: const [
+        CyberdeckSelectItem(value: 'Lima', label: Text('Lima')),
+        CyberdeckSelectItem(value: 'Oslo', label: Text('Oslo')),
+      ],
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      error: error,
+    ),
+    'a date picker': (error) => CyberdeckDatePicker(
+      value: null,
+      onChanged: (_) {},
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2030),
+      labelText: 'City',
+      error: error,
+    ),
+    'a text field': (error) =>
+        CyberdeckTextField(labelText: 'City', error: error, onChanged: (_) {}),
+  },
 );

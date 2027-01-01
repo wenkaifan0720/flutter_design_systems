@@ -17,6 +17,8 @@
   beside it. It was squeezed into what was left there. It needs ui_core 3.28.0.
 - On a phone held sideways an `AntSider` keeps its places clear of the notch, which lay over them, and grows by as
   much. The page beside it no longer leaves room for the notch a second time.
+- On a phone, OK closes the wheels of an `AntDatePicker` and an `AntTimePicker`. They stayed open, though the value was
+  taken.
 
 ## 1.6.0
 

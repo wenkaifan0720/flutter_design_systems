@@ -121,6 +121,17 @@ List<String> hear(WidgetTester tester) {
   return announced;
 }
 
+/// How many elements say [words], in their name, their hint or their value.
+int timesSaidOn(WidgetTester tester, String words) {
+  var times = 0;
+  _visit(tester, (node, data, rect) {
+    if ([data.label, data.hint, data.value].any((w) => w.contains(words))) {
+      times++;
+    }
+  });
+  return times;
+}
+
 /// The names of the live regions on the screen.
 List<String> liveOn(WidgetTester tester) {
   final live = <String>[];

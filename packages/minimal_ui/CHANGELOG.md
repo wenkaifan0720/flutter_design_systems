@@ -65,6 +65,10 @@
 - **`MinimalChartOverview` is a small chart of everything for below them.** People drag its window, or one of its two ends.
 - A `MinimalSegmentedButton` with a `value` of null has no segment selected.
 - `editor` of a `MinimalMentions`, for mentions and commands in any text editor, such as one for formatted text. It needs ui_core 3.29.0.
+- **`MinimalContents` lists the headings of a long page**, as "On this page" beside an article: it marks the one that is read and goes to
+  any of them. In a narrow window a button above the page opens the list. It finds the titles of the sections by itself, and a heading
+  of your own in a `RawContentsHeading`. `RawContentsController` opens the page at one, such as for a link. In a wide window the page and
+  its list stand in the middle, 720 wide without the list; `maxPageWidth` changes that. It needs ui_core 3.28.0.
 
 ### Changed
 
@@ -95,6 +99,8 @@
 - On a phone held sideways the side of a `MinimalAppShell` keeps clear of the notch. It lay over the icons.
 - **The first page with a `MinimalTabBar` opens faster in a browser.** It stood still for up to a quarter of a second. Tabs that fit
   are no longer drawn in a layer of their own for a fade that doesn't show, and the line under the chosen tab is drawn ahead.
+- A screen reader reads an `error` of your own that isn't a `Text` on a field without an `errorText`. It said nothing of it.
+- Pointing along a line of more than 200 values is up to twice as fast.
 
 ## 5.12.0
 

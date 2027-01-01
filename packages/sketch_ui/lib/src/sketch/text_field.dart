@@ -143,7 +143,11 @@ class SketchField extends StatelessWidget {
             ),
           parts.control,
           if (shownError != null)
-            sketchErrorLine(context, shownError)
+            // The field says its words; an error without any is read itself.
+            ExcludeSemantics(
+              excluding: parts.errorText != null,
+              child: sketchErrorLine(context, shownError),
+            )
           else if (shownHelper != null && !parts.isError)
             Padding(
               padding: const EdgeInsets.only(top: SketchSpacing.small),
