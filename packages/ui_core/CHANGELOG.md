@@ -161,6 +161,8 @@
 - **In Arabic and Hebrew, Left and Right in a `RawTextField` go the way they point**, with Shift too, by words, and to the end of a line. Flutter's
   field goes back for Left, which is to the right there, and in a browser Left did nothing at the start of a text. Through a number or a
   Latin word in an Arabic text the caret goes on to the same side, as in a Mac's own fields. A mail address in an Arabic field is gone through as before.
+- Under a `RawPressReach.beyondEdge` a held button of a `RawNumberField` stops as the pointer leaves it, and goes on when it comes back, as a
+  `RawButton` does. It went on up to 18 pixels outside, and then stopped for good.
 
 ## 3.27.0
 
