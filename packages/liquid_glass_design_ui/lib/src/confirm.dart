@@ -161,7 +161,7 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
 
   @override
   Widget build(BuildContext context) {
-    final desk = GlassSizes.isDesktopOf(context),
+    final desk = macSizesAt(context),
         phone = !desk && MediaQuery.sizeOf(context).shortestSide < 600,
         side = (desk ? _macHigh : _high) - 2 * _inside,
         large = MediaQuery.textScalerOf(context).scale(side / 2);
@@ -346,7 +346,7 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
                   : GlassWorkMark(
                       state: state,
                       brightness: widget.brightness,
-                      size: GlassSizes.isDesktopOf(context) ? 16 : 26,
+                      size: macSizesAt(context) ? 16 : 26,
                       semanticLabel: '',
                     ),
             ),
@@ -717,7 +717,7 @@ class _GlassHoldToConfirmState extends State<GlassHoldToConfirm>
           child: DefaultTextStyle.merge(
             style: TextStyle(
               fontSize: size.text,
-              height: GlassSizes.isDesktopOf(context) ? macLineHeight : null,
+              height: macSizesAt(context) ? macLineHeight : null,
               leadingDistribution: TextLeadingDistribution.even,
               fontWeight: FontWeight.w400,
               decoration: TextDecoration.none,

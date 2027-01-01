@@ -24,7 +24,7 @@ import 'press_reach.dart';
 import 'programs.dart';
 import 'run.dart';
 import 'scaled.dart' show MacScaled;
-import 'sizes.dart' show GlassSizes;
+import 'sizes.dart' show macSizesAt;
 import 'slab.dart';
 import 'soft.dart';
 import 'source.dart' show GlassSourceBox;
@@ -159,8 +159,7 @@ GlassAccent _given(BuildContext context) =>
 
 /// The page's accent at [context]: an app's own, or the system's blue, which with a Mac's sizes is a Mac's.
 GlassAccent pageAccent(BuildContext context) =>
-    systemBlue(context) &&
-        (GlassSizes.isDesktopOf(context) || MacScaled.isOver(context))
+    systemBlue(context) && (macSizesAt(context) || MacScaled.isOver(context))
     ? macBlue
     : _given(context);
 
@@ -230,7 +229,7 @@ Color accentUnderWhite(BuildContext context, double dark, double strong) =>
 
 /// The same under a chosen row of a table or a list: with a Mac's sizes deeper ([AccentTones.chosenRow]).
 Color accentRow(BuildContext context, double dark, double strong) =>
-    GlassSizes.isDesktopOf(context)
+    macSizesAt(context)
     ? greyed(context, pageAccent(context).chosenRow.at(dark, strong))
     : accentUnderWhite(context, dark, strong);
 

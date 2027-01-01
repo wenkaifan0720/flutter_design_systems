@@ -118,16 +118,36 @@ GlassApp(tintAmount: -.5, home: const Home())
 GlassSettings(glass: false, child: GlassTabBar(index: tab, onChanged: choose, tabs: tabs))
 ```
 
-## Sizes for touch and for a mouse
+## A phone's design or a Mac's
 
-On a phone and a tablet controls have the sizes for touch. On macOS, Windows and Linux, and in a browser there, they have a Mac's sizes and menus. `GlassSizes.touch` and `GlassSizes.desktop` choose for the app or a part of it:
+On a phone and a tablet controls have the sizes for touch. On macOS, Windows and Linux, and in a browser there, they have a Mac's sizes and menus. `device` chooses for the whole app:
 
 ```dart
 // The sizes for touch everywhere, such as for a touch screen in a shop.
-GlassSizes.touch(child: GlassApp(home: const Home()))
+GlassApp(device: GlassDevice.mobile, home: const Home())
 ```
 
-`GlassSizes.isDesktopOf(context)` tells your own widgets which it is.
+`GlassDeviceScope` chooses for a part of it:
+
+```dart
+GlassDeviceScope(device: GlassDevice.desktop, child: const Costs())
+```
+
+What a mouse marks as it passes stays with the computer the app runs on. To show a whole iPhone there, such as in a preview, give its platform and its size too:
+
+```dart
+RawPlatformScope(
+  platform: TargetPlatform.iOS,
+  child: MediaQuery(
+    data: MediaQuery.of(context).copyWith(size: const Size(402, 874)),
+    child: GlassDeviceScope(device: GlassDevice.mobile, child: const OrderPreview()),
+  ),
+)
+```
+
+The third line is for an app that sets a `device` of its own.
+
+`GlassDevice.of(context)` tells your own widgets which it is.
 
 ## Ask a question
 

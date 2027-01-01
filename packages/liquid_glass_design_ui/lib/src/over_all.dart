@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'bar.dart' show glassScreenText;
 import 'glass.dart' show GlassScope, pageAccent, sameGlassPage, withAccent;
 import 'needs.dart' show NeedsScope;
-import 'sizes.dart' show GlassSizes;
+import 'sizes.dart' show GlassDevice, GlassDeviceScope, macSizesAt;
 import 'style.dart' show settingsAt;
 
 // Where a menu, a popover, a sheet or an alert opens. An app that keeps its tab bar on all of its pages has them on a [Navigator] of their own
@@ -171,7 +171,7 @@ Widget Function(Widget child) sameLook(
       hosts = HostLook._between(context, over),
       screen = MediaQuery.of(context),
       way = Directionality.of(context),
-      desktop = GlassSizes.isDesktopOf(context),
+      desktop = macSizesAt(context),
       accent = pageAccent(context),
       dense = GlassScope.reduceTransparencyOf(context);
   return (child) => MediaQuery(
@@ -186,8 +186,14 @@ Widget Function(Widget child) sameLook(
             child: settings(
               themes.wrap(
                 desktop
-                    ? GlassSizes.desktop(child: child)
-                    : GlassSizes.touch(child: child),
+                    ? GlassDeviceScope(
+                        device: GlassDevice.desktop,
+                        child: child,
+                      )
+                    : GlassDeviceScope(
+                        device: GlassDevice.mobile,
+                        child: child,
+                      ),
               ),
             ),
           ),
@@ -211,7 +217,7 @@ Widget Function(Widget child) sameLook(
   }
   final themes = InheritedTheme.capture(from: own.context, to: all.context),
       settings = settingsAt(context),
-      desktop = GlassSizes.isDesktopOf(context),
+      desktop = macSizesAt(context),
       way = Directionality.of(context),
       hosts = HostLook._between(context, all.context),
       light = MediaQuery.platformBrightnessOf(context),
@@ -231,8 +237,14 @@ Widget Function(Widget child) sameLook(
             textDirection: way,
             child: settings(
               desktop
-                  ? GlassSizes.desktop(child: hosts(dialog))
-                  : GlassSizes.touch(child: hosts(dialog)),
+                  ? GlassDeviceScope(
+                      device: GlassDevice.desktop,
+                      child: hosts(dialog),
+                    )
+                  : GlassDeviceScope(
+                      device: GlassDevice.mobile,
+                      child: hosts(dialog),
+                    ),
             ),
           ),
         ),

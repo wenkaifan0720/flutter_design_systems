@@ -1073,7 +1073,7 @@ class GlassUnfold extends StatefulWidget {
   final GlassShape shape;
 
   /// The outline of the glass that opens. [GlassUnfold.pane] without one has a popover's corners there: 34, and 20 with a Mac's sizes
-  /// ([GlassSizes]).
+  /// ([GlassDevice]).
   final GlassShape openShape;
 
   // Whether nobody gave a pane an openShape.

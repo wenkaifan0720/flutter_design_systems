@@ -18,7 +18,7 @@ import 'type.dart';
 /// every text size, as Apple's do. Where there is too little room for all of them, every other one is a dot, and the finger still finds each
 /// section. As Apple advises, leave the chevron and other controls at the end of the rows out where there is an index.
 ///
-/// With a Mac's sizes ([GlassSizes.desktop]) there is none, as on a Mac.
+/// With a Mac's sizes ([GlassDevice.desktop]) there is none, as on a Mac.
 ///
 /// ```dart
 /// GlassListIndex(
@@ -69,7 +69,7 @@ class GlassListIndex extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final way = Directionality.of(context);
-    final desk = GlassSizes.isDesktopOf(context),
+    final desk = macSizesAt(context),
         pad = MediaQuery.sizeOf(context).shortestSide >= 600;
     return TonesChange(
       brightness: brightness,

@@ -20,7 +20,7 @@ A floating action button stays within reach while the page scrolls.
 - `bool? open`: Whether it is open, when the app holds it.
 - `ValueChanged<bool>? onOpenChanged`: Asked to open or close.
 - `AxisDirection direction = AxisDirection.up`: Where the actions are: above the button, or beside it.
-- `double? diameter`: How large the button is: 56 when null, and 36 with a Mac's sizes (`GlassSizes`).
+- `double? diameter`: How large the button is: 56 when null, and 36 with a Mac's sizes (`GlassDevice`).
 - `double? actionDiameter`: How large its actions are.
 - `double? spacing`: How far apart the button and its actions are: when null 12 at the button's usual size, and more or less as `diameter` makes it larger or smaller.
 - `Color? tint`: The button's colour; the page's accent when null.

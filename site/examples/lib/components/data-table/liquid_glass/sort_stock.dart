@@ -66,7 +66,8 @@ class _SortStockState extends State<SortStock> {
     constraints: const BoxConstraints(maxWidth: 620),
     child: LayoutBuilder(
       builder: (context, box) {
-        if (box.maxWidth >= 600 || GlassSizes.isDesktopOf(context)) {
+        if (box.maxWidth >= 600 ||
+            GlassDevice.of(context) == GlassDevice.desktop) {
           return SizedBox(height: 220, child: table(phone: false));
         }
         return Column(

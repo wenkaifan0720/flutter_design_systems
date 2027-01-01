@@ -32,7 +32,7 @@ import 'hover.dart';
 import 'laws.dart' show GlassKind;
 import 'lifted.dart';
 import 'line.dart';
-import 'lists.dart' show RowGround, RowGroundPainter;
+import 'lists.dart' show MenuAsked, RowGround, RowGroundPainter;
 import 'menu.dart' show GlassMenu, MenuCheck, MenuPlaces, MenuWords;
 import 'nav.dart' show offWordsAt;
 import 'opened_by.dart' show openedByKeys;
@@ -249,7 +249,8 @@ class _GlassContextMenuState extends State<GlassContextMenu>
       _keys = false,
       _slides = false,
       _gone = false,
-      _desk = false;
+      _desk = false,
+      _rightClicked = false; // whether a right click opened the Mac's menu
   DeskAnchor? _deskAt;
   Color? _ground;
   FocusNode? _before; // what had the keyboard as a Mac's menu opened
@@ -490,6 +491,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     if (!_desk) _before = keyboardNow();
     setState(() {
       _desk = true;
+      _rightClicked = at != null;
       _keys = keys;
       _away = false;
       _deskAt = at != null
@@ -641,7 +643,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     child: CustomPaint(
       // Off its card, a row has the card's colour under it.
       painter: RowGroundPainter((_away || _grows) && !_gone ? _ground : null),
-      child: widget.child,
+      child: MenuAsked(asked: _desk && _rightClicked, child: widget.child),
     ),
   );
 
@@ -2149,7 +2151,7 @@ class _GlassSplitButtonState extends State<GlassSplitButton> {
         words = RawWidgetsLocalizations.of(context),
         scaler = MediaQuery.textScalerOf(context),
         pad = size.padding.resolve(Directionality.of(context));
-    final line = GlassSizes.isDesktopOf(context) ? 16 / 13 : 20 / 17,
+    final line = macSizesAt(context) ? 16 / 13 : 20 / 17,
         high = scaler.scale(size.text * line) + pad.vertical;
     final menuWords = menuLabel ?? words.splitButtonMenuLabel;
     return GlassMenu.internal(

@@ -9,7 +9,6 @@ import 'package:liquid_glass_design_ui/src/float.dart' show MenuChevron;
 import 'package:liquid_glass_design_ui/src/glass.dart' show GlassPane;
 import 'package:liquid_glass_design_ui/src/laws.dart' show GlassLaws;
 import 'package:liquid_glass_design_ui/src/tones.dart' show AccentTones;
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import 'solid.dart';
 

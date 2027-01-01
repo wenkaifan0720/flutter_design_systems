@@ -219,7 +219,7 @@ typedef GlassPopoverPlace = ({Offset topLeft, Offset growsFrom}) Function(
 
 /// The corners of a popover's glass and a hover card's, where nobody gives others: 34, and with a Mac's sizes 20 (ours).
 GlassShape popoverShapeAt(BuildContext context) =>
-    GlassShape.rounded(GlassSizes.isDesktopOf(context) ? 20 : 34);
+    GlassShape.rounded(macSizesAt(context) ? 20 : 34);
 
 /// Glass that comes out of [child], which it points at with its tail, and goes back into it. With [place] its caller puts it, and it has no
 /// tail. From a button in a [GlassNavigationBar] or a [GlassToolbar] it grows out of the button's own glass instead, as a menu does, and lies
@@ -287,7 +287,7 @@ class GlassPopover extends StatefulWidget {
   /// Regular or clear.
   final GlassKind kind;
 
-  /// The outline of the glass without its tail; corners of 34 when null, and of 20 with a Mac's sizes ([GlassSizes]).
+  /// The outline of the glass without its tail; corners of 34 when null, and of 20 with a Mac's sizes ([GlassDevice]).
   final GlassShape? shape;
 
   /// Light or dark glass; the platform's when null.
@@ -309,7 +309,7 @@ class GlassPopover extends StatefulWidget {
   final String? semanticLabel;
 
   /// Whether the tint of what lies under it is grey while it is there, as iOS greys it under a popover; what lies on it keeps its colour.
-  /// The calendar of a [GlassDatePicker] leaves it as it is, as iOS's does. With a Mac's sizes ([GlassSizes]) nothing greys, as on a Mac,
+  /// The calendar of a [GlassDatePicker] leaves it as it is, as iOS's does. With a Mac's sizes ([GlassDevice]) nothing greys, as on a Mac,
   /// where what lies under a popover keeps its colour, behind the glass too.
   @internal
   final bool greysTint;
@@ -431,7 +431,7 @@ class _GlassPopoverState extends State<GlassPopover>
   void _go() {
     if (widget.open) {
       final now = FocusManager.instance.primaryFocus;
-      final desk = GlassSizes.isDesktopOf(context), keyed = _anchor.hasFocus;
+      final desk = macSizesAt(context), keyed = _anchor.hasFocus;
       // On a Mac a click on its button leaves the keyboard in the field it is in, and there it goes back.
       _back = keyed || desk && now is! FocusScopeNode ? now : null;
       _stays = typesOnScreen(context, now);
@@ -472,7 +472,7 @@ class _GlassPopoverState extends State<GlassPopover>
           widget.flows &&
               widget.place == null &&
               inGlassBar(context) &&
-              !GlassSizes.isDesktopOf(context)
+              !macSizesAt(context)
           ? loneGlassUnder(_anchor.context)
           : null;
       _flows = _source != null;
@@ -533,10 +533,7 @@ class _GlassPopoverState extends State<GlassPopover>
 
   // The tint under it greys the frame it sets off, and a sidebar's once it has come to rest; it comes back as it starts to go.
   void _greys() {
-    if (!widget.open ||
-        !widget.greysTint ||
-        _gone ||
-        GlassSizes.isDesktopOf(context)) {
+    if (!widget.open || !widget.greysTint || _gone || macSizesAt(context)) {
       _tint?.drop();
       _tint = null;
       return;
@@ -574,8 +571,7 @@ class _GlassPopoverState extends State<GlassPopover>
     blockSemantics: true,
     // A tap beside it only closes it, wherever it lands, as on an iPad: a place in the sidebar is not chosen. On its way back one counts again.
     // With a Mac's sizes a click closes it and does what it does there, as on a Mac.
-    consumeOutsideTaps:
-        widget.open && !covered && !GlassSizes.isDesktopOf(context),
+    consumeOutsideTaps: widget.open && !covered && !macSizesAt(context),
     semanticLabel: widget.semanticLabel,
     placement: const RawPopoverPlacement(
       matchAnchorWidth: false,
@@ -618,13 +614,13 @@ class _GlassPopoverState extends State<GlassPopover>
   Widget _stage(BuildContext context, RawPopoverInfo info) => IgnorePointer(
     ignoring: !widget.open,
     child: LeaveTold(
-      onLeave: GlassSizes.isDesktopOf(context) ? null : _leave,
+      onLeave: macSizesAt(context) ? null : _leave,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           // On a Mac only its own button is covered: a click there closes it too, and one elsewhere is the page's as well. On a page that lies in
           // a [GlassSheet], as an app's does, [RawPopover] doesn't hear of that one: all of the page counts as the sheet's.
-          if (GlassSizes.isDesktopOf(context)) ...[
+          if (macSizesAt(context)) ...[
             if (!covered)
               Positioned.fill(
                 child: Listener(
@@ -699,7 +695,7 @@ class _GlassPopoverState extends State<GlassPopover>
   Widget get _held {
     final own = alone(widget.shape),
         shape = own ?? popoverShapeAt(context),
-        least = own == null && !GlassSizes.isDesktopOf(context) ? _least : 0.0;
+        least = own == null && !macSizesAt(context) ? _least : 0.0;
     return Listener(
       behavior: HitTestBehavior.opaque,
       // Going back, nothing in it takes the focus.

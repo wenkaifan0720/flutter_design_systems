@@ -56,7 +56,7 @@ import 'whole.dart' show WholeWords, WordGroup, WordRoom;
 ///
 /// On an iPad and a Mac put it last in [GlassNavigationBar.trailing], where their search is, and leave that bar and the page as they are.
 /// It stays there, [width] wide. On an iPad it widens while it is used, or comes out of its round button, and ends as it loses the focus
-/// without words. On a Mac (see [GlassSizes.isDesktopOf]) it is always a field, and always as wide.
+/// without words. On a Mac (see [macSizesAt]) it is always a field, and always as wide.
 ///
 /// ```dart
 /// GlassToolbar(
@@ -174,8 +174,7 @@ class GlassToolbarSearch extends StatelessWidget {
   final Brightness? brightness;
 
   @override
-  Widget build(BuildContext context) =>
-      GlassSizes.isDesktopOf(context) || inTopBar(context)
+  Widget build(BuildContext context) => macSizesAt(context) || inTopBar(context)
       ? _InPlace(
           this,
           beside: _Spot.of(context)?.beside,
@@ -519,7 +518,7 @@ mixin _Searches<T extends StatefulWidget> on State<T> {
           onFocusChange: _focusChanged,
           onEscape: _end,
           // Apple's: a touch on the page leaves it the keyboard. Flutter's fields let go of it in a browser. With a Mac's sizes it does so itself.
-          onTapOutside: GlassSizes.isDesktopOf(context) ? null : (_) {},
+          onTapOutside: macSizesAt(context) ? null : (_) {},
           glows: way.glows,
           hintWay: folds ? way : null,
           hintLook: folds ? () => way.hint : null,
@@ -786,7 +785,7 @@ class TitleSearch extends StatefulWidget {
 
   // How high they are, how large their words, and how wide each. Measured on Apple's: 178 points on an iPad.
   static (double, double, double) _scopeSizes(BuildContext context) =>
-      GlassSizes.isDesktopOf(context)
+      macSizesAt(context)
       ? (Sizes.desktop.segments, Sizes.desktop.body, 138)
       : (36, 15, 178);
 
@@ -1433,7 +1432,7 @@ class _InPlaceState extends State<_InPlace>
   @override
   Widget build(BuildContext context) {
     final sizes = Sizes.of(context),
-        desk = GlassSizes.isDesktopOf(context),
+        desk = macSizesAt(context),
         high = !desk || inTopBar(context) ? sizes.key : sizes.field,
         folds = _search._button && !desk && !widget.fills,
         field = _piece(context, _stretch, high: high, folds: folds);
@@ -1840,7 +1839,7 @@ class _SearchRowState extends State<SearchRow>
   Widget build(BuildContext context) {
     final search = _search,
         at = widget.children.indexOf(search),
-        desk = GlassSizes.isDesktopOf(context),
+        desk = macSizesAt(context),
         high = widget.high,
         ends = _open || !_move.closed;
     _others.rtl = Directionality.of(context) == TextDirection.rtl;

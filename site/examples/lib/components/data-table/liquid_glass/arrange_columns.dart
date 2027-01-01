@@ -37,7 +37,8 @@ class _ArrangeColumnsState extends State<ArrangeColumns> {
     constraints: const BoxConstraints(maxWidth: 620),
     child: LayoutBuilder(
       builder: (context, box) {
-        final phone = box.maxWidth < 600 && !GlassSizes.isDesktopOf(context);
+        final phone =
+            box.maxWidth < 600 && GlassDevice.of(context) == GlassDevice.mobile;
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [

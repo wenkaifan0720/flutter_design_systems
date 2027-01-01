@@ -1,0 +1,13 @@
+// What dart fix makes of GlassSizes, which is GlassDeviceScope since 1.7.0. isDesktopOf is left to the analyzer.
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+Widget shop() => const GlassDeviceScope(device: GlassDevice.mobile, child: GlassApp(home: Text('Shop')));
+
+Widget preview(Key key, Widget child) =>
+    GlassDeviceScope(device: GlassDevice.desktop, key: key, child: child);
+
+Widget both(Widget child, {required bool desk}) =>
+    desk ? GlassDeviceScope(device: GlassDevice.desktop, child: child) : GlassDeviceScope(device: GlassDevice.mobile, child: child);
+
+double edge(BuildContext context) => GlassSizes.isDesktopOf(context) ? 12 : 18;

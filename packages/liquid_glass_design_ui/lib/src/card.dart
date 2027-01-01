@@ -65,10 +65,10 @@ class GlassCard extends StatefulWidget {
   /// Whether it can be used: its content at half its strength when not, and it takes no press.
   final bool enabled;
 
-  /// The room between its edge and [child]; 16 all round when null, and 12 with a Mac's sizes ([GlassSizes]).
+  /// The room between its edge and [child]; 16 all round when null, and 12 with a Mac's sizes ([GlassDevice]).
   final EdgeInsetsGeometry? padding;
 
-  /// Its outline; corners of 26 points when null, and of 12 with a Mac's sizes ([GlassSizes]).
+  /// Its outline; corners of 26 points when null, and of 12 with a Mac's sizes ([GlassDevice]).
   final GlassShape? shape;
 
   /// Whether the soft shadow lies under it. Without it the card looks as a [GlassListSection]'s does, to stand among them.
@@ -121,7 +121,7 @@ class _GlassCardState extends State<GlassCard>
   Widget _drawn(BuildContext context, CardShape shape) {
     final calm = Moves.of(context) == Moves.none,
         presses = widget.onPressed != null,
-        desk = GlassSizes.isDesktopOf(context);
+        desk = macSizesAt(context);
     final own =
             (widget.brightness ?? MediaQuery.platformBrightnessOf(context)) ==
             Brightness.dark,

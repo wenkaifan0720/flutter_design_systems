@@ -1,0 +1,5 @@
+# The fix tests' own options: `dart fix --compare-to-golden` runs in this folder. A deprecated name used inside its own package is reported
+# only with this lint, and without a report dart fix changes nothing.
+linter:
+  rules:
+    - deprecated_member_use_from_same_package

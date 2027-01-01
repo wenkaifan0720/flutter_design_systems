@@ -1,4 +1,5 @@
-# What dart fix changes in an app that moves to 1.0; the changelog's "Moving to 1.0" tells the same in words.
+# What dart fix changes in an app that moves to 1.0, as the changelog's "Moving to 1.0" tells in words, and to the newer names since.
+# test_fixes/ holds the newer ones before and after (`dart fix --compare-to-golden`, run there).
 version: 1
 transforms:
   - title: "Rename 'destructive' to 'isDestructiveAction' and 'onSelected' to 'onPressed' in GlassMenuItem"
@@ -412,3 +413,39 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'GlassDatePickerMode'
+  - title: "Replace GlassSizes.touch with GlassDeviceScope"
+    date: 2027-01-01
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: 'touch'
+      inClass: 'GlassSizes'
+    changes:
+      - kind: 'addParameter'
+        index: 0
+        name: 'device'
+        style: required_named
+        argumentValue:
+          expression: 'GlassDevice.mobile'
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['liquid_glass_design_ui.dart']
+          constructor: ''
+          inClass: 'GlassDeviceScope'
+  - title: "Replace GlassSizes.desktop with GlassDeviceScope"
+    date: 2027-01-01
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: 'desktop'
+      inClass: 'GlassSizes'
+    changes:
+      - kind: 'addParameter'
+        index: 0
+        name: 'device'
+        style: required_named
+        argumentValue:
+          expression: 'GlassDevice.desktop'
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['liquid_glass_design_ui.dart']
+          constructor: ''
+          inClass: 'GlassDeviceScope'

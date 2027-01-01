@@ -271,7 +271,7 @@ class _Message extends StatelessWidget {
 
 // A bubble's corners: half its height with one line.
 Radius _round(BuildContext context) =>
-    Radius.circular(GlassSizes.isDesktopOf(context) ? 13.5 : 18);
+    Radius.circular(macSizesAt(context) ? 13.5 : 18);
 
 class _Bubble extends StatefulWidget {
   const _Bubble({
@@ -353,7 +353,7 @@ class _BubbleState extends State<_Bubble>
             ),
           ),
           child: Padding(
-            padding: GlassSizes.isDesktopOf(context)
+            padding: macSizesAt(context)
                 ? const EdgeInsets.symmetric(horizontal: 10, vertical: 5)
                 : const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             child: DefaultTextStyle.merge(
