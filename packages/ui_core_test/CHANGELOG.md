@@ -1,3 +1,11 @@
+## 2.18.0
+
+### Added
+
+- `period_pickers.dart` with `testPeriodPickers` checks date pickers that take whole weeks, months, quarters or years: what
+  a press gives, the way from the days to the years, the keyboard, and the room on a phone with large text. Its
+  `testTimeRangePicker` does the same for a picker of a range of times. Both need ui_core 3.29.0.
+
 ## 2.17.0
 
 ### Added

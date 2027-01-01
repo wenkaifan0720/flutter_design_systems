@@ -2,6 +2,8 @@
 
 ### Added
 
+- `RawTimeRangeField.timeBuilder` builds what is round each of the two times, such as a line below the one that people
+  type in.
 - `RawCalendarDatePicker.periodColumns` is how many months or years stand in a row, such as four.
 - `RawPeriodWords.dateLabel` is the text of a field for a day or for a whole week, month, quarter or year, and `rangeLabel`
   that of a range of them, such as "October – November 2026". It was in Minimal before.
