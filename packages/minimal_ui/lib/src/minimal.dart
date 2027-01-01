@@ -143,6 +143,8 @@ export 'package:ui_core/ui_core.dart'
         RawDataGridController,
         RawDataGridPin,
         RawDataGridRange,
+        RawDataGridRequest,
+        RawDataGridResponse,
         RawFormField,
         RawGlyph,
         RawGlyphs,

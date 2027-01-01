@@ -81,6 +81,50 @@ void main() {
     ),
   );
 
+  testWidgets('rows on their way are grey bars, and what failed can be tried '
+      'again', (t) async {
+    var fails = false;
+    entries = RawDataGridController.lazy(
+      rowKey: (entry) => entry.task,
+      load: (request) async {
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        if (fails) throw Exception('502');
+        return RawDataGridResponse(
+          rows: [
+            for (var i = request.first; i < request.first + request.count; i++)
+              (task: 'Task $i', hours: i % 8 + .5, isBilled: i.isEven),
+          ],
+          rowCount: 5000,
+        );
+      },
+      columns: entries.columns,
+    );
+    addTearDown(entries.dispose);
+    final bars = find.byType(FractionallySizedBox);
+    await show(t);
+    await t.pump(const Duration(milliseconds: 50));
+    expect(bars, findsNothing);
+    await t.pump(const Duration(milliseconds: 100));
+    expect(bars, findsAtLeast(20));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(bars, findsNothing);
+    expect(find.text('Task 3'), findsOneWidget);
+    fails = true;
+    entries.query = 'x';
+    await t.pump(const Duration(seconds: 1));
+    await t.pump();
+    expect(bars, findsNothing);
+    expect(find.text("Couldn't load results"), findsOneWidget);
+    expect(find.textContaining('502'), findsNothing);
+    fails = false;
+    await t.tap(find.text('Try again'));
+    await t.pump(const Duration(milliseconds: 450));
+    await t.pump();
+    expect(find.text('Try again'), findsNothing);
+    expect(find.text('Task 3'), findsOneWidget);
+    await t.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('a yes is a check mark, which a screen reader reads', (t) async {
     await show(t);
     await t.pumpAndSettle();

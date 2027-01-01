@@ -39,6 +39,8 @@
   spreadsheet. Its columns sort, stay in view, and can be made wider, moved and hidden. With `onRowsChanged` people type into the cells
   and paste from a spreadsheet; what can't be read says so in its cell, and a message counts what didn't fit. Rows stand in groups with
   their totals (`groupBy` of its controller), and `RawDataGridController.tree` shows things that hold others, such as projects and their parts.
+  `RawDataGridController.lazy` loads rows from a server or a database as people come to them: grey bars stand for those on their way,
+  and a button tries again what failed.
 
 ### Changed
 
