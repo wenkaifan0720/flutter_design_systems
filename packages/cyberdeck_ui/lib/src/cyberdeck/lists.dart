@@ -354,7 +354,7 @@ class CyberdeckSectionHeader extends StatelessWidget {
             line: theme.lineStyle,
             glow: theme.lineGlow,
           );
-    final Widget header = Padding(
+    final Widget bar = Padding(
       padding: const EdgeInsets.only(
         top: CyberdeckSpacing.large,
         bottom: CyberdeckSpacing.medium,
@@ -484,7 +484,16 @@ class CyberdeckSectionHeader extends StatelessWidget {
         ),
       ),
     );
-    return Semantics(header: true, child: header);
+    final header = Semantics(header: true, child: bar);
+    // For the contents of a page.
+    final name = cyberdeckSemanticLabelOf(title);
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 
   @override
