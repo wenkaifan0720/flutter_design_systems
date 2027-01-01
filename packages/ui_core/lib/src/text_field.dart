@@ -1774,6 +1774,7 @@ class _RawTextFieldState extends State<RawTextField>
   @override
   void initState() {
     super.initState();
+    RawDesktopSemantics.ensure();
     _selectionGestureDetectorBuilder =
         _RawTextFieldSelectionGestureDetectorBuilder(state: this);
     if (widget.controller == null) _createLocalController();

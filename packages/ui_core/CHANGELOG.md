@@ -2,6 +2,8 @@
 
 ### Added
 
+- **Text fields have their names and their text for VoiceOver on a Mac.** Each was "edit text", and its text was there only once somebody had typed
+  in it.
 - `RawCalendarDatePicker.periodColumns` is how many months or years stand in a row, such as four.
 - `RawPeriodWords.dateLabel` is the text of a field for a day or for a whole week, month, quarter or year, and `rangeLabel`
   that of a range of them, such as "October – November 2026".
@@ -47,6 +49,7 @@
 - VoiceOver on a Mac says of a check box that it is mixed (`RawWidgetsLocalizations.mixedLabel`, in 30 languages). It said "unchecked" alone.
 - On macOS, Windows and Linux a read-only text field that opens something, such as a select, is a button for a screen reader. It was a text
   that can't be pressed.
+- On a Mac a text field no longer keeps for other programs what stands in the next one, such as a password.
 - A `RawDataGridController` that is to group or sort by a column it doesn't have says which one. It said "No element".
 - A `RawDialPicker` in more room than its drawing takes, such as a wide column, goes to the value under the pointer. It took the middle of
   the room for that of the dial.
