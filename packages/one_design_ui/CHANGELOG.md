@@ -8,6 +8,8 @@
 - The page comes back behind a picture that closes in `showOneImageViewer`. The ground turned black first.
 - The focus ring of a row in a `OneListGroup` is round from first to last. Its corners were square while it came and
   went.
+- With larger text a `OneIconButton` grows with its icon, which reached the edge of the button. The arrow of a
+  `OneSelect` grows too, and the count on a place in the bar keeps off its icon.
 
 ## 1.3.0
 

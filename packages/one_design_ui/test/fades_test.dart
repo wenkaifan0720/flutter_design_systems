@@ -138,4 +138,70 @@ void main() {
     }
     await clear(tester);
   });
+
+  testWidgets('a round button grows with its icon', (tester) async {
+    for (final scale in [1.0, 1.5, 2.0]) {
+      await show(
+        tester,
+        OneIconButton(
+          icon: const OneIcon(OneIcons.home),
+          semanticLabel: 'Add',
+          onPressed: () {},
+        ),
+        scale: scale,
+      );
+      final icon = tester.getSize(find.byType(OneIcon));
+      final disc = tester.getSize(
+        find.descendant(
+          of: find.byType(OneIconButton),
+          matching: find.byType(OneSurface),
+        ),
+      );
+      expect(icon.height, 22 * scale);
+      expect(disc.height - icon.height, 18, reason: 'text at $scale');
+      expect(disc.width, disc.height);
+    }
+    await clear(tester);
+  });
+
+  testWidgets('the count on a place keeps off its icon in large text', (
+    tester,
+  ) async {
+    for (final scale in [1.0, 2.0]) {
+      await show(
+        tester,
+        SizedBox(
+          height: 600,
+          child: OneScaffold(
+            selectedIndex: 0,
+            onDestinationSelected: (_) {},
+            destinations: const [
+              OneDestination(
+                icon: OneIcon(OneIcons.home),
+                label: 'Today',
+                badge: '2',
+              ),
+              OneDestination(icon: OneIcon(OneIcons.bell), label: 'Search'),
+            ],
+            body: const SizedBox(),
+          ),
+        ),
+        scale: scale,
+      );
+      final icon = tester.getRect(
+        find.byWidgetPredicate((w) => w is OneIcon && w.icon == OneIcons.home),
+      );
+      final count = tester.getRect(
+        find
+            .ancestor(of: find.text('2'), matching: find.byType(DecoratedBox))
+            .first,
+      );
+      expect(
+        count.intersect(icon).width,
+        lessThan(8),
+        reason: 'text at $scale: $count on $icon',
+      );
+    }
+    await clear(tester);
+  });
 }
