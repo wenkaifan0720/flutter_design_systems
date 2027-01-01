@@ -371,3 +371,14 @@ double hologramFieldHeight(BuildContext context, RawStyleOf look) {
             18,
       );
 }
+
+/// For the contents of a page: [header] with the text of its [title].
+Widget hologramHeading(Widget title, Widget header) {
+  final name = switch (title) {
+    final Text words => words.data ?? words.textSpan?.toPlainText(),
+    _ => null,
+  };
+  return name == null
+      ? header
+      : RawContentsHeading(label: name, includeSemantics: false, child: header);
+}
