@@ -20,6 +20,7 @@ extension _Time on _WorkspaceState {
         ),
         body: WhenReady(
           this,
+          timed: true,
           builder: (_) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
