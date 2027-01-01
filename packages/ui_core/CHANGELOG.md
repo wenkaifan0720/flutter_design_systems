@@ -8,6 +8,9 @@
   as the focus leaves, and reads a pasted "€1.234,50" or "1 234,50". A full stop or a comma works as the decimal sign on any keyboard, so that
   "1.5" typed in a German app is one and a half and not fifteen. With more than one currency your design system puts a list beside it, and
   `min` and `max` bring their own error texts in all 30 languages.
+- **`RawFormattedField` writes what is typed in a format**, such as a card number in fours: `RawMaskFormat('#### #### #### ####')`. The caret stays
+  behind the character it was behind, and a pasted number may have other marks. For a format that a mask can't describe, extend `RawFieldFormat`;
+  its `formatter` writes the text of any other text field.
 - `placement` of a `RawContextMenu` says where the menu opens from the point of the click, such as right at it with a `gap` of 0.
   A submenu, also one of a `RawMenuBar`, comes as near to the edges of the screen as its menu (`margin`).
 - `anchorPoint` of a `RawBottomSheetRoute` and a `RawBottomSheetPage` chooses the half of a folding screen in which the sheet stands, as it

@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'form_field.dart' show RawInputDecorator;
-import 'internal/focus_leaving.dart';
+import 'internal/typed_field.dart';
 import 'internal/typed_money.dart';
 import 'internal/typed_text.dart';
 import 'localizations.dart';
@@ -218,10 +218,7 @@ class RawMoneyField extends StatefulWidget {
   }
 }
 
-class _RawMoneyFieldState extends State<RawMoneyField> {
-  TextEditingController? _ownController;
-  FocusNode? _ownNode;
-  bool _autofocused = false;
+class _RawMoneyFieldState extends State<RawMoneyField> with TypedField {
   // The amount last told or given.
   RawMoney? _value;
   late String _currency;
@@ -230,17 +227,17 @@ class _RawMoneyFieldState extends State<RawMoneyField> {
   bool _refused = false;
   // The focus has left the field since its amount was last within the limits.
   bool _checked = false;
-  // The field itself is writing.
-  bool _writes = false;
 
   late final _formatter = TypedTextFormatter(_format(), onRefused: _refuse);
 
-  TextEditingController get _controller =>
-      widget.controller ?? (_ownController ??= TextEditingController());
-  FocusNode get _node =>
-      widget.focusNode ?? (_ownNode ??= FocusNode(debugLabel: 'money field'));
-
-  bool get _enabled => widget.onChanged != null;
+  @override
+  TextEditingController? get givenController => widget.controller;
+  @override
+  FocusNode? get givenFocusNode => widget.focusNode;
+  @override
+  bool get enabled => widget.onChanged != null;
+  @override
+  bool get autofocus => widget.autofocus;
 
   TypedMoney _format() => TypedMoney(
     currency: _currency,
@@ -261,8 +258,6 @@ class _RawMoneyFieldState extends State<RawMoneyField> {
     assert(widget.currencies.isNotEmpty);
     _value = widget.value;
     _currency = _value?.currency ?? widget.currencies.first;
-    _node.addListener(_focusChanged);
-    _controller.addListener(_textChanged);
   }
 
   @override
@@ -270,24 +265,13 @@ class _RawMoneyFieldState extends State<RawMoneyField> {
     super.didChangeDependencies();
     _words = RawWidgetsLocalizations.of(context);
     _formatter.format = _format();
-    if (!_node.hasFocus) _write(_value);
-    if (widget.autofocus && !_autofocused && _enabled) {
-      _autofocused = true;
-      FocusScope.of(context).autofocus(_node);
-    }
+    if (!focusNode.hasFocus) _show();
   }
 
   @override
   void didUpdateWidget(RawMoneyField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.controller != widget.controller) {
-      (oldWidget.controller ?? _ownController)?.removeListener(_textChanged);
-      _controller.addListener(_textChanged);
-    }
-    if (oldWidget.focusNode != widget.focusNode) {
-      (oldWidget.focusNode ?? _ownNode)?.removeListener(_focusChanged);
-      _node.addListener(_focusChanged);
-    }
+    final other = updateField();
     final given = widget.value != _value;
     if (given) {
       _value = widget.value;
@@ -298,32 +282,17 @@ class _RawMoneyFieldState extends State<RawMoneyField> {
       _currency = widget.currencies.first;
     }
     _formatter.format = _format();
-    if (given || oldWidget.controller != widget.controller) _write(_value);
-    if (!_enabled && _node.hasFocus) _node.unfocus();
+    if (given || other) _show();
+  }
+
+  void _show() {
+    final money = _value;
+    write(money == null ? '' : _typed.write(money));
   }
 
   @override
-  void dispose() {
-    _leaving.dispose();
-    _node.removeListener(_focusChanged);
-    _controller.removeListener(_textChanged);
-    _ownController?.dispose();
-    _ownNode?.dispose();
-    super.dispose();
-  }
-
-  late final RawFocusLeaving _leaving = RawFocusLeaving(
-    hasFocus: () => !mounted || _node.hasFocus,
-    left: _left,
-  );
-
-  void _focusChanged() {
-    if (!_node.hasFocus) _leaving.lost();
-    setState(() {});
-  }
-
-  void _left() {
-    _write(_value);
+  void left() {
+    _show();
     setState(() {
       _refused = false;
       _checked = _error != null;
@@ -334,21 +303,9 @@ class _RawMoneyFieldState extends State<RawMoneyField> {
     if (!_refused) setState(() => _refused = true);
   }
 
-  // What the field shows itself, which nobody has to be told of.
-  void _write(RawMoney? money) {
-    final text = money == null ? '' : _typed.write(money);
-    if (_controller.text == text) return;
-    _writes = true;
-    _controller.value = TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: text.length),
-    );
-    _writes = false;
-  }
-
-  void _textChanged() {
-    if (_writes || !_controller.value.composing.isCollapsed) return;
-    final value = _typed.read(_controller.text);
+  @override
+  void typed() {
+    final value = _typed.read(controller.text);
     if (value == _value) return;
     setState(() {
       _value = value;
@@ -372,7 +329,7 @@ class _RawMoneyFieldState extends State<RawMoneyField> {
       _value = _typed.read(_typed.show(_typed.figureOf(old)));
       _checked = _error != null;
     });
-    _write(_value);
+    _show();
     if (old != null) widget.onChanged?.call(_value);
   }
 
@@ -409,14 +366,13 @@ class _RawMoneyFieldState extends State<RawMoneyField> {
         : _checked
         ? _error
         : null;
-    final wrong = errorText != null || RawInputDecorator.isErrorOf(context);
     return ExcludeFocus(
-      excluding: !_enabled,
+      excluding: !enabled,
       child: widget.fieldBuilder(
         context,
         RawMoneyFieldDetails(
-          controller: _controller,
-          focusNode: _node,
+          controller: controller,
+          focusNode: focusNode,
           keyboardType: TextInputType.numberWithOptions(
             decimal: RawMoney(0, _currency).fractionDigits > 0,
             signed: _typed.signed,
@@ -425,15 +381,13 @@ class _RawMoneyFieldState extends State<RawMoneyField> {
           currency: _currency,
           sign: sign.sign,
           signFirst: sign.first,
-          onCurrencyChanged: _enabled && widget.currencies.length > 1
+          onCurrencyChanged: enabled && widget.currencies.length > 1
               ? _chooseCurrency
               : null,
           errorText: errorText,
-          states: {
-            if (!_enabled) WidgetState.disabled,
-            if (_enabled && _node.hasFocus) WidgetState.focused,
-            if (wrong) WidgetState.error,
-          },
+          states: statesOf(
+            isError: errorText != null || RawInputDecorator.isErrorOf(context),
+          ),
         ),
       ),
     );

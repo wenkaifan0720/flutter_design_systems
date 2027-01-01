@@ -54,6 +54,7 @@ export 'src/focus_shown.dart';
 export 'src/follow_end.dart';
 export 'src/font_loading.dart';
 export 'src/form_field.dart';
+export 'src/formatted_field.dart';
 export 'src/gauge.dart';
 export 'src/glyphs.dart';
 export 'src/gradients.dart';
