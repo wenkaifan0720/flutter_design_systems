@@ -12,6 +12,8 @@
 
 ### Fixed
 
+- The calendar that a `CyberdeckDatePicker` and a `CyberdeckDateRangePicker` open is raised, with a dark edge, as their menus are. It had
+  the colour and the thin line of a card, and didn't stand out from the form it covers.
 - The mark of a `CyberdeckRefreshIndicator` grows with the pull and keeps its shape. As the pull began it was pressed flat.
 - The words of an action in a `CyberdeckSwipeActions` stay whole while the row slides away. They were broken letter by letter,
   and with large text also in an open row.
