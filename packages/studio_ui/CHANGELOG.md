@@ -17,6 +17,8 @@
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
 - The mark of a `StudioPullToRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
+- Where the labels of a `StudioSegmentedButton` need two lines, as with large text on a phone, the buttons fill each of
+  them. Beside them stood an empty piece of the channel.
 - Page Up and Page Down move a `StudioFader` by a tenth of its range. They moved it by half of it, or by ten steps where
   it has `divisions`, so one press took a volume of 50 % to 100 %.
 - A focused part whose surface comes or goes, such as a row of a `StudioTree` that Enter or an arrow key opens,
