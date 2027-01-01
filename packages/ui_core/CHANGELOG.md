@@ -24,6 +24,7 @@
   menu keeps its place. The item under the mouse took the focus, so that Enter chose the wrong one. It waits for the
   mouse to move now, and so does a submenu.
 - A `RawTour` is gone as soon as nothing more of its going can be seen. Its card stood there until its spring had come to rest.
+- The shadow of a side sheet and of a bottom sheet leaves the window with the sheet. It stood at the window's edge for a moment and vanished.
 
 ## 3.25.0
 

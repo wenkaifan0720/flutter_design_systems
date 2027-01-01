@@ -22,6 +22,7 @@
   vanished, so that it seemed stuck.
 - The mark of a `ClayPullToRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
 - The card of a `ClayTour` is gone with its dark ground. It stood there for a moment longer.
+- The arrow of a `ClaySelect` stands in the middle of its round end in every density, as that of a `ClayCombobox` does. Under each other in a form the two were 2 px apart.
 
 ## 5.12.0
 
