@@ -340,7 +340,7 @@ jobs:
         run: |
           python3 -m http.server 8000 --directory packages/liquid_glass_design_ui/example/build/web &
           until curl -sf http://127.0.0.1:8000/ > /dev/null; do sleep 1; done
-          node site/tool/programs_ahead_test.mjs --app http://127.0.0.1:8000/
+          DEBUG=pw:browser node site/tool/programs_ahead_test.mjs --app http://127.0.0.1:8000/
           node site/tool/programs_ahead_test.mjs --browser chromium --app http://127.0.0.1:8000/
 
   stint:
