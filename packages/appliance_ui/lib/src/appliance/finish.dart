@@ -135,6 +135,18 @@ class ApplianceMotion with Diagnosticable {
       _ => (dampingRatio: 1, stiffness: 1e6),
     };
 
+/// How a list, a menu, a popover or a calendar closes: twice as stiff as
+/// [ApplianceMotion.lid], with which it opens, and so as fast as the menu of a
+/// menu bar. It fades only once it has moved most of its way, and with the
+/// softer spring it stood there for a moment first.
+RawMotion applianceListCloses(ApplianceMotion motion) {
+  final spring = applianceSpringOf(motion.lid);
+  return RawMotion.spring(
+    dampingRatio: spring.dampingRatio,
+    stiffness: 2 * spring.stiffness,
+  );
+}
+
 /// The texture of the plastic.
 enum ApplianceTextureKind {
   /// Smooth.

@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'finish.dart';
 import 'menus.dart';
 import 'select.dart';
 import 'shared/glyphs.dart';
@@ -67,6 +68,7 @@ class ApplianceMentions extends StatelessWidget {
       ),
       highlightFollowsPointer: true,
       motion: theme.motion.lid,
+      closeMotion: applianceListCloses(theme.motion),
       surfaceBuilder: (context, list) {
         final place = RawMentions.placeOf(context)!;
         return SizedBox(

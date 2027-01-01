@@ -118,6 +118,7 @@ class AppliancePopover extends StatelessWidget {
       stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
           .stiffness,
     ),
+    closeMotion: applianceListCloses(ApplianceTheme.of(context).motion),
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
       align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
@@ -191,6 +192,7 @@ class ApplianceHoverCard extends StatelessWidget {
       stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
           .stiffness,
     ),
+    closeMotion: applianceListCloses(ApplianceTheme.of(context).motion),
     controller: controller,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
@@ -470,6 +472,7 @@ class ApplianceMenu extends StatelessWidget {
       stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
           .stiffness,
     ),
+    closeMotion: applianceListCloses(ApplianceTheme.of(context).motion),
     arrowKeyNavigation: true,
     semanticLabel: semanticLabel,
     placement: const RawPopoverPlacement(
@@ -528,6 +531,7 @@ class ApplianceContextMenu extends StatelessWidget {
       stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
           .stiffness,
     ),
+    closeMotion: applianceListCloses(ApplianceTheme.of(context).motion),
     menuChildren: entries,
     semanticLabel: semanticLabel,
     itemBuilder: (context, entry, level, states) =>
@@ -847,6 +851,7 @@ class ApplianceTour extends StatelessWidget {
         dampingRatio: applianceSpringOf(theme.motion.lid).dampingRatio,
         stiffness: applianceSpringOf(theme.motion.lid).stiffness,
       ),
+      closeMotion: applianceListCloses(theme.motion),
       barrierBuilder: (context, hole, radius) =>
           RawTourBarrier(hole: hole, radius: radius, color: c.scrim),
       cardBuilder: (context, tour) => ApplianceMenuReveal(
