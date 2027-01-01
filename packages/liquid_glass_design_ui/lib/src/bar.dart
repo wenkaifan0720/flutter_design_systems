@@ -601,7 +601,38 @@ class GlassButtonGroup extends StatefulWidget {
     this.shown = true,
     this.from,
     this.union,
-  });
+  }) : wrap = null,
+       wrapLine = null,
+       carries = false;
+
+  /// The buttons of a [GlassCustomizableGroup], each in what [wrap] puts round it.
+  @internal
+  const GlassButtonGroup.arranged({
+    super.key,
+    required this.items,
+    this.place,
+    this.kind = GlassKind.regular,
+    this.brightness,
+    this.overflow = const [],
+    required this.wrap,
+    required this.wrapLine,
+    this.carries = false,
+  }) : tint = null,
+       shown = true,
+       from = null,
+       union = null;
+
+  /// What is put round the button at a place: with a key, by which the button is known in another place.
+  @internal
+  final Widget Function(int place, Widget button)? wrap;
+
+  /// What is put round the line of its buttons, inside its glass.
+  @internal
+  final Widget Function(Widget line)? wrapLine;
+
+  /// Whether one of its buttons is carried: then the glass doesn't follow the pointer.
+  @internal
+  final bool carries;
 
   /// Its buttons, in reading order.
   final List<GlassBarItem> items;
@@ -788,6 +819,12 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
     });
   }
 
+  Widget _lined(Widget line) => widget.wrapLine?.call(line) ?? line;
+
+  Widget _dressed(int place, Widget button) => place < widget.items.length
+      ? widget.wrap?.call(place, button) ?? button
+      : button;
+
   // What a button that has gone into the menu is there.
   static GlassMenuItem _rowOf(BuildContext context, GlassBarItem item) {
     final words = item.label, menu = item.menu, own = item.icon;
@@ -907,61 +944,66 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
       still: _dyes && !shared && _flies(context),
       builder: (context, night, strong) => SizedBox(
         height: keys.height,
-        width: round ? keys.height : null,
+        width: round && widget.wrapLine == null ? keys.height : null,
         child: WholeGlass(
           edge: keys.edge,
           apart: keys.apart,
           child: _New(
             onNew: () => _fresh = true,
-            child: RawToolbarOverflow(
-              spacing: keys.apart,
-              // Beside the circle a button that has no room goes too, rather than be cut.
-              squeezesLast: !apart,
-              // A menu button, the group's own or ···, goes last.
-              priorityOf: (i) => i < items.length && items[i].menu == null
-                  ? items[i].priority.index
-                  : GlassBarItemPriority.values.length,
-              overflowBuilder: (context, hidden) {
-                _fold(hidden);
-                return control
-                    ? _Button(
-                        item: GlassBarItem.menu(
-                          icon: const _Ellipsis(),
-                          semanticLabel: more.semanticLabel!,
-                          // From what folds now: the group hears it a frame later.
-                          menu: [
-                            for (final i in hidden)
-                              if (i < items.length) _rowOf(context, items[i]),
-                            ...overflow,
-                          ],
-                        ),
-                        place: -1,
+            child: _lined(
+              RawToolbarOverflow(
+                spacing: keys.apart,
+                // Beside the circle a button that has no room goes too, rather than be cut.
+                squeezesLast: !apart,
+                // A menu button, the group's own or ···, goes last.
+                priorityOf: (i) => i < items.length && items[i].menu == null
+                    ? items[i].priority.index
+                    : GlassBarItemPriority.values.length,
+                overflowBuilder: (context, hidden) {
+                  _fold(hidden);
+                  return control
+                      ? _Button(
+                          item: GlassBarItem.menu(
+                            icon: const _Ellipsis(),
+                            semanticLabel: more.semanticLabel!,
+                            // From what folds now: the group hears it a frame later.
+                            menu: [
+                              for (final i in hidden)
+                                if (i < items.length) _rowOf(context, items[i]),
+                              ...overflow,
+                            ],
+                          ),
+                          place: -1,
+                          onNode: _node,
+                          keys: keys,
+                          round: false,
+                          night: night,
+                          strong: strong,
+                          dyed: false,
+                          first: false,
+                          last: true,
+                        )
+                      : const SizedBox.shrink();
+                },
+                children: [
+                  for (final (i, item) in line.indexed)
+                    _dressed(
+                      i,
+                      _Button(
+                        item: item,
+                        place: i < items.length ? i : -1,
                         onNode: _node,
                         keys: keys,
-                        round: false,
+                        round: round,
                         night: night,
                         strong: strong,
-                        dyed: false,
-                        first: false,
-                        last: true,
-                      )
-                    : const SizedBox.shrink();
-              },
-              children: [
-                for (final (i, item) in line.indexed)
-                  _Button(
-                    item: item,
-                    place: i < items.length ? i : -1,
-                    onNode: _node,
-                    keys: keys,
-                    round: round,
-                    night: night,
-                    strong: strong,
-                    dyed: tint != null,
-                    first: i == 0,
-                    last: i == line.length - 1,
-                  ),
-              ],
+                        dyed: tint != null,
+                        first: i == 0,
+                        last: i == line.length - 1,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -1036,7 +1078,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
                 dye,
                 dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
               ),
-        touch: on ? const GlassTouch() : null,
+        touch: on && !widget.carries ? const GlassTouch() : null,
         child: row,
       );
     }

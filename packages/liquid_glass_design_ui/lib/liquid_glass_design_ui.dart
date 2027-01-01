@@ -109,6 +109,8 @@ export 'src/concentric.dart' show GlassConcentricClip, GlassContainerShape;
 export 'src/composer.dart' show GlassComposer, GlassComposerAttachment;
 export 'src/confirm.dart' show GlassHoldToConfirm, GlassSlideToConfirm;
 export 'src/counter.dart' show GlassCounter;
+export 'src/customizable.dart'
+    show GlassCustomizableGroup, GlassCustomizableItem;
 export 'src/description_list.dart' show GlassDescription, GlassDescriptionList;
 export 'src/edit_menu.dart' show GlassEditMenu, GlassEditMenuItem;
 export 'src/fab.dart' show GlassFab, GlassFabAction;
