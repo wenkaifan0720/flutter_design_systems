@@ -328,9 +328,10 @@ void main() {
       'twice on one': ['Week'],
       'Right, and once more at the end': ['Month', 'Day'],
       'Space asks': true,
-      'Return at once': 'false, [deleted]',
+      // It starts on the first that isn't red: ours on purpose.
+      'Return at once': 'false, [archived]',
       'Down and Return': 'false, [archived]',
-      'Tab and Space': 'false, [archived]',
+      'Tab and Space': 'false, [deleted]',
       'Escape': 'false, []',
       'Return in a sheet': ['done'],
       'Escape leaves it open': false,

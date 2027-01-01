@@ -25,7 +25,7 @@ import 'hover.dart' show hoverShown;
 import 'menu_panels.dart' show wideMenus;
 import 'motion.dart';
 import 'nav.dart' show PlainPress, offWordsAt;
-import 'enter.dart' show firstField;
+import 'enter.dart' show NeverFirst, firstField;
 import 'over_all.dart' show navigatorOver;
 import 'own_keyboard.dart';
 import 'popover.dart';
@@ -1529,6 +1529,10 @@ class GlassConfirmationDialog extends StatelessWidget {
 
   void _close() => onOpenChanged?.call(false);
 
+  // Opened by a key it starts on its first answer that isn't red, or on none: Return twice deletes nothing. Ours on purpose.
+  static Widget _started(GlassAlertAction action, Widget answer) =>
+      action.isDestructiveAction ? NeverFirst(child: answer) : answer;
+
   GlassAlertAction? get _cancel => actions.where((a) => a.cancel).firstOrNull;
 
   @override
@@ -1640,8 +1644,9 @@ class GlassConfirmationDialog extends StatelessWidget {
                         spacing: measures.between,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          for (final a in actions)
-                            if (!a.cancel)
+                          for (final a in shown)
+                            _started(
+                              a,
                               _AnswerButton(
                                 action: a,
                                 pad: .43,
@@ -1650,6 +1655,7 @@ class GlassConfirmationDialog extends StatelessWidget {
                                   a.onPressed?.call();
                                 },
                               ),
+                            ),
                         ],
                       ),
                     ),

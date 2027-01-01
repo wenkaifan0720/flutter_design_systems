@@ -2,6 +2,11 @@
 
 - **A Mac's menu shows a row's second line** (`GlassMenuItem.subtitle`): in 11 points under the label, the row 12 higher, as an NSMenuItem's.
   It left the line out, for a screen reader too.
+- **New: `GlassBarItem.isDefaultAction`.** Return presses that button of a bar wherever the keyboard is in its sheet or popover, as a sheet's Done on a
+  Mac and on an iPad with a keyboard, also while it is in the bar's menu. As with `GlassButton.isDefaultAction`, a field of several lines keeps Return.
+- **Return doesn't press the button of a page that another one lies over**, in a sheet with pages of its own. It pressed the Done of the page under it.
+- **A `GlassConfirmationDialog` opened by a key starts on its first answer that isn't red**, or on none. Return pressed twice chose the first one, a
+  Delete too.
 
 ## 1.8.0
 

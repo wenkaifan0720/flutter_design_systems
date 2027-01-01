@@ -10,7 +10,7 @@ import 'package:flutter/widgets.dart';
 /// a line it does that, and while a word is composed it ends that word. In a browser on a phone or a tablet Return in a field is the field's:
 /// there the return key of the keyboard on the screen is told as a real one.
 ///
-/// The button is the last [ReturnButton] in [child]. In an alert Return does [press], as Apple's always presses the answer it suggests: also from
+/// The button is the last [ReturnButton] in [child], on the page of it that is in use. In an alert Return does [press], as Apple's always presses the answer it suggests: also from
 /// a field with an `onSubmitted` of its own, which is called first.
 class ReturnPresses extends StatefulWidget {
   /// Hears Return in [child].
@@ -54,8 +54,14 @@ class _ReturnPressesState extends State<ReturnPresses> {
   final _node = FocusNode(debugLabel: 'ReturnPresses', skipTraversal: true);
   final List<_ReturnButtonState> _buttons = [];
 
+  // Not a button of a page that another one lies over, in a sheet with pages of its own.
   VoidCallback? get _press =>
-      widget.press ?? _buttons.lastOrNull?.widget.onPressed;
+      widget.press ??
+      _buttons
+          .where((button) => ModalRoute.isCurrentOf(button.context) ?? true)
+          .lastOrNull
+          ?.widget
+          .onPressed;
 
   bool _asked = false, _answered = false;
 
