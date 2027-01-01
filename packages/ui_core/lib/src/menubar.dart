@@ -126,8 +126,8 @@ enum RawMenuLevel {
 }
 
 /// Builds an item for its [states]: [WidgetState.focused] while the keyboard is
-/// on it, [WidgetState.hovered] while the pointer is, and
-/// [WidgetState.selected] for an item in the bar whose menu is open.
+/// on it, [WidgetState.hovered] while the pointer is on it or in its submenu,
+/// and [WidgetState.selected] while its menu is open.
 ///
 /// {@category Overlays & routes}
 typedef RawMenuItemBuilder = Widget Function(

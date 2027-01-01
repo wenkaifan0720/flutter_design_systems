@@ -9,6 +9,7 @@
   dialog, the head stays where it is from step to step.
 - **The pointer reaches a submenu in a straight line.** The rows it crosses on the way neither light up nor open their own submenus, until it
   rests on one of them or turns elsewhere. So it is in every menu with submenus, unless `submenuDelay` is set.
+- The row of an open submenu stays `WidgetState.hovered` while the pointer or the keys are in that submenu, so that one sees where it belongs.
 - `rawCloseRoute` closes the dialog or the sheet around a button, as `RawBottomSheetDetails.close` does, where the details aren't at hand.
   A `Navigator.maybePop` in its place is a step back in a wizard.
 - `onChanged` of a `RawForm` is called when the value of a field changes, as Flutter's `Form` has it. `RawFormState.validate()` checks the
