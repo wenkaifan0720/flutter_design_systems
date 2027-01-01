@@ -2,6 +2,9 @@
 """Tests what tool/ci_pick.py picks with packages=untested and on the newest Flutters: python3 tool/ci_pick_test.py
 
 The runs, their jobs and what has changed since are made up here; the packages are those of the workspace."""
+import contextlib
+import io
+import os
 import unittest
 from unittest import mock
 
@@ -61,6 +64,11 @@ class Pick(unittest.TestCase):
         self.left_out = pick.left_out
         self.docs, self.stint = ([job['name'] for job in self.jobs[matrix]] for matrix in ('previews', 'stint'))
         return [job['label'] for job in self.jobs['packages']]
+
+    def stint_of(self, *editions):
+        """The names of the jobs that Stint in these few [editions] takes."""
+        parts, name = ci_pick.stint_parts(editions), ', '.join(editions)
+        return [f'{name} ({part}/{parts})' for part in range(1, parts + 1)] if parts > 1 else [name]
 
     def test_nothing_runs_again_that_passed(self):
         self.assertEqual(self.pick([(NEW, self.all)], {}), [])
@@ -166,7 +174,7 @@ class Pick(unittest.TestCase):
     def test_a_design_system_brings_back_its_pages_and_its_edition(self):
         for file in ['packages/gloss_ui/lib/src/a.dart', 'site/study/gloss_ui/lib/a.dart']:
             self.pick([(NEW, self.all)], {NEW: [file]})
-            self.assertEqual((self.docs, self.stint), (['pages of gloss'], ['gloss_ui (1/2)', 'gloss_ui (2/2)']), file)
+            self.assertEqual((self.docs, self.stint), (['pages of gloss'], self.stint_of('gloss_ui')), file)
         for file in ['packages/gloss_ui/test/a_test.dart', 'packages/gloss_ui/CHANGELOG.md', 'packages/gloss_ui/README.md']:
             self.pick([(NEW, self.all)], {NEW: [file]})
             self.assertEqual((self.docs, self.stint), ([], []), file)
@@ -191,11 +199,12 @@ class Pick(unittest.TestCase):
 
     def test_its_pages_run_again_when_a_run_was_stopped_before_all_their_parts(self):
         changed = {OLD: ['packages/frosted_ui/lib/src/a.dart', 'packages/liquid_glass_design_ui/lib/a.dart']}
-        parts = {'Docs pages of frosted, liquid_glass ({}/3)': 3, 'Stint, frosted_ui, liquid_glass_design_ui ({}/2)': 2}
+        pages = [f'Docs pages of frosted, liquid_glass ({part}/3)' for part in range(1, 4)]
+        stint = ['Stint, ' + name for name in self.stint_of('frosted_ui', 'liquid_glass_design_ui')]
         for last, runs_again in [('cancelled', True), (True, False)]:
-            jobs = {name.format(part): True if part < of else last for name, of in parts.items() for part in range(1, of + 1)}
+            jobs = {**dict.fromkeys(pages + stint, True), pages[-1]: last, stint[-1]: last}
             self.pick([(NEW, jobs), (OLD, self.all)], changed)
-            self.assertEqual([len(self.docs), len(self.stint)], [3, 2] if runs_again else [0, 0])
+            self.assertEqual([len(self.docs), len(self.stint)], [3, len(stint)] if runs_again else [0, 0])
 
     def test_each_check_of_its_pages_has_a_part(self):
         for system, parts in [('frosted', 3), ('gloss', 1)]:
@@ -207,8 +216,25 @@ class Pick(unittest.TestCase):
             # Nothing but its examples and Stint is left to the first of several.
             self.assertEqual(len(jobs[0]), 2 if parts > 1 else 5)
 
-    def test_a_few_editions_take_a_job_for_two_and_never_fewer_than_two(self):
-        for some, parts in [(['frosted_ui'], 2), (['clay_ui', 'gloss_ui'], 2), (sorted(self.repository.systems.values())[:7], 4)]:
+    def test_a_few_editions_take_as_many_jobs_as_their_tests_need(self):
+        times = '# name page own asked\nanalysis - 200 0\nasked - 100 0\na_ui a 250 50\nb_ui b 200+200 50\nc_ui c 300+300+300 300\n'
+        with mock.patch.multiple(ci_pick, read=lambda path: times, STINT_SECONDS=300):
+            for some, parts in [(['a_ui'], 1), (['b_ui'], 2), (['a_ui', 'b_ui'], 2), (['c_ui'], 3), (['a_ui', 'c_ui'], 3)]:
+                self.assertEqual(ci_pick.stint_parts(some), parts, some)
+
+    def test_most_packages_stand_behind_the_checks_of_the_documentation(self):
+        jobs = self.everything.jobs()
+        turns = ci_pick.in_turn(jobs)
+        self.assertEqual(len(turns['packages']), ci_pick.AT_ONCE)
+        self.assertEqual(turns['packages'] + turns['packages_later'], jobs['packages'])
+        # Without the documentation nothing is waited for.
+        turns = ci_pick.in_turn(jobs | {'previews': []})
+        self.assertEqual((turns['packages'], turns['packages_later']), (jobs['packages'], []))
+
+    def test_each_part_of_a_few_editions_is_dealt_from_all_of_them(self):
+        for some in [['liquid_glass_design_ui'], sorted(self.repository.systems.values())[:7]]:
+            parts = ci_pick.stint_parts(some)
+            self.assertGreater(parts, 1)
             self.pick([(NEW, self.all)], {NEW: [f'packages/{name}/lib/src/a.dart' for name in some]})
             self.assertEqual([job['run'].split(' ', 2)[:2] for job in self.jobs['stint']],
                              [['--part', f'{part}/{parts}'] for part in range(1, parts + 1)])
@@ -224,11 +250,6 @@ class Pick(unittest.TestCase):
             self.pick([(NEW, self.all)], {NEW: [file]})
             self.assertEqual((len(self.docs), len(self.stint)), jobs, file)
 
-    def test_a_run_without_some_of_the_shares_has_not_tested_the_site(self):
-        for jobs, whole in [(self.all, True), ({name: green for name, green in self.all.items() if '(9/' not in name}, False)]:
-            with mock.patch.multiple(ci_pick, runs_with=lambda paths, jobs=jobs: [(NEW, jobs)]):
-                self.assertEqual(ci_pick.site_tested(self.repository), whole)
-
     def test_a_test_of_ui_core_is_read_by_no_other_package(self):
         read = ci_pick.git('ls-files', '--', *ci_pick.SHARED).splitlines()
         self.assertIn('packages/ui_core/lib/ui_core.dart', read)
@@ -241,29 +262,13 @@ class Pick(unittest.TestCase):
         with mock.patch.multiple(ci_pick, runs_with=lambda paths: [(NEW, jobs)], same_code=lambda commit, paths: True):
             self.assertEqual(ci_pick.untested(self.repository, asked), set(asked) - {'gloss_ui'})
 
-    def pushed(self, jobs, files):
-        """What a push that changes [files] picks after a run of its own commit with [jobs]."""
-        pick = ci_pick.Pick(self.repository)
-        run = [{'name': name, 'conclusion': 'success' if green else 'failure'} for name, green in jobs.items()]
-        with mock.patch.multiple(ci_pick, runs=lambda: [(NEW, NEW)], jobs_of=lambda run_: run,
-                                 changed_since=lambda commit: files, same_code=lambda commit, paths: True):
-            ci_pick.pushed(pick, OLD)
-        return pick.jobs()
-
-    def test_a_push_of_what_has_passed_tests_nothing(self):
-        files = ['packages/ui_core/lib/src/a.dart', 'packages/gloss_ui/lib/src/a.dart', 'site/study/gloss_ui/lib/app.dart',
-                 *sorted(ci_pick.PUBLISHING)[:1]]
-        jobs = self.pushed(self.all, files)
-        self.assertEqual([job for job in jobs.values() if job], [])
-        self.assertEqual([job for job in self.pushed(self.all, [*files, 'site/site.css']).values() if job], [])
-
-    def test_a_push_tests_what_was_red(self):
-        red = next(name for name in self.all if name.startswith('Stint, '))
-        jobs = self.pushed(self.all | {red: False}, ['packages/gloss_ui/lib/src/a.dart', 'site/study/gloss_ui/lib/app.dart'])
-        self.assertEqual([job['name'] for job in jobs['stint']], ['gloss_ui (1/2)', 'gloss_ui (2/2)'])
-        self.assertEqual((jobs['packages'], jobs['published']), ([], ''))
-        jobs = self.pushed(self.all | {'gloss_ui': False}, ['packages/gloss_ui/lib/src/a.dart'])
-        self.assertEqual([job['package'] for job in jobs['packages']], ['gloss_ui'])
+    def test_a_push_to_main_picks_nothing(self):
+        said = io.StringIO()
+        with mock.patch.dict(os.environ, {'GITHUB_EVENT_NAME': 'push'}), mock.patch('sys.argv', ['ci_pick.py']), \
+                mock.patch.object(ci_pick, 'runs', lambda: []), contextlib.redirect_stdout(said):
+            os.environ.pop('GITHUB_OUTPUT', None)
+            ci_pick.main()
+        self.assertEqual({line.split(': ')[1] for line in said.getvalue().splitlines()}, {'none', 'no'})
 
     def ahead(self, *names, stable='3.50.4', beta='3.52.0-0.2.pre'):
         """The jobs on the newest Flutters of a run by hand with [names]."""
@@ -312,11 +317,10 @@ class Pick(unittest.TestCase):
             self.assertEqual(self.pick([(NEW, weekly), (OLD, self.all)], {}), [])
             self.assertEqual(self.jobs['ahead'], [])
             self.assertIn('gloss_ui', self.pick([(NEW, weekly)], {}))
-            self.assertEqual([job for job in self.pushed({**self.all, **weekly}, ['packages/gloss_ui/lib/a.dart']).values() if job], [])
-            for jobs, left in (({**self.all, **weekly}, set()), (weekly, set(asked))):
+            for jobs, left in (({**self.all, 'ui_core': True, **weekly}, set()), (weekly, set(asked))):
                 with mock.patch.multiple(ci_pick, runs_with=lambda paths, jobs=jobs: [(NEW, jobs)],
                                          same_code=lambda commit, paths: True):
-                    self.assertEqual(ci_pick.untested(self.repository, asked, short=True), left)
+                    self.assertEqual(ci_pick.untested(self.repository, asked), left)
 
     def test_all_asks_everything(self):
         pick = ci_pick.Pick(self.repository)

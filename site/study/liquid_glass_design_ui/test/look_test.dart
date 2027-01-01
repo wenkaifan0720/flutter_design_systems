@@ -19,21 +19,22 @@ import 'support/stint.dart';
 
 void main() {
   const w = StintWords();
-  final studio = StudioTester(stint, loadFonts: loadFaces);
+  // None of these looks at a picture; the first sheet is drawn with its glass all the same.
+  final studio = StudioTester(stintPlain, loadFonts: loadFaces), drawn = StudioTester(stint, loadFonts: loadFaces);
 
   checkEnds(studio);
   checkFacesAtEnds(studio, card: find.byType(GlassListSection));
   checkBoard(studio);
 
-  Future<void> sheet(WidgetTester tester) async {
-    await studio.open(tester, 'page=today');
+  Future<void> sheet(WidgetTester tester, [StudioTester? on]) async {
+    await (on ?? studio).open(tester, 'page=today');
     await press(tester, w.startNew);
     await press(tester, w.aProject);
     expect(words(tester), contains(w.createProject));
   }
 
   testWidgets('a sheet closes by a press beside it, once, and the page is as it was', (tester) async {
-    await sheet(tester);
+    await sheet(tester, drawn);
     await tester.tapAt(const Offset(200, 90));
     await settle(tester);
     expect(words(tester), isNot(contains(w.createProject)));

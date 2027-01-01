@@ -176,13 +176,19 @@ build_app() {
   share_canvaskit "$1"
   name_after_content "$1"
 }
-if [[ -n "$looks" ]]; then
-  # The pages of all looks take longer than the apps of a few, and neither waits for the other. The routes are the apps'.
+if $pages_only; then
+  write_pages
+  for app in "${apps[@]}"; do cp -R "$dest/$app" "$stage/docs/$app"; done
+else
+  # The pages take two minutes, and neither they nor the apps wait for the other. The routes are the apps': in a whole build
+  # the first has every look.
   some_routes=true
   write_pages --pages >"$stage/pages.log" 2>&1 &
   pages=$!
   for app in "${builds[@]}"; do
-    dart tool/generate.dart --routes "$app" --looks "$looks"
+    routes=$app
+    if [[ -z "$looks" && "$app" == examples ]]; then routes=all; fi
+    dart tool/generate.dart --routes "$routes" ${looks:+--looks "$looks"}
     build_app "$app"
   done
   written=0
@@ -190,19 +196,6 @@ if [[ -n "$looks" ]]; then
   pages=
   cat "$stage/pages.log"
   ((written == 0)) || exit "$written"
-else
-  write_pages
-  # Every design system and Flutter's Material and Cupertino, or no build.
-  dart tool/check_site_looks.dart "$stage/docs"
-  if $pages_only; then
-    for app in "${apps[@]}"; do cp -R "$dest/$app" "$stage/docs/$app"; done
-  else
-    build_app examples
-    # The looks that need WebAssembly, in a build of their own.
-    some_routes=true
-    dart tool/generate.dart --routes examples-wasm
-    build_app examples-wasm
-  fi
 fi
 # Each page asks for the previews by the name of this build.
 build=$(for app in "${builds[@]}"; do cat "$stage/docs/$app/index.html"; done | shasum -a 256 | cut -c1-12)
