@@ -300,6 +300,13 @@ void main() {
       );
     }
 
+    Future<void> undo(WidgetTester tester) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.meta);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.meta);
+      await tester.pump();
+    }
+
     Iterable<String> sent(WidgetTester tester) => [
       for (final call in tester.testTextInput.log)
         if (call.method == 'TextInput.setEditingState')
@@ -389,20 +396,13 @@ void main() {
     });
 
     test('undoes what was typed, and nothing else', (tester) async {
-      Future<void> undo() async {
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.meta);
-        await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.meta);
-        await tester.pump();
-      }
-
       final words = text('plum');
       mac.hasFields = false;
       await tester.pumpWidget(page([password(words, autofocus: true)]));
       await tester.pump(const Duration(milliseconds: 600));
       type(tester, 's');
       await tester.pump(const Duration(milliseconds: 600));
-      await undo();
+      await undo(tester);
       expect(words.text, 'plums');
       mac.hasFields = true;
       for (var i = 0; i < 100; i++) {
@@ -411,10 +411,29 @@ void main() {
       type(tester, 't');
       expect(words.text, 'plumst');
       await tester.pump(const Duration(seconds: 1));
-      await undo();
+      await undo(tester);
       expect(words.text, 'plums');
       for (var i = 0; i < 3; i++) {
-        await undo();
+        await undo(tester);
+        expect(words.text, 'plums');
+      }
+    });
+
+    test('undoes so as well where it is shown before that', (tester) async {
+      final words = text('plum');
+      mac.hasFields = false;
+      await tester.pumpWidget(page([password(words, autofocus: true)]));
+      await tester.pump(const Duration(milliseconds: 20));
+      type(tester, 's');
+      await tester.pumpWidget(
+        page([password(words, isHidden: false, autofocus: true)]),
+      );
+      expect(system(tester).text, 'plums');
+      await tester.pump(const Duration(seconds: 1));
+      type(tester, 't');
+      await tester.pump(const Duration(seconds: 1));
+      for (var i = 0; i < 3; i++) {
+        await undo(tester);
         expect(words.text, 'plums');
       }
     });

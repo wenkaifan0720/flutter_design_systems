@@ -163,8 +163,6 @@ class _HiddenTextState extends State<HiddenText> {
       if (isComposing || !_isEditorHidden && milliseconds < 1024) {
         return _hide(math.min(milliseconds * 2, 1024));
       }
-      // Before the change: the field keeps this value to undo to.
-      _standIn!.value = widget.controller.value;
       setState(() {
         _dropStandIn();
         _become();
@@ -233,6 +231,8 @@ class _HiddenTextState extends State<HiddenText> {
   void _dropStandIn() {
     final standIn = _standIn;
     if (standIn == null) return;
+    // The field keeps the last value to undo to.
+    standIn.value = widget.controller.value;
     _standIn = null;
     SchedulerBinding.instance.addPostFrameCallback((_) => standIn.dispose());
   }
