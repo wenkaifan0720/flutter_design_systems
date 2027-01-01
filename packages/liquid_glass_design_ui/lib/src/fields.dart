@@ -272,7 +272,7 @@ class GlassTextField extends StatefulWidget {
     this.autofocus = false,
     this.keyboardType,
     this.textInputAction,
-    this.textCapitalization = TextCapitalization.none,
+    this.textCapitalization,
     this.inputFormatters,
     this.autofillHints = const [],
     this.maxLines = 1,
@@ -321,11 +321,13 @@ class GlassTextField extends StatefulWidget {
   /// The keyboard it asks for.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The keyboard's action key. Null gives a field of one line an iPhone's and an iPad's grey Return, which ends typing, and Android's
+  /// tick; in one of several lines the key starts a line.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard begins words.
-  final TextCapitalization textCapitalization;
+  /// How the keyboard begins words. Null begins each sentence with a capital, as Apple's fields do, where plain words are typed, and none in a
+  /// field for addresses, numbers, a password or the name of an account, as [keyboardType], [obscureText] and [autofillHints] say.
+  final TextCapitalization? textCapitalization;
 
   /// Run on every change.
   final List<TextInputFormatter>? inputFormatters;
@@ -376,6 +378,37 @@ class GlassTextField extends StatefulWidget {
 
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
+
+  // Where a capital would be wrong, whatever keyboard is asked for.
+  static const _asTyped = {
+    AutofillHints.email,
+    AutofillHints.impp,
+    AutofillHints.newPassword,
+    AutofillHints.newUsername,
+    AutofillHints.oneTimeCode,
+    AutofillHints.password,
+    AutofillHints.photo,
+    AutofillHints.url,
+    AutofillHints.username,
+  };
+
+  TextCapitalization get _capitals =>
+      textCapitalization ??
+      (!obscureText &&
+              (keyboardType == null ||
+                  keyboardType == TextInputType.text ||
+                  keyboardType == TextInputType.multiline) &&
+              !autofillHints.any(_asTyped.contains)
+          ? TextCapitalization.sentences
+          : TextCapitalization.none);
+
+  // Flutter's own for one line is the blue Done. A line's end ends typing there, and is the grey Return on an iPhone.
+  TextInputAction? get _returnKey =>
+      textInputAction ??
+      (defaultTargetPlatform == TargetPlatform.iOS &&
+              (obscureText || maxLines == 1)
+          ? TextInputAction.newline
+          : null);
 
   @override
   State<GlassTextField> createState() => _GlassTextFieldState();
@@ -572,8 +605,8 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
           obscureText: widget.obscureText,
           autofocus: widget.autofocus,
           keyboardType: widget.keyboardType,
-          textInputAction: widget.textInputAction,
-          textCapitalization: widget.textCapitalization,
+          textInputAction: widget._returnKey,
+          textCapitalization: widget._capitals,
           inputFormatters: widget.inputFormatters,
           autofillHints: widget.autofillHints,
           maxLines: widget.obscureText ? 1 : widget.maxLines,

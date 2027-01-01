@@ -283,6 +283,28 @@ void main() {
     }, variant: phones);
   }
 
+  testWidgets('of the air under a last row as much stays as under a field', (
+    t,
+  ) async {
+    await open(
+      t,
+      page(
+        (context, top) => GlassList(
+          controller: scroll,
+          padding: EdgeInsets.only(
+            top: top,
+            bottom: MediaQuery.paddingOf(context).bottom + 24,
+          ),
+          children: form({2}),
+        ),
+      ),
+    );
+    await t.tap(find.byKey(const Key('field 2')));
+    await keys(t, keyboard);
+    await toEnd(t);
+    expect(foot(t, 'row 19'), moreOrLessEquals(line - 20, epsilon: .6));
+  }, variant: phones);
+
   testWidgets('a keyboard that only the MediaQuery tells of is one', (t) async {
     final high = ValueNotifier(0.0);
     addTearDown(high.dispose);
