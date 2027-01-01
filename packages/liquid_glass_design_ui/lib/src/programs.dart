@@ -20,11 +20,11 @@ enum GlassProgram {
   /// One pane that is touched or tinted, or of a style with optics of its own.
   glass(2),
 
-  /// Panes that flow together.
-  group(2),
-
   /// One pane with a tail.
   tail(2),
+
+  /// Panes that flow together.
+  group(2),
 
   /// What lies on glass that opens or closes.
   words(1),
@@ -46,9 +46,9 @@ enum GlassProgram {
 
 /// Loads the shader programs and keeps them.
 ///
-/// Metal compiles a shader as it loads, and no frame is drawn meanwhile: a twentieth of a second to a quarter for each. So on iOS and macOS
-/// the first page loads only those it is drawn with, and the others follow one at a time, while nobody does anything. One that is needed before
-/// its turn is asked for at once.
+/// Metal compiles a shader as it loads, and no frame is drawn meanwhile: a twentieth of a second to a quarter for each, and more on Windows. So
+/// there the first page loads only those it is drawn with, and the others follow one at a time, while nobody does anything. One that is needed
+/// before its turn is asked for at once.
 abstract final class GlassPrograms {
   static final _there = <GlassProgram, ui.FragmentProgram>{};
   static final _coming = <GlassProgram, Future<void>>{};
@@ -126,7 +126,9 @@ abstract final class GlassPrograms {
 
   // Those every page with glass is drawn with, where the others are better loaded one by one.
   static Iterable<GlassProgram> get _first => switch (defaultTargetPlatform) {
-    TargetPlatform.iOS || TargetPlatform.macOS when !kIsWeb => const [.blur],
+    TargetPlatform.iOS ||
+    TargetPlatform.macOS ||
+    TargetPlatform.windows when !kIsWeb => const [.blur],
     _ => GlassProgram.values,
   };
 
