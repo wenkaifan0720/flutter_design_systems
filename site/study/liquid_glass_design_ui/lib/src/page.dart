@@ -28,8 +28,8 @@ class _Beside extends InheritedWidget {
   bool updateShouldNotify(_Beside old) => start != old.start;
 }
 
-/// How far the ends of a Mac's bar stand from its sides by themselves.
-const _barSide = 10.0;
+/// How far the ends of a Mac's bar stand from its sides by themselves, and how high and wide a sign on it is.
+const _barSide = 10.0, _barSign = 36.0;
 
 /// How far the tab bar stands from the foot: into the home indicator where there is one, as on an iPhone, else 12.
 double _footGap(EdgeInsets safe) => safe.bottom > 0 ? math.max(safe.bottom - 6, 12) : 12;
@@ -280,7 +280,9 @@ class _PageState extends State<_Page> {
     final rtl = Directionality.of(context) == TextDirection.rtl, photograph = page.overPhotograph(context);
     // Where this page starts in the window: a task beside its list keeps to the window's end.
     final from = context.findAncestorWidgetOfExactType<StintPane>()?.kind == StintPaneKind.detail ? media.size.width - box.maxWidth : _Beside.of(context);
-    final ends = desk ? math.max(0.0, side - _barSide) : 0.0;
+    final ends = desk ? side - _barSide : 0.0;
+    // The sign of an inspector stands at the window's end: where the page goes as far, the bar ends before it.
+    final inspected = rtl ? safe.left : safe.right, sign = _Sided.of(context) ? math.max(0.0, _Sided.sign - inspected - side) : 0.0;
     return _Width(
       sides: sides,
       child: _InBarToo(taken: taken, child: AnimatedContainer(
@@ -314,7 +316,7 @@ class _PageState extends State<_Page> {
                 data: media.copyWith(
                   // A bar goes on over an inspector by itself; this one ends with the page.
                   padding: desk
-                      ? safe.copyWith(left: safe.left * (rtl ? 2 : 1) + from + ends, right: safe.right * (rtl ? 1 : 2) + from + ends)
+                      ? safe.copyWith(left: safe.left + from + ends + (rtl ? inspected + sign : 0), right: safe.right + from + ends + (rtl ? 0 : inspected + sign))
                       : rtl
                       ? safe.copyWith(right: safe.right + from)
                       : safe.copyWith(left: safe.left + from),
@@ -352,7 +354,7 @@ class _PageState extends State<_Page> {
     final search = tasks ? null : page.acts.where(finds).firstOrNull ?? (first ? host.searchAct : null), desk = GlassSizes.isDesktopOf(context);
     // A task that comes in over its place is left by the way back at the bar's start, as on a phone; beside its list, and on a Mac, by its cross.
     final cross = desk || aside ? null : page.acts.whereType<_SignKey>().where((act) => act.sign == StudioSign.close).firstOrNull;
-    final keys = [...page.acts.where((act) => !finds(act) && act != cross), ?search, if (_Sided.of(context)) _SignKey(CupertinoIcons.sidebar_right, label: w.details, onPressed: host.inspect)];
+    final keys = [...page.acts.where((act) => !finds(act) && act != cross), ?search];
     final acts = <Widget>[
       if (tasks) ...[
         SizedBox(

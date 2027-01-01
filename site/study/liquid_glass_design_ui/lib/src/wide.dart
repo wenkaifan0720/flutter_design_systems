@@ -248,6 +248,9 @@ class _Sided extends StatefulWidget {
   final Widget? side;
   final Widget page;
 
+  /// The room its sign takes at the window's end, and a gap before it.
+  static const sign = _barSide + _barSign + 12;
+
   /// Whether the page at [context] has an inspector.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_HasSide>()?.has ?? false;
@@ -278,14 +281,38 @@ class _SidedState extends State<_Sided> {
       );
       final open = _last != null && context.workspace.inspects;
       if (context.isPhone) return page;
-      return GlassInspector(
-        open: open,
-        onOpenChanged: (_) => context.workspace.inspect(),
-        semanticLabel: context.words.details,
-        inspector: StintPane.side(
-          child: _Inspected(_last ?? const SizedBox.shrink()),
-        ),
-        child: page,
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          GlassInspector(
+            open: open,
+            onOpenChanged: (_) => context.workspace.inspect(),
+            semanticLabel: context.words.details,
+            inspector: StintPane.side(
+              child: _Inspected(_last ?? const SizedBox.shrink()),
+            ),
+            child: page,
+          ),
+          // In one place whether it is open or shut, as the sidebar's at the other end.
+          if (_last != null)
+            PositionedDirectional(
+              top: 0,
+              end: 0,
+              width: _Sided.sign,
+              child: _InBar(
+                child: GlassNavigationBar(
+                  scrollEdge: false,
+                  trailing: [
+                    _SignKey(
+                      CupertinoIcons.sidebar_right,
+                      label: context.words.details,
+                      onPressed: context.workspace.inspect,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
       );
     },
   );

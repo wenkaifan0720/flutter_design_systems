@@ -171,7 +171,15 @@ class _SignKey extends StatelessWidget implements _OnBar {
 
   /// It as one of the keys on a bar's glass.
   @override
-  GlassBarItem item(BuildContext context) => GlassBarItem(
+  GlassBarItem item(BuildContext context) => sign == StudioSign.filters
+      // While one is on it lies on the accent, as Mail's.
+      ? GlassBarItem(
+          icon: Icon(_icon),
+          selected: (badge?.$1 ?? 0) > 0,
+          semanticLabel: (badge?.$1 ?? 0) > 0 ? badge!.$2 : label,
+          onPressed: onPressed,
+        )
+      : GlassBarItem(
     icon: switch (badge) {
       (final count, final said) when count > 0 => GlassBadge(count: count, semanticLabel: said, child: Icon(_icon)),
       _ => Icon(_icon),
