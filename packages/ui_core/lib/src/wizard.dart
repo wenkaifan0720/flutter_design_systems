@@ -729,13 +729,28 @@ class RawWizardState extends State<RawWizard>
         _next.canRequestFocus) {
       return _next.requestFocus();
     }
-    (controls.firstOrNull ?? page.area).requestFocus();
+    final first = controls.firstOrNull;
+    final field = first == null ? null : _fieldOf(first);
+    // Its text, also where a button stands before it, such as the currency of an
+    // amount.
+    final text = field == null
+        ? null
+        : controls
+              .where(
+                (node) => _isText(node) && identical(_fieldOf(node), field),
+              )
+              .firstOrNull;
+    (text ?? first ?? page.area).requestFocus();
   }
 
-  static bool _isField(FocusNode node) =>
-      node.context?.findAncestorStateOfType<FormFieldState<Object?>>() !=
-          null ||
+  static FormFieldState<Object?>? _fieldOf(FocusNode node) =>
+      node.context?.findAncestorStateOfType<FormFieldState<Object?>>();
+
+  static bool _isText(FocusNode node) =>
       node.context?.findAncestorStateOfType<EditableTextState>() != null;
+
+  static bool _isField(FocusNode node) =>
+      _fieldOf(node) != null || _isText(node);
 
   String _stepLabel(BuildContext context) =>
       RawWidgetsLocalizations.of(context)
