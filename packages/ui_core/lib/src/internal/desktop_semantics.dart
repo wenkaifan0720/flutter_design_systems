@@ -1,19 +1,16 @@
-/// Says in an app on a Mac, Windows or Linux what Flutter there keeps from a
-/// screen reader. Not exported.
+/// Announces on a Mac, Windows and Linux what Flutter there keeps from a screen
+/// reader. Not exported.
 ///
-/// On a phone and in a browser the engine reads these out by itself. Here they
-/// are announced:
-///
-/// - A live region: its words as it comes, and as they change. What changes
-///   many times a second, such as a count, is said when it rests.
-/// - A page, a sheet or a dialog that opens: its name. Of an alert all its
-///   words, as in these systems' own.
-///
-/// Read in Flutter 3.47.0 and 3.50.3: accessibility_bridge.cc, which a Mac and
-/// Windows share, passes on neither a live region nor the name of a route, and
-/// Linux's fl_accessible_node.cc doesn't either. Once one does, this has to go
-/// there: everything would be said twice.
+/// A live region is read as it comes and as it changes, once it rests. Of a
+/// page, a sheet or a dialog that opens the name is read, and of an alert all
+/// its text, as in these systems' own.
 library;
+
+// Read in Flutter 3.47.0 and 3.50.3: accessibility_bridge.cc, which a Mac and
+// Windows share, passes on neither a live region nor the name of a route, and
+// Linux's fl_accessible_node.cc doesn't either. On a phone and in a browser the
+// engine reads them. Once it does here, this has to go for that system, or
+// everything is said twice.
 
 import 'dart:async';
 import 'dart:ui' show Tristate;
@@ -28,7 +25,7 @@ abstract final class RawDesktopSemantics {
   static bool _asked = false;
   static final Map<SemanticsOwner, _Heard> _heard = {};
 
-  /// Whether the app runs where Flutter's engine knows a part only by its
+  /// Whether the app runs where Flutter's engine knows a control only by its
   /// flags, such as a button's, and not by its [SemanticsRole].
   static bool get isHere =>
       !RawWebSemantics.inBrowser &&

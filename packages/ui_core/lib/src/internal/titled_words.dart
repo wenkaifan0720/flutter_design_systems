@@ -1,4 +1,4 @@
-/// A title read before the words it belongs to. Not exported.
+/// A title read before the text it belongs to. Not exported.
 library;
 
 import 'package:flutter/rendering.dart';
@@ -6,14 +6,14 @@ import 'package:flutter/widgets.dart';
 
 import 'semantics_proxy.dart';
 
-/// Has a screen reader read [title] before the first words of [child], in one
+/// Has a screen reader read [title] before the first text of [child], in one
 /// go: "Total $48". Nothing where [child] says nothing by itself, such as an
 /// empty cell or one with a button.
 class TitledWords extends SingleChildRenderObjectWidget {
-  /// Puts [title] before the words of [child].
+  /// Puts [title] before the text of [child].
   const TitledWords({super.key, required this.title, required super.child});
 
-  /// Puts [title] before the words of [cell] and leaves it its key and its place
+  /// Puts [title] before the text of [cell] and leaves it its key and its place
   /// in a [Row], which an [Expanded] has to say by itself.
   static Widget of(String title, Widget cell) => switch (cell) {
     Flexible(:final key, :final flex, :final fit, :final child) => Flexible(
@@ -30,7 +30,7 @@ class TitledWords extends SingleChildRenderObjectWidget {
     ),
   };
 
-  /// What the words are, such as the heading of their column.
+  /// What the text is, such as the heading of its column.
   final String title;
 
   @override
