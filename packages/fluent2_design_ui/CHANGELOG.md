@@ -23,6 +23,8 @@
   presses Enter or leaves the field.
 - `Fluent2SearchBox.suggestions` shows a list under the field while the user types: at once, or from a server. Enter
   searches for the text, or takes the suggestion that an arrow key has gone to.
+- `Fluent2SplitButton.selected` is for a split button that turns something on and off, such as a list with the kinds of
+  list in its menu. It needs ui_core 3.28.0.
 - A `Fluent2SpinButton` can be empty: with a null `value` it shows its `hintText`, and `onClear` is called when the user
   deletes the number. On Windows a button in the field deletes it too.
 

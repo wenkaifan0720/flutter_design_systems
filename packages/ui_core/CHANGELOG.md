@@ -51,6 +51,8 @@
   says so, and the design can draw a dot in place of the check mark.
 - `RawMenuBar.showsAccessKeysOf(context)` says when to show the letters that open the menus: while Alt is held, and as long
   as the keyboard is in the bar after it. Ask it in your `itemBuilder` and underline the letter.
+- `selected` of a `RawSplitButton` is for one that turns something on and off, such as a list with the kinds of list in
+  its menu. A screen reader says whether it is on.
 - `RawTooltipContent` keeps what a tooltip shows as it was while the tooltip goes away. Put it round what the
   `tooltipBuilder` of a `RawTooltip` builds.
 - `transitionBuilder` of a `RawBottomSheetRoute` and a `RawBottomSheetPage` draws how a sheet comes and goes where it
