@@ -2293,6 +2293,30 @@ final Map<String, DocExample> _examples = {
     ],
     builder: (context, chart) => CustomPaint(size: chart.size),
   ),
+  'RawChartOverview': (context) {
+    final range = _own(RawChartRangeController());
+    const series = [
+      RawChartSeries(
+        label: 'Visits',
+        points: [RawChartPoint(0, 820), RawChartPoint(1, 1240)],
+      ),
+    ];
+    return RawChartOverview(
+      range: range,
+      series: series,
+      semanticLabel: 'Visits, overview',
+      builder: (context, overview) => CustomPaint(size: overview.chart.size),
+      partBuilder: (context, part, states) => const SizedBox.expand(),
+    );
+  },
+  'RawChartRange': (context) =>
+      RawChartRange.time(DateTime(2026, 3), DateTime(2026, 4)),
+  'RawChartRangeController': (context) {
+    final range = RawChartRangeController(const RawChartRange.last(7));
+    range.showAll();
+    _own(range);
+    return range;
+  },
   'RawPieChart': (context) => RawPieChart(
     semanticLabel: 'Spending',
     slices: const [
