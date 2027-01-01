@@ -579,7 +579,7 @@ class KeycapStepProgress extends StatelessWidget {
 
     final step = currentStep >= steps.length ? steps.last : steps[currentStep];
     final label = keycapTextOf(step);
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: words.positionLabel(
         (currentStep + 1).clamp(1, steps.length),

@@ -28,6 +28,19 @@ WeListGroup(
 )
 ```
 
+## On a computer, a tablet and a phone
+
+The controls have two sizes: fields and rows 44 high with text of 15 on a computer, and fields and rows 56 high with text of 17 on a phone and a tablet. Say once that each device gets its own. Without it they have the larger size everywhere:
+
+```dart
+WeApp(
+  device: WeDevice.adaptive(context),
+  home: const HomePage(),
+)
+```
+
+A phone's browser is a phone, and a narrow window on a computer is still a computer's. `WeDevice.mobile` on a computer is for a till or a screen on a wall: a mouse gets the larger sizes too. Whether the main pages are in a bar or at the side depends on the width of the window alone.
+
 ## Ask at the bottom of the window
 
 On a phone, choices open at the bottom, near the thumb: `showWeBottomSheet` for a form or a list, `showWeActionSheet` for one of a few actions. In a wide window the same calls show a dialog in the middle, and a menu where somebody clicked.
@@ -62,7 +75,7 @@ WeThemeData.light(accent: const Color(0xFF1485EE))
 
 ## What WeUI doesn't have
 
-WeUI itself has about a third of these components. The others, such as the table, the charts and the calendar for a range of days, are drawn with its colours, lines, corners and sizes. A mouse and a keyboard are new to it too: a row turns a little darker under the mouse, and a line in the colour of the text shows the focus.
+WeUI itself has about a third of these components, and it is made for a phone alone: the sizes for a computer are this package's. The others, such as the table, the charts and the calendar for a range of days, are drawn with its colours, lines, corners and sizes. A mouse and a keyboard are new to it too: a row turns a little darker under the mouse, and a line in the colour of the text shows the focus.
 
 ## Change the rest
 

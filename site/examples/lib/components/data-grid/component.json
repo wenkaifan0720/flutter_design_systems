@@ -7,6 +7,7 @@
   "examples": {
     "copy-hours": "Copy hours into a spreadsheet",
     "change-hours": "Change the hours",
+    "bill-entries": "Select entries and bill them",
     "add-up-hours": "Add up the hours of each client",
     "open-projects": "Open a project",
     "load-entries": "Load entries from a server"

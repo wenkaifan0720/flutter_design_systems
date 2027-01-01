@@ -177,6 +177,8 @@ class _RoomPageState extends State<RoomPage> {
 - Two to five main pages: `OneScaffold.branches` with the first page of each, which keeps the pages opened in it. It is a bar
   at the bottom of a phone, a sidebar with icons from 760 wide, and one with labels from 1100; its `floatingAction:` is a
   `OneFloatingActionButton` beside the bar.
+- On a computer the parts are lower with `device: OneDevice.adaptive(context)` on `OneApp`: rows of a list 44 high, buttons 32. A phone and a tablet
+  keep the larger ones. Without it a computer gets them too.
 - Another page: `Navigator.of(context).push(OnePageRoute<void>(builder: (context) => const RoomPage()))`. It starts with the
   small title, and the back button comes by itself.
 

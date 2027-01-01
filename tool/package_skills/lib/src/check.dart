@@ -12,7 +12,7 @@ Future<List<String>> checkSkill(
   final faults = <String>[..._format(page, files), ..._links(files)];
   for (final MapEntry(key: path, value: text) in files.entries) {
     if (path.endsWith('.dart')) {
-      for (final error in await library.errors(text)) {
+      for (final error in await library.errors(text, prefix: page.prefix)) {
         if (error.isError) faults.add('$path: $error');
       }
       continue;
@@ -29,7 +29,7 @@ Future<List<String>> checkSkill(
         ? [_join(blocks)]
         : blocks;
     for (final code in units) {
-      for (final error in await library.errors(code)) {
+      for (final error in await library.errors(code, prefix: page.prefix)) {
         if (error.isError) faults.add('$path, code: $error');
       }
     }
@@ -139,7 +139,7 @@ Future<List<String>> _words(
     for (final line in lines) '$line;',
     '}',
   ].join('\n');
-  for (final error in await library.errors(code)) {
+  for (final error in await library.errors(code, prefix: page.prefix)) {
     final at = error.line - imports.length - 2;
     if (error.isUnknownName && at >= 0 && at < spans.length) {
       faults.add('$path, "${spans[at]}": ${error.message}');

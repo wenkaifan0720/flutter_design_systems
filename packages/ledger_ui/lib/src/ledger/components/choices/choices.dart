@@ -73,7 +73,7 @@ class LedgerMenuItem<T> {
 
 /// A menu that chooses one of its [items], drawn in place.
 ///
-/// To tell a screen reader whether a sheet with the menu is open, put a [RawOpener] round the button that opens it.
+/// For a menu that opens from a button, use a [LedgerMenuAnchor].
 ///
 /// ```dart
 /// LedgerMenu<int>(head: Text('Spent by month'), semanticLabel: 'Months', value: 10, onChanged: (month) {}, items: const [LedgerMenuItem(value: 10, label: 'October 2026', amount: 2486.12), LedgerMenuItem(value: 9, label: 'September 2026', amount: 2310.4)])
@@ -329,6 +329,111 @@ class LedgerMenu<T> extends StatelessWidget {
   static const double _grownPad = 4;
   static const double _check = 18;
   static const double _checkGlyph = 16;
+}
+
+/// A [LedgerMenu] that opens from a button.
+///
+/// Build the button in [anchor], and call its `toggle` when it is pressed.
+///
+/// ```dart
+/// LedgerMenuAnchor<String>(semanticLabel: 'Sort by', value: 'Date', onChanged: (order) {}, items: const [LedgerMenuItem(value: 'Date', label: 'Date'), LedgerMenuItem(value: 'Amount', label: 'Amount')], anchor: (context, a) => LedgerButton(Text('Sort'), onPressed: a.toggle))
+/// ```
+class LedgerMenuAnchor<T> extends StatelessWidget {
+  /// A menu of [items] that opens from [anchor].
+  const LedgerMenuAnchor({
+    required this.anchor,
+    required this.items,
+    required this.semanticLabel,
+    this.value,
+    this.onChanged,
+    this.head,
+    this.alignEnd = false,
+    this.style,
+    super.key,
+  });
+
+  /// Builds the button that opens it.
+  final Widget Function(BuildContext context, RawOverlayAnchor anchor) anchor;
+
+  /// The entries.
+  final List<LedgerMenuItem<T>> items;
+
+  /// The name of the menu for a screen reader.
+  final String semanticLabel;
+
+  /// The value of the chosen entry; null checks none.
+  final T? value;
+
+  /// Called with the value of the entry that is pressed, also of the chosen one, as the menu closes; null disables its entries.
+  final ValueChanged<T>? onChanged;
+
+  /// The heading; it is shown in capitals.
+  final Widget? head;
+
+  /// Whether it is aligned with the end of the button instead of the start.
+  final bool alignEnd;
+
+  /// Its style, over [LedgerComponentThemes.menu].
+  final LedgerStyle? style;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<LedgerMenuItem<T>>('items', items))
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))
+      ..add(ObjectFlagProperty<ValueChanged<T>>.has('onChanged', onChanged))
+      ..add(ledgerSlotProperty('head', head, defaultValue: null))
+      ..add(FlagProperty('alignEnd', value: alignEnd, ifTrue: 'align end'))
+      ..add(ObjectFlagProperty<Object>.has('anchor', anchor));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => RawPopover(
+    semanticLabel: semanticLabel,
+    arrowKeyNavigation: true,
+    placement: RawPopoverPlacement(
+      align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
+      gap: LedgerSpacing.s6,
+      matchAnchorWidth: false,
+    ),
+    motion: RawMotion.spring(
+      dampingRatio: 1,
+      stiffness: LedgerMotion.isReduced(context) ? 1e6 : 1400,
+    ),
+    anchorBuilder: anchor,
+    overlayBuilder: (context, info) {
+      final choose = onChanged;
+      return FadeTransition(
+        opacity: info.animation,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: info.maxSize.width,
+            maxHeight: info.maxSize.height,
+          ),
+          child: SingleChildScrollView(
+            child: LedgerMenu<T>(
+              semanticLabel: semanticLabel,
+              items: items,
+              value: value,
+              head: head,
+              style: style,
+              onChanged: choose == null
+                  ? null
+                  : (chosen) {
+                      info.close();
+                      choose(chosen);
+                    },
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 // --- The suggestion ----------------------------------------------------------

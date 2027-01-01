@@ -1098,6 +1098,18 @@ class RawCalendarController extends ChangeNotifier {
     return RawDateRange(start, _endOf(h));
   }
 
+  /// Whether [date] is selected, or is in the week, month, quarter or year that is.
+  /// Of a range, also what is between its ends is.
+  bool isSelected(DateTime date) => switch (mode) {
+    RawCalendarMode.single => _isSame(date, _selected),
+    RawCalendarMode.multiple => _days.any((other) => _isSame(date, other)),
+    RawCalendarMode.range => switch (selectedRange) {
+      null => false,
+      final r =>
+        r.isComplete ? r.contains(dateOnly(date)) : _isSame(date, r.start),
+    },
+  };
+
   // What is selected where [day] is: of weeks, each is a range by itself.
   RawDateRange? _selectedAt(DateTime day) {
     if (mode == RawCalendarMode.range) {
@@ -1123,11 +1135,14 @@ class RawCalendarController extends ChangeNotifier {
   ];
 
   /// What the day builder gets for [day] in the month of [inMonth]. [label] is
-  /// its number as text; null writes it with the digits 0 to 9.
+  /// its number as text; null writes it with the digits 0 to 9. [isRowStart] and
+  /// [isRowEnd] are as in [RawCalendarDayDetails].
   RawCalendarDayDetails dayOf(
     DateTime day, {
     required DateTime inMonth,
     String? label,
+    bool isRowStart = false,
+    bool isRowEnd = false,
   }) {
     // A week is drawn by its days, all else as one.
     final d = unit._showsDays ? dateOnly(day) : _startOf(day);
@@ -1162,6 +1177,17 @@ class RawCalendarController extends ChangeNotifier {
       enabled: isSelectable(d),
       focused: _isSame(d, _focused),
       label: label,
+      isChosen: switch (p ?? r) {
+        final ends? => _isSame(d, ends.start) || _isSame(d, ends.end),
+        null => null,
+      },
+      inBand: switch (p ?? r) {
+        final band? =>
+          band.isComplete && band.contains(d) && !_isSame(band.start, band.end),
+        null => false,
+      },
+      isRowStart: isRowStart,
+      isRowEnd: isRowEnd,
     );
   }
 
@@ -1203,7 +1229,13 @@ class RawCalendarDayDetails {
     required this.focused,
     this.unit = RawCalendarUnit.day,
     this._label,
-  });
+    bool? isChosen,
+    bool? inBand,
+    this.isRowStart = false,
+    this.isRowEnd = false,
+  }) : isChosen =
+           isChosen ?? (selected || isRangeStart || isRangeEnd || isPreviewEnd),
+       inBand = inBand ?? (inRange || inPreview);
 
   /// The date. Of a month, a quarter or a year, its first day.
   final DateTime date;
@@ -1239,6 +1271,22 @@ class RawCalendarDayDetails {
   /// Whether the preview ends on it. Draw it as the end of a range. On a
   /// preview of one day it is also [isRangeStart].
   final bool isPreviewEnd;
+
+  /// Whether to draw it as chosen, and not only as part of a range: it is selected,
+  /// or the range or its preview begins or ends with it. Each day of a chosen week
+  /// is, and each of a range's first and last week.
+  final bool isChosen;
+
+  /// Whether the band of a range is behind it: the range, or its preview, has it
+  /// and more than one day, or more than one week, month, quarter or year.
+  final bool inBand;
+
+  /// Whether nothing shown is before it in its row. The band of a range that goes
+  /// on from the row above begins here.
+  final bool isRowStart;
+
+  /// Whether nothing shown is after it in its row.
+  final bool isRowEnd;
 
   /// Whether it can be selected.
   final bool enabled;
@@ -1357,6 +1405,7 @@ class RawCalendarDatePicker extends StatefulWidget {
     this.weekNumberBuilder,
     this.monthsBuilder,
     this.months = 1,
+    this.periodColumns = 3,
     this.firstWeekday,
     this.onChanged,
     this.focusNode,
@@ -1369,6 +1418,7 @@ class RawCalendarDatePicker extends StatefulWidget {
     this.mouseCursor,
     this.swipeToTurn = true,
   }) : assert(months > 0),
+       assert(periodColumns > 0 && 12 % periodColumns == 0, 'divides 12'),
        assert(
          firstWeekday == null || (firstWeekday >= 1 && firstWeekday <= 7),
          'firstWeekday is DateTime.monday … DateTime.sunday',
@@ -1427,6 +1477,10 @@ class RawCalendarDatePicker extends StatefulWidget {
   /// How many months show at once, such as two for a range on a wide screen. Where
   /// the calendar shows a year, how many years.
   final int months;
+
+  /// How many months or years stand in a row, such as 4; it divides 12. Fewer do
+  /// where their names don't fit. Quarters have a row of their own.
+  final int periodColumns;
 
   /// The first day of the week, from [DateTime.monday] to [DateTime.sunday];
   /// null uses [RawWidgetsLocalizations.firstDayOfWeek].
@@ -1503,6 +1557,7 @@ class RawCalendarDatePicker extends StatefulWidget {
         >.has('monthsBuilder', monthsBuilder),
       )
       ..add(IntProperty('months', months, defaultValue: 1))
+      ..add(IntProperty('periodColumns', periodColumns, defaultValue: 3))
       ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
       ..add(
         ObjectFlagProperty<ValueChanged<DateTime>>.has('onChanged', onChanged),
@@ -1604,7 +1659,12 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
   // while the calendar shows its own.
   RawCalendarController? _wider;
   RawCalendarController get _shown => _wider ?? widget.controller;
-  final PeriodColumns _columns = PeriodColumns();
+  late final PeriodColumns _columns = PeriodColumns(_othersInRow);
+  // How many months or years stand in a row, as far as known while building, and
+  // what they are.
+  int _inRow = 1;
+  RawCalendarUnit? _inRowOf;
+  bool _rebuilds = false;
   final GlobalKey _page = GlobalKey();
   // How high the calendar's own page is, which the wider one keeps.
   double _height = 0;
@@ -1824,6 +1884,19 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
   }
 
   // What a screen reader says of the day, week, month or year that [day] is in.
+  // Large text has fewer in a row than thought: the cells learn it once they are
+  // laid out.
+  void _othersInRow() {
+    if (_rebuilds) return;
+    _rebuilds = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _rebuilds = false;
+      if (mounted && _columns.count != _inRow) {
+        setState(() => _inRow = _columns.count);
+      }
+    });
+  }
+
   String _labelOf(RawCalendarUnit unit, DateTime day) {
     final words = RawWidgetsLocalizations.of(context);
     switch (unit) {
@@ -1983,8 +2056,19 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
       );
     }
 
-    Widget cell(DateTime date, DateTime month) {
-      final day = c.dayOf(date, inMonth: month, label: labelOf(date));
+    Widget cell(
+      DateTime date,
+      DateTime month, {
+      required bool isRowStart,
+      required bool isRowEnd,
+    }) {
+      final day = c.dayOf(
+        date,
+        inMonth: month,
+        label: labelOf(date),
+        isRowStart: isRowStart,
+        isRowEnd: isRowEnd,
+      );
       if (!day.inMonth && !widget.showOutsideDays) {
         return const SizedBox.shrink();
       }
@@ -2034,8 +2118,14 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
     // A whole week, which is one button.
     Widget wholeWeek(List<DateTime> week, DateTime month) {
       final days = [
-        for (final date in week)
-          c.dayOf(date, inMonth: month, label: labelOf(date)),
+        for (final (i, date) in week.indexed)
+          c.dayOf(
+            date,
+            inMonth: month,
+            label: labelOf(date),
+            isRowStart: i == 0,
+            isRowEnd: i == 6,
+          ),
       ];
       return button(
         date: week.first,
@@ -2060,6 +2150,17 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
       );
     }
 
+    final counts = c.unit == RawCalendarUnit.quarter
+        ? const [4, 2, 1]
+        : [
+            for (var i = widget.periodColumns; i > 0; i--)
+              if (12 % i == 0) i,
+          ];
+    if (_inRowOf != c.unit || !counts.contains(_inRow)) {
+      _inRowOf = c.unit;
+      _inRow = counts.first;
+    }
+
     Widget pageOf(DateTime month) => c.unit._showsDays
         ? Column(
             mainAxisSize: MainAxisSize.min,
@@ -2069,17 +2170,37 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
                     ? wholeWeek(week, month)
                     : numbered(
                         week.first,
-                        sevenOf([for (final d in week) cell(d, month)]),
+                        sevenOf([
+                          for (final (i, d) in week.indexed)
+                            cell(
+                              d,
+                              month,
+                              isRowStart:
+                                  i == 0 ||
+                                  !widget.showOutsideDays && d.day == 1,
+                              isRowEnd:
+                                  i == 6 ||
+                                  !widget.showOutsideDays &&
+                                      _addDays(d, 1).day == 1,
+                            ),
+                        ]),
                       ),
             ],
           )
         : PeriodCells(
-            counts: c.unit == RawCalendarUnit.quarter
-                ? const [4, 2, 1]
-                : const [3, 2, 1],
+            counts: counts,
+            builtFor: _inRow,
             columns: _columns,
             minHeight: _wider == null ? 0 : _height,
-            children: [for (final d in c._cellsOf(month)) cell(d, month)],
+            children: [
+              for (final (i, d) in c._cellsOf(month).indexed)
+                cell(
+                  d,
+                  month,
+                  isRowStart: i % _inRow == 0,
+                  isRowEnd: (i + 1) % _inRow == 0,
+                ),
+            ],
           );
 
     final beside = _turn.beside;

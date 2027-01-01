@@ -32,7 +32,7 @@ A time range picker takes a start and an end within a day.
 
 ## Set opening hours
 
-Choose when a shop opens and closes. The field shows how long that is. Then choose an end before the start, as for a bar that closes at 2:00: the end is on the next day.
+Choose when a shop opens and closes. You see how long that is. Then choose an end before the start, as for a bar that closes at 2:00: the end is on the next day.
 
 ```dart
 import 'package:minimal_ui/minimal_ui.dart';

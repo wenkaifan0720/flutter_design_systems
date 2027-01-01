@@ -34,6 +34,51 @@ enum OneBarPlace {
   fixed,
 }
 
+/// The device that the components are made for. It sets their [density] and the
+/// least size that can be pressed, and nothing else.
+///
+/// ## Example
+///
+/// Each device shows its own:
+///
+/// ```dart
+/// class FilmsApp extends StatelessWidget {
+///   const FilmsApp({super.key});
+///
+///   @override
+///   Widget build(BuildContext context) => OneApp(
+///     device: OneDevice.adaptive(context),
+///     home: const Text('Films'),
+///   );
+/// }
+/// ```
+///
+/// {@category Theme}
+enum OneDevice {
+  /// A computer: buttons 32 high, rows of a list 44, rows of a menu 40.
+  desktop(RawDensity.compact),
+
+  /// A phone or a tablet: buttons 40 high, rows of a list 52, rows of a menu 48.
+  /// On a computer that is used with a finger, such as a till, a mouse gets the
+  /// same room.
+  mobile(RawDensity.standard);
+
+  const OneDevice(this.density);
+
+  /// How high the components are.
+  final RawDensity density;
+
+  /// The one for the device at [context]: [mobile] on a phone and a tablet, also
+  /// in their browsers, and [desktop] on a computer, however small the window
+  /// is.
+  ///
+  /// [context] is rebuilt when the answer changes.
+  static OneDevice adaptive(BuildContext context) =>
+      RawInput.forPlatform(RawPlatformScope.of(context)) == RawInput.pointer
+      ? desktop
+      : mobile;
+}
+
 /// The theme of One UI: its colours, its text styles, its [feel], its density, and a style for each kind of component.
 ///
 /// ```dart
@@ -57,7 +102,8 @@ class OneThemeData with Diagnosticable {
     required this.colors,
     required this.textTheme,
     this.feel = OneFeel.standard,
-    this.density = RawDensity.standard,
+    this._density,
+    this.device,
     this.bar = OneBarPlace.floating,
     RawGlyphs? glyphs,
     this.buttonStyle,
@@ -138,7 +184,8 @@ class OneThemeData with Diagnosticable {
   factory OneThemeData.dark({
     OneColors colors = OneColors.dark,
     OneFeel feel = OneFeel.standard,
-    RawDensity density = RawDensity.standard,
+    RawDensity? density,
+    OneDevice? device,
     OneBarPlace bar = OneBarPlace.floating,
     RawTypeface? typeface,
     RawGlyphs? glyphs,
@@ -218,6 +265,7 @@ class OneThemeData with Diagnosticable {
     textTheme: OneTextTheme.from(colors, typeface: typeface),
     feel: feel,
     density: density,
+    device: device,
     bar: bar,
     glyphs: glyphs,
     buttonStyle: buttonStyle,
@@ -297,7 +345,8 @@ class OneThemeData with Diagnosticable {
   factory OneThemeData.light({
     OneColors colors = OneColors.light,
     OneFeel feel = OneFeel.standard,
-    RawDensity density = RawDensity.standard,
+    RawDensity? density,
+    OneDevice? device,
     OneBarPlace bar = OneBarPlace.floating,
     RawTypeface? typeface,
     RawGlyphs? glyphs,
@@ -377,6 +426,7 @@ class OneThemeData with Diagnosticable {
     textTheme: OneTextTheme.from(colors, typeface: typeface),
     feel: feel,
     density: density,
+    device: device,
     bar: bar,
     glyphs: glyphs,
     buttonStyle: buttonStyle,
@@ -461,8 +511,16 @@ class OneThemeData with Diagnosticable {
   /// The accent colour, the corners and the other values of [OneFeel]; one that is null is that of [OneFeel.standard].
   final OneFeel feel;
 
-  /// The height of the components.
-  final RawDensity density;
+  /// The height of the components. One that the app set counts whatever the
+  /// [device] is. Otherwise it is that of the [device], or
+  /// [RawDensity.standard] without one.
+  RawDensity get density => _density ?? device?.density ?? RawDensity.standard;
+  final RawDensity? _density;
+
+  /// The device that the components are made for: [OneDevice.desktop] or
+  /// [OneDevice.mobile]. When null, they have the sizes of a phone on a computer
+  /// too.
+  final OneDevice? device;
 
   /// Where the navigation bar of a phone is.
   final OneBarPlace bar;
@@ -693,6 +751,7 @@ class OneThemeData with Diagnosticable {
     OneTextTheme? textTheme,
     OneFeel? feel,
     RawDensity? density,
+    OneDevice? device,
     OneBarPlace? bar,
     RawGlyphs? glyphs,
     OneStyle? buttonStyle,
@@ -774,7 +833,8 @@ class OneThemeData with Diagnosticable {
             ? this.textTheme
             : oneRecolored(this.textTheme, this.colors, colors)),
     feel: feel ?? this.feel,
-    density: density ?? this.density,
+    density: density ?? _density,
+    device: device ?? this.device,
     bar: bar ?? this.bar,
     glyphs: glyphs ?? this.glyphs,
     buttonStyle: buttonStyle ?? this.buttonStyle,
@@ -860,7 +920,10 @@ class OneThemeData with Diagnosticable {
       colors: OneColors.lerp(a.colors, b.colors, t),
       textTheme: OneTextTheme.lerp(a.textTheme, b.textTheme, t),
       feel: OneFeel.lerp(a.feel, b.feel, t),
-      density: RawDensity.lerp(a.density, b.density, t),
+      density: a._density == null && b._density == null
+          ? null
+          : RawDensity.lerp(a.density, b.density, t),
+      device: near.device,
       bar: near.bar,
       glyphs: near.glyphs,
       buttonStyle: s(a.buttonStyle, b.buttonStyle),
@@ -947,7 +1010,8 @@ class OneThemeData with Diagnosticable {
     colors,
     textTheme,
     feel,
-    density,
+    _density,
+    device,
     bar,
     glyphs,
     buttonStyle,
@@ -1037,6 +1101,7 @@ class OneThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<OneColors>('colors', colors))
       ..add(DiagnosticsProperty<OneFeel>('feel', feel))
       ..add(DiagnosticsProperty<RawDensity>('density', density))
+      ..add(EnumProperty<OneDevice>('device', device, defaultValue: null))
       ..add(EnumProperty<OneBarPlace>('bar', bar));
   }
 }
@@ -1105,9 +1170,14 @@ class OneTheme extends StatelessWidget {
         ),
       ),
     );
-    return RawTapTargets.maybeOf(context) == null
-        ? RawTapTargetScope(targets: tapTargets, child: themed)
-        : themed;
+    final targets = RawTapTargets.maybeOf(context) ?? tapTargets;
+    return RawTapTargetScope(
+      // What is made for a finger is as large to press with a mouse.
+      targets: this.data.device == OneDevice.mobile
+          ? targets.copyWith(pointer: targets.touch)
+          : targets,
+      child: themed,
+    );
   }
 
   @override

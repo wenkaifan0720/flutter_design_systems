@@ -1,3 +1,27 @@
+## 5.15.0
+
+### Added
+
+- `CarbonTableOfContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a phone a button above
+  the page opens the list.
+- `CarbonDatePicker`, `CarbonDateRangePicker` and `CarbonCalendar` take whole weeks, months, quarters or years with
+  `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
+  `showWeekNumbers` shows the number of each week.
+- `CarbonTimeRangePicker` is a field to type a start and an end, such as opening hours, also over midnight. It shows the
+  length beside them.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+- **`CarbonDataGrid` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with
+  totals, trees, pinned columns and rows that a server loads. `size` and `zebra` are as in Carbon's data table.
+
+### Changed
+
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
+
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `CarbonSparkline` and `CarbonMeter` after the name, such as "Storage, 70%". It read the
+  name alone.
+
 ## 5.14.0
 
 ### Added

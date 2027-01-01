@@ -38,6 +38,50 @@ enum HyperBarPlace {
   fixed,
 }
 
+/// The device that the components are made for. It sets their [density] and the
+/// least size that can be pressed, and nothing else.
+///
+/// ## Example
+///
+/// Each device shows its own:
+///
+/// ```dart
+/// class FilmsApp extends StatelessWidget {
+///   const FilmsApp({super.key});
+///
+///   @override
+///   Widget build(BuildContext context) => HyperApp(
+///     device: HyperDevice.adaptive(context),
+///     home: const Text('Films'),
+///   );
+/// }
+/// ```
+///
+/// {@category Theme}
+enum HyperDevice {
+  /// A computer: fields 46 high, buttons 42, rows 48.
+  desktop(RawDensity.compact),
+
+  /// A phone or a tablet: fields 54 high, buttons 50, rows 56. On a computer that is
+  /// used with a finger, such as a till, a mouse gets the same room.
+  mobile(RawDensity.standard);
+
+  const HyperDevice(this.density);
+
+  /// How high the components are.
+  final RawDensity density;
+
+  /// The one for the device at [context]: [mobile] on a phone and a tablet, also
+  /// in their browsers, and [desktop] on a computer, however small the window
+  /// is.
+  ///
+  /// [context] is rebuilt when the answer changes.
+  static HyperDevice adaptive(BuildContext context) =>
+      RawInput.forPlatform(RawPlatformScope.of(context)) == RawInput.pointer
+      ? desktop
+      : mobile;
+}
+
 /// The theme of HyperOS: its colours, its text styles, its [feel], its density,
 /// and a style for each kind of component.
 ///
@@ -61,7 +105,8 @@ class HyperThemeData with Diagnosticable {
     required this.colors,
     required this.textTheme,
     this.feel = HyperFeel.standard,
-    this.density = RawDensity.standard,
+    this._density,
+    this.device,
     this.bar = HyperBarPlace.floating,
     RawGlyphs? glyphs,
     this.buttonStyle,
@@ -142,7 +187,8 @@ class HyperThemeData with Diagnosticable {
   /// own in place of Reddit Sans.
   factory HyperThemeData.dark({
     HyperFeel feel = HyperFeel.standard,
-    RawDensity density = RawDensity.standard,
+    RawDensity? density,
+    HyperDevice? device,
     HyperBarPlace bar = HyperBarPlace.floating,
     RawTypeface? typeface,
     RawGlyphs? glyphs,
@@ -222,6 +268,7 @@ class HyperThemeData with Diagnosticable {
     textTheme: HyperTextTheme.from(HyperColors.dark, typeface: typeface),
     feel: feel,
     density: density,
+    device: device,
     bar: bar,
     glyphs: glyphs,
     buttonStyle: buttonStyle,
@@ -300,7 +347,8 @@ class HyperThemeData with Diagnosticable {
   /// The light theme, with the same values as [HyperThemeData.dark].
   factory HyperThemeData.light({
     HyperFeel feel = HyperFeel.standard,
-    RawDensity density = RawDensity.standard,
+    RawDensity? density,
+    HyperDevice? device,
     HyperBarPlace bar = HyperBarPlace.floating,
     RawTypeface? typeface,
     RawGlyphs? glyphs,
@@ -380,6 +428,7 @@ class HyperThemeData with Diagnosticable {
     textTheme: HyperTextTheme.from(HyperColors.light, typeface: typeface),
     feel: feel,
     density: density,
+    device: device,
     bar: bar,
     glyphs: glyphs,
     buttonStyle: buttonStyle,
@@ -465,8 +514,16 @@ class HyperThemeData with Diagnosticable {
   /// null is that of [HyperFeel.standard].
   final HyperFeel feel;
 
-  /// The height of the components.
-  final RawDensity density;
+  /// The height of the components. One that the app set counts whatever the
+  /// [device] is. Otherwise it is that of the [device], or
+  /// [RawDensity.standard] without one.
+  RawDensity get density => _density ?? device?.density ?? RawDensity.standard;
+  final RawDensity? _density;
+
+  /// The device that the components are made for: [HyperDevice.desktop] or
+  /// [HyperDevice.mobile]. When null, they have the sizes of a phone on a computer
+  /// too.
+  final HyperDevice? device;
 
   /// Where the navigation bar of a phone is.
   final HyperBarPlace bar;
@@ -702,6 +759,7 @@ class HyperThemeData with Diagnosticable {
     HyperTextTheme? textTheme,
     HyperFeel? feel,
     RawDensity? density,
+    HyperDevice? device,
     HyperBarPlace? bar,
     RawGlyphs? glyphs,
     HyperStyle? buttonStyle,
@@ -783,7 +841,8 @@ class HyperThemeData with Diagnosticable {
             ? this.textTheme
             : hyperRecolored(this.textTheme, this.colors, colors)),
     feel: feel ?? this.feel,
-    density: density ?? this.density,
+    density: density ?? _density,
+    device: device ?? this.device,
     bar: bar ?? this.bar,
     glyphs: glyphs ?? this.glyphs,
     buttonStyle: buttonStyle ?? this.buttonStyle,
@@ -877,7 +936,10 @@ class HyperThemeData with Diagnosticable {
       colors: HyperColors.lerp(a.colors, b.colors, t),
       textTheme: HyperTextTheme.lerp(a.textTheme, b.textTheme, t),
       feel: HyperFeel.lerp(a.feel, b.feel, t),
-      density: RawDensity.lerp(a.density, b.density, t),
+      density: a._density == null && b._density == null
+          ? null
+          : RawDensity.lerp(a.density, b.density, t),
+      device: near.device,
       bar: near.bar,
       glyphs: near.glyphs,
       buttonStyle: s(a.buttonStyle, b.buttonStyle),
@@ -964,7 +1026,8 @@ class HyperThemeData with Diagnosticable {
     colors,
     textTheme,
     feel,
-    density,
+    _density,
+    device,
     bar,
     glyphs,
     buttonStyle,
@@ -1054,6 +1117,7 @@ class HyperThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<HyperColors>('colors', colors))
       ..add(DiagnosticsProperty<HyperFeel>('feel', feel))
       ..add(DiagnosticsProperty<RawDensity>('density', density))
+      ..add(EnumProperty<HyperDevice>('device', device, defaultValue: null))
       ..add(EnumProperty<HyperBarPlace>('bar', bar));
   }
 }
@@ -1124,9 +1188,14 @@ class HyperTheme extends StatelessWidget {
         ),
       ),
     );
-    return RawTapTargets.maybeOf(context) == null
-        ? RawTapTargetScope(targets: tapTargets, child: themed)
-        : themed;
+    final targets = RawTapTargets.maybeOf(context) ?? tapTargets;
+    return RawTapTargetScope(
+      // What is made for a finger is as large to press with a mouse.
+      targets: this.data.device == HyperDevice.mobile
+          ? targets.copyWith(pointer: targets.touch)
+          : targets,
+      child: themed,
+    );
   }
 
   @override

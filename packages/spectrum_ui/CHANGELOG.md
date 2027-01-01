@@ -1,3 +1,32 @@
+## 1.7.0
+
+### Added
+
+- `SpectrumDevice` says which device the components have the size for: `desktop`, or `mobile` for a phone and a tablet.
+  Set `device` on `SpectrumApp`, on a `SpectrumHost` or in `SpectrumThemeData`. `SpectrumDevice.adaptive(context)` asks
+  the device. Without it the size fits the device as before. On a computer that is used with a finger, such as a till,
+  `mobile` gives a mouse the same room to press.
+- `SpectrumContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a phone a button above the
+  page opens the list.
+- `SpectrumDatePicker`, `SpectrumDateRangePicker` and `SpectrumCalendar` take whole weeks, months, quarters or years with
+  `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
+  `showWeekNumbers` shows the number of each week.
+- `SpectrumTimeRangePicker` is a text field for a start and an end, such as opening hours, also over midnight. It shows the
+  length beside them.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+
+### Changed
+
+- The `scale` of `SpectrumThemeData` is deprecated for `device`. It goes in 2.0. `SpectrumScale` stays: it is the size
+  that a device has.
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
+
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `SpectrumStepProgress` and `SpectrumTimeline` after the name, such as "Payment, done". It
+  read the name alone.
+- The edge round the days of a range is as thick at its round ends as over and under the days.
+
 ## 1.6.0
 
 ### Added

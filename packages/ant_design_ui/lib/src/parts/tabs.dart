@@ -427,7 +427,7 @@ class _Tab extends StatelessWidget {
         style: part.text(
           phone
               ? part.type.large.copyWith(height: antOwnLine)
-              : size == AntSize.large
+              : part.size == AntSize.large
               ? part.type.large
               : part.type.base,
           ink,
@@ -472,7 +472,7 @@ class _Tab extends StatelessWidget {
         // The ring of focus is round the words.
         return Padding(
           padding: EdgeInsets.symmetric(
-            vertical: switch (size) {
+            vertical: switch (part.size) {
               AntSize.small => part.metrics.xs,
               AntSize.middle => part.metrics.sm,
               AntSize.large => part.metrics.base,
@@ -485,15 +485,15 @@ class _Tab extends StatelessWidget {
         );
       }
       final line = part.type.base.fontSize! * part.type.base.height!;
-      final radius = size == AntSize.small
+      final radius = part.size == AntSize.small
           ? part.corners.base
           : part.corners.lg;
       final body = Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: size == AntSize.small
+          horizontal: part.size == AntSize.small
               ? part.metrics.xs
               : part.metrics.base,
-          vertical: switch (size) {
+          vertical: switch (part.size) {
             AntSize.small => (part.metrics.controlHeight - line) / 2 - 1,
             AntSize.middle => (part.metrics.controlHeightLarge - line) / 2 - 1,
             AntSize.large => (part.metrics.controlHeightLarge - line) / 2 + 2,

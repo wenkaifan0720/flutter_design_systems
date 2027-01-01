@@ -25,7 +25,7 @@ void main() {
           ],
           addLabel: 'Upload',
         ),
-        theme: AntThemeData.light(formFactor: AntFormFactor.mobile),
+        theme: AntThemeData.light(device: AntDevice.mobile),
         settle: false,
       );
       expect(

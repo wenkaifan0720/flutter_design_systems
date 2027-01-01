@@ -1158,7 +1158,11 @@ class _WeKit extends StudioKit {
     // As high as the buttons beside it.
     style: context.isPhone
         ? null
-        : const WeStyle(minimumSize: WidgetStatePropertyAll(Size(0, 32))),
+        : WeStyle(
+            minimumSize: WidgetStatePropertyAll(
+              Size(0, context.isDesktop ? 28 : 32),
+            ),
+          ),
     semanticLabel: hint,
     hintText: hint,
     controller: controller,

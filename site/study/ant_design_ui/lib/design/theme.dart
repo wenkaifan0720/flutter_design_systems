@@ -40,7 +40,8 @@ AntThemeData siteTheme(
       : AntThemeData.light(primary: hue.color, density: density);
 }
 
-/// [siteTheme] with what the page round it has changed ([siteSettings]).
+/// [siteTheme] as the device at [context] shows it, with what the page round it
+/// has changed ([siteSettings]).
 AntThemeData siteThemeOn(
   BuildContext context,
   String? style,
@@ -49,7 +50,12 @@ AntThemeData siteThemeOn(
   AntDensity density = AntDensity.standard,
 }) => siteSettings.on(
   context,
-  siteTheme(style, palette, brightness, density: density),
+  siteTheme(
+    style,
+    palette,
+    brightness,
+    density: density,
+  ).copyWith(device: AntDevice.adaptive(context)),
 );
 
 /// The colours a Style or Palette chip draws for [style] on [palette].

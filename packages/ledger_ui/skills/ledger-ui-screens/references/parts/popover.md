@@ -7,7 +7,7 @@ A popover is a small panel beside the thing that opened it.
 **Use instead:**
 
 - [`LedgerTooltip`](tooltip.md) for a hint that shows while pointing at a control.
-- [`LedgerMenu`](menu.md) for a list of commands.
+- [`LedgerMenuAnchor`](menu.md) for a list of commands.
 - [`LedgerDialog`](dialog.md) when the app needs an answer before anything else.
 
 ## How it is made
@@ -20,6 +20,7 @@ A popover is a small panel beside the thing that opened it.
 - `Widget? title`: The title of the card.
 - `double width = 320`: Its greatest width.
 - `bool alignEnd = false`: Whether it is aligned with the end of the button instead of the start.
+- `ValueChanged<bool>? onOpenChanged`: Called with whether it is open, as it opens and as it begins to close.
 
 Has to be true: `width > 0`.
 

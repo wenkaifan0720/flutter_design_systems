@@ -1007,7 +1007,7 @@ class _ChartLoading extends StatelessWidget {
   final NeumorphicStyle? style;
   final double height;
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) => RawValueSemantics(
     container: true,
     label: label,
     value: NeumorphicLocalizations.of(context).loading,
@@ -1617,7 +1617,7 @@ class NeumorphicSparkline extends StatelessWidget {
       for (final v in values)
         if (v != null && v.isFinite) v,
     ];
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: semanticLabel,
       value: summary ?? points.map(fmt).join(', '),

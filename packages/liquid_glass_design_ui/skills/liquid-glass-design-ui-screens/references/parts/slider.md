@@ -19,7 +19,10 @@ A slider sets a value by moving a handle along a track.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when the knob is touched, and when it is let go.
 - `double min = 0`: The values at the two ends.
 - `double max = 1`: The values at the two ends.
+- `Widget? minIcon`: What stands before the line and after it, such as a quiet and a loud speaker; none when null.
+- `Widget? maxIcon`: What stands before the line and after it, such as a quiet and a loud speaker; none when null.
 - `double? step`: How far the values the knob can rest on are apart, from `min` on; it rests anywhere when null.
+- `double? altStep`: How far an arrow key goes on a Mac while Option is held, finer or larger than `step`: 1 where the step is 10, say.
 - `List<GlassSliderTick>? ticks`: Marks under the line; none when null.
 - `double? neutralValue`: The value from which the line is coloured to the knob, on either side of it, such as 0 from -1 to 1; from the line's start when null.
 - `bool showThumb = true`: Whether it has a knob.
@@ -31,7 +34,7 @@ A slider sets a value by moving a handle along a track.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-Has to be true: `min < max`; `value >= min && value <= max`; `step == null || step > 0`; `neutralValue == null || neutralValue >= min && neutralValue <= max`.
+Has to be true: `min < max`; `value >= min && value <= max`; `step == null || step > 0`; `altStep == null || altStep > 0`; `neutralValue == null || neutralValue >= min && neutralValue <= max`.
 
 ## Its pieces
 

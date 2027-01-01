@@ -13,16 +13,19 @@ A date picker takes one day, chosen from a calendar or typed.
 
 `AntDatePicker(…)`
 
-- `required DateTime? value`: The date; null while it isn't complete.
+- `required DateTime? value`: The date, or any day of the chosen `unit`; null while it isn't complete.
 - `required ValueChanged<DateTime?>? onChanged`: Called with the date when it is complete, and with null when a part of it is deleted; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: a day, or a whole week, month, quarter or year.
 - `bool showTime = false`: Whether a time is chosen too.
 - `bool? alwaysUse24HourFormat`: Whether it uses 24 hours; as the device does when null.
 - `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; all can when null.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it, and the field shows a chosen week by its number.
 - `String? labelText`: The label.
-- `String? hintText`: Shown on a phone while it is empty; "Select date" in the app's language when null.
+- `String? hintText`: Shown while it is empty where nothing is typed, as on a phone; "Select date" in the app's language when null.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool required = false`: Whether it must be filled in.
@@ -36,6 +39,8 @@ A date picker takes one day, chosen from a calendar or typed.
 `AntFieldVariant`: `outlined`, `filled`, `borderless`, `underlined`
 
 `AntSize`: `small`, `middle`, `large`
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 ## Set a due date
 

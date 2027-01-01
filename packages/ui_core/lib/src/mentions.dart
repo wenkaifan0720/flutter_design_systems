@@ -492,6 +492,54 @@ typedef RawMentionOptionBuilder = Widget Function(
   Set<WidgetState> states,
 );
 
+/// A text editor that isn't a [RawTextField], such as one for formatted text
+/// ([RawMentions.editor]).
+///
+/// It draws its mentions itself and keeps each whole. To open a list from a
+/// button, type the sign into the editor.
+///
+/// ```dart
+/// RawMentionsEditor(
+///   changes: note,
+///   focusNode: focusNode,
+///   value: () => note.value,
+///   rectOf: rectOf,
+///   replace: replace,
+/// )
+/// ```
+///
+/// {@category Forms & fields}
+@immutable
+class RawMentionsEditor {
+  /// An editor with the focus node [focusNode].
+  const RawMentionsEditor({
+    required this.changes,
+    required this.focusNode,
+    required this.value,
+    required this.rectOf,
+    required this.replace,
+  });
+
+  /// Notifies when the text or the cursor changes.
+  final Listenable changes;
+
+  /// The focus node of the editor. While it has the focus, an open list gets the
+  /// arrow keys, Enter, Tab and Escape before the editor.
+  final FocusNode focusNode;
+
+  /// The text without its formats, and the cursor. While an input method composes
+  /// some of it ([TextEditingValue.composing]), Enter is the input method's first.
+  final ValueGetter<TextEditingValue> value;
+
+  /// Where a part of the text is, in global coordinates; null before it is laid
+  /// out.
+  final Rect? Function(TextRange range) rectOf;
+
+  /// Puts a mention in place of a part of the text, or nothing if it is null.
+  /// The cursor must be behind it afterwards.
+  final void Function(TextRange range, RawMention? mention) replace;
+}
+
 /// Lets the user mention people or run commands in the text field in [child].
 ///
 /// Typing a sign of [triggers], such as "@", opens a list at the cursor, and
@@ -499,7 +547,7 @@ typedef RawMentionOptionBuilder = Widget Function(
 /// ([RawMentionsController.mentions]).
 ///
 /// The field must be built on [RawTextField] and have a
-/// [RawMentionsController].
+/// [RawMentionsController]. Any other text editor is an [editor].
 ///
 /// ```dart
 /// RawMentions(
@@ -517,6 +565,7 @@ class RawMentions extends StatefulWidget {
   const RawMentions({
     super.key,
     required this.triggers,
+    this.editor,
     required this.optionBuilder,
     this.surfaceBuilder,
     this.headerBuilder,
@@ -538,6 +587,9 @@ class RawMentions extends StatefulWidget {
   /// The signs with their lists.
   final List<RawMentionTrigger> triggers;
 
+  /// The text editor in [child]; null for a [RawTextField].
+  final RawMentionsEditor? editor;
+
   /// Builds an item of the list.
   final RawMentionOptionBuilder optionBuilder;
 
@@ -557,10 +609,10 @@ class RawMentions extends StatefulWidget {
   final RawSearchErrorBuilder? errorBuilder;
 
   /// The text style of a mention, added to the style of the field; null for
-  /// none.
+  /// none. An [editor] draws its own.
   final TextStyle Function(RawMention mention)? pieceStyle;
 
-  /// The decoration behind a mention; null for none.
+  /// The decoration behind a mention; null for none. An [editor] draws its own.
   final Decoration Function(RawMention mention)? pieceDecoration;
 
   /// The space between a mention and the edge of its [pieceDecoration]. It gets
@@ -594,7 +646,7 @@ class RawMentions extends StatefulWidget {
   /// How the list closes; null uses [motion].
   final RawMotion? closeMotion;
 
-  /// Holds the text field.
+  /// Holds the text field or the [editor].
   final Widget child;
 
   /// Where the list round [context] is, and where the sign is
@@ -614,6 +666,7 @@ class RawMentions extends StatefulWidget {
           for (final trigger in triggers) trigger.sign,
         ]),
       )
+      ..add(ObjectFlagProperty.has('editor', editor))
       ..add(ObjectFlagProperty.has('optionBuilder', optionBuilder))
       ..add(ObjectFlagProperty.has('surfaceBuilder', surfaceBuilder))
       ..add(ObjectFlagProperty.has('headerBuilder', headerBuilder))
@@ -701,6 +754,45 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
   bool _placing = false;
   bool _following = false;
 
+  @override
+  void initState() {
+    super.initState();
+    _hearEditor(null, widget.editor);
+  }
+
+  void _hearEditor(RawMentionsEditor? old, RawMentionsEditor? editor) {
+    if (old == null && editor != null) {
+      FocusManager.instance.addEarlyKeyEventHandler(_onEditorKey);
+    } else if (old != null && editor == null) {
+      FocusManager.instance.removeEarlyKeyEventHandler(_onEditorKey);
+    }
+    if (!identical(old?.changes, editor?.changes)) {
+      old?.changes.removeListener(_changed);
+      editor?.changes.addListener(_changed);
+    }
+    if (!identical(old?.focusNode, editor?.focusNode)) {
+      old?.focusNode.removeListener(_changed);
+      editor?.focusNode.addListener(_changed);
+    }
+  }
+
+  // The list has the keys first: most editors leave none to what is round them.
+  KeyEventResult _onEditorKey(KeyEvent event) =>
+      widget.editor!.focusNode.hasFocus
+      ? onKeyEvent(event)
+      : KeyEventResult.ignored;
+
+  void _onEditorPress(PointerDownEvent event) {
+    final node = widget.editor!.focusNode;
+    if (node.context != null && node.rect.contains(event.position)) pressed();
+  }
+
+  // The text that has the focus, or the one that had it last.
+  TextEditingValue? get _value => switch (widget.editor) {
+    final editor? => editor.value(),
+    null => _field?.controller.value,
+  };
+
   RawMentionsController? _mentionsOf(MentionsField field) =>
       switch (field.controller) {
         final RawMentionsController controller => controller,
@@ -771,6 +863,14 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
   @override
   void didUpdateWidget(RawMentions oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final (old, editor) = (oldWidget.editor, widget.editor);
+    _hearEditor(old, editor);
+    if (old != null && !identical(old.focusNode, editor?.focusNode)) {
+      // The word was the other text's.
+      _word = null;
+      _closedFor = null;
+    }
+    if (!identical(old?.changes, editor?.changes)) _changed();
     // The app may give the signs other lines; a search runs as one types.
     final word = _word;
     if (word == null) return;
@@ -796,6 +896,7 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
     for (final field in [..._fields.keys]) {
       _forget(field);
     }
+    _hearEditor(widget.editor, null);
     _hearScroll(null);
     _run?.dispose();
     _keys.dispose();
@@ -819,13 +920,19 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
 
   // Finds the word at the caret and shows what its sign finds.
   void _look() {
+    final editor = widget.editor;
     MentionsField? field;
     for (final candidate in _fields.keys) {
       if (candidate.focusNode.hasFocus && candidate.isEditable) {
         field = candidate;
       }
     }
-    final word = field == null ? null : _wordIn(field.controller.value);
+    final value = editor == null
+        ? field?.controller.value
+        : editor.focusNode.hasFocus
+        ? editor.value()
+        : null;
+    final word = value == null ? null : _wordIn(value);
     if (word == null) {
       _closedFor = null;
       _field = null;
@@ -1003,9 +1110,27 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
 
   Rect? _signRect() {
     final word = _word;
-    final editable = _field?.editableText?.renderEditable;
     final box = context.findRenderObject();
-    if (word == null || editable == null || box is! RenderBox) return null;
+    if (word == null || box is! RenderBox) return null;
+    if (widget.editor case final editor?) {
+      final at = editor.rectOf(
+        TextRange(
+          start: word.start,
+          end: word.start + word.trigger.sign.length,
+        ),
+      );
+      return at == null
+          ? null
+          : _within(
+              Offset.zero & box.size,
+              Rect.fromPoints(
+                box.globalToLocal(at.topLeft),
+                box.globalToLocal(at.bottomRight),
+              ),
+            );
+    }
+    final editable = _field?.editableText?.renderEditable;
+    if (editable == null) return null;
     final boxes = editable.getBoxesForSelection(
       TextSelection(
         baseOffset: word.start,
@@ -1015,17 +1140,18 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
     final sign = boxes.isEmpty
         ? editable.getLocalRectForCaret(TextPosition(offset: word.start))
         : boxes.first.toRect();
-    final seen = Offset.zero & editable.size;
     return MatrixUtils.transformRect(
       editable.getTransformTo(box),
-      Rect.fromLTRB(
-        sign.left.clamp(seen.left, seen.right),
-        sign.top.clamp(seen.top, seen.bottom),
-        sign.right.clamp(seen.left, seen.right),
-        sign.bottom.clamp(seen.top, seen.bottom),
-      ),
+      _within(Offset.zero & editable.size, sign),
     );
   }
+
+  static Rect _within(Rect seen, Rect sign) => Rect.fromLTRB(
+    sign.left.clamp(seen.left, seen.right),
+    sign.top.clamp(seen.top, seen.bottom),
+    sign.right.clamp(seen.left, seen.right),
+    sign.bottom.clamp(seen.top, seen.bottom),
+  );
 
   // Before the list hears of a press beside it, in the same event.
   @override
@@ -1055,25 +1181,14 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
 
   void _take(RawMentionOption option) {
     final word = _word;
-    final field = _field;
-    if (word == null || field == null) return;
-    final controller = _mentionsOf(field);
-    final editable = field.editableText;
-    if (controller == null || editable == null) return;
-    void type(TextEditingValue value) => editable.userUpdateTextEditingValue(
-      value,
-      SelectionChangedCause.keyboard,
-    );
-
+    if (word == null) return;
     if (option.isList) {
       _opened = option;
       _dropSearch();
       final typed = word.query.isNotEmpty;
       if (typed) {
         // The words that found the line; the sign stays.
-        type(
-          _without(controller.value, word.end - word.query.length, word.end),
-        );
+        _replace(word.end - word.query.length, word.end);
       } else {
         _find();
         _show();
@@ -1082,17 +1197,38 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
     }
     final text = option.text;
     if (text == null) {
-      type(_without(controller.value, word.start, word.end));
+      _replace(word.start, word.end);
       option.onSelected!();
       return;
     }
-    controller._chosen = RawMention(
-      start: word.start,
-      text: text,
-      value: option.value,
-      sign: word.trigger.sign,
+    _replace(
+      word.start,
+      word.end,
+      RawMention(
+        start: word.start,
+        text: text,
+        value: option.value,
+        sign: word.trigger.sign,
+      ),
     );
-    type(controller._withPiece(word.start, word.end, text));
+  }
+
+  // Puts [mention] in place of the text from [start] to [end], or nothing.
+  void _replace(int start, int end, [RawMention? mention]) {
+    if (widget.editor case final editor?) {
+      editor.replace(TextRange(start: start, end: end), mention);
+      return;
+    }
+    final field = _field;
+    final controller = field == null ? null : _mentionsOf(field);
+    if (controller == null) return;
+    controller._chosen = mention;
+    field?.editableText?.userUpdateTextEditingValue(
+      mention == null
+          ? _without(controller.value, start, end)
+          : controller._withPiece(start, end, mention.text),
+      SelectionChangedCause.keyboard,
+    );
     controller._chosen = null;
   }
 
@@ -1137,7 +1273,7 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
   @override
   KeyEventResult onKeyEvent(KeyEvent event) {
     if (!isOpen || event is KeyUpEvent) return KeyEventResult.ignored;
-    final value = _field?.controller.value;
+    final value = _value;
     // An input method that composes has these keys first.
     if (value == null ||
         (value.composing.isValid &&
@@ -1261,43 +1397,47 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
   }
 
   @override
-  Widget build(BuildContext context) => MentionsScope(
-    host: this,
-    styleOf: (mention) => widget.pieceStyle?.call(mention as RawMention),
-    child: Stack(
-      fit: StackFit.passthrough,
-      children: [
-        widget.child,
-        // The sign's place, which the list stands at.
-        Positioned.fromRect(
-          rect: _at,
-          child: IgnorePointer(
-            child: RawPopover(
-              controller: _popover,
-              focusOnOpen: false,
-              blockSemantics: false,
-              motion: widget.motion ?? RawMotion.none,
-              closeMotion: widget.closeMotion,
-              onOpenChanged: (open) => _stands = open,
-              placement: RawPopoverPlacement(
-                gap: widget.gap,
-                matchAnchorWidth: false,
-              ),
-              onOpenChangeRequested: _allows,
-              anchorBuilder: (context, anchor) => const SizedBox.expand(),
-              // A press in the list is a press in the field.
-              overlayBuilder: (context, info) => TextFieldTapRegion(
-                child: ExcludeFocus(
-                  child: _ListPlace(
-                    info: info,
-                    child: Builder(builder: _list),
-                  ),
+  Widget build(BuildContext context) => widget.editor == null
+      ? MentionsScope(
+          host: this,
+          styleOf: (mention) => widget.pieceStyle?.call(mention as RawMention),
+          child: _withList(widget.child),
+        )
+      : _withList(Listener(onPointerDown: _onEditorPress, child: widget.child));
+
+  Widget _withList(Widget child) => Stack(
+    fit: StackFit.passthrough,
+    children: [
+      child,
+      // The sign's place, which the list stands at.
+      Positioned.fromRect(
+        rect: _at,
+        child: IgnorePointer(
+          child: RawPopover(
+            controller: _popover,
+            focusOnOpen: false,
+            blockSemantics: false,
+            motion: widget.motion ?? RawMotion.none,
+            closeMotion: widget.closeMotion,
+            onOpenChanged: (open) => _stands = open,
+            placement: RawPopoverPlacement(
+              gap: widget.gap,
+              matchAnchorWidth: false,
+            ),
+            onOpenChangeRequested: _allows,
+            anchorBuilder: (context, anchor) => const SizedBox.expand(),
+            // A press in the list is a press in the field.
+            overlayBuilder: (context, info) => TextFieldTapRegion(
+              child: ExcludeFocus(
+                child: _ListPlace(
+                  info: info,
+                  child: Builder(builder: _list),
                 ),
               ),
             ),
           ),
         ),
-      ],
-    ),
+      ),
+    ],
   );
 }

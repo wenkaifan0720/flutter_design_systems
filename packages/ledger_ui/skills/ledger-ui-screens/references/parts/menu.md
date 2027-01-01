@@ -1,4 +1,4 @@
-# Menu: `LedgerMenu`
+# Menu: `LedgerMenuAnchor`
 
 A menu is a list of commands or choices that opens from a button.
 
@@ -12,13 +12,15 @@ A menu is a list of commands or choices that opens from a button.
 
 ## How it is made
 
-`LedgerMenu<T>(…)`
+`LedgerMenuAnchor<T>(…)`
 
+- `required Widget Function(BuildContext, RawOverlayAnchor) anchor`: Builds the button that opens it.
 - `required List<LedgerMenuItem<T>> items`: The entries.
+- `required String semanticLabel`: The name of the menu for a screen reader.
 - `T? value`: The value of the chosen entry; null checks none.
-- `ValueChanged<T>? onChanged`: Called with the value of the entry that is pressed, also of the chosen one; null disables the menu.
+- `ValueChanged<T>? onChanged`: Called with the value of the entry that is pressed, also of the chosen one, as the menu closes; null disables its entries.
 - `Widget? head`: The heading; it is shown in capitals.
-- `String? semanticLabel`: The name for a screen reader.
+- `bool alignEnd = false`: Whether it is aligned with the end of the button instead of the start.
 
 ## Its pieces
 
@@ -30,7 +32,15 @@ A menu is a list of commands or choices that opens from a button.
 - `num? amount`: An amount at its end.
 - `bool enabled = true`: Whether it can be chosen.
 
-Used with it: [`LedgerButton`](button.md), [`LedgerSheet`](bottom-sheet.md).
+`RawOverlayAnchor(…)`: What `RawPopover.anchorBuilder` gets to open and close the popover.
+
+- `required MenuController controller`: The popover's controller.
+- `required bool isOpen`: Whether the popover is open; false as soon as it begins to close.
+- `required VoidCallback open`: Opens it.
+- `required VoidCallback close`: Closes it.
+- `required VoidCallback toggle`: Opens or closes it.
+
+Used with it: [`LedgerButton`](button.md).
 
 ## Choose a sort order
 
@@ -52,26 +62,16 @@ class _SortFilesState extends State<SortFiles> {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      LedgerButton(
-        Text('Sort files'),
-        onPressed: () async {
-          final sort = await LedgerSheet.show<String>(
-            context,
-            title: 'Sort files',
-            builder: (sheet) => [
-              LedgerMenu<String>(
-                value: order,
-                onChanged: (sort) => Navigator.pop(sheet, sort),
-                semanticLabel: 'Sort order',
-                items: [
-                  for (final sort in ['Name', 'Date'])
-                    LedgerMenuItem(value: sort, label: sort),
-                ],
-              ),
-            ],
-          );
-          if (mounted && sort != null) setState(() => order = sort);
-        },
+      LedgerMenuAnchor<String>(
+        semanticLabel: 'Sort files',
+        value: order,
+        onChanged: (sort) => setState(() => order = sort),
+        items: [
+          for (final sort in ['Name', 'Date'])
+            LedgerMenuItem(value: sort, label: sort),
+        ],
+        anchor: (_, menu) =>
+            LedgerButton(Text('Sort files'), onPressed: menu.toggle),
       ),
       const SizedBox(height: 12),
       Text('Sort order: $order'),

@@ -1339,7 +1339,7 @@ class CarbonSparkline extends StatelessWidget {
     if (rest.backgroundColor case final surface?) {
       line = ColoredBox(color: surface, child: line);
     }
-    return Semantics(
+    return RawValueSemantics(
       label: semanticLabel,
       value: values.isEmpty ? null : say(values.last),
       excludeSemantics: true,

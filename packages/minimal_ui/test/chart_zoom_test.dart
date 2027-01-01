@@ -123,6 +123,28 @@ void main() {
     expect(line.$2.dx, bars.$2.dx);
   });
 
+  testWidgets('pointing at a day in one chart marks it in the other', (
+    tester,
+  ) async {
+    final range = _range();
+    await tester.pumpWidget(chartHost(_dashboard(range)));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    final line = tester.getRect(find.byType(MinimalLineChart));
+    await mouse.moveTo(line.center);
+    await tester.pumpAndSettle();
+    final day = _days[range.activeX.value!.round()];
+    // The day is the title of both readouts.
+    expect(find.text(day), findsNWidgets(2));
+    await mouse.moveTo(tester.getCenter(find.byType(MinimalBarChart)));
+    await tester.pumpAndSettle();
+    expect(find.text(_days[range.activeX.value!.round()]), findsNWidgets(2));
+    await mouse.moveTo(Offset.zero);
+    await tester.pumpAndSettle();
+    expect(find.text(day), findsNothing);
+  });
+
   testWidgets('a long line has its hole at the selected point', (tester) async {
     await tester.pumpWidget(
       chartHost(

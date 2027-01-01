@@ -40,7 +40,7 @@ void main() {
     await show(
       tester,
       const AntTooltip(message: 'Rename', child: Text('Edit')),
-      theme: AntThemeData.light(formFactor: AntFormFactor.mobile),
+      theme: AntThemeData.light(device: AntDevice.mobile),
     );
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: tester.getCenter(find.text('Edit')));

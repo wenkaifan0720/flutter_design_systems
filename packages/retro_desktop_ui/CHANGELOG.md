@@ -1,3 +1,10 @@
+## 5.16.0
+
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `RetroDesktopChart`, `RetroDesktopSparkline`, `RetroDesktopStepProgress` and
+  `RetroDesktopAmount` after the name, such as "Payment, done". It read the name alone.
+
 ## 5.15.0
 
 ### Added

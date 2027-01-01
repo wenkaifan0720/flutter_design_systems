@@ -16,8 +16,11 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `required DateTime lastDate`: The last day that can be chosen.
 - `required ValueChanged<DateTime>? onDateChanged`: Called with the day that is chosen; null disables it.
 - `DateTime? selectedDate`: The chosen day; null when there is none.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: days, or whole weeks, months, quarters or years.
 - `DateTime? currentDate`: The day marked as today; null uses the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen, such as only weekdays; null allows them all.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the app's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `CarbonCalendar.range(…)`: A calendar to choose a range: first its start, then its end. Also takes `required ValueChanged<CarbonDateRange>? onRangeChanged`, `CarbonDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
@@ -30,6 +33,8 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `required DateTime end`: The last day.
 
 Has to be true: `!end.isBefore(start)`.
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawNamedDateRange(label, rangeOf)`: A range of days with a name, such as "Last 7 days", for `RawNamedDateRanges`.
 

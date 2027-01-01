@@ -62,7 +62,7 @@ class AntPagination extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final layers = [style, AntTheme.of(context).paginationStyle];
     final part = AntPart(context, layers, const {}, size: size);
-    final gap = size == AntSize.small ? 4.0 : part.metrics.xs;
+    final gap = part.size == AntSize.small ? 4.0 : part.metrics.xs;
     final figures = part.words;
     // The last page's number is the widest.
     final widest = TextPainter(

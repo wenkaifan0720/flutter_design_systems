@@ -9,8 +9,9 @@ metadata:
 # Screens with ant_design_ui
 
 Ant Design is made for tools people work with all day: white cards on a pale grey page, thin lines, small close type,
-and one blue for what is chosen and for the one thing to do next. A window under 600 wide gets the parts of Ant Design
-Mobile, a wider one those of Ant Design, from the same code.
+and one blue for what is chosen and for the one thing to do next. With `device: AntDevice.adaptive(context)` on
+`AntApp` a phone gets the parts of Ant Design Mobile, a tablet those of Ant Design in their large size and a computer
+those of Ant Design, from the same code. Without it the width decides: under 600 the phone's.
 
 ## The order of work
 
@@ -304,6 +305,7 @@ class _OrdersPageState extends State<OrdersPage> {
 | Amounts side by side | `AntBarChart` | `AntPieChart` |
 | Shares of a whole, up to 6 | `AntPieChart` | more shares than that: `AntBarChart` shows them |
 | A trend inside a row or a tile | `AntSparkline` | `AntLineChart` |
+| Thousands of rows, or cells that people select, copy and type in as in a spreadsheet | `AntDataGrid` | `AntDataTable` with a field in every cell |
 | An act on one row of a table | `AntLink` in the last column; more than two behind an `AntDropdown` | a filled `AntButton` in every row |
 | Acts on the rows that are chosen | `AntActionBar` | buttons that stand there while nothing is chosen |
 | Filters over a table | `AntSearch`, `AntSelect` and `AntDateRangePicker` in one `Wrap` over the table, in its card | a panel of filters beside it |

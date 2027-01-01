@@ -1,3 +1,10 @@
+## 5.17.0
+
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `TermNumberField` and `TermMeter` after the name, such as "Storage, 70%". It read the
+  name alone.
+
 ## 5.16.0
 
 ### Added

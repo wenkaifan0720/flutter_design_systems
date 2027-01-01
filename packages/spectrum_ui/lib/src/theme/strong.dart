@@ -12,11 +12,14 @@ final Expando<SpectrumThemeData> _strong = Expando<SpectrumThemeData>();
 
 /// [data] in the sizes of [scale].
 SpectrumThemeData spectrumAt(SpectrumThemeData data, SpectrumScale scale) {
-  if (data.scale == scale && data.textTheme.scale == scale) return data;
+  final device = scale == SpectrumScale.medium
+      ? SpectrumDevice.desktop
+      : SpectrumDevice.mobile;
+  if (data.device == device && data.textTheme.scale == scale) return data;
   final known = _sized[data];
-  if (known != null && known.scale == scale) return known;
+  if (known != null && known.device == device) return known;
   return _sized[data] = data.copyWith(
-    scale: scale,
+    device: device,
     textTheme: data.textTheme.at(scale),
   );
 }

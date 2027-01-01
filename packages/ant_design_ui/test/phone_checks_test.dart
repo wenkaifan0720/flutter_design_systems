@@ -4,7 +4,7 @@ import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/swipe_back.dart';
 
 void main() {
-  final phone = AntThemeData.light(formFactor: AntFormFactor.mobile);
+  final phone = AntThemeData.light(device: AntDevice.mobile);
   Widget app(Widget home) => AntApp(theme: phone, home: home);
 
   testPageKeyboard(

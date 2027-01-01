@@ -119,7 +119,7 @@ class WeTable extends StatelessWidget {
                             column,
                             column.label,
                             head,
-                            height: 44,
+                            height: part.headHeight,
                           ),
                         ),
                     ],
@@ -133,7 +133,14 @@ class WeTable extends StatelessWidget {
                       ),
                       children: [
                         for (final (k, cell) in row.indexed)
-                          _cell(part, columns[k], cell, body, height: 56),
+                          _cell(
+                            part,
+                            columns[k],
+                            cell,
+                            body,
+                            height:
+                                part.look.minimumSize?.height ?? part.rowHeight,
+                          ),
                       ],
                     ),
                 ],
@@ -152,11 +159,7 @@ class WeTable extends StatelessWidget {
     TextStyle style, {
     required double height,
   }) => Container(
-    constraints: BoxConstraints(
-      minHeight: height == 56
-          ? part.look.minimumSize?.height ?? height
-          : height,
-    ),
+    constraints: BoxConstraints(minHeight: height),
     padding: part.padding(
       EdgeInsetsDirectional.only(
         start: column == columns.first ? weSide : 8,

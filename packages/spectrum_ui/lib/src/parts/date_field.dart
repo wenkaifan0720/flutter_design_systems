@@ -268,7 +268,9 @@ class SpectrumTimeField extends StatelessWidget {
   }
 }
 
-/// A field for a date, which the user types or chooses from a calendar.
+/// A field for a date, which the user types or chooses from a calendar. With
+/// [unit] it is for a whole week, month, quarter or year, and [value] its first
+/// day.
 ///
 /// With [showTime] it asks for a time too.
 ///
@@ -291,10 +293,13 @@ class SpectrumDatePicker extends StatelessWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.unit = RawCalendarUnit.day,
     this.showTime = false,
     this.alwaysUse24HourFormat,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.months = 1,
     this.labelText,
     this.helperText,
@@ -304,7 +309,10 @@ class SpectrumDatePicker extends StatelessWidget {
     this.semanticLabel,
     this.style,
     this.calendarStyle,
-  });
+  }) : assert(
+         !showTime || unit == RawCalendarUnit.day,
+         'Only a day has a time.',
+       );
 
   /// The date; null while it isn't complete.
   final DateTime? value;
@@ -319,6 +327,9 @@ class SpectrumDatePicker extends StatelessWidget {
   /// The last date that can be chosen.
   final DateTime lastDate;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// Whether it asks for a time too.
   final bool showTime;
 
@@ -328,8 +339,17 @@ class SpectrumDatePicker extends StatelessWidget {
   /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; all can when null.
+  /// Whether a day can be chosen; all can when null. Of a month, a quarter or a
+  /// year it gets the first day.
   final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; that of
+  /// the app's language when null.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it, and the field shows a week by
+  /// its number. Null shows the numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// How many months are side by side in the calendar.
   final int months;
@@ -403,14 +423,27 @@ class SpectrumDatePicker extends StatelessWidget {
       literalBuilder: look.literal,
       segmentBuilder: look.segment,
     );
-    final days = _days(
-      look,
-      value: when,
-      onChanged: change == null ? null : take,
-      firstDate: firstDate,
-      lastDate: lastDate,
-      semanticLabel: name,
-    );
+    final days = _isTyped(unit)
+        ? _days(
+            look,
+            value: when,
+            onChanged: change == null ? null : take,
+            firstDate: firstDate,
+            lastDate: lastDate,
+            showDay: unit == RawCalendarUnit.day,
+            semanticLabel: name,
+          )
+        : look.chosen(
+            context,
+            when == null
+                ? RawWidgetsLocalizations.of(context).datePickerHelpText
+                : RawPeriodWords.of(context).dateLabel(
+                    when,
+                    unit: unit,
+                    firstWeekday: firstWeekday,
+                    numbersWeeks: showWeekNumbers ?? true,
+                  ),
+          );
     return spectrumField(
       size: own,
       labelText: labelText,
@@ -421,6 +454,7 @@ class SpectrumDatePicker extends StatelessWidget {
       child: _Opens(
         look: look,
         isError: errorText != null,
+        isTyped: _isTyped(unit),
         calendar: (context, close) => Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -430,8 +464,11 @@ class SpectrumDatePicker extends StatelessWidget {
               firstDate: firstDate,
               lastDate: lastDate,
               selectedDate: when,
+              unit: unit,
               currentDate: currentDate,
               selectableDayPredicate: selectableDayPredicate,
+              firstWeekday: firstWeekday,
+              showWeekNumbers: showWeekNumbers,
               months: months,
               autofocus: true,
               style: calendarStyle,
@@ -487,6 +524,21 @@ class SpectrumDatePicker extends StatelessWidget {
         ObjectFlagProperty<ValueChanged<DateTime?>>.has('onChanged', onChanged),
       )
       ..add(FlagProperty('showTime', value: showTime, ifTrue: 'showTime'))
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(IntProperty('months', months, defaultValue: null))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
@@ -501,7 +553,7 @@ class SpectrumDatePicker extends StatelessWidget {
 }
 
 /// A field for a first and a last date, which the user types or chooses from a
-/// calendar.
+/// calendar. With [unit] it is for whole weeks, months, quarters or years.
 ///
 /// ```dart
 /// SpectrumDateRangePicker(
@@ -522,8 +574,11 @@ class SpectrumDateRangePicker extends StatefulWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.months = 1,
     this.labelText,
@@ -548,11 +603,23 @@ class SpectrumDateRangePicker extends StatefulWidget {
   /// The last date that can be chosen.
   final DateTime lastDate;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; all can when null.
+  /// Whether a day can be chosen; all can when null. Of a month, a quarter or a
+  /// year it gets the first day.
   final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; that of
+  /// the app's language when null.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it, and the field shows weeks by
+  /// their numbers. Null shows the numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges to choose by name, such as "Last 7 days", beside or above the
   /// calendar.
@@ -602,6 +669,21 @@ class SpectrumDateRangePicker extends StatefulWidget {
           onChanged,
         ),
       )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(IntProperty('months', months, defaultValue: null))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(
@@ -639,7 +721,15 @@ class _SpectrumDateRangePickerState extends State<SpectrumDateRangePicker> {
       _end = end;
     });
     if (start == null || end == null || end.isBefore(start)) return;
-    widget.onChanged?.call(SpectrumDateRange(start: start, end: end));
+    widget.onChanged?.call(
+      SpectrumDateRange(
+        start: start,
+        // A typed month is its first day.
+        end: widget.unit == RawCalendarUnit.month
+            ? DateTime(end.year, end.month + 1, 0)
+            : end,
+      ),
+    );
   }
 
   // The two days under the picker's own name for a screen reader, if it has one.
@@ -662,6 +752,8 @@ class _SpectrumDateRangePickerState extends State<SpectrumDateRangePicker> {
       own,
       change != null,
     );
+    final isTyped = _isTyped(widget.unit);
+    final span = widget.value;
     return spectrumField(
       size: own,
       labelText: widget.labelText,
@@ -669,17 +761,21 @@ class _SpectrumDateRangePickerState extends State<SpectrumDateRangePicker> {
       errorText: widget.errorText,
       required: widget.required,
       enabled: change != null,
-      mergeSemantics: false,
+      mergeSemantics: !isTyped,
       child: _Opens(
         look: look,
         isError: widget.errorText != null,
+        isTyped: isTyped,
         calendar: (context, close) => SpectrumCalendar.range(
           namedRanges: widget.namedRanges,
           firstDate: widget.firstDate,
           lastDate: widget.lastDate,
-          selectedRange: widget.value,
+          selectedRange: span,
+          unit: widget.unit,
           currentDate: widget.currentDate,
           selectableDayPredicate: widget.selectableDayPredicate,
+          firstWeekday: widget.firstWeekday,
+          showWeekNumbers: widget.showWeekNumbers,
           months: widget.months,
           autofocus: true,
           style: widget.calendarStyle,
@@ -693,40 +789,203 @@ class _SpectrumDateRangePickerState extends State<SpectrumDateRangePicker> {
         // Both days on one line, or under one another where that is too long.
         child: _named(
           widget.semanticLabel,
-          RawWrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              _days(
-                look,
-                value: _start,
-                onChanged: change == null
-                    ? null
-                    : (day) => _typed(start: day, end: _end),
-                firstDate: widget.firstDate,
-                lastDate: widget.lastDate,
-                semanticLabel: words.dateRangeStartLabel,
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: ExcludeSemantics(child: look.literal(context, '–')),
-              ),
-              _days(
-                look,
-                value: _end,
-                onChanged: change == null
-                    ? null
-                    : (day) => _typed(start: _start, end: day),
-                firstDate: widget.firstDate,
-                lastDate: widget.lastDate,
-                semanticLabel: words.dateRangeEndLabel,
-              ),
-            ],
-          ),
+          !isTyped
+              ? look.chosen(
+                  context,
+                  span == null
+                      ? words.dateRangePickerHelpText
+                      : _rangeText(span),
+                )
+              : RawWrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    for (final isStart in const [true, false]) ...[
+                      if (!isStart) look.between(context),
+                      _days(
+                        look,
+                        value: isStart ? _start : _end,
+                        onChanged: change == null
+                            ? null
+                            : (day) => _typed(
+                                start: isStart ? day : _start,
+                                end: isStart ? _end : day,
+                              ),
+                        firstDate: widget.firstDate,
+                        lastDate: widget.lastDate,
+                        showDay: widget.unit == RawCalendarUnit.day,
+                        semanticLabel: isStart
+                            ? words.dateRangeStartLabel
+                            : words.dateRangeEndLabel,
+                      ),
+                    ],
+                  ],
+                ),
         ),
       ),
     );
   }
+
+  String _rangeText(SpectrumDateRange span) =>
+      RawPeriodWords.of(context).rangeLabel(
+        RawDateRange(span.start, span.end),
+        unit: widget.unit,
+        firstWeekday: widget.firstWeekday,
+        numbersWeeks: widget.showWeekNumbers ?? true,
+      );
 }
+
+/// A text field for a range of times in a day, such as opening hours.
+///
+/// An end before the start is on the next day, as of a night shift: the field
+/// says so beside the length.
+///
+/// ```dart
+/// SpectrumTimeRangePicker(
+///   labelText: 'Opening hours',
+///   value: hours,
+///   onChanged: (next) => setState(() => hours = next),
+/// )
+/// ```
+///
+/// {@category Inputs}
+class SpectrumTimeRangePicker extends StatelessWidget {
+  /// A field for a range of times.
+  const SpectrumTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.alwaysUse24HourFormat,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.required = false,
+    this.size,
+    this.semanticLabel,
+    this.style,
+  });
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// Whether it uses 24 hours; as the device does when null.
+  final bool? alwaysUse24HourFormat;
+
+  /// The label.
+  final String? labelText;
+
+  /// The help text under it.
+  final String? helperText;
+
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
+  final String? errorText;
+
+  /// Whether it must be filled in. The label then has a mark.
+  final bool required;
+
+  /// The size; when null, that of its form, or medium without one.
+  final SpectrumSize? size;
+
+  /// The name for a screen reader; [labelText] when null.
+  final String? semanticLabel;
+
+  /// Its style, over [SpectrumThemeData.textFieldStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize` and `mouseCursor`.
+  final SpectrumStyle? style;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final own = SpectrumFormScope.sizeOf(context, size);
+    final layers = [style, SpectrumTheme.of(context).textFieldStyle];
+    final enabled = change != null;
+    final look = _Look(layers, own, enabled);
+    final words = RawPeriodWords.of(context);
+    final isWrong = range != null && range.isEmpty;
+    final error = errorText ?? (isWrong ? words.sameTimesLabel : null);
+    return spectrumField(
+      size: own,
+      labelText: labelText,
+      helperText: helperText,
+      errorText: error,
+      required: required,
+      enabled: enabled,
+      child: SpectrumFieldShell(
+        layers: layers,
+        size: own,
+        enabled: enabled,
+        isError: error != null,
+        // On one line, or under one another where that is too long.
+        child: RawWrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          children: [
+            RawTimeRangeField(
+              value: range,
+              onChanged: change,
+              alwaysUse24HourFormat:
+                  alwaysUse24HourFormat ??
+                  MediaQuery.alwaysUse24HourFormatOf(context),
+              semanticLabel: semanticLabel ?? labelText,
+              literalBuilder: look.literal,
+              segmentBuilder: look.segment,
+              separatorBuilder: look.between,
+            ),
+            if (range != null && !isWrong)
+              // A screen reader hears it with the range.
+              ExcludeSemantics(
+                child: look.note(
+                  context,
+                  [
+                    words.durationLabel(range.duration),
+                    if (range.endsNextDay) words.nextDayLabel,
+                  ].join(' · '),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<RawTimeRange>('value', value))
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawTimeRange?>>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('required', value: required, ifTrue: 'required'))
+      ..add(EnumProperty<SpectrumSize>('size', size, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// Whether a [unit] is typed into the field, and not only chosen.
+bool _isTyped(RawCalendarUnit unit) =>
+    unit == RawCalendarUnit.day || unit == RawCalendarUnit.month;
 
 // The parts of a date or a time on one line.
 Widget _line(BuildContext context, Set<WidgetState> states, Widget segments) =>
@@ -738,9 +997,11 @@ Widget _days(
   required ValueChanged<DateTime?>? onChanged,
   required DateTime? firstDate,
   required DateTime? lastDate,
+  bool showDay = true,
   required String? semanticLabel,
 }) => RawDateField(
   value: value,
+  showDay: showDay,
   onChanged: onChanged,
   firstDate: firstDate,
   lastDate: lastDate,
@@ -765,6 +1026,30 @@ class _Look {
   Widget literal(BuildContext context, String words) {
     final part = _part(context);
     return Text(words, style: part.text(part.words, part.ink(part.inkOwn)));
+  }
+
+  // Between the two ends of a range.
+  Widget between(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 2),
+    child: ExcludeSemantics(child: literal(context, '–')),
+  );
+
+  // What is chosen and can't be typed, as high as the field to press.
+  Widget chosen(BuildContext context, String words) => SizedBox(
+    height: math.max(_part(context).heightOf(context) - 4, 0),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: literal(context, words),
+    ),
+  );
+
+  // Something about the value, after it.
+  Widget note(BuildContext context, String words) {
+    final part = _part(context);
+    return Text(
+      words,
+      style: part.text(part.words, enabled ? part.colors.detail : part.inkOwn),
+    );
   }
 
   // One part: the day, the hour. The one the keys go to is blue.
@@ -802,12 +1087,16 @@ class _Opens extends StatelessWidget {
   const _Opens({
     required this.look,
     required this.isError,
+    this.isTyped = true,
     required this.calendar,
     required this.child,
   });
 
   final _Look look;
   final bool isError;
+
+  // Whether people can type in it too. Else a press anywhere opens it.
+  final bool isTyped;
   final Widget Function(BuildContext context, VoidCallback close) calendar;
   final Widget child;
 
@@ -845,10 +1134,13 @@ class _Opens extends StatelessWidget {
             size: look.size,
           ),
         ),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          heightFactor: 1,
-          child: child,
+        child: _pressed(
+          onPressed: isTyped || !look.enabled ? null : anchor.toggle,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            heightFactor: 1,
+            child: child,
+          ),
         ),
       ),
       overlayBuilder: (context, info) => ConstrainedBox(
@@ -864,4 +1156,20 @@ class _Opens extends StatelessWidget {
       ),
     );
   }
+
+  // For the pointer: the keyboard and a screen reader have the button.
+  static Widget _pressed({
+    required VoidCallback? onPressed,
+    required Widget child,
+  }) => onPressed == null
+      ? child
+      : MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: onPressed,
+            child: child,
+          ),
+        );
 }

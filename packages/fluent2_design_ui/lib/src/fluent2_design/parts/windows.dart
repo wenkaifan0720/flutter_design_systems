@@ -455,6 +455,10 @@ final class Fluent2WinAccent {
 
 /// The sizes and durations of the Windows version, from WinUI.
 abstract final class Fluent2WinMetrics {
+  /// How long the pointer rests on an entry before its submenu opens, WinUI's
+  /// DefaultMenuShowDelay.
+  static const Duration submenuDelay = Duration(milliseconds: 400);
+
   /// The corners of a control.
   static const double controlCorner = 4;
 

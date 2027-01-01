@@ -1,3 +1,22 @@
+## 2.18.0
+
+### Added
+
+- `data_grid.dart` with `testDataGrid` checks what a design system draws round a `RawDataGrid`: rows on their way and ones that failed, cells that
+  people change, check boxes, groups, trees, sums, menus and large text. It needs ui_core 3.29.0.
+- `contents.dart` with `testContents` checks the list of a page's headings: where it stands on a computer and on a phone, that it marks what is read
+  and goes there by mouse, finger and keys, what a screen reader hears, and that large text has room. It needs ui_core 3.29.0.
+- `period_pickers.dart` with `testPeriodPickers` checks date pickers that take whole weeks, months, quarters or years: what
+  a press gives, the way from the days to the years, the keyboard, and the room on a phone with large text. Its
+  `testTimeRangePicker` does the same for a picker of a range of times. Both need ui_core 3.29.0.
+- `values_heard.dart` with `testValuesHeard` finds the charts, rings and other widgets whose value a screen reader on a Mac doesn't hear, such
+  as one that says "Storage" and not "70%", and a check box that doesn't say it is mixed. `lostValues` lists them for the screen of any
+  test. It needs ui_core 3.29.0.
+
+### Fixed
+
+- `DesignTapTargetGuideline` takes the two times of a `RawTimeRangeField` as one field, as it does a day with its time.
+
 ## 2.17.0
 
 ### Added

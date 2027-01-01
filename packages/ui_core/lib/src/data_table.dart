@@ -273,11 +273,25 @@ class RawDataTableController<R> extends ChangeNotifier {
       for (final r in filteredRows)
         if (isSelected(r)) r,
     ];
-    final hidden = [
+    if (shown.length == _selected.length) return shown;
+    final keys = {for (final r in shown) _key(r)};
+    return [
+      ...shown,
       for (final r in _rows)
-        if (isSelected(r) && !shown.contains(r)) r,
+        if (isSelected(r) && !keys.contains(_key(r))) r,
     ];
-    return [...shown, ...hidden];
+  }
+
+  /// The key of each selected row. In a `RawDataGridController.lazy` also of those
+  /// that aren't loaded any more, such as after people have sorted.
+  Set<Object> get selectedKeys => Set.unmodifiable(_selected);
+
+  /// Selects [rows], or deselects them, and leaves all others as they are.
+  @internal
+  void setSelected(Iterable<R> rows, {required bool selected}) {
+    final keys = rows.map(_key);
+    selected ? _selected.addAll(keys) : _selected.removeAll(keys);
+    notifyListeners();
   }
 
   /// The number of selected rows.

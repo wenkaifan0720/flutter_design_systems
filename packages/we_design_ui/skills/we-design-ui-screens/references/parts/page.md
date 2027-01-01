@@ -15,6 +15,7 @@ The app itself: the look in light and dark mode, page motion, toasts.
 - `Color? color`: The app's colour for the system; white when null.
 - `WeThemeData? theme`: The light theme; `WeThemeData.light` when null.
 - `WeThemeData? darkTheme`: The dark theme; `WeThemeData.dark` when null.
+- `WeDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `Brightness? brightness`: Light or dark; when null, as on the device.
 - `Locale? locale`: The language; the device's when null.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own translations, used before those of ui_core.
@@ -96,6 +97,8 @@ An icon, outlined or filled.
 - `bool? applyTextScaling`: Whether it grows with the user's text size.
 
 ## Its pieces
+
+`WeDevice`: `desktop`, `mobile`
 
 `WeIconData(path, …)`: The shape of an icon, in one colour.
 

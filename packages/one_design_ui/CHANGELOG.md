@@ -1,3 +1,19 @@
+## 1.6.0
+
+### Added
+
+- `OneDevice` says which device the components are made for: `desktop`, with rows 44 high and buttons 32, or `mobile` for a phone and a tablet.
+  Set `device` on `OneApp`, on a `OneHost` or in `OneThemeData`. `OneDevice.adaptive(context)` asks the device.
+  Without it nothing changes. A `density` still sets the sizes whatever the device is.
+- `RawDensity` comes with the package, for the `density` of a theme.
+
+### Fixed
+
+- With a `density` the rows of a list and of a `OneTable` and the search field lose as much height as buttons do. Nothing
+  gets lower than 28 by it.
+- On a Mac, VoiceOver reads the value of `OneStepProgress` and `OneTimeline` after the name, such as "Payment, done". It read the
+  name alone.
+
 ## 1.5.0
 
 ### Added

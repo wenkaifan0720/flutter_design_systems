@@ -62,7 +62,7 @@ class _AppState extends State<StintWeDesign> {
       final prefs = model.settings;
       Widget home() => _Workspace(key: workspace, model: model);
       WeThemeData themed(Brightness brightness) =>
-          siteTheme(prefs.preset, prefs.accent, brightness);
+          siteThemeOn(context, prefs.preset, prefs.accent, brightness);
       return WeApp(
         theme: themed(Brightness.light),
         darkTheme: themed(Brightness.dark),

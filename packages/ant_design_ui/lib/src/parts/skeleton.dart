@@ -162,6 +162,7 @@ class AntSkeleton extends StatelessWidget {
       [style, AntTheme.of(context).skeletonStyle],
       const {},
       size: size,
+      control: _kind != _Kind.avatar,
     );
     final high = part.height;
     final corner = part.corners.sm;
@@ -210,7 +211,7 @@ class AntSkeleton extends StatelessWidget {
   );
 
   Widget _lines(AntPart part) {
-    final m = part.metrics;
+    final m = part.still;
     Widget line(double share) =>
         _part(share, _piece(part, null, 16, part.corner(round ? 8 : 4)));
     final text = Column(

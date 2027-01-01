@@ -14,6 +14,7 @@ import '../haptics.dart';
 import '../localizations.dart';
 import '../motion.dart';
 import '../shortcut_label.dart';
+import 'carried.dart';
 import 'dragging.dart';
 import 'edge_scroll.dart';
 
@@ -264,14 +265,9 @@ class DragPage extends ChangeNotifier implements DropTarget {
       at.dx.clamp(page.left, math.max(page.left, page.right - .5)),
       at.dy.clamp(page.top, math.max(page.top, page.bottom - .5)),
     );
-    final result = HitTestResult();
-    WidgetsBinding.instance.hitTestInView(
-      result,
-      inside,
-      View.of(state.context).viewId,
-    );
+    final below = CarriedCover.below(inside, View.of(state.context).viewId);
     return [
-      for (final entry in result.path)
+      for (final entry in below.path)
         if (entry.target case final RenderObject object) object,
     ];
   }

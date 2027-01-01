@@ -64,6 +64,36 @@ AntDataTableController<String> _jobs() => _forThisTest(
     ..toggleExpanded('Harbour film'),
 );
 
+RawDataGridController<String> _works() => _forThisTest(
+  RawDataGridController(
+    rows: const ['Harbour film', 'Studio map'],
+    rowKey: (row) => row,
+    columns: [
+      const RawDataGridColumn.selection(),
+      RawDataGridColumn.text(
+        id: 'name',
+        label: 'Project',
+        width: 140,
+        valueOf: (row) => row,
+        withValue: (row, name) => name,
+      ),
+      RawDataGridColumn.yesNo(
+        id: 'long',
+        label: 'Long',
+        width: 80,
+        valueOf: (row) => row.length > 10,
+      ),
+      RawDataGridColumn.number(
+        id: 'letters',
+        label: 'Letters',
+        width: 80,
+        hasTotal: true,
+        valueOf: (row) => row.length,
+      ),
+    ],
+  ),
+);
+
 const _week = ['Mon', 'Tue', 'Wed'];
 const _visits = AntChartSeries(
   label: 'Visits',
@@ -404,6 +434,22 @@ final Map<String, Widget Function()> everyPart = {
     subtitle: Text('Everyone with the link can watch it.'),
     actions: [AntButton(onPressed: none, child: Text('Open it'))],
   ),
+  'anchor': () => SizedBox(
+    height: 300,
+    child: AntAnchor(
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final title in const ['Account', 'Display', 'Billing']) ...[
+              RawContentsHeading(label: title, child: Text(title)),
+              const SizedBox(height: 300),
+            ],
+          ],
+        ),
+      ),
+    ),
+  ),
   'breadcrumb': () => const AntBreadcrumb(
     items: [
       AntBreadcrumbItem(label: 'Projects', onPressed: none),
@@ -509,6 +555,30 @@ final Map<String, Widget Function()> everyPart = {
     lastDate: DateTime(2030),
     onChanged: any,
   ),
+  'week picker': () => AntDatePicker(
+    labelText: 'Sprint',
+    unit: RawCalendarUnit.week,
+    value: DateTime(2026, 12, 15),
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2030),
+    onChanged: any,
+  ),
+  'month range picker': () => AntDateRangePicker(
+    labelText: 'Report',
+    unit: RawCalendarUnit.month,
+    value: AntDateRange(start: DateTime(2026, 10), end: DateTime(2026, 12, 31)),
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2030),
+    onChanged: any,
+  ),
+  'time range picker': () => const AntTimeRangePicker(
+    labelText: 'Night shift',
+    value: RawTimeRange(
+      AntTimeOfDay(hour: 22, minute: 0),
+      AntTimeOfDay(hour: 6, minute: 0),
+    ),
+    onChanged: any,
+  ),
   'time picker': () => const AntTimePicker(
     labelText: 'Starts at',
     value: AntTimeOfDay(hour: 14, minute: 5),
@@ -578,6 +648,17 @@ final Map<String, Widget Function()> everyPart = {
     detailBuilder: (context, row) => const Text('Cut by hand'),
     cellBuilder: (context, row, column) =>
         Text(column.id == 'name' ? row : '${row.length}'),
+  ),
+  // Without headings to drag and check boxes to change: a press beside those
+  // pulls the edge of the column, or chooses the cell, while a screen reader has
+  // the whole heading or cell. The grid's own tests have both.
+  'data grid': () => SizedBox(
+    height: 200,
+    child: AntDataGrid<String>(
+      controller: _works(),
+      semanticLabel: 'Projects',
+      onRowsChanged: any,
+    ),
   ),
   'tree': () => AntTree<String>(
     controller: _folders(),

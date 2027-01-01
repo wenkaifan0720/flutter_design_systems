@@ -1036,7 +1036,7 @@ class LedgerSettingRow extends StatelessWidget {
     );
     if (onTap == null && enabled) {
       // Opens nothing: its words, not a control.
-      return Semantics(
+      return RawValueSemantics(
         container: true,
         label: semanticLabel ?? ledgerTextOf(title),
         value: ledgerTextOf(value),
@@ -1861,7 +1861,7 @@ class LedgerStepper extends StatelessWidget {
 
     // The error under the sum in the danger ink, as a field writes it; the
     // figure's node says it as its hint.
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: labelText,
       value: words,

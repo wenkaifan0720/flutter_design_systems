@@ -8,6 +8,7 @@ import 'dart:math' as math;
 
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart' show RawValueSemantics;
 
 import 'art.dart';
 import 'data.dart';
@@ -693,7 +694,7 @@ class _SimmerTimerState extends State<SimmerTimer> {
                     color: _running ? c.jadeText : c.textSecondary,
                   ),
                   const SizedBox(width: GlossSpacing.small),
-                  Semantics(
+                  RawValueSemantics(
                     liveRegion: _running,
                     label: 'Timer',
                     value: clock,

@@ -20,7 +20,8 @@ import 'layer.dart';
 import 'text_field.dart';
 import 'theme.dart';
 
-export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
+export 'package:ui_core/ui_core.dart'
+    show RawCalendarUnit, RawNamedDateRange, RawTimeRange;
 
 /// A range of days that includes both ends.
 ///
@@ -57,8 +58,6 @@ class CarbonDateRange {
   String toString() => 'CarbonDateRange($start – $end)';
 }
 
-DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
-
 /// A time of day. `RawWidgetsLocalizations.of(context).formatTimeOfDay(time)`
 /// writes it in the format of the app's language.
 ///
@@ -66,7 +65,7 @@ DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 typedef CarbonTime = RawTimeOfDay;
 
 /// A calendar to choose a day, or with [CarbonCalendar.range] a range of days.
-/// For a field that opens one use a [CarbonDatePicker] or a
+/// With [unit] it is for whole weeks, months, quarters or years. For a field that opens one use a [CarbonDatePicker] or a
 /// [CarbonDateRangePicker].
 ///
 /// ```dart
@@ -82,8 +81,11 @@ class CarbonCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onDateChanged,
     this.selectedDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
@@ -99,8 +101,11 @@ class CarbonCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onRangeChanged,
     this.selectedRange,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.months = 1,
     this.namedRanges = const [],
     this.autofocus = false,
@@ -127,13 +132,26 @@ class CarbonCalendar extends StatefulWidget {
   /// Called with the range once both ends are chosen; null disables it.
   final ValueChanged<CarbonDateRange>? onRangeChanged;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; null uses the device's date.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen, such as only weekdays; null allows them all.
+  /// Whether a day can be chosen, such as only weekdays; null allows them all. Of
+  /// a month, a quarter or a year it gets the first day.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months show side by side.
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the app's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers where
+  /// weeks are chosen.
+  final bool? showWeekNumbers;
+
+  /// How many months show side by side; where months, quarters or years are
+  /// chosen, how many pages of them.
   final int months;
 
   /// Ranges to choose by name, such as "Last 7 days".
@@ -163,6 +181,13 @@ class CarbonCalendar extends StatefulWidget {
       )
       ..add(FlagProperty('range', value: _range, ifTrue: 'range'))
       ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(
         IterableProperty<String>('namedRanges', [
           for (final range in namedRanges) range.label,
         ], ifEmpty: null),
@@ -181,6 +206,7 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
     mode: widget._range ? RawCalendarMode.range : RawCalendarMode.single,
+    unit: widget.unit,
     selectedDate: widget.selectedDate,
     selectedRange: widget.selectedRange == null
         ? null
@@ -196,12 +222,13 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
     final rebuilt =
         old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate ||
+        old.unit != widget.unit ||
         old._range != widget._range;
     final moved = widget._range
         ? widget.selectedRange != old.selectedRange &&
               widget.selectedRange?.start != _controller.selectedRange?.start
         : widget.selectedDate != null &&
-              _day(widget.selectedDate!) != _controller.selectedDate;
+              !_controller.isSelected(widget.selectedDate!);
     if (rebuilt || moved) {
       _controller.dispose();
       _controller = _make();
@@ -229,7 +256,6 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
   Widget build(BuildContext context) {
     final theme = CarbonTheme.of(context);
     final c = theme.colors;
-    final words = RawWidgetsLocalizations.of(context);
     // A day's figures grow with the text up to 1.3 times, as material_ui's
     // calendar caps them: two figures always fit their circle.
     final dayScaler = MediaQuery.textScalerOf(context)
@@ -238,52 +264,41 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
       RawTapTargets.of(context).touch.height,
       dayScaler.scale(15) * 1.4 + 12,
     );
-    final wash = CarbonColors.mix(c.interactive, 0.16, c.layer01);
     final layers = [widget.style, theme.calendarStyle];
     final rest = RawStyleOf(layers, const {});
     final room = rest.padding(Directionality.of(context));
     // On a phone it is as wide as the page.
     final window = MediaQuery.sizeOf(context).width;
+    final numbers =
+        (widget.showWeekNumbers ?? widget.unit == RawCalendarUnit.week) &&
+        widget.unit.index <= RawCalendarUnit.week.index;
+    final month = numbers ? 360.0 * 8 / 7 : 360.0;
     final width = window < 480
         ? window
-        : widget.months * 360.0 + (widget.months - 1) * CarbonSpacing.spacing06;
+        : widget.months * month + (widget.months - 1) * CarbonSpacing.spacing06;
     final calendar = ConstrainedBox(
       constraints: carbonConstraints(rest, maxWidth: width),
       child: RawCalendarDatePicker(
         controller: _controller,
         months: widget.months,
+        firstWeekday: widget.firstWeekday,
+        showWeekNumbers: numbers,
         autofocus: widget.autofocus,
         onChanged: _changed,
         minDayWidth: 40,
         headerBuilder: (context, header) {
-          final first = _controller.month;
-          final place =
-              (header.month.year - first.year) * 12 +
-              header.month.month -
-              first.month;
+          final place = header.index;
           return Padding(
             padding: const EdgeInsets.only(bottom: CarbonSpacing.spacing03),
             child: Row(
               children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: CarbonSpacing.spacing03,
-                    ),
-                    child: Text(
-                      header.label,
-                      style: theme.textTheme.bodyCompact01.copyWith(
-                        color: c.textPrimary,
-                      ),
-                    ),
-                  ),
-                ),
+                Expanded(child: _Name(header)),
                 // Months side by side share a pair of arrows: back over the first,
                 // on over the last.
                 if (place == 0)
                   CarbonIconButton(
                     onPressed: header.previous,
-                    semanticLabel: words.previousMonthTooltip,
+                    semanticLabel: header.previousLabel,
                     icon: carbonGlyph(
                       context,
                       RawGlyph.chevronStart,
@@ -300,7 +315,7 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
                     maintainSize: true,
                     child: CarbonIconButton(
                       onPressed: header.next,
-                      semanticLabel: words.nextMonthTooltip,
+                      semanticLabel: header.nextLabel,
                       icon: carbonGlyph(
                         context,
                         RawGlyph.chevronEnd,
@@ -333,107 +348,37 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
             ],
           ],
         ),
-        dayBuilder: (context, day, states) {
-          final chosen =
-              day.isRangeStart ||
-              day.isRangeEnd ||
-              day.isPreviewEnd ||
-              (states.contains(WidgetState.selected) && !widget._range);
-          final within = (day.inRange || day.inPreview) && !chosen;
-          final range = _controller.selectedRange;
-          final finished =
-              widget._range && range?.end != null && range!.start != range.end;
-          final bandFrom = day.isRangeStart && (finished || day.inPreview);
-          final bandTo = (day.isRangeEnd && finished) || day.isPreviewEnd;
-          final figure = !day.enabled
-              ? c.textDisabled
-              : chosen
-              ? c.textOnColor
-              : !day.inMonth
-              ? c.textSecondary
-              : day.isToday
-              ? c.interactive
-              : c.textPrimary;
-          final hover =
-              day.enabled &&
-              !chosen &&
-              (states.contains(WidgetState.hovered) ||
-                  states.contains(WidgetState.pressed));
-          final dayStates = {...states, if (chosen) WidgetState.selected};
-          final layered = RawStyleOf(layers, dayStates);
-          final face = carbonIndicatorSize(
-            layered,
-            Size.square(math.min(dayHeight - 4, 40)),
-          );
-          return SizedBox(
-            height: dayHeight,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (within || bandFrom || bandTo)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      top: 6,
-                      bottom: 6,
-                      start: bandFrom ? dayHeight / 2 : 0,
-                      end: bandTo && !bandFrom ? dayHeight / 2 : 0,
-                    ),
-                    // Its edges on whole pixels, so that a week's band is one piece.
-                    child: ColoredBox(color: wash, isAntiAlias: false),
-                  ),
-                Center(
-                  child: SizedBox.fromSize(
-                    size: face,
-                    child: CarbonStateLayer(
-                      color:
-                          layered.overlayColor?.resolve(dayStates) ??
-                          (hover ? c.backgroundHover : null),
-                      child: CarbonFocusBorder(
-                        shown: states.contains(WidgetState.focused),
-                        filled: chosen,
-                        child: CarbonFrame(
-                          decoration: carbonStyledDecoration(
-                            theme,
-                            layered,
-                            CarbonDecoration(
-                              round: true,
-                              fill: chosen && day.enabled
-                                  ? c.interactive
-                                  : null,
-                              edge: chosen
-                                  ? c.interactive
-                                  : day.isToday && day.inMonth
-                                  ? c.borderStrong01
-                                  : null,
-                              stroke: theme.stroke,
-                            ),
-                            corners: const RawCorners.all(RawCorner.full),
-                            size: face,
-                          ),
-                          child: Center(
-                            child: Text(
-                              day.label,
-                              maxLines: 1,
-                              softWrap: false,
-                              textScaler: dayScaler,
-                              style: theme.textTheme.bodyCompact01.tabular
-                                  .copyWith(fontSize: 15)
-                                  .merge(layered.textStyle)
-                                  .copyWith(
-                                    color: day.enabled
-                                        ? layered.foregroundColor ?? figure
-                                        : figure,
-                                  ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+        weekNumberBuilder: (context, week, label) => SizedBox(
+          height: dayHeight,
+          child: Center(
+            child: Text(
+              label,
+              maxLines: 1,
+              textScaler: dayScaler,
+              style: theme.textTheme.helperText01.tabular.copyWith(
+                color: c.textSecondary,
+              ),
             ),
-          );
+          ),
+        ),
+        weekBuilder: (context, week, states, days) =>
+            _week(theme, layers, week, states, days, height: dayHeight),
+        dayBuilder: (context, day, states) => switch (day.unit) {
+          RawCalendarUnit.week => _weekDay(
+            theme,
+            layers,
+            day,
+            height: dayHeight,
+            scaler: dayScaler,
+          ),
+          _ => _day(
+            theme,
+            layers,
+            day,
+            states,
+            height: dayHeight,
+            scaler: dayScaler,
+          ),
         },
       ),
     );
@@ -445,12 +390,265 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
             months: widget.months,
             // The months give way to the list, a little.
             width:
-                widget.months * 312.0 +
+                widget.months * (numbers ? 312.0 * 8 / 7 : 312.0) +
                 (widget.months - 1) * CarbonSpacing.spacing06,
             onChanged: (range) => _changed(range.end!),
             calendar: calendar,
           );
     return room == null ? shown : Padding(padding: room, child: shown);
+  }
+
+  // The band behind the days of a range.
+  static Color _wash(CarbonColors c) =>
+      CarbonColors.mix(c.interactive, 0.16, c.layer01);
+
+  static Color _ink(CarbonColors c, RawCalendarDayDetails day) => !day.enabled
+      ? c.textDisabled
+      : day.isChosen
+      ? c.textOnColor
+      : !day.inMonth
+      ? c.textSecondary
+      : day.isToday
+      ? c.interactive
+      : c.textPrimary;
+
+  static Widget _words(
+    CarbonThemeData theme,
+    RawStyleOf layered,
+    RawCalendarDayDetails day,
+    TextScaler scaler,
+  ) => Text(
+    day.label,
+    maxLines: 1,
+    softWrap: false,
+    textScaler: scaler,
+    style: theme.textTheme.bodyCompact01.tabular
+        .copyWith(fontSize: 15)
+        .merge(layered.textStyle)
+        .copyWith(
+          color: day.enabled
+              ? layered.foregroundColor ?? _ink(theme.colors, day)
+              : _ink(theme.colors, day),
+        ),
+  );
+
+  // A day in its circle, or a month, a quarter or a year in a longer one.
+  Widget _day(
+    CarbonThemeData theme,
+    List<CarbonStyle?> layers,
+    RawCalendarDayDetails day,
+    Set<WidgetState> states, {
+    required double height,
+    required TextScaler scaler,
+  }) {
+    final c = theme.colors;
+    final chosen = day.isChosen;
+    final bandFrom = day.isRangeStart && day.inBand;
+    final bandTo = (day.isRangeEnd || day.isPreviewEnd) && day.inBand;
+    final hover =
+        day.enabled &&
+        !chosen &&
+        (states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.pressed));
+    final dayStates = {...states, if (chosen) WidgetState.selected};
+    final layered = RawStyleOf(layers, dayStates);
+    final face = carbonIndicatorSize(
+      layered,
+      Size(switch (day.unit) {
+        RawCalendarUnit.day => math.min(height - 4, 40),
+        RawCalendarUnit.quarter => scaler.scale(64),
+        _ => scaler.scale(88),
+      }, math.min(height - 4, 40)),
+    );
+    return Container(
+      alignment: Alignment.center,
+      padding: EdgeInsets.symmetric(
+        vertical: day.unit == RawCalendarUnit.day ? 0 : CarbonSpacing.spacing03,
+      ),
+      child: SizedBox(
+        height: height,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (day.inBand && (!chosen || bandFrom != bandTo))
+              FractionallySizedBox(
+                // From the middle of the first to that of the last.
+                widthFactor: bandFrom || bandTo ? 0.5 : 1,
+                alignment: bandFrom
+                    ? AlignmentDirectional.centerEnd
+                    : AlignmentDirectional.centerStart,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  // Its edges on whole pixels, so that a week's band is one piece.
+                  child: ColoredBox(color: _wash(c), isAntiAlias: false),
+                ),
+              ),
+            Center(
+              child: SizedBox.fromSize(
+                size: face,
+                child: CarbonStateLayer(
+                  color:
+                      layered.overlayColor?.resolve(dayStates) ??
+                      (hover ? c.backgroundHover : null),
+                  child: CarbonFocusBorder(
+                    shown: states.contains(WidgetState.focused),
+                    filled: chosen,
+                    child: CarbonFrame(
+                      decoration: _round(theme, layered, day, face),
+                      child: Center(child: _words(theme, layered, day, scaler)),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static CarbonDecoration _round(
+    CarbonThemeData theme,
+    RawStyleOf layered,
+    RawCalendarDayDetails day,
+    Size size,
+  ) => carbonStyledDecoration(
+    theme,
+    layered,
+    CarbonDecoration(
+      round: true,
+      fill: day.isChosen && day.enabled ? theme.colors.interactive : null,
+      edge: day.isChosen
+          ? theme.colors.interactive
+          : day.isToday && day.inMonth && day.unit != RawCalendarUnit.week
+          ? theme.colors.borderStrong01
+          : null,
+      stroke: theme.stroke,
+    ),
+    corners: const RawCorners.all(RawCorner.full),
+    size: size,
+  );
+
+  // A day of a week that is chosen whole: today has its circle there too.
+  static Widget _weekDay(
+    CarbonThemeData theme,
+    List<CarbonStyle?> layers,
+    RawCalendarDayDetails day, {
+    required double height,
+    required TextScaler scaler,
+  }) {
+    final states = {
+      if (day.isChosen) WidgetState.selected,
+      if (!day.enabled) WidgetState.disabled,
+    };
+    return SizedBox(
+      height: height,
+      child: Center(
+        child: _words(theme, RawStyleOf(layers, states), day, scaler),
+      ),
+    );
+  }
+
+  // What is round the days of a whole week.
+  static Widget _week(
+    CarbonThemeData theme,
+    List<CarbonStyle?> layers,
+    RawCalendarDayDetails week,
+    Set<WidgetState> states,
+    Widget days, {
+    required double height,
+  }) {
+    final c = theme.colors;
+    final chosen = week.isChosen;
+    final hover =
+        week.enabled &&
+        !chosen &&
+        (states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.pressed));
+    final shown = {...states}..remove(WidgetState.selected);
+    final layered = RawStyleOf(layers, {
+      ...shown,
+      if (chosen) WidgetState.selected,
+    });
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        if (week.inBand && !chosen)
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: ColoredBox(color: _wash(c)),
+            ),
+          ),
+        Positioned.fill(
+          child: Center(
+            child: SizedBox(
+              width: double.infinity,
+              height: math.min(height - 4, 40),
+              child: CarbonStateLayer(
+                color:
+                    layered.overlayColor?.resolve(shown) ??
+                    (hover ? c.backgroundHover : null),
+                child: CarbonFocusBorder(
+                  shown: states.contains(WidgetState.focused),
+                  filled: chosen,
+                  child: CarbonFrame(
+                    decoration: _round(
+                      theme,
+                      layered,
+                      week,
+                      Size(7 * height, height),
+                    ),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        days,
+      ],
+    );
+  }
+}
+
+// The name of the month, which leads to the months, and there to the years.
+class _Name extends StatelessWidget {
+  const _Name(this.header);
+
+  final RawCalendarHeaderDetails header;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CarbonTheme.of(context);
+    final name = Text(
+      header.label,
+      style: theme.textTheme.bodyCompact01.copyWith(
+        color: theme.colors.textPrimary,
+      ),
+    );
+    final go = header.zoomOut;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      heightFactor: 1,
+      child: go == null
+          ? Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: CarbonSpacing.spacing03,
+              ),
+              child: name,
+            )
+          : CarbonButton.text(
+              small: true,
+              onPressed: go,
+              style: const CarbonStyle(
+                padding: WidgetStatePropertyAll(
+                  EdgeInsets.symmetric(horizontal: CarbonSpacing.spacing03),
+                ),
+              ),
+              child: name,
+            ),
+    );
   }
 }
 
@@ -510,7 +708,8 @@ Widget _calendarPanel(RawPopoverInfo info, Widget calendar) => Builder(
   ),
 );
 
-/// A field that opens a [CarbonCalendar] to choose a day.
+/// A field that opens a [CarbonCalendar] to choose a day. With [unit] it is for a
+/// whole week, month, quarter or year, and [value] its first day.
 ///
 /// To write a day elsewhere as the field does, use
 /// `RawWidgetsLocalizations.of(context).formatMediumDate(day)`.
@@ -528,6 +727,7 @@ class CarbonDatePicker extends StatelessWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.unit = RawCalendarUnit.day,
     this.labelText,
     this.label,
     this.hintText,
@@ -537,6 +737,8 @@ class CarbonDatePicker extends StatelessWidget {
     this.errorText,
     this.error,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.selectableDayPredicate,
     this.clearable = false,
     this.style,
@@ -558,6 +760,9 @@ class CarbonDatePicker extends StatelessWidget {
 
   /// The last day that can be chosen.
   final DateTime lastDate;
+
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
 
   /// The label above it.
   final String? labelText;
@@ -586,8 +791,17 @@ class CarbonDatePicker extends StatelessWidget {
   /// The day marked as today; null uses the device's date.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen, such as only weekdays; null allows them all.
+  /// Whether a day can be chosen, such as only weekdays; null allows them all. Of
+  /// a month, a quarter or a year it gets the first day.
   final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the app's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it, and the field shows a week by
+  /// its number. Null shows the numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// The style of the field, over [CarbonThemeData.datePickerStyle] and
   /// [CarbonThemeData.textFieldStyle], as [CarbonSelect.style].
@@ -606,6 +820,15 @@ class CarbonDatePicker extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final theme = CarbonTheme.of(context);
     final enabled = onChanged != null;
+    final text = switch (value) {
+      null => null,
+      final day => RawPeriodWords.of(context).dateLabel(
+        day,
+        unit: unit,
+        firstWeekday: firstWeekday,
+        numbersWeeks: showWeekNumbers ?? true,
+      ),
+    };
     return CarbonField(
       labelText: labelText,
       label: label,
@@ -626,8 +849,10 @@ class CarbonDatePicker extends StatelessWidget {
             styles: [style, theme.datePickerStyle, theme.textFieldStyle],
             onPressed: enabled ? anchor.toggle : null,
             icon: carbonGlyph(context, RawGlyph.calendar),
-            text: value == null ? null : words.formatMediumDate(value!),
-            spoken: value == null ? null : words.formatFullDate(value!),
+            text: text,
+            spoken: value == null || unit != RawCalendarUnit.day
+                ? text
+                : words.formatFullDate(value!),
             hint: hintText,
             hintWidget: hint,
             isError:
@@ -648,8 +873,11 @@ class CarbonDatePicker extends StatelessWidget {
                 firstDate: firstDate,
                 lastDate: lastDate,
                 selectedDate: value,
+                unit: unit,
                 currentDate: currentDate,
                 selectableDayPredicate: selectableDayPredicate,
+                firstWeekday: firstWeekday,
+                showWeekNumbers: showWeekNumbers,
                 autofocus: true,
                 style: calendarStyle,
                 onDateChanged: (day) {
@@ -679,7 +907,8 @@ class CarbonDatePicker extends StatelessWidget {
   }
 }
 
-/// A field that opens a [CarbonCalendar] to choose a range of days.
+/// A field that opens a [CarbonCalendar] to choose a range of days. With [unit]
+/// it is for whole weeks, months, quarters or years.
 ///
 /// ```dart
 /// CarbonDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: setAway)
@@ -694,6 +923,7 @@ class CarbonDateRangePicker extends StatelessWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.unit = RawCalendarUnit.day,
     this.labelText,
     this.label,
     this.hintText,
@@ -703,6 +933,8 @@ class CarbonDateRangePicker extends StatelessWidget {
     this.errorText,
     this.error,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.clearable = false,
     this.style,
@@ -724,6 +956,9 @@ class CarbonDateRangePicker extends StatelessWidget {
 
   /// The last day that can be chosen.
   final DateTime lastDate;
+
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
 
   /// The label above it.
   final String? labelText;
@@ -755,6 +990,14 @@ class CarbonDateRangePicker extends StatelessWidget {
   /// Ranges to choose by name, such as "Last 7 days".
   final List<RawNamedDateRange> namedRanges;
 
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the app's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it, and the field shows weeks by
+  /// their numbers. Null shows the numbers where weeks are chosen.
+  final bool? showWeekNumbers;
+
   /// The style of the field, over [CarbonThemeData.datePickerStyle] and
   /// [CarbonThemeData.textFieldStyle], as [CarbonSelect.style].
   ///
@@ -776,6 +1019,7 @@ class CarbonDateRangePicker extends StatelessWidget {
         MediaQuery.sizeOf(context).width >=
         760 + (namedRanges.isEmpty ? 0 : CarbonNamedRanges.room);
     final span = value;
+    final text = span == null ? null : _textOf(context, span);
     return CarbonField(
       labelText: labelText,
       label: label,
@@ -796,16 +1040,10 @@ class CarbonDateRangePicker extends StatelessWidget {
             styles: [style, theme.datePickerStyle, theme.textFieldStyle],
             onPressed: enabled ? anchor.toggle : null,
             icon: carbonGlyph(context, CarbonGlyph.dateRange),
-            text: span == null
-                ? null
-                : rangeWords(
-                    context,
-                    words.formatMediumDate(span.start),
-                    words.formatMediumDate(span.end),
-                  ),
+            text: text,
             lines: 4,
-            spoken: span == null
-                ? null
+            spoken: span == null || unit != RawCalendarUnit.day
+                ? text
                 : '${words.formatFullDate(span.start)} – '
                       '${words.formatFullDate(span.end)}',
             hint: hintText,
@@ -828,7 +1066,10 @@ class CarbonDateRangePicker extends StatelessWidget {
                 firstDate: firstDate,
                 lastDate: lastDate,
                 selectedRange: value,
+                unit: unit,
                 currentDate: currentDate,
+                firstWeekday: firstWeekday,
+                showWeekNumbers: showWeekNumbers,
                 months: wide ? 2 : 1,
                 namedRanges: namedRanges,
                 autofocus: true,
@@ -849,6 +1090,22 @@ class CarbonDateRangePicker extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _textOf(BuildContext context, CarbonDateRange span) {
+    final words = RawWidgetsLocalizations.of(context);
+    return unit == RawCalendarUnit.day
+        ? rangeWords(
+            context,
+            words.formatMediumDate(span.start),
+            words.formatMediumDate(span.end),
+          )
+        : RawPeriodWords.of(context).rangeLabel(
+            RawDateRange(span.start, span.end),
+            unit: unit,
+            firstWeekday: firstWeekday,
+            numbersWeeks: showWeekNumbers ?? true,
+          );
   }
 
   @override

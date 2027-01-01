@@ -189,6 +189,8 @@ class _TablePageState extends State<TablePage> {
 - The act is `WeButton.primary` in the middle, 48 under the last group and as wide as it is by itself. It is not at the end
   of the bar and not pinned to the foot.
 - Two to five main places: `WeScaffold.branches` with a page for each. It is a bar on a phone and stands at the side from 640.
+- On a computer the parts are lower with `device: WeDevice.adaptive(context)` on `WeApp`: rows and fields 44 high, text of 15. A phone and a tablet
+  keep the larger ones. Without it a computer gets them too.
 - Another page: `Navigator.of(context).push(WePageRoute<void>(builder: (context) => const TablePage()))`. The bar shows its
   way back by itself.
 - A form is checked when it is sent: `WeTextField` takes a `validator:`, the fields stand in Flutter's `Form` with a

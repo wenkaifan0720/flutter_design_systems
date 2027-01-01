@@ -82,20 +82,20 @@ int _changed(ByteData a, ByteData b, Rect place) {
 void main() {
   buildsEverywhere(everyPart);
 
-  for (final form in AntFormFactor.values) {
+  for (final form in AntDevice.values) {
     group(form.name, () => _uses(form));
   }
 }
 
-void _uses(AntFormFactor form) {
+void _uses(AntDevice form) {
   for (final MapEntry(key: name, value: build) in everyPart.entries) {
     testWidgets('the $name shows where the keyboard is', (tester) async {
       // In a field without a line, the mark in the text is what shows it.
       EditableText.debugDeterministicCursor = true;
       addTearDown(() => EditableText.debugDeterministicCursor = false);
       for (final data in [
-        AntThemeData.light(formFactor: form),
-        AntThemeData.dark(formFactor: form),
+        AntThemeData.light(device: form),
+        AntThemeData.dark(device: form),
       ]) {
         await _show(tester, build(), theme: data);
         // A part that takes the focus as it opens shows it from the start.
@@ -131,7 +131,7 @@ void _uses(AntFormFactor form) {
       await _show(
         tester,
         build(),
-        theme: AntThemeData.light(formFactor: form),
+        theme: AntThemeData.light(device: form),
         still: true,
       );
       await tester.pump(const Duration(seconds: 1));
@@ -150,11 +150,7 @@ void _uses(AntFormFactor form) {
     );
 
     testWidgets('the $name is used by the keyboard', (tester) async {
-      await _show(
-        tester,
-        button(),
-        theme: AntThemeData.light(formFactor: form),
-      );
+      await _show(tester, button(), theme: AntThemeData.light(device: form));
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
       final opener = FocusManager.instance.primaryFocus!;

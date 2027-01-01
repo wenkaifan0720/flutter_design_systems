@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/theme.dart';
+import 'common.dart' show OnePart;
 import 'progress.dart' show OneSpinner;
 import 'select.dart' show OneMenuRow;
 
@@ -9,7 +10,10 @@ import 'select.dart' show OneMenuRow;
 Widget oneSearching(BuildContext context) {
   final theme = OneTheme.of(context);
   return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 13),
+    padding: EdgeInsets.symmetric(
+      horizontal: 24,
+      vertical: OnePart(context, const [], const {}).room(13),
+    ),
     child: Row(
       children: [
         const ExcludeSemantics(child: OneSpinner(size: 16)),

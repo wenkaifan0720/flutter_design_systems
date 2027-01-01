@@ -29,7 +29,7 @@ NothingThemeData.dark(
 )
 ```
 
-Without a `density`, controls are lower on a desktop than on a phone. A component's `style` changes only that component. In the theme, a style changes all components of its kind:
+A component's `style` changes only that component. In the theme, a style changes all components of its kind:
 
 ```dart
 // Every card.
@@ -47,6 +47,19 @@ NothingCard(
   child: const Text('Studio B'),
 )
 ```
+
+## On a computer, a tablet and a phone
+
+The controls have two sizes: fields 44 high on a computer, and fields 56 high on a phone and a tablet. Say once that each device gets its own:
+
+```dart
+NothingApp(
+  device: NothingDevice.adaptive(context),
+  home: const HomePage(),
+)
+```
+
+A phone's browser is a phone, and a narrow window on a computer is still a computer's. `NothingDevice.mobile` on a computer is for a till or a screen on a wall: a mouse gets the larger sizes too. A `density` in the theme sets the sizes whatever the device is. Whether the main pages are in a bar, a rail or a sidebar depends on the width of the window alone.
 
 ## Make a component of your own
 

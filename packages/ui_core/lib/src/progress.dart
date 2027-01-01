@@ -8,10 +8,12 @@ import 'package:flutter/semantics.dart' show SemanticsRole;
 import 'package:flutter/widgets.dart';
 
 import 'internal/decimal.dart' show heldBetween;
+import 'internal/lost_values.dart';
 import 'internal/slider_track.dart';
 import 'internal/web_semantics.dart';
 import 'localizations.dart';
 import 'pressable.dart' show RawButton;
+import 'value_semantics.dart';
 
 /// What a [RawProgress]'s builder gets to draw it.
 ///
@@ -376,7 +378,7 @@ class _RawProgressSemanticsState extends State<RawProgressSemantics> {
     final number = said == null || !said.endsWith('%')
         ? said
         : said.substring(0, said.length - 1);
-    if ((web || widget._onPhones) &&
+    if ((web || widget._onPhones && !losesValues) &&
         !_inAnother &&
         number != null &&
         num.tryParse(number) != null) {
@@ -392,12 +394,7 @@ class _RawProgressSemanticsState extends State<RawProgressSemantics> {
         child: widget.child,
       );
     }
-    return Semantics(
-      // The web engine gives a loading spinner's name to an element without a
-      // role, where a screen reader may leave it out. A text is read.
-      role: widget._onPhones && !web && !_inAnother && value == null
-          ? SemanticsRole.loadingSpinner
-          : null,
+    final heard = RawValueSemantics(
       label: widget.semanticLabel,
       value:
           words ??
@@ -407,6 +404,11 @@ class _RawProgressSemanticsState extends State<RawProgressSemantics> {
       hint: widget.semanticHint,
       child: widget.child,
     );
+    // The web engine gives a loading spinner's name to an element without a
+    // role, where a screen reader may leave it out. A text is read.
+    return widget._onPhones && !web && !_inAnother && value == null
+        ? Semantics(role: SemanticsRole.loadingSpinner, child: heard)
+        : heard;
   }
 }
 
@@ -576,7 +578,7 @@ class RawMeter extends StatelessWidget {
       high: (high ?? max).clamp(lo, max),
       optimum: (optimum ?? (min + max) / 2).clamp(min, max),
     );
-    return Semantics(
+    return RawValueSemantics(
       label: semanticLabel,
       value:
           semanticValue ??

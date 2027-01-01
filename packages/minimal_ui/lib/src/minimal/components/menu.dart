@@ -377,14 +377,16 @@ OutlinedBorder _pill(MinimalThemeData t) =>
     MinimalShapes.inset(t.shapes.small, 1);
 
 /// The menu of a right click or a held finger on [child], which has places of
-/// its own for the keyboard, such as the cells of a table.
+/// its own for the keyboard, such as the cells of a table. [region] names that
+/// area for a screen reader.
 Widget minimalContextMenuOf({
   required List<MinimalMenuItem> items,
   required String label,
+  required String? region,
   required Widget child,
 }) => _MinimalContextMenu(
   items: items,
-  regionLabel: null,
+  regionLabel: region,
   mergeSemantics: false,
   label: label,
   style: null,

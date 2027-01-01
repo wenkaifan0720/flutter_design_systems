@@ -96,6 +96,12 @@ void main() => testErrorHeard(
       labelText: 'City',
       errorText: error,
     ),
+    'a time range picker': (error) => CarbonTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a text field': (error) =>
         CarbonTextField(labelText: 'City', errorText: error, onChanged: (_) {}),
   },
@@ -173,6 +179,12 @@ void main() => testErrorHeard(
       error: error,
     ),
     'a time field': (error) => CarbonTimeField(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      error: error,
+    ),
+    'a time range picker': (error) => CarbonTimeRangePicker(
       value: null,
       onChanged: (_) {},
       labelText: 'City',

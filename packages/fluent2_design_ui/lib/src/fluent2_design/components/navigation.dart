@@ -361,7 +361,7 @@ class Fluent2StepProgress extends StatelessWidget {
     final t = context.fluent2Theme;
     final step = Fluent2Localizations.of(context)
         .stepOf(currentStep + 1, count);
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: '$step, $name',
       value: fluent2PlainText(phase),
@@ -510,7 +510,7 @@ class Fluent2PageDots extends StatelessWidget {
     }
 
     if (go == null) {
-      return Semantics(
+      return RawValueSemantics(
         label: semanticLabel,
         value: words.pageOf(selectedIndex + 1, count),
         excludeSemantics: true,

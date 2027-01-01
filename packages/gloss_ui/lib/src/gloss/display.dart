@@ -2369,7 +2369,7 @@ class GlossMeter extends StatelessWidget {
     if (layered.backgroundColor != null) {
       gel = gel.glazed(layered.backgroundColor!);
     }
-    return Semantics(
+    return RawValueSemantics(
       label: glossLabelText(label),
       value: glossLabelText(said),
       excludeSemantics: true,

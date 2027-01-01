@@ -26,7 +26,6 @@ const _unseen = {'northern_lights: drift', 'hologram: lines'};
 const _rearranging = {
   'brutal: corner',
   'phone, ant: text',
-  'phone, spectrum: scale',
   'phone, terminal: text',
 };
 

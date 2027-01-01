@@ -10,6 +10,7 @@ import 'parts/page_order.dart';
 import 'parts/scroll_behavior.dart';
 import 'parts/toast.dart';
 import 'theme/colors.dart';
+import 'theme/device.dart';
 import 'theme/theme.dart';
 
 /// An app with the WeUI theme: a [WidgetsApp] with light and dark mode, page
@@ -41,6 +42,7 @@ class WeApp extends StatefulWidget {
     this.color,
     this.theme,
     this.darkTheme,
+    this.device,
     this.brightness,
     this.locale,
     this.localizationsDelegates,
@@ -76,6 +78,7 @@ class WeApp extends StatefulWidget {
     this.color,
     this.theme,
     this.darkTheme,
+    this.device,
     this.brightness,
     this.locale,
     this.localizationsDelegates,
@@ -163,6 +166,13 @@ class WeApp extends StatefulWidget {
   /// The dark theme; [WeThemeData.dark] when null.
   final WeThemeData? darkTheme;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `WeDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page put a [WeTheme] around it, with `device` in its theme.
+  final WeDevice? device;
+
   /// Light or dark; when null, as on the device.
   final Brightness? brightness;
 
@@ -210,6 +220,7 @@ class WeApp extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('title', title))
+      ..add(EnumProperty<WeDevice>('device', device, defaultValue: null))
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       );
@@ -230,6 +241,7 @@ class _WeAppState extends State<WeApp> {
     return WeHost(
       theme: widget.theme,
       darkTheme: widget.darkTheme,
+      device: widget.device,
       brightness: widget.brightness,
       scrollBehavior: widget.scrollBehavior,
       child: builder == null
@@ -333,6 +345,7 @@ class WeHost extends StatefulWidget {
     required this.child,
     this.theme,
     this.darkTheme,
+    this.device,
     this.brightness,
     this.scrollBehavior = const WeScrollBehavior(),
   });
@@ -346,6 +359,13 @@ class WeHost extends StatefulWidget {
   /// The dark theme; [WeThemeData.dark] when null.
   final WeThemeData? darkTheme;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `WeDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page put a [WeTheme] around it, with `device` in its theme.
+  final WeDevice? device;
+
   /// Light or dark; when null, as on the device.
   final Brightness? brightness;
 
@@ -358,9 +378,11 @@ class WeHost extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
-    );
+    properties
+      ..add(EnumProperty<WeDevice>('device', device, defaultValue: null))
+      ..add(
+        EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      );
   }
 }
 
@@ -371,9 +393,11 @@ class _WeHostState extends State<WeHost> {
   WeThemeData _themeIn(BuildContext context) {
     final wanted =
         widget.brightness ?? MediaQuery.platformBrightnessOf(context);
-    return wanted == Brightness.dark
+    final data = wanted == Brightness.dark
         ? widget.darkTheme ?? WeThemeData.dark()
         : widget.theme ?? WeThemeData.light();
+    final device = widget.device;
+    return device == null ? data : data.copyWith(device: device);
   }
 
   @override

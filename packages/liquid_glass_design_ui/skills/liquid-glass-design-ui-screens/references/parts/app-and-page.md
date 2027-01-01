@@ -111,7 +111,7 @@ A sidebar, a list and a page beside each other, for a wide window.
 - `String? showSidebarLabel`: What a screen reader says for Show Sidebar; the words of the app's language when null.
 - `String? hideSidebarLabel`: What a screen reader says for Hide Sidebar; the words of the app's language when null.
 - `String? backLabel`: What a screen reader says for Back, which goes back a column where the columns are a stack; the word of the app's language when null.
-- `double sidebarWidth`: How wide the sidebar is with a Mac's sizes (`GlassDevice`) until its edge is dragged, and again after a double click on the edge.
+- `double sidebarWidth`: How wide the sidebar is with a Mac's sizes (`GlassDevice`) until its edge is dragged.
 - `double minSidebarWidth`: The least width the sidebar can be dragged to with a Mac's sizes.
 - `double maxSidebarWidth`: The largest width the sidebar can be dragged to with a Mac's sizes.
 - `ValueChanged<double>? onSidebarWidthChanged`: Called with the sidebar's new width as its edge is dragged or moved by a key.

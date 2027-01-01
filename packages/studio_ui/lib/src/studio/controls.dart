@@ -1332,7 +1332,7 @@ class StudioMeter extends StatelessWidget {
     final along = axis == Axis.horizontal;
     // A style's sizes hold the window, its thickness among them.
     final sized = layered.box(Size.zero);
-    return Semantics(
+    return RawValueSemantics(
       label: semanticLabel,
       value: RawWidgetsLocalizations.of(context).formatPercent(level),
       child: ConstrainedBox(

@@ -238,6 +238,13 @@ TextStyle _words(AntPart part) => part.isMobile
     ? part.type.large.copyWith(fontSize: part.type.large.fontSize! * 16 / 17)
     : part.type.base;
 
+/// Builds what is around the [wheels] of an [AntPickerPanel] for the selected [rows].
+typedef AntPickerFrameBuilder = Widget Function(
+  BuildContext context,
+  List<int> rows,
+  Widget wheels,
+);
+
 /// The sheet around an [AntPicker], with a title and buttons to cancel and to
 /// confirm.
 class AntPickerPanel extends StatefulWidget {
@@ -250,6 +257,7 @@ class AntPickerPanel extends StatefulWidget {
     required this.semanticLabel,
     required this.onCancel,
     required this.onConfirm,
+    this.frameBuilder,
     this.style,
   });
 
@@ -270,6 +278,10 @@ class AntPickerPanel extends StatefulWidget {
 
   /// Called with the selected rows when the other button is pressed.
   final ValueChanged<List<int>> onConfirm;
+
+  /// Builds what is above and below the wheels for the selected rows; null shows
+  /// only the wheels.
+  final AntPickerFrameBuilder? frameBuilder;
 
   /// The style of the sheet and the picker.
   final AntStyle? style;
@@ -303,6 +315,25 @@ class _AntPickerPanelState extends State<AntPickerPanel> {
       corners: BorderRadius.vertical(top: Radius.circular(part.corners.lg)),
     );
     final title = widget.title;
+    final wheels = ClipRect(
+      child: SizedBox(
+        // Seven rows and a half of the ones above and below.
+        height: antPickerRow(part) * 257.5 / 34,
+        child: OverflowBox(
+          minHeight: 0,
+          maxHeight: double.infinity,
+          child: AntPicker(
+            columns: widget.columnsAt(_rows),
+            selection: _rows,
+            onChanged: _turned,
+            visibleItemCount: 9,
+            semanticLabel: widget.semanticLabel,
+            autofocus: true,
+            style: widget.style,
+          ),
+        ),
+      ),
+    );
     return part.surface(
       face,
       child: RawClipRRect(
@@ -344,25 +375,8 @@ class _AntPickerPanelState extends State<AntPickerPanel> {
               ),
               AntHairline(color: c.border),
               Flexible(
-                child: ClipRect(
-                  child: SizedBox(
-                    // Seven rows and a half of the ones above and below.
-                    height: antPickerRow(part) * 257.5 / 34,
-                    child: OverflowBox(
-                      minHeight: 0,
-                      maxHeight: double.infinity,
-                      child: AntPicker(
-                        columns: widget.columnsAt(_rows),
-                        selection: _rows,
-                        onChanged: _turned,
-                        visibleItemCount: 9,
-                        semanticLabel: widget.semanticLabel,
-                        autofocus: true,
-                        style: widget.style,
-                      ),
-                    ),
-                  ),
-                ),
+                child:
+                    widget.frameBuilder?.call(context, _rows, wheels) ?? wheels,
               ),
             ],
           ),
@@ -460,6 +474,7 @@ Route<List<int>> antPickerRoute(
   String? semanticLabel,
   AntStyle? style,
   ValueChanged<List<int>>? onConfirm,
+  AntPickerFrameBuilder? frameBuilder,
 }) {
   final theme = AntTheme.of(context);
   final dressed = antRouteTheme(context);
@@ -485,6 +500,7 @@ Route<List<int>> antPickerRoute(
             semanticLabel: semanticLabel,
             onCancel: details.close,
             onConfirm: onConfirm ?? (rows) => Navigator.of(context).pop(rows),
+            frameBuilder: frameBuilder,
             style: style,
           ),
         ),

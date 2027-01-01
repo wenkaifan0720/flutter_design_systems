@@ -219,7 +219,7 @@ bool weNameIsOver(BuildContext context, {bool over = false}) {
 Widget weNamed(
   BuildContext context, {
   bool over = false,
-  double top = weSide,
+  double? top,
   double? beside,
   double lead = 0,
   bool whole = false,
@@ -230,6 +230,7 @@ Widget weNamed(
   final field = context.dependOnInheritedWidgetOfExactType<_FieldName>();
   final name = field?.name;
   if (field == null || name == null) return child;
+  final above = top ?? WePart(context, const [], const {}).fieldRoom;
   final c = WeTheme.of(context).colors;
   final words = weWords(
     name,
@@ -242,7 +243,7 @@ Widget weNamed(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: EdgeInsetsDirectional.only(start: lead, top: top),
+              padding: EdgeInsetsDirectional.only(start: lead, top: above),
               child: words,
             ),
             child,
@@ -252,8 +253,8 @@ Widget weNamed(
       ? WeNameBeside(
           column: weNameWidth,
           lead: lead,
-          top: top,
-          beside: beside ?? top,
+          top: above,
+          beside: beside ?? above,
           tuck: tuck,
           name: words,
           value: child,
@@ -275,7 +276,7 @@ Widget weNamed(
                 heightFactor: 1,
                 // A name on two lines keeps its room in the cell.
                 child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: beside ?? top),
+                  padding: EdgeInsets.symmetric(vertical: beside ?? above),
                   // Just up to the first word of [child].
                   child: OverflowBox(
                     maxWidth: weNameWidth - weNameGap,

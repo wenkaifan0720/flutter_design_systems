@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter/services.dart';
 import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawValueSemantics;
 
 import 'data.dart';
 import 'larder.dart';
@@ -371,7 +372,7 @@ class LarderTotals extends StatelessWidget {
             line('Tax', larderPrice(subtotal - netSubtotal)),
           line('Delivery', delivery == 0 ? 'Free' : larderPrice(delivery)),
           const SizedBox(height: ApplianceSpacing.medium),
-          Semantics(
+          RawValueSemantics(
             label: 'Total',
             value: larderPrice(subtotal + delivery),
             excludeSemantics: true,

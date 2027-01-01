@@ -33,13 +33,13 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
         RawButton,
-        RawHaptics,
-        RawMotion,
         RawFocusShown,
+        RawHaptics,
         RawKeepClearEdge,
         RawListSelection,
         RawListSelectionItem,
         RawLoop,
+        RawMotion,
         RawPageItem,
         RawPageWindow,
         RawPressAction,
@@ -50,9 +50,10 @@ import 'package:ui_core/ui_core.dart'
         RawSwipeActionsController,
         RawTapTargets,
         RawToasterKeepClear,
+        RawValueHandle,
+        RawValueSemantics,
         RawWidgetsLocalizations,
-        rawFocusInView,
-        RawValueHandle;
+        rawFocusInView;
 
 import 'app.dart' show GlassPageRoute, iosPull;
 import 'bar.dart';
@@ -1531,7 +1532,7 @@ class _GlassPageDotsState extends State<GlassPageDots>
         child: dots,
       );
     }
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: widget.semanticLabel,
       value: n == 0 ? null : words.positionLabel(widget.index + 1, n),

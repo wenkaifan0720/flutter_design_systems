@@ -1293,7 +1293,7 @@ class ComicSparkline extends StatelessWidget {
               fmt(finite.reduce(math.max)),
             ),
           ].join(digits.listSeparator);
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: semanticLabel,
       value: read,
