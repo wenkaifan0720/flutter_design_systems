@@ -263,6 +263,70 @@ class RawSchedule<T extends Object> extends StatefulWidget {
 
   @override
   State<RawSchedule<T>> createState() => _RawScheduleState<T>();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RawScheduleController>(
+          'controller',
+          controller,
+          defaultValue: null,
+        ),
+      )
+      ..add(EnumProperty<RawScheduleViewKind>('view', view.kind))
+      ..add(IntProperty('events', events.length))
+      ..add(ObjectFlagProperty.has('slotOf', slotOf))
+      ..add(ObjectFlagProperty.has('labelOf', labelOf))
+      ..add(ObjectFlagProperty.has('eventBuilder', eventBuilder))
+      ..add(ObjectFlagProperty.has('onEventPressed', onEventPressed))
+      ..add(ObjectFlagProperty.has('onCreate', onCreate))
+      ..add(ObjectFlagProperty.has('onDayPressed', onDayPressed))
+      ..add(ObjectFlagProperty.has('onMorePressed', onMorePressed))
+      ..add(ObjectFlagProperty.has('onDaysChanged', onDaysChanged))
+      ..add(ObjectFlagProperty.has('workingHours', workingHours))
+      ..add(StringProperty('zone', zone?.label, defaultValue: null))
+      ..add(
+        IterableProperty<String>(
+          'zonesBeside',
+          zonesBeside.map((zone) => zone.label),
+          defaultValue: const <String>[],
+          ifEmpty: null,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Duration>(
+          'step',
+          step,
+          defaultValue: const Duration(minutes: 15),
+        ),
+      )
+      ..add(ObjectFlagProperty.has('now', now))
+      ..add(
+        DiagnosticsProperty<RawScheduleSizes>(
+          'sizes',
+          sizes,
+          defaultValue: const RawScheduleSizes(),
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'hourStyle',
+          hourStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(ObjectFlagProperty.has('headerBuilder', headerBuilder))
+      ..add(ObjectFlagProperty.has('dayHeadBuilder', dayHeadBuilder))
+      ..add(ObjectFlagProperty.has('backgroundBuilder', backgroundBuilder))
+      ..add(ObjectFlagProperty.has('monthDayBuilder', monthDayBuilder))
+      ..add(ObjectFlagProperty.has('listHeadBuilder', listHeadBuilder))
+      ..add(ObjectFlagProperty.has('moreBuilder', moreBuilder))
+      ..add(ObjectFlagProperty.has('freeBuilder', freeBuilder))
+      ..add(ObjectFlagProperty.has('nowBuilder', nowBuilder));
+  }
 }
 
 // A day, or a day of a person.
