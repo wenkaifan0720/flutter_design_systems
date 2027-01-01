@@ -17,6 +17,8 @@
 
 - With a `density` the rows of a list and of a `OneTable` and the search field lose as much height as buttons do. Nothing
   gets lower than 28 by it.
+- On a Mac, VoiceOver reads the value of `OneStepProgress` and `OneTimeline` after the name, such as "Payment, done". It read the
+  name alone.
 
 ## 1.5.0
 

@@ -1977,7 +1977,7 @@ class ClayMeter extends StatelessWidget {
       RawCorner.full,
       alwaysRound: true,
     );
-    return Semantics(
+    return RawValueSemantics(
       label: clayTextOf(label),
       value: said,
       excludeSemantics: true,

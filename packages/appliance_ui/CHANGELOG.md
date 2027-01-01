@@ -15,6 +15,8 @@
 
 ### Fixed
 
+- On a Mac, VoiceOver reads the value of `ApplianceStepper`, `ApplianceMeter` and `ApplianceListTile` after the name, such as
+  "Storage, 70%". It read the name alone.
 - The buttons for AM and PM of an `ApplianceTimePicker` hold their words at the largest text. They ran over the edge.
 - A screen reader hears the label of `ApplianceDateTimePicker` once. It heard it twice.
 

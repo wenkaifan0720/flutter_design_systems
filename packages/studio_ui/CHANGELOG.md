@@ -13,6 +13,11 @@
 
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `StudioMeter`, `StudioStepper` and `StudioPagination` after the name, such as "Storage,
+  70%". It read the name alone.
+
 ## 5.13.0
 
 ### Added

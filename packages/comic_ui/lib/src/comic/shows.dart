@@ -554,7 +554,7 @@ class ComicMeter extends StatelessWidget {
             : comicTextOf(reading);
     return comicSized(
       look,
-      Semantics(
+      RawValueSemantics(
         label: comicTextOf(label),
         value: words,
         child: ExcludeSemantics(

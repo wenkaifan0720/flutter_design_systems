@@ -107,7 +107,7 @@ class LedgerWeekStrip extends StatelessWidget {
     final printed = english || !identical(letters, _letters)
         ? letters
         : [for (var d = 1; d <= 7; d++) shared.formatNarrowWeekday(d)];
-    return Semantics(
+    return RawValueSemantics(
       label: (semanticLabel ?? LedgerLocalizations.of(context).thisWeek),
       value: [
         for (var i = 0; i < 7; i++) words.dayMarkLabel(spoken[i], days[i]),

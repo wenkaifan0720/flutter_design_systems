@@ -11,6 +11,7 @@ import '../../localizations.dart';
 import '../../parts/cap_label.dart';
 import '../../parts/corners.dart';
 import '../../parts/one_choice.dart';
+import '../../parts/one_stop.dart';
 import '../../parts/well.dart';
 import '../../styled.dart';
 import '../../theme.dart';
@@ -792,6 +793,7 @@ class Fluent2InteractionTag extends StatelessWidget {
         : math.max(box.minHeight, words);
     // The tag's own targets (below) stand round each part, so its pressables
     // add none: a chip group reaches the face through one target alone.
+    final isOpen = RawOpener.maybeOf(context, onPressed: onPressed) ?? false;
     final primary = Fluent2Pressable(
       padded: false,
       focusNode: focusNode,
@@ -820,6 +822,8 @@ class Fluent2InteractionTag extends StatelessWidget {
         final press = states.press;
         final p = live && press == Fluent2Press.disabled && onPressed == null
             ? Fluent2Press.rest
+            : isOpen && press != Fluent2Press.disabled
+            ? Fluent2Press.pressed
             : press;
         final shown = live ? p : Fluent2Press.disabled;
         final faceStates = _statesOf(shown, selected: on);
@@ -928,10 +932,13 @@ class Fluent2InteractionTag extends StatelessWidget {
       childAlignment: AlignmentDirectional.centerStart,
       builder: (context, states) {
         final press = states.press;
-        final shownStates = _statesOf(press, selected: on);
+        final face = isOpen && press != Fluent2Press.disabled
+            ? Fluent2Press.pressed
+            : press;
+        final shownStates = _statesOf(face, selected: on);
         return Fluent2Eased<Fluent2TagColors>(
           value: _restyled(
-            Fluent2TagColors.of(t, appearance, press, selected: on),
+            Fluent2TagColors.of(t, appearance, face, selected: on),
             Fluent2StyleOf(layers, shownStates),
             keep: fluent2KeepsSignal(layers, shownStates, _rimInk),
           ),
@@ -1020,7 +1027,14 @@ class Fluent2InteractionTag extends StatelessWidget {
               base,
             ),
             alignment: AlignmentDirectional.centerStart,
-            child: secondaryPart,
+            // What the tag opens, this button doesn't.
+            child: RawOpener(
+              isOpen: null,
+              child: ExcludeFocus(
+                excluding: Fluent2OneStop.of(context),
+                child: secondaryPart,
+              ),
+            ),
           ),
         ],
       ),

@@ -16,6 +16,11 @@
 
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `WeStepProgress` and `WeTimeline` after the name, such as "Payment, done". It read the
+  name alone.
+
 ## 1.5.0
 
 ### Added

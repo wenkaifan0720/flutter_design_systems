@@ -299,12 +299,26 @@ Widget antField({
       form: AntFormScope.maybeOf(context),
       name: showsLabel ? parts.label : null,
       group: group,
-      bare: bare,
+      bare: bare || AntBareFields.isOn(context),
       arrow: arrow,
     );
   },
   child: child,
 );
+
+/// The fields in [child] have no background of their own on a phone: they stand
+/// on one that is round them.
+class AntBareFields extends InheritedWidget {
+  /// Takes the backgrounds away in [child].
+  const AntBareFields({super.key, required super.child});
+
+  /// Whether a field at [context] has none.
+  static bool isOn(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AntBareFields>() != null;
+
+  @override
+  bool updateShouldNotify(AntBareFields oldWidget) => false;
+}
 
 // The star of a field that has to be filled in.
 Widget _star(AntPart part) => ExcludeSemantics(

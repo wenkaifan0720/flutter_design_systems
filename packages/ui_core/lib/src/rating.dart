@@ -16,6 +16,7 @@ import 'internal/drags.dart' show controlDragDevices;
 import 'internal/key_owner.dart';
 import 'internal/web_semantics.dart';
 import 'localizations.dart';
+import 'value_semantics.dart';
 
 /// What [RawRating.itemBuilder] gets to draw an item, such as a star.
 ///
@@ -455,64 +456,76 @@ class _RawRatingState extends State<RawRating> {
     final laidOut =
         widget.layoutBuilder?.call(context, items) ??
         Row(mainAxisSize: MainAxisSize.min, children: items);
+    final name = widget.semanticLabel ?? l.ratingLabel;
+    final validity = wrong
+        ? SemanticsValidationResult.invalid
+        : SemanticsValidationResult.none;
+    final drawn = RawArrowKeyControl(
+      child: Focus(
+        focusNode: _node,
+        autofocus: widget.autofocus,
+        canRequestFocus: _interactive,
+        skipTraversal: !_interactive,
+        includeSemantics: !widget.readOnly,
+        onKeyEvent: _onKey,
+        child: MouseRegion(
+          cursor: _interactive
+              ? widget.mouseCursor ?? SystemMouseCursors.click
+              : MouseCursor.defer,
+          onEnter: (_) => setState(() => _hovered = true),
+          onHover: _hover,
+          onExit: (_) => setState(() {
+            _hovered = false;
+            _preview = null;
+          }),
+          child: GestureDetector(
+            supportedDevices: controlDragDevices,
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onHorizontalDragDown: _interactive
+                ? (details) => _press(_valueAt(details.globalPosition))
+                : null,
+            onTapUp: _interactive
+                ? (details) {
+                    _node.requestFocus();
+                    final at = _valueAt(details.globalPosition);
+                    if (at != null) _change(at);
+                  }
+                : null,
+            onHorizontalDragStart: _interactive
+                ? (details) => _dragStart(details.globalPosition)
+                : null,
+            onHorizontalDragUpdate: _interactive
+                ? (details) => _dragTo(details.globalPosition)
+                : null,
+            onHorizontalDragEnd: _interactive ? (_) => _dragEnd() : null,
+            onHorizontalDragCancel: _interactive ? _dragEnd : null,
+            child: ExcludeSemantics(child: laidOut),
+          ),
+        ),
+      ),
+    );
+    if (widget.readOnly) {
+      return RawValueSemantics(
+        container: true,
+        label: name,
+        value: say(v),
+        validationResult: validity,
+        child: drawn,
+      );
+    }
     return Semantics(
       container: true,
-      slider: !widget.readOnly,
-      label: widget.semanticLabel ?? l.ratingLabel,
+      slider: true,
+      label: name,
       value: say(v),
       increasedValue: up == null ? null : say(up),
       decreasedValue: down == null ? null : say(down),
       onIncrease: up == null ? null : () => _stepTo(up),
       onDecrease: down == null ? null : () => _stepTo(down),
-      enabled: widget.readOnly ? null : !disabled,
-      validationResult: wrong
-          ? SemanticsValidationResult.invalid
-          : SemanticsValidationResult.none,
-      child: RawArrowKeyControl(
-        child: Focus(
-          focusNode: _node,
-          autofocus: widget.autofocus,
-          canRequestFocus: _interactive,
-          skipTraversal: !_interactive,
-          includeSemantics: !widget.readOnly,
-          onKeyEvent: _onKey,
-          child: MouseRegion(
-            cursor: _interactive
-                ? widget.mouseCursor ?? SystemMouseCursors.click
-                : MouseCursor.defer,
-            onEnter: (_) => setState(() => _hovered = true),
-            onHover: _hover,
-            onExit: (_) => setState(() {
-              _hovered = false;
-              _preview = null;
-            }),
-            child: GestureDetector(
-              supportedDevices: controlDragDevices,
-              behavior: HitTestBehavior.opaque,
-              excludeFromSemantics: true,
-              onHorizontalDragDown: _interactive
-                  ? (details) => _press(_valueAt(details.globalPosition))
-                  : null,
-              onTapUp: _interactive
-                  ? (details) {
-                      _node.requestFocus();
-                      final at = _valueAt(details.globalPosition);
-                      if (at != null) _change(at);
-                    }
-                  : null,
-              onHorizontalDragStart: _interactive
-                  ? (details) => _dragStart(details.globalPosition)
-                  : null,
-              onHorizontalDragUpdate: _interactive
-                  ? (details) => _dragTo(details.globalPosition)
-                  : null,
-              onHorizontalDragEnd: _interactive ? (_) => _dragEnd() : null,
-              onHorizontalDragCancel: _interactive ? _dragEnd : null,
-              child: ExcludeSemantics(child: laidOut),
-            ),
-          ),
-        ),
-      ),
+      enabled: !disabled,
+      validationResult: validity,
+      child: drawn,
     );
   }
 }

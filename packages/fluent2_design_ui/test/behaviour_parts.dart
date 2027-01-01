@@ -192,6 +192,28 @@ final behaviourParts = <String, LawPart>{
       child: const Text('Go'),
     ),
   ),
+  // On a phone its first stop is the button that opens the list: the callback
+  // tells the section that is read, which opening the list doesn't change.
+  'Fluent2Contents': LawPart(
+    (hit) => _tall(
+      Fluent2Contents(
+        onChanged: lawOn(hit),
+        child: const SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              RawContentsHeading(label: 'Arrive', child: Text('Arrive')),
+              SizedBox(height: 600),
+              RawContentsHeading(label: 'Leave', child: Text('Leave')),
+              SizedBox(height: 600),
+            ],
+          ),
+        ),
+      ),
+    ),
+    keys: false,
+    disables: false,
+  ),
   'Fluent2DataGrid': LawPart(
     (hit) => Fluent2DataGrid<String>(
       controller: _table(),
@@ -234,6 +256,15 @@ final behaviourParts = <String, LawPart>{
   ),
   'Fluent2FileUpload': LawPart(
     (hit) => Fluent2FileUpload(label: const Text('Files'), onPressed: hit),
+  ),
+  'Fluent2FilterEditor': LawPart(
+    (hit) => Fluent2FilterEditor(
+      fields: const [RawFilterField.text('title', label: 'Title')],
+      filter: const RawFilterGroup.all([]),
+      onChanged: lawOn(hit),
+    ),
+    // Its button opens the list of fields.
+    keys: false,
   ),
   'Fluent2FloatingActionButton': LawPart(
     (hit) => Fluent2FloatingActionButton(

@@ -17,6 +17,11 @@
   a press on a day takes it. It opened in a dialog with a button for it. On a phone it still opens in a sheet.
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `LedgerBreadcrumb`, `LedgerSettingRow`, `LedgerStepper`, `LedgerSparkline` and
+  `LedgerWeekStrip` after the name, such as "Guests, 2". It read the name alone.
+
 ## 5.13.0
 
 ### Added

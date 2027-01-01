@@ -1054,6 +1054,10 @@ abstract class RawWidgetsLocalizations {
   /// Says that something planned for a day wasn't done ("Missed").
   String get missedLabel => 'Missed';
 
+  /// What a screen reader on a Mac says after the name of a check box that stands
+  /// for several of which only some are checked ("mixed").
+  String get mixedLabel => 'mixed';
+
   /// The name of a video without one of its own ("Video").
   String get videoLabel => 'Video';
 
@@ -2032,6 +2036,9 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get missedLabel => _translated?.missedLabel ?? 'Missed';
+
+  @override
+  String get mixedLabel => _translated?.mixedLabel ?? 'mixed';
 
   @override
   String get videoLabel => _translated?.videoLabel ?? 'Video';
@@ -4271,6 +4278,9 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String get missedLabel => _word('missedLabel', super.missedLabel);
+
+  @override
+  String get mixedLabel => _word('mixedLabel', super.mixedLabel);
 
   @override
   String get videoLabel => _word('videoLabel', super.videoLabel);

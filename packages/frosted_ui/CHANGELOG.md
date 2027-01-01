@@ -14,6 +14,11 @@
 
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `FrostedSparkline`, `FrostedRadio` and `FrostedPageDots` after the name, such as
+  "Revenue, 3 to 8". It read the name alone. A check box that is mixed says so.
+
 ## 5.16.0
 
 ### Added

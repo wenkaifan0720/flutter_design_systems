@@ -19,6 +19,8 @@
 
 ### Fixed
 
+- On a Mac, VoiceOver reads the value of `CarbonSparkline` and `CarbonMeter` after the name, such as "Storage, 70%". It read the
+  name alone.
 - A screen reader hears the label of `CarbonDateTimePicker` once. It heard it twice.
 
 ## 5.14.0

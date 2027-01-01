@@ -13,6 +13,8 @@
 - The button of `MinimalContents` no longer cuts "On this page" when there is room for it.
 - A screen reader hears the name, the help and the error of a `MinimalInputGroup`, `MinimalMoneyField` or `MinimalPhoneField` with a
   button in it on the field itself.
+- On a Mac, VoiceOver reads the value of `MinimalMeter`, `MinimalSegmentBar`, `MinimalPieChart` and `MinimalTimeRangePicker` after
+  the name, such as "Storage, 70%". It read the name alone. A check box that is mixed says so.
 
 ## 5.13.0
 

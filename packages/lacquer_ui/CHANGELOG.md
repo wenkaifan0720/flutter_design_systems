@@ -13,6 +13,11 @@
 
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `LacquerSparkline` and `LacquerMeter` after the name, such as "Storage, 70%". It read the
+  name alone.
+
 ## 5.15.0
 
 ### Added

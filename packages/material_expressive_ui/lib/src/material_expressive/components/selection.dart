@@ -408,7 +408,16 @@ class _ExpressiveCheckboxState extends State<ExpressiveCheckbox>
       checked: state == true,
       mixed: state == null ? true : null,
       enabled: enabled,
-      label: widget.semanticLabel,
+      // For VoiceOver on a Mac Flutter has no mixed box: it is in the name.
+      label:
+          state == null &&
+              !kIsWeb &&
+              defaultTargetPlatform == TargetPlatform.macOS
+          ? [
+              ?widget.semanticLabel,
+              RawWidgetsLocalizations.of(context).mixedLabel,
+            ].join('\n')
+          : widget.semanticLabel,
       validationResult: wrong
           ? SemanticsValidationResult.invalid
           : SemanticsValidationResult.none,
