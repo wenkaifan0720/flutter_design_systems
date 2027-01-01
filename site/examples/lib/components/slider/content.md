@@ -14,6 +14,10 @@ A slider sets a value by moving a handle along a track.
 
 Move the handle, and the volume changes in steps of five.
 
+## Stand a slider upright
+
+Move a handle up to make its band louder and down to make it quieter. The colour begins at 0 in the middle.
+
 ## Shared behaviour
 
 - **Keyboard and focus.** The arrow keys move it by a step. In most design systems it is one Tab stop, Page Up and Page Down move it by a larger step, and Home and End to the ends.

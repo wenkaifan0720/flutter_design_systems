@@ -311,6 +311,11 @@ class _WalksPageState extends State<WalksPage> {
 | A search or a filter that finds nothing | `GlassEmptyState.search` | a blank space |
 | Something this person may not see or change | `GlassEmptyState` that says who can, with the next step as its action; a single setting stays in its row, disabled, with the reason in the `footer:` of its `GlassListSection` | the words of an error: nothing is broken |
 | A list and the details of one item, from 600 wide | `GlassSplitView`, the list as its `content:` and the page as its `detail:` | two columns by hand |
+| Several rows to delete, move or mark at once | `RawListSelection` with `multiple: true` and `editing: true` round the list, each row in a `RawListSelectionItem`: a `GlassListRow` shows its circle by itself, and a finger draws along the circles | a `GlassCheckbox` in each row |
+| Several cards of a grid, chosen with a mouse | `RawListSelection` with `multiple: true`, `grid: true` and a `GlassSelectionFrame` from its `frameBuilder` | a box to tick on every card |
+| A table whose columns people widen and move | `GlassTable` with `layout:` and `onLayoutChanged:`; keep the `GlassTableLayout` with `toJson` | a menu of widths |
+| Kinds of one value, on a desktop | `menus:` of a `GlassSegmentedControl`, and the same rows in a menu of the bar on a phone | a second `GlassSegmentedControl` |
+| A second act beside a command, for those who know it | `alternate:` of a `GlassMenuItem`, shown while Option is held on a desktop; have it in a place of its own, too | a row more in every menu |
 | A control that is missing here: a player, a button held to record, a dock of tools, a price over a map | [references/components.md](references/components.md), on `Glass` with `touch:` | a half-clear `Container` |
 
 ## Rules
@@ -400,6 +405,8 @@ textStyle: const TextStyle(fontFamily: 'Roboto'),
 - GlassRowAccessory: The arrow or the tick at the end of a row.
 - GlassSliverListSection: A group for hundreds of rows.
 - GlassListIndex: The letters at the side of a long list, which go to its groups. A GlassList has them by itself once its groups have an indexLabel.
+- RawListSelection: Lets people choose rows of a list or cards of a grid: with the arrow keys, several by drawing along the circles of rows while `editing`, or with a frame.
+- RawListSelectionItem: One row or card of a RawListSelection.
 - GlassStepper: A count to step up and down.
 - GlassHoldToConfirm: A button that fills while it is held, for what can't be undone.
 

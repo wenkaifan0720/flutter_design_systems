@@ -33,7 +33,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `GlassRowRole`: `plain`, `action`, `destructive`
 
-Used with it: [`GlassList`](app-and-page.md), [`GlassListSection`](grouped-list.md), [`GlassRowAccessory`](rows-and-forms.md), [`GlassSizes`](app-and-page.md).
+Used with it: [`GlassBarItem`](bars.md), [`GlassBarRoom`](app-and-page.md), [`GlassButtonGroup`](button-group.md), [`GlassList`](app-and-page.md), [`GlassListSection`](grouped-list.md), [`GlassNavigationBar`](app-bar.md), [`GlassRowAccessory`](rows-and-forms.md), [`GlassSizes`](app-and-page.md).
 
 ## Read a message
 
@@ -177,6 +177,95 @@ class JumpToLetter extends StatelessWidget {
                 ],
               ),
           ],
+        ),
+      ),
+    ),
+  );
+}
+```
+
+## Choose several rows
+
+Press Edit, then draw along the circles with a finger or the mouse: each row they come to is chosen, and drawing back lets it go. A press turns one row over. On a touchscreen two fingers on the rows begin it without Edit. Done puts the circles away.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class ChooseMessages extends StatefulWidget {
+  const ChooseMessages({super.key});
+
+  @override
+  State<ChooseMessages> createState() => _ChooseMessagesState();
+}
+
+class _ChooseMessagesState extends State<ChooseMessages> {
+  static const messages = [
+    ('Ada', 'The keys are with the neighbour'),
+    ('Ben', 'Lunch on Friday?'),
+    ('Carla', 'Photos from the lake'),
+    ('Elif', 'The train leaves at 8:10'),
+    ('Jonas', 'Your parcel is here'),
+    ('Mia', 'Thank you for the book'),
+    ('Tom', 'Notes of the meeting'),
+  ];
+  Set<String> chosen = {};
+  bool editing = false;
+
+  void edit(bool on) => setState(() {
+    editing = on;
+    chosen = {};
+  });
+
+  // As on a phone. A finger and the mouse both draw along the circles.
+  @override
+  Widget build(BuildContext context) => GlassSizes.touch(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 440),
+      child: SizedBox(
+        height: 380,
+        child: RawListSelection<String>(
+          values: [for (final (name, _) in messages) name],
+          selected: chosen,
+          multiple: true,
+          editing: editing,
+          // Two fingers on the rows begin it as well.
+          onEditingChanged: edit,
+          onChanged: (now) => setState(() => chosen = now),
+          child: GlassBarRoom(
+            bar: GlassNavigationBar(
+              title: Text(editing ? '${chosen.length} chosen' : 'Messages'),
+              trailing: [
+                GlassButtonGroup(
+                  items: [
+                    GlassBarItem(
+                      label: Text(editing ? 'Done' : 'Edit'),
+                      onPressed: () => edit(!editing),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            builder: (context, top) => GlassList(
+              padding: EdgeInsets.only(top: top, bottom: 20),
+              children: [
+                GlassListSection(
+                  children: [
+                    for (final (name, words) in messages)
+                      RawListSelectionItem<String>(
+                        value: name,
+                        builder: (context, row) => GlassListRow(
+                          title: Text(name),
+                          subtitle: Text(words),
+                          focusNode: row.focusNode,
+                          onTap: row.editing ? row.press : null,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     ),

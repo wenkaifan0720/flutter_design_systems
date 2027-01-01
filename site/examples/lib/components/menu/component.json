@@ -6,10 +6,14 @@
   "previewHeight": 288,
   "examples": {
     "sort-files": "Choose a sort order",
-    "choose-view": "Choose what to show"
+    "choose-view": "Choose what to show",
+    "copy-path": "Hold Option for another action"
   },
   "examplesIn": {
     "choose-view": [
+      "liquid_glass"
+    ],
+    "copy-path": [
       "liquid_glass"
     ]
   },

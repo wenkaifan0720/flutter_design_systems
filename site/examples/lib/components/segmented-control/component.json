@@ -3,6 +3,12 @@
   "group": "Inputs",
   "title": "Segmented control",
   "examples": {
-    "choose-period": "Choose a reporting period"
+    "choose-period": "Choose a reporting period",
+    "order-files": "Give a segment a menu"
+  },
+  "examplesIn": {
+    "order-files": [
+      "liquid_glass"
+    ]
   }
 }

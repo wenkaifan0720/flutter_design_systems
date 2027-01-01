@@ -32,6 +32,36 @@ The letters at the side of a long list, which go to its groups. A GlassList has 
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `required Widget child`: The scroll view.
 
+## `RawListSelection`
+
+Lets people choose rows of a list or cards of a grid: with the arrow keys, several by drawing along the circles of rows while `editing`, or with a frame.
+
+`RawListSelection<T>(…)`
+
+- `required List<T> values`: The rows that can be chosen, from top to bottom, also those that aren't built yet.
+- `required Set<T> selected`: The rows that are chosen.
+- `required ValueChanged<Set<T>>? onChanged`: Called with the rows chosen by a key or a click; null when nothing can be chosen.
+- `bool multiple = false`: Whether several rows can be chosen.
+- `bool editing = false`: Whether several rows are being chosen, to do something with them.
+- `ValueChanged<bool>? onEditingChanged`: Called with true when two fingers tap a row or are drawn over some while `editing` is off.
+- `bool arrowsSelect = true`: Whether the arrow keys and letters choose the row that they go to.
+- `bool grid = false`: Whether the items stand side by side in rows, as the cards of a grid.
+- `WidgetBuilder? frameBuilder`: Builds the frame that a mouse draws round cards to choose them, as on the desktop of a Mac; null when it draws none.
+- `String Function(T)? labelOf`: The text by which a typed letter finds a row; null when letters do nothing.
+- `ValueChanged<T>? onActivate`: Called with the row to open: by Enter, and by a double click.
+- `required Widget child`: The list, with a `RawListSelectionItem` for each row.
+
+Has to be true: `multiple || !editing && onEditingChanged == null`; `multiple || frameBuilder == null`.
+
+## `RawListSelectionItem`
+
+One row or card of a RawListSelection.
+
+`RawListSelectionItem<T>(…)`
+
+- `required T value`: The value of the row in `RawListSelection.values`.
+- `required Widget Function(BuildContext, RawListSelectionItemDetails) builder`: Builds the row.
+
 ## `GlassStepper`
 
 A count to step up and down.
@@ -78,3 +108,11 @@ A button that fills while it is held, for what can't be undone.
 - `required EdgeInsetsGeometry padding`: The room around what is on it.
 
 `GlassListStyle`: `grouped`, `plain`
+
+`RawListSelectionItemDetails(…)`: What a `RawListSelectionItem` gives its row.
+
+- `required bool selected`: Whether the row is chosen.
+- `required FocusNode focusNode`: The focus node for the control of the row.
+- `required VoidCallback press`: Chooses the row as a click does, with Shift, Cmd and Ctrl.
+- `bool editing = false`: Whether several rows are being chosen (`RawListSelection.editing`).
+- `Widget Function(Widget) handle`: Makes a widget what a finger or a mouse draws along to choose rows while `editing`.

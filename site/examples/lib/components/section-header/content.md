@@ -14,6 +14,10 @@ A section header names the part of the page below it.
 
 Read today’s agenda, then switch to the other day. The heading and the appointment beneath it change together.
 
+## Keep the header in sight
+
+Scroll the list: the month stays under the bar until the next one pushes it out.
+
 ## Shared behaviour
 
 - **Keyboard and focus.** The heading takes no focus. An action beside it is a Tab stop.

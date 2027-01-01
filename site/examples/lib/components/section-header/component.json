@@ -8,6 +8,18 @@
     }
   },
   "examples": {
-    "browse-days": "Browse the agenda"
+    "browse-days": "Browse the agenda",
+    "keep-month": "Keep the header in sight"
+  },
+  "examplesIn": {
+    "keep-month": [
+      "liquid_glass"
+    ]
+  },
+  "examplePreviewHeights": {
+    "keep-month": {
+      "previewHeight": 420,
+      "phonePreviewHeight": 420
+    }
   }
 }

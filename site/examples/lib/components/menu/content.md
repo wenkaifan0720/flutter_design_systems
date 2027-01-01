@@ -18,6 +18,10 @@ Open Sort files and choose Date. The order is shown below the button. Open the m
 
 Open Photo options and choose Dates: the menu stays open for the next choice. Copy and Share, side by side at the top, close it.
 
+## Hold Option for another action
+
+Open File options and hold Option, on other systems than a Mac Alt: Open becomes Open in New Window, and Copy becomes Copy Path. Let go, and they are back.
+
 ## Shared behaviour
 
 - **Keyboard and focus.** Enter or Space opens the menu. Up and Down go through it, Enter runs a command, and Escape closes the menu. The focus goes back to the button. In most design systems a letter goes to the next command that begins with it.

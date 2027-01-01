@@ -1,9 +1,22 @@
 {
   "widget": "GlassListSection",
-  "keyboardNote": "A header is the title of a section, above its card. Liquid Glass has none apart from a section.",
+  "keyboardNote": {
+    "browse-days": "A header is the title of a section, above its card. Liquid Glass has none apart from a section.",
+    "keep-month": "The header stays in a `GlassList` whose `style` is `GlassListStyle.plain`, under the bar of a `GlassBarRoom`. With a Mac’s sizes the headers go along with their rows."
+  },
   "parameters": [
     "header",
     "footer",
     "children"
+  ],
+  "also": [
+    {
+      "widget": "GlassList",
+      "parameters": [
+        "style",
+        "controller",
+        "padding"
+      ]
+    }
   ]
 }

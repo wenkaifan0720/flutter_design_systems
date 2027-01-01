@@ -22,6 +22,10 @@ A segmented control is a row of short options, one of which is always on.
 - `String? semanticLabel`: The name for a screen reader.
 - `bool tabs = false`: Whether it changes what the page shows, such as its sections, rather than set a value.
 - `Set<T> disabledChildren = const {}`: The keys of the `children` nobody can choose now.
+- `Map<T, String> tooltips = const {}`: What each of the `children` is for, in a few words, by its key: it comes as a pointer rests on it, as a `GlassTooltip`, and a screen reader hears it.
+- `Map<T, List<GlassMenuItem>> menus = const {}`: The rows of a menu that one of the `children` has besides what it stands for, by its key, such as the kinds of a list.
+
+Used with it: [`GlassMenuItem`](over-the-page.md), [`GlassSizes`](app-and-page.md).
 
 ## Choose a reporting period
 
@@ -55,6 +59,61 @@ class _ChoosePeriodState extends State<ChoosePeriod> {
         ),
         const SizedBox(height: 12),
         Text('Report period: $period'),
+      ],
+    ),
+  );
+}
+```
+
+## Give a segment a menu
+
+Hold List, or use its second mouse button, and choose an order. A plain press only chooses the view. Rest the pointer on a segment to read what it is for.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class OrderFiles extends StatefulWidget {
+  const OrderFiles({super.key});
+
+  @override
+  State<OrderFiles> createState() => _OrderFilesState();
+}
+
+class _OrderFilesState extends State<OrderFiles> {
+  String view = 'List', order = 'name';
+
+  // Only with a Mac's sizes has a segment a menu.
+  @override
+  Widget build(BuildContext context) => GlassSizes.desktop(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GlassSegmentedControl<String>(
+          semanticLabel: 'View',
+          value: view,
+          onChanged: (next) => setState(() => view = next),
+          tooltips: const {
+            'Icons': 'Show the files as icons',
+            'List': 'Show the files in a list',
+          },
+          menus: {
+            'List': [
+              for (final by in ['name', 'date', 'size'])
+                GlassMenuItem(
+                  label: 'By $by',
+                  checked: order == by,
+                  onPressed: () => setState(() {
+                    view = 'List';
+                    order = by;
+                  }),
+                ),
+            ],
+          },
+          children: const {'Icons': Text('Icons'), 'List': Text('List')},
+        ),
+        const SizedBox(height: 12),
+        Text(view == 'List' ? 'List by $order' : 'Icons'),
       ],
     ),
   );

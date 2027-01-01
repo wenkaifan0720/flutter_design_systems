@@ -27,6 +27,19 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 ## Its pieces
 
+`GlassScope(…)`: Holds the page that the glass inside it looks through: put one around each screen's content.
+
+- `bool? reduceTransparency`: Whether the glass on it lets through only a hint of what is behind it, for people who read it better that way.
+- `GlassAccent? accent`: The accent of the parts on it given no colour of their own, and of the ring that shows where the keyboard is.
+- `double? tintAmount`: How tinted the glass on it is, from -1 to 1, as Apple's Tint Amount in Settings > Appearance > Liquid Glass: -1 is its clear end, where glass lets more of the page through and frosts it less, 0 its default, and 1 its tinted end, where glass is more opaque and frosted more, so that what is on it stands out more.
+- `Widget? child`: What is on it.
+
+Has to be true: `tintAmount == null || (tintAmount >= -1 && tintAmount <= 1)`.
+
+`GlassSelectionFrame(…)`: The frame that a mouse draws round cards to choose them, as on a Mac: a light shade of grey with a thin line round it and square corners.
+
+- `Brightness? brightness`: Light or dark; null follows the platform.
+
 `GlassShape.capsule()`: The outline of a `Glass`.
 
 `GlassShape.rounded(…)`: A rectangle with corners of `radius` that ease into its sides. Also takes `double radius`, `double? bottom`.
@@ -76,6 +89,86 @@ class _PinNoteState extends State<PinNote> {
           ],
         ),
       ),
+    ),
+  );
+}
+```
+
+## Choose several cards
+
+Begin beside a card and draw a frame with the mouse: the cards it touches are chosen. Hold Shift to keep those chosen before. The arrow keys go from card to card, with Shift they choose all on the way. With a finger, press a card.
+
+```dart
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class ChoosePlaces extends StatefulWidget {
+  const ChoosePlaces({super.key});
+
+  @override
+  State<ChoosePlaces> createState() => _ChoosePlacesState();
+}
+
+class _ChoosePlacesState extends State<ChoosePlaces> {
+  static const places = [
+    'Harbour',
+    'Market',
+    'Old town',
+    'Lighthouse',
+    'Museum',
+    'Station',
+  ];
+  Set<String> chosen = {'Market'};
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 560),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RawListSelection<String>(
+          values: places,
+          selected: chosen,
+          multiple: true,
+          grid: true,
+          frameBuilder: (context) => const GlassSelectionFrame(),
+          labelOf: (place) => place,
+          onChanged: (now) => setState(() => chosen = now),
+          child: GridView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(24),
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 180,
+              mainAxisExtent: 84,
+              mainAxisSpacing: 24,
+              crossAxisSpacing: 24,
+            ),
+            children: [
+              for (final place in places)
+                RawListSelectionItem<String>(
+                  value: place,
+                  builder: (context, card) => GlassCard(
+                    focusNode: card.focusNode,
+                    onPressed: card.press,
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(place)),
+                        if (card.selected)
+                          Icon(
+                            CupertinoIcons.check_mark_circled_solid,
+                            size: 20,
+                            color: GlassScope.accentOf(context),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Text(chosen.isEmpty ? 'No place chosen' : 'Chosen: ${chosen.length}'),
+      ],
     ),
   );
 }

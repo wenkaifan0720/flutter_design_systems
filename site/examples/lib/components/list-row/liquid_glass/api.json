@@ -1,5 +1,8 @@
 {
   "widget": "GlassListRow",
+  "keyboardNote": {
+    "choose-messages": "`RawListSelection` and `RawListSelectionItem` come with the package. Your code keeps which rows are chosen and whether they are being edited. Without `onEditingChanged` two fingers scroll the list as one does."
+  },
   "parameters": [
     "title",
     "subtitle",

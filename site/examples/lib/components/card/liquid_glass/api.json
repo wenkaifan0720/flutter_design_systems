@@ -1,5 +1,8 @@
 {
   "widget": "GlassCard",
+  "keyboardNote": {
+    "choose-places": "`RawListSelection`, which comes with the package, finds the cards and scrolls the page near its edges. `GlassSelectionFrame` is the frame as a Mac draws it."
+  },
   "parameters": [
     "child",
     "onPressed",
@@ -7,6 +10,15 @@
     "padding",
     "shape",
     "shadow",
-    "semanticLabel"
+    "semanticLabel",
+    "focusNode"
+  ],
+  "also": [
+    {
+      "widget": "GlassSelectionFrame",
+      "parameters": [
+        "brightness"
+      ]
+    }
   ]
 }

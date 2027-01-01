@@ -8,6 +8,18 @@
     }
   },
   "examples": {
-    "pin-note": "Pin a note"
+    "pin-note": "Pin a note",
+    "choose-places": "Choose several cards"
+  },
+  "examplesIn": {
+    "choose-places": [
+      "liquid_glass"
+    ]
+  },
+  "examplePreviewHeights": {
+    "choose-places": {
+      "previewHeight": 360,
+      "phonePreviewHeight": 480
+    }
   }
 }

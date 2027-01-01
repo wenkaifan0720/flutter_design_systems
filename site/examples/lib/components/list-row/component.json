@@ -5,15 +5,23 @@
   "examples": {
     "read-message": "Read a message",
     "read-beside": "Read beside the list",
-    "jump-to-letter": "Jump to a letter"
+    "jump-to-letter": "Jump to a letter",
+    "choose-messages": "Choose several rows"
   },
   "examplesIn": {
     "jump-to-letter": [
+      "liquid_glass"
+    ],
+    "choose-messages": [
       "liquid_glass"
     ]
   },
   "examplePreviewHeights": {
     "jump-to-letter": {
+      "previewHeight": 420,
+      "phonePreviewHeight": 420
+    },
+    "choose-messages": {
       "previewHeight": 420,
       "phonePreviewHeight": 420
     }

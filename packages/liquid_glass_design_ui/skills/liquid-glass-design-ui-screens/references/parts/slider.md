@@ -23,6 +23,7 @@ A slider sets a value by moving a handle along a track.
 - `List<GlassSliderTick>? ticks`: Marks under the line; none when null.
 - `double? neutralValue`: The value from which the line is coloured to the knob, on either side of it, such as 0 from -1 to 1; from the line's start when null.
 - `bool showThumb = true`: Whether it has a knob.
+- `Axis axis = Axis.horizontal`: Which way the line runs.
 - `Color? color`: The colour of the line up to the knob; the page's accent when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: The name for a screen reader.
@@ -81,6 +82,67 @@ class _SetVolumeState extends State<SetVolume> {
         Text('Volume ${volume.round()}%'),
       ],
     ),
+  );
+}
+```
+
+## Stand a slider upright
+
+Move a handle up to make its band louder and down to make it quieter. The colour begins at 0 in the middle.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class SetTone extends StatefulWidget {
+  const SetTone({super.key});
+
+  @override
+  State<SetTone> createState() => _SetToneState();
+}
+
+class _SetToneState extends State<SetTone> {
+  final levels = {'Bass': 4.0, 'Middle': 0.0, 'Treble': -2.0};
+
+  String decibels(double value) => '${value > 0 ? '+' : ''}${value.round()} dB';
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 24,
+    children: [
+      for (final MapEntry(key: band, value: level) in levels.entries)
+        SizedBox(
+          width: 64,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              SizedBox(
+                height: 160,
+                child: GlassSlider(
+                  axis: Axis.vertical,
+                  value: level,
+                  min: -12,
+                  max: 12,
+                  step: 1,
+                  ticks: const [
+                    GlassSliderTick(-12),
+                    GlassSliderTick(0),
+                    GlassSliderTick(12),
+                  ],
+                  neutralValue: 0,
+                  semanticLabel: band,
+                  semanticFormatterCallback: decibels,
+                  onChanged: (next) => setState(() => levels[band] = next),
+                ),
+              ),
+              Text(band),
+              Text(decibels(level)),
+            ],
+          ),
+        ),
+    ],
   );
 }
 ```

@@ -1,5 +1,8 @@
 {
   "widget": "GlassSegmentedControl",
+  "keyboardNote": {
+    "order-files": "The menu is there with a Mac’s sizes alone, and a small arrow after the words says so. With the keyboard on the segment the down arrow opens it. On a phone and a tablet put its commands in another place."
+  },
   "parameters": [
     {
       "value": "The chosen segment, a key of `children`."
@@ -14,6 +17,8 @@
     },
     "semanticLabel",
     "tabs",
-    "disabledChildren"
+    "disabledChildren",
+    "tooltips",
+    "menus"
   ]
 }
