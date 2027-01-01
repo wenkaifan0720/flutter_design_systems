@@ -68,17 +68,17 @@ class _PickingListState extends State<_PickingList> {
 
   @override
   Widget build(BuildContext context) {
-    // On a Mac nobody has two fingers for it, and the rows open one at a time.
-    final several = widget.picking || GlassDevice.of(context) == GlassDevice.mobile;
+    // Two fingers on the rows begin it on a phone or an iPad, Shift or Command and a click on a Mac.
+    final touch = widget.picking || GlassDevice.of(context) == GlassDevice.mobile;
     return _Listed(
       opens: widget.onOpen != null,
       child: RawListSelection<String>(
         values: widget.ids,
         selected: widget.picking ? widget.picked : {?widget.open},
-        multiple: several,
+        multiple: true,
         arrowsSelect: widget.onOpen != null,
         editing: widget.picking,
-        onEditingChanged: several
+        onEditingChanged: touch
             ? (on) {
                 _begun = on;
                 widget.onPicking(on);

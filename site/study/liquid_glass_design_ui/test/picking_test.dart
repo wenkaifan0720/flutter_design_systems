@@ -1,3 +1,5 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -117,4 +119,29 @@ void main() {
       await close(tester);
     }
   });
+
+  testWidgets('on a Mac Shift and a click choose all tasks from the open one, Command and a click one more, and a click alone opens one', (tester) async {
+    await open(tester, 'page=tasks&layout=list', const Size(1440, 900));
+    final names = [for (final (name, _) in rows(tester)) name];
+    Future<void> click(String name, [LogicalKeyboardKey? held]) async {
+      if (held != null) await tester.sendKeyDownEvent(held);
+      await tester.tap(find.text(name).first, kind: PointerDeviceKind.mouse);
+      if (held != null) await tester.sendKeyUpEvent(held);
+      await wait(tester, 1200);
+    }
+
+    await click(names[0]);
+    expect(find.bySemanticsLabel(w.stopSelecting), findsNothing);
+    await click(names[2], LogicalKeyboardKey.shiftLeft);
+    expect(find.text(w.selected(3)), findsOneWidget);
+    await click(names[4], LogicalKeyboardKey.metaLeft);
+    expect(find.text(w.selected(4)), findsOneWidget);
+    await click(names[1], LogicalKeyboardKey.metaLeft);
+    expect(find.text(w.selected(3)), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(w.stopSelecting).first);
+    await wait(tester, 1200);
+    await click(names[1]);
+    expect(find.bySemanticsLabel(w.stopSelecting), findsNothing);
+    await close(tester);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 }
