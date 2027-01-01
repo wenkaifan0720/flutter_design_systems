@@ -1,3 +1,8 @@
+## 1.5.0
+
+- **On an iPad a long `GlassContextMenu` opened with the second button is as high as one opened with a finger**, 520 points at most, and its rows
+  scroll, as Apple's. It took the whole height of the screen.
+
 ## 1.4.0
 
 - **New: `GlassNavigationBar.titleMenu` and `rename`.** The title opens a menu with what can be done with the document or the project it names, and
