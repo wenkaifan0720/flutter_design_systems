@@ -201,6 +201,66 @@ void main() {
       expect(seen, [1, 0, 1]);
     });
 
+    testWidgets('null selects none; a tap and the keys choose one', (
+      tester,
+    ) async {
+      final seen = <String?>[];
+      final t = MinimalThemeData.standard();
+      // The lines in the ink: the thumb's.
+      int thumbs() => tester
+          .widgetList<DecoratedBox>(
+            find.descendant(
+              of: find.byType(MinimalSegmentedButton<String?>),
+              matching: find.byType(DecoratedBox),
+            ),
+          )
+          .map((box) => box.decoration)
+          .whereType<BoxDecoration>()
+          .where(
+            (box) =>
+                box.border ==
+                Border.all(color: t.foreground, width: t.borderWidth),
+          )
+          .length;
+      await tester.pumpWidget(
+        paddedHost(
+          SizedBox(
+            width: 300,
+            child: ValueOwner<String?>(
+              initial: null,
+              builder: (v, set) => MinimalSegmentedButton<String?>(
+                segments: const [
+                  MinimalButtonSegment('7', Text('7 days')),
+                  MinimalButtonSegment('30', Text('30 days')),
+                  MinimalButtonSegment('all', Text('All')),
+                ],
+                value: v,
+                onChanged: (next) {
+                  seen.add(next);
+                  set(next == 'all' ? null : next);
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(thumbs(), 0);
+      await tester.tap(find.text('30 days'));
+      await tester.pumpAndSettle();
+      expect(seen, ['30']);
+      expect(thumbs(), 1);
+      // The app takes it back to none.
+      await tester.tap(find.text('All'));
+      await tester.pumpAndSettle();
+      expect(thumbs(), 0);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(seen, ['30', 'all', '7']);
+      expect(thumbs(), 1);
+    });
+
     testWidgets('it is one focus stop: after an arrow, Enter and Space keep '
         'the new choice', (tester) async {
       final seen = <int>[];

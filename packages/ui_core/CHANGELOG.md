@@ -203,6 +203,16 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   rests on one of them or turns elsewhere. So it is in every menu with submenus, unless `submenuDelay` is set.
 - `consumeOutsideTaps` of a `RawMenuBar`: the tap that closes its menu does nothing else, as on a Mac. Another menu of the bar still opens with
   one tap. A `RawPopover`, a `RawContextMenu` and a `RawSelect` have it already.
+- The row of an open submenu stays `WidgetState.hovered` while the pointer or the keyboard is in that submenu, so that one sees where it belongs.
+- **`RawPasswordReveal.peek` shows a password only while its button is held**, as on Windows, and Alt+F8 does the same. The button, with a
+  `RawPasswordPeek` round it, is there only for a password typed just now, so that nobody can look at one that is already in the field. A
+  screen reader shows it until more is typed.
+- **`RawContents` shows the headings of a long page in a list**, marks the one that is read and goes to any of them, as "On this page" does
+  beside an article. It finds each `RawContentsHeading` by itself. In a page that is built as it is read, `headings` of a `RawSliverList` names
+  them by their row, and the list goes to row 4000 without building the rows before it. Where the page is too narrow for a list at its side,
+  `topBuilder` draws a button or tabs above it. `RawContentsList` draws the entries, with a mark that slides, and takes the focus along with the
+  keyboard or a screen reader. `RawContentsController` opens the page at a heading, such as for a link that ends with `#install`.
+- `contentsLabel` is "On this page" in all languages.
 - **`RawMentions` works in any text editor**, such as one for formatted text: give it a `RawMentionsEditor` with the editor's text, its focus
   node, where a word is and how a mention goes in. Lists, search, commands, keys and screen readers work as in a `RawTextField`.
 

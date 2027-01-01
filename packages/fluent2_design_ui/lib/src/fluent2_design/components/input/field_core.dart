@@ -2329,10 +2329,8 @@ class Fluent2EditorTaps extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
     excludeFromSemantics: true,
+    // No long press of its own, which would take one from a button in [child].
     onTapUp: (details) => fluent2ReachEditor(context, details.globalPosition),
-    // A long press too focuses the field, as on Flutter's text field.
-    onLongPressStart: (details) =>
-        fluent2ReachEditor(context, details.globalPosition),
     child: child,
   );
 }

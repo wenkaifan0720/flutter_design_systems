@@ -31,7 +31,7 @@ A chart overview is a small chart of everything, with a window on the part that 
 
 - `RawChartRange? value`: The current value stored in this notifier.
 
-Used with it: [`MinimalBarChart`](bar-chart.md), [`MinimalLineChart`](line-chart.md), [`MinimalToggleGroup`](toggle-group.md), [`MinimalToggleItem`](toggle-group.md).
+Used with it: [`MinimalBarChart`](bar-chart.md), [`MinimalButtonSegment`](segmented-control.md), [`MinimalLineChart`](line-chart.md), [`MinimalSegmentedButton`](segmented-control.md).
 
 ## Look into a year of visits
 
@@ -95,19 +95,19 @@ class _ExploreYearState extends State<ExploreYear> {
             alignment: AlignmentDirectional.centerStart,
             child: ValueListenableBuilder(
               valueListenable: range,
-              builder: (context, shown, _) => MinimalToggleGroup<String>(
+              builder: (context, shown, _) => MinimalSegmentedButton<String?>(
                 semanticLabel: 'Days in view',
-                items: [
+                expand: false,
+                segments: [
                   for (final name in spans.keys)
-                    MinimalToggleItem(name, label: Text(name)),
+                    MinimalButtonSegment(name, Text(name)),
                 ],
-                // None is on after people zoomed by hand.
-                selected: {
+                // None is chosen after people zoomed by hand.
+                value: {
                   for (final MapEntry(:key, :value) in spans.entries)
-                    if (value == shown) key,
-                },
-                onSelectionChanged: (names) =>
-                    range.value = spans[names.first],
+                    value: key,
+                }[shown],
+                onChanged: (name) => range.value = spans[name],
               ),
             ),
           ),

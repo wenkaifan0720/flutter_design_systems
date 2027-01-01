@@ -15,10 +15,9 @@ import 'platform.dart';
 /// It scrolls the page's [PrimaryScrollController], so a scroll view with a controller of its own doesn't move. To name
 /// that one, put a [PrimaryScrollController] with its controller round this widget.
 ///
-/// Only the page in front scrolls, and nothing under an open dialog, sheet or menu. A header may stand above the page.
-/// Flutter doesn't say where the finger was. So with several pages beside each other, such as a list and its detail on
-/// an iPad, the one under the middle of the window's top edge scrolls, or else the one on its left. To choose another,
-/// put a [PrimaryScrollController.none] round this widget in those that shouldn't scroll.
+/// Only the page in front scrolls, and nothing under an open dialog, sheet or menu. With several pages beside each other,
+/// as on an iPad, it is the one under the middle of the window's top edge, or else the one on its left. To choose
+/// another, put a [PrimaryScrollController.none] round this widget in those that shouldn't scroll.
 ///
 /// Page Up, Page Down, Home and End scroll the page too, with any controller ([RawPageKeys]).
 ///

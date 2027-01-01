@@ -323,6 +323,9 @@ class _RawSubmenuState extends State<RawSubmenu> {
 
   Timer? _leaving, _opening;
 
+  // Whether the focus, which the pointer takes along, is here or in the submenu.
+  bool _current = false;
+
   final GlobalKey _items = GlobalKey(debugLabel: 'submenu');
 
   // The pointer's way into the submenu, across the rows between.
@@ -388,6 +391,7 @@ class _RawSubmenuState extends State<RawSubmenu> {
   // The pointer took the focus to another row of this menu. It has a moment to
   // go on into the submenu, across the rows between.
   void _focusMoved(bool inside) {
+    setState(() => _current = inside);
     _leaving?.cancel();
     if (!inside) _stopOpening();
     if (!inside &&
@@ -472,8 +476,15 @@ class _RawSubmenuState extends State<RawSubmenu> {
             expanded: anchor.isOpen,
             semanticLabel: e.label,
             onPointerOver: _pointerOver,
-            builder: (context, states) =>
-                painters.itemBuilder(context, e, RawMenuLevel.menu, states),
+            builder: (context, states) => painters.itemBuilder(
+              context,
+              e,
+              RawMenuLevel.menu,
+              // Lit too while the pointer or the keys are in its submenu.
+              anchor.isOpen && _current && !states.contains(WidgetState.focused)
+                  ? {...states, WidgetState.hovered}
+                  : states,
+            ),
           ),
         ),
         overlayBuilder: (context, info) => RawMenuItems(
