@@ -152,6 +152,7 @@ A thing a finger holds and carries off, by itself or out of its GlassContextMenu
 - `Offset feedbackOffset = Offset.zero`: Where a target finds it, from the finger, as `Draggable.feedbackOffset`.
 - `ShapeBorder shape`: The outline of the shadow under `child` on its way.
 - `DragAnchorStrategy dragAnchorStrategy = childDragAnchorStrategy`: Where the finger has it, as `Draggable.dragAnchorStrategy`.
+- `bool enabled = true`: Whether it can be carried off now: not while a list is edited, for one.
 - `VoidCallback? onDragStarted`: Called as it comes off the page.
 - `DragUpdateCallback? onDragUpdate`: Called as it moves.
 - `DragEndCallback? onDragEnd`: Called as it is let go.
