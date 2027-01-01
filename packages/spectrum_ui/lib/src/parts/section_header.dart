@@ -47,7 +47,12 @@ class SpectrumSectionHeader extends StatelessWidget {
     ], const {});
     final type = part.type;
     final end = trailing;
-    return Padding(
+    final name = switch (title) {
+      Text(:final data?) => data,
+      Text(:final textSpan?) => textSpan.toPlainText(),
+      _ => null,
+    };
+    final header = Padding(
       padding: part.padding(const EdgeInsets.symmetric(vertical: 8)),
       child: RawBesideOrUnder(
         spacing: 12,
@@ -65,6 +70,14 @@ class SpectrumSectionHeader extends StatelessWidget {
         ),
       ),
     );
+    // For the contents of a page.
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 
   @override
