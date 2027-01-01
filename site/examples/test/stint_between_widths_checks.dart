@@ -16,6 +16,7 @@ void main() {
   for (final look in looks) {
     testWidgets('$look: Today fits every width', (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       for (final language in StintLanguage.values) {

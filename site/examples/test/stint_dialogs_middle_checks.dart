@@ -37,6 +37,7 @@ void main() {
       tester,
     ) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       for (final size in const [Size(1024, 1300), Size(1440, 900)]) {

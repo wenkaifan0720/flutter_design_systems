@@ -53,6 +53,7 @@ void main() {
   for (final look in looks) {
     testWidgets('$look: a sheet is as high as what is on it', (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       for (final size in const [Size(402, 874), Size(834, 1194)]) {
