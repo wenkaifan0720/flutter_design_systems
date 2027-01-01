@@ -2104,6 +2104,10 @@ class _AlongState extends State<_Along> with TickerProviderStateMixin {
   // Search as the bar's last tab.
   bool get _inBar => _bar.search != null && !_bar.search!.opensField;
 
+  // Whether the bar was in sight when it was last built: a page under another one has no clock. What has changed meanwhile is so at once.
+  bool _inSight = true;
+  bool get _still => !_inSight || Moves.of(context) == Moves.none;
+
   // What shows of the accessory and of search, on their way out too.
   Widget? get _over => _bar.accessory ?? _overWas;
   GlassSearchTab? get _beside => _bar.search ?? _besideWas;
@@ -2219,7 +2223,7 @@ class _AlongState extends State<_Along> with TickerProviderStateMixin {
       _besideWas = comes || !apart ? null : old.search;
       _besideIs.go(
         shown: comes,
-        still: !apart || Moves.of(context) == Moves.none,
+        still: !apart || _still,
         steady: GlassSteady.of(context),
       );
     }
@@ -2289,7 +2293,7 @@ class _AlongState extends State<_Along> with TickerProviderStateMixin {
   }
 
   void _go(AnimationController c, {required bool forward}) {
-    if (Moves.of(context) == Moves.none) {
+    if (_still) {
       c.value = forward ? 1 : 0;
     } else if (forward) {
       c.forward();
@@ -2315,6 +2319,7 @@ class _AlongState extends State<_Along> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    _inSight = TickerMode.valuesOf(context).enabled;
     final bar = _bar, choose = bar.onChanged;
     if (_bare) {
       final tabs = _glass(

@@ -297,6 +297,125 @@ void main() {
     },
   );
 
+  testWidgets(
+    'the accessory goes together with the part that has the keyboard',
+    (t) async {
+      var index = 0;
+      late StateSetter set;
+      await t.pumpWidget(
+        stage(
+          StatefulBuilder(
+            builder: (context, setState) {
+              set = setState;
+              return Column(
+                children: [
+                  SizedBox(
+                    child: index == 0
+                        ? const Focus(autofocus: true, child: Text('First'))
+                        : const Text('Second'),
+                  ),
+                  GlassTabBar(
+                    index: index,
+                    onChanged: (_) {},
+                    tabs: [
+                      for (var i = 0; i < 4; i++) GlassTab(label: 'Tab $i'),
+                    ],
+                    accessory: index == 0 ? _Player(() {}) : null,
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(Focus.of(t.element(find.text('First'))).hasPrimaryFocus, isTrue);
+      set(() => index = 1);
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+      expect(find.byType(_Player), findsNothing);
+    },
+  );
+
+  testWidgets('an accessory that had the keyboard gives it back as it goes', (
+    t,
+  ) async {
+    final mine = FocusNode(), before = FocusNode();
+    addTearDown(mine.dispose);
+    addTearDown(before.dispose);
+    Widget bar({required bool plays}) => stage(
+      Column(
+        children: [
+          Focus(focusNode: before, child: const Text('Page')),
+          GlassTabBar(
+            index: 0,
+            onChanged: (_) {},
+            tabs: [for (var i = 0; i < 4; i++) GlassTab(label: 'Tab $i')],
+            accessory: plays
+                ? Focus(focusNode: mine, child: const Text('Now playing'))
+                : null,
+          ),
+        ],
+      ),
+    );
+    await t.pumpWidget(bar(plays: true));
+    before.requestFocus();
+    await t.pump();
+    mine.requestFocus();
+    await t.pump();
+    expect(mine.hasFocus, isTrue);
+    await t.pumpWidget(bar(plays: false));
+    await t.pump();
+    expect(find.text('Now playing'), findsOneWidget);
+    expect(mine.hasFocus, isFalse);
+    expect(before.hasFocus, isTrue);
+    await t.pumpAndSettle();
+  });
+
+  testWidgets('what has changed while the bar was out of sight is so at once', (
+    t,
+  ) async {
+    final bar = GlobalKey();
+    Widget pages({required bool under, required bool plays}) {
+      final it = GlassTabBar(
+        key: bar,
+        index: 0,
+        onChanged: (_) {},
+        tabs: [for (var i = 0; i < 3; i++) GlassTab(label: 'Tab $i')],
+        accessory: plays ? _Player(() {}) : null,
+        search: plays ? const GlassSearchTab.field() : null,
+      );
+      return stage(
+        Stack(
+          children: [
+            Offstage(
+              child: TickerMode(
+                enabled: false,
+                child: under ? it : const SizedBox(),
+              ),
+            ),
+            under ? const SizedBox() : it,
+          ],
+        ),
+      );
+    }
+
+    // It comes to another page than the one it was covered on.
+    await t.pumpWidget(pages(under: false, plays: true));
+    await t.pumpWidget(pages(under: true, plays: true));
+    await t.pumpWidget(pages(under: false, plays: false));
+    expect(find.byType(_Player), findsNothing);
+    expect(find.byType(GlassGroup), findsNothing);
+    expect(t.getSize(find.byKey(bar)).height, 62);
+    // And it has changed before it is seen again.
+    await t.pumpWidget(pages(under: true, plays: false));
+    await t.pumpWidget(pages(under: true, plays: true));
+    await t.pumpWidget(pages(under: false, plays: true));
+    expect(t.getSize(find.byKey(bar)).height, 118);
+    await t.pumpAndSettle();
+    expect(t.getSize(find.byKey(bar)).height, 118);
+  });
+
   testWidgets('a tab that is held stays held', (t) async {
     final holds = [_Holds.tabs, _Holds.tabs];
     await t.pumpWidget(app(holds));
