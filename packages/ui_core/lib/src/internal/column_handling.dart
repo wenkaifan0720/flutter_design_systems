@@ -494,7 +494,9 @@ class _HeadingState extends State<ColumnHeading> {
       _node.enclosingScope?.focusedChild?.ancestors.contains(_node) ?? false;
 
   bool takeKeyboard() {
-    final to = _node.traversalDescendants.firstOrNull;
+    final to =
+        _node.traversalDescendants.firstOrNull ??
+        _node.descendants.where((node) => node.canRequestFocus).firstOrNull;
     to?.requestFocus();
     return to != null;
   }

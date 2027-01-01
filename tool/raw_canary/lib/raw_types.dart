@@ -135,6 +135,7 @@ const List<Type> rawTypes = [
   RawDataGridController,
   RawDataGridHeading,
   RawDataGridPin,
+  RawDataGridRange,
   RawDataRowDetails,
   RawDataTable,
   RawDataTableController,
