@@ -674,4 +674,21 @@ void main() {
       reason: 'a finger shows none',
     );
   });
+
+  testWidgets('a button without any room has its words as if there were', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      GlassApp(
+        home: Center(
+          child: SizedBox(
+            width: 16,
+            child: GlassButton(onPressed: () {}, child: const Text('Save')),
+          ),
+        ),
+      ),
+    );
+    expect(t.takeException(), isNull);
+    expect(t.getSize(find.byType(GlassButton)).width, 16);
+  });
 }

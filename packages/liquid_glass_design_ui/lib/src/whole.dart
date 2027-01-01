@@ -227,10 +227,13 @@ class RenderWholeWords extends RenderProxyBox implements RawPaintsNothing {
     final scale = math.max(room.maxWidth / word, math.min(_least, 1.0));
     return (
       scale,
-      BoxConstraints(
-        maxWidth: room.maxWidth / scale,
-        maxHeight: room.maxHeight / scale,
-      ),
+      // Without any room at all they are as if they had it.
+      scale == 0
+          ? BoxConstraints(maxWidth: word)
+          : BoxConstraints(
+              maxWidth: room.maxWidth / scale,
+              maxHeight: room.maxHeight / scale,
+            ),
       scale * word > room.maxWidth + .01,
     );
   }
