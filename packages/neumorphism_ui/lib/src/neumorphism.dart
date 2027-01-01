@@ -130,5 +130,6 @@ export 'neumorphism/swap.dart';
 export 'neumorphism/confirm.dart';
 export 'neumorphism/mentions.dart';
 export 'neumorphism/board.dart';
+export 'neumorphism/device.dart';
 export 'neumorphism/image_viewer.dart';
 export 'neumorphism/work_mark.dart';

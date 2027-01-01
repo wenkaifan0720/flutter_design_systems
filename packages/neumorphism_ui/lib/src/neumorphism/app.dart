@@ -9,6 +9,7 @@ import 'package:ui_core/ui_core.dart'
         RawWidgetsLocalizations;
 
 import 'app_host.dart';
+import 'device.dart';
 import 'knobs.dart' show NeumorphicDensity;
 import 'localizations.dart';
 import 'theme.dart';
@@ -48,6 +49,7 @@ class NeumorphicApp extends StatefulWidget {
     this.darkTheme,
     this.brightness,
     this.density,
+    this.device,
     this.shapeScheme,
     this.locale,
     this.localizationsDelegates,
@@ -85,6 +87,7 @@ class NeumorphicApp extends StatefulWidget {
     this.darkTheme,
     this.brightness,
     this.density,
+    this.device,
     this.shapeScheme,
     this.locale,
     this.localizationsDelegates,
@@ -183,6 +186,13 @@ class NeumorphicApp extends StatefulWidget {
   /// themes'.
   final NeumorphicDensity? density;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `NeumorphicDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [NeumorphicTheme] around it.
+  final NeumorphicDevice? device;
+
   /// The corners, and how far surfaces are raised, in light and dark mode; null
   /// uses the themes'.
   final RawShapeScheme? shapeScheme;
@@ -267,6 +277,9 @@ class NeumorphicApp extends StatefulWidget {
       )
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      )
+      ..add(
+        EnumProperty<NeumorphicDevice>('device', device, defaultValue: null),
       )
       ..add(
         DiagnosticsProperty<NeumorphicDensity>(
@@ -464,6 +477,7 @@ class _NeumorphicAppState extends State<NeumorphicApp> {
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
       density: widget.density,
+      device: widget.device,
       shapeScheme: widget.shapeScheme,
       child: FocusTraversalGroup(
         policy: _order,
