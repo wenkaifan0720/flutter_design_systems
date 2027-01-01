@@ -25,6 +25,7 @@
   searches for the text, or takes the suggestion that an arrow key has gone to.
 - `Fluent2SplitButton.selected` is for a split button that turns something on and off, such as a list with the kinds of
   list in its menu. It needs ui_core 3.28.0.
+- `Fluent2Slider` has an `axis`: with `Axis.vertical` it stands upright, with its largest value at the top.
 - A `Fluent2SpinButton` can be empty: with a null `value` it shows its `hintText`, and `onClear` is called when the user
   deletes the number. On Windows a button in the field deletes it too.
 
