@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawFocusShown;
 
@@ -11,11 +13,14 @@ import 'faint.dart';
 import 'glass.dart';
 import 'laws.dart' show GlassKind;
 import 'line.dart';
+import 'menu.dart';
+import 'menu_item.dart';
 import 'motion.dart' show segmentsTouch;
 import 'reach.dart';
 import 'ring.dart';
 import 'sizes.dart';
 import 'tones.dart';
+import 'tooltip.dart';
 import 'type.dart';
 import 'whole.dart';
 
@@ -55,6 +60,8 @@ class GlassSegmentedControl<T extends Object> extends StatefulWidget {
     this.semanticLabel,
     this.tabs = false,
     this.disabledChildren = const {},
+    this.tooltips = const {},
+    this.menus = const {},
   });
 
   /// The chosen one, a key of [children].
@@ -91,6 +98,18 @@ class GlassSegmentedControl<T extends Object> extends StatefulWidget {
   /// them.
   final Set<T> disabledChildren;
 
+  /// What each of the [children] is for, in a few words, by its key: it comes as a pointer rests on it, as a [GlassTooltip], and a screen reader
+  /// hears it. Where one has some, give all of them some.
+  final Map<T, String> tooltips;
+
+  /// The rows of a menu that one of the [children] has besides what it stands for, by its key, such as the kinds of a list. With a Mac's sizes
+  /// ([GlassSizes]) a small arrow after its words says so. A click still chooses it; a press that is held opens the menu under it and can go on
+  /// from there to a row. A secondary click opens it too, and the arrow down where it has the keyboard.
+  ///
+  /// Elsewhere only a screen reader gets to the rows, as a phone's and a tablet's segments have no menus: have them in another place there as
+  /// well. Something that has a menu alone is a [GlassMenu], or a button of a [GlassButtonGroup].
+  final Map<T, List<GlassMenuItem>> menus;
+
   @override
   State<GlassSegmentedControl<T>> createState() =>
       _GlassSegmentedControlState<T>();
@@ -113,7 +132,9 @@ class GlassSegmentedControl<T extends Object> extends StatefulWidget {
           disabledChildren,
           ifEmpty: null,
         ),
-      );
+      )
+      ..add(IterableProperty<T>('tooltips', tooltips.keys, ifEmpty: null))
+      ..add(IterableProperty<T>('menus', menus.keys, ifEmpty: null));
   }
 }
 
@@ -169,8 +190,39 @@ class _GlassSegmentedControlState<T extends Object>
         : (desk && !widget.tabs ? _Look.mac : _Look.page);
   }
 
+  // The rows of a place's menu, while it can be chosen.
+  List<GlassMenuItem> _menuOf(int i) {
+    final value = widget.children.keys.elementAt(i);
+    return widget.onChanged == null || widget.disabledChildren.contains(value)
+        ? const []
+        : widget.menus[value] ?? const [];
+  }
+
+  // Round a place: what it is for, and its menu.
+  Widget _round(int i, VoidCallback letGo, Widget place) {
+    final value = widget.children.keys.elementAt(i), items = _menuOf(i);
+    if (widget.tooltips[value] case final message?) {
+      place = GlassTooltip(
+        message: message,
+        enabled:
+            widget.onChanged != null &&
+            !widget.disabledChildren.contains(value),
+        brightness: widget.brightness,
+        child: place,
+      );
+    }
+    return items.isEmpty || !GlassSizes.isDesktopOf(context)
+        ? place
+        : _PlaceMenu(
+            items: items,
+            brightness: widget.brightness,
+            letGo: letGo,
+            child: place,
+          );
+  }
+
   Widget _place(BuildContext context, int i, bool chosen) {
-    final kind = _lookOf(context);
+    final kind = _lookOf(context), items = _menuOf(i);
     Widget look({required bool chosen}) => DefaultTextStyle.merge(
       style: TextStyle(fontWeight: chosen ? kind.chosen : kind.others),
       child: SystemLine(child: widget.children.values.elementAt(i)),
@@ -178,6 +230,30 @@ class _GlassSegmentedControlState<T extends Object>
     final off = widget.disabledChildren.contains(
       widget.children.keys.elementAt(i),
     );
+    // Chosen, the words may be wider; there is room for that on every place.
+    Widget words = chosen || kind.chosen == kind.others
+        ? look(chosen: chosen)
+        : Stack(
+            alignment: Alignment.center,
+            children: [
+              Visibility.maintain(
+                visible: false,
+                child: ExcludeSemantics(child: look(chosen: true)),
+              ),
+              look(chosen: false),
+            ],
+          );
+    if (items.isNotEmpty) {
+      words = Semantics(
+        customSemanticsActions: menuActions(context, items),
+        child: !GlassSizes.isDesktopOf(context)
+            ? words
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [words, const _MenuArrow()],
+              ),
+      );
+    }
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: kind.beside, vertical: 6),
       child: Center(
@@ -187,22 +263,7 @@ class _GlassSegmentedControlState<T extends Object>
               : MediaQuery.highContrastOf(context)
               ? .5
               : _offShare,
-          child: WholeWords(
-            group: _words,
-            // Chosen, the words may be wider; there is room for that on every place.
-            child: chosen || kind.chosen == kind.others
-                ? look(chosen: chosen)
-                : Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Visibility.maintain(
-                        visible: false,
-                        child: ExcludeSemantics(child: look(chosen: true)),
-                      ),
-                      look(chosen: false),
-                    ],
-                  ),
-          ),
+          child: WholeWords(group: _words, child: words),
         ),
       ),
     );
@@ -276,6 +337,14 @@ class _GlassSegmentedControlState<T extends Object>
               macBar: kind == _Look.macBar,
               asTabs: widget.tabs,
               itemBuilder: _place,
+              around: widget.tooltips.isEmpty && widget.menus.isEmpty
+                  ? null
+                  : _round,
+              held: {
+                if (desk)
+                  for (var i = 0; i < values.length; i++)
+                    if (_menuOf(i).isNotEmpty) i,
+              },
             ),
           ),
         );
@@ -349,6 +418,124 @@ class _GlassSegmentedControlState<T extends Object>
       child: whole,
     );
   }
+}
+
+// Opens a place's menu under it: by a press that is held, by a secondary click, and by the arrow down.
+class _PlaceMenu extends StatefulWidget {
+  const _PlaceMenu({
+    required this.items,
+    required this.brightness,
+    required this.letGo,
+    required this.child,
+  });
+
+  final List<GlassMenuItem> items;
+  final Brightness? brightness;
+  final VoidCallback letGo;
+  final Widget child;
+
+  @override
+  State<_PlaceMenu> createState() => _PlaceMenuState();
+}
+
+class _PlaceMenuState extends State<_PlaceMenu> {
+  bool _open = false, _keys = false;
+
+  void _show({required bool keys}) => setState(() {
+    _open = true;
+    _keys = keys;
+  });
+
+  KeyEventResult _key(FocusNode _, KeyEvent event) {
+    final held = HardwareKeyboard.instance;
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.arrowDown ||
+        held.isShiftPressed ||
+        held.isControlPressed ||
+        held.isAltPressed ||
+        held.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+    _show(keys: true);
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mac = defaultTargetPlatform == TargetPlatform.macOS;
+    return GlassMenu.internal(
+      items: widget.items,
+      brightness: widget.brightness,
+      button: false,
+      glass: false,
+      shown: _open,
+      onShownChanged: (open) => setState(() => _open = open),
+      keys: _keys,
+      // Ours: as long as a long press. Apple doesn't say how long its own waits.
+      holds: kLongPressTimeout,
+      onHeld: widget.letGo,
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        includeSemantics: false,
+        onKeyEvent: _key,
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          excludeFromSemantics: true,
+          // AppKit opens one as the button comes down, other systems as it is let go.
+          onSecondaryTapDown: mac ? (_) => _show(keys: false) : null,
+          onSecondaryTapUp: mac ? null : (_) => _show(keys: false),
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
+// After the words of a place that has a menu: AppKit's chevron, 9 by 5 in a line of 1.4, 4 after the words and 1 before the room beside them.
+class _MenuArrow extends StatelessWidget {
+  const _MenuArrow();
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: const Size(14, 5) * MediaQuery.textScalerOf(context).scale(1),
+    painter: _MenuArrowPainter(
+      IconTheme.of(context).color!,
+      Directionality.of(context),
+    ),
+  );
+}
+
+class _MenuArrowPainter extends CustomPainter {
+  const _MenuArrowPainter(this.color, this.direction);
+
+  final Color color;
+  final TextDirection direction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const line = 1.4, across = (9 - line) / 2, high = (5 - line) / 2;
+    final scale = size.width / 14,
+        x = direction == TextDirection.rtl ? 14 - 8.5 : 8.5;
+    canvas
+      ..scale(scale)
+      ..drawPath(
+        Path()
+          ..moveTo(x - across, 2.5 - high)
+          ..lineTo(x, 2.5 + high)
+          ..lineTo(x + across, 2.5 - high),
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = line
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_MenuArrowPainter old) =>
+      old.color != color || old.direction != direction;
 }
 
 // How it is drawn: in a page, on a bar's glass, in a page as a Mac's that sets a value, and on the glass of a Mac's bar.

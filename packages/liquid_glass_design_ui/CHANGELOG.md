@@ -24,6 +24,13 @@
   them changes its width; a screen reader has the same as actions, and Escape puts back what is held. The other columns keep their widths, and
   where there is no room for all, the table scrolls sideways, on a desktop with a bar. Your app keeps the `GlassTableLayout` and can save it
   as JSON. A `GlassTableColumn` has a `width`, a `minWidth` and a `maxWidth`, and `resizable` and `movable` hold one in place.
+- **New: `GlassSegmentedControl.tooltips` and `menus`**, by the keys of its `children`. A tooltip says what a segment is for, to a pointer that rests
+  on it and to a screen reader. With a Mac's sizes a segment can have a menu besides what it stands for, as AppKit's: a small arrow after its words
+  says so, a click still chooses the segment, and a press that is held opens the menu under it. A secondary click and the arrow down open it too.
+- **New: `GlassMenuItem.alternate`**, what a row of a desktop's menu is while Option is held, Alt on other systems, as Close Window is Close All
+  Windows in a Mac's menus: its name, its shortcut and what it does change in their place.
+- **New: `GlassSlider.axis`.** Upright the slider has its largest value at the top and its marks beside the line, as a Mac's, and is as high as it is
+  given room.
 
 ## 1.5.1
 

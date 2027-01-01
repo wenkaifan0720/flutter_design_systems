@@ -1079,8 +1079,8 @@ class GlassSliderTick {
 /// Sets a value along a line. Its knob rises into a clear lens under a finger, runs on when it is thrown, and pulls the line after it past either end.
 /// On a Mac it is drawn as a Mac's: a smaller knob, which turns to glass where it is, on a line as high as an iPhone's.
 ///
-/// A finger takes it by the knob; on a desktop a click anywhere on the line fetches it. It is as wide as it may be. Say what it sets with
-/// [semanticLabel]. Needs a [GlassScope] above it.
+/// A finger takes it by the knob; on a desktop a click anywhere on the line fetches it. It is as wide as it may be, or as high, where it stands
+/// upright ([axis]). Say what it sets with [semanticLabel]. Needs a [GlassScope] above it.
 ///
 /// The knob rests anywhere, only on each [step], or where [ticks] allow it. The colour runs from the line's start, or from a [neutralValue].
 ///
@@ -1101,6 +1101,7 @@ class GlassSlider extends StatefulWidget {
     this.ticks,
     this.neutralValue,
     this.showThumb = true,
+    this.axis = Axis.horizontal,
     this.color,
     this.brightness,
     this.semanticLabel,
@@ -1142,6 +1143,11 @@ class GlassSlider extends StatefulWidget {
   /// finger goes: for a volume or a place in a song. It shows its [ticks] only on a Mac then.
   final bool showThumb;
 
+  /// Which way the line runs. Upright, as a Mac's for a volume or a balance, it has [max] at the top in every language, its marks beside it at the
+  /// end of the line of text, and the arrow up raises it; give it a height, as with a [SizedBox]. It shows no names of its [ticks] then. An iPhone
+  /// and an iPad have no upright one of their own: there it is the same one turned.
+  final Axis axis;
+
   /// The colour of the line up to the knob; the page's accent when null.
   final Color? color;
 
@@ -1177,6 +1183,7 @@ class GlassSlider extends StatefulWidget {
       ..add(IterableProperty('ticks', ticks, defaultValue: null))
       ..add(DoubleProperty('neutralValue', neutralValue, defaultValue: null))
       ..add(FlagProperty('showThumb', value: showThumb, ifFalse: 'no thumb'))
+      ..add(EnumProperty('axis', axis, defaultValue: Axis.horizontal))
       ..add(ColorProperty('color', color, defaultValue: null));
   }
 }
@@ -1234,8 +1241,12 @@ class _GlassSliderState extends State<GlassSlider>
   }
 
   // On the knob, or a little past its edge.
-  bool _hits(double x) =>
-      (x - _motion.rect.center.dx).abs() <= _form.sliderKnob.width / 2 + 6;
+  bool _hits(Offset at) =>
+      (_along(at) - _along(_motion.rect.center)).abs() <=
+      _form.sliderKnob.width / 2 + 6;
+
+  bool get _upright => widget.axis == Axis.vertical;
+  double _along(Offset at) => _upright ? at.dy : at.dx;
 
   // The share of the way where the middle of the knob is at [x]; less than 0 and more than 1 past the ends.
   double _shareAt(double x) {
@@ -1246,13 +1257,13 @@ class _GlassSliderState extends State<GlassSlider>
   void _down(Offset at) {
     _way = _share;
     setState(() => _base = _way);
-    _from = at.dx;
+    _from = _along(at);
     _line.value = false;
     _motion.lift();
     widget.onChangeStart?.call(_value);
-    _fetched = widget.showThumb ? !_hits(at.dx) : _mouse && _fetches(context);
+    _fetched = widget.showThumb ? !_hits(at) : _mouse && _fetches(context);
     if (_fetched) {
-      _way = _shareAt(at.dx).clamp(0, 1);
+      _way = _shareAt(_along(at)).clamp(0, 1);
       _motion.fetch(_motion.room!.middle(_stops.knob(_way)));
       _put(_stops.rest(_way)!);
     }
@@ -1261,15 +1272,15 @@ class _GlassSliderState extends State<GlassSlider>
   void _move(Offset at) {
     final room = _motion.room!, base = _base;
     if (base == null) return;
-    final way = at.dx - _from!, past = way.abs() - _slack;
+    final way = _along(at) - _from!, past = way.abs() - _slack;
     if (!_fetched && past <= 0 && _way == base) return;
     // The line's whole length is the whole way of the finger.
     _way = _fetched
-        ? _shareAt(at.dx)
+        ? _shareAt(_along(at))
         : base +
               way.sign *
                   math.max(past, 0) /
-                  room.size.width *
+                  room.lengthOf(room.size) *
                   (room.rtl ? -1 : 1);
     if (_way != _way.clamp(0.0, 1.0)) _line.value = true;
     _motion.follow(
@@ -1303,7 +1314,7 @@ class _GlassSliderState extends State<GlassSlider>
           ? _motion.call(room.middle(_share))
           : _motion.go(room.middle(_share));
     } else if (fast.abs() > _fast) {
-      final way = fast * _run / room.size.width,
+      final way = fast * _run / room.lengthOf(room.size),
           to = _stops.rest(at + way)!,
           free = to == _stops.valueAt(at + way);
       if (to != _value) {
@@ -1351,10 +1362,11 @@ class _GlassSliderState extends State<GlassSlider>
     LensRoom make(Size size) {
       // Without its knob an iPhone's line is coloured up to the value's share of all of it, a Mac's up to where the knob would be.
       final inset = bare && !form.mac ? 0.0 : form.sliderKnob.width / 2,
-          pitch = math.max(size.width - 2 * inset, 1.0);
+          length = _upright ? size.height : size.width,
+          pitch = math.max(length - 2 * inset, 1.0);
       return LensRoom(
         size: size,
-        rest: form.sliderKnob,
+        rest: _upright ? form.sliderKnob.flipped : form.sliderKnob,
         margin: inset - pitch / 2,
         pitch: pitch,
         count: 2,
@@ -1364,7 +1376,9 @@ class _GlassSliderState extends State<GlassSlider>
           _sliderCalm,
           pageStyle(context),
         ),
-        rtl: rtl,
+        // Upright, its smallest value is at the foot.
+        rtl: _upright || rtl,
+        axis: widget.axis,
       );
     }
 
@@ -1387,6 +1401,7 @@ class _GlassSliderState extends State<GlassSlider>
         ),
         bare: bare,
         swells: bare && !form.mac,
+        mirrored: rtl,
         high: form.line,
         neutral: switch (widget.neutralValue) {
           null => null,
@@ -1397,18 +1412,22 @@ class _GlassSliderState extends State<GlassSlider>
       ringed: ringed,
       outline: bare
           ? (size, {required round}) {
+              final high = _SliderTrack.highOf(
+                _motion,
+                form.line,
+                swells: !form.mac,
+              );
               final line = Rect.fromCenter(
                 center: size.center(Offset.zero),
-                width: size.width,
-                height: _SliderTrack.highOf(
-                  _motion,
-                  form.line,
-                  swells: !form.mac,
-                ),
+                width: _upright ? high : size.width,
+                height: _upright ? size.height : high,
                 // A ring that would lie inside has no room in so low a line.
               ).inflate(round ? 0 : 4);
               return Path()..addRRect(
-                RRect.fromRectAndRadius(line, Radius.circular(line.height / 2)),
+                RRect.fromRectAndRadius(
+                  line,
+                  Radius.circular(line.shortestSide / 2),
+                ),
               );
             }
           : null,
@@ -1422,13 +1441,12 @@ class _GlassSliderState extends State<GlassSlider>
               // A finger on the knob has it, wherever it goes: pulled up quickly, the page stays (Apple's, iOS 27.2). Beside the knob it scrolls.
               ..atOnce = !bare
               ..leaves = false
+              ..axis = widget.axis
               ..rest = _rests
               ..reach = ((event) {
                 _mouse = event.kind == PointerDeviceKind.mouse;
                 return _base == null &&
-                    (bare ||
-                        _mouse && fetches ||
-                        _hits(event.localPosition.dx));
+                    (bare || _mouse && fetches || _hits(event.localPosition));
               })
               ..onDown = _down
               ..onMove = _move
@@ -1438,6 +1456,7 @@ class _GlassSliderState extends State<GlassSlider>
         value: widget.value,
         min: widget.min,
         max: widget.max,
+        axis: widget.axis,
         step: _stops.by,
         clampValue: (value) => _stops.key(widget.value, value),
         onChanged: widget.onChanged,
@@ -1459,33 +1478,39 @@ class _GlassSliderState extends State<GlassSlider>
             child: _Off(
               off: !enabled,
               mac: form.mac,
-              builder: (on) => SizedBox(
-                width: double.infinity,
+              builder: (on) {
                 // Without a knob to take, a finger finds the line as high as Apple asks for.
-                height: bare && !form.mac ? 44 : _bar,
-                child: track(states.contains(WidgetState.focused), on),
-              ),
+                final across = bare && !form.mac ? 44.0 : _bar;
+                return SizedBox(
+                  width: _upright ? across : double.infinity,
+                  height: _upright ? double.infinity : across,
+                  child: track(states.contains(WidgetState.focused), on),
+                );
+              },
             ),
           ),
         ),
       ),
     );
-    return _Named(
-      form: form,
-      stops: _stops,
-      off: !enabled,
-      brightness: widget.brightness,
-      child: Scaled(
-        by: Sizes.of(context).track.slider,
-        child: Grip(
-          // Without a knob the line is taken from anywhere, where a click doesn't fetch it.
-          knob: enabled ? (at) => bare ? !fetches : _hits(at.dx) : null,
-          held: _base != null,
-          fetches: fetches,
-          child: slider,
-        ),
+    final line = Scaled(
+      by: Sizes.of(context).track.slider,
+      child: Grip(
+        // Without a knob the line is taken from anywhere, where a click doesn't fetch it.
+        knob: enabled ? (at) => bare ? !fetches : _hits(at) : null,
+        held: _base != null,
+        fetches: fetches,
+        child: slider,
       ),
     );
+    return _upright
+        ? line
+        : _Named(
+            form: form,
+            stops: _stops,
+            off: !enabled,
+            brightness: widget.brightness,
+            child: line,
+          );
   }
 }
 
@@ -1647,6 +1672,7 @@ class _SliderTrack extends CustomPainter {
     required this.high,
     required this.bare,
     required this.swells,
+    required this.mirrored,
     required this.neutral,
     required this.dots,
   }) : super(repaint: motion);
@@ -1656,6 +1682,7 @@ class _SliderTrack extends CustomPainter {
   final Color color;
   final double high; // the line's, in the points it is laid out in
   final bool bare, swells; // it has no knob; it gets higher under a finger
+  final bool mirrored; // an upright one's marks are on its left
   final double? neutral;
   final _Dots? dots;
 
@@ -1673,6 +1700,18 @@ class _SliderTrack extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final room = motion.room;
     if (room == null) return;
+    // An upright line is drawn as a lying one on a canvas whose sides have changed places: what is under the line is then beside it.
+    final upright = room.axis == Axis.vertical;
+    if (upright) {
+      canvas.save();
+      if (mirrored) {
+        canvas
+          ..translate(size.width, 0)
+          ..scale(-1, 1);
+      }
+      canvas.transform(_sidesChanged);
+      size = size.flipped;
+    }
     final inset = math.min(room.middle(0), room.middle(1)),
         x = motion.middle,
         over = pulled.value ? x - x.clamp(inset, size.width - inset) : 0.0,
@@ -1703,8 +1742,16 @@ class _SliderTrack extends CustomPainter {
         end(x).clamp(left, right),
       ),
     );
+    if (upright) canvas.restore();
     if (!bare) _paintShade(canvas, motion);
   }
+
+  static final _sidesChanged = Float64List.fromList(const [
+    0, 1, 0, 0, //
+    1, 0, 0, 0, //
+    0, 0, 1, 0, //
+    0, 0, 0, 1, //
+  ]);
 
   @override
   bool shouldRepaint(_SliderTrack old) =>
@@ -1714,6 +1761,7 @@ class _SliderTrack extends CustomPainter {
       old.high != high ||
       old.bare != bare ||
       old.swells != swells ||
+      old.mirrored != mirrored ||
       old.neutral != neutral ||
       old.dots != dots;
 }

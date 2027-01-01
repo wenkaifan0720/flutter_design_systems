@@ -166,12 +166,13 @@ double _iconHighAt(TextScaler scaler) => scaler.scale(16) + _iconHigh - 16;
 double _iconWideAt(TextScaler scaler) => scaler.scale(16) + _iconWide - 16;
 
 class _Level {
-  _Level(this.given, {this.from}) {
+  _Level(this.given, {this.from, bool other = false}) : _other = other {
     show(given);
   }
 
   List<GlassMenuItem> given;
-  final items = <GlassMenuItem>[]; // each of the icons side by side for itself
+  final plain = <GlassMenuItem>[]; // each of the icons side by side for itself
+  final items = <GlassMenuItem>[]; // the same as they show now
   final _beside = <int, (int, int)>{}; // the first and the last of its line
   final Rect? from; // the row that opened it, in the menu's coordinates
   final rows = <int, GlobalKey>{};
@@ -184,23 +185,38 @@ class _Level {
     if (i != null && isIcon(i)) _icon = i;
   }
 
+  // Whether the rows that have an alternate are that now.
+  bool get other => _other;
+  bool _other;
+  set other(bool value) {
+    _other = value;
+    _turn();
+  }
+
+  void _turn() {
+    items
+      ..clear()
+      ..addAll([for (final e in plain) _other ? e.alternate ?? e : e]);
+    if (_at case final i? when i >= items.length || !canPoint(i)) _at = null;
+  }
+
   // Shows [now], with the row in the same place marked.
   void show(List<GlassMenuItem> now) {
     given = now;
-    items.clear();
+    plain.clear();
     _beside.clear();
     for (final e in menuLines(now, most: null)) {
       if (!e.isIcons) {
-        items.add(e);
+        plain.add(e);
         continue;
       }
-      final first = items.length, last = first + e.items!.length - 1;
-      items.addAll(e.items!);
+      final first = plain.length, last = first + e.items!.length - 1;
+      plain.addAll(e.items!);
       for (var i = first; i <= last; i++) {
         _beside[i] = (first, last);
       }
     }
-    if (_at case final i? when i >= items.length || !canPoint(i)) _at = null;
+    _turn();
   }
 
   bool isIcon(int i) => _beside.containsKey(i);
@@ -324,7 +340,8 @@ class DeskMenu extends StatefulWidget {
 class _DeskMenuState extends State<DeskMenu> {
   final _focus = FocusNode(debugLabel: 'DeskMenu');
   final _place = _Rects();
-  late List<_Level> _levels = [_Level(widget.items)];
+  late List<_Level> _levels = [_Level(widget.items, other: _other)];
+  bool _other = _option; // the rows are what Option makes of them
   final RawTypedLetters _letters = RawTypedLetters();
   Timer? _grace;
   Offset? _apex; // where the pointer last was on the row whose submenu is open
@@ -338,7 +355,7 @@ class _DeskMenuState extends State<DeskMenu> {
 
   // The row that lies over the button's words: the one checked, or the first.
   int get _overRow => math.max(_checked, 0);
-  int get _checked => _levels.first.items.indexWhere((e) => e.checked ?? false);
+  int get _checked => _levels.first.plain.indexWhere((e) => e.checked ?? false);
 
   // The value of a pop-up, or null: its keys go on from there, also after a click that left no row marked.
   int? get _value {
@@ -352,9 +369,33 @@ class _DeskMenuState extends State<DeskMenu> {
       ? _overRow
       : level.next(-1, 1);
 
+  // Option and no other such key: VoiceOver's own are Control and Option.
+  static bool get _option {
+    final held = HardwareKeyboard.instance;
+    return held.isAltPressed &&
+        !held.isControlPressed &&
+        !held.isShiftPressed &&
+        !held.isMetaPressed;
+  }
+
+  // Any key may change what is held. The menu only looks.
+  bool _looks(KeyEvent _) {
+    final other = _option;
+    if (other != _other) {
+      setState(() {
+        _other = other;
+        for (final level in _levels) {
+          level.other = other;
+        }
+      });
+    }
+    return false;
+  }
+
   @override
   void initState() {
     super.initState();
+    HardwareKeyboard.instance.addHandler(_looks);
     widget.held?.addListener(_lifted);
     if (widget.keys) _levels.first.at = _start(_levels.first);
     if (!widget.takesFocus) {
@@ -398,7 +439,7 @@ class _DeskMenuState extends State<DeskMenu> {
     }
     if (identical(old.items, widget.items)) return;
     if (old.anchor == widget.anchor) return _renew();
-    _levels = [_Level(widget.items)];
+    _levels = [_Level(widget.items, other: _other)];
     if (widget.keys) _levels.first.at = _start(_levels.first);
   }
 
@@ -419,6 +460,7 @@ class _DeskMenuState extends State<DeskMenu> {
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_looks);
     FocusManager.instance.removeEarlyKeyEventHandler(_before);
     widget.held?.removeListener(_lifted);
     _letters.dispose();
@@ -446,7 +488,7 @@ class _DeskMenuState extends State<DeskMenu> {
       _levels = _levels.sublist(0, l + 1);
       final e = i == null ? null : level.items[i];
       if (e?.items case final more? when more.isNotEmpty) {
-        _levels.add(_Level(more, from: _rowRect(level, i!)));
+        _levels.add(_Level(more, from: _rowRect(level, i!), other: _other));
       }
     });
   }
@@ -550,7 +592,7 @@ class _DeskMenuState extends State<DeskMenu> {
         for (final (l, level) in _levels.indexed)
           (
             at: _place.rects[l].shift(by),
-            level: _Level(level.given)..at = level.at,
+            level: _Level(level.given, other: level.other)..at = level.at,
             least: _leastOf(l),
             scrolled: l == 0 && _scroll.hasClients ? _scroll.offset : 0.0,
           ),
@@ -1000,10 +1042,10 @@ class _Panel extends StatelessWidget {
       ),
     );
     final items = level.items;
-    // What stands in the columns.
+    // What stands in the columns, now or while Option is held: nothing moves as it is pressed.
     final rows = [
-      for (final (i, e) in items.indexed)
-        if (e.isRow && !level.isIcon(i)) e,
+      for (final (i, e) in level.plain.indexed)
+        if (e.isRow && !level.isIcon(i)) ...[e, ?e.alternate],
     ];
     final checks = rows.any((e) => e.checked != null),
         icons = rows.any((e) => e.icon != null);
@@ -1023,12 +1065,10 @@ class _Panel extends StatelessWidget {
     }
 
     final platform = RawPlatformScope.of(context);
-    final keys = [
-      for (final e in items)
-        e.shortcut == null
-            ? null
-            : rawShortcutKeys(context, e.shortcut!, platform: platform),
-    ];
+    List<String>? keysOf(GlassMenuItem e) => e.shortcut == null
+        ? null
+        : rawShortcutKeys(context, e.shortcut!, platform: platform);
+    final keys = [for (final e in items) keysOf(e)];
     final signSide = scaler.scale(11), keyWide = scaler.scale(_keyWide);
     double modsWidth(List<String> k) => [
       for (final m in k.take(k.length - 1))
@@ -1062,10 +1102,11 @@ class _Panel extends StatelessWidget {
           (checks ? _checkedAt : _labelAt) + measure(e.label!, headed) + _endAt,
         );
       }
-      if (!e.isRow) continue;
+    }
+    for (final e in rows) {
       words = math.max(words, measure(e.label!));
       chevron = chevron || e.items != null;
-      if (keys[i] case final k? when k.isNotEmpty) {
+      if (keysOf(e) case final k? when k.isNotEmpty) {
         mods = math.max(mods, modsWidth(k));
         last = math.max(
           last,
