@@ -1,5 +1,10 @@
 ## 5.12.0
 
+### Fixed
+
+- A row that is lifted out of a `PixelReorderableList` leaves the dots under it in the list. They went along below its
+  frame.
+
 ## 5.11.0
 
 ### Added
