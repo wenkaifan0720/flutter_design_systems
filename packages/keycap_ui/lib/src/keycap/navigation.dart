@@ -215,11 +215,11 @@ class KeycapDestination {
   final Key? key;
 }
 
-// A place's legend: printed on the case, a modifier key latched under it
-// when it is the current place, a key going down under it while pressed. The
-// printed ones stand as low as the one on the latched key, all on one line.
-// Quieter keys ([KeycapStrength]) stand up, in the case's own colour.
-KeycapCapDecoration _placeFace(
+/// A place's legend: printed on the case, a modifier key latched under it
+/// when it is the current place, a key going down under it while pressed. The
+/// printed ones stand as low as the one on the latched key, all on one line.
+/// Quieter keys ([KeycapStrength]) stand up, in the case's own colour.
+KeycapCapDecoration keycapPlaceFace(
   KeycapThemeData theme,
   Set<WidgetState> states,
   bool current,
@@ -448,7 +448,7 @@ Widget _placeKey(
     theme,
     s,
     states,
-    _placeFace(theme, states, current, strength),
+    keycapPlaceFace(theme, states, current, strength),
   );
   // Taller as its name grows: a stacked name (a bar's, a rail's) grows a
   // third at most, a side column's row of words grows in full.
