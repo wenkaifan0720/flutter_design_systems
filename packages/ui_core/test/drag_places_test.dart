@@ -54,6 +54,7 @@ class _PageState extends State<_Page> {
   final list = ScrollController();
   // The day that takes nothing.
   int? locked;
+  bool takesTasks = true;
   int page = 0, builds = 0;
   RawDragEdge? edge;
   _Event? drawn;
@@ -188,6 +189,7 @@ class _PageState extends State<_Page> {
     nextPlace: nextPlace,
     rectOf: rectOf,
     placeLabel: (slot) => 'Day ${slot.day}, ${slot.start} to ${slot.end}',
+    onWillAccept: (drag) => takesTasks || drag.taken.slot != null,
     onAccept: (drag, slot) => setState(() {
       accepted.add((drag.taken.name, slot));
       final down = slot.start - (drag.taken.slot?.start ?? slot.start);
@@ -844,6 +846,104 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(_event('Call'), findsNothing);
+  });
+
+  testWidgets('one that it does not accept goes past it', (tester) async {
+    final page = await _open(tester, const _Page());
+    page.change(() => page.takesTasks = false);
+    await tester.pump();
+    final from = tester.getTopLeft(_event('Task')) + const Offset(10, 10);
+    final pointer = await _take(tester, from);
+    await _moveTo(tester, pointer, const Offset(310, 130));
+    expect(_event('Task'), findsOneWidget);
+    await pointer.up();
+    await tester.pumpAndSettle();
+    expect(page.accepted, isEmpty);
+    await _focus(tester, 'Task');
+    await _key(tester, LogicalKeyboardKey.space);
+    await _key(tester, LogicalKeyboardKey.arrowRight);
+    expect(find.text('Bin <1'), findsOneWidget);
+    await _key(tester, LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a list in the places scrolls for a pointer and the keys', (
+    tester,
+  ) async {
+    final list = ScrollController();
+    addTearDown(list.dispose);
+    final shown = <int>[], accepted = <int>[];
+    tester.view
+      ..physicalSize = const Size(400, 400)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      harness(
+        RawDragArea(
+          child: RawDragPlaces<String, int>(
+            label: 'Hours',
+            placeAt: (drag, at) => (at.dy - 50 + list.offset) ~/ 50,
+            nextPlace: (drag, from, way) => switch (way) {
+              AxisDirection.down => (from ?? 0) + 1,
+              AxisDirection.up when from != null && from > 0 => from - 1,
+              _ => null,
+            },
+            rectOf: (place) =>
+                Rect.fromLTWH(0, 50 + place * 50 - list.offset, 400, 50),
+            placeLabel: (place) => '$place',
+            onReveal: (place) {
+              shown.add(place);
+              list.jumpTo((place * 50.0 - 200).clamp(0, 1150));
+            },
+            onAccept: (drag, place) => accepted.add(place),
+            builder: (context, drag, place) => Column(
+              children: [
+                const SizedBox(height: 50, child: Text('Whole days')),
+                Expanded(
+                  child: ListView(
+                    controller: list,
+                    children: [
+                      RawDraggable<String>(
+                        data: 'Event',
+                        label: 'Event',
+                        builder: (context, states) =>
+                            const SizedBox(height: 50, child: Text('Event')),
+                      ),
+                      const SizedBox(height: 1450),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final pointer = await _take(tester, const Offset(100, 75));
+    await _moveTo(tester, pointer, const Offset(100, 390));
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    final down = list.offset;
+    expect(down, greaterThan(100));
+    await pointer.up();
+    await tester.pumpAndSettle();
+    expect(accepted.single, closeTo((340 + down) / 50, 1));
+    expect(shown, isEmpty);
+
+    list.jumpTo(0);
+    await tester.pump();
+    Focus.of(tester.element(find.text('Event'))).requestFocus();
+    await tester.pump();
+    await _key(tester, LogicalKeyboardKey.space);
+    for (var i = 0; i < 10; i++) {
+      await _key(tester, LogicalKeyboardKey.arrowDown);
+    }
+    expect(shown, [for (var i = 1; i <= 10; i++) i]);
+    expect(list.offset, 300);
+    await _key(tester, LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(accepted.last, 10);
   });
 
   testWidgets('the page is not built again while something moves', (

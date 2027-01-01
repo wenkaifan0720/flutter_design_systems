@@ -210,7 +210,8 @@ abstract class _Edged extends DraggedThing implements NearSpot {
 
   @override
   DragSpot? spotNear(Offset at) => switch (places) {
-    final places? when edge != null && places.mounted => places,
+    final places? when edge != null && places.mounted && places.takes(this) =>
+      places,
     _ => null,
   };
 }
@@ -650,7 +651,9 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
     page.take(
       thing,
       label: widget.label,
-      at: places != null && places._begin(thing) ? places : null,
+      at: places != null && places.takes(thing) && places._begin(thing)
+          ? places
+          : null,
       said: said,
     );
   }
@@ -1044,7 +1047,9 @@ class RawDragPlaces<T extends Object, P extends Object> extends StatefulWidget {
     required this.nextPlace,
     required this.rectOf,
     required this.placeLabel,
+    this.onWillAccept,
     required this.onAccept,
+    this.onReveal,
     this.onTurnPage,
     required this.builder,
   });
@@ -1074,9 +1079,18 @@ class RawDragPlaces<T extends Object, P extends Object> extends StatefulWidget {
   /// Returns the name of a place, such as "Tuesday, 10:15 to 11:30".
   final String Function(P place) placeLabel;
 
+  /// Returns whether a drag can come here at all; null accepts each one with data
+  /// of the type [T]. One that can't goes on to other targets.
+  final bool Function(RawDrag<T> drag)? onWillAccept;
+
   /// Called once when something is put in a place. Move it there: [RawDrag.items]
   /// has all of it, and the place is for [RawDrag.taken].
   final void Function(RawDrag<T> drag, P place) onAccept;
+
+  /// Brings a place into view that the keyboard has gone to; null scrolls to its
+  /// [rectOf]. Set it if what scrolls is inside this widget, such as the hours
+  /// under a row of whole days.
+  final ValueChanged<P>? onReveal;
 
   /// Turns to the page before or after, such as the next week; null without
   /// pages.
@@ -1106,7 +1120,9 @@ class RawDragPlaces<T extends Object, P extends Object> extends StatefulWidget {
       ..add(ObjectFlagProperty.has('nextPlace', nextPlace))
       ..add(ObjectFlagProperty.has('rectOf', rectOf))
       ..add(ObjectFlagProperty.has('placeLabel', placeLabel))
+      ..add(ObjectFlagProperty.has('onWillAccept', onWillAccept))
       ..add(ObjectFlagProperty.has('onAccept', onAccept))
+      ..add(ObjectFlagProperty.has('onReveal', onReveal))
       ..add(ObjectFlagProperty.has('onTurnPage', onTurnPage))
       ..add(ObjectFlagProperty.has('builder', builder));
   }
@@ -1166,7 +1182,8 @@ class _RawDragPlacesState<T extends Object, P extends Object>
         when !identical(places, this)) {
       return false;
     }
-    return _dragOf<T>(thing, context) != null;
+    final drag = _dragOf<T>(thing, context);
+    return drag != null && (widget.onWillAccept?.call(drag) ?? true);
   }
 
   // [thing] is here from now on. Returns whether it can be.
@@ -1383,6 +1400,8 @@ class _RawDragPlacesState<T extends Object, P extends Object>
 
   @override
   void reveal() {
+    final place = _place, reveal = widget.onReveal;
+    if (place != null && reveal != null) return reveal(place);
     if (_rect case final rect?) _box?.showOnScreen(rect: rect);
   }
 
