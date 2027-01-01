@@ -527,6 +527,15 @@ class SketchDialPicker extends StatelessWidget {
           valueLabel: dial.label,
         );
         final error = dial.states.contains(WidgetState.error);
+        final inner = ink.gaugeInner(size);
+        final said = _SketchArcWords(
+          reading: dial.label,
+          readingStyle: error
+              ? ink.rulerReading(error: true)
+              : ink.readingOf(gauge),
+          label: label,
+          labelStyle: ink.caption,
+        );
         return Opacity(
           opacity: dial.states.contains(WidgetState.disabled)
               ? ink.offOpacity
@@ -544,18 +553,12 @@ class SketchDialPicker extends StatelessWidget {
                   ink,
                   scaler,
                   ends,
-                ),
-                child: Padding(
-                  padding: ink.gaugeInner(size),
-                  child: _SketchArcWords(
-                    reading: dial.label,
-                    readingStyle: error
-                        ? ink.rulerReading(error: true)
-                        : ink.readingOf(gauge),
-                    label: label,
-                    labelStyle: ink.caption,
+                  said.placesIn(
+                    context,
+                    inner.deflateRect(Offset.zero & Size.square(size)),
                   ),
                 ),
+                child: Padding(padding: inner, child: said),
               ),
             ),
           ),
@@ -611,7 +614,14 @@ class SketchDialPicker extends StatelessWidget {
 }
 
 class _SketchDialPainter extends CustomPainter {
-  _SketchDialPainter(this.gauge, this.states, this.ink, this.scaler, this.ends);
+  _SketchDialPainter(
+    this.gauge,
+    this.states,
+    this.ink,
+    this.scaler,
+    this.ends,
+    this.words,
+  );
 
   final RawGaugeDetails gauge;
   final Set<WidgetState> states;
@@ -621,9 +631,12 @@ class _SketchDialPainter extends CustomPainter {
   /// The text of the lowest and the highest value.
   final (String, String) ends;
 
+  /// Where the reading and the label stand.
+  final List<Rect> words;
+
   @override
   void paint(Canvas canvas, Size size) {
-    ink.paintGauge(canvas, size, gauge);
+    ink.paintGauge(canvas, size, gauge, words);
     final centre = size.center(Offset.zero);
     final radius = ink.gaugeRadius(size);
     // Both at one size: large text that would run the two into each other is
@@ -675,5 +688,6 @@ class _SketchDialPainter extends CustomPainter {
       !setEquals(old.states, states) ||
       old.ink != ink ||
       old.scaler != scaler ||
-      old.ends != ends;
+      old.ends != ends ||
+      !listEquals(old.words, words);
 }

@@ -202,6 +202,7 @@ class Fluent2Pagination extends StatelessWidget {
     Widget number(int p) {
       final current = p == page;
       return Fluent2Pressable(
+        key: ValueKey(p),
         mouseCursor: fluent2PressCursor,
         onPressed: go == null ? null : () => go(p),
         semanticLabel: words.pageNumber(p),

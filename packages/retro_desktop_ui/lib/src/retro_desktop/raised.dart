@@ -2141,16 +2141,19 @@ class RetroDesktopTooltip extends StatelessWidget {
         positionDelegate: positionDelegate,
         ignorePointer: content == null,
         animationStyle: _TipSpring.life,
-        tooltipBuilder: (context, animation) => ExcludeSemantics(
-          child: _TipSpring(
-            showing: animation,
-            builder: (context, presence) => _RaisedPresence(
+        tooltipBuilder: (context, animation) => RawTooltipContent(
+          animation: animation,
+          child: ExcludeSemantics(
+            child: _TipSpring(
               showing: animation,
-              presence: presence,
-              child: RetroDesktopTooltipSurface(
-                message: message,
-                content: content,
-                style: style,
+              builder: (context, presence) => _RaisedPresence(
+                showing: animation,
+                presence: presence,
+                child: RetroDesktopTooltipSurface(
+                  message: message,
+                  content: content,
+                  style: style,
+                ),
               ),
             ),
           ),

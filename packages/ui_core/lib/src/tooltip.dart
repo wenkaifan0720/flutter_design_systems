@@ -354,6 +354,79 @@ class _RenderTooltipSemantics extends RenderMergeSemantics {
   }
 }
 
+/// What a tooltip shows, which stays as it was while the tooltip goes away.
+///
+/// Put it round what the `tooltipBuilder` of a [RawTooltip] builds. A press takes
+/// the tooltip away, and may change what it says, as from "Pin" to "Unpin".
+/// Without it the new words are seen while the tooltip fades.
+///
+/// ```dart
+/// RawTooltip(
+///   semanticsTooltip: pinned ? 'Unpin' : 'Pin',
+///   tooltipBuilder: (context, animation) => RawTooltipContent(
+///     animation: animation,
+///     child: Text(pinned ? 'Unpin' : 'Pin'),
+///   ),
+///   child: button,
+/// )
+/// ```
+///
+/// {@category Overlays & routes}
+class RawTooltipContent extends StatefulWidget {
+  /// Shows [child] until the tooltip goes away.
+  const RawTooltipContent({
+    super.key,
+    required this.animation,
+    required this.child,
+  });
+
+  /// The animation that the `tooltipBuilder` is given.
+  final Animation<double> animation;
+
+  /// The tooltip.
+  final Widget child;
+
+  @override
+  State<RawTooltipContent> createState() => _RawTooltipContentState();
+}
+
+class _RawTooltipContentState extends State<RawTooltipContent> {
+  late Widget _shown = widget.child;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.animation.addStatusListener(_statusChanged);
+  }
+
+  @override
+  void didUpdateWidget(RawTooltipContent old) {
+    super.didUpdateWidget(old);
+    if (widget.animation != old.animation) {
+      old.animation.removeStatusListener(_statusChanged);
+      widget.animation.addStatusListener(_statusChanged);
+    }
+    if (widget.animation.status != AnimationStatus.reverse) {
+      _shown = widget.child;
+    }
+  }
+
+  // It may come back before it has gone.
+  void _statusChanged(AnimationStatus status) {
+    if (status != AnimationStatus.forward || _shown == widget.child) return;
+    setState(() => _shown = widget.child);
+  }
+
+  @override
+  void dispose() {
+    widget.animation.removeStatusListener(_statusChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _shown;
+}
+
 /// Places the tooltip that [builder] builds and tells it which side it opened
 /// on, for an arrow that points at the control.
 ///

@@ -560,32 +560,35 @@ class TermTooltip extends StatelessWidget {
                     (RawTooltipPlacement.sideOf(context) ??
                         RawPopoverSide.above) ==
                     RawPopoverSide.above,
-                child: termBackground(
-                  own,
-                  own.backgroundColor ?? theme.foreground,
-                  Padding(
-                    padding:
-                        own.padding(Directionality.of(context)) ??
-                        EdgeInsets.symmetric(horizontal: grid.cellWidth),
-                    child: termSized(
-                      own,
-                      alignment: AlignmentDirectional.center,
-                      SizedBox(
-                        height: termSizes(own) ? null : grid.lineHeight,
-                        child: Center(
-                          widthFactor: 1,
-                          heightFactor: termSizes(own) ? 1 : null,
-                          child: termLabel(
-                            context,
-                            content ?? Text(message),
-                            maxLines: 1,
-                            style: theme.textStyle
-                                .merge(own.textStyle)
-                                .copyWith(
-                                  color:
-                                      own.foregroundColor ?? theme.background,
-                                ),
-                            iconSize: own.iconSize,
+                child: RawTooltipContent(
+                  animation: shown,
+                  child: termBackground(
+                    own,
+                    own.backgroundColor ?? theme.foreground,
+                    Padding(
+                      padding:
+                          own.padding(Directionality.of(context)) ??
+                          EdgeInsets.symmetric(horizontal: grid.cellWidth),
+                      child: termSized(
+                        own,
+                        alignment: AlignmentDirectional.center,
+                        SizedBox(
+                          height: termSizes(own) ? null : grid.lineHeight,
+                          child: Center(
+                            widthFactor: 1,
+                            heightFactor: termSizes(own) ? 1 : null,
+                            child: termLabel(
+                              context,
+                              content ?? Text(message),
+                              maxLines: 1,
+                              style: theme.textStyle
+                                  .merge(own.textStyle)
+                                  .copyWith(
+                                    color:
+                                        own.foregroundColor ?? theme.background,
+                                  ),
+                              iconSize: own.iconSize,
+                            ),
                           ),
                         ),
                       ),

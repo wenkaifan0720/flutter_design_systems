@@ -217,6 +217,7 @@ class ApplianceBreadcrumb extends StatelessWidget {
 /// A small square button with a number or an arrow.
 class _PageKey extends StatelessWidget {
   const _PageKey({
+    super.key,
     required this.layers,
     required this.semanticLabel,
     required this.onPressed,
@@ -422,6 +423,7 @@ class AppliancePagination extends StatelessWidget {
                     )
                   else
                     _PageKey(
+                      key: ValueKey(p),
                       layers: [
                         style,
                         theme.paginationStyle,

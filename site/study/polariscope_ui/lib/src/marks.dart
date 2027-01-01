@@ -106,6 +106,8 @@ class _Face extends StatelessWidget {
                 sign,
                 size: size * (size < 26 ? .62 : .5),
                 color: context.polar.colors.ink,
+                // It grows with what it stands on.
+                applyTextScaling: false,
               ),
             ),
     );

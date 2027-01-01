@@ -184,49 +184,41 @@ class _SegmentedState<T> extends State<PolariscopeSegmentedButton<T>> {
               focused: keyboard && _focused != null,
               focusBox: _focused == null ? null : at(_focused!),
               enabled: enabled,
-              child: Stack(
-                children: [
-                  if (index >= 0 && enabled)
-                    SelectionSlide(
-                      rect: at(index),
-                      builder: (context, rect) => rect == null
-                          ? const SizedBox.shrink()
-                          : Positioned.fromRect(
-                              rect: rect,
-                              child: SelectionPrint(radius: radius),
-                            ),
-                    ),
-                  RawSegmentedButton<T>(
-                    options: [for (final o in widget.options) o.value],
-                    selected: {if (index >= 0) widget.value as T},
-                    onSelectionChanged: enabled
-                        ? (next) => widget.onChanged!(next.first)
-                        : null,
-                    isEnabled: (v) =>
-                        widget.options.firstWhere((o) => o.value == v).enabled,
-                    labelOf: (v) =>
-                        widget.options.firstWhere((o) => o.value == v).label,
-                    semanticLabel: widget.semanticLabel,
-                    layoutBuilder: (context, items) => Row(
-                      children: [
-                        for (final item in items) Expanded(child: item),
-                      ],
-                    ),
-                    itemBuilder: (context, value, states) {
-                      final i = widget.options.indexWhere(
-                        (o) => o.value == value,
-                      );
-                      final o = widget.options[i];
-                      _focus(i, focusedIn(states));
-                      final selected = states.contains(WidgetState.selected);
-                      final off = disabledIn(states) || !o.enabled;
-                      final printed = selected && !off;
+              child: SelectionSlide(
+                rect: index >= 0 && enabled ? at(index) : null,
+                print: SelectionPrint(radius: radius),
+                child: RawSegmentedButton<T>(
+                  options: [for (final o in widget.options) o.value],
+                  selected: {if (index >= 0) widget.value as T},
+                  onSelectionChanged: enabled
+                      ? (next) => widget.onChanged!(next.first)
+                      : null,
+                  isEnabled: (v) =>
+                      widget.options.firstWhere((o) => o.value == v).enabled,
+                  labelOf: (v) =>
+                      widget.options.firstWhere((o) => o.value == v).label,
+                  semanticLabel: widget.semanticLabel,
+                  layoutBuilder: (context, items) => Row(
+                    children: [
+                      for (final (i, item) in items.indexed)
+                        Expanded(
+                          child: PrintPlace(rect: at(i), child: item),
+                        ),
+                    ],
+                  ),
+                  itemBuilder: (context, value, states) {
+                    final i = widget.options.indexWhere(
+                      (o) => o.value == value,
+                    );
+                    final o = widget.options[i];
+                    _focus(i, focusedIn(states));
+                    final selected = states.contains(WidgetState.selected);
+                    final off = disabledIn(states) || !o.enabled;
+                    Widget faceOf(BuildContext context, bool printed) {
                       final ink = off
                           ? c.annealedInk
                           : printed
                           ? c.onKey
-                          : selected
-                          ? c.ink
                           : c.inkSoft;
                       Widget face = Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -244,7 +236,9 @@ class _SegmentedState<T> extends State<PolariscopeSegmentedButton<T>> {
                               style: label.copyWith(
                                 color: ink,
                                 fontVariations: [
-                                  FontVariation.weight(selected ? 600 : 500),
+                                  FontVariation.weight(
+                                    printed || off && selected ? 600 : 500,
+                                  ),
                                 ],
                               ),
                               maxLines: 1,
@@ -265,15 +259,22 @@ class _SegmentedState<T> extends State<PolariscopeSegmentedButton<T>> {
                           child: face,
                         );
                       }
-                      return SizedBox.expand(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: face,
+                      return face;
+                    }
+
+                    return SizedBox.expand(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: PrintedItem(
+                          selected: selected && !off,
+                          // An option that is off keeps its grey words.
+                          builder: (context, printed) =>
+                              faceOf(context, printed && !off),
                         ),
-                      );
-                    },
-                  ),
-                ],
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -660,26 +661,20 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
                 mould: Mould(ground: c.plate, radius: radius, plate: true),
                 focused: keyboard && _focused != null,
                 focusBox: _focused == null ? null : at(_focused!),
-                child: Stack(
-                  children: [
-                    SelectionSlide(
-                      rect: at(widget.selectedIndex),
-                      builder: (context, rect) => rect == null
-                          ? const SizedBox.shrink()
-                          : Positioned.fromRect(
-                              rect: rect,
-                              child: SelectionPrint(
-                                radius: math.max(0, radius - pad),
-                                inset: 0,
-                              ),
-                            ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(pad),
-                      child: Row(
-                        children: [
-                          for (var i = 0; i < n; i++)
-                            Expanded(
+                child: SelectionSlide(
+                  rect: at(widget.selectedIndex),
+                  print: SelectionPrint(
+                    radius: math.max(0, radius - pad),
+                    inset: 0,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(pad),
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < n; i++)
+                          Expanded(
+                            child: PrintPlace(
+                              rect: at(i),
                               child: RawNavigationItem(
                                 index: i,
                                 child: RawButton(
@@ -693,84 +688,98 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
                                   excludeSemantics: true,
                                   builder: (context, states, _) {
                                     _focus(i, focusedIn(states));
-                                    final on = i == widget.selectedIndex;
-                                    final printed = on;
-                                    final ink = printed
-                                        ? c.onKey
-                                        : (on ? c.ink : c.inkSoft);
-                                    Widget face = Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        IconTheme.merge(
-                                          data: IconThemeData(
-                                            color: ink,
-                                            size: 22,
-                                            applyTextScaling: false,
+                                    Widget faceOf(
+                                      BuildContext context,
+                                      bool printed,
+                                    ) {
+                                      final ink = printed ? c.onKey : c.inkSoft;
+                                      Widget face = Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          IconTheme.merge(
+                                            data: IconThemeData(
+                                              color: ink,
+                                              size: 22,
+                                              applyTextScaling: false,
+                                            ),
+                                            child: widget.destinations[i].icon,
                                           ),
-                                          child: widget.destinations[i].icon,
-                                        ),
-                                        const SizedBox(height: 3),
-                                        // Where a label is wider than its place all
-                                        // of them shrink, each being as wide as the
-                                        // longest.
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: _kBarLabelRoom,
-                                          ),
-                                          child: MediaQuery(
-                                            data: MediaQuery.of(context)
-                                                .copyWith(textScaler: labels),
-                                            child: FittedBox(
-                                              fit: BoxFit.scaleDown,
-                                              child: ConstrainedBox(
-                                                constraints: BoxConstraints(
-                                                  minWidth: longest,
-                                                ),
-                                                child: ReliefText(
-                                                  widget.destinations[i].label,
-                                                  style: theme.textTheme.caption
-                                                      .copyWith(
-                                                        color: ink,
-                                                        fontVariations: [
-                                                          FontVariation.weight(
-                                                            on ? 620 : 520,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                  maxLines: 1,
-                                                  textAlign: TextAlign.center,
+                                          const SizedBox(height: 3),
+                                          // Where a label is wider than its place all
+                                          // of them shrink, each being as wide as the
+                                          // longest.
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: _kBarLabelRoom,
+                                            ),
+                                            child: MediaQuery(
+                                              data: MediaQuery.of(context)
+                                                  .copyWith(textScaler: labels),
+                                              child: FittedBox(
+                                                fit: BoxFit.scaleDown,
+                                                child: ConstrainedBox(
+                                                  constraints: BoxConstraints(
+                                                    minWidth: longest,
+                                                  ),
+                                                  child: ReliefText(
+                                                    widget
+                                                        .destinations[i]
+                                                        .label,
+                                                    style: theme
+                                                        .textTheme
+                                                        .caption
+                                                        .copyWith(
+                                                          color: ink,
+                                                          fontVariations: [
+                                                            FontVariation.weight(
+                                                              printed
+                                                                  ? 620
+                                                                  : 520,
+                                                            ),
+                                                          ],
+                                                        ),
+                                                    maxLines: 1,
+                                                    textAlign: TextAlign.center,
+                                                  ),
                                                 ),
                                               ),
                                             ),
                                           ),
-                                        ),
-                                      ],
-                                    );
-                                    if (printed) {
-                                      face = Relief(
-                                        ground: c.key,
-                                        printed: true,
-                                        child: face,
+                                        ],
                                       );
-                                    } else if (focusedIn(states)) {
-                                      face = Relief(
-                                        ground: Moulding.focusedItemGround(
-                                          context,
-                                          c.plate,
-                                        ),
-                                        child: face,
-                                      );
+                                      if (printed) {
+                                        face = Relief(
+                                          ground: c.key,
+                                          printed: true,
+                                          child: face,
+                                        );
+                                      } else if (focusedIn(states)) {
+                                        face = Relief(
+                                          ground: Moulding.focusedItemGround(
+                                            context,
+                                            c.plate,
+                                          ),
+                                          child: face,
+                                        );
+                                      }
+                                      return face;
                                     }
-                                    return SizedBox.expand(child: face);
+
+                                    return SizedBox.expand(
+                                      child: PrintedItem(
+                                        selected: i == widget.selectedIndex,
+                                        builder: faceOf,
+                                      ),
+                                    );
                                   },
                                 ),
                               ),
                             ),
-                        ],
-                      ),
+                          ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),

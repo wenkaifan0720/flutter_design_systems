@@ -401,21 +401,28 @@ class ExpressivePagination extends StatelessWidget {
       final current = p == page;
       // The current page says so in its name ("Page 5 of 12"); the others
       // name the page they go to.
-      return current
-          ? ExpressiveFilledButton.tonal(
-              size: ExpressiveButtonSize.extraSmall,
-              semanticLabel: strings.pageOf(p, pageCount),
-              onPressed: () {},
-              style: own.forPartsIn(const <WidgetState>{WidgetState.selected}),
-              child: Text(label),
-            )
-          : ExpressiveTextButton(
-              size: ExpressiveButtonSize.extraSmall,
-              semanticLabel: strings.goToPage(p),
-              onPressed: () => onChanged(p),
-              style: buttons,
-              child: Text(label),
-            );
+      return _PageButton(
+        key: ValueKey(p),
+        builder: (context, focusNode) => current
+            ? ExpressiveFilledButton.tonal(
+                size: ExpressiveButtonSize.extraSmall,
+                focusNode: focusNode,
+                semanticLabel: strings.pageOf(p, pageCount),
+                onPressed: () {},
+                style: own.forPartsIn(const <WidgetState>{
+                  WidgetState.selected,
+                }),
+                child: Text(label),
+              )
+            : ExpressiveTextButton(
+                size: ExpressiveButtonSize.extraSmall,
+                focusNode: focusNode,
+                semanticLabel: strings.goToPage(p),
+                onPressed: () => onChanged(p),
+                style: buttons,
+                child: Text(label),
+              ),
+      );
     }
 
     // Leave room for the focus outline between adjacent page buttons.
@@ -510,4 +517,27 @@ class ExpressivePagination extends StatelessWidget {
         ),
       );
   }
+}
+
+/// A page's button, which keeps the focus as it becomes the current page's.
+class _PageButton extends StatefulWidget {
+  const _PageButton({super.key, required this.builder});
+
+  final Widget Function(BuildContext context, FocusNode focusNode) builder;
+
+  @override
+  State<_PageButton> createState() => _PageButtonState();
+}
+
+class _PageButtonState extends State<_PageButton> {
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _focusNode);
 }

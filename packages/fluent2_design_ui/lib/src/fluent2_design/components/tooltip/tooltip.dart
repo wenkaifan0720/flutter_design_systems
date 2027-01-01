@@ -293,22 +293,25 @@ class Fluent2Tooltip extends StatelessWidget {
           ),
           positionDelegate: positionDelegate,
           ignorePointer: true,
-          tooltipBuilder: (context, shown) => ExcludeSemantics(
-            child: _TipPresence(
-              shown: shown,
-              spring: spring,
-              builder: (context, presence) => FadeTransition(
-                opacity: presence,
-                child: Builder(
-                  builder: (context) {
-                    aim?.bubble = context;
-                    return Fluent2TooltipBubble(
-                      message: message,
-                      appearance: appearance,
-                      style: style,
-                      placement: aim,
-                    );
-                  },
+          tooltipBuilder: (context, shown) => RawTooltipContent(
+            animation: shown,
+            child: ExcludeSemantics(
+              child: _TipPresence(
+                shown: shown,
+                spring: spring,
+                builder: (context, presence) => FadeTransition(
+                  opacity: presence,
+                  child: Builder(
+                    builder: (context) {
+                      aim?.bubble = context;
+                      return Fluent2TooltipBubble(
+                        message: message,
+                        appearance: appearance,
+                        style: style,
+                        placement: aim,
+                      );
+                    },
+                  ),
                 ),
               ),
             ),

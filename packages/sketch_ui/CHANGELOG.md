@@ -1,3 +1,16 @@
+## 5.13.0
+
+### Fixed
+
+- A `SketchBadge` with one figure is round in large text. It was higher than wide.
+- The count of a tab or a segment keeps its distance from the words in large text. It touched them.
+- A screen reader reads a toggle button, such as Bold in a toolbar, as a button that is on or off. It read it as a
+  switch.
+- The needle of a `SketchGauge` and of a `SketchDialPicker` stops for the reading near the ends of the scale. It ran
+  through the words.
+- The page of `SketchPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
+  showed another number.
+
 ## 5.12.0
 
 ### Added

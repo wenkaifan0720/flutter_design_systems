@@ -139,24 +139,26 @@ class SketchGauge extends StatelessWidget {
                 labelStyle: ink.caption,
               );
         final under = caption != null && caption.cut;
+        final said = _SketchArcWords(
+          reading: reading,
+          readingStyle: readingStyle,
+          label: under ? null : label,
+          labelStyle: ink.caption,
+          // The reading stands as it does over a label of one line, where
+          // that line leaves it any size.
+          kept: under && room.height > caption.line * 1.5 ? caption.line : 0,
+        );
         final dial = SizedBox.square(
           dimension: size,
           child: CustomPaint(
-            painter: _SketchGaugePainter(gauge, ink, scaler, ends),
-            child: Padding(
-              padding: inner,
-              child: _SketchArcWords(
-                reading: reading,
-                readingStyle: readingStyle,
-                label: under ? null : label,
-                labelStyle: ink.caption,
-                // The reading stands as it does over a label of one line,
-                // where that line leaves it any size.
-                kept: under && room.height > caption.line * 1.5
-                    ? caption.line
-                    : 0,
-              ),
+            painter: _SketchGaugePainter(
+              gauge,
+              ink,
+              scaler,
+              ends,
+              said.placesIn(context, inner.topLeft & room),
             ),
+            child: Padding(padding: inner, child: said),
           ),
         );
         return FittedBox(
@@ -370,6 +372,54 @@ class _SketchArcWords extends StatelessWidget {
   // The room left empty under the reading where no label stands.
   final double kept;
 
+  // Where the reading and the label stand inside [room], as [build] lays them
+  // out: the needle stops for them.
+  List<Rect> placesIn(BuildContext context, Rect room) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final figure = _wordsSize(context, reading, readingStyle, scaler);
+    Size fitted(Size box) =>
+        applyBoxFit(BoxFit.scaleDown, figure, box).destination;
+    final label = this.label;
+    if (label == null) {
+      final box = EdgeInsets.only(bottom: kept).deflateRect(room);
+      final number = fitted(box.size);
+      return [
+        Rect.fromCenter(
+          center: box.center,
+          width: number.width,
+          height: number.height,
+        ),
+      ];
+    }
+    final caption = _arcCaption(
+      context,
+      room.size,
+      reading: reading,
+      readingStyle: readingStyle,
+      label: label,
+      labelStyle: labelStyle,
+    );
+    final number = fitted(
+      Size(room.width, math.max(0, room.height - caption.height)),
+    );
+    final words = _wordsSize(
+      context,
+      label,
+      labelStyle,
+      caption.scaler,
+      lines: caption.lines,
+      width: room.width,
+    );
+    final top = room.center.dy - (number.height + words.height) / 2;
+    Rect under(double top, Size size) => Rect.fromLTWH(
+      room.center.dx - size.width / 2,
+      top,
+      size.width,
+      size.height,
+    );
+    return [under(top, number), under(top + number.height, words)];
+  }
+
   @override
   Widget build(BuildContext context) {
     final number = FittedBox(
@@ -421,7 +471,7 @@ class _SketchArcWords extends StatelessWidget {
 }
 
 class _SketchGaugePainter extends CustomPainter {
-  _SketchGaugePainter(this.gauge, this.ink, this.scaler, this.ends);
+  _SketchGaugePainter(this.gauge, this.ink, this.scaler, this.ends, this.words);
 
   final RawGaugeDetails gauge;
   final _SketchDataInk ink;
@@ -430,9 +480,12 @@ class _SketchGaugePainter extends CustomPainter {
   /// The ends of the scale as text.
   final (String, String) ends;
 
+  /// Where the reading and the label stand.
+  final List<Rect> words;
+
   @override
   void paint(Canvas canvas, Size size) {
-    ink.paintGauge(canvas, size, gauge);
+    ink.paintGauge(canvas, size, gauge, words);
     // The scale's ends, written under the arc's ends.
     final centre = size.center(Offset.zero);
     final radius = ink.gaugeRadius(size);
@@ -483,7 +536,8 @@ class _SketchGaugePainter extends CustomPainter {
       old.gauge != gauge ||
       old.ink != ink ||
       old.scaler != scaler ||
-      old.ends != ends;
+      old.ends != ends ||
+      !listEquals(old.words, words);
 }
 
 /// A heatmap: values by row and column, each a square with denser lines for a
@@ -1679,8 +1733,14 @@ class _SketchDataInk {
       EdgeInsets.fromLTRB(size * .27, size * .56, size * .27, size * .2);
 
   // A pencil arc round the scale, gone over again in the zone's ink up to the
-  // reading, tick scratches at the scale's steps and a hand-drawn needle.
-  void paintGauge(Canvas canvas, Size size, RawGaugeDetails gauge) {
+  // reading, tick scratches at the scale's steps and a hand-drawn needle, which
+  // stops for the [words] it would run through near the scale's ends.
+  void paintGauge(
+    Canvas canvas,
+    Size size,
+    RawGaugeDetails gauge,
+    List<Rect> words,
+  ) {
     final centre = size.center(Offset.zero);
     final radius = gaugeRadius(size);
     final rand = SketchRandom(0x6761);
@@ -1720,15 +1780,27 @@ class _SketchDataInk {
         _pencil(c.pencil, 1.2),
       );
     }
-    canvas.drawPath(
-      _line(
-        0x6e64,
-        centre,
-        centre + RawGaugeDetails.offsetOf(gauge.valueAngle, radius - 12),
-        wobble: .8,
-      ),
-      _pencil(c.text, 2),
-    );
+    final clear = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect((Offset.zero & size).inflate(radius));
+    for (final place in words) {
+      clear.addRect(
+        Rect.fromLTRB(place.left - 3, place.top, place.right + 3, place.bottom),
+      );
+    }
+    canvas
+      ..save()
+      ..clipPath(clear)
+      ..drawPath(
+        _line(
+          0x6e64,
+          centre,
+          centre + RawGaugeDetails.offsetOf(gauge.valueAngle, radius - 12),
+          wobble: .8,
+        ),
+        _pencil(c.text, 2),
+      )
+      ..restore();
     final hub = Rect.fromCircle(center: centre, radius: 4);
     canvas
       ..drawPath(

@@ -1,3 +1,10 @@
+## 5.13.0
+
+### Fixed
+
+- A `StreamlineTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin",
+  it showed the new ones.
+
 ## 5.12.0
 
 ### Added

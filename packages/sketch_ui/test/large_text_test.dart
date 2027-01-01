@@ -100,4 +100,34 @@ void main() {
       }
     });
   }
+
+  testWidgets("a tab's count keeps its distance from the words in large text", (
+    tester,
+  ) async {
+    Future<double> gap(double scale) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      await pumpSketch(
+        tester,
+        SketchTabBar<int>(
+          tabs: const [
+            SketchSegment(value: 0, label: 'Details'),
+            SketchSegment(
+              value: 1,
+              label: 'Comments',
+              badge: SketchBadge(count: 2),
+            ),
+          ],
+          value: 0,
+          onChanged: (_) {},
+        ),
+      );
+      return tester.getRect(find.byType(SketchBadge)).left -
+          tester.getRect(find.text('Comments')).right;
+    }
+
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final own = await gap(1);
+    expect(own, greaterThan(0));
+    expect(await gap(2), closeTo(own * 2, 0.5));
+  });
 }

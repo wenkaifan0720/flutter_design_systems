@@ -1,3 +1,10 @@
+## 5.15.0
+
+### Fixed
+
+- A `NeumorphicTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin",
+  it showed the new ones.
+
 ## 5.14.0
 
 ### Added

@@ -61,45 +61,48 @@ class LedgerTooltip extends StatelessWidget {
           hoverDelay: const Duration(milliseconds: 500),
           positionDelegate: positionDelegate,
           ignorePointer: true,
-          tooltipBuilder: (context, animation) => ExcludeSemantics(
-            child: FadeTransition(
-              opacity: animation.drive(ledgerPresence),
-              // At least 32 tall on a phone and 24 on a desktop, the words centred
-              // (as Material's tooltip held Ledger's slip before 0.3.0).
-              child: ConstrainedBox(
-                constraints: so.sized(
-                  BoxConstraints(minHeight: _leastHeightOf(context)),
-                ),
-                child: DecoratedBox(
-                  decoration: corners != null
-                      ? ShapeDecoration(
-                          color: so.backgroundColor ?? t.toast,
-                          shape: so.side == null
-                              ? corners
-                              : corners.copyWith(side: so.side),
-                        )
-                      : BoxDecoration(
-                          color: so.backgroundColor ?? t.toast,
-                          borderRadius: ledgerRadius(t, so, RawCorner.small),
-                          border: so.side == null
-                              ? null
-                              : Border.fromBorderSide(so.side!),
-                        ),
-                  child: Padding(
-                    padding:
-                        so.padding(Directionality.of(context)) ??
-                        const EdgeInsets.symmetric(
-                          horizontal: LedgerSpacing.s10,
-                          vertical: LedgerSpacing.s6,
-                        ),
-                    child: Center(
-                      widthFactor: 1,
-                      heightFactor: 1,
-                      child: Text(
-                        message,
-                        style: so.textStyleIn(
-                          t.meta,
-                          so.foregroundColor ?? t.onToast,
+          tooltipBuilder: (context, animation) => RawTooltipContent(
+            animation: animation,
+            child: ExcludeSemantics(
+              child: FadeTransition(
+                opacity: animation.drive(ledgerPresence),
+                // At least 32 tall on a phone and 24 on a desktop, the words centred
+                // (as Material's tooltip held Ledger's slip before 0.3.0).
+                child: ConstrainedBox(
+                  constraints: so.sized(
+                    BoxConstraints(minHeight: _leastHeightOf(context)),
+                  ),
+                  child: DecoratedBox(
+                    decoration: corners != null
+                        ? ShapeDecoration(
+                            color: so.backgroundColor ?? t.toast,
+                            shape: so.side == null
+                                ? corners
+                                : corners.copyWith(side: so.side),
+                          )
+                        : BoxDecoration(
+                            color: so.backgroundColor ?? t.toast,
+                            borderRadius: ledgerRadius(t, so, RawCorner.small),
+                            border: so.side == null
+                                ? null
+                                : Border.fromBorderSide(so.side!),
+                          ),
+                    child: Padding(
+                      padding:
+                          so.padding(Directionality.of(context)) ??
+                          const EdgeInsets.symmetric(
+                            horizontal: LedgerSpacing.s10,
+                            vertical: LedgerSpacing.s6,
+                          ),
+                      child: Center(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: Text(
+                          message,
+                          style: so.textStyleIn(
+                            t.meta,
+                            so.foregroundColor ?? t.onToast,
+                          ),
                         ),
                       ),
                     ),

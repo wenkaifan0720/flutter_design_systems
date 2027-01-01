@@ -39,6 +39,15 @@ class _Player {
   void seek(Duration to) => position = to;
 }
 
+Widget _pin(Widget button, {required bool pinned}) => RawTooltip(
+  semanticsTooltip: pinned ? 'Unpin' : 'Pin',
+  tooltipBuilder: (context, animation) => RawTooltipContent(
+    animation: animation,
+    child: Text(pinned ? 'Unpin' : 'Pin'),
+  ),
+  child: button,
+);
+
 final Map<String, DocExample> _examples = {
   'avatarGroupStep': (context) {
     const size = 32.0;
@@ -1347,6 +1356,7 @@ final Map<String, DocExample> _examples = {
   'RawWrap': (context) => const IntrinsicWidth(
     child: RawWrap(spacing: 8, children: [Text('Ada'), Text('Kit')]),
   ),
+  'RawTooltipContent': (context) => _pin(const Text('Pin'), pinned: false),
   'RawTooltipSemantics': (context) => RawTooltipSemantics(
     child: RawTooltip(
       semanticsTooltip: 'Save',

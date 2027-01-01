@@ -170,7 +170,12 @@ class _Party extends StatelessWidget {
                               PositionedDirectional(
                                 top: 0,
                                 end: 0,
-                                child: PixelWorkMark(state: state),
+                                // As large as the face in large text, it would
+                                // cover it: neither grows.
+                                child: PixelTheme.withClampedTextScaling(
+                                  maxScaleFactor: 1,
+                                  child: PixelWorkMark(state: state),
+                                ),
                               ),
                           ],
                         ),

@@ -1631,7 +1631,7 @@ class CarbonReorderableList<T extends Object> extends StatelessWidget {
               corners: const RawCorners.all(RawCorner.none),
               size: Size(320, rowHeight),
             ),
-            child: child,
+            child: _LiftedRow(child: child),
           ),
         ),
       ),
@@ -1689,12 +1689,34 @@ class CarbonReorderableList<T extends Object> extends StatelessWidget {
               top: 0,
               start: 0,
               end: 0,
-              child: _rule(c, indent: 48, style: layered),
+              child: _RowLine(child: _rule(c, indent: 48, style: layered)),
             ),
         ],
       ),
     );
   }
+}
+
+// The row that is lifted out of a [CarbonReorderableList].
+class _LiftedRow extends InheritedWidget {
+  const _LiftedRow({required super.child});
+
+  @override
+  bool updateShouldNotify(_LiftedRow oldWidget) => false;
+}
+
+// The line above a row of a [CarbonReorderableList]. It stays in the list as the row is
+// lifted.
+class _RowLine extends StatelessWidget {
+  const _RowLine({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Visibility.maintain(
+    visible: context.dependOnInheritedWidgetOfExactType<_LiftedRow>() == null,
+    child: child,
+  );
 }
 
 /// An action behind a row, for a [CarbonSwipeRow].

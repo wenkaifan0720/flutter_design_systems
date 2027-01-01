@@ -1215,13 +1215,14 @@ class LacquerReorderableList<T extends Object> extends StatelessWidget {
                     ),
                 ],
               ),
-              child: child,
+              child: _LiftedRow(child: child),
             ),
           ),
           itemBuilder: (context, item, reorder) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (reorder.index > 0) _hairline(theme, indent: 48),
+              if (reorder.index > 0)
+                _RowLine(child: _hairline(theme, indent: 48)),
               DefaultTextStyle(
                 style: theme.textTheme.body
                     .copyWith(color: layered.foregroundColor ?? c.text)
@@ -1287,6 +1288,28 @@ class LacquerReorderableList<T extends Object> extends StatelessWidget {
         DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
       );
   }
+}
+
+// The row that is lifted out of a [LacquerReorderableList].
+class _LiftedRow extends InheritedWidget {
+  const _LiftedRow({required super.child});
+
+  @override
+  bool updateShouldNotify(_LiftedRow oldWidget) => false;
+}
+
+// The line above a row of a [LacquerReorderableList]. It stays in the list as the row is
+// lifted.
+class _RowLine extends StatelessWidget {
+  const _RowLine({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Visibility.maintain(
+    visible: context.dependOnInheritedWidgetOfExactType<_LiftedRow>() == null,
+    child: child,
+  );
 }
 
 /// An action of a [LacquerSwipeRow].

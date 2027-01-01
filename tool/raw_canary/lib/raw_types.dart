@@ -513,6 +513,7 @@ const List<Type> rawTypes = [
   RawToolbar,
   RawToolbarOverflow,
   RawToolbarOverflowBuilder,
+  RawTooltipContent,
   RawTooltipFocusTrigger,
   RawTooltipPlacement,
   RawTooltipSemantics,
