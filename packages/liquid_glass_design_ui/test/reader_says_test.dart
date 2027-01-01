@@ -141,7 +141,8 @@ void main() {
       said(t);
       await t.enterText(find.byType(EditableText), 'new');
       await t.pump();
-      expect(said(t), ['2 results']);
+      // With the one that Return takes.
+      expect(said(t), ['2 results. New note']);
       await t.enterText(find.byType(EditableText), 'new ');
       await t.pump();
       expect(said(t), isEmpty);

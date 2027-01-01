@@ -799,10 +799,9 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
     // A node of its own, whatever lies round it: a field merged into its neighbours, or into a stack it shares, is heard as part of them, and
     // on the web keys don't reach it.
     field = Semantics(
-      // In a number field it is part of the field's node, which says its number and steps it. So it is in a tag field with an error.
+      // In a number field it is part of the field's node, which says its number and steps it. So it is in a tag field.
       container:
-          !(context.dependOnInheritedWidgetOfExactType<PartOfField>()?.isPart ??
-              false),
+          context.dependOnInheritedWidgetOfExactType<PartOfField>() == null,
       label: widget.semanticLabel,
       child: field,
     );
@@ -2735,17 +2734,14 @@ class GlassNumberField extends StatelessWidget {
   }
 }
 
-/// Round the text field of a number field or a tag field, whether its node [isPart] of that field's own. Not exported.
+/// Round the text field of a number field or a tag field: its node is part of that field's own. Not exported.
 @internal
 class PartOfField extends InheritedWidget {
   /// Marks [child].
-  const PartOfField({super.key, this.isPart = true, required super.child});
-
-  /// Whether it is.
-  final bool isPart;
+  const PartOfField({super.key, required super.child});
 
   @override
-  bool updateShouldNotify(PartOfField old) => old.isPart != isPart;
+  bool updateShouldNotify(PartOfField old) => false;
 }
 
 // A half of a number field's stepper: its part of the grey capsule, darker while it is held, and its sign, grey where it can go no further.
@@ -4457,16 +4453,26 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
     _keys.removeWhere((c, _) => !_shown.contains(c));
   }
 
-  // A screen reader hears how many there are as that changes, and the command that the arrows mark: the keyboard stays in the field.
+  // The command a screen reader last heard marked.
+  String? _heard;
+
+  // A screen reader hears how many there are as that changes, the command that Return takes then, and the one that the arrows mark: the keyboard
+  // stays in the field.
   void _find() {
     final before = _shown.length;
     setState(_refilter);
     if (_scroll.hasClients) _scroll.jumpTo(0);
     final now = _shown.length;
-    if (now == before) return;
+    final marked = _mark == null ? null : _shown[_mark!].label;
+    if (now == before && marked == _heard) return;
+    _heard = marked;
     tellReader(
       context,
-      RawWidgetsLocalizations.of(context).commandPaletteResultsMessage(now),
+      [
+        if (now != before)
+          RawWidgetsLocalizations.of(context).commandPaletteResultsMessage(now),
+        ?marked,
+      ].join('. '),
     );
   }
 
@@ -4475,7 +4481,7 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
     final to = _from(_mark ?? (by > 0 ? -1 : _shown.length), by);
     if (to == null || to == _mark) return;
     setState(() => _mark = to);
-    tellReader(context, _shown[to].label);
+    tellReader(context, _heard = _shown[to].label);
     // The marked command stays in sight.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final row = _keys[_shown[to]]?.currentContext;

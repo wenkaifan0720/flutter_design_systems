@@ -177,7 +177,6 @@ class _GlassTagInputState<T extends Object> extends State<GlassTagInput<T>> {
           fieldStyle: style,
           semanticLabel: widget.semanticLabel,
           brightness: widget.brightness,
-          hasError: widget.errorText != null,
         ),
         tagBuilder: (context, value, tag) => _Tag(
           label: widget.labelOf(value),
@@ -226,7 +225,6 @@ class _Entry extends StatelessWidget {
     required this.fieldStyle,
     required this.semanticLabel,
     required this.brightness,
-    required this.hasError,
   });
 
   final RawComboboxField field;
@@ -237,8 +235,6 @@ class _Entry extends StatelessWidget {
   final GlassTextFieldStyle fieldStyle;
   final String? semanticLabel;
   final Brightness? brightness;
-  // With one the entry has a node that says it, which the text field joins; without one the text field has its own.
-  final bool hasError;
 
   @override
   Widget build(BuildContext context) {
@@ -300,7 +296,8 @@ class _Entry extends StatelessWidget {
             remove();
             return KeyEventResult.handled;
           },
-          child: PartOfField(isPart: hasError, child: entry),
+          // The entry has a node that says the error of the field round it; the text field joins it.
+          child: PartOfField(child: entry),
         );
       },
     );

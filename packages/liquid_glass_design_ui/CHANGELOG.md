@@ -16,6 +16,11 @@
 - **The words of a `GlassSegmentedControl` with too many places can be read.** They got smaller until the longest one fitted, twelve months on a phone to
   3 points. Now they go down to 11 points, 10 with a Mac's sizes, and what is still too long ends in an ellipsis, as on an iPhone.
 - **An open menu folds back into its button under an alert that comes by itself**, as on an iPhone. It was gone in one frame.
+- **A screen reader stays on a field as its error comes**, and hears the error once. The field was a new one to it then. An error of
+  `GlassOtpField` is announced on an iPhone and a Mac too; only Android told it.
+- **In the command palette a screen reader hears the command that Return runs** as one types, after the number of results.
+- **A page in a `GlassUnfold` is called by its `semanticLabel` as it opens**, as a sheet is. Only a menu in it was.
+- **A sheet that `showGlassSheet` opens by a key starts with the keyboard on its first control**, as `GlassSheet` does.
 
 ## 1.8.0
 

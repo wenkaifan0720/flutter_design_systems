@@ -2100,6 +2100,8 @@ void main() {
           final d = n.getSemanticsData();
           labels.add(d.label);
           if (d.flagsCollection.isTextField) fields.add(d.label);
+          // What is merged into it is no element of its own.
+          if (n.mergeAllDescendantsIntoThisNode) return;
           n.visitChildren((c) {
             walk(c);
             return true;
@@ -2621,9 +2623,12 @@ void main() {
         );
         await open(t);
         final keys = find.byType(ShortcutKeySign);
+        // GNOME writes Shift first.
+        final held = defaultTargetPlatform == TargetPlatform.linux
+            ? ['Shift', 'Ctrl']
+            : ['Ctrl', 'Shift'];
         expect(t.widgetList<ShortcutKeySign>(keys).map((k) => k.name), [
-          'Ctrl',
-          'Shift',
+          ...held,
           'N',
           'Alt',
           'Del',
@@ -2637,7 +2642,7 @@ void main() {
         );
         expect(
           t.getSemantics(find.text('New Album')),
-          isSemantics(label: 'New Album', hint: 'Ctrl Shift N'),
+          isSemantics(label: 'New Album', hint: '${held.join(' ')} N'),
         );
         expect(
           t.getSemantics(find.text('Delete Photograph')),

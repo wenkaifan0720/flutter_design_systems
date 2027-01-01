@@ -7,13 +7,12 @@ import 'package:ui_core/ui_core.dart' show RawInputDecorator;
 import 'fields.dart' show GlassTextFieldStyle;
 import 'lists.dart' show RowEnd;
 import 'plain_rows.dart';
-import 'reader.dart';
 import 'sizes.dart';
 import 'tones.dart';
 
 /// A field with what is wrong with it in words under it, where the words of the field start. A screen reader hears them as they come, and the
 /// field as invalid. Without any it is the field alone. Not exported.
-class FieldWithError extends StatefulWidget {
+class FieldWithError extends StatelessWidget {
   /// Creates it.
   const FieldWithError({
     super.key,
@@ -47,20 +46,12 @@ class FieldWithError extends StatefulWidget {
   /// The field.
   final Widget child;
 
-  @override
-  State<FieldWithError> createState() => _FieldWithErrorState();
-}
-
-class _FieldWithErrorState extends State<FieldWithError> {
-  // The field is the same one with the frame that tells a screen reader of its error and without it, its cursor where it was.
-  final _field = GlobalKey();
-
   // A plain field is a row of a card and has the row's room under its line already: the words come right after it and keep the same under
   // them, so that they don't touch the card's edge.
   EdgeInsetsDirectional _room(BuildContext context) {
     final desk = macSizesAt(context);
-    return switch (widget.style) {
-      null => EdgeInsetsDirectional.only(top: 8, start: widget.start),
+    return switch (style) {
+      null => EdgeInsetsDirectional.only(top: 8, start: start),
       GlassTextFieldStyle.bordered => EdgeInsetsDirectional.only(
         top: 8,
         start: desk ? 8 : 7,
@@ -73,41 +64,26 @@ class _FieldWithErrorState extends State<FieldWithError> {
     };
   }
 
-  // The first error: the frame that tells of the others comes with it. After the frame, in which a screen reader finds the field again.
+  // The frame is there without an error too: so it tells of the first one, and the field stays the same one to a screen reader, its cursor
+  // where it was.
   @override
-  void didUpdateWidget(FieldWithError old) {
-    super.didUpdateWidget(old);
-    final error = widget.errorText;
-    if (error == null || old.errorText != null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && widget.errorText == error) tellReader(context, error);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final field = KeyedSubtree(key: _field, child: widget.child);
-    if (widget.errorText == null) return field;
-    return RawInputDecorator(
-      errorText: widget.errorText,
-      enabled: widget.enabled,
-      focusNode: widget.focusNode,
+  Widget build(BuildContext context) => RawInputDecorator(
+    errorText: errorText,
+    enabled: enabled,
+    focusNode: focusNode,
+    builder: (context, parts) => switch (parts.error) {
       // At the end of a row that shows the words itself it is the field alone, which still says that it is invalid, and why.
-      builder: (context, parts) => RowEnd.showsError(context)
-          ? parts.control
-          : _Under(
-              error: Padding(
-                padding: _room(context),
-                child: ErrorLook(
-                  brightness: widget.brightness,
-                  child: parts.error!,
-                ),
-              ),
-              field: parts.control,
-            ),
-      child: field,
-    );
-  }
+      final error? when !RowEnd.showsError(context) => _Under(
+        error: Padding(
+          padding: _room(context),
+          child: ErrorLook(brightness: brightness, child: error),
+        ),
+        field: parts.control,
+      ),
+      _ => parts.control,
+    },
+    child: child,
+  );
 }
 
 /// The type and colour of what is wrong with a field. Not exported.
@@ -141,7 +117,8 @@ class ErrorLook extends StatelessWidget {
 }
 
 /// What is wrong with the control at the end of a row, under the row's line and as wide as the row, so that neither the control nor the
-/// row's words move as it comes. The row says on which side its lines begin. The control says it to a screen reader. Not exported.
+/// row's words move as it comes. The row says on which side its lines begin. A screen reader hears it from the control, which is a
+/// [FieldWithError]. Not exported.
 class RowError extends StatelessWidget {
   /// Shows [text].
   const RowError(this.text, {super.key, required this.brightness});
@@ -153,19 +130,13 @@ class RowError extends StatelessWidget {
   final Brightness? brightness;
 
   @override
-  Widget build(BuildContext context) {
-    final words = Text(text, textAlign: TextAlign.end);
-    return Padding(
-      padding: EdgeInsets.only(bottom: macSizesAt(context) ? 8 : 15),
-      child: ErrorLook(
-        brightness: brightness,
-        // As ui_core does with a field's error: where it is announced as it comes, it isn't heard twice.
-        child: MediaQuery.supportsAnnounceOf(context)
-            ? ExcludeSemantics(child: words)
-            : Semantics(container: true, liveRegion: true, child: words),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: macSizesAt(context) ? 8 : 15),
+    child: ErrorLook(
+      brightness: brightness,
+      child: ExcludeSemantics(child: Text(text, textAlign: TextAlign.end)),
+    ),
+  );
 }
 
 enum _Place { field, error }

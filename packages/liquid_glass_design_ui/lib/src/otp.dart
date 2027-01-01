@@ -248,6 +248,13 @@ class _GlassOtpFieldState extends State<GlassOtpField>
           );
         }
 
+        // The frame tells a screen reader of the error, and the field that it is invalid, and why.
+        Widget framed(Widget field) => RawInputDecorator(
+          errorText: wrong ? widget.errorText : null,
+          enabled: widget.enabled,
+          builder: (context, parts) => parts.control,
+          child: field,
+        );
         return Faint(
           off: !widget.enabled,
           child: Column(
@@ -256,26 +263,28 @@ class _GlassOtpFieldState extends State<GlassOtpField>
               Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  RawOtpField(
-                    controller: _code,
-                    focusNode: _focus,
-                    autofocus: widget.autofocus,
-                    enabled: widget.enabled,
-                    isError: wrong,
-                    obscureText: widget.obscureText,
-                    semanticLabel: widget.semanticLabel,
-                    onChanged: widget.onChanged,
-                    onCompleted: widget.onCompleted,
-                    slotBuilder: box,
-                    layoutBuilder: (context, slots) => Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (var i = 0; i < slots.length; i++) ...[
-                          if (i > 0)
-                            SizedBox(width: gap + (i * 2 == n ? middle : 0)),
-                          slots[i],
+                  framed(
+                    RawOtpField(
+                      controller: _code,
+                      focusNode: _focus,
+                      autofocus: widget.autofocus,
+                      enabled: widget.enabled,
+                      isError: wrong,
+                      obscureText: widget.obscureText,
+                      semanticLabel: widget.semanticLabel,
+                      onChanged: widget.onChanged,
+                      onCompleted: widget.onCompleted,
+                      slotBuilder: box,
+                      layoutBuilder: (context, slots) => Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (var i = 0; i < slots.length; i++) ...[
+                            if (i > 0)
+                              SizedBox(width: gap + (i * 2 == n ? middle : 0)),
+                            slots[i],
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                   // The tick, beside the code as it is read, left to right.
@@ -308,10 +317,9 @@ class _GlassOtpFieldState extends State<GlassOtpField>
               // A wrong code says so in words, and nothing else moves: the line for them is kept while there are none.
               Padding(
                 padding: const EdgeInsets.only(top: 12),
-                child: wrong
-                    ? Semantics(
-                        liveRegion: true,
-                        child: Text(
+                child: ExcludeSemantics(
+                  child: wrong
+                      ? Text(
                           widget.errorText!,
                           textAlign: TextAlign.center,
                           style: TextStyle(
@@ -320,14 +328,9 @@ class _GlassOtpFieldState extends State<GlassOtpField>
                             fontWeight: FontWeight.w500,
                             decoration: TextDecoration.none,
                           ),
-                        ),
-                      )
-                    : ExcludeSemantics(
-                        child: Text(
-                          ' ',
-                          style: TextStyle(fontSize: sizes.words),
-                        ),
-                      ),
+                        )
+                      : Text(' ', style: TextStyle(fontSize: sizes.words)),
+                ),
               ),
             ],
           ),

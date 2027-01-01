@@ -1255,6 +1255,47 @@ class UnfoldColumn extends InheritedWidget {
   bool updateShouldNotify(UnfoldColumn oldWidget) => false;
 }
 
+// The open glass for a screen reader: a page called [name], where no [GlassRows] on it are a menu of that name. Known after the first frame.
+class _OpenName extends StatefulWidget {
+  const _OpenName({
+    required this.name,
+    required this.rows,
+    required this.child,
+  });
+
+  final String? name;
+  final OpenedRows rows;
+  final Widget child;
+
+  @override
+  State<_OpenName> createState() => _OpenNameState();
+}
+
+class _OpenNameState extends State<_OpenName> {
+  bool _page = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.rows.isEmpty) setState(() => _page = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final page = _page && widget.name != null;
+    return Semantics(
+      container: page,
+      explicitChildNodes: page,
+      scopesRoute: page ? true : null,
+      namesRoute: page ? true : null,
+      label: page ? widget.name : null,
+      child: widget.child,
+    );
+  }
+}
+
 class _GlassUnfoldState extends State<GlassUnfold>
     with TickerProviderStateMixin, Hovers, ClosesOnResize, StaysUnder {
   // ui_core's popover holds the keys, the focus and what a screen reader hears; the glass moves by itself. It closes once the glass has
@@ -2103,7 +2144,13 @@ class _GlassUnfoldState extends State<GlassUnfold>
                                     data: MediaQuery.of(context).copyWith(
                                       textScaler: glassScreenText(context),
                                     ),
-                                    child: Builder(builder: widget.content),
+                                    child: _OpenName(
+                                      name: widget.button
+                                          ? widget.semanticLabel
+                                          : null,
+                                      rows: _rows,
+                                      child: Builder(builder: widget.content),
+                                    ),
                                   ),
                                 ),
                               ),
