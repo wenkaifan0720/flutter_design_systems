@@ -13,6 +13,8 @@
 - **At the accessibility sizes of text a `GlassListRow` with a picture has more room for its words**, as Apple's rows: the picture stands beside the title's first line,
   and a subtitle, a value and a control that goes under the title start at the card's edge under both. All of it stood beside the picture, which was in the middle of
   the row. A title's word that would break beside the picture goes under it.
+- **A `GlassCalendar` is as wide as Apple's in every room**: 399 points at most, in the middle of a wider one, where it took all of it, as on an iPad; names of stretches
+  stand beside it there. On an iPhone its weeks are as far apart as its days beside each other, and it keeps its height. With a Mac's sizes nothing changes.
 
 ## 1.9.0
 

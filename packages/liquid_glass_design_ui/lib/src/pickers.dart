@@ -401,6 +401,14 @@ const _titleMid = <double>[27.5, 31.5, 35.8],
 const _pitch = <double>[55.65, 54.65, 52.7];
 const _dot = 44.0, _below = 3.65;
 
+// Those are of a calendar in 408 points of room. Apple's is 399 wide at most and stands in the middle of a wider room, so that 4.5 are beside
+// it there (iPad, in 802 points: its days from 200 to 600). In less than 399 it takes the whole room.
+const _fullRoom = 408.0, _beside = 4.5;
+
+// How much nearer to its edges what a calendar shows is in [room] points than in 408.
+double _tuck(double room) =>
+    math.min(_beside, math.max(0, (_fullRoom - room) / 2));
+
 bool _never(DateTime _) => false;
 
 // The least room between two weekday names, edge to edge of their lines: about 5.5 points of ink (Apple's least, at 408 points wide and its
@@ -757,6 +765,24 @@ class _GlassCalendarState extends State<GlassCalendar>
   Widget build(BuildContext context) {
     if (widget.namedRanges.isNotEmpty) return _named(context);
     if (!widget.showTime) return _month(context);
+    if (macSizesAt(context)) return _withTime(context, 0);
+    return LayoutBuilder(
+      builder: (context, room) => Align(
+        alignment: Alignment.topCenter,
+        heightFactor: 1,
+        child: SizedBox(
+          width: math.min(_fullRoom, room.maxWidth),
+          child: _withTime(
+            context,
+            _tuck(room.maxWidth),
+            _spare(context, room.maxWidth),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _withTime(BuildContext context, double tuck, [double spare = 0]) {
     final body = MediaQuery.textScalerOf(context).scale(Sizes.of(context).body),
         v = widget.value,
         changed = widget.onChanged,
@@ -767,11 +793,16 @@ class _GlassCalendarState extends State<GlassCalendar>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _month(context),
+        _month(context, timed: true),
         Padding(
           padding: macSizesAt(context)
               ? const EdgeInsetsDirectional.fromSTEB(16, 4, 10, 4)
-              : const EdgeInsetsDirectional.fromSTEB(20.8, 2.7, 12.33, 3.3),
+              : EdgeInsetsDirectional.fromSTEB(
+                  20.8 - tuck,
+                  2.7,
+                  12.33 - tuck,
+                  3.3,
+                ),
           child: Row(
             children: [
               Expanded(
@@ -809,6 +840,7 @@ class _GlassCalendarState extends State<GlassCalendar>
             ],
           ),
         ),
+        if (spare > 0) SizedBox(height: spare),
       ],
     );
   }
@@ -869,7 +901,7 @@ class _GlassCalendarState extends State<GlassCalendar>
           );
         }
         final over = line - high / 2;
-        return Row(
+        final both = Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
@@ -884,6 +916,15 @@ class _GlassCalendarState extends State<GlassCalendar>
               ),
             ),
           ],
+        );
+        if (desk) return both;
+        return Align(
+          alignment: Alignment.topCenter,
+          heightFactor: 1,
+          child: SizedBox(
+            width: math.min(wide + gap + _fullRoom, box.maxWidth),
+            child: both,
+          ),
         );
       },
     );
@@ -955,10 +996,43 @@ class _GlassCalendarState extends State<GlassCalendar>
     },
   );
 
-  Widget _month(BuildContext context) =>
-      MacScaled(child: Builder(builder: _monthIn));
+  // How far apart a calendar's weeks are in [room] points: as its days beside each other.
+  static double _weekIn(double numeral, double room) => math.max(
+    _dot,
+    _byNumber(_pitch, numeral) -
+        math.max(0, _fullRoom - 2 * _beside - room) / 7,
+  );
 
-  Widget _monthIn(BuildContext context) {
+  // What closer weeks leave under a calendar: Apple's is as high in a narrow room as in a wide one.
+  double _spare(BuildContext context, double room) {
+    final m = _days.month,
+        first = RawWidgetsLocalizations.of(context).firstDayOfWeek,
+        before = (DateTime(m.year, m.month).weekday - first + 7) % 7,
+        weeks = ((before + DateTime(m.year, m.month + 1, 0).day) / 7).ceil(),
+        numeral = _style(_title3, MediaQuery.textScalerOf(context).scale(17));
+    return weeks * (_byNumber(_pitch, numeral) - _weekIn(numeral, room));
+  }
+
+  Widget _month(BuildContext context, {bool timed = false}) =>
+      widget._popover || macSizesAt(context)
+      ? MacScaled(child: Builder(builder: _monthIn))
+      : LayoutBuilder(
+          builder: (context, room) => Align(
+            alignment: Alignment.topCenter,
+            heightFactor: 1,
+            child: SizedBox(
+              width: math.min(_fullRoom, room.maxWidth),
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom: timed ? 0 : _spare(context, room.maxWidth),
+                ),
+                child: _monthIn(context, room.maxWidth),
+              ),
+            ),
+          ),
+        );
+
+  Widget _monthIn(BuildContext context, [double room = _fullRoom]) {
     final on = widget.onChanged != null,
         // What [MacScaled] holds is laid out as a phone's.
         desk = macSizesAt(
@@ -973,8 +1047,13 @@ class _GlassCalendarState extends State<GlassCalendar>
     // In a popover: the title's middle 35.2 under the top, the weekdays' 78.35, the first week's 110.7, weeks 45.7 apart.
     final pop = widget._popover,
         dot = pop ? 42.7 : _dot,
-        inset = pop ? 17.2 : 13.8;
+        tuck = _tuck(room),
+        inset = pop ? 17.2 : 13.8 - tuck;
     final pitch = _byNumber(_pitch, numeral) * (pop ? 45.7 / 55.65 : 1),
+        // The weeks are as far apart as the days beside each other, and begin at the same height.
+        week = pop
+            ? pitch
+            : _weekIn(numeral, room),
         header = 2 * (_byNumber(_titleMid, numeral) + (pop ? 7.7 : 0));
     // Our numbers stand 0.8 lower in their line than Apple's, so the weekdays' row is that much shorter.
     final heads =
@@ -1050,7 +1129,7 @@ class _GlassCalendarState extends State<GlassCalendar>
             child: Row(
               children: [
                 // The ring of the keyboard's focus stands 10 points around the title.
-                SizedBox(width: pop ? 11.3 : 16),
+                SizedBox(width: pop ? 11.3 : 16 - tuck),
                 // The title takes the room the arrows leave, and only as much of it as its words need.
                 Expanded(
                   child: Align(
@@ -1242,7 +1321,7 @@ class _GlassCalendarState extends State<GlassCalendar>
                             ? tint
                             : ink);
               final cell = SizedBox(
-                height: pitch,
+                height: week,
                 child: Center(
                   child: Ring(
                     shown: states.contains(WidgetState.focused),
@@ -1390,8 +1469,8 @@ class _GlassCalendarState extends State<GlassCalendar>
                                       (way == TextDirection.rtl ? 3.5 : 0),
                                 )
                               : EdgeInsetsDirectional.only(
-                                  start: _byNumber(_dayStart, numeral),
-                                  end: _byNumber(_dayEnd, numeral),
+                                  start: _byNumber(_dayStart, numeral) - tuck,
+                                  end: _byNumber(_dayEnd, numeral) - tuck,
                                 ),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
