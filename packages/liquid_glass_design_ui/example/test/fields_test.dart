@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -103,6 +104,75 @@ void main() {
         GlassRowAccessory.checkmark,
       );
     },
+  );
+  testWidgets(
+    "the commands open with the system's own key, and show it",
+    (t) async {
+      t.view
+        ..physicalSize = const Size(804, 1748)
+        ..devicePixelRatio = 2;
+      addTearDown(t.view.reset);
+      await t.runAsync(loadGlass);
+      await t.pumpWidget(
+        WidgetsApp(
+          color: const Color(0xFF0088FF),
+          builder: (context, _) => FieldsPage(
+            brightness: Brightness.light,
+            kind: GlassKind.regular,
+            onClose: () {},
+          ),
+        ),
+      );
+      await t.pump(const Duration(seconds: 1));
+      final page = t
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      while (find.byType(GlassBarSearch).evaluate().isEmpty &&
+          page.pixels < page.maxScrollExtent) {
+        page.jumpTo(page.pixels + 300);
+        await t.pump();
+      }
+      await bring(t, find.byType(GlassBarSearch));
+      await t.pumpAndSettle();
+      await t.tap(
+        find
+            .descendant(
+              of: find.byType(GlassNavigationBar),
+              matching: find.bySemanticsLabel('Search'),
+            )
+            .first,
+      );
+      await t.pumpAndSettle();
+      final apple = defaultTargetPlatform == TargetPlatform.macOS;
+      for (final own in [false, true]) {
+        final held = own == apple
+            ? LogicalKeyboardKey.metaLeft
+            : LogicalKeyboardKey.controlLeft;
+        await t.sendKeyDownEvent(held);
+        await t.sendKeyEvent(LogicalKeyboardKey.keyK);
+        await t.sendKeyUpEvent(held);
+        await t.pumpAndSettle();
+        expect(
+          find.byType(GlassCommandPalette),
+          own ? findsOneWidget : findsNothing,
+        );
+      }
+      expect(
+        find.descendant(
+          of: find.byType(GlassCommandPalette),
+          matching: find.textContaining('Ctrl', findRichText: true),
+        ),
+        // A Mac's sign for Command is drawn.
+        apple ? findsNothing : findsWidgets,
+      );
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await t.pumpAndSettle();
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.macOS,
+      TargetPlatform.windows,
+      TargetPlatform.linux,
+    }),
   );
   testWidgets(
     'a file chosen goes up to done under the drop place, and the steps move on',
