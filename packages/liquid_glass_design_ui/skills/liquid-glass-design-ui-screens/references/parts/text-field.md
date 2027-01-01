@@ -23,7 +23,7 @@ A text field takes an answer of a few words on one line.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputType? keyboardType`: The keyboard it asks for.
 - `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard begins words.
+- `TextCapitalization? textCapitalization`: How the keyboard begins words.
 - `List<TextInputFormatter>? inputFormatters`: Run on every change.
 - `Iterable<String> autofillHints = const []`: What the platform's autofill may put in it.
 - `int? maxLines = 1`: The most lines it shows before it scrolls; null to grow with its text.

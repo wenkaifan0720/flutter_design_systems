@@ -779,6 +779,40 @@ void main() {
       expect(said.last, '');
     });
 
+    for (final (name, field) in [
+      ('a text field', const GlassTextField(hintText: 'Name')),
+      (
+        'the command palette',
+        GlassCommandPalette(
+          commands: [GlassCommand(label: 'Copy', onPressed: () {})],
+          hintText: 'Name',
+        ),
+      ),
+    ]) {
+      testWidgets('the hint of $name is never seen with the first letter', (
+        t,
+      ) async {
+        await t.pumpWidget(page(SizedBox(width: 400, child: field)));
+        await t.tap(find.byType(EditableText));
+        await t.pumpAndSettle();
+        double seen() => t
+            .widgetList<FadeTransition>(
+              find.ancestor(
+                of: find.text('Name'),
+                matching: find.byType(FadeTransition),
+              ),
+            )
+            .fold(1, (all, fade) => all * fade.opacity.value);
+        expect(seen(), 1);
+        await t.enterText(find.byType(EditableText), 'c');
+        await t.pump();
+        expect(seen(), 0);
+        await t.enterText(find.byType(EditableText), '');
+        await t.pump();
+        expect(seen(), 1);
+      });
+    }
+
     testWidgets(
       'the hint is never seen with the first letter, and the clear button fades under a finger, as Apple\'s',
       (t) async {

@@ -139,11 +139,12 @@ class _ReturnPressesState extends State<ReturnPresses> {
 
   // Whether Return starts a line in [field], as [EditableText] has it: not in a title that grows and yet ends at Return.
   static bool _startsLine(EditableText field) =>
+      field.maxLines != 1 &&
       (field.textInputAction ??
-          (field.keyboardType == TextInputType.multiline
-              ? TextInputAction.newline
-              : TextInputAction.done)) ==
-      TextInputAction.newline;
+              (field.keyboardType == TextInputType.multiline
+                  ? TextInputAction.newline
+                  : TextInputAction.done)) ==
+          TextInputAction.newline;
 
   @override
   Widget build(BuildContext context) => _Presses(

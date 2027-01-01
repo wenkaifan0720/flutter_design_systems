@@ -93,6 +93,7 @@ import 'under_keyboard.dart';
 import 'unfold.dart' show UnfoldColumn;
 import 'web_focus.dart';
 import 'squircle.dart';
+import 'whole_glass.dart';
 
 // Apple's swipe actions: capsules 60 wide and up to 50 high, 10 apart and 10 from the row's edge, at least 4 from its top and foot, with
 // their names 4 under them in 13-point grey. Where 50 is high enough they are circles.
@@ -6957,8 +6958,8 @@ class GlassPagination extends StatelessWidget {
       onChanged: onChanged,
       child: Glass(
         brightness: brightness,
-        child: Padding(
-          padding: const EdgeInsets.all(4),
+        child: WholeGlass(
+          edge: 4,
           child: SizedBox(
             width: places.length * place,
             height: high - 8,

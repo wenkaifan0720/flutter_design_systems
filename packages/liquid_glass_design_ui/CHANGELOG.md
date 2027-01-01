@@ -37,6 +37,25 @@
   too. With Thai words it was up to three points.
 - **A card in a `GlassContextMenu` stays in sight while a finger holds it, also after the menu had no items for a while**, as when several cards
   are picked. With a Mac's sizes it was gone until the menu opened.
+- **A field that an on-screen keyboard would cover is scrolled over it**, in any list on a `GlassApp` or a `GlassHost`, as on an iPhone, and the
+  list's last row can be scrolled over the keyboard too. Both stayed behind the keyboard unless the app left room for it. Room that your app leaves
+  by itself counts, so nothing is left twice, and you can take yours out. A page that doesn't scroll stays as it is.
+- **A `GlassTextField` for plain words begins each sentence with a capital**, as an iPhone's fields do. One for mail and web addresses, numbers, a
+  password or the name of an account doesn't, as its `keyboardType`, `obscureText` and `autofillHints` say. Your own `textCapitalization`
+  goes: `TextCapitalization.none` gives what was there.
+- **On an iPhone and an iPad a field of one line has the keyboard's grey Return**, where it was a blue Done. It ends typing as before. Your own
+  `textInputAction` goes.
+- **The magnifier over a field's words is a drop of clear glass**, on a phone and a tablet: it comes out of the line as a finger holds the caret or
+  pulls a handle, stands over the finger and shows the words there a quarter larger, and sinks back as the finger lets go. It was a small one
+  with a blue ring that made nothing larger. With Reduce Transparency it is a plain one, and with Reduce Motion it fades in its place.
+- An empty field with an Arabic or a Thai hint is as high as with words in it, in an app with a font of its own. It was up to a point higher and
+  got lower with the first letter.
+- **What has gone under a `GlassNavigationBar` is out of reach there**, as on an iPhone, an iPad and a Mac. A tap beside its title opened the row under
+  it, which is hardly seen there. Now it takes the page to its top, as Apple's does and as a tap on the status bar; that needs the bar's `controller`
+  or a `GlassBarRoom`. With a Mac's sizes a click there does nothing. A drag or a wheel that begins on the bar doesn't scroll the page any more.
+- **A card of a `GlassBoard` with `menuOf` is there once as a finger takes it along.** Where the finger went on before the menu was open, a second one
+  stayed in the card's place for some .4 s.
+- **The hint of a `GlassTextField` and of the command palette goes with the first letter**, as an iPhone's does. For a frame or two it stood under it.
 
 ## 1.5.3
 

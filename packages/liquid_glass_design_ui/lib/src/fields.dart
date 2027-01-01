@@ -27,6 +27,7 @@ import 'hover.dart' show presentsAsDesktop;
 import 'laws.dart';
 import 'line.dart';
 import 'mac_bezel.dart';
+import 'magnifier.dart';
 import 'menu_panels.dart' show wideMenus;
 import 'motion.dart';
 import 'over_all.dart' show navigatorOver;
@@ -273,7 +274,7 @@ class GlassTextField extends StatefulWidget {
     this.autofocus = false,
     this.keyboardType,
     this.textInputAction,
-    this.textCapitalization = TextCapitalization.none,
+    TextCapitalization? textCapitalization,
     this.inputFormatters,
     this.autofillHints = const [],
     this.maxLines = 1,
@@ -290,7 +291,8 @@ class GlassTextField extends StatefulWidget {
     this.errorText,
     this.brightness,
   }) : fieldStyle = fieldStyle ?? GlassTextFieldStyle.filled,
-       _named = fieldStyle != null;
+       _named = fieldStyle != null,
+       _capitals = textCapitalization;
 
   /// The text; null creates a controller.
   final TextEditingController? controller;
@@ -322,11 +324,22 @@ class GlassTextField extends StatefulWidget {
   /// The keyboard it asks for.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The keyboard's action key. Null gives a field of one line an iPhone's and an iPad's grey Return, which ends typing, and Android's
+  /// tick; in one of several lines the key starts a line.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard begins words.
-  final TextCapitalization textCapitalization;
+  /// How the keyboard begins words. Without one it begins each sentence with a capital, as Apple's fields do, where plain words are typed, and
+  /// none in a field for addresses, numbers, a password or the name of an account, as [keyboardType], [obscureText] and [autofillHints] say.
+  TextCapitalization get textCapitalization =>
+      _capitals ??
+      (!obscureText &&
+              (keyboardType == null ||
+                  keyboardType == TextInputType.text ||
+                  keyboardType == TextInputType.multiline) &&
+              !autofillHints.any(_asTyped.contains)
+          ? TextCapitalization.sentences
+          : TextCapitalization.none);
+  final TextCapitalization? _capitals;
 
   /// Run on every change.
   final List<TextInputFormatter>? inputFormatters;
@@ -377,6 +390,27 @@ class GlassTextField extends StatefulWidget {
 
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
+
+  // Where a capital would be wrong, whatever keyboard is asked for.
+  static const _asTyped = {
+    AutofillHints.email,
+    AutofillHints.impp,
+    AutofillHints.newPassword,
+    AutofillHints.newUsername,
+    AutofillHints.oneTimeCode,
+    AutofillHints.password,
+    AutofillHints.photo,
+    AutofillHints.url,
+    AutofillHints.username,
+  };
+
+  // Flutter's own for one line is the blue Done. A line's end ends typing there, and is the grey Return on an iPhone.
+  TextInputAction? get _returnKey =>
+      textInputAction ??
+      (defaultTargetPlatform == TargetPlatform.iOS &&
+              (obscureText || maxLines == 1)
+          ? TextInputAction.newline
+          : null);
 
   @override
   State<GlassTextField> createState() => _GlassTextFieldState();
@@ -575,7 +609,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
           obscureText: widget.obscureText,
           autofocus: widget.autofocus,
           keyboardType: widget.keyboardType,
-          textInputAction: widget.textInputAction,
+          textInputAction: widget._returnKey,
           textCapitalization: widget.textCapitalization,
           inputFormatters: widget.inputFormatters,
           autofillHints: widget.autofillHints,
@@ -604,6 +638,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
           cursorColor: accent,
           selectionControls: _knobs(context, accent),
           contextMenuBuilder: _editMenu(widget.brightness),
+          magnifierConfiguration: glassMagnifier(widget.brightness),
           cursorWidth: _caret,
           cursorRadius: const Radius.circular(1),
           selectionColor: accent.withValues(alpha: .25),
@@ -685,6 +720,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
                                 child: SystemLine(
                                   child: RawTextFieldHint(
                                     field: details,
+                                    fadeDuration: Duration.zero,
                                     // As wide as the words' room, so that it stands where they will: left to right that ends by the caret and 1
                                     // before the field's right edge, right to left at the edge.
                                     hint: Container(
@@ -697,7 +733,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
                                       // A message's is one line, cut short, as Apple's in a field that grows: it holds the
                                       // field's height once there are words. Without a hint it is a space: the baseline of an empty
                                       // line lies lower than the words', and made the field higher.
-                                      child: Text(
+                                      child: _HintWords(
                                         (widget.hintText ?? '').isEmpty
                                             ? ' '
                                             : widget.hintText!,
@@ -1575,11 +1611,14 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                   complete: widget.onEditingComplete,
                   submitted: submitted,
                 );
-      final lens = ExcludeSemantics(
-        child: _glyph(
-          widget.finds ? _Glyph.fineLens : _Glyph.lens,
-          ink,
-          20 * grow,
+      // A press on the lens is one beside the words.
+      final lens = IgnorePointer(
+        child: ExcludeSemantics(
+          child: _glyph(
+            widget.finds ? _Glyph.fineLens : _Glyph.lens,
+            ink,
+            20 * grow,
+          ),
         ),
       );
       Widget on({required Widget child}) => widget.filled
@@ -1598,6 +1637,7 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
         child: Stack(
           fit: StackFit.passthrough,
           children: [
+            Positioned.fill(child: _beside(context)),
             // Not round the button: that has a focus of its own.
             Focus(
               canRequestFocus: false,
@@ -1687,6 +1727,9 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                   contextMenuBuilder: _editMenu(
                                     widget.brightness,
                                   ),
+                                  magnifierConfiguration: glassMagnifier(
+                                    widget.brightness,
+                                  ),
                                   cursorWidth: 2,
                                   cursorRadius: const Radius.circular(1),
                                   selectionColor: accent.withValues(alpha: .25),
@@ -1757,7 +1800,7 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                               ),
                                             );
                                           },
-                                          child: Text(
+                                          child: _HintWords(
                                             hint,
                                             // Stronger in the bar of an iPad.
                                             style:
@@ -1821,6 +1864,25 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
         ),
       );
     },
+  );
+
+  // Under the words: a press on the glass beside them, on the lens or at an end, begins to write, as in Apple's (iOS 27.2), and in a Mac's
+  // marks what is in the field (macOS 27.3).
+  Widget _beside(BuildContext context) => TextFieldTapRegion(
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: widget.enabled
+          ? () {
+              widget.focusNode.requestFocus();
+              if (!GlassSizes.isDesktopOf(context)) return;
+              widget.controller.selection = TextSelection(
+                baseOffset: 0,
+                extentOffset: widget.controller.text.length,
+              );
+            }
+          : null,
+    ),
   );
 
   Widget _arranged(
@@ -1991,6 +2053,9 @@ class BarNameFieldState extends State<BarNameField> {
                           cursorColor: accent,
                           selectionControls: _knobs(context, accent),
                           contextMenuBuilder: _editMenu(widget.brightness),
+                          magnifierConfiguration: glassMagnifier(
+                            widget.brightness,
+                          ),
                           cursorWidth: 2,
                           cursorRadius: const Radius.circular(1),
                           selectionColor: accent.withValues(alpha: .25),
@@ -2052,6 +2117,38 @@ const _nameFill = Tones(
   Color(0x33767680),
   Color(0x52767680),
 );
+
+/// The words of an empty field, on lines as high as those typed into it: a script that the field's own font doesn't have, as Thai in an app with a
+/// font of its own, comes from one with a higher line.
+class _HintWords extends StatelessWidget {
+  const _HintWords(
+    this.words, {
+    this.style,
+    this.textAlign,
+    this.maxLines,
+    this.overflow,
+  });
+
+  final String words;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+  final int? maxLines;
+  final TextOverflow? overflow;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    words,
+    style: style,
+    // As EditableText's.
+    strutStyle: StrutStyle.fromTextStyle(
+      DefaultTextStyle.of(context).style.merge(style),
+      forceStrutHeight: true,
+    ),
+    textAlign: textAlign,
+    maxLines: maxLines,
+    overflow: overflow,
+  );
+}
 
 // Measured on Apple's: the round mark that clears a search is a quarter strong under a finger. It stays so for .15 s after the words have
 // gone, and shrinks away in .1. Where they go by themselves, as when the search ends, it is gone in .07.
@@ -4494,6 +4591,9 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                         cursorColor: accent,
                         selectionControls: _knobs(context, accent),
                         contextMenuBuilder: _editMenu(widget.brightness),
+                        magnifierConfiguration: glassMagnifier(
+                          widget.brightness,
+                        ),
                         cursorWidth: 2,
                         cursorRadius: const Radius.circular(1),
                         selectionColor: accent.withValues(alpha: .25),
@@ -4504,9 +4604,10 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           child: RawTextFieldHint(
                             field: details,
+                            fadeDuration: Duration.zero,
                             hint: DefaultGlassTextTone(
                               tone: GlassTextTone.secondary,
-                              child: Text(_hint),
+                              child: _HintWords(_hint),
                             ),
                           ),
                         ),
