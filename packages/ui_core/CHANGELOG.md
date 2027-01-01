@@ -166,6 +166,11 @@
   `RawButton` does. It went on up to 18 pixels outside, and then stopped for good.
 - In an app on Windows, a `RawDateField`, a `RawTimeField` and a `RawDateTimeField` no longer throw a `PlatformException` as the keyboard
   focus comes to them. It left them without a connection to the touch keyboard.
+- **A screen reader on a Mac, Windows or Linux hears what comes up by itself**: a toast, a message in a live region, and an alert with its
+  question. Flutter passes none of it on there, so ui_core announces it. What changes many times a second is read once it rests.
+- A dialog without a button has the keyboard on its name there, where a screen reader begins. It was nowhere.
+- A tab and a `RawButton` with `RawButtonRole.menuItem` are buttons for a screen reader on a Mac, Windows and Linux, which know no such roles from
+  Flutter. They were texts that nobody could press.
 
 ## 3.27.0
 

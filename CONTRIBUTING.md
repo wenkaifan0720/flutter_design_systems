@@ -40,6 +40,11 @@ packages alone. `newest` runs every design system's shared checks on Flutter's l
 beta, as every week: it tells what a new Flutter breaks, and counts for nothing else. `tool/ci_pick.py` says at its head
 how each of them picks.
 
+No test tells these with a new Flutter, so look at them by hand:
+
+- Whether a screen reader in an app on a Mac, Windows or Linux reads a live region by itself. ui_core announces them there
+  (`packages/ui_core/lib/src/internal/desktop_semantics.dart`), and would then say everything twice.
+
 CI also runs:
 
 - `dart format --output=none --set-exit-if-changed packages tool`;

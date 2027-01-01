@@ -1,0 +1,233 @@
+// What a screen reader is told in an app on a Mac, Windows and Linux, where
+// Flutter keeps live regions, the names of pages and all roles from it.
+import 'dart:async';
+import 'dart:ui' show Tristate;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
+
+import 'behaviour_harness.dart';
+
+// What was announced since the last time.
+List<String> _said(WidgetTester tester) => [
+  for (final one in tester.takeAnnouncements()) one.message,
+];
+
+Future<void> _pass(WidgetTester tester, [int milliseconds = 400]) async {
+  // The focus, and then what is said of it.
+  await tester.pump();
+  await tester.pump();
+  await tester.pump(Duration(milliseconds: milliseconds));
+  await tester.pump();
+}
+
+SemanticsData _of(WidgetTester tester, String name) =>
+    tester.getSemantics(find.bySemanticsLabel(name)).getSemanticsData();
+
+// A button, by which ui_core begins to listen, and [child].
+Widget _page(Widget child) => harness(
+  Column(
+    children: [
+      RawButton(
+        onPressed: () {},
+        builder: (context, states, _) => const Text('Save'),
+      ),
+      child,
+    ],
+  ),
+);
+
+Widget _region(String words) =>
+    Semantics(container: true, liveRegion: true, child: Text(words));
+
+void main() {
+  const desktops = TargetPlatformVariant({
+    TargetPlatform.macOS,
+    TargetPlatform.windows,
+    TargetPlatform.linux,
+  });
+  const others = TargetPlatformVariant({
+    TargetPlatform.iOS,
+    TargetPlatform.android,
+  });
+
+  group('a live region', () {
+    testWidgets('is read as it comes and as it changes', (tester) async {
+      await tester.pumpWidget(_page(const SizedBox()));
+      await tester.pumpWidget(_page(Column(children: [_region('Offline')])));
+      await _pass(tester);
+      expect(_said(tester), ['Offline']);
+
+      await tester.pumpWidget(
+        _page(Column(children: [_region('Offline'), _region('Saved')])),
+      );
+      await _pass(tester);
+      expect(_said(tester), ['Saved']);
+
+      // A count: only where it rests.
+      for (var i = 1; i < 6; i++) {
+        await tester.pumpWidget(
+          _page(Column(children: [_region('Offline'), _region('$i of 9')])),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(_said(tester), isEmpty);
+      await _pass(tester);
+      expect(_said(tester), ['5 of 9']);
+
+      await tester.pumpWidget(_page(const SizedBox()));
+      await _pass(tester);
+      expect(_said(tester), isEmpty);
+    }, variant: desktops);
+
+    testWidgets('of a part that announces by itself is read once', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        harness(
+          Align(
+            alignment: Alignment.topCenter,
+            child: RawCombobox<String>(
+              search: (query) => throw StateError('offline'),
+              semanticLabel: 'Fruit',
+              fieldBuilder: (context, field) => SizedBox(
+                width: 200,
+                child: EditableText(
+                  controller: field.controller,
+                  focusNode: field.focusNode,
+                  style: const TextStyle(fontSize: 14),
+                  cursorColor: const Color(0xFF000000),
+                  backgroundCursorColor: const Color(0xFF808080),
+                ),
+              ),
+              optionBuilder: (context, option, states) => Text(option),
+              errorBuilder: (context, error) =>
+                  const ExcludeSemantics(child: Text('Offline')),
+            ),
+          ),
+        ),
+      );
+      await _pass(tester);
+      _said(tester);
+      await tester.enterText(find.byType(EditableText), 'fi');
+      await _pass(tester);
+      await _pass(tester);
+      expect(tester.takeException(), anyOf(isNull, isStateError));
+      expect(_said(tester).where((words) => words.contains('load')), [
+        "Couldn't load results",
+      ]);
+    }, variant: desktops);
+
+    testWidgets('leaves no timer to a test that ends before it is read', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_page(const SizedBox()));
+      await tester.pumpWidget(_page(_region('Saved')));
+      await tester.pump();
+    }, variant: desktops);
+
+    testWidgets('is the engine\'s own on a phone', (tester) async {
+      await tester.pumpWidget(_page(const SizedBox()));
+      await tester.pumpWidget(_page(_region('Saved')));
+      await _pass(tester);
+      expect(_said(tester), isEmpty);
+    }, variant: others);
+
+    testWidgets('of a toast is read once', (tester) async {
+      await tester.pumpWidget(
+        harness(
+          const SizedBox.expand(),
+          wrap: (context, navigator) => RawToaster(
+            toastBuilder: (context, toast) => Text(toast.toast.message),
+            child: navigator!,
+          ),
+        ),
+      );
+      final toaster = tester.state<RawToasterState>(find.byType(RawToaster));
+      toaster.show(const RawToast(message: 'Revision 1 saved'));
+      await _pass(tester);
+      expect(_said(tester), ['Revision 1 saved']);
+      await _pass(tester, 5000);
+      await _pass(tester, 2000);
+      expect(_said(tester), isEmpty);
+    }, variant: desktops);
+  });
+
+  testWidgets('an alert is read as it opens', (tester) async {
+    await tester.pumpWidget(_page(const SizedBox()));
+    await _pass(tester);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    Future<void> open({bool isAlert = true, bool hasButton = true}) async {
+      unawaited(
+        navigator.push(
+          RawModalDialogRoute<void>(
+            isAlert: isAlert,
+            builder: (context, details) => RawAlertDialog(
+              title: 'Delete this photo?',
+              content: const Text('It stays in the bin for 30 days.'),
+              actions: [
+                if (hasButton)
+                  RawDialogAction(label: 'Delete', onPressed: details.close),
+              ],
+            ),
+          ),
+        ),
+      );
+      await _pass(tester);
+    }
+
+    Tristate focused(String name) =>
+        _of(tester, name).flagsCollection.isFocused;
+
+    // The keyboard is on its button, which is read by itself.
+    await open();
+    expect(focused('Delete'), Tristate.isTrue);
+    expect(_said(tester), [
+      'Delete this photo?\nIt stays in the bin for 30 days.',
+    ]);
+    navigator.pop();
+    await _pass(tester, 1000);
+    expect(_said(tester), isEmpty, reason: 'nothing it covered is new');
+
+    // With no button it is on the name, and the rest is read after that.
+    await open(hasButton: false);
+    expect(focused('Delete this photo?'), Tristate.isTrue);
+    expect(_said(tester), ['It stays in the bin for 30 days.']);
+    navigator.pop();
+    await _pass(tester, 1000);
+
+    // Of a dialog that is no alert, the name.
+    await open(isAlert: false);
+    expect(_said(tester), ['Delete this photo?']);
+  }, variant: desktops);
+
+  testWidgets('a tab and a menu item are buttons, which can be pressed', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _page(
+        Column(
+          children: [
+            for (final role in [RawButtonRole.tab, RawButtonRole.menuItem])
+              RawButton(
+                role: role,
+                selected: role == RawButtonRole.tab,
+                semanticLabel: role.name,
+                onPressed: () {},
+                builder: (context, states, _) =>
+                    const SizedBox.square(dimension: 40),
+              ),
+          ],
+        ),
+      ),
+    );
+    final isDesktop = desktops.values.contains(defaultTargetPlatform);
+    for (final name in ['tab', 'menuItem']) {
+      expect(_of(tester, name).flagsCollection.isButton, isDesktop);
+    }
+    tester.takeException();
+  }, variant: TargetPlatformVariant.all());
+}
