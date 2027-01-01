@@ -12,6 +12,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/browser_menu.dart';
 import 'internal/double_click.dart';
 import 'internal/drags.dart' show controlDragDevices;
 import 'internal/draw_over.dart';
@@ -87,7 +88,8 @@ class RawListSelection<T extends Object> extends StatefulWidget {
   ///
   /// Shift and an arrow or a click then chooses all rows from the first one to
   /// there. Cmd and a click, on Windows and Linux Ctrl, adds a row or takes it
-  /// away, and Cmd+A or Ctrl+A chooses all.
+  /// away, and Cmd+A or Ctrl+A chooses all. In an app on macOS and iOS
+  /// Shift+Cmd+A chooses none; in a browser it stays the browser's.
   final bool multiple;
 
   /// Whether several rows are being chosen, to do something with them.
@@ -581,12 +583,16 @@ class _RawListSelectionState<T extends Object>
       _moveTo(widget.values[to], extend: shift);
       return KeyEventResult.handled;
     }
-    if (command && !alt && key == LogicalKeyboardKey.keyA) {
-      if (!widget.multiple || widget.onChanged == null || shift) {
+    if (command &&
+        !alt &&
+        // Shift+Cmd+A is Chrome's own, to search its tabs.
+        (!shift || _apple && !RawBrowserMenu.inBrowser) &&
+        key == LogicalKeyboardKey.keyA) {
+      if (!widget.multiple || widget.onChanged == null) {
         return KeyEventResult.ignored;
       }
-      final all = {...widget.values};
-      if (!setEquals(all, widget.selected)) widget.onChanged!(all);
+      final now = shift ? <T>{} : {...widget.values};
+      if (!setEquals(now, widget.selected)) widget.onChanged!(now);
       return KeyEventResult.handled;
     }
     if (command || alt) return KeyEventResult.ignored;

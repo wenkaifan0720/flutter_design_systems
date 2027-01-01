@@ -12,6 +12,8 @@
   tap adds a row or takes it away, and a finger drawn along the rows' `RawListSelectionItemDetails.handle`s does so with each row it comes to;
   near the ends of the list the list scrolls. With `onEditingChanged` two fingers on the rows begin it. `RawListSelectionItem.maybeOf` gives a
   design system's own row what it needs to draw the circle.
+- In an app on macOS and iOS Shift+Cmd+A in a `RawListSelection` with `multiple` chooses none, as in Apple's lists. In a browser it does what
+  the browser has it for, as before.
 
 ### Fixed
 
