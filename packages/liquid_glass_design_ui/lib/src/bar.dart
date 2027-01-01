@@ -3505,13 +3505,20 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                         child: Stack(
                           clipBehavior: Clip.none,
                           children: [
-                            // Under the status bar's room, which has to be reached to answer.
+                            // Under the status bar's room, which has to be reached to answer. What lies still right under the glass is free
+                            // to its top: it reaches past it, as the edge does, only once the page has gone under the bar.
                             if (!_gone && _ride.value < .5)
                               Positioned(
                                 left: 0,
                                 right: 0,
                                 top: 0,
-                                height: foot + lined,
+                                height:
+                                    foot +
+                                    lined -
+                                    (_nothing || under == 0
+                                        ? GlassScrollEdge.foot -
+                                              GlassBarPlace.top.height
+                                        : 0),
                                 child: _ground(desk: desk),
                               ),
                             if (bar.controller case final list?)

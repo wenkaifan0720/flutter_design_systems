@@ -17,9 +17,12 @@ void main() {
     EdgeInsets safe = const EdgeInsets.only(top: 62, bottom: 34),
     bool mac = false,
     bool hides = false,
+    bool known = true,
+    double offset = 400,
+    double before = 0,
   }) async {
     did = [];
-    scroll = ScrollController(initialScrollOffset: 400);
+    scroll = ScrollController(initialScrollOffset: offset);
     addTearDown(scroll.dispose);
     await ready(t, size: size);
     final page = MediaQuery(
@@ -28,6 +31,7 @@ void main() {
         children: [
           ListView.builder(
             controller: scroll,
+            padding: EdgeInsets.only(top: before),
             itemExtent: 44,
             itemCount: 100,
             itemBuilder: (context, i) => GestureDetector(
@@ -41,7 +45,7 @@ void main() {
             alignment: Alignment.topCenter,
             child: GlassNavigationBar(
               title: const Text('Title'),
-              controller: scroll,
+              controller: known ? scroll : null,
               hidesOnScroll: hides,
               trailing: [
                 GlassButtonGroup(
@@ -115,6 +119,59 @@ void main() {
       await t.pumpAndSettle();
       expect(scroll.offset, lessThan(300));
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  }
+
+  for (final (name, size, safe, mac) in [
+    (
+      'a phone',
+      const Size(402, 874),
+      const EdgeInsets.only(top: 62, bottom: 34),
+      false,
+    ),
+    (
+      'an iPad',
+      const Size(820, 1180),
+      const EdgeInsets.only(top: 32, bottom: 20),
+      false,
+    ),
+    ('a Mac', const Size(900, 600), EdgeInsets.zero, true),
+  ]) {
+    for (final known in [true, false]) {
+      testWidgets(
+        'at rest the first row under it is free to its top on $name'
+        '${known ? '' : ', without a controller too'}',
+        (t) async {
+          final top = safe.top + GlassBarPlace.top.height + 8;
+          await show(
+            t,
+            size: size,
+            safe: safe,
+            mac: mac,
+            known: known,
+            offset: 0,
+            before: top,
+          );
+          final kind = mac ? PointerDeviceKind.mouse : PointerDeviceKind.touch;
+          await t.tapAt(Offset(size.width * .25, top + .5), kind: kind);
+          await t.pumpAndSettle();
+          expect(did, ['row 0']);
+          // Over it is the bar's glass.
+          await t.tapAt(Offset(size.width * .25, top - 12), kind: kind);
+          await t.pumpAndSettle();
+          expect(did, ['row 0']);
+          if (!known) return;
+          // Once it has gone under the bar, it is out of reach to the foot of the bar's edge.
+          scroll.jumpTo(20);
+          await t.pumpAndSettle();
+          await t.tapAt(Offset(size.width * .25, top + .5), kind: kind);
+          await t.pumpAndSettle();
+          expect(did, ['row 0']);
+        },
+        variant: TargetPlatformVariant.only(
+          mac ? TargetPlatform.macOS : TargetPlatform.iOS,
+        ),
+      );
+    }
   }
 
   testWidgets('on a Mac neither a click nor a wheel goes through it', (
