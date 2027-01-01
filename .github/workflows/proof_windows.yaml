@@ -15,11 +15,12 @@ jobs:
     steps:
       - run: git config --global core.longpaths true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          flutter-version: 3.47.0
-          channel: stable
-          cache: true
+      # Not by the action: the machine has no unzip, which its script asks for.
+      - name: Flutter 3.47.0
+        shell: pwsh
+        run: |
+          git clone --quiet --depth 1 --branch 3.47.0 https://github.com/flutter/flutter "$env:RUNNER_TEMP\flutter"
+          "$env:RUNNER_TEMP\flutter\bin" | Out-File $env:GITHUB_PATH -Append
       - name: Resolve the workspace
         run: flutter pub get
       - name: Build the gallery's page
