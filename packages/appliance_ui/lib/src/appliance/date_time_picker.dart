@@ -1,14 +1,17 @@
-/// [ApplianceDateTimePicker], for a day and a time in one field.
+/// [ApplianceDateTimePicker], for a day and a time in one field, and
+/// [ApplianceTimeRangePicker], for a start and an end.
 library;
 
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'choices.dart' show ApplianceSegment, ApplianceSegmentedButton;
 import 'button.dart';
-import 'dates.dart' show ApplianceCalendar;
+import 'dates.dart' show ApplianceCalendar, ApplianceTimePicker;
 import 'finish.dart';
 import 'material.dart';
 import 'overlays.dart' show ApplianceSheet, showApplianceSheet;
@@ -33,7 +36,7 @@ import 'theme.dart';
 /// ```
 ///
 /// {@category Inputs}
-class ApplianceDateTimePicker extends StatefulWidget {
+class ApplianceDateTimePicker extends StatelessWidget {
   /// A field with [value].
   const ApplianceDateTimePicker({
     super.key,
@@ -93,68 +96,18 @@ class ApplianceDateTimePicker extends StatefulWidget {
   /// Whether the time has 24 hours; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
-  @override
-  State<ApplianceDateTimePicker> createState() =>
-      _ApplianceDateTimePickerState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
-      ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
-      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
-      ..add(StringProperty('labelText', labelText, defaultValue: null))
-      ..add(StringProperty('errorText', errorText, defaultValue: null));
-  }
-}
-
-// Below this width the plate rises in a sheet, as the date picker's does.
-const double _sheetBelow = 600;
-
-// The sheet's month at most this wide, as the date picker's.
-const double _sheetMonthWidth = 400;
-
-// The plate's width beside a wide screen's field.
-const double _plateWidth = 360;
-
-class _ApplianceDateTimePickerState extends State<ApplianceDateTimePicker> {
-  bool _sheetOpen = false;
-
-  Future<void> _openSheet() async {
-    setState(() => _sheetOpen = true);
-    await showApplianceSheet<void>(
-      context: context,
-      semanticLabel: widget.labelText,
-      builder: (context) {
-        void close() => Navigator.of(context).pop();
-        return ApplianceSheet(
-          title: Text(RawWidgetsLocalizations.of(context).datePickerHelpText),
-          onClose: close,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _sheetMonthWidth),
-              child: _plate(context, close),
-            ),
-          ),
-        );
-      },
-    );
-    if (mounted) setState(() => _sheetOpen = false);
-  }
-
   // The month, the time and the keys; [close] puts it away.
   Widget _plate(BuildContext context, VoidCallback close) {
     final words = RawWidgetsLocalizations.of(context);
     return RawDateTimePicker(
-      initialValue: widget.value,
-      initialTime: widget.initialTime,
-      firstDate: widget.firstDate,
-      lastDate: widget.lastDate,
-      currentDate: widget.currentDate,
+      initialValue: value,
+      initialTime: initialTime,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      currentDate: currentDate,
       onCommit: (when) {
         close();
-        widget.onChanged?.call(when);
+        onChanged?.call(when);
       },
       onCancel: close,
       builder: (context, picker) => Column(
@@ -170,7 +123,7 @@ class _ApplianceDateTimePickerState extends State<ApplianceDateTimePicker> {
               value: picker.time,
               onChanged: picker.onTimeChanged,
               onEditingComplete: picker.commit,
-              alwaysUse24HourFormat: widget.alwaysUse24HourFormat,
+              alwaysUse24HourFormat: alwaysUse24HourFormat,
               semanticLabel: words.timePickerInputHelpText,
               frameBuilder: (context, states, parts) =>
                   _well(context, states, parts, wrong: false),
@@ -201,93 +154,464 @@ class _ApplianceDateTimePickerState extends State<ApplianceDateTimePicker> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = ApplianceTheme.of(context);
     final words = RawWidgetsLocalizations.of(context);
-    final enabled = widget.onChanged != null;
+    final enabled = onChanged != null;
     final wrong =
-        widget.errorText != null ||
-        widget.error != null ||
+        errorText != null ||
+        error != null ||
         RawInputDecorator.isErrorOf(context);
-    Widget field({VoidCallback? onKey, bool open = false}) => RawDateTimeField(
-      value: widget.value,
-      onChanged: widget.onChanged,
-      firstDate: widget.firstDate,
-      lastDate: widget.lastDate,
-      alwaysUse24HourFormat: widget.alwaysUse24HourFormat,
-      semanticLabel: widget.labelText,
-      frameBuilder: (context, states, parts) => _well(
-        context,
-        {...states, if (open) WidgetState.focused},
-        parts,
-        wrong: wrong,
-        end: _CalendarKey(
-          semanticLabel: words.datePickerHelpText,
-          onPressed: enabled ? onKey : null,
-          open: open,
+    return applianceFieldFrame(
+      labelText: labelText,
+      label: label,
+      helperText: helperText,
+      helper: helper,
+      errorText: errorText,
+      error: error,
+      enabled: enabled,
+      mergeSemantics: false,
+      control: _Opener(
+        semanticLabel: labelText,
+        name: words.datePickerHelpText,
+        enabled: enabled,
+        field: (onKey, {required isOpen}) => RawDateTimeField(
+          value: value,
+          onChanged: onChanged,
+          firstDate: firstDate,
+          lastDate: lastDate,
+          alwaysUse24HourFormat: alwaysUse24HourFormat,
+          semanticLabel: labelText,
+          frameBuilder: (context, states, parts) => _well(
+            context,
+            {...states, if (isOpen) WidgetState.focused},
+            parts,
+            wrong: wrong,
+            end: _WellKey(
+              glyph: RawGlyph.calendar,
+              semanticLabel: words.datePickerHelpText,
+              onPressed: onKey,
+              open: isOpen,
+            ),
+          ),
+          literalBuilder: _literal,
+          separatorBuilder: (context) =>
+              const SizedBox(width: ApplianceSpacing.small),
+          segmentBuilder: _segment,
         ),
+        plate: _plate,
       ),
-      literalBuilder: _literal,
-      separatorBuilder: (context) =>
-          const SizedBox(width: ApplianceSpacing.small),
-      segmentBuilder: _segment,
     );
-    final Widget control;
-    if (!enabled) {
-      control = field();
-    } else if (MediaQuery.sizeOf(context).width < _sheetBelow) {
-      control = field(onKey: _openSheet, open: _sheetOpen);
-    } else {
-      control = RawPopover(
-        motion: RawMotion.spring(
-          dampingRatio: applianceSpringOf(theme.motion.lid).dampingRatio,
-          stiffness: applianceSpringOf(theme.motion.lid).stiffness,
-        ),
-        closeMotion: applianceListCloses(theme.motion),
-        // The plate is named for what it is: the field already says its
-        // label.
-        semanticLabel: words.datePickerHelpText,
-        placement: const RawPopoverPlacement(
-          gap: ApplianceSpacing.tight + 2,
-          margin: ApplianceSpacing.small,
-          preferredExtent: 380,
-          matchAnchorWidth: false,
-          fit: RawPopoverFit.whole,
-        ),
-        anchorBuilder: (context, anchor) =>
-            field(onKey: anchor.toggle, open: anchor.isOpen),
-        // The plate keeps a month's width, as the date picker's does.
-        overlayBuilder: (context, info) => SizedBox(
-          width: math.min(_plateWidth, info.maxSize.width),
-          child: ApplianceMenuReveal(
-            animation: info.animation,
-            below: info.side != RawPopoverSide.above,
-            child: ApplianceMenuPlate(
-              maxHeight: info.maxSize.height,
-              child: Padding(
-                padding: const EdgeInsets.all(ApplianceSpacing.medium),
-                child: _plate(context, info.close),
-              ),
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
+      ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
+      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
+  }
+}
+
+// Below this width the plate rises in a sheet, as the date picker's does.
+const double _sheetBelow = 600;
+
+// The sheet's month at most this wide, as the date picker's.
+const double _sheetMonthWidth = 400;
+
+// The plate's width beside a wide screen's field.
+const double _plateWidth = 360;
+
+/// A typed field and what its key opens: a plate below it, or a sheet on a phone.
+class _Opener extends StatefulWidget {
+  const _Opener({
+    required this.semanticLabel,
+    required this.name,
+    required this.enabled,
+    required this.field,
+    required this.plate,
+  });
+
+  /// The name of the plate, and the title of the sheet.
+  final String name;
+
+  /// What the field is called.
+  final String? semanticLabel;
+  final bool enabled;
+
+  /// The field, whose key calls `onKey`.
+  final Widget Function(VoidCallback? onKey, {required bool isOpen}) field;
+
+  /// What opens; `close` puts it away.
+  final Widget Function(BuildContext context, VoidCallback close) plate;
+
+  @override
+  State<_Opener> createState() => _OpenerState();
+}
+
+class _OpenerState extends State<_Opener> {
+  bool _sheetOpen = false;
+
+  Future<void> _openSheet() async {
+    setState(() => _sheetOpen = true);
+    await showApplianceSheet<void>(
+      context: context,
+      semanticLabel: widget.semanticLabel,
+      builder: (context) {
+        void close() => Navigator.of(context).pop();
+        return ApplianceSheet(
+          title: Text(widget.name),
+          onClose: close,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _sheetMonthWidth),
+              child: widget.plate(context, close),
+            ),
+          ),
+        );
+      },
+    );
+    if (mounted) setState(() => _sheetOpen = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled) return widget.field(null, isOpen: false);
+    if (MediaQuery.sizeOf(context).width < _sheetBelow) {
+      return widget.field(_openSheet, isOpen: _sheetOpen);
+    }
+    final theme = ApplianceTheme.of(context);
+    return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: applianceSpringOf(theme.motion.lid).dampingRatio,
+        stiffness: applianceSpringOf(theme.motion.lid).stiffness,
+      ),
+      closeMotion: applianceListCloses(theme.motion),
+      // The plate is named for what it is: the field already says its label.
+      semanticLabel: widget.name,
+      placement: const RawPopoverPlacement(
+        gap: ApplianceSpacing.tight + 2,
+        margin: ApplianceSpacing.small,
+        preferredExtent: 380,
+        matchAnchorWidth: false,
+        fit: RawPopoverFit.whole,
+      ),
+      anchorBuilder: (context, anchor) =>
+          widget.field(anchor.toggle, isOpen: anchor.isOpen),
+      // The plate keeps a month's width, as the date picker's does.
+      overlayBuilder: (context, info) => SizedBox(
+        width: math.min(_plateWidth, info.maxSize.width),
+        child: ApplianceMenuReveal(
+          animation: info.animation,
+          below: info.side != RawPopoverSide.above,
+          child: ApplianceMenuPlate(
+            maxHeight: info.maxSize.height,
+            child: Padding(
+              padding: const EdgeInsets.all(ApplianceSpacing.medium),
+              child: widget.plate(context, info.close),
             ),
           ),
         ),
-      );
-    }
-    return applianceFieldFrame(
-      labelText: widget.labelText,
-      label: widget.label,
-      helperText: widget.helperText,
-      helper: widget.helper,
-      errorText: widget.errorText,
-      error: widget.error,
-      enabled: enabled,
-      mergeSemantics: false,
-      control: control,
+      ),
     );
   }
 }
 
-// The text field's moulded well round the figures, and [end] (the calendar
-// key) at its end; it grows when the time moves under the day.
+/// A field for a start and an end, such as opening hours. Both can be typed, and
+/// the button at its end opens a display for both: in a panel below, or in a sheet
+/// on a phone. The field shows how long the range is.
+///
+/// An end before the start is on the next day, as of a night shift, and the field
+/// says so.
+///
+/// ```dart
+/// ApplianceTimeRangePicker(labelText: 'Quiet hours', value: const RawTimeRange(RawTimeOfDay(hour: 22, minute: 0), RawTimeOfDay(hour: 7, minute: 0)), onChanged: (range) {})
+/// ```
+///
+/// {@category Inputs}
+class ApplianceTimeRangePicker extends StatelessWidget {
+  /// A field with [value].
+  const ApplianceTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.labelText,
+    this.label,
+    this.helperText,
+    this.helper,
+    this.errorText,
+    this.error,
+    this.minuteStep = 5,
+    this.alwaysUse24HourFormat,
+  }) : assert(minuteStep > 0 && minuteStep <= 30);
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label above it.
+  final String? labelText;
+
+  /// A widget in place of [labelText].
+  final Widget? label;
+
+  /// The help text under it.
+  final String? helperText;
+
+  /// A widget in place of [helperText].
+  final Widget? helper;
+
+  /// The error text under it.
+  final String? errorText;
+
+  /// A widget in place of [errorText]; with one the field has an error.
+  final Widget? error;
+
+  /// How many minutes a button of the display adds.
+  final int minuteStep;
+
+  /// Whether the time has 24 hours; null follows the platform.
+  final bool? alwaysUse24HourFormat;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final theme = ApplianceTheme.of(context);
+    final c = theme.colors;
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final h24 =
+        alwaysUse24HourFormat ?? MediaQuery.alwaysUse24HourFormatOf(context);
+    final enabled = change != null;
+    final isSame = range != null && range.isEmpty;
+    final errorText =
+        this.errorText ?? (isSame ? periods.sameTimesLabel : null);
+    final wrong =
+        errorText != null ||
+        error != null ||
+        RawInputDecorator.isErrorOf(context);
+    return applianceFieldFrame(
+      labelText: labelText,
+      label: label,
+      helperText: helperText,
+      helper: helper,
+      errorText: errorText,
+      error: error,
+      enabled: enabled,
+      mergeSemantics: false,
+      control: _Opener(
+        semanticLabel: labelText,
+        name: words.timePickerDialHelpText,
+        enabled: enabled,
+        field: (onKey, {required isOpen}) => RawTimeRangeField(
+          value: range,
+          onChanged: change,
+          alwaysUse24HourFormat: h24,
+          semanticLabel: labelText,
+          frameBuilder: (context, states, times) => _well(
+            context,
+            {...states, if (isOpen) WidgetState.focused},
+            // On one line, or under one another where that is too long.
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: ApplianceSpacing.small,
+              children: [
+                times,
+                if (range != null && !isSame)
+                  // A screen reader hears it with the range.
+                  ExcludeSemantics(
+                    child: Padding(
+                      // Where the figures begin, and clear of the well's foot on
+                      // a line of its own.
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: _figureRoom,
+                        vertical: ApplianceSpacing.tight,
+                      ),
+                      child: Text(
+                        [
+                          periods.durationLabel(range.duration),
+                          if (range.endsNextDay) periods.nextDayLabel,
+                        ].join(' · '),
+                        style: theme.textTheme.secondary.copyWith(
+                          color: enabled ? c.textMuted : c.textDisabled,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            wrong: wrong,
+            end: _WellKey(
+              glyph: RawGlyph.clock,
+              semanticLabel: words.timePickerDialHelpText,
+              onPressed: onKey,
+              open: isOpen,
+            ),
+          ),
+          literalBuilder: _literal,
+          separatorBuilder: (context) => Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: ApplianceSpacing.tight,
+            ),
+            child: _literal(context, '–'),
+          ),
+          segmentBuilder: _segment,
+        ),
+        plate: (context, close) => _TimeRangePlate(
+          value: range,
+          h24: h24,
+          minuteStep: minuteStep,
+          onCancel: close,
+          onCommit: (next) {
+            close();
+            change?.call(next);
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<RawTimeRange>('value', value))
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(IntProperty('minuteStep', minuteStep, defaultValue: 5));
+  }
+}
+
+// One display for the start and the end, and the keys. It changes a draft until
+// OK.
+class _TimeRangePlate extends StatefulWidget {
+  const _TimeRangePlate({
+    required this.value,
+    required this.h24,
+    required this.minuteStep,
+    required this.onCancel,
+    required this.onCommit,
+  });
+
+  final RawTimeRange? value;
+  final bool h24;
+  final int minuteStep;
+  final VoidCallback onCancel;
+  final ValueChanged<RawTimeRange> onCommit;
+
+  @override
+  State<_TimeRangePlate> createState() => _TimeRangePlateState();
+}
+
+class _TimeRangePlateState extends State<_TimeRangePlate> {
+  late RawTimeRange _draft;
+  bool _isEnd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Without a range the hour that comes.
+    final next = DateTime.now().hour + 1;
+    _draft =
+        widget.value ??
+        RawTimeRange(
+          RawTimeOfDay(hour: next % 24, minute: 0),
+          RawTimeOfDay(hour: (next + 1) % 24, minute: 0),
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    String named(String name, RawTimeOfDay time) =>
+        '$name ${words.formatTimeOfDay(time, alwaysUse24HourFormat: widget.h24)}';
+    final commit = _draft.isEmpty ? null : () => widget.onCommit(_draft);
+    return CallbackShortcuts(
+      bindings: {
+        if (commit != null) ...{
+          // Not as it repeats: Enter may still be down from opening the plate.
+          const SingleActivator(
+            LogicalKeyboardKey.enter,
+            includeRepeats: false,
+          ): commit,
+          const SingleActivator(
+            LogicalKeyboardKey.numpadEnter,
+            includeRepeats: false,
+          ): commit,
+        },
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: ApplianceSpacing.regular,
+        children: [
+          ApplianceSegmentedButton(
+            expand: true,
+            segments: [
+              ApplianceSegment(
+                value: false,
+                label: Text(named(periods.startTimeLabel, _draft.start)),
+              ),
+              ApplianceSegment(
+                value: true,
+                label: Text(named(periods.endTimeLabel, _draft.end)),
+              ),
+            ],
+            value: _isEnd,
+            onChanged: (isEnd) => setState(() => _isEnd = isEnd),
+          ),
+          // At the largest text it is drawn a little smaller, whole.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: ApplianceTimePicker(
+              value: _isEnd ? _draft.end : _draft.start,
+              minuteStep: widget.minuteStep,
+              twentyFourHour: widget.h24,
+              semanticLabel: _isEnd
+                  ? periods.endTimeLabel
+                  : periods.startTimeLabel,
+              onChanged: (time) => setState(
+                () => _draft = _isEnd
+                    ? RawTimeRange(_draft.start, time)
+                    : RawTimeRange(time, _draft.end),
+              ),
+            ),
+          ),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: ApplianceSpacing.small,
+            runSpacing: ApplianceSpacing.small,
+            children: [
+              ApplianceButton(
+                onPressed: widget.onCancel,
+                child: Text(words.cancelButtonLabel),
+              ),
+              ApplianceButton.filled(
+                onPressed: commit,
+                child: Text(words.okButtonLabel),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// The text field's moulded well round the figures, and [end] (the key) at
+// its end; it grows when the time moves under the day.
 Widget _well(
   BuildContext context,
   Set<WidgetState> states,
@@ -340,15 +664,17 @@ Widget _well(
   );
 }
 
-// The small key at the well's end that opens the month: moulded, it goes
-// down under a press and while the month is open.
-class _CalendarKey extends StatelessWidget {
-  const _CalendarKey({
+// The small key at the well's end that opens the plate: moulded, it goes
+// down under a press and while the plate is open.
+class _WellKey extends StatelessWidget {
+  const _WellKey({
+    required this.glyph,
     required this.semanticLabel,
     required this.onPressed,
     required this.open,
   });
 
+  final RawGlyph glyph;
   final String semanticLabel;
   final VoidCallback? onPressed;
   final bool open;
@@ -389,7 +715,7 @@ class _CalendarKey extends StatelessWidget {
             child: Center(
               child: applianceGlyph(
                 context,
-                RawGlyph.calendar,
+                glyph,
                 size: 16,
                 color: enabled ? c.textMuted : c.textDisabled,
               ),
@@ -401,7 +727,7 @@ class _CalendarKey extends StatelessWidget {
   }
 }
 
-// The calendar key's side, inside the well.
+// The key's side, inside the well.
 const double _key = 36;
 
 // What stands between two figures: a slash, a colon.

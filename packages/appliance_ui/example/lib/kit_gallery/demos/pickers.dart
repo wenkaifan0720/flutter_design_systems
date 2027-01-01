@@ -27,6 +27,11 @@ class _PickersState extends State<_Pickers> {
   final List<String> _picked = ['Kettles', 'Teapots'];
   DateTime? _day = DateTime(2026, 11, 20);
   RawDateRange? _away;
+  DateTime _month = DateTime(2026, 10);
+  RawTimeRange? _quiet = const RawTimeRange(
+    RawTimeOfDay(hour: 22, minute: 0),
+    RawTimeOfDay(hour: 7, minute: 0),
+  );
   RawTimeOfDay _time = const RawTimeOfDay(hour: 18, minute: 30);
   RawTimeOfDay _alarm = const RawTimeOfDay(hour: 7, minute: 15);
   bool _over = false;
@@ -187,6 +192,20 @@ class _PickersState extends State<_Pickers> {
             lastDate: DateTime(2027, 2, 28),
             currentDate: DateTime(2026, 11, 16),
             onChanged: (r) => setState(() => _away = r),
+          ),
+          ApplianceDateField(
+            labelText: 'Electricity bill for',
+            unit: RawCalendarUnit.month,
+            value: _month,
+            firstDate: DateTime(2024),
+            lastDate: DateTime(2026, 11, 16),
+            currentDate: DateTime(2026, 11, 16),
+            onChanged: (d) => setState(() => _month = d),
+          ),
+          ApplianceTimeRangePicker(
+            labelText: 'Quiet hours',
+            value: _quiet,
+            onChanged: (r) => setState(() => _quiet = r),
           ),
           SizedBox(width: 308, child: ApplianceCalendar(controller: _calendar)),
           KitRow(

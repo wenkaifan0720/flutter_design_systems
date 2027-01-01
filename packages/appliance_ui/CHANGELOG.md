@@ -1,5 +1,22 @@
 ## 5.15.0
 
+### Added
+
+- `ApplianceDatePicker`, `ApplianceDateField` and `ApplianceDateRangePicker` take whole weeks, months, quarters or years with
+  `unit`, such as the month of an invoice or the week of a timesheet. So does `ApplianceCalendar` with the `unit` of its
+  controller. `firstWeekday` sets the first day of the week, and `showWeekNumbers` shows the number of each week.
+- `ApplianceTimeRangePicker` is a field to type a start and an end, such as opening hours, also over midnight. It shows
+  the length beside them.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+
+### Changed
+
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
+
+### Fixed
+
+- The buttons for AM and PM of an `ApplianceTimePicker` hold their words at the largest text. They ran over the edge.
+
 ## 5.14.0
 
 ### Added
