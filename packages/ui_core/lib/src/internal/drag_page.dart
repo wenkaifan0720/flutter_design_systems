@@ -139,10 +139,9 @@ class DragPage extends ChangeNotifier implements DropTarget {
   DragSpot? get spot => _spot;
   DragSpot? _spot;
 
-  /// Whether what is held is over [widget], or over a spot in it. If the page is
-  /// that widget's own, it always is.
+  /// Whether what is held is over [widget], or over a spot in it.
   bool isOver(State widget) {
-    if (identical(state, widget) || identical(_spot, widget)) return true;
+    if (identical(_spot, widget)) return true;
     var isIn = false;
     if (_spot case DragSpot(:final context) when context.mounted) {
       context.visitAncestorElements((element) {

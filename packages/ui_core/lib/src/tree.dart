@@ -365,9 +365,8 @@ class RawTree<T extends Object> extends StatefulWidget {
   /// Builds what goes along as a node is moved, at most as large as its row: give it
   /// a background, as it lies over other rows. Null shows the row itself.
   ///
-  /// Outside the tree, in a [RawDragArea], it stands beside a mouse and above a
-  /// finger, so that what is there can be read. The row itself is no wider than 240
-  /// then.
+  /// Away from its row it stands beside a mouse and above a finger, so that the
+  /// folder there can be read. The row itself is no wider than 240 then.
   final Widget Function(BuildContext context, RawDrag<T> drag)? feedbackBuilder;
 
   /// What a screen reader hears about the place of a row; null uses
@@ -481,8 +480,9 @@ class _HeldNodes<T extends Object> extends DraggedThing implements NearSpot {
   @override
   RawMotion get motion => dragGoesBack;
 
+  // The places for it are in the tree, so only over its own row.
   @override
-  bool get isInside => page.isOver(tree);
+  bool get isInside => rectInView(home)?.contains(pointer) ?? false;
 
   @override
   HeldFit get fit =>
