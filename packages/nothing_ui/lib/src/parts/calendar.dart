@@ -39,10 +39,8 @@ class NothingDateRange {
 }
 
 /// A calendar for choosing a day or, with [NothingCalendar.range], a range of
-/// days. With [unit] it is for
-/// whole weeks, months, quarters or years. With a keyboard, the arrow keys move by a day, and Page Up and Page
-/// Down by a month. With [unit]
-/// it is for whole weeks, months, quarters or years.
+/// days. With [unit] it is for whole weeks, months, quarters or years. With a
+/// keyboard, the arrow keys move by a day, and Page Up and Page Down by a month.
 ///
 /// ```dart
 /// NothingCalendar(

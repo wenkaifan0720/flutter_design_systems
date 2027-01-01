@@ -5,6 +5,16 @@
 - `NothingDevice` says which device the components are made for: `desktop`, or `mobile` for a phone and a tablet. Set
   `device` on `NothingApp`, on a `NothingHost` or in `NothingThemeData`. `NothingDevice.adaptive(context)` asks the
   device. A `density` still sets the sizes whatever the device is.
+- `NothingDatePicker`, `NothingDateRangePicker` and `NothingCalendar` take whole weeks, months, quarters or years with
+  `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
+  `showWeekNumbers` shows the number of each week.
+- `NothingTimeRangePicker` takes a start and an end, such as opening hours, also over midnight. People type the times, or
+  choose them on wheels behind the clock button.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+
+### Changed
+
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
 ### Fixed
 

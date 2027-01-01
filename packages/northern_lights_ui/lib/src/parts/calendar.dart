@@ -39,12 +39,10 @@ class AuroraDateRange {
 }
 
 /// A calendar for choosing a day or, with [AuroraCalendar.range], a range of
-/// days. With [unit] it is for
-/// whole weeks, months, quarters or years.
+/// days. With [unit] it is for whole weeks, months, quarters or years.
 ///
 /// With a keyboard, the arrow keys move by a day, and Page Up and Page Down by
-/// a month. With [unit]
-/// it is for whole weeks, months, quarters or years.
+/// a month.
 ///
 /// ```dart
 /// AuroraCalendar(

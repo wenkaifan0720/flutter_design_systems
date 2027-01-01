@@ -41,11 +41,10 @@ class WeDateRange {
   String toString() => 'WeDateRange($start, $end)';
 }
 
-/// A calendar to choose a day, or with [WeCalendar.range] a range of days. With [unit] it is for
-/// whole weeks, months, quarters or years.
+/// A calendar to choose a day, or with [WeCalendar.range] a range of days. With
+/// [unit] it is for whole weeks, months, quarters or years.
 ///
-/// For a field that opens a calendar, use a [WeDatePicker]. With [unit]
-/// it is for whole weeks, months, quarters or years.
+/// For a field that opens a calendar, use a [WeDatePicker].
 ///
 /// ```dart
 /// WeCalendar(
