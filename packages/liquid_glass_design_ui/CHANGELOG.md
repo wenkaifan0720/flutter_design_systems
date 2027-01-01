@@ -13,6 +13,9 @@
   as a Mac's does. It went by whether the window was wider than high: a page beside a list could be 156 points wide, and a large window higher than
   wide had no sidebar. One hidden by hand stays hidden. On an iPad the page of a narrow window keeps at least 320 points too.
 - **The keys bring no row under a heading that stands**: with an arrow up or Shift-Tab, on an iPad as well, the row went in under it.
+- **The words of a `GlassSegmentedControl` with too many places can be read.** They got smaller until the longest one fitted, twelve months on a phone to
+  3 points. Now they go down to 11 points, 10 with a Mac's sizes, and what is still too long ends in an ellipsis, as on an iPhone.
+- **An open menu folds back into its button under an alert that comes by itself**, as on an iPhone. It was gone in one frame.
 
 ## 1.8.0
 

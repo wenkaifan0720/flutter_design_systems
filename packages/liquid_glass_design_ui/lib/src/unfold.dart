@@ -1,4 +1,4 @@
-import 'dart:async' show Completer, Timer, scheduleMicrotask;
+import 'dart:async' show Timer, scheduleMicrotask;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -47,6 +47,7 @@ import 'run.dart';
 import 'shade.dart';
 import 'source.dart';
 import 'squircle.dart';
+import 'stays_under.dart';
 import 'strips.dart';
 import 'tone.dart';
 import 'soft.dart';
@@ -1255,7 +1256,7 @@ class UnfoldColumn extends InheritedWidget {
 }
 
 class _GlassUnfoldState extends State<GlassUnfold>
-    with TickerProviderStateMixin, Hovers, ClosesOnResize {
+    with TickerProviderStateMixin, Hovers, ClosesOnResize, StaysUnder {
   // ui_core's popover holds the keys, the focus and what a screen reader hears; the glass moves by itself. It closes once the glass has
   // folded back, and the focus goes back to the button as that starts.
   final _menu = MenuController();
@@ -1292,23 +1293,31 @@ class _GlassUnfoldState extends State<GlassUnfold>
   // On its way back.
   bool get _folding => !widget.open && _away;
 
-  // Until it is back. What was chosen may have opened a page, or left this one: a popover closes under a route, but the glass folds back all
-  // the same, over both pages.
-  Completer<void>? _folds;
-  void _stays() {
-    final surface = _surface;
-    if (_folds != null || !_menu.isOpen) return;
-    if (surface == null || !surface.mounted) return;
-    RawPopover.stayOpenWhile(surface, (_folds = Completer()).future);
-  }
-
   // A place on the popover.
   BuildContext? _surface;
 
-  void _stayed() {
-    _sink();
-    _folds?.complete();
-    _folds = null;
+  // What was chosen may have opened a page, or left this one. A popover closes under a route, but the glass folds back all the same, over both
+  // pages.
+  @override
+  BuildContext? get openPlace =>
+      _away && !widget.pane && (_surface?.mounted ?? false) ? _surface : null;
+
+  // An open menu folds back under an alert, as Apple's (iOS 27.2).
+  @override
+  void coveredChanged() {
+    if (!covered || !widget.open || widget.pane) return;
+    SchedulerBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!mounted || !widget.open) return;
+        widget.onOpenChanged?.call(false);
+        // An app that keeps it open all the same has it closed.
+        SchedulerBinding.instance
+          ..addPostFrameCallback(
+            (_) => mounted && widget.open ? shut(_menu) : null,
+          )
+          ..ensureVisualUpdate();
+      })
+      ..ensureVisualUpdate();
   }
 
   // In an app with one navigator the page that comes lies over what the page under it has opened: what is left of the menu is drawn over that
@@ -1504,7 +1513,6 @@ class _GlassUnfoldState extends State<GlassUnfold>
   void _go() {
     final moves = Moves.of(context);
     if (widget.open) {
-      // Still held, as it turns round: let go of while the keyboard is on another page, the popover would close. See [_enter].
       _sink();
       if (_flies) _lend(null);
       _escaped = false;
@@ -1549,7 +1557,6 @@ class _GlassUnfoldState extends State<GlassUnfold>
       }
     } else {
       _pulled.darken();
-      _stays();
       _entered = false;
       final escaped = _escaped;
       _escaped = false;
@@ -1648,17 +1655,17 @@ class _GlassUnfoldState extends State<GlassUnfold>
   // Wherever it is on its way back.
   void _ends() {
     _lend(null);
-    _stayed();
+    _sink();
     if (_away) setState(() => _away = false);
     widget.onGone?.call();
     SchedulerBinding.instance.addPostFrameCallback(
-      (_) => mounted && !widget.open && _menu.isOpen ? _menu.close() : null,
+      (_) => mounted && !widget.open && _menu.isOpen ? shut(_menu) : null,
     );
   }
 
   @override
   void dispose() {
-    _stayed();
+    _sink();
     _resting?.cancel();
     _inside.dispose();
     _button.dispose();
@@ -1714,7 +1721,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
         if (!mounted || !widget.open) return;
         // The rows are built again as the glass shows up.
         if (_inside.context == null || !_motion.there) {
-          return tries > 0 ? _enter(tries - 1) : _stayed();
+          return tries > 0 ? _enter(tries - 1) : null;
         }
         final rows = !_keys
             ? const <FocusNode>[]
@@ -1726,7 +1733,6 @@ class _GlassUnfoldState extends State<GlassUnfold>
             ? null
             : rows.where((node) => _isRow(node, value)).firstOrNull;
         (first ?? rows.firstOrNull ?? _inside).requestFocus();
-        _stayed();
         if (widget.pane) setState(() => _entered = true);
       })
       ..ensureVisualUpdate();
@@ -2115,7 +2121,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
 
   @override
   Widget build(BuildContext context) => StaysOver(
-    stays: _folds != null,
+    stays: _folding,
     child: Builder(
       builder: (context) => NearTap(
         on: widget.near && !widget.open && widget.onOpenChanged != null,
@@ -2235,7 +2241,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
         if (on) return;
         if (widget.open) choose?.call(false);
         _lend(null);
-        _stayed();
+        _sink();
         if (_away) {
           _motion.fold(Moves.none);
           setState(() => _away = false);

@@ -32,8 +32,9 @@ import 'window_active.dart' show calmAt, calmSign;
 ///
 /// All places are of one width, that of the widest one's words: it is as wide as its words want, or as wide as its parent makes it, in an
 /// [Expanded] or a column that stretches its children. In such a column a [Center] around it keeps it as wide as its words want. Larger words
-/// make it higher; they stay whole, and get smaller together where the longest one has no room. It is 32 high, and 28 with a Mac's sizes
-/// ([GlassDevice]). Needs a [GlassScope] above it.
+/// make it higher; they stay whole, and get smaller together where the longest one has no room, down to 11 points, or 10 with a Mac's sizes.
+/// Still too long, they end in an ellipsis: five places are enough for a phone. It is 32 high, and 28 with a Mac's sizes ([GlassDevice]).
+/// Needs a [GlassScope] above it.
 ///
 /// In a [GlassNavigationBar] or a [GlassToolbar] it is a pane of the bar's glass, 48 high, with a Mac's sizes 36: it has no trough, and the
 /// chosen one lies on a grey mark. On an iPhone and an iPad its words keep their size there, as a tab bar's do.
@@ -265,7 +266,13 @@ class _GlassSegmentedControlState<T extends Object>
               : MediaQuery.highContrastOf(context)
               ? .5
               : _offShare,
-          child: WholeWords(group: _words, child: words),
+          child: WholeWords(
+            group: _words,
+            least:
+                (macSizesAt(context) ? 10 : 11) /
+                MediaQuery.textScalerOf(context).scale(kind.words),
+            child: words,
+          ),
         ),
       ),
     );

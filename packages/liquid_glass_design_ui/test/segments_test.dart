@@ -307,6 +307,73 @@ void main() {
     expect(words().map(sizeOf).toSet(), {1.0});
   });
 
+  // Apple's words keep their size and are cut (iOS 27.2); ours get smaller first, as long as they can be read.
+  testWidgets('words of too many places are cut, not too small to read', (
+    t,
+  ) async {
+    Widget months(double width, {double text = 1, int count = 8}) => stage(
+      SizedBox(
+        width: width,
+        child: GlassSegmentedControl<int>(
+          value: 0,
+          onChanged: (_) {},
+          children: {
+            for (final (i, month) in const [
+              'January',
+              'February',
+              'March',
+              'April',
+              'September',
+              'October',
+              'November',
+              'December',
+            ].take(count).indexed)
+              i: Text(month),
+          },
+        ),
+      ),
+      text: text,
+    );
+    List<(double, bool)> drawn() => [
+      for (final words in t.allRenderObjects.whereType<RenderParagraph>())
+        (
+          MatrixUtils.transformRect(
+                words.getTransformTo(null),
+                Offset.zero & words.size,
+              ).height /
+              words.size.height *
+              words.textScaler.scale(words.text.style!.fontSize!),
+          words.didExceedMaxLines,
+        ),
+    ];
+    Finder track() => find.byType(LensPane);
+
+    for (final text in [1.0, 1.5]) {
+      await t.pumpWidget(months(354, text: text));
+      for (final (size, _) in drawn()) {
+        expect(size, closeTo(11, .01));
+      }
+      expect(drawn().where((words) => words.$2).length, greaterThan(8));
+      final high = t.getSize(track()).height;
+      expect(high, 32, reason: 'They take one line.');
+      // Laid out again, as when the window turns, they are the same.
+      await t.pumpWidget(months(356, text: text));
+      await t.pumpWidget(months(354, text: text));
+      expect(t.getSize(track()).height, high);
+    }
+    for (final month in ['January', 'September']) {
+      expect(find.bySemanticsLabel(month), findsOne);
+    }
+    expect(t.takeException(), isNull);
+
+    // With more room they are whole again, and of their own size.
+    await t.pumpWidget(months(420, count: 3));
+    expect(drawn().toSet(), {(13.0, false)});
+    // In between they only get smaller.
+    await t.pumpWidget(months(340, count: 3));
+    expect(drawn().every((words) => words.$1 > 11 && !words.$2), isTrue);
+  });
+
   testWidgets('in a row it is as wide as its widest word asks for', (t) async {
     await t.pumpWidget(
       stage(Row(mainAxisSize: MainAxisSize.min, children: [one(width: null)])),
