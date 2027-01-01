@@ -20,6 +20,7 @@ import 'beside.dart';
 import 'built_in_words.dart';
 import 'change.dart' show clearTurnsDark, lookOf;
 import 'chosen.dart';
+import 'customizable.dart' show GlassCustomizableGroup;
 import 'style.dart' show isGlass;
 import 'fields.dart' show BarNameField, BarNameFieldState;
 import 'glass.dart';
@@ -603,6 +604,7 @@ class GlassButtonGroup extends StatefulWidget {
     this.union,
   }) : wrap = null,
        wrapLine = null,
+       onFolded = null,
        carries = false;
 
   /// The buttons of a [GlassCustomizableGroup], each in what [wrap] puts round it.
@@ -616,6 +618,7 @@ class GlassButtonGroup extends StatefulWidget {
     this.overflow = const [],
     required this.wrap,
     required this.wrapLine,
+    this.onFolded,
     this.carries = false,
   }) : tint = null,
        shown = true,
@@ -629,6 +632,10 @@ class GlassButtonGroup extends StatefulWidget {
   /// What is put round the line of its buttons, inside its glass.
   @internal
   final Widget Function(Widget line)? wrapLine;
+
+  /// Told, as it is built, which of its buttons are in the ··· menu.
+  @internal
+  final ValueChanged<List<int>>? onFolded;
 
   /// Whether one of its buttons is carried: then the glass doesn't follow the pointer.
   @internal
@@ -796,6 +803,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
   }
 
   void _fold(List<int> hidden) {
+    widget.onFolded?.call(hidden);
     if (_fresh) {
       _fresh = false;
       if (hidden.isEmpty) return;
@@ -1053,6 +1061,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
         underAsker: true,
         tint: dye,
         fade: fade,
+        touches: !widget.carries,
         // One that it had until now goes with it.
         onGone: has ? null : () => mounted ? setState(() {}) : null,
         child: row,
@@ -4322,6 +4331,7 @@ class _TitleRow extends MultiChildLayoutDelegate {
 bool _folds(Widget item) => switch (item) {
   GlassButtonGroup(:final items, :final overflow) =>
     items.length > 1 || overflow.isNotEmpty,
+  GlassCustomizableGroup() => true,
   // Its buttons are a bar's own but on a trough.
   GlassToggleGroup(:final children, trackColor: null) => children.length > 1,
   SearchBeside(:final group?) => _folds(group),

@@ -7,11 +7,15 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 List<String>? _order;
 final _saved = <List<String>>[];
 final _pressed = <String>[];
+bool? _found;
+bool _stays = true;
 
 Widget _app({
   TextDirection way = TextDirection.ltr,
   GlassDevice device = GlassDevice.desktop,
   bool still = false,
+  bool saves = true,
+  double? wide,
 }) => GlassApp(
   device: device,
   home: Directionality(
@@ -21,33 +25,46 @@ Widget _app({
         data: MediaQuery.of(context).copyWith(disableAnimations: still),
         child: StatefulBuilder(
           builder: (context, setState) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              GlassNavigationBar(
-                trailing: [
-                  GlassCustomizableGroup(
-                    order: _order,
-                    onOrderChanged: (ids) => setState(() {
-                      _order = ids;
-                      _saved.add(ids);
-                    }),
-                    items: [
-                      for (final id in ['a', 'b', 'c', 'd', 'e'])
-                        GlassCustomizableItem(
-                          id: id,
-                          removable: id != 'b',
-                          shownAtFirst: id != 'e',
-                          item: GlassBarItem(
-                            icon: SizedBox.square(
-                              key: ValueKey('icon $id'),
-                              dimension: 20,
+              SizedBox(
+                width: wide,
+                child: GlassNavigationBar(
+                  trailing: [
+                    GlassCustomizableGroup(
+                      order: _order,
+                      onOrderChanged: !saves
+                          ? null
+                          : (ids) => setState(() {
+                              _order = ids;
+                              _saved.add(ids);
+                            }),
+                      items: [
+                        for (final id in ['a', 'b', 'c', 'd', 'e'])
+                          GlassCustomizableItem(
+                            id: id,
+                            removable: id != 'b' || !_stays,
+                            shownAtFirst: id != 'e',
+                            item: GlassBarItem(
+                              icon: SizedBox.square(
+                                key: ValueKey('icon $id'),
+                                dimension: 20,
+                              ),
+                              semanticLabel: id,
+                              onPressed: () => _pressed.add(id),
                             ),
-                            semanticLabel: id,
-                            onPressed: () => _pressed.add(id),
                           ),
-                        ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Builder(
+                builder: (context) => GlassButton(
+                  onPressed: () =>
+                      _found = GlassCustomizableGroup.customize(context),
+                  child: const Text('View menu'),
+                ),
               ),
             ],
           ),
@@ -224,4 +241,288 @@ void main() {
     },
     variant: mac,
   );
+
+  Future<void> ask(WidgetTester tester, String id) async {
+    await tester.tapAt(
+      tester.getCenter(_icon(id)),
+      kind: PointerDeviceKind.mouse,
+      buttons: kSecondaryButton,
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> palette(WidgetTester tester) async {
+    await tester.tap(find.text('View menu'), kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(_found, isTrue);
+  }
+
+  Finder tile(String id) => find.text(id);
+
+  testWidgets('a right click takes an item out, or opens the palette', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+    await ask(tester, 'b');
+    expect(find.text('Remove from Toolbar'), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await ask(tester, 'c');
+    await tester.tap(find.text('Remove from Toolbar'));
+    await tester.pumpAndSettle();
+    expect(_saved, [
+      ['a', 'b', 'd'],
+    ]);
+    await ask(tester, 'a');
+    await tester.tap(find.text('Customize Toolbar…'));
+    await tester.pumpAndSettle();
+    expect(find.text('Use Default Set'), findsOne);
+    // A tap on what is missing brings it back; the page behind waits.
+    await tester.tap(tile('c'));
+    await tester.pumpAndSettle();
+    expect(_order, ['a', 'b', 'd', 'c']);
+    await tester.tap(tile('a'));
+    await tester.pumpAndSettle();
+    expect(_order, ['b', 'd', 'c']);
+    await tester.tap(find.text('Use Default Set'));
+    await tester.pumpAndSettle();
+    expect(_order, ['a', 'b', 'c', 'd']);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Use Default Set'), findsNothing);
+    expect(_pressed, isEmpty);
+  }, variant: mac);
+
+  for (final kind in [PointerDeviceKind.mouse, PointerDeviceKind.touch]) {
+    testWidgets('an item comes out of the palette into the bar, $kind', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_app());
+      await tester.pumpAndSettle();
+      await palette(tester);
+      final b = tester.getCenter(_icon('b').first),
+          from = tester.getCenter(_icon('e'));
+      final pointer = await tester.startGesture(from, kind: kind);
+      await pointer.moveBy(const Offset(0, -25));
+      await pointer.moveTo(b.translate(2, 0));
+      await tester.pump();
+      // Still where it was seen, and under the pointer.
+      expect(
+        tester.getCenter(_icon('b').first).dx,
+        moreOrLessEquals(b.dx, epsilon: .5),
+      );
+      expect(
+        tester.getCenter(_icon('e').last).dx,
+        moreOrLessEquals(b.dx + 2, epsilon: .5),
+      );
+      await tester.pumpAndSettle();
+      expect(_saved, isEmpty);
+      await pointer.up();
+      await tester.pumpAndSettle();
+      expect(_order, ['a', 'b', 'e', 'c', 'd']);
+      // In the bar a press carries without a key now, and out of it.
+      final out = await tester.startGesture(
+        tester.getCenter(_icon('e').first),
+        kind: kind,
+      );
+      await out.moveBy(const Offset(0, 25));
+      await out.moveBy(const Offset(0, 100));
+      await tester.pumpAndSettle();
+      await out.up();
+      await tester.pumpAndSettle();
+      expect(_order, ['a', 'b', 'c', 'd']);
+      expect(_pressed, isEmpty);
+      // Let go of on the page, one from the palette goes back to it.
+      _saved.clear();
+      final back = await tester.startGesture(from, kind: kind);
+      await back.moveBy(const Offset(30, 30));
+      await back.moveBy(const Offset(30, 30));
+      await back.up();
+      await tester.pumpAndSettle();
+      expect(_saved, isEmpty);
+    }, variant: mac);
+  }
+
+  testWidgets('Escape while carrying puts the item back, and only that', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+    final was = tester.getCenter(_icon('c'));
+    // Along the bar, and out of it.
+    for (final by in const [Offset(-40, 0), Offset(0, 100)]) {
+      final mouse = await _hold(tester, 'c');
+      await mouse.moveBy(by / 2);
+      await mouse.moveBy(by / 2);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      // What the pointer does after that counts for nothing.
+      await mouse.moveBy(const Offset(-60, 0));
+      await tester.pumpAndSettle();
+      await mouse.up();
+      await tester.pumpAndSettle();
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+      expect(_seen(tester), ['a', 'b', 'c', 'd']);
+      expect(tester.getCenter(_icon('c')), was);
+      expect(_saved, isEmpty);
+    }
+    await palette(tester);
+    final mouse = await tester.startGesture(
+      tester.getCenter(_icon('e')),
+      kind: PointerDeviceKind.mouse,
+    );
+    await mouse.moveTo(was);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(_saved, isEmpty);
+    expect(find.text('Use Default Set'), findsOne);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('Use Default Set'), findsNothing);
+  }, variant: mac);
+
+  testWidgets('a saved order of another version gives a sensible bar', (
+    tester,
+  ) async {
+    // Saved with an item that is gone since, before e came and before b couldn't be taken out.
+    _order = ['gone', 'd', 'a'];
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+    expect(_seen(tester), ['d', 'a', 'b']);
+    // The new one waits in the palette, and what is saved next has only ids that there are.
+    await palette(tester);
+    await tester.tap(tile('e'));
+    await tester.pumpAndSettle();
+    expect(_order, ['d', 'a', 'b', 'e']);
+    // Nothing known in it: what may not go is there.
+    _order = ['gone'];
+    await tester.pumpWidget(_app(still: true));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(_seen(tester), ['b']);
+  }, variant: mac);
+
+  testWidgets('the keys do it all in the list', (tester) async {
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+    await palette(tester);
+    await tester.tap(find.text('Show as List'));
+    await tester.pumpAndSettle();
+    Future<void> to(String label) async {
+      for (var i = 0; i < 40; i++) {
+        final on = FocusManager.instance.primaryFocus?.context;
+        if (on != null &&
+            find
+                .descendant(
+                  of: find.bySemanticsLabel(label),
+                  matching: find.byElementPredicate((e) => e == on),
+                )
+                .evaluate()
+                .isNotEmpty) {
+          return;
+        }
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+      }
+      fail('no way to $label');
+    }
+
+    expect({
+      for (final row in find.byType(GlassListRow).evaluate()) row.size!.height,
+    }, hasLength(1));
+    await to('Remove from Toolbar, a');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(_order, ['b', 'c', 'd']);
+    await to('Add, e');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(_order, ['b', 'c', 'd', 'e']);
+    await to('Remove from Toolbar, d');
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+    expect(_order, ['b', 'd', 'c', 'e']);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('Show as Icons'), findsNothing);
+  }, variant: mac);
+
+  testWidgets('of a saved order nothing is left: the first set again', (
+    tester,
+  ) async {
+    _stays = false;
+    addTearDown(() => _stays = true);
+    // An empty bar would have no way back.
+    for (final order in [
+      ['gone'],
+      <String>[],
+    ]) {
+      _order = order;
+      await tester.pumpWidget(_app());
+      await tester.pumpAndSettle();
+      expect(_seen(tester), ['a', 'b', 'c', 'd']);
+      await tester.pumpWidget(const SizedBox());
+    }
+  }, variant: mac);
+
+  testWidgets('the last one stays', (tester) async {
+    _order = ['b'];
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+    await palette(tester);
+    await tester.tap(tile('b'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(_saved, isEmpty);
+  }, variant: mac);
+
+  testWidgets('in a narrow bar the others wait in the menu, in their order', (
+    tester,
+  ) async {
+    _order = ['a', 'b', 'c', 'd', 'e'];
+    await tester.pumpWidget(_app(wide: 170));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('More'), findsOne);
+    final a = tester.getCenter(_icon('a')), b = tester.getCenter(_icon('b'));
+    final mouse = await _hold(tester, 'a');
+    await mouse.moveBy((b - a) * .2);
+    await mouse.moveBy((b - a) * .9);
+    await tester.pumpAndSettle();
+    await mouse.up();
+    await tester.pumpAndSettle();
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+    expect(_order, ['b', 'a', 'c', 'd', 'e']);
+  }, variant: mac);
+
+  testWidgets('an iPad has the command in its menu, an iPhone has none', (
+    tester,
+  ) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(1024, 768);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(device: GlassDevice.mobile));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Customize Toolbar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Use Default Set'), findsOne);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(_app(device: GlassDevice.mobile, saves: false));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('More'), findsNothing);
+    tester.view.physicalSize = const Size(402, 874);
+    await tester.pumpWidget(_app(device: GlassDevice.mobile));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('More'), findsNothing);
+    expect(tester.takeException(), isNull);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }
