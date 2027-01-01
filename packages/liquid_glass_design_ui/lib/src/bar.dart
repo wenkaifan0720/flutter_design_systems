@@ -64,6 +64,7 @@ import 'toolbar_search.dart'
 import 'tooltip.dart' show GlassTooltip;
 import 'unfold.dart' show GlassUnfold, PressSource, UnfoldHold;
 import 'soft.dart';
+import 'whole_glass.dart';
 
 // Every number here is measured on Apple's own bars, iOS 27.2.
 
@@ -907,7 +908,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
       builder: (context, night, strong) => SizedBox(
         height: keys.height,
         width: round ? keys.height : null,
-        child: _WholeGlass(
+        child: WholeGlass(
           edge: keys.edge,
           apart: keys.apart,
           child: _New(
@@ -1086,54 +1087,6 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
             )
           : group,
     );
-  }
-}
-
-// A row of buttons [apart] from each other, with [edge] of its glass round them. A press on the glass beside a button is the nearest one's, as on
-// Apple's bars, whose buttons meet: on a Mac (macOS 27.3) one takes a click on all 36 points of the glass, up to where the next one begins.
-class _WholeGlass extends SingleChildRenderObjectWidget {
-  const _WholeGlass({
-    required this.edge,
-    required this.apart,
-    required Widget super.child,
-  });
-
-  final double edge, apart;
-
-  @override
-  _RenderWholeGlass createRenderObject(BuildContext context) =>
-      _RenderWholeGlass(edge, apart);
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderWholeGlass render) =>
-      render
-        ..edge = edge
-        ..apart = apart;
-}
-
-class _RenderWholeGlass extends RenderPadding {
-  _RenderWholeGlass(double edge, this.apart)
-    : super(padding: EdgeInsets.all(edge));
-
-  set edge(double value) => padding = EdgeInsets.all(value);
-  double apart;
-
-  @override
-  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
-    if (super.hitTestChildren(result, position: position)) return true;
-    final row = padding.resolve(null).deflateRect(Offset.zero & size);
-    if (row.isEmpty) return false;
-    // The button is told where the pointer is, not where it was looked for: it is let go of from the same edge as another press.
-    final near = Offset(
-      position.dx.clamp(row.left, row.right - .01),
-      position.dy.clamp(row.top, row.bottom - .01),
-    );
-    for (final aside in [0.0, -apart / 2, apart / 2]) {
-      if (super.hitTestChildren(result, position: near.translate(aside, 0))) {
-        return true;
-      }
-    }
-    return false;
   }
 }
 

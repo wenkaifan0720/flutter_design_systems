@@ -39,6 +39,7 @@ import 'source.dart';
 import 'squircle.dart';
 import 'tone.dart' show isToned;
 import 'tones.dart';
+import 'whole_glass.dart';
 
 /// One tab of a [GlassTabBar].
 @immutable
@@ -796,8 +797,8 @@ class GlassTabBar extends StatelessWidget {
         grow = name - least;
     return StripWords(
       on: _strip,
-      child: Padding(
-        padding: const EdgeInsets.all(4),
+      child: WholeGlass(
+        edge: 4,
         child: SizedBox(
           height: _strip ? sizes.key - 8 + grow * 1.25 : 54,
           child: Faint(
@@ -1075,8 +1076,8 @@ class GlassTabBar extends StatelessWidget {
         tint: tint,
         touch: const GlassTouch.bar(),
         shape: shape,
-        child: Padding(
-          padding: const EdgeInsets.all(4),
+        child: WholeGlass(
+          edge: 4,
           child: SizedBox(
             width: width,
             child: TonesChange(

@@ -1,3 +1,10 @@
+## 1.5.3
+
+- **All of a tab bar's glass chooses a tab**, up to its rim and round its ends, as on an iPhone: a `GlassTabBar` along the bottom, a strip and a
+  rail, and the pages of a `GlassPagination`. A tap within 4 points of the edge did nothing.
+- **A tap anywhere on a search field begins to write**, on its lens and at both ends too, as on an iPhone and a Mac; with a Mac's sizes a click there
+  marks the words in it. The search of a bar, of a tab bar and of a find bar does the same. Before, only the words took it.
+
 ## 1.5.2
 
 - **Every place on the glass of a `GlassButtonGroup` presses a button**, the nearest one, as on Apple's bars. Between two buttons and along the edge of
