@@ -89,4 +89,53 @@ void main() {
       await clear(tester);
     });
   }
+
+  testWidgets('the focus ring of a row is round from first to last', (
+    tester,
+  ) async {
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTraditional;
+    addTearDown(
+      () => FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.automatic,
+    );
+    await show(
+      tester,
+      OneListGroup(
+        children: [
+          const OneListTile(title: Text('Monday')),
+          OneListTile(
+            focusNode: node,
+            title: const Text('Tuesday'),
+            onTap: () {},
+          ),
+          const OneListTile(title: Text('Wednesday')),
+        ],
+      ),
+    );
+    final row = tester.getRect(
+      find.ancestor(
+        of: find.text('Tuesday'),
+        matching: find.byType(OneListTile),
+      ),
+    );
+    final rest = await seen(tester);
+    final corner = Rect.fromLTWH(row.left, row.top, 4, 4);
+    final side = Rect.fromLTWH(row.left, row.center.dy - 2, 6, 4);
+    for (final on in [true, false]) {
+      on ? node.requestFocus() : node.unfocus();
+      var most = 0, shown = 0;
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        final now = await seen(tester);
+        most = math.max(most, changed(tester, rest, now, corner, least: 60));
+        shown = math.max(shown, changed(tester, rest, now, side, least: 60));
+      }
+      expect(shown, greaterThan(0), reason: 'the ring is seen');
+      expect(most, 0, reason: on ? 'as it comes' : 'as it goes');
+    }
+    await clear(tester);
+  });
 }

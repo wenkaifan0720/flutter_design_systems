@@ -187,7 +187,14 @@ class _Numbers extends ChangeNotifier {
     rx,
     ry,
     radius,
+    ring,
   ];
+
+  // The focus ring: its corners are its own, as a row is round only while it
+  // has the focus.
+  final _Value ring = _Value(0);
+  HyperRoundedCorners ringCorners = HyperRoundedCorners.all;
+  double ringSmooth = 0, ringGap = 0;
 
   // As in a browser, each colour counts for as much as it is seen. With
   // Color.lerp the black in a grey that one sees through would show on the way.
@@ -321,6 +328,18 @@ class _HyperSurfaceState extends State<HyperSurface>
         : 0.0;
     final wash = math.min(washTo * _feel.press!, 1.0);
     final washColor = widget.wash ?? colors.wash;
+    if (face.line > 0) {
+      // It keeps them until it has faded.
+      if (first || mode == RawMotionMode.off || _n.line.x < 0.01) {
+        _n.ring.land(face.radius);
+      } else {
+        _n.ring.aim(face.radius, effect(HyperMotion.pressIn), _now);
+      }
+      _n
+        ..ringCorners = widget.corners
+        ..ringSmooth = face.smooth
+        ..ringGap = face.lineGap;
+    }
     if (first || mode == RawMotionMode.off) {
       _n
         ..fill = face.fill
@@ -876,8 +895,13 @@ class RenderHyperSurface extends RenderProxyBox {
       );
     }
     if (n.line.x > 0.01) {
-      outline
-          .deflate(-face.lineGap - 1.25)
+      HyperOutline(
+            outline.rect,
+            math.max(0, n.ring.x),
+            smooth: n.ringSmooth,
+            corners: n.ringCorners,
+          )
+          .deflate(-n.ringGap - 1.25)
           .draw(
             context.canvas,
             Paint()

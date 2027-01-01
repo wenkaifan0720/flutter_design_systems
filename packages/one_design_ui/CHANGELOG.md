@@ -6,6 +6,8 @@
 - The page number that you choose in a `OnePagination` goes straight to its colour, as does everything else that gets a
   ground where it had none. It went through a dark grey.
 - The page comes back behind a picture that closes in `showOneImageViewer`. The ground turned black first.
+- The focus ring of a row in a `OneListGroup` is round from first to last. Its corners were square while it came and
+  went.
 
 ## 1.3.0
 
