@@ -28,9 +28,10 @@
   They were a Mac's signs, ⇧⌘N, everywhere.
 - **A list on a sheet, a wheel and a page that came out of a card run on when the finger rests for a moment before it leaves**, as on an iPhone and as
   every other page did already. They stopped dead there, in a busy browser most of all.
-- **New: Back, held, opens a menu of the pages before**, as on an iPhone and an iPad, the nearest first, each by the title in its bar. One of them chosen,
-  those over it go together, and a page that asks before it is left (`PopScope`) still asks. A tap goes back as before. Give `GlassBarItem.back`
-  `pagesBefore: false` where it does something other than go back to the page before.
+- **New: Back, held, opens a menu of the pages before**, as on an iPhone and an iPad, the nearest first, each by the title in its bar. With a Mac's design
+  a mouse that is held on it opens it, as Safari's, and a right click. One of them chosen, those over it go together, and a page that asks before it is
+  left (`PopScope`) still asks. A tap goes back as before. Give `GlassBarItem.back` `pagesBefore: false` where it does something other than go back to
+  the page before.
 - While a menu folds back the page can go: Android's back pressed then was lost.
 - **A finger that rests on segments, a switch or a slider's knob for a moment keeps hold of it when it goes on down the page**, as on an iPhone. The
   page scrolled and nothing was chosen.

@@ -1,5 +1,6 @@
 import 'dart:ui' show SemanticsAction, SemanticsActionEvent;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -171,16 +172,57 @@ void main() {
     expect(asked, 1);
   });
 
-  testWidgets('none on a page with another Back, nor with a Mac\'s design', (
-    t,
-  ) async {
+  testWidgets('none where Back does something else', (t) async {
     await deep(t, before: false);
     await hold(t, 500);
     expect(find.text('This is page 3'), findsOne);
-    await deep(t, device: GlassDevice.desktop);
-    await hold(t, 500);
-    expect(rows(t), isNot(contains('Walks')));
   });
+
+  testWidgets(
+    'with a Mac\'s design a mouse that is held, or its second button',
+    (t) async {
+      await deep(t, device: GlassDevice.desktop);
+      final button = find.descendant(
+        of: find.byType(GlassNavigationBar).last,
+        matching: find.byType(GlassButtonGroup),
+      );
+      Future<void> press(int buttons, int ms) async {
+        final mouse = await t.startGesture(
+          t.getCenter(button),
+          kind: PointerDeviceKind.mouse,
+          buttons: buttons,
+        );
+        await t.pump();
+        await t.pump(Duration(milliseconds: ms));
+        await mouse.up();
+        await t.pumpAndSettle();
+      }
+
+      await press(kPrimaryButton, 600);
+      expect(rows(t), ['Back', 'Moor', 'Heather', 'Walks']);
+      await t.tap(find.text('Moor'), kind: PointerDeviceKind.mouse);
+      await t.pumpAndSettle();
+      expect(find.text('This is page 2'), findsOne);
+      await press(kSecondaryButton, 50);
+      await t.tap(find.text('Walks'), kind: PointerDeviceKind.mouse);
+      await t.pumpAndSettle();
+      expect(find.text('This is page 0'), findsOne);
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.macOS}),
+  );
+
+  testWidgets('with a Mac\'s design a click goes back at once', (t) async {
+    await deep(t, pages: 2, device: GlassDevice.desktop);
+    await t.tap(
+      find.descendant(
+        of: find.byType(GlassNavigationBar).last,
+        matching: find.byType(GlassButtonGroup),
+      ),
+      kind: PointerDeviceKind.mouse,
+    );
+    await t.pumpAndSettle();
+    expect(find.text('This is page 1'), findsOne);
+  }, variant: const TargetPlatformVariant({TargetPlatform.macOS}));
 
   testWidgets('a screen reader can hold it', (t) async {
     final reader = t.ensureSemantics();

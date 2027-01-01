@@ -4,7 +4,11 @@ import 'dart:ui' as ui show Image, lerpDouble;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart'
-    show GestureBinding, PointerScrollEvent, PointerSignalEvent;
+    show
+        GestureBinding,
+        PointerScrollEvent,
+        PointerSignalEvent,
+        kLongPressTimeout;
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -174,8 +178,8 @@ class GlassBarItem {
 
   /// The button that goes back: a chevron pointing to the start of the line.
   ///
-  /// Held on an iPhone or an iPad it opens a menu of the pages before, by the titles in their bars, the nearest first, as iOS's does. One of them
-  /// chosen, those over it go together; a page that a [PopScope] holds is the last one comes back to, and is asked as [onPressed] would ask it.
+  /// Held, it opens a menu of the pages before, by the titles in their bars, the nearest first, as iOS's does; a mouse's second button opens it
+  /// too. One of them chosen, those over it go together; a page that a [PopScope] holds is the last one comes back to, and is asked as [onPressed] would ask it.
   /// It knows the pages of [GlassPageRoute] under its own, on the same navigator. Set [pagesBefore] to false where the button does something
   /// other than go back to the page before.
   const GlassBarItem.back({
@@ -950,8 +954,11 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
           if (more != null && !apart && overflow.isNotEmpty) more,
         ],
         control = more != null && !apart && overflow.isEmpty,
-        // Back's own, where the group has no other.
-        before = host == null && rows.isEmpty && !macSizesAt(context)
+            // Back's own, where the group has no other.
+            before =
+            host == null &&
+                rows.isEmpty &&
+                (items.length == 1 || !macSizesAt(context))
             ? _pagesBefore(context)
             : const <GlassMenuItem>[];
     final on = items.any(
@@ -1099,6 +1106,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
         semanticLabel: _menu!.$2,
         button: false,
         underAsker: true,
+        holds: before.isNotEmpty ? kLongPressTimeout : null,
         tint: dye,
         fade: fade,
         touches: !widget.carries,
@@ -1488,7 +1496,7 @@ class _ButtonState extends State<_Button>
         onPressed: act,
         // For a screen reader: a finger's hold opens it sooner.
         onLongPress: widget.late
-            ? () => GlassUnfold.ask(context, keys: true)
+            ? () => _press.keys ? GlassUnfold.ask(context, keys: true) : null
             : null,
         reach: reach.fromEdge
             ? RawPressReach.beyondEdge(
@@ -1568,7 +1576,15 @@ class _ButtonState extends State<_Button>
             child: button,
           )
         : widget.late
-        ? UnfoldHold.late(child: button)
+        ? !desk
+              ? UnfoldHold.late(child: button)
+              // A Mac's menu hears by itself how long a mouse rests on its button.
+              : GestureDetector(
+                  excludeFromSemantics: true,
+                  onSecondaryTapDown: (_) =>
+                      GlassUnfold.ask(context, keys: false),
+                  child: button,
+                )
         : menu == null
         ? button
         // A mouse gets a desktop's menu there, from its press.
