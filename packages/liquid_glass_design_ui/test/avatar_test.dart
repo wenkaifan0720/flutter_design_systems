@@ -340,7 +340,9 @@ void main() {
           final words = t.getRect(find.text('MW'));
           expect(words.center.dx, closeTo(seen.center.dx, .1));
           expect(words.width, lessThan(seen.width - .09 * size));
-          expect(high(t, 'I'), closeTo(size * .465, .6));
+          for (final other in ['I', 'WM']) {
+            expect(high(t, other), closeTo(high(t, 'MW'), .1), reason: other);
+          }
           final last = at(t, 'WM');
           expect(
             t.getRect(find.text('WM')).center.dx,
@@ -351,6 +353,22 @@ void main() {
       }
     },
   );
+
+  testWidgets('a group of narrow letters has them as large as one alone', (
+    t,
+  ) async {
+    Widget group(List<String> all) => stage(
+      GlassAvatarGroup(
+        max: 2,
+        children: [for (final one in all) GlassAvatar(initials: one)],
+      ),
+    );
+    await t.pumpWidget(group(['I', 'J']));
+    expect(high(t, 'I'), closeTo(40 * .465, .6));
+    await t.pumpWidget(group(['MW', 'I', 'J', 'K']));
+    expect(high(t, 'I'), lessThan(40 * .4));
+    expect(high(t, '+2'), closeTo(high(t, 'I'), .1), reason: 'the number too');
+  });
 
   testWidgets('in a group each circle is cut from the one before by a gap', (
     t,
