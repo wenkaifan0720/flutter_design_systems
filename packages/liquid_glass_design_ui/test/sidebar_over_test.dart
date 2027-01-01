@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/press_reach.dart' show RowTap;
 
 // A tab view's sidebar under 1,024 points wide, against a SwiftUI TabView with .sidebarAdaptable on the iPadOS 27.2
 // simulator: an iPad mini upright (744 by 1133) and an 11-inch iPad upright (834 by 1210), Toggle sidebar on the strip tapped.
@@ -149,10 +150,7 @@ void main() {
             t
                 .getRect(
                   find
-                      .ancestor(
-                        of: place(name),
-                        matching: find.byType(GestureDetector),
-                      )
+                      .ancestor(of: place(name), matching: find.byType(RowTap))
                       .first,
                 )
                 .top,

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/faint.dart' show Strength;
 import 'package:liquid_glass_design_ui/src/laws.dart' show GlassKind, GlassLaws;
+import 'package:liquid_glass_design_ui/src/press_reach.dart' show RowTap;
 import 'package:liquid_glass_design_ui/src/step_pane.dart' show stepColours;
 import 'package:liquid_glass_design_ui/src/tone.dart' show GlassWords;
 
@@ -339,7 +340,7 @@ void main() {
               find
                   .ancestor(
                     of: find.text('Stays'),
-                    matching: find.byType(GestureDetector),
+                    matching: find.byType(RowTap),
                   )
                   .first,
             )

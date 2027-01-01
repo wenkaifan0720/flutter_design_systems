@@ -79,6 +79,7 @@ import 'lists.dart'
 import 'on_glass.dart';
 import 'menu_item.dart';
 import 'menu_panels.dart' show wideMenus;
+import 'press_reach.dart' show RowTap;
 import 'ring.dart';
 import 'row_exit.dart';
 import 'row_picture.dart';
@@ -3587,11 +3588,8 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
           mouseCursor: on ? SystemMouseCursors.click : MouseCursor.defer,
           onShowFocusHighlight: (v) => setState(() => _focused = v),
           actions: {ActivateIntent: RawPressAction<ActivateIntent>(_choose)},
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: fades ? (_) => _hold(true) : null,
-            onTapUp: fades ? (_) => _hold(false) : null,
-            onTapCancel: fades ? () => _hold(false) : null,
+          child: RowTap(
+            onHeld: fades ? _hold : null,
             onTap: !on
                 ? null
                 : () {
@@ -4206,8 +4204,7 @@ class _ColumnRowState<T> extends State<_ColumnRow<T>> {
               () => w.onChosen?.call(),
             ),
           },
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
+          child: RowTap(
             onTap: w.onChosen,
             child: CustomPaint(
               foregroundPainter: w.ruled ? _ListRule(w.rule, rows.start) : null,
