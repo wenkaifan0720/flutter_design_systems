@@ -2,6 +2,14 @@
 
 ### Added
 
+- `placement` of a `RawContextMenu` says where the menu opens from the point of the click, such as right at it with a `gap` of 0.
+  A submenu, also one of a `RawMenuBar`, comes as near to the edges of the screen as its menu (`margin`).
+- `anchorPoint` of a `RawBottomSheetRoute` and a `RawBottomSheetPage` chooses the half of a folding screen in which the sheet stands, as it
+  does for a dialog.
+- **In a `RawListSelection` with `grid` a finger goes over the cards to choose them**, as in Photos on a phone. While `editing` a finger that goes
+  sideways turns over all cards from the first to where it is, in the order of `values`, and a card that it leaves again is as it was. Up and
+  down it scrolls the page as before, and near the top and the end the page scrolls under it. The cards need no `handle`. Meanwhile the page is
+  swiped back from its edge alone.
 - **People hide and show the columns of a `RawTableColumns`.** `RawTableColumns.choicesOf` gives a menu of yours the columns in their order, each
   with whether it shows and what turns it over, and `showAllOf` shows them all. The others take the room of a column that goes, each the same, and
   give it back. `RawTableHeadings.onChooseColumns` opens the menu from a heading with Shift+F10 or the menu key, and a screen reader has it and "Hide
@@ -9,13 +17,14 @@
   hidden unless you say so; the last one that shows stays.
 - `RawTableLayout.shown` says which columns are hidden, and `withColumn` hides or shows one from your own code. A layout that an app saved with an
   earlier version reads as before, and its JSON has a new key only once somebody hid or showed a column.
-- **In a `RawListSelection` with `grid` a finger goes over the cards to choose them**, as in Photos on a phone. While `editing` a finger that goes
-  sideways turns over all cards from the first to where it is, in the order of `values`, and a card that it leaves again is as it was. Up and
-  down it scrolls the page as before, and near the top and the end the page scrolls under it. The cards need no `handle`. Meanwhile the page is
-  swiped back from its edge alone.
 
 ### Fixed
 
+- A press on the row of a submenu that is open leaves it open, as on Windows and on a Mac. The mouse opens a submenu as it
+  comes over the row, and the press that followed closed it again. Another row or a press outside the menu closes it.
+- **A sheet no longer lies across the hinge of a folding phone that is held like a book.** A `RawBottomSheetRoute` stands in the half where
+  reading starts, and a `RawSideSheetRoute` in the half at its edge, narrower where that half is narrow. `dialogFrom` counts the half's width.
+  On a table a sheet still lies over the fold, and keeps to one half only where a hinge hides a strip of the screen.
 - **A tap on the status bar takes a list in a `RawFollowEnd` to its top while more comes in**, such as an answer that is being written. The list went
   on to its end. It is the same for any other scroll of your app's own, such as `animateTo`.
 

@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
 import '../ends_in_action.dart';
+import '../kept_place.dart' show StandsIn;
 import 'at_foot.dart';
 import 'cards.dart';
 import 'edges.dart';
@@ -28,10 +29,14 @@ class TalkView extends StatefulWidget {
   State<TalkView> createState() => _TalkViewState();
 }
 
+/// What scrolls a talk. It opens at its end, in its first frame: from beyond it,
+/// the list comes back to it as it is laid out.
+class _TalkScroll extends ScrollController with StandsIn {
+  _TalkScroll() : super(initialScrollOffset: 1e6);
+}
+
 class _TalkViewState extends State<TalkView> {
-  // It opens at its end, in its first frame: from beyond it, the list comes back
-  // to it as it is laid out.
-  final scroll = ScrollController(initialScrollOffset: 1e6);
+  final scroll = _TalkScroll();
   final focus = FocusNode();
   RawMentionsController get field => context.host.wordsFor(widget.talk.id);
   int seen = 0;
@@ -48,6 +53,12 @@ class _TalkViewState extends State<TalkView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.host.crew.read(widget.talk);
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    scroll.standIn(context);
   }
 
   @override

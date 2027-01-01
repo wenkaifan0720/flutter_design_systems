@@ -52,6 +52,11 @@ narrower. `RawBottomSheetDetails.isDialog` tells your panel to draw all its corn
 as wide as the window, unless `constraints` such as `BoxConstraints(maxWidth: 560)` limit it: then it stands in the
 middle, and a press beside it closes it.
 
+On a folding phone held like a book, dialogs and sheets stand in one half of the screen: a side sheet at its own edge, the
+others where reading starts, or in the half nearest to their `anchorPoint`. Half open on a table, a sheet lies over the
+fold and its content scrolls across. An Android phone and an iPhone follow the same rule. On a device with two screens,
+whose hinge hides a strip, a sheet keeps to one of them on a table too.
+
 Each route traps focus while it stands, gives it back to what had it when it closes, and tells a screen reader it
 is modal. A tap on the barrier closes it unless `barrierDismissible` is false.
 

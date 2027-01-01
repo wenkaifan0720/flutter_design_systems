@@ -178,7 +178,8 @@ class RawMenuBar extends StatefulWidget {
     this.usesAccessKeys,
   });
 
-  /// Where a menu opens; a submenu opens beside its item.
+  /// Where a menu opens. A submenu opens beside its item, as far from the edges
+  /// of the screen ([RawPopoverPlacement.margin]).
   final RawPopoverPlacement placement;
 
   /// Whether a menu opens as soon as the mouse is pressed, as on Windows and on
@@ -704,6 +705,7 @@ class _RawMenuBarState extends State<RawMenuBar> {
             highlightFollowsPointer: widget.highlightFollowsPointer,
             motion: widget.motion,
             closeMotion: widget.closeMotion,
+            margin: widget.placement.margin,
           ),
         ),
       ),

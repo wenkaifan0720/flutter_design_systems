@@ -4,7 +4,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
-import 'package:stint_core/studio.dart' show StudioScope, TaskPage, UnderViews;
+import 'package:stint_core/studio.dart'
+    show StudioScope, TalkView, TaskPage, UnderViews;
 import 'package:ui_core/ui_core.dart' show RawButton;
 
 import 'ready.dart';
@@ -426,6 +427,26 @@ void checkPhone({
         reason: 'The tab "$words" shows beside the sheet.',
       );
     }
+  }, variant: phone);
+
+  testWidgets("a talk is what its page's top is asked for", (tester) async {
+    await open(tester, 'project');
+    final said = tester
+        .stateList<ScrollableState>(
+          find.descendant(
+            of: find.byType(TalkView),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .firstWhere((list) => list.position.axis == Axis.vertical)
+        .position;
+    expect(said.maxScrollExtent, greaterThan(0));
+    expect(said.pixels, moreOrLessEquals(said.maxScrollExtent));
+    // What a tap on the status bar moves, in the looks that hear one.
+    final page = PrimaryScrollController.of(
+      tester.element(find.byType(TalkView)),
+    );
+    expect(page.positions, [said]);
   }, variant: phone);
 
   testWidgets("a talk's suggestions answer up to the screen's edges", (
