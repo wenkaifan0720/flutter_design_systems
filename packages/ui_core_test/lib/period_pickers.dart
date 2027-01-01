@@ -27,6 +27,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'src/checks.dart';
 import 'src/internal/opened.dart';
 
 /// What the tested date picker gets.
@@ -335,6 +336,23 @@ void testTimeRangePicker({
       }
     }
     expect(told, isEmpty);
+    semantics.dispose();
+  });
+
+  testWidgets('a screen reader hears the name of a range of times once', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    for (final window in const [_window, _phone]) {
+      await _show(
+        tester,
+        app(_page(part([], value: _day)), TextDirection.ltr),
+        window,
+        1,
+      );
+      final page = tester.element(find.byType(_Held<RawTimeRange?>));
+      const DesignFieldSemanticsCheck(label: 'The field').check(page).verify();
+    }
     semantics.dispose();
   });
 

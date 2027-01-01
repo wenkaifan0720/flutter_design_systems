@@ -12,6 +12,7 @@
 
 ### Fixed
 
+- `DesignFieldSemanticsCheck` checks a `RawTimeRangeField` too: that a screen reader hears its name once.
 - `DesignTapTargetGuideline` takes the two times of a `RawTimeRangeField` as one field, as it does a day with its time.
 
 ## 2.17.0
