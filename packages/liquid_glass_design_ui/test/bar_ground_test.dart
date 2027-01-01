@@ -1,0 +1,155 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+import 'scene.dart';
+
+// What lies under a bar at the top is out of reach there: a tap beside its title and its buttons is the bar's, as on an iPhone and an iPad, where
+// it takes the page to its top (iOS 27.2), and on a Mac, where neither a click nor a wheel reaches the list (macOS 27.3).
+void main() {
+  late List<String> did;
+  late ScrollController scroll;
+
+  Future<void> show(
+    WidgetTester t, {
+    Size size = const Size(402, 874),
+    EdgeInsets safe = const EdgeInsets.only(top: 62, bottom: 34),
+    bool mac = false,
+    bool hides = false,
+  }) async {
+    did = [];
+    scroll = ScrollController(initialScrollOffset: 400);
+    addTearDown(scroll.dispose);
+    await ready(t, size: size);
+    final page = MediaQuery(
+      data: MediaQueryData(size: size, padding: safe),
+      child: Stack(
+        children: [
+          ListView.builder(
+            controller: scroll,
+            itemExtent: 44,
+            itemCount: 100,
+            itemBuilder: (context, i) => GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => did.add('row $i'),
+              onSecondaryTap: () => did.add('menu of row $i'),
+              child: Text('$i'),
+            ),
+          ),
+          Align(
+            alignment: Alignment.topCenter,
+            child: GlassNavigationBar(
+              title: const Text('Title'),
+              controller: scroll,
+              hidesOnScroll: hides,
+              trailing: [
+                GlassButtonGroup(
+                  items: [
+                    GlassBarItem(
+                      icon: const SizedBox(width: 18, height: 18),
+                      semanticLabel: 'Add',
+                      onPressed: () => did.add('add'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    await t.pumpWidget(
+      GlassApp(
+        debugShowCheckedModeBanner: false,
+        home: mac ? GlassSizes.desktop(child: page) : page,
+      ),
+    );
+    await t.pump(const Duration(milliseconds: 600));
+  }
+
+  for (final (name, size, safe, foot) in [
+    (
+      'a phone',
+      const Size(402, 874),
+      const EdgeInsets.only(top: 62, bottom: 34),
+      116.0,
+    ),
+    (
+      'an iPad',
+      const Size(820, 1180),
+      const EdgeInsets.only(top: 32, bottom: 20),
+      86.0,
+    ),
+  ]) {
+    testWidgets('a tap beside its title on $name goes to the top', (t) async {
+      await show(t, size: size, safe: safe);
+      await t.tapAt(Offset(size.width * .25, foot - 30));
+      await t.pumpAndSettle();
+      expect(did, isEmpty);
+      expect(scroll.offset, 0);
+      // Right under it the page has it, and the button its own.
+      await t.tapAt(Offset(size.width * .25, foot + 2));
+      await t.pumpAndSettle();
+      expect(did, hasLength(1));
+      await t.tap(find.bySemanticsLabel('Add'));
+      await t.pumpAndSettle();
+      expect(did.last, 'add');
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+    testWidgets('a drag from it on $name leaves the page where it is', (
+      t,
+    ) async {
+      await show(t, size: size, safe: safe);
+      await t.dragFrom(
+        Offset(size.width * .25, foot - 30),
+        const Offset(0, 160),
+      );
+      await t.pumpAndSettle();
+      expect(scroll.offset, 400);
+      expect(did, isEmpty);
+      await t.dragFrom(
+        Offset(size.width * .25, foot + 60),
+        const Offset(0, 160),
+      );
+      await t.pumpAndSettle();
+      expect(scroll.offset, lessThan(300));
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  }
+
+  testWidgets('on a Mac neither a click nor a wheel goes through it', (
+    t,
+  ) async {
+    await show(t, size: const Size(900, 600), safe: EdgeInsets.zero, mac: true);
+    const beside = Offset(250, 26), under = Offset(250, 62);
+    for (final (at, buttons) in [
+      (beside, kPrimaryButton),
+      (beside, kSecondaryButton),
+    ]) {
+      await t.tapAt(at, kind: PointerDeviceKind.mouse, buttons: buttons);
+      await t.pumpAndSettle();
+    }
+    expect(did, isEmpty);
+    expect(scroll.offset, 400);
+    final mouse = TestPointer(1, PointerDeviceKind.mouse);
+    for (final (at, to) in [(beside, 400.0), (under, 460.0)]) {
+      mouse.hover(at);
+      await t.sendEventToBinding(mouse.scroll(const Offset(0, 60)));
+      await t.pumpAndSettle();
+      expect(scroll.offset, to);
+    }
+    await t.tapAt(under, kind: PointerDeviceKind.mouse);
+    expect(did, hasLength(1));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('once it has gone with the page, the page has its place', (
+    t,
+  ) async {
+    await show(t, hides: true);
+    await t.dragFrom(const Offset(200, 700), const Offset(0, -300));
+    await t.pumpAndSettle();
+    await t.tapAt(const Offset(100, 90));
+    await t.pumpAndSettle();
+    expect(did, hasLength(1));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+}

@@ -48,6 +48,12 @@
   with a blue ring that made nothing larger. With Reduce Transparency it is a plain one, and with Reduce Motion it fades in its place.
 - An empty field with an Arabic or a Thai hint is as high as with words in it, in an app with a font of its own. It was up to a point higher and
   got lower with the first letter.
+- **What has gone under a `GlassNavigationBar` is out of reach there**, as on an iPhone, an iPad and a Mac. A tap beside its title opened the row under
+  it, which is hardly seen there. Now it takes the page to its top, as Apple's does and as a tap on the status bar; that needs the bar's `controller`
+  or a `GlassBarRoom`. With a Mac's sizes a click there does nothing. A drag or a wheel that begins on the bar doesn't scroll the page any more.
+- **A card of a `GlassBoard` with `menuOf` is there once as a finger takes it along.** Where the finger went on before the menu was open, a second one
+  stayed in the card's place for some .4 s.
+- **The hint of a `GlassTextField` and of the command palette goes with the first letter**, as an iPhone's does. For a frame or two it stood under it.
 
 ## 1.5.3
 

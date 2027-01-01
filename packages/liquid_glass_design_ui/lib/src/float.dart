@@ -392,7 +392,10 @@ class _GlassContextMenuState extends State<GlassContextMenu>
         ..start(e.globalPosition - e.offsetFromOrigin)
         ..move(e.globalPosition);
       setState(() => _gone = true);
-      return _menu.isOpen ? _close() : _cancel();
+      if (_menu.isOpen) return _close();
+      // What carries it off shows it from here on, so nothing of it goes back to its place.
+      _hold.value = 0;
+      return;
     }
     _slides = slides;
     if (_slides) _rows.point(e.globalPosition);
@@ -820,7 +823,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                               ),
                               child: CustomPaint(
                                 painter: HoldShadow(
-                                  _gone ? kAlwaysDismissedAnimation : _grown,
+                                  _grown,
                                   Squircle.border(widget.previewShape),
                                   Directionality.of(context),
                                 ),

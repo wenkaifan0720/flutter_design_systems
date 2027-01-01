@@ -3473,7 +3473,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                           : GlassNavigationBar.lineHeight;
                       // It ends 10 under the buttons: 54 under the safe area on a phone and on an iPad, whose bar starts 10 higher, and as far
                       // under a Mac's lower glass.
-                      final band =
+                      final foot =
                           safe.top +
                           (desk
                               ? (high + _Keys._mac.height) / 2 +
@@ -3481,7 +3481,9 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                     GlassBarPlace.top.height
                               : pad
                               ? high
-                              : GlassScrollEdge.foot) +
+                              : GlassScrollEdge.foot);
+                      final band =
+                          foot +
                           lined +
                           veiled +
                           (large
@@ -3503,6 +3505,15 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                         child: Stack(
                           clipBehavior: Clip.none,
                           children: [
+                            // Under the status bar's room, which has to be reached to answer.
+                            if (!_gone && _ride.value < .5)
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                top: 0,
+                                height: foot + lined,
+                                child: _ground(desk: desk),
+                              ),
                             if (bar.controller case final list?)
                               StatusBarTop(controller: list),
                             if (!NoScrollEdge.of(context) &&
@@ -3765,7 +3776,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
       child: BesideGlass(
         child: ListenableBuilder(
           listenable: _small,
-          // Faded in the row, it leaves touches to what has gone under it.
+          // Faded in the row, it takes no touch.
           builder: (context, child) => IgnorePointer(
             ignoring: _small.value >= .5,
             child: ExcludeSemantics(
@@ -3781,6 +3792,28 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
       ),
     );
   }
+
+  // What lies under the bar is out of reach there, as on Apple's: a press beside its title and its buttons comes to no row, a drag or a wheel
+  // doesn't move the page. On an iPhone and an iPad a tap takes the page to its top (iOS 27.2), on a Mac it does nothing (macOS 27.3).
+  Widget _ground({required bool desk}) => MouseRegion(
+    cursor: SystemMouseCursors.basic,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: desk
+          ? null
+          : () {
+              final list = widget.controller;
+              if (list == null || !list.hasClients) return;
+              // As a tap on the status bar.
+              list.animateTo(
+                0,
+                duration: const Duration(seconds: 1),
+                curve: Curves.easeOutCirc,
+              );
+            },
+    ),
+  );
 
   // A bar that hides on scroll: its title and buttons go up with the page, softening and fading as they go, as on iOS. Away it takes neither
   // touches nor a screen reader; a key that brings the focus to one of its buttons brings it back.
