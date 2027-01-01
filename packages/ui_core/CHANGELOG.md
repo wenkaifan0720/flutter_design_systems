@@ -13,6 +13,14 @@
   `tooltipBuilder` of a `RawTooltip` builds.
 - `transitionBuilder` of a `RawBottomSheetRoute` and a `RawBottomSheetPage` draws how a sheet comes and goes where it
   stands in the middle of a wide window (`dialogFrom`), in place of the fade from a little below.
+- **`RawSchedule` shows an app's events by days and hours**, as in a calendar app: a day or several, a week, a month, a list, or people and rooms
+  beside each other (`RawScheduleView`). The events are of any type and in any number; only those in sight are built. Those at the same time stand
+  beside each other, each as wide as it can be, and what has no room is together as "12 more". Whole days and events of 24 hours or more stand above
+  the hours. A swipe turns to the next days, two fingers or Control and the wheel change the height of the hours, and a line goes with the time. The
+  arrow keys go from event to event and through the free time between them, which a screen reader reads too. It knows days of 23 and 25 hours, and
+  shows the hours of other time zones beside (`RawScheduleZone`).
+- Seven texts in all languages: `allDayLabel`, `freeTimeLabel`, `weekLabel`, `agendaLabel`, `eventCountLabel`, `moreCountLabel` and
+  `dayCountLabel`.
 - **`RawWizard` is a form in steps.** Each step has its own fields, which Next checks; the last button checks all steps again and
   opens the first that is wrong. A step can be skipped, depend on an answer or ask a server. The back button of a phone or a
   browser goes a step back, and `confirmLeave` asks before something typed is lost. `RawWizard.of(context)` goes to a step from

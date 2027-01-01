@@ -1911,6 +1911,34 @@ final Map<String, DocExample> _examples = {
     final total = RawMoney(rate.minorUnits * hours, rate.currency);
     return Text('${total.minorUnits}', textDirection: TextDirection.ltr);
   },
+  'RawSchedule': (context) {
+    final nine = DateTime(2027, 1, 5, 9);
+    final meetings = [
+      (title: 'Review', from: nine, to: nine.add(const Duration(hours: 1))),
+    ];
+    final schedule = RawSchedule(
+      view: const RawScheduleView.days(3),
+      events: meetings,
+      slotOf: (meeting) => RawScheduleSlot(meeting.from, meeting.to),
+      labelOf: (meeting) => meeting.title,
+      eventBuilder: (context, event) => ColoredBox(
+        color: const Color(0xFFCFE0FF),
+        child: Text('${event.label}, ${event.timeLabel}'),
+      ),
+    );
+    return schedule;
+  },
+  'RawScheduleSlot': (context) {
+    final review = RawScheduleSlot(
+      DateTime(2027, 1, 5, 9, 30),
+      DateTime(2027, 1, 5, 11),
+    );
+    final holiday = RawScheduleSlot.allDay(
+      DateTime(2027, 1, 6),
+      DateTime(2027, 1, 8),
+    );
+    return Text('${review.duration}, ${holiday.lastDay}');
+  },
   'RawWizard': (context) => RawWizard(
     steps: const [
       RawWizardStep(id: 'name', title: 'Name', child: SizedBox()),

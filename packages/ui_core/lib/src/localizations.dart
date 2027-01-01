@@ -753,6 +753,22 @@ abstract class RawWidgetsLocalizations {
     _ => '${formatDecimal(count)} nights',
   };
 
+  /// A number of days ("3 days").
+  String dayCountLabel(int count) => switch (count) {
+    1 => '${formatDecimal(count)} day',
+    _ => '${formatDecimal(count)} days',
+  };
+
+  /// How many more there are than there is room for ("3 more").
+  String moreCountLabel(int count) => '${formatDecimal(count)} more';
+
+  /// How many events a day of a schedule has ("4 events").
+  String eventCountLabel(int count) => switch (count) {
+    0 => 'No events',
+    1 => '${formatDecimal(count)} event',
+    _ => '${formatDecimal(count)} events',
+  };
+
   /// How many rows a table has ("3 rows").
   String rowCountLabel(int count) => switch (count) {
     1 => '${formatDecimal(count)} row',
@@ -900,6 +916,18 @@ abstract class RawWidgetsLocalizations {
 
   /// Says that something planned for a day wasn't done ("Missed").
   String get missedLabel => 'Missed';
+
+  /// The view of a schedule that lists its events by days ("Agenda").
+  String get agendaLabel => 'Agenda';
+
+  /// The view of a schedule with a week ("Week").
+  String get weekLabel => 'Week';
+
+  /// Said of the time between two events of a schedule ("Free").
+  String get freeTimeLabel => 'Free';
+
+  /// What an event without a time has in place of one ("All day").
+  String get allDayLabel => 'All day';
 
   /// Says that what a button started failed ("That didn't work. Try again.").
   String get actionFailedMessage => "That didn't work. Try again.";
@@ -1490,6 +1518,27 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
       };
 
   @override
+  String dayCountLabel(int count) =>
+      _translated?.dayCountLabel(count) ??
+      switch (count) {
+        1 => '${formatDecimal(count)} day',
+        _ => '${formatDecimal(count)} days',
+      };
+
+  @override
+  String moreCountLabel(int count) =>
+      _translated?.moreCountLabel(count) ?? '${formatDecimal(count)} more';
+
+  @override
+  String eventCountLabel(int count) =>
+      _translated?.eventCountLabel(count) ??
+      switch (count) {
+        0 => 'No events',
+        1 => '${formatDecimal(count)} event',
+        _ => '${formatDecimal(count)} events',
+      };
+
+  @override
   String rowCountLabel(int count) =>
       _translated?.rowCountLabel(count) ??
       switch (count) {
@@ -1649,6 +1698,18 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get missedLabel => _translated?.missedLabel ?? 'Missed';
+
+  @override
+  String get agendaLabel => _translated?.agendaLabel ?? 'Agenda';
+
+  @override
+  String get weekLabel => _translated?.weekLabel ?? 'Week';
+
+  @override
+  String get freeTimeLabel => _translated?.freeTimeLabel ?? 'Free';
+
+  @override
+  String get allDayLabel => _translated?.allDayLabel ?? 'All day';
 
   @override
   String get actionFailedMessage =>
@@ -3468,6 +3529,18 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
       _countedValue('nightCountLabel', count, super.nightCountLabel(count));
 
   @override
+  String dayCountLabel(int count) =>
+      _countedValue('dayCountLabel', count, super.dayCountLabel(count));
+
+  @override
+  String moreCountLabel(int count) =>
+      _countedValue('moreCountLabel', count, super.moreCountLabel(count));
+
+  @override
+  String eventCountLabel(int count) =>
+      _countedValue('eventCountLabel', count, super.eventCountLabel(count));
+
+  @override
   String rowCountLabel(int count) =>
       _countedValue('rowCountLabel', count, super.rowCountLabel(count));
 
@@ -3644,6 +3717,18 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String get missedLabel => _word('missedLabel', super.missedLabel);
+
+  @override
+  String get agendaLabel => _word('agendaLabel', super.agendaLabel);
+
+  @override
+  String get weekLabel => _word('weekLabel', super.weekLabel);
+
+  @override
+  String get freeTimeLabel => _word('freeTimeLabel', super.freeTimeLabel);
+
+  @override
+  String get allDayLabel => _word('allDayLabel', super.allDayLabel);
 
   @override
   String get actionFailedMessage =>

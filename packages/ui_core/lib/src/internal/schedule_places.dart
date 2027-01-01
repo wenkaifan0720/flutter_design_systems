@@ -156,6 +156,17 @@ class ScheduleIndex<T> {
     return low;
   }
 
+  /// Every day with an event, from the first.
+  List<DateTime> get days => {
+    for (final item in _items)
+      for (
+        var day = item.firstDay;
+        !day.isAfter(item.lastDay);
+        day = addWallDays(day, 1)
+      )
+        day,
+  }.toList()..sort();
+
   /// The next day after [day] with an event, or the last one before it; null if
   /// there is none.
   DateTime? dayWithEvents(DateTime day, {required bool forward}) {
