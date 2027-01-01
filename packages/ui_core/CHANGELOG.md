@@ -118,10 +118,6 @@
 - **`RawTabStrip` is a row of tabs that open, close and move**, such as the documents of an app. The tabs share the width, and the row
   scrolls where they don't fit. After a close with the mouse they keep their width until it leaves the row, so that the next close
   button is under it. The mouse, a finger and the keyboard move a tab, also out of the row to another one or to any target in the same
-  `RawDragArea`. Ctrl+Tab, Ctrl+W and Ctrl+T work from anywhere on the page. `trailing` is the place for a button after the tabs.
-- **`RawTabStrip` is a row of tabs that open, close and move**, such as the documents of an app. The tabs share the width, and the row
-  scrolls where they don't fit. After a close with the mouse they keep their width until it leaves the row, so that the next close
-  button is under it. The mouse, a finger and the keyboard move a tab, also out of the row to another one or to any target in the same
   `RawDragArea`, and `onWillAccept` refuses what doesn't belong in a row. Ctrl+Tab, Ctrl+W and Ctrl+T work from anywhere on the page.
   `trailing` is the place for a button after the tabs.
 - **`RawDockView` shows panels side by side, in groups with tabs, as an editor does.** People drag a tab to another group, to a side of a panel,
