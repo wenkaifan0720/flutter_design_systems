@@ -91,6 +91,8 @@
   closed. The pointer has a moment to go across other commands into the submenu.
 - The row of a submenu has the `mouseCursor` of its menu. It had the hand in every design.
 - A card of a `RawBoard` that the mouse flicks into another column goes there, also if the button is up before the next frame. It went back.
+- **On a folding phone a popover stands in the half that its button is in**, held like a book and half open on a table, and so do menus, context
+  menus, hover cards, tooltips and the list of a `RawSelect`. They lay across the fold.
 
 ## 3.27.0
 
