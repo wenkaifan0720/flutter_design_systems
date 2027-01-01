@@ -172,3 +172,5 @@ The widths the layout changes at, and how wide a page's content gets.
 - `required List<T> items`: The things that are dragged: `taken`, or all in `RawDragArea.selected` if it is one of them, in their order there.
 - `RawDragEdge? edge`: The edge that is dragged; null if the thing itself is.
 - `Offset grab = Offset.zero`: From the top start corner of `taken` to where the pointer holds it, or from its bottom end corner if its end is dragged.
+
+`RawDragEdge`: `start`, `end`

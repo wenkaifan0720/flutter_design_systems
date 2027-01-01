@@ -28,6 +28,7 @@ import 'tag.dart';
 export 'package:ui_core/ui_core.dart'
     show
         RawDateRange,
+        RawDragEdge,
         RawScheduleController,
         RawScheduleEventBuilder,
         RawScheduleEventDetails,
@@ -59,6 +60,8 @@ class MinimalSchedule<T extends Object> extends StatefulWidget {
     this.eventBuilder,
     this.onEventPressed,
     this.onCreate,
+    this.onMove,
+    this.canMove,
     this.onDaysChanged,
     this.controller,
     this.views,
@@ -86,9 +89,23 @@ class MinimalSchedule<T extends Object> extends StatefulWidget {
   /// Called when an event is pressed; null for events that can't be pressed.
   final ValueChanged<T>? onEventPressed;
 
-  /// Called with the time when somebody clicks on free time, or holds a finger
-  /// on it; null when nothing can be added. Ask there what it is.
+  /// Called with the time of a new event, drawn over free time with a mouse or
+  /// with a finger that rests there; a click is an hour. Ask there what it is.
+  /// Null when nothing can be added.
   final ValueChanged<RawScheduleSlot>? onCreate;
+
+  /// Called when an event was moved or made longer, with its new time. Change it
+  /// there and rebuild. Null when events stay where they are.
+  ///
+  /// A mouse drags an event, or its edge. A finger holds it first; then its edges
+  /// have handles. With the keyboard Space takes it, the arrow keys move it, Shift
+  /// with them moves its end, Enter puts it down and Escape puts it back. Not in
+  /// the list, nor in the month of a phone.
+  final void Function(T event, RawScheduleSlot slot)? onMove;
+
+  /// Whether an event can go to a time; null allows each one. Asked with the time
+  /// it has too: an event that can't be there stays where it is.
+  final bool Function(T event, RawScheduleSlot slot)? canMove;
 
   /// Called with the days in sight, first when it is built, to load their
   /// events. While the future that it returns isn't done, a ring turns beside
@@ -137,6 +154,8 @@ class MinimalSchedule<T extends Object> extends StatefulWidget {
       ..add(ObjectFlagProperty.has('eventBuilder', eventBuilder))
       ..add(ObjectFlagProperty.has('onEventPressed', onEventPressed))
       ..add(ObjectFlagProperty.has('onCreate', onCreate))
+      ..add(ObjectFlagProperty.has('onMove', onMove))
+      ..add(ObjectFlagProperty.has('canMove', canMove))
       ..add(ObjectFlagProperty.has('onDaysChanged', onDaysChanged))
       ..add(
         DiagnosticsProperty<RawScheduleController>(
@@ -259,6 +278,8 @@ class _MinimalScheduleState<T extends Object>
           labelOf: widget.labelOf,
           onEventPressed: widget.onEventPressed,
           onCreate: widget.onCreate,
+          onMove: widget.onMove,
+          canMove: widget.canMove,
           onDayPressed: day == null || view == day
               ? null
               : (date) {
@@ -274,6 +295,7 @@ class _MinimalScheduleState<T extends Object>
           sizes: RawScheduleSizes(
             hour: isFinger ? 60 : 48,
             event: isFinger ? 24 : 22,
+            target: isFinger ? minimalTapTargetHeight(context) : 0,
             monthHead: 32,
           ),
           hourStyle: t.caption.c(t.mutedForeground),
@@ -297,14 +319,7 @@ class _MinimalScheduleState<T extends Object>
             ),
           ),
           nowBuilder: (context) => const _Now(),
-          freeBuilder: (context, states) => DecoratedBox(
-            decoration: minimalStateLayer(
-              t,
-              t.shapes.mark,
-              states,
-              inside: true,
-            ),
-          ),
+          freeBuilder: (context, free) => _Free(free),
           moreBuilder: (context, more) => _More(more),
           eventBuilder:
               widget.eventBuilder ??
@@ -351,7 +366,7 @@ class MinimalScheduleEvent extends StatelessWidget {
     final quiet = isTinted
         ? Color.lerp(fill, t.foreground, 0.75)!
         : colors.foreground;
-    return switch (event.form) {
+    final drawn = switch (event.form) {
       RawScheduleEventForm.mark => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 1),
         child: SizedBox.square(
@@ -365,7 +380,56 @@ class MinimalScheduleEvent extends StatelessWidget {
       RawScheduleEventForm.line => _line(context, t, bar, fill, quiet),
       RawScheduleEventForm.block => _block(context, t, bar, fill, quiet),
     };
+    if (event.states.contains(WidgetState.dragged)) {
+      return Opacity(opacity: 0.4, child: drawn);
+    }
+    if (event.handles.isEmpty) return drawn;
+    return Stack(
+      fit: StackFit.expand,
+      clipBehavior: Clip.none,
+      children: [
+        drawn,
+        for (final edge in event.handles) _handle(t, edge, bar),
+      ],
+    );
   }
+
+  // A dot on an edge that a finger can drag, half of it over the edge.
+  Widget _handle(MinimalThemeData t, RawDragEdge edge, Color color) {
+    const size = 10.0;
+    final isStart = edge == RawDragEdge.start;
+    final isLine = event.form == RawScheduleEventForm.line;
+    final dot = SizedBox.square(
+      dimension: size,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: t.background,
+          shape: BoxShape.circle,
+          border: Border.all(color: color, width: 2),
+        ),
+      ),
+    );
+    return isLine
+        ? PositionedDirectional(
+            start: isStart ? -size / 2 : null,
+            end: isStart ? null : -size / 2,
+            top: 0,
+            bottom: 2,
+            child: Center(child: dot),
+          )
+        // At opposite corners, so that both are seen on a short event.
+        : PositionedDirectional(
+            start: isStart ? null : 10,
+            end: isStart ? 12 : null,
+            top: isStart ? -size / 2 : null,
+            bottom: isStart ? null : 2 - size / 2,
+            child: dot,
+          );
+  }
+
+  // What is in the hand lies over the others.
+  List<BoxShadow>? _shadows(MinimalThemeData t) =>
+      event.isPreview ? t.shadowMd : null;
 
   // The shape, cut off on the side where the event goes on.
   OutlinedBorder _shape(MinimalThemeData t, Axis axis) => minimalCell(
@@ -373,16 +437,6 @@ class MinimalScheduleEvent extends StatelessWidget {
     index: event.startsBefore ? 1 : 0,
     count: 1 + (event.startsBefore ? 1 : 0) + (event.endsAfter ? 1 : 0),
     axis: axis,
-  );
-
-  Widget _bar(Color color) => SizedBox(
-    width: 3,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: const BorderRadius.all(Radius.circular(1.5)),
-      ),
-    ),
   );
 
   Widget _block(
@@ -404,7 +458,7 @@ class MinimalScheduleEvent extends StatelessWidget {
       // A gap to the next event.
       padding: const EdgeInsetsDirectional.only(end: 2, bottom: 2),
       child: DecoratedBox(
-        decoration: minimalFrame(shape, fill: fill),
+        decoration: minimalFrame(shape, fill: fill, shadows: _shadows(t)),
         child: DecoratedBox(
           decoration: minimalStateLayer(
             t,
@@ -539,7 +593,11 @@ class MinimalScheduleEvent extends StatelessWidget {
         bottom: 2,
       ),
       child: DecoratedBox(
-        decoration: minimalFrame(shape, fill: isFilled ? fill : null),
+        decoration: minimalFrame(
+          shape,
+          fill: isFilled || event.isPreview ? fill : null,
+          shadows: _shadows(t),
+        ),
         child: DecoratedBox(
           decoration: minimalStateLayer(
             t,
@@ -659,6 +717,85 @@ class MinimalScheduleEvent extends StatelessWidget {
         ),
       )
       ..add(ColorProperty('color', color, defaultValue: null));
+  }
+}
+
+// The bar at the side of an event, in its colour.
+Widget _bar(Color color) => SizedBox(
+  width: 3,
+  child: DecoratedBox(
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: const BorderRadius.all(Radius.circular(1.5)),
+    ),
+  ),
+);
+
+// A free time with the focus, or a new event that is drawn there: its time, as
+// nobody has named it yet.
+class _Free extends StatelessWidget {
+  const _Free(this.free);
+
+  final RawScheduleFreeDetails free;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    if (!free.isDrawn) {
+      return DecoratedBox(
+        decoration: minimalStateLayer(
+          t,
+          t.shapes.mark,
+          free.states,
+          inside: true,
+        ),
+      );
+    }
+    final colors = t.tone(MinimalTone.primary);
+    final style = t.caption.medium.c(t.foreground);
+    final line =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 2, bottom: 2),
+      child: DecoratedBox(
+        decoration: minimalFrame(
+          t.shapes.mark,
+          fill: colors.background,
+          shadows: t.shadowMd,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(3),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              PositionedDirectional(
+                start: 0,
+                top: 0,
+                bottom: 0,
+                child: _bar(colors.indicator),
+              ),
+              PositionedDirectional(
+                start: 8,
+                end: 0,
+                top: 0,
+                bottom: 0,
+                child: OverflowBox(
+                  alignment: AlignmentDirectional.topStart,
+                  minHeight: 0,
+                  maxHeight: double.infinity,
+                  child: Text(
+                    free.timeLabel,
+                    style: style,
+                    maxLines: math.max(1, (free.height - 8) ~/ line),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

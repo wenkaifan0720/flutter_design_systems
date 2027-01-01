@@ -19,7 +19,9 @@ A schedule shows events by days and hours, as a calendar app does.
 - `required String Function(T) labelOf`: What an event is called.
 - `RawScheduleEventBuilder<T>? eventBuilder`: Draws an event; null for a `MinimalScheduleEvent`.
 - `ValueChanged<T>? onEventPressed`: Called when an event is pressed; null for events that can't be pressed.
-- `ValueChanged<RawScheduleSlot>? onCreate`: Called with the time when somebody clicks on free time, or holds a finger on it; null when nothing can be added.
+- `ValueChanged<RawScheduleSlot>? onCreate`: Called with the time of a new event, drawn over free time with a mouse or with a finger that rests there; a click is an hour.
+- `void Function(T, RawScheduleSlot)? onMove`: Called when an event was moved or made longer, with its new time.
+- `bool Function(T, RawScheduleSlot)? canMove`: Whether an event can go to a time; null allows each one.
 - `FutureOr<void> Function(RawDateRange)? onDaysChanged`: Called with the days in sight, first when it is built, to load their events.
 - `RawScheduleController? controller`: Turns it, and says which days it shows; dispose it yourself.
 - `List<RawScheduleView>? views`: The views to choose from.
@@ -59,7 +61,9 @@ A schedule shows events by days and hours, as a calendar app does.
 - `double? height`: How high it is; null in a list.
 - `bool startsBefore = false`: Whether it goes on before what is seen of it, or after it.
 - `bool endsAfter = false`: Whether it goes on before what is seen of it, or after it.
-- `Set<WidgetState> states = const {}`: Whether it is hovered, pressed or focused.
+- `bool isPreview = false`: Whether this is where it would go, while it is moved or made longer.
+- `Set<RawDragEdge> handles = const {}`: The edges that show a handle, as a finger has held it.
+- `Set<WidgetState> states = const {}`: Whether it is hovered, pressed or focused, or `WidgetState.dragged` in its old place while it is moved.
 
 `RawScheduleHours(from, to)`: The hours of a day in which one works.
 
@@ -97,7 +101,7 @@ Used with it: [`MinimalTone`](badge.md).
 
 ## Plan a week
 
-Click a free hour to book it, or hold a finger on it. Press a booking to cancel it. The same bookings are in the day, the month and the agenda. At phone width three days stand in place of the week.
+Drag over free hours to book them, or hold a finger on one. Drag a booking to another time, or its edge to make it longer. Press a booking to cancel it. The same bookings are in the day, the month and the agenda. At phone width three days stand in place of the week.
 
 ```dart
 import 'package:minimal_ui/minimal_ui.dart';
@@ -160,6 +164,13 @@ class _PlanWeekState extends State<PlanWeek> {
           slot: slot,
           tone: MinimalTone.primary,
         )),
+      ),
+      onMove: (booking, slot) => setState(
+        () => bookings[bookings.indexOf(booking)] = (
+          title: booking.title,
+          slot: slot,
+          tone: booking.tone,
+        ),
       ),
       workingHours: (day, person) => day.weekday > DateTime.friday
           ? null

@@ -3,7 +3,8 @@ library;
 
 import 'package:minimal_ui/minimal_ui.dart';
 
-/// Meetings and trips that open a message when they are pressed.
+/// Meetings and trips that can be moved, and say their name when they are
+/// pressed.
 class KitScheduleDemo extends StatefulWidget {
   /// The schedule.
   const KitScheduleDemo({super.key});
@@ -26,7 +27,7 @@ class _KitScheduleDemoState extends State<KitScheduleDemo> {
   static DateTime _at(int day, [int hour = 0, int minute = 0]) =>
       DateTime(_monday.year, _monday.month, _monday.day + day, hour, minute);
 
-  static final List<(String, RawScheduleSlot, MinimalTone)> _events = [
+  final List<(String, RawScheduleSlot, MinimalTone)> _events = [
     for (var day = 0; day < 5; day++)
       (
         'Standup',
@@ -67,6 +68,11 @@ class _KitScheduleDemoState extends State<KitScheduleDemo> {
       eventBuilder: (context, event) =>
           MinimalScheduleEvent(event, tone: event.data.$3),
       onEventPressed: (event) => showMinimalSnackBar(context, event.$1),
+      onCreate: (slot) =>
+          setState(() => _events.add(('New event', slot, MinimalTone.primary))),
+      onMove: (event, slot) => setState(
+        () => _events[_events.indexOf(event)] = (event.$1, slot, event.$3),
+      ),
       workingHours: (day, _) => day.weekday > DateTime.friday
           ? null
           : const RawScheduleHours(
