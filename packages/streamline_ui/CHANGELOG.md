@@ -2,13 +2,23 @@
 
 ### Added
 
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `StreamlineDevice` gives a computer sizes of its own. With `desktop` buttons are 40 high and not 48, fields 42 and
   not 50, rows of a menu 36 and not 44. With `mobile` they are as large as before, and a mouse gets the room of a
   finger too, for a till or a screen on a wall. Set `device` on `StreamlineApp`, on a `StreamlineHost` or in
   `StreamlineThemeData`; `StreamlineDevice.adaptive(context)` asks the device. Without it nothing changes, and a
   `density` still sets the sizes whatever the device is.
+
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `StreamlineStepProgress` and `StreamlineTimeline` after the name, such as "Payment,
+  done". It read the name alone.
+
+## 5.13.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
 
 ### Changed
 
@@ -16,8 +26,6 @@
 
 ### Fixed
 
-- On a Mac, VoiceOver reads the value of `StreamlineStepProgress` and `StreamlineTimeline` after the name, such as "Payment,
-  done". It read the name alone.
 - A `StreamlineTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin",
   it showed the new ones.
 - On a phone held sideways a `StreamlineNavigationRail` and the side of a `StreamlineScaffold` keep clear of the

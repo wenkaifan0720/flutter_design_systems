@@ -2,16 +2,10 @@
 
 ### Added
 
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `ComicDevice` gives a computer sizes of its own. With `desktop` controls and rows of a menu are 40 high and not 48.
   With `mobile` they are as large as before, and a mouse gets the room of a finger too, for a till or a screen on a
   wall. Set `device` on `ComicApp`, on a `ComicHost` or in `ComicThemeData`; `ComicDevice.adaptive(context)` asks the
   device. Without it nothing changes, and a `density` still sets the sizes whatever the device is.
-
-### Changed
-
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 
@@ -19,6 +13,20 @@
   `ComicBadge` after the name, such as "Storage, 70%". It read the name alone.
 - On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
   the menus of macOS. It went on to the next.
+
+## 5.16.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
+### Fixed
+
 - The page of `ComicPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A `ComicTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it

@@ -2,17 +2,11 @@
 
 ### Added
 
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `RetroDesktopDevice` says which device the components are made for. With `desktop` fields are 34 high. With
   `mobile`, for a phone and a tablet, they are 40 high. Set `device` on `RetroDesktopApp` or in
   `RetroDesktopThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the room of a finger
   too, for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
   With `desktop` the rows of a menu are 40 high. Without a device they are 42 everywhere.
-
-### Changed
-
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 
@@ -20,6 +14,20 @@
   `RetroDesktopAmount` after the name, such as "Payment, done". It read the name alone.
 - On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
   the menus of macOS. It went on to the next.
+
+## 5.15.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
+### Fixed
+
 - The page of `RetroDesktopPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which
   then showed another number.
 - A `RetroDesktopTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin",

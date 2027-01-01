@@ -2,17 +2,11 @@
 
 ### Added
 
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `NeumorphicDevice` says which device the components are made for. With `desktop` controls are 40 high. With
   `mobile`, for a phone and a tablet, they are 48 high. Set `device` on `NeumorphicApp`, on a `NeumorphicHost` or in
   `NeumorphicThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the room of a finger
   too, for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
   With a device the rows of a menu are as high as the controls. Without one they are 48 everywhere.
-
-### Changed
-
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 
@@ -20,6 +14,20 @@
   `NeumorphicTimeline` and `NeumorphicMeter` after the name, such as "Storage, 70%". It read the name alone.
 - On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
   the menus of macOS. It went on to the next.
+
+## 5.15.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
+### Fixed
+
 - A `NeumorphicTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin",
   it showed the new ones.
 - A screen reader hears the error of a `NeumorphicTextField`, a one-time code, a `NeumorphicRadioGroup`, a
