@@ -23,8 +23,11 @@ class _Field extends StatefulWidget {
     this.onSaved,
     this.onSubmitted,
     this.maxLines = 1,
+    this.before,
   });
 
+  /// Stands in the field, before its text.
+  final Widget? before;
   final String name;
   final bool required;
   final String? error;
@@ -59,6 +62,7 @@ class _FieldState extends State<_Field> {
     builder: (field) => Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        ?widget.before,
         EditableText(
           key: ValueKey(widget.name),
           controller: _text,
@@ -832,6 +836,29 @@ void main() {
       await tester.pumpAndSettle();
       expect(_wizard.index, 1);
       expect(_focused, 'Client');
+    });
+
+    testWidgets('goes to the text of a field that begins with a button', (
+      tester,
+    ) async {
+      _atDesk();
+      final rate = RawWizardStep(
+        id: 'rate',
+        title: 'Rate',
+        child: _Field(
+          'Amount',
+          before: RawButton(
+            onPressed: () {},
+            builder: (context, states, _) => const Text('EUR'),
+          ),
+        ),
+      );
+      await tester.pumpWidget(_home(_plain(steps: [_name, rate])));
+      await _type(tester, 'Project', 'Website');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(_wizard.index, 1);
+      expect(_focused, 'Amount');
     });
 
     testWidgets('a look over the answers starts at its button', (tester) async {

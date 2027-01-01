@@ -86,6 +86,13 @@ final Map<String, List<Object>> _expected = {
     'has trackBuilder',
     'has thumbBuilder',
   ],
+  'RawSchedule': [
+    'view: week',
+    'events: 0',
+    'has slotOf',
+    'has labelOf',
+    'has eventBuilder',
+  ],
   'RawSlider': ['value: 0.5', 'has trackBuilder'],
   'RawPagination': ['page: 0', 'count: 3', 'disabled', 'has itemBuilder'],
   'RawProgress': ['has builder', 'value: indeterminate'],
@@ -541,6 +548,12 @@ Map<String, Widget> _parts() {
       onChanged: null,
       thumbBuilder: _b3,
       trackBuilder: _b2,
+    ),
+    'RawSchedule': RawSchedule<String>(
+      events: const [],
+      slotOf: (_) => RawScheduleSlot(DateTime(2027), DateTime(2027)),
+      labelOf: (event) => event,
+      eventBuilder: _b2,
     ),
     'RawSlider': const RawSlider(value: .5, onChanged: null, trackBuilder: _b2),
     'RawPagination': const RawPagination(
