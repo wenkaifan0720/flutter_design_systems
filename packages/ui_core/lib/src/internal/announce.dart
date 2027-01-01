@@ -7,6 +7,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
+import 'desktop_semantics.dart';
+
 /// Tells a screen reader [message].
 ///
 /// Android doesn't support announcements, so the message is put in a hidden
@@ -18,6 +20,7 @@ void rawAnnounce(
   bool ownRegion = false,
 }) {
   if (MediaQuery.maybeSupportsAnnounceOf(context) ?? false) {
+    if (ownRegion) RawDesktopSemantics.announced(message);
     unawaited(
       SemanticsService.sendAnnouncement(
         View.of(context),

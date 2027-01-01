@@ -8,6 +8,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'desktop_semantics.dart';
 import 'opener_focus.dart';
 import 'quiet_focus.dart';
 import 'web_semantics.dart';
@@ -128,6 +129,7 @@ abstract final class RawFocusVisible {
     // range input: the page takes the rule that shows the part's cursor
     // there as the first part that shows a focus mounts.
     RawWebSemantics.ensure();
+    RawDesktopSemantics.ensure();
     // And Tab finds the way out of the app there from its last stop.
     RawTabWayOut.ensure();
     _input(FocusManager.instance);

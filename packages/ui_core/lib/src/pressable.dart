@@ -24,6 +24,7 @@ import 'package:flutter/widgets.dart';
 import 'focus_shown.dart';
 import 'internal/anchor_open.dart';
 import 'internal/chat_semantics.dart';
+import 'internal/desktop_semantics.dart';
 import 'internal/face_scope.dart';
 import 'internal/focus_after_press.dart';
 import 'internal/field_menu_keys.dart';
@@ -1200,7 +1201,16 @@ class RawButtonState extends State<RawButton> {
           : widget.semanticLabel,
       value: widget.semanticValue,
       hint: widget.semanticHint,
-      button: item == null && role == RawButtonRole.button ? true : null,
+      button:
+          item == null &&
+              (role == RawButtonRole.button ||
+                  // A Mac, Windows and Linux know no such roles: there it is a
+                  // text that can't be pressed, unless it is a button too.
+                  RawDesktopSemantics.isHere &&
+                      (role == RawButtonRole.tab ||
+                          role == RawButtonRole.menuItem))
+          ? true
+          : null,
       link: item == null && role == RawButtonRole.link ? true : null,
       role:
           item ??

@@ -11,6 +11,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/desktop_semantics.dart';
 import 'internal/kept_clear.dart';
 import 'internal/panes.dart';
 import 'localizations.dart';
@@ -548,6 +549,7 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    RawDesktopSemantics.ensure();
     FocusManager.instance.addListener(_focusMoved);
   }
 
