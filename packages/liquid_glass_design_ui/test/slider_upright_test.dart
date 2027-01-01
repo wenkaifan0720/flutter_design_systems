@@ -48,11 +48,18 @@ void main() {
     return desk ? GlassSizes.desktop(child: slider) : slider;
   }
 
-  // Where the knob's middle is, in the window.
-  Offset knob(WidgetTester t) {
-    final pane = find.byType(LensPane);
-    return t.getTopLeft(pane) + t.widget<LensPane>(pane).motion.rect.center;
+  // Where the knob is, in the window: a Mac's slider is laid out larger than it is drawn.
+  Rect knobAt(WidgetTester t) {
+    final pane = find.byType(LensPane),
+        box = t.renderObject<RenderBox>(pane),
+        rect = t.widget<LensPane>(pane).motion.rect;
+    return Rect.fromPoints(
+      box.localToGlobal(rect.topLeft),
+      box.localToGlobal(rect.bottomRight),
+    );
   }
+
+  Offset knob(WidgetTester t) => knobAt(t).center;
 
   for (final (desk, size) in [
     (true, const Size(16, 20)),
@@ -67,11 +74,12 @@ void main() {
           final line = t.getRect(it);
           expect(line.height, long);
           expect(line.width, lessThan(60));
-          final motion = t.widget<LensPane>(find.byType(LensPane)).motion;
+          final at = knobAt(t);
           // Upright the knob is longer along the line, as it is on a lying one.
-          expect(motion.rect.height, greaterThan(motion.rect.width));
-          if (desk) expect(motion.rect.size, size);
-          final inset = motion.rect.height / 2;
+          expect(at.height, greaterThan(at.width));
+          expect(at.width, closeTo(size.width, .01));
+          expect(at.height, closeTo(size.height, .01));
+          final inset = at.height / 2;
           for (final at in [0.0, .25, 1.0]) {
             value = at;
             await t.pumpWidget(const SizedBox());
