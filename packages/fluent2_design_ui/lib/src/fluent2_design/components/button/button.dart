@@ -840,7 +840,18 @@ final class Fluent2ButtonLook {
     if (side != null && fluent2KeepsBorder(look)) {
       return side.copyWith(color: colors.stroke);
     }
-    return side ?? BorderSide(color: colors.stroke, width: t.strokes.thin);
+    return side ??
+        BorderSide(
+          color: colors.stroke,
+          // Without a fill of its own, its line says that it is on. On a phone
+          // it has one.
+          width:
+              appearance == Fluent2ButtonAppearance.outline &&
+                  states.contains(WidgetState.selected) &&
+                  !fluent2OnMobile(t)
+              ? t.strokes.thicker
+              : t.strokes.thin,
+        );
   }
 
   /// The least width: the style's, or else [fallback]; none on Windows.

@@ -48,6 +48,8 @@
 
 ### Fixed
 
+- An outline `Fluent2ToggleButton` or `Fluent2IconButton` that is on has a thicker line, as in Microsoft's Fluent 2. Without
+  an icon it looked the same as one that is off.
 - The page of `Fluent2Pagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A `Fluent2Tooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
