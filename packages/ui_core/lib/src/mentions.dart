@@ -689,8 +689,9 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
   bool _pressing = false;
   // The list is there to be used: not while it closes.
   bool _stands = false;
-  // The list as it was last built, for the time it closes in.
+  // The list as it was last built, and its name, for the time it closes in.
   Widget? _last;
+  String? _name;
   // The lines that match, when there is no search.
   List<RawMentionOption> _matches = const [];
   // The sign's box, in this one's.
@@ -1202,7 +1203,7 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
 
   // The list in its surface, under its heading.
   Widget _surface(BuildContext context, Widget list) {
-    final label = _opened?.title ?? _word?.trigger.label;
+    final label = _name;
     final header = widget.headerBuilder;
     final content = label == null || header == null
         ? list
@@ -1225,6 +1226,7 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
 
   Widget _listNow(BuildContext context) {
     final run = _run;
+    _name = _opened?.title ?? _word?.trigger.label;
     if (_loading) {
       return rawSearchLoading(context, widget.loadingBuilder!, _surface);
     }
@@ -1253,7 +1255,7 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
       surfaceBuilder: _surface,
       maxHeight: widget.maxHeight,
       padding: widget.optionsPadding,
-      semanticLabel: _opened?.title ?? _word?.trigger.label,
+      semanticLabel: _name,
     );
   }
 
