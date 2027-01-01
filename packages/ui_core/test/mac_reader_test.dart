@@ -125,7 +125,14 @@ class _Mac implements MacElements {
         ..children = [for (final part in like.children) _others(part)];
 
   @override
-  List<Object> get frontPages => window == 'The first' ? pages : const [];
+  Object? view = 'The first';
+
+  @override
+  List<Object> pagesIn(Object view) {
+    times++;
+    if (keepsUp) catchUp();
+    return [if (view == 'The first') ?_page];
+  }
 
   @override
   List<Object> childrenOf(Object element) => (element as _Element).children;
@@ -146,17 +153,29 @@ class _Mac implements MacElements {
   void goTo(Object element) {
     _told.add((element as _Element).label);
     wentTo = nameOf(element);
-    answer = element;
+    // It asks back at once.
+    if (said != element) throw StateError('The app says something else');
   }
 
   @override
-  void leave() => answer = null;
+  void answer(Object? element) {
+    if (view == null && element != null) throw StateError('Not ours to say');
+    said = element as _Element?;
+    hasAnswered = true;
+    if (element == null) left++;
+  }
 
-  /// What the app says has the keyboard, in the place of the system.
-  _Element? answer;
+  /// How often that was left to the system.
+  int left = 0;
 
   @override
-  Object? window = 'The first';
+  bool hasAnswered = false;
+
+  /// What the app says has the keyboard, and not the system.
+  _Element? said;
+
+  /// How that reads.
+  String? get answered => said == null ? null : nameOf(said!);
 
   /// The name of what VoiceOver went to last.
   String? wentTo;
@@ -315,8 +334,12 @@ void main() {
       MacReader.elements = mac = _Mac(tester);
       addTearDown(() => MacReader.elements = null);
       await body(tester);
+      // Nothing that is gone is named, whatever the test did.
       await tester.pumpWidget(const SizedBox());
+      expect(mac.said, isNull);
       await _rest(tester);
+      expect(mac.said, isNull);
+      MacReader.elements = null;
     },
     semanticsEnabled: hasReader,
     variant: TargetPlatformVariant.only(platform),
@@ -1357,98 +1380,212 @@ void main() {
       ]),
     );
     await _rest(tester, 1000);
+    expect(mac.said, isNull);
     mac.hasVoiceOver = true;
     // It takes its time, and then asks the app what has the keyboard.
-    await _rest(tester, 10000);
-    expect(mac.answer?.label, startsWith('Word'));
-    await tab(tester);
-    expect(mac.nameOf(mac.answer!), 'Title');
-    await _rest(tester, 21000);
-    expect(mac.answer, isNull);
+    await _rest(tester, 30000);
+    expect(mac.answered, startsWith('Word'));
   });
 
-  for (final (what, next) in [
-    ('another window', 'The second'),
-    ('an open panel', 'A panel'),
-    ('no window', null),
-  ]) {
-    test('the answer ends at once as the keyboard goes to $what', (
+  group('the app says where the keyboard is', () {
+    test('for as long as it is there', (tester) async {
+      await tester.pumpWidget(page([_button('Save'), _button('Send')]));
+      await _rest(tester);
+      expect(mac.said, isNull);
+      for (final name in ['Save', 'Send', 'Save']) {
+        await tab(tester);
+        expect(mac.answered, name);
+        await _rest(tester, 5000);
+        expect(mac.answered, name);
+      }
+      FocusManager.instance.primaryFocus!.unfocus();
+      await _rest(tester);
+      expect(mac.said, isNull);
+    });
+
+    // Other programs ask as well, and the system never answers by itself again.
+    test('also once VoiceOver has ended', (tester) async {
+      await tester.pumpWidget(page([_button('Save'), _button('Send')]));
+      await _rest(tester);
+      await tab(tester);
+      mac.hasVoiceOver = false;
+      await tab(tester);
+      expect(mac.answered, 'Send');
+    });
+
+    test('and says nothing that the system knows, without VoiceOver', (
       tester,
     ) async {
       mac.hasVoiceOver = false;
+      await tester.pumpWidget(page([_button('Save')]));
+      await _rest(tester);
+      await tab(tester);
+      expect(mac.said, isNull);
+    });
+
+    test('with its new element, as the part moves on the page', (tester) async {
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      const key = GlobalObjectKey('Save');
+      Widget save() => RawButton(
+        key: key,
+        focusNode: node,
+        onPressed: () {},
+        builder: (context, states, _) => const Text('Save'),
+      );
+      await tester.pumpWidget(page([save(), _button('Send')]));
+      await _rest(tester);
+      node.requestFocus();
+      await _rest(tester);
+      expect(mac.take(), ['Save']);
+      final before = mac.said;
+      await tester.pumpWidget(
+        page([
+          _button('Send'),
+          Semantics(container: true, explicitChildNodes: true, child: save()),
+        ]),
+      );
+      // The system makes another element for that, and not at once.
+      await tester.pump(const Duration(milliseconds: 20));
+      mac.catchUp(anew: [mac.nodeOf('Save')]);
+      await _rest(tester);
+      expect(mac.answered, 'Save');
+      expect(mac.said, isNot(before));
+      expect(mac.said, mac.elementOf('Save'));
+      // VoiceOver may be somewhere else by now.
+      expect(mac.take(), isEmpty);
+    });
+
+    for (final (what, next) in [
+      ('something else of the system', null),
+      ('another of its windows', 'The second'),
+    ]) {
+      test('and not while $what has it', (tester) async {
+        await tester.pumpWidget(page([_button('Save'), _button('Send')]));
+        await _rest(tester);
+        await tab(tester);
+        expect(mac.take(), ['Save']);
+        // Nothing tells Flutter of it.
+        mac.view = next;
+        await tester.pump(const Duration(milliseconds: 20));
+        expect(mac.said, isNull);
+        await _rest(tester, 1000);
+        expect(mac.said, isNull);
+        expect(mac.take(), isEmpty);
+        mac.view = 'The first';
+        await _rest(tester);
+        expect(mac.answered, 'Save');
+        expect(mac.take(), ['Save']);
+      });
+    }
+
+    for (final (what, change)
+        in <(String, Future<void> Function(WidgetTester))>[
+          (
+            'a part that is taken away',
+            (tester) => tester.pumpWidget(page([const Text('Saved')])),
+          ),
+          (
+            'a page that is left',
+            (tester) => tester.pumpWidget(const SizedBox()),
+          ),
+          (
+            'a page that another one comes over',
+            (tester) async {
+              Navigator.of(tester.element(find.text('Save'))).push(
+                PageRouteBuilder<void>(
+                  pageBuilder: (context, _, _) => const Text('Another'),
+                ),
+              );
+              await tester.pump();
+              await tester.pump();
+            },
+          ),
+        ]) {
+      test('and never $what', (tester) async {
+        await tester.pumpWidget(page([_button('Save'), _button('Send')]));
+        await _rest(tester);
+        await tab(tester);
+        expect(mac.answered, 'Save');
+        await change(tester);
+        // With the very change, and not a moment later.
+        expect(mac.said, isNull);
+        await _rest(tester);
+        expect(mac.answered, isNot('Save'));
+      });
+    }
+
+    test('and nothing once the semantics are off', (tester) async {
+      final reading = tester.ensureSemantics();
       await tester.pumpWidget(page([_button('Save'), _button('Send')]));
       await _rest(tester);
-      MacReader.hasVoiceOver;
-      mac.hasVoiceOver = true;
       await tab(tester);
+      expect(mac.answered, 'Save');
+      reading.dispose();
+      expect(SemanticsBinding.instance.semanticsEnabled, isFalse);
+      expect(mac.said, isNull);
       await _rest(tester, 1000);
-      expect(mac.answer?.label, 'Save');
-      // Nothing tells Flutter of it.
-      mac.window = next;
-      await tester.pump(const Duration(milliseconds: 16));
-      expect(mac.answer, isNull);
-      await _rest(tester, 1000);
-      expect(mac.answer, isNull);
-      // VoiceOver may be at its beginning still, and ask only now.
-      mac.window = 'The first';
+      expect(mac.said, isNull);
+      // And again as they come back.
+      final again = tester.ensureSemantics();
       await _rest(tester);
-      expect(mac.answer?.label, 'Save');
-      await _rest(tester, 21000);
-      expect(mac.answer, isNull);
+      await tab(tester);
+      expect(mac.answered, 'Send');
+      again.dispose();
+      await tester.pump();
+    }, hasReader: false);
+
+    // Dart begins anew, and the app still says what it was told before.
+    test('and nothing of before a hot restart', (tester) async {
+      final old = SemanticsNode();
+      mac
+        ..hasAnswered = true
+        ..said = _Element(old, 'Old');
+      final reading = tester.ensureSemantics();
+      await tester.pumpWidget(page([_button('Save')]));
+      await _rest(tester);
+      expect(mac.said, isNull);
+      // What the system would say is only true for a moment.
+      final left = mac.left;
+      await _rest(tester);
+      expect(mac.left, greaterThan(left + 10));
+      await tab(tester);
+      expect(mac.answered, 'Save');
+      reading.dispose();
+      await tester.pump();
+    }, hasReader: false);
+
+    test('where the app has moved it, after another window', (tester) async {
+      final nodes = [FocusNode(), FocusNode()];
+      for (final node in nodes) {
+        addTearDown(node.dispose);
+      }
+      await tester.pumpWidget(
+        page([
+          _field('Title', focusNode: nodes[0]),
+          _field('City', focusNode: nodes[1]),
+        ]),
+      );
+      await _rest(tester);
+      nodes[0].requestFocus();
+      await _rest(tester);
+      mac.view = null;
+      await _rest(tester);
+      // As with what was chosen in the panel.
+      nodes[1].requestFocus();
+      await _rest(tester);
+      expect(mac.said, isNull);
+      mac.view = 'The first';
+      await _rest(tester);
+      expect(mac.answered, 'City');
+      mac.view = null;
+      await _rest(tester);
+      nodes[1].unfocus();
+      await _rest(tester);
+      mac.view = 'The first';
+      await _rest(tester);
+      expect(mac.said, isNull);
     });
-  }
-
-  test('the answer rests no longer than it takes VoiceOver to begin', (
-    tester,
-  ) async {
-    await tester.pumpWidget(page([_button('Save'), _button('Send')]));
-    await _rest(tester);
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await _rest(tester, 60);
-    expect(mac.answer?.label, 'Save');
-    mac.window = 'A panel';
-    await _rest(tester, 1000);
-    mac.window = 'The first';
-    await _rest(tester, 1000);
-    expect(mac.answer, isNull);
-  });
-
-  test('the answer is of where the keyboard is after another window', (
-    tester,
-  ) async {
-    mac.hasVoiceOver = false;
-    final nodes = [FocusNode(), FocusNode()];
-    for (final node in nodes) {
-      addTearDown(node.dispose);
-    }
-    await tester.pumpWidget(
-      page([
-        _field('Title', focusNode: nodes[0]),
-        _field('City', focusNode: nodes[1]),
-      ]),
-    );
-    await _rest(tester);
-    MacReader.hasVoiceOver;
-    mac.hasVoiceOver = true;
-    nodes[0].requestFocus();
-    await _rest(tester, 1000);
-    mac.window = 'A panel';
-    await _rest(tester);
-    // The app moves it meanwhile, as with what was chosen in the panel.
-    nodes[1].requestFocus();
-    await _rest(tester);
-    mac.window = 'The first';
-    await _rest(tester);
-    expect(mac.answer, isNotNull);
-    expect(mac.nameOf(mac.answer!), 'City');
-    // And nowhere, if nothing has it any more.
-    mac.window = 'A panel';
-    await _rest(tester);
-    nodes[1].unfocus();
-    await _rest(tester);
-    mac.window = 'The first';
-    await _rest(tester);
-    expect(mac.answer, isNull);
   });
 
   test('letters that are still put together stay as the keyboard moves on', (
@@ -1488,13 +1625,6 @@ void main() {
     expect(title.value.composing, TextRange.empty);
     expect(mac.elementOf('Title').text, 'に');
     expect(mac.elementOf('City').text, 'Oslo');
-  });
-
-  test('an answer does not stand in the way later', (tester) async {
-    await tester.pumpWidget(page([_button('Save'), _button('Send')]));
-    await _rest(tester);
-    await tab(tester);
-    expect(mac.answer, isNull);
   });
 
   test('the system is never given a letter of a hidden text', (tester) async {
@@ -1651,8 +1781,13 @@ void main() {
       'and back', (tester) async {
     final navigator = await opener(tester);
     unawaited(navigator.push(dialog()));
-    await _rest(tester, 1000);
+    await _rest(tester, 200);
+    expect(mac.take(), isEmpty);
+    expect(mac.answered, 'Cancel');
+    await _rest(tester, 800);
     expect(mac.take(), ['Delete this photo?']);
+    // VoiceOver alone was brought there.
+    expect(mac.answered, 'Cancel');
     await tab(tester);
     expect(mac.take(), ['Delete']);
     navigator.pop();
@@ -1678,6 +1813,7 @@ void main() {
     await _rest(tester);
     expect(mac.take(), isEmpty);
     expect(_said(tester), ['Delete this photo?']);
+    expect(mac.said, isNull);
   });
 
   test('in an alert it stands on the button, and all its text is read', (
