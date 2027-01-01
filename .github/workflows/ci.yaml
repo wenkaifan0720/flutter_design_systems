@@ -46,7 +46,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          # What has changed is read from the history, a gigabyte. What is named by hand needs none of it, and is waited for.
+          fetch-depth: ${{ github.event_name == 'workflow_dispatch' && inputs.packages != 'untested' && 1 || 0 }}
       - id: pick
         env:
           BASE: ${{ github.base_ref }}
