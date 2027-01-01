@@ -464,6 +464,7 @@ const List<Type> rawTypes = [
   RawTabIndicatorDetails,
   RawTableCells,
   RawTableColumn,
+  RawTableColumnChoice,
   RawTableColumns,
   RawTableHeadings,
   RawTableLayout,
