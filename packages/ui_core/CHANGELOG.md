@@ -20,6 +20,8 @@
   dialog, the head stays where it is from step to step.
 - `RawSubmenuRow` is a row that opens a menu beside it, for a menu of your own with `RawMenuRow`s. A `RawMenuBar` and a
   `RawContextMenu` had such rows already.
+- `submenuDelay` of a `RawMenuBar`, a `RawContextMenu` and a `RawSubmenuRow` is how long the pointer rests on an item before its submenu
+  opens, and on another one before it closes, such as 400 milliseconds on Windows.
 - `isRadio` of a `RawMenuEntry` and a `RawMenuRow` is for a choice of one in a menu, such as the way a list is sorted. A screen reader
   says so, and the design can draw a dot in place of the check mark.
 - **`RawFilter`: conditions such as "Due date: before Friday", as a value of your app.** A `RawFilterCondition`, or a `RawFilterGroup` of several with

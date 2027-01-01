@@ -73,6 +73,7 @@ class RawContextMenu extends StatefulWidget {
     )
     this.stiffness = 1400,
     this.mouseCursor,
+    this.submenuDelay,
   }) : assert(dampingRatio > 0 && stiffness > 0);
 
   /// The semantics identifier of the "Show menu" button that screen readers get
@@ -147,6 +148,9 @@ class RawContextMenu extends StatefulWidget {
   /// state. Null uses the click cursor over items that can be selected.
   final MouseCursor? mouseCursor;
 
+  /// As [RawMenuBar.submenuDelay].
+  final Duration? submenuDelay;
+
   /// How the menu opens and closes. Null is `RawMotion.spring(dampingRatio: 1,
   /// stiffness: 1400)`, or the old [dampingRatio] and [stiffness].
   ///
@@ -187,6 +191,13 @@ class RawContextMenu extends StatefulWidget {
       ),
     );
     properties
+      ..add(
+        DiagnosticsProperty<Duration>(
+          'submenuDelay',
+          submenuDelay,
+          defaultValue: null,
+        ),
+      )
       ..add(IterableProperty<RawMenuEntry>('menuChildren', menuChildren))
       ..add(
         ObjectFlagProperty<RawMenuItemBuilder>.has('itemBuilder', itemBuilder),
@@ -578,6 +589,7 @@ class _RawContextMenuState extends State<RawContextMenu> {
           dividerBuilder: widget.dividerBuilder,
           highlightFollowsPointer: widget.highlightFollowsPointer,
           mouseCursor: widget.mouseCursor,
+          submenuDelay: widget.submenuDelay,
           motion: widget._token,
           closeMotion: widget.closeMotion,
           margin: placement.margin,

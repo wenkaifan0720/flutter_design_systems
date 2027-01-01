@@ -55,6 +55,7 @@ class RawSubmenuRow extends StatefulWidget {
     this.margin = 8,
     this.motion,
     this.closeMotion,
+    this.submenuDelay,
   });
 
   /// The item, with its menu as [RawMenuEntry.children].
@@ -83,6 +84,9 @@ class RawSubmenuRow extends StatefulWidget {
 
   /// How its menu closes; null uses [motion].
   final RawMotion? closeMotion;
+
+  /// How long the pointer rests on it before its menu opens, as [RawMenuBar.submenuDelay].
+  final Duration? submenuDelay;
 
   @override
   State<RawSubmenuRow> createState() => _RawSubmenuRowState();
@@ -119,6 +123,13 @@ class RawSubmenuRow extends StatefulWidget {
         ),
       )
       ..add(DoubleProperty('margin', margin, defaultValue: 8.0))
+      ..add(
+        DiagnosticsProperty<Duration>(
+          'submenuDelay',
+          submenuDelay,
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
       )
@@ -157,6 +168,7 @@ class _RawSubmenuRowState extends State<RawSubmenuRow> {
       margin: widget.margin,
       motion: widget.motion,
       closeMotion: widget.closeMotion,
+      submenuDelay: widget.submenuDelay,
     ),
   );
 }
