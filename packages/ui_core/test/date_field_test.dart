@@ -657,6 +657,8 @@ void main() {
       await _tab(tester);
       expect(calls(), contains('TextInput.setClient'));
       expect(_inputType(tester), 'TextInputType.number');
+      // Flutter on Windows connects nothing that doesn't say its window.
+      expect(tester.testTextInput.setClientArgs!['viewId'], tester.view.viewId);
 
       log.clear();
       await _tab(tester);
