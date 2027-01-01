@@ -4,7 +4,7 @@ import ApplicationServices
 // Moves the pointer and presses the keys over our own test window, by CGEvent, and writes down when. Only for GitHub's Mac: it takes the
 // mouse and the keyboard. Before every step it asks whether the window under the pointer is ours, and it stops at once when it is not, when
 // another mouse or keyboard says anything, or when the time is up.
-// driver <menus|menukeys|over|one|bar|lists|drags|front|behind> <folder> [rehearse]
+// driver <menus|menukeys|over|one|bar|lists|drags|front|ring|behind> <folder> [rehearse]
 // A rehearsal goes through the same steps with the window behind all others and posts nothing: no pointer, no key. It asks at every place
 // what of ours is there, and says how long the part takes.
 
@@ -345,7 +345,7 @@ func drags() {
   if let a = find("check a"), let b = find("check c") { say("pressed on the first check box, dragged to the third"); jump(spot(a, 0.15)); wait(0.2); down(); wait(0.2); glide(spot(b, 0.15), 0.4); wait(0.2); up(); wait(0.4) }
   if let s = find("switch") {
     say("switch: a click"); click(at: spot(s, 0.5)); wait(0.6)
-    for (n, x, y) in [("100 below", 0.0, 100.0), ("20 below", 0, 20), ("30 below", 0, 30), ("45 below", 0, 45), ("70 below", 0, 70), ("30 above", 0, -30), ("40 to the left", -40, 0), ("150 to the right", 150, 0)] { say("switch: pressed, let go \(n)"); let p = spot(s, 0.3); jump(p); wait(0.2); down(); wait(0.3); glide(CGPoint(x: p.x + x, y: p.y + y), 0.3); wait(0.2); up(); wait(0.6) }
+    for (n, x, y) in [("100 below", 0.0, 100.0), ("20 below", 0, 20), ("22 below", 0, 22), ("24 below", 0, 24), ("26 below", 0, 26), ("28 below", 0, 28), ("20 above", 0, -20), ("24 above", 0, -24), ("28 above", 0, -28), ("40 to the left", -40, 0), ("150 to the right", 150, 0)] { say("switch: pressed, let go \(n)"); let p = spot(s, 0.3); jump(p); wait(0.2); down(); wait(0.3); glide(CGPoint(x: p.x + x, y: p.y + y), 0.3); wait(0.2); up(); wait(0.6) }
     say("switch: dragged across and let go on it"); jump(spot(s, 0.3)); wait(0.2); down(); wait(0.2); glide(spot(s, 0.75), 0.3); up(); wait(0.6)
   }
   say("scroll bar: its knob dragged"); let knob = local(923, 70); jump(knob); wait(0.4); down(); wait(0.2); glide(CGPoint(x: knob.x, y: knob.y + 90), 0.4); wait(0.2); up(); wait(0.4)
@@ -373,17 +373,17 @@ func check() {
 /// What needs a window in front, and another one of ours beside it.
 func inFront() {
   // The bar's buttons come a moment after the window.
-  for _ in 0..<20 { known = things(); if find("bar both") != nil { break }; wait(0.3) }
+  for _ in 0..<8 { known = things(); if known.contains(where: { $0.words.split(separator: "|").contains("both") }) { break }; wait(0.3) }
   func first(_ what: String, _ f: () -> Void) { say("the other window is in front; " + what); win.tell("second"); wait(0.8); f(); wait(0.6); who() }
   first("a click on a button of the page") { click("other") }
-  first("a click on a button of the bar") { fresh(); click("bar one") }
+  first("a click on a button of the bar") { click("one") }
   first("a click on a row of the list") { click("Meadow") }
   first("a click on the switch") { click("switch") }
   say("a field with three letters chosen, away and back"); win.tell("main"); win.tell("focus field"); win.tell("caret 3,4"); wait(0.3); win.tell("second"); wait(0.8); who(); win.tell("main"); wait(0.5); who()
   say("the same with the caret alone"); win.tell("caret 5,0"); wait(0.3); win.tell("second"); wait(0.8); win.tell("main"); wait(0.5); who(); win.tell("away"); wait(0.3)
   say("Control-Command-Space in a field"); win.tell("focus field"); wait(0.3); key(49, [.maskControl, .maskCommand]); wait(2); who(); key(53); wait(0.8); who()
-  if let r = find("bar both") { for t in [0.08, 0.2, 0.3, 0.4, 0.5, 0.8] { say("a button of the bar with an action and a menu, held \(t)"); jump(spot(r)); wait(0.4); down(); wait(t); up(); wait(0.7); key(53); wait(0.4) } }
-  for n in ["popup", "pull", "other", "bar both", "bar one"] { say("right click on \(n)"); if let r = find(n) { jump(spot(r)); wait(0.3); rightDown(); wait(0.1); rightUp(); wait(0.7); key(53); wait(0.5) } }
+  if let r = find("both") { for t in [0.08, 0.2, 0.3, 0.4, 0.5, 0.8] { say("a button of the bar with an action and a menu, held \(t)"); jump(spot(r)); wait(0.4); down(); wait(t); up(); wait(0.7); key(53); wait(0.4) } }
+  for n in ["popup", "pull", "other", "both", "one"] { say("right click on \(n)"); if let r = find(n) { jump(spot(r)); wait(0.3); rightDown(); wait(0.1); rightUp(); wait(0.7); key(53); wait(0.5) } }
   if let r = find("pull") {
     for i in 1...3 { say("how long a submenu waits, \(i)"); jump(spot(r)); wait(0.2); tap(); wait(0.6); if let e = find("Export"), let n = find("New") { jump(spot(n)); wait(0.5); jump(spot(e)); wait(0.9); jump(spot(n)); wait(0.9) }; key(53); key(53); wait(0.5); fresh() }
     say("pressed on a row, let go outside"); jump(spot(r)); wait(0.2); tap(); wait(0.6); if let e = find("Open") { jump(spot(e)); wait(0.3); down(); wait(0.3); glide(quiet, 0.4); wait(0.2); up(); wait(0.7) }; key(53); wait(0.5); fresh()
@@ -396,7 +396,11 @@ func inFront() {
     say("its keys: End, Up, Home, Down"); for k in [119, 126, 115, 125] as [CGKeyCode] { key(k); wait(0.4) }; key(53); wait(0.5)
   }
   say("a context menu, then a click on a button beside it"); if let a = find("area"), let o = find("other") { jump(spot(a)); wait(0.2); rightDown(); wait(0.1); rightUp(); wait(0.7); jump(spot(o)); wait(0.2); tap(); wait(0.8); key(53); wait(0.5) }
-  say("a right click on a row that isn't chosen, its edge and its middle"); win.tell("choose 1,2"); wait(0.3)
+}
+
+/// The mark of a row under a right click, and what the keys do in a menu at its ends.
+func ring() {
+  say("a right click on a row that isn't chosen, and on one that is"); win.tell("choose 1,2"); wait(0.3)
   for has in ["field", "table"] { for n in ["Ferns", "Meadow"] { win.tell("focus " + has); if let c = find(n), let t = find("table") { let y = c.midY - win.frame.minY, x = t.minX - win.frame.minX
     // Line by line across the row's upper edge, and across its leading one.
     win.tell("watch")
@@ -415,7 +419,7 @@ func inFront() {
 func left() {
   for mode in ["light", "dark"] {
     win.tell(mode); win.tell("choose 2"); win.tell("focus table"); rest(); wait(0.5); win.tell("watch")
-    for n in ["glass", "accent", "glass accent", "other", "switch", "slider", "bar one", "bar tinted", "popup", "segments", "check a", "Meadow"] {
+    for n in ["glass", "accent", "glass accent", "other", "switch", "slider", "one", "tinted", "popup", "segments", "check a", "Meadow"] {
       guard let r = find(n) else { continue }; let i = r.insetBy(dx: min(8, r.width / 5), dy: r.height / 4)
       win.tell("also \(n)|\(i.minX - win.frame.minX)|\(i.minY - win.frame.minY)|\(i.width)|\(i.height)") }
     if let t = find("table"), let m = find("Meadow") { win.tell("also row|\(t.minX - win.frame.minX + 200)|\(m.midY - win.frame.minY - 5)|60|10") }
@@ -428,7 +432,7 @@ func left() {
   }
 }
 
-func play() { switch run { case "one": one(); case "front": inFront(); case "behind": left(); case "check": check(); case "menus": menus(); case "menukeys": menukeys(); case "over": overs(); case "bar": bar(); case "lists": lists(); case "drags": drags(); default: stop("no such part", 9) } }
+func play() { switch run { case "one": one(); case "front": inFront(); case "ring": ring(); case "behind": left(); case "check": check(); case "menus": menus(); case "menukeys": menukeys(); case "over": overs(); case "bar": bar(); case "lists": lists(); case "drags": drags(); default: stop("no such part", 9) } }
 
 /// Notes each window as it comes and goes: a menu, a tooltip, a sheet. Of other programs only that one came, and whose.
 func notice() {
