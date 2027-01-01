@@ -11,6 +11,8 @@
 - **The magnifier over a field's words is a drop of clear glass**, on a phone and a tablet: it comes out of the line as a finger holds the caret or
   pulls a handle, stands over the finger and shows the words there a quarter larger, and sinks back as the finger lets go. It was a small one
   with a blue ring that made nothing larger. With Reduce Transparency it is a plain one, and with Reduce Motion it fades in its place.
+- An empty field with an Arabic or a Thai hint is as high as with words in it, in an app with a font of its own. It was up to a point higher and
+  got lower with the first letter.
 
 ## 1.5.1
 

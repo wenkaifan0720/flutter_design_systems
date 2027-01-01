@@ -729,7 +729,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
                                       // A message's is one line, cut short, as Apple's in a field that grows: it holds the
                                       // field's height once there are words. Without a hint it is a space: the baseline of an empty
                                       // line lies lower than the words', and made the field higher.
-                                      child: Text(
+                                      child: _HintWords(
                                         (widget.hintText ?? '').isEmpty
                                             ? ' '
                                             : widget.hintText!,
@@ -1792,7 +1792,7 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                               ),
                                             );
                                           },
-                                          child: Text(
+                                          child: _HintWords(
                                             hint,
                                             // Stronger in the bar of an iPad.
                                             style:
@@ -2090,6 +2090,38 @@ const _nameFill = Tones(
   Color(0x33767680),
   Color(0x52767680),
 );
+
+/// The words of an empty field, on lines as high as those typed into it: a script that the field's own font doesn't have, as Thai in an app with a
+/// font of its own, comes from one with a higher line.
+class _HintWords extends StatelessWidget {
+  const _HintWords(
+    this.words, {
+    this.style,
+    this.textAlign,
+    this.maxLines,
+    this.overflow,
+  });
+
+  final String words;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+  final int? maxLines;
+  final TextOverflow? overflow;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    words,
+    style: style,
+    // As EditableText's.
+    strutStyle: StrutStyle.fromTextStyle(
+      DefaultTextStyle.of(context).style.merge(style),
+      forceStrutHeight: true,
+    ),
+    textAlign: textAlign,
+    maxLines: maxLines,
+    overflow: overflow,
+  );
+}
 
 // Measured on Apple's: the round mark that clears a search is a quarter strong under a finger. It stays so for .15 s after the words have
 // gone, and shrinks away in .1. Where they go by themselves, as when the search ends, it is gone in .07.
@@ -4545,7 +4577,7 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                             field: details,
                             hint: DefaultGlassTextTone(
                               tone: GlassTextTone.secondary,
-                              child: Text(_hint),
+                              child: _HintWords(_hint),
                             ),
                           ),
                         ),
