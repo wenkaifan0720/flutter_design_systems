@@ -3,6 +3,11 @@
 - **With an iPad's sizes the second button of a mouse or a trackpad opens the menu of a button**, as on an iPad: of a `GlassMenu`, of a
   `GlassBarItem.menu` in a bar and of a `GlassSplitButton`, there on its words too. It did nothing. In a browser it does so where your app has turned
   the browser's own menu off, with `BrowserContextMenu.disableContextMenu`.
+- **A `GlassTabBar` whose `accessory`, `search` or `shrinksOnScroll` changes with the tab moves its mark to the new tab**, as a bar does that
+  always has the same. Its tabs were made anew and the mark stood at the new one at once. The accessory fades in and out where it stands, as Apple's
+  does, and the bar's height goes along; until it has faded, the widget you gave is still there. Two or three tabs get wider and narrower on the way.
+- **Over an inspector the buttons of a `GlassNavigationBar` are at their places at once when one of them comes or goes.** For one picture they stood
+  as far off as that button is wide.
 
 ## 1.5.0
 
