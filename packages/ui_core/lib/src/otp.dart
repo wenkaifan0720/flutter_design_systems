@@ -680,12 +680,25 @@ class _RawOtpFieldState extends State<RawOtpField> {
       focusNode: _focus,
       obscuringCharacter: '•',
       showKeyboard: () => _editable.currentState?.requestKeyboard(),
-      builder: (context, controller, {required waits}) => EditableText(
+      formatters: [
+        ...widget.inputFormatters,
+        // First the digits of other scripts, one for one, then what is left over
+        // goes.
+        TextInputFormatter.withFunction(
+          (_, next) => next.copyWith(
+            text: next.text.split('').map((at) => c._held(at) ?? at).join(),
+          ),
+        ),
+        FilteringTextInputFormatter.allow(c.allowed),
+        LengthLimitingTextInputFormatter(c.length),
+      ],
+      onSubmitted: widget.onSubmitted,
+      builder: (context, edited) => EditableText(
         key: _editable,
         // The field's own detector takes the tap and the long press; the
         // renderer's would win the long press and open no menu.
         rendererIgnoresPointer: true,
-        controller: controller,
+        controller: edited.controller,
         focusNode: _focus,
         autofocus: widget.autofocus,
         readOnly: !widget.enabled,
@@ -693,7 +706,7 @@ class _RawOtpFieldState extends State<RawOtpField> {
         keyboardType: widget.keyboardType,
         textInputAction: widget.textInputAction,
         onEditingComplete: widget.onEditingComplete,
-        onSubmitted: widget.onSubmitted,
+        onSubmitted: edited.onSubmitted,
         autofillHints: widget.autofillHints,
         autocorrect: false,
         enableSuggestions: false,
@@ -706,19 +719,7 @@ class _RawOtpFieldState extends State<RawOtpField> {
           }),
         },
         textAlign: TextAlign.center,
-        inputFormatters: [
-          if (waits) HiddenText.nothing,
-          ...widget.inputFormatters,
-          // First the digits of other scripts, one for one, then what is left over
-          // goes.
-          TextInputFormatter.withFunction(
-            (_, next) => next.copyWith(
-              text: next.text.split('').map((at) => c._held(at) ?? at).join(),
-            ),
-          ),
-          FilteringTextInputFormatter.allow(c.allowed),
-          LengthLimitingTextInputFormatter(c.length),
-        ],
+        inputFormatters: edited.formatters,
         style: const TextStyle(color: clear, fontSize: 1, height: 1),
         cursorColor: clear,
         backgroundCursorColor: clear,

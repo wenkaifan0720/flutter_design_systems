@@ -279,6 +279,171 @@ void main() {
       expect(mac.take(), ['Password\nsecure text field, ••••']);
     });
 
+    // What the system has now, as it types on.
+    TextEditingValue system(WidgetTester tester) => TextEditingValue.fromJSON(
+      tester.testTextInput.editingState!.cast<String, dynamic>(),
+    );
+
+    // Typed by the system: with [isMarked] it is still being put together.
+    void type(WidgetTester tester, String letters, {bool isMarked = false}) {
+      final now = system(tester);
+      final over = now.composing.isCollapsed ? now.selection : now.composing;
+      final to = over.start + letters.length;
+      tester.testTextInput.updateEditingValue(
+        TextEditingValue(
+          text: now.text.replaceRange(over.start, over.end, letters),
+          selection: TextSelection.collapsed(offset: to),
+          composing: isMarked
+              ? TextRange(start: over.start, end: to)
+              : TextRange.empty,
+        ),
+      );
+    }
+
+    Iterable<String> sent(WidgetTester tester) => [
+      for (final call in tester.testTextInput.log)
+        if (call.method == 'TextInput.setEditingState')
+          (call.arguments as Map)['text'] as String,
+    ];
+
+    test('takes what is typed before that', (tester) async {
+      final words = text('plum');
+      final changes = <String>[], handedIn = <String>[];
+      mac.hasFields = false;
+      await tester.pumpWidget(
+        page([
+          RawTextField(
+            controller: words,
+            obscureText: true,
+            autofocus: true,
+            inputFormatters: [FilteringTextInputFormatter.deny('x')],
+            onChanged: changes.add,
+            onSubmitted: handedIn.add,
+          ),
+        ]),
+      );
+      await tester.pump();
+      type(tester, 's');
+      expect(words.text, 'plums');
+      type(tester, 'x');
+      expect(words.text, 'plums');
+
+      // A letter of two keys.
+      type(tester, '´', isMarked: true);
+      expect(words.text, 'plums´');
+      expect(system(tester).composing, const TextRange(start: 5, end: 6));
+      type(tester, 'é');
+      expect(words.text, 'plumsé');
+      expect(changes, ['plums', 'plums´', 'plumsé']);
+
+      // In the middle: one that goes, and one in the place of two.
+      final field = tester.state<EditableTextState>(find.byType(EditableText));
+      void select(int from, int to) => field.userUpdateTextEditingValue(
+        field.textEditingValue.copyWith(
+          selection: TextSelection(baseOffset: from, extentOffset: to),
+        ),
+        SelectionChangedCause.keyboard,
+      );
+      select(1, 2);
+      type(tester, '');
+      expect(words.text, 'pumsé');
+      select(0, 2);
+      type(tester, 'b');
+      expect(words.text, 'bmsé');
+      expect(words.selection, const TextSelection.collapsed(offset: 1));
+
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async => call.method == 'Clipboard.getData'
+            ? <String, Object?>{'text': 'fig '}
+            : null,
+      );
+      await field.pasteText(SelectionChangedCause.keyboard);
+      expect(words.text, 'bfig msé');
+      expect(words.selection, const TextSelection.collapsed(offset: 5));
+
+      // The app changes it, and it is handed in.
+      words.value = const TextEditingValue(
+        text: 'o',
+        selection: TextSelection.collapsed(offset: 1),
+      );
+      type(tester, 'k');
+      expect(words.text, 'ok');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      expect(handedIn, ['ok']);
+      expect(sent(tester), everyElement(matches(r'^•*$')));
+
+      // Not in the middle of a letter.
+      await tester.tap(find.byType(RawTextField));
+      await tester.pump(const Duration(milliseconds: 500));
+      type(tester, '´', isMarked: true);
+      mac.hasFields = true;
+      await tester.pump(const Duration(seconds: 3));
+      expect(sent(tester), everyElement(matches(r'^•*$')));
+      type(tester, 'é');
+      await tester.pump(const Duration(seconds: 2));
+      await _rest(tester);
+      expect(words.text, 'oké');
+      expect(system(tester), words.value);
+      expect(heard(tester), ['secure text field, •••']);
+    });
+
+    test('undoes what was typed, and nothing else', (tester) async {
+      Future<void> undo() async {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.meta);
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.meta);
+        await tester.pump();
+      }
+
+      final words = text('plum');
+      mac.hasFields = false;
+      await tester.pumpWidget(page([password(words, autofocus: true)]));
+      await tester.pump(const Duration(milliseconds: 600));
+      type(tester, 's');
+      await tester.pump(const Duration(milliseconds: 600));
+      await undo();
+      expect(words.text, 'plums');
+      mac.hasFields = true;
+      for (var i = 0; i < 100; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      type(tester, 't');
+      expect(words.text, 'plumst');
+      await tester.pump(const Duration(seconds: 1));
+      await undo();
+      expect(words.text, 'plums');
+      for (var i = 0; i < 3; i++) {
+        await undo();
+        expect(words.text, 'plums');
+      }
+    });
+
+    test('keeps its text to itself from the moment a screen reader comes', (
+      tester,
+    ) async {
+      final words = text('plum');
+      await tester.pumpWidget(page([password(words, autofocus: true)]));
+      await tester.pump(const Duration(seconds: 1));
+      expect(system(tester).text, 'plum');
+      tester.testTextInput.log.clear();
+      final reader = tester.ensureSemantics();
+      await tester.pump();
+      expect(sent(tester).first, '••••');
+      type(tester, 's');
+      expect(words.text, 'plums');
+      await _rest(tester);
+      expect(heard(tester), ['Password, secure text field, •••••']);
+      expect(tester.testTextInput.isVisible, isTrue);
+
+      // And an ordinary one again when it goes.
+      reader.dispose();
+      await _rest(tester);
+      expect(system(tester).text, 'plums');
+      type(tester, 't');
+      expect(words.text, 'plumst');
+    }, hasReader: false);
+
     test('is heard so where nothing can be typed in it', (tester) async {
       await tester.pumpWidget(
         page([
@@ -297,6 +462,7 @@ void main() {
     test('can be typed in where the system has no text field', (tester) async {
       mac.hasFields = false;
       await tester.pumpWidget(page([password(text(''), autofocus: true)]));
+      await tester.pump(const Duration(seconds: 3));
       await _rest(tester);
       expect(tester.testTextInput.isVisible, isTrue);
       expect(heard(tester), ['Password, secure text field']);
