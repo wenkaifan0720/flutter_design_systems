@@ -1017,8 +1017,7 @@ class _CalendarState extends State<_Calendar> {
       children: [
         RawCalendarDatePicker(
           controller: _controller,
-          // Weeks start on Monday, and a month shows its own days alone.
-          firstWeekday: DateTime.monday,
+          // A month shows its own days alone.
           showOutsideDays: false,
           onChanged: _picked,
           monthLabel: dates.month,

@@ -1425,6 +1425,29 @@ class CyberdeckSurface extends ImplicitlyAnimatedWidget {
   AnimatedWidgetBaseState<CyberdeckSurface> createState() => _DeckFaceState();
 }
 
+// Fades a colour out and in as itself. Plain channels would take yellow to a
+// clear black, as a tab's fill at rest is, through olive and grey.
+class _FadingColorTween extends ColorTween {
+  _FadingColorTween({super.begin});
+
+  @override
+  Color? lerp(double t) {
+    final a = begin, b = end;
+    if (a == null || b == null || a.a == b.a) return super.lerp(t);
+    final alpha = a.a + (b.a - a.a) * t;
+    if (alpha <= 0) return b.withValues(alpha: 0);
+    double mix(double from, double to) =>
+        ((from * a.a * (1 - t) + to * b.a * t) / alpha).clamp(0.0, 1.0);
+    return Color.from(
+      alpha: alpha.clamp(0.0, 1.0),
+      red: mix(a.r, b.r),
+      green: mix(a.g, b.g),
+      blue: mix(a.b, b.b),
+      colorSpace: b.colorSpace,
+    );
+  }
+}
+
 class _DeckFaceState extends AnimatedWidgetBaseState<CyberdeckSurface> {
   ColorTween? _fill;
   ColorTween? _edge;
@@ -1435,12 +1458,12 @@ class _DeckFaceState extends AnimatedWidgetBaseState<CyberdeckSurface> {
     _fill = visitor(
       _fill,
       widget.fill,
-      (v) => ColorTween(begin: v as Color),
+      (v) => _FadingColorTween(begin: v as Color),
     ) as ColorTween?;
     _edge = visitor(
       _edge,
       widget.edge,
-      (v) => ColorTween(begin: v as Color),
+      (v) => _FadingColorTween(begin: v as Color),
     ) as ColorTween?;
     _fg = visitor(
       _fg,

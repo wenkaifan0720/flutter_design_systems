@@ -883,6 +883,29 @@ class CyberdeckListTile extends StatelessWidget {
     Widget Function(Widget content)? press,
   }) {
     final theme = CyberdeckTheme.of(context);
+    final motion = CyberdeckMotion.of(
+      context,
+      own: RawStyleOf([style, theme.listTileStyle], states).motion,
+    ).state;
+    final on = selected && cyberdeckMarkOf(theme, true) == null;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: on ? 1 : 0),
+      duration: RawMotion.durationOf(motion),
+      curve: RawMotion.curveOf(motion),
+      // The words take the ink of the block once half of it is there. Before
+      // that they would be dark on a dark row.
+      builder: (context, block, _) =>
+          _drawn(context, states, lit: block >= 0.5, press: press),
+    );
+  }
+
+  Widget _drawn(
+    BuildContext context,
+    Set<WidgetState> states, {
+    required bool lit,
+    Widget Function(Widget content)? press,
+  }) {
+    final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.listTileStyle], states);
     final mark = cyberdeckMarkOf(theme, selected);
@@ -908,9 +931,9 @@ class CyberdeckListTile extends StatelessWidget {
               ? Color.alphaBlend(c.focus.withValues(alpha: 0.09), marked)
               : marked,
         );
-    final ink = layered.foregroundColor ?? (on ? c.onFill : c.text);
-    final muted = on ? c.onFill.withValues(alpha: 0.92) : c.textMuted;
-    final colDivider = on ? c.onFill.withValues(alpha: 0.35) : c.rule;
+    final ink = layered.foregroundColor ?? (lit ? c.onFill : c.text);
+    final muted = lit ? c.onFill.withValues(alpha: 0.92) : c.textMuted;
+    final colDivider = lit ? c.onFill.withValues(alpha: 0.35) : c.rule;
     final direction = Directionality.of(context);
     // In a frame an app shapes, the row runs concentric inside it: its block
     // the frame's outline brought in by the block's inset, unless the row's
@@ -976,7 +999,7 @@ class CyberdeckListTile extends StatelessWidget {
                 )),
       child: IconTheme.merge(
         data: IconThemeData(
-          color: layered.iconColor ?? (on ? c.onFill : c.textMuted),
+          color: layered.iconColor ?? (lit ? c.onFill : c.textMuted),
           size: layered.iconSize ?? 20,
         ),
         child: IntrinsicHeight(
@@ -991,7 +1014,7 @@ class CyberdeckListTile extends StatelessWidget {
                       context,
                       index!,
                       style: theme.textTheme.mono.copyWith(
-                        color: on ? c.onFill : c.textMuted,
+                        color: lit ? c.onFill : c.textMuted,
                         fontWeight: on ? FontWeight.w700 : FontWeight.w400,
                       ),
                     ),
@@ -1101,7 +1124,7 @@ class CyberdeckListTile extends StatelessWidget {
                 padding: EdgeInsetsDirectional.only(
                   end: math.max(0.0, innerHPad - CyberdeckSpacing.small),
                 ),
-                child: CyberdeckOnFill(on: on, child: control),
+                child: CyberdeckOnFill(on: lit, child: control),
               ),
             ],
           );
@@ -1133,7 +1156,7 @@ class CyberdeckListTile extends StatelessWidget {
       child: CustomPaint(
         foregroundPainter: on
             ? CyberdeckSideNotchesPainter(
-                color: ink,
+                color: layered.foregroundColor ?? c.onFill,
                 depth: compact ? 2.5 : 3.5,
                 height: 8,
                 inset: compact ? 0.5 : 1.5,
@@ -1142,7 +1165,7 @@ class CyberdeckListTile extends StatelessWidget {
                   (showRule
                       ? _RowRulePainter(layered.sideColor ?? c.rule)
                       : null),
-        child: _SelectedRowScope(selected: on, child: body),
+        child: _SelectedRowScope(selected: lit, child: body),
       ),
     );
     return cyberdeckTarget(

@@ -167,12 +167,18 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
       shape: layered.shape,
       borderRadius: layered.borderRadius,
     );
-    final frameBorder = _CalendarRoom.over(context)
-        ? cyberdeckWholeEdge(theme, frame)
-        : frame;
+    // Opened over a page it is raised with a dark edge, as a menu and a popover
+    // are: a card's colour and line don't part it from the card it covers.
+    final over = _CalendarRoom.over(context);
+    final frameBorder = over ? cyberdeckWholeEdge(theme, frame) : frame;
+    final ground = layered.backgroundColor ?? (over ? c.raised : c.surface);
     final dayBorder = cyberdeckBorder(theme, RawCorner.extraSmall);
     final words = RawWidgetsLocalizations.of(context);
-    final side = cyberdeckStateSide(layered, c.edge, theme.stroke);
+    final side = cyberdeckStateSide(
+      layered,
+      over ? c.fillEdge : c.edge,
+      theme.stroke * (over ? 1.5 : 1),
+    );
     final calendar = RawCalendarDatePicker(
       controller: _controller,
       onChanged: widget.onChanged,
@@ -220,11 +226,7 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
         final mark = cyberdeckMarkOf(theme, picked);
         final chosen = picked && mark == null;
         final inSpan = day.inRange && !picked;
-        final rest = cyberdeckMarkedFill(
-          theme,
-          mark != null,
-          layered.backgroundColor ?? c.surface,
-        );
+        final rest = cyberdeckMarkedFill(theme, mark != null, ground);
         final fill = chosen
             ? c.fill
             : inSpan
@@ -303,7 +305,7 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
     );
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: layered.backgroundColor ?? c.surface,
+        color: ground,
         shape: frameBorder.copyWith(side: side),
       ),
       child: _CalendarRoom.scrolling(

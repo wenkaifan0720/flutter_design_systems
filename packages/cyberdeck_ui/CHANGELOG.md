@@ -19,6 +19,12 @@
 - The mark of a `CyberdeckRefreshIndicator` grows with the pull and keeps its shape. As the pull began it was pressed flat.
 - The words of an action in a `CyberdeckSwipeActions` stay whole while the row slides away. They were broken letter by letter,
   and with large text also in an open row.
+- The bar before the title of a `CyberdeckAppBar` grows with the reader's text size, as its letters do.
+- The words of a `CyberdeckListTile` stay readable while it is chosen. In dark mode they took the dark ink of the yellow block before it
+  was there, and the row was empty for a moment.
+- The tabs of a `CyberdeckTabBar` change from one to the other in their own colour. On the way both were olive and grey.
+- The calendar that a `CyberdeckDatePicker` and a `CyberdeckDateRangePicker` open is raised, with a dark edge, as their menus are. It had
+  the colour and the thin line of a card, and didn't stand out from the form it covers.
 
 ## 5.14.0
 
