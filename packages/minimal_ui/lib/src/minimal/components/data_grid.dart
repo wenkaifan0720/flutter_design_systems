@@ -384,6 +384,10 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
   // How much further in each level of a tree and of groups is.
   static const double _indent = 16;
 
+  // How wide the column of check boxes is.
+  static double _boxes(BuildContext context) =>
+      RawTapTargets.of(context).sizeOn().height >= 40 ? 48 : 40;
+
   // A cell of a group's line, or of the line with the totals.
   Widget _summary(BuildContext context, RawDataGridSummary<R> summary) {
     final t = context.minimalTheme;
@@ -423,7 +427,10 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
                   onTap: summary.onToggle,
                 )
               else
-                SizedBox(width: before),
+                // In a line with the names, not with the boxes before them.
+                SizedBox(
+                  width: before + (column.selectsRows ? _boxes(context) : 0),
+                ),
               Flexible(
                 child: line(
                   label,
@@ -791,7 +798,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
       onLayoutChanged: onLayoutChanged,
       onChooseColumns: _chooseColumns,
       motion: RawMotion.timed(duration: t.motion.slow, curve: t.motion.curve),
-      selectionExtent: finger ? 48 : 40,
+      selectionExtent: _boxes(context),
       edgeExtent: finger ? 24 : 7,
       edgeBuilder: !finger
           ? null
@@ -844,6 +851,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
     );
     return minimalContextMenuOf(
       label: semanticLabel ?? MinimalLocalizations.of(context).moreActions,
+      region: semanticLabel,
       items: [
         if (canChange)
           MinimalMenuItem(
