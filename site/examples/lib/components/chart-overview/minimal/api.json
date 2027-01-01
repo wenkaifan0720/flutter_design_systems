@@ -1,0 +1,10 @@
+{
+  "widget": "MinimalChartOverview",
+  "parameters": [
+    "range",
+    "series",
+    "labels",
+    "height",
+    "semanticLabel"
+  ]
+}

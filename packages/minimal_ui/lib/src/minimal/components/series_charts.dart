@@ -13,6 +13,7 @@ import '../helpers/cap_label.dart';
 import '../component_themes.dart';
 import '../helpers/chart_figures.dart';
 import '../helpers/chart_view.dart';
+import '../helpers/series_chart.dart';
 import '../helpers/controls.dart';
 import '../helpers/styled.dart';
 import '../localizations.dart';
@@ -75,41 +76,6 @@ List<Color> minimalChartPalette(MinimalThemeData t, {int count = 6}) {
   ];
 }
 
-/// A round number near [rough], for the steps of a scale.
-double _nice(double rough) {
-  if (rough <= 0) return 1;
-  final power = math.pow(10, (math.log(rough) / math.ln10).floor()).toDouble();
-  final f = rough / power;
-  final step = f <= 1
-      ? 1
-      : f <= 2
-      ? 2
-      : f <= 5
-      ? 5
-      : 10;
-  return step * power;
-}
-
-/// The lowest and the highest value of the scale for [series], and its step.
-// A line reads its values' own range, as Material's does; an area stands on
-// zero, its fill meaning the whole of each value.
-({double bottom, double top, double step}) _scaleOf(
-  List<List<double>> series, {
-  bool fromZero = true,
-}) {
-  final all = [for (final s in series) ...s];
-  var lo = all.reduce(math.min);
-  var hi = all.reduce(math.max);
-  if (fromZero && lo > 0) lo = 0;
-  if (hi == lo) hi = lo + 1;
-  final step = _nice((hi - lo) / 4);
-  return (
-    bottom: (lo / step).floor() * step,
-    top: (hi / step).ceil() * step,
-    step: step,
-  );
-}
-
 /// A line chart, such as sign-ups per day. More than one series gets a legend.
 ///
 /// Moving the mouse or a finger over it, or the arrow keys, shows the values of
@@ -124,6 +90,7 @@ class MinimalLineChart extends StatelessWidget {
     super.key,
     required this.series,
     this.labels,
+    this.range,
     this.height,
     this.loading = false,
     this.emptyLabel,
@@ -140,6 +107,13 @@ class MinimalLineChart extends StatelessWidget {
   /// A short label for each value. When there is no room for all, some are left
   /// out.
   final List<String>? labels;
+
+  /// What is in view, for a chart that people can zoom in; null always
+  /// shows everything. Several charts can share one.
+  ///
+  /// Give people a [MinimalChartOverview] or buttons beside it: with one finger
+  /// they can move the chart, but not get back to the whole.
+  final RawChartRangeController? range;
 
   /// The height of the chart without its labels; null uses the style's size, or
   /// 180.
@@ -175,16 +149,17 @@ class MinimalLineChart extends StatelessWidget {
   final String? labelHeader;
 
   @override
-  Widget build(BuildContext context) => _SeriesChart(
+  Widget build(BuildContext context) => MinimalSeriesChart(
+    kind: MinimalSeriesKind.line,
     series: series,
     labels: labels,
+    range: range,
     height: height,
     loading: loading,
     emptyLabel: emptyLabel,
     semanticLabel: semanticLabel,
     format: format,
     styles: [style, context.minimalTheme.components.lineChart],
-    area: false,
     showTableToggle: showTableToggle,
     labelHeader: labelHeader,
   );
@@ -195,6 +170,13 @@ class MinimalLineChart extends StatelessWidget {
     properties
       ..add(IterableProperty<MinimalChartSeries>('series', series))
       ..add(IterableProperty<String>('labels', labels, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<RawChartRangeController>(
+          'range',
+          range,
+          defaultValue: null,
+        ),
+      )
       ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
       ..add(StringProperty('emptyLabel', emptyLabel, defaultValue: null))
@@ -228,6 +210,7 @@ class MinimalAreaChart extends StatelessWidget {
     super.key,
     required this.series,
     this.labels,
+    this.range,
     this.height,
     this.loading = false,
     this.emptyLabel,
@@ -244,6 +227,13 @@ class MinimalAreaChart extends StatelessWidget {
   /// A short label for each value. When there is no room for all, some are left
   /// out.
   final List<String>? labels;
+
+  /// What is in view, for a chart that people can zoom in; null always
+  /// shows everything. Several charts can share one.
+  ///
+  /// Give people a [MinimalChartOverview] or buttons beside it: with one finger
+  /// they can move the chart, but not get back to the whole.
+  final RawChartRangeController? range;
 
   /// The height of the chart without its labels; null uses the style's size, or
   /// 180.
@@ -276,16 +266,17 @@ class MinimalAreaChart extends StatelessWidget {
   final String? labelHeader;
 
   @override
-  Widget build(BuildContext context) => _SeriesChart(
+  Widget build(BuildContext context) => MinimalSeriesChart(
+    kind: MinimalSeriesKind.area,
     series: series,
     labels: labels,
+    range: range,
     height: height,
     loading: loading,
     emptyLabel: emptyLabel,
     semanticLabel: semanticLabel,
     format: format,
     styles: [style, context.minimalTheme.components.areaChart],
-    area: true,
     showTableToggle: showTableToggle,
     labelHeader: labelHeader,
   );
@@ -296,6 +287,13 @@ class MinimalAreaChart extends StatelessWidget {
     properties
       ..add(IterableProperty<MinimalChartSeries>('series', series))
       ..add(IterableProperty<String>('labels', labels, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<RawChartRangeController>(
+          'range',
+          range,
+          defaultValue: null,
+        ),
+      )
       ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
       ..add(StringProperty('emptyLabel', emptyLabel, defaultValue: null))
@@ -315,734 +313,6 @@ class MinimalAreaChart extends StatelessWidget {
       )
       ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
-}
-
-class _SeriesChart extends StatefulWidget {
-  const _SeriesChart({
-    required this.series,
-    required this.labels,
-    required this.height,
-    required this.loading,
-    required this.emptyLabel,
-    required this.semanticLabel,
-    this.format,
-    required this.styles,
-    required this.area,
-    required this.showTableToggle,
-    required this.labelHeader,
-  });
-
-  final bool showTableToggle;
-  final String? labelHeader;
-
-  final List<MinimalChartSeries> series;
-  final List<String>? labels;
-  final double? height;
-
-  /// Its styles; the first that sets a property counts.
-  final List<MinimalStyle?> styles;
-  final bool loading;
-  final String? emptyLabel;
-  final String? semanticLabel;
-
-  /// The text of a value; null writes it short.
-  final String Function(double)? format;
-  final bool area;
-
-  @override
-  State<_SeriesChart> createState() => _SeriesChartState();
-}
-
-class _SeriesChartState extends State<_SeriesChart> {
-  // Whether the values show as a table under the chart.
-  var _open = false;
-
-  final _ChartWords _words = _ChartWords();
-
-  // Whether the chart shows its focus.
-  late final RawFocusShown _shown = RawFocusShown((_) {
-    if (mounted) setState(() {});
-  });
-
-  @override
-  void initState() {
-    super.initState();
-    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
-  }
-
-  // A font arrived: the gutters and the laid words are measured again.
-  void _fontsChanged() => setState(_words.dispose);
-
-  @override
-  void dispose() {
-    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
-    _shown.dispose();
-    _words.dispose();
-    super.dispose();
-  }
-
-  int get _count =>
-      widget.series.fold(0, (n, s) => math.max(n, s.values.length));
-
-  String _say(double v) =>
-      widget.format?.call(v) ?? minimalChartFigure(context, v);
-
-  /// The least width of the scale's texts.
-  static const double _axis = 36;
-
-  /// The gap between the scale's texts and the chart.
-  static const double _figureGap = 6;
-
-  /// The gap between the chart and its labels.
-  static const double _labelGap = 6;
-
-  /// The room above the chart for half a text of the scale, and below it for
-  /// the labels.
-  ({double head, double strip}) _bands(TextStyle figure, TextScaler scaler) {
-    final tp = TextPainter(
-      text: TextSpan(text: _say(0), style: figure),
-      textDirection: TextDirection.ltr,
-      textScaler: scaler,
-      maxLines: 1,
-    )..layout();
-    final line = tp.height;
-    tp.dispose();
-    return (
-      head: (line / 2).ceilToDouble(),
-      strip: (_labelGap + line).ceilToDouble(),
-    );
-  }
-
-  /// The room before the chart for the scale's texts, and after it for half a
-  /// label.
-  ({double axis, double end}) _gutters(TextStyle figure, TextScaler scaler) {
-    final scale = _scaleOf([
-      for (final s in widget.series) s.values,
-    ], fromZero: widget.area);
-    final widest = RawScaleTick.widestLabel(
-      [
-        for (
-          var v = scale.bottom;
-          v <= scale.top + scale.step / 2;
-          v += scale.step
-        )
-          RawScaleTick(value: v, position: v, label: _say(v)),
-      ],
-      style: figure,
-      textScaler: scaler,
-    );
-    final names = widget.labels;
-    final label = names == null || names.isEmpty
-        ? 0.0
-        : RawScaleTick.widestLabel(
-            [
-              for (final (i, name) in names.take(_count).indexed)
-                RawScaleTick(
-                  value: i.toDouble(),
-                  position: i.toDouble(),
-                  label: name,
-                ),
-            ],
-            style: figure,
-            textScaler: scaler,
-          );
-    return (
-      axis: math.max(_axis, (widest + _figureGap).ceilToDouble()),
-      end: (label / 2).ceilToDouble(),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.minimalTheme;
-    final so = RawStyleOf(widget.styles, const {});
-    final ruleColour = so.side?.color ?? so.sideColor ?? t.border;
-    final ruleWidth = so.side?.width ?? t.hairline;
-    final frame = so.outlineOr(t, RawCorner.small, t.shapes.small);
-    final palette = minimalChartPalette(t, count: widget.series.length);
-    final colours = [
-      for (final (i, s) in widget.series.indexed) s.color ?? palette[i],
-    ];
-    final legend = widget.series.length > 1
-        ? Padding(
-            padding: const EdgeInsets.only(bottom: MinimalSpacing.s12),
-            child: _Legend(
-              names: [for (final s in widget.series) s.name],
-              colours: colours,
-            ),
-          )
-        : null;
-    final n = _count;
-    final figure = so.textStyle == null && so.foregroundColor == null
-        ? t.countFigure.c(t.mutedForeground)
-        : so.text(t.countFigure, so.foregroundColor ?? t.mutedForeground);
-    final scaler = MediaQuery.textScalerOf(context);
-    final (:head, :strip) = _bands(figure, scaler);
-    final height = widget.height ?? so.boxSize(const Size(0, 180)).height;
-    // The box a loaded chart takes under its legend: the plot, half a
-    // figure's line over it and the labels under it. Loading and empty
-    // charts fill the same box, so nothing blank hangs below them.
-    final whole = head + height + strip;
-    final Widget plot;
-    if (widget.loading) {
-      // The chart's whole width, as the empty state: with no axis labels
-      // drawn yet, a gutter kept for them reads as a misaligned block. A
-      // plot-sized block takes the chart's own corners (its focus frame's),
-      // not a text line's.
-      plot = SizedBox(
-        height: whole,
-        child: Semantics(
-          label: MinimalLocalizations.of(context).loading,
-          child: MinimalSkeleton(height: double.infinity, shape: frame),
-        ),
-      );
-    } else if (n == 0) {
-      // The plot's rules with no line on them, and why: one hairline alone
-      // would read as a stray divider.
-      plot = SizedBox(
-        height: whole,
-        child: CustomPaint(
-          painter: _EmptyPlotPainter(rule: ruleColour, stroke: ruleWidth),
-          child: Center(
-            child: Text(
-              widget.emptyLabel ?? MinimalLocalizations.of(context).noData,
-              // Why it is empty is content: the caption's quiet ink, as a
-              // table's empty line (the faintest ink is a placeholder's).
-              style: t.bodySmall.c(t.mutedForeground),
-            ),
-          ),
-        ),
-      );
-    } else {
-      final (:axis, :end) = _gutters(figure, scaler);
-      final labels = widget.labels;
-      // ui_core picks the point (a pointer along x, a finger's scrub, the
-      // keys), says it and the data, and holds the focus; Minimal's painter
-      // keeps its own plot, which the padding hands ui_core: the gutters
-      // at the sides, half a figure's line over it, the labels under it.
-      plot = SizedBox(
-        height: whole,
-        child: Focus(
-          canRequestFocus: false,
-          skipTraversal: true,
-          includeSemantics: false,
-          onFocusChange: _shown.onFocusChange,
-          child: RawChart(
-            onShowTable: () => setState(() => _open = true),
-            semanticLabel:
-                widget.semanticLabel ??
-                [for (final s in widget.series) s.name].join(', '),
-            series: [
-              for (final s in widget.series)
-                RawChartSeries(
-                  label: s.name,
-                  points: [
-                    for (var i = 0; i < s.values.length; i++)
-                      RawChartPoint(i.toDouble(), s.values[i]),
-                  ],
-                ),
-            ],
-            // One point stands in the middle, as the painter draws it.
-            xAxis: n <= 1 ? RawChartXAxis.band : RawChartXAxis.linear,
-            padding: EdgeInsetsDirectional.fromSTEB(axis, head, end, strip),
-            formatX: (x) {
-              final i = x.round();
-              return labels != null && i >= 0 && i < labels.length
-                  ? labels[i]
-                  : RawWidgetsLocalizations.of(context).formatDecimal(i + 1);
-            },
-            formatY: widget.format,
-            valueFormat: minimalChartValues,
-            builder: (context, chart) {
-              final at = chart.active?.index;
-              final width = chart.size.width;
-              final span = width - axis - end;
-              // While the keys' focus shows, the place they are on (before
-              // the first arrow, the first) is marked as picked and its
-              // points ringed in the focus ring's ink; the plot keeps no
-              // frame of its own.
-              final ring =
-                  chart.states.contains(WidgetState.focused) && _shown.value;
-              // Reading a line is aiming at a point: the crosshair.
-              return MouseRegion(
-                cursor: SystemMouseCursors.precise,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    CustomPaint(
-                      size: Size(width, whole),
-                      painter: _SeriesPainter(
-                        series: [for (final s in widget.series) s.values],
-                        colours: colours,
-                        labels: widget.labels,
-                        area: widget.area,
-                        at: at ?? (ring ? 0 : null),
-                        focus: ring ? t.ring : null,
-                        focusWidth: t.focusWidth,
-                        format: _say,
-                        rule: ruleColour,
-                        guide: t.textTertiary,
-                        ground: so.backgroundColor,
-                        figure: figure,
-                        stroke: ruleWidth,
-                        axis: axis,
-                        end: end,
-                        figureGap: _figureGap,
-                        head: head,
-                        strip: strip,
-                        labelGap: _labelGap,
-                        rtl: Directionality.of(context) == TextDirection.rtl,
-                        scaler: scaler,
-                        words: _words,
-                      ),
-                    ),
-                    if (at != null)
-                      MinimalChartReadout(
-                        label: labels != null && at < labels.length
-                            ? labels[at]
-                            : null,
-                        rows: [
-                          for (var s = 0; s < widget.series.length; s++)
-                            if (at < widget.series[s].values.length)
-                              (
-                                widget.series[s].name,
-                                _say(widget.series[s].values[at]),
-                                colours[s],
-                              ),
-                        ],
-                        x: n <= 1
-                            ? axis + span / 2
-                            : axis + span * at / (n - 1),
-                        width: width,
-                      ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
-      );
-    }
-    // A loading or empty plot is no stop: its words are its node.
-    final node = widget.loading || n == 0
-        ? Semantics(container: true, label: widget.semanticLabel, child: plot)
-        : plot;
-    final room = so.paddingIn(context);
-    // The chart stays the column's first rows whether its table shows or
-    // not, so opening the table keeps the reading it was on.
-    final whole2 = RawChartBounds(
-      plotHeight: whole,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ?legend,
-          Flexible(child: node),
-          if (n > 0 && !widget.loading && (widget.showTableToggle || _open))
-            minimalChartTable(
-              context,
-              open: _open,
-              onChanged: (open) => setState(() => _open = open),
-              table: RawChartTable(
-                series: [
-                  for (final s in widget.series)
-                    RawChartSeries(
-                      label: s.name,
-                      points: [
-                        for (var i = 0; i < s.values.length; i++)
-                          RawChartPoint(i.toDouble(), s.values[i]),
-                      ],
-                    ),
-                ],
-                xAxis: RawChartXAxis.band,
-                categories: [
-                  for (var i = 0; i < n; i++)
-                    widget.labels != null && i < widget.labels!.length
-                        ? widget.labels![i]
-                        : RawWidgetsLocalizations.of(context)
-                              .formatDecimal(i + 1),
-                ],
-                formatY: widget.format,
-                valueFormat: minimalChartValues,
-                xHeader: widget.labelHeader ?? '',
-                semanticLabel:
-                    widget.semanticLabel ??
-                    [for (final s in widget.series) s.name].join(', '),
-                cellBuilder: minimalChartTableCell,
-              ),
-            ),
-        ],
-      ),
-    );
-    return room == null ? whole2 : Padding(padding: room, child: whole2);
-  }
-}
-
-class _Legend extends StatelessWidget {
-  const _Legend({required this.names, required this.colours});
-
-  final List<String> names;
-  final List<Color> colours;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.minimalTheme;
-    return ExcludeSemantics(
-      child: Wrap(
-        spacing: MinimalSpacing.s12,
-        runSpacing: MinimalSpacing.s4,
-        children: [
-          for (var i = 0; i < names.length; i++)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: ShapeDecoration(
-                    color: colours[i],
-                    shape: const CircleBorder(),
-                  ),
-                ),
-                const SizedBox.square(dimension: MinimalSpacing.s4 + 2),
-                Flexible(
-                  child: minimalCapLabel(
-                    Text(names[i], style: t.caption.c(t.mutedForeground)),
-                  ),
-                ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Paints the lines of a chart without values.
-class _EmptyPlotPainter extends CustomPainter {
-  const _EmptyPlotPainter({required this.rule, required this.stroke});
-
-  final Color rule;
-  final double stroke;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (stroke <= 0 || size.height < stroke) return;
-    final line = Paint()
-      ..color = rule
-      ..strokeWidth = stroke;
-    for (var i = 0; i <= 3; i++) {
-      // On the pixel grid, as the scale's rules are, and inside the box.
-      final y = ((size.height * i / 3).roundToDouble() + stroke / 2).clamp(
-        stroke / 2,
-        size.height - stroke / 2,
-      );
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_EmptyPlotPainter old) =>
-      old.rule != rule || old.stroke != stroke;
-}
-
-/// The texts of a chart, kept from one frame to the next.
-class _ChartWords {
-  final Map<String, TextPainter> _laid = {};
-  TextStyle? _style;
-  TextScaler? _scaler;
-  TextDirection? _direction;
-
-  /// The text [s], ready to paint.
-  TextPainter of(
-    String s,
-    TextStyle style,
-    TextScaler scaler,
-    TextDirection direction,
-  ) {
-    if (style != _style || scaler != _scaler || direction != _direction) {
-      dispose();
-      _style = style;
-      _scaler = scaler;
-      _direction = direction;
-    }
-    return _laid.putIfAbsent(
-      s,
-      () => TextPainter(
-        text: TextSpan(text: s, style: style),
-        textDirection: direction,
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout(),
-    );
-  }
-
-  void dispose() {
-    for (final painter in _laid.values) {
-      painter.dispose();
-    }
-    _laid.clear();
-  }
-}
-
-class _SeriesPainter extends CustomPainter {
-  _SeriesPainter({
-    required this.series,
-    required this.colours,
-    required this.labels,
-    required this.area,
-    required this.at,
-    required this.format,
-    required this.rule,
-    required this.guide,
-    required this.ground,
-    required this.figure,
-    required this.stroke,
-    required this.axis,
-    required this.end,
-    required this.figureGap,
-    required this.head,
-    required this.strip,
-    required this.labelGap,
-    required this.rtl,
-    required this.scaler,
-    required this.words,
-    this.focus,
-    this.focusWidth = 0,
-  });
-
-  /// The colour of the focus ring around the points at [at]; null for none.
-  final Color? focus;
-  final double focusWidth;
-
-  final List<List<double>> series;
-  final List<Color> colours;
-  final List<String>? labels;
-  final bool area;
-  final int? at;
-  final String Function(double) format;
-  final Color rule;
-  final Color guide;
-
-  /// The inside of the picked points; null leaves them open.
-  final Color? ground;
-  final TextStyle figure;
-  final double stroke;
-  final double axis;
-
-  /// The room after the last point.
-  final double end;
-  final double figureGap;
-
-  /// The room above the chart.
-  final double head;
-
-  /// The room below the chart, for the labels.
-  final double strip;
-
-  /// The gap between the chart and its labels.
-  final double labelGap;
-  final bool rtl;
-  final TextScaler scaler;
-
-  /// The chart's texts, which its state disposes.
-  final _ChartWords words;
-
-  TextPainter _text(String s) =>
-      words.of(s, figure, scaler, rtl ? TextDirection.rtl : TextDirection.ltr);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final (:bottom, :top, :step) = _scaleOf(series, fromZero: area);
-    final plotH = size.height - head - strip;
-    final plotW = size.width - axis - end;
-    final foot = head + plotH;
-    final n = series.fold(0, (m, s) => math.max(m, s.length));
-    double y(double v) => foot - (v - bottom) / (top - bottom) * plotH;
-    double x(int i) {
-      final along = n <= 1 ? plotW / 2 : plotW * i / (n - 1);
-      return rtl ? size.width - axis - along : axis + along;
-    }
-
-    // The picked points, open to what the chart stands on: all that is under one is
-    // left out within it.
-    final a = at;
-    final open = [
-      if (ground == null && a != null)
-        for (final values in series)
-          Path()..addOval(
-            a < values.length
-                ? Rect.fromCircle(center: Offset(x(a), y(values[a])), radius: 4)
-                : Rect.zero,
-          ),
-    ];
-    void clear(int from) =>
-        clipOut(canvas, (Offset.zero & size).inflate(12), open.skip(from));
-    canvas.save();
-    clear(0);
-
-    // The scale: a hairline at each step across the plot, from the first
-    // point to the last, where an area's fill ends too; its figure in the
-    // start gutter, which is as wide as the widest figure needs. Each
-    // figure is centred on its rule but the lowest, which rises to stand
-    // on its rule (as far as the figure over it leaves room), so the scale
-    // stops above the labels and the corner where the two meet keeps its
-    // air.
-    // A hairline of 0 draws no rules; the figures stay.
-    final line = Paint()
-      ..color = stroke > 0 ? rule : const Color(0x00000000)
-      ..strokeWidth = stroke;
-    final from = rtl ? end : axis;
-    final to = rtl ? size.width - axis : size.width - end;
-    final pitch = plotH * step / (top - bottom);
-    var lowest = true;
-    for (var v = bottom; v <= top + step / 2; v += step) {
-      final yy = y(v).roundToDouble() + stroke / 2;
-      canvas.drawLine(Offset(from, yy), Offset(to, yy), line);
-      final tp = _text(format(v));
-      final tx = rtl
-          ? size.width - axis + figureGap
-          : axis - figureGap - tp.width;
-      final rise = lowest
-          ? math.min((tp.height + stroke) / 2, math.max(0.0, pitch - tp.height))
-          : 0.0;
-      tp.paint(canvas, Offset(tx, yy - tp.height / 2 - rise));
-      lowest = false;
-    }
-
-    // The labels: as many as fit, each centred on its own point, evenly
-    // spaced and keeping both ends, so the line never runs past its last
-    // label. One that cannot stand on its point inside the chart is left
-    // out rather than pushed off it.
-    final names = labels;
-    if (names != null && names.isNotEmpty && n > 0) {
-      final widest = names.map((s) => _text(s).width).reduce(math.max);
-      final count = math.min(n, names.length);
-      final shown = _evenLabels(
-        count,
-        pitch: n <= 1 ? 0 : plotW / (n - 1),
-        room: widest + 12,
-      );
-      for (final i in shown) {
-        final tp = _text(names[i]);
-        final left = x(i) - tp.width / 2;
-        if (left < -0.5 || left + tp.width > size.width + 0.5) continue;
-        tp.paint(canvas, Offset(left, foot + labelGap));
-      }
-    }
-
-    // The guide under the readout.
-    if (a != null) {
-      canvas.drawLine(
-        Offset(x(a), head),
-        Offset(x(a), foot),
-        Paint()
-          ..color = stroke > 0 ? guide : const Color(0x00000000)
-          ..strokeWidth = stroke,
-      );
-    }
-    canvas.restore();
-
-    for (var s = 0; s < series.length; s++) {
-      final values = series[s];
-      if (values.isEmpty) continue;
-      final colour = colours[s];
-      canvas.save();
-      clear(s);
-      final path = Path()..moveTo(x(0), y(values[0]));
-      for (var i = 1; i < values.length; i++) {
-        path.lineTo(x(i), y(values[i]));
-      }
-      if (area) {
-        final fill = Path.from(path)
-          ..lineTo(x(values.length - 1), foot)
-          ..lineTo(x(0), foot)
-          ..close();
-        // One flat tint, as a sparkline's: Minimal draws no gradients.
-        canvas.drawPath(fill, Paint()..color = colour.withValues(alpha: 0.1));
-      }
-      canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.6
-          ..strokeJoin = StrokeJoin.round
-          ..strokeCap = StrokeCap.round
-          ..color = colour,
-      );
-      canvas.restore();
-      if (a != null && a < values.length) {
-        final c = Offset(x(a), y(values[a]));
-        if (ground case final ground?) {
-          canvas.drawCircle(c, 4, Paint()..color = ground);
-        }
-        canvas.save();
-        clear(s + 1);
-        canvas.drawCircle(
-          c,
-          4,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2
-            ..color = colour,
-        );
-        if (focus case final ink? when focusWidth > 0) {
-          canvas.drawCircle(
-            c,
-            5 + 2 + focusWidth / 2,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = focusWidth
-              ..color = ink,
-          );
-        }
-        canvas.restore();
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_SeriesPainter old) =>
-      old.ground != ground ||
-      old.series != series ||
-      old.colours.length != colours.length ||
-      old.at != at ||
-      old.focus != focus ||
-      old.focusWidth != focusWidth ||
-      old.area != area ||
-      old.rule != rule ||
-      old.figure != figure ||
-      old.axis != axis ||
-      old.end != end ||
-      old.head != head ||
-      old.strip != strip ||
-      old.rtl != rtl ||
-      old.labels != labels;
-}
-
-/// Which of [count] labels are shown when each needs [room]: all, or some at
-/// even distances with the first and the last.
-List<int> _evenLabels(
-  int count, {
-  required double pitch,
-  required double room,
-}) {
-  if (count <= 1) return [for (var i = 0; i < count; i++) i];
-  final last = count - 1;
-  // No more than the even gaps could hold; fewer when rounding brings two
-  // picks a point closer than the rest.
-  final most = pitch <= 0
-      ? 1
-      : math.min(count, (last * pitch / room).floor() + 1);
-  for (var m = most; m >= 2; m--) {
-    final picks = [for (var i = 0; i < m; i++) (i * last / (m - 1)).round()];
-    var fits = true;
-    for (var i = 1; i < m && fits; i++) {
-      fits = (picks[i] - picks[i - 1]) * pitch >= room;
-    }
-    if (fits) return picks;
-  }
-  return const [0];
 }
 
 /// A pie chart as a ring, with the total in the middle and a legend beside it.

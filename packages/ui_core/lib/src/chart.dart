@@ -2,6 +2,7 @@
 library;
 
 import 'dart:async';
+import 'dart:collection' show ListBase;
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
@@ -1592,11 +1593,14 @@ class _RawChartState extends State<RawChart>
       plotArea: plot,
       x: x,
       y: y,
-      xTicks: labelled(switch (x) {
-        RawLinearScale() => ticksOf(x, domain.xMin, domain.xMax),
+      xTicks: switch (x) {
         RawBandScale() when _sight != null => _bandTicks(x, domain, l),
-        _ => x.ticks(l, count: widget.tickCount),
-      }, widget.formatX),
+        RawLinearScale() => labelled(
+          ticksOf(x, domain.xMin, domain.xMax),
+          widget.formatX,
+        ),
+        _ => labelled(x.ticks(l, count: widget.tickCount), widget.formatX),
+      },
       yTicks: yTicks,
       series: series,
       active: a,

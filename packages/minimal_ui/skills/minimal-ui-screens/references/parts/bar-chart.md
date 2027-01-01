@@ -16,6 +16,7 @@ A bar chart compares amounts by the length of their bars.
 
 - `List<double> values`: The values.
 - `List<String>? labels`: A short label for each bar.
+- `RawChartRangeController? range`: Which part is in view, for a chart that people can zoom in; null always shows everything.
 - `double? height`: The height of the bars, without the labels; null uses the style's size, or 120.
 - `int? highlight`: The index of the bar in the text colour; null is the highest.
 - `ValueChanged<int>? onBarPressed`: Called with the index of the bar that is pressed; null for a chart that can't be pressed.
@@ -23,6 +24,14 @@ A bar chart compares amounts by the length of their bars.
 - `String Function(double)? format`: The text of a value for a screen reader, with its unit; null reads the plain number.
 - `bool showTableToggle = false`: Whether a button under the chart shows its values as a table.
 - `String? labelHeader`: The heading of the table's first column, such as "Month"; null for none.
+
+Has to be true: `range == null || onBarPressed == null`.
+
+## Its pieces
+
+`RawChartRangeController(value)`: Which part of the x axis is in view, for `RawChart.range`.
+
+- `RawChartRange? value`: The current value stored in this notifier.
 
 Used with it: [`MinimalButton`](button.md).
 

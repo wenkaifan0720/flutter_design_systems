@@ -599,6 +599,29 @@ void main() {
     expect(seen.now.y.max, lessThan(20));
   });
 
+  testWidgets('the heights are round under a hand too', (tester) async {
+    final seen = _Seen(), range = _range(const RawChartRange(20, 40));
+    // 650 to 1750, then 850 to 2150.
+    final series = _days(
+      101,
+      (i) => i < 50 ? 650 + i % 2 * 1100 : 850 + i % 2 * 1300,
+    );
+    await tester.pumpWidget(_app(_chart(seen, range, series: series)));
+    expect([seen.now.y.min, seen.now.y.max], [600, 1800]);
+    final drag = await tester.startGesture(const Offset(290, 50));
+    await drag.moveBy(const Offset(-20, 0));
+    await drag.moveBy(const Offset(-580, 0));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(seen.view.first, greaterThan(50));
+    final ticks = seen.now.yTicks;
+    expect(ticks.first.value, closeTo(seen.now.y.min, 0.01));
+    expect(ticks.last.value, closeTo(seen.now.y.max, 0.01));
+    await drag.up();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('keys zoom to the selected point, move the chart, and take it '
       'along', (tester) async {
     final seen = _Seen(), range = _range(), focus = FocusNode();
