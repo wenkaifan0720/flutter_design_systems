@@ -1,7 +1,8 @@
 /// Fluent 2's table: a team's files sorted by a column, rows selected
 /// with the select-all check (neutral and brand), its three sizes and
-/// scrolling sideways when its columns outrun the phone; and the property
-/// list, a file's details in columns and stacked.
+/// scrolling sideways when its columns outrun the phone; a data grid of
+/// hundreds of rows in groups; and the property list, a file's details in
+/// columns and stacked.
 library;
 
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -48,6 +49,10 @@ Widget kitTableDemo(Brightness brightness) => kitScreen(
         'Size ${kitSay(size).toLowerCase()}',
         children: [_filesTable(size: size)],
       ),
+    kitSection(
+      'Data grid: select, change and add up cells',
+      children: const [_Hours()],
+    ),
     kitSection('Properties', children: [kitSpecimenPropertiesColumns()]),
     kitSection(
       'Properties stacked',
@@ -153,6 +158,109 @@ Widget _filesTable({
     rows: _rows(view),
   ),
 );
+
+/// Work that was done: for whom, what, how long and whether it has been billed.
+typedef _Work = ({
+  int id,
+  String client,
+  String task,
+  double hours,
+  bool isBilled,
+});
+
+const List<String> _clients = <String>['Ada Okafor', 'Ben Ito', 'Cleo Marsh'];
+const List<String> _tasks = <String>['Prune', 'Repot', 'Water', 'Feed'];
+
+/// Hundreds of rows in groups, with cells that can be changed.
+class _Hours extends StatefulWidget {
+  const _Hours();
+
+  @override
+  State<_Hours> createState() => _HoursState();
+}
+
+class _HoursState extends State<_Hours> {
+  late final RawDataGridController<_Work> _work = RawDataGridController<_Work>(
+    rows: <_Work>[
+      for (var i = 0; i < 300; i++)
+        (
+          id: i,
+          client: _clients[i * 5 % 7 % 3],
+          task: _tasks[i % 4],
+          hours: (i * 7 % 15 + 1) / 4,
+          isBilled: i % 4 == 0,
+        ),
+    ],
+    rowKey: (work) => work.id,
+    groupBy: const <String>['client'],
+    columns: <RawDataGridColumn<_Work>>[
+      const RawDataGridColumn<_Work>.selection(),
+      RawDataGridColumn<_Work>.text(
+        id: 'task',
+        label: 'Task',
+        minWidth: 120,
+        valueOf: (work) => work.task,
+      ),
+      RawDataGridColumn<_Work>.text(
+        id: 'client',
+        label: 'Client',
+        width: 140,
+        valueOf: (work) => work.client,
+      ),
+      RawDataGridColumn<_Work>.number(
+        id: 'hours',
+        label: 'Hours',
+        width: 112,
+        fractionDigits: 2,
+        hasTotal: true,
+        valueOf: (work) => work.hours,
+        withValue: (work, hours) => (
+          id: work.id,
+          client: work.client,
+          task: work.task,
+          hours: hours?.toDouble() ?? 0,
+          isBilled: work.isBilled,
+        ),
+      ),
+      RawDataGridColumn<_Work>.yesNo(
+        id: 'billed',
+        label: 'Billed',
+        width: 112,
+        valueOf: (work) => work.isBilled,
+        withValue: (work, isBilled) => (
+          id: work.id,
+          client: work.client,
+          task: work.task,
+          hours: work.hours,
+          isBilled: isBilled,
+        ),
+      ),
+    ],
+  );
+
+  @override
+  void dispose() {
+    _work.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 420,
+    child: Fluent2TableView<_Work>(
+      controller: _work,
+      semanticLabel: 'Hours',
+      onRowsChanged: (changes) {
+        final now = <int, _Work>{
+          for (final change in changes) change.after.id: change.after,
+        };
+        _work.rows = <_Work>[
+          for (final work in _work.rows) now[work.id] ?? work,
+        ];
+      },
+    ),
+  );
+}
 
 const List<Fluent2DescriptionItem> _details = [
   Fluent2DescriptionItem(

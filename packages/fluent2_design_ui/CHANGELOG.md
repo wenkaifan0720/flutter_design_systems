@@ -15,6 +15,9 @@
   to see only the rows they ask for. Each condition is a tag that opens in a popover, or in a sheet on a phone.
   `Fluent2FilterEditor.panel` shows them open below each other, with groups of which all or any count. Your app gets a
   `RawFilterGroup`, tests its rows with it or reads it for a query. It needs ui_core 3.29.0.
+- **`Fluent2TableView` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with
+  totals, trees, pinned columns and rows that a server loads. With `Fluent2Device.windows` it has Windows' colours and lines. It needs
+  ui_core 3.29.0. A `Fluent2DataGrid` is still the one for some dozens of rows.
 
 ### Changed
 
