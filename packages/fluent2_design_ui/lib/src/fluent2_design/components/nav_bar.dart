@@ -6,7 +6,6 @@ import 'package:ui_core/ui_core.dart'
     show
         RawBoxDecoration,
         RawNavigationGroup,
-        RawNavigationItem,
         RawNavigationMode,
         RawToasterKeepClear;
 
@@ -16,7 +15,7 @@ import '../chrome_metrics.dart';
 import '../localizations.dart';
 import '../parts/footer_band.dart';
 import '../parts/measure.dart';
-import '../parts/nav_faces.dart';
+import '../parts/nav_rows.dart';
 import '../parts/well.dart';
 import '../styled.dart';
 import '../theme.dart';
@@ -51,11 +50,51 @@ class Fluent2NavItem {
   /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// The icon while selected; when null, [icon] is drawn filled.
+  /// The icon while selected; when null, [icon] is drawn filled, or on Windows as it is.
   final Widget? selectedIcon;
 
   /// The key of the tab or row that is pressed, for tests and tours.
   final Key? key;
+}
+
+/// A destination with a heading, a badge, or a group of destinations in it. The navigation pane, the rail, the tab bar
+/// and [Fluent2AppShell] take it wherever they take a [Fluent2NavItem].
+///
+/// With [children] it is a group: pressing it opens and closes it, and it is no destination of its own. In a pane its
+/// children open below it, and in the rail and the tab bar beside it. The index of a destination counts those in groups
+/// from the top, open or not, and not the groups.
+///
+/// ```dart
+/// Fluent2NavDestination(icon: Fluent2Icon(Fluent2Icons.folder), label: 'Projects', children: [Fluent2NavItem(Fluent2Icon(Fluent2Icons.apps), 'All'), Fluent2NavItem(Fluent2Icon(Fluent2Icons.archive), 'Archived')])
+/// ```
+class Fluent2NavDestination extends Fluent2NavItem {
+  /// A destination with [icon] and [label], or with [children] a group.
+  const Fluent2NavDestination({
+    required Widget icon,
+    required String label,
+    Key? key,
+    Widget? selectedIcon,
+    Widget? labelWidget,
+    this.heading,
+    this.divider = false,
+    this.badge,
+    this.children = const [],
+  }) : super(icon, label, key, selectedIcon, labelWidget);
+
+  /// The heading above it, for it and those that follow. Only a pane shows it.
+  final String? heading;
+
+  /// Whether a line stands above it. Only a pane and a rail show it.
+  final bool divider;
+
+  /// Shown at its end, or on its icon in the rail and the tab bar, such as a
+  /// [Fluent2Badge]. A closed group shows its own and not those of its
+  /// children.
+  final Widget? badge;
+
+  /// The destinations in it, which may be groups too. In a pane on the web they
+  /// are shown without their icons, as in Fluent's.
+  final List<Fluent2NavItem> children;
 }
 
 /// A tab bar for the bottom of a phone's screen. [Fluent2AppShell] shows one by itself, so you only need it for a
@@ -153,22 +192,11 @@ class Fluent2NavigationBar extends StatelessWidget {
                     mode: RawNavigationMode.bar,
                     selectedIndex: selectedIndex,
                     count: items.length,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final (i, item) in items.indexed)
-                          Expanded(
-                            child: RawNavigationItem(
-                              index: i,
-                              child: _Tab(
-                                item: item,
-                                selected: i == selectedIndex,
-                                scale: scale,
-                                onTap: () => onDestinationSelected(i),
-                              ),
-                            ),
-                          ),
-                      ],
+                    child: Fluent2NavTabs(
+                      items: items,
+                      selectedIndex: selectedIndex,
+                      onSelected: onDestinationSelected,
+                      scale: scale,
                     ),
                   ),
                 );
@@ -243,39 +271,6 @@ class Fluent2NavigationBar extends StatelessWidget {
       )
       ..add(FlagProperty('solid', value: solid, ifTrue: 'solid'));
   }
-}
-
-class _Tab extends StatelessWidget {
-  const _Tab({
-    required this.item,
-    required this.selected,
-    required this.scale,
-    required this.onTap,
-  });
-
-  final Fluent2NavItem item;
-  final bool selected;
-
-  /// The text scale of all labels.
-  final double scale;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Fluent2Pressable(
-    key: item.key,
-    onPressed: onTap,
-    semanticLabel: item.label,
-    selected: selected,
-    builder: (context, states) => Fluent2TabSurface(
-      icon: item.icon,
-      selectedIcon: item.selectedIcon,
-      content: item.labelWidget,
-      label: item.label,
-      selected: selected,
-      scale: scale,
-      states: states,
-    ),
-  );
 }
 
 /// A round floating button for a screen's main action, or a wider one with a [label].

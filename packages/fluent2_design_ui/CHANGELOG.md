@@ -1,5 +1,20 @@
 ## 5.14.0
 
+### Added
+
+- `Fluent2NavDestination` is a place in the navigation with more to it: a group of places that opens and closes, a
+  heading or a line above it, and a badge. `Fluent2NavigationDrawer`, `Fluent2NavigationRail`, `Fluent2NavigationBar`
+  and `Fluent2AppShell` take it in the same list as `Fluent2NavItem`. The arrow keys go through open groups, Right
+  opens one and Left closes it. Indexes count the places and not the groups.
+- `Fluent2NavigationDrawer` and `Fluent2AppShell` have a `footer`, for places that stay at the foot while the others
+  scroll, and the drawer a `search` field at its head.
+
+### Changed
+
+- With the Windows flavour the navigation pane is 320 wide and its rows stand 40 apart, as in Windows 11. They were 260
+  and 42. `sidebarWidth` of `Fluent2AppShell` sets another width. The icon of the selected row stays as it is; it was
+  drawn filled.
+
 ## 5.13.0
 
 ### Added

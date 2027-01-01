@@ -17,6 +17,7 @@ import 'cap_label.dart';
 import 'chosen.dart';
 import 'windows.dart';
 import '../components/icon/icon.dart';
+import '../icons.dart';
 import 'words.dart';
 import '../parts/subtle.dart';
 
@@ -32,6 +33,7 @@ class Fluent2TabSurface extends StatelessWidget {
     required this.selected,
     required this.scale,
     required this.states,
+    this.badge,
   });
 
   /// The icon.
@@ -54,6 +56,9 @@ class Fluent2TabSurface extends StatelessWidget {
 
   /// The current states.
   final Set<WidgetState> states;
+
+  /// Shown on the icon. Unlike the rest, a screen reader hears it.
+  final Widget? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -93,27 +98,42 @@ class Fluent2TabSurface extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: Fluent2ChromeMetrics.tabGap,
               children: [
-                fluent2IconSlot(
-                  (selected ? selectedIcon : null) ?? icon,
-                  size: Fluent2ChromeMetrics.tabGlyph,
-                  color: ink,
-                  active: selected,
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    fluent2IconSlot(
+                      (selected ? selectedIcon : null) ?? icon,
+                      size: Fluent2ChromeMetrics.tabGlyph,
+                      color: ink,
+                      active: selected,
+                    ),
+                    if (badge case final badge?)
+                      PositionedDirectional(
+                        top: -Fluent2Spacing.xs,
+                        end: -Fluent2Spacing.xs,
+                        child: badge,
+                      ),
+                  ],
                 ),
                 // Whole, at the bar's shared scale; a hair over its
                 // room (a font's rounding) is drawn smaller, not cut.
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Fluent2ChromeMetrics.tabLabelSide,
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: fluent2Text(
-                      content ?? Text(label),
-                      maxLines: 1,
-                      softWrap: false,
-                      textAlign: TextAlign.center,
-                      textScaler: TextScaler.linear(scale),
-                      style: (selected ? t.caption1Strong : t.caption1).c(ink),
+                ExcludeSemantics(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Fluent2ChromeMetrics.tabLabelSide,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: fluent2Text(
+                        content ?? Text(label),
+                        maxLines: 1,
+                        softWrap: false,
+                        textAlign: TextAlign.center,
+                        textScaler: TextScaler.linear(scale),
+                        style: (selected ? t.caption1Strong : t.caption1).c(
+                          ink,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -154,7 +174,12 @@ class Fluent2PaneItemSurface extends StatelessWidget {
     this.selectedIcon,
     this.collapsed = false,
     this.trailing,
-  });
+    this.depth = 0,
+    this.badge,
+    this.open,
+    this.holdsSelected = false,
+    bool? marked,
+  }) : marked = marked ?? selected;
 
   /// The icon.
   final Widget icon;
@@ -180,10 +205,109 @@ class Fluent2PaneItemSurface extends StatelessWidget {
   /// Shown at the end, such as a count.
   final Widget? trailing;
 
+  /// How many groups it is in.
+  final int depth;
+
+  /// Shown at the end, or with [collapsed] on the icon. Unlike the rest, a
+  /// screen reader hears it.
+  final Widget? badge;
+
+  /// Whether the group that it is is open; null when it is no group.
+  final bool? open;
+
+  /// Whether the selected destination is in the group that it is.
+  final bool holdsSelected;
+
+  /// Whether the mark of the selected destination is on it.
+  final bool marked;
+
+  /// Its content in a row: [glyph], the label in [ink] and [style], and what
+  /// stands at the end.
+  Widget _row(
+    Fluent2ThemeData t, {
+    required Widget? glyph,
+    required Color ink,
+    required TextStyle style,
+  }) {
+    final onWindows = fluent2OnWindows(t);
+    final group = open;
+    return Row(
+      children: [
+        if (glyph != null)
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              end: onWindows
+                  ? Fluent2WinMetrics.paneItemGap
+                  : Fluent2ChromeMetrics.paneItemGap,
+            ),
+            child: glyph,
+          ),
+        // A destination's name stays whole: one longer than the pane is drawn
+        // smaller, never cut.
+        Expanded(
+          child: ExcludeSemantics(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: fluent2CapCentred(
+                fluent2Text(
+                  content ?? Text(label),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: style.c(ink),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (trailing case final trailing?)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: Fluent2ChromeMetrics.paneItemGap,
+            ),
+            child: trailing,
+          ),
+        if (badge case final badge?)
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: Fluent2ChromeMetrics.paneItemGap,
+              end: group == null && onWindows ? Fluent2Spacing.xs : 0,
+            ),
+            child: badge,
+          ),
+        if (group != null)
+          ExcludeSemantics(
+            child: _PaneChevron(open: group, color: ink),
+          ),
+      ],
+    );
+  }
+
+  /// [glyph] with the [badge] on it, for [collapsed].
+  Widget _sign(Widget glyph) => Stack(
+    alignment: Alignment.center,
+    children: [
+      glyph,
+      if (badge case final badge?)
+        PositionedDirectional(
+          top: Fluent2Spacing.xxs,
+          end: Fluent2Spacing.xxs,
+          child: badge,
+        ),
+    ],
+  );
+
+  /// The space at the end of the row, which the arrow of a group on Windows
+  /// has in its own column.
+  double _end(Fluent2ThemeData t) => open != null && fluent2OnWindows(t)
+      ? 0
+      : Fluent2ChromeMetrics.paneItemEnd;
+
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     if (fluent2OnWindows(t)) return _windows(context, t);
+    final chosen = selected || marked;
     final press = states.press;
     final fill = selected
         ? press.pick(
@@ -202,7 +326,7 @@ class Fluent2PaneItemSurface extends StatelessWidget {
     final off = press == Fluent2Press.disabled;
     final ink = off
         ? t.colors.neutralForegroundDisabled
-        : selected
+        : chosen
         ? fluent2RowInk(t.colors, press, chosen: true)
         : press.pick(
             t.colors.neutralForeground2,
@@ -213,16 +337,19 @@ class Fluent2PaneItemSurface extends StatelessWidget {
       [
         fill,
         ink,
-        selected && !off ? t.colors.neutralForeground2BrandSelected : ink,
+        (chosen || holdsSelected) && !off
+            ? t.colors.neutralForeground2BrandSelected
+            : ink,
       ],
       (context, inks) {
         final [fill, ink, glyphInk] = inks;
+        final filled = selected || holdsSelected;
         final glyph = fluent2IconSlot(
-          (selected ? selectedIcon : null) ?? icon,
+          (filled ? selectedIcon : null) ?? icon,
           size: Fluent2IconSize.i20,
           color: glyphInk,
           active:
-              selected ||
+              filled ||
               press == Fluent2Press.hover ||
               press == Fluent2Press.pressed,
         );
@@ -237,7 +364,7 @@ class Fluent2PaneItemSurface extends StatelessWidget {
           child: Stack(
             alignment: AlignmentDirectional.centerStart,
             children: [
-              if (selected)
+              if (marked)
                 PositionedDirectional(
                   start: 0,
                   top:
@@ -255,40 +382,24 @@ class Fluent2PaneItemSurface extends StatelessWidget {
                     ),
                   ),
                 ),
-              Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: collapsed ? 0 : Fluent2ChromeMetrics.paneItemStart,
-                  end: collapsed ? 0 : Fluent2ChromeMetrics.paneItemEnd,
+              if (collapsed)
+                Positioned.fill(child: _sign(glyph))
+              else
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start:
+                        Fluent2ChromeMetrics.paneItemStart +
+                        depth * Fluent2ChromeMetrics.paneIndent,
+                    end: _end(t),
+                  ),
+                  child: _row(
+                    t,
+                    // Fluent's web shows no icon in a group.
+                    glyph: depth == 0 ? glyph : null,
+                    ink: ink,
+                    style: chosen ? t.body1Strong : t.body1,
+                  ),
                 ),
-                child: collapsed
-                    ? Center(child: glyph)
-                    : Row(
-                        spacing: Fluent2ChromeMetrics.paneItemGap,
-                        children: [
-                          glyph,
-                          // A destination's name stays whole: one
-                          // longer than the pane is drawn smaller,
-                          // never cut.
-                          Expanded(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: AlignmentDirectional.centerStart,
-                              child: fluent2CapCentred(
-                                fluent2Text(
-                                  content ?? Text(label),
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  style: (selected ? t.body1Strong : t.body1).c(
-                                    ink,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          ?trailing,
-                        ],
-                      ),
-              ),
             ],
           ),
         );
@@ -322,11 +433,11 @@ class Fluent2PaneItemSurface extends StatelessWidget {
         : w.textFillColorPrimary;
     return fluent2EasedColors([fill, ink], (context, inks) {
       final [fill, ink] = inks;
+      // WinUI draws the selected one with the same icon.
       final glyph = fluent2IconSlot(
         (selected ? selectedIcon : null) ?? icon,
         size: Fluent2IconSize.i20,
         color: ink,
-        active: selected,
       );
       const room =
           (Fluent2ChromeMetrics.paneItem - Fluent2WinMetrics.paneItem) / 2;
@@ -342,7 +453,7 @@ class Fluent2PaneItemSurface extends StatelessWidget {
             clipBehavior: Clip.none,
             alignment: AlignmentDirectional.centerStart,
             children: [
-              if (selected)
+              if (marked)
                 PositionedDirectional(
                   start: 0,
                   top:
@@ -355,35 +466,18 @@ class Fluent2PaneItemSurface extends StatelessWidget {
                         : Fluent2WinAccent.of(t).fill,
                   ),
                 ),
-              Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: collapsed ? 0 : Fluent2ChromeMetrics.paneItemStart,
-                  end: collapsed ? 0 : Fluent2ChromeMetrics.paneItemEnd,
+              if (collapsed)
+                Positioned.fill(child: _sign(glyph))
+              else
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start:
+                        Fluent2ChromeMetrics.paneItemStart +
+                        depth * Fluent2WinMetrics.paneIndent,
+                    end: _end(t),
+                  ),
+                  child: _row(t, glyph: glyph, ink: ink, style: t.body1),
                 ),
-                child: collapsed
-                    ? Center(child: glyph)
-                    : Row(
-                        spacing: Fluent2ChromeMetrics.paneItemGap,
-                        children: [
-                          glyph,
-                          Expanded(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: AlignmentDirectional.centerStart,
-                              child: fluent2CapCentred(
-                                fluent2Text(
-                                  content ?? Text(label),
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  style: t.body1.c(ink),
-                                ),
-                              ),
-                            ),
-                          ),
-                          ?trailing,
-                        ],
-                      ),
-              ),
             ],
           ),
         ),
@@ -403,7 +497,49 @@ class Fluent2PaneItemSurface extends StatelessWidget {
       ..add(StringProperty('label', label))
       ..add(DiagnosticsProperty<bool>('selected', selected))
       ..add(IterableProperty<WidgetState>('states', states))
-      ..add(DiagnosticsProperty<bool>('collapsed', collapsed));
+      ..add(DiagnosticsProperty<bool>('collapsed', collapsed))
+      ..add(IntProperty('depth', depth, defaultValue: 0))
+      ..add(DiagnosticsProperty<bool>('open', open, defaultValue: null));
+  }
+}
+
+/// The arrow of a group in the navigation pane.
+class _PaneChevron extends StatelessWidget {
+  const _PaneChevron({required this.open, required this.color});
+
+  final bool open;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.fluent2Theme;
+    final onWindows = fluent2OnWindows(t);
+    // On Windows it points down and turns up; on the web it points to the end
+    // of the line and turns down.
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final turns = !open
+        ? 0.0
+        : onWindows
+        ? 0.5
+        : rtl
+        ? -0.25
+        : 0.25;
+    final arrow = AnimatedRotation(
+      turns: turns,
+      duration: Fluent2Motion.of(context, t.motion.normal),
+      curve: t.motion.easyEase,
+      child: Icon(
+        onWindows ? Fluent2Icons.chevronDown16 : Fluent2Icons.chevronRight,
+        size: onWindows ? Fluent2IconSize.i12 : Fluent2IconSize.i20,
+        color: color,
+      ),
+    );
+    return onWindows
+        ? SizedBox(
+            width: Fluent2WinMetrics.paneChevron,
+            child: Center(child: arrow),
+          )
+        : arrow;
   }
 }
 
@@ -411,7 +547,10 @@ class Fluent2PaneItemSurface extends StatelessWidget {
 /// slides to the next one.
 class Fluent2PaneTrack extends StatefulWidget {
   /// Remembers the mark in [child].
-  const Fluent2PaneTrack({super.key, required this.child});
+  const Fluent2PaneTrack({super.key, this.mark, required this.child});
+
+  /// What decides where the mark is: when it changes, the mark moves.
+  final Object? mark;
 
   /// The items.
   final Widget child;
@@ -423,6 +562,17 @@ class Fluent2PaneTrack extends StatefulWidget {
 class _PaneTrackState extends State<Fluent2PaneTrack> {
   /// Where the mark was.
   Rect? last;
+
+  /// The mark that shows.
+  _WinPaneIndicatorState? _mark;
+
+  // The items may have scrolled, or a group above the mark opened, since it was
+  // drawn: where it is now is where the next one starts.
+  @override
+  void didUpdateWidget(Fluent2PaneTrack oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.mark != widget.mark) last = _mark?._mine() ?? last;
+  }
 
   @override
   Widget build(BuildContext context) =>
@@ -475,11 +625,13 @@ class _WinPaneIndicatorState extends State<_WinPaneIndicator>
     super.didChangeDependencies();
     final first = _track == null;
     _track = context.getInheritedWidgetOfExactType<_PaneTrackScope>()?.state;
+    _track?._mark = this;
     if (first) _waiting = _track?.last != null && Fluent2Motion.on(context);
   }
 
   @override
   void dispose() {
+    if (_track?._mark == this) _track?._mark = null;
     _run.dispose();
     super.dispose();
   }

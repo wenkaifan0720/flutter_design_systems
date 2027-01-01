@@ -1,13 +1,20 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawNavigationGroup, RawNavigationItem, RawNavigationMode;
+    show
+        RawButton,
+        RawButtonRole,
+        RawNavigationGroup,
+        RawNavigationMode,
+        RawWidgetsLocalizations;
 
 import '../chrome_metrics.dart';
 import '../icons.dart';
 import '../localizations.dart';
 import '../parts/chosen.dart';
 import '../parts/nav_faces.dart';
+import '../parts/nav_rows.dart';
+import '../parts/windows.dart';
 import '../theme.dart';
 import 'account.dart';
 import 'app_shell.dart';
@@ -15,6 +22,7 @@ import 'avatar/avatar.dart';
 import 'button/button.dart';
 import 'nav_bar.dart';
 import 'pressable/pressable.dart';
+import 'tooltip/tooltip.dart';
 import '../styled.dart';
 import 'icon/icon.dart';
 import '../parts/words.dart';
@@ -23,6 +31,9 @@ import '../parts/subtle.dart';
 /// A navigation pane for the start of a desktop window, with [brand] and a menu button at the top, the destinations,
 /// and the account from [Fluent2AccountScope] at the bottom. [Fluent2AppShell] has its own pane, so you only need this
 /// for a layout of your own.
+///
+/// The destinations scroll when there are more than fit. For a heading above them, a badge or a group that opens, give a
+/// [Fluent2NavDestination].
 ///
 /// ```dart
 /// Fluent2NavigationDrawer(items: tabs, selectedIndex: 0, onDestinationSelected: select, brand: Text('Northwind'))
@@ -33,6 +44,8 @@ class Fluent2NavigationDrawer extends StatelessWidget {
     required this.items,
     required this.selectedIndex,
     required this.onDestinationSelected,
+    this.footer = const [],
+    this.search,
     this.action,
     this.brand,
     this.collapsed = false,
@@ -52,6 +65,13 @@ class Fluent2NavigationDrawer extends StatelessWidget {
 
   /// Called with the index of the pressed destination.
   final ValueChanged<int> onDestinationSelected;
+
+  /// The destinations at the bottom, such as Settings, which stay in view. Their indexes follow those of [items].
+  final List<Fluent2NavItem> footer;
+
+  /// A search field above the destinations, such as a [Fluent2SearchBox]. While [collapsed] it is a button that opens
+  /// the pane and goes to the field.
+  final Widget? search;
 
   /// The app's main action, a button above the destinations.
   final Fluent2ShellAction? action;
@@ -74,10 +94,16 @@ class Fluent2NavigationDrawer extends StatelessWidget {
   /// Whether it uses a neutral surface colour instead of the page colour, as over a photo or a video.
   final bool solid;
 
-  /// The width: 260, or 48 when [collapsed].
-  static double widthOf({required bool collapsed}) => collapsed
+  /// The width: 260, or 320 in the design for Windows, and 48 when [collapsed].
+  static double widthOf({
+    required bool collapsed,
+    Fluent2Flavor flavor = Fluent2Flavor.web,
+  }) => collapsed
       ? Fluent2ChromeMetrics.paneRail
-      : Fluent2ChromeMetrics.paneWidth;
+      : switch (flavor) {
+          Fluent2Flavor.web => Fluent2ChromeMetrics.paneWidth,
+          Fluent2Flavor.windows => Fluent2WinMetrics.paneWidth,
+        };
 
   /// Its style, over [Fluent2ComponentThemes.navigationDrawer], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
@@ -98,6 +124,9 @@ class Fluent2NavigationDrawer extends StatelessWidget {
     final head = SizedBox(
       height: Fluent2ChromeMetrics.paneHead,
       child: Row(
+        mainAxisAlignment: collapsed
+            ? MainAxisAlignment.center
+            : MainAxisAlignment.start,
         children: [
           if (toggle != null)
             Fluent2IconButton(
@@ -153,21 +182,18 @@ class Fluent2NavigationDrawer extends StatelessWidget {
                   child: act.labelWidget ?? Text(act.label ?? words.create),
                 ),
         ),
+      if (search case final search?)
+        _PaneSearch(collapsed: collapsed, onOpen: toggle, child: search),
       SizedBox(height: t.spacing.xs),
-      for (final (i, item) in items.indexed)
-        RawNavigationItem(
-          index: i,
-          child: Fluent2NavigationDrawerItem(
-            key: item.key,
-            icon: item.icon,
-            selectedIcon: item.selectedIcon,
-            label: item.label,
-            selected: i == selected,
-            collapsed: collapsed,
-            onPressed: () => onDestinationSelected(i),
-          ),
+      Expanded(
+        child: Fluent2NavRows(
+          items: items,
+          footer: footer,
+          selectedIndex: selected,
+          onSelected: onDestinationSelected,
+          collapsed: collapsed,
         ),
-      const Spacer(),
+      ),
       if (account != null)
         _AccountFoot(
           account: account,
@@ -187,9 +213,9 @@ class Fluent2NavigationDrawer extends StatelessWidget {
     return RawNavigationGroup(
       mode: collapsed ? RawNavigationMode.rail : RawNavigationMode.sidebar,
       selectedIndex: selected,
-      count: items.length,
+      count: fluent2Destinations([...items, ...footer]).length,
       child: SizedBox(
-        width: widthOf(collapsed: collapsed),
+        width: widthOf(collapsed: collapsed, flavor: t.flavor),
         child: ColoredBox(
           color: solid ? t.colors.neutralBackground2 : t.background,
           child: SafeArea(
@@ -202,12 +228,10 @@ class Fluent2NavigationDrawer extends StatelessWidget {
                 side,
                 t.spacing.s,
               ),
-              child: Fluent2PaneTrack(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: t.spacing.xxs,
-                  children: children,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: t.spacing.xxs,
+                children: children,
               ),
             ),
           ),
@@ -224,6 +248,14 @@ class Fluent2NavigationDrawer extends StatelessWidget {
     );
     properties
       ..add(IterableProperty<Fluent2NavItem>('items', items))
+      ..add(
+        IterableProperty<Fluent2NavItem>(
+          'footer',
+          footer,
+          defaultValue: const <Fluent2NavItem>[],
+        ),
+      )
+      ..add(fluent2WidgetProperty('search', search, defaultValue: null))
       ..add(IntProperty('selectedIndex', selectedIndex))
       ..add(
         ObjectFlagProperty<ValueChanged<int>>.has(
@@ -280,7 +312,7 @@ class Fluent2NavigationDrawerItem extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// The icon while selected; when null, [icon] is drawn filled.
+  /// The icon while selected; when null, [icon] is drawn filled, or on Windows as it is.
   final Widget? selectedIcon;
 
   /// The label.
@@ -316,13 +348,9 @@ class Fluent2NavigationDrawerItem extends StatelessWidget {
     child: _buildPart(context),
   );
 
-  Widget _buildPart(BuildContext context) => Fluent2Pressable(
-    focusNode: focusNode,
-    autofocus: autofocus,
-    onPressed: onPressed,
-    semanticLabel: label,
-    selected: selected,
-    builder: (context, states) => Fluent2PaneItemSurface(
+  Widget _buildPart(BuildContext context) {
+    final place = Fluent2PanePlace.maybeOf(context);
+    Widget face(Set<WidgetState> states) => Fluent2PaneItemSurface(
       icon: icon,
       selectedIcon: selectedIcon,
       content: labelWidget,
@@ -330,9 +358,33 @@ class Fluent2NavigationDrawerItem extends StatelessWidget {
       selected: selected,
       collapsed: collapsed,
       trailing: trailing,
+      depth: place?.depth ?? 0,
+      badge: place?.badge,
       states: states,
-    ),
-  );
+    );
+    if (place == null) {
+      return Fluent2Pressable(
+        focusNode: focusNode,
+        autofocus: autofocus,
+        onPressed: onPressed,
+        semanticLabel: label,
+        selected: selected,
+        builder: (context, states) => face(states),
+      );
+    }
+    return RawButton(
+      focusNode: place.focusNode,
+      autofocus: autofocus,
+      onPressed: onPressed,
+      role: RawButtonRole.tab,
+      selected: selected,
+      semanticSelected: selected,
+      semanticLabel: '$label\n${place.position}',
+      enableFeedback: false,
+      builder: (context, states, _) =>
+          Fluent2PressTarget(states: states, child: face(states)),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -364,6 +416,78 @@ class Fluent2NavigationDrawerItem extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+  }
+}
+
+/// The search field of a pane. In a rail it is a button that opens the pane.
+class _PaneSearch extends StatefulWidget {
+  const _PaneSearch({
+    required this.collapsed,
+    required this.onOpen,
+    required this.child,
+  });
+
+  final bool collapsed;
+  final VoidCallback? onOpen;
+  final Widget child;
+
+  @override
+  State<_PaneSearch> createState() => _PaneSearchState();
+}
+
+class _PaneSearchState extends State<_PaneSearch> {
+  final FocusNode _field = FocusNode(
+    debugLabel: 'navigation search',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
+  /// Whether its button opened the pane, so that the field takes the focus.
+  bool _pressed = false;
+
+  @override
+  void didUpdateWidget(_PaneSearch oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_pressed || widget.collapsed) return;
+    _pressed = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _field.traversalDescendants.firstOrNull?.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final open = widget.onOpen;
+    if (!widget.collapsed) return Focus(focusNode: _field, child: widget.child);
+    if (open == null) return const SizedBox.shrink();
+    final label = RawWidgetsLocalizations.of(context).searchFieldLabel;
+    return Fluent2Tooltip(
+      message: label,
+      position: Fluent2TooltipPosition.after,
+      child: RawButton(
+        semanticLabel: label,
+        onPressed: () {
+          _pressed = true;
+          open();
+        },
+        builder: (context, states, _) => Fluent2PressTarget(
+          states: states,
+          child: Fluent2PaneItemSurface(
+            icon: const Fluent2Icon(Fluent2Icons.search),
+            label: label,
+            selected: false,
+            collapsed: true,
+            states: states,
+          ),
+        ),
+      ),
+    );
   }
 }
 

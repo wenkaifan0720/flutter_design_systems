@@ -505,8 +505,30 @@ abstract final class Fluent2WinMetrics {
   /// The height of a slider's track.
   static const double sliderTrack = 4;
 
+  /// The width of the navigation pane (`OpenPaneLength`).
+  static const double paneWidth = 320;
+
   /// The height of an item in the navigation pane.
   static const double paneItem = 36;
+
+  /// The space between an item's icon and its label, which starts 48 from the
+  /// pane's edge.
+  static const double paneItemGap = 14;
+
+  /// How far an item in a group is set in, for each group it is in.
+  static const double paneIndent = 31;
+
+  /// The height of a heading in the navigation pane.
+  static const double paneHeading = 40;
+
+  /// The space at the start of a heading, from the pane's edge.
+  static const double paneHeadingStart = 16;
+
+  /// The space around a line in the navigation pane.
+  static const EdgeInsets paneLineMargin = EdgeInsets.only(top: 3, bottom: 4);
+
+  /// The width of the arrow's column on a group in the navigation pane.
+  static const double paneChevron = 40;
 
   /// The space around an item in the navigation pane.
   static const EdgeInsets paneItemMargin = EdgeInsets.symmetric(
