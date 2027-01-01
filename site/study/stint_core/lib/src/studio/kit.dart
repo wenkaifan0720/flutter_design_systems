@@ -594,6 +594,7 @@ abstract class StudioKit {
   /// from the top, the ones that are [picked], and whether they are being picked.
   /// A look whose lists are drawn over to pick rows begins it with [onPicking]
   /// and tells with [onPicked] which they are now. Each row is a [listedRow].
+  /// One that chooses several without that, as a desktop's do, tells [onMarked].
   ///
   /// Where its rows open beside it, [onOpen] opens one, [open] is the one that is,
   /// and a system's arrow keys and letters may go from row to row ([nameOf]).
@@ -604,6 +605,7 @@ abstract class StudioKit {
     required bool picking,
     required ValueChanged<bool> onPicking,
     required ValueChanged<Set<String>> onPicked,
+    required ValueChanged<Set<String>> onMarked,
     String? open,
     ValueChanged<String>? onOpen,
     required String Function(String id) nameOf,

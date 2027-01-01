@@ -1,4 +1,4 @@
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kPrimaryButton, kSecondaryMouseButton;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -120,28 +120,70 @@ void main() {
     }
   });
 
-  testWidgets('on a Mac Shift and a click choose all tasks from the open one, Command and a click one more, and a click alone opens one', (tester) async {
+  testWidgets('on a Mac Shift or Command and a click mark several tasks, without circles, until Escape or a click alone', (tester) async {
     await open(tester, 'page=tasks&layout=list', const Size(1440, 900));
-    final names = [for (final (name, _) in rows(tester)) name];
-    Future<void> click(String name, [LogicalKeyboardKey? held]) async {
+    final names = [for (final (name, _) in rows(tester)) name], left = tester.getTopLeft(find.text(names[0]).first).dx;
+    Future<void> click(String name, {LogicalKeyboardKey? held, int buttons = kPrimaryButton}) async {
       if (held != null) await tester.sendKeyDownEvent(held);
-      await tester.tap(find.text(name).first, kind: PointerDeviceKind.mouse);
+      await tester.tap(find.text(name).first, kind: PointerDeviceKind.mouse, buttons: buttons);
       if (held != null) await tester.sendKeyUpEvent(held);
       await wait(tester, 1200);
     }
 
+    List<int> marked() {
+      expect(find.bySemanticsLabel(w.stopSelecting), findsNothing);
+      expect(tester.getTopLeft(find.text(names[0]).first).dx, left, reason: 'no room for a circle');
+      return [
+        for (final row in tester.widgetList<GlassListRow>(find.byType(GlassListRow)))
+          if (row.selected) names.indexOf((row.title as Text).data!),
+      ];
+    }
+
     await click(names[0]);
-    expect(find.bySemanticsLabel(w.stopSelecting), findsNothing);
-    await click(names[2], LogicalKeyboardKey.shiftLeft);
+    expect(marked(), [0]);
+    await click(names[2], held: LogicalKeyboardKey.shiftLeft);
+    expect(marked(), [0, 1, 2]);
+    await click(names[4], held: LogicalKeyboardKey.metaLeft);
+    expect(marked(), [0, 1, 2, 4]);
+    await click(names[1], held: LogicalKeyboardKey.metaLeft);
+    expect(marked(), [0, 2, 4]);
+
+    // Their menu is about all of them and says so.
+    await click(names[2], buttons: kSecondaryMouseButton);
     expect(find.text(w.selected(3)), findsOneWidget);
-    await click(names[4], LogicalKeyboardKey.metaLeft);
-    expect(find.text(w.selected(4)), findsOneWidget);
-    await click(names[1], LogicalKeyboardKey.metaLeft);
-    expect(find.text(w.selected(3)), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel(w.stopSelecting).first);
+    expect(find.text(w.selectSeveral), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await wait(tester, 800);
+    expect(marked(), [0, 2, 4]);
+
+    // Another one's is about that one, and leaves them marked.
+    await click(names[3], buttons: kSecondaryMouseButton);
+    expect(find.text(w.selected(3)), findsNothing);
+    expect(find.text(w.selectSeveral), findsNothing);
+    await tester.tap(find.text(w.complete).last);
     await wait(tester, 1200);
+    expect(marked(), [0, 2, 4]);
+    expect(find.text(names[3]), findsNothing);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await wait(tester, 800);
+    expect(marked(), [0], reason: 'the one that is open');
+    await click(names[4], held: LogicalKeyboardKey.shiftLeft);
+    expect(marked(), [0, 1, 2, 4]);
     await click(names[1]);
-    expect(find.bySemanticsLabel(w.stopSelecting), findsNothing);
+    expect(marked(), [1]);
+
+    // For somebody without these keys: with circles, by the menu.
+    await click(names[1], buttons: kSecondaryMouseButton);
+    await tester.tap(find.text(w.selectSeveral));
+    await wait(tester, 1200);
+    expect(find.text(w.selected(1)), findsOneWidget);
+    expect(tester.getTopLeft(find.text(names[0]).first).dx, isNot(left));
+    await click(names[2]);
+    expect(find.text(w.selected(2)), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await wait(tester, 1200);
+    expect(marked(), [1]);
     await close(tester);
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 }

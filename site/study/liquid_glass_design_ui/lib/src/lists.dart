@@ -27,6 +27,7 @@ class _PickingList extends StatefulWidget {
     required this.picking,
     required this.onPicking,
     required this.onPicked,
+    required this.onMarked,
     required this.open,
     required this.onOpen,
     required this.nameOf,
@@ -37,7 +38,7 @@ class _PickingList extends StatefulWidget {
   final Set<String> picked;
   final bool picking;
   final ValueChanged<bool> onPicking;
-  final ValueChanged<Set<String>> onPicked;
+  final ValueChanged<Set<String>> onPicked, onMarked;
   final String? open;
   final ValueChanged<String>? onOpen;
   final String Function(String id) nameOf;
@@ -59,11 +60,27 @@ class _PickingListState extends State<_PickingList> {
 
   void _chose(Set<String> chosen) {
     if (widget.picking || _begun) return widget.onPicked(chosen);
-    if (chosen.length == 1) return widget.onOpen?.call(chosen.single);
+    if (chosen.length == 1) {
+      if (widget.picked.isNotEmpty) widget.onMarked(const {});
+      return widget.onOpen?.call(chosen.single);
+    }
     if (chosen.isEmpty) return;
-    // With Shift or Command there are several.
+    // With Shift or Command there are several. A Mac's list only marks them: their menu is about all of them.
+    if (GlassDevice.of(context) == GlassDevice.desktop) return widget.onMarked(chosen);
     widget.onPicking(true);
     widget.onPicked(chosen);
+  }
+
+  // On a Mac Escape ends it, however it began.
+  KeyEventResult _key(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape ||
+        GlassDevice.of(context) != GlassDevice.desktop ||
+        !widget.picking && widget.picked.isEmpty) {
+      return KeyEventResult.ignored;
+    }
+    widget.picking ? widget.onPicking(false) : widget.onMarked(const {});
+    return KeyEventResult.handled;
   }
 
   @override
@@ -72,21 +89,26 @@ class _PickingListState extends State<_PickingList> {
     final touch = widget.picking || GlassDevice.of(context) == GlassDevice.mobile;
     return _Listed(
       opens: widget.onOpen != null,
-      child: RawListSelection<String>(
-        values: widget.ids,
-        selected: widget.picking ? widget.picked : {?widget.open},
-        multiple: true,
-        arrowsSelect: widget.onOpen != null,
-        editing: widget.picking,
-        onEditingChanged: touch
-            ? (on) {
-                _begun = on;
-                widget.onPicking(on);
-              }
-            : null,
-        onChanged: _chose,
-        labelOf: widget.nameOf,
-        child: widget.child,
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onKeyEvent: _key,
+        child: RawListSelection<String>(
+          values: widget.ids,
+          selected: widget.picking || widget.picked.isNotEmpty ? widget.picked : {?widget.open},
+          multiple: true,
+          arrowsSelect: widget.onOpen != null,
+          editing: widget.picking,
+          onEditingChanged: touch
+              ? (on) {
+                  _begun = on;
+                  widget.onPicking(on);
+                }
+              : null,
+          onChanged: _chose,
+          labelOf: widget.nameOf,
+          child: widget.child,
+        ),
       ),
     );
   }
