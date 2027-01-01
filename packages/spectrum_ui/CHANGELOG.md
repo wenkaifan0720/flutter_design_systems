@@ -2,24 +2,17 @@
 
 ### Added
 
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
 - `SpectrumDevice` says which device the components have the size for: `desktop`, or `mobile` for a phone and a tablet.
   Set `device` on `SpectrumApp`, on a `SpectrumHost` or in `SpectrumThemeData`. `SpectrumDevice.adaptive(context)` asks
-  the device. Without it the size fits the device as before.
+  the device. Without it the size fits the device as before. On a computer that is used with a finger, such as a till,
+  `mobile` gives a mouse the same room to press.
 
 ### Changed
 
 - The `scale` of `SpectrumThemeData` is deprecated for `device`. It goes in 2.0. `SpectrumScale` stays: it is the size
   that a device has.
-
-## 1.6.0
-
-### Added
-
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
-
-### Changed
-
 - Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed

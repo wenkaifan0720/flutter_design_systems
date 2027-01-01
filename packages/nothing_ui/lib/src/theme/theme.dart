@@ -52,6 +52,7 @@ class NothingThemeData with Diagnosticable {
     required this.textTheme,
     this.corners = const NothingCorners(),
     this.density,
+    this.device,
     RawGlyphs? glyphs,
     this.buttonStyle,
     this.iconButtonStyle,
@@ -136,6 +137,7 @@ class NothingThemeData with Diagnosticable {
     NothingFigures figures = NothingFigures.dots,
     NothingCorners corners = const NothingCorners(),
     NothingDensity? density,
+    NothingDevice? device,
     RawGlyphs? glyphs,
     NothingStyle? buttonStyle,
     NothingStyle? iconButtonStyle,
@@ -220,6 +222,7 @@ class NothingThemeData with Diagnosticable {
     ),
     corners: corners,
     density: density,
+    device: device,
     glyphs: glyphs,
     buttonStyle: buttonStyle,
     iconButtonStyle: iconButtonStyle,
@@ -302,6 +305,7 @@ class NothingThemeData with Diagnosticable {
     NothingFigures figures = NothingFigures.dots,
     NothingCorners corners = const NothingCorners(),
     NothingDensity? density,
+    NothingDevice? device,
     RawGlyphs? glyphs,
     NothingStyle? buttonStyle,
     NothingStyle? iconButtonStyle,
@@ -386,6 +390,7 @@ class NothingThemeData with Diagnosticable {
     ),
     corners: corners,
     density: density,
+    device: device,
     glyphs: glyphs,
     buttonStyle: buttonStyle,
     iconButtonStyle: iconButtonStyle,
@@ -469,9 +474,13 @@ class NothingThemeData with Diagnosticable {
   /// The corners.
   final NothingCorners corners;
 
-  /// How large the components are; null takes [NothingDensity.of] for the
-  /// window.
+  /// How large the components are, whatever the [device]. When null, it is that
+  /// of the [device].
   final NothingDensity? density;
+
+  /// The device that the components are made for: [NothingDevice.desktop] or
+  /// [NothingDevice.mobile]. When null, it is the one that the app runs on.
+  final NothingDevice? device;
 
   /// The icons that ui_core's widgets show.
   final RawGlyphs glyphs;
@@ -704,6 +713,7 @@ class NothingThemeData with Diagnosticable {
     NothingTextTheme? textTheme,
     NothingCorners? corners,
     NothingDensity? density,
+    NothingDevice? device,
     RawGlyphs? glyphs,
     NothingStyle? buttonStyle,
     NothingStyle? iconButtonStyle,
@@ -785,6 +795,7 @@ class NothingThemeData with Diagnosticable {
             : nothingRecolored(this.textTheme, this.colors, colors)),
     corners: corners ?? this.corners,
     density: density ?? this.density,
+    device: device ?? this.device,
     glyphs: glyphs ?? this.glyphs,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     iconButtonStyle: iconButtonStyle ?? this.iconButtonStyle,
@@ -874,6 +885,7 @@ class NothingThemeData with Diagnosticable {
       textTheme: NothingTextTheme.lerp(a.textTheme, b.textTheme, t),
       corners: NothingCorners.lerp(a.corners, b.corners, t),
       density: near.density,
+      device: near.device,
       glyphs: near.glyphs,
       buttonStyle: s(a.buttonStyle, b.buttonStyle),
       iconButtonStyle: s(a.iconButtonStyle, b.iconButtonStyle),
@@ -960,6 +972,7 @@ class NothingThemeData with Diagnosticable {
     textTheme,
     corners,
     density,
+    device,
     glyphs,
     buttonStyle,
     iconButtonStyle,
@@ -1049,7 +1062,8 @@ class NothingThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<NothingCorners>('corners', corners))
       ..add(
         EnumProperty<NothingDensity>('density', density, defaultValue: null),
-      );
+      )
+      ..add(EnumProperty<NothingDevice>('device', device, defaultValue: null));
   }
 }
 
@@ -1094,7 +1108,9 @@ class NothingTheme extends StatelessWidget {
     // Someone who asks the system for more contrast gets stronger tones.
     final sized = nothingAt(
       this.data,
-      this.data.density ?? NothingDensity.of(context),
+      this.data.density ??
+          this.data.device?.density ??
+          NothingDensity.of(context),
     );
     final data = MediaQuery.maybeHighContrastOf(context) ?? false
         ? nothingStrong(sized)
@@ -1123,9 +1139,14 @@ class NothingTheme extends StatelessWidget {
         ),
       ),
     );
-    return RawTapTargets.maybeOf(context) == null
-        ? RawTapTargetScope(targets: tapTargets, child: themed)
-        : themed;
+    final targets = RawTapTargets.maybeOf(context) ?? tapTargets;
+    return RawTapTargetScope(
+      // What is made for a finger is as large to press with a mouse.
+      targets: this.data.device == NothingDevice.mobile
+          ? targets.copyWith(pointer: targets.touch)
+          : targets,
+      child: themed,
+    );
   }
 
   @override

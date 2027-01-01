@@ -3304,7 +3304,8 @@
       "titles": "the typeface of page names. A narrow slab serif by default, or the typeface of all other words.",
       "figures": "the typeface of large figures. Dots by default, or the typeface of all other words.",
       "corners": "how round each kind of part is: buttons, fields, groups of rows, cards, dialogs, menus and sheets. NothingCorners.all gives them all one radius.",
-      "density": "how large everything is. comfortable has rows of 52 and words of 18, compact rows of 44 and words of 15. Without it a phone and a tablet get the first and a desktop window from 900 wide the second.",
+      "device": "whether the parts have the size for a computer or the larger one for a phone and a tablet. Without it the device decides.",
+      "density": "how large everything is, whatever the device. standard has fields 56 high, compact fields 44 high.",
       "typeface": "the typeface of every word but page names. Geist by default.",
       "glyphs": "the small icons that the parts draw themselves: arrows, ticks, crosses.",
       "buttonStyle": "the colours, corners, edge, padding and text of every button. Each other kind of part has such a style too, such as cardStyle and menuStyle."

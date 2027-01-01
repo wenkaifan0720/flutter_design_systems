@@ -612,9 +612,11 @@ EdgeInsetsGeometry nothingWellRoom(
 double nothingWellHeight(BuildContext context, NothingPart part) {
   if (nothingIsLine(context, part)) return 42;
   final words = part.theme.textTheme.body;
-  return math.max(
-    part.fieldHeight,
-    MediaQuery.textScalerOf(context).scale(words.fontSize!) * words.height! +
-        16,
+  final scaler = MediaQuery.textScalerOf(context);
+  // As high as its line, or as the icon that a select or a date has beside it.
+  final inside = math.max(
+    scaler.scale(words.fontSize!) * words.height!,
+    scaler.scale(part.isCompact ? 20 : 22),
   );
+  return math.max(part.fieldHeight, inside + 16);
 }
