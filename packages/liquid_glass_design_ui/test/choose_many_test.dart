@@ -115,6 +115,26 @@ void main() {
   Offset on(WidgetTester t, int i, {double x = 40}) =>
       Offset(x, t.getCenter(rowOf(i)).dy);
 
+  testWidgets('a chosen row keeps its check while the circle goes', (t) async {
+    await page(t);
+    change(() => (editing, chosen) = (true, {1}));
+    await t.pumpAndSettle();
+    bool checked(int i) => t.widget<CheckFace>(circle(i)).value;
+    expect((checked(0), checked(1)), (false, true));
+    change(() => (editing, chosen) = (false, {}));
+    await t.pump();
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 30));
+      expect((checked(0), checked(1)), (false, true));
+    }
+    await t.pumpAndSettle();
+    expect(find.byType(CheckFace), findsNothing);
+    // Begun again it shows what is chosen now.
+    change(() => editing = true);
+    await t.pumpAndSettle();
+    expect((checked(0), checked(1)), (false, false));
+  }, variant: iPhone);
+
   testWidgets('while it is edited its rows make room for a circle', (t) async {
     await page(t);
     expect(find.byType(CheckFace), findsNothing);

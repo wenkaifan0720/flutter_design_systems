@@ -3146,7 +3146,7 @@ class _GlassListRowState extends State<GlassListRow>
 }
 
 // A row of a list that can be edited: while it is, the words stand further in and a circle before them says whether the row is chosen.
-class _Edited extends StatelessWidget {
+class _Edited extends StatefulWidget {
   const _Edited({
     required this.item,
     required this.brightness,
@@ -3162,7 +3162,22 @@ class _Edited extends StatelessWidget {
   static const _handle = 64.0;
 
   @override
+  State<_Edited> createState() => _EditedState();
+}
+
+class _EditedState extends State<_Edited> {
+  // As its circle goes the row shows what it was, as UIKit's does, though the app has let all go.
+  late bool _checked = widget.item.selected;
+
+  @override
+  void didUpdateWidget(_Edited old) {
+    super.didUpdateWidget(old);
+    if (widget.item.editing) _checked = widget.item.selected;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final item = widget.item;
     final place = _Place.of(context),
         desk = GlassSizes.isDesktopOf(context),
         across = CheckFace.acrossOf(context),
@@ -3190,8 +3205,8 @@ class _Edited extends StatelessWidget {
                   opacity: clampDouble(there, 0, 1),
                   child: Center(
                     child: CheckFace(
-                      value: item.selected,
-                      brightness: brightness,
+                      value: _checked,
+                      brightness: widget.brightness,
                     ),
                   ),
                 ),
@@ -3201,13 +3216,13 @@ class _Edited extends StatelessWidget {
               start: 0,
               top: 0,
               bottom: 0,
-              width: _handle,
+              width: _Edited._handle,
               child: item.handle(const SizedBox.expand()),
             ),
           ],
         ],
       ),
-      child: child,
+      child: widget.child,
     );
   }
 }
