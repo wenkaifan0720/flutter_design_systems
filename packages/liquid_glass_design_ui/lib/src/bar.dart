@@ -907,8 +907,9 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
       builder: (context, night, strong) => SizedBox(
         height: keys.height,
         width: round ? keys.height : null,
-        child: Padding(
-          padding: EdgeInsets.all(keys.edge),
+        child: _WholeGlass(
+          edge: keys.edge,
+          apart: keys.apart,
           child: _New(
             onNew: () => _fresh = true,
             child: RawToolbarOverflow(
@@ -1085,6 +1086,54 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
             )
           : group,
     );
+  }
+}
+
+// A row of buttons [apart] from each other, with [edge] of its glass round them. A press on the glass beside a button is the nearest one's, as on
+// Apple's bars, whose buttons meet: on a Mac (macOS 27.3) one takes a click on all 36 points of the glass, up to where the next one begins.
+class _WholeGlass extends SingleChildRenderObjectWidget {
+  const _WholeGlass({
+    required this.edge,
+    required this.apart,
+    required Widget super.child,
+  });
+
+  final double edge, apart;
+
+  @override
+  _RenderWholeGlass createRenderObject(BuildContext context) =>
+      _RenderWholeGlass(edge, apart);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderWholeGlass render) =>
+      render
+        ..edge = edge
+        ..apart = apart;
+}
+
+class _RenderWholeGlass extends RenderPadding {
+  _RenderWholeGlass(double edge, this.apart)
+    : super(padding: EdgeInsets.all(edge));
+
+  set edge(double value) => padding = EdgeInsets.all(value);
+  double apart;
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    if (super.hitTestChildren(result, position: position)) return true;
+    final row = padding.resolve(null).deflateRect(Offset.zero & size);
+    if (row.isEmpty) return false;
+    // The button is told where the pointer is, not where it was looked for: it is let go of from the same edge as another press.
+    final near = Offset(
+      position.dx.clamp(row.left, row.right - .01),
+      position.dy.clamp(row.top, row.bottom - .01),
+    );
+    for (final aside in [0.0, -apart / 2, apart / 2]) {
+      if (super.hitTestChildren(result, position: near.translate(aside, 0))) {
+        return true;
+      }
+    }
+    return false;
   }
 }
 
@@ -1379,9 +1428,17 @@ class _ButtonState extends State<_Button>
         still = desk || Moves.of(context) == Moves.none || _turnedOn;
     _turnedOn = false;
     final name = item.semanticLabel ?? item._ownLabel?.call(context);
+    // A mouse keeps the press to the end of the glass.
+    final reach = RawPressReach.of(context);
     Widget button = _press.wrap(
       RawButton(
         onPressed: act,
+        reach: reach.fromEdge
+            ? RawPressReach.beyondEdge(
+                reach.distance,
+                pointer: math.max(reach.pointer, edge),
+              )
+            : null,
         focusNode: _focus,
         autofocus: item.autofocus,
         semanticLabel: item._said(context),

@@ -17,6 +17,12 @@
 - Edges on a phone and an iPad look as before.
 - **With an iPad's sizes a long click opens a `GlassContextMenu`**, as a finger that rests there does and as on an iPad: what is held lifts, and the
   pointer can go on to a row. It counted as a click. A right click still shows the menu alone at the pointer.
+- **Every place on the glass of a `GlassButtonGroup` presses a button**, the nearest one, as on Apple's bars. Between two buttons and along the edge of
+  their glass a tap or a click did nothing. With a Mac's sizes a press also holds to the end of the glass.
+- **With a Mac's sizes the knob of a `GlassSlider` and a `GlassRangeSlider` goes with the mouse point for point and stays where it is let go of**, as a
+  Mac's. It set off 7 points late, stayed behind, and let go of in motion it ran on. Under a finger they are as before.
+- **With a Mac's sizes a `GlassSwitch` turns also when the mouse moves a little during the click**, as a Mac's. Moved by more than a point it stayed as
+  it was.
 - **The initials in a `GlassAvatar` and a `GlassAvatarGroup` are larger**, as large in their circle as those of Apple's Contacts: 18.6 points in a circle
   of 40, where they were 13.6, and 12 in a group. In a group they stand in the middle of what the next circle leaves of theirs, all in one size, the
   largest at which every pair fits. In a circle under 18 points the first letter stands alone, and in a large circle they are lighter.

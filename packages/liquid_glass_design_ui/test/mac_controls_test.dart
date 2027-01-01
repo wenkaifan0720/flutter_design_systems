@@ -311,13 +311,14 @@ void main() {
         await t.pumpAndSettle();
       }
 
-      // Past the middle of its way of 18 points, and not as far.
+      // Past the middle of its way of 18 points.
       await pull(12);
       expect(calls, [true]);
       calls.clear();
+      // Not as far is a click, as is one that doesn't move.
       await pull(7);
-      expect(calls, isEmpty, reason: 'it was let go on the side it was on');
-      // A click turns it.
+      expect(calls, [true]);
+      calls.clear();
       await t.tapAt(
         t.getCenter(find.byType(LensPane)),
         kind: PointerDeviceKind.mouse,

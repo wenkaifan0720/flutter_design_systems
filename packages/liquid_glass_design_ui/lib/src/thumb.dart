@@ -705,9 +705,8 @@ class _GlassSwitchState extends State<GlassSwitch>
   bool _beside = false;
   final _place = GlobalKey();
   LensPull? _pull;
-  // Drawn as a Mac's, which a pull turns as it passes the middle, and the share of its points it is drawn at.
+  // Drawn as a Mac's, which a pull turns as it passes the middle.
   bool _mac = false;
-  double _by = 1;
 
   // A pull begins this many points from the touch, and turns the switch this many further.
   static const _slack = 10.0, _over = 16.0;
@@ -805,12 +804,7 @@ class _GlassSwitchState extends State<GlassSwitch>
       );
     }
     if (_mac) {
-      // A Mac's turns as the knob passes the middle of its way, either way, and is let go as it is then. A pull begins as a pointer's
-      // drag does.
-      if (_far == null &&
-          (at.dx - _from!).abs() * _by >= kPrecisePointerPanSlop) {
-        _far = at.dx;
-      }
+      // A Mac's turns as the knob passes the middle of its way, either way, and is let go as it is then.
       final on = (x - (first + last) / 2) * (room.rtl ? -1 : 1) > 0;
       if (on != _on) {
         _turned = true;
@@ -837,8 +831,9 @@ class _GlassSwitchState extends State<GlassSwitch>
     if (_base == null) return;
     _base = null;
     if (_mac) {
-      // A click turns a Mac's; a pull leaves it on the side it is let go on, and a press let go beside it leaves it as it was.
-      final click = _far == null && !_beside;
+      // A press that hasn't pulled the knob over turns a Mac's, however the hand moved on it (AppKit's, macOS 27.3); a pull leaves it on the
+      // side it is let go on, and a press let go beside it leaves it as it was.
+      final click = !_turned && !_beside;
       if (click) _tick();
       _turn(click ? !_on : _on);
     } else {
@@ -864,7 +859,6 @@ class _GlassSwitchState extends State<GlassSwitch>
         moves = Moves.of(context),
         form = _Form.toggle(context);
     _mac = form.mac;
-    _by = form.by;
     // On a column of glass the track is darker when off (OnGlass).
     final off = OnGlass.of(context)
         ? OnGlass.offTrack
@@ -1195,6 +1189,7 @@ class _GlassSliderState extends State<GlassSlider>
   double _way = 0; // the share the finger has it at
   bool _mouse = false; // what came down last is one
   bool _fetched = false; // a mouse has fetched it
+  double _aside = 0; // how far past the middle of the knob a Mac's mouse has it
   final _line = ValueNotifier(
     false,
   ); // whether the finger has pulled the line along
@@ -1256,16 +1251,21 @@ class _GlassSliderState extends State<GlassSlider>
       _motion.fetch(_motion.room!.middle(_stops.knob(_way)));
       _put(_stops.rest(_way)!);
     }
+    _aside = _fetched ? 0 : at.dx - _motion.room!.middle(_way);
   }
+
+  // On a Mac the knob goes with a mouse point for point from the first, and stays where it is let go of, however fast (AppKit's, macOS 27.3).
+  // A finger has it once it has gone 10 points, and throws it.
+  bool get _exact => _mouse && _fetches(context);
 
   void _move(Offset at) {
     final room = _motion.room!, base = _base;
     if (base == null) return;
-    final way = at.dx - _from!, past = way.abs() - _slack;
+    final way = at.dx - _from!, past = way.abs() - (_exact ? 0 : _slack);
     if (!_fetched && past <= 0 && _way == base) return;
     // The line's whole length is the whole way of the finger.
-    _way = _fetched
-        ? _shareAt(at.dx)
+    _way = _fetched || _exact
+        ? _shareAt(at.dx - _aside)
         : base +
               way.sign *
                   math.max(past, 0) /
@@ -1296,7 +1296,7 @@ class _GlassSliderState extends State<GlassSlider>
   void _up(double speed) {
     if (_base == null) return;
     final room = _motion.room!,
-        fast = _way == _base ? 0.0 : speed * (room.rtl ? -1 : 1),
+        fast = _way == _base || _exact ? 0.0 : speed * (room.rtl ? -1 : 1),
         at = _way.clamp(0.0, 1.0);
     if (at == 0 && fast <= 0 || at == 1 && fast >= 0) {
       _line.value
@@ -1825,7 +1825,9 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
   double? _base,
       _from; // the held knob's share when it was taken, and the finger
   double _way = 0; // the share the finger has it at
+  bool _mouse = false; // what came down last is one
   bool _fetched = false;
+  double _aside = 0; // as the slider's
   final _line = ValueNotifier(false);
   late _Form _form; // how it is drawn, as it was last built
 
@@ -1934,7 +1936,11 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
       _knobs[i].fetch(_knobs[i].room!.middle(_under(i)));
       _put(i, _stops.rest(_way, lo, hi));
     }
+    _aside = _fetched ? 0 : at.dx - _knobs[i].room!.middle(_way);
   }
+
+  // As the slider's.
+  bool get _exact => _mouse && _fetches(context);
 
   void _move(Offset at) {
     final i = _held, base = _base;
@@ -1942,10 +1948,10 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
     final knob = _knobs[i],
         room = knob.room!,
         way = at.dx - _from!,
-        past = way.abs() - _slack;
+        past = way.abs() - (_exact ? 0 : _slack);
     if (!_fetched && past <= 0 && _way == base) return;
-    final share = _way = _fetched
-        ? _shareAt(at.dx)
+    final share = _way = _fetched || _exact
+        ? _shareAt(at.dx - _aside)
         : base +
               way.sign *
                   math.max(past, 0) /
@@ -1993,7 +1999,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
     final knob = _knobs[i],
         room = knob.room!,
         size = room.size.width,
-        fast = _way == _base ? 0.0 : speed * (room.rtl ? -1 : 1);
+        fast = _way == _base || _exact ? 0.0 : speed * (room.rtl ? -1 : 1);
     final (lo, hi) = _bounds(i);
     final at = _way.clamp(lo, hi);
     if (at == lo && fast <= 0 || at == hi && fast >= 0) {
@@ -2158,11 +2164,13 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
                 ..atOnce = true
                 ..leaves = false
                 ..rest = _rests
-                ..reach = ((event) =>
-                    _held == null &&
-                    (event.kind == PointerDeviceKind.mouse && fetches ||
-                        _hits(0, event.localPosition.dx) ||
-                        _hits(1, event.localPosition.dx)))
+                ..reach = ((event) {
+                  _mouse = event.kind == PointerDeviceKind.mouse;
+                  return _held == null &&
+                      (_mouse && fetches ||
+                          _hits(0, event.localPosition.dx) ||
+                          _hits(1, event.localPosition.dx));
+                })
                 ..onDown = _down
                 ..onMove = _move
                 ..onUp = _up
