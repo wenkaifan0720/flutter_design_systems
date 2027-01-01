@@ -591,6 +591,7 @@ const Map<String, String> _frameless = {
   'MinimalMentions': 'goes round a field; its panel is the menu card',
   'MinimalThumbnail': 'a picture clipped to shapes.small, as MinimalMedia',
   'MinimalBoard': 'columns on shapes.medium, cards on shapes.small',
+  'MinimalDockView': 'panels edge to edge; the place marked is shapes.small',
   'MinimalDivider': 'a hairline',
   'MinimalGap': 'a square gap, a SizedBox',
   'MinimalDisclosure': 'a full-bleed row and its body',

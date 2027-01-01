@@ -39,6 +39,9 @@
   spreadsheet. Its columns sort, stay in view, and can be made wider, moved and hidden. With `onRowsChanged` people type into the cells
   and paste from a spreadsheet; what can't be read says so in its cell, and a message counts what didn't fit. Rows stand in groups with
   their totals (`groupBy` of its controller), and `RawDataGridController.tree` shows things that hold others, such as projects and their parts.
+- **`MinimalDockView` shows panels side by side, in groups with tabs, and people arrange them as in an editor.** They drag a tab to other tabs,
+  to a side of a panel or to an edge, by mouse, finger or keyboard, close a side to its tabs and make it wider. What is typed in a panel stays
+  wherever it goes. Your app keeps the `RawDockLayout` and can save it. In a narrow window all panels are tabs of one group. It needs ui_core 3.28.0.
 
 ### Changed
 

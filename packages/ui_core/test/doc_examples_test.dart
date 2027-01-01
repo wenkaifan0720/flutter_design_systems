@@ -289,6 +289,25 @@ final Map<String, DocExample> _examples = {
       targetBuilder: (context) => const ColoredBox(color: Color(0x332266FF)),
     );
   },
+  'RawDockView.onChanged': (context) {
+    var layout = const RawDockLayout(RawDockGroup(['readme', 'license']));
+    const unsaved = {'readme'};
+    Future<bool> askToSave(Set<String> closed) async => false;
+    void setState(VoidCallback change) => change();
+    return RawDockView(
+      layout: layout,
+      onChanged: (next) async {
+        final closed = layout.panels.difference(next.panels);
+        if (closed.any(unsaved.contains) && !await askToSave(closed)) return;
+        setState(() => layout = next);
+      },
+      panelOf: (id) => RawDockPanel(label: id, builder: (context) => Text(id)),
+      tabBuilder: (context, panel, details) => Text(panel.label),
+      dividerBuilder: (context, states, axis) =>
+          const ColoredBox(color: Color(0xFFDDDDDD)),
+      targetBuilder: (context) => const ColoredBox(color: Color(0x332266FF)),
+    );
+  },
   'RawDragArea': (context) => RawDragArea(
     child: Column(
       children: [

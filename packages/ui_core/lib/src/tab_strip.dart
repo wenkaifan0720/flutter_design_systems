@@ -520,11 +520,16 @@ class _RawTabStripState<T extends Object> extends State<RawTabStrip<T>>
     });
   }
 
-  // Scrolls the least way that shows all of [tab].
+  // Scrolls the least way that shows all of [tab]. Without buttons to scroll with, a
+  // little of the next one shows too, so that people see that there are more.
   void _reveal(T tab, {bool jump = false}) {
     final at = _shown?.indexOf(tab) ?? -1, rect = _tabs?.placeOf(at);
     if (rect == null || !_scroll.hasClients) return;
-    _scrollTo(rect.start, rect.start + rect.width, jump: jump);
+    final spare = _scroll.position.viewportDimension - rect.width;
+    final more = widget.scrollButtonBuilder == null
+        ? (spare / 2).clamp(0.0, 24.0)
+        : 0.0;
+    _scrollTo(rect.start - more, rect.start + rect.width + more, jump: jump);
   }
 
   // Shows what is from [start] to [end], both from the start of the first tab.
@@ -536,7 +541,10 @@ class _RawTabStripState<T extends Object> extends State<RawTabStrip<T>>
         : space.right;
     final after = space.horizontal - before;
     final least = end + before + after - position.viewportDimension;
-    final to = position.pixels.clamp(math.min(least, start), start).toDouble();
+    final to = position.pixels
+        .clamp(math.min(least, start), start)
+        .clamp(position.minScrollExtent, position.maxScrollExtent)
+        .toDouble();
     if ((to - position.pixels).abs() < .5) return;
     _go(to, jump: jump);
   }

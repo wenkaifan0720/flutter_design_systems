@@ -38,6 +38,7 @@ export 'minimal/components/date_picker.dart';
 export 'minimal/components/dialog.dart';
 export 'minimal/components/disclosure.dart';
 export 'minimal/components/divider.dart';
+export 'minimal/components/dock_view.dart';
 export 'minimal/components/feedback.dart';
 export 'minimal/components/fieldset.dart';
 export 'minimal/components/file_upload.dart';
