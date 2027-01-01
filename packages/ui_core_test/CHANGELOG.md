@@ -12,6 +12,22 @@
 - `values_heard.dart` with `testValuesHeard` finds the charts, rings and other widgets whose value a screen reader on a Mac doesn't hear, such
   as one that says "Storage" and not "70%", and a check box that doesn't say it is mixed. `lostValues` lists them for the screen of any
   test. It needs ui_core 3.29.0.
+
+### Changed
+
+- `testTypedLetters` wants the same letter typed twice to stay on the first item that starts with it on a Mac, as in the menus of macOS, and to go on to
+  the next on other systems. A menu made with `RawPopover` does so from ui_core 3.29.0 on; for one of your own set `RawTypeToFind.inMenu`.
+
+### Fixed
+
+- `DesignTapTargetGuideline` takes the two times of a `RawTimeRangeField` as one field, as it does a day with its time.
+- `DesignFocusMarkCheck` takes a ring round a control and what stands beside it, such as a tag and its cross, as whole. It
+  said that the ring was cut.
+
+## 2.17.0
+
+### Added
+
 - `opens_heard.dart` with `testOpensHeard` checks that a screen reader hears the name of a dialog, a sheet or a popover
   as it opens, and that on a computer the focus goes into it.
 - `arrows_heard.dart` with `testArrowsHeard` checks that it hears the row that the arrow keys go to in a menu, a select,
@@ -22,8 +38,6 @@
 
 ### Changed
 
-- `testTypedLetters` wants the same letter typed twice to stay on the first item that starts with it on a Mac, as in the menus of macOS, and to go on to
-  the next on other systems. A menu made with `RawPopover` does so from ui_core 3.29.0 on; for one of your own set `RawTypeToFind.inMenu`.
 - `testNavigationKeys` also tests a rail and a sidebar with nine destinations on a phone held sideways, in normal and
   in large text: nothing may run over or lie under the notch, and the last destination has to be reached with a
   finger, with the keyboard and with a screen reader.
@@ -31,12 +45,9 @@
 
 ### Fixed
 
-- `DesignTapTargetGuideline` takes the two times of a `RawTimeRangeField` as one field, as it does a day with its time.
 - The checks no longer take a tab or an item of a menu for a button in a test for macOS, Windows or Linux, where ui_core 3.28.0 makes them
   buttons for a screen reader as well.
 - `testFieldMenu` no longer leaves its clipboard to the tests after it.
-- `DesignFocusMarkCheck` takes a ring round a control and what stands beside it, such as a tag and its cross, as whole. It
-  said that the ring was cut.
 
 ## 2.16.0
 
