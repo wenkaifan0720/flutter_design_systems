@@ -126,7 +126,13 @@ class _Mac implements MacElements {
   void name(Object element, String name) => (element as _Element).name = name;
 
   @override
-  void goTo(Object element) => _told.add((element as _Element).label);
+  void goTo(Object element) {
+    _told.add((element as _Element).label);
+    wentTo = nameOf(element);
+  }
+
+  /// The name of what VoiceOver went to last.
+  String? wentTo;
 
   /// Whether a text field of the system's has the keyboard.
   bool hasKeyboard = false;
@@ -900,6 +906,38 @@ void main() {
     await tester.pumpWidget(page('Depth'));
     await _rest(tester);
     expect(mac.names, ['From Flutter', 'Search']);
+  });
+
+  // As a combobox says on its field whether the list is open.
+  test('a text field in a part that says more of it is named and gone to', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      harness(
+        Column(
+          children: [
+            _field('Title'),
+            MergeSemantics(
+              child: Semantics(
+                expanded: false,
+                child: Semantics(
+                  container: true,
+                  child: const RawTextField(hintText: 'City'),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await _rest(tester);
+    expect(mac.names, ['Title', 'City']);
+    await tab(tester);
+    await _rest(tester);
+    mac.take();
+    await tab(tester);
+    await _rest(tester);
+    expect(mac.wentTo, 'City');
   });
 
   Future<NavigatorState> opener(WidgetTester tester) async {
