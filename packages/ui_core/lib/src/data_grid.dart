@@ -850,12 +850,11 @@ class RawDataGridController<R extends Object>
   /// )
   /// ```
   ///
-  /// If [load] throws, [RawDataGrid.failureBuilder] is in the place of these rows.
-  /// The grid asks again when people want it to or come back to them.
+  /// If [load] throws, [RawDataGrid.failureBuilder] is in the place of these rows,
+  /// and the grid asks again when people come back to them.
   ///
-  /// With [save] people change the rows, in columns with a `withValue`. A change is
-  /// shown at once. If the server refuses it, or [save] throws, the old value comes
-  /// back and the cell is marked ([RawDataGridCell.errorText]).
+  /// With [save] people change the rows, in columns with a `withValue`. What the
+  /// server refuses goes back and is marked ([RawDataGridCell.errorText]).
   ///
   /// With [groupBy] the server makes the groups: the grid asks for these first
   /// ([RawDataGridRequest.groupColumn]), and for what is in one once people open it.
