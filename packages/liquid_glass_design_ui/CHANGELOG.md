@@ -3,6 +3,8 @@
 - **New: `minIcon` and `maxIcon` on `GlassSlider`**, for a picture at each end of its line, as an iPhone has a quiet and a loud speaker. They are as large as
   the page's words, and a tap on them does nothing. Upright the one for the most is on top.
 - **New: `altStep` on `GlassSlider`**: how far an arrow key goes on a Mac while Option is held, such as 1 where the step is 10.
+- **Digits can be typed into the wheels of a time with a finger**, as on an iPhone: a tap on the chosen hour or minute brings a number keyboard, and 845 is 8:45.
+  It is in `GlassDateWheel` and in the small glass that a time of `GlassDatePicker` opens.
 
 ## 1.9.0
 
