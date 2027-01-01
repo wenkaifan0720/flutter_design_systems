@@ -1,5 +1,10 @@
 ## 3.27.0
 
+### Added
+
+- `placement` of a `RawContextMenu` says where the menu opens from the point of the click, such as right at it with a `gap` of 0.
+  A submenu, also one of a `RawMenuBar`, comes as near to the edges of the screen as its menu (`margin`).
+
 ### Fixed
 
 - A press on the row of a submenu that is open leaves it open, as on Windows and on a Mac. The mouse opens a submenu as it

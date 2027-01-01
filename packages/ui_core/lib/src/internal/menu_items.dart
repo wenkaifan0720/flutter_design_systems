@@ -56,6 +56,7 @@ class RawMenuPainters {
     this.mouseCursor,
     this.motion,
     this.closeMotion,
+    this.margin = 8,
     this.usesAccessKeys,
     this.owner,
   });
@@ -67,6 +68,9 @@ class RawMenuPainters {
   /// The bar whose pressed mouse can be let go over a command, which is then a
   /// [RawMenuCommand]; null for a menu without.
   final Object? owner;
+
+  /// The least space between a submenu and the edges of the screen.
+  final double margin;
 
   /// How a submenu opens and closes: as the menu it is in.
   final RawMotion? motion;
@@ -338,7 +342,11 @@ class _SubmenuState extends State<_Submenu> {
         trigger: RawPopoverTrigger.manual,
         arrowKeyNavigation: true,
         semanticLabel: e.label,
-        placement: const RawPopoverPlacement(side: RawPopoverSide.end, gap: 0),
+        placement: RawPopoverPlacement(
+          side: RawPopoverSide.end,
+          gap: 0,
+          margin: painters.margin,
+        ),
         onOpenChanged: (_) => setState(() {}),
         anchorBuilder: (context, anchor) => RawMenuRow(
           focusNode: _node,

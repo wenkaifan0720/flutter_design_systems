@@ -200,6 +200,59 @@ void main() {
       expect(surface.bottom, 578);
     });
 
+    testWidgets('opens it where placement says, and a submenu as near to the '
+        'edge', (tester) async {
+      Widget menu(RawPopoverPlacement? placement) => _app(
+        RawContextMenu(
+          menuChildren: [
+            RawMenuEntry(
+              label: 'Share',
+              children: [
+                for (var i = 1; i <= 13; i++) RawMenuEntry(label: 'To $i'),
+              ],
+            ),
+          ],
+          placement: placement,
+          itemBuilder: (context, entry, level, states) =>
+              SizedBox(width: 160, height: 44, child: Text(entry.label)),
+          surfaceBuilder: (context, info, items) => Column(
+            key: _surfaceKey,
+            mainAxisSize: MainAxisSize.min,
+            children: items,
+          ),
+          child: const SizedBox(width: 800, height: 600),
+        ),
+      );
+      for (final (placement, at, margin) in [
+        (null, const Offset(100, 102), 8.0),
+        (
+          const RawPopoverPlacement(gap: 0, margin: 0),
+          const Offset(100, 100),
+          0.0,
+        ),
+      ]) {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(menu(placement));
+        await _rightClick(tester, const Offset(100, 100));
+        // The row under the pointer may have opened its submenu by now.
+        expect(
+          tester.getRect(find.byKey(_surfaceKey).first),
+          at & const Size(160, 44),
+        );
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(menu(placement));
+
+        // A high submenu moves up, as far as the margin lets it.
+        await _rightClick(tester, const Offset(100, 300));
+        await tester.tap(find.text('Share'));
+        await tester.pumpAndSettle();
+        expect(
+          tester.getTopLeft(find.text('To 1')),
+          Offset(260, 600 - 13 * 44 - margin),
+        );
+      }
+    });
+
     testWidgets('in a region inside another, opens the inner one alone', (
       tester,
     ) async {
