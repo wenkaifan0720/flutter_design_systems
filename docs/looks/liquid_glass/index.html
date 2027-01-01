@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/liquid_glass" data-default-look="ant" data-fixed-look="liquid_glass" data-build="1e27af7427b1">
+<body tabindex="-1" data-root="../../" data-page="looks/liquid_glass" data-default-look="ant" data-fixed-look="liquid_glass" data-build="5084776d0f96">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -478,7 +478,7 @@ const List&lt;LiquidGlassPalette&gt; liquidGlassPalettes = [
 ];
 </code></pre></details></section>
 
-      <section class="look-facts" id="add"><h2>Add it to your app</h2><div class="pub-add"><code>flutter pub add liquid_glass_design_ui</code><button type="button" class="copy">Copy</button></div><p>It needs Flutter 3.47.0 or later and runs on Android, iOS, macOS, Windows, Linux and the web. Windows and Linux are tested on computers without a graphics card only. On such a computer with Windows the first window comes after about 4 seconds, where an empty Flutter app needs 2.</p><p>The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.</p><div class="pub-add"><code>dart run skills@ get --skill liquid-glass-design-ui-screens</code><button type="button" class="copy">Copy</button></div><p>If your app has no folder for your agent yet, add <code>--agent</code> with its name: <code>claude</code>, <code>cursor</code>, <code>codex</code> or another that the command lists.</p></section>
+      <section class="look-facts" id="add"><h2>Add it to your app</h2><div class="pub-add"><code>flutter pub add liquid_glass_design_ui</code><button type="button" class="copy">Copy</button></div><p>It needs Flutter 3.47.0 or later and runs on Android, iOS, macOS, Windows, Linux and the web. Windows and Linux are tested without a graphics card only.</p><p>The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.</p><div class="pub-add"><code>dart run skills@ get --skill liquid-glass-design-ui-screens</code><button type="button" class="copy">Copy</button></div><p>If your app has no folder for your agent yet, add <code>--agent</code> with its name: <code>claude</code>, <code>cursor</code>, <code>codex</code> or another that the command lists.</p></section>
       <section class="look-facts look-words"><h2>Build an app</h2>
 <p><code>GlassApp</code> takes the place of <code>MaterialApp</code>; for a router there is <code>GlassApp<wbr>.router</code>, with a <code>GlassPage</code> for each page. To keep your <code>MaterialApp</code>, put a <code>GlassHost</code> in its <code>builder:</code>. Both load the shaders that draw the glass. An app that has a <code>GlassScope</code> alone calls <code>await loadGlass()</code> before <code>runApp</code>.</p>
 <p>Each page has a <code>GlassNavigationBar</code> at the top. A <code>GlassTabBar</code> over the page switches between the main pages of an app:</p>
