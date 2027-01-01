@@ -4,6 +4,10 @@
 
 - `placement` of a `RawContextMenu` says where the menu opens from the point of the click, such as right at it with a `gap` of 0.
   A submenu, also one of a `RawMenuBar`, comes as near to the edges of the screen as its menu (`margin`).
+- `RawSubmenuRow` is a row that opens a menu beside it, for a menu of your own with `RawMenuRow`s. A `RawMenuBar` and a
+  `RawContextMenu` had such rows already.
+- `isRadio` of a `RawMenuEntry` and a `RawMenuRow` is for a choice of one in a menu, such as the way a list is sorted. A screen reader
+  says so, and the design can draw a dot in place of the check mark.
 - `anchorPoint` of a `RawBottomSheetRoute` and a `RawBottomSheetPage` chooses the half of a folding screen in which the sheet stands, as it
   does for a dialog.
 - **In a `RawListSelection` with `grid` a finger goes over the cards to choose them**, as in Photos on a phone. While `editing` a finger that goes
@@ -20,6 +24,9 @@
 
 ### Fixed
 
+- **An open submenu closes when the pointer goes on to another command of its menu.** It stayed open beside that command until the whole menu
+  closed. The pointer has a moment to go across other commands into the submenu.
+- The row of a submenu has the `mouseCursor` of its menu. It had the hand in every design.
 - A press on the row of a submenu that is open leaves it open, as on Windows and on a Mac. The mouse opens a submenu as it
   comes over the row, and the press that followed closed it again. Another row or a press outside the menu closes it.
 - **A sheet no longer lies across the hinge of a folding phone that is held like a book.** A `RawBottomSheetRoute` stands in the half where

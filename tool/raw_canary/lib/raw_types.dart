@@ -438,6 +438,7 @@ const List<Type> rawTypes = [
   RawStyleOf,
   RawStyleSlot,
   RawStyleWidgetBuilder,
+  RawSubmenuRow,
   RawSuggestionButtonBuilder,
   RawSwap,
   RawSwapBuilder,

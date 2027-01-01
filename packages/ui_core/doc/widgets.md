@@ -72,6 +72,7 @@ value that is dragged or changed with the keyboard.
 | Context menu | `RawContextMenu` | `ContextMenuController` |
 | A menu that is a route of its own, which Tab leaves | `RawMenuRoute` | `PopupRoute` |
 | A row of a menu that a design system builds itself in a `RawPopover` | `RawMenuRow` | `MenuItemButton` |
+| A row of such a menu that opens a menu beside it | `RawSubmenuRow` | `SubmenuButton` |
 | A typed letter goes to a row of a menu or a list of your own | `RawTypeToFind`, `RawTypedLetters` | `DropdownMenu`'s |
 | Tooltip | `RawTooltipFocusTrigger`, `RawTooltipPlacement` and `RawTooltipSemantics`, round Flutter's `RawTooltip` | `Tooltip` |
 | Shortcut label (in a menu row) | `rawShortcutLabel`, `rawShortcutKeys` | `MenuItemButton`'s |

@@ -1129,6 +1129,27 @@ final Map<String, DocExample> _examples = {
       builder: (context, states) => const Text('Rename'),
     ),
   ),
+  'RawSubmenuRow': (context) => RawPopover(
+    arrowKeyNavigation: true,
+    anchorBuilder: (context, anchor) => RawButton(
+      onPressed: anchor.toggle,
+      builder: (context, states, _) => const Text('More'),
+    ),
+    overlayBuilder: (context, info) => RawSubmenuRow(
+      entry: RawMenuEntry(
+        label: 'Move to',
+        children: [
+          RawMenuEntry(
+            label: 'Archive',
+            onPressed: () => info.closeFor(RawOpenChangeReason.itemPress),
+          ),
+        ],
+      ),
+      itemBuilder: (context, entry, level, states) => Text(entry.label),
+      surfaceBuilder: (context, info, items) =>
+          Column(mainAxisSize: MainAxisSize.min, children: items),
+    ),
+  ),
   'RawScrollArea': (context) {
     final controller = _own(ScrollController());
     return RawScrollArea(
