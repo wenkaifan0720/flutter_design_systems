@@ -40,9 +40,9 @@ import 'web_focus.dart';
 /// A button of glass that opens a menu out of itself, and takes it back in.
 ///
 /// A tap opens it, and so does a finger that rests on the button, which can then slide on to a row and choose it by letting go. A mouse and a
-/// trackpad open it as they press the button, and can go on to a row in the same way. The arrows, Home and End go through the rows, Enter
-/// chooses, Escape closes; a screen reader hears a menu named [semanticLabel]. On a wide screen it has the sizes of an iPad's. What it offers
-/// stays as it was while it closes. Needs a [GlassScope] and an [Overlay] above it.
+/// trackpad open it as they press the button, with their first or their second button, and can go on to a row in the same way. The arrows, Home
+/// and End go through the rows, Enter chooses, Escape closes; a screen reader hears a menu named [semanticLabel]. On a wide screen it has the
+/// sizes of an iPad's. What it offers stays as it was while it closes. Needs a [GlassScope] and an [Overlay] above it.
 ///
 /// The first of [items] is the row nearest the button, as in Apple's: from a button in the lower half of the screen the menu opens upwards,
 /// and its rows go up from there. [fixedOrder] keeps them from the top down.
