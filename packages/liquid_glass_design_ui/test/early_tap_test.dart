@@ -1,4 +1,7 @@
+import 'dart:ui' show SemanticsAction;
+
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -29,11 +32,14 @@ void main() {
     );
   }
 
-  Widget plain(VoidCallback onTap) => GestureDetector(
-    key: button,
-    behavior: HitTestBehavior.opaque,
-    onTap: onTap,
-    child: const SizedBox(width: 90, height: 44),
+  Widget plain(VoidCallback onTap) => Semantics(
+    label: 'Ask',
+    child: GestureDetector(
+      key: button,
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: const SizedBox(width: 90, height: 44),
+    ),
   );
 
   final answers = [
@@ -299,6 +305,82 @@ void main() {
       await tap(t, delete, PointerDeviceKind.touch);
       await t.pumpAndSettle();
       expect(ran, ['Delete']);
+    });
+
+    testWidgets('on $on a screen reader and the keys wait for nothing', (
+      t,
+    ) async {
+      final heard = t.ensureSemantics();
+      // As soon as it can be heard.
+      Future<void> told(String name) async {
+        final node = find.semantics.byPredicate(
+          (node) =>
+              node.label == name &&
+              node.getSemanticsData().hasAction(SemanticsAction.tap),
+        );
+        var time = 0;
+        while (node.evaluate().isEmpty && time < 400) {
+          await wait(t, 8);
+          time += 8;
+        }
+        t.semantics.tap(node.last);
+        await wait(t, 24);
+      }
+
+      Future<void> key(LogicalKeyboardKey key) async {
+        await t.sendKeyEvent(key);
+        await wait(t, 48);
+      }
+
+      for (final (build, opens, then, runs) in [
+        (menu, 'More', ['Copy'], ['Copy']),
+        (menu, 'More', ['Sort', 'Date'], ['Date']),
+        // The heading of a phone's submenu goes back.
+        if (!tablet) (menu, 'More', ['Sort', 'Sort'], <String>[]),
+        (picker, 'Weekly', ['Daily'], ['Daily']),
+        (question, 'Ask', ['Delete'], ['Delete']),
+        (alert, 'Ask', ['Delete'], ['Delete']),
+      ]) {
+        await show(t, build(), tablet: tablet);
+        await told(opens);
+        for (final name in then) {
+          await told(name);
+        }
+        await t.pumpAndSettle();
+        expect(ran, runs, reason: '$opens, $then');
+        expect(find.text('Date'), findsNothing, reason: '$opens, $then');
+      }
+
+      for (final (build, presses, runs) in [
+        (menu, [LogicalKeyboardKey.enter], ['Delete']),
+        (menu, [LogicalKeyboardKey.space], ['Delete']),
+        (question, [LogicalKeyboardKey.enter], <String>[]),
+        (alert, [LogicalKeyboardKey.escape], ['Cancel']),
+      ]) {
+        await show(t, build(), tablet: tablet);
+        if (build == menu) {
+          await t.sendKeyEvent(LogicalKeyboardKey.tab);
+          await t.pump();
+          await t.sendKeyEvent(LogicalKeyboardKey.enter);
+          // As soon as the keyboard is on the first row.
+          bool onRow() =>
+              FocusManager.instance.primaryFocus?.context
+                  ?.findAncestorWidgetOfExactType<GlassRow>() !=
+              null;
+          for (var time = 0; !onRow() && time < 100; time += 8) {
+            await wait(t, 8);
+          }
+          expect(onRow(), isTrue);
+        } else {
+          await told('Ask');
+        }
+        for (final press in presses) {
+          await key(press);
+        }
+        await t.pumpAndSettle();
+        expect(ran, runs, reason: '$runs by $presses');
+      }
+      heard.dispose();
     });
 
     testWidgets('on $on a finger that came down too soon can go on to a row', (

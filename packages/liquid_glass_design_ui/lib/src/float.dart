@@ -1239,7 +1239,7 @@ class _LiftedState extends State<_Lifted>
     opens();
   }
 
-  void _shut() => justOpened ? null : setState(() => _sub = null);
+  void _shut() => setState(() => _sub = null);
 
   VoidCallback? _does(GlassMenuItem e) => switch (e.onPressed) {
     null => null,
@@ -1273,6 +1273,7 @@ class _LiftedState extends State<_Lifted>
       icon: icon,
       icons: icon != null,
       onTap: act,
+      waits: heading ? () => justOpened : null,
       color: ink,
       destructive: e.isDestructiveAction,
       more: more ? (heading ? AxisDirection.down : AxisDirection.right) : null,
@@ -1444,10 +1445,14 @@ class _LiftedState extends State<_Lifted>
               );
         // Under a submenu the menu draws back a little, 4 points on each side, and its rows grey.
         if (sub != null) {
-          menu = GestureDetector(
+          menu = Semantics(
             onTap: _shut,
-            child: AbsorbPointer(
-              child: Transform.scale(scale: (width - 8) / width, child: menu),
+            child: GestureDetector(
+              excludeFromSemantics: true,
+              onTap: () => justOpened ? null : _shut(),
+              child: AbsorbPointer(
+                child: Transform.scale(scale: (width - 8) / width, child: menu),
+              ),
             ),
           );
         }
@@ -1849,6 +1854,7 @@ class MenuRow extends StatelessWidget {
     this.icon,
     this.icons = false,
     required this.onTap,
+    this.waits,
     required this.color,
     this.destructive = false,
     this.more,
@@ -1882,6 +1888,9 @@ class MenuRow extends StatelessWidget {
   /// What a tap does; null: nothing, and it shows so.
   final VoidCallback? onTap;
 
+  /// See [GlassRow.waits].
+  final ValueGetter<bool>? waits;
+
   /// Its ink.
   final Color color;
 
@@ -1907,6 +1916,7 @@ class MenuRow extends StatelessWidget {
         );
     return GlassRow.internal(
       onTap: onTap,
+      waits: waits,
       checked: checked,
       child: MenuCheck(
         checked: checked,

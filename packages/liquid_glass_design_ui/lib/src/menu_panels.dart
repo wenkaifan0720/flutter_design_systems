@@ -175,8 +175,6 @@ mixin MenuPanels<T extends StatefulWidget> on State<T>, JustOpened<T> {
     });
   }
 
-  void _shutByTap([int from = 0]) => justOpened ? null : shutSubs(from);
-
   VoidCallback? _does(GlassMenuItem item) => switch (item.onPressed) {
     null => null,
     final act when item.closeOnActivate => () => choose(act),
@@ -196,7 +194,7 @@ mixin MenuPanels<T extends StatefulWidget> on State<T>, JustOpened<T> {
   }) {
     final more = item.opens;
     final act = heading
-        ? _shutByTap
+        ? shutSubs
         : more
         ? () => openSub(item, depth)
         : _does(item);
@@ -292,6 +290,7 @@ mixin MenuPanels<T extends StatefulWidget> on State<T>, JustOpened<T> {
       // Beside its row a submenu opens for a finger that is still down, which goes on into it; over the menu, as on a phone, once it lifts.
       onRest: more && wide ? act : null,
       open: open,
+      waits: heading ? () => justOpened : null,
       // On a wider screen the row whose submenu is open stays marked.
       child: more && wide
           ? _Opened(open: open, ink: menuInk.at(dark, strong), child: words)
@@ -316,7 +315,7 @@ mixin MenuPanels<T extends StatefulWidget> on State<T>, JustOpened<T> {
     return GestureDetector(
       key: _panels[depth],
       excludeFromSemantics: true,
-      onTap: under ? () => _shutByTap(depth) : null,
+      onTap: under ? () => justOpened ? null : shutSubs(depth) : null,
       child: AbsorbPointer(
         absorbing: under,
         child: ExcludeFocus(

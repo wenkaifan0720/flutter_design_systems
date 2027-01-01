@@ -210,7 +210,7 @@ class _GlassRowsState extends State<GlassRows>
     final row = _under(at);
     _on = null;
     row == null ? _mark.hide() : _mark.clear();
-    row?.widget.onTap?.call();
+    if (!(row?.widget.waits?.call() ?? false)) row?.widget.onTap?.call();
   }
 
   void _down(PointerDownEvent event) {
@@ -341,7 +341,8 @@ class GlassRow extends StatefulWidget {
   const GlassRow({super.key, required this.onTap, required this.child})
     : checked = null,
       onRest = null,
-      open = false;
+      open = false,
+      waits = null;
 
   /// The same, with what only this package's own parts set.
   @internal
@@ -351,6 +352,7 @@ class GlassRow extends StatefulWidget {
     required this.checked,
     this.onRest,
     this.open = false,
+    this.waits,
     required this.child,
   });
 
@@ -369,6 +371,10 @@ class GlassRow extends StatefulWidget {
   /// Whether that submenu is open. The finger that lifts on the row leaves it so.
   @internal
   final bool open;
+
+  /// Whether a finger or a mouse doesn't choose it yet. A key and a screen reader always do.
+  @internal
+  final ValueGetter<bool>? waits;
 
   /// What is on it.
   final Widget child;
