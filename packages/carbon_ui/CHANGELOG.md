@@ -2,6 +2,8 @@
 
 ### Added
 
+- **`CarbonDataGrid` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with
+  totals, trees, pinned columns and rows that a server loads. `size` and `zebra` are as in Carbon's data table.
 - `CarbonTableOfContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a phone a button above
   the page opens the list.
 - `CarbonDatePicker`, `CarbonDateRangePicker` and `CarbonCalendar` take whole weeks, months, quarters or years with
