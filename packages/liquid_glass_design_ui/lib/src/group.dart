@@ -290,8 +290,13 @@ class _Piece {
           presence!.placed &&
           math.min(presence!.way, presence!.size) > .9;
 
-  /// How much of the spacing it reaches over. Glass that fades in joins its neighbours only once it is there, and parts from them before it fades.
-  double get reach => host == null && changing ? presence!.reach : 1;
+  /// How much of the spacing it reaches over. Glass that fades in joins its neighbours only once it is there, and parts from them before it fades;
+  /// so does glass that is there in part ([GlassShared]).
+  double get reach => (layer.there?.glass ?? 1) < 1
+      ? 0
+      : host == null && changing
+      ? presence!.reach
+      : 1;
 
   /// How opaque its glass is.
   double get fade => giver

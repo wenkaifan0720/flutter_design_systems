@@ -4,6 +4,9 @@
   of a line each they ended before the alert's edge.
 - **A `GlassTabBar` that is covered by a page while its accessory comes or goes, or while it gets small, is as it should be when it is seen again.** It
   stood still half way and went on then.
+- **The glass of a `GlassTabBar`'s `accessory` fades in and out with what lies on it.** It was there whole at once where the bar was still swollen under
+  the finger that chose the tab, which is nearly always: glass that touches other glass has one strength with it. Glass that is there in part touches
+  none now, in a `GlassToolbarSearch` too.
 
 ## 1.5.1
 
