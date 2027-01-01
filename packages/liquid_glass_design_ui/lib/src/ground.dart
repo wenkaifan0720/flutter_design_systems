@@ -131,6 +131,17 @@ Color? macCard(BuildContext context, double dark) => !macSizesAt(context)
         dark,
       );
 
+/// [ink] for words, as it looks on what the part at [context] lies on, in a page from right to left: opaque, where the ground is known. Flutter
+/// draws the letters of Arabic one by one, and a colour to see through is darker where two of them overlap, at every join; Apple's text has one
+/// grey there. Not exported.
+Color joinedInk(BuildContext context, Color ink) =>
+    ink.a < 1 && Directionality.maybeOf(context) == TextDirection.rtl
+    ? switch (Ground.of(context)) {
+        final ground? => Color.alphaBlend(ink, ground),
+        null => ink,
+      }
+    : ink;
+
 /// Whether the page is known to be white. Not exported.
 bool onWhitePage(BuildContext context) =>
     Ground.of(context) == const Color(0xFFFFFFFF);

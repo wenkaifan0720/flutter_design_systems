@@ -1343,6 +1343,11 @@ Where ours knowingly differs from Apple's.
   spaced. Chinese and Japanese come nearer Apple's widths up to 20 points and stay about 8 % too wide at 28 and more; Korean, Thai and Hindi
   are within 4 % up to 28. Hebrew, narrower to begin with, gets narrower: 65 points against Apple's 72 for the same words at 17, 68 before
   (typ_words13, typ_words17, typ_words20, typ_words28, typ_words34).
+- Words in a see-through colour whose letters overlap, as Arabic ones do at every join: Flutter draws letter by letter, so the join is darker; Apple's
+  text has one colour there, with the same font too (drawn by AppKit and CoreText into a picture, macOS 27.3). A list's greys are opaque in a page
+  from right to left where the ground is known (test/joined_letters_test.dart). Elsewhere, as in a field's hint, a breadcrumb, a slide to confirm, or a
+  header where the app gives no `pageColor`, it stays: a layer round the words would cost one more pass each. In our pictures it shows there
+  at twice the text size.
 - No clear style for a whole page. Clear glass under a part's words hardly show over black in the light in our tests, and in the dark a white page has to be darkened to a grey for them, so `GlassKind.clear` stays a choice for single panes, as on Apple's platforms, where the Clear look dims what lies behind it.
 - A page that came out of something, pulled back slowly and in steps: Apple's sets off when the finger has gone about 24 points, ours always after
   6 or 7, as Apple's does under a quick finger (tp_down, tp_side against finger 1 and 2).
