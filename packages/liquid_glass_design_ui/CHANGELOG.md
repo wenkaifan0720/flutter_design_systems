@@ -5,6 +5,8 @@
   says so, a click still chooses the segment, and a press that is held opens the menu under it. A secondary click and the arrow down open it too.
 - **New: `GlassMenuItem.alternate`**, what a row of a desktop's menu is while Option is held, Alt on other systems, as Close Window is Close All
   Windows in a Mac's menus: its name, its shortcut and what it does change in their place.
+- **New: `GlassSlider.axis`.** Upright the slider has its largest value at the top and its marks beside the line, as a Mac's, and is as high as it is
+  given room.
 
 ## 1.5.1
 
