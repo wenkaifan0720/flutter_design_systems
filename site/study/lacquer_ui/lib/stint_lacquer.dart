@@ -21,9 +21,9 @@ part 'src/today.dart';
 part 'src/projects.dart';
 part 'src/time.dart';
 
-/// Loads the bundled look typography before a host app mounts its study.
+/// Loads the typefaces before a host app mounts its study.
 Future<Widget> openStintLacquer(StintLaunch launch) async {
-  await loadLacquerSiteFonts();
+  await Future.wait([lacquerLoadFonts(), siteStyleFonts.loadFor(launch)]);
   return StintLacquer(launch: launch);
 }
 
