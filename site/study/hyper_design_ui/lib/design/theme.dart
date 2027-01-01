@@ -38,6 +38,18 @@ HyperThemeData siteTheme(
       : HyperThemeData.light(feel: feel);
 }
 
+/// [siteTheme] for the device at [context].
+HyperThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) => siteTheme(
+  style,
+  palette,
+  brightness,
+).copyWith(device: HyperDevice.adaptive(context));
+
 /// The colours a Style or Palette chip draws for [style] on [palette]: the
 /// accent, a card and the page.
 List<Color> siteSwatches(

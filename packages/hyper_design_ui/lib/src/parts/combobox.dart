@@ -164,7 +164,10 @@ class HyperCombobox<T extends Object> extends StatelessWidget {
         ),
       ),
       emptyBuilder: (context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+        padding: EdgeInsets.symmetric(
+          horizontal: 10,
+          vertical: HyperPart(context, const [], const {}).room(11),
+        ),
         child: Text(
           RawWidgetsLocalizations.of(context).noResultsLabel,
           style: theme.textTheme.body.copyWith(color: theme.colors.inkMuted),

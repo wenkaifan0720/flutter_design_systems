@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/theme.dart';
+import 'common.dart' show HyperPart;
 import 'progress.dart' show HyperSpinner;
 import 'select.dart' show HyperMenuRow;
 
@@ -9,7 +10,10 @@ import 'select.dart' show HyperMenuRow;
 Widget hyperSearching(BuildContext context) {
   final theme = HyperTheme.of(context);
   return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+    padding: EdgeInsets.symmetric(
+      horizontal: 14,
+      vertical: HyperPart(context, const [], const {}).room(11),
+    ),
     child: Row(
       children: [
         const ExcludeSemantics(child: HyperSpinner(size: 16)),

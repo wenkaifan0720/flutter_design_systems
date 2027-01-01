@@ -1,3 +1,16 @@
+## 1.6.0
+
+### Added
+
+- `HyperDevice` says which device the components are made for: `desktop`, with fields 46 high and buttons 42, or `mobile` for a phone and a tablet.
+  Set `device` on `HyperApp`, on a `HyperHost` or in `HyperThemeData`. `HyperDevice.adaptive(context)` asks the device.
+  Without it nothing changes. A `density` still sets the sizes whatever the device is.
+
+### Fixed
+
+- With a `density` fields and the rows of a menu lose as much height as buttons do. With `RawDensity.compact` a field is
+  46 high and was 52. Nothing gets lower than 28 by it.
+
 ## 1.5.0
 
 ### Added
