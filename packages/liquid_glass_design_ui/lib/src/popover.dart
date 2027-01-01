@@ -760,6 +760,7 @@ class _GlassPopoverState extends State<GlassPopover>
                                   widthFactor: 1,
                                   heightFactor: 1,
                                   child: ReturnPresses(
+                                    name: widget.semanticLabel,
                                     child: Builder(builder: widget.content),
                                   ),
                                 ),

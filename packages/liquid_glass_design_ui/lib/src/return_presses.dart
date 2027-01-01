@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'reader.dart' show knowsFlagsAlone;
+
 /// Lets Return press one button of a sheet, a popover or an alert wherever the keyboard is in it, as the default button on a Mac and on an
 /// iPad with a keyboard: on another button too, which Space presses, and in a field ([ReturnField]). In one where Return starts
 /// a line it does that, and while a word is composed it ends that word. In a browser on a phone or a tablet Return in a field is the field's:
@@ -18,6 +20,7 @@ class ReturnPresses extends StatefulWidget {
     super.key,
     this.press,
     this.only = false,
+    this.name,
     required this.child,
   });
 
@@ -26,6 +29,10 @@ class ReturnPresses extends StatefulWidget {
 
   /// Whether Return does [press] or nothing, whatever button the keyboard is on, and the arrows take it to no other button, as in a Mac's alert.
   final bool only;
+
+  /// What the sheet, the popover or the alert is called. A screen reader on a computer reads what has the keyboard, so this while none of its
+  /// buttons and fields has.
+  final String? name;
 
   /// The content.
   final Widget child;
@@ -173,12 +180,29 @@ class _ReturnPressesState extends State<ReturnPresses> {
   @override
   Widget build(BuildContext context) => _Presses(
     state: this,
-    // A screen reader hears nothing of it: as a node of its own it would take the plain lines of the content in, all as one.
-    child: Focus(
-      focusNode: _node,
-      includeSemantics: false,
-      onKeyEvent: _key,
-      child: widget.child,
+    // Else a screen reader hears nothing of it: as a node of its own it would take the plain lines of the content in, all as one.
+    child: ListenableBuilder(
+      listenable: _node,
+      builder: (context, child) {
+        final name = knowsFlagsAlone && _node.hasPrimaryFocus
+                ? widget.name
+                : null,
+            rests = name == null ? null : true;
+        return Semantics(
+          container: name != null,
+          explicitChildNodes: name != null,
+          focusable: rests,
+          focused: rests,
+          label: name,
+          child: child,
+        );
+      },
+      child: Focus(
+        focusNode: _node,
+        includeSemantics: false,
+        onKeyEvent: _key,
+        child: widget.child,
+      ),
     ),
   );
 }

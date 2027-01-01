@@ -1135,7 +1135,7 @@ class GlassAlert extends StatelessWidget {
     // Space presses the answer the keyboard is on.
     return choose == null && !desk
         ? alert
-        : ReturnPresses(press: choose, only: desk, child: alert);
+        : ReturnPresses(press: choose, only: desk, name: title, child: alert);
   }
 }
 
