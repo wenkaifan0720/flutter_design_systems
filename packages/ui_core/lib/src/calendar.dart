@@ -107,7 +107,7 @@ class RawDateRange {
 /// final ranges = [
 ///   const RawNamedDateRange.today(),
 ///   RawNamedDateRange.lastDays(7),
-///   const RawNamedDateRange.thisMonth('November so far'),
+///   const RawNamedDateRange.thisMonth(),
 ///   RawNamedDateRange(
 ///     'Since the launch',
 ///     (today, firstWeekday) => RawDateRange(DateTime(2026, 3, 2), today),
@@ -312,8 +312,8 @@ typedef RawNamedDateRangeBuilder = Widget Function(
 ///     RawNamedDateRanges(
 ///       controller: calendar,
 ///       ranges: const [
-///         RawNamedDateRange.today('Today'),
-///         RawNamedDateRange.thisMonth('This month'),
+///         RawNamedDateRange.today(),
+///         RawNamedDateRange.thisMonth(),
 ///       ],
 ///     ),
 ///     Expanded(
