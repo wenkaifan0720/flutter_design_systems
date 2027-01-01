@@ -153,6 +153,18 @@ class _Elements implements MacElements {
       if (_editorOf(field) case final editor when editor != nullptr) editor,
   ];
 
+  @override
+  bool takeKeyboard() {
+    for (final view in _viewsIn(_windows)) {
+      final window = _ask(view, 'window');
+      if (window == nullptr) continue;
+      final has = _ask(window, 'firstResponder');
+      if (has == nullptr || !_editorsIn(view).contains(has)) continue;
+      return _isOf(window, _selector('makeFirstResponder:'), view);
+    }
+    return false;
+  }
+
   // Flutter puts a field's view into its own as somebody asks for the field's
   // element.
   @override

@@ -9,11 +9,14 @@ library;
 // * Tab, and an arrow key in a menu, were silent: AccessibilityBridgeMac.mm
 //   leaves the FOCUS_CHANGED of a node to somebody else. A place that is told
 //   twice is said once.
+// * A button that changes the text of a field lost the keyboard to it: the same
+//   file makes the field the first responder by its VALUE_CHANGED, and no key
+//   comes to the app any more.
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/widgets.dart';
 
 import 'mac_elements.dart';
 import 'mac_elements_none.dart'
@@ -36,11 +39,15 @@ class MacReader {
   Map<SemanticsNode, ({String place, String? name})> _fields = const {};
   final Set<SemanticsNode> _untold = {};
 
+  // What each holds, and whether one has the keyboard that shouldn't.
+  Map<SemanticsNode, String> _texts = const {};
+  bool _hasTaken = false;
+
   // What each was called.
   final Expando<String> _names = Expando();
 
-  // Where VoiceOver is still to go.
-  SemanticsNode? _goal;
+  // Where VoiceOver is still to go, and where it was to go last.
+  SemanticsNode? _goal, _place;
   void Function()? _otherwise;
 
   Timer? _timer;
@@ -50,7 +57,8 @@ class MacReader {
     _timer?.cancel();
     _fields = const {};
     _untold.clear();
-    _goal = null;
+    _texts = const {};
+    _goal = _place = null;
   }
 
   /// What the text fields on the screen are now. To be called each time the
@@ -69,13 +77,28 @@ class MacReader {
     _untold.addAll(
       _fields.keys.where((field) => before[field] != _fields[field]),
     );
+    final texts = _texts;
+    _texts = {
+      for (final field in _fields.keys) field: field.getSemanticsData().value,
+    };
+    _hasTaken =
+        _hasTaken ||
+        _texts.keys.any(
+          (field) => texts.containsKey(field) && texts[field] != _texts[field],
+        );
     if (_fields.isNotEmpty) _begin();
   }
+
+  // A field that is typed in has the keyboard, whatever the semantics say.
+  static bool get _isTyping =>
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorStateOfType<EditableTextState>() !=
+      null;
 
   /// VoiceOver is to go to [node], and to nothing it was to go to before. Where
   /// that can't be, [otherwise] is called.
   void goTo(SemanticsNode? node, {void Function()? otherwise}) {
-    _goal = node;
+    _goal = _place = node;
     _otherwise = otherwise;
     if (node != null) _begin();
   }
@@ -107,6 +130,9 @@ class MacReader {
       _timer = Timer(Duration(milliseconds: milliseconds), () {
         final isLast = milliseconds == 128;
         if (isLast) _untold.addAll(_fields.keys);
+        if (_hasTaken && !_isTyping && (system?.takeKeyboard() ?? false)) {
+          _goal ??= _place;
+        }
         if (_untold.isNotEmpty || _goal != null) _tell();
         isLast ? _end() : after(milliseconds * 2);
       });
@@ -117,6 +143,7 @@ class MacReader {
 
   void _end() {
     _untold.clear();
+    _hasTaken = false;
     if (_goal == null) return;
     _goal = null;
     _otherwise?.call();

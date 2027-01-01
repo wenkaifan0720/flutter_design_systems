@@ -117,6 +117,16 @@ class _Mac implements MacElements {
   @override
   void goTo(Object element) => _told.add((element as _Element).label);
 
+  /// Whether a text field of the system's has the keyboard.
+  bool hasKeyboard = false;
+
+  @override
+  bool takeKeyboard() {
+    final had = hasKeyboard;
+    hasKeyboard = false;
+    return had;
+  }
+
   /// Whether VoiceOver can still read what is being typed.
   bool isEditorInSight = true;
 
@@ -784,6 +794,36 @@ void main() {
     expect(mac.times, 0);
     await _rest(tester);
     expect(mac.times, 1);
+  });
+
+  test('a button that changes the text of a field keeps the keyboard', (
+    tester,
+  ) async {
+    final words = TextEditingController(text: 'plum');
+    addTearDown(words.dispose);
+    await tester.pumpWidget(
+      page([_field('Fruit', controller: words), _button('Clear', words.clear)]),
+    );
+    await _rest(tester);
+    await tab(tester);
+    await tab(tester);
+    await _rest(tester);
+    expect(mac.take(), contains('Clear'));
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    mac.hasKeyboard = true;
+    await _rest(tester);
+    expect(words.text, isEmpty);
+    expect(mac.hasKeyboard, isFalse);
+    expect(mac.take(), ['Clear'], reason: 'VoiceOver stands there again');
+
+    // One that is typed in has it rightly.
+    await tester.tap(find.byType(RawTextField));
+    await _rest(tester);
+    expect(tester.testTextInput.isVisible, isTrue);
+    words.text = 'fig';
+    mac.hasKeyboard = true;
+    await _rest(tester);
+    expect(mac.hasKeyboard, isTrue);
   });
 
   test('nothing is asked without a field', (tester) async {
