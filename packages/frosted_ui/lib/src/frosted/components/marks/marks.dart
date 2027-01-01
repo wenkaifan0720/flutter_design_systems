@@ -836,7 +836,16 @@ class FrostedCheckbox extends StatelessWidget {
           focused: live ? focused : null,
 
           container: true,
-          label: semanticLabel,
+          // For VoiceOver on a Mac Flutter has no mixed box: it is in the name.
+          label:
+              value == null &&
+                  !kIsWeb &&
+                  defaultTargetPlatform == TargetPlatform.macOS
+              ? [
+                  semanticLabel,
+                  RawWidgetsLocalizations.of(context).mixedLabel,
+                ].join('\n')
+              : semanticLabel,
           checked: value ?? false,
           mixed: value == null,
           enabled: live,

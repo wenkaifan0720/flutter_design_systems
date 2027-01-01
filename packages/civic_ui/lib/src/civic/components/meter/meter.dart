@@ -154,7 +154,7 @@ class CivicMeter extends StatelessWidget {
         : 16.0;
     return civicWidthOf(
       so,
-      Semantics(
+      RawValueSemantics(
         container: true,
         label: civicTextOf(label),
         value: warning == null ? amount : '$amount${l.listSeparator}$warning',

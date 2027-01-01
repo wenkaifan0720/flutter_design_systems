@@ -23,6 +23,8 @@
 
 ### Fixed
 
+- On a Mac, VoiceOver reads the value of `Fluent2Spinner`, `Fluent2StepProgress` and `Fluent2PageDots` after the name, such as
+  "Payment, done". It read the name alone.
 - In the list of a `Fluent2Select`, the second text of an option is no longer cut while there is room, and the scroll
   bar no longer touches it.
 - On a phone the label of a `Fluent2FormField` stands as close to a `Fluent2TimePicker` as to other fields.

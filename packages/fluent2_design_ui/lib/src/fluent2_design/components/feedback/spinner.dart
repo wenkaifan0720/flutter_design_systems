@@ -147,7 +147,7 @@ class Fluent2Spinner extends StatelessWidget {
                   : t.textPrimary,
             ),
           );
-    return Semantics(
+    return RawValueSemantics(
       // Work under way is announced as it starts; a meter is read when
       // reached, its share as its value.
       liveRegion: value == null,

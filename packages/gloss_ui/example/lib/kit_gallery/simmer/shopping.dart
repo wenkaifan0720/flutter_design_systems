@@ -7,6 +7,7 @@ import 'dart:math' as math;
 
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart' show RawValueSemantics;
 
 import 'data.dart';
 import 'planner.dart';
@@ -157,7 +158,7 @@ class _SimmerShoppingState extends State<SimmerShopping> {
           ],
         ),
         const SizedBox(height: GlossSpacing.medium),
-        Semantics(
+        RawValueSemantics(
           label: 'Shopping progress',
           value: '$bought of ${_items.length}',
           child: SizedBox(

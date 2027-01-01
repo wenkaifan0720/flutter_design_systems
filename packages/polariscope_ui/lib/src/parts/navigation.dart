@@ -1349,7 +1349,7 @@ class PolariscopeStepProgress extends StatelessWidget {
           children: [
             for (var i = 0; i < n; i++)
               Expanded(
-                child: Semantics(
+                child: RawValueSemantics(
                   label: steps[i],
                   value: i < current ? l.doneButtonLabel : null,
                   selected: i == current,

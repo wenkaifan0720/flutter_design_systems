@@ -8,6 +8,8 @@
 
 ### Fixed
 
+- On a Mac, VoiceOver reads the value of `NothingStepProgress` and `NothingTimeline` after the name, such as "Payment, done". It
+  read the name alone.
 - On a computer the controls no longer change their size as the window gets wider than 900. They have the sizes for a
   computer in a narrow window too. For the larger ones set `device: NothingDevice.mobile`.
 - On a computer the words of an empty `NothingTagInput` and of the options under a `NothingCombobox` begin where those

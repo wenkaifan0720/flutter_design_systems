@@ -1607,7 +1607,7 @@ class LacquerSparkline extends StatelessWidget {
     final c = theme.colors;
     final look = RawStyleOf([style, theme.chartStyle], const {});
     final l = RawWidgetsLocalizations.of(context);
-    return Semantics(
+    return RawValueSemantics(
       label: semanticLabel,
       value: values.isEmpty
           ? null

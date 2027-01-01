@@ -6,6 +6,10 @@
   the page opens the list.
 - `CivicLinkText` has `isCurrent` for the link to the place where one is.
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `CivicMeter` after the name, such as "Storage, 70%". It read the name alone.
+
 ## 5.14.0
 
 ### Added

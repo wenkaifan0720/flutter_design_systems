@@ -346,7 +346,16 @@ class _MinimalPressableState extends State<MinimalPressable> {
       validationResult: widget.invalid
           ? SemanticsValidationResult.invalid
           : SemanticsValidationResult.none,
-      label: widget.semanticLabel,
+      // For VoiceOver on a Mac Flutter has no mixed box: it is in the name.
+      label:
+          widget.mixed &&
+              !kIsWeb &&
+              defaultTargetPlatform == TargetPlatform.macOS
+          ? [
+              ?widget.semanticLabel,
+              RawWidgetsLocalizations.of(context).mixedLabel,
+            ].join('\n')
+          : widget.semanticLabel,
       expanded: open,
       onExpand: open == false ? widget.onPressed : null,
       onCollapse: open == true ? widget.onPressed : null,

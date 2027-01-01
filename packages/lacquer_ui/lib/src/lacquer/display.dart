@@ -1606,7 +1606,7 @@ class LacquerMeter extends StatelessWidget {
         valueText ?? RawWidgetsLocalizations.of(context).formatPercent(t);
     // The scale's track: 8 high and the row's width, or the style's size.
     final track = lacquerSizeOf(layered, const Size(double.infinity, 8));
-    return Semantics(
+    return RawValueSemantics(
       label: lacquerTextOf(label),
       value: said,
       child: ExcludeSemantics(

@@ -7,7 +7,8 @@ import 'package:ui_core/ui_core.dart'
         RawNavigationItem,
         RawNavigationMode,
         RawNavigationSafeArea,
-        RawPalette;
+        RawPalette,
+        RawValueSemantics;
 
 import 'places.dart' show RetroDesktopNavItem;
 import 'component_themes.dart';
@@ -512,7 +513,7 @@ class RetroDesktopStepProgress extends StatelessWidget {
     );
     final fraction =
         '${localizations.formatInteger(currentStep + 1)} / ${localizations.formatInteger(count)}';
-    return Semantics(
+    return RawValueSemantics(
       label: name,
       value: fraction,
       child: ExcludeSemantics(

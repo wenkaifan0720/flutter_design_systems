@@ -115,7 +115,7 @@ class MinimalSegmentBar extends StatelessWidget {
         semanticLabel ??
         MinimalLocalizations.of(context).countOf(filled, total, noun: noun);
     if (noun == null && !showPercent) {
-      return Semantics(
+      return RawValueSemantics(
         label: announced,
         value: percent,
         excludeSemantics: true,
@@ -160,7 +160,7 @@ class MinimalSegmentBar extends StatelessWidget {
     // narrow line at large text the figure's words give way (ellipsized)
     // rather than push the row past its edge.
     final least = (count - 1) * gap + count * 2 + 24;
-    return Semantics(
+    return RawValueSemantics(
       label: announced,
       value: percent,
       excludeSemantics: true,

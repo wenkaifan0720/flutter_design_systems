@@ -1,5 +1,10 @@
 ## 5.14.0
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `BrutalSparkline`, `BrutalMeter` and `BrutalListTile` after the name, such as "Storage,
+  70%". It read the name alone.
+
 ## 5.13.0
 
 ### Added

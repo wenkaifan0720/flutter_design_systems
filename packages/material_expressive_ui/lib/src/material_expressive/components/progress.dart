@@ -466,7 +466,7 @@ class ExpressiveMeter extends StatelessWidget {
       shape: t.shapes.none,
       color: expressiveTransparent,
       padding: EdgeInsets.zero,
-      child: Semantics(
+      child: RawValueSemantics(
         container: true,
         label: expressiveChildText(label),
         value: <String>[figure, ?expressiveChildText(note)].join(', '),

@@ -669,7 +669,7 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
     // outlines (the legend beside it is printed, its words in the
     // summary).
     final ringed = widget.loading || total <= 0
-        ? Semantics(
+        ? RawValueSemantics(
             container: true,
             label: widget.semanticLabel,
             value: summary,

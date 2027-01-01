@@ -727,7 +727,7 @@ class ApplianceMeter extends StatelessWidget {
       words,
       style: layered.text(t.figure.copyWith(color: c.text)),
     );
-    return Semantics(
+    return RawValueSemantics(
       label: named,
       value: words,
       child: ExcludeSemantics(

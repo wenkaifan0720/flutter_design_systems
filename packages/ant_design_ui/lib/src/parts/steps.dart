@@ -195,7 +195,7 @@ class AntSteps extends StatelessWidget {
     final change = onChanged;
     final place = words.positionLabel(i + 1, steps.length);
     if (change == null) {
-      return Semantics(
+      return RawValueSemantics(
         container: true,
         label: label,
         value: state,

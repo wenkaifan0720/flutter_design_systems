@@ -27,6 +27,7 @@
 
 ### Fixed
 
+- On a Mac, VoiceOver reads the value of `AntSteps` after the name, such as "Payment, done". It read the name alone.
 - An `AntLayout` with the phone's components in a window 600 wide or more shows its `sider` and its `header` if it has
   no `navBar` and no `tabBar`. It showed neither.
 

@@ -1,5 +1,10 @@
 ## 5.15.0
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `ApplianceStepper`, `ApplianceMeter` and `ApplianceListTile` after the name, such as
+  "Storage, 70%". It read the name alone.
+
 ## 5.14.0
 
 ### Added

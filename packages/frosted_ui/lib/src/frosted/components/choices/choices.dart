@@ -215,7 +215,7 @@ class FrostedRadio<T> extends StatelessWidget {
               if (hovered && radio.isInteractive) WidgetState.hovered,
               if (radio.downPosition != null) WidgetState.pressed,
             };
-            return Semantics(
+            return RawValueSemantics(
               label: frostedPlainText(label),
               value: frostedPlainText(note),
               validationResult: slot.error
