@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'again.dart';
+import 'badge_said.dart';
 import 'bar.dart' show bareInBar, glassBarText, inGlassBar, isBarButton;
 import 'faint.dart';
 import 'style.dart' show isGlass;
@@ -1062,13 +1063,15 @@ class _GlassButtonState extends State<GlassButton>
             follow(states);
             again.follow(states);
           },
-    builder: (context, states, _) => unmarked(
-      context,
-      widget._plain
-          ? _bare(context, states)
-          : widget._onPane
-          ? _lying(context, states)
-          : _face(context, states),
+    builder: (context, states, _) => NameFirst(
+      child: unmarked(
+        context,
+        widget._plain
+            ? _bare(context, states)
+            : widget._onPane
+            ? _lying(context, states)
+            : _face(context, states),
+      ),
     ),
   );
 
