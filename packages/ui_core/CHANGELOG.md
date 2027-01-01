@@ -71,7 +71,8 @@
   in a row as their names have room for, and the keyboard, a screen reader and `selectable` work as they do for days.
 - **The name of the month leads to the other months and years**, so that a date of birth is a few presses away. `RawCalendarHeaderDetails.zoomOut`
   is the press for it, and `previousLabel` and `nextLabel` name the two arrows there. A `headerBuilder` of your own works as before without them.
-- A header of several months can have both arrows (`turnBack` and `turnForward` of `RawCalendarHeaderDetails`), and knows its place (`index`).
+- A header of several months can have both arrows (`turnBack` and `turnForward` of `RawCalendarHeaderDetails`), and knows its place (`index`). It and each day say
+  what they stand for (`unit`): a day, a month or a year.
 - `showWeekNumbers` of a `RawCalendarDatePicker` puts the number of each week beside it. `rawWeekOf` counts them, as in ISO 8601 where weeks begin
   on Monday. `weekBuilder` draws round a week that is selected as a whole.
 - **`RawTimeRange` is a range of times, such as 9:00 to 17:30**, and `RawTimeRangeField` a field in which people type or paste one. An end before the

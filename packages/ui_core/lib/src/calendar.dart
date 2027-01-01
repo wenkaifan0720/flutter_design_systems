@@ -107,7 +107,7 @@ class RawDateRange {
 /// final ranges = [
 ///   const RawNamedDateRange.today(),
 ///   RawNamedDateRange.lastDays(7),
-///   const RawNamedDateRange.thisMonth('November so far'),
+///   const RawNamedDateRange.thisMonth(),
 ///   RawNamedDateRange(
 ///     'Since the launch',
 ///     (today, firstWeekday) => RawDateRange(DateTime(2026, 3, 2), today),
@@ -312,8 +312,8 @@ typedef RawNamedDateRangeBuilder = Widget Function(
 ///     RawNamedDateRanges(
 ///       controller: calendar,
 ///       ranges: const [
-///         RawNamedDateRange.today('Today'),
-///         RawNamedDateRange.thisMonth('This month'),
+///         RawNamedDateRange.today(),
+///         RawNamedDateRange.thisMonth(),
 ///       ],
 ///     ),
 ///     Expanded(
@@ -1126,6 +1126,7 @@ class RawCalendarController extends ChangeNotifier {
     final isEnd = r != null && _sameDay(last, r.end);
     return RawCalendarDayDetails(
       date: d,
+      unit: unit,
       inMonth:
           !unit._showsDays ||
           d.month == inMonth.month && d.year == inMonth.year,
@@ -1188,11 +1189,17 @@ class RawCalendarDayDetails {
     required this.isPreviewEnd,
     required this.enabled,
     required this.focused,
+    this.unit = RawCalendarUnit.day,
     this._label,
   });
 
   /// The date. Of a month, a quarter or a year, its first day.
   final DateTime date;
+
+  /// What it is. Of a [RawCalendarUnit.week] it is one of the days. Also where the
+  /// user selects days they go through months and years
+  /// ([RawCalendarHeaderDetails.zoomOut]).
+  final RawCalendarUnit unit;
 
   /// Whether it belongs to the month shown, and not to the one before or after.
   final bool inMonth;
@@ -1257,6 +1264,7 @@ class RawCalendarHeaderDetails {
     required this.label,
     required this.previous,
     required this.next,
+    this.unit = RawCalendarUnit.day,
     this.index = 0,
     this.turnBack,
     this.turnForward,
@@ -1279,6 +1287,9 @@ class RawCalendarHeaderDetails {
   /// Shows the month after. Null when there is none, and for all but the last
   /// of several months.
   final VoidCallback? next;
+
+  /// What is under it: days, weeks, months, quarters or years.
+  final RawCalendarUnit unit;
 
   /// Its place among the months shown at once, from 0.
   final int index;
@@ -1805,10 +1816,9 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
         return _dayLabel(day);
       case RawCalendarUnit.week:
         final start = unit._startOf(day, _firstWeekday);
-        final name = widget.dayLabel ?? words.formatMediumDate;
         final days = words.chartRangeLabel(
-          name(start),
-          name(_addDays(start, 6)),
+          words.formatMediumDate(start),
+          words.formatMediumDate(_addDays(start, 6)),
         );
         return _numbersWeeks ? '${_weekLabel(start)}, $days' : days;
       case RawCalendarUnit.month:
@@ -1851,6 +1861,7 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
             ),
       previous: index == 0 ? back : null,
       next: index == widget.months - 1 ? forward : null,
+      unit: c.unit,
       index: index,
       turnBack: back,
       turnForward: forward,

@@ -406,6 +406,7 @@ void main() {
         ),
       );
       expect(headers.keys, [0, 1]);
+      expect(headers[0]!.unit, RawCalendarUnit.day);
       expect(headers[0]!.next, isNull);
       expect(headers[1]!.previous, isNull);
       headers[0]!.turnForward!();
@@ -417,6 +418,7 @@ void main() {
       // Also over the years, which aren't the controller's own pages.
       headers[1]!.zoomOut!();
       await t.pump();
+      expect(headers[0]!.unit, RawCalendarUnit.month);
       headers[1]!.turnBack!();
       await t.pump();
       expect(
