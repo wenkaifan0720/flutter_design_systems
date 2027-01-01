@@ -103,12 +103,21 @@ class NothingFace with Diagnosticable {
     return own.toRRect(rect).scaleRadii();
   }
 
+  // As in a browser, each colour counts for as much as it is seen. With
+  // Color.lerp the black in an ink that one sees through would show on the way.
+  static Color _between(Color a, Color b, double t) {
+    if (a.a == b.a) return Color.lerp(a, b, t)!;
+    final seen = lerpDouble(a.a, b.a, t)!;
+    if (seen <= 0) return b.withValues(alpha: 0);
+    return Color.lerp(a, b, b.a * t / seen)!.withValues(alpha: seen);
+  }
+
   /// Between [a] and [b] at [t].
   static NothingFace lerp(NothingFace a, NothingFace b, double t) {
     if (t <= 0) return a;
     if (t >= 1) return b;
     return NothingFace(
-      fill: Color.lerp(a.fill, b.fill, t)!,
+      fill: _between(a.fill, b.fill, t),
       line: Color.lerp(a.line, b.line, t),
       lineWidth: lerpDouble(a.lineWidth, b.lineWidth, t)!,
       underline: Color.lerp(a.underline, b.underline, t),
