@@ -23,8 +23,8 @@ typedef GridRange = ({
   bool isEdited,
 });
 
-/// The rows that sum others up, whether the last one stays at the foot of the
-/// grid, and the columns with a total. The first cell of such a row is as wide as
+/// The rows that sum others up, whether the last one stays at the bottom of
+/// the grid, and the columns with a total. The first cell of such a row is as wide as
 /// those up to the next of these columns.
 typedef GridSummaries = ({
   bool Function(int row) has,
@@ -389,7 +389,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
       ? (top: _foot, bottom: _footEnd)
       : (top: _topOf(row), bottom: _topOf(row + 1));
 
-  /// Whether [row] is the one that stays at the foot.
+  /// Whether [row] is the one that stays at the bottom.
   bool isFoot(int row) => _summaries.hasFoot && row == _rowCount - 1;
 
   // How many rows scroll.

@@ -31,9 +31,8 @@ const double _row = 32;
 ///
 /// Give it a height. The [controller] holds the rows and the columns, and a press
 /// on a heading sorts. With [onLayoutChanged] people arrange the columns, also in
-/// the menu of a heading. They select cells with the arrow keys and Shift, a
-/// mouse or a finger, and copy them for a spreadsheet. With [onRowsChanged] they
-/// type over cells and paste, and a message counts what didn't fit.
+/// the menu of a heading. They select cells and copy them for a spreadsheet. With
+/// [onRowsChanged] they type over cells and paste.
 ///
 /// The controller's `groupBy` puts the rows in groups, each with the totals of its
 /// columns, and [RawDataGridController.tree] shows things that hold others.

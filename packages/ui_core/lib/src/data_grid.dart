@@ -331,8 +331,8 @@ class RawDataGridColumn<R extends Object> extends RawDataColumn<R> {
   /// ([RawTableLayout.withColumn]).
   final bool startsHidden;
 
-  /// Whether it is added up, in the line of each group and in one at the foot of
-  /// the grid. Amounts in several currencies are added up apart. In a tree the rows
+  /// Whether it is added up, in the line of each group and in one at the bottom
+  /// of the grid. Amounts in several currencies are added up apart. In a tree the rows
   /// at the top are, as each stands for what is in it.
   final bool hasTotal;
 
@@ -682,7 +682,7 @@ class RawDataGridController<R extends Object>
        _roots = const [],
        _childrenOf = null;
 
-  /// A grid of things that hold others, such as projects and their parts: those
+  /// A grid of things that hold others, such as projects and their tasks: those
   /// at the top are [roots], and [childrenOf] gives what is in one. They are
   /// closed at first ([expandAll]), and sorted among those beside them. A
   /// [filter] keeps a row with what it is in.
@@ -1395,15 +1395,12 @@ class RawDataGridHeading<R extends Object> {
 /// its headings and sideways. For some dozens of rows there is [RawDataTable].
 ///
 /// Give it a height. A press on a heading sorts, and people change the columns
-/// as in [RawTableColumns]. The arrow keys go from cell to cell, Shift or a
-/// dragging mouse selects several, and Ctrl+C copies them. With [onRowsChanged]
-/// people type over them and paste. For a menu, put the grid in a
-/// `RawContextMenu`: the cell under it is selected first.
+/// as in [RawTableColumns]. They select cells with the arrow keys, Shift or a
+/// dragging mouse, and copy them. With [onRowsChanged] they type over them and
+/// paste. In a `RawContextMenu` the cell under the menu is selected first.
 ///
-/// The controller puts the rows into groups ([RawDataGridController.groupBy]), or
-/// shows a tree of things that hold others ([RawDataGridController.tree]). Enter
-/// opens and closes a group, and a row of a tree from its first cell. Columns with
-/// a total ([RawDataGridColumn.hasTotal]) are added up at the foot.
+/// For groups there is [RawDataGridController.groupBy], for things that hold
+/// others [RawDataGridController.tree].
 ///
 /// ```dart
 /// RawDataGrid<Uri>(
@@ -1498,7 +1495,7 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
   cellBuilder;
 
   /// Draws a cell in the line of a group, and in the last line, which has the
-  /// totals and stays at the foot of the grid. Null shows only the texts.
+  /// totals and stays at the bottom. Null shows only the texts.
   final Widget Function(BuildContext context, RawDataGridSummary<R> summary)?
   summaryBuilder;
 
