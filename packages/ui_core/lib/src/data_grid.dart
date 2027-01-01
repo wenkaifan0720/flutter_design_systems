@@ -4350,6 +4350,7 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
         toggle = isFirst && line.holds ? _toggle : null,
         error = grid._errorOf(line.key, _column.id);
     if (row != null && _column.selectsRows) return _selects(row);
+    final turns = canChange && _column._isYesNo;
     final cell = Semantics(
       hint: error,
       selected: _states.contains(WidgetState.selected) || _current
@@ -4358,6 +4359,8 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
       expanded: toggle == null ? null : isOpen,
       onTap: row == null && toggle != null
           ? toggle
+          : turns
+          ? () => _put(_column.valueOf?.call(row) != true)
           : () => grid._press(place, opens: true),
       customSemanticsActions: {
         CustomSemanticsAction(
@@ -4365,7 +4368,7 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
               ? words.expandedIconTapHint
               : words.collapsedIconTapHint,
         ): ?toggle,
-        if (canChange)
+        if (canChange && !turns)
           CustomSemanticsAction(label: words.editButtonLabel): () {
             grid
               .._ask(place)
@@ -4402,9 +4405,9 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
               ),
             ),
     );
+    // One thing for a screen reader, also with a tooltip or a checkbox in it.
     return error == null
-        ? cell
-        // One thing for a screen reader, also with a tooltip in it.
+        ? (turns ? MergeSemantics(child: cell) : cell)
         : MergeSemantics(
             child: CellReason(
               isAt:
