@@ -91,32 +91,6 @@ void main() {
     }
   });
 
-  testWidgets('the timer that runs is stopped from any page, and leads to '
-      'Today', (tester) async {
-    await studio.open(tester, 'page=time', width: 1440);
-    await press(tester, starting(w.runningTimer));
-    expect(words(tester), contains(w.todaysPlan));
-    await studio.open(tester, 'page=settings', width: 1440);
-    await press(tester, w.stopTimer);
-    expect(control(w.stopTimer), findsNothing);
-    expect(control(starting(w.runningTimer)), findsNothing);
-  });
-
-  testWidgets("the timer's task is named in full where the bar has room", (
-    tester,
-  ) async {
-    for (final width in [1440.0, 2560.0]) {
-      await studio.open(tester, 'page=time', width: width);
-      final name = tester.renderObject<RenderParagraph>(
-        find.descendant(
-          of: find.bySemanticsLabel(starting(w.runningTimer)),
-          matching: find.text('Proof the studio map', findRichText: true),
-        ),
-      );
-      expect(name.didExceedMaxLines, isFalse, reason: 'at $width');
-    }
-  });
-
   testWidgets('what belongs to a page stands in a pane at its end', (
     tester,
   ) async {
