@@ -58,6 +58,8 @@
   the cells on the screen, so 10,000 rows scroll as easily as 100. Columns can stay at either side
   (`RawDataGridColumn.pinned`), and people make them wider, move them and hide them as in `RawTableColumns`, with the
   same `RawTableLayout`. `RawDataGridColumn.number`, `.money` and `.date` write their values in the app's language.
+  The keyboard goes from cell to cell, and Shift, a mouse or a finger selects several (`RawDataGridController.range`),
+  which Ctrl+C copies for a spreadsheet. A screen reader hears where people go.
 
 ### Fixed
 

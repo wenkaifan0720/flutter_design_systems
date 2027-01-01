@@ -1,13 +1,21 @@
 /// A table of thousands of rows that scrolls both ways.
 library;
 
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'data_table.dart';
 import 'filter.dart' show RawFilterWords;
+import 'internal/announce.dart';
 import 'internal/column_handling.dart';
+import 'internal/edge_scroll.dart';
 import 'internal/grid_viewport.dart';
 import 'localizations.dart';
 import 'money.dart';
@@ -51,7 +59,8 @@ class RawDataGridColumn<R extends Object> extends RawDataColumn<R> {
     super.numeric,
     required String Function(R row) this._textOf,
     this.valueOf,
-  }) : _write = null;
+  }) : _write = null,
+       _copy = null;
 
   /// A column with text. It sorts from A to Z, capitals or not.
   RawDataGridColumn.text({
@@ -70,6 +79,7 @@ class RawDataGridColumn<R extends Object> extends RawDataColumn<R> {
     required String? Function(R row) this.valueOf,
   }) : _textOf = null,
        _write = null,
+       _copy = null,
        super(
          sortKey: sortable
              ? ((row) => _Last(valueOf(row)?.toLowerCase()))
@@ -97,6 +107,7 @@ class RawDataGridColumn<R extends Object> extends RawDataColumn<R> {
        _write = ((value, context) =>
            RawWidgetsLocalizations.of(context)
                .formatDecimal(value as num, fractionDigits: fractionDigits)),
+       _copy = null,
        super(
          numeric: true,
          sortKey: sortable ? ((row) => _Last(valueOf(row))) : null,
@@ -121,6 +132,7 @@ class RawDataGridColumn<R extends Object> extends RawDataColumn<R> {
   }) : _textOf = null,
        _write = ((value, context) =>
            RawWidgetsLocalizations.of(context).formatMoney(value as RawMoney)),
+       _copy = null,
        super(
          numeric: true,
          sortKey: sortable
@@ -151,6 +163,7 @@ class RawDataGridColumn<R extends Object> extends RawDataColumn<R> {
        _write = ((value, context) =>
            RawWidgetsLocalizations.of(context)
                .formatMediumDate(value as DateTime)),
+       _copy = _numbersOf,
        super(sortKey: sortable ? ((row) => _Last(valueOf(row))) : null);
 
   /// A column with yes or no, for a check mark: see [RawDataGridCell.value].
@@ -172,6 +185,7 @@ class RawDataGridColumn<R extends Object> extends RawDataColumn<R> {
        _write = ((value, context) => value as bool
            ? RawFilterWords.of(context).yesLabel
            : RawFilterWords.of(context).noLabel),
+       _copy = null,
        super(
          sortKey: sortable
              ? ((row) => _Last(switch (valueOf(row)) {
@@ -215,6 +229,24 @@ class RawDataGridColumn<R extends Object> extends RawDataColumn<R> {
 
   final String Function(R row)? _textOf;
   final String Function(Object value, BuildContext context)? _write;
+  // For a copy, where it isn't what the cell says.
+  final String Function(Object value, BuildContext context)? _copy;
+
+  // A date in numbers ("11/26/2026"), which a spreadsheet in the same language
+  // takes for a date.
+  static String _numbersOf(Object value, BuildContext context) {
+    final DateTime(:year, :month, :day) = value as DateTime;
+    return RawWidgetsLocalizations.of(context).dateFieldPattern
+        .replaceAllMapped(RegExp('d+|M+|y+'), (part) {
+          final letters = part[0]!;
+          final number = switch (letters[0]) {
+            'd' => day,
+            'M' => month,
+            _ => year,
+          };
+          return '$number'.padLeft(letters.length, '0');
+        });
+  }
 
   /// What the cell of [row] says, in the language at [context].
   String textOf(R row, BuildContext context) {
@@ -222,6 +254,17 @@ class RawDataGridColumn<R extends Object> extends RawDataColumn<R> {
     final value = valueOf!(row);
     if (value == null) return '';
     return _write?.call(value, context) ?? '$value';
+  }
+
+  // What a copy has of it: in quotes where it would be read as several cells.
+  String _copyOf(R row, BuildContext context) {
+    final text = switch ((_copy, valueOf?.call(row))) {
+      (final copy?, final value?) => copy(value, context),
+      _ => textOf(row, context),
+    };
+    return text.contains(RegExp('["\t\r\n]'))
+        ? '"${text.replaceAll('"', '""')}"'
+        : text;
   }
 
   RawTableColumn get _place => RawTableColumn(
@@ -268,6 +311,63 @@ class _Amount implements Comparable<_Amount> {
   }
 }
 
+/// The cells of a [RawDataGrid] that are selected: one, or all between two
+/// corners.
+///
+/// {@category Data display}
+@immutable
+class RawDataGridRange {
+  /// Made by the grid.
+  const RawDataGridRange({
+    required this.row,
+    required this.column,
+    required this.firstRow,
+    required this.lastRow,
+    required this.columns,
+  });
+
+  /// The row of the cell that has the keyboard, from 0.
+  final int row;
+
+  /// The id of its column.
+  final String column;
+
+  /// The first row, from 0.
+  final int firstRow;
+
+  /// The last row.
+  final int lastRow;
+
+  /// The ids of the columns, from start to end.
+  final List<String> columns;
+
+  /// How many cells there are.
+  int get cellCount => (lastRow - firstRow + 1) * columns.length;
+
+  /// Whether the cell of [column] in the row at [row] is one of them.
+  bool contains(int row, String column) =>
+      row >= firstRow && row <= lastRow && columns.contains(column);
+
+  @override
+  bool operator ==(Object other) =>
+      other is RawDataGridRange &&
+      other.row == row &&
+      other.column == column &&
+      other.firstRow == firstRow &&
+      other.lastRow == lastRow &&
+      listEquals(other.columns, columns);
+
+  @override
+  int get hashCode =>
+      Object.hash(row, column, firstRow, lastRow, Object.hashAll(columns));
+
+  @override
+  String toString() =>
+      'RawDataGridRange(rows $firstRow to $lastRow, ${columns.join(', ')})';
+}
+
+typedef _Place = ({int row, String column});
+
 /// Holds the rows of a [RawDataGrid], and how they are filtered, sorted and
 /// selected. You create it and dispose it.
 ///
@@ -300,7 +400,9 @@ class RawDataGridController<R extends Object>
     super.rowKey,
     super.filter,
     super.cycleToUnsorted,
-  });
+  }) : _keyOf = rowKey ?? ((row) => row);
+
+  final Object Function(R row) _keyOf;
 
   @override
   List<RawDataGridColumn<R>> get columns =>
@@ -311,6 +413,132 @@ class RawDataGridController<R extends Object>
 
   /// The row at [index] among those that the grid shows.
   R rowAt(int index) => filteredRows[index];
+
+  /// The selected cells, with the one that has the keyboard; null until people
+  /// come to the grid. Listen to this, such as to add their values up: this
+  /// controller's own listeners aren't called for them.
+  ///
+  /// Whole rows are selected apart from them, with [toggle].
+  ValueListenable<RawDataGridRange?> get range => _range;
+  final _range = ValueNotifier<RawDataGridRange?>(null);
+
+  // The corners of the range. Shift moves the second one.
+  _Place _from = (row: 0, column: ''), _to = (row: 0, column: '');
+  // The rows that the range is in, and the keys of the one with the keyboard
+  // and of those at the corners.
+  List<R>? _seen;
+  List<Object> _keys = const [];
+  // The columns as the grid shows them.
+  late List<String> _ids = [for (final column in columns) column.id];
+  _RawDataGridState<R>? _grid;
+
+  /// Selects the cell of [column] in the row at [row]. With [extend], as with
+  /// Shift, it selects all from the one with the keyboard to this one.
+  void selectCell(int row, String column, {bool extend = false}) {
+    RangeError.checkValidIndex(row, filteredRows, 'row');
+    assert(_ids.contains(column), 'The grid shows no column "$column".');
+    final to = (row: row, column: column);
+    extend && _range.value != null
+        ? _select(from: _from, to: to)
+        : _select(at: to, from: to, to: to);
+  }
+
+  /// Copies the selected cells for a spreadsheet: each row in a line of its own,
+  /// with a tab between two columns. Call it from a button or a menu; the grid
+  /// does it itself for Ctrl+C, and for Command+C on a Mac.
+  Future<void> copy() async => _grid?._copy();
+
+  void _select({_Place? at, required _Place from, required _Place to}) {
+    at ??= (row: _range.value!.row, column: _range.value!.column);
+    _from = from;
+    _to = to;
+    final a = _ids.indexOf(from.column), b = _ids.indexOf(to.column);
+    final columns = _ids.sublist(math.min(a, b), math.max(a, b) + 1),
+        first = math.min(from.row, to.row),
+        last = math.max(from.row, to.row);
+    // It stays in the range, as near to where it was as it can.
+    final there = (
+      row: at.row.clamp(first, last),
+      column: columns.contains(at.column)
+          ? at.column
+          : _ids.indexOf(at.column) < math.min(a, b)
+          ? columns.first
+          : columns.last,
+    );
+    _seen = filteredRows;
+    _keys = [
+      for (final row in [there.row, from.row, to.row]) _keyOf(rowAt(row)),
+    ];
+    _range.value = RawDataGridRange(
+      row: there.row,
+      column: there.column,
+      firstRow: first,
+      lastRow: last,
+      columns: columns,
+    );
+  }
+
+  // The keyboard stays with its row when the rows change.
+  void _follow() {
+    final range = _range.value;
+    if (range == null || identical(filteredRows, _seen)) return;
+    final rows = _seen = filteredRows;
+    if (rows.isEmpty) {
+      _range.value = null;
+      return;
+    }
+    bool still(int row, Object key) =>
+        row < rows.length && _keyOf(rows[row]) == key;
+    if (still(range.row, _keys[0]) &&
+        still(_from.row, _keys[1]) &&
+        still(_to.row, _keys[2])) {
+      return;
+    }
+    final at = rows.indexWhere((row) => _keyOf(row) == _keys[0]);
+    selectCell(
+      at < 0 ? math.min(range.row, rows.length - 1) : at,
+      range.column,
+    );
+  }
+
+  // The grid shows other columns, or in another order.
+  void _show(List<String> ids) {
+    final before = _ids, range = _range.value;
+    _ids = ids;
+    if (range == null || listEquals(before, ids)) return;
+    final all = range.columns.length == before.length,
+        from = all ? ids.first : _from.column,
+        to = all ? ids.last : _to.column;
+    if ([range.column, from, to].every(ids.contains)) {
+      _select(
+        from: (row: _from.row, column: from),
+        to: (row: _to.row, column: to),
+      );
+      return;
+    }
+    final place = before.indexOf(range.column);
+    selectCell(
+      range.row,
+      [
+        range.column,
+        ...before.skip(place + 1),
+        ...before.take(place).toList().reversed,
+        ...ids,
+      ].firstWhere(ids.contains),
+    );
+  }
+
+  @override
+  void notifyListeners() {
+    _follow();
+    super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _range.dispose();
+    super.dispose();
+  }
 }
 
 /// What a cell of a [RawDataGrid] is drawn from.
@@ -340,8 +568,10 @@ class RawDataGridCell<R extends Object> {
   final String text;
 
   /// The states: [WidgetState.hovered] while a mouse is over the row,
-  /// [WidgetState.selected] in a selected row, and [WidgetState.dragged] while
-  /// the column is moved, when the cell lies over others.
+  /// [WidgetState.focused] in the cell with the keyboard, [WidgetState.selected]
+  /// in a selected row and in each of several selected cells, and
+  /// [WidgetState.dragged] while the column is moved, when the cell lies over
+  /// others.
   final Set<WidgetState> states;
 
   /// The value, for a cell that doesn't show its [text].
@@ -381,6 +611,16 @@ class RawDataGridHeading<R extends Object> {
 /// them as in [RawTableColumns], with [layout] and [onLayoutChanged]. It is as
 /// large as it may be, so give it a height.
 ///
+/// Tab reaches the grid once. The arrows, Home, End, Page Up and Page Down go
+/// from cell to cell, with Ctrl (Command on a Mac) as far as the grid goes, and
+/// Up from the first row goes to the headings. With Shift they select several
+/// cells, as a mouse does that is dragged over them. Shift+Space selects the
+/// row, Ctrl+Space the column and Ctrl+A everything, and Ctrl+C copies
+/// ([RawDataGridController.copy]).
+///
+/// For a menu that opens with a right click or a long press, put the grid in a
+/// `RawContextMenu`. The cell under it is selected first.
+///
 /// ```dart
 /// RawDataGrid<Uri>(
 ///   controller: controller,
@@ -412,6 +652,10 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
     this.edgeBuilder,
     required this.headingBuilder,
     required this.cellBuilder,
+    this.rangeBuilder,
+    this.handleBuilder,
+    this.focusNode,
+    this.autofocus = false,
   }) : headingExtent = headingExtent ?? rowExtent;
 
   /// Holds the rows and the columns. You create it and dispose it.
@@ -463,6 +707,23 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
   /// Builds a cell.
   final Widget Function(BuildContext context, RawDataGridCell<R> cell)
   cellBuilder;
+
+  /// Draws a frame round the selected cells, over them, also when it is only
+  /// one. [WidgetState.focused] is in the states while the grid has the keyboard.
+  /// Null draws nothing: then the cells show it with their own states.
+  final Widget Function(BuildContext context, Set<WidgetState> states)?
+  rangeBuilder;
+
+  /// Draws what a finger drags to select more cells, such as a dot. After a tap
+  /// it stands at the first corner of the selected cells and at the last. Null:
+  /// a finger selects one cell at a time.
+  final WidgetBuilder? handleBuilder;
+
+  /// {@macro design.focusNode}
+  final FocusNode? focusNode;
+
+  /// Whether the grid takes the keyboard when it appears.
+  final bool autofocus;
 
   @override
   State<RawDataGrid<R>> createState() => _RawDataGridState<R>();
@@ -530,7 +791,23 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
         ObjectFlagProperty<
           Widget Function(BuildContext context, RawDataGridCell<R> cell)
         >.has('cellBuilder', cellBuilder),
-      );
+      )
+      ..add(
+        ObjectFlagProperty<
+          Widget Function(BuildContext context, Set<WidgetState> states)?
+        >.has('rangeBuilder', rangeBuilder),
+      )
+      ..add(
+        ObjectFlagProperty<WidgetBuilder?>.has('handleBuilder', handleBuilder),
+      )
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
   }
 }
 
@@ -583,16 +860,17 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   @override
   void initState() {
     super.initState();
-    widget.controller.addListener(_changed);
+    _listen(widget.controller);
     _down.addListener(_hover);
+    model.orders.addListener(_ordered);
   }
 
   @override
   void didUpdateWidget(RawDataGrid<R> old) {
     super.didUpdateWidget(old);
     if (widget.controller != old.controller) {
-      old.controller.removeListener(_changed);
-      widget.controller.addListener(_changed);
+      _unlisten(old.controller);
+      _listen(widget.controller);
     }
     final before = columns;
     columns = _places;
@@ -601,15 +879,480 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
 
   @override
   void dispose() {
-    widget.controller.removeListener(_changed);
+    _unlisten(widget.controller);
+    _speech?.cancel();
+    _hold?.cancel();
+    _stopDrawing();
+    model.orders.removeListener(_ordered);
     _down.dispose();
     _along.dispose();
-    _hovered.dispose();
+    for (final node in _headings.values) {
+      node.dispose();
+    }
     super.dispose();
     _delegate.dispose();
+    _hovered.dispose();
+    _chosen.dispose();
+    _keyboard.dispose();
+    _byFinger.dispose();
+    _text.dispose();
+    _ownFocus?.dispose();
   }
 
   void _changed() => setState(() {});
+
+  // The selected cells, with the places of their columns.
+  final _chosen = ValueNotifier<GridRange?>(null);
+  // Whether the grid has the keyboard, and whether a finger selected last.
+  final _keyboard = ValueNotifier(false), _byFinger = ValueNotifier(false);
+
+  void _listen(RawDataGridController<R> to) {
+    to
+      .._grid = this
+      ..addListener(_changed)
+      ..range.addListener(_chose);
+    _ordered();
+    _chose();
+  }
+
+  void _unlisten(RawDataGridController<R> from) {
+    if (from._grid == this) from._grid = null;
+    from
+      ..removeListener(_changed)
+      ..range.removeListener(_chose);
+  }
+
+  void _ordered() {
+    final controller = widget.controller,
+        ids = [for (final i in model.order) model.columns[i].id];
+    // While it builds, those who listen to the range can't be told.
+    if (controller.range.value == null ||
+        SchedulerBinding.instance.schedulerPhase !=
+            SchedulerPhase.persistentCallbacks) {
+      controller._show(ids);
+    } else {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _ordered();
+      });
+    }
+  }
+
+  void _chose() => _chosen.value = switch (widget.controller.range.value) {
+    null => null,
+    final range => (
+      row: range.row,
+      column: _placeOf(range.column),
+      first: range.firstRow,
+      last: range.lastRow,
+      columns: range.columns.map(_placeOf).toSet(),
+    ),
+  };
+
+  int _placeOf(String id) =>
+      widget.controller.columns.indexWhere((column) => column.id == id);
+
+  FocusNode? _ownFocus;
+  FocusNode get _focus =>
+      widget.focusNode ?? (_ownFocus ??= FocusNode(debugLabel: 'RawDataGrid'));
+
+  void _focused(bool focused) {
+    _keyboard.value = focused;
+    _said = null;
+    if (!focused) return;
+    final controller = widget.controller;
+    if (controller.range.value == null && controller.rowCount > 0) {
+      controller.selectCell(_grid?.firstSeen ?? 0, controller._ids.first);
+    }
+    // A mouse is over the cell, which mustn't move away under it.
+    if (!_drawing) _reveal();
+    _say();
+  }
+
+  // Shows the cell with the keyboard.
+  void _reveal() {
+    if (_chosen.value case final range?) {
+      _grid?.showCell(range.row, range.column);
+    }
+  }
+
+  static bool get _apple => switch (defaultTargetPlatform) {
+    TargetPlatform.macOS || TargetPlatform.iOS => true,
+    _ => false,
+  };
+
+  KeyEventResult _key(FocusNode _, KeyEvent event) {
+    final controller = widget.controller, range = controller.range.value;
+    if (event is KeyUpEvent || range == null) return KeyEventResult.ignored;
+    final keys = HardwareKeyboard.instance, key = event.logicalKey;
+    final shift = keys.isShiftPressed,
+        control = keys.isControlPressed,
+        meta = keys.isMetaPressed,
+        command = _apple ? meta : control;
+    if (keys.isAltPressed) return KeyEventResult.ignored;
+    final ids = controller._ids,
+        first = (row: 0, column: ids.first),
+        last = (row: controller.rowCount - 1, column: ids.last);
+
+    KeyEventResult select(_Place from, _Place to) {
+      controller._select(from: from, to: to);
+      _moved(event);
+      return KeyEventResult.handled;
+    }
+
+    if (key == LogicalKeyboardKey.space && !meta && shift != control) {
+      return shift
+          ? select(
+              (row: range.firstRow, column: first.column),
+              (row: range.lastRow, column: last.column),
+            )
+          : select(
+              (row: first.row, column: range.columns.first),
+              (row: last.row, column: range.columns.last),
+            );
+    }
+    if (_apple ? control : meta) return KeyEventResult.ignored;
+    if (command && !shift && key == LogicalKeyboardKey.keyA) {
+      return select(first, last);
+    }
+    if (command && !shift && key == LogicalKeyboardKey.keyC) {
+      if (event is KeyDownEvent) unawaited(_copy());
+      return KeyEventResult.handled;
+    }
+
+    final from = shift
+        ? controller._to
+        : (row: range.row, column: range.column);
+    final x = ids.indexOf(from.column),
+        y = from.row,
+        right = ids.length - 1,
+        page = _grid?.rowsSeen ?? 1,
+        forward = Directionality.of(context) == TextDirection.ltr ? 1 : -1;
+    if (key == LogicalKeyboardKey.arrowUp && y == 0 && !shift && !command) {
+      _focusHeading(_placeOf(from.column));
+      return KeyEventResult.handled;
+    }
+    (int, int)? along(int by) =>
+        (command ? (by < 0 ? 0 : right) : (x + by).clamp(0, right), y);
+    final to = switch (key) {
+      LogicalKeyboardKey.arrowLeft => along(-forward),
+      LogicalKeyboardKey.arrowRight => along(forward),
+      LogicalKeyboardKey.arrowUp => (x, command ? 0 : y - 1),
+      LogicalKeyboardKey.arrowDown => (x, command ? last.row : y + 1),
+      LogicalKeyboardKey.home => (0, command ? 0 : y),
+      LogicalKeyboardKey.end => (right, command ? last.row : y),
+      LogicalKeyboardKey.pageUp when !command => (x, y - page),
+      LogicalKeyboardKey.pageDown when !command => (x, y + page),
+      _ => null,
+    };
+    if (to == null) return KeyEventResult.ignored;
+    final column = ids[to.$1], row = to.$2.clamp(0, last.row);
+    controller.selectCell(row, column, extend: shift);
+    if (shift) {
+      // The far end of whole rows isn't where people are.
+      _grid?.reveal(
+        row: row == y ? null : row,
+        column: to.$1 == x ? null : _placeOf(column),
+      );
+    } else {
+      _reveal();
+    }
+    _moved(event);
+    return KeyEventResult.handled;
+  }
+
+  void _moved(KeyEvent event) {
+    _byFinger.value = false;
+    _say(held: event is KeyRepeatEvent);
+  }
+
+  // Of the headings, by their columns. Tab passes them over: Up goes to them.
+  final _headings = <String, FocusNode>{};
+
+  FocusNode _headingOf(String id) =>
+      _headings[id] ??= FocusNode(debugLabel: 'RawDataGrid heading');
+
+  void _focusHeading(int i) {
+    _grid
+      ?..kept = i
+      ..reveal(column: i);
+    _headingOf(model.columns[i].id).requestFocus();
+  }
+
+  KeyEventResult _headingKey(int i, KeyEvent event) {
+    final keys = HardwareKeyboard.instance;
+    if (event is KeyUpEvent ||
+        keys.isShiftPressed ||
+        keys.isControlPressed ||
+        keys.isMetaPressed ||
+        keys.isAltPressed) {
+      return KeyEventResult.ignored;
+    }
+    final order = model.order,
+        at = order.indexOf(i),
+        forward = Directionality.of(context) == TextDirection.ltr ? 1 : -1;
+    if (event.logicalKey == LogicalKeyboardKey.arrowDown &&
+        widget.controller.rowCount > 0) {
+      _ask((row: _grid?.firstSeen ?? 0, column: i));
+      return KeyEventResult.handled;
+    }
+    final to = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowLeft => at - forward,
+      LogicalKeyboardKey.arrowRight => at + forward,
+      LogicalKeyboardKey.home => 0,
+      LogicalKeyboardKey.end => order.length - 1,
+      _ => null,
+    };
+    if (to == null) return KeyEventResult.ignored;
+    _focusHeading(order[to.clamp(0, order.length - 1)]);
+    return KeyEventResult.handled;
+  }
+
+  // Whether a pointer draws the range, where it is, and what scrolls for it.
+  bool _drawing = false;
+  Offset _pointer = Offset.zero;
+  List<EdgeScroll> _edges = const [];
+  // A finger that stays where it came down opens a menu.
+  Timer? _hold;
+  Offset _down0 = Offset.zero;
+
+  void _pointerDown(PointerDownEvent event) {
+    final cell = _grid?.cellAt(_grid!.globalToLocal(event.position));
+    if (cell == null) return;
+    if (event.kind != PointerDeviceKind.mouse) {
+      _down0 = event.position;
+      _hold = Timer(kLongPressTimeout, () => _ask(cell));
+    } else if (event.buttons == kSecondaryButton ||
+        _apple && HardwareKeyboard.instance.isControlPressed) {
+      _ask(cell);
+    } else if (event.buttons == kPrimaryButton) {
+      _byFinger.value = false;
+      _startDrawing(EdgePull.marks);
+      _press(cell);
+    }
+  }
+
+  void _pointerMove(PointerMoveEvent event) {
+    if (event.kind == PointerDeviceKind.mouse) {
+      _draw(event.position);
+    } else if ((event.position - _down0).distance > kTouchSlop) {
+      _hold?.cancel();
+    }
+  }
+
+  void _pointerUp(PointerEvent event) {
+    _hold?.cancel();
+    if (event.kind != PointerDeviceKind.mouse || !_drawing) return;
+    _stopDrawing();
+    if (widget.controller.range.value?.cellCount == 1) _reveal();
+  }
+
+  void _press(({int row, int column}) cell) {
+    widget.controller.selectCell(
+      cell.row,
+      model.columns[cell.column].id,
+      extend: HardwareKeyboard.instance.isShiftPressed,
+    );
+    _focus.hasFocus ? _say() : _focus.requestFocus();
+  }
+
+  // Goes to a cell, unless it is one of several that are selected.
+  void _ask(({int row, int column}) cell) {
+    final controller = widget.controller, id = model.columns[cell.column].id;
+    if (!(controller.range.value?.contains(cell.row, id) ?? false)) {
+      controller.selectCell(cell.row, id);
+    }
+    _focus.hasFocus ? _say() : _focus.requestFocus();
+  }
+
+  void _startDrawing(EdgePull pull) {
+    _drawing = true;
+    _edges = [
+      for (final axis in Axis.values)
+        EdgeScroll(
+          Scrollable.of(_view.currentContext!, axis: axis),
+          pull: pull,
+          held: () => _drawing,
+          onScrolled: _extend,
+        ),
+    ];
+  }
+
+  void _stopDrawing() {
+    _drawing = false;
+    for (final edge in _edges) {
+      edge.stop();
+    }
+    _edges = const [];
+  }
+
+  void _draw(Offset at) {
+    if (!_drawing) return;
+    _pointer = at;
+    for (final edge in _edges) {
+      edge.follow(at);
+    }
+    _extend();
+  }
+
+  // Up to the cell under the pointer.
+  void _extend() {
+    final cell = _grid?.cellNearest(_grid!.globalToLocal(_pointer));
+    if (cell == null || !_drawing) return;
+    widget.controller.selectCell(
+      cell.row,
+      model.columns[cell.column].id,
+      extend: true,
+    );
+  }
+
+  // A finger took the corner of the range, and the opposite one stays.
+  void _takeCorner({required bool first}) {
+    final range = widget.controller.range.value!;
+    final corners = (
+      (row: range.firstRow, column: range.columns.first),
+      (row: range.lastRow, column: range.columns.last),
+    );
+    first
+        ? widget.controller._select(from: corners.$2, to: corners.$1)
+        : widget.controller._select(from: corners.$1, to: corners.$2);
+    _startDrawing(EdgePull.chooses);
+  }
+
+  Future<void> _copy() async {
+    final controller = widget.controller, range = controller.range.value;
+    if (range == null) return;
+    final columns = [
+      for (final id in range.columns) controller.columns[_placeOf(id)],
+    ];
+    final lines = [
+      for (var i = range.firstRow; i <= range.lastRow; i++)
+        [
+          for (final column in columns)
+            column._copyOf(controller.rowAt(i), context),
+        ].join('\t'),
+    ];
+    await Clipboard.setData(ClipboardData(text: lines.join('\n')));
+    if (!mounted) return;
+    rawAnnounce(context, RawWidgetsLocalizations.of(context).copiedLabel);
+  }
+
+  // The cell that a screen reader has heard of last, and what waits until a key
+  // that is held is let go.
+  _Place? _said;
+  Timer? _speech;
+
+  // The keyboard stays in one field, so a reader has to be told where people go:
+  // what is another than before.
+  void _say({bool held = false}) {
+    _speech?.cancel();
+    if (!SemanticsBinding.instance.semanticsEnabled) return;
+    if (held) {
+      _speech = Timer(const Duration(milliseconds: 200), _say);
+      return;
+    }
+    final controller = widget.controller, range = controller.range.value;
+    if (range == null) return;
+    final before = _said,
+        many = range.cellCount > 1,
+        at = many ? controller._to : (row: range.row, column: range.column);
+    if (at == before && !many) return;
+    _said = at;
+    final words = RawWidgetsLocalizations.of(context);
+    String say(String id) {
+      final column = controller.columns[_placeOf(id)],
+          text = column.textOf(controller.rowAt(at.row), context);
+      return text.isEmpty ? words.emptyValueLabel : text;
+    }
+
+    final name = controller._ids.first, otherRow = at.row != before?.row;
+    rawAnnounce(
+      context,
+      [
+        if (otherRow && at.column != name) say(name),
+        if (at.column != before?.column)
+          controller.columns[_placeOf(at.column)].label,
+        say(at.column),
+        if (otherRow) words.positionLabel(at.row + 1, controller.rowCount),
+        if (many) words.selectedRowCountTitle(range.cellCount),
+      ].join(words.listSeparator),
+    );
+  }
+
+  final _text = TextEditingController();
+
+  // What has the keyboard: a field that isn't seen, in the cell where people
+  // are. Screen readers in a browser leave the arrows to a field, and keep them
+  // for themselves in a table.
+  Widget _field() {
+    final touch = switch (defaultTargetPlatform) {
+      TargetPlatform.android ||
+      TargetPlatform.iOS ||
+      TargetPlatform.fuchsia => true,
+      _ => false,
+    };
+    return ExcludeFocus(
+      excluding: widget.controller.rowCount == 0,
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        includeSemantics: false,
+        onKeyEvent: _key,
+        onFocusChange: _focused,
+        child: ExcludeSemantics(
+          excluding: touch,
+          child: IgnorePointer(
+            child: Opacity(
+              opacity: 0,
+              alwaysIncludeSemantics: true,
+              child: Semantics(
+                // Without it the browser's own field never gets the keyboard.
+                enabled: true,
+                label: widget.semanticLabel,
+                child: EditableText(
+                  controller: _text,
+                  focusNode: _focus,
+                  autofocus: widget.autofocus,
+                  readOnly: true,
+                  showCursor: false,
+                  enableInteractiveSelection: false,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  onTapOutside: (_) {},
+                  style: const TextStyle(fontSize: 13),
+                  cursorColor: const Color(0x00000000),
+                  backgroundCursorColor: const Color(0x00000000),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget? _extra(int x) => switch (x) {
+    GridExtra.field => _field(),
+    GridExtra.frame when widget.rangeBuilder != null => ExcludeSemantics(
+      child: IgnorePointer(
+        child: ValueListenableBuilder(
+          valueListenable: _keyboard,
+          builder: (context, keyboard, _) => widget.rangeBuilder!(context, {
+            if (keyboard) WidgetState.focused,
+          }),
+        ),
+      ),
+    ),
+    GridExtra.firstHandle ||
+    GridExtra.lastHandle when widget.handleBuilder != null => ExcludeSemantics(
+      child: ValueListenableBuilder(
+        valueListenable: _byFinger,
+        builder: (context, shown, _) => shown
+            ? _Handle(grid: this, first: x == GridExtra.firstHandle)
+            : const SizedBox.shrink(),
+      ),
+    ),
+    _ => null,
+  };
 
   // The rows go on under a mouse that stands still.
   void _hover() => _hovered.value = switch (_mouse) {
@@ -623,43 +1366,86 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
         rtl = Directionality.of(context) == TextDirection.rtl;
     return ColumnScope(
       state: this,
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          MouseRegion(
-            onHover: (event) {
-              _mouse = _grid?.globalToLocal(event.position);
-              _hover();
-            },
-            onExit: (_) {
-              _mouse = null;
-              _hover();
-            },
-            child: GridScrollView(
-              viewportKey: _view,
-              verticalDetails: ScrollableDetails.vertical(controller: _down),
-              horizontalDetails: ScrollableDetails.horizontal(
-                controller: _along,
-                reverse: rtl,
+      child: FocusTraversalGroup(
+        policy: ReadingOrderTraversalPolicy(
+          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+              ?.requestFocusCallback,
+        ),
+        child: Stack(
+          fit: StackFit.passthrough,
+          children: [
+            MouseRegion(
+              onHover: (event) {
+                if (event.kind == PointerDeviceKind.touch) return;
+                _mouse = _grid?.globalToLocal(event.position);
+                _hover();
+              },
+              onExit: (_) {
+                _mouse = null;
+                _hover();
+              },
+              child: _gestures(
+                GridScrollView(
+                  viewportKey: _view,
+                  verticalDetails: ScrollableDetails.vertical(
+                    controller: _down,
+                  ),
+                  horizontalDetails: ScrollableDetails.horizontal(
+                    controller: _along,
+                    reverse: rtl,
+                  ),
+                  columns: model,
+                  rowCount: controller.rowCount,
+                  rowExtent: widget.rowExtent,
+                  headingExtent: widget.headingExtent,
+                  semanticLabel: widget.semanticLabel,
+                  range: _chosen,
+                  delegate: _delegate..refresh(),
+                ),
               ),
-              columns: model,
-              rowCount: controller.rowCount,
-              rowExtent: widget.rowExtent,
-              headingExtent: widget.headingExtent,
-              semanticLabel: widget.semanticLabel,
-              delegate: _delegate..refresh(),
             ),
-          ),
-          Positioned.fill(child: cursorOverAll()),
-        ],
+            Positioned.fill(child: cursorOverAll()),
+          ],
+        ),
       ),
     );
   }
+
+  Widget _gestures(Widget child) => Listener(
+    onPointerDown: _pointerDown,
+    onPointerMove: _pointerMove,
+    onPointerUp: _pointerUp,
+    onPointerCancel: _pointerUp,
+    child: RawGestureDetector(
+      excludeFromSemantics: true,
+      gestures: {
+        // A mouse selects as it goes down, a finger once it hasn't scrolled.
+        TapGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+              () => TapGestureRecognizer(
+                supportedDevices: {...PointerDeviceKind.values}
+                  ..remove(PointerDeviceKind.mouse),
+              ),
+              (tap) => tap
+                ..onTapUp = (up) {
+                  final cell = _grid?.cellAt(
+                    _grid!.globalToLocal(up.globalPosition),
+                  );
+                  if (cell == null) return;
+                  _byFinger.value = true;
+                  _press(cell);
+                },
+            ),
+      },
+      child: child,
+    ),
+  );
 
   late final _delegate = GridDelegate(_part);
 
   Widget? _part(BuildContext context, ChildVicinity at) {
     final ChildVicinity(xIndex: x, yIndex: y) = at;
+    if (x >= GridExtra.field) return _extra(x);
     final controller = widget.controller, count = controller.columns.length;
     if (x >= count || y > controller.rowCount) return null;
     // A picture of its own, so that the others aren't painted again with it.
@@ -685,6 +1471,9 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   Widget _heading(int i) {
     final controller = widget.controller, column = controller.columns[i];
     final sort = controller.sortOf(column.id);
+    // Without rows the first one is all that Tab can reach.
+    final node = _headingOf(column.id)
+      ..skipTraversal = controller.rowCount > 0 || i != model.order.first;
     Widget heading(BuildContext context, Set<WidgetState> states) =>
         ValueListenableBuilder(
           valueListenable: movingId,
@@ -700,22 +1489,45 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     return Stack(
       fit: StackFit.expand,
       children: [
-        ColumnHeading(
-          table: this,
-          index: i,
-          onChooseColumns: widget.onChooseColumns,
-          child: column.sortable
-              ? RawButton(
-                  onPressed: () => controller.sort(column.id),
-                  semanticLabel: column.label,
-                  semanticValue: sort == null
-                      ? null
-                      : RawWidgetsLocalizations.of(context)
-                            .dataTableSortedHint(sort),
-                  excludeSemantics: true,
-                  builder: (context, states, _) => heading(context, states),
-                )
-              : heading(context, const {}),
+        Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          includeSemantics: false,
+          onKeyEvent: (_, event) => _headingKey(i, event),
+          onFocusChange: (focused) {
+            final grid = _grid;
+            if (focused) {
+              grid?.kept = i;
+            } else if (grid?.kept == i) {
+              grid?.kept = null;
+            }
+          },
+          child: ColumnHeading(
+            table: this,
+            index: i,
+            onChooseColumns: widget.onChooseColumns,
+            child: column.sortable
+                ? RawButton(
+                    focusNode: node,
+                    onPressed: () => controller.sort(column.id),
+                    semanticLabel: column.label,
+                    semanticValue: sort == null
+                        ? null
+                        : RawWidgetsLocalizations.of(context)
+                              .dataTableSortedHint(sort),
+                    excludeSemantics: true,
+                    builder: (context, states, _) => heading(context, states),
+                  )
+                : Focus(
+                    focusNode: node,
+                    child: ListenableBuilder(
+                      listenable: node,
+                      builder: (context, _) => heading(context, {
+                        if (node.hasFocus) WidgetState.focused,
+                      }),
+                    ),
+                  ),
+          ),
         ),
         if (canSize(i))
           PositionedDirectional(
@@ -756,51 +1568,144 @@ class _Cell<R extends Object> extends StatefulWidget {
 // It is built again only when one of its own states changes.
 class _CellState<R extends Object> extends State<_Cell<R>> {
   late Set<WidgetState> _states = _now;
+  late bool _current = _isCurrent;
 
   RawDataGridColumn<R> get _column =>
       widget.grid.widget.controller.columns[widget.column];
 
-  Set<WidgetState> get _now => {
-    if (widget.grid._hovered.value == widget.index) WidgetState.hovered,
-    if (widget.grid.movingId.value == _column.id) WidgetState.dragged,
-    if (widget.grid.widget.controller.isSelected(widget.row))
-      WidgetState.selected,
-  };
+  Set<WidgetState> get _now {
+    final grid = widget.grid, range = grid._chosen.value;
+    return {
+      if (grid._hovered.value == widget.index) WidgetState.hovered,
+      if (grid.movingId.value == _column.id) WidgetState.dragged,
+      if (grid._keyboard.value && _isCurrent) WidgetState.focused,
+      if (grid.widget.controller.isSelected(widget.row) ||
+          range != null &&
+              (range.first != range.last || range.columns.length > 1) &&
+              widget.index >= range.first &&
+              widget.index <= range.last &&
+              range.columns.contains(widget.column))
+        WidgetState.selected,
+    };
+  }
+
+  bool get _isCurrent {
+    final range = widget.grid._chosen.value;
+    return range?.row == widget.index && range?.column == widget.column;
+  }
+
+  late final _watched = Listenable.merge([
+    widget.grid._hovered,
+    widget.grid.movingId,
+    widget.grid._keyboard,
+    widget.grid._chosen,
+  ]);
 
   void _look() {
-    final now = _now;
-    if (!setEquals(now, _states)) setState(() => _states = now);
+    final now = _now, current = _isCurrent;
+    if (setEquals(now, _states) && current == _current) return;
+    setState(() {
+      _states = now;
+      _current = current;
+    });
   }
 
   @override
   void initState() {
     super.initState();
-    widget.grid._hovered.addListener(_look);
-    widget.grid.movingId.addListener(_look);
+    _watched.addListener(_look);
   }
 
   @override
   void didUpdateWidget(_Cell<R> old) {
     super.didUpdateWidget(old);
     _states = _now;
+    _current = _isCurrent;
   }
 
   @override
   void dispose() {
-    widget.grid._hovered.removeListener(_look);
-    widget.grid.movingId.removeListener(_look);
+    _watched.removeListener(_look);
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => widget.grid.widget.cellBuilder(
-    context,
-    RawDataGridCell(
-      row: widget.row,
-      index: widget.index,
-      column: _column,
-      text: _column.textOf(widget.row, context),
-      states: _states,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final grid = widget.grid,
+        place = (row: widget.index, column: widget.column);
+    return Semantics(
+      selected: _states.contains(WidgetState.selected) || _current
+          ? true
+          : null,
+      onTap: () => grid._press(place),
+      customSemanticsActions: {
+        CustomSemanticsAction(
+          label: RawWidgetsLocalizations.of(context).copyButtonLabel,
+        ): () {
+          grid._ask(place);
+          unawaited(grid._copy());
+        },
+      },
+      child: grid.widget.cellBuilder(
+        context,
+        RawDataGridCell(
+          row: widget.row,
+          index: widget.index,
+          column: _column,
+          text: _column.textOf(widget.row, context),
+          states: _states,
+        ),
+      ),
+    );
+  }
+}
+
+// At a corner of the selected cells, for a finger.
+class _Handle extends StatefulWidget {
+  const _Handle({required this.grid, required this.first});
+
+  final _RawDataGridState<Object> grid;
+  final bool first;
+
+  @override
+  State<_Handle> createState() => _HandleState();
+}
+
+class _HandleState extends State<_Handle> {
+  // From the finger to the cell at the corner.
+  Offset _way = Offset.zero;
+
+  @override
+  Widget build(BuildContext context) {
+    final _Handle(:grid, :first) = widget;
+    return RawGestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      gestures: {
+        PanGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<PanGestureRecognizer>(
+              PanGestureRecognizer.new,
+              (pan) => pan
+                ..dragStartBehavior = DragStartBehavior.down
+                // It is there to be dragged, in a grid that scrolls.
+                ..gestureSettings = const DeviceGestureSettings(touchSlop: 1)
+                ..onStart = (start) {
+                  final box = context.findRenderObject()! as RenderBox,
+                      left =
+                          first ==
+                          (Directionality.of(context) == TextDirection.ltr);
+                  final corner = box.size.center(
+                    Offset(left ? 9 : -9, first ? 9 : -9),
+                  );
+                  _way = box.localToGlobal(corner) - start.globalPosition;
+                  grid._takeCorner(first: first);
+                }
+                ..onUpdate = ((move) => grid._draw(move.globalPosition + _way))
+                ..onEnd = ((_) => grid._stopDrawing())
+                ..onCancel = grid._stopDrawing,
+            ),
+      },
+      child: Center(child: grid.widget.handleBuilder!(context)),
+    );
+  }
 }

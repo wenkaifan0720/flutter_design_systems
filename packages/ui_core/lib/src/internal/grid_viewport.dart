@@ -3,12 +3,41 @@
 // that are on the screen.
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'column_layout.dart';
+
+/// The cells that are selected, from the first row to the last one, with the
+/// places of their columns; and the cell that has the keyboard.
+typedef GridRange = ({
+  int row,
+  int column,
+  int first,
+  int last,
+  Set<int> columns,
+});
+
+/// What else stands in a grid, each with its x in the line of the headings.
+abstract final class GridExtra {
+  /// What has the keyboard, in the cell that people are at.
+  static const field = 1 << 30;
+
+  /// Round the cells that are selected.
+  static const frame = field + 1;
+
+  /// At the first corner of those cells.
+  static const firstHandle = field + 2;
+
+  /// At their last corner.
+  static const lastHandle = field + 3;
+
+  /// How large the place of a handle is, which a finger has to find.
+  static const double handleExtent = 44;
+}
 
 /// The cells of a grid. In [delegate] x is the place of a column in
 /// [ColumnLayout.columns], and y is 0 for the headings and 1 for the first row.
@@ -25,6 +54,7 @@ class GridScrollView extends TwoDimensionalScrollView {
     required this.rowExtent,
     required this.headingExtent,
     required this.semanticLabel,
+    required this.range,
   }) : super(diagonalDragBehavior: DiagonalDragBehavior.weightedContinuous);
 
   /// Finds the [RenderGridViewport].
@@ -41,6 +71,9 @@ class GridScrollView extends TwoDimensionalScrollView {
 
   /// What a screen reader calls the grid.
   final String? semanticLabel;
+
+  /// The cells that are selected.
+  final ValueListenable<GridRange?> range;
 
   @override
   Widget buildViewport(
@@ -62,6 +95,7 @@ class GridScrollView extends TwoDimensionalScrollView {
       rowExtent: rowExtent,
       headingExtent: headingExtent,
       semanticLabel: semanticLabel,
+      range: range,
       pixelRatio: MediaQuery.devicePixelRatioOf(context),
     ),
   );
@@ -139,6 +173,7 @@ class _GridViewport extends TwoDimensionalViewport {
     required this.rowExtent,
     required this.headingExtent,
     required this.semanticLabel,
+    required this.range,
     required this.pixelRatio,
   }) : super(mainAxis: Axis.vertical);
 
@@ -146,6 +181,7 @@ class _GridViewport extends TwoDimensionalViewport {
   final int rowCount;
   final double rowExtent, headingExtent, pixelRatio;
   final String? semanticLabel;
+  final ValueListenable<GridRange?> range;
 
   @override
   RenderGridViewport createRenderObject(BuildContext context) =>
@@ -161,6 +197,7 @@ class _GridViewport extends TwoDimensionalViewport {
         rowExtent: rowExtent,
         headingExtent: headingExtent,
         semanticLabel: semanticLabel,
+        range: range,
         pixelRatio: pixelRatio,
       );
 
@@ -200,10 +237,12 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     required this._rowExtent,
     required this._headingExtent,
     required this._semanticLabel,
+    required this._range,
     required this._pixelRatio,
   }) : super(mainAxis: Axis.vertical);
 
   final ColumnLayout _columns;
+  final ValueListenable<GridRange?> _range;
 
   int _rowCount;
   set rowCount(int value) {
@@ -243,6 +282,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
+    _range.addListener(markNeedsLayout);
     _columns
       ..addListener(markNeedsLayout)
       ..moves.addListener(markNeedsLayout)
@@ -251,6 +291,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
 
   @override
   void detach() {
+    _range.removeListener(markNeedsLayout);
     _columns
       ..removeListener(markNeedsLayout)
       ..moves.removeListener(markNeedsLayout)
@@ -288,11 +329,34 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
 
   int _sideOf(int column) => _pins ? _columns.zoneOf(column).sign : 0;
 
+  // Where the column [i] begins and ends, counted from the start of the grid.
+  ({double left, double right}) _spanOf(int i) {
+    final ColumnLayout(:starts, :widths, :total, :shifts) = _columns;
+    final by =
+        switch (_sideOf(i)) {
+          < 0 => 0.0,
+          > 0 => viewportDimension.width - _snap(total),
+          _ => -_snap(horizontalOffset.pixels),
+        } +
+        _snap(shifts[i] ?? 0);
+    return (
+      left: by + _snap(starts[i]),
+      right: by + _snap(starts[i] + widths[i]),
+    );
+  }
+
+  double _topOf(int row) =>
+      _head + _snap(row * _rowExtent) - _snap(verticalOffset.pixels);
+
+  /// The column whose heading has the keyboard: it is there even when it isn't
+  /// seen.
+  int? kept;
+
   @override
   void layoutChildSequence() {
     final Size(:width, :height) = viewportDimension;
     _columns.room(width);
-    final ColumnLayout(:order, :starts, :widths, :total, :shifts) = _columns;
+    final ColumnLayout(:order, :widths, :total) = _columns;
     double wide(int side) => order
         .where((i) => _columns.zoneOf(i).sign == side)
         .fold(0, (sum, i) => sum + widths[i]);
@@ -308,26 +372,14 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     );
     horizontalOffset.applyContentDimensions(0, math.max(0, total - width));
 
-    final down = _snap(verticalOffset.pixels),
-        along = _snap(horizontalOffset.pixels);
+    final down = _snap(verticalOffset.pixels);
     final places = <({int column, double left, double width})>[];
     for (final i in order) {
-      final start = _snap(starts[i]), side = _sideOf(i);
-      final cell = (
-        column: i,
-        left:
-            switch (side) {
-              < 0 => start,
-              > 0 => width - _snap(total) + start,
-              _ => start - along,
-            } +
-            _snap(shifts[i] ?? 0),
-        width: _snap(starts[i] + widths[i]) - start,
-      );
-      if (side != 0 ||
-          cell.left + cell.width > _before - _ahead &&
-              cell.left < width - _after + _ahead) {
-        places.add(cell);
+      final (:left, :right) = _spanOf(i);
+      if (_sideOf(i) != 0 ||
+          i == kept ||
+          right > _before - _ahead && left < width - _after + _ahead) {
+        places.add((column: i, left: left, width: right - left));
       }
     }
 
@@ -349,12 +401,162 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
           ((down + height - head + _ahead) / _rowExtent).ceil(),
         );
     for (var row = first; row < last; row++) {
-      final top = _snap(row * _rowExtent);
-      line(row + 1, head + top - down, _snap((row + 1) * _rowExtent) - top);
+      final top = _topOf(row);
+      line(row + 1, top, _topOf(row + 1) - top);
     }
+    _layoutExtras();
   }
 
   double _head = 0;
+
+  // Where the frame is seen: not under a pinned column that isn't in it.
+  Rect _framed = Rect.zero;
+
+  void _layoutExtras() {
+    final Size(:width, :height) = viewportDimension;
+    void put(int x, Rect place) {
+      final child = buildOrObtainChildFor(ChildVicinity(xIndex: x, yIndex: 0));
+      if (child == null) return;
+      child.layout(BoxConstraints.tight(place.size));
+      parentDataOf(child).layoutOffset = place.topLeft;
+    }
+
+    final range = _range.value;
+    final shown = [
+      for (final i in _columns.order)
+        if (range?.columns.contains(i) ?? false) i,
+    ];
+    if (range == null || shown.isEmpty) {
+      put(
+        GridExtra.field,
+        Rect.fromLTWH(
+          0,
+          _head,
+          math.min(width, _rowExtent),
+          math.min(height, _rowExtent),
+        ),
+      );
+      return;
+    }
+    // It stays on the screen, where the browser looks for what has its focus.
+    final cell = _cellRect(range.row, range.column);
+    put(
+      GridExtra.field,
+      Offset(
+            clampDouble(cell.left, 0, math.max(0, width - cell.width)),
+            clampDouble(cell.top, _head, math.max(_head, height - cell.height)),
+          ) &
+          cell.size,
+    );
+
+    final first = _sideOf(shown.first), last = _sideOf(shown.last);
+    final seen = _framed = Rect.fromLTRB(
+      first < 0 ? 0 : _before,
+      _head,
+      last > 0 ? width : width - _after,
+      math.max(_head, height),
+    );
+    var left = _spanOf(shown.first).left, right = _spanOf(shown.last).right;
+    // Where it goes from pinned columns to the others it has no gap.
+    if (first < 0 && last == 0) right = math.max(right, _before);
+    if (first == 0 && last > 0) left = math.min(left, width - _after);
+    // Thousands of rows are too high to be painted, so it ends soon after what
+    // is seen of it.
+    final around = seen.inflate(GridExtra.handleExtent);
+    final frame = Rect.fromLTRB(
+      clampDouble(left, around.left, around.right),
+      clampDouble(_topOf(range.first), around.top, around.bottom),
+      clampDouble(right, around.left, around.right),
+      clampDouble(_topOf(range.last + 1), around.top, around.bottom),
+    );
+    put(GridExtra.frame, frame);
+    for (final (x, corner) in [
+      (GridExtra.firstHandle, frame.topLeft),
+      (GridExtra.lastHandle, frame.bottomRight),
+    ]) {
+      // At the edge of the grid it is seen whole.
+      final at = seen.inflate(1).contains(corner)
+          ? Offset(
+              clampDouble(corner.dx, 8, math.max(8, width - 8)),
+              clampDouble(corner.dy, 8, math.max(8, height - 8)),
+            )
+          : corner;
+      put(
+        x,
+        Rect.fromCenter(
+          center: at,
+          width: GridExtra.handleExtent,
+          height: GridExtra.handleExtent,
+        ),
+      );
+    }
+  }
+
+  Rect _cellRect(int row, int column) {
+    final (:left, :right) = _spanOf(column);
+    return Rect.fromLTRB(left, _topOf(row), right, _topOf(row + 1));
+  }
+
+  // What is counted from the start of the grid, as it is on the screen.
+  Rect _onScreen(Rect rect) => horizontalAxisDirection == AxisDirection.right
+      ? rect
+      : Rect.fromLTRB(
+          size.width - rect.right,
+          rect.top,
+          size.width - rect.left,
+          rect.bottom,
+        );
+
+  double _fromStart(double x) =>
+      horizontalAxisDirection == AxisDirection.right ? x : size.width - x;
+
+  int? _columnAt(double x) {
+    int? found;
+    for (final i in _columns.order) {
+      final (:left, :right) = _spanOf(i);
+      // A pinned one lies over those that scroll.
+      if (x >= left && x < right && (found == null || _sideOf(i) != 0)) {
+        found = i;
+      }
+    }
+    return found;
+  }
+
+  /// The cell at [position], and null where there is none.
+  ({int row, int column})? cellAt(Offset position) {
+    final row = rowAt(position), column = _columnAt(_fromStart(position.dx));
+    return row == null || column == null ? null : (row: row, column: column);
+  }
+
+  /// The cell that is nearest to [position]; null only without cells.
+  ({int row, int column})? cellNearest(Offset position) {
+    if (_rowCount == 0 || _columns.order.isEmpty) return null;
+    final x = clampDouble(_fromStart(position.dx), 0, size.width - .01),
+        y = clampDouble(position.dy, _head, math.max(_head, size.height - .01)),
+        row = (y - _head + _snap(verticalOffset.pixels)) ~/ _rowExtent;
+    return (
+      row: math.min(row, _rowCount - 1),
+      column: _columnAt(x) ?? _columns.order.last,
+    );
+  }
+
+  /// The first row that is seen whole.
+  int get firstSeen => math.min(
+    (verticalOffset.pixels / _rowExtent - .01).ceil(),
+    math.max(0, _rowCount - 1),
+  );
+
+  /// How many rows are seen whole.
+  int get rowsSeen => math.max(1, (size.height - _head) ~/ _rowExtent);
+
+  /// Scrolls as little as it takes for the cell to be seen, and so does the page
+  /// round the grid.
+  void showCell(int row, int column) {
+    reveal(row: row, column: column);
+    final cell = _onScreen(_cellRect(row, column)), all = Offset.zero & size;
+    if (!cell.overlaps(all)) return;
+    parent?.showOnScreen(descendant: this, rect: cell.intersect(all));
+  }
 
   /// The row at [position], and null outside of the rows.
   int? rowAt(Offset position) {
@@ -413,7 +615,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     while (child != null && child.parent != this) {
       child = child.parent;
     }
-    if (child is RenderBox) {
+    if (child is RenderBox && _at(child).xIndex < GridExtra.field) {
       final ChildVicinity(:xIndex, :yIndex) = _at(child);
       reveal(
         row: yIndex > 0 ? yIndex - 1 : null,
@@ -444,24 +646,33 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     };
     final top = part.heading ? 0.0 : _head,
         bottom = part.heading ? _head : size.height;
-    return horizontalAxisDirection == AxisDirection.right
-        ? Rect.fromLTRB(left, top, right, bottom)
-        : Rect.fromLTRB(size.width - right, top, size.width - left, bottom);
+    return _onScreen(Rect.fromLTRB(left, top, right, bottom));
   }
 
   @override
   Rect describeApproximatePaintClip(RenderObject child) =>
-      _clipOf(_partOf(child as RenderBox));
+      _at(child as RenderBox).xIndex < GridExtra.field
+      ? _clipOf(_partOf(child))
+      : Offset.zero & size;
 
   final _clips = <_Part, LayerHandle<ClipRectLayer>>{};
+  final _frameClip = LayerHandle<ClipRectLayer>();
 
   @override
   void paint(PaintingContext context, Offset offset) {
+    void paintAt(PaintingContext context, RenderBox child, Offset offset) =>
+        context.paintChild(child, offset + parentDataOf(child).paintOffset!);
     final parts = <_Part, List<RenderBox>>{};
-    final held = <RenderBox>[];
+    final held = <RenderBox>[], over = <RenderBox>[];
+    RenderBox? frame;
     for (var child = firstChild; child != null; child = childAfter(child)) {
       if (!parentDataOf(child).isVisible) continue;
-      if (_at(child).xIndex == _columns.held) {
+      final x = _at(child).xIndex;
+      if (x == GridExtra.frame) {
+        frame = child;
+      } else if (x >= GridExtra.field) {
+        over.add(child);
+      } else if (x == _columns.held) {
         held.add(child);
       } else {
         (parts[_partOf(child)] ??= []).add(child);
@@ -482,14 +693,23 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
         _clipOf(part),
         (context, offset) {
           for (final child in children) {
-            context.paintChild(
-              child,
-              offset + parentDataOf(child).paintOffset!,
-            );
+            paintAt(context, child, offset);
           }
         },
         oldLayer: clip.layer,
       );
+    }
+    _frameClip.layer = frame == null
+        ? null
+        : context.pushClipRect(
+            needsCompositing,
+            offset,
+            _onScreen(_framed),
+            (context, offset) => paintAt(context, frame!, offset),
+            oldLayer: _frameClip.layer,
+          );
+    for (final child in over) {
+      paintAt(context, child, offset);
     }
   }
 
@@ -498,29 +718,35 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     for (final clip in _clips.values) {
       clip.layer = null;
     }
+    _frameClip.layer = null;
     super.dispose();
   }
 
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    bool reaches(RenderBox child) => result.addWithPaintOffset(
+      offset: parentDataOf(child).paintOffset,
+      position: position,
+      hitTest: (result, at) => child.hitTest(result, position: at),
+    );
     RenderBox? hit;
     for (var child = firstChild; child != null; child = childAfter(child)) {
-      if (parentDataOf(child).isVisible &&
-          (parentDataOf(child).paintOffset! & child.size).contains(position) &&
+      if (!parentDataOf(child).isVisible) continue;
+      if (_at(child).xIndex >= GridExtra.field) {
+        if (reaches(child)) return true;
+      } else if ((parentDataOf(child).paintOffset! & child.size).contains(
+            position,
+          ) &&
           _clipOf(_partOf(child)).contains(position) &&
           (hit == null || _at(child).xIndex == _columns.held)) {
         hit = child;
       }
     }
-    return hit != null &&
-        result.addWithPaintOffset(
-          offset: parentDataOf(hit).paintOffset,
-          position: position,
-          hitTest: (result, at) => hit!.hitTest(result, position: at),
-        );
+    return hit != null && reaches(hit);
   }
 
-  // The rows of the table that a screen reader hears, by their y.
+  // The table that a screen reader hears, and its rows by their y.
+  SemanticsNode? _table;
   final _rows = <int, SemanticsNode>{};
 
   @override
@@ -528,12 +754,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     super.describeSemanticsConfiguration(config);
     config
       ..isSemanticBoundary = true
-      ..explicitChildNodes = true
-      ..role = SemanticsRole.table
-      ..textDirection = horizontalAxisDirection == AxisDirection.right
-          ? TextDirection.ltr
-          : TextDirection.rtl;
-    if (_semanticLabel case final label?) config.label = label;
+      ..explicitChildNodes = true;
   }
 
   @override
@@ -542,19 +763,31 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     SemanticsConfiguration config,
     Iterable<SemanticsNode> children,
   ) {
-    // Each cell says where it is: [cellIndex].
-    final lines = <int, List<SemanticsNode>>{};
+    // Each cell says where it is: [cellIndex]. The field isn't one.
+    final lines = <int, List<SemanticsNode>>{}, others = <SemanticsNode>[];
     for (final child in children) {
-      final y = child.indexInParent! ~/ _columns.columns.length;
-      (lines[y] ??= []).add(child);
+      if (child.indexInParent case final index?) {
+        (lines[index ~/ _columns.columns.length] ??= []).add(child);
+      } else {
+        others.add(child);
+      }
     }
     final places = {for (final (at, i) in _columns.order.indexed) i: at};
     int place(SemanticsNode cell) =>
         places[cell.indexInParent! % _columns.columns.length] ?? 0;
     _rows.removeWhere((y, _) => !lines.containsKey(y));
     final down = verticalOffset.pixels;
-    node.updateWith(
-      config: config,
+    final named = SemanticsConfiguration()
+      ..role = SemanticsRole.table
+      ..explicitChildNodes = true
+      ..textDirection = horizontalAxisDirection == AxisDirection.right
+          ? TextDirection.ltr
+          : TextDirection.rtl;
+    if (_semanticLabel case final label?) named.label = label;
+    final table = (_table ??= SemanticsNode(showOnScreen: showOnScreen))
+      ..rect = Offset.zero & size;
+    table.updateWith(
+      config: named,
       childrenInInversePaintOrder: [
         for (final y in lines.keys.toList()..sort())
           (_rows[y] ??= SemanticsNode(
@@ -578,6 +811,10 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
             ),
       ],
     );
+    node.updateWith(
+      config: config,
+      childrenInInversePaintOrder: [table, ...others],
+    );
   }
 
   /// What the cell of the column [x] in the line [y] has as its
@@ -587,6 +824,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
   @override
   void clearSemantics() {
     super.clearSemantics();
+    _table = null;
     _rows.clear();
   }
 
