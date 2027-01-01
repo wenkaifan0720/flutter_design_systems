@@ -17,8 +17,8 @@ import {examplesOf, manifests, start} from './browser_check.mjs';
 
 const {args, base, browser, end, fault} = await start({look: {type: 'string', default: 'clay'}});
 const DELAY_MS = 400;
-// More than one look's files, less than two looks'.
-const MOST = 16;
+// More than one look's files, some 16, less than two looks'.
+const MOST = 20;
 const SHOWN_MS = 90000;
 // What a preview may wait for one that hangs (in_turn.dart: 10 s each), and its own start.
 const PAST_A_HANG_MS = 40000;

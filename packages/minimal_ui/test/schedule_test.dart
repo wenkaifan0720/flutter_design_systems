@@ -320,6 +320,8 @@ void main() {
     ('a window', _window, 1.0),
     ('a phone', _phone, 1.0),
     ('a phone with large text', _phone, 2.0),
+    // Here two events beside each other have no room for a letter.
+    ('a very narrow phone with large text', const Size(280, 760), 2.0),
   ]) {
     testWidgets('fits in $name, both ways, in the dark too', (tester) async {
       for (final direction in TextDirection.values) {
