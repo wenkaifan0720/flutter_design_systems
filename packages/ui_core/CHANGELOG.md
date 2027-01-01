@@ -80,11 +80,26 @@
   stands in the middle of a wide window (`dialogFrom`), in place of the fade from a little below.
 - `listPadding` of a `RawCommandPalette` is the space around its results, which scrolls with them, and `onReset` of a `RawFormField` is
   that of Flutter's `FormField`.
+- `boardPickUpLabel` of `RawWidgetsLocalizations` is the word for taking a thing to move it, in all languages.
+- **`RawDataGrid` is a table of thousands of rows** that scrolls down under its headings and sideways. It builds only
+  the cells on the screen, so 10,000 rows scroll as easily as 100. Columns can stay at either side
+  (`RawDataGridColumn.pinned`), and people make them wider, move them and hide them as in `RawTableColumns`, with the
+  same `RawTableLayout`. `RawDataGridColumn.number`, `.money` and `.date` write their values in the app's language.
+- **`RawDragPlaces` has many places in one widget, such as the times of a schedule.** A place is a value of your app: you say which one is at a point,
+  which one comes next and where it is. The arrow keys and a screen reader go from one to the next and say each one, the schedule scrolls near its
+  edges, and `onTurnPage` turns to the next week while something rests there. `onWillAccept` refuses what doesn't belong there.
+  The keyboard goes from cell to cell, and Shift, a mouse or a finger selects several (`RawDataGridController.range`),
+  which Ctrl+C copies for a spreadsheet. A screen reader hears where people go.
+- **`RawSystemSettings` tells what the user has set on the device and Flutter doesn't pass on.** `reduceTransparency` is the wish for solid
+  surfaces, on iOS, macOS, Windows and in a browser, and `highContrast` the one for stronger contrast on a Mac and in a browser. `of` rebuilds
+  a widget when one changes.
 
 ### Changed
 
 - What drags an item of a `RawReorderableList` is `reorder.handle`. If your app put Flutter's own `ReorderableDragStartListener` into an item, put
   `reorder.handle` there: Flutter's does nothing in this list any more.
+- `rawShortcutLabel` and `rawShortcutKeys` write a shortcut in the order of the system: "Ctrl+Alt+N" and "Ctrl+Shift+N" on Windows,
+  "Shift+Ctrl+Alt+N" on Linux, as GNOME does. It was "Alt+Ctrl+N" on both. macOS and iOS stay as they were.
 
 ### Fixed
 
@@ -100,6 +115,9 @@
 - Escape that puts back a held card of a `RawBoard` goes no further: a dialog round the board stays open.
 - The items of a `RawReorderableList` keep their state as they go to another place, and they take it at once where the app moves them. The item you
   let go of is where you held it, also after the list has scrolled far. Under Reduce Motion the others make room at once.
+- **With "Animation effects" off in Windows, motion is reduced**, as with an iPhone's Reduce Motion. Flutter doesn't tell an app of that
+  switch, so everything moved. `rawReduceMotionOf`, `RawMotionScope.of` and `RawMotionPolicy.of` know it now. Flutter's own widgets don't.
+- Ctrl+Y in a `RawTextField` does again what was undone, in apps on Windows and Linux. Only Ctrl+Shift+Z did.
 
 ## 3.27.0
 
