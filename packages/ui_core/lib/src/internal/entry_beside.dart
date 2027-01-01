@@ -16,6 +16,7 @@ import 'hidden_text.dart';
 /// has `accessibilityChildren` on a Mac (not in 3.50.3).
 mixin EntryBeside on RenderObject {
   SemanticsNode? _entry;
+  bool _wasInWords = false;
 
   /// The entry: what finds a field by its node, such as
   /// `find.bySemanticsLabel`, finds the same node as on other systems.
@@ -39,6 +40,10 @@ mixin EntryBeside on RenderObject {
       super.assembleSemanticsNode(node, config, children);
       return;
     }
+    // Words that become a text field are another part. The system gives the
+    // keyboard to one it knows whose text has changed.
+    if (_wasInWords != _isInWords) _entry = null;
+    _wasInWords = _isInWords;
     final entry = _entry ??= SemanticsNode(showOnScreen: showOnScreen);
     entry.rect = node.rect;
     // What is merged into the entry stays in it.

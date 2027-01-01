@@ -136,26 +136,51 @@ class _Elements implements MacElements {
 
   static const _focus = 'setAccessibilityApplicationFocusedUIElement:';
 
-  // All of the app's text fields have one view for what is typed, and each
-  // field's cell knows it. Flutter puts a field's view into its own as somebody
-  // asks for the field's element.
+  // All of an app's text fields have one view for what is typed, and each field's
+  // cell knows it.
+  static _Id _editorOf(_Id field) {
+    final cell = _ask(field, 'cell');
+    final ask = _selector('fieldEditorForView:');
+    return cell == nullptr || !_knows(cell, ask)
+        ? nullptr
+        : _askOf(cell, ask, field);
+  }
+
+  static bool _isField(_Id view) => _isOf(view, _isKind, _field);
+
+  static List<_Id> _editorsIn(_Id view) => [
+    for (final field in _all(_ask(view, 'subviews')).where(_isField))
+      if (_editorOf(field) case final editor when editor != nullptr) editor,
+  ];
+
+  // Flutter puts a field's view into its own as somebody asks for the field's
+  // element.
   @override
   bool hideEditor() {
-    bool isField(_Id view) => _isOf(view, _isKind, _field);
     bool holdsField(_Id element) =>
-        isField(element) || childrenOf(element).any(holdsField);
+        _isField(element) || childrenOf(element).any(holdsField);
 
     for (final view in _viewsIn(_windows)) {
-      List<_Id> fields() => [..._all(_ask(view, 'subviews')).where(isField)];
-      var found = fields();
-      if (found.isEmpty && _pagesOf(view).any(holdsField)) found = fields();
-      for (final field in found) {
-        final cell = _ask(field, 'cell');
-        final ask = _selector('fieldEditorForView:');
-        if (cell == nullptr || !_knows(cell, ask)) continue;
-        final editor = _askOf(cell, ask, field);
-        if (editor == nullptr) continue;
-        _setTrue(editor, _selector('setAccessibilityElement:'), false);
+      var editors = _editorsIn(view);
+      if (editors.isEmpty && _pagesOf(view).any(holdsField)) {
+        editors = _editorsIn(view);
+      }
+      if (editors.isEmpty) continue;
+      _setTrue(editors.first, _selector('setAccessibilityElement:'), false);
+      return true;
+    }
+    return false;
+  }
+
+  @override
+  bool freeEditor() {
+    final letGo = _selector('setClient:');
+    for (final view in _viewsIn(_windows)) {
+      for (final editor in _editorsIn(view).take(1)) {
+        if (!_knows(editor, letGo) || _ask(editor, 'client') == nullptr) {
+          continue;
+        }
+        _give(editor, 'setClient:', nullptr);
         return true;
       }
     }

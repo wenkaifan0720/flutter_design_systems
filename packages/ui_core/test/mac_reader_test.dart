@@ -134,6 +134,46 @@ class _Mac implements MacElements {
     return true;
   }
 
+  /// The text field the system writes into: the one whose text changed last, for
+  /// as long as it is there.
+  SemanticsNode? client;
+  Map<SemanticsNode, String> _texts = {};
+
+  /// What the system does with each change of the page.
+  void follow() {
+    final before = _texts;
+    _texts = {};
+    void visit(SemanticsNode node) {
+      final data = node.getSemanticsData();
+      if (data.flagsCollection.isTextField) _texts[node] = data.value;
+      node.visitChildren((child) {
+        visit(child);
+        return true;
+      });
+    }
+
+    visit(
+      tester
+          .binding
+          .renderViews
+          .first
+          .owner!
+          .semanticsOwner!
+          .rootSemanticsNode!,
+    );
+    _texts.forEach((node, text) {
+      if (before.containsKey(node) && before[node] != text) client = node;
+    });
+    if (!_texts.containsKey(client)) client = null;
+  }
+
+  @override
+  bool freeEditor() {
+    final had = client != null;
+    client = null;
+    return had;
+  }
+
   @override
   String get secureField => 'secure text field';
 }
@@ -252,6 +292,13 @@ void main() {
       autofocus: autofocus,
     );
 
+    // The texts the system was given.
+    Iterable<String> sent(WidgetTester tester) => [
+      for (final call in tester.testTextInput.log)
+        if (call.method == 'TextInput.setEditingState')
+          (call.arguments as Map)['text'] as String,
+    ];
+
     test('is heard by its name, its kind and its length', (tester) async {
       final words = text('plum');
       await tester.pumpWidget(page([_field('Email'), password(words)]));
@@ -274,8 +321,8 @@ void main() {
       }
       expect(mac.isEditorInSight, isFalse);
       expect(tester.testTextInput.isVisible, isTrue);
-      expect(tester.testTextInput.editingState!['text'], 'plum');
       await _rest(tester);
+      expect(sent(tester), everyElement(matches(r'^•*$')));
       expect(mac.take(), ['Password\nsecure text field, ••••']);
     });
 
@@ -300,20 +347,16 @@ void main() {
       );
     }
 
-    Future<void> undo(WidgetTester tester) async {
+    Future<void> undo(WidgetTester tester, {bool isBack = false}) async {
       await tester.sendKeyDownEvent(LogicalKeyboardKey.meta);
+      if (isBack) await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
       await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+      if (isBack) await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.meta);
       await tester.pump();
     }
 
-    Iterable<String> sent(WidgetTester tester) => [
-      for (final call in tester.testTextInput.log)
-        if (call.method == 'TextInput.setEditingState')
-          (call.arguments as Map)['text'] as String,
-    ];
-
-    test('takes what is typed before that', (tester) async {
+    test('takes what is typed', (tester) async {
       final words = text('plum');
       final changes = <String>[], handedIn = <String>[];
       mac.hasFields = false;
@@ -380,7 +423,7 @@ void main() {
       expect(handedIn, ['ok']);
       expect(sent(tester), everyElement(matches(r'^•*$')));
 
-      // Not in the middle of a letter.
+      // And with the editor out of sight.
       await tester.tap(find.byType(RawTextField));
       await tester.pump(const Duration(milliseconds: 500));
       type(tester, '´', isMarked: true);
@@ -391,7 +434,8 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       await _rest(tester);
       expect(words.text, 'oké');
-      expect(system(tester), words.value);
+      expect(sent(tester), everyElement(matches(r'^•*$')));
+      expect(system(tester).text, '•••');
       expect(heard(tester), ['secure text field, •••']);
     });
 
@@ -403,7 +447,9 @@ void main() {
       type(tester, 's');
       await tester.pump(const Duration(milliseconds: 600));
       await undo(tester);
-      expect(words.text, 'plums');
+      expect(words.text, 'plum');
+      type(tester, 's');
+      await tester.pump(const Duration(milliseconds: 600));
       mac.hasFields = true;
       for (var i = 0; i < 100; i++) {
         await tester.pump(const Duration(milliseconds: 20));
@@ -413,10 +459,15 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await undo(tester);
       expect(words.text, 'plums');
-      for (var i = 0; i < 3; i++) {
-        await undo(tester);
-        expect(words.text, 'plums');
-      }
+      await undo(tester);
+      expect(words.text, 'plum');
+      await undo(tester);
+      expect(words.text, 'plum');
+      await undo(tester, isBack: true);
+      expect(words.text, 'plums');
+      await undo(tester, isBack: true);
+      expect(words.text, 'plumst');
+      expect(sent(tester), everyElement(matches(r'^•*$')));
     });
 
     test('undoes so as well where it is shown before that', (tester) async {
@@ -462,6 +513,76 @@ void main() {
       type(tester, 't');
       expect(words.text, 'plumst');
     }, hasReader: false);
+
+    for (final (way, frees) in [('its own', false), ('none', true)]) {
+      test('leaves $way for the field that had the keyboard last', (
+        tester,
+      ) async {
+        HiddenText.freesEditor = frees;
+        addTearDown(() => HiddenText.freesEditor = false);
+        final name = text('');
+        await tester.pumpWidget(
+          page([
+            _field('Name', controller: name),
+            password(text('plum')),
+            password(text('')),
+          ]),
+        );
+        await _rest(tester);
+        mac.follow();
+        await tab(tester);
+        await tester.enterText(find.byType(EditableText).first, 'fig');
+        await tester.pump();
+        mac.follow();
+        expect(mac.client?.getSemanticsData().value, 'fig');
+        for (var i = 0; i < 2; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          final had = <String?>[];
+          for (var frame = 0; frame < 20; frame++) {
+            await tester.pump(const Duration(milliseconds: 16));
+            mac.follow();
+            had.add(mac.client?.getSemanticsData().value);
+          }
+          expect(had.last, isNull);
+          expect(
+            had,
+            frees ? everyElement(isNull) : contains(['••••', '•'][i]),
+          );
+          expect(tester.testTextInput.isVisible, isTrue);
+          expect(heard(tester), [
+            'Name [fig]',
+            'Password, secure text field, ••••',
+            'Password, secure text field',
+          ]);
+        }
+        expect(sent(tester), isNot(contains('plum')));
+      });
+    }
+
+    test('takes no keyboard where it is shown by the keyboard', (tester) async {
+      final words = text('plum');
+      Widget form({required bool isHidden}) =>
+          page([password(words, isHidden: isHidden), _button('Show')]);
+      await tester.pumpWidget(form(isHidden: true));
+      await _rest(tester);
+      await tab(tester);
+      await tab(tester);
+      await _rest(tester);
+      mac.follow();
+      for (final isHidden in [false, true, false]) {
+        await tester.pumpWidget(form(isHidden: isHidden));
+        for (var frame = 0; frame < 20; frame++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          mac.follow();
+          expect(mac.client, isNull);
+        }
+        expect(heard(tester), [
+          isHidden ? 'Password, secure text field, ••••' : 'Password [plum]',
+          'Show',
+        ]);
+        expect(tester.testTextInput.isVisible, isFalse);
+      }
+    });
 
     test('is heard so where nothing can be typed in it', (tester) async {
       await tester.pumpWidget(
@@ -523,6 +644,12 @@ void main() {
         await tester.pumpWidget(
           page([password(words, isHidden: isHidden, autofocus: true)]),
         );
+        // First comes a text field that takes the keyboard.
+        for (var frame = 0; isHidden && frame < 2; frame++) {
+          expect(heard(tester).single, startsWith('Password ['));
+          expect(heard(tester).single, isNot(contains('plum')));
+          await tester.pump();
+        }
         expect(heard(tester), [
           isHidden ? 'Password, secure text field, ••••' : 'Password []',
         ]);
