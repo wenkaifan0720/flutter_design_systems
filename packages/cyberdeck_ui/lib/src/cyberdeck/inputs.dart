@@ -1556,10 +1556,11 @@ Widget _listPanel(BuildContext context, CyberdeckStyle? style, Widget list) {
 }
 
 // A row of an open list, a select's or a suggestion's, its words on the field's
-// line: the fill under the
-// pointer and the keys, the style's `overlay` over the panel's ground where one
-// is given. The value's row stands on the fill, or in the theme's own mark, its
-// words bold and a tick at its end. [content] stands in place of all of that.
+// line: the fill under the pointer and the keys, the style's `overlay` over the
+// panel's ground where one is given. The fill says where one is and nothing
+// else, as in a menu: the value's row has bold words and a tick at its end, in
+// the theme's own mark too. [content] stands in place of them, and its row has
+// a little of the fill then.
 Widget _listRow(
   BuildContext context,
   CyberdeckStyle? style,
@@ -1573,20 +1574,17 @@ Widget _listRow(
   final row = RawStyleOf([style, theme.menuStyle], states);
   final picked = states.contains(WidgetState.selected);
   final mark = cyberdeckMarkOf(theme, picked);
-  final filled = picked && mark == null;
   final here =
       states.contains(WidgetState.hovered) ||
       states.contains(WidgetState.focused) ||
       states.contains(WidgetState.pressed);
   final ground = cyberdeckMarkedFill(
     theme,
-    mark != null,
+    mark != null || (picked && content != null),
     row.backgroundColor ?? c.raised,
   );
   final overlaid = row.overlayColor?.resolve(states) != null;
-  final ink = filled || (here && !overlaid)
-      ? c.onFill
-      : row.foregroundColor ?? c.text;
+  final ink = here && !overlaid ? c.onFill : row.foregroundColor ?? c.text;
   final icons = IconThemeData(size: row.iconSize ?? 16, color: ink);
   TextStyle words({FontWeight? weight}) => cyberdeckTextOf(
     theme.textTheme.body.copyWith(color: ink, fontWeight: weight),
@@ -1595,14 +1593,12 @@ Widget _listRow(
   return ConstrainedBox(
     constraints: cyberdeckConstraints(row, minHeight: 40),
     child: ColoredBox(
-      color: filled
-          ? c.fill
-          : cyberdeckStateFill(
-              row,
-              states,
-              rest: ground,
-              stated: here ? c.fill : ground,
-            ),
+      color: cyberdeckStateFill(
+        row,
+        states,
+        rest: ground,
+        stated: here ? c.fill : ground,
+      ),
       child: CustomPaint(
         foregroundPainter: here ? null : mark,
         child: Padding(
