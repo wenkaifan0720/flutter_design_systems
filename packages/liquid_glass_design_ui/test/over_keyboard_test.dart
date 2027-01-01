@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -401,42 +402,124 @@ void main() {
     }
   }
 
-  testWidgets('a finger scrolls a sheet while the keyboard still raises it', (
-    t,
-  ) async {
-    await open(
+  for (final by in ['a finger', 'a wheel', 'a trackpad']) {
+    testWidgets('$by scrolls a sheet while the keyboard still raises it', (
       t,
-      GlassApp(
-        home: GlassSheet(
-          open: true,
-          onOpenChanged: (_) {},
-          content: (_) => GlassList(
-            controller: scroll,
-            shrinkWrap: true,
-            children: form({13}, count: 14),
+    ) async {
+      await open(
+        t,
+        GlassApp(
+          home: GlassSheet(
+            open: true,
+            onOpenChanged: (_) {},
+            content: (_) => GlassList(
+              controller: scroll,
+              shrinkWrap: true,
+              children: form({13}, count: 14),
+            ),
+            child: const SizedBox.expand(),
           ),
-          child: const SizedBox.expand(),
         ),
-      ),
-    );
-    await t.tap(find.byKey(const Key('field 13')));
-    t.view
-      ..viewInsets = const FakeViewPadding(bottom: keyboard)
-      ..padding = const FakeViewPadding(top: 62);
-    for (var i = 0; i < 24; i++) {
-      await t.pump(const Duration(milliseconds: 16));
-    }
-    final was = scroll.offset;
-    expect(was, greaterThan(0));
-    final finger = await t.startGesture(const Offset(200, 300));
-    await finger.moveBy(const Offset(0, 30));
-    await t.pump(const Duration(milliseconds: 16));
-    await finger.moveBy(Offset(0, was + 30));
-    for (var i = 0; i < 12; i++) {
-      await t.pump(const Duration(milliseconds: 16));
-    }
-    expect(scroll.offset, lessThanOrEqualTo(0));
-    await finger.up();
-    await t.pumpAndSettle();
-  }, variant: phones);
+      );
+      await t.tap(find.byKey(const Key('field 13')));
+      t.view
+        ..viewInsets = const FakeViewPadding(bottom: keyboard)
+        ..padding = const FakeViewPadding(top: 62);
+      for (var i = 0; i < 24; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      final was = scroll.offset;
+      expect(was, greaterThan(0));
+      const at = Offset(200, 300);
+      switch (by) {
+        case 'a wheel':
+          final wheel = TestPointer(7, PointerDeviceKind.mouse)..hover(at);
+          await t.sendEventToBinding(wheel.scroll(Offset(0, -was - 30)));
+        case 'a trackpad':
+          final pad = TestPointer(8, PointerDeviceKind.trackpad);
+          await t.sendEventToBinding(pad.panZoomStart(at));
+          await t.sendEventToBinding(
+            pad.panZoomUpdate(at, pan: const Offset(0, 30)),
+          );
+          await t.pump(const Duration(milliseconds: 16));
+          await t.sendEventToBinding(
+            pad.panZoomUpdate(at, pan: Offset(0, was + 60)),
+          );
+          await t.sendEventToBinding(pad.panZoomEnd());
+        default:
+          final finger = await t.startGesture(at);
+          await finger.moveBy(const Offset(0, 30));
+          await t.pump(const Duration(milliseconds: 16));
+          await finger.moveBy(Offset(0, was + 30));
+          await finger.up();
+      }
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      expect(scroll.offset, lessThanOrEqualTo(0));
+      await t.pumpAndSettle();
+    }, variant: phones);
+  }
+
+  // As a phone in its frame on a page of documentation, with a keyboard of its own.
+  for (final (sheet, host) in [(false, true), (true, true), (false, false)]) {
+    testWidgets('a screen drawn in a page leaves that page where it is'
+        '${sheet ? ', with a sheet' : ''}${host ? '' : ', without a host'}', (
+      t,
+    ) async {
+      final high = ValueNotifier(0.0);
+      addTearDown(high.dispose);
+      await open(
+        t,
+        GlassApp(
+          home: ListView(
+            controller: scroll,
+            children: [
+              const SizedBox(height: 300),
+              SizedBox(
+                height: 600,
+                child: ListenableBuilder(
+                  listenable: high,
+                  builder: (context, child) => MediaQuery(
+                    data: MediaQuery.of(context).copyWith(
+                      size: host ? const Size(402, 600) : null,
+                      viewInsets: EdgeInsets.only(bottom: high.value),
+                    ),
+                    child: child!,
+                  ),
+                  child: !host
+                      ? Column(children: form({9}, count: 10))
+                      : GlassHost(
+                          child: sheet
+                              ? GlassSheet(
+                                  open: true,
+                                  onOpenChanged: (_) {},
+                                  content: (_) => GlassList(
+                                    shrinkWrap: true,
+                                    children: form({5}, count: 6),
+                                  ),
+                                  child: const SizedBox.expand(),
+                                )
+                              : Column(children: form({9}, count: 10)),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 900),
+            ],
+          ),
+        ),
+      );
+      scroll.jumpTo(40);
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(Key('field ${sheet ? 5 : 9}')));
+      await t.pumpAndSettle();
+      final was = scroll.offset;
+      for (final now in [150.0, 300.0]) {
+        high.value = now;
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await t.pumpAndSettle();
+      expect(scroll.offset, was);
+    }, variant: phones);
+  }
 }
