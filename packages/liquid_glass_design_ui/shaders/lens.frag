@@ -205,13 +205,12 @@ vec3 lens(vec2 c, vec3 at) {
   vec3 x = vec3(0.0), split = vec3(0.0);
   for (int i = 0; i < 7; i++) { // 0, 1, 2, 3, -1, -2, -3 steps out
     float k = i < 4 ? float(i) : float(3 - i), far = abs(k);
-    vec3 y = whole(c + k * d, i == 0 ? at : place(c + k * d));
-    if (i == 0) {
-      x = y;
-      if (part <= 0.0) break;
+    if (i == 0 || part > 0.0) {
+      vec3 y = whole(c + k * d, i == 0 ? at : place(c + k * d));
+      if (i == 0) x = y;
+      float side = far < 0.5 ? 0.105 : far < 1.5 ? 0.17 : far < 2.5 ? 0.3 : 0.425;
+      split += y * vec3(k < 0.0 ? 0.0 : side, far < 0.5 ? 0.385 : far < 1.5 ? 0.1925 : far < 2.5 ? 0.115 : 0.0, k > 0.0 ? 0.0 : side);
     }
-    float side = far < 0.5 ? 0.105 : far < 1.5 ? 0.17 : far < 2.5 ? 0.3 : 0.425;
-    split += y * vec3(k < 0.0 ? 0.0 : side, far < 0.5 ? 0.385 : far < 1.5 ? 0.1925 : far < 2.5 ? 0.115 : 0.0, k > 0.0 ? 0.0 : side);
   }
   if (part > 0.0) x = mix(x, split, part);
   if (bare) {

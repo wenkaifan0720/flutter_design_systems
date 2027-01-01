@@ -2,9 +2,8 @@
 
 // How far a corner of radius 1 stays inside the circle and its straight side, at distance s from the corner.
 float ease(float s) {
-  if (s < 0.3354) return 0.0;
-  float u = max((1.6007 - s) / 1.2653, 0.0), c = max(1.0 - s, 0.0);
-  return max(u * u * (0.11036 + u * (-0.20096 + u * (0.02837 + u * (0.49601 + u * -0.18100)))) - 1.0 + sqrt(1.0 - c * c), 0.0);
+  float u = max((1.6007 - s) / 1.2653, 0.0), c = clamp(1.0 - s, 0.0, 1.0);
+  return s < 0.3354 ? 0.0 : max(u * u * (0.11036 + u * (-0.20096 + u * (0.02837 + u * (0.49601 + u * -0.18100)))) - 1.0 + sqrt(1.0 - c * c), 0.0);
 }
 
 // Depth under the edge of a rounded box (negative outside). [c] is the place from its middle, [e] how far inside its straight sides.
