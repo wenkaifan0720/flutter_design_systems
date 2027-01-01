@@ -372,7 +372,11 @@ class MinimalListTile extends StatelessWidget {
     if (onTap == null && enabled) {
       return selected == null
           ? row
-          : Semantics(container: true, selected: selected, child: row);
+          : Semantics(
+              container: !MinimalDraggableFace.isIn(context),
+              selected: selected,
+              child: row,
+            );
     }
     return MinimalPressable(
       focusNode: focusNode,
