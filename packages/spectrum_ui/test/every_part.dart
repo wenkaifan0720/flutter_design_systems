@@ -1130,6 +1130,36 @@ final Map<String, Widget Function()> everyPart = {
       detailBuilder: (context, item) => Text('$item is on its way.'),
     ),
   ),
+  'data grid': () => Owned<RawDataGridController<String>>(
+    create: () => RawDataGridController(
+      rows: const ['Ink', 'Pen'],
+      rowKey: (item) => item,
+      groupBy: const ['length'],
+      columns: [
+        const RawDataGridColumn.selection(),
+        RawDataGridColumn.text(
+          id: 'item',
+          label: 'Item',
+          valueOf: (item) => item,
+          withValue: (_, item) => item,
+        ),
+        RawDataGridColumn.number(
+          id: 'length',
+          label: 'Length',
+          hasTotal: true,
+          valueOf: (item) => item.length,
+        ),
+      ],
+    ),
+    builder: (stock) => SizedBox(
+      height: 360,
+      child: SpectrumDataGrid(
+        controller: stock,
+        semanticLabel: 'Stock',
+        onRowsChanged: any,
+      ),
+    ),
+  ),
   'meter of parts': () => const SpectrumMeter.parts(
     [
       RawMeterPart('Photos', 84),

@@ -193,6 +193,8 @@ class _ClipsPageState extends State<ClipsPage> {
 | What decides something (save, share, next) | `SpectrumButton`, the pill | `SpectrumActionButton` |
 | A tool that works on what is on the page | `SpectrumActionButton`, the box; `quiet: true` in a bar of many | `SpectrumButton` |
 | Something to do with rows that are chosen | `SpectrumActionBar` round the list, with `isSelected:` on each `SpectrumListTile` | a menu on each row |
+| The same facts of several records | `SpectrumDataTable` with its `SpectrumDataTableController`; on a phone a `SpectrumList` | a `SpectrumCard` for each record |
+| Thousands of rows, or cells that people select, copy and type in as in a spreadsheet | `SpectrumDataGrid` | `SpectrumDataTable` with a field in every cell |
 | How a thing stands | `SpectrumStatusLight` in a list; `SpectrumBadge` once on a card | a coloured row |
 | A question that must be answered | `showSpectrumAlert` with a `SpectrumAlertDialog` | `showSpectrumDialog` |
 | Fields of a form | `SpectrumForm` round `SpectrumTextField`; names at the side in a wide window with `labelPosition:` | a `Text` over a control |
