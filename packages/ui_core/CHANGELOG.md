@@ -216,6 +216,10 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   With `maxPageWidth` the page and its list stand together in the middle of a wide window, and a wheel beside them scrolls the page too.
 - `selected` of a `RawSplitButton` is for one that turns something on and off, such as a list with the kinds of list in
   its menu. A screen reader says whether it is on.
+- **Check boxes that select rows in a `RawDataGrid`**: give it a `RawDataGridColumn.selection()`. The one in the heading selects all
+  (`RawDataGridHeading.selection`, `onSelectAll`), Shift selects a range, and Space turns all the selected cells over. The column stays at
+  the start, and is neither copied nor pasted over. `selectedKeys` of the controller also has the rows of a server that aren't loaded any more.
+- What a pinned cell of a `RawDataGrid` draws beside itself, such as a shadow, lies over the columns that scroll away under it.
 
 ### Changed
 
@@ -314,6 +318,7 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - **VoiceOver on a Mac comes to the buttons in a field**: the one that shows a password, clears a search or opens a list. A Mac's text field
   passes on nothing that is in it, so there the text stands beside them, in a group without a name. Elsewhere all is as it was. A test that runs
   as a Mac and reads a field with `getSemantics` gets that group: look for the flag `isTextField`.
+- `selectedRows` of a table with very many rows comes at once. With 100,000 selected and some filtered out it took seconds.
 
 ## 3.27.0
 

@@ -340,6 +340,37 @@ void main() {
     expect(find.text('3.5'), findsWidgets);
   });
 
+  testWidgets('check boxes select rows, and the one in the heading all', (
+    t,
+  ) async {
+    entries = RawDataGridController(
+      rows: entries.rows.take(20).toList(),
+      columns: [const RawDataGridColumn.selection(), ...entries.columns],
+    );
+    addTearDown(entries.dispose);
+    await show(t);
+    MinimalCheckbox box(int i) => t
+        .widgetList<MinimalCheckbox>(find.byType(MinimalCheckbox))
+        .elementAt(i);
+    Future<void> press(Offset at) async {
+      await t.tapAt(at, kind: PointerDeviceKind.mouse);
+      await t.pumpAndSettle();
+    }
+
+    final boxes = find.byType(MinimalCheckbox);
+    final heading = t.getCenter(boxes.at(0)), first = t.getCenter(boxes.at(1));
+    expect(heading.dx, first.dx);
+    await press(first);
+    expect(entries.selectedRows.single.task, 'Task 0');
+    expect((box(0).value, box(0).mixed), (false, true));
+    // Beside the box it is the same.
+    await press(first + const Offset(14, 0));
+    expect(entries.selectedCount, 0);
+    await press(heading);
+    expect(entries.selectedCount, 20);
+    expect((box(0).value, box(1).value), (true, true));
+  });
+
   testWidgets('a right click on a cell copies', (t) async {
     final copied = <String>[];
     t.binding.defaultBinaryMessenger.setMockMethodCallHandler(

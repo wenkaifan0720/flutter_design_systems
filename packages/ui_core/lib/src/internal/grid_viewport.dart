@@ -927,11 +927,13 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     );
   }
 
-  Rect _clipOf(_Part part) {
+  // Where the cells of [part] are. They [paint] further where others scroll away
+  // under them: their shadow lies over those.
+  Rect _clipOf(_Part part, {bool paint = false}) {
     final (left, right) = switch (part.side) {
       2 => (0.0, _end - _after),
-      < 0 => (0.0, _before),
-      > 0 => (_end - _after, size.width),
+      < 0 => (0.0, paint ? _end - _after : _before),
+      > 0 => (paint ? _before : _end - _after, size.width),
       _ => (_before, _end - _after),
     };
     final (top, bottom) = switch (part.band) {
@@ -941,6 +943,13 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     };
     return _onScreen(Rect.fromLTRB(left, top, right, bottom));
   }
+
+  // The pinned ones lie over all others.
+  static int _depthOf(_Part part) => switch (part.side) {
+    0 => 0,
+    2 => 1,
+    _ => 2,
+  };
 
   @override
   Rect describeApproximatePaintClip(RenderObject child) =>
@@ -984,12 +993,14 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     for (final part in _clips.keys) {
       if (!parts.containsKey(part)) _clips[part]!.layer = null;
     }
-    for (final MapEntry(key: part, value: children) in parts.entries) {
+    final inOrder = parts.entries.toList()
+      ..sort((a, b) => _depthOf(a.key).compareTo(_depthOf(b.key)));
+    for (final MapEntry(key: part, value: children) in inOrder) {
       final clip = _clips[part] ??= LayerHandle<ClipRectLayer>();
       clip.layer = context.pushClipRect(
         needsCompositing,
         offset,
-        _clipOf(part),
+        _clipOf(part, paint: true),
         (context, offset) {
           for (final child in children) {
             paintAt(context, child, offset);

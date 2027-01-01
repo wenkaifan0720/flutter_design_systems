@@ -183,7 +183,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
     final t = context.minimalTheme;
     final RawDataGridHeading(:column, :sort, :states) = heading;
     final so = _styleAt(t, states);
-    final sorted = sort != null;
+    final sorted = sort != null, selects = column.selectsRows;
     return Container(
       decoration: _ground(
         t,
@@ -199,45 +199,64 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
         states.contains(WidgetState.dragged) ? const {} : states,
         inside: true,
       ),
-      padding: _room(context, so),
-      alignment: column.numeric
+      padding: selects ? null : _room(context, so),
+      alignment: selects
+          ? Alignment.center
+          : column.numeric
           ? AlignmentDirectional.centerEnd
           : AlignmentDirectional.centerStart,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: switch (column.labelWidget) {
-              final label? => label,
-              null => Text(
-                upperCaseFor(
-                  column.label,
-                  Localizations.maybeLocaleOf(context),
+      child: selects
+          ? _selectAll(context, heading)
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: switch (column.labelWidget) {
+                    final label? => label,
+                    null => Text(
+                      upperCaseFor(
+                        column.label,
+                        Localizations.maybeLocaleOf(context),
+                      ),
+                      semanticsLabel: column.label,
+                      // The heading's type of a [MinimalTable].
+                      style: t.label
+                          .copyWith(fontSize: 11)
+                          .c(sorted ? t.foreground : t.mutedForeground),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  },
                 ),
-                semanticsLabel: column.label,
-                // The heading's type of a [MinimalTable].
-                style: t.label
-                    .copyWith(fontSize: 11)
-                    .c(sorted ? t.foreground : t.mutedForeground),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            },
-          ),
-          if (sorted) ...[
-            const SizedBox.square(dimension: 2),
-            MinimalGlyph(
-              sort == RawSortDirection.ascending
-                  ? RawGlyph.sortAscending
-                  : RawGlyph.sortDescending,
-              size: so.iconSize ?? 12,
-              color: t.foreground,
+                if (sorted) ...[
+                  const SizedBox.square(dimension: 2),
+                  MinimalGlyph(
+                    sort == RawSortDirection.ascending
+                        ? RawGlyph.sortAscending
+                        : RawGlyph.sortDescending,
+                    size: so.iconSize ?? 12,
+                    color: t.foreground,
+                  ),
+                ],
+              ],
             ),
-          ],
-        ],
-      ),
     );
   }
+
+  Widget? _selectAll(BuildContext context, RawDataGridHeading<R> heading) =>
+      switch (heading.selection) {
+        null => null,
+        final selection => ExcludeFocus(
+          child: MinimalCheckbox(
+            value: selection == RawDataTableSelection.all,
+            mixed: selection == RawDataTableSelection.some,
+            onChanged: switch (heading.onSelectAll) {
+              null => null,
+              final select => (_) => select(),
+            },
+          ),
+        ),
+      };
 
   TextStyle _type(
     MinimalThemeData t,
@@ -567,6 +586,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
         : so.backgroundColor ?? minimalBackgroundColor(context);
     final ink = so.foregroundColor ?? t.foreground;
     final isLeft = Directionality.of(context) == TextDirection.ltr;
+    final selects = column.selectsRows;
     final child =
         cellBuilder?.call(context, cell) ??
         switch (cell.value) {
@@ -601,10 +621,14 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
         fill: _fill(t, ground, states),
         rule: so.rule(t.rule),
       ),
-      padding: depth == null
+      padding: selects
+          ? null
+          : depth == null
           ? room
           : EdgeInsetsDirectional.only(end: isLeft ? room.right : room.left),
-      alignment: depth != null
+      alignment: selects
+          ? Alignment.center
+          : depth != null
           ? null
           : column.numeric
           ? AlignmentDirectional.centerEnd
@@ -767,6 +791,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
       onLayoutChanged: onLayoutChanged,
       onChooseColumns: _chooseColumns,
       motion: RawMotion.timed(duration: t.motion.slow, curve: t.motion.curve),
+      selectionExtent: finger ? 48 : 40,
       edgeExtent: finger ? 24 : 7,
       edgeBuilder: !finger
           ? null

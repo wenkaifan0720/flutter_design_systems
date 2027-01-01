@@ -330,15 +330,18 @@ class RawTableColumns extends StatefulWidget {
     final table = ColumnScope.of(context);
     return [
       for (final i in table.model.all)
-        RawTableColumnChoice._(
-          table.model.columns[i],
-          shown: !table.model.hidden.value.contains(i),
-          onPressed: table.canHide(i)
-              ? () => table.show([i], on: false)
-              : table.canShow(i)
-              ? () => table.show([i], on: true)
-              : null,
-        ),
+        // One with nothing to read, such as that of check boxes, can only stay.
+        if (table.model.columns[i] case final column
+            when column.label != null || column.hideable)
+          RawTableColumnChoice._(
+            table.model.columns[i],
+            shown: !table.model.hidden.value.contains(i),
+            onPressed: table.canHide(i)
+                ? () => table.show([i], on: false)
+                : table.canShow(i)
+                ? () => table.show([i], on: true)
+                : null,
+          ),
     ];
   }
 
