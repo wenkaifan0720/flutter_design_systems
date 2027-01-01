@@ -273,6 +273,58 @@ void main() {
   });
 
   testWidgets(
+    'the glass of the accessory fades with its words where a finger has swollen the bar',
+    (t) async {
+      await ready(t, size: size);
+      for (final tab in [1, 0]) {
+        await t.pumpWidget(const SizedBox());
+        await t.pumpWidget(
+          app([_Holds.tabs, _Holds.accessory], first: 1 - tab),
+        );
+        await t.pumpAndSettle();
+        // A bit of its glass beside the words, over the page.
+        final place = Rect.fromLTWH(
+          50,
+          bar(t).bottom - 62 - 8 - 48 + 8,
+          60,
+          32,
+        );
+        double apart(Seen a, Seen b) {
+          var sum = 0.0;
+          for (var y = place.top; y < place.bottom; y++) {
+            for (var x = place.left; x < place.right; x++) {
+              sum += (a.at(Offset(x, y)) - b.at(Offset(x, y))).abs();
+            }
+          }
+          return sum / (place.width * place.height);
+        }
+
+        final finger = await t.startGesture(
+          Offset(middle(t, tab), bar(t).bottom - 31),
+        );
+        await frames(t, 12);
+        final before = await see(t);
+        await finger.up();
+        final film4 = await film(t, 10);
+        await t.pumpAndSettle();
+        final after = await see(t), whole = apart(after, before);
+        expect(whole, greaterThan(4));
+        final way = [for (final seen in film4) apart(seen, before) / whole];
+        // By Apple's times: under a fifth of the way in 50 ms, half way at about 120, and never a leap.
+        expect(way[1], lessThan(.3), reason: '$way');
+        expect(
+          way.where((x) => x > .2 && x < .8).length,
+          greaterThan(1),
+          reason: '$way',
+        );
+        for (var i = 1; i < way.length; i++) {
+          expect(way[i] - way[i - 1], lessThan(.45), reason: '$way');
+        }
+      }
+    },
+  );
+
+  testWidgets(
     'three tabs widen to all of the room with an accessory and get narrow again',
     (t) async {
       await t.pumpWidget(app([_Holds.tabs, _Holds.accessory], count: 3));
@@ -407,6 +459,20 @@ void main() {
     expect(find.byType(_Player), findsNothing);
     expect(find.byType(GlassGroup), findsNothing);
     expect(t.getSize(find.byKey(bar)).height, 62);
+    // It changes in the frame in which it is covered, or is covered half way.
+    await t.pumpWidget(pages(under: false, plays: true));
+    await t.pumpAndSettle();
+    await t.pumpWidget(pages(under: true, plays: false));
+    await t.pumpWidget(pages(under: false, plays: false));
+    expect(find.byType(_Player), findsNothing);
+    expect(find.byType(GlassGroup), findsNothing);
+    await t.pumpWidget(pages(under: false, plays: true));
+    await frames(t, 5);
+    await t.pumpWidget(pages(under: true, plays: true));
+    await t.pumpWidget(pages(under: false, plays: true));
+    expect(t.getSize(find.byKey(bar)).height, 118);
+    await t.pumpWidget(pages(under: false, plays: false));
+    await t.pumpAndSettle();
     // And it has changed before it is seen again.
     await t.pumpWidget(pages(under: true, plays: false));
     await t.pumpWidget(pages(under: true, plays: true));
