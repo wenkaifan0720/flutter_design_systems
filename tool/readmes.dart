@@ -5,8 +5,8 @@
 // Without a directory it checks every design system of site/looks.json, ui_core and ui_core_test. A README has what a
 // reader wants before they install the package: what it is, pictures, a first app and the components. Everything else is
 // on the design system's page on the documentation site, site/look_pages/<design system>.md, and for the last two in
-// their doc/. Checked are the sections, their names and their order, at most _mostWords words, code and pictures left
-// out, and for a design system:
+// their doc/. Checked are the sections, their names and their order, at most _mostWords words, code, pictures and
+// tables left out, and for a design system:
 //
 //   - the opening: the pubspec's description, then the first paragraph of the design system's page;
 //   - the first app: "Books", with one row and a button that shows a toast, in at most _mostLines lines, and no
@@ -55,11 +55,12 @@ const _notes = {
   'followed list': 'stays at its end',
   'schedule': 'events by days and hours',
   'swap': 'one for another',
+  'text editor': 'with flutter_quill',
   'wizard': 'a form in steps',
   'work mark': "a task's state",
 };
 
-const _mostWords = 450;
+const _mostWords = 280;
 
 /// How long a first app may be. One UI's, with slivers and buttons at the bottom, has the most.
 const _mostLines = 27;
@@ -130,6 +131,7 @@ String _components(String look) {
 
 int _wordsIn(String readme) => readme
     .replaceAll(RegExp(r'^`{3}.*?^`{3}', multiLine: true, dotAll: true), '')
+    .replaceAll(RegExp(r'^\|.*$', multiLine: true), '')
     .replaceAll(RegExp('<[^>]*>', dotAll: true), '')
     .replaceAll(RegExp(r'\]\([^)]*\)'), ']')
     .split(RegExp(r'\s+'))

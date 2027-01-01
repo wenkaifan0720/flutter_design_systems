@@ -9,12 +9,12 @@ import 'package:lacquer_ui/lacquer_ui.dart'
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart' show StudioScope;
 import 'package:stint_lacquer/design/theme.dart' show siteStyles;
-import 'package:stint_lacquer/fonts.dart';
 import 'package:stint_lacquer/stint_lacquer.dart';
 
 import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/entries.dart';
 import '../../stint_core/test/support/screen.dart';
+import 'fonts.dart';
 
 // What is Art Deco's own on the pages: the clock over the desk, programmes that
 // add up, a hole in the rack for every project and chat, a door for each project,
@@ -24,7 +24,7 @@ void main() {
   final studio = StudioTester(
     (launch, repository) =>
         StintLacquer(launch: launch, repository: repository),
-    loadFonts: loadLacquerSiteFonts,
+    loadFonts: loadTestFonts,
   );
   checkEnds(studio, design: 'lacquer_ui');
   checkFacesAtEnds(studio);

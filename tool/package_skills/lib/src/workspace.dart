@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:yaml/yaml.dart';
 
 /// This repository: where its packages, its documentation's components and the
 /// skills' own files stand.
@@ -41,6 +42,13 @@ class Workspace {
       throw StateError('site/looks.json has no "$look"');
     }
     return looks;
+  }
+
+  /// The packages that the documentation's examples may use.
+  Set<String> get docsPackages {
+    final file = File(p.join(root, 'site', 'examples', 'pubspec.yaml'));
+    final pubspec = loadYaml(file.readAsStringSync()) as YamlMap;
+    return {...(pubspec['dependencies'] as YamlMap).keys.cast<String>()};
   }
 
   /// Whether the documentation is still that of an earlier release of

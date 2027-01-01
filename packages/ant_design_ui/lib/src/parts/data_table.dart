@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../icons/icons.dart';
 import '../surface/face.dart';
 import '../surface/surface.dart';
 import '../theme/metrics.dart';
@@ -31,7 +30,8 @@ typedef AntDataTableController<R> = RawDataTableController<R>;
 /// [detailBuilder] a row can open to show more. For the pages, put an
 /// [AntPagination] below it.
 ///
-/// For a table without all this, use an [AntTable].
+/// For a table without all this, use an [AntTable], and for thousands of rows or
+/// cells that people change an [AntDataGrid].
 ///
 /// ```dart
 /// AntDataTable<Project>(
@@ -290,7 +290,7 @@ class AntDataTable<R> extends StatelessWidget {
                   child: switch (row.toggleExpanded) {
                     null => null,
                     final toggle => Center(
-                      child: _Plus(isOpen: row.isExpanded, onTap: toggle),
+                      child: AntPlus(isOpen: row.isExpanded, onTap: toggle),
                     ),
                   },
                 ),
@@ -368,7 +368,7 @@ class AntDataTable<R> extends StatelessWidget {
       children: [
         Flexible(child: column.labelWidget ?? Text(column.label)),
         if (column.sortable)
-          _Carets(
+          AntCarets(
             sort: sort,
             on: c.primary.base,
             // Darker as the heading is.
@@ -407,126 +407,4 @@ class AntDataTable<R> extends StatelessWidget {
       ..add(EnumProperty<AntSize>('size', size, defaultValue: null))
       ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
   }
-}
-
-// The two small arrows of a heading: the one it is sorted by is blue.
-class _Carets extends StatelessWidget {
-  const _Carets({required this.sort, required this.on, required this.off});
-
-  final RawSortDirection? sort;
-  final Color on, off;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget caret(AntIconData icon, RawSortDirection way, double y) =>
-        Positioned(
-          top: y,
-          child: AntIcon(
-            icon,
-            size: 12,
-            applyTextScaling: false,
-            color: sort == way ? on : off,
-          ),
-        );
-    return SizedBox(
-      width: 12,
-      height: 20,
-      child: Stack(
-        children: [
-          caret(AntIcons.caretUpFilled, RawSortDirection.ascending, 0),
-          caret(AntIcons.caretDownFilled, RawSortDirection.descending, 8),
-        ],
-      ),
-    );
-  }
-}
-
-// The plus in a box at a row's start, which turns into a minus. The row says
-// whether it is open, and opens by the arrow keys.
-class _Plus extends StatefulWidget {
-  const _Plus({required this.isOpen, required this.onTap});
-
-  final bool isOpen;
-  final VoidCallback onTap;
-
-  @override
-  State<_Plus> createState() => _PlusState();
-}
-
-class _PlusState extends State<_Plus> {
-  bool _over = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final part = AntPart(context, const [], const {});
-    final c = part.colors;
-    return ExcludeSemantics(
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _over = true),
-        onExit: (_) => setState(() => _over = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onTap,
-          child: Padding(
-            padding: EdgeInsets.all(part.isMobile ? 12 : 4),
-            child: TweenAnimationBuilder<double>(
-              duration: rawReduceMotionOf(context) ? Duration.zero : antSlow,
-              curve: Curves.easeOut,
-              tween: Tween(end: widget.isOpen ? 0 : 1),
-              builder: (context, t, _) => CustomPaint(
-                size: const Size.square(16),
-                painter: _PlusPainter(
-                  up: t,
-                  fill: c.container,
-                  line: _over ? c.link.hover : c.borderSecondary,
-                  ink: _over ? c.link.hover : c.text,
-                  radius: part.corners.sm,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PlusPainter extends CustomPainter {
-  const _PlusPainter({
-    required this.up,
-    required this.fill,
-    required this.line,
-    required this.ink,
-    required this.radius,
-  });
-
-  final double up, radius;
-  final Color fill, line, ink;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final box = RRect.fromRectAndRadius(
-      Offset.zero & size,
-      Radius.circular(radius),
-    );
-    final sign = Paint()..color = ink;
-    canvas
-      ..drawRRect(box, Paint()..color = line)
-      ..drawRRect(box.deflate(1), Paint()..color = fill)
-      ..translate(size.width / 2, size.height / 2);
-    final bar = Rect.fromCenter(center: Offset.zero, width: 9, height: 1);
-    canvas
-      ..drawRect(bar, sign)
-      ..rotate(math.pi / 2 * up)
-      ..drawRect(bar, sign);
-  }
-
-  @override
-  bool shouldRepaint(_PlusPainter old) =>
-      old.up != up ||
-      old.fill != fill ||
-      old.line != line ||
-      old.ink != ink ||
-      old.radius != radius;
 }

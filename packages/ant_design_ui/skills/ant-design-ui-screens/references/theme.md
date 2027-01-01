@@ -65,6 +65,7 @@
 
 ## `AntMetrics`: `theme.metrics.lg`
 
+- `forTablet`: These for a tablet: a small control as high as the usual one is here, and that as high as a large one.
 - `controlHeight`: The height of a control.
 - `controlHeightSmall`: The height of a small control.
 - `controlHeightLarge`: The height of a large control.

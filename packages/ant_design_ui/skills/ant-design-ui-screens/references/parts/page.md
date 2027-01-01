@@ -15,6 +15,7 @@ The app itself: theme, dark theme, page motion, messages. AntApp.router takes a 
 - `Color? color`: The app's colour for the system; white when null.
 - `AntThemeData? theme`: The light theme; `AntThemeData.light` when null.
 - `AntThemeData? darkTheme`: The dark theme; `AntThemeData.dark` when null.
+- `AntDevice? device`: The device whose components are shown, in both themes: a desktop's, a tablet's or a phone's.
 - `Brightness? brightness`: Light or dark; when null, as on the device.
 - `Locale? locale`: The language; the device's when null.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own translations, used before those of ui_core.
@@ -33,6 +34,7 @@ Round every page of an app that stands on another app widget.
 - `required Widget child`: The app's pages.
 - `AntThemeData? theme`: The light theme; `AntThemeData.light` when null.
 - `AntThemeData? darkTheme`: The dark theme; `AntThemeData.dark` when null.
+- `AntDevice? device`: The device whose components are shown, in both themes: a desktop's, a tablet's or a phone's.
 - `Brightness? brightness`: Light or dark; when null, as on the device.
 - `ScrollBehavior scrollBehavior = const AntScrollBehavior()`: How the scroll views in the app scroll.
 
@@ -122,6 +124,8 @@ What can be done with the rows that are chosen, at the foot of a table.
 ## Its pieces
 
 `AntConfirmType`: `confirm`, `info`, `success`, `warning`, `error`
+
+`AntDevice`: `desktop`, `tablet`, `mobile`
 
 `AntMenuItem<T>(…)`: An item of an `AntMenu`: a page, a submenu or a group with a title.
 

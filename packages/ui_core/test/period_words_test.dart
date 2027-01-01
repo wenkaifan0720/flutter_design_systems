@@ -28,6 +28,79 @@ void main() {
     expect(words('sv').weekYearLabel(monday), 'Vecka 53, 2026');
   });
 
+  test('a date in a field, and the week, month, quarter or year it is in', () {
+    final date = DateTime(2026, 11, 18);
+    String label(
+      String language,
+      RawCalendarUnit unit, [
+      bool numbers = false,
+    ]) => words(language).dateLabel(date, unit: unit, numbersWeeks: numbers);
+    expect(words('en').dateLabel(date), 'Nov 18, 2026');
+    // From Sunday in American English, from Monday in German or where it is said.
+    expect(label('en', RawCalendarUnit.week), 'Nov 15 – Nov 21, 2026');
+    expect(label('de', RawCalendarUnit.week), '16. Nov. – 22. Nov. 2026');
+    expect(
+      words('en').dateLabel(
+        date,
+        unit: RawCalendarUnit.week,
+        firstWeekday: DateTime.monday,
+        numbersWeeks: true,
+      ),
+      'Week 47 of 2026',
+    );
+    expect(label('en', RawCalendarUnit.month), 'November 2026');
+    expect(label('ja', RawCalendarUnit.month), '2026年11月');
+    expect(label('en', RawCalendarUnit.quarter), 'Q4 2026');
+    expect(label('en', RawCalendarUnit.year), '2026');
+  });
+
+  test('a range in a field writes the year that both share once', () {
+    String label(
+      String language,
+      String start,
+      String? end,
+      RawCalendarUnit unit,
+    ) => words(language).rangeLabel(
+      RawDateRange(
+        DateTime.parse(start),
+        end == null ? null : DateTime.parse(end),
+      ),
+      unit: unit,
+    );
+    const day = RawCalendarUnit.day, month = RawCalendarUnit.month;
+    String weeks(String start, String end) => words('en').rangeLabel(
+      RawDateRange(DateTime.parse(start), DateTime.parse(end)),
+      unit: RawCalendarUnit.week,
+      firstWeekday: DateTime.monday,
+      numbersWeeks: true,
+    );
+    expect(
+      weeks('2026-11-09', '2026-11-22'),
+      'Week 46 of 2026 – Week 47 of 2026',
+    );
+    expect(weeks('2026-11-16', '2026-11-22'), 'Week 47 of 2026');
+    expect(
+      label('en', '2026-11-16', '2026-11-22', day),
+      'Nov 16 – Nov 22, 2026',
+    );
+    expect(
+      label('en', '2026-12-28', '2027-01-03', day),
+      'Dec 28, 2026 – Jan 3, 2027',
+    );
+    expect(
+      label('en', '2026-10-01', '2026-11-30', month),
+      'October – November 2026',
+    );
+    expect(label('ja', '2026-10-01', '2026-11-30', month), '2026年10月 – 11月');
+    // One month, also while the range has no end yet.
+    expect(label('en', '2026-11-01', '2026-11-30', month), 'November 2026');
+    expect(label('en', '2026-11-01', null, month), 'November 2026');
+    expect(
+      label('en', '2026-01-01', '2026-06-30', RawCalendarUnit.quarter),
+      'Q1 – Q2 2026',
+    );
+  });
+
   group('each language has every name:', () {
     final names = {
       for (final name in rawPeriodTexts['en']!.keys)

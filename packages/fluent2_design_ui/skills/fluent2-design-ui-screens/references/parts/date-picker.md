@@ -15,14 +15,18 @@ A date picker takes one day, chosen from a calendar or typed.
 `Fluent2DatePicker(…)`
 
 - `required DateTime? value`: The picked day; null shows the hint.
-- `required ValueChanged<DateTime>? onChanged`: Called with the picked day; null disables it.
+- `required ValueChanged<DateTime>? onChanged`: Called with the picked day, or the first day of the picked week, month, quarter or year; null disables it.
 - `String? semanticLabel`: The name for a screen reader; when null, the surrounding form field's label.
 - `String? hintText`: Shown while no day is picked; "Select a date..." in the app's language when null.
 - `Widget? hint`: Shown instead of `hintText`, which still names the field for a screen reader.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What the user picks: a day, or a whole week, month, quarter or year.
 - `DateTime? firstDate`: The first day that can be picked; no limit when null.
 - `DateTime? lastDate`: The last day that can be picked; no limit when null.
+- `bool Function(DateTime)? selectable`: Which days from `firstDate` to `lastDate` can be picked; all when null.
 - `DateTime? today`: The day marked as today; the current day when null.
-- `String Function(DateTime)? format`: Writes the day as text; when null, as "Nov 4, 2026" in the app's language.
+- `int? firstDayOfWeek`: The first day of the week, from `DateTime.monday` to `DateTime.sunday`; the one of the app's language when null.
+- `bool? showWeekNumbers`: Whether the number of each week stands beside it, as in `Fluent2Calendar.showWeekNumbers`.
+- `String Function(DateTime)? format`: Writes `value` as text; when null, as "Nov 4, 2026" or "November 2026" in the app's language.
 - `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: How strongly it stands out.
 - `Fluent2InputSize size = Fluent2InputSize.medium`: The size.
 - `bool invalid = false`: Whether it has a red border for an error.
@@ -34,6 +38,8 @@ A date picker takes one day, chosen from a calendar or typed.
 `Fluent2InputAppearance`: `outline`, `underline`, `filledDarker`, `filledLighter`
 
 `Fluent2InputSize`: `small`, `medium`, `large`
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 ## Set a due date
 

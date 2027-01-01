@@ -4,6 +4,7 @@
     "value",
     "max",
     "step",
+    "axis",
     "semanticLabel",
     "valueLabel",
     "onChanged"

@@ -17,7 +17,7 @@ Future<void> _page(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     SpectrumApp(
-      theme: SpectrumThemeData.light(scale: SpectrumScale.medium),
+      theme: SpectrumThemeData.light(device: SpectrumDevice.desktop),
       home: CustomScrollView(
         slivers: [
           SpectrumSliverAppBar(
@@ -89,7 +89,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       SpectrumApp(
-        theme: SpectrumThemeData.light(scale: SpectrumScale.large),
+        theme: SpectrumThemeData.light(device: SpectrumDevice.mobile),
         home: const CustomScrollView(
           slivers: [
             SpectrumSliverAppBar(title: 'Settings'),

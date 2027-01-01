@@ -6,10 +6,12 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'anchored_overlay.dart';
 import 'internal/browser_menu.dart';
 import 'internal/contents_headings.dart';
 import 'internal/heading_level.dart';
@@ -289,6 +291,7 @@ class RawContents extends StatefulWidget {
     this.topBuilder,
     this.sideWidth = 220,
     this.minPageWidth = 680,
+    this.maxPageWidth = double.infinity,
     required this.child,
   });
 
@@ -312,6 +315,10 @@ class RawContents extends StatefulWidget {
   /// How wide the page is at least beside that list.
   final double minPageWidth;
 
+  /// How wide the page is at most. In more room it stands in the middle, together
+  /// with its list, and a wheel or a finger beside them scrolls it too.
+  final double maxPageWidth;
+
   /// The page, with its scroll view.
   final Widget child;
 
@@ -333,7 +340,14 @@ class RawContents extends StatefulWidget {
       ..add(ObjectFlagProperty.has('sideBuilder', sideBuilder))
       ..add(ObjectFlagProperty.has('topBuilder', topBuilder))
       ..add(DoubleProperty('sideWidth', sideWidth, defaultValue: 220))
-      ..add(DoubleProperty('minPageWidth', minPageWidth, defaultValue: 680));
+      ..add(DoubleProperty('minPageWidth', minPageWidth, defaultValue: 680))
+      ..add(
+        DoubleProperty(
+          'maxPageWidth',
+          maxPageWidth,
+          defaultValue: double.infinity,
+        ),
+      );
   }
 }
 
@@ -357,6 +371,11 @@ class _RawContentsState extends State<RawContents> {
   // scroll themselves.
   int _at = 0;
   RawContentsEntry? _held;
+
+  // Where the text of the page begins, from the edge of the room; null before it
+  // is known. It is measured anew in another width and with other headings.
+  double? _textStart;
+  (double, int)? _measuredIn;
 
   // The ways to a heading that are going on.
   int _goings = 0;
@@ -439,11 +458,15 @@ class _RawContentsState extends State<RawContents> {
         unawaited(_showId(wish, atOnce: true));
       }
     }
+    final startWas = _textStart;
+    _findTextStart();
     _at = _passed();
     final now = _places.isEmpty ? null : _places[_at].entry;
     widget.controller?._put(now);
     if (!mounted) return;
-    if (was != _at || !listEquals(before, _shown)) _told.tell();
+    if (was != _at || startWas != _textStart || !listEquals(before, _shown)) {
+      _told.tell();
+    }
     if (_last == null || now == null) {
       _last = now;
       return;
@@ -454,6 +477,35 @@ class _RawContentsState extends State<RawContents> {
     if (_hasMoved && now != _last) widget.onChanged?.call(now);
     _hasMoved = false;
     _last = now;
+  }
+
+  void _findTextStart() {
+    final room = context.findRenderObject();
+    if (_places.isEmpty || room is! RenderBox || !room.hasSize) return;
+    final now = (room.size.width, _places.length);
+    if (_measuredIn == now) return;
+    _measuredIn = now;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    double? start;
+    RenderObject? page;
+    void visit(RenderObject object) {
+      if (object is RenderOffstage && object.offstage) return;
+      // What is in a list inside the page may be scrolled sideways.
+      if (object is RenderAbstractViewport && (page ??= object) != object) {
+        return;
+      }
+      if (object is! RenderParagraph) return object.visitChildren(visit);
+      if (!object.hasSize || object.size.isEmpty) return;
+      final box = MatrixUtils.transformRect(
+        object.getTransformTo(room),
+        Offset.zero & object.size,
+      );
+      final at = isRtl ? room.size.width - box.right : box.left;
+      start = math.min(start ?? at, math.max(0, at));
+    }
+
+    _places.first.home.context.findRenderObject()?.visitChildren(visit);
+    _textStart = start;
   }
 
   // Which one is read.
@@ -581,6 +633,71 @@ class _RawContentsState extends State<RawContents> {
     }
   }
 
+  // The page, if it can be scrolled.
+  ScrollPosition? get _scrollable {
+    if (_places.isEmpty) return null;
+    final position = _places.first.home.position;
+    return position.physics.shouldAcceptUserOffset(position) ? position : null;
+  }
+
+  // A wheel over the list or beside the page, which moved nothing there.
+  void _wheel(PointerSignalEvent event) {
+    final position = _scrollable;
+    if (position == null || event is! PointerScrollEvent) return;
+    final delta = axisDirectionIsReversed(position.axisDirection)
+        ? -event.scrollDelta.dy
+        : event.scrollDelta.dy;
+    final to = clampDouble(
+      position.pixels + delta,
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    if (to == position.pixels) return;
+    GestureBinding.instance.pointerSignalResolver.register(
+      event,
+      (_) => position.pointerScroll(delta),
+    );
+  }
+
+  Drag? _drag;
+
+  // A finger or a trackpad there does the same.
+  Widget _scrollsBeside({required Widget child}) {
+    final behavior = ScrollConfiguration.of(context);
+    return Listener(
+      onPointerSignal: _wheel,
+      behavior: HitTestBehavior.translucent,
+      child: RawGestureDetector(
+        excludeFromSemantics: true,
+        behavior: HitTestBehavior.translucent,
+        gestures: {
+          _DragBeside: GestureRecognizerFactoryWithHandlers<_DragBeside>(
+            () => _DragBeside(() => _scrollable != null),
+            (drag) => drag
+              ..onStart = (details) {
+                _drag = _scrollable?.drag(details, () => _drag = null);
+              }
+              ..onUpdate = (details) {
+                _drag?.update(details);
+              }
+              ..onEnd = (details) {
+                _drag?.end(details);
+              }
+              ..onCancel = () {
+                _drag?.cancel();
+              }
+              ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context)
+              ..velocityTrackerBuilder = behavior.velocityTrackerBuilder(
+                context,
+              )
+              ..supportedDevices = behavior.dragDevices,
+          ),
+        },
+        child: child,
+      ),
+    );
+  }
+
   // The list, if there are two headings. The page is built before it, so its
   // headings are known from the first frame on.
   Widget _list(RawContentsBuilder builder, {required bool isSide}) =>
@@ -610,65 +727,88 @@ class _RawContentsState extends State<RawContents> {
       // Who goes by keys or with a screen reader comes to the list first.
       return FocusTraversalGroup(
         policy: OrderedTraversalPolicy(requestFocusCallback: requestFocus),
-        child: CustomMultiChildLayout(
-          delegate: _Layout(
-            isWide: isWide,
-            textDirection: Directionality.of(context),
-          ),
-          children: [
-            LayoutId(
-              id: _Slot.page,
-              child: Semantics(
-                sortKey: const OrdinalSortKey(1),
-                child: FocusTraversalOrder(
-                  order: const NumericFocusOrder(1),
-                  child: FocusTraversalGroup(
-                    policy: ReadingOrderTraversalPolicy(
-                      requestFocusCallback: requestFocus,
-                    ),
-                    child: NotificationListener<ScrollMetricsNotification>(
-                      onNotification: _measured,
-                      child: NotificationListener<ScrollNotification>(
-                        onNotification: _scrolled,
-                        child: ContentsScope(
-                          headings: _headings,
-                          child: widget.child,
+        child: _scrollsBeside(
+          child: CustomMultiChildLayout(
+            delegate: _Layout(
+              isWide: isWide,
+              maxPageWidth: widget.maxPageWidth,
+              textDirection: Directionality.of(context),
+            ),
+            children: [
+              LayoutId(
+                id: _Slot.page,
+                child: Semantics(
+                  sortKey: const OrdinalSortKey(1),
+                  child: FocusTraversalOrder(
+                    order: const NumericFocusOrder(1),
+                    child: FocusTraversalGroup(
+                      policy: ReadingOrderTraversalPolicy(
+                        requestFocusCallback: requestFocus,
+                      ),
+                      child: NotificationListener<ScrollMetricsNotification>(
+                        onNotification: _measured,
+                        child: NotificationListener<ScrollNotification>(
+                          onNotification: _scrolled,
+                          child: ContentsScope(
+                            headings: _headings,
+                            child: widget.child,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-            if (builder != null)
-              LayoutId(
-                id: _Slot.list,
-                child: Semantics(
-                  sortKey: const OrdinalSortKey(0),
-                  child: FocusTraversalOrder(
-                    order: const NumericFocusOrder(0),
-                    child: FocusTraversalGroup(
-                      policy: ReadingOrderTraversalPolicy(
-                        requestFocusCallback: requestFocus,
+              if (builder != null)
+                LayoutId(
+                  id: _Slot.list,
+                  child: Semantics(
+                    sortKey: const OrdinalSortKey(0),
+                    child: FocusTraversalOrder(
+                      order: const NumericFocusOrder(0),
+                      child: FocusTraversalGroup(
+                        policy: ReadingOrderTraversalPolicy(
+                          requestFocusCallback: requestFocus,
+                        ),
+                        child: _list(builder, isSide: isWide),
                       ),
-                      child: _list(builder, isSide: isWide),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       );
     },
   );
 }
 
+// Scrolls a page from beside it, if the page scrolls.
+class _DragBeside extends VerticalDragGestureRecognizer {
+  _DragBeside(this.canDrag);
+
+  final ValueGetter<bool> canDrag;
+
+  @override
+  bool isPointerAllowed(PointerEvent event) =>
+      canDrag() && super.isPointerAllowed(event);
+
+  @override
+  bool isPointerPanZoomAllowed(PointerPanZoomStartEvent event) =>
+      canDrag() && super.isPointerPanZoomAllowed(event);
+}
+
 enum _Slot { page, list }
 
 class _Layout extends MultiChildLayoutDelegate {
-  _Layout({required this.isWide, required this.textDirection});
+  _Layout({
+    required this.isWide,
+    required this.maxPageWidth,
+    required this.textDirection,
+  });
 
   final bool isWide;
+  final double maxPageWidth;
   final TextDirection textDirection;
 
   @override
@@ -690,30 +830,262 @@ class _Layout extends MultiChildLayoutDelegate {
               ),
       );
     }
-    final isRtl = textDirection == TextDirection.rtl;
-    if (isWide) {
-      layoutChild(
-        _Slot.page,
-        BoxConstraints.tight(Size(size.width - taken.width, size.height)),
-      );
-      positionChild(_Slot.page, Offset(isRtl ? taken.width : 0, 0));
-      positionChild(
-        _Slot.list,
-        Offset(isRtl ? 0 : size.width - taken.width, 0),
-      );
-    } else {
-      layoutChild(
-        _Slot.page,
-        BoxConstraints.tight(Size(size.width, size.height - taken.height)),
-      );
-      positionChild(_Slot.page, Offset(0, taken.height));
-      if (hasChild(_Slot.list)) positionChild(_Slot.list, Offset.zero);
-    }
+    final beside = isWide ? taken.width : 0.0,
+        top = isWide ? 0.0 : taken.height;
+    final page = Size(
+          math.min(size.width - beside, maxPageWidth),
+          size.height - top,
+        ),
+        left = (size.width - page.width - beside) / 2,
+        isRtl = textDirection == TextDirection.rtl;
+    layoutChild(_Slot.page, BoxConstraints.tight(page));
+    positionChild(_Slot.page, Offset(isRtl ? left + beside : left, top));
+    if (!hasChild(_Slot.list)) return;
+    positionChild(
+      _Slot.list,
+      !isWide
+          ? Offset.zero
+          : isRtl
+          ? Offset(left, 0)
+          : Offset(left + page.width, 0),
+    );
   }
 
   @override
   bool shouldRelayout(_Layout old) =>
-      old.isWide != isWide || old.textDirection != textDirection;
+      old.isWide != isWide ||
+      old.maxPageWidth != maxPageWidth ||
+      old.textDirection != textDirection;
+}
+
+/// Builds the button of a [RawContentsMenu]. It goes from edge to edge of the
+/// page's room; `margin` is how much is left at each side of the text in it.
+///
+/// {@category Navigation}
+typedef RawContentsButtonBuilder = Widget Function(
+  BuildContext context,
+  RawOverlayAnchor anchor,
+  double margin,
+);
+
+/// A button above a page that opens its contents, for
+/// [RawContents.topBuilder].
+///
+/// The button and what opens have the edges of the page's text: on a phone the
+/// list is as wide as the text, and 360 wide in a window of 600 or more.
+///
+/// ```dart
+/// RawContentsMenu(
+///   contents: contents,
+///   pagePadding: 16,
+///   buttonBuilder: (context, anchor, margin) => RawButton(
+///     onPressed: anchor.toggle,
+///     expanded: anchor.isOpen,
+///     builder: (context, states, _) => Padding(
+///       padding: EdgeInsets.symmetric(horizontal: margin, vertical: 12),
+///       child: Text(contents.current.label),
+///     ),
+///   ),
+///   overlayBuilder: (context, info) => ColoredBox(
+///     color: const Color(0xFFFFFFFF),
+///     child: RawContentsList(
+///       contents: contents,
+///       onShown: (_) => info.close(),
+///       entryBuilder: (context, entry, states) => Text(entry.label),
+///     ),
+///   ),
+/// )
+/// ```
+///
+/// {@category Navigation}
+class RawContentsMenu extends StatelessWidget {
+  /// Opens a list of [contents].
+  const RawContentsMenu({
+    super.key,
+    required this.contents,
+    required this.pagePadding,
+    this.gap = 4,
+    required this.buttonBuilder,
+    required this.overlayBuilder,
+  });
+
+  /// The headings, from the builder of a [RawContents].
+  final RawContentsDetails contents;
+
+  /// The space that the design system's pages leave at each side of their text.
+  ///
+  /// A page with less has that here too. A scaffold may also leave the space,
+  /// beside the whole [RawContents]; the button still goes from edge to edge.
+  final double pagePadding;
+
+  /// The space between the button and what opens.
+  final double gap;
+
+  /// Draws the button.
+  final RawContentsButtonBuilder buttonBuilder;
+
+  /// Draws what opens. It gets its width, and its greatest height.
+  final RawPopoverOverlayBuilder overlayBuilder;
+
+  static const double _below = 8;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final page = math.min(box.maxWidth, contents._state.widget.maxPageWidth),
+          most = (box.maxWidth - page) / 2 + pagePadding,
+          beside = (MediaQuery.widthOf(context) - box.maxWidth) / 2,
+          text = math.min(most, contents._state._textStart ?? most),
+          // Text at the very edge of the window says nothing about the page.
+          start = text < 1 && beside < 1
+              ? most
+              : text,
+          // A scaffold that leaves the space beside its body has done it for
+          // the page; the button goes over that space, to the window's edges.
+          bleed = text < 1 && (beside - pagePadding).abs() < 1
+              ? pagePadding
+              : 0.0,
+          room = box.maxWidth + 2 * bleed,
+          margin = start + bleed,
+          width = room - 2 * margin;
+      final popover = RawPopover(
+        placement: RawPopoverPlacement(
+          gap: gap,
+          // Its own padding keeps it off the edges.
+          margin: 0,
+          matchAnchorWidth: false,
+          maxWidth: math.max(1, room),
+        ),
+        semanticLabel: RawWidgetsLocalizations.of(context).contentsLabel,
+        anchorBuilder: (context, anchor) =>
+            buttonBuilder(context, anchor, margin),
+        overlayBuilder: (context, info) => Padding(
+          padding: EdgeInsets.fromLTRB(margin, 0, margin, _below),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: math.max(0, info.maxSize.height - _below),
+            ).tighten(width: room < 600 ? width : math.min(360, width)),
+            child: overlayBuilder(context, info),
+          ),
+        ),
+      );
+      if (bleed == 0) return popover;
+      return OverflowBox(
+        minWidth: room,
+        maxWidth: room,
+        fit: OverflowBoxFit.deferToChild,
+        child: popover,
+      );
+    },
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        IterableProperty<String>('contents', [
+          for (final entry in contents.entries) entry.label,
+        ]),
+      )
+      ..add(DoubleProperty('pagePadding', pagePadding))
+      ..add(DoubleProperty('gap', gap, defaultValue: 4))
+      ..add(ObjectFlagProperty.has('buttonBuilder', buttonBuilder))
+      ..add(ObjectFlagProperty.has('overlayBuilder', overlayBuilder));
+  }
+}
+
+/// "On this page" and the name of the section that is read, in one line: the
+/// text in the button of a [RawContentsMenu].
+///
+/// In a short line the name of the section has half of it at least.
+///
+/// ```dart
+/// RawContentsTitle(
+///   contents: contents,
+///   style: const TextStyle(color: Color(0xFF666666)),
+///   sectionStyle: const TextStyle(fontWeight: FontWeight.w600),
+/// )
+/// ```
+///
+/// {@category Navigation}
+class RawContentsTitle extends StatelessWidget {
+  /// Shows the section of [contents] that is read.
+  const RawContentsTitle({
+    super.key,
+    required this.contents,
+    this.spacing = 8,
+    this.style,
+    this.sectionStyle,
+  });
+
+  /// The headings, from the builder of a [RawContents].
+  final RawContentsDetails contents;
+
+  /// The space between the two.
+  final double spacing;
+
+  /// The style of "On this page".
+  final TextStyle? style;
+
+  /// The style of the section's name.
+  final TextStyle? sectionStyle;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final name = TextPainter(
+        text: TextSpan(
+          text: contents.current.label,
+          style: DefaultTextStyle.of(context).style.merge(sectionStyle),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final room = math.max(0.0, box.maxWidth - spacing),
+          left = room - name.width.ceilToDouble();
+      name.dispose();
+      return Row(
+        spacing: spacing,
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: math.max(room / 2, left)),
+            child: Text(
+              RawWidgetsLocalizations.of(context).contentsLabel,
+              style: style,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Flexible(
+            child: Text(
+              contents.current.label,
+              style: sectionStyle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('contents', contents.current.label))
+      ..add(DoubleProperty('spacing', spacing, defaultValue: 8))
+      ..add(DiagnosticsProperty<TextStyle>('style', style, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'sectionStyle',
+          sectionStyle,
+          defaultValue: null,
+        ),
+      );
+  }
 }
 
 /// Draws one entry of a [RawContentsList]. `states` has [WidgetState.selected]

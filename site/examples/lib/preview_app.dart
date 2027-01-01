@@ -9,7 +9,7 @@ import 'package:flutter/services.dart'
 import 'package:flutter/semantics.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:stint_core/stint_core.dart' show LookAdjustments;
+import 'package:stint_core/stint_core.dart' show LookAdjustments, StyleFonts;
 import 'package:web/web.dart' as web;
 
 import 'in_turn.dart';
@@ -66,6 +66,8 @@ class _PreviewState extends State<Preview> {
       ? SemanticsBinding.instance.ensureSemantics()
       : null;
   final _libraries = <String, Future<PreviewLook>>{};
+  // The typefaces of the styles of each look that is loaded.
+  final _styleFonts = <String, StyleFonts?>{};
   late final StreamSubscription<web.Event> _locationChanges;
   Uri _route = Uri();
   var _navigator = GlobalKey<NavigatorState>();
@@ -81,13 +83,41 @@ class _PreviewState extends State<Preview> {
     _readLocation();
     _locationChanges = web.EventStreamProviders.hashChangeEvent
         .forTarget(web.window)
-        .listen((_) {
-          setState(_readLocation);
+        .listen((_) async {
+          final look = _address.pathSegments.firstOrNull;
+          if (!_hasFonts(look)) await _loadFonts(look);
+          if (mounted) setState(_readLocation);
         });
   }
 
+  Uri get _address => Uri.tryParse(Uri.base.fragment) ?? Uri();
+
+  // Whether the typefaces of the preset in the address are there.
+  bool _hasFonts(String? look) =>
+      _styleFonts[look]?.has(_address.queryParameters['preset']) ?? true;
+
+  // Loads them, and the next ones where the address names another preset by
+  // then. Without them the preset is drawn in a typeface of the browser's.
+  Future<void> _loadFonts(String? look) async {
+    try {
+      while (!_hasFonts(look)) {
+        await _styleFonts[look]!.load(_address.queryParameters['preset']);
+      }
+    } catch (_) {}
+  }
+
+  Future<PreviewLook> _load(
+    String id,
+    Future<PreviewLook> Function() load,
+  ) async {
+    final look = await load();
+    _styleFonts[id] = look.styleFonts;
+    await _loadFonts(id);
+    return look;
+  }
+
   void _readLocation() {
-    final next = Uri.tryParse(Uri.base.fragment) ?? Uri();
+    final next = _address;
     final paletteChanged = [
       'theme',
       'palette',
@@ -104,7 +134,7 @@ class _PreviewState extends State<Preview> {
       _lookId = look;
       final load = widget.lookLoaders[look];
       _library = look != null && load != null
-          ? _libraries.putIfAbsent(look, () => inTurn(load))
+          ? _libraries.putIfAbsent(look, () => inTurn(() => _load(look, load)))
           : null;
     }
   }

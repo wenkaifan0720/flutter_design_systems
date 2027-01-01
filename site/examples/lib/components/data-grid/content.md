@@ -6,7 +6,7 @@ A data grid is a table of thousands of rows whose cells people can select, copy 
 
 **Use instead:**
 
-- [Data table](../data-table/) for some dozens of rows, or for rows that open.
+- [Data table](../data-table/) for some dozens of rows, or for rows that open under themselves. In a grid, show the details of a row beside it or in a sheet.
 - [Table](../table/) for figures people only read.
 - [Tree view](../tree-view/) for things that only have a name, such as folders.
 
@@ -17,6 +17,10 @@ Here are 2,000 entries. Sort them by Hours, then drag the mouse over some cells,
 ## Change the hours
 
 Type over a cell, or open it with Enter, a double click or a second tap, and go on with Enter or Tab. Paste a column from your spreadsheet into Hours: the grid reads numbers, money and dates in the language of the app and says how many values didn't fit. Your app gets all rows that changed at once, so that one press of Undo takes them back.
+
+## Select entries and bill them
+
+A column of check boxes selects rows. Tick some, and the button bills them all. With Shift a click takes all rows from the last box, and the box in the heading selects every row of the grid.
 
 ## Add up the hours of each client
 
@@ -31,6 +35,8 @@ A row can hold others, such as a project and its parts. Press the arrow to open 
 Here are 20,000 entries on a pretended server, which takes half a second to answer. Drag the scroll bar: grey bars stand for rows on their way, as high as the rows, so that nothing moves when they come. Sort by Hours, and the server sorts. Then type 13 into Hours: the server refuses it, the old value comes back, and a tooltip at the cell says why. Enter opens it again with the 13.
 
 Your app writes `load`, which answers with some of the rows and how many there are, and `save`, if people may change them. The grid asks for the rows that people stop at and for those a screen further on. It uses no answer that comes after another sort or search, and shows a button to try again where `load` fails.
+
+A column of check boxes selects the rows that are loaded, and has no box in its heading. For a choice such as "All 12,400 entries", put a button beside the grid, and send your server the search in place of the keys.
 
 ## Groups from a server
 

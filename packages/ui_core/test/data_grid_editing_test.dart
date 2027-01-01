@@ -1,3 +1,5 @@
+import 'dart:ui' show CheckedState;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
@@ -715,6 +717,50 @@ void main() {
       expect(find.text('1 true'), findsOneWidget);
       expect(find.text('Draw false'), findsOneWidget);
     });
+  });
+
+  testWidgets('a yes or no that can be changed is one checkbox for a screen '
+      'reader', (t) async {
+    final semantics = t.ensureSemantics();
+    await show(
+      t,
+      cell: (context, cell) => cell.onChanged != null && cell.value is bool
+          ? RawButton(
+              role: RawButtonRole.checkbox,
+              checked: cell.value! as bool,
+              semanticLabel: cell.column.label,
+              onPressed: () => cell.onChanged!(!(cell.value! as bool)),
+              builder: (context, states, _) =>
+                  const SizedBox.square(key: ValueKey('box'), dimension: 16),
+            )
+          : Text(cell.text, softWrap: false),
+    );
+    SemanticsNode node() =>
+        t.getSemantics(find.byKey(const ValueKey('box')).first);
+    expect(
+      node(),
+      isSemantics(
+        label: 'Billed',
+        hasCheckedState: true,
+        isChecked: false,
+        hasTapAction: true,
+        customActions: const [
+          CustomSemanticsAction(label: 'Copy'),
+          CustomSemanticsAction(label: 'Paste'),
+        ],
+      ),
+    );
+    // As large as the cell, and nothing else is in there.
+    expect(node().rect.size, const Size(100, 20));
+    t.semantics.tap(find.semantics.byPredicate((other) => other == node()));
+    await t.pump();
+    expect(calls.single.single.after.billed, isTrue);
+    expect(controller.range.value?.column, 'billed');
+    expect(
+      node().getSemanticsData().flagsCollection.isChecked,
+      CheckedState.isTrue,
+    );
+    semantics.dispose();
   });
 
   group('emptying', () {

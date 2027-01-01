@@ -1,3 +1,15 @@
+## 2.18.0
+
+### Added
+
+- `data_grid.dart` with `testDataGrid` checks what a design system draws round a `RawDataGrid`: rows on their way and ones that failed, cells that
+  people change, check boxes, groups, trees, sums, menus and large text. It needs ui_core 3.29.0.
+- `contents.dart` with `testContents` checks the list of a page's headings: where it stands on a computer and on a phone, that it marks what is read
+  and goes there by mouse, finger and keys, what a screen reader hears, and that large text has room. It needs ui_core 3.29.0.
+- `period_pickers.dart` with `testPeriodPickers` checks date pickers that take whole weeks, months, quarters or years: what
+  a press gives, the way from the days to the years, the keyboard, and the room on a phone with large text. Its
+  `testTimeRangePicker` does the same for a picker of a range of times. Both need ui_core 3.29.0.
+
 ## 2.17.0
 
 ### Added
@@ -21,6 +33,7 @@
 
 - The checks no longer take a tab or an item of a menu for a button in a test for macOS, Windows or Linux, where ui_core 3.28.0 makes them
   buttons for a screen reader as well.
+- `testFieldMenu` no longer leaves its clipboard to the tests after it.
 
 ## 2.16.0
 

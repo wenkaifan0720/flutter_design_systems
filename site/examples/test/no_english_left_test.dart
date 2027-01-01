@@ -28,7 +28,8 @@ const _mixesLeadings = {'liquid_glass'};
 
 /// Words that are the same in German, the code of a country, how a colour's code
 /// is written, and the name of the area with the toasts: that is above the
-/// example, in the app's own language.
+/// example, in the app's own language. Of the months, Mar, May, Oct and Dec are
+/// not: they show whether a calendar is in English.
 const _allowed = {
   'Mo',
   'Fr',
@@ -39,6 +40,14 @@ const _allowed = {
   'AM',
   'PM',
   'November',
+  'Jan',
+  'Feb',
+  'Apr',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Nov',
   'Minute',
   'Information',
   'Maximum',

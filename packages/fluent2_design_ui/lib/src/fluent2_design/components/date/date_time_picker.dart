@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
+import '../../parts/calendar.dart';
 import '../../parts/measure.dart';
 import '../../theme.dart';
 import '../button/button.dart';
@@ -178,12 +179,14 @@ class _Fluent2DateTimePickerState extends State<Fluent2DateTimePicker> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
-            child: Fluent2Calendar(
-              value: picker.calendar.selectedDate,
-              onChanged: picker.calendar.select,
-              today: widget.today,
-              firstDate: widget.firstDate,
-              lastDate: widget.lastDate,
+            child: Fluent2CalendarSurface(
+              child: Fluent2Calendar(
+                value: picker.calendar.selectedDate,
+                onChanged: picker.calendar.select,
+                today: widget.today,
+                firstDate: widget.firstDate,
+                lastDate: widget.lastDate,
+              ),
             ),
           ),
           SizedBox(height: t.spacing.m),
@@ -278,7 +281,7 @@ class _Fluent2DateTimePickerState extends State<Fluent2DateTimePicker> {
     return sized(
       Fluent2FieldPopover(
         controller: _portal,
-        width: _monthWidth(context) + 2 * t.spacing.m + 2,
+        width: fluent2CalendarWidth(context) + 2 * t.spacing.m + 2,
         maxHeight: 640,
         isWhole: true,
         opener: _button,
@@ -331,17 +334,6 @@ class _Fluent2DateTimePickerState extends State<Fluent2DateTimePicker> {
       ),
     );
   }
-}
-
-// The calendar's month: seven days of the date picker's, growing with the
-// text.
-double _monthWidth(BuildContext context) {
-  final style = context.fluent2Theme.body1Strong;
-  final size = style.fontSize!;
-  final grow =
-      math.max(0.0, MediaQuery.textScalerOf(context).scale(size) - size) *
-      (style.height ?? 1);
-  return 7 * (32 + grow);
 }
 
 // The room either side of a figure, for its selection mark.

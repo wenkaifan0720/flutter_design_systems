@@ -840,7 +840,18 @@ final class Fluent2ButtonLook {
     if (side != null && fluent2KeepsBorder(look)) {
       return side.copyWith(color: colors.stroke);
     }
-    return side ?? BorderSide(color: colors.stroke, width: t.strokes.thin);
+    return side ??
+        BorderSide(
+          color: colors.stroke,
+          // Without a fill of its own, its line says that it is on. On a phone
+          // it has one.
+          width:
+              appearance == Fluent2ButtonAppearance.outline &&
+                  states.contains(WidgetState.selected) &&
+                  !fluent2OnMobile(t)
+              ? t.strokes.thicker
+              : t.strokes.thin,
+        );
   }
 
   /// The least width: the style's, or else [fallback]; none on Windows.
@@ -1134,7 +1145,10 @@ class Fluent2Button extends StatelessWidget {
                         icon!,
                         size: look.glyph(states),
                         color: face.glyph,
-                        active: fluent2IconActiveOn(states),
+                        active: fluent2IconActiveOn(
+                          states,
+                          context.fluent2Theme,
+                        ),
                       );
                 return look.box(
                   states,
@@ -1323,7 +1337,8 @@ class Fluent2IconButton extends StatelessWidget {
                     on ? (filled ?? icon) : icon,
                     size: look.glyph(states),
                     color: color ?? face.glyph,
-                    active: on || fluent2IconActiveOn(states),
+                    active:
+                        on || fluent2IconActiveOn(states, context.fluent2Theme),
                   ),
                 );
                 final b = badge;
@@ -1492,7 +1507,9 @@ class Fluent2ToggleButton extends StatelessWidget {
                         value ? (checkedIcon ?? icon!) : icon!,
                         size: look.glyph(states),
                         color: face.glyph,
-                        active: value || fluent2IconActiveOn(states),
+                        active:
+                            value ||
+                            fluent2IconActiveOn(states, context.fluent2Theme),
                       );
                 return look.box(
                   states,
@@ -1684,7 +1701,7 @@ class Fluent2CompoundButton extends StatelessWidget {
                         icon!,
                         size: 40,
                         color: face.glyph,
-                        active: fluent2IconActiveOn(states),
+                        active: fluent2IconActiveOn(states, t),
                       ),
                     if (expand)
                       Expanded(child: words)
@@ -1838,7 +1855,10 @@ class Fluent2MenuButton extends StatelessWidget {
                           icon,
                           size: look.glyph(states),
                           color: face.glyph,
-                          active: fluent2IconActiveOn(states),
+                          active: fluent2IconActiveOn(
+                            states,
+                            context.fluent2Theme,
+                          ),
                         ),
                         if (!_isIconOnly) SizedBox(width: m.gap),
                       ],
@@ -1935,7 +1955,8 @@ class Fluent2SplitAction {
 }
 
 /// A button with a second, narrow one beside it that opens a menu with related
-/// [actions].
+/// [actions]. With [selected] it turns something on and off, such as a list
+/// with the kinds of list in the menu.
 ///
 /// ```dart
 /// Fluent2SplitButton(icon: Fluent2Icon(Fluent2Icons.arrowReply), appearance: Fluent2ButtonAppearance.primary, onPressed: reply, actions: [Fluent2SplitAction('Reply all', onPressed: replyAll), Fluent2SplitAction('Forward', onPressed: forward)], child: Text('Reply'))
@@ -1946,6 +1967,7 @@ class Fluent2SplitButton extends StatelessWidget {
     required this.child,
     required this.onPressed,
     required this.actions,
+    this.selected,
     this.menuLabel,
     this.appearance = Fluent2ButtonAppearance.secondary,
     this.size = Fluent2ButtonSize.medium,
@@ -1959,6 +1981,10 @@ class Fluent2SplitButton extends StatelessWidget {
 
   /// Called when the main action is pressed; null disables that half.
   final VoidCallback? onPressed;
+
+  /// Whether it is on, for a button that turns something on and off. Change it
+  /// in [onPressed]. Null is a button that isn't on or off.
+  final bool? selected;
 
   /// The entries of the menu; when empty, the second half is disabled.
   final List<Fluent2SplitAction> actions;
@@ -1996,7 +2022,13 @@ class Fluent2SplitButton extends StatelessWidget {
     );
     final m = look.metrics;
     final h = look.height;
-    final divider = appearance == Fluent2ButtonAppearance.primary
+    final on = selected ?? false;
+    final divider =
+        on &&
+            fluent2OnWindows(t) &&
+            appearance == Fluent2ButtonAppearance.secondary
+        ? Fluent2WinColors.of(t).controlStrokeColorOnAccentTertiary
+        : appearance == Fluent2ButtonAppearance.primary
         ? t.colors.neutralStrokeOnBrand
         : t.colors.neutralStroke1;
     final words = Fluent2Localizations.of(context);
@@ -2051,7 +2083,7 @@ class Fluent2SplitButton extends StatelessWidget {
           );
     Widget main(Set<WidgetState> states) {
       return Fluent2Eased<Fluent2ButtonColors>(
-        value: look.colors(states),
+        value: look.colors(states, checked: on),
         lerp: Fluent2ButtonColors.lerp,
         builder: (context, face) {
           final stroke = look.side(states, face);
@@ -2088,7 +2120,7 @@ class Fluent2SplitButton extends StatelessWidget {
                       icon!,
                       size: look.glyph(states),
                       color: face.glyph,
-                      active: fluent2IconActiveOn(states),
+                      active: on || fluent2IconActiveOn(states, t),
                     ),
                   fluent2CapCentred(
                     fluent2Text(
@@ -2109,11 +2141,13 @@ class Fluent2SplitButton extends StatelessWidget {
 
     Widget toggle(Set<WidgetState> states, bool open) {
       // While its menu is open the chevron half holds its pressed face.
-      final held = open && states.press != Fluent2Press.disabled
-          ? {...states, WidgetState.pressed}
-          : states;
+      final held = {
+        ...states,
+        if (on) WidgetState.selected,
+        if (open && states.press != Fluent2Press.disabled) WidgetState.pressed,
+      };
       return Fluent2Eased<Fluent2ButtonColors>(
-        value: look.colors(held),
+        value: look.colors(held, checked: on),
         lerp: Fluent2ButtonColors.lerp,
         builder: (context, face) {
           final stroke = look.side(held, face);
@@ -2155,6 +2189,7 @@ class Fluent2SplitButton extends StatelessWidget {
       RawSplitButton(
         label: fluent2PlainText(child) ?? '',
         onPressed: onPressed,
+        selected: selected,
         menuLabel:
             menuLabel ?? words.moreOptionsFor(fluent2PlainText(child) ?? ''),
         minimumSize: Size(0, least),
@@ -2200,6 +2235,7 @@ class Fluent2SplitButton extends StatelessWidget {
       ..add(fluent2WidgetProperty('child', child))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
       ..add(IterableProperty<Fluent2SplitAction>('actions', actions))
+      ..add(DiagnosticsProperty<bool>('selected', selected, defaultValue: null))
       ..add(StringProperty('menuLabel', menuLabel, defaultValue: null))
       ..add(
         EnumProperty<Fluent2ButtonAppearance>(

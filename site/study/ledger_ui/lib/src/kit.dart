@@ -1619,8 +1619,8 @@ class _LedgerKit extends StudioKit {
     await openAt(
       anchor,
       label: label,
-      menu: (context, builder) => _MenuOver<int>(
-        label: label,
+      menu: (context, builder) => LedgerMenuAnchor<int>(
+        semanticLabel: label,
         alignEnd: atEnd,
         value: switch (choices.indexWhere((choice) => choice.chosen)) {
           -1 => null,
@@ -1639,8 +1639,8 @@ class _LedgerKit extends StudioKit {
                   : choice.leading,
             ),
         ],
-        onChosen: (i) => chosen = choices[i].value,
-        anchorBuilder: builder,
+        onChanged: (i) => chosen = choices[i].value,
+        anchor: builder,
       ),
     );
     return chosen;

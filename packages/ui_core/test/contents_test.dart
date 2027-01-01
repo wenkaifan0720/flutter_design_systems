@@ -28,6 +28,7 @@ Widget _contents({
   TextDirection textDirection = TextDirection.ltr,
   bool reduceMotion = false,
   bool hasMark = false,
+  double maxPageWidth = double.infinity,
 }) => harness(
   MediaQuery(
     data: MediaQueryData(size: size, disableAnimations: reduceMotion),
@@ -38,6 +39,7 @@ Widget _contents({
         child: RawContents(
           controller: controller,
           onChanged: onChanged,
+          maxPageWidth: maxPageWidth,
           sideBuilder: (context, contents) => RawContentsList(
             contents: contents,
             markBuilder: hasMark
@@ -123,12 +125,13 @@ ScrollPosition _position(WidgetTester tester) => tester
     .position;
 
 // Scrolls with a wheel.
-Future<void> _scroll(WidgetTester tester, double by) async {
+Future<void> _scroll(
+  WidgetTester tester,
+  double by, {
+  Offset at = const Offset(300, 300),
+}) async {
   await tester.sendEventToBinding(
-    PointerScrollEvent(
-      position: const Offset(300, 300),
-      scrollDelta: Offset(0, by),
-    ),
+    PointerScrollEvent(position: at, scrollDelta: Offset(0, by)),
   );
   await tester.pumpAndSettle();
 }
@@ -465,6 +468,112 @@ void main() {
     });
   });
 
+  group('beside the page', () {
+    testWidgets('a wide window has room at both sides', (tester) async {
+      await _pump(tester, _contents(child: _page(_five), maxPageWidth: 720));
+      expect(
+        tester.getRect(find.byType(SingleChildScrollView).first),
+        const Rect.fromLTWH(30, 0, 720, 600),
+      );
+      expect(tester.getTopLeft(find.text('>#A')).dx, 750);
+      await tester.pumpWidget(
+        _contents(
+          child: _page(_five),
+          maxPageWidth: 720,
+          textDirection: TextDirection.rtl,
+        ),
+      );
+      await tester.pump();
+      expect(tester.getTopRight(find.text('>#A')).dx, 250);
+    });
+
+    testWidgets('a narrow one has it below what stands above', (tester) async {
+      await _pump(
+        tester,
+        _contents(
+          child: _page(_five),
+          maxPageWidth: 720,
+          size: const Size(800, 600),
+        ),
+      );
+      expect(
+        tester.getRect(find.byKey(const ValueKey('top'))),
+        const Rect.fromLTWH(0, 0, 800, 40),
+      );
+      expect(
+        tester.getRect(find.byType(SingleChildScrollView)),
+        const Rect.fromLTWH(40, 40, 720, 560),
+      );
+    });
+
+    testWidgets('a wheel scrolls the page', (tester) async {
+      await _pump(tester, _contents(child: _page(_five), maxPageWidth: 720));
+      await _scroll(tester, 100, at: const Offset(10, 300));
+      expect(_position(tester).pixels, 100);
+      await _scroll(tester, 100, at: const Offset(800, 20));
+      expect(_position(tester).pixels, 200);
+      await _scroll(tester, 100);
+      expect(_position(tester).pixels, 300);
+      await _scroll(tester, 99999, at: const Offset(10, 300));
+      expect(_position(tester).pixels, _position(tester).maxScrollExtent);
+    });
+
+    testWidgets('a finger and a trackpad scroll the page', (tester) async {
+      await _pump(tester, _contents(child: _page(_five), maxPageWidth: 720));
+      await tester.dragFrom(const Offset(10, 300), const Offset(0, -100));
+      await tester.pumpAndSettle();
+      expect(_position(tester).pixels, inInclusiveRange(80, 100));
+      final trackpad = TestPointer(2, PointerDeviceKind.trackpad);
+      await tester.sendEventToBinding(
+        trackpad.panZoomStart(const Offset(800, 300)),
+      );
+      for (var i = 1; i <= 10; i++) {
+        await tester.sendEventToBinding(
+          trackpad.panZoomUpdate(
+            const Offset(800, 300),
+            pan: Offset(0, -20.0 * i),
+          ),
+        );
+        await tester.pump();
+      }
+      await tester.sendEventToBinding(trackpad.panZoomEnd());
+      await tester.pumpAndSettle();
+      expect(_position(tester).pixels, greaterThan(200));
+    });
+
+    testWidgets('a list that scrolls itself goes first', (tester) async {
+      await _pump(
+        tester,
+        _contents(child: _page([for (var i = 0; i < 40; i++) ('S$i', 300)])),
+      );
+      final list = tester
+          .state<ScrollableState>(
+            find.ancestor(
+              of: find.text('>#S0'),
+              matching: find.byType(Scrollable),
+            ),
+          )
+          .position;
+      await _scroll(tester, 100, at: const Offset(900, 100));
+      expect(list.pixels, 100);
+      expect(_position(tester).pixels, 0);
+      list.jumpTo(list.maxScrollExtent);
+      await _scroll(tester, 100, at: const Offset(900, 100));
+      expect(_position(tester).pixels, 100);
+    });
+
+    testWidgets('a page that fits stays', (tester) async {
+      await _pump(
+        tester,
+        _contents(child: _page(const [('A', 100), ('B', 100)])),
+      );
+      await _scroll(tester, 100, at: const Offset(900, 300));
+      await tester.dragFrom(const Offset(900, 300), const Offset(0, -100));
+      await tester.pumpAndSettle();
+      expect(_position(tester).pixels, 0);
+    });
+  });
+
   group('a long list', () {
     Widget list({Map<int, RawContentsEntry>? headings, double before = 0}) =>
         CustomScrollView(
@@ -717,6 +826,236 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('in B focused'), findsOne);
       semantics.dispose();
+    });
+  });
+
+  group('the menu above a page', () {
+    Future<void> open(
+      WidgetTester tester,
+      double width, {
+      TextDirection textDirection = TextDirection.ltr,
+      double height = 600,
+    }) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = Size(width, height);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        harness(
+          RawContents(
+            key: UniqueKey(),
+            maxPageWidth: 700,
+            topBuilder: (context, contents) => RawContentsMenu(
+              contents: contents,
+              pagePadding: 16,
+              gap: 6,
+              buttonBuilder: (context, anchor, margin) => GestureDetector(
+                key: const ValueKey('button'),
+                onTap: anchor.toggle,
+                child: Container(
+                  height: 40,
+                  color: const Color(0xFFFFFFFF),
+                  padding: EdgeInsets.symmetric(horizontal: margin),
+                  child: const SizedBox.expand(key: ValueKey('inside')),
+                ),
+              ),
+              overlayBuilder: (context, info) => KeyedSubtree(
+                key: const ValueKey('list'),
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      for (final entry in contents.entries)
+                        GestureDetector(
+                          onTap: () => contents.show(entry),
+                          child: SizedBox(height: 30, child: Text(entry.label)),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  for (var i = 0; i < 40; i++) ..._section('Part $i', 80),
+                ],
+              ),
+            ),
+          ),
+          textDirection: textDirection,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('button')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('has the edges of the text', (tester) async {
+      for (final (width, textDirection, left, right) in const [
+        (400.0, TextDirection.ltr, 16.0, 384.0),
+        (400.0, TextDirection.rtl, 16.0, 384.0),
+        // In the middle, as the page, and 360 wide.
+        (800.0, TextDirection.ltr, 66.0, 426.0),
+        (800.0, TextDirection.rtl, 374.0, 734.0),
+      ]) {
+        await open(tester, width, textDirection: textDirection);
+        final button = tester.getRect(find.byKey(const ValueKey('button')));
+        expect((button.left, button.right), (0, width));
+        final inside = tester.getRect(find.byKey(const ValueKey('inside')));
+        final margin = width == 400 ? 16 : 66;
+        expect((inside.left, width - inside.right), (margin, margin));
+        final list = tester.getRect(find.byKey(const ValueKey('list')));
+        expect((list.left, list.right), (left, right), reason: '$width');
+        expect(list.top, 46);
+        expect(list.bottom, 592);
+      }
+    });
+
+    testWidgets('has the edges of a page in less room', (tester) async {
+      for (final textDirection in TextDirection.values) {
+        for (final (beside, inside, button, text) in const [
+          // A scaffold left the space: the button goes over it.
+          (16.0, 0.0, 0.0, 16.0),
+          // A page on another one, and one without any space of its own.
+          (16.0, 16.0, 16.0, 32.0),
+          (40.0, 0.0, 40.0, 40.0),
+          // More space than usual, less, and none.
+          (0.0, 30.0, 0.0, 16.0),
+          (0.0, 10.0, 0.0, 10.0),
+          (0.0, 0.0, 0.0, 16.0),
+        ]) {
+          tester.view
+            ..devicePixelRatio = 1
+            ..physicalSize = const Size(400, 600);
+          addTearDown(tester.view.reset);
+          final sideways = ScrollController(initialScrollOffset: 20);
+          addTearDown(sideways.dispose);
+          await tester.pumpWidget(
+            harness(
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: beside),
+                child: RawContents(
+                  key: UniqueKey(),
+                  topBuilder: (context, contents) => RawContentsMenu(
+                    contents: contents,
+                    pagePadding: 16,
+                    buttonBuilder: (context, anchor, margin) => GestureDetector(
+                      key: const ValueKey('button'),
+                      onTap: anchor.toggle,
+                      child: Container(
+                        height: 40,
+                        color: const Color(0xFFFFFFFF),
+                        padding: EdgeInsets.symmetric(horizontal: margin),
+                        child: const SizedBox.expand(key: ValueKey('inside')),
+                      ),
+                    ),
+                    overlayBuilder: (context, info) =>
+                        const SizedBox(key: ValueKey('list'), height: 90),
+                  ),
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.symmetric(horizontal: inside),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final title in ['A', 'B']) ...[
+                          // A title may begin further in than the text.
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(start: 9),
+                            child: RawContentsHeading(
+                              label: title,
+                              child: Text(title),
+                            ),
+                          ),
+                          const Text('Text'),
+                          const SizedBox(height: 500),
+                        ],
+                        // A row that scrolls sideways has begun before.
+                        SingleChildScrollView(
+                          controller: sideways,
+                          scrollDirection: Axis.horizontal,
+                          child: const SizedBox(
+                            width: 900,
+                            child: Text('Sideways'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              textDirection: textDirection,
+            ),
+          );
+          await tester.pumpAndSettle();
+          final reason = '$beside beside and $inside inside, $textDirection';
+          Rect rectOf(String key) => tester.getRect(find.byKey(ValueKey(key)));
+          expect(
+            (rectOf('button').left, rectOf('button').right),
+            (button, 400 - button),
+            reason: reason,
+          );
+          expect(
+            (rectOf('inside').left, rectOf('inside').right),
+            (text, 400 - text),
+            reason: reason,
+          );
+          await tester.tap(find.byKey(const ValueKey('button')));
+          await tester.pumpAndSettle();
+          expect(
+            (rectOf('list').left, rectOf('list').right),
+            (text, 400 - text),
+            reason: reason,
+          );
+        }
+      }
+    });
+
+    testWidgets('has room for the name of the section', (tester) async {
+      // Each letter is 14 wide, so "On this page" is 168.
+      for (final (width, name, words, section) in const [
+        (400.0, 'Loans', 168.0, 70.0),
+        (250.0, 'Loans', 168.0, 70.0),
+        (400.0, 'Notifications from people', 168.0, 224.0),
+        (100.0, 'Notifications from people', 46.0, 46.0),
+      ]) {
+        await tester.pumpWidget(
+          harness(
+            Align(
+              child: SizedBox(
+                width: width,
+                child: DefaultTextStyle(
+                  style: const TextStyle(fontSize: 14),
+                  child: RawContents(
+                    key: UniqueKey(),
+                    topBuilder: (context, contents) =>
+                        RawContentsTitle(contents: contents),
+                    child: _page([(name, 900), ('B', 900)]),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        Rect rectOf(String text) => tester.getRect(
+          find.descendant(
+            of: find.byType(RawContentsTitle),
+            matching: find.text(text),
+          ),
+        );
+        final first = rectOf('On this page'), second = rectOf(name);
+        expect(first.width, lessThanOrEqualTo(words), reason: '$width $name');
+        expect(second.left, first.right + 8);
+        expect(second.width, lessThanOrEqualTo(section));
+        if (width > 100) expect(first.width, words);
+        if (name == 'Loans') expect(second.width, section);
+      }
+    });
+
+    testWidgets('has no room, and does not break', (tester) async {
+      await open(tester, 200, height: 60);
+      expect(tester.takeException(), isNull);
     });
   });
 

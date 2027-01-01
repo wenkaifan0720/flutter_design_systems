@@ -20,5 +20,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/IBMPlexSans.ttf
-    - assets/IBMPlexSans-OFL.txt
+    # In lib, so that they have one path here and in the app that embeds it.
+    - packages/stint_gloss/assets/IBMPlexSans.ttf
+    - packages/stint_gloss/assets/IBMPlexSans-OFL.txt

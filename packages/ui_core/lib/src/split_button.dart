@@ -80,8 +80,8 @@ class RawSplitButtonDetails {
   /// Which of the two buttons it is.
   final RawSplitPart part;
 
-  /// The button's states. The one that opens the menu is [WidgetState.selected]
-  /// while the menu is open.
+  /// The button's states. The main button is [WidgetState.selected] while
+  /// [RawSplitButton.selected], the one that opens the menu while it is open.
   final Set<WidgetState> states;
 
   /// Whether the menu is open.
@@ -127,6 +127,7 @@ class RawSplitButton extends StatelessWidget {
     required this.buttonBuilder,
     required this.itemBuilder,
     required this.surfaceBuilder,
+    this.selected,
     this.menuLabel,
     this.layoutBuilder,
     this.minimumSize = const Size(40, 40),
@@ -146,6 +147,11 @@ class RawSplitButton extends StatelessWidget {
   /// Called when the main button is pressed; null disables that button, but not
   /// the menu.
   final VoidCallback? onPressed;
+
+  /// Whether the main button is on, for one that turns something on and off,
+  /// such as a list with the kinds of list in the menu. Change it in
+  /// [onPressed]. Null is a button that isn't on or off.
+  final bool? selected;
 
   /// The items of the menu. Without any, the button for the menu is disabled.
   final List<RawSplitAction> actions;
@@ -248,6 +254,8 @@ class RawSplitButton extends StatelessWidget {
           onKeyEvent: open,
           minimumSize: minimumSize,
           mouseCursor: mouseCursor,
+          selected: selected ?? false,
+          semanticSelected: selected,
           semanticLabel: label,
           excludeSemantics: true,
           builder: (context, states, _) => buttonBuilder(
@@ -338,6 +346,7 @@ class RawSplitButton extends StatelessWidget {
           )
         >.has('surfaceBuilder', surfaceBuilder),
       )
+      ..add(DiagnosticsProperty<bool>('selected', selected, defaultValue: null))
       ..add(StringProperty('menuLabel', menuLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<Widget>(

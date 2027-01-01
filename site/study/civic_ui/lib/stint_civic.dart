@@ -20,9 +20,9 @@ part 'src/today.dart';
 part 'src/projects.dart';
 part 'src/time.dart';
 
-/// Loads Civic's typeface before a host app mounts its study.
+/// Loads the typefaces before a host app mounts its study.
 Future<Widget> openStintCivic(StintLaunch launch) async {
-  await loadCivicSiteFonts();
+  await Future.wait([civicLoadFonts(), siteStyleFonts.loadFor(launch)]);
   return StintCivic(launch: launch);
 }
 

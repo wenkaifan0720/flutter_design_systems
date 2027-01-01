@@ -1,17 +1,12 @@
-import 'package:flutter/services.dart';
-import 'package:lacquer_ui/lacquer_ui.dart' show lacquerLoadFonts;
+import 'package:stint_core/stint_core.dart' show StyleFonts;
 
-Future<void>? _fonts;
-
-/// Loads Art Deco's own faces and the three its presets set words in. An app
-/// that copies a preset lists its files under `fonts:` in its pubspec instead.
-Future<void> loadLacquerSiteFonts() => _fonts ??= Future.wait([
-  lacquerLoadFonts(),
-  _load('Playfair Display', 'PlayfairDisplay.ttf'),
-  _load('Inter', 'Inter.ttf'),
-  _load('Poiret One', 'PoiretOne.ttf'),
-]).then((_) {});
-
-Future<void> _load(String family, String file) => (FontLoader(
-  family,
-)..addFont(rootBundle.load('packages/stint_lacquer/assets/$file'))).load();
+/// The typefaces of Art Deco's presets.
+final siteStyleFonts = StyleFonts('packages/stint_lacquer/assets', const {
+  'salon': {'Playfair Display': 'PlayfairDisplay.ttf'},
+  'brand_house': {
+    'Playfair Display': 'PlayfairDisplay.ttf',
+    'Inter': 'Inter.ttf',
+  },
+  'deco_office': {'Inter': 'Inter.ttf'},
+  'ocean_drive': {'Poiret One': 'PoiretOne.ttf'},
+});

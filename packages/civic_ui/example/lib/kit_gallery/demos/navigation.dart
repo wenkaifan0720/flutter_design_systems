@@ -24,7 +24,7 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
   intro:
       'The places of a service, always named in words. The current one is '
       'in bold ink with a bar in the action colour; the rest are links.',
-  sections: const [_Bar(), _Side(), _Tabs(), _Trail()],
+  sections: const [_Bar(), _Side(), _Tabs(), _Trail(), _Contents()],
 );
 
 /// Four destinations with the second destination selected.
@@ -145,6 +145,60 @@ class _Trail extends StatelessWidget {
           ),
           const CivicBreadcrumb(label: 'Resident permit'),
         ],
+      ),
+    ],
+  );
+}
+
+const _rules = [
+  (
+    'Opening hours',
+    'From nine to seven, and on Saturdays to one. The box by the door takes '
+        'books at night too.',
+  ),
+  (
+    'Loans',
+    'Eight books for four weeks. A film or a game is yours for one. You can '
+        'keep a book for longer as long as nobody waits for it.',
+  ),
+  (
+    'Late books',
+    'We write two days before a book is due. After that it is ten cents a day, '
+        'and never more than the price of the book.',
+  ),
+  (
+    'Rooms',
+    'The two rooms under the roof are free for groups of up to eight. Ask at '
+        'the desk, or book one from your account.',
+  ),
+];
+
+class _Contents extends StatelessWidget {
+  const _Contents();
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'In-page navigation',
+    caption: 'The headings of a long page, and which of them is read.',
+    children: [
+      SizedBox(
+        height: 300,
+        child: CivicInPageNavigation(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                for (final (title, text) in _rules) ...[
+                  CivicSectionHeader(title: Text(title)),
+                  Text(text),
+                  const SizedBox(height: 40),
+                ],
+              ],
+            ),
+          ),
+        ),
       ),
     ],
   );

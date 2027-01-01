@@ -284,6 +284,10 @@ class _SearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors, type = context.type, w = context.words;
     final phone = context.isPhone;
+    // As large as in a field on this device.
+    final words = context.look.device == AntDevice.tablet
+        ? type.large
+        : type.base;
     // The line a preset draws round its fields.
     final rim = context.look.inputStyle?.side?.resolve(const {});
     return RawButton(
@@ -315,7 +319,7 @@ class _SearchField extends StatelessWidget {
               children: [
                 AntIcon(
                   AntIcons.searchOutlined,
-                  size: type.base.fontSize,
+                  size: words.fontSize,
                   color: phone ? c.textTertiary : c.text,
                 ),
                 Expanded(
@@ -323,7 +327,7 @@ class _SearchField extends StatelessWidget {
                     w.searchOrAsk,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: type.base.copyWith(color: c.textQuaternary),
+                    style: words.copyWith(color: c.textQuaternary),
                   ),
                 ),
                 if (!phone)

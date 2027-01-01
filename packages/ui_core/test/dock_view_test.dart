@@ -371,9 +371,10 @@ void main() {
         _dividerAfter(tester, 'tasks'),
         kind: PointerDeviceKind.mouse,
       );
+      // A mouse sends several moves in a frame.
       for (var i = 0; i < 6; i++) {
         await drag.moveBy(const Offset(10, 0));
-        await tester.pump();
+        if (i.isOdd) await tester.pump();
       }
       expect(_width(tester, 'tasks'), moreOrLessEquals(260, epsilon: 1));
       expect(_width(tester, 'comments'), 240);
@@ -396,6 +397,19 @@ void main() {
       );
       await tester.pump();
       expect(_width(tester, 'tasks'), 160);
+      await tester.pump();
+      // And so it stands below the pointer as that comes back.
+      final back = await tester.startGesture(
+        _dividerAfter(tester, 'tasks'),
+        kind: PointerDeviceKind.mouse,
+      );
+      for (final by in const [60.0, -300.0, 100.0, 180.0]) {
+        await back.moveBy(Offset(by, 0));
+      }
+      await tester.pump();
+      expect(_width(tester, 'tasks'), moreOrLessEquals(200, epsilon: 1));
+      await back.up();
+      await tester.pump();
     });
 
     testWidgets('goes back with Escape, and tells nothing', (tester) async {

@@ -1,0 +1,14 @@
+{
+  "order": 78.7,
+  "group": "Containers",
+  "title": "Drag and drop",
+  "examples": {
+    "put-files-away": "Put files into folders",
+    "sort-a-folder": "Drag from a list into a tree"
+  },
+  "previewHeight": 420,
+  "phonePreviewHeight": 440,
+  "parameters": {
+    "icon": "The icon on the card that goes along."
+  }
+}

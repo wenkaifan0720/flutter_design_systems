@@ -339,7 +339,7 @@ class _AntInputNumberState extends State<AntInputNumber> {
                 if (_over) WidgetState.hovered,
                 if (RawInputDecorator.isErrorOf(context)) WidgetState.error,
               },
-              size: part.size,
+              size: part.asked,
             );
             return antUnderline(
               own,

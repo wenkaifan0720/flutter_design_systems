@@ -1,0 +1,4 @@
+{
+  "widget": "AntAnchor",
+  "parameters": ["controller", "onChanged", "maxPageWidth", "child"]
+}

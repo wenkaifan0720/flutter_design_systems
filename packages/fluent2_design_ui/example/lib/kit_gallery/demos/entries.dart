@@ -21,6 +21,10 @@ Widget kitEntriesDemo(Brightness brightness) => kitScreen(
     kitSection('Files to attach', children: [kitSpecimenFileUpload()]),
     kitSection('A stay', children: [kitSpecimenDateRangePicker()]),
     kitSection('A time', children: [kitSpecimenTimePicker()]),
+    kitSection(
+      'From a time to a time',
+      children: [kitSpecimenTimeRangePicker()],
+    ),
     kitSection('On the wheel', children: [kitSpecimenWheelPicker()]),
     kitSection('A colour', children: [kitSpecimenColorPicker()]),
   ],
@@ -130,6 +134,31 @@ Widget kitSpecimenTimePicker() {
           onChanged: (v) => set(() => start = v),
         ),
         const Fluent2TimePicker(semanticLabel: 'Ends', onChanged: null),
+      ],
+    ),
+  );
+}
+
+Widget kitSpecimenTimeRangePicker() {
+  RawTimeRange? hours = const RawTimeRange(
+    RawTimeOfDay(hour: 22, minute: 0),
+    RawTimeOfDay(hour: 6, minute: 0),
+  );
+  return StatefulBuilder(
+    builder: (context, set) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Fluent2Spacing.m,
+      children: [
+        Fluent2TimeRangePicker(
+          semanticLabel: 'Night shift',
+          value: hours,
+          onChanged: (v) => set(() => hours = v),
+        ),
+        const Fluent2TimeRangePicker(
+          semanticLabel: 'Day off',
+          value: null,
+          onChanged: null,
+        ),
       ],
     ),
   );

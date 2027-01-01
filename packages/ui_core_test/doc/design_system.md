@@ -8,10 +8,12 @@ sizes for a finger and for a mouse.
 |---|---|---|
 | `small_parts.dart` | `testSmallParts` | Swaps, animated rows, counters, arriving text, work marks, code blocks and sound bars: the six states of a mark differ without colour, texts are in the app's language, and nothing moves with Reduce Motion. |
 | `large_parts.dart` | `testLargeParts` | Confirming by a slide or a hold, mentions, the image viewer, the board, suggested text, a table's rows that open and a meter with several colours. Where nothing fills behind the knob of a slide, set `slideFillInset: null`. |
+| `data_grid.dart` | `testDataGrid` | In a data grid people see rows on their way and can load them again, change cells, select rows with check boxes, choose columns and open groups and trees, with a finger, a mouse, the keyboard and a screen reader, and no sum is cut off. |
 | `avatar_group.dart` | `testAvatarGroup` | No avatar covers a letter of its neighbour. |
 | `status_bar.dart` | `testStatusBar`, `testStatusBarTap` | The phone's status bar can be read over the page in light and dark mode, and a tap on an iPhone's takes the page to its top. |
 | `reading_order.dart` | `testBarReadFirst` | A screen reader reads the title and the buttons of an app bar before the page, on a phone, a tablet and a computer. |
 | `page_keyboard.dart` | `testPageKeyboard`, `testSheetKeyboard` | A field at the bottom of a page or a sheet, and the page's footer, stay above the on-screen keyboard. Tab goes through a long page before it goes to the footer. |
+| `contents.dart` | `testContents` | The list of a page's headings stands beside a wide page and opens from a button above a narrow one, with the page's edges. It marks what is read and goes there by mouse, finger and keys, a screen reader hears links, and large text has room. |
 | `sheet.dart` | `testSheetPlace`, `testActionSheetPlace`, `testBesideSheet`, `testSheetOverBar` | A sheet comes from the bottom of a narrow window and opens in the middle of a wide one. Escape and a press beside it close it, also at the bottom of a wide window, and a field in it keeps its text as the width changes. On a phone it covers the navigation bar. |
 | `swipe_back.dart` | `testSwipeBack` | An iPhone's swipe from the edge takes a page back, and a page that may not be left stays. |
 | `page_time.dart` | `testPageTime` | With Reduce Motion a page comes and goes within 100 ms. |

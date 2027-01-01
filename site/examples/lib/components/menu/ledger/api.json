@@ -1,9 +1,11 @@
 {
-  "widget": "LedgerMenu",
+  "widget": "LedgerMenuAnchor",
   "parameters": [
-    "value",
+    "anchor",
     "items",
-    "semanticLabel",
+    "value",
+    "onChanged",
+    "alignEnd",
     "head"
   ]
 }

@@ -1,3 +1,7 @@
+## 1.10.0
+
+## 1.9.0
+
 ## 1.8.0
 
 - **With a Mac's design an app goes calm while another window is in use**, as a Mac's own do. Buttons in the accent or another colour are as plain

@@ -65,11 +65,92 @@ final Map<String, FieldOfWords> _messageFields = {
   ),
 };
 
+final Map<String, Widget Function()> _ofEveryKind = {
+  'text field': () => NothingTextField(controller: _words('')),
+  'text field with a sign': () =>
+      NothingTextField(controller: _words('Hall'), trailing: _sign),
+  'text field with a button': () => NothingTextField(
+    controller: _words('Hall'),
+    trailing: NothingIconButton(
+      icon: _sign,
+      semanticLabel: 'Send',
+      onPressed: () {},
+    ),
+  ),
+  'message field': () =>
+      NothingTextField(controller: _words('Hall'), minLines: 1, maxLines: 6),
+  'message field with a button': () => NothingTextField(
+    controller: _words('Hall'),
+    minLines: 1,
+    maxLines: 6,
+    trailing: NothingIconButton(
+      icon: _sign,
+      semanticLabel: 'Send',
+      onPressed: () {},
+    ),
+  ),
+  'search field': () => NothingSearchField(controller: _words('')),
+  'search field with words': () =>
+      NothingSearchField(controller: _words('Hall')),
+  'password field': () => NothingPasswordField(controller: _words('Hall')),
+  'number field': () => NothingNumberField(value: 2, onChanged: (_) {}),
+  'date field': () =>
+      NothingDateField(value: DateTime(2026, 6, 18), onChanged: (_) {}),
+  'date picker': () => NothingDatePicker(
+    value: DateTime(2026, 6, 18),
+    onChanged: (_) {},
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2030),
+  ),
+  'date range picker': () => NothingDateRangePicker(
+    value: null,
+    onChanged: (_) {},
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2030),
+  ),
+  'date and time field': () => NothingDateTimePicker(
+    value: DateTime(2026, 6, 18),
+    onChanged: (_) {},
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2030),
+  ),
+  'time field': () => NothingTimeField(value: null, onChanged: (_) {}),
+  'tag input': () =>
+      NothingTagInput<String>(values: const [], onChanged: (_) {}),
+  'tag input with options': () => NothingTagInput<String>(
+    options: const ['Hall'],
+    values: const [],
+    onChanged: (_) {},
+  ),
+  'tag input with a tag': () =>
+      NothingTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
+  'combobox': () =>
+      NothingCombobox<String>(options: const ['Hall'], onSelected: (_) {}),
+  'combobox with a value': () => NothingCombobox<String>(
+    options: const ['Hall'],
+    value: 'Hall',
+    onSelected: (_) {},
+  ),
+  'select': () => NothingSelect<String>(
+    items: [const NothingSelectItem(value: 'Hall', label: 'Hall')],
+    value: 'Hall',
+    onChanged: (_) {},
+  ),
+  'text field with a field\'s button': () => NothingTextField(
+    controller: _words('Hall'),
+    trailing: NothingFieldButton(
+      icon: _sign,
+      semanticLabel: 'Send',
+      onPressed: () {},
+    ),
+  ),
+};
+
 void main() {
   group('with a finger,', () {
     testFieldLine(
       loadFonts: nothingLoadFonts,
-      app: (child) => NothingApp(home: child),
+      app: (child) => NothingApp(device: NothingDevice.mobile, home: child),
       fields: _fields,
       messageFields: _messageFields,
       // A field of these sizes on a computer begins between two of the screen's
@@ -78,95 +159,10 @@ void main() {
     );
     testFieldHeight(
       loadFonts: nothingLoadFonts,
-      app: (child) => NothingApp(home: child),
+      app: (child) => NothingApp(device: NothingDevice.mobile, home: child),
       // A select has the check mark before its options.
       lists: const {'combobox', 'tag input with options'},
-      fields: {
-        'text field': () => NothingTextField(controller: _words('')),
-        'text field with a sign': () =>
-            NothingTextField(controller: _words('Hall'), trailing: _sign),
-        'text field with a button': () => NothingTextField(
-          controller: _words('Hall'),
-          trailing: NothingIconButton(
-            icon: _sign,
-            semanticLabel: 'Send',
-            onPressed: () {},
-          ),
-        ),
-        'message field': () => NothingTextField(
-          controller: _words('Hall'),
-          minLines: 1,
-          maxLines: 6,
-        ),
-        'message field with a button': () => NothingTextField(
-          controller: _words('Hall'),
-          minLines: 1,
-          maxLines: 6,
-          trailing: NothingIconButton(
-            icon: _sign,
-            semanticLabel: 'Send',
-            onPressed: () {},
-          ),
-        ),
-        'search field': () => NothingSearchField(controller: _words('')),
-        'search field with words': () =>
-            NothingSearchField(controller: _words('Hall')),
-        'password field': () =>
-            NothingPasswordField(controller: _words('Hall')),
-        'number field': () => NothingNumberField(value: 2, onChanged: (_) {}),
-        'date field': () =>
-            NothingDateField(value: DateTime(2026, 6, 18), onChanged: (_) {}),
-        'date picker': () => NothingDatePicker(
-          value: DateTime(2026, 6, 18),
-          onChanged: (_) {},
-          firstDate: DateTime(2020),
-          lastDate: DateTime(2030),
-        ),
-        'date range picker': () => NothingDateRangePicker(
-          value: null,
-          onChanged: (_) {},
-          firstDate: DateTime(2020),
-          lastDate: DateTime(2030),
-        ),
-        'date and time field': () => NothingDateTimePicker(
-          value: DateTime(2026, 6, 18),
-          onChanged: (_) {},
-          firstDate: DateTime(2020),
-          lastDate: DateTime(2030),
-        ),
-        'time field': () => NothingTimeField(value: null, onChanged: (_) {}),
-        'tag input': () =>
-            NothingTagInput<String>(values: const [], onChanged: (_) {}),
-        'tag input with options': () => NothingTagInput<String>(
-          options: const ['Hall'],
-          values: const [],
-          onChanged: (_) {},
-        ),
-        'tag input with a tag': () =>
-            NothingTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
-        'combobox': () => NothingCombobox<String>(
-          options: const ['Hall'],
-          onSelected: (_) {},
-        ),
-        'combobox with a value': () => NothingCombobox<String>(
-          options: const ['Hall'],
-          value: 'Hall',
-          onSelected: (_) {},
-        ),
-        'select': () => NothingSelect<String>(
-          items: [const NothingSelectItem(value: 'Hall', label: 'Hall')],
-          value: 'Hall',
-          onChanged: (_) {},
-        ),
-        'text field with a field\'s button': () => NothingTextField(
-          controller: _words('Hall'),
-          trailing: NothingFieldButton(
-            icon: _sign,
-            semanticLabel: 'Send',
-            onPressed: () {},
-          ),
-        ),
-      },
+      fields: _ofEveryKind,
     );
   });
 
@@ -175,13 +171,20 @@ void main() {
       loadFonts: nothingLoadFonts,
       app: (child) => RawPlatformScope(
         platform: TargetPlatform.macOS,
-        child: NothingApp(
-          theme: NothingThemeData.light(density: NothingDensity.compact),
-          home: child,
-        ),
+        child: NothingApp(device: NothingDevice.desktop, home: child),
       ),
       fields: _fields,
       messageFields: _messageFields,
+    );
+    testFieldHeight(
+      loadFonts: nothingLoadFonts,
+      app: (child) => RawPlatformScope(
+        platform: TargetPlatform.macOS,
+        child: NothingApp(device: NothingDevice.desktop, home: child),
+      ),
+      // A select has the check mark before its options.
+      lists: const {'combobox', 'tag input with options'},
+      fields: _ofEveryKind,
     );
   });
 }

@@ -5,6 +5,12 @@
   "opens": "click",
   "openText": "Li",
   "previewHeight": 300,
+  "examplePreviewHeights": {
+    "font-size": {
+      "previewHeight": 400,
+      "phonePreviewHeight": 580
+    }
+  },
   "examples": {
     "find-city": "Find a city",
     "font-size": "Take a value that isn’t in the list"

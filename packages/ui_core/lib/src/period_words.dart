@@ -50,6 +50,69 @@ class RawPeriodWords {
     });
   }
 
+  /// [date] as a field shows it, or the whole week, month, quarter or year that it
+  /// is in: "Nov 16, 2026", "November 2026", "Q4 2026" or "2026". A week is its
+  /// days, or with [numbersWeeks] its number, as in [weekYearLabel].
+  String dateLabel(
+    DateTime date, {
+    RawCalendarUnit unit = RawCalendarUnit.day,
+    int? firstWeekday,
+    bool numbersWeeks = false,
+  }) => switch (unit) {
+    RawCalendarUnit.day => _names.words.formatMediumDate(date),
+    RawCalendarUnit.week when numbersWeeks => weekYearLabel(
+      date,
+      firstWeekday: firstWeekday,
+    ),
+    RawCalendarUnit.week => rangeLabel(
+      const RawNamedDateRange.thisWeek().rangeOf(
+        date,
+        firstWeekday ?? _names.words.firstDayOfWeek,
+      ),
+    ),
+    RawCalendarUnit.month => _names.words.formatMonthYear(date),
+    RawCalendarUnit.quarter => quarterYearLabel(date),
+    RawCalendarUnit.year => _names.words.formatYear(date),
+  };
+
+  /// [range] as a field shows it, such as "Nov 16 – Nov 22, 2026", or with another
+  /// [unit] "October – November 2026". A year that both share is written once, and
+  /// so is a single month. Weeks are their days, or with [numbersWeeks] their
+  /// numbers, as in [dateLabel].
+  String rangeLabel(
+    RawDateRange range, {
+    RawCalendarUnit unit = RawCalendarUnit.day,
+    int? firstWeekday,
+    bool numbersWeeks = false,
+  }) {
+    final words = _names.words;
+    final start = range.start;
+    final end = range.end ?? start;
+    if (unit == RawCalendarUnit.week && numbersWeeks) {
+      final weeks = {
+        for (final day in [start, end])
+          weekYearLabel(day, firstWeekday: firstWeekday),
+      };
+      return weeks.join(' – ');
+    }
+    final ofDays = unit == RawCalendarUnit.day || unit == RawCalendarUnit.week;
+    final (short, full) = switch (unit) {
+      RawCalendarUnit.day || RawCalendarUnit.week => (
+        words.formatShortMonthDay,
+        words.formatMediumDate,
+      ),
+      RawCalendarUnit.month => (words.formatMonth, words.formatMonthYear),
+      RawCalendarUnit.quarter => (quarterLabel, quarterYearLabel),
+      RawCalendarUnit.year => (words.formatYear, words.formatYear),
+    };
+    if (!ofDays && full(start) == full(end)) return full(end);
+    if (start.year != end.year) return '${full(start)} – ${full(end)}';
+    // Japanese and others begin with the year.
+    return !ofDays && full(end).startsWith(_names.year(end.year))
+        ? '${full(start)} – ${short(end)}'
+        : '${short(start)} – ${full(end)}';
+  }
+
   /// A length of time in hours and minutes, such as "8 hr 30 min". Of none it is
   /// "0 min".
   String durationLabel(Duration duration) {

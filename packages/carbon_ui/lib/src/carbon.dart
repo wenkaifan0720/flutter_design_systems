@@ -44,6 +44,7 @@ export 'carbon/choices.dart';
 export 'carbon/code_block.dart';
 export 'carbon/collections.dart';
 export 'carbon/confirm.dart';
+export 'carbon/contents.dart';
 export 'carbon/counter.dart';
 export 'carbon/date_time_picker.dart';
 export 'carbon/dial_picker.dart';

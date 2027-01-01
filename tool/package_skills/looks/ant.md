@@ -22,8 +22,9 @@ systemTypeface: true
 ## Intro
 
 Ant Design is made for tools people work with all day: white cards on a pale grey page, thin lines, small close type,
-and one blue for what is chosen and for the one thing to do next. A window under 600 wide gets the parts of Ant Design
-Mobile, a wider one those of Ant Design, from the same code.
+and one blue for what is chosen and for the one thing to do next. With `device: AntDevice.adaptive(context)` on
+`AntApp` a phone gets the parts of Ant Design Mobile, a tablet those of Ant Design in their large size and a computer
+those of Ant Design, from the same code. Without it the width decides: under 600 the phone's.
 
 ## Set up
 
@@ -261,6 +262,7 @@ class _OrdersPageState extends State<OrdersPage> {
 
 | The app's 2 to 5 main places | `AntLayout` with an `AntSider` and its `AntMenu`, and an `AntTabBar` for the phone | `AntTabs`, or a menu that a phone hides behind a button |
 | The same facts of several records | on a computer `AntTable`, or `AntDataTable` to sort, choose or page; on a phone `AntList(inset: true)` with the main facts in each row | the table on a phone, or rows spaced into columns by hand |
+| Thousands of rows, or cells that people select, copy and type in as in a spreadsheet | `AntDataGrid` | `AntDataTable` with a field in every cell |
 | An act on one row of a table | `AntLink` in the last column; more than two behind an `AntDropdown` | a filled `AntButton` in every row |
 | Acts on the rows that are chosen | `AntActionBar` | buttons that stand there while nothing is chosen |
 | Filters over a table | `AntSearch`, `AntSelect` and `AntDateRangePicker` in one `Wrap` over the table, in its card | a panel of filters beside it |

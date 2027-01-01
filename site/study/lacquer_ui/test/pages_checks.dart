@@ -1,7 +1,7 @@
-import 'package:stint_lacquer/fonts.dart';
 import 'package:stint_lacquer/stint_lacquer.dart';
 
 import '../../stint_core/test/support/pages.dart';
+import 'fonts.dart';
 
 // A programme's frame has a second line inside it.
 const _frame = 'what is measured is the inner line of a frame of two lines';
@@ -10,7 +10,7 @@ void main() => checkPages(
   design: 'lacquer_ui',
   app: (launch, repository) =>
       StintLacquer(launch: launch, repository: repository),
-  loadFonts: loadLacquerSiteFonts,
+  loadFonts: loadTestFonts,
   roles: (width) {
     final phone = width < 600;
     return {

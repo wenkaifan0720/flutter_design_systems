@@ -127,3 +127,17 @@ Widget minimalGlyph(
     child: slot,
   ),
 };
+
+/// Marks what a [MinimalDraggable] looks like: a list row in it says that it is
+/// selected on the node that is dragged, not on one of its own.
+class MinimalDraggableFace extends InheritedWidget {
+  /// Marks [child].
+  const MinimalDraggableFace({super.key, required super.child});
+
+  /// Whether [context] is in one.
+  static bool isIn(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<MinimalDraggableFace>() != null;
+
+  @override
+  bool updateShouldNotify(MinimalDraggableFace oldWidget) => false;
+}

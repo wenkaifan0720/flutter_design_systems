@@ -186,7 +186,7 @@ class _SaturdayPageState extends State<SaturdayPage> {
 | Two or more sections of one page | `LedgerTabs` | `LedgerSegmentedControl` |
 | The app's 2 to 5 main places | `LedgerAppShell` | `LedgerTabs`, or a `LedgerNavBar` and a `LedgerSideBar` joined by hand |
 | One of a few options in a form, each worth reading | `LedgerRadio` | `LedgerSelect`: it hides them |
-| One of about 5 to 15 fixed options in a form | `LedgerSelect` | `LedgerMenu`: it runs commands and keeps no value |
+| One of about 5 to 15 fixed options in a form | `LedgerSelect` | `LedgerMenuAnchor`: it runs commands and keeps no value |
 | One of many options, or one that is looked up | `LedgerCombobox` | `LedgerSelect`: too long to scan |
 | Several options of a list | `LedgerCheckboxGroup`, or `LedgerMultiSelect` when there are many | a column of `LedgerSwitch` |
 | A setting that takes effect at once | `LedgerSwitch` | `LedgerCheckbox` |
@@ -198,7 +198,7 @@ class _SaturdayPageState extends State<SaturdayPage> {
 | The same facts of several records | `LedgerRegister`; `LedgerDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `LedgerCounter` | a text that jumps |
 | A headline figure | `LedgerStat` | large text in a `LedgerSlip` |
-| Commands on one thing | `LedgerMenu` from its button; `LedgerActionSheet.show` on a phone | `LedgerSelect`, or a row of buttons on every item |
+| Commands on one thing | `LedgerMenuAnchor` from its button; `LedgerActionSheet.show` on a phone | `LedgerSelect`, or a row of buttons on every item |
 | An answer that is needed before going on (delete, discard) | `LedgerDialog.show`, with `LedgerDialogType.destructive` where something is lost | `LedgerSheet`, `LedgerToast.show` |
 | A short task or form that leaves the page in place | `LedgerSheet.show` | `LedgerDialog`: it is for one question |
 | A list and the details of one item, on a desktop | two `Expanded` in a `Row`; the main button is in the details | `LedgerSideSheet.show`: it is for a short look at an item |

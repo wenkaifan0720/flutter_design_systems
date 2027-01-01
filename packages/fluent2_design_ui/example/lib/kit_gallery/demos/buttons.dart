@@ -275,4 +275,11 @@ Widget kitSpecimenMenuSplit() => kitRow([
     ],
     child: Text('Send'),
   ),
+  Fluent2SplitButton(
+    icon: Fluent2Icon(Fluent2Icons.textBulletListLtr),
+    selected: true,
+    onPressed: () {},
+    actions: [Fluent2SplitAction('Tasks', onPressed: () {})],
+    child: Text('Bullets'),
+  ),
 ]);

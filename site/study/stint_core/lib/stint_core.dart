@@ -36,6 +36,7 @@ export 'src/side_avatar.dart';
 export 'src/side_name.dart';
 export 'src/status_bar.dart';
 export 'src/steps.dart';
+export 'src/style_fonts.dart';
 export 'src/tap_targets.dart';
 export 'src/task_table.dart';
 export 'src/thread.dart';

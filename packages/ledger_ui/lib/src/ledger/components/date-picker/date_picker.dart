@@ -19,6 +19,7 @@ import '../button/button.dart';
 import '../date-range-picker/date_range_picker.dart';
 import '../icon-button/icon_button.dart';
 import '../money/money.dart';
+import '../popover/popover.dart';
 import '../pressable/pressable.dart';
 import '../sheet.dart';
 import '../text-field/text_field.dart';
@@ -1073,8 +1074,11 @@ class _CalendarState extends State<_Calendar> {
             style: widget.style,
           ),
         ),
-        const SizedBox(height: _ruleTop),
-        ledgerTotalRule(t, color: widget.wrong ? t.danger : null),
+        // In a card at its field the card's edge closes the month.
+        if (!_AtField.around(context)) ...[
+          const SizedBox(height: _ruleTop),
+          ledgerTotalRule(t, color: widget.wrong ? t.danger : null),
+        ],
       ],
     );
   }
@@ -1569,8 +1573,9 @@ class _LedgerDateFieldState extends State<LedgerDateField> {
     super.dispose();
   }
 
-  // The month in a sheet, as the picker's day pill raises it: it stands on
-  // the chosen day, or, with none, on the current date with no day struck.
+  // In a narrow window the month comes in a sheet, as the picker's day pill
+  // raises it: it stands on the chosen day, or, with none, on the current date
+  // with no day struck.
   Future<void> _raise() async {
     final onClear = widget.onClear;
     final title = widget.labelText ?? LedgerLocalizations.of(context).date;
@@ -1617,20 +1622,49 @@ class _LedgerDateFieldState extends State<LedgerDateField> {
   Widget build(BuildContext context) {
     final raw = RawWidgetsLocalizations.of(context);
     final day = widget.value;
-    return _ledgerPickedLine(
-      context,
-      labelText: widget.labelText,
-      hintText: widget.hintText ?? raw.datePickerHelpText,
-      helperText: widget.helperText,
-      errorText: widget.errorText,
-      isRequired: widget.isRequired,
-      focusNode: _focus,
-      autofocus: widget.autofocus,
-      open: _open,
-      style: widget.style,
-      onTap: widget.onChanged == null ? null : _raise,
-      shown: day == null ? null : raw.formatMediumDate(day),
-      spoken: day == null ? null : raw.formatFullDate(day),
+    final title = widget.labelText ?? LedgerLocalizations.of(context).date;
+    final onClear = widget.onClear;
+    return _MonthAtField(
+      label: title,
+      onRaise: widget.onChanged == null ? null : _raise,
+      field: (context, isOpen, onTap) => _ledgerPickedLine(
+        context,
+        labelText: widget.labelText,
+        hintText: widget.hintText ?? raw.datePickerHelpText,
+        helperText: widget.helperText,
+        errorText: widget.errorText,
+        isRequired: widget.isRequired,
+        focusNode: _focus,
+        autofocus: widget.autofocus,
+        open: _open || isOpen,
+        style: widget.style,
+        onTap: onTap,
+        shown: day == null ? null : raw.formatMediumDate(day),
+        spoken: day == null ? null : raw.formatFullDate(day),
+      ),
+      month: (context, close) => [
+        LedgerDatePicker(
+          value: day,
+          labelText: title,
+          presentation: LedgerDatePickerPresentation.inline,
+          firstDate: widget.firstDate,
+          lastDate: widget.lastDate,
+          currentDate: widget.currentDate,
+          onChanged: (next) {
+            close();
+            widget.onChanged?.call(next);
+          },
+        ),
+        if (onClear != null && day != null)
+          LedgerButton(
+            Text(raw.clearButtonTooltip),
+            expand: true,
+            onPressed: () {
+              close();
+              onClear();
+            },
+          ),
+      ],
     );
   }
 }
@@ -1783,8 +1817,13 @@ class _LedgerDateRangeFieldState extends State<LedgerDateRangeField> {
     super.dispose();
   }
 
-  // The month in a sheet, standing on the span: a press there starts a new
-  // one, the next ends it, and Done takes it once both ends are struck.
+  // The first day of a range whose last one isn't chosen yet, in the month at
+  // the field.
+  LedgerDateRange? _begun;
+
+  // In a narrow window the month comes in a sheet, standing on the span: a press
+  // there starts a new one, the next ends it, and Done takes it once both ends
+  // are struck.
   Future<void> _raise() async {
     final title =
         widget.labelText ??
@@ -1834,27 +1873,123 @@ class _LedgerDateRangeFieldState extends State<LedgerDateRangeField> {
     final start = widget.value?.start;
     final end = widget.value?.end;
     final whole = start != null && end != null;
-    return _ledgerPickedLine(
-      context,
-      labelText: widget.labelText,
-      hintText: widget.hintText ?? raw.dateRangePickerHelpText,
-      helperText: widget.helperText,
-      errorText: widget.errorText,
-      isRequired: widget.isRequired,
-      focusNode: _focus,
-      autofocus: widget.autofocus,
-      open: _open,
-      style: widget.style,
-      onTap: widget.onChanged == null ? null : _raise,
-      shown: whole
-          ? '${start.year == end.year ? raw.formatShortMonthDay(start) : raw.formatMediumDate(start)}'
-                ' – ${raw.formatMediumDate(end)}'
-          : null,
-      spoken: whole
-          ? '${raw.formatFullDate(start)} – ${raw.formatFullDate(end)}'
-          : null,
+    return _MonthAtField(
+      label: widget.labelText ?? raw.dateRangePickerHelpText,
+      onRaise: widget.onChanged == null ? null : _raise,
+      onClosed: () => setState(() => _begun = null),
+      // The names stand beside the month.
+      width: widget.namedRanges.isEmpty ? 360 : 540,
+      field: (context, isOpen, onTap) => _ledgerPickedLine(
+        context,
+        labelText: widget.labelText,
+        hintText: widget.hintText ?? raw.dateRangePickerHelpText,
+        helperText: widget.helperText,
+        errorText: widget.errorText,
+        isRequired: widget.isRequired,
+        focusNode: _focus,
+        autofocus: widget.autofocus,
+        open: _open || isOpen,
+        style: widget.style,
+        onTap: onTap,
+        shown: whole
+            ? '${start.year == end.year ? raw.formatShortMonthDay(start) : raw.formatMediumDate(start)}'
+                  ' – ${raw.formatMediumDate(end)}'
+            : null,
+        spoken: whole
+            ? '${raw.formatFullDate(start)} – ${raw.formatFullDate(end)}'
+            : null,
+      ),
+      month: (context, close) => [
+        LedgerDateRangePicker(
+          value: _begun ?? widget.value,
+          firstDate: widget.firstDate,
+          lastDate: widget.lastDate,
+          currentDate: widget.currentDate,
+          namedRanges: widget.namedRanges,
+          unit: widget.unit,
+          spanLabel: widget.spanLabel,
+          onChanged: (next) {
+            if (next.end == null) {
+              setState(() => _begun = next);
+              return;
+            }
+            close();
+            widget.onChanged?.call(next);
+          },
+        ),
+      ],
     );
   }
+}
+
+// A date field with its month: right under it from 600 wide, and in the sheet
+// that [onRaise] brings in a narrower window or a low one.
+class _MonthAtField extends StatelessWidget {
+  const _MonthAtField({
+    required this.label,
+    required this.onRaise,
+    required this.field,
+    required this.month,
+    this.onClosed,
+    this.width = 360,
+  });
+
+  final String label;
+  final double width;
+
+  // Null while nothing can be chosen.
+  final VoidCallback? onRaise;
+  final VoidCallback? onClosed;
+  final Widget Function(BuildContext context, bool isOpen, VoidCallback? onTap)
+  field;
+  final List<Widget> Function(BuildContext context, VoidCallback close) month;
+
+  @override
+  Widget build(BuildContext context) {
+    final roomy =
+        MediaQuery.sizeOf(context).shortestSide >= LedgerLayout.measuredFrom;
+    late VoidCallback close;
+    return LedgerPopover(
+      semanticLabel: label,
+      width: width,
+      onOpenChanged: (open) {
+        if (!open) onClosed?.call();
+      },
+      anchor: (context, anchor) {
+        close = anchor.close;
+        return field(
+          context,
+          anchor.isOpen,
+          onRaise == null
+              ? null
+              : roomy || anchor.isOpen
+              ? anchor.toggle
+              : onRaise,
+        );
+      },
+      child: _AtField(
+        child: Builder(
+          builder: (context) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: LedgerSpacing.s12,
+            children: month(context, () => close()),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Marks the month in the card at a date field.
+class _AtField extends InheritedWidget {
+  const _AtField({required super.child});
+
+  static bool around(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_AtField>() != null;
+
+  @override
+  bool updateShouldNotify(_AtField old) => false;
 }
 
 // A value chosen in a sheet, on a form's line: the date fields' one line.

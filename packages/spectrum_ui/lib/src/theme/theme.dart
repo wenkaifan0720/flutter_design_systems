@@ -104,7 +104,8 @@ class SpectrumThemeData with Diagnosticable {
     required this.textTheme,
     this.corners = const SpectrumCorners(),
     this.outlinedButtons = const {},
-    this.scale,
+    SpectrumDevice? device,
+    @Deprecated('Use device. It goes in 2.0.') SpectrumScale? scale,
     RawGlyphs? glyphs,
     this.buttonStyle,
     this.actionButtonStyle,
@@ -180,12 +181,19 @@ class SpectrumThemeData with Diagnosticable {
     this.confirmStyle,
     this.boardStyle,
     this.imageViewerStyle,
-  }) : glyphs = glyphs ?? spectrumGlyphs;
+  }) : device = device ?? _deviceOf(scale),
+       glyphs = glyphs ?? spectrumGlyphs;
+
+  static SpectrumDevice? _deviceOf(SpectrumScale? scale) => switch (scale) {
+    null => null,
+    SpectrumScale.medium => SpectrumDevice.desktop,
+    SpectrumScale.large => SpectrumDevice.mobile,
+  };
 
   /// The light theme.
   ///
   /// Give [accent] for one of the hues, or [accentColor] for your own colour,
-  /// not both. [typeface] replaces the bundled font. With [scale] the size is
+  /// not both. [typeface] replaces the bundled font. With [device] the size is
   /// the same on every device; without it, it fits the device.
   factory SpectrumThemeData.light({
     SpectrumHue? accent,
@@ -194,7 +202,8 @@ class SpectrumThemeData with Diagnosticable {
     RawTypeface? codeTypeface,
     SpectrumCorners corners = const SpectrumCorners(),
     Set<SpectrumButtonVariant> outlinedButtons = const {},
-    SpectrumScale? scale,
+    SpectrumDevice? device,
+    @Deprecated('Use device. It goes in 2.0.') SpectrumScale? scale,
     RawGlyphs? glyphs,
     SpectrumStyle? buttonStyle,
     SpectrumStyle? actionButtonStyle,
@@ -287,11 +296,11 @@ class SpectrumThemeData with Diagnosticable {
         colors,
         typeface: typeface ?? SpectrumTextTheme.frameSans,
         codeTypeface: codeTypeface ?? SpectrumTextTheme.frameCode,
-        scale: scale ?? SpectrumScale.medium,
+        scale: (device ?? _deviceOf(scale) ?? SpectrumDevice.desktop).scale,
       ),
       corners: corners,
       outlinedButtons: outlinedButtons,
-      scale: scale,
+      device: device ?? _deviceOf(scale),
       glyphs: glyphs,
       buttonStyle: buttonStyle,
       actionButtonStyle: actionButtonStyle,
@@ -378,7 +387,8 @@ class SpectrumThemeData with Diagnosticable {
     RawTypeface? codeTypeface,
     SpectrumCorners corners = const SpectrumCorners(),
     Set<SpectrumButtonVariant> outlinedButtons = const {},
-    SpectrumScale? scale,
+    SpectrumDevice? device,
+    @Deprecated('Use device. It goes in 2.0.') SpectrumScale? scale,
     RawGlyphs? glyphs,
     SpectrumStyle? buttonStyle,
     SpectrumStyle? actionButtonStyle,
@@ -471,11 +481,11 @@ class SpectrumThemeData with Diagnosticable {
         colors,
         typeface: typeface ?? SpectrumTextTheme.frameSans,
         codeTypeface: codeTypeface ?? SpectrumTextTheme.frameCode,
-        scale: scale ?? SpectrumScale.medium,
+        scale: (device ?? _deviceOf(scale) ?? SpectrumDevice.desktop).scale,
       ),
       corners: corners,
       outlinedButtons: outlinedButtons,
-      scale: scale,
+      device: device ?? _deviceOf(scale),
       glyphs: glyphs,
       buttonStyle: buttonStyle,
       actionButtonStyle: actionButtonStyle,
@@ -578,9 +588,14 @@ class SpectrumThemeData with Diagnosticable {
   /// ```
   final Set<SpectrumButtonVariant> outlinedButtons;
 
-  /// The size of everything; when null, the one for the device,
-  /// [SpectrumScale.of].
-  final SpectrumScale? scale;
+  /// The device that the components are made for, which sets the size of
+  /// everything: [SpectrumDevice.desktop] or [SpectrumDevice.mobile]. When null,
+  /// it is the one that the app runs on.
+  final SpectrumDevice? device;
+
+  /// The size of everything that [device] sets.
+  @Deprecated('Use device. It goes in 2.0.')
+  SpectrumScale? get scale => device?.scale;
 
   /// The icons of the components, such as the one to close.
   final RawGlyphs glyphs;
@@ -822,7 +837,8 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumTextTheme? textTheme,
     SpectrumCorners? corners,
     Set<SpectrumButtonVariant>? outlinedButtons,
-    SpectrumScale? scale,
+    SpectrumDevice? device,
+    @Deprecated('Use device. It goes in 2.0.') SpectrumScale? scale,
     RawGlyphs? glyphs,
     SpectrumStyle? buttonStyle,
     SpectrumStyle? actionButtonStyle,
@@ -907,7 +923,7 @@ class SpectrumThemeData with Diagnosticable {
             : spectrumRecolored(this.textTheme, this.colors, colors)),
     corners: corners ?? this.corners,
     outlinedButtons: outlinedButtons ?? this.outlinedButtons,
-    scale: scale ?? this.scale,
+    device: device ?? _deviceOf(scale) ?? this.device,
     glyphs: glyphs ?? this.glyphs,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     actionButtonStyle: actionButtonStyle ?? this.actionButtonStyle,
@@ -1004,7 +1020,7 @@ class SpectrumThemeData with Diagnosticable {
     colors,
     textTheme,
     corners,
-    scale,
+    device,
     glyphs,
     buttonStyle,
     actionButtonStyle,
@@ -1108,7 +1124,7 @@ class SpectrumThemeData with Diagnosticable {
           defaultValue: const <SpectrumButtonVariant>{},
         ),
       )
-      ..add(EnumProperty<SpectrumScale>('scale', scale, defaultValue: null));
+      ..add(EnumProperty<SpectrumDevice>('device', device, defaultValue: null));
   }
 }
 
@@ -1152,7 +1168,7 @@ class SpectrumTheme extends StatelessWidget {
   Widget build(BuildContext context) {
     final sized = spectrumAt(
       this.data,
-      this.data.scale ?? SpectrumScale.of(context),
+      this.data.device?.scale ?? SpectrumScale.of(context),
     );
     // Someone who asks the system for more contrast gets stronger tones.
     final data = MediaQuery.maybeHighContrastOf(context) ?? false
@@ -1163,9 +1179,14 @@ class SpectrumTheme extends StatelessWidget {
       data: data,
       child: SpectrumDefaults(data: data, child: child),
     );
-    return RawTapTargets.maybeOf(context) == null
-        ? RawTapTargetScope(targets: tapTargets, child: themed)
-        : themed;
+    final targets = RawTapTargets.maybeOf(context) ?? tapTargets;
+    return RawTapTargetScope(
+      // What is made for a finger is as large to press with a mouse.
+      targets: this.data.device == SpectrumDevice.mobile
+          ? targets.copyWith(pointer: targets.touch)
+          : targets,
+      child: themed,
+    );
   }
 
   @override

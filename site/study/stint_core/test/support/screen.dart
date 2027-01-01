@@ -171,6 +171,27 @@ FinderBase<SemanticsNode> control(
 
 RegExp starting(String label) => RegExp('^${RegExp.escape(label)}');
 
+/// What people type in, in the last text field whose spoken name begins with
+/// [label]. On a Mac that name is on a node of its own, which no widget has.
+Finder entryNamed(WidgetTester tester, String label) {
+  final field = heard(tester).lastWhere((node) {
+    final data = node.getSemanticsData();
+    return data.flagsCollection.isTextField && data.label.startsWith(label);
+  });
+  final place = placeOf(field);
+  return find.byElementPredicate(
+    (element) =>
+        element.widget is EditableText &&
+        switch (element.renderObject) {
+          final RenderBox box => place.contains(
+            box.localToGlobal(box.size.center(Offset.zero)),
+          ),
+          _ => false,
+        },
+    description: 'the entry of "$label"',
+  );
+}
+
 /// Presses the control [label], as a screen reader does.
 Future<void> press(WidgetTester tester, Pattern label, {int step = 50}) async {
   final found = control(label);

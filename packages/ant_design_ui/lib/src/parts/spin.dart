@@ -79,9 +79,9 @@ class AntSpin extends StatelessWidget {
               )
             : _Dots(
                 size: switch (size) {
-                  AntSize.small => part.metrics.controlHeightLarge * 0.35,
-                  AntSize.middle => part.metrics.controlHeightLarge / 2,
-                  AntSize.large => part.metrics.controlHeight,
+                  AntSize.small => part.still.controlHeightLarge * 0.35,
+                  AntSize.middle => part.still.controlHeightLarge / 2,
+                  AntSize.large => part.still.controlHeight,
                 },
                 color: mark,
               );

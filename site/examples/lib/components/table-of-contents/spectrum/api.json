@@ -1,0 +1,4 @@
+{
+  "widget": "SpectrumContents",
+  "parameters": ["controller", "onChanged", "maxPageWidth", "child"]
+}

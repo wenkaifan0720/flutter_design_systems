@@ -1,0 +1,4 @@
+{
+  "widget": "CarbonTableOfContents",
+  "parameters": ["controller", "onChanged", "maxPageWidth", "child"]
+}

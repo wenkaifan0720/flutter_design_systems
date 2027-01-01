@@ -27,9 +27,11 @@ import 'popup.dart';
 typedef AntTimeOfDay = RawTimeOfDay;
 
 /// A field for a date, to type or to choose from a calendar; with [showTime]
-/// for a date and a time.
+/// for a date and a time, and with [unit] for a week, a month, a quarter or a
+/// year.
 ///
-/// On a phone, wheels open at the bottom of the screen instead.
+/// On a phone, wheels open at the bottom of the screen instead. A week is chosen
+/// in a calendar there too.
 ///
 /// ```dart
 /// AntDatePicker(
@@ -50,10 +52,13 @@ class AntDatePicker extends StatelessWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.unit = RawCalendarUnit.day,
     this.showTime = false,
     this.alwaysUse24HourFormat,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.labelText,
     this.hintText,
     this.helperText,
@@ -64,13 +69,14 @@ class AntDatePicker extends StatelessWidget {
     this.semanticLabel,
     this.style,
     this.popupStyle,
-  });
+  }) : assert(unit == RawCalendarUnit.day || !showTime);
 
-  /// The date; null while it isn't complete.
+  /// The date, or any day of the chosen [unit]; null while it isn't complete.
   final DateTime? value;
 
   /// Called with the date when it is complete, and with null when a part of it
-  /// is deleted; null disables it.
+  /// is deleted; null disables it. Of a week, a month, a quarter or a year it is
+  /// the first day.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -78,6 +84,9 @@ class AntDatePicker extends StatelessWidget {
 
   /// The last day that can be chosen.
   final DateTime lastDate;
+
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
 
   /// Whether a time is chosen too.
   final bool showTime;
@@ -88,14 +97,23 @@ class AntDatePicker extends StatelessWidget {
   /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; all can when null.
+  /// Whether a day can be chosen; all can when null. Of a month, a quarter or a
+  /// year it gets the first day.
   final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; that of
+  /// the app's language when null.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it, and the field shows a chosen
+  /// week by its number. Null shows the numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// The label.
   final String? labelText;
 
-  /// Shown on a phone while it is empty; "Select date" in the app's language
-  /// when null.
+  /// Shown while it is empty where nothing is typed, as on a phone; "Select date"
+  /// in the app's language when null.
   final String? hintText;
 
   /// The help text under it.
@@ -157,6 +175,36 @@ class AntDatePicker extends StatelessWidget {
       day == null || !showTime || time == null ? day : _at(day, time),
     );
     void setTime(AntTimeOfDay next) => change?.call(_at(when ?? today, next));
+    final isDay = unit == RawCalendarUnit.day;
+    final text = when == null
+        ? null
+        : RawPeriodWords.of(context).dateLabel(
+            when,
+            unit: unit,
+            firstWeekday: firstWeekday,
+            numbersWeeks: showWeekNumbers ?? true,
+          );
+    final hint =
+        hintText ??
+        (unit == RawCalendarUnit.year
+            ? words.dateFieldYearLabel
+            : words.datePickerHelpText);
+    AntCalendar calendar({
+      required bool autofocus,
+      required ValueChanged<DateTime> onChanged,
+      DateTime? value,
+    }) => AntCalendar(
+      firstDate: firstDate,
+      lastDate: lastDate,
+      unit: unit,
+      selectedDate: value,
+      currentDate: currentDate,
+      selectableDayPredicate: selectableDayPredicate,
+      firstWeekday: firstWeekday,
+      showWeekNumbers: showWeekNumbers,
+      autofocus: autofocus,
+      onDateChanged: onChanged,
+    );
 
     if (AntTheme.of(context).isMobile) {
       return entry.phone(
@@ -169,12 +217,28 @@ class AntDatePicker extends StatelessWidget {
         value: when == null
             ? null
             : [
-                words.formatMediumDate(when),
+                text!,
                 if (showTime)
                   words.formatTimeOfDay(time!, alwaysUse24HourFormat: long),
               ].join(' '),
-        hintText: hintText ?? words.datePickerHelpText,
-        open: () => _wheels(context, words, when ?? today, long),
+        hintText: hint,
+        open: unit == RawCalendarUnit.week
+            ? () => showAntPopup<void>(
+                context: context,
+                semanticLabel: words.datePickerHelpText,
+                showCloseButton: false,
+                builder: (context) => _CalendarSheet<DateTime>(
+                  title: labelText ?? words.datePickerHelpText,
+                  value: when,
+                  onConfirm: change!,
+                  calendar: (value, onChanged) => calendar(
+                    autofocus: false,
+                    value: value,
+                    onChanged: onChanged,
+                  ),
+                ),
+              )
+            : () => _wheels(context, words, when ?? today, long),
       );
     }
     return antField(
@@ -188,20 +252,18 @@ class AntDatePicker extends StatelessWidget {
         entry: entry,
         icon: AntIcons.calendarOutlined,
         label: words.datePickerHelpText,
+        isTyped: _isTyped(unit),
         popupStyle: popupStyle,
         panel: (context, close, {required byKeyboard}) => _DayPanel(
-          calendar: AntCalendar(
-            firstDate: firstDate,
-            lastDate: lastDate,
-            selectedDate: when,
-            currentDate: currentDate,
-            selectableDayPredicate: selectableDayPredicate,
+          calendar: calendar(
             autofocus: byKeyboard,
-            onDateChanged: (day) {
+            value: when,
+            onChanged: (day) {
               if (!showTime) close();
               take(day);
             },
           ),
+          hasFoot: isDay,
           time: !showTime
               ? null
               : AntTimeColumns(
@@ -221,13 +283,17 @@ class AntDatePicker extends StatelessWidget {
         child: Wrap(
           spacing: 8,
           children: [
-            entry.days(
-              value: when,
-              onChanged: change == null ? null : take,
-              firstDate: firstDate,
-              lastDate: lastDate,
-              semanticLabel: name,
-            ),
+            if (!_isTyped(unit))
+              entry.chosen(context, text, hintText: hint)
+            else
+              entry.days(
+                value: when,
+                onChanged: change == null ? null : take,
+                firstDate: firstDate,
+                lastDate: lastDate,
+                showDay: isDay,
+                semanticLabel: name,
+              ),
             if (showTime)
               entry.time(
                 value: time,
@@ -252,7 +318,7 @@ class AntDatePicker extends StatelessWidget {
         (selectableDayPredicate?.call(day) ?? true);
   }
 
-  // The year, the month, the day, and the time after them.
+  // The year, the month or the quarter, the day, and the time after them.
   void _wheels(
     BuildContext context,
     RawWidgetsLocalizations words,
@@ -264,16 +330,26 @@ class AntDatePicker extends StatelessWidget {
         : from.isAfter(lastDate)
         ? lastDate
         : from;
-    DateTime day(List<int> rows) =>
-        DateTime(firstDate.year + rows[0], rows[1] + 1, rows[2] + 1);
-    bool canBe(DateTime day) =>
-        !day.isBefore(
+    // How many months a row of the second wheel has.
+    final months = unit == RawCalendarUnit.quarter ? 3 : 1;
+    DateTime day(List<int> rows) => DateTime(
+      firstDate.year + rows[0],
+      rows.length > 1 ? rows[1] * months + 1 : 1,
+      rows.length > 2 ? rows[2] + 1 : 1,
+    );
+    bool canBe(DateTime first, [DateTime? last]) =>
+        !(last ?? first).isBefore(
           DateTime(firstDate.year, firstDate.month, firstDate.day),
         ) &&
-        !day.isAfter(lastDate) &&
-        (selectableDayPredicate?.call(day) ?? true);
+        !first.isAfter(lastDate) &&
+        (selectableDayPredicate?.call(first) ?? true);
+    bool canBePeriod(int year, int row) => canBe(
+      DateTime(year, row * months + 1),
+      DateTime(year, (row + 1) * months + 1, 0),
+    );
     final clock = _Clock(words, use24Hours: long);
-    Navigator.of(context, rootNavigator: true).push(
+    final navigator = Navigator.of(context, rootNavigator: true);
+    navigator.push(
       antPickerRoute(
         context,
         title: labelText == null ? null : Text(labelText!),
@@ -285,30 +361,55 @@ class AntDatePicker extends StatelessWidget {
               semanticLabel: words.dateFieldYearLabel,
               itemCount: lastDate.year - firstDate.year + 1,
               itemLabel: (i) => words.formatYear(DateTime(firstDate.year + i)),
+              isItemEnabled: unit != RawCalendarUnit.year
+                  ? null
+                  : (i) => canBe(
+                      DateTime(firstDate.year + i),
+                      DateTime(firstDate.year + i, 12, 31),
+                    ),
             ),
-            AntPickerColumn(
-              semanticLabel: words.dateFieldMonthLabel,
-              itemCount: 12,
-              itemLabel: (i) => words.formatShortMonth(DateTime(year, i + 1)),
-            ),
-            AntPickerColumn(
-              semanticLabel: words.dateFieldDayLabel,
-              itemCount: DateTime(year, rows[1] + 2, 0).day,
-              itemLabel: (i) => words.formatDecimal(i + 1),
-              isItemEnabled: (i) => canBe(DateTime(year, rows[1] + 1, i + 1)),
-            ),
+            if (unit == RawCalendarUnit.quarter)
+              AntPickerColumn(
+                semanticLabel: words.datePickerHelpText,
+                itemCount: 4,
+                itemLabel: (i) =>
+                    RawPeriodWords.of(context)
+                        .quarterLabel(DateTime(year, i * 3 + 1)),
+                isItemEnabled: (i) => canBePeriod(year, i),
+              )
+            else if (unit != RawCalendarUnit.year)
+              AntPickerColumn(
+                semanticLabel: words.dateFieldMonthLabel,
+                itemCount: 12,
+                itemLabel: (i) => words.formatShortMonth(DateTime(year, i + 1)),
+                isItemEnabled: unit == RawCalendarUnit.day
+                    ? null
+                    : (i) => canBePeriod(year, i),
+              ),
+            if (unit == RawCalendarUnit.day)
+              AntPickerColumn(
+                semanticLabel: words.dateFieldDayLabel,
+                itemCount: DateTime(year, rows[1] + 2, 0).day,
+                itemLabel: (i) => words.formatDecimal(i + 1),
+                isItemEnabled: (i) => canBe(DateTime(year, rows[1] + 1, i + 1)),
+              ),
             if (showTime) ...clock.columns(),
           ];
         },
         selection: [
           start.year - firstDate.year,
-          start.month - 1,
-          start.day - 1,
+          if (unit != RawCalendarUnit.year) (start.month - 1) ~/ months,
+          if (unit == RawCalendarUnit.day) start.day - 1,
           if (showTime) ...clock.rowsOf(AntTimeOfDay.fromDateTime(start)),
         ],
-        onConfirm: (rows) => onChanged?.call(
-          showTime ? _at(day(rows), clock.timeOf(rows.sublist(3))) : day(rows),
-        ),
+        onConfirm: (rows) {
+          navigator.pop();
+          onChanged?.call(
+            showTime
+                ? _at(day(rows), clock.timeOf(rows.sublist(3)))
+                : day(rows),
+          );
+        },
       ),
     );
   }
@@ -319,6 +420,13 @@ class AntDatePicker extends StatelessWidget {
     properties
       ..add(DiagnosticsProperty<DateTime>('value', value))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
       ..add(FlagProperty('showTime', value: showTime, ifTrue: 'with a time'))
       ..add(
         ObjectFlagProperty<ValueChanged<DateTime?>>.has('onChanged', onChanged),
@@ -327,7 +435,8 @@ class AntDatePicker extends StatelessWidget {
   }
 }
 
-/// A field for a range of two dates, to type or to choose from a calendar.
+/// A field for a range of two dates, to type or to choose from a calendar. With
+/// [unit] it is for whole weeks, months, quarters or years.
 ///
 /// ```dart
 /// AntDateRangePicker(
@@ -348,8 +457,11 @@ class AntDateRangePicker extends StatefulWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.labelText,
     this.hintText,
@@ -375,11 +487,23 @@ class AntDateRangePicker extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; all can when null.
+  /// Whether a day can be chosen; all can when null. Of a month, a quarter or a
+  /// year it gets the first day.
   final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; that of
+  /// the app's language when null.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it, and the field shows chosen
+  /// weeks by their numbers. Null shows the numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges to choose by name, such as "Last 7 days", beside or above the
   /// months.
@@ -460,8 +584,38 @@ class _AntDateRangePickerState extends State<AntDateRangePicker> {
       _end = end;
     });
     if (start == null || end == null || end.isBefore(start)) return;
-    widget.onChanged?.call(AntDateRange(start: start, end: end));
+    widget.onChanged?.call(
+      AntDateRange(
+        start: start,
+        // A typed month is its first day.
+        end: widget.unit == RawCalendarUnit.month
+            ? DateTime(end.year, end.month + 1, 0)
+            : end,
+      ),
+    );
   }
+
+  // One end of a range that is only chosen.
+  String _textOf(DateTime day) {
+    final numbers = widget.showWeekNumbers ?? true;
+    return RawPeriodWords.of(context).dateLabel(
+      day,
+      unit: widget.unit == RawCalendarUnit.week && !numbers
+          ? RawCalendarUnit.day
+          : widget.unit,
+      firstWeekday: widget.firstWeekday,
+      numbersWeeks: true,
+    );
+  }
+
+  String _rangeText(AntDateRange span) => widget.unit == RawCalendarUnit.day
+      ? '${_textOf(span.start)} – ${_textOf(span.end)}'
+      : RawPeriodWords.of(context).rangeLabel(
+          RawDateRange(span.start, span.end),
+          unit: widget.unit,
+          firstWeekday: widget.firstWeekday,
+          numbersWeeks: widget.showWeekNumbers ?? true,
+        );
 
   Widget _calendar({
     required int months,
@@ -472,8 +626,11 @@ class _AntDateRangePickerState extends State<AntDateRangePicker> {
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
     selectedRange: value ?? widget.value,
+    unit: widget.unit,
     currentDate: widget.currentDate,
     selectableDayPredicate: widget.selectableDayPredicate,
+    firstWeekday: widget.firstWeekday,
+    showWeekNumbers: widget.showWeekNumbers,
     months: months,
     namedRanges: widget.namedRanges,
     autofocus: autofocus,
@@ -504,16 +661,13 @@ class _AntDateRangePickerState extends State<AntDateRangePicker> {
         errorText: widget.errorText,
         required: widget.required,
         name: widget.semanticLabel ?? widget.labelText,
-        value: span == null
-            ? null
-            : '${words.formatMediumDate(span.start)} – '
-                  '${words.formatMediumDate(span.end)}',
+        value: span == null ? null : _rangeText(span),
         hintText: widget.hintText ?? words.dateRangePickerHelpText,
         open: () => showAntPopup<void>(
           context: context,
           semanticLabel: words.dateRangePickerHelpText,
           showCloseButton: false,
-          builder: (context) => _RangeSheet(
+          builder: (context) => _CalendarSheet<AntDateRange>(
             title: widget.labelText ?? words.dateRangePickerHelpText,
             value: span,
             onConfirm: change!,
@@ -528,7 +682,39 @@ class _AntDateRangePickerState extends State<AntDateRangePicker> {
       );
     }
     final list = widget.namedRanges.isEmpty ? 0 : AntNamedRanges.room;
-    final months = MediaQuery.sizeOf(context).width < 640 + list ? 1 : 2;
+    // Two months side by side are wider on a tablet, where a day is.
+    final two = 21 * AntTheme.of(context).metrics.controlHeightSmall + 136;
+    final months = MediaQuery.sizeOf(context).width < two + list ? 1 : 2;
+    final isTyped = _isTyped(widget.unit);
+    Widget end({required bool isStart}) {
+      final name = isStart
+          ? words.dateRangeStartLabel
+          : words.dateRangeEndLabel;
+      if (!isTyped) {
+        final day = isStart ? span?.start : span?.end;
+        return entry.chosen(
+          context,
+          day == null ? null : _textOf(day),
+          hintText: name,
+        );
+      }
+      return entry.underlined(
+        entry.days(
+          value: isStart ? _start : _end,
+          onChanged: change == null
+              ? null
+              : (day) => _typed(
+                  start: isStart ? day : _start,
+                  end: isStart ? _end : day,
+                ),
+          firstDate: widget.firstDate,
+          lastDate: widget.lastDate,
+          showDay: widget.unit == RawCalendarUnit.day,
+          semanticLabel: name,
+        ),
+      );
+    }
+
     return antField(
       size: entry.size,
       labelText: widget.labelText,
@@ -536,11 +722,12 @@ class _AntDateRangePickerState extends State<AntDateRangePicker> {
       errorText: widget.errorText,
       required: widget.required,
       enabled: change != null,
-      mergeSemantics: false,
+      mergeSemantics: !isTyped,
       child: _Opens(
         entry: entry,
         icon: AntIcons.calendarOutlined,
         label: words.dateRangePickerHelpText,
+        isTyped: isTyped,
         pointer: true,
         popupStyle: widget.popupStyle,
         panel: (context, close, {required byKeyboard}) => _calendar(
@@ -553,38 +740,7 @@ class _AntDateRangePickerState extends State<AntDateRangePicker> {
         ),
         child: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            entry.underlined(
-              entry.days(
-                value: _start,
-                onChanged: change == null
-                    ? null
-                    : (day) => _typed(start: day, end: _end),
-                firstDate: widget.firstDate,
-                lastDate: widget.lastDate,
-                semanticLabel: words.dateRangeStartLabel,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: AntIcon(
-                AntIcons.swapRightOutlined,
-                size: 16,
-                color: AntTheme.of(context).colors.textQuaternary,
-              ),
-            ),
-            entry.underlined(
-              entry.days(
-                value: _end,
-                onChanged: change == null
-                    ? null
-                    : (day) => _typed(start: _start, end: day),
-                firstDate: widget.firstDate,
-                lastDate: widget.lastDate,
-                semanticLabel: words.dateRangeEndLabel,
-              ),
-            ),
-          ],
+          children: [end(isStart: true), const _Between(), end(isStart: false)],
         ),
       ),
     );
@@ -712,16 +868,22 @@ class AntTimePicker extends StatelessWidget {
             ? null
             : words.formatTimeOfDay(value!, alwaysUse24HourFormat: long),
         hintText: hintText ?? words.timePickerDialHelpText,
-        open: () => Navigator.of(context, rootNavigator: true).push(
-          antPickerRoute(
-            context,
-            title: labelText == null ? null : Text(labelText!),
-            semanticLabel: words.timePickerDialHelpText,
-            columnsAt: (_) => clock.columns(),
-            selection: clock.rowsOf(value ?? AntTimeOfDay.fromDateTime(now)),
-            onConfirm: (rows) => change?.call(clock.timeOf(rows)),
-          ),
-        ),
+        open: () {
+          final navigator = Navigator.of(context, rootNavigator: true);
+          navigator.push(
+            antPickerRoute(
+              context,
+              title: labelText == null ? null : Text(labelText!),
+              semanticLabel: words.timePickerDialHelpText,
+              columnsAt: (_) => clock.columns(),
+              selection: clock.rowsOf(value ?? AntTimeOfDay.fromDateTime(now)),
+              onConfirm: (rows) {
+                navigator.pop();
+                change?.call(clock.timeOf(rows));
+              },
+            ),
+          );
+        },
       );
     }
     return antField(
@@ -750,11 +912,15 @@ class AntTimePicker extends StatelessWidget {
                 autofocus: byKeyboard,
               ),
               _Foot(
-                label: words.formatTimeOfDay(
-                  AntTimeOfDay.fromDateTime(now),
-                  alwaysUse24HourFormat: long,
+                lead: AntLink(
+                  onPressed: () => change(AntTimeOfDay.fromDateTime(now)),
+                  child: Text(
+                    words.formatTimeOfDay(
+                      AntTimeOfDay.fromDateTime(now),
+                      alwaysUse24HourFormat: long,
+                    ),
+                  ),
                 ),
-                onPressed: () => change(AntTimeOfDay.fromDateTime(now)),
                 onDone: close,
               ),
             ],
@@ -786,6 +952,414 @@ class AntTimePicker extends StatelessWidget {
       ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
   }
 }
+
+/// A field for a range of times in a day, such as working hours, to type or to
+/// choose from columns with hours and minutes.
+///
+/// An end before the start is on the next day, as of a night shift, and the field
+/// says so. A start that passes the end takes it along.
+///
+/// On a phone, wheels for both times open at the bottom of the screen instead.
+///
+/// ```dart
+/// AntTimeRangePicker(
+///   labelText: 'Working hours',
+///   value: hours,
+///   onChanged: (next) => setState(() => hours = next),
+/// )
+/// ```
+///
+/// {@category Inputs}
+class AntTimeRangePicker extends StatefulWidget {
+  /// A field for a range of times.
+  const AntTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.minuteStep = 1,
+    this.alwaysUse24HourFormat,
+    this.labelText,
+    this.hintText,
+    this.helperText,
+    this.errorText,
+    this.required = false,
+    this.size,
+    this.variant,
+    this.semanticLabel,
+    this.style,
+    this.popupStyle,
+  }) : assert(minuteStep > 0 && 60 % minuteStep == 0);
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// How many minutes are between two rows of the list, such as 5. It must
+  /// divide 60.
+  final int minuteStep;
+
+  /// Whether it uses 24 hours; as the device does when null.
+  final bool? alwaysUse24HourFormat;
+
+  /// The label.
+  final String? labelText;
+
+  /// Shown on a phone while it is empty; "Select time" in the app's language
+  /// when null.
+  final String? hintText;
+
+  /// The help text under it.
+  final String? helperText;
+
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
+  final String? errorText;
+
+  /// Whether it must be filled in. The label then has a mark.
+  final bool required;
+
+  /// The size; when null, that of its form, or [AntSize.middle] without one.
+  final AntSize? size;
+
+  /// How the field looks; when null, as in its form.
+  final AntFieldVariant? variant;
+
+  /// The name for a screen reader; [labelText] when null.
+  final String? semanticLabel;
+
+  /// Its style, over [AntThemeData.inputStyle].
+  final AntStyle? style;
+
+  /// The style of the columns that open, over [AntThemeData.dropdownStyle].
+  final AntStyle? popupStyle;
+
+  @override
+  State<AntTimeRangePicker> createState() => _AntTimeRangePickerState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<RawTimeRange>('value', value))
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawTimeRange?>>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
+  }
+}
+
+class _AntTimeRangePickerState extends State<AntTimeRangePicker> {
+  // Whether the columns are for the end.
+  bool _isEnd = false;
+  bool _isOpen = false;
+  final FocusNode _start = FocusNode(debugLabel: 'Start');
+  final FocusNode _end = FocusNode(debugLabel: 'End');
+  final FocusNode _columns = FocusNode(debugLabel: 'Columns');
+
+  // Where the columns begin while there is no range.
+  static const RawTimeRange _usual = RawTimeRange(
+    AntTimeOfDay(hour: 9, minute: 0),
+    AntTimeOfDay(hour: 17, minute: 0),
+  );
+
+  @override
+  void dispose() {
+    _start.dispose();
+    _end.dispose();
+    _columns.dispose();
+    super.dispose();
+  }
+
+  // [range] with [time] in place of the end that the columns are for.
+  RawTimeRange _with(RawTimeRange range, AntTimeOfDay time) =>
+      _isEnd ? RawTimeRange(range.start, time) : range.withStart(time);
+
+  // After the start comes the end, where the focus is: in the field or in the
+  // columns.
+  void _goToEnd() {
+    final inField = _start.hasFocus;
+    setState(() => _isEnd = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final place = inField ? _end : _columns;
+      place.traversalDescendants.firstOrNull?.requestFocus();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => RawTimeRangeDraft(
+    value: widget.value,
+    onChanged: widget.onChanged,
+    builder: _build,
+  );
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final isWrong = range != null && range.isEmpty;
+    final errorText =
+        widget.errorText ?? (isWrong ? periods.sameTimesLabel : null);
+    final long =
+        widget.alwaysUse24HourFormat ??
+        MediaQuery.alwaysUse24HourFormatOf(context);
+    final entry = _Entry(
+      layers: antFieldLayers(
+        widget.style,
+        AntTheme.of(context).inputStyle,
+        AntFormScope.variantOf(context, widget.variant),
+      ),
+      size: AntFormScope.sizeOf(context, widget.size),
+      variant: AntFormScope.variantOf(context, widget.variant),
+      enabled: change != null,
+      isError: errorText != null,
+    );
+    final name = widget.semanticLabel ?? widget.labelText;
+    if (AntTheme.of(context).isMobile) {
+      return entry.phone(
+        context,
+        labelText: widget.labelText,
+        helperText: widget.helperText,
+        errorText: errorText,
+        required: widget.required,
+        name: name,
+        value: range == null
+            ? null
+            : [
+                    for (final time in [range.start, range.end])
+                      words.formatTimeOfDay(time, alwaysUse24HourFormat: long),
+                  ].join(' – ') +
+                  (range.endsNextDay ? ' · ${periods.nextDayLabel}' : ''),
+        hintText: widget.hintText ?? words.timePickerDialHelpText,
+        open: () => _wheels(range ?? _usual, change!, words, periods, long),
+      );
+    }
+    final quiet = AntTheme.of(context).textTheme.base
+        .copyWith(color: AntTheme.of(context).colors.textTertiary);
+    return antField(
+      size: entry.size,
+      labelText: widget.labelText,
+      helperText: widget.helperText,
+      errorText: errorText,
+      required: widget.required,
+      enabled: change != null,
+      mergeSemantics: false,
+      child: _Opens(
+        entry: entry,
+        icon: AntIcons.clockCircleOutlined,
+        label: words.timePickerDialHelpText,
+        pointer: true,
+        popupStyle: widget.popupStyle,
+        onOpenChanged: (isOpen) => setState(() {
+          _isOpen = isOpen;
+          if (!isOpen && !_end.hasFocus) _isEnd = false;
+        }),
+        panel: (context, close, {required byKeyboard}) => IntrinsicWidth(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Focus(
+                focusNode: _columns,
+                canRequestFocus: false,
+                skipTraversal: true,
+                child: Semantics(
+                  container: true,
+                  explicitChildNodes: true,
+                  label: _isEnd ? periods.endTimeLabel : periods.startTimeLabel,
+                  child: AntTimeColumns(
+                    key: ValueKey(_isEnd),
+                    value: _isEnd ? range?.end : range?.start,
+                    onChanged: (time) => change!(_with(range ?? _usual, time)),
+                    use24Hours: long,
+                    minuteStep: widget.minuteStep,
+                    autofocus: byKeyboard,
+                    expand: true,
+                  ),
+                ),
+              ),
+              _Foot(
+                lead: Text(
+                  range == null || isWrong
+                      ? ''
+                      : periods.durationLabel(range.duration),
+                  style: quiet,
+                ),
+                onDone: _isEnd ? close : _goToEnd,
+              ),
+            ],
+          ),
+        ),
+        // On one line, or under one another where that is too long.
+        child: Wrap(
+          spacing: 8,
+          children: [
+            RawTimeRangeField(
+              value: range,
+              onChanged: change,
+              alwaysUse24HourFormat: long,
+              // The label is read on its own.
+              semanticLabel: widget.semanticLabel,
+              literalBuilder: (context, words) =>
+                  entry._literal(context, words, isEmpty: range == null),
+              segmentBuilder: entry._segment,
+              separatorBuilder: (context) => const _Between(),
+              timeBuilder: (context, isEnd, states, time) => entry.underlined(
+                time,
+                isOn: _isOpen && _isEnd == isEnd,
+                focusNode: isEnd ? _end : _start,
+                onFocused: () => setState(() => _isEnd = isEnd),
+              ),
+            ),
+            if (range != null && range.endsNextDay)
+              ExcludeSemantics(child: Text(periods.nextDayLabel, style: quiet)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // The hours and the minutes of both times.
+  void _wheels(
+    RawTimeRange range,
+    ValueChanged<RawTimeRange?> onChanged,
+    RawWidgetsLocalizations words,
+    RawPeriodWords periods,
+    bool long,
+  ) {
+    final clock = _Clock(
+      words,
+      use24Hours: long,
+      minuteStep: widget.minuteStep,
+    );
+    final columns = clock.columns();
+    final names = [periods.startTimeLabel, periods.endTimeLabel];
+    RawTimeRange rangeOf(List<int> rows) => RawTimeRange(
+      clock.timeOf(rows.sublist(0, columns.length)),
+      clock.timeOf(rows.sublist(columns.length)),
+    );
+    final navigator = Navigator.of(context, rootNavigator: true);
+    navigator.push(
+      antPickerRoute(
+        context,
+        title: widget.labelText == null ? null : Text(widget.labelText!),
+        semanticLabel: words.timePickerDialHelpText,
+        columnsAt: (_) => [
+          for (final name in names)
+            for (final column in columns)
+              AntPickerColumn(
+                semanticLabel: '$name, ${column.semanticLabel}',
+                itemCount: column.itemCount,
+                itemLabel: column.itemLabel,
+              ),
+        ],
+        selection: [...clock.rowsOf(range.start), ...clock.rowsOf(range.end)],
+        frameBuilder: (context, rows, wheels) =>
+            _RangeFrame(names: names, range: rangeOf(rows), child: wheels),
+        onConfirm: (rows) {
+          final next = rangeOf(rows);
+          // The line under the wheels says what is wrong.
+          if (next.isEmpty) return;
+          navigator.pop();
+          onChanged(next);
+        },
+      ),
+    );
+  }
+}
+
+// The names of the two times over a phone's wheels, and the length under them.
+class _RangeFrame extends StatelessWidget {
+  const _RangeFrame({
+    required this.names,
+    required this.range,
+    required this.child,
+  });
+
+  final List<String> names;
+  final RawTimeRange range;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = AntTheme.of(context);
+    final c = theme.colors;
+    final words = RawPeriodWords.of(context);
+    final style = theme.textTheme.base;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExcludeSemantics(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Row(
+              children: [
+                for (final name in names)
+                  Expanded(
+                    child: Text(
+                      name,
+                      textAlign: TextAlign.center,
+                      style: style.copyWith(color: c.textTertiary),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        Flexible(child: child),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              range.isEmpty
+                  ? words.sameTimesLabel
+                  : [
+                      words.durationLabel(range.duration),
+                      if (range.endsNextDay) words.nextDayLabel,
+                    ].join(' · '),
+              textAlign: TextAlign.center,
+              style: style.copyWith(
+                color: range.isEmpty ? c.error.base : c.textTertiary,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// The arrow between the two ends of a range.
+class _Between extends StatelessWidget {
+  const _Between();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    child: AntIcon(
+      AntIcons.swapRightOutlined,
+      size: 16,
+      color: AntTheme.of(context).colors.textQuaternary,
+    ),
+  );
+}
+
+// Whether a [unit] is typed into the field, and not only chosen.
+bool _isTyped(RawCalendarUnit unit) =>
+    unit == RawCalendarUnit.day || unit == RawCalendarUnit.month;
 
 // The parts of a date or a time on one line.
 Widget _line(BuildContext context, Set<WidgetState> states, Widget segments) =>
@@ -819,11 +1393,13 @@ class _Entry {
     required DateTime? firstDate,
     required DateTime? lastDate,
     required String? semanticLabel,
+    bool showDay = true,
   }) => RawDateField(
     value: value,
     onChanged: onChanged,
     firstDate: firstDate,
     lastDate: lastDate,
+    showDay: showDay,
     semanticLabel: semanticLabel,
     frameBuilder: _line,
     literalBuilder: (context, words) =>
@@ -848,6 +1424,13 @@ class _Entry {
         _literal(context, words, isEmpty: value == null),
     segmentBuilder: _segment,
   );
+
+  // A value that is only chosen, such as a week.
+  Widget chosen(
+    BuildContext context,
+    String? value, {
+    required String hintText,
+  }) => _literal(context, value ?? hintText, isEmpty: value == null);
 
   Widget _literal(BuildContext context, String words, {required bool isEmpty}) {
     final own = part(context);
@@ -881,8 +1464,19 @@ class _Entry {
     );
   }
 
-  // One end of a span, with a blue bar under it while it is typed in.
-  Widget underlined(Widget child) => _Bar(this, child: child);
+  // One end of a range, with a blue bar under it while it is typed in, or [isOn].
+  Widget underlined(
+    Widget child, {
+    bool isOn = false,
+    FocusNode? focusNode,
+    VoidCallback? onFocused,
+  }) => _Bar(
+    this,
+    isOn: isOn,
+    focusNode: focusNode,
+    onFocused: onFocused,
+    child: child,
+  );
 
   // A phone's field: the value, and a press that opens the wheels.
   Widget phone(
@@ -948,9 +1542,18 @@ class _Entry {
 }
 
 class _Bar extends StatefulWidget {
-  const _Bar(this.entry, {required this.child});
+  const _Bar(
+    this.entry, {
+    required this.isOn,
+    required this.focusNode,
+    required this.onFocused,
+    required this.child,
+  });
 
   final _Entry entry;
+  final bool isOn;
+  final FocusNode? focusNode;
+  final VoidCallback? onFocused;
   final Widget child;
 
   @override
@@ -966,10 +1569,14 @@ class _BarState extends State<_Bar> {
     final line = part.em * part.words.height!;
     final under = (part.height - line) / 2;
     return Focus(
+      focusNode: widget.focusNode,
       canRequestFocus: false,
       skipTraversal: true,
       includeSemantics: false,
-      onFocusChange: (has) => setState(() => _here = has),
+      onFocusChange: (has) {
+        setState(() => _here = has);
+        if (has) widget.onFocused?.call();
+      },
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -981,7 +1588,7 @@ class _BarState extends State<_Bar> {
             height: 2,
             child: AnimatedOpacity(
               duration: rawReduceMotionOf(context) ? Duration.zero : antSlow,
-              opacity: _here ? 1 : 0,
+              opacity: _here || widget.isOn ? 1 : 0,
               child: ColoredBox(
                 color: part.isError
                     ? part.colors.error.base
@@ -1004,10 +1611,15 @@ class _Opens extends StatefulWidget {
     required this.panel,
     required this.popupStyle,
     this.pointer = false,
+    this.isTyped = true,
+    this.onOpenChanged,
     required this.child,
   });
 
   final _Entry entry;
+
+  // Whether people can type in it too. Else the focus goes to the panel.
+  final bool isTyped;
 
   // Whether an arrow points at the start of the field.
   final bool pointer;
@@ -1020,6 +1632,7 @@ class _Opens extends StatefulWidget {
   })
   panel;
   final AntStyle? popupStyle;
+  final ValueChanged<bool>? onOpenChanged;
   final Widget child;
 
   @override
@@ -1040,6 +1653,7 @@ class _OpensState extends State<_Opens> {
     return RawPopover(
       motion: antPopoverMotion,
       semanticLabel: widget.label,
+      onOpenChanged: widget.onOpenChanged,
       focusOnOpen: _byKeyboard,
       placement: RawPopoverPlacement(
         gap: widget.pointer ? 15 : 4,
@@ -1060,9 +1674,11 @@ class _OpensState extends State<_Opens> {
 
         final line = part.em * part.words.height!;
         return MouseRegion(
-          cursor: entry.enabled
+          cursor: !entry.enabled
+              ? SystemMouseCursors.forbidden
+              : widget.isTyped
               ? SystemMouseCursors.text
-              : SystemMouseCursors.forbidden,
+              : SystemMouseCursors.click,
           onEnter: (_) => setState(() => _over = true),
           onExit: (_) => setState(() => _over = false),
           child: Listener(
@@ -1072,7 +1688,9 @@ class _OpensState extends State<_Opens> {
             onPointerUp: (_) {
               // The button hears of its press after this.
               scheduleMicrotask(() => _pointer = false);
-              if (entry.enabled && !anchor.isOpen) open(byKeyboard: false);
+              if (entry.enabled && !anchor.isOpen) {
+                open(byKeyboard: !widget.isTyped);
+              }
             },
             child: antUnderline(
               part,
@@ -1174,12 +1792,14 @@ class _OpensState extends State<_Opens> {
 class _DayPanel extends StatelessWidget {
   const _DayPanel({
     required this.calendar,
+    required this.hasFoot,
     required this.time,
     required this.onToday,
     required this.onDone,
   });
 
   final Widget calendar;
+  final bool hasFoot;
   final Widget? time;
   final VoidCallback? onToday;
   final VoidCallback? onDone;
@@ -1213,11 +1833,16 @@ class _DayPanel extends StatelessWidget {
                 ],
               ),
             ),
-          _Foot(
-            label: RawWidgetsLocalizations.of(context).currentDateLabel,
-            onPressed: onToday,
-            onDone: onDone,
-          ),
+          if (hasFoot)
+            _Foot(
+              lead: AntLink(
+                onPressed: onToday,
+                child: Text(
+                  RawWidgetsLocalizations.of(context).currentDateLabel,
+                ),
+              ),
+              onDone: onDone,
+            ),
         ],
       ),
     );
@@ -1225,19 +1850,14 @@ class _DayPanel extends StatelessWidget {
 }
 
 class _Foot extends StatelessWidget {
-  const _Foot({
-    required this.label,
-    required this.onPressed,
-    required this.onDone,
-  });
+  const _Foot({required this.lead, required this.onDone});
 
-  final String label;
-  final VoidCallback? onPressed, onDone;
+  final Widget lead;
+  final VoidCallback? onDone;
 
   @override
   Widget build(BuildContext context) {
     final theme = AntTheme.of(context);
-    final link = AntLink(onPressed: onPressed, child: Text(label));
     return Container(
       constraints: const BoxConstraints(minHeight: 39),
       padding: EdgeInsets.symmetric(horizontal: theme.metrics.sm),
@@ -1245,12 +1865,12 @@ class _Foot extends StatelessWidget {
         border: Border(top: BorderSide(color: theme.colors.split)),
       ),
       child: onDone == null
-          ? Center(heightFactor: 1, child: link)
+          ? Center(heightFactor: 1, child: lead)
           : Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               spacing: 8,
               children: [
-                Flexible(child: link),
+                Flexible(child: lead),
                 AntButton(
                   type: AntButtonType.primary,
                   size: AntSize.small,
@@ -1334,6 +1954,7 @@ class AntTimeColumns extends StatelessWidget {
     this.seconds = false,
     this.minuteStep = 1,
     this.autofocus = false,
+    this.expand = false,
   });
 
   /// The selected time; null for none.
@@ -1354,6 +1975,9 @@ class AntTimeColumns extends StatelessWidget {
   /// Whether the hours take the focus when they first appear.
   final bool autofocus;
 
+  /// Whether the columns share all the width there is.
+  final bool expand;
+
   @override
   Widget build(BuildContext context) {
     final clock = _Clock(
@@ -1366,6 +1990,7 @@ class AntTimeColumns extends StatelessWidget {
     final rows = time == null ? null : clock.rowsOf(time);
     final columns = clock.columns();
     final split = AntTheme.of(context).colors.split;
+    Widget room(Widget column) => expand ? Expanded(child: column) : column;
     return SizedBox(
       height: 232,
       child: Row(
@@ -1378,16 +2003,18 @@ class AntTimeColumns extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: AntHairline(color: split, direction: Axis.vertical),
               ),
-            _TimeColumn(
-              column: column,
-              row: rows?[i],
-              autofocus: autofocus && i == 0,
-              onChanged: (row) => onChanged(
-                clock.timeOf([
-                  for (final (j, old)
-                      in (rows ?? List.filled(columns.length, 0)).indexed)
-                    j == i ? row : old,
-                ]),
+            room(
+              _TimeColumn(
+                column: column,
+                row: rows?[i],
+                autofocus: autofocus && i == 0,
+                onChanged: (row) => onChanged(
+                  clock.timeOf([
+                    for (final (j, old)
+                        in (rows ?? List.filled(columns.length, 0)).indexed)
+                      j == i ? row : old,
+                  ]),
+                ),
               ),
             ),
           ],
@@ -1525,9 +2152,9 @@ class _TimeColumnState extends State<_TimeColumn> {
   }
 }
 
-// A phone's calendar for a span, with the button that takes it.
-class _RangeSheet extends StatefulWidget {
-  const _RangeSheet({
+// A phone's calendar for a week or a range, with the button that takes it.
+class _CalendarSheet<T extends Object> extends StatefulWidget {
+  const _CalendarSheet({
     required this.title,
     required this.value,
     required this.onConfirm,
@@ -1535,20 +2162,16 @@ class _RangeSheet extends StatefulWidget {
   });
 
   final String title;
-  final AntDateRange? value;
-  final ValueChanged<AntDateRange> onConfirm;
-  final Widget Function(
-    AntDateRange? value,
-    ValueChanged<AntDateRange> onChanged,
-  )
-  calendar;
+  final T? value;
+  final ValueChanged<T> onConfirm;
+  final Widget Function(T? value, ValueChanged<T> onChanged) calendar;
 
   @override
-  State<_RangeSheet> createState() => _RangeSheetState();
+  State<_CalendarSheet<T>> createState() => _CalendarSheetState<T>();
 }
 
-class _RangeSheetState extends State<_RangeSheet> {
-  late AntDateRange? _value = widget.value;
+class _CalendarSheetState<T extends Object> extends State<_CalendarSheet<T>> {
+  late T? _value = widget.value;
 
   @override
   Widget build(BuildContext context) {

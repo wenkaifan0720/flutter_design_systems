@@ -1,0 +1,4 @@
+{
+  "widget": "Fluent2Contents",
+  "parameters": ["controller", "onChanged", "maxPageWidth", "child"]
+}

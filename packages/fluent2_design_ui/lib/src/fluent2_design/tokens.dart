@@ -763,7 +763,8 @@ class Fluent2MotionTokens with Diagnosticable {
 
 /// When a component draws an icon filled ([Fluent2ThemeData.iconFill]).
 enum Fluent2IconFill {
-  /// While it is hovered, pressed or selected, as Fluent does.
+  /// While it is hovered, pressed or selected, as Fluent does. On Windows only
+  /// while it is selected.
   interactive,
 
   /// Always.

@@ -48,6 +48,14 @@ void main() {
   }
 
   var changes = <DateTime>[];
+  // What the calendar drew last, by the date.
+  final details = <DateTime, RawCalendarDayDetails>{};
+
+  // The labels of those drawn for which [test] is true.
+  String labelsWhere(bool Function(RawCalendarDayDetails day) test) => [
+    for (final day in details.values)
+      if (test(day)) day.label,
+  ].join(' ');
 
   Future<void> show(
     WidgetTester t,
@@ -55,12 +63,14 @@ void main() {
     Locale locale = const Locale('en'),
     int months = 1,
     double width = 350,
+    int? periodColumns,
     int? firstWeekday,
     bool? showWeekNumbers,
     List<RawNamedDateRange>? ranges,
     TextDirection direction = TextDirection.ltr,
   }) async {
     changes = [];
+    details.clear();
     await t.pumpWidget(
       harness(
         Localizations(
@@ -95,6 +105,7 @@ void main() {
                     RawCalendarDatePicker(
                       controller: c,
                       months: months,
+                      periodColumns: periodColumns ?? 3,
                       firstWeekday: firstWeekday,
                       showWeekNumbers: showWeekNumbers,
                       autofocus: true,
@@ -117,13 +128,16 @@ void main() {
                       ),
                       weekNumberBuilder: (context, week, label) =>
                           Text('#$label'),
-                      dayBuilder: (context, day, states) => SizedBox(
-                        height: 40,
-                        child: Center(child: Text(_marks(day, states))),
-                      ),
-                      weekBuilder: (context, states, days) => DecoratedBox(
+                      dayBuilder: (context, day, states) {
+                        details[day.date] = day;
+                        return SizedBox(
+                          height: 40,
+                          child: Center(child: Text(_marks(day, states))),
+                        );
+                      },
+                      weekBuilder: (context, week, states, days) => DecoratedBox(
                         key: ValueKey(
-                          'week${states.contains(WidgetState.focused) ? '<' : ''}'
+                          'week${week.selected ? '*' : ''}${states.contains(WidgetState.focused) ? '<' : ''}'
                           '${states.contains(WidgetState.hovered) ? '^' : ''}',
                         ),
                         decoration: const BoxDecoration(),
@@ -357,6 +371,56 @@ void main() {
       expect(t.takeException(), isNull);
     });
 
+    testWidgets('the band of a range ends with each row', (t) async {
+      final c = calendar(RawCalendarUnit.month, mode: RawCalendarMode.range)
+        ..select(DateTime(2026, 2))
+        ..select(DateTime(2026, 8));
+      await show(t, c);
+      expect(labelsWhere((day) => day.isChosen), 'Feb Aug');
+      expect(labelsWhere((day) => day.inBand), 'Feb Mar Apr May Jun Jul Aug');
+      expect(labelsWhere((day) => day.isRowStart), 'Jan Apr Jul Oct');
+      expect(labelsWhere((day) => day.isRowEnd), 'Mar Jun Sep Dec');
+      // Two in a row, which only the layout tells.
+      await show(t, c, width: 200);
+      await t.pump();
+      expect(labelsWhere((day) => day.isRowStart), 'Jan Mar May Jul Sep Nov');
+      await show(t, c);
+      await t.pump();
+      expect(labelsWhere((day) => day.isRowStart), 'Jan Apr Jul Oct');
+      // One month alone has no band.
+      c
+        ..select(DateTime(2026, 5))
+        ..select(DateTime(2026, 5));
+      await t.pump();
+      expect(labelsWhere((day) => day.isChosen), 'May');
+      expect(labelsWhere((day) => day.inBand), '');
+    });
+
+    testWidgets('as many stand in a row as the design system says', (t) async {
+      final c = calendar(RawCalendarUnit.month);
+      double rowOf(String name) => t.getCenter(find.text(name)).dy;
+      for (final (columns, last, next) in [
+        (3, 'Mar', 'Apr'),
+        (4, 'Apr', 'May'),
+      ]) {
+        await show(t, c, periodColumns: columns);
+        expect(rowOf(last), rowOf('Jan'), reason: '$columns in a row');
+        expect(
+          rowOf(next),
+          greaterThan(rowOf('Jan')),
+          reason: '$columns in a row',
+        );
+      }
+      // The arrow down goes to the one below: from November to July and back.
+      await t.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await t.pump();
+      expect(c.focusedDay, DateTime(2026, 7, 12));
+      // Where four don't fit, three do, though not in the words of each language.
+      await show(t, c, periodColumns: 4, width: 200);
+      expect(rowOf('Mar'), rowOf('Jan'));
+      expect(rowOf('Apr'), greaterThan(rowOf('Jan')));
+    });
+
     testWidgets('have room in every language with text twice as large', (
       t,
     ) async {
@@ -580,6 +644,31 @@ void main() {
       expect(c.selectedDate, DateTime(2026, 11, 9));
     });
 
+    testWidgets('what is round a week knows whether it is chosen', (t) async {
+      await show(t, calendar(RawCalendarUnit.week, selected: today));
+      expect(
+        find.ancestor(
+          of: find.text('11='),
+          matching: find.byKey(const ValueKey('week*')),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    test('a date of the app is found in the week that is selected', () {
+      final c = calendar(RawCalendarUnit.week, selected: today);
+      expect(c.isSelected(today), isTrue);
+      expect(c.isSelected(DateTime(2026, 11, 9)), isTrue);
+      expect(c.isSelected(DateTime(2026, 11, 16)), isFalse);
+      final range = calendar(RawCalendarUnit.month, mode: RawCalendarMode.range)
+        ..select(DateTime(2026, 2));
+      expect(range.isSelected(DateTime(2026, 2, 9)), isTrue);
+      expect(range.isSelected(DateTime(2026, 3)), isFalse);
+      range.select(DateTime(2026, 4));
+      expect(range.isSelected(DateTime(2026, 3, 9)), isTrue);
+      expect(range.isSelected(DateTime(2026, 5)), isFalse);
+    });
+
     testWidgets('a range of weeks over the end of a year', (t) async {
       final c = calendar(RawCalendarUnit.week, mode: RawCalendarMode.range);
       await show(t, c, firstWeekday: DateTime.monday);
@@ -590,6 +679,26 @@ void main() {
         c.selectedRange,
         RawDateRange(DateTime(2026, 12, 21), DateTime(2027, 1, 3)),
       );
+    });
+
+    testWidgets('a range has its first and its last week chosen whole', (
+      t,
+    ) async {
+      final c = calendar(RawCalendarUnit.week, mode: RawCalendarMode.range);
+      await show(t, c, firstWeekday: DateTime.monday);
+      c
+        ..select(DateTime(2026, 11, 3))
+        ..select(DateTime(2026, 11, 18));
+      await t.pump();
+      expect(
+        labelsWhere((day) => day.isChosen),
+        '2 3 4 5 6 7 8 16 17 18 19 20 21 22',
+      );
+      expect(
+        labelsWhere((day) => day.inBand && !day.isChosen),
+        '9 10 11 12 13 14 15',
+      );
+      expect(labelsWhere((day) => day.isRowStart), '26 2 9 16 23 30');
     });
 
     testWidgets('numbers show by themselves where it begins on Monday', (

@@ -1,3 +1,17 @@
+## 5.14.0
+
+### Added
+
+- **`MinimalDraggable` and `MinimalDragTarget` let people drag things into places**, such as files into folders, by mouse, finger, keyboard and
+  screen reader. The selected ones go together. The page "Drag and drop" shows it, and how files from another app get there.
+- `editor` of a `MinimalMentions`, for mentions and commands in any text editor, such as one for formatted text. It needs ui_core 3.29.0.
+- A `MinimalDataGrid` has check boxes that select rows, with a `RawDataGridColumn.selection()`.
+
+### Fixed
+
+- A screen reader hears the name of a `MinimalDataGrid` where it opens the menu of its cells.
+- The button of `MinimalContents` no longer cuts "On this page" when there is room for it.
+
 ## 5.13.0
 
 ### Added
@@ -64,6 +78,10 @@
   together, and your own buttons set it, such as `RawChartRange.last(30)`. The bars have a scale then. It needs ui_core 3.28.0.
 - **`MinimalChartOverview` is a small chart of everything for below them.** People drag its window, or one of its two ends.
 - A `MinimalSegmentedButton` with a `value` of null has no segment selected.
+- **`MinimalContents` lists the headings of a long page**, as "On this page" beside an article: it marks the one that is read and goes to
+  any of them. In a narrow window a button above the page opens the list. It finds the titles of the sections by itself, and a heading
+  of your own in a `RawContentsHeading`. `RawContentsController` opens the page at one, such as for a link. In a wide window the page and
+  its list stand in the middle, 720 wide without the list; `maxPageWidth` changes that. It needs ui_core 3.28.0.
 
 ### Changed
 

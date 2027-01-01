@@ -2,12 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../parts/icon_fill.dart';
+import '../../parts/windows.dart';
 import '../../theme.dart';
 import '../../styled.dart' show Fluent2PartContentStyle;
 
 /// A Fluent icon that can be drawn filled. In a component it is filled while
-/// that is hovered, pressed or selected; [Fluent2ThemeData.iconFill] changes
-/// this. Elsewhere it is drawn as given.
+/// that is hovered, pressed or selected, and on Windows only while it is
+/// selected; [Fluent2ThemeData.iconFill] changes this. Elsewhere it is drawn as
+/// given.
 ///
 /// ```dart
 /// Fluent2Button(
@@ -148,7 +150,10 @@ class _IconSlot extends StatelessWidget {
 }
 
 /// Whether an icon is active in [states]: hovered or pressed, and not disabled.
-bool fluent2IconActiveOn(Set<WidgetState> states) =>
+/// Never so with a [theme] for Windows, where icons keep their shape under the
+/// pointer.
+bool fluent2IconActiveOn(Set<WidgetState> states, [Fluent2ThemeData? theme]) =>
+    !(theme != null && fluent2OnWindows(theme)) &&
     !states.contains(WidgetState.disabled) &&
     (states.contains(WidgetState.hovered) ||
         states.contains(WidgetState.pressed));

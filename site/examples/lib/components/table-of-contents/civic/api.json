@@ -1,0 +1,4 @@
+{
+  "widget": "CivicInPageNavigation",
+  "parameters": ["controller", "onChanged", "maxPageWidth", "child"]
+}
