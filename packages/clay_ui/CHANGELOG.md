@@ -6,10 +6,19 @@
   a phone and a tablet, they are 48 high. Set `device` on `ClayApp`, on a `ClayHost` or in `ClayThemeData`. Without it
   the device decides, as before. With `mobile` a mouse gets the room of a finger too, for a till or a screen on a
   wall. A `density` still sets the sizes whatever the device is.
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `ClayContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a
   phone a button above the page opens the list.
+
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `ClayMeter` after the name, such as "Storage, 70%". It read the name alone.
+
+## 5.14.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
 
 ### Changed
 
@@ -17,7 +26,6 @@
 
 ### Fixed
 
-- On a Mac, VoiceOver reads the value of `ClayMeter` after the name, such as "Storage, 70%". It read the name alone.
 - A row that is lifted out of a `ClayReorderableList` leaves the line above it in the list. It took the line along.
 - The page of `ClayPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.

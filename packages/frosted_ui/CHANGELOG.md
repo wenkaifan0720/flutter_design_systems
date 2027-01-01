@@ -6,14 +6,8 @@
   for a phone and a tablet, they are 44 high. Set `device` on `FrostedApp`, on a `FrostedHost` or in
   `FrostedThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the room of a finger too,
   for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `FrostedContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them.
   On a phone a button above the page opens the list.
-
-### Changed
-
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 
@@ -21,6 +15,22 @@
   "Revenue, 3 to 8". It read the name alone. A check box that is mixed says so.
 - On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
   the menus of macOS. It went on to the next.
+- The bar and the footer of a `FrostedScaffold` keep the space beside them when its `padding` is zero. The scroll bar of a
+  body that scrolls by itself is then at the edge of the window, not on its text.
+
+## 5.16.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
+### Fixed
+
 - The page of `FrostedPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A `FrostedTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
@@ -34,8 +44,6 @@
 - On a phone held sideways they, a `FrostedNavigationRail` and the floating bar keep clear of the notch. It lay over
   the icons.
 - A screen reader reads an `error` of your own that isn't a `Text` on a field without an `errorText`. It said nothing of it.
-- The bar and the footer of a `FrostedScaffold` keep the space beside them when its `padding` is zero. The scroll bar of a
-  body that scrolls by itself is then at the edge of the window, not on its text.
 
 ## 5.15.0
 

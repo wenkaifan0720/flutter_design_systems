@@ -8,8 +8,6 @@
   32. With `mobile`, for a phone and a tablet, controls are 48 high and round buttons 40. Set `device` on `LedgerApp`,
   on a `LedgerHost` or in `LedgerThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the
   room of a finger too, for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `LedgerContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On
   a phone a button above the page opens the list.
 
@@ -17,7 +15,6 @@
 
 - On a tablet and a computer the calendar of a `LedgerDateField` and a `LedgerDateRangeField` opens under the field, and
   a press on a day takes it. It opened in a dialog with a button for it. On a phone it still opens in a sheet.
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 
@@ -25,6 +22,22 @@
   `LedgerWeekStrip` after the name, such as "Guests, 2". It read the name alone.
 - On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
   the menus of macOS. It went on to the next.
+- The bar and the footer of a `LedgerScreen` keep the space beside them when its `padding` is zero. The scroll bar of a
+  body that scrolls by itself is then at the edge of the window, not on its text.
+
+## 5.13.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
+### Fixed
+
 - A screen reader reads a toggle button, such as Bold in a toolbar, as a button that is on or off. It read it as a
   switch.
 - The page of `LedgerPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
@@ -38,8 +51,6 @@
 - **A `LedgerSideBar` scrolls in a low window, such as that of a phone held sideways.** The last destinations ran out
   of it, where nobody could reach them.
 - On a phone held sideways it keeps clear of the notch. It lay over the icons.
-- The bar and the footer of a `LedgerScreen` keep the space beside them when its `padding` is zero. The scroll bar of a
-  body that scrolls by itself is then at the edge of the window, not on its text.
 
 ## 5.12.0
 

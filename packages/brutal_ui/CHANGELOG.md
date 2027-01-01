@@ -6,14 +6,8 @@
   for a phone and a tablet, they are 48 high. Set `device` on `BrutalApp`, on a `BrutalHost` or in `BrutalThemeData`.
   Without it the device decides, as before. With `mobile` a mouse gets the room of a finger too, for a till or a
   screen on a wall. A `density` still sets the sizes whatever the device is.
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `BrutalContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On
   a phone a button above the page opens the list.
-
-### Changed
-
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 
@@ -21,6 +15,20 @@
   70%". It read the name alone.
 - On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
   the menus of macOS. It went on to the next.
+
+## 5.13.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
+### Fixed
+
 - The page of `BrutalPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A screen reader reads the number of a page in `BrutalPagination` once. It read it twice.
