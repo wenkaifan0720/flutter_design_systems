@@ -15,6 +15,8 @@
 - **`GlassScrollEdgeStyle.soft` with a Mac's sizes is what a bar has by itself there**, as on a Mac: an even veil down to the bar's foot. It thinned out
   past it, as an iPhone's.
 - Edges on a phone and an iPad look as before.
+- **With an iPad's sizes a long click opens a `GlassContextMenu`**, as a finger that rests there does and as on an iPad: what is held lifts, and the
+  pointer can go on to a row. It counted as a click. A right click still shows the menu alone at the pointer.
 
 ## 1.5.0
 

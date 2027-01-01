@@ -60,8 +60,9 @@ import 'squircle.dart';
 /// dims as it does under an alert, [child] lifts to 1.14 times its size with a soft shadow under it, and the menu comes out from behind it,
 /// 20 below it where [child] is in the upper half of the screen, 20 above it in the lower half. The finger can go on into the rows and choose
 /// one by letting go there; a tap beside them, Escape or the system's back put it all away. Where lifted [child] and the menu don't fit
-/// together, [child] moves and the rows scroll. A right click shows the menu alone at the pointer, as the button comes down, and a row that it
-/// is let go on is chosen; Shift+F10 and the menu key lift [child] as a finger does, and so does a screen reader's "Show menu".
+/// together, [child] moves and the rows scroll. A long click of a mouse or a trackpad lifts [child] as a finger does, and so do Shift+F10, the
+/// menu key and a screen reader's "Show menu". A right click shows the menu alone at the pointer, as the button comes down, and a row that it
+/// is let go on is chosen.
 ///
 /// To a screen reader [child] stays one thing. A row, a card or a button in it keeps its name and its tap, and has the long press, the [items]
 /// and "Show menu" as actions of its own.
@@ -171,7 +172,7 @@ class _Grow extends Curve {
 // A long press that also tells that it has lost its finger to something else: Flutter's tells it only of a finger that went past its own 18
 // points, and a list takes one before that.
 class _Hold extends LongPressGestureRecognizer {
-  _Hold({super.duration, super.supportedDevices});
+  _Hold({super.duration});
 
   // The finger was lost after the hold, which Flutter's doesn't tell either.
   VoidCallback? onLost;
@@ -850,8 +851,14 @@ class _GlassContextMenuState extends State<GlassContextMenu>
               ),
             if (enabled)
               _Hold: GestureRecognizerFactoryWithHandlers<_Hold>(
-                () => _Hold(duration: _holds, supportedDevices: _touch),
+                () => _Hold(duration: _holds),
                 (r) => r
+                  ..supportedDevices = {
+                    ..._touch,
+                    // A long click of an iPad's mouse or trackpad is a hold.
+                    if (!deskMenuFor(context, PointerDeviceKind.mouse))
+                      PointerDeviceKind.mouse,
+                  }
                   ..onLongPressDown = _down
                   ..onLongPressCancel = _cancel
                   ..onLongPressStart = _heldLong
