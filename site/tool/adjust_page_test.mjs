@@ -122,6 +122,76 @@ check('Stint: Density is the app’s, and no setting under Adjust', 'stint/?look
   assert.equal(await density.isVisible(), true);
 });
 
+check('Stint: Fluent’s designs for a computer stand among the devices', 'stint/?look=fluent2', {}, async page => {
+  const device = name => page.click('#settings [data-set="width"] [data-value="' + name + '"]');
+  const devices = group => page.locator(group + ' [data-set="width"] .opt').allTextContents();
+  const chosen = async group => (await page.locator(group + ' [data-set="width"] [aria-checked="true"]').allTextContents()).join();
+  await told(page, '');
+  assert.deepEqual(await devices('#settings'), ['Web', 'Windows', 'Tablet', 'Phone']);
+  assert.equal(await chosen('#settings'), 'Web');
+  // No word touches its frame, in bold either.
+  for (const name of ['1440-windows', '390', '1440']) {
+    await device(name);
+    const room = await page.locator('#settings [data-set="width"] [aria-checked="true"]').evaluate(option => {
+      const words = document.createRange();
+      words.selectNodeContents(option);
+      return option.getBoundingClientRect().width - words.getBoundingClientRect().width;
+    });
+    assert.ok(room >= 10, name + ' has ' + room + ' px beside its word');
+  }
+  await device('1440-windows');
+  await told(page, 'device-windows');
+  assert.equal(adjusted(page), 'device-windows');
+  assert.equal(await page.locator('.adjust-reset').isVisible(), false, 'a device is nothing to reset');
+  // It stays with another style, beside a setting and after Reset, on a phone, which has its own design, and after a reload.
+  await press(page, 'corner', 'Home');
+  await told(page, 'device-windows_corner-0');
+  await page.click('.adjust-reset');
+  await told(page, 'device-windows');
+  await page.click('[data-set="preset"] [data-value="square"]');
+  await told(page, 'device-windows');
+  await device('390');
+  assert.equal(await chosen('#settings'), 'Phone');
+  await page.reload();
+  await told(page, 'device-windows');
+  await device('1440-windows');
+  assert.equal(await chosen('#settings'), 'Windows');
+  // A style made for Windows begins there, and a reader can see it as on the web.
+  await device('1440');
+  await told(page, '');
+  await page.click('[data-set="preset"] [data-value="desktop"]');
+  assert.equal(await chosen('#settings'), 'Windows');
+  assert.equal(adjusted(page), null);
+  await device('1440');
+  await told(page, 'device-web');
+  await page.selectOption('#look', 'minimal');
+  await told(page, '');
+  assert.deepEqual(await devices('#settings'), ['Desktop', 'Tablet', 'Phone']);
+});
+
+check('A component’s page shows Fluent on the web, on Windows and on a phone', 'button/fluent2/', {}, async page => {
+  const bar = page.locator('.frame-options').first();
+  const pressed = () => bar.locator('[aria-pressed="true"]').allTextContents();
+  const shown = text => page.waitForFunction(text => document.querySelector('iframe').src.includes(text), text);
+  await shown('/fluent2/button/');
+  assert.deepEqual(await bar.locator('button').allTextContents(), ['Web', 'Windows', 'Phone']);
+  assert.deepEqual(await pressed(), ['Web']);
+  await bar.locator('text=Windows').click();
+  await shown('adjust=device-windows');
+  assert.deepEqual(await pressed(), ['Windows']);
+  await page.click('[data-set="preset"] >> text=Square');
+  assert.deepEqual(await pressed(), ['Windows'], 'with another style');
+  await bar.locator('text=Phone').click();
+  assert.deepEqual(await pressed(), ['Phone']);
+  // The next page goes on with it, and another design system has one for a computer.
+  await page.goto(base + 'switch/fluent2/');
+  await shown('adjust=device-windows');
+  await bar.locator('text=Windows').click();
+  assert.deepEqual(await pressed(), ['Windows']);
+  await page.goto(base + 'button/minimal/');
+  assert.deepEqual(await bar.locator('button').allTextContents(), ['Desktop', 'Phone']);
+});
+
 check('Stint on a phone: the drawer steps aside for the slider', 'stint/?look=sketch', {viewport: {width: 402, height: 874}, hasTouch: true, isMobile: true}, async page => {
   await told(page, '');
   await page.click('#customise');

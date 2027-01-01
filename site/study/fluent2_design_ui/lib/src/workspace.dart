@@ -4,6 +4,9 @@ extension _Look on BuildContext {
   Fluent2ThemeData get t => fluent2Theme;
   Fluent2Colors get colors => fluent2Theme.colors;
   RawCornerScale get corners => fluent2Theme.shapeScheme.corners;
+
+  /// Whether Fluent's design for phones is shown, on a phone or a tablet.
+  bool get onMobile => fluent2Theme.device == Fluent2Device.mobile;
   bool get still => rawReduceMotionOf(this);
 
   /// Whether a quiet key has an outline, as in high contrast.
@@ -476,18 +479,26 @@ class _SearchBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors, w = host.w;
     final quiet = context.t.body1.c(colors.neutralForeground3);
+    final mobile = context.onMobile;
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
-        border: Border.all(color: colors.neutralStroke1),
+        border: mobile ? null : Border.all(color: colors.neutralStroke1),
         borderRadius: BorderRadius.circular(context.corners.small),
       ),
       child: _Told(
         label: w.searchOrAsk,
         color: colors.neutralBackground1,
+        radius: mobile ? 8 : 4,
         onTap: host.openSearch,
         child: SizedBox(
-          height: 32,
+          // As high as the other search fields.
+          height: !mobile
+              ? 32
+              : switch (RawPlatformScope.of(context)) {
+                  TargetPlatform.iOS || TargetPlatform.macOS => 36,
+                  _ => 40,
+                },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Row(

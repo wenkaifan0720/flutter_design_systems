@@ -1130,7 +1130,7 @@ String bodyFor(
     </div>
     <div role="tabpanel" id="$example-preview" aria-labelledby="$example-preview-tab">
     <div class="tools" aria-label="Preview settings">
-      ${frameButtons('Frame width', desktopPressed: true)}
+      ${frameButtons('Frame width', id, desktopPressed: true)}
       <div class="environment">
         <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>

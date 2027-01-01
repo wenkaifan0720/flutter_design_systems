@@ -50,6 +50,33 @@ const DESKTOP = 1024;
 // An upright tablet.
 const TABLET = {width: 820, height: 1180};
 
+// The designs for a computer of a look that has several stand here in place of Desktop, the first under its value.
+const deviceGroup = settings.querySelector('[data-set="width"]');
+const nowAppearance = () => appearanceOptions(selector.selectedOptions[0], lookAppearances);
+function fillDevices() {
+  const desktop = deviceGroup.firstElementChild;
+  const names = Object.entries(nowAppearance().computers?.names ?? {desktop: 'Desktop'});
+  for (const other of deviceGroup.querySelectorAll('[data-value^="1440-"]')) other.remove();
+  desktop.after(...names.slice(1).map(([id, name]) => {
+    const option = desktop.cloneNode(true);
+    option.dataset.value = '1440-' + id;
+    return nameOption(option, name);
+  }));
+  nameOption(desktop, names[0][1]);
+}
+
+function nameOption(option, name) {
+  const label = option.querySelector('.lbl');
+  label.textContent = label.dataset.t = name;
+  return option;
+}
+
+function shownDevice(appearance, style) {
+  const first = Object.keys(appearance.computers?.names ?? {})[0];
+  const computer = computerOf(appearance, style, chosen.adjust);
+  return shownWidth() === '1440' && computer !== first ? '1440-' + computer : shownWidth();
+}
+
 // The app's settings the settings' controls change in place, by message: the
 // address keeps each choice, and a new edition opens with them.
 const settingKeys = ['theme', 'preset', 'accent', 'scale', 'lang', 'density', 'motion', 'bold', 'targets', 'reader'];
@@ -158,6 +185,7 @@ function showChoices() {
     const option = [...group.querySelectorAll('[data-value]')].find(b => same(key, b.dataset.value, state[key]));
     showChoice(group, option?.dataset.value);
   }
+  showChoice(deviceGroup, shownDevice(appearance, state.preset || 'default'));
   showSwitches();
   language.value = state.lang || 'en';
   stage.classList.toggle('night', state.theme === 'night');
@@ -179,12 +207,13 @@ for (const [type, held] of [['pointerdown', true], ['pointerup', false], ['point
     settings.classList.toggle('adjusting', held && Boolean(row));
   });
 }
-const adjust = new AdjustSection((text, held) => {
+const adjust = new AdjustSection(changeAdjust);
+function changeAdjust(text, held) {
   if (text) chosen.adjust = text;
   else forget('adjust');
   tellAdjust(text);
   if (!held) rememberAdjust();
-});
+}
 
 // At most once a frame.
 let adjustFrame = 0;
@@ -300,9 +329,9 @@ function choose(key, value) {
   if (key === 'preset') {
     // A style brings its own settings.
     if (chosen.adjust) {
-      forget('adjust');
-      changes.adjust = '';
-      keepAdjust(selector.value, {});
+      changes.adjust = computerAlone(chosen.adjust);
+      if (!changes.adjust) forget('adjust');
+      keepAdjust(selector.value, {adjust: changes.adjust, preset: value, accent: state.accent});
     }
     const theme = pairedTheme(appearance, value, state.theme);
     if (theme && theme !== state.theme) changes.theme = theme;
@@ -310,8 +339,8 @@ function choose(key, value) {
     const preset = pairedStyle(appearance, state.preset || 'default', value);
     if (preset !== (state.preset || 'default')) changes.preset = preset;
   }
-  const {adjust: cleared, ...kept} = changes;
-  remember(kept);
+  const {adjust: left, ...kept} = changes;
+  remember(left ? changes : kept);
   send(changes);
   showChoices();
 }
@@ -410,6 +439,7 @@ function showStudy() {
     effective = null;
     offered = [];
     showPalettes([]);
+    fillDevices();
     fillChoices(presetGroup, styles.map(([id, name]) => ({id, name})), chosen.preset || 'default');
     studyFrame.returnFocus = document.activeElement === studyFrame ? null : document.activeElement;
     phone.forget();
@@ -454,11 +484,18 @@ selector.addEventListener('change', () => {
 for (const group of controls('[data-set]')) {
   onChoice(group, value => {
     if (group.dataset.set !== 'width') return choose(group.dataset.set, value);
+    const [width, other] = value.split('-');
     if (narrowWindow.matches) {
-      chosenWidth.narrow = value;
-      history.replaceState({...history.state, narrowWidth: value}, '');
+      chosenWidth.narrow = width;
+      history.replaceState({...history.state, narrowWidth: width}, '');
     } else {
-      chosenWidth.wide = value;
+      chosenWidth.wide = width;
+    }
+    const appearance = nowAppearance();
+    // The bar over the app has one Desktop: the computer chosen here stays.
+    if (group === deviceGroup && width === '1440' && appearance.computers) {
+      const style = {...chosen, ...effective}.preset || 'default';
+      changeAdjust(withComputer(appearance, style, chosen.adjust, other ?? Object.keys(appearance.computers.names)[0]), false);
     }
     send({device: deviceName()});
     showStudy();

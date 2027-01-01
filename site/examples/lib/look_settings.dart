@@ -245,9 +245,26 @@ class SiteLook<T> {
     return {for (final setting in settings.all) setting.id: setting.read(own)};
   }
 
+  /// Which of [LookSettings.computers] the theme of [style] is, with [changed] the
+  /// one chosen on a page.
+  String computer(String style, {String? changed}) => settings.computers!.read(
+    settings.apply(theme(style, Brightness.light), {'device': ?changed}),
+  );
+
   /// All a page needs of it, for the file the site is generated from: the
   /// sliders with their stops, and each style's own values.
   Map<String, Object> toJson() => {
+    if (settings.computers case final computers?)
+      'computers': {
+        'names': computers.options,
+        // Those of the styles that have another than the first.
+        'own': {
+          for (final style in styles)
+            if (computer(style) case final value
+                when value != computers.values.first)
+              style: value,
+        },
+      },
     'settings': [
       for (final s in settings.all)
         {

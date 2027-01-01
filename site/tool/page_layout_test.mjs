@@ -316,7 +316,7 @@ function readRows() {
 }
 
 // Runs in the page: what is wrong with the rows of Stint's settings, the system's and those of accessibility. In [large]
-// text a row is as high as it has to be, and its control may stand under its name.
+// text a row is as high as it has to be, and its control may stand under its name. Four choices always do, as wide as the row.
 function readSettings(large) {
   const settings = document.querySelector('#settings');
   if (getComputedStyle(settings).visibility === 'hidden') return [];
@@ -338,13 +338,14 @@ function readSettings(large) {
       if (off(ends, large ? parseFloat(getComputedStyle(line).paddingRight) : 8)) problems.push(says + `it ends ${ends} px inside the box`);
       if (at.top < words.bottom && at.left < words.right) problems.push(says + 'it stands on its name');
       if (large) continue;
-      if (off(one.height, row)) problems.push(says + `a row ${one.height} px high`);
-      if (off(words.left, around.left + 12)) problems.push(says + `its name begins ${words.left - around.left - 1} px inside the box`);
-      if (off((words.top + words.bottom) / 2, (at.top + at.bottom) / 2)) problems.push(says + 'its middle is off its name\'s');
-      if (control.matches('.box')) continue;
-      if (off(at.width, 198) || off(at.height, inner)) problems.push(says + `${at.width} × ${at.height} px`);
       const shares = [...control.querySelectorAll('.opt')].map(part => part.getBoundingClientRect());
-      if (shares.some(share => off(share.width, 198 / shares.length))) problems.push(says + 'choices of ' + shares.map(share => share.width).join(', ') + ' px');
+      const under = shares.length > 3, width = under ? around.width - 21 : 198;
+      if (off(one.height, under ? row + 24 : row)) problems.push(says + `a row ${one.height} px high`);
+      if (off(words.left, around.left + 12)) problems.push(says + `its name begins ${words.left - around.left - 1} px inside the box`);
+      if (under ? at.top < words.bottom : off((words.top + words.bottom) / 2, (at.top + at.bottom) / 2)) problems.push(says + 'its middle is off its name\'s');
+      if (control.matches('.box')) continue;
+      if (off(at.width, width) || off(at.height, inner)) problems.push(says + `${at.width} × ${at.height} px`);
+      if (shares.some(share => off(share.width, width / shares.length))) problems.push(says + 'choices of ' + shares.map(share => share.width).join(', ') + ' px');
       if (parts.some((part, i) => Math.min(part.left - shares[i].left, shares[i].right - part.right) < 5)) problems.push(says + 'a word less than 5 px from the edge of its share');
     }
   }

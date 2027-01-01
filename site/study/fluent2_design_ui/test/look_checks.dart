@@ -1,4 +1,6 @@
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, SystemChrome;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
@@ -7,6 +9,7 @@ import 'package:stint_fluent2_design/stint_fluent2_design.dart';
 import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 import '../../stint_core/test/support/switches.dart';
+import 'fonts.dart';
 
 // What is Fluent's own on the pages: one bar over all of them, what belongs to a
 // page in a pane at the window's end, and forms in a panel there.
@@ -15,7 +18,7 @@ void main() {
   final studio = StudioTester(
     (launch, repository) =>
         StintFluent2Design(launch: launch, repository: repository),
-    loadFonts: loadStintFluent2Fonts,
+    loadFonts: loadFonts,
   );
   checkEnds(studio, design: 'fluent2_design_ui');
   checkFacesAtEnds(studio);
@@ -218,6 +221,63 @@ void main() {
         reason: style,
       );
     }
+  });
+
+  testWidgets('a phone and a tablet have the design for phones, a computer the '
+      'one chosen', (tester) async {
+    // The design, the sizes of its text and of a second line, and its buttons.
+    Future<(Fluent2Device, double, double, Fluent2ButtonSize)> shown(
+      TargetPlatform platform,
+      double width, {
+      String style = 'default',
+      String? computer,
+    }) async {
+      debugDefaultTargetPlatformOverride = platform;
+      final chosen = StudioTester(
+        (launch, repository) => LookAdjustments(
+          values: {'device': ?computer},
+          child: StintFluent2Design(launch: launch, repository: repository),
+        ),
+        loadFonts: loadFonts,
+      );
+      await chosen.open(tester, 'page=today&preset=$style', width: width);
+      final button = find.byType(Fluent2Button).last;
+      final theme = Fluent2Theme.of(tester.element(button));
+      debugDefaultTargetPlatformOverride = null;
+      return (
+        theme.device,
+        theme.body1.fontSize!,
+        theme.caption1.fontSize!,
+        tester.widget<Fluent2Button>(button).size,
+      );
+    }
+
+    const ios = TargetPlatform.iOS, mac = TargetPlatform.macOS;
+    const windows = Fluent2Device.windows;
+    const medium = Fluent2ButtonSize.medium;
+    const iPhone = (Fluent2Device.mobile, 17.0, 13.0, medium);
+    const onWeb = (Fluent2Device.web, 14.0, 12.0, medium);
+    const onWindows = (windows, 14.0, 12.0, medium);
+    expect(await shown(ios, 402), iPhone);
+    expect(await shown(ios, 834), iPhone);
+    expect(await shown(ios, 402, computer: 'windows'), iPhone);
+    expect(await shown(TargetPlatform.android, 402), (
+      Fluent2Device.mobile,
+      16,
+      13,
+      medium,
+    ));
+    expect(await shown(mac, 1440), onWeb);
+    expect(await shown(mac, 1440, computer: 'windows'), onWindows);
+    // A style made for Windows is one on a phone too, in larger sizes.
+    expect(await shown(mac, 1440, style: 'desktop'), onWindows);
+    expect(await shown(mac, 1440, style: 'desktop', computer: 'web'), onWeb);
+    expect(await shown(ios, 402, style: 'desktop'), (
+      windows,
+      16,
+      14,
+      Fluent2ButtonSize.large,
+    ));
   });
 
   testWidgets('in high contrast only the chosen view has a line under it', (

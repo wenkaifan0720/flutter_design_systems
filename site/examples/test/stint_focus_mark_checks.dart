@@ -43,6 +43,6 @@ void main() {
       );
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
   }
 }
