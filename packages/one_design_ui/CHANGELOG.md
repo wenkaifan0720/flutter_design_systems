@@ -3,6 +3,8 @@
 ### Fixed
 
 - Enter goes through a `OneTour` from step to step: the focus stays on Next. It was lost after the first step.
+- The page number that you choose in a `OnePagination` goes straight to its colour, as does everything else that gets a
+  ground where it had none. It went through a dark grey.
 
 ## 1.3.0
 

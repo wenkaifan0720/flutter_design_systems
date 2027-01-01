@@ -50,4 +50,64 @@ void main() {
     expect(darkest, greaterThan(before - 0.01));
     await clear(tester);
   });
+
+  // The worst a colour at [place] leaves the way between its first and its last, over [frames] of 16 ms.
+  Future<double> strays(
+    WidgetTester tester,
+    Offset place,
+    Future<void> Function() change, {
+    int frames = 50,
+  }) async {
+    final colors = [colorAt(tester, await seen(tester), place)];
+    await change();
+    for (var i = 0; i < frames; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      colors.add(colorAt(tester, await seen(tester), place));
+    }
+    double off(double a, double b, double x) =>
+        math.max(0, math.max(math.min(a, b) - x, x - math.max(a, b)));
+    final a = colors.first, b = colors.last;
+    return colors
+        .map(
+          (c) => [off(a.r, b.r, c.r), off(a.g, b.g, c.g), off(a.b, b.b, c.b)],
+        )
+        .expand((channels) => channels)
+        .reduce(math.max);
+  }
+
+  for (final theme in [HyperThemeData.light(), HyperThemeData.dark()]) {
+    final mode = theme.colors.isDark ? 'dark' : 'light';
+
+    testWidgets('a page number goes straight to its colour, $mode', (
+      tester,
+    ) async {
+      var page = 0;
+      late StateSetter set;
+      for (final number in ['1', '2']) {
+        page = 0;
+        await show(
+          tester,
+          StatefulBuilder(
+            builder: (context, setState) {
+              set = setState;
+              return HyperPagination(
+                page: page,
+                pageCount: 5,
+                onChanged: (_) {},
+              );
+            },
+          ),
+          theme: theme,
+        );
+        // Beside the figure, on its round ground.
+        final place = tester.getCenter(find.text(number)) + const Offset(0, 13);
+        expect(
+          await strays(tester, place, () async => set(() => page = 1)),
+          lessThan(0.03),
+          reason: 'behind $number',
+        );
+      }
+      await clear(tester);
+    });
+  }
 }

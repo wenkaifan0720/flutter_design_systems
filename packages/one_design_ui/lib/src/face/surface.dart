@@ -154,8 +154,16 @@ class _Numbers extends ChangeNotifier {
 
   late final List<_Value> all = [mix, wash, opacity, line, edge, radius, sink];
 
-  Color get color =>
-      mix.x == 1 ? fill : Color.lerp(from, fill, mix.x.clamp(0.0, 1.0))!;
+  // As in a browser, each colour counts for as much as it is seen. With Color.lerp the black in a grey that one sees
+  // through would show on the way.
+  Color get color {
+    final t = mix.x.clamp(0.0, 1.0);
+    if (mix.x == 1) return fill;
+    if (from.a == fill.a) return Color.lerp(from, fill, t)!;
+    final seen = ui.lerpDouble(from.a, fill.a, t)!;
+    if (seen <= 0) return fill.withValues(alpha: 0);
+    return Color.lerp(from, fill, fill.a * t / seen)!.withValues(alpha: seen);
+  }
 
   bool get moves => all.any((value) => value.moves);
 
