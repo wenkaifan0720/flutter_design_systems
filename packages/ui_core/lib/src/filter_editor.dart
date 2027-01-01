@@ -111,6 +111,7 @@ class RawFilterValueDetails {
     required this.onOptionsChanged,
     required this.dates,
     required this.words,
+    required this.isInPanel,
     required this.onSubmitted,
   });
 
@@ -146,6 +147,10 @@ class RawFilterValueDetails {
   /// The texts, with [RawFilterWords.dateLabel] for [dates].
   final RawFilterWords words;
 
+  /// Whether it stands in a row of a panel, and not alone in a popover or a
+  /// sheet with more room.
+  final bool isInPanel;
+
   /// Closes the condition, for Enter in a text field; null in a panel.
   final VoidCallback? onSubmitted;
 }
@@ -158,6 +163,7 @@ class RawFilterValueDetails {
 class RawFilterConditionDetails {
   /// Made by the editor.
   const RawFilterConditionDetails({
+    required this.kind,
     required this.field,
     required this.operator,
     required this.value,
@@ -166,6 +172,9 @@ class RawFilterConditionDetails {
     required this.onDeleted,
     required this.deleteLabel,
   });
+
+  /// What [value] is for; null for a field that the app no longer has.
+  final RawFilterKind? kind;
 
   /// The control for the field.
   final Widget field;
@@ -961,6 +970,7 @@ class _RawFilterEditorState extends State<RawFilterEditor> {
     return widget.conditionBuilder(
       context,
       RawFilterConditionDetails(
+        kind: field?.kind,
         field: widget.selectBuilder(
           context,
           RawFilterSelectDetails(
@@ -1018,6 +1028,7 @@ class _RawFilterEditorState extends State<RawFilterEditor> {
                           )
                         : const [],
                     words: words,
+                    isInPanel: isInPanel,
                     onSubmitted: isInPanel
                         ? null
                         : () => _openerOf(group, draft)?.close(),

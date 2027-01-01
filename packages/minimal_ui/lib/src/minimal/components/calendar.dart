@@ -46,6 +46,19 @@ const double _monthGap = MinimalSpacing.s32;
 // The list of ranges with a name beside the months.
 const double _namedWidth = 152;
 
+/// Makes the month of a calendar below it as wide as its box, as in a sheet on a
+/// phone. Not exported.
+class MinimalWideMonth extends InheritedWidget {
+  /// Widens the month in [child].
+  const MinimalWideMonth({super.key, required super.child});
+
+  static bool _isAround(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<MinimalWideMonth>() != null;
+
+  @override
+  bool updateShouldNotify(MinimalWideMonth oldWidget) => false;
+}
+
 /// The months as grids of days.
 class _Grid extends StatelessWidget {
   const _Grid({
@@ -292,7 +305,12 @@ class _Grid extends StatelessWidget {
         runSpacing: MinimalSpacing.s16,
         children: [
           for (final g in grids)
-            SizedBox(width: _monthWidthOf(context), child: g),
+            SizedBox(
+              width: MinimalWideMonth._isAround(context)
+                  ? double.infinity
+                  : _monthWidthOf(context),
+              child: g,
+            ),
         ],
       ),
     );

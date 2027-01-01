@@ -2,6 +2,7 @@
 // row.
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart' show SizedBox;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -288,6 +289,31 @@ void main() {
     expect(filter({'a'}), isNot(filter({'b'})));
     expect(filter({'a'}), isNot(filter({'a'}, hours: 3)));
     expect(const RawFilterGroup.all([]), isNot(const RawFilterGroup.any([])));
+  });
+
+  test('Two choices with the same id and name are equal', () {
+    const option = RawFilterOption('a', 'Alpha', leading: SizedBox());
+    expect(option, const RawFilterOption('a', 'Alpha'));
+    expect(option.hashCode, const RawFilterOption('a', 'Alpha').hashCode);
+    expect(option, isNot(const RawFilterOption('a', 'Beta')));
+    expect(option, isNot(const RawFilterOption('b', 'Alpha')));
+  });
+
+  test('A date without its brackets is named as the mistake it is', () {
+    expect(
+      () => RawFilterCondition(
+        'due',
+        RawFilterOperator.before,
+        RawFilterDate.today,
+      ),
+      throwsA(
+        isAssertionError.having(
+          (error) => '${error.message}',
+          'message',
+          contains('RawFilterDate.today()'),
+        ),
+      ),
+    );
   });
 
   group('As JSON', () {

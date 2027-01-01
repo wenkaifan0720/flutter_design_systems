@@ -26,14 +26,17 @@ part of 'filter.dart';
 class RawFilterWords {
   /// The texts for the language at [context].
   RawFilterWords.of(BuildContext context)
-    : _texts = RawTranslations.of(context, rawFilterTexts),
+    : _locale = Localizations.maybeLocaleOf(context),
+      _texts = RawTranslations.of(context, rawFilterTexts),
       _words = RawWidgetsLocalizations.of(context);
 
   /// The texts for [locale], where there is no context.
   RawFilterWords.forLocale(Locale locale)
-    : _texts = RawTranslations.forLocale(locale, rawFilterTexts),
+    : _locale = locale,
+      _texts = RawTranslations.forLocale(locale, rawFilterTexts),
       _words = RawWidgetsLocalizations.forLocale(locale);
 
+  final Locale? _locale;
   final RawTranslations _texts;
   final RawWidgetsLocalizations _words;
 
@@ -129,6 +132,12 @@ class RawFilterWords {
       _Period.quarter => _text('${RawFilterDate._which[count + 1]}Quarter'),
       _Period.year => _text('${RawFilterDate._which[count + 1]}Year'),
     };
+  }
+
+  /// [dateLabel] with a capital letter, for a list of dates.
+  String dateTitle(RawFilterDate date) {
+    final label = dateLabel(date).characters;
+    return '${upperCaseFor(label.take(1).string, _locale)}${label.skip(1)}';
   }
 
   /// What [filter] asks for, such as "Due date: before Friday". It is empty for

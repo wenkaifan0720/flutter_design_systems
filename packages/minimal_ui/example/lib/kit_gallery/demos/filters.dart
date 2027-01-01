@@ -1,13 +1,15 @@
 /// Count filters: the Today strip filtering its rows live, the bakery's
 /// strip with a display control held at the end, filters by status glyph,
-/// a disabled empty view, a strip that outruns the width and scrolls, and
-/// one without its hairline where a table header follows.
+/// a disabled empty view, a strip that outruns the width and scrolls, one
+/// without its hairline where a table header follows, and conditions that
+/// people put together.
 library;
 
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
+import 'filter_editor.dart';
 
 Widget kitFiltersDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
@@ -96,6 +98,11 @@ Widget kitFiltersDemo(Brightness brightness) => kitScreen(
           divider: false,
         ),
       ],
+    ),
+    kitSection('Conditions', children: const [KitFilterEditorDemo()]),
+    kitSection(
+      'Conditions with groups',
+      children: const [KitFilterEditorDemo(isPanel: true)],
     ),
   ],
 );

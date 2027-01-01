@@ -9,6 +9,12 @@
 - **`MinimalMoneyField` takes an amount of money**, a `RawMoney`. It parts the thousands while you type and fills in the cents
   as you leave it. With several currencies the sign is a button to choose one.
 - `MinimalPhoneFormField` and `MinimalMoneyFormField` are the same in a `MinimalForm`.
+- **`MinimalFilterEditor` lets people put conditions together**, such as "Due date: before Friday" or "Hours: more than 2", to see only
+  the rows they ask for. Each condition is a chip that opens in a popover, or in a sheet on a phone. `MinimalFilterEditor.panel` shows
+  them open below each other, with groups of which all or any count. Your app gets a `RawFilterGroup`, tests its rows with it or reads
+  it for a query, and can write it as JSON.
+- `search` of a `MinimalMultiSelect` finds its options as people type, and can take time and fail. `semanticLabel` names one without a label.
+- `axis` of a `MinimalEdgeFade`, for a list that scrolls up and down.
 
 ### Changed
 
@@ -16,6 +22,7 @@
 - While a button in a `MinimalInputGroup` or a `MinimalPasswordField` has the focus, only the button has a ring. The field around it had
   one too.
 - What scrolls in a sheet without buttons runs down to its edge. It was cut off a little above it.
+- The text field of a `MinimalMultiSelect` stays on the line of the choices in less room, so that an empty line below them is rarer.
 
 ### Fixed
 
@@ -24,6 +31,7 @@
   showed another number.
 - A `MinimalTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
+- A long choice in a `MinimalMultiSelect` is shortened. It ran out of the field on a phone or with a large text size.
 
 ## 5.12.0
 

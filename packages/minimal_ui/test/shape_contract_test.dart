@@ -646,6 +646,8 @@ const Map<String, String> _frameless = {
   'MinimalPopover': 'an overlay: its card is shapes.medium',
   'MinimalTour': 'an overlay: its card is the kit panel, shapes.medium',
   'MinimalWizard': 'lays out a form in steps',
+  'MinimalFilterEditor':
+      'chips and fields, each with its own shape; its popover is shapes.medium',
   'MinimalHoverCard': 'an overlay: its card is shapes.medium',
   'MinimalScrollArea': 'a scroll region; its focus ring is shapes.small',
   'MinimalResizable': 'two panes and a divider; its grip is shapes.mark',

@@ -599,63 +599,90 @@ Future<T?> showMinimalBottomSheet<T>(
   MinimalSheetAction? trailing,
   Widget? accessory,
   double? dialogFrom = 600,
+}) => Navigator.of(context, rootNavigator: true).push(
+  minimalBottomSheetRoute<T>(
+    context,
+    title: title,
+    subtitle: subtitle,
+    builder: builder,
+    floating: floating,
+    leading: leading,
+    trailing: trailing,
+    accessory: accessory,
+    dialogFrom: dialogFrom,
+  ),
+);
+
+/// The route of [showMinimalBottomSheet], for the root navigator. Its name for
+/// a screen reader is [semanticLabel], or else the [title].
+Route<T> minimalBottomSheetRoute<T>(
+  BuildContext context, {
+  Widget? title,
+  Widget? subtitle,
+  required WidgetBuilder builder,
+  bool floating = true,
+  MinimalSheetAction? leading,
+  MinimalSheetAction? trailing,
+  Widget? accessory,
+  double? dialogFrom = 600,
+  String? semanticLabel,
 }) {
   final t = context.minimalTheme;
   final maxHeight = MinimalBottomSheet.cap(context, floating: floating);
-  final navigator = Navigator.of(context, rootNavigator: true);
   // The root navigator may stand above the page's own scopes, so the tokens
   // travel with the sheet.
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  return navigator.push<T>(
-    RawBottomSheetRoute<T>(
-      // Clear of a phone's status bar, and over its navigation bar.
-      useSafeArea: true,
-      coversNavigationBar: true,
-      // No wider than what it shows: a press beside it is one on the page.
-      constraints: const BoxConstraints(),
-      dialogFrom: dialogFrom,
-      motion: const RawMotion.spring(
-        dampingRatio: MinimalChromeMetrics.routeDamping,
-        stiffness: MinimalChromeMetrics.sheetStiffness,
-      ),
-      barrierColor: t.overlay,
-      barrierLabel: MinimalLocalizations.of(context).dismiss,
-      semanticLabel: minimalSlotText(title),
-      // The cap applies to the card inside its bottom gap, exactly as
-      // [MinimalBottomSheet.pageRoute] applies it, so a shown card and a
-      // sheet page of the same content stand the same height. On a wide
-      // window the card stands centred, at most
-      // [MinimalBottomSheet.centredWidth] wide.
-      builder: (sheetContext, details) {
-        final gap = floating ? MinimalBottomSheet.bottomGap(sheetContext) : 0.0;
-        return themes.wrap(
-          MinimalBottomSheet._rising(
-            floating: floating,
-            dialog: details.isDialog,
-            gap: gap,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: maxHeight),
-              child: PrimaryScrollController(
-                controller: details.scrollController,
-                child: MinimalBottomSheet._raised(
-                  title: title,
-                  subtitle: subtitle,
-                  leading: leading,
-                  trailing: trailing,
-                  accessory: accessory,
-                  floating: floating || details.isDialog,
-                  safe: !floating && !details.isDialog,
-                  below: floating && !details.isDialog
-                      ? MediaQuery.paddingOf(sheetContext).bottom - gap
-                      : 0,
-                  child: builder(sheetContext),
-                ),
+  final themes = InheritedTheme.capture(
+    from: context,
+    to: Navigator.of(context, rootNavigator: true).context,
+  );
+  return RawBottomSheetRoute<T>(
+    // Clear of a phone's status bar, and over its navigation bar.
+    useSafeArea: true,
+    coversNavigationBar: true,
+    // No wider than what it shows: a press beside it is one on the page.
+    constraints: const BoxConstraints(),
+    dialogFrom: dialogFrom,
+    motion: const RawMotion.spring(
+      dampingRatio: MinimalChromeMetrics.routeDamping,
+      stiffness: MinimalChromeMetrics.sheetStiffness,
+    ),
+    barrierColor: t.overlay,
+    barrierLabel: MinimalLocalizations.of(context).dismiss,
+    semanticLabel: semanticLabel ?? minimalSlotText(title),
+    // The cap applies to the card inside its bottom gap, exactly as
+    // [MinimalBottomSheet.pageRoute] applies it, so a shown card and a
+    // sheet page of the same content stand the same height. On a wide
+    // window the card stands centred, at most
+    // [MinimalBottomSheet.centredWidth] wide.
+    builder: (sheetContext, details) {
+      final gap = floating ? MinimalBottomSheet.bottomGap(sheetContext) : 0.0;
+      return themes.wrap(
+        MinimalBottomSheet._rising(
+          floating: floating,
+          dialog: details.isDialog,
+          gap: gap,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            child: PrimaryScrollController(
+              controller: details.scrollController,
+              child: MinimalBottomSheet._raised(
+                title: title,
+                subtitle: subtitle,
+                leading: leading,
+                trailing: trailing,
+                accessory: accessory,
+                floating: floating || details.isDialog,
+                safe: !floating && !details.isDialog,
+                below: floating && !details.isDialog
+                    ? MediaQuery.paddingOf(sheetContext).bottom - gap
+                    : 0,
+                child: builder(sheetContext),
               ),
             ),
           ),
-        );
-      },
-    ),
+        ),
+      );
+    },
   );
 }
 
