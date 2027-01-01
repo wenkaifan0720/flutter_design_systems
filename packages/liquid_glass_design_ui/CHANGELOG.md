@@ -33,7 +33,8 @@
 - **Marked words are as on iOS 27 and macOS 27.** The knobs are your accent itself, where they were a darker blue, and the wash under the words is a fifth
   of it, in dark mode a third; with a Mac's sizes it is a Mac's. It was the same quarter of the accent everywhere.
 - **A tap beside a `GlassNavigationBar`'s title takes the page to its top without the bar's `controller`, too**, on a phone and a tablet: where the
-  page scrolls by its `PrimaryScrollController`, as a `ListView` without a controller does there. In a split view it is the list under that bar alone.
+  page scrolls by its `PrimaryScrollController`, as a `ListView` without a controller does there. In a split view it is the list under that bar alone. A tap
+  on the title's own words does the same.
 - **With a Mac's sizes the chosen place of a `GlassSidebar`, and the chosen row of a list in a `GlassSplitView`, stays in the accent for as long as it
   has the keyboard**, as on a Mac. It turned grey as a menu opened, and stayed so after a click had shut it, while the arrow keys still moved it. In
   a sidebar of tabs it was grey after a click too. A click on a button or a menu leaves the keyboard where it is; Tab and a field take it.
