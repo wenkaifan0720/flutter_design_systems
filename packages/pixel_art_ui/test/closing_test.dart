@@ -18,6 +18,29 @@ void main() => testClosing(
         child: const Text('Details'),
       ),
     ),
+    'a sheet': () => Builder(
+      builder: (context) => PixelButton(
+        onPressed: () => showPixelBottomSheet<void>(
+          context: context,
+          title: const Text('Share the shelf'),
+          builder: (context) => const Text('Anyone with the link can read it.'),
+        ),
+        child: const Text('Share'),
+      ),
+    ),
+    'a sheet with actions': () => Builder(
+      builder: (context) => PixelButton(
+        onPressed: () => showPixelActionSheet(
+          context: context,
+          title: const Text('File actions'),
+          actions: [
+            PixelSheetAction(const Text('Pin'), onPressed: () {}),
+            PixelSheetAction(const Text('Unpin'), onPressed: () {}),
+          ],
+        ),
+        child: const Text('Actions'),
+      ),
+    ),
     'a command palette': () => Builder(
       builder: (context) => PixelButton(
         onPressed: () => showPixelCommandPalette(

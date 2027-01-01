@@ -88,6 +88,11 @@ class _TerminalKit extends StudioKit {
   Widget face(BuildContext context, String who, {double size = 36}) =>
       SizedBox(width: grid.cols(_Face.cols), child: _Face(who));
 
+  /// It is letters on the grid, and grows as they do.
+  @override
+  double faceGrowth(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(36) / 36;
+
   /// Its box outside, by which a row knows how wide it is.
   @override
   Widget quietFace(BuildContext context, String who, {double size = 36}) =>

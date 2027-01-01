@@ -2,8 +2,8 @@
 
 ### Changed
 
-- In a wide window a sheet unrolls as a `PixelDialog` does, from a bar to the whole box. It faded in from a little
-  below.
+- In a wide window a sheet unrolls as a `PixelDialog` does, from a bar to the whole box, and goes the same way. It faded
+  in from a little below.
 
 ### Fixed
 
