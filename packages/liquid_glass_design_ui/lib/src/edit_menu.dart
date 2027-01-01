@@ -1121,7 +1121,12 @@ class _GlassEditMenuState extends State<GlassEditMenu>
             if (title != null) title,
             if (cells != null) ...[
               cells,
-              if (rows.isNotEmpty) MenuLine(ink: ink, above: 0),
+              // As long as those between the rows.
+              if (rows.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: menuPad),
+                  child: MenuLine(ink: ink, above: 0),
+                ),
             ],
             if (rows.isNotEmpty || heading != null)
               Padding(
