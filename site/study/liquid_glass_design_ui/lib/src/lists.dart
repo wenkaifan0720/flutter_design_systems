@@ -8,22 +8,98 @@ abstract interface class _HasRows {
   List<Widget> rowsIn(BuildContext context);
 }
 
-/// A list whose rows the arrow keys choose, as a Mac's and an iPad's.
-class _ArrowsList extends InheritedWidget {
-  const _ArrowsList({required super.child});
+/// Round a [_PickingList].
+class _Listed extends InheritedWidget {
+  const _Listed({this.opens = true, required super.child});
+
+  /// Whether a row that is chosen opens beside the list; elsewhere a tap opens it over the page.
+  final bool opens;
 
   @override
-  bool updateShouldNotify(_ArrowsList old) => false;
+  bool updateShouldNotify(_Listed old) => opens != old.opens;
+}
+
+/// A list whose rows are picked along their circles, as in Mail, and else open: beside it by the arrow keys too, or over it.
+class _PickingList extends StatefulWidget {
+  const _PickingList({
+    required this.ids,
+    required this.picked,
+    required this.picking,
+    required this.onPicking,
+    required this.onPicked,
+    required this.open,
+    required this.onOpen,
+    required this.nameOf,
+    required this.child,
+  });
+
+  final List<String> ids;
+  final Set<String> picked;
+  final bool picking;
+  final ValueChanged<bool> onPicking;
+  final ValueChanged<Set<String>> onPicked;
+  final String? open;
+  final ValueChanged<String>? onOpen;
+  final String Function(String id) nameOf;
+  final Widget child;
+
+  @override
+  State<_PickingList> createState() => _PickingListState();
+}
+
+class _PickingListState extends State<_PickingList> {
+  // Two fingers have begun it, and it isn't built with that yet.
+  bool _begun = false;
+
+  @override
+  void didUpdateWidget(_PickingList old) {
+    super.didUpdateWidget(old);
+    _begun = false;
+  }
+
+  void _chose(Set<String> chosen) {
+    if (widget.picking || _begun) return widget.onPicked(chosen);
+    if (chosen.length == 1) return widget.onOpen?.call(chosen.single);
+    if (chosen.isEmpty) return;
+    // With Shift or Command there are several.
+    widget.onPicking(true);
+    widget.onPicked(chosen);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // On a Mac nobody has two fingers for it, and the rows open one at a time.
+    final several = widget.picking || !GlassSizes.isDesktopOf(context);
+    return _Listed(
+      opens: widget.onOpen != null,
+      child: RawListSelection<String>(
+        values: widget.ids,
+        selected: widget.picking ? widget.picked : {?widget.open},
+        multiple: several,
+        arrowsSelect: widget.onOpen != null,
+        editing: widget.picking,
+        onEditingChanged: several
+            ? (on) {
+                _begun = on;
+                widget.onPicking(on);
+              }
+            : null,
+        onChanged: _chose,
+        labelOf: widget.nameOf,
+        child: widget.child,
+      ),
+    );
+  }
 }
 
 /// What such a list gives a row of it.
-class _ArrowsRow extends InheritedWidget {
-  const _ArrowsRow(this.on, {required super.child});
+class _ListedRow extends InheritedWidget {
+  const _ListedRow(this.on, {required super.child});
 
   final RawListSelectionItemDetails on;
 
   @override
-  bool updateShouldNotify(_ArrowsRow old) => on.focusNode != old.on.focusNode || on.press != old.on.press;
+  bool updateShouldNotify(_ListedRow old) => on.focusNode != old.on.focusNode || on.press != old.on.press || on.editing != old.on.editing;
 }
 
 /// A row of a list: a task, a chat, a file, a teammate.
@@ -60,7 +136,8 @@ class _Row extends StatelessWidget implements _Bleeds {
     final under = largeText(context) && trailing != null && act == null;
     final end = [if (!under) ?trailing, if (act != null) const StintRowSpace()];
     final edge = EdgeInsetsDirectional.only(end: faced ? _inset(context).right : 0);
-    final arrows = context.dependOnInheritedWidgetOfExactType<_ArrowsRow>()?.on;
+    final listed = context.dependOnInheritedWidgetOfExactType<_ListedRow>()?.on, picking = listed?.editing ?? false;
+    final opens = picking || (context.dependOnInheritedWidgetOfExactType<_Listed>()?.opens ?? false);
     // What can be pressed on a row is heard, and pressed, by itself.
     final row = StintRow(
       reach: edge,
@@ -78,7 +155,7 @@ class _Row extends StatelessWidget implements _Bleeds {
                     ? 4
                     : 10,
               ),
-              child: selected && !context.isPhone ? _OnAccent(child: act!) : act,
+              child: selected && !context.isPhone && !picking ? _OnAccent(child: act!) : act,
             ),
       row: GlassListRow(
         // Part of the row to a screen reader, as its words are.
@@ -99,10 +176,10 @@ class _Row extends StatelessWidget implements _Bleeds {
           [final one] => one,
           _ => Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: end),
         },
-        // Beside the page it opens a row is marked; on a phone the circle at its start says it is picked.
-        selected: selected && !context.isPhone,
-        focusNode: arrows?.focusNode,
-        onTap: arrows?.press ?? onPressed,
+        // Beside the page it opens a row is marked; while rows are picked the circles say which.
+        selected: selected && !context.isPhone && !picking,
+        focusNode: listed?.focusNode,
+        onTap: opens ? listed?.press ?? onPressed : onPressed,
       ),
     );
     return faced ? Padding(padding: edge, child: row) : row;
@@ -341,4 +418,3 @@ class _Card extends StatelessWidget {
     );
   }
 }
-

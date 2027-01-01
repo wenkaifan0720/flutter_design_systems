@@ -1,3 +1,14 @@
+## 1.6.0
+
+- **Several rows are chosen by drawing a finger along their circles**, as in Mail on an iPhone. Put the list in a `RawListSelection` of `ui_core` with
+  `editing` and each row in a `RawListSelectionItem`: while it is edited a `GlassListRow` moves its words aside for a circle, a tap turns a row
+  over, and a finger along the circles does so with each row it comes to, back again too. Near the bars the list scrolls on. Two fingers on the
+  rows begin it where your app gives `onEditingChanged`. A `GlassSwipeRow` answers no swipe meanwhile.
+- **A `GlassRefreshControl` and a `GlassListIndex` under a `GlassBarRoom` know its bar by themselves.** Without an `edgeOffset` the spinner stood
+  behind the bar. For lists of your own, `RawScrollPadding` of `ui_core` says how much the bar covers.
+- **A row that is put in order in a `GlassReorderableSection` scrolls its page before the finger is under a bar**, at the pace of iOS's lists. It did
+  only at the edge of the screen.
+
 ## 1.5.0
 
 - **With a Mac's sizes the system's blue is a Mac's own, #007AFF in light and dark mode**, for every part and for `GlassScope.accentOf`: a switch, a

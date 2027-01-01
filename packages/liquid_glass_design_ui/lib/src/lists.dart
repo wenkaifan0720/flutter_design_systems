@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import 'app.dart' show PageOver;
 import 'built_in_words.dart';
 import 'card_shape.dart';
+import 'check_circle.dart' show CheckFace;
 import 'check_mark.dart';
 import 'choice.dart' show OverLens;
 import 'concentric.dart';
@@ -1420,6 +1421,19 @@ class _Place extends InheritedWidget {
       context.dependOnInheritedWidgetOfExactType<_Place>() ??
       const _Place(first: true, last: true, child: SizedBox());
 
+  // The same place with the words [by] further in.
+  _Place further(double by, {required Widget child}) => _Place(
+    first: first,
+    last: last,
+    column: column,
+    indent: indent + by,
+    rule: rule,
+    round: round,
+    note: note,
+    next: next,
+    child: child,
+  );
+
   // The outline of the row: the card's round corners where it has them, and in a column corners of its own.
   GlassShape shape(BuildContext context) {
     final corner = Sizes.of(context).corner;
@@ -2808,6 +2822,20 @@ class _RulePainter extends CustomPainter {
 /// end [additionalInfo] in grey, a [trailing] control (a [GlassSwitch], for one) and an [accessory]. With [onTap] the whole row is a button: grey
 /// while held, a ring for the keyboard. At the accessibility text sizes [additionalInfo] goes under the title, as Apple's does.
 ///
+/// In a `RawListSelectionItem` of ui_core whose list is edited (`RawListSelection.editing`) the row makes room for a circle, which says whether
+/// it is chosen, and a finger drawn along the circles chooses the rows it comes to:
+///
+/// ```dart
+/// RawListSelectionItem<String>(
+///   value: mail.id,
+///   builder: (context, row) => GlassListRow(
+///     title: Text(mail.subject),
+///     focusNode: row.focusNode,
+///     onTap: row.editing ? row.press : () => open(mail),
+///   ),
+/// )
+/// ```
+///
 /// ```dart
 /// GlassListRow(
 ///   leading: const Icon(Symbols.wifi),
@@ -3056,7 +3084,10 @@ class _GlassListRowState extends State<GlassListRow>
   @override
   Widget build(BuildContext context) {
     final widget = this.widget, tap = widget.enabled ? widget.onTap : null;
-    final row = _Row(
+    final item = RawListSelectionItem.maybeOf(context),
+        editing = item?.editing ?? false,
+        chosen = widget.selected || editing && item!.selected;
+    Widget row = _Row(
       off: !widget.enabled,
       leading: widget.leading,
       title: widget.title,
@@ -3067,7 +3098,9 @@ class _GlassListRowState extends State<GlassListRow>
       trailing: widget.trailing,
       accessory: widget.accessory,
       role: widget.role,
-      selected: widget.selected,
+      selected: chosen,
+      // While a list is edited the circle has the accent, and the row is grey.
+      choice: editing ? _Choice.grey : _Choice.list,
       held: switch (context
           .dependOnInheritedWidgetOfExactType<RowHeld>()
           ?.held) {
@@ -3077,8 +3110,10 @@ class _GlassListRowState extends State<GlassListRow>
       focused: _focused,
       brightness: widget.brightness,
     );
-    final selected =
-        widget.selected || widget.accessory == GlassRowAccessory.checkmark;
+    if (item != null) {
+      row = _Edited(item: item, brightness: widget.brightness, child: row);
+    }
+    final selected = chosen || widget.accessory == GlassRowAccessory.checkmark;
     final body = widget.onTap == null
         ? MergeSemantics(
             child: Semantics(
@@ -3106,13 +3141,115 @@ class _GlassListRowState extends State<GlassListRow>
           );
     // Apple's: a link or a plain row at half its strength; an action's words in a faint grey, the rest as it is.
     return _Told(
-      chosen: widget.selected,
+      chosen: chosen,
       child: Faint(
         off: !widget.enabled && widget.role == GlassRowRole.plain,
         child: body,
       ),
     );
   }
+}
+
+// A row of a list that can be edited: while it is, the words stand further in and a circle before them says whether the row is chosen.
+class _Edited extends StatefulWidget {
+  const _Edited({
+    required this.item,
+    required this.brightness,
+    required this.child,
+  });
+
+  final RawListSelectionItemDetails item;
+  final Brightness? brightness;
+  final Widget child;
+
+  // Measured on Apple's (iOS and iPadOS 27.2, a finger along the circles of UIKit's table): one 80 points across the screen chooses, at 90 the
+  // list scrolls. The card begins at 16.
+  static const _handle = 64.0;
+
+  @override
+  State<_Edited> createState() => _EditedState();
+}
+
+class _EditedState extends State<_Edited> {
+  // As its circle goes the row shows what it was, as UIKit's does, though the app has let all go.
+  late bool _checked = widget.item.selected;
+
+  @override
+  void didUpdateWidget(_Edited old) {
+    super.didUpdateWidget(old);
+    if (widget.item.editing) _checked = widget.item.selected;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.item;
+    final place = _Place.of(context),
+        desk = GlassSizes.isDesktopOf(context),
+        across = CheckFace.acrossOf(context),
+            // Apple's: a circle of 22 stands 21 in, and the words move 40 to make room. A Mac's list has none; there it's ours.
+            room =
+            across + (desk ? 9 : 18);
+    return Eased(
+      to: item.editing ? 1 : 0,
+      seconds: Moves.of(context) == Moves.none ? 0 : _Folds.seconds,
+      curve: const _Folds(),
+      builder: (context, there, child) => Stack(
+        fit: StackFit.passthrough,
+        children: [
+          place.further(room * there, child: child!),
+          if (there > 0) ...[
+            // It comes from the card's edge with the words.
+            PositionedDirectional(
+              start:
+                  place.indent + place.edge(context) + 1 - room * (1 - there),
+              top: 0,
+              bottom: 0,
+              width: across,
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: clampDouble(there, 0, 1),
+                  child: Center(
+                    child: CheckFace(
+                      value: _checked,
+                      brightness: widget.brightness,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            PositionedDirectional(
+              start: 0,
+              top: 0,
+              bottom: 0,
+              width: _Edited._handle,
+              child: item.handle(const SizedBox.expand()),
+            ),
+          ],
+        ],
+      ),
+      child: widget.child,
+    );
+  }
+}
+
+// [foldSpring] as a curve.
+class _Folds extends Curve {
+  const _Folds();
+
+  static const seconds = .5;
+  static final _run = SpringSimulation(
+    SpringDescription.withDampingRatio(
+      mass: 1,
+      stiffness: foldStiffness,
+      ratio: 1,
+    ),
+    0,
+    1,
+    0,
+  );
+
+  @override
+  double transformInternal(double t) => _run.x(t * seconds);
 }
 
 // Words keep the direction of their first letter, as Apple's do ('Stops show on the map in this order.' stays so on a right-to-left

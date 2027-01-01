@@ -42,7 +42,7 @@ value that is dragged or changed with the keyboard.
 | Reorderable list | `RawReorderableList` | `ReorderableListView` |
 | A list's row that presses, with a control of its own at its end | `RawListRow` | `ListTile` |
 | A row's text with a value or a control at its end, or under it where there is no room | `RawBesideOrUnder` | `OverflowBar` |
-| The rows of a list chosen by keys, letters and clicks, one or several | `RawListSelection`, `RawListSelectionItem`, `RawListSelectionItemDetails` | (none) |
+| The rows of a list chosen by keys, letters and clicks, one or several, and by drawing over them (`editing`) | `RawListSelection`, `RawListSelectionItem`, `RawListSelectionItemDetails` | (none) |
 | An index of letters at a list's side | `RawListIndex`, `RawListIndexMark` | (none) |
 | Rows of any height that a long jump doesn't build | `RawSliverList`, `RenderRawSliverList` | `SliverList` |
 | A label's letters drawn whole where it ends in an ellipsis | `RawWholeLetters` | `Text` |
@@ -67,6 +67,7 @@ value that is dragged or changed with the keyboard.
 | A status-bar tap scrolls the screen to its top (iOS, macOS) | `RawStatusBarScrollToTop` | `Scaffold`'s |
 | Page Up, Page Down, Home and End scroll the page, and in a browser Space and the arrow keys | `RawPageKeys` | `ScrollIntent` |
 | Overlay padding (a design system's bars that a surface keeps clear of) | `RawPopoverPadding` | `MediaQuery.padding` |
+| Scroll padding (how much of a list the bars over it cover, at rest, once scrolled and now) | `RawScrollPadding` | `MediaQuery.padding` |
 | An overlay that asks before it opens or closes (`onOpenChangeRequested`) | `RawOpenChangeRequest`, `RawOpenChangeReason` | `PopScope` |
 | Context menu | `RawContextMenu` | `ContextMenuController` |
 | A menu that is a route of its own, which Tab leaves | `RawMenuRoute` | `PopupRoute` |

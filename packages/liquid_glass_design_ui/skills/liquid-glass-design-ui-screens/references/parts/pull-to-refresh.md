@@ -14,7 +14,7 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 - `required Future<void> Function() onRefresh`: Refreshes; the list stays down until it completes.
 - `required Widget child`: The scroll view, vertical and bouncing.
-- `double? edgeOffset`: How far under the top of `child` the gap above the list opens: the safe area's top when null.
+- `double? edgeOffset`: How far under the top of `child` the gap above the list opens.
 - `Brightness? brightness`: Light or dark, for the spinner; the platform's when null.
 - `String? semanticLabel`: The screen reader's action; the words of `RawWidgetsLocalizations` when null.
 

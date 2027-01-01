@@ -6,6 +6,12 @@
   smallest and the largest size of the sheet, as in Flutter's `showModalBottomSheet`. In a wide window it stands in the
   middle, and a press beside it closes it.
 - `RawToaster.gap` is the space between two toasts. It opens and closes with the toast that comes or goes.
+- `RawScrollPadding` tells the lists of a page how much of them its bars cover: at the top of the page, once it has scrolled, and now, while a
+  large title goes. `RawScrollPadding.freeOf` is the part of a list that is free. A `RawListIndex` under one needs no `padding`.
+- **`RawListSelection.editing` and `onEditingChanged`: several rows are chosen by drawing over them**, as in Mail on a phone. While `editing` a
+  tap adds a row or takes it away, and a finger drawn along the rows' `RawListSelectionItemDetails.handle`s does so with each row it comes to;
+  near the ends of the list the list scrolls. With `onEditingChanged` two fingers on the rows begin it. `RawListSelectionItem.maybeOf` gives a
+  design system's own row what it needs to draw the circle.
 
 ### Fixed
 
@@ -21,6 +27,9 @@
 - A toast makes room for the next one with a movement, and the others close up with one as it leaves. They jumped.
 - A press on a `RawButton` within a tenth of a second of the last tap shows and lets go like any other. Slid off the button
   and let go there, it still acted.
+- **A `RawReorderableList` scrolls while the pointer is near the end of what its page's bars leave free**, faster the nearer it is, as a list on
+  iOS. It did only once the item was past the list's edge, so under a bar. The item stays in sight meanwhile.
+- When the number of items changes while one is dragged, the drag ends. Lifting the finger then threw an exception in a debug build.
 
 ## 3.25.0
 

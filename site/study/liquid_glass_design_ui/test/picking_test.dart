@@ -1,0 +1,120 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:stint_core/stint_core.dart';
+
+import 'support/stint.dart';
+
+/// Several tasks picked along the circles at the rows' start, as in Mail on an iPhone and an iPad.
+void main() {
+  setUpAll(loadFaces);
+  const w = StintWords();
+  const phone = Size(402, 874), pad = Size(834, 1194);
+
+  Future<void> wait(WidgetTester tester, int ms) async {
+    for (var i = 0; i < ms ~/ 50; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+  }
+
+  Future<void> open(WidgetTester tester, String link, Size size) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final launch = StintLaunch.fromUri(Uri.parse('https://stint.example/?$link'));
+    await tester.pumpWidget(stintPlain(launch, launch.createRepository()..latency = Duration.zero));
+    await wait(tester, 1600);
+  }
+
+  Future<void> close(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  // The rows in sight from the top: their words, and where they are.
+  List<(String, Rect)> rows(WidgetTester tester) => [
+    for (final row in find.byType(GlassListRow).hitTestable().evaluate())
+      if ((row.widget as GlassListRow).title case Text(:final data?)) (data, tester.getRect(find.byElementPredicate((e) => e == row))),
+  ]..sort((a, b) => a.$2.top.compareTo(b.$2.top));
+
+  Future<void> begin(WidgetTester tester, String name) async {
+    final finger = await tester.startGesture(tester.getCenter(find.text(name).first));
+    await wait(tester, 1000);
+    await finger.up();
+    await wait(tester, 400);
+    await tester.tap(find.text(w.selectSeveral));
+    await wait(tester, 1200);
+  }
+
+  for (final (device, link, size) in [('a phone', 'page=tasks', phone), ('an iPad', 'page=tasks&layout=list', pad)]) {
+    testWidgets('on $device a finger along the circles picks the tasks it comes to, and back again lets them go', (tester) async {
+      await open(tester, link, size);
+      final before = rows(tester);
+      final first = before.first.$1, words = tester.getTopLeft(find.text(first).first).dx;
+      await begin(tester, first);
+      expect(find.text(w.selected(1)), findsOneWidget);
+      expect(tester.getTopLeft(find.text(first).first).dx, isNot(words), reason: 'the words make room for the circle');
+
+      final now = rows(tester);
+      final x = now.first.$2.left + 24;
+      final finger = await tester.startGesture(Offset(x, now[1].$2.center.dy));
+      for (var y = now[1].$2.center.dy; y < now[3].$2.center.dy; y += 8) {
+        await finger.moveTo(Offset(x, y));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await finger.moveTo(Offset(x, now[3].$2.center.dy));
+      await wait(tester, 100);
+      expect(find.text(w.selected(4)), findsOneWidget);
+      await finger.moveTo(Offset(x, now[2].$2.center.dy));
+      await wait(tester, 100);
+      expect(find.text(w.selected(3)), findsOneWidget);
+      await finger.up();
+      await wait(tester, 400);
+
+      // A tap on its words turns a row over; nothing opens.
+      await tester.tap(find.text(first).first);
+      await wait(tester, 400);
+      expect(find.text(w.selected(2)), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel(w.stopSelecting).first);
+      await wait(tester, 1200);
+      expect(find.text(w.selected(2)), findsNothing);
+      expect(tester.getTopLeft(find.text(first).first).dx, words);
+      await close(tester);
+    });
+
+    testWidgets('on $device two fingers drawn over the rows begin it', (tester) async {
+      await open(tester, link, size);
+      final at = rows(tester);
+      final x = at.first.$2.center.dx;
+      final one = await tester.startGesture(Offset(x - 40, at[0].$2.center.dy), pointer: 7);
+      final two = await tester.startGesture(Offset(x + 40, at[0].$2.center.dy), pointer: 8);
+      await tester.pump(const Duration(milliseconds: 16));
+      for (var y = at[0].$2.center.dy; y < at[2].$2.center.dy; y += 8) {
+        await one.moveTo(Offset(x - 40, y));
+        await two.moveTo(Offset(x + 40, y));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await wait(tester, 200);
+      await one.up();
+      await two.up();
+      await wait(tester, 800);
+      expect(find.bySemanticsLabel(w.stopSelecting), findsWidgets);
+      expect(find.text(w.selected(0)), findsNothing);
+      await close(tester);
+    });
+  }
+
+  testWidgets('on an iPad a tap opens a task beside the list as before, and on a phone over it', (tester) async {
+    for (final (link, size) in [('page=tasks', phone), ('page=tasks&layout=list', const Size(1194, 834))]) {
+      await open(tester, link, size);
+      await tester.tap(find.text(rows(tester).first.$1).first);
+      await wait(tester, 1200);
+      expect(find.bySemanticsLabel(w.stopSelecting), findsNothing);
+      expect(find.text(w.selected(1)), findsNothing);
+      expect(find.text(w.details).evaluate().isNotEmpty || find.bySemanticsLabel(w.details).evaluate().isNotEmpty, isTrue);
+      await close(tester);
+    }
+  });
+}

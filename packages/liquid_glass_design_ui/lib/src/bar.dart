@@ -14,6 +14,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'app.dart'
     show LargeTitle, bringsOut, markLargeTitle, markPage, setComesOut;
+import 'bar_covers.dart';
 import 'bar_flight.dart';
 import 'beside.dart';
 import 'built_in_words.dart';
@@ -2800,6 +2801,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _covers = context.getInheritedWidgetOfExactType<_InRoom>()?.covers
+      ?..away = _ride.value;
     _followPage();
   }
 
@@ -2895,8 +2898,12 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
 
   void _rode() {
     setState(() {});
+    _covers?.away = _ride.value;
     _tell();
   }
+
+  // What the lists of the page hear of the bar.
+  BarCovers? _covers;
 
   // A search under the title that stays goes up with the bar.
   TitleField? _searchField;
@@ -4490,6 +4497,8 @@ class _GlassBarRoomState extends State<GlassBarRoom>
   bool _nothing = false;
   Element? _pageAt;
   double _covers = 0;
+  // The same for the lists on the page, as it is at each moment.
+  final _covered = BarCovers();
 
   // The bar, with the controller of the page's list where it has none.
   GlassNavigationBar _barOver() {
@@ -4519,6 +4528,14 @@ class _GlassBarRoomState extends State<GlassBarRoom>
     _pageAt = context as Element;
     _around = Ground.of(context);
     _covers = math.min(top, GlassNavigationBar._buttonsTop(context) + 54);
+    final reaches = math.min(top, _covers + under) + _stripped,
+        safe = MediaQuery.paddingOf(context);
+    _covered.update(
+      rest: safe.copyWith(top: top + _stripped),
+      least: reaches,
+      goes: math.max(0, _covers - safe.top),
+      scroll: widget.bar.controller ?? _found,
+    );
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: (told) {
         _found?.heard(Scrollable.maybeOf(told.context, axis: Axis.vertical));
@@ -4527,8 +4544,13 @@ class _GlassBarRoomState extends State<GlassBarRoom>
       child: UnderBar._(
         room: this,
         covers: _covers,
-        reaches: math.min(top, _covers + under) + _stripped,
-        child: widget.builder(context, top + _stripped),
+        reaches: reaches,
+        child: RawScrollPadding(
+          padding: safe.copyWith(top: top + _stripped),
+          scrolled: safe.copyWith(top: reaches),
+          current: _covered,
+          child: widget.builder(context, top + _stripped),
+        ),
       ),
     );
   }
@@ -4632,6 +4654,7 @@ class _GlassBarRoomState extends State<GlassBarRoom>
     _scopes.dispose();
     _wheel?.cancel();
     _follow(null);
+    _covered.dispose();
     _found?.dispose();
     _field?.dispose();
     super.dispose();
@@ -4701,6 +4724,7 @@ class _GlassBarRoomState extends State<GlassBarRoom>
             right: 0,
             top: 0,
             child: _InRoom(
+              covers: _covered,
               searching: false,
               search: bar.shown ? scopes : 0,
               ground: _ground,
@@ -4796,6 +4820,7 @@ class _GlassBarRoomState extends State<GlassBarRoom>
             child: ListenableBuilder(
               listenable: field,
               builder: (context, child) => _InRoom(
+                covers: _covered,
                 searching: field.searching,
                 under: under,
                 ground: _ground,
@@ -4863,6 +4888,7 @@ class _ScopesPlace extends StatelessWidget {
 // Tells a room's bar that its search has taken its place, or how much further down it goes with it.
 class _InRoom extends InheritedWidget {
   const _InRoom({
+    required this.covers,
     required this.searching,
     required this.search,
     this.under,
@@ -4872,6 +4898,9 @@ class _InRoom extends InheritedWidget {
 
   // The colour that fills the page under the bar, where that is known.
   final Color? Function() ground;
+
+  // What its bar covers of the page, as the page's lists hear of it.
+  final BarCovers covers;
 
   final bool searching;
   final double search;

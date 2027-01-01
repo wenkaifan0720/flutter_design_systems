@@ -27,7 +27,7 @@ The letters at the side of a long list, which go to its groups. A GlassList has 
 
 `GlassListIndex(…)`
 
-- `EdgeInsetsGeometry? padding`: The room at the top and the bottom of `child` that bars take, which the letters keep clear of: what the list itself leaves there, such as the `top` of a `GlassBarRoom`.
+- `EdgeInsetsGeometry? padding`: The room at the top and the bottom of `child` that bars take, which the letters keep clear of: what the list itself leaves there.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `required Widget child`: The scroll view.
 
