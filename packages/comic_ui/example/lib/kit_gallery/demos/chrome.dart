@@ -16,6 +16,7 @@ Widget kitChromeDemo(Brightness brightness) => kitScreen(
     kitSection('The top bar', children: [kitSpecimenTopBar()]),
     kitSection('The app\'s frame', children: [kitSpecimenAppShell()]),
     kitSection('The tab bar', children: [kitSpecimenTabBar()]),
+    kitSection('On this page', children: [kitSpecimenContents()]),
     kitSection('The name', children: [kitSpecimenLogo()]),
     kitSection('A group', children: [kitSpecimenGroupChip()]),
     kitSection('A picture, in its fallback', children: [kitSpecimenPhoto()]),
@@ -143,4 +144,43 @@ Widget kitSpecimenScreen() => Builder(
       ],
     ),
   ),
+);
+
+const _guide = [
+  (
+    'The city',
+    'It has nine bridges and one of them is not on any map. This is where it starts.',
+  ),
+  ('The courier', 'She is never late. Today she is, and nobody knows why.'),
+  ('The letter', 'It is addressed to somebody who will be born next year.'),
+  ('The ninth bridge', 'Four pages without a word. Look at the water.'),
+];
+
+/// The headings of a long page, and which of them is read.
+Widget kitSpecimenContents() => Builder(
+  builder: (context) {
+    final t = context.comicTheme.type;
+    return SizedBox(
+      height: 300,
+      child: ComicContents(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [
+              for (final (title, text) in _guide) ...[
+                RawContentsHeading(
+                  label: kitSay(context, title),
+                  child: Text(kitSay(context, title), style: t.title),
+                ),
+                Text(kitSay(context, text), style: t.body),
+                const SizedBox(height: 40),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  },
 );
