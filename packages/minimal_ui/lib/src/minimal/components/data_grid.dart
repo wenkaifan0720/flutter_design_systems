@@ -1,4 +1,4 @@
-/// A table of thousands of rows whose cells can be selected and copied.
+/// A table of thousands of rows whose cells can be selected, copied and changed.
 library;
 
 import 'dart:async';
@@ -19,7 +19,9 @@ import '../helpers/styled.dart';
 import '../helpers/field.dart';
 import '../localizations.dart';
 import '../theme.dart';
+import 'check.dart';
 import 'menu.dart';
+import 'toast.dart';
 
 const double _header = 30;
 const double _row = 32;
@@ -38,6 +40,10 @@ const double _row = 32;
 /// copies them for a spreadsheet, as does Copy in the menu of a right click or
 /// of a held finger.
 ///
+/// With [onRowsChanged] people change the columns that have `withValue`: they
+/// type over a cell, open it with Enter, a double click or a second tap, and
+/// paste from a spreadsheet. A message says how many values didn't fit.
+///
 /// It is as large as it may be, so give it a height.
 ///
 /// ```dart
@@ -51,6 +57,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
     this.semanticLabel,
     this.layout = const RawTableLayout(),
     this.onLayoutChanged,
+    this.onRowsChanged,
     this.cellBuilder,
     this.focusNode,
     this.autofocus = false,
@@ -70,8 +77,15 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
   /// Called with the new layout when people have changed it. Null: they can't.
   final ValueChanged<RawTableLayout>? onLayoutChanged;
 
+  /// Called with the rows that people have changed, all at once for what they
+  /// paste. Keep each `after` in the place of its `before` and give the
+  /// controller the new rows, which needs a `rowKey` for it. Null: the grid is
+  /// only to read. See [RawDataGrid.onRowsChanged].
+  final ValueChanged<List<RawDataGridChange<R>>>? onRowsChanged;
+
   /// Builds a cell in place of its text, such as a status badge; return null for
-  /// a cell with its text. A yes or no shows a check mark without it.
+  /// a cell with its text. A yes or no shows a check mark without it, or a
+  /// checkbox where people can change it.
   final Widget? Function(BuildContext context, RawDataGridCell<R> cell)?
   cellBuilder;
 
@@ -106,6 +120,12 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
         ObjectFlagProperty<ValueChanged<RawTableLayout>>.has(
           'onLayoutChanged',
           onLayoutChanged,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<List<RawDataGridChange<R>>>>.has(
+          'onRowsChanged',
+          onRowsChanged,
         ),
       )
       ..add(
@@ -223,6 +243,63 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
     );
   }
 
+  TextStyle _type(
+    MinimalThemeData t,
+    RawStyleOf so,
+    RawDataGridColumn<R> column,
+  ) => so.text(
+    column.numeric ? t.monoValue : t.bodySmall,
+    so.foregroundColor ?? t.foreground,
+  );
+
+  // The words stand where they do in the cell, which is [row] high. Several lines
+  // and what is wrong go over the rows below.
+  Widget _editor(
+    BuildContext context,
+    RawDataGridEditor<R> editor,
+    double row,
+  ) {
+    final t = context.minimalTheme;
+    final so = _styleAt(t, const {WidgetState.focused});
+    final error = editor.errorText;
+    return Container(
+      padding: _room(context, so),
+      decoration: BoxDecoration(
+        color: so.backgroundColor ?? minimalBackgroundColor(context),
+      ),
+      foregroundDecoration: BoxDecoration(
+        border: Border.all(
+          color: error == null ? t.ring : t.destructive,
+          width: t.focusWidth,
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            constraints: BoxConstraints(minHeight: row),
+            padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s4),
+            child: Align(
+              heightFactor: 1,
+              child: minimalCapLabel(
+                DefaultTextStyle.merge(
+                  style: _type(t, so, editor.column),
+                  child: editor.field,
+                ),
+              ),
+            ),
+          ),
+          if (error != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: MinimalSpacing.s8),
+              child: Text(error, style: t.caption.c(t.destructiveText)),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _cell(BuildContext context, RawDataGridCell<R> cell) {
     final t = context.minimalTheme;
     final RawDataGridCell(:column, :states, :text) = cell;
@@ -256,6 +333,13 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
       child:
           cellBuilder?.call(context, cell) ??
           switch (cell.value) {
+            final bool yes when cell.onChanged != null => ExcludeFocus(
+              child: MinimalCheckbox(
+                value: yes,
+                semanticLabel: column.label,
+                onChanged: cell.onChanged,
+              ),
+            ),
             true => MinimalGlyph(
               RawGlyph.check,
               size: so.iconSize ?? MinimalIconSize.i14,
@@ -266,7 +350,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
             _ => minimalCapLabel(
               Text(
                 text,
-                style: so.text(column.numeric ? t.monoValue : t.bodySmall, ink),
+                style: _type(t, so, column),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -322,10 +406,14 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
       TargetPlatform.macOS || TargetPlatform.iOS => true,
       _ => false,
     };
+    final row = math.max(minimalGrownHeight(context, _row), target);
+    final words = RawWidgetsLocalizations.of(context);
+    SingleActivator? command(LogicalKeyboardKey key) =>
+        finger ? null : SingleActivator(key, meta: apple, control: !apple);
     final grid = RawDataGrid<R>(
       controller: controller,
       semanticLabel: semanticLabel,
-      rowExtent: math.max(minimalGrownHeight(context, _row), target),
+      rowExtent: row,
       headingExtent: header,
       layout: layout,
       onLayoutChanged: onLayoutChanged,
@@ -369,23 +457,42 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
           border: Border.all(color: t.background, width: 2),
         ),
       ),
+      onRowsChanged: onRowsChanged,
+      onLeftOut: (count) =>
+          showMinimalSnackBar(context, words.valuesLeftOutLabel(count)),
+      editorBuilder: (context, editor) => _editor(context, editor, row),
       focusNode: focusNode,
       autofocus: autofocus,
     );
     return minimalContextMenuOf(
       label: semanticLabel ?? MinimalLocalizations.of(context).moreActions,
       items: [
+        if (onRowsChanged != null)
+          MinimalMenuItem(
+            words.cutButtonLabel,
+            onPressed: () => unawaited(controller.cut()),
+            shortcut: command(LogicalKeyboardKey.keyX),
+          ),
         MinimalMenuItem(
-          RawWidgetsLocalizations.of(context).copyButtonLabel,
+          words.copyButtonLabel,
           onPressed: () => unawaited(controller.copy()),
-          shortcut: finger
-              ? null
-              : SingleActivator(
-                  LogicalKeyboardKey.keyC,
-                  meta: apple,
-                  control: !apple,
-                ),
+          shortcut: command(LogicalKeyboardKey.keyC),
         ),
+        if (onRowsChanged != null) ...[
+          MinimalMenuItem(
+            words.pasteButtonLabel,
+            onPressed: () => unawaited(controller.paste()),
+            shortcut: command(LogicalKeyboardKey.keyV),
+          ),
+          MinimalMenuItem(
+            words.clearButtonTooltip,
+            onPressed: controller.clear,
+            shortcut: finger
+                ? null
+                : const SingleActivator(LogicalKeyboardKey.delete),
+            startsGroup: true,
+          ),
+        ],
       ],
       child: Stack(
         fit: StackFit.passthrough,

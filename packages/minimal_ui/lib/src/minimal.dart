@@ -135,6 +135,7 @@ export 'package:ui_core/ui_core.dart'
         RawCornerScale,
         RawCorners,
         RawDataGridCell,
+        RawDataGridChange,
         RawDataGridColumn,
         RawDataGridController,
         RawDataGridPin,

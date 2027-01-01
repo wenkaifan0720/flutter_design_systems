@@ -5,6 +5,7 @@
     "semanticLabel",
     "layout",
     "onLayoutChanged",
+    "onRowsChanged",
     "cellBuilder"
   ]
 }

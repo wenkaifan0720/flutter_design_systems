@@ -10,7 +10,8 @@
   as you leave it. With several currencies the sign is a button to choose one.
 - `MinimalPhoneFormField` and `MinimalMoneyFormField` are the same in a `MinimalForm`.
 - **`MinimalDataGrid` is a table of thousands of rows**, whose cells people select with a mouse, a finger or the keyboard and copy into a
-  spreadsheet. Its columns sort, stay in view, and can be made wider, moved and hidden.
+  spreadsheet. Its columns sort, stay in view, and can be made wider, moved and hidden. With `onRowsChanged` people type into the cells
+  and paste from a spreadsheet; what can't be read says so in its cell, and a message counts what didn't fit.
 
 ### Changed
 
