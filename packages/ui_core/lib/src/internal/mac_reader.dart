@@ -135,6 +135,7 @@ class MacReader {
     _otherwise = otherwise;
     if (_goal case final goal?) {
       if (_isTyping) _lend(goal);
+      if (system case final mac?) _answer(mac);
       _begin();
     }
   }
@@ -227,13 +228,20 @@ class MacReader {
   static Timer? _answering;
 
   // The app answers for all its windows with one element. So that ends as another
-  // one has the keyboard: Flutter doesn't hear of an open panel.
-  static void _goTo(MacElements mac, Object element) {
-    final window = mac.window, most = _answers.inMilliseconds ~/ 16;
-    mac.goTo(element);
+  // one has the keyboard: Flutter doesn't hear of an open panel. VoiceOver may ask
+  // later than that, so as the keyboard comes back it is told once more.
+  void _answer(MacElements mac) {
+    final most = _answers.inMilliseconds ~/ 16;
+    var window = mac.window;
     _answering?.cancel();
     _answering = Timer.periodic(const Duration(milliseconds: 16), (timer) {
-      if (timer.tick >= most || mac.window != window) _leave();
+      if (timer.tick >= most) return _leave();
+      if (mac.window == window) return;
+      window = mac.window;
+      mac.leave();
+      _goal = _place;
+      _otherwise = null;
+      _begin();
     });
   }
 
@@ -280,7 +288,8 @@ class MacReader {
         final element = _follow(mac, way, page);
         if (element == null) continue;
         _goal = null;
-        return _goTo(mac, element);
+        mac.goTo(element);
+        return _answer(mac);
       }
     }
   }

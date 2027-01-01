@@ -125,7 +125,7 @@ class _Mac implements MacElements {
         ..children = [for (final part in like.children) _others(part)];
 
   @override
-  List<Object> get frontPages => pages;
+  List<Object> get frontPages => window == 'The first' ? pages : const [];
 
   @override
   List<Object> childrenOf(Object element) => (element as _Element).children;
@@ -1387,12 +1387,69 @@ void main() {
       mac.window = next;
       await tester.pump(const Duration(milliseconds: 16));
       expect(mac.answer, isNull);
-      // And it doesn't come back with the first one: the system answers.
-      mac.window = 'The first';
       await _rest(tester, 1000);
+      expect(mac.answer, isNull);
+      // VoiceOver may be at its beginning still, and ask only now.
+      mac.window = 'The first';
+      await _rest(tester);
+      expect(mac.answer?.label, 'Save');
+      await _rest(tester, 21000);
       expect(mac.answer, isNull);
     });
   }
+
+  test('the answer rests no longer than it takes VoiceOver to begin', (
+    tester,
+  ) async {
+    await tester.pumpWidget(page([_button('Save'), _button('Send')]));
+    await _rest(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await _rest(tester, 60);
+    expect(mac.answer?.label, 'Save');
+    mac.window = 'A panel';
+    await _rest(tester, 1000);
+    mac.window = 'The first';
+    await _rest(tester, 1000);
+    expect(mac.answer, isNull);
+  });
+
+  test('the answer is of where the keyboard is after another window', (
+    tester,
+  ) async {
+    mac.hasVoiceOver = false;
+    final nodes = [FocusNode(), FocusNode()];
+    for (final node in nodes) {
+      addTearDown(node.dispose);
+    }
+    await tester.pumpWidget(
+      page([
+        _field('Title', focusNode: nodes[0]),
+        _field('City', focusNode: nodes[1]),
+      ]),
+    );
+    await _rest(tester);
+    MacReader.hasVoiceOver;
+    mac.hasVoiceOver = true;
+    nodes[0].requestFocus();
+    await _rest(tester, 1000);
+    mac.window = 'A panel';
+    await _rest(tester);
+    // The app moves it meanwhile, as with what was chosen in the panel.
+    nodes[1].requestFocus();
+    await _rest(tester);
+    mac.window = 'The first';
+    await _rest(tester);
+    expect(mac.answer, isNotNull);
+    expect(mac.nameOf(mac.answer!), 'City');
+    // And nowhere, if nothing has it any more.
+    mac.window = 'A panel';
+    await _rest(tester);
+    nodes[1].unfocus();
+    await _rest(tester);
+    mac.window = 'The first';
+    await _rest(tester);
+    expect(mac.answer, isNull);
+  });
 
   test('letters that are still put together stay as the keyboard moves on', (
     tester,
