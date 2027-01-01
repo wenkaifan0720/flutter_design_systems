@@ -23,6 +23,15 @@ typedef GridRange = ({
   bool isEdited,
 });
 
+/// The rows that sum others up, whether the last one stays at the foot of the
+/// grid, and the columns with a total. The first cell of such a row is as wide as
+/// those up to the next of these columns.
+typedef GridSummaries = ({
+  bool Function(int row) has,
+  bool hasFoot,
+  Set<int> columns,
+});
+
 /// What else stands in a grid, each with its x in the line of the headings.
 abstract final class GridExtra {
   /// What has the keyboard, in the cell that people are at.
@@ -57,6 +66,7 @@ class GridScrollView extends TwoDimensionalScrollView {
     required this.headingExtent,
     required this.semanticLabel,
     required this.range,
+    required this.summaries,
   }) : super(diagonalDragBehavior: DiagonalDragBehavior.weightedContinuous);
 
   /// Finds the [RenderGridViewport].
@@ -76,6 +86,9 @@ class GridScrollView extends TwoDimensionalScrollView {
 
   /// The cells that are selected.
   final ValueListenable<GridRange?> range;
+
+  /// The rows that sum others up.
+  final GridSummaries summaries;
 
   @override
   Widget buildViewport(
@@ -98,6 +111,7 @@ class GridScrollView extends TwoDimensionalScrollView {
       headingExtent: headingExtent,
       semanticLabel: semanticLabel,
       range: range,
+      summaries: summaries,
       pixelRatio: MediaQuery.devicePixelRatioOf(context),
     ),
   );
@@ -176,6 +190,7 @@ class _GridViewport extends TwoDimensionalViewport {
     required this.headingExtent,
     required this.semanticLabel,
     required this.range,
+    required this.summaries,
     required this.pixelRatio,
   }) : super(mainAxis: Axis.vertical);
 
@@ -184,6 +199,7 @@ class _GridViewport extends TwoDimensionalViewport {
   final double rowExtent, headingExtent, pixelRatio;
   final String? semanticLabel;
   final ValueListenable<GridRange?> range;
+  final GridSummaries summaries;
 
   @override
   RenderGridViewport createRenderObject(BuildContext context) =>
@@ -200,6 +216,7 @@ class _GridViewport extends TwoDimensionalViewport {
         headingExtent: headingExtent,
         semanticLabel: semanticLabel,
         range: range,
+        summaries: summaries,
         pixelRatio: pixelRatio,
       );
 
@@ -216,13 +233,15 @@ class _GridViewport extends TwoDimensionalViewport {
     ..rowExtent = rowExtent
     ..headingExtent = headingExtent
     ..semanticLabel = semanticLabel
+    ..summaries = summaries
     ..pixelRatio = pixelRatio;
 }
 
 // The parts of a grid that are clipped on their own: the columns that stay at
-// the start, those that scroll and those that stay at the end, each with its
-// headings.
-typedef _Part = ({int side, bool heading});
+// the start (-1), those that scroll and those that stay at the end (1), each in
+// the headings (-1), in the rows that scroll and at the foot (1). A cell that goes
+// from the first ones on over the second is a side of its own (2).
+typedef _Part = ({int side, int band});
 
 /// The cells on the screen, in their places.
 class RenderGridViewport extends RenderTwoDimensionalViewport {
@@ -240,6 +259,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     required this._headingExtent,
     required this._semanticLabel,
     required this._range,
+    required this._summaries,
     required this._pixelRatio,
   }) : super(mainAxis: Axis.vertical);
 
@@ -264,6 +284,12 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
   set headingExtent(double value) {
     if (value == _headingExtent) return;
     _headingExtent = value;
+    markNeedsLayout();
+  }
+
+  GridSummaries _summaries;
+  set summaries(GridSummaries value) {
+    _summaries = value;
     markNeedsLayout();
   }
 
@@ -305,7 +331,9 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
   double _wants(int i) {
     var most = 0.0;
     for (var child = firstChild; child != null; child = childAfter(child)) {
-      if (_at(child).xIndex == i) {
+      final ChildVicinity(:xIndex, :yIndex) = _at(child);
+      // What is wider than its column has room in the others.
+      if (xIndex == i && !(covered.length > 1 && _coversAt(yIndex - 1, i))) {
         most = math.max(most, child.getMaxIntrinsicWidth(double.infinity));
       }
     }
@@ -356,6 +384,44 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
   double _topOf(int row) =>
       _head + _snap(row * _rowExtent) - _snap(verticalOffset.pixels);
 
+  // Where the row is seen. The last one stays at the foot.
+  ({double top, double bottom}) _lineOf(int row) => isFoot(row)
+      ? (top: _foot, bottom: _footEnd)
+      : (top: _topOf(row), bottom: _topOf(row + 1));
+
+  /// Whether [row] is the one that stays at the foot.
+  bool isFoot(int row) => _summaries.hasFoot && row == _rowCount - 1;
+
+  // How many rows scroll.
+  int get _scrolled => _rowCount - (_summaries.hasFoot ? 1 : 0);
+
+  /// The columns that the first cell covers in a row that sums others up.
+  List<int> get covered => _covered;
+  List<int> _covered = const [];
+
+  bool _coversAt(int row, int column) =>
+      row >= 0 && _summaries.has(row) && _covered.contains(column);
+
+  // Where that cell begins and ends. It stays with a pinned column, and goes on
+  // over those that scroll up to the next total.
+  ({double left, double right}) get _wide {
+    final left = _spanOf(_covered.first).left, last = _covered.last;
+    if (_sideOf(_covered.first) == _sideOf(last)) {
+      return (left: left, right: _spanOf(last).right);
+    }
+    return (
+      left: left,
+      right: clampDouble(_spanOf(last).right, _before, _end - _after),
+    );
+  }
+
+  /// Whether the next total has gone under that cell, which is no longer wider
+  /// than the pinned columns.
+  bool get isNarrow =>
+      _covered.isEmpty ||
+      _sideOf(_covered.first) == _sideOf(_covered.last) ||
+      _wide.right <= _before;
+
   /// The column whose heading has the keyboard: it is there even when it isn't
   /// seen.
   int? kept;
@@ -376,6 +442,21 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     _end = math.min(width, _snap(total));
     final head = math.min(_snap(_headingExtent), height);
     _head = head;
+    _covered = const [];
+    if (order.firstOrNull case final lead?) {
+      final side = _sideOf(lead);
+      _covered = [
+        lead,
+        ...order
+            .skip(1)
+            .takeWhile(
+              (i) =>
+                  !_summaries.columns.contains(i) &&
+                  // From the columns at the start on over those that scroll.
+                  (_sideOf(i) == side || side < 0 && _sideOf(i) == 0),
+            ),
+      ];
+    }
     verticalOffset.applyContentDimensions(
       0,
       math.max(0, _rowCount * _rowExtent - (height - head)),
@@ -383,18 +464,37 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     horizontalOffset.applyContentDimensions(0, math.max(0, total - width));
 
     final down = _snap(verticalOffset.pixels);
-    final places = <({int column, double left, double width})>[];
-    for (final i in order) {
-      final (:left, :right) = _spanOf(i);
-      if (_sideOf(i) != 0 ||
-          i == kept ||
-          right > _before - _ahead && left < _end - _after + _ahead) {
-        places.add((column: i, left: left, width: right - left));
-      }
+    final extent = _snap(_rowExtent);
+    _foot = _footEnd = height;
+    if (_summaries.hasFoot) {
+      _foot = clampDouble(
+        _topOf(_rowCount - 1),
+        head,
+        math.max(head, _snap(height) - extent),
+      );
+      _footEnd = _foot + extent;
     }
+    List<({int column, double left, double width})> placesOf(
+      Iterable<int> columns,
+      ({double left, double right}) Function(int column) spanOf,
+    ) => [
+      for (final i in columns)
+        if (spanOf(i) case (:final left, :final right)
+            when _sideOf(i) != 0 ||
+                i == kept ||
+                right > _before - _ahead && left < _end - _after + _ahead)
+          (column: i, left: left, width: math.max(0, right - left)),
+    ];
+    final places = placesOf(order, _spanOf);
+    final summed = [
+      ...placesOf(_covered.take(1), (_) => _wide),
+      for (final place in places)
+        if (!_covered.contains(place.column)) place,
+    ];
 
     void line(int y, double top, double height) {
-      for (final (:column, :left, :width) in places) {
+      for (final (:column, :left, :width)
+          in y > 0 && _summaries.has(y - 1) ? summed : places) {
         final child = buildOrObtainChildFor(
           ChildVicinity(xIndex: column, yIndex: y),
         );
@@ -407,17 +507,20 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     line(0, 0, head);
     final first = math.max(0, (down - _ahead) ~/ _rowExtent),
         last = math.min(
-          _rowCount,
+          _scrolled,
           ((down + height - head + _ahead) / _rowExtent).ceil(),
         );
     for (var row = first; row < last; row++) {
       final top = _topOf(row);
       line(row + 1, top, _topOf(row + 1) - top);
     }
+    if (_summaries.hasFoot) line(_rowCount, _foot, extent);
     _layoutExtras();
   }
 
-  double _head = 0;
+  // Where the headings end, and where the foot begins and ends: without one,
+  // where the grid does.
+  double _head = 0, _foot = 0, _footEnd = 0;
 
   // Where the frame is seen: not under a pinned column that isn't in it.
   Rect _framed = Rect.zero;
@@ -468,13 +571,21 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     }
 
     final first = _sideOf(shown.first), last = _sideOf(shown.last);
+    // One row may be a summary, with a cell that is wider.
+    final alone = range.first == range.last;
+    final wide = alone && _coversAt(range.first, shown.first);
     final seen = _framed = Rect.fromLTRB(
-      first < 0 ? 0 : _before,
-      _head,
+      first < 0 || wide && _sideOf(_covered.first) < 0 ? 0 : _before,
+      isFoot(range.first) ? _foot : _head,
       last > 0 ? width : _end - _after,
-      math.max(_head, height),
+      math.max(_head, isFoot(range.last) ? height : _foot),
     );
-    var left = _spanOf(shown.first).left, right = _spanOf(shown.last).right;
+    var left = alone
+            ? _cellRect(range.first, shown.first).left
+            : _spanOf(shown.first).left,
+        right = alone
+            ? _cellRect(range.first, shown.last).right
+            : _spanOf(shown.last).right;
     // Where it goes from pinned columns to the others it has no gap.
     if (first < 0 && last == 0) right = math.max(right, _before);
     if (first == 0 && last > 0) left = math.min(left, _end - _after);
@@ -483,9 +594,9 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     final around = seen.inflate(GridExtra.handleExtent);
     final frame = Rect.fromLTRB(
       clampDouble(left, around.left, around.right),
-      clampDouble(_topOf(range.first), around.top, around.bottom),
+      clampDouble(_lineOf(range.first).top, around.top, around.bottom),
       clampDouble(right, around.left, around.right),
-      clampDouble(_topOf(range.last + 1), around.top, around.bottom),
+      clampDouble(_lineOf(range.last).bottom, around.top, around.bottom),
     );
     put(GridExtra.frame, frame);
     for (final (x, corner) in [
@@ -518,7 +629,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
       const ChildVicinity(xIndex: GridExtra.field, yIndex: 0),
     );
     if (editor == null) return;
-    final bottom = viewportDimension.height;
+    final bottom = _foot;
     editor.layout(
       BoxConstraints(
         minWidth: cell.width,
@@ -538,7 +649,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
   Rect? get _editorClip => switch (_range.value) {
     final range? when range.isEdited => _clipOf((
       side: _sideOf(range.column),
-      heading: false,
+      band: 0,
     )),
     _ => null,
   };
@@ -557,8 +668,9 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
   }
 
   Rect _cellRect(int row, int column) {
-    final (:left, :right) = _spanOf(column);
-    return Rect.fromLTRB(left, _topOf(row), right, _topOf(row + 1));
+    final (:left, :right) = _coversAt(row, column) ? _wide : _spanOf(column);
+    final (:top, :bottom) = _lineOf(row);
+    return Rect.fromLTRB(left, top, right, bottom);
   }
 
   // What is counted from the start of the grid, as it is on the screen.
@@ -592,14 +704,15 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     return row == null || column == null ? null : (row: row, column: column);
   }
 
-  /// The cell that is nearest to [position]; null only without cells.
-  ({int row, int column})? cellNearest(Offset position) {
+  /// The cell that is nearest to [position], among those that scroll or those at
+  /// the [foot]; null only without cells.
+  ({int row, int column})? cellNearest(Offset position, {bool foot = false}) {
     if (_rowCount == 0 || _columns.order.isEmpty) return null;
     final x = clampDouble(_fromStart(position.dx), 0, size.width - .01),
-        y = clampDouble(position.dy, _head, math.max(_head, size.height - .01)),
+        y = clampDouble(position.dy, _head, math.max(_head, _foot - .01)),
         row = (y - _head + _snap(verticalOffset.pixels)) ~/ _rowExtent;
     return (
-      row: math.min(row, _rowCount - 1),
+      row: foot ? _rowCount - 1 : math.min(row, _scrolled - 1),
       column: _columnAt(x) ?? _columns.order.last,
     );
   }
@@ -607,11 +720,11 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
   /// The first row that is seen whole.
   int get firstSeen => math.min(
     (verticalOffset.pixels / _rowExtent - .01).ceil(),
-    math.max(0, _rowCount - 1),
+    math.max(0, _scrolled - 1),
   );
 
   /// How many rows are seen whole.
-  int get rowsSeen => math.max(1, (size.height - _head) ~/ _rowExtent);
+  int get rowsSeen => math.max(1, (_foot - _head) ~/ _rowExtent);
 
   /// Scrolls as little as it takes for the cell to be seen, and so does the page
   /// round the grid.
@@ -627,9 +740,12 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     if (position.dy < _head || !(Offset.zero & size).contains(position)) {
       return null;
     }
+    if (position.dy >= _foot) {
+      return position.dy < _footEnd ? _rowCount - 1 : null;
+    }
     final row =
         (position.dy - _head + _snap(verticalOffset.pixels)) ~/ _rowExtent;
-    return row < _rowCount ? row : null;
+    return row < _scrolled ? row : null;
   }
 
   /// Scrolls as little as it takes for the cell to be seen.
@@ -649,12 +765,12 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
       if (to != at) offset.moveTo(to, duration: duration, curve: curve);
     }
 
-    if (row != null) {
+    if (row != null && !isFoot(row)) {
       show(
         verticalOffset,
         row * _rowExtent,
         (row + 1) * _rowExtent,
-        size.height - _head,
+        size.height - _head - (_footEnd - _foot),
       );
     }
     if (column != null && _sideOf(column) == 0) {
@@ -707,17 +823,28 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
 
   _Part _partOf(RenderBox child) {
     final ChildVicinity(:xIndex, :yIndex) = _at(child);
-    return (side: _sideOf(xIndex), heading: yIndex == 0);
+    return (
+      side: _coversAt(yIndex - 1, xIndex) && !isNarrow ? 2 : _sideOf(xIndex),
+      band: yIndex == 0
+          ? -1
+          : isFoot(yIndex - 1)
+          ? 1
+          : 0,
+    );
   }
 
   Rect _clipOf(_Part part) {
     final (left, right) = switch (part.side) {
+      2 => (0.0, _end - _after),
       < 0 => (0.0, _before),
       > 0 => (_end - _after, size.width),
       _ => (_before, _end - _after),
     };
-    final top = part.heading ? 0.0 : _head,
-        bottom = part.heading ? _head : size.height;
+    final (top, bottom) = switch (part.band) {
+      < 0 => (0.0, _head),
+      > 0 => (_foot, size.height),
+      _ => (_head, _foot),
+    };
     return _onScreen(Rect.fromLTRB(left, top, right, bottom));
   }
 
@@ -864,7 +991,6 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     int place(SemanticsNode cell) =>
         places[cell.indexInParent! % _columns.columns.length] ?? 0;
     _rows.removeWhere((y, _) => !lines.containsKey(y));
-    final down = verticalOffset.pixels;
     final named = SemanticsConfiguration()
       ..role = SemanticsRole.table
       ..explicitChildNodes = true
@@ -884,11 +1010,11 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
             // The cells keep the places that they have in the grid.
             ..rect = y == 0
                 ? Rect.fromLTWH(0, 0, size.width, _head)
-                : Rect.fromLTWH(
+                : Rect.fromLTRB(
                     0,
-                    _head + (y - 1) * _rowExtent - down,
+                    _lineOf(y - 1).top,
                     size.width,
-                    _rowExtent,
+                    _lineOf(y - 1).bottom,
                   )
             ..updateWith(
               config: SemanticsConfiguration()

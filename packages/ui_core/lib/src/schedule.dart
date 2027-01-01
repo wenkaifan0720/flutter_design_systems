@@ -2706,12 +2706,9 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
     final column = constraints.maxWidth / 7;
     final line = sizes.event * scale, head = sizes.monthHead * scale;
     final isNarrow = column < sizes.monthDay * scale;
-    // With large text a month may leave no room for its list, and scrolls with
-    // it.
+    // With large text a month may not fit, and scrolls with its list.
     final isTall =
-        weeksOfMonth(_date, _firstWeekday).length * (head + line) +
-            head +
-            2 * line >
+        weeksOfMonth(_date, _firstWeekday).length * (head + line) + head >
         constraints.maxHeight;
     _rows = [];
     if (!isNarrow || isTall) _fold.unfold();

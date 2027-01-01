@@ -30,14 +30,15 @@
 - `showWeekNumbers` of the calendar and both date pickers, and `firstWeekday` of a `MinimalDatePicker`. The numbers show by themselves where
   people choose a week that begins on Monday.
 - A `RawNamedDateRange` needs no label any more: `RawNamedDateRange.lastDays(7)` reads "Last 7 days" in the app's language.
-- **`MinimalDataGrid` is a table of thousands of rows**, whose cells people select with a mouse, a finger or the keyboard and copy into a
-  spreadsheet. Its columns sort, stay in view, and can be made wider, moved and hidden. With `onRowsChanged` people type into the cells
-  and paste from a spreadsheet; what can't be read says so in its cell, and a message counts what didn't fit.
 - **`MinimalSchedule` shows events by days and hours**, as a calendar app does: a day, a week, a month, an agenda, or people beside each
   other. They are of any type of your app. On a phone three days stand in place of the week, and a month has dots with
   the events of a day below. It folds to one week as people scroll that list. The schedule turns by a swipe, the arrows or Page Up and
   Page Down. With `onCreate` people draw a new event over free time, and with `onMove` they drag one to another time or make it longer
   by its edge, by mouse, finger or keyboard. `MinimalScheduleEvent` draws one in a tone or a colour of your own. It needs ui_core 3.28.0.
+- **`MinimalDataGrid` is a table of thousands of rows**, whose cells people select with a mouse, a finger or the keyboard and copy into a
+  spreadsheet. Its columns sort, stay in view, and can be made wider, moved and hidden. With `onRowsChanged` people type into the cells
+  and paste from a spreadsheet; what can't be read says so in its cell, and a message counts what didn't fit. Rows stand in groups with
+  their totals (`groupBy` of its controller), and `RawDataGridController.tree` shows things that hold others, such as projects and their parts.
 
 ### Changed
 

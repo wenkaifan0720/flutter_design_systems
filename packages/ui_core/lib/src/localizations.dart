@@ -801,6 +801,13 @@ abstract class RawWidgetsLocalizations {
   /// Opens a cell, to change what is in it ("Edit").
   String get editButtonLabel => 'Edit';
 
+  /// Says that the rows of a group, or those in a row of a tree, are shown
+  /// ("Expanded").
+  String get expandedLabel => 'Expanded';
+
+  /// Says that they aren't ("Collapsed").
+  String get collapsedLabel => 'Collapsed';
+
   /// The day that is [days] after today ("Today", "Tomorrow", "In 3 days"), or
   /// before it if [days] is negative ("Yesterday", "3 days ago").
   String relativeDayLabel(int days) => switch (days) {
@@ -897,6 +904,28 @@ abstract class RawWidgetsLocalizations {
   /// A screen reader's action that moves only the end of a thing, which makes it
   /// longer or shorter ("Move the end").
   String get dragEndLabel => 'Move the end';
+
+  /// The place to the left of [panel], where a panel of a window can go ("Left
+  /// of Comments").
+  String dockLeftOfLabel(String panel) => 'Left of $panel';
+
+  /// The place to the right of [panel] ("Right of Comments").
+  String dockRightOfLabel(String panel) => 'Right of $panel';
+
+  /// The place above [panel] ("Above Comments").
+  String dockAboveLabel(String panel) => 'Above $panel';
+
+  /// The place below [panel] ("Below Comments").
+  String dockBelowLabel(String panel) => 'Below $panel';
+
+  /// The place at the left of all panels of a window ("Left edge").
+  String get dockLeftEdgeLabel => 'Left edge';
+
+  /// The place at the right of all of them ("Right edge").
+  String get dockRightEdgeLabel => 'Right edge';
+
+  /// The place below all of them ("Bottom edge").
+  String get dockBottomEdgeLabel => 'Bottom edge';
 
   /// Said when a card of a board is picked up with the keyboard ("Picked up").
   String get boardPickedUpLabel => 'Picked up';
@@ -1608,6 +1637,12 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   String get editButtonLabel => _translated?.editButtonLabel ?? 'Edit';
 
   @override
+  String get expandedLabel => _translated?.expandedLabel ?? 'Expanded';
+
+  @override
+  String get collapsedLabel => _translated?.collapsedLabel ?? 'Collapsed';
+
+  @override
   String relativeDayLabel(int days) =>
       _translated?.relativeDayLabel(days) ??
       switch (days) {
@@ -1710,6 +1745,33 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get dragEndLabel => _translated?.dragEndLabel ?? 'Move the end';
+
+  @override
+  String dockLeftOfLabel(String panel) =>
+      _translated?.dockLeftOfLabel(panel) ?? 'Left of $panel';
+
+  @override
+  String dockRightOfLabel(String panel) =>
+      _translated?.dockRightOfLabel(panel) ?? 'Right of $panel';
+
+  @override
+  String dockAboveLabel(String panel) =>
+      _translated?.dockAboveLabel(panel) ?? 'Above $panel';
+
+  @override
+  String dockBelowLabel(String panel) =>
+      _translated?.dockBelowLabel(panel) ?? 'Below $panel';
+
+  @override
+  String get dockLeftEdgeLabel => _translated?.dockLeftEdgeLabel ?? 'Left edge';
+
+  @override
+  String get dockRightEdgeLabel =>
+      _translated?.dockRightEdgeLabel ?? 'Right edge';
+
+  @override
+  String get dockBottomEdgeLabel =>
+      _translated?.dockBottomEdgeLabel ?? 'Bottom edge';
 
   @override
   String get boardPickedUpLabel =>
@@ -3648,6 +3710,12 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   String get editButtonLabel => _word('editButtonLabel', super.editButtonLabel);
 
   @override
+  String get expandedLabel => _word('expandedLabel', super.expandedLabel);
+
+  @override
+  String get collapsedLabel => _word('collapsedLabel', super.collapsedLabel);
+
+  @override
   String relativeDayLabel(int days) => _countedValue(
     days < 0 ? 'relativeDaysAgo' : 'relativeDaysAhead',
     days.abs(),
@@ -3764,6 +3832,40 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String get dragEndLabel => _word('dragEndLabel', super.dragEndLabel);
+
+  @override
+  String dockLeftOfLabel(String panel) => _message(
+    'dockLeftOfLabel',
+    super.dockLeftOfLabel(panel),
+    {'panel': panel},
+  );
+
+  @override
+  String dockRightOfLabel(String panel) => _message(
+    'dockRightOfLabel',
+    super.dockRightOfLabel(panel),
+    {'panel': panel},
+  );
+
+  @override
+  String dockAboveLabel(String panel) =>
+      _message('dockAboveLabel', super.dockAboveLabel(panel), {'panel': panel});
+
+  @override
+  String dockBelowLabel(String panel) =>
+      _message('dockBelowLabel', super.dockBelowLabel(panel), {'panel': panel});
+
+  @override
+  String get dockLeftEdgeLabel =>
+      _word('dockLeftEdgeLabel', super.dockLeftEdgeLabel);
+
+  @override
+  String get dockRightEdgeLabel =>
+      _word('dockRightEdgeLabel', super.dockRightEdgeLabel);
+
+  @override
+  String get dockBottomEdgeLabel =>
+      _word('dockBottomEdgeLabel', super.dockBottomEdgeLabel);
 
   @override
   String get boardPickedUpLabel =>

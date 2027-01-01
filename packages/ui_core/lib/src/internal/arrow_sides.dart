@@ -13,21 +13,10 @@ import 'package:flutter/widgets.dart';
 /// points to, where the text runs from right to left or both ways.
 ///
 /// An [EditableText] goes back for Left and on for Right, whichever way the
-/// letters run: in Arabic the caret goes to the right for Left. Here
-///
-///  * a letter at a time the caret goes by how the line is drawn, through a
-///    number or a Latin word in Arabic as through the letters round it;
-///  * a word at a time it goes to that word's far side;
-///  * to the end of the line it goes to the paragraph's start or end, whichever
-///    lies on that side.
-///
-/// Shift takes the end of the chosen words along. A line whose letters all run
-/// one way, a mail address in an Arabic field say, is gone through as these
-/// run. Text without a letter from right to left, in a field from left to
-/// right, is left to the [EditableText].
-///
-/// It handles the intents of the arrows, so that the widgets around the field
-/// still get each key itself.
+/// letters run: in Arabic the caret goes to the right for Left. Here it goes by
+/// how the line is drawn, a letter at a time, to a word's far side, or to the end
+/// of the paragraph on that side. Text from left to right alone is left to the
+/// [EditableText]. The widgets around the field still get each key itself.
 class ArrowSides extends StatefulWidget {
   /// The arrow keys of the field in [child].
   const ArrowSides({super.key, this.stopsAtEnd, required this.child});

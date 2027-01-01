@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 
 import 'haptics.dart';
 import 'internal/drag_page.dart';
+import 'internal/dragged_tab.dart';
 import 'internal/dragging.dart';
 import 'internal/key_owner.dart';
 import 'list_selection.dart';
@@ -264,6 +265,7 @@ class _Taken extends _Edged {
     required this.face,
     required super.byKeys,
     this.edgeCursor,
+    this.reach = 0,
   });
 
   final DragPage page;
@@ -276,6 +278,21 @@ class _Taken extends _Edged {
   final Widget? Function(BuildContext context) feedback;
   final WidgetBuilder face;
   final MouseCursor? edgeCursor;
+
+  // How far beside the places it comes from it still has one there.
+  final double reach;
+
+  @override
+  DragSpot? spotNear(Offset at) {
+    if (edge != null || reach == 0) return super.spotNear(at);
+    final places = this.places;
+    return places != null &&
+            places.mounted &&
+            places.takes(this) &&
+            (rectInView(places._box)?.inflate(reach).contains(at) ?? false)
+        ? places
+        : null;
+  }
 
   @override
   final List<Object> items;
@@ -381,6 +398,7 @@ class _Taken extends _Edged {
 /// that works everywhere.
 ///
 /// A [RawDragHandle] in it is a grip, which a finger drags without holding first.
+/// A [RawTooltip] in it opens for a mouse and the keyboard, not for a finger.
 ///
 /// ```dart
 /// RawDraggable<String>(
@@ -506,6 +524,9 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
     _ => false,
   };
 
+  // What it is in a row of tabs; null elsewhere.
+  DraggedTab? _tab;
+
   // The thing if the keyboard holds it, and took it here.
   _Taken? get _byKeys => switch (_page?.dragging.held) {
     final _Taken held
@@ -523,6 +544,7 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _tab = DraggedTab.maybeOf(context);
     final page = DragPageScope.maybeOf(context);
     assert(page != null, 'A RawDraggable belongs in a RawDragArea.');
     if (identical(page, _page)) return;
@@ -598,6 +620,7 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
       edges: widget.edges,
       byKeys: byKeys,
       edgeCursor: cursor,
+      reach: _tab == null ? 0 : DraggedTab.reach,
       themes: InheritedTheme.capture(from: context, to: page.state.context),
       feedback: (context) => feedback?.call(context, drag),
       face: (context) => face(context, const {}),
@@ -622,7 +645,11 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
   }
 
   void _pointerDown(PointerDownEvent event) {
-    if (event.pointer != _handled) _press(event, rest: kLongPressTimeout);
+    if (event.pointer == _handled) return;
+    if (_tab case final tab? when !tab.canMove || !tab.startsDrag(event)) {
+      return;
+    }
+    _press(event, rest: kLongPressTimeout);
   }
 
   void _press(
@@ -635,6 +662,7 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
     if (page == null || event.buttons != kPrimaryButton || _isBusy) return;
     page.dragging.pointerDown(
       event,
+      context: context,
       key: this,
       rest: rest,
       take: (position) {
@@ -655,7 +683,7 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
 
   void _pickUp({RawDragEdge? edge, String? said}) {
     final page = _page;
-    if (page == null || _isBusy) return;
+    if (page == null || _isBusy || !(_tab?.canMove ?? true)) return;
     page.dragging.land();
     focusNode.requestFocus();
     final thing = _take(byKeys: true, edge: edge), places = thing.places;
@@ -674,8 +702,9 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
     _page!.dragging.put(held, commit: true);
   }
 
-  // Space selects the rows of such a list.
-  bool get _spaceSelects => RawListSelectionItem.maybeOf(context) != null;
+  // Space selects the rows of such a list, and a tab.
+  bool get _spaceSelects =>
+      _tab != null || RawListSelectionItem.maybeOf(context) != null;
 
   KeyEventResult _key(KeyEvent event) {
     final page = _page;
@@ -703,9 +732,9 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
   Widget build(BuildContext context) {
     super.build(context);
     final words = RawWidgetsLocalizations.of(context);
-    final held = _byKeys, press = widget.onPressed;
+    final held = _byKeys, press = widget.onPressed, tab = _tab;
     final actions = {
-      if (held == null)
+      if (held == null && (tab?.canMove ?? true))
         CustomSemanticsAction(label: words.boardPickUpLabel): _pickUp,
       if (held == null)
         for (final edge in RawDragEdge.values)
@@ -717,6 +746,7 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
                 case final name)
               CustomSemanticsAction(label: name): () =>
                   _pickUp(edge: edge, said: name),
+      if (held == null) ...?tab?.actions,
     };
     return RawWebSemanticsActions(
       actions: actions,
@@ -724,22 +754,33 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
         onPointerDown: _pointerDown,
         child: RawButton(
           focusNode: focusNode,
-          enabled: true,
+          enabled: tab?.enabled ?? true,
+          selected: tab?.selected ?? false,
           onPressed: held != null ? () => _put(held) : press,
-          role: press == null && held == null
+          role: tab != null
+              ? RawButtonRole.tab
+              : press == null && held == null
               ? RawButtonRole.none
               : RawButtonRole.button,
-          mouseCursor: press == null ? SystemMouseCursors.grab : null,
-          semanticHint: words.boardItemHint(
-            _spaceSelects ? altEnterLabel(context) : words.keyboardKeySpace,
-          ),
+          mouseCursor:
+              tab?.mouseCursor ??
+              (press == null && tab == null ? SystemMouseCursors.grab : null),
+          semanticHint: tab?.canMove ?? true
+              ? words.boardItemHint(
+                  _spaceSelects
+                      ? altEnterLabel(context)
+                      : words.keyboardKeySpace,
+                )
+              : null,
           onKeyEvent: (_, event) => _key(event),
           // In the button, so that the actions are its own.
           builder: (context, states, _) => HeldSemantics(
             page: held == null ? null : _page,
             actions: actions,
             child: widget.builder(context, {
-              ...states.difference(const {WidgetState.disabled}),
+              ...tab == null
+                  ? states.difference(const {WidgetState.disabled})
+                  : states,
               if (_isHeld && !_isEdgeHeld) WidgetState.dragged,
             }),
           ),

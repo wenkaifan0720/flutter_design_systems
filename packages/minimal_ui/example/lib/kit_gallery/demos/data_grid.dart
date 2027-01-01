@@ -16,8 +16,9 @@ Widget kitDataGridDemo(Brightness brightness) => kitScreen(
       children: [
         const _Entries(),
         kitNote(
-          'A press on a header sorts. Drag over cells, or tap one and pull its '
-          'dots, and copy them into a spreadsheet.',
+          'A press on a header sorts, and one on a name closes its group. Drag '
+          'over cells, or tap one and pull its dots, and copy them into a '
+          'spreadsheet.',
         ),
       ],
     ),
@@ -40,11 +41,12 @@ class _EntriesState extends State<_Entries> {
       for (var i = 0; i < 5000; i++)
         (
           task: _tasks[i % 3],
-          person: _people[i % 3],
+          person: _people[i * 5 % 7 % 3],
           day: DateTime(2026, 12, 18 - i ~/ 9),
           hours: (i * 7 % 15 + 1) / 4,
         ),
     ],
+    groupBy: const ['person'],
     columns: [
       RawDataGridColumn.text(
         id: 'task',
@@ -70,6 +72,7 @@ class _EntriesState extends State<_Entries> {
         label: 'Hours',
         width: 90,
         fractionDigits: 2,
+        hasTotal: true,
         valueOf: (entry) => entry.hours,
       ),
     ],

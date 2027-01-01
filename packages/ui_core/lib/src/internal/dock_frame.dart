@@ -24,6 +24,10 @@ typedef DockEmptySlot = ({int empty});
 /// in reading order, those of a split before those in its areas.
 typedef DockDividerSlot = ({int divider});
 
+/// A child of a [DockFrame] over what is near an edge of it all, where a panel can
+/// go to that side. It isn't over tabs.
+typedef DockEdgeSlot = ({RawDockSide edge});
+
 /// A group of a layout and where it is.
 @immutable
 class DockArea {
@@ -244,6 +248,11 @@ List<double> dockSizes(double room, List<DockWish> wishes) {
   return sizes;
 }
 
+/// A group of a layout, the axis of the split it is in, and whether it is open. In
+/// a side that is closed as a whole none is, and the axis is that of the split
+/// round the side.
+typedef DockGroup = ({RawDockGroup group, Axis? around, bool isOpen});
+
 /// What is to know of a layout before anything is laid out. `least` is the
 /// smallest size of each panel that the app has.
 extension DockNodes on RawDockNode {
@@ -254,49 +263,77 @@ extension DockNodes on RawDockNode {
     RawDockSplit(:final children) => children.any((c) => c.isSeen(least)),
   };
 
-  /// The groups in reading order, each with the axis of the split it is in.
-  List<(RawDockGroup, Axis?)> groups([Axis? around]) => switch (this) {
-    final RawDockGroup group => [(group, around)],
-    RawDockSplit(:final axis, :final children) => [
-      for (final child in children) ...child.groups(axis),
-    ],
+  /// The groups in reading order.
+  List<DockGroup> groups([Axis? around, bool isOpen = true]) {
+    final opens = isOpen && (expanded || around == null);
+    return switch (this) {
+      final RawDockGroup group => [
+        (group: group, around: around, isOpen: opens),
+      ],
+      RawDockSplit(:final axis, :final children) => [
+        for (final child in children)
+          ...child.groups(opens ? axis : around, opens),
+      ],
+    };
+  }
+
+  /// Whether [panel] is in an area with an extent: a side, which closes to its
+  /// tabs. The others share the room, and one of them closed would leave a hole.
+  bool isInSide(String panel) => switch (this) {
+    RawDockGroup() => false,
+    RawDockSplit(:final children) => children.any(
+      (child) =>
+          child.groups().any((own) => own.group.panels.contains(panel)) &&
+          (child.extent != null || child.isInSide(panel)),
+    ),
   };
 
   /// The axis of each gap, and the index of the group before it. A split's own
   /// come before those in its areas.
-  List<(Axis, int)> gaps(Map<String, Size> least, [int first = 0]) {
+  List<(Axis, int)> gaps(
+    Map<String, Size> least, [
+    int first = 0,
+    bool isRoot = true,
+  ]) {
     final node = this;
-    if (node is! RawDockSplit) return const [];
+    if (node is! RawDockSplit || !isRoot && !expanded) return const [];
     final own = <(Axis, int)>[], inner = <(Axis, int)>[];
     var isFirst = true;
     for (final child in node.children) {
       if (child.isSeen(least)) {
         if (!isFirst) own.add((node.axis, first - 1));
         isFirst = false;
-        inner.addAll(child.gaps(least, first));
+        inner.addAll(child.gaps(least, first, false));
       }
       first += child.groups().length;
     }
     return [...own, ...inner];
   }
 
-  /// How wide it is at least, with a [gap] between two areas. Closed groups count
-  /// for nothing.
-  double leastWidth(Map<String, Size> least, {required double gap}) {
+  /// How wide or high it is at least, along [way], with a [gap] between two areas
+  /// and tabs [bar] high. What is closed counts for nothing.
+  double leastAlong(
+    Axis way,
+    Map<String, Size> least, {
+    required double gap,
+    double bar = 0,
+    bool isRoot = true,
+  }) {
+    if (!isRoot && !expanded) return 0;
     switch (this) {
-      case RawDockGroup(expanded: false):
-        return 0;
       case final RawDockGroup group:
-        return dockLeast(group, least).width;
+        final Size(:width, :height) = dockLeast(group, least);
+        return way == Axis.horizontal ? width : height + bar;
       case RawDockSplit(:final axis, :final children):
-        final widths = [
+        final sizes = [
           for (final child in children)
-            if (child.isSeen(least)) child.leastWidth(least, gap: gap),
+            if (child.isSeen(least))
+              child.leastAlong(way, least, gap: gap, bar: bar, isRoot: false),
         ];
-        if (widths.isEmpty) return 0;
-        return axis == Axis.horizontal
-            ? widths.fold(gap * (widths.length - 1), (a, b) => a + b)
-            : widths.reduce(math.max);
+        if (sizes.isEmpty) return 0;
+        return axis == way
+            ? sizes.fold(gap * (sizes.length - 1), (a, b) => a + b)
+            : sizes.reduce(math.max);
     }
   }
 }
@@ -336,66 +373,118 @@ RawDockLayout dockResized(RawDockLayout layout, DockGap gap, double size) {
   sizes[after] = sizes[before]! + sizes[after]! - size;
   sizes[before] = size;
 
-  RawDockNode sized(RawDockNode node, double? extent, double flex) =>
-      switch (node) {
-        final RawDockGroup group => RawDockGroup(
-          group.panels,
-          id: group.id,
-          selected: group.selected,
-          expanded: group.expanded,
-          extent: extent,
-          flex: flex,
-        ),
-        final RawDockSplit split => RawDockSplit(
-          axis: split.axis,
-          children: split.children,
-          extent: extent,
-          flex: flex,
-        ),
-      };
-  RawDockNode changed(RawDockNode node, List<int> path) {
-    final split = node as RawDockSplit;
-    final areas = split.children;
-    final List<RawDockNode> children;
-    if (path.isNotEmpty) {
-      children = [
-        for (final (i, area) in areas.indexed)
-          i == path.first ? changed(area, path.sublist(1)) : area,
-      ];
-    } else {
-      final sharing = [
-        for (final (i, area) in areas.indexed)
-          if (sizes[i] != null && area.extent == null) i,
-      ];
-      final room = sharing.fold<double>(0, (sum, i) => sum + sizes[i]!);
-      final flex = sharing.fold<double>(0, (sum, i) => sum + areas[i].flex);
-      children = [
-        for (final (i, area) in areas.indexed)
-          if (sizes[i] case final size?)
-            if (area.extent == null)
-              sized(
-                area,
-                null,
-                room == 0 ? area.flex : math.max(0.001, size * flex / room),
-              )
-            else if (sharing.isEmpty || i == before || i == after)
-              sized(area, size, area.flex)
-            else
-              area
+  List<RawDockNode> resized(List<RawDockNode> areas) {
+    final sharing = [
+      for (final (i, area) in areas.indexed)
+        if (sizes[i] != null && area.extent == null) i,
+    ];
+    final room = sharing.fold<double>(0, (sum, i) => sum + sizes[i]!);
+    final flex = sharing.fold<double>(0, (sum, i) => sum + areas[i].flex);
+    return [
+      for (final (i, area) in areas.indexed)
+        if (sizes[i] case final size?)
+          if (area.extent == null)
+            _copied(
+              area,
+              flex: room == 0 ? area.flex : math.max(0.001, size * flex / room),
+            )
+          else if (sharing.isEmpty || i == before || i == after)
+            _copied(area, extent: size)
           else
-            area,
-      ];
-    }
-    return RawDockSplit(
-      axis: split.axis,
-      children: children,
-      extent: split.extent,
-      flex: split.flex,
-    );
+            area
+        else
+          area,
+    ];
   }
 
-  return RawDockLayout(changed(layout.root, gap.path), front: layout.front);
+  return RawDockLayout(
+    _changedAt(layout.root, gap.path, resized),
+    front: layout.front,
+  );
 }
+
+/// The [layout] after Enter on the divider in [gap]: the side next to it closed to
+/// its tabs, or open again as it was. Null if there is no side next to it.
+RawDockLayout? dockToggled(
+  RawDockLayout layout,
+  DockGap gap,
+  Map<String, Size> least,
+) {
+  final areas = dockAreas(layout.root, gap.path);
+  for (final i in [gap.index, gap.next]) {
+    final side = areas[i], groups = side.groups();
+    if (side.extent == null) continue;
+    final isOpening = !side.expanded;
+    final front = isOpening
+        ? [
+            ...groups.where((own) => own.isOpen),
+            ...groups,
+          ].map((own) => dockShown(own.group, least)).nonNulls.firstOrNull
+        : groups.any((own) => own.group.panels.contains(layout.front))
+        ? null
+        : layout.front;
+    return RawDockLayout(
+      _changedAt(layout.root, gap.path, (areas) {
+        return [...areas]..[i] = _copied(side, expanded: isOpening);
+      }),
+      front: front,
+    );
+  }
+  return null;
+}
+
+/// The areas of the split at [path] in [root].
+List<RawDockNode> dockAreas(RawDockNode root, List<int> path) {
+  var split = root as RawDockSplit;
+  for (final i in path) {
+    split = split.children[i] as RawDockSplit;
+  }
+  return split.children;
+}
+
+// [node] with other areas in the split at [path].
+RawDockNode _changedAt(
+  RawDockNode node,
+  List<int> path,
+  List<RawDockNode> Function(List<RawDockNode> areas) change,
+) {
+  final split = node as RawDockSplit, areas = split.children;
+  return _copied(
+    split,
+    children: path.isEmpty
+        ? change(areas)
+        : [
+            for (final (i, area) in areas.indexed)
+              i == path.first
+                  ? _changedAt(area, path.sublist(1), change)
+                  : area,
+          ],
+  );
+}
+
+RawDockNode _copied(
+  RawDockNode node, {
+  double? extent,
+  double? flex,
+  bool? expanded,
+  List<RawDockNode>? children,
+}) => switch (node) {
+  final RawDockGroup group => RawDockGroup(
+    group.panels,
+    id: group.id,
+    selected: group.selected,
+    expanded: expanded ?? group.expanded,
+    extent: extent ?? group.extent,
+    flex: flex ?? group.flex,
+  ),
+  final RawDockSplit split => RawDockSplit(
+    axis: split.axis,
+    children: children ?? split.children,
+    expanded: expanded ?? split.expanded,
+    extent: extent ?? split.extent,
+    flex: flex ?? split.flex,
+  ),
+};
 
 /// Shows the panels in its children where a layout has them.
 ///
@@ -465,7 +554,8 @@ class _DockFrameElement extends MultiChildRenderObjectElement {
 
 /// Says what its child is in a [DockFrame].
 class DockChild extends ParentDataWidget<DockChildData> {
-  /// The child for [slot]: a [DockPanelSlot], [DockBarSlot] or [DockDividerSlot].
+  /// The child for [slot]: a [DockPanelSlot], [DockBarSlot], [DockDividerSlot] or
+  /// another one of those above.
   const DockChild({super.key, required this.slot, required super.child});
 
   /// What it is.
@@ -647,6 +737,33 @@ class RenderDockFrame extends RenderBox
       );
     }
 
+    for (final side in RawDockSide.values) {
+      final isAcross = side.axis == Axis.horizontal;
+      final reach = math.min<double>(
+        24,
+        (isAcross ? size.width : size.height) / 8,
+      );
+      final isFirst = side == RawDockSide.start || side == RawDockSide.top;
+      show(
+        (edge: side),
+        pass._placed(
+          isAcross
+              ? Rect.fromLTWH(
+                  isFirst ? 0 : size.width - reach,
+                  0,
+                  reach,
+                  size.height,
+                )
+              : Rect.fromLTWH(
+                  0,
+                  isFirst ? 0 : size.height - reach,
+                  size.width,
+                  reach,
+                ),
+        ),
+      );
+    }
+
     final plan = DockPlan(pass.areas, pass.gaps);
     if (plan == _plan) return;
     _plan = plan;
@@ -660,6 +777,10 @@ class RenderDockFrame extends RenderBox
     for (var child = lastChild; child != null; child = childBefore(child)) {
       if (!_shown.contains(child)) continue;
       if (_cut[child] case final cut? when !cut.contains(position)) continue;
+      if ((child.parentData! as DockChildData).slot is DockEdgeSlot &&
+          _plan.areas.any((area) => area?.bar.contains(position) ?? false)) {
+        continue;
+      }
       final box = child;
       final isHit = result.addWithPaintOffset(
         offset: (box.parentData! as DockChildData).offset,
@@ -737,13 +858,17 @@ class _Pass {
   // The smallest size of [node] in a split along [axis], and what is left of it
   // where that doesn't fit. Its first group is the one at [first].
   (Size, Size) _measured(RawDockNode node, Axis axis, int first) {
+    if (!node.expanded) {
+      var bar = 0.0;
+      for (var i = first; i < first + node.groups().length; i++) {
+        bar = math.max(bar, _barOf(i));
+      }
+      final strip = axis == Axis.horizontal ? Size(bar, 0) : Size(0, bar);
+      return (strip, strip);
+    }
     switch (node) {
       case final RawDockGroup group:
         final bar = _barOf(first);
-        if (!group.expanded) {
-          final strip = axis == Axis.horizontal ? Size(bar, 0) : Size(0, bar);
-          return (strip, strip);
-        }
         final own = dockLeast(group, _least);
         return (Size(own.width, own.height + bar), Size(0, bar));
       case final RawDockSplit split:
@@ -771,59 +896,106 @@ class _Pass {
 
   // From the start side, as if text went from left to right.
   void _arrange(RawDockNode node, Rect rect, List<int> path, Axis? axis) {
+    if (axis != null && !node.expanded) return _closed(node, rect, axis);
     switch (node) {
       case final RawDockGroup group:
-        _group(group, rect, axis);
+        _group(group, rect);
       case final RawDockSplit split:
         _split(split, rect, path);
     }
   }
 
-  void _group(RawDockGroup group, Rect rect, Axis? axis) {
-    final index = areas.length, isOpen = group.expanded || axis == null;
-    final isStrip = axis == Axis.horizontal && !isOpen;
-    final bar = children[(bar: index)];
-    bar?.layout(
-      isStrip
-          ? BoxConstraints(
-              minHeight: rect.height,
-              maxHeight: rect.height,
-              maxWidth: frame.size.width,
-            )
-          : BoxConstraints(
-              minWidth: rect.width,
-              maxWidth: rect.width,
-              maxHeight: frame.size.height,
-            ),
-      parentUsesSize: true,
-    );
-    final extent = switch (bar) {
-      null => 0.0,
-      _ when isStrip => bar.size.width,
-      _ => bar.size.height,
-    };
+  // Remembers how thick the tabs of a group are.
+  void _isAsThick(int index, double extent) {
     while (frame._bars.length <= index) {
       frame._bars.add(0);
     }
-    if (frame._bars[index] != extent) {
-      frame._bars[index] = extent;
-      _isRight = false;
-    }
-    final tabs = isStrip
-        ? Rect.fromLTWH(rect.left, rect.top, extent, rect.height)
-        : Rect.fromLTWH(rect.left, rect.top, rect.width, extent);
+    if (frame._bars[index] == extent) return;
+    frame._bars[index] = extent;
+    _isRight = false;
+  }
+
+  void _group(RawDockGroup group, Rect rect) {
+    final index = areas.length, bar = children[(bar: index)];
+    bar?.layout(
+      BoxConstraints(
+        minWidth: rect.width,
+        maxWidth: rect.width,
+        maxHeight: frame.size.height,
+      ),
+      parentUsesSize: true,
+    );
+    final height = bar?.size.height ?? 0;
+    _isAsThick(index, height);
+    final top = rect.top + height;
     areas.add(
       DockArea(
         group,
-        isOpen: isOpen,
-        bar: _placed(tabs),
-        body: isOpen && rect.bottom > tabs.bottom
-            ? _placed(
-                Rect.fromLTRB(rect.left, tabs.bottom, rect.right, rect.bottom),
-              )
+        isOpen: true,
+        bar: _placed(Rect.fromLTWH(rect.left, rect.top, rect.width, height)),
+        body: rect.bottom > top
+            ? _placed(Rect.fromLTRB(rect.left, top, rect.right, rect.bottom))
             : Rect.zero,
       ),
     );
+  }
+
+  // A group, or a whole side, of which only the tabs are left: those of its groups
+  // one behind the other, and the last ones have what is left of the room.
+  void _closed(RawDockNode node, Rect rect, Axis axis) {
+    final isStrip = axis == Axis.horizontal, groups = node.groups();
+    final run = isStrip ? rect.height : rect.width;
+    final seen = groups.where((own) => own.group.isSeen(_least)).length;
+    BoxConstraints box(double least, double most, double across) => isStrip
+        ? BoxConstraints(
+            minHeight: least,
+            maxHeight: most,
+            minWidth: across,
+            maxWidth: frame.size.width,
+          )
+        : BoxConstraints(
+            minWidth: least,
+            maxWidth: most,
+            minHeight: across,
+            maxHeight: frame.size.height,
+          );
+    var at = 0.0, thickness = 0.0, n = 0;
+    final bars = <(RenderBox, double, double)>[];
+    for (final (:group, around: _, isOpen: _) in groups) {
+      final index = areas.length, bar = children[(bar: index)];
+      if (bar == null || !group.isSeen(_least)) {
+        areas.add(null);
+        continue;
+      }
+      final left = math.max<double>(0, run - at), isLast = ++n == seen;
+      bar.layout(
+        box(isLast ? left : 0, isLast ? left : left / (seen - n + 1), 0),
+        parentUsesSize: true,
+      );
+      final Size(:width, :height) = bar.size;
+      final (long, thick) = isStrip ? (height, width) : (width, height);
+      _isAsThick(index, thick);
+      thickness = math.max(thickness, thick);
+      bars.add((bar, long, thick));
+      areas.add(
+        DockArea(
+          group,
+          isOpen: false,
+          bar: _placed(
+            isStrip
+                ? Rect.fromLTWH(rect.left, rect.top + at, rect.width, long)
+                : Rect.fromLTWH(rect.left + at, rect.top, long, rect.height),
+          ),
+          body: Rect.zero,
+        ),
+      );
+      at += long;
+    }
+    // All of a side are as thick as its thickest.
+    for (final (bar, long, thick) in bars) {
+      if (thick == thickness) continue;
+      bar.layout(box(long, long, thickness), parentUsesSize: true);
+    }
   }
 
   void _split(RawDockSplit split, Rect rect, List<int> path) {
@@ -841,8 +1013,10 @@ class _Pass {
           flex: part.flex,
           least: isRow ? least.width : least.height,
           floor: isRow ? floor.width : floor.height,
-          isClosed: part is RawDockGroup && !part.expanded,
-          isHeld: held != null && groups.any((g) => g.$1.panels.contains(held)),
+          isClosed: !part.expanded,
+          isHeld:
+              held != null &&
+              groups.any((own) => own.group.panels.contains(held)),
         ));
       }
       first += groups.length;

@@ -107,11 +107,6 @@
 - Words in all languages for it: `numberUnreadableLabel`, `dateUnreadableLabel`, `editButtonLabel` and `valuesLeftOutLabel`.
 - `RawNamedDateRange.lastMonth()` and the others have their name in the app's language when you give none, such as "Letzter Monat" in German.
   A filter says it in a sentence, "Fällig: letzten Monat".
-- **`RawDockView` shows panels side by side, in groups with tabs, as an editor does.** People make the groups wider, close one at a side to its tabs,
-  and close panels. `RawDockLayout` says where each panel is: `put` opens or moves one, as a tab, beside a group or at the edge, and `toJson`
-  saves it all. A panel keeps what it has wherever it goes: words half typed, how far it is scrolled, a video or a web page in it. Behind another
-  tab it isn't built again or laid out, and `TickerMode` tells it. In a narrow window all panels are tabs of one group, and with room again they are
-  where they were. F6 goes from group to group.
 - **`RawSchedule` shows an app's events by days and hours**, as in a calendar app: a day or several, a week, a month, a list, or people and rooms
   beside each other (`RawScheduleView`). The events are of any type and in any number; only those in sight are built. Those at the same time stand
   beside each other, each as wide as it can be, and what has no room is together as "12 more". Whole days and events of 24 hours or more stand above
@@ -120,6 +115,23 @@
   shows the hours of other time zones beside (`RawScheduleZone`). On a phone a month stands over the list of its chosen day, and folds to one week
   as people scroll that list. Put `RawScheduleText` round what you write in an event, and its name stays in sight while the hours scroll on.
 - `repeatSteps` of a `RawNumberField` lets a button that is held take several steps at once, such as five after two seconds.
+- **`RawTabStrip` is a row of tabs that open, close and move**, such as the documents of an app. The tabs share the width, and the row
+  scrolls where they don't fit. After a close with the mouse they keep their width until it leaves the row, so that the next close
+  button is under it. The mouse, a finger and the keyboard move a tab, also out of the row to another one or to any target in the same
+  `RawDragArea`, and `onWillAccept` refuses what doesn't belong in a row. Ctrl+Tab, Ctrl+W and Ctrl+T work from anywhere on the page.
+  `trailing` is the place for a button after the tabs.
+- Seven texts in all languages for the places of a panel, such as `dockLeftOfLabel` ("Left of Files") and `dockBottomEdgeLabel`.
+- **`RawDockView` shows panels side by side, in groups with tabs, as an editor does.** People drag a tab to another group, to a side of a panel,
+  which splits it, or to an edge of the window, with a mouse or with a finger that holds it. With the keyboard Alt+Enter (Option+Return on a Mac)
+  takes it and the arrow keys go from place to place, and a screen reader has actions for it. They also make the groups wider, close a side to its
+  tabs, with all groups in it, and close panels. `RawDockLayout` says where each panel is: `put` opens or moves one, as a tab, beside a group or at
+  the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes: words half typed, how far it is scrolled, a video or a web page in it. Behind another
+  tab it isn't built again or laid out, and `TickerMode` tells it. `trailingBuilder` puts a button after the last tab. In a narrow window all panels are tabs of one group, and with room again they are
+  where they were. F6 goes from group to group.
+- **Groups, totals and trees in a `RawDataGrid`.** `groupBy` of its controller puts the rows that share a value under a line with its name, which
+  Enter closes. `hasTotal` of a column adds it up in each of these lines and in one that stays at the foot, amounts in several currencies
+  apart. `RawDataGridController.tree` shows things that hold others, such as projects and their parts, with the same keys, copying and editing.
+  `summaryBuilder` draws the lines of groups and totals. `expandedLabel` and `collapsedLabel` are the words for a screen reader, in all languages.
 
 ### Changed
 
@@ -158,7 +170,6 @@
 - A screen reader in a browser reads a toast once. It read it out again as the toast went away.
 - In a browser with a screen reader on, a text field that keeps the focus also keeps the keyboard when you click beside it, such as
   on a row of an open list. What you typed after that was lost.
-- The divider of a `RawSplitView` in a browser goes on with the mouse over an iframe or a video. They took the mouse, and the divider stood still.
 - **In Arabic and Hebrew, Left and Right in a `RawTextField` go the way they point**, with Shift too, by words, and to the end of a line. Flutter's
   field goes back for Left, which is to the right there, and in a browser Left did nothing at the start of a text. Through a number or a
   Latin word in an Arabic text the caret goes on to the same side, as in a Mac's own fields. A mail address in an Arabic field is gone through as before.
@@ -175,6 +186,10 @@
 - The days of a calendar have the name of their month for a screen reader, also where the header with the month is a button.
 - **A screen reader says what the cells of a `RawDataTable` are**: "A-104, Total $48, State Paid", and not "A-104, $48, Paid". The first column is
   the name of the row, and an empty cell is left out. In a browser the table itself says it, as before.
+- The divider of a `RawSplitView` in a browser goes on with the mouse over an iframe or a video, and so does a held card of a `RawBoard` or an
+  item of a `RawReorderableList`. They took the mouse, and the divider or the card stood still.
+- A finger that holds something with a tooltip drags it, where it can be dragged: an item of a `RawReorderableList` or its handle, and the same
+  for a `RawTree`, a `RawTabStrip` and a `RawDraggable`. The tooltip opened in its place. A mouse and the keyboard show it as before.
 
 ## 3.27.0
 
@@ -208,6 +223,8 @@
   into a dialog is in the upper half there, as every dialog.
 - A mouse that marks words in a field and rests past its edge scrolls the field on, faster the farther away it is, as on a Mac. Before, the
   field went on only while the mouse moved.
+- In an app on Windows, a `RawDateField`, a `RawTimeField` and a `RawDateTimeField` no longer throw a `PlatformException` as the keyboard
+  focus comes to them. It left them without a connection to the touch keyboard.
 
 ## 3.26.0
 

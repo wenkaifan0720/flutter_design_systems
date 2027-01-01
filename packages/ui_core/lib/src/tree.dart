@@ -865,6 +865,7 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
     }
     page.dragging.pointerDown(
       event,
+      context: _rows[node]?.context,
       key: node,
       rest: kLongPressTimeout,
       take: (position) {

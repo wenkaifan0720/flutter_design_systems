@@ -88,6 +88,7 @@ class _App extends StatefulWidget {
     this.gone = const {},
     this.takes = true,
     this.textScale = 1,
+    this.onAdd,
   });
 
   final RawDockLayout layout;
@@ -95,6 +96,7 @@ class _App extends StatefulWidget {
   final Set<String> gone;
   final bool takes;
   final double textScale;
+  final ValueChanged<RawDockGroup>? onAdd;
 
   @override
   State<_App> createState() => _AppState();
@@ -135,14 +137,16 @@ class _AppState extends State<_App> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    '${panel.label} tab'
-                    '${details.states.contains(WidgetState.selected) ? '*' : ''}',
+                  Flexible(
+                    child: Text(
+                      '${panel.label} tab'
+                      '${details.states.contains(WidgetState.selected) ? '*' : ''}',
+                      maxLines: 1,
+                    ),
                   ),
-                  if (details.onClose case final close?)
-                    GestureDetector(
-                      onTap: close,
-                      child: Text('x ${panel.label}'),
+                  if (details.canClose)
+                    details.buildClose(
+                      (context, states, _) => Text('x ${panel.label}'),
                     ),
                 ],
               ),
@@ -153,6 +157,18 @@ class _AppState extends State<_App> {
                 ? const Color(0xFF0000FF)
                 : const Color(0xFFDDDDDD),
           ),
+          targetBuilder: (context) => const ColoredBox(
+            key: ValueKey('target'),
+            color: Color(0x332266FF),
+          ),
+          maxTabWidth: 1000,
+          trailingBuilder: (context, group) => switch (widget.onAdd) {
+            final onAdd? when group.id != null => GestureDetector(
+              onTap: () => onAdd(group),
+              child: const Text('+'),
+            ),
+            _ => null,
+          },
           emptyBuilder: (context, group) => Text('nothing in ${group.id}'),
         ),
       ),
@@ -448,25 +464,27 @@ void main() {
       await tester.tap(find.text('x two'));
       await tester.pump();
       expect(app.layout.panels, isNot(contains('two')));
-      await _tabTo(tester, 'RawDockTab one');
+      await _tabTo(tester, 'RawTabStrip one');
       await _key(tester, LogicalKeyboardKey.arrowRight);
+      await _key(tester, LogicalKeyboardKey.enter);
       expect(app.layout.groupOf('one')!.selected, 'three');
-      await _key(tester, LogicalKeyboardKey.delete);
+      // On a Mac the key is Backspace.
+      await _key(tester, LogicalKeyboardKey.backspace);
       expect(app.layout.panels, isNot(contains('three')));
       // The focus goes on to the one that is shown now.
-      expect(_focus(), 'RawDockTab one');
+      expect(_focus(), 'RawTabStrip one');
       final node = tester.getSemantics(
         find.bySemanticsLabel(RegExp('^comments\n')),
       );
       final close = CustomSemanticsAction.getIdentifier(
         const CustomSemanticsAction(label: 'Close'),
       );
-      expect(node.getSemanticsData().customSemanticsActionIds, [close]);
+      expect(node.getSemanticsData().customSemanticsActionIds, contains(close));
       node.owner!.performAction(node.id, SemanticsAction.customAction, close);
       await tester.pump();
       expect(app.layout.panels, isNot(contains('comments')));
       // This one can't be closed.
-      await _tabTo(tester, 'RawDockTab tasks');
+      await _tabTo(tester, 'RawTabStrip tasks');
       await _key(tester, LogicalKeyboardKey.delete);
       expect(app.layout.panels, contains('tasks'));
       semantics.dispose();
@@ -482,6 +500,27 @@ void main() {
       await tester.pump();
       expect(_panel('one'), findsNothing);
       expect(_panel('two'), findsOneWidget);
+    });
+
+    testWidgets('a button stands after the last tab', (tester) async {
+      final added = <RawDockGroup>[];
+      final app = await _open(tester, _App(onAdd: added.add));
+      // For the group with an id alone.
+      final add = find.text('+');
+      expect(add, findsOneWidget);
+      double gap(String id) =>
+          tester.getRect(add).left - tester.getRect(find.text('x $id')).right;
+      // In sight at the end, as the tabs are wider than the group.
+      expect(tester.getRect(add).right, 759);
+      await tester.tap(add);
+      expect(added.single.panels, ['one', 'two', 'three']);
+      app.go((now) => now.remove('three'));
+      await tester.pumpAndSettle();
+      expect(gap('two'), 8);
+      await _resize(tester, 300);
+      await tester.pumpAndSettle();
+      await tester.tap(add);
+      expect(added.last.id, 'middle');
     });
 
     testWidgets('a group with an id stays', (tester) async {
@@ -588,6 +627,114 @@ void main() {
     });
   });
 
+  group('a side with two groups', () {
+    for (final direction in TextDirection.values) {
+      testWidgets('closes as a whole and opens as it was ($direction)', (
+        tester,
+      ) async {
+        final app = await _open(
+          tester,
+          _App(
+            direction: direction,
+            layout: const RawDockLayout(
+              RawDockSplit(
+                children: [
+                  RawDockSplit(
+                    axis: Axis.vertical,
+                    extent: 220,
+                    children: [
+                      RawDockGroup(['tasks'], flex: 2),
+                      RawDockGroup(['outline', 'tags']),
+                    ],
+                  ),
+                  RawDockGroup(['one'], id: 'middle'),
+                ],
+              ),
+            ),
+          ),
+        );
+        final state = tester.state<_ContentState>(_panel('tasks'));
+        state.scroll.jumpTo(200);
+        final tasks = tester.getRect(_panel('tasks'));
+        final outline = tester.getRect(_panel('outline'));
+
+        await tester.tap(_tab('tasks'));
+        await tester.pump();
+        expect(_panel('tasks'), findsNothing);
+        expect(_panel('outline'), findsNothing);
+        // What is left are all tabs at that side, one below the other.
+        final tabs = [
+          for (final id in ['tasks', 'outline', 'tags'])
+            tester.getRect(_tab(id)),
+        ];
+        expect({for (final tab in tabs) tab.left.round()}, hasLength(1));
+        expect(tabs[0].bottom, lessThan(tabs[1].top));
+        expect(tabs[1].bottom, lessThan(tabs[2].top));
+        expect(_width(tester, 'one'), greaterThan(950));
+
+        await tester.tap(_tab('tags'));
+        await tester.pump();
+        expect(tester.getRect(_panel('tasks')), tasks);
+        expect(tester.getRect(_panel('tags')), outline);
+        expect(tester.state(_panel('tasks')), same(state));
+        expect(state.scroll.offset, 200);
+
+        // Enter on its divider does the same.
+        await tester.ensureVisible(_tab('outline'));
+        await tester.tap(_tab('outline'));
+        await tester.pump();
+        expect(_panel('outline'), findsOneWidget);
+        final open = app.layout;
+        tester.state<_ContentState>(_panel('outline')).focus.requestFocus();
+        await tester.pump();
+        await _key(tester, LogicalKeyboardKey.tab);
+        for (final isOpen in [false, true]) {
+          await _key(tester, LogicalKeyboardKey.enter);
+          expect(_panel('tasks'), isOpen ? findsOneWidget : findsNothing);
+          expect(_panel('outline'), isOpen ? findsOneWidget : findsNothing);
+        }
+        expect(app.layout.root, open.root);
+      });
+    }
+
+    testWidgets('closes to a row at the bottom', (tester) async {
+      await _open(
+        tester,
+        const _App(
+          layout: RawDockLayout(
+            RawDockSplit(
+              axis: Axis.vertical,
+              children: [
+                RawDockGroup(['one'], id: 'middle'),
+                RawDockSplit(
+                  extent: 200,
+                  children: [
+                    RawDockGroup(['time']),
+                    RawDockGroup(['log', 'tags']),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final height = tester.getSize(_panel('one')).height;
+      await tester.tap(_tab('log'));
+      await tester.pump();
+      expect(_panel('time'), findsNothing);
+      final tabs = [
+        for (final id in ['time', 'log', 'tags']) tester.getRect(_tab(id)),
+      ];
+      expect({for (final tab in tabs) tab.top.round()}, hasLength(1));
+      expect(tabs[0].right, lessThan(tabs[1].left));
+      expect(tester.getSize(_panel('one')).height, greaterThan(height + 150));
+      await tester.tap(_tab('time'));
+      await tester.pump();
+      expect(tester.getSize(_panel('one')).height, height);
+      expect(_panel('log'), findsOneWidget);
+    });
+  });
+
   testWidgets('with little height the one with the focus keeps its own', (
     tester,
   ) async {
@@ -653,10 +800,10 @@ void main() {
         stops.add(_focus());
       }
       expect(stops.whereType<String>().where((s) => s != 'RawValueHandle'), [
-        'RawDockTab tasks', 'field tasks', //
-        'RawDockTab one', 'field one',
-        'RawDockTab comments', 'field comments',
-        'RawDockTab time',
+        'RawTabStrip tasks', 'field tasks', //
+        'RawTabStrip one', 'field one',
+        'RawTabStrip comments', 'field comments',
+        'RawTabStrip time',
       ], reason: '$stops');
     });
 
@@ -700,8 +847,8 @@ void main() {
         stops.add(_focus());
       }
       expect(stops, [
-        'RawDockTab comments', 'RawDockTab time', 'menu', //
-        'RawDockTab tasks', 'field one',
+        'RawTabStrip comments', 'RawTabStrip time', 'menu', //
+        'RawTabStrip tasks', 'field one',
       ]);
     });
   });
@@ -791,11 +938,11 @@ void main() {
               closable: true,
               builder: (context) => Text('$id panel'),
             ),
-            tabBuilder: (context, panel, details) => Text(
-              details.onClose == null ? '${panel.label} tab' : 'can close',
-            ),
+            tabBuilder: (context, panel, details) =>
+                Text(details.canClose ? 'can close' : '${panel.label} tab'),
             dividerBuilder: (context, states, axis) =>
                 const ColoredBox(color: Color(0xFFDDDDDD)),
+            targetBuilder: (context) => const SizedBox(),
           ),
         ),
       ),

@@ -268,12 +268,12 @@ final Map<String, DocExample> _examples = {
         ],
       ),
     );
-    final opened = layout.put('licence', near: 'middle');
+    final opened = layout.put('license', near: 'middle');
     final saved = jsonEncode(opened);
     return Text(saved, textDirection: TextDirection.ltr);
   },
   'RawDockView': (context) {
-    var layout = const RawDockLayout(RawDockGroup(['readme', 'licence']));
+    var layout = const RawDockLayout(RawDockGroup(['readme', 'license']));
     void setState(VoidCallback change) => change();
     return RawDockView(
       layout: layout,
@@ -286,6 +286,7 @@ final Map<String, DocExample> _examples = {
       tabBuilder: (context, panel, details) => Text(panel.label),
       dividerBuilder: (context, states, axis) =>
           const ColoredBox(color: Color(0xFFDDDDDD)),
+      targetBuilder: (context) => const ColoredBox(color: Color(0x332266FF)),
     );
   },
   'RawDragArea': (context) => RawDragArea(
@@ -980,17 +981,17 @@ final Map<String, DocExample> _examples = {
   'RawDataGridController': (context) => _own(
     RawDataGridController<Uri>(
       rows: servers,
+      groupBy: const ['scheme'],
       columns: [
         RawDataGridColumn.text(
           id: 'host',
           label: 'Host',
           valueOf: (server) => server.host,
         ),
-        RawDataGridColumn.number(
-          id: 'port',
-          label: 'Port',
-          width: 80,
-          valueOf: (server) => server.port,
+        RawDataGridColumn.text(
+          id: 'scheme',
+          label: 'Scheme',
+          valueOf: (server) => server.scheme,
         ),
       ],
     ),
@@ -2399,6 +2400,33 @@ final Map<String, DocExample> _examples = {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
+    );
+  },
+  'RawTabStrip': (context) {
+    const titles = {'1': 'Offer', '2': 'Invoice', '3': 'Plan'};
+    final open = [...titles.keys];
+    String? shown = '1';
+    return StatefulBuilder(
+      builder: (context, setState) {
+        return RawTabStrip<String>(
+          tabs: open,
+          selected: shown,
+          labelOf: (id) => titles[id]!,
+          onChanged: (id) => setState(() => shown = id),
+          onClose: (id, next) => setState(() {
+            open.remove(id);
+            shown = next;
+          }),
+          onReorder: (from, to) =>
+              setState(() => open.insert(to, open.removeAt(from))),
+          tabBuilder: (context, id, details) => Row(
+            children: [
+              Expanded(child: Text(titles[id]!)),
+              details.buildClose((context, states, _) => const Text('×')),
+            ],
+          ),
+        );
+      },
     );
   },
   'RawCarouselController': (context) {

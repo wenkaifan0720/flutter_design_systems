@@ -104,6 +104,7 @@ export 'fluent2_design/components/swap/swap.dart';
 export 'fluent2_design/components/swipe/swipe.dart';
 export 'fluent2_design/components/switch/switch.dart';
 export 'fluent2_design/components/table/table.dart';
+export 'fluent2_design/components/tabs/tab_view.dart';
 export 'fluent2_design/components/tabs/tabs.dart';
 export 'fluent2_design/components/tag/tag.dart' hide Fluent2TagColors;
 export 'fluent2_design/components/tag_picker/tag_picker.dart';
@@ -111,7 +112,8 @@ export 'fluent2_design/components/title_bar.dart';
 export 'fluent2_design/components/toast.dart';
 export 'fluent2_design/components/toolbar/toolbar.dart';
 export 'fluent2_design/components/tooltip/arrow_placement.dart';
-export 'fluent2_design/components/tooltip/tooltip.dart';
+export 'fluent2_design/components/tooltip/tooltip.dart'
+    hide Fluent2MouseTooltip;
 export 'fluent2_design/components/top_bar.dart';
 export 'fluent2_design/components/tree/tree.dart';
 export 'fluent2_design/components/week/week.dart';
@@ -145,6 +147,7 @@ export 'package:ui_core/ui_core.dart' show RawCarouselController;
 export 'package:ui_core/ui_core.dart' show RawColorController;
 export 'package:ui_core/ui_core.dart'
     show RawDataTableController, RawDataColumn, RawSortDirection;
+export 'package:ui_core/ui_core.dart' show RawDragArea;
 export 'package:ui_core/ui_core.dart' show RawFormField;
 export 'package:ui_core/ui_core.dart' show RawNamedPalette;
 export 'package:ui_core/ui_core.dart' show RawRadioGroupTraversal;

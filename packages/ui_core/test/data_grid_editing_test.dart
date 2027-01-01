@@ -511,7 +511,7 @@ void main() {
     }
     await t.pump();
     expect(
-      [for (var i = 0; i < 3; i++) controller.rowAt(i).task],
+      [for (var i = 0; i < 3; i++) controller.rowAt(i)!.task],
       ['Saw', 'Sand', 'Glue'],
     );
   }, variant: desktops);
@@ -657,7 +657,7 @@ void main() {
       await type(t, 'Saw');
       await key(t, LogicalKeyboardKey.enter, and: command());
       expect(
-        [for (var i = 0; i < 4; i++) controller.rowAt(i).task],
+        [for (var i = 0; i < 4; i++) controller.rowAt(i)!.task],
         ['Saw', 'Saw', 'Saw', 'Task 4'],
       );
       expect(calls.single, hasLength(3));
@@ -790,7 +790,7 @@ void main() {
       await controller.paste();
       await t.pump();
       expect([row(0), row(1)], ['7|7|||no|1', '7|7|||no|1']);
-      expect([controller.rowAt(0).id, controller.rowAt(1).id], [1, 2]);
+      expect([controller.rowAt(0)!.id, controller.rowAt(1)!.id], [1, 2]);
       expect(leftOut, isEmpty);
     });
 
@@ -839,7 +839,7 @@ void main() {
   });
 
   group('a row that was changed', () {
-    List<int> ids() => [for (var i = 0; i < 4; i++) controller.rowAt(i).id];
+    List<int> ids() => [for (var i = 0; i < 4; i++) controller.rowAt(i)!.id];
 
     testWidgets('goes to its place once the keyboard leaves it', (t) async {
       controller.sortBy('hours');
@@ -861,14 +861,14 @@ void main() {
     testWidgets('stays too when it is filtered out', (t) async {
       controller.query = 'T';
       await show(t);
-      expect(controller.rowAt(0).id, 3);
+      expect(controller.rowAt(0)!.id, 3);
       await begin(t, 0, 'task');
       await type(t, 'Saw');
       await key(t, LogicalKeyboardKey.tab);
-      expect(controller.rowAt(0).id, 3);
+      expect(controller.rowAt(0)!.id, 3);
       expect(row(0), startsWith('Saw|'));
       await key(t, LogicalKeyboardKey.enter);
-      expect(controller.rowAt(0).id, 4);
+      expect(controller.rowAt(0)!.id, 4);
       expect(where(), '0 hours');
     }, variant: desktops);
 
@@ -890,7 +890,7 @@ void main() {
       await mouse.up();
       await t.pump();
       expect(controller.range.value!.cellCount, 1);
-      expect(controller.rowAt(controller.range.value!.row).id, 2);
+      expect(controller.rowAt(controller.range.value!.row)!.id, 2);
     }, variant: desktops);
 
     testWidgets('moves with its editor when other rows come, and closes it '

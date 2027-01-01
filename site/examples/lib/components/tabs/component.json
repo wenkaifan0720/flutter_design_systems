@@ -3,6 +3,12 @@
   "group": "Navigation",
   "title": "Tabs",
   "examples": {
-    "draft-sections": "Switch sections"
+    "draft-sections": "Switch sections",
+    "document-tabs": "Open, close and move documents"
+  },
+  "examplesIn": {
+    "document-tabs": [
+      "fluent2"
+    ]
   }
 }

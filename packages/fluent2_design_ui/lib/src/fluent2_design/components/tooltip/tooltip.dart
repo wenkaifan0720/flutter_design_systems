@@ -292,6 +292,9 @@ class Fluent2Tooltip extends StatelessWidget {
             reverseDuration: closing,
           ),
           positionDelegate: positionDelegate,
+          triggerMode: this is Fluent2MouseTooltip
+              ? TooltipTriggerMode.manual
+              : TooltipTriggerMode.longPress,
           ignorePointer: true,
           tooltipBuilder: (context, shown) => RawTooltipContent(
             animation: shown,
@@ -360,6 +363,18 @@ class Fluent2Tooltip extends StatelessWidget {
       )
       ..add(FlagProperty('withArrow', value: withArrow, ifTrue: 'withArrow'));
   }
+}
+
+/// A tooltip that a finger doesn't open, for what a long press picks up.
+class Fluent2MouseTooltip extends Fluent2Tooltip {
+  /// A tooltip with [message] for [child].
+  const Fluent2MouseTooltip({
+    required super.message,
+    required super.child,
+    super.position,
+    super.excludeFromSemantics,
+    super.key,
+  });
 }
 
 /// The arrow's place, from where the bubble is.

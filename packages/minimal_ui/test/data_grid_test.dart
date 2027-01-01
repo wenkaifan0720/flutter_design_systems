@@ -394,4 +394,175 @@ void main() {
       await t.pumpAndSettle(const Duration(seconds: 10));
     }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
   });
+
+  group('groups and trees', () {
+    late RawDataGridController<_Work> works;
+
+    Future<void> see(
+      WidgetTester t,
+      RawDataGridController<_Work> controller, {
+      double width = 600,
+      double scale = 1,
+      TextDirection way = TextDirection.ltr,
+    }) {
+      works = controller;
+      addTearDown(works.dispose);
+      return t.pumpWidget(
+        MinimalApp(
+          light: MinimalThemeData.standard(Brightness.light),
+          dark: MinimalThemeData.standard(Brightness.dark),
+          brightness: Brightness.light,
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(scale)),
+              child: Directionality(
+                textDirection: way,
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(
+                    width: width,
+                    height: 400,
+                    child: MinimalDataGrid<_Work>(
+                      controller: works,
+                      semanticLabel: 'Work',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    List<RawDataGridColumn<_Work>> columns({bool narrow = false}) => [
+      RawDataGridColumn.text(
+        id: 'name',
+        label: 'Name',
+        width: narrow ? 100 : 200,
+        valueOf: (work) => work.name,
+      ),
+      RawDataGridColumn.text(
+        id: 'client',
+        label: 'Client',
+        width: narrow ? 80 : 160,
+        valueOf: (work) => work.client,
+      ),
+      RawDataGridColumn.number(
+        id: 'hours',
+        label: 'Hours',
+        width: 100,
+        hasTotal: true,
+        valueOf: (work) => work.hours,
+      ),
+    ];
+
+    RawDataGridController<_Work> byClient({bool narrow = false}) =>
+        RawDataGridController(
+          rows: const [
+            _Work('Map', 'Harbour Museum', 1200000),
+            _Work('Signs', 'Harbour Museum', 34567.5),
+            _Work('Menu', 'Nord', 3),
+          ],
+          groupBy: const ['client'],
+          columns: columns(narrow: narrow),
+        );
+
+    RawDataGridController<_Work> tree() => RawDataGridController.tree(
+      roots: const [
+        _Work('Museum', '', 9, [
+          _Work('Maps', '', 9, [_Work('Print', '', 9)]),
+        ]),
+        _Work('Nord', '', 3),
+      ],
+      childrenOf: (work) => work.parts,
+      columns: columns(),
+    );
+
+    testWidgets('a press anywhere on a group closes it', (t) async {
+      await see(t, byClient());
+      expect(find.text('Map'), findsOneWidget);
+      final name = find.text('Harbour Museum').first;
+      await t.tap(name, kind: PointerDeviceKind.mouse);
+      await t.pumpAndSettle();
+      expect(find.text('Map'), findsNothing);
+      expect(find.text('Menu'), findsOneWidget);
+      await t.tapAt(
+        t.getTopLeft(name) + const Offset(-20, 8),
+        kind: PointerDeviceKind.mouse,
+      );
+      await t.pumpAndSettle();
+      expect(find.text('Map'), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+    for (final way in TextDirection.values) {
+      testWidgets('at double text size a sum stays whole in its column '
+          '($way)', (t) async {
+        await see(t, byClient(narrow: true), scale: 2, way: way);
+        for (final sum in ['1,234,567.5', '1,234,570.5']) {
+          final text = find.text(sum);
+          expect(text, findsOneWidget);
+          expect(
+            t.renderObject<RenderParagraph>(text).didExceedMaxLines,
+            isFalse,
+          );
+          final at = t.getRect(text);
+          expect(at.width, lessThanOrEqualTo(200));
+          expect(at.left, greaterThanOrEqualTo(0));
+          expect(at.right, lessThanOrEqualTo(600));
+        }
+        final name = find.text('Nord').first;
+        expect(
+          t.renderObject<RenderParagraph>(name).didExceedMaxLines,
+          isFalse,
+        );
+        final total = t.getRect(find.text('Total'));
+        expect(
+          way == TextDirection.ltr ? total.left : 600 - total.right,
+          lessThan(20),
+        );
+        expect(t.takeException(), isNull);
+      });
+    }
+
+    testWidgets('the arrow of a tree turns, and its rows stand further in', (
+      t,
+    ) async {
+      await see(t, tree());
+      final museum = t.getTopLeft(find.text('Museum')).dx;
+      expect(t.getTopLeft(find.text('Nord')).dx, museum);
+      double turn() => t
+          .widget<RotationTransition>(find.byType(RotationTransition).first)
+          .turns
+          .value;
+      expect(turn(), 0);
+      await t.tapAt(t.getTopLeft(find.text('Museum')) + const Offset(-16, 8));
+      await t.pumpAndSettle();
+      expect(turn(), .25);
+      expect(t.getTopLeft(find.text('Maps')).dx, museum + 16);
+      expect(find.text('Print'), findsNothing);
+    });
+
+    testWidgets('a finger has room on the arrow', (t) async {
+      await see(t, tree());
+      final name = t.getRect(find.text('Museum'));
+      for (final x in [2.0, name.left - 2]) {
+        final shown = find.text('Maps').evaluate().isNotEmpty;
+        await t.tapAt(Offset(x, name.center.dy));
+        await t.pumpAndSettle();
+        expect(find.text('Maps'), shown ? findsNothing : findsOneWidget);
+      }
+      expect(name.left, greaterThanOrEqualTo(40));
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  });
+}
+
+@immutable
+class _Work {
+  const _Work(this.name, this.client, this.hours, [this.parts = const []]);
+
+  final String name, client;
+  final num hours;
+  final List<_Work> parts;
 }

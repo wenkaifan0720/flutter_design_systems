@@ -33,6 +33,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'تصغير',
     'maximizeWindow': 'تكبير',
     'restoreWindow': 'استعادة',
+    'addTab': 'إضافة علامة تبويب جديدة',
+    'closeTab': 'إغلاق علامة التبويب',
   },
   'bn': {
     'emoji': 'ইমোজি',
@@ -66,6 +68,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'মিনিমাইজ করুন',
     'maximizeWindow': 'ম্যাক্সিমাইজ করুন',
     'restoreWindow': 'আগের আকারে ফেরান',
+    'addTab': 'নতুন ট্যাব যোগ করুন',
+    'closeTab': 'ট্যাব বন্ধ করুন',
   },
   'cs': {
     'emoji': 'Emoji',
@@ -99,6 +103,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'Minimalizovat',
     'maximizeWindow': 'Maximalizovat',
     'restoreWindow': 'Obnovit',
+    'addTab': 'Přidat novou kartu',
+    'closeTab': 'Zavřít kartu',
   },
   'de': {
     'emoji': 'Emoji',
@@ -132,6 +138,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'Minimieren',
     'maximizeWindow': 'Maximieren',
     'restoreWindow': 'Verkleinern',
+    'addTab': 'Neuen Tab hinzufügen',
+    'closeTab': 'Tab schließen',
   },
   'el': {
     'emoji': 'Emoji',
@@ -165,6 +173,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'Ελαχιστοποίηση',
     'maximizeWindow': 'Μεγιστοποίηση',
     'restoreWindow': 'Επαναφορά',
+    'addTab': 'Προσθήκη νέας καρτέλας',
+    'closeTab': 'Κλείσιμο καρτέλας',
   },
   'es': {
     'emoji': 'Emoji',
@@ -198,6 +208,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'Minimizar',
     'maximizeWindow': 'Maximizar',
     'restoreWindow': 'Restaurar',
+    'addTab': 'Añadir una pestaña',
+    'closeTab': 'Cerrar pestaña',
   },
   'fa': {
     'emoji': 'ایموجی',
@@ -231,6 +243,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'کوچک کردن',
     'maximizeWindow': 'بزرگ کردن',
     'restoreWindow': 'بازگرداندن',
+    'addTab': 'افزودن زبانه جدید',
+    'closeTab': 'بستن زبانه',
   },
   'fil': {
     'emoji': 'Emoji',
@@ -264,6 +278,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'I-minimize',
     'maximizeWindow': 'I-maximize',
     'restoreWindow': 'I-restore',
+    'addTab': 'Magdagdag ng bagong tab',
+    'closeTab': 'Isara ang tab',
   },
   'fr': {
     'emoji': 'Emoji',
@@ -297,6 +313,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'Réduire',
     'maximizeWindow': 'Agrandir',
     'restoreWindow': 'Restaurer',
+    'addTab': 'Ajouter un nouvel onglet',
+    'closeTab': 'Fermer l’onglet',
   },
   'he': {
     'emoji': 'אמוג׳י',
@@ -330,6 +348,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'מזעור',
     'maximizeWindow': 'הגדלה',
     'restoreWindow': 'שחזור',
+    'addTab': 'הוספת כרטיסייה חדשה',
+    'closeTab': 'סגירת הכרטיסייה',
   },
   'hi': {
     'emoji': 'इमोजी',
@@ -363,6 +383,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'छोटा करें',
     'maximizeWindow': 'बड़ा करें',
     'restoreWindow': 'पुनर्स्थापित करें',
+    'addTab': 'नया टैब जोड़ें',
+    'closeTab': 'टैब बंद करें',
   },
   'id': {
     'emoji': 'Emoji',
@@ -396,6 +418,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'Kecilkan',
     'maximizeWindow': 'Besarkan',
     'restoreWindow': 'Pulihkan',
+    'addTab': 'Tambahkan tab baru',
+    'closeTab': 'Tutup tab',
   },
   'it': {
     'emoji': 'Emoji',
@@ -429,6 +453,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'Riduci a icona',
     'maximizeWindow': 'Ingrandisci',
     'restoreWindow': 'Ripristina in basso',
+    'addTab': 'Aggiungi nuova scheda',
+    'closeTab': 'Chiudi scheda',
   },
   'ja': {
     'emoji': '絵文字',
@@ -462,6 +488,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': '最小化',
     'maximizeWindow': '最大化',
     'restoreWindow': '元に戻す (縮小)',
+    'addTab': '新しいタブを追加',
+    'closeTab': 'タブを閉じる',
   },
   'ko': {
     'emoji': '이모티콘',
@@ -495,6 +523,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': '최소화',
     'maximizeWindow': '최대화',
     'restoreWindow': '이전 크기로 복원',
+    'addTab': '새 탭 추가',
+    'closeTab': '탭 닫기',
   },
   'ms': {
     'emoji': 'Emoji',
@@ -528,6 +558,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'Minimumkan',
     'maximizeWindow': 'Maksimumkan',
     'restoreWindow': 'Pulihkan',
+    'addTab': 'Tambah tab baharu',
+    'closeTab': 'Tutup tab',
   },
   'nl': {
     'emoji': 'Emoji',
@@ -561,6 +593,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'Minimaliseren',
     'maximizeWindow': 'Maximaliseren',
     'restoreWindow': 'Vorig formaat',
+    'addTab': 'Nieuw tabblad toevoegen',
+    'closeTab': 'Tabblad sluiten',
   },
   'pl': {
     'emoji': 'Emoji',
@@ -594,6 +628,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'Minimalizuj',
     'maximizeWindow': 'Maksymalizuj',
     'restoreWindow': 'Przywróć',
+    'addTab': 'Dodaj nową kartę',
+    'closeTab': 'Zamknij kartę',
   },
   'pt': {
     'emoji': 'Emoji',
@@ -627,6 +663,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'Minimizar',
     'maximizeWindow': 'Maximizar',
     'restoreWindow': 'Restaurar Tamanho Original',
+    'addTab': 'Adicionar nova guia',
+    'closeTab': 'Fechar guia',
   },
   'ro': {
     'emoji': 'Emoji',
@@ -660,6 +698,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'Minimizare',
     'maximizeWindow': 'Maximizare',
     'restoreWindow': 'Restabilire',
+    'addTab': 'Adăugați o filă nouă',
+    'closeTab': 'Închideți fila',
   },
   'ru': {
     'emoji': 'Эмодзи',
@@ -693,6 +733,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'Свернуть',
     'maximizeWindow': 'Развернуть',
     'restoreWindow': 'Свернуть в окно',
+    'addTab': 'Добавить новую вкладку',
+    'closeTab': 'Закрыть вкладку',
   },
   'sv': {
     'emoji': 'Emoji',
@@ -726,6 +768,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'Minimera',
     'maximizeWindow': 'Maximera',
     'restoreWindow': 'Återställ',
+    'addTab': 'Lägg till ny flik',
+    'closeTab': 'Stäng flik',
   },
   'th': {
     'emoji': 'อีโมจิ',
@@ -759,6 +803,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'ย่อเล็กสุด',
     'maximizeWindow': 'ขยายใหญ่สุด',
     'restoreWindow': 'คืนค่า',
+    'addTab': 'เพิ่มแท็บใหม่',
+    'closeTab': 'ปิดแท็บ',
   },
   'tr': {
     'emoji': 'Emoji',
@@ -792,6 +838,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'Simge durumuna küçült',
     'maximizeWindow': 'Ekranı kapla',
     'restoreWindow': 'Önceki boyut',
+    'addTab': 'Yeni sekme ekle',
+    'closeTab': 'Sekmeyi kapat',
   },
   'uk': {
     'emoji': 'Емодзі',
@@ -825,6 +873,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'Згорнути',
     'maximizeWindow': 'Максимізувати',
     'restoreWindow': 'Відновити вниз',
+    'addTab': 'Додати нову вкладку',
+    'closeTab': 'Закрити вкладку',
   },
   'ur': {
     'emoji': 'ایموجی',
@@ -858,6 +908,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'چھوٹا کریں',
     'maximizeWindow': 'بڑا کریں',
     'restoreWindow': 'بحال کریں',
+    'addTab': 'نیا ٹیب شامل کریں',
+    'closeTab': 'ٹیب بند کریں',
   },
   'vi': {
     'emoji': 'Biểu tượng cảm xúc',
@@ -891,6 +943,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': 'Thu nhỏ',
     'maximizeWindow': 'Phóng to',
     'restoreWindow': 'Khôi phục',
+    'addTab': 'Thêm tab mới',
+    'closeTab': 'Đóng tab',
   },
   'zh': {
     'emoji': '表情',
@@ -924,6 +978,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': '最小化',
     'maximizeWindow': '最大化',
     'restoreWindow': '向下还原',
+    'addTab': '添加新标签页',
+    'closeTab': '关闭标签页',
   },
   'zh_TW': {
     'emoji': '表情符號',
@@ -957,5 +1013,7 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'minimizeWindow': '最小化',
     'maximizeWindow': '最大化',
     'restoreWindow': '往下還原',
+    'addTab': '新增索引標籤',
+    'closeTab': '關閉索引標籤',
   },
 };

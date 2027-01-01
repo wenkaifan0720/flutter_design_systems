@@ -4,6 +4,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -72,6 +73,20 @@ abstract interface class DragSpot implements DropTarget {
   /// Whether the widget scrolled as it looked for the place last; null if it
   /// leaves that to the page.
   bool? get hasScrolled;
+}
+
+/// Room beside a [DragSpot] that belongs to it, as the data of a [MetaData].
+class DragSpotRoom {
+  /// Room for the widget with the key [_of].
+  const DragSpotRoom(this._of);
+
+  final GlobalKey _of;
+
+  /// The spot.
+  DragSpot? get spot => switch (_of.currentState) {
+    final DragSpot spot => spot,
+    _ => null,
+  };
 }
 
 /// A [DragSpot] in which a thing can become longer or shorter.
@@ -264,9 +279,13 @@ class DragPage extends ChangeNotifier implements DropTarget {
   // The innermost one that takes it.
   DragSpot? _spotIn(List<RenderObject> path, DraggedThing thing) {
     for (final object in path) {
-      if (object case RenderMetaData(:final DragSpot metaData)
-          when spots.contains(metaData) && metaData.takes(thing)) {
-        return metaData;
+      final spot = switch (object) {
+        RenderMetaData(:final DragSpot metaData) => metaData,
+        RenderMetaData(:final DragSpotRoom metaData) => metaData.spot,
+        _ => null,
+      };
+      if (spot != null && spots.contains(spot) && spot.takes(thing)) {
+        return spot;
       }
     }
     return null;
@@ -450,14 +469,19 @@ class DragPage extends ChangeNotifier implements DropTarget {
           : rtl
           ? b.right.compareTo(a.right)
           : a.left.compareTo(b.left);
-      places.sort((a, b) => inOrder(a.$2, b.$2));
-      if (now == null || here == null) {
-        return (isNext ? places.first : places.last).$1;
+      // Two that begin at one point keep their order, or a step leads to and fro.
+      mergeSort(places, compare: (a, b) => inOrder(a.$2, b.$2));
+      // All of the spot, as of the others, and not only the place in it.
+      final from = now == null ? null : _rectOf(now.context);
+      if (from == null) return (isNext ? places.first : places.last).$1;
+      final order = [...spots];
+      final nowAt = order.indexOf(now!);
+      bool isAhead((DragSpot, Rect) place) {
+        final way = inOrder(place.$2, from);
+        return (way != 0 ? way : order.indexOf(place.$1) - nowAt) > 0;
       }
-      final on = places.where(
-        (place) =>
-            isNext ? inOrder(place.$2, here) >= 0 : inOrder(place.$2, here) < 0,
-      );
+
+      final on = places.where((place) => isAhead(place) == isNext);
       return on.isEmpty ? null : (isNext ? on.first : on.last).$1;
     }
     if (here == null) return places.first.$1;

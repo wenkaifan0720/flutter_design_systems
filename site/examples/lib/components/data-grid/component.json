@@ -6,6 +6,8 @@
   "phonePreviewHeight": 380,
   "examples": {
     "copy-hours": "Copy hours into a spreadsheet",
-    "change-hours": "Change the hours"
+    "change-hours": "Change the hours",
+    "add-up-hours": "Add up the hours of each client",
+    "open-projects": "Open a project"
   }
 }

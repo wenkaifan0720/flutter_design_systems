@@ -24,7 +24,8 @@ import '../parts/named.dart';
 /// Put it over the app's pages with [Fluent2App.builder], so that the window can be moved and closed while a dialog is
 /// open. The [Overlay] there is for tooltips and for the suggestions of a search field in the bar.
 ///
-/// It is 32 tall, or 48 with a [leading], a [content] or [actions], and turns pale while another window has the focus.
+/// It is 32 tall, 40 with [tabs], or 48 with a [leading], a [content] or [actions], and turns pale while another window
+/// has the focus.
 ///
 /// ```dart
 /// Fluent2TitleBar(icon: Fluent2Icon(Fluent2Icons.mail), title: Text('Northwind Mail'), onMove: moveWindow, onMinimize: minimizeWindow, onMaximize: maximizeWindow, onClose: closeWindow)
@@ -44,6 +45,7 @@ class Fluent2TitleBar extends StatelessWidget {
     this.onToggle,
     this.leading,
     this.content,
+    this.tabs,
     this.actions = const [],
     this.onMove,
     this.onMinimize,
@@ -53,7 +55,10 @@ class Fluent2TitleBar extends StatelessWidget {
     this.onWindowMenu,
     this.style,
     super.key,
-  });
+  }) : assert(
+         tabs == null || (title == null && subtitle == null && content == null),
+         'The tabs take the place of a title and a content.',
+       );
 
   /// The app's icon, 16 wide and tall.
   final Widget? icon;
@@ -78,6 +83,9 @@ class Fluent2TitleBar extends StatelessWidget {
 
   /// Shown in the middle of the window, such as a [Fluent2SearchBox]. It is at most 580 wide.
   final Widget? content;
+
+  /// The documents that are open in the window, in place of [title] and [content]: a [Fluent2TabView] without a page.
+  final Widget? tabs;
 
   /// Shown before the window's buttons, such as the [Fluent2Avatar] of the account.
   final List<Widget> actions;
@@ -121,10 +129,16 @@ class Fluent2TitleBar extends StatelessWidget {
         ? win?.textFillColorSecondary ?? t.textSecondary
         : pale;
     final scaler = MediaQuery.textScalerOf(context);
-    final height = math.max(
-      _tall ? Fluent2WinMetrics.titleBarTall : Fluent2WinMetrics.titleBar,
-      scaler.scale(Fluent2WinMetrics.titleBarLine) + Fluent2Spacing.l,
-    );
+    final line16 = scaler.scale(Fluent2WinMetrics.titleBarLine);
+    final height = tabs != null
+        ? math.max(
+            Fluent2WinMetrics.titleBarTabs,
+            line16 + Fluent2Spacing.m + Fluent2WinMetrics.tabViewTop,
+          )
+        : math.max(
+            _tall ? Fluent2WinMetrics.titleBarTall : Fluent2WinMetrics.titleBar,
+            line16 + Fluent2Spacing.l,
+          );
     final words = RawWidgetsLocalizations.of(context);
 
     // What an app puts in it, as pale as the rest in a window without the
@@ -150,6 +164,16 @@ class Fluent2TitleBar extends StatelessWidget {
                 ),
               ),
             ),
+          );
+
+    // The line under the tabs goes on to both ends of the bar.
+    Widget lined(Widget part) => tabs == null
+        ? part
+        : CustomPaint(
+            foregroundPainter: _LinePainter(
+              win?.cardStrokeColorDefault ?? t.colors.neutralStroke2,
+            ),
+            child: part,
           );
 
     final start = Row(
@@ -265,14 +289,22 @@ class Fluent2TitleBar extends StatelessWidget {
                   return CustomMultiChildLayout(
                     delegate: _BarLayout(Directionality.of(context)),
                     children: [
-                      LayoutId(id: _Slot.start, child: start),
+                      LayoutId(id: _Slot.start, child: lined(start)),
                       if (title != null && named)
                         LayoutId(id: _Slot.title, child: title),
                       if (subtitle != null && named)
                         LayoutId(id: _Slot.subtitle, child: subtitle),
                       if (content != null)
                         LayoutId(id: _Slot.content, child: own(content)),
-                      LayoutId(id: _Slot.end, child: end),
+                      if (tabs case final tabs?)
+                        LayoutId(
+                          id: _Slot.tabs,
+                          child: Align(
+                            alignment: Alignment.bottomCenter,
+                            child: tabs,
+                          ),
+                        ),
+                      LayoutId(id: _Slot.end, child: lined(end)),
                     ],
                   );
                 },
@@ -298,6 +330,7 @@ class Fluent2TitleBar extends StatelessWidget {
       ..add(ObjectFlagProperty<VoidCallback?>.has('onToggle', onToggle))
       ..add(fluent2WidgetProperty('leading', leading, defaultValue: null))
       ..add(fluent2WidgetProperty('content', content, defaultValue: null))
+      ..add(fluent2WidgetProperty('tabs', tabs, defaultValue: null))
       ..add(
         IterableProperty<Widget>('actions', actions, defaultValue: const []),
       )
@@ -311,6 +344,25 @@ class Fluent2TitleBar extends StatelessWidget {
         DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
       );
   }
+}
+
+/// A line at the bottom, through which the bar can still be dragged.
+class _LinePainter extends CustomPainter {
+  const _LinePainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRect(
+    Rect.fromLTWH(0, size.height - 1, size.width, 1),
+    Paint()..color = color,
+  );
+
+  @override
+  bool? hitTest(Offset position) => false;
+
+  @override
+  bool shouldRepaint(_LinePainter oldDelegate) => color != oldDelegate.color;
 }
 
 /// Builds with whether the window has the focus.
@@ -350,7 +402,7 @@ class _WindowFocusState extends State<_WindowFocus> {
   Widget build(BuildContext context) => widget.builder(context, _active);
 }
 
-enum _Slot { start, title, subtitle, content, end }
+enum _Slot { start, title, subtitle, content, tabs, end }
 
 /// Lays out the bar: the content in the middle of the window, or as near to it
 /// as what stands beside it allows.
@@ -385,6 +437,7 @@ class _BarLayout extends MultiChildLayoutDelegate {
     final end = lay(_Slot.end, size.width).width;
     final start = lay(_Slot.start, size.width - end).width;
     final room = size.width - end - start;
+    put(_Slot.tabs, start, lay(_Slot.tabs, room).width);
     // A long title leaves half of the room to the content.
     final words = hasChild(_Slot.content) ? room / 2 : room;
     final title = lay(_Slot.title, words).width;
@@ -583,6 +636,7 @@ class _GlyphPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final pen = Paint()
       ..color = color
+      ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
     switch (glyph) {
       case _Glyph.minimize:

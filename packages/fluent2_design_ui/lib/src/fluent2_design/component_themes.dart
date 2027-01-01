@@ -126,6 +126,7 @@ class Fluent2ComponentThemes with Diagnosticable {
     this.imageViewer = const Fluent2Style(),
     this.titleBar = const Fluent2Style(),
     this.menuBar = const Fluent2Style(),
+    this.tabView = const Fluent2Style(),
   });
 
   /// The style of a primary button.
@@ -348,6 +349,9 @@ class Fluent2ComponentThemes with Diagnosticable {
   /// The style of a menu bar.
   final Fluent2Style menuBar;
 
+  /// The style of the tabs of open documents.
+  final Fluent2Style tabView;
+
   static const List<String> _names = [
     'primaryButton',
     'secondaryButton',
@@ -422,6 +426,7 @@ class Fluent2ComponentThemes with Diagnosticable {
     'imageViewer',
     'titleBar',
     'menuBar',
+    'tabView',
   ];
 
   List<Fluent2Style> get _all => [
@@ -498,6 +503,7 @@ class Fluent2ComponentThemes with Diagnosticable {
     imageViewer,
     titleBar,
     menuBar,
+    tabView,
   ];
 
   static Fluent2ComponentThemes _of(List<Fluent2Style> s) =>
@@ -575,6 +581,7 @@ class Fluent2ComponentThemes with Diagnosticable {
         imageViewer: s[70],
         titleBar: s[71],
         menuBar: s[72],
+        tabView: s[73],
       );
 
   /// Whether every style is empty.
@@ -655,6 +662,7 @@ class Fluent2ComponentThemes with Diagnosticable {
     Fluent2Style? imageViewer,
     Fluent2Style? titleBar,
     Fluent2Style? menuBar,
+    Fluent2Style? tabView,
   }) => Fluent2ComponentThemes(
     primaryButton: primaryButton ?? this.primaryButton,
     secondaryButton: secondaryButton ?? this.secondaryButton,
@@ -729,6 +737,7 @@ class Fluent2ComponentThemes with Diagnosticable {
     imageViewer: imageViewer ?? this.imageViewer,
     titleBar: titleBar ?? this.titleBar,
     menuBar: menuBar ?? this.menuBar,
+    tabView: tabView ?? this.tabView,
   );
 
   /// These styles with [other]'s merged over them ([RawStyle.merge]); where both set a property, [other]'s wins.

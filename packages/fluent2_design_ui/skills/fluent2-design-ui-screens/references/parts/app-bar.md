@@ -34,6 +34,7 @@ An app bar names the current page and holds its main actions.
 - `VoidCallback? onToggle`: Called when the menu button is pressed, to open and close a `Fluent2NavigationDrawer`; null for no such button.
 - `Widget? leading`: Shown before `icon`.
 - `Widget? content`: Shown in the middle of the window, such as a `Fluent2SearchBox`.
+- `Widget? tabs`: The documents that are open in the window, in place of `title` and `content`: a `Fluent2TabView` without a page.
 - `List<Widget> actions = const []`: Shown before the window's buttons, such as the `Fluent2Avatar` of the account.
 - `VoidCallback? onMove`: Called when a drag begins where the bar is empty or on the title, to move the window.
 - `VoidCallback? onMinimize`: Called when the minimize button is pressed; null for no such button.
@@ -41,6 +42,8 @@ An app bar names the current page and holds its main actions.
 - `bool maximized = false`: Whether the window fills the screen.
 - `VoidCallback? onClose`: Called when the close button is pressed; null for no such button.
 - `VoidCallback? onWindowMenu`: Called on a right click or a long press on the bar, to open the window's menu.
+
+Has to be true: `tabs == null || (title == null && subtitle == null && content == null)`.
 
 Used with it: [`Fluent2Button`](button.md), [`Fluent2SearchBox`](search-field.md).
 

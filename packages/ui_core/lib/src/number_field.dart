@@ -223,12 +223,9 @@ class RawNumberField extends StatefulWidget {
   /// The time between two steps while a button is held.
   final Duration repeatInterval;
 
-  /// How many steps a button takes at once after it has been held for a while;
-  /// null always takes one. The number goes to the next multiple of them.
-  ///
-  /// ```dart
-  /// repeatSteps: (held) => held < const Duration(seconds: 2) ? 1 : 5,
-  /// ```
+  /// How many steps a button takes at once after it has been held for a while,
+  /// such as 1 in the first two seconds and then 5; null always takes one. The
+  /// number goes to the next multiple of them.
   final int Function(Duration held)? repeatSteps;
 
   @override
@@ -295,6 +292,12 @@ class RawNumberField extends StatefulWidget {
           'repeatInterval',
           repeatInterval,
           defaultValue: const Duration(milliseconds: 80),
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<int Function(Duration)>.has(
+          'repeatSteps',
+          repeatSteps,
         ),
       )
       ..add(DoubleProperty('value', value))

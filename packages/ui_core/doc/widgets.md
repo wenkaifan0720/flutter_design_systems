@@ -53,7 +53,7 @@ value that is dragged or changed with the keyboard.
 | Side sheet | `RawSideSheetRoute` | |
 | Split button | `RawSplitButton` | |
 | Split view | `RawSplitView` | |
-| Panels that people arrange, in groups with tabs that they make wider and close | `RawDockView`, `RawDockLayout`, `RawDockPanel` | (none) |
+| Panels that people arrange, in groups with tabs that they move, make wider and close | `RawDockView`, `RawDockLayout`, `RawDockPanel` | (none) |
 | Swipe actions | `RawSwipeActions`; `RawSwipeActionsSemantics` inside a row's own semantics node | `Dismissible` |
 | Tag input | `RawTagInput` | `InputChip` |
 | Toasts | `RawToaster` | `ScaffoldMessenger` |
@@ -91,6 +91,7 @@ value that is dragged or changed with the keyboard.
 | More for a screen reader to do with a control, such as its menu or a swipe of your own | `RawControlActions` | `Semantics.customSemanticsActions` |
 | Something that goes on while a button is held, such as a recording | `RawHoldRegion` | `GestureDetector`'s long press |
 | Tabs | `RawTabController`, `RawTabBar`, `RawTabBarView`; `RawTabGroup<T>`, `RawTabGroupTab<T>` round tabs the caller lays out | `TabController`, `TabBar`, `TabBarView` |
+| Tabs that open, close and move, such as documents | `RawTabStrip<T>` | |
 | A group's arrows (one tab stop) | `RawRovingFocusGroup`, `RawRovingFocusItem`, `RawRovingFocusIntent` | `RadioGroup`'s, `TabBar`'s |
 | A control of your own in a toolbar that uses the arrow keys itself, such as a dial | `RawArrowKeyControl` | (none) |
 | Tab goes through a page to its end before its footer | `RawReadingOrderTraversalPolicy` | `ReadingOrderTraversalPolicy` |

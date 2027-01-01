@@ -12,6 +12,7 @@ Widget kitTimeWheelDemo(Brightness brightness) => kitScreen(
   sections: [
     kitSection('Time picker', children: [_LiveTime(wheel: false)]),
     kitSection('On the page', children: [_LiveTime(wheel: true)]),
+    kitSection('Time range', children: [_LiveHours()]),
   ],
 );
 
@@ -40,6 +41,27 @@ class _LiveTimeState extends State<_LiveTime> {
     // does: a rule over it as well as its own under it.
     return widget.wheel ? picker : MinimalFormSection(children: [picker]);
   }
+}
+
+class _LiveHours extends StatefulWidget {
+  const _LiveHours();
+
+  @override
+  State<_LiveHours> createState() => _LiveHoursState();
+}
+
+class _LiveHoursState extends State<_LiveHours> {
+  RawTimeRange _hours = const RawTimeRange(
+    RawTimeOfDay(hour: 9, minute: 0),
+    RawTimeOfDay(hour: 17, minute: 30),
+  );
+
+  @override
+  Widget build(BuildContext context) => MinimalTimeRangePicker(
+    labelText: 'Opening hours',
+    value: _hours,
+    onChanged: (range) => setState(() => _hours = range),
+  );
 }
 
 // --- specimens ---------------------------------------------------------------
