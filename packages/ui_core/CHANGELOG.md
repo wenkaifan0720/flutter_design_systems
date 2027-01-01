@@ -178,10 +178,13 @@
 - In an app on Windows, a `RawDateField`, a `RawTimeField` and a `RawDateTimeField` no longer throw a `PlatformException` as the keyboard
   focus comes to them. It left them without a connection to the touch keyboard.
 - **A screen reader on a Mac, Windows or Linux hears what comes up by itself**: a toast, a message in a live region, and an alert with its
-  question. Flutter passes none of it on there, so ui_core announces it. What changes many times a second is read once it rests.
+  question. Flutter passes none of it on there, so ui_core announces it, also for live regions of your own. If your app announces the same text
+  there itself, take that out, or it is heard twice. What changes many times a second is read once it rests.
 - A dialog without a button has the keyboard on its name there, where a screen reader begins. It was nowhere.
 - A tab and a `RawButton` with `RawButtonRole.menuItem` are buttons for a screen reader on a Mac, Windows and Linux, which know no such roles from
   Flutter. They were texts that nobody could press.
+- A `RawCombobox` or a `RawTagInput` that searches no longer says "Search results found" while it still searches, when the search failed, or
+  when it found nothing.
 - The hint of a `RawTextField` that is the field's name as well is read once, and not as "Email, Email".
 - The days of a calendar have the name of their month for a screen reader, also where the header with the month is a button.
 - **A screen reader says what the cells of a `RawDataTable` are**: "A-104, Total $48, State Paid", and not "A-104, $48, Paid". The first column is
