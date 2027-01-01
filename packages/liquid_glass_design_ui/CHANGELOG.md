@@ -1,3 +1,9 @@
+## Next
+
+- **New: `GlassSegmentedControl.tooltips` and `menus`**, by the keys of its `children`. A tooltip says what a segment is for, to a pointer that rests
+  on it and to a screen reader. With a Mac's sizes a segment can have a menu besides what it stands for, as AppKit's: a small arrow after its words
+  says so, a click still chooses the segment, and a press that is held opens the menu under it. A secondary click and the arrow down open it too.
+
 ## 1.5.1
 
 - **With an iPad's sizes the second button of a mouse or a trackpad opens the menu of a button**, as on an iPad: of a `GlassMenu`, of a

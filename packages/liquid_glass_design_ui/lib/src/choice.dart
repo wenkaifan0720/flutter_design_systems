@@ -36,6 +36,14 @@ typedef GlassChoiceBuilder = Widget Function(
   bool chosen,
 );
 
+/// Puts something round one [place] of a [GlassChoice], which a pointer and the keys reach. [letGo] takes the press that is on the places from
+/// them, for what is round one and answers it.
+typedef GlassChoiceAround = Widget Function(
+  int index,
+  VoidCallback letGo,
+  Widget place,
+);
+
 /// What the chosen tab's words and sign, or a [sign] alone, keep at the least against what lies under them where someone asks for more
 /// contrast; see [LensPane.contrast]. For everyone else 0: they are the accent itself over any page, as Apple's. Less the greyer they are under
 /// what is presented, so that they go straight to their grey, which is as faint as Apple's.
@@ -65,6 +73,8 @@ class GlassChoice extends StatefulWidget {
     double overlap = GlassChoice.overlap,
   }) : line = null,
        off = const {},
+       around = null,
+       held = const {},
        _tabbed = true,
        _asTabs = true,
        _atOnce = true,
@@ -94,6 +104,8 @@ class GlassChoice extends StatefulWidget {
     this.semanticLabel,
   }) : line = null,
        off = const {},
+       around = null,
+       held = const {},
        _tabbed = true,
        _asTabs = true,
        _atOnce = true,
@@ -128,6 +140,8 @@ class GlassChoice extends StatefulWidget {
     double overlap = 0,
   }) : line = null,
        off = const {},
+       around = null,
+       held = const {},
        _tabbed = true,
        _asTabs = true,
        _atOnce = true,
@@ -145,7 +159,8 @@ class GlassChoice extends StatefulWidget {
   /// The places of a segmented control: the lens can be pulled from where it is, and goes to another place once that is let go. At rest it
   /// stays [inset] inside its place. With [atOnce] it goes to a pressed place at once, as in a tab bar; in a Mac's bar ([macBar]) it does so
   /// too, and grows and gives less. With [asTabs] a screen reader and the keys take them for tabs. In [line]'s colour a hairline stands
-  /// between two places that are both not chosen. Those that are [off] can't be chosen, and the lens goes past them.
+  /// between two places that are both not chosen. Those that are [off] can't be chosen, and the lens goes past them. What [around] puts round
+  /// one opens where a mouse is held on it, on those in [held]: there the lens waits for the click or the pull.
   const GlassChoice.segments({
     super.key,
     required this.count,
@@ -161,6 +176,8 @@ class GlassChoice extends StatefulWidget {
     bool asTabs = false,
     this.line,
     this.off = const {},
+    this.around,
+    this.held = const {},
   }) : onChosenAgain = null,
        tinted = false,
        _tabbed = false,
@@ -324,6 +341,12 @@ class GlassChoice extends StatefulWidget {
 
   /// What is on the places.
   final GlassChoiceBuilder itemBuilder;
+
+  /// What lies round each place; null: nothing.
+  final GlassChoiceAround? around;
+
+  /// The places that something in [around] opens out of where a mouse is held on them.
+  final Set<int> held;
 
   /// The colour that marks the chosen place at rest.
   ///
@@ -503,9 +526,11 @@ class _GlassChoiceState extends State<GlassChoice>
   // finger's, and so do segments in a Mac's bar.
   void _down(Offset at) {
     _over = false;
-    if (!widget._atOnce && _byMouse) {
+    final room = _motion.room!,
+        held = widget.held.contains(room.nearest(room.along(at)));
+    if ((held || !widget._atOnce) && _byMouse) {
       _clicked = at;
-      _clicking = Timer(_click, () => mounted ? _take(at) : null);
+      if (!held) _clicking = Timer(_click, () => mounted ? _take(at) : null);
       return;
     }
     _take(at);
@@ -643,11 +668,14 @@ class _GlassChoiceState extends State<GlassChoice>
         semanticLabel: widget.semanticLabel,
         child: _side([
           for (var i = 0; i < widget.count; i++)
-            _Tab(
-              place: i,
-              ring: _ring,
-              enabled: !widget.off.contains(i),
-              child: _face(i, still: still),
+            _round(
+              i,
+              _Tab(
+                place: i,
+                ring: _ring,
+                enabled: !widget.off.contains(i),
+                child: _face(i, still: still),
+              ),
             ),
         ], measures: true),
       );
@@ -661,10 +689,15 @@ class _GlassChoiceState extends State<GlassChoice>
           : (places) => _choose(places.first),
       semanticLabel: widget.semanticLabel,
       minimumSize: Size.zero,
-      layoutBuilder: (context, places) => _side(places, measures: true),
+      layoutBuilder: (context, places) => _side([
+        for (final (i, place) in places.indexed) _round(i, place),
+      ], measures: true),
       itemBuilder: (context, i, _) => _face(i, still: still),
     );
   }
+
+  Widget _round(int i, Widget place) =>
+      widget.around?.call(i, _cancel, place) ?? place;
 
   Widget _side(List<Widget> places, {required bool measures}) =>
       widget._axis == Axis.vertical
