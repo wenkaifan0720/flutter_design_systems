@@ -60,7 +60,7 @@ value that is dragged or changed with the keyboard.
 | Toolbar (one tab stop, arrow keys between its controls, a "More" for what does not fit, by rank or from the end) | `RawToolbar`, `RawToolbarOverflow` | (none) |
 | Radio group | `RawRadioGroupTraversal`, inside Flutter's `RadioGroup`, round its `RawRadioButton`s | `RadioGroup` |
 | Radio button (drawn by the design system, its focus shown after a key alone) | `RawRadioButton` | `RawRadio` |
-| Tree | `RawTree`, `RawTreeController` | `TreeSliver` |
+| Tree, its nodes put in another place by dragging | `RawTree`, `RawTreeController` | `TreeSliver` |
 | Blurs and shadows drawn once ahead, so that the first touch doesn't wait for them (on the web) | `RawDrawAhead` | `ShaderWarmUp` |
 | Gradients a browser builds quickly (on the web) | `RawLinearGradient`, `RawRadialGradient`, `RawSweepGradient`, `RawGradient`, `RawGradientHost` | `LinearGradient`, `RadialGradient`, `SweepGradient` |
 | Haptics | `RawHaptics`, `RawHapticsScope` | `HapticFeedback` |
@@ -118,6 +118,7 @@ value that is dragged or changed with the keyboard.
 | A message field that stays whole in view as it grows, its send button too | `RawWholeInView` | `TextField.scrollPadding` |
 | A picture that opens out of its small one | `RawThumbnail`, `RawImageViewerRoute` | `Hero`, `InteractiveViewer` |
 | A board of cards in columns | `RawBoard` | `Draggable`, `DragTarget` |
+| Dragging from any place of a page to another, such as a card into a folder, also with the keyboard and a screen reader | `RawDragArea`, `RawDraggable`, `RawDragTarget` | `Draggable`, `DragTarget` |
 | A meter with several colours | `RawPartsMeter` | (none) |
 | Chips and tags under the minimum tap target | `RawChipGroup` | `Wrap` |
 | A palette's colours (readable tones, a filled control's colour and foreground, tinted backgrounds) | `RawPalette`, `RawAccentRule`, `RawNeutralTones`, `RawHct` | `ColorScheme.fromSeed` |

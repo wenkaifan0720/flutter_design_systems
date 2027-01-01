@@ -419,6 +419,9 @@ class _Held<T extends Object> extends DraggedThing {
   final T item;
   final Object key;
 
+  @override
+  List<Object> get items => [item];
+
   // Where it was picked up, and where the app's lists have it now.
   final RawBoardPlace origin;
   RawBoardPlace from;

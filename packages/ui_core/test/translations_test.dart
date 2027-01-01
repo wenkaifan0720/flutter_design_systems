@@ -83,6 +83,7 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _words = {
   'tableColumnHiddenMessage': (l) => l.tableColumnHiddenMessage('Done'),
   'tableColumnShownMessage': (l) => l.tableColumnShownMessage('Done'),
   'imageErrorLabel': (l) => l.imageErrorLabel,
+  'boardPickUpLabel': (l) => l.boardPickUpLabel,
   'boardPickedUpLabel': (l) => l.boardPickedUpLabel,
   'boardPutDownLabel': (l) => l.boardPutDownLabel,
   'boardPutBackLabel': (l) => l.boardPutBackLabel,

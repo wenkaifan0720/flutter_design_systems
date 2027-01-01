@@ -74,4 +74,21 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('a card flicked in one move and let go of before a frame', (
+    tester,
+  ) async {
+    final moves = <RawBoardMove<String>>[];
+    await tester.pumpWidget(page(board(moves.add)));
+    final from = tester.getCenter(find.text('Paper'));
+    final pointer = await tester.startGesture(
+      from,
+      kind: PointerDeviceKind.mouse,
+    );
+    await pointer.moveTo(from + const Offset(400, 0));
+    await pointer.up();
+    await tester.pumpAndSettle();
+    expect(moves.single.item, 'Paper');
+    expect(moves.single.to.column, 'done');
+  });
 }
