@@ -1,3 +1,10 @@
+## 1.7.0
+
+- **A finger beside a `GlassButton`, a `GlassChip` or a `GlassLink` on a line of its own presses it**, as on an iPhone: up to 18 points outside its
+  shape, 12 above and below and 10 beside where it stands in a row that can be tapped itself, and the nearer one of two. An iPad's trackpad does so up
+  to 15. What takes a tap itself under the finger keeps it, a drag from there still scrolls, no layout changes, and with a Mac's sizes nothing beside a
+  button presses it. A test that taps just beside a button and expects nothing now presses it.
+
 ## 1.6.0
 
 - **Several rows are chosen by drawing a finger along their circles**, as in Mail on an iPhone. Put the list in a `RawListSelection` with

@@ -6,6 +6,7 @@ import 'faint.dart';
 import 'glass.dart';
 import 'hover.dart';
 import 'motion.dart';
+import 'near_tap.dart' show NearTap;
 import 'ring.dart';
 import 'run.dart';
 import 'shade.dart';
@@ -264,15 +265,18 @@ class _GlassChipState extends State<GlassChip>
   @override
   Widget build(BuildContext context) {
     final choose = widget.onSelected;
-    return RawTapTargetPadding(
-      child: RawButton(
-        onPressed: choose == null ? null : () => choose(!widget.selected),
-        selected: widget.selected,
-        semanticSelected: widget.selected,
-        focusNode: widget.focusNode,
-        autofocus: widget.autofocus,
-        onStatesChanged: _changed,
-        builder: (context, states, _) => _face(context),
+    return NearTap(
+      on: choose != null,
+      child: RawTapTargetPadding(
+        child: RawButton(
+          onPressed: choose == null ? null : () => choose(!widget.selected),
+          selected: widget.selected,
+          semanticSelected: widget.selected,
+          focusNode: widget.focusNode,
+          autofocus: widget.autofocus,
+          onStatesChanged: _changed,
+          builder: (context, states, _) => _face(context),
+        ),
       ),
     );
   }
