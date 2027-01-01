@@ -304,6 +304,7 @@ class _OrdersPageState extends State<OrdersPage> {
 | Amounts side by side | `AntBarChart` | `AntPieChart` |
 | Shares of a whole, up to 6 | `AntPieChart` | more shares than that: `AntBarChart` shows them |
 | A trend inside a row or a tile | `AntSparkline` | `AntLineChart` |
+| Thousands of rows, or cells that people select, copy and type in as in a spreadsheet | `AntDataGrid` | `AntDataTable` with a field in every cell |
 | An act on one row of a table | `AntLink` in the last column; more than two behind an `AntDropdown` | a filled `AntButton` in every row |
 | Acts on the rows that are chosen | `AntActionBar` | buttons that stand there while nothing is chosen |
 | Filters over a table | `AntSearch`, `AntSelect` and `AntDateRangePicker` in one `Wrap` over the table, in its card | a panel of filters beside it |

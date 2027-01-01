@@ -261,6 +261,7 @@ class _OrdersPageState extends State<OrdersPage> {
 
 | The app's 2 to 5 main places | `AntLayout` with an `AntSider` and its `AntMenu`, and an `AntTabBar` for the phone | `AntTabs`, or a menu that a phone hides behind a button |
 | The same facts of several records | on a computer `AntTable`, or `AntDataTable` to sort, choose or page; on a phone `AntList(inset: true)` with the main facts in each row | the table on a phone, or rows spaced into columns by hand |
+| Thousands of rows, or cells that people select, copy and type in as in a spreadsheet | `AntDataGrid` | `AntDataTable` with a field in every cell |
 | An act on one row of a table | `AntLink` in the last column; more than two behind an `AntDropdown` | a filled `AntButton` in every row |
 | Acts on the rows that are chosen | `AntActionBar` | buttons that stand there while nothing is chosen |
 | Filters over a table | `AntSearch`, `AntSelect` and `AntDateRangePicker` in one `Wrap` over the table, in its card | a panel of filters beside it |

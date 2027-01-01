@@ -6,7 +6,7 @@ A data grid is a table of thousands of rows whose cells people can select, copy 
 
 **Use instead:**
 
-- [`MinimalDataTable`](data-table.md) for some dozens of rows, or for rows that open.
+- [`MinimalDataTable`](data-table.md) for some dozens of rows, or for rows that open under themselves. In a grid, show the details of a row beside it or in a sheet.
 - [`MinimalTable`](table.md) for figures people only read.
 - [`MinimalTreeView`](tree-view.md) for things that only have a name, such as folders.
 
@@ -32,6 +32,7 @@ A data grid is a table of thousands of rows whose cells people can select, copy 
 - `required RawDataGridColumn<R> column`: The column.
 - `required String text`: What the cell says.
 - `required Set<WidgetState> states`: The states: `WidgetState.hovered` while a mouse is over the row, `WidgetState.focused` in the cell with the keyboard, `WidgetState.selected` in a selected row and in each of several selected cells, `WidgetState.dragged` while the column is moved, when the cell lies over others, `WidgetState.scrolledUnder` in the pinned column that others scroll away under, for a line between them, and `WidgetState.error` with an `errorText`.
+- `bool isRowSelected = false`: Whether its row is selected, as `RawDataGridController.toggle` does it.
 - `String? errorText`: Why what people typed last isn't saved; null if nothing is wrong.
 - `ValueChanged<Object?>? onChanged`: Puts another value into the cell, for a check box or a switch in it: a `bool` in a column with yes or no.
 - `int? depth`: How deep the row stands in a `RawDataGridController.tree`, with 0 at the top.
@@ -266,6 +267,106 @@ class _ChangeHoursState extends State<ChangeHours> {
 }
 ```
 
+## Select entries and bill them
+
+A column of check boxes selects rows. Tick some, and the button bills them all. With Shift a click takes all rows from the last box, and the box in the heading selects every row of the grid.
+
+```dart
+import 'package:minimal_ui/minimal_ui.dart';
+
+typedef Entry = ({int id, String task, double hours, bool isBilled});
+
+class BillEntries extends StatefulWidget {
+  const BillEntries({super.key});
+  @override
+  State<BillEntries> createState() => _BillEntriesState();
+}
+
+class _BillEntriesState extends State<BillEntries> {
+  static const tasks = ['Draw the map', 'Press check', 'Write captions'];
+
+  final entries = RawDataGridController<Entry>(
+    rows: [
+      for (var i = 0; i < 300; i++)
+        (
+          id: i,
+          task: tasks[i % 3],
+          hours: (i * 7 % 15 + 1) / 4,
+          isBilled: false,
+        ),
+    ],
+    rowKey: (entry) => entry.id,
+    columns: [
+      const RawDataGridColumn.selection(),
+      RawDataGridColumn.text(
+        id: 'task',
+        label: 'Task',
+        minWidth: 130,
+        valueOf: (entry) => entry.task,
+      ),
+      RawDataGridColumn.number(
+        id: 'hours',
+        label: 'Hours',
+        width: 90,
+        fractionDigits: 2,
+        valueOf: (entry) => entry.hours,
+      ),
+      RawDataGridColumn.yesNo(
+        id: 'billed',
+        label: 'Billed',
+        width: 90,
+        valueOf: (entry) => entry.isBilled,
+      ),
+    ],
+  );
+
+  void bill() {
+    final chosen = entries.selectedKeys;
+    entries
+      ..rows = [
+        for (final entry in entries.rows)
+          (
+            id: entry.id,
+            task: entry.task,
+            hours: entry.hours,
+            isBilled: entry.isBilled || chosen.contains(entry.id),
+          ),
+      ]
+      ..clearSelection();
+  }
+
+  @override
+  void dispose() {
+    entries.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 480, maxHeight: 340),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        Expanded(
+          child: MinimalDataGrid(
+            controller: entries,
+            semanticLabel: 'Time entries',
+          ),
+        ),
+        ListenableBuilder(
+          listenable: entries,
+          builder: (context, _) => MinimalButton(
+            onPressed: entries.selectedCount == 0 ? null : bill,
+            child: Text('Bill ${entries.selectedCount} entries'),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+```
+
 ## Add up the hours of each client
 
 Group the rows by one or more columns. Each group has its name, its number of rows and the totals of its columns, and the line at the foot has those of all rows. Press a group to close it. Then sort by Hours: the groups go by their totals, and the rows in each by their own hours.
@@ -417,6 +518,8 @@ class _OpenProjectsState extends State<OpenProjects> {
 Here are 20,000 entries on a pretended server, which takes half a second to answer. Drag the scroll bar: grey bars stand for rows on their way, as high as the rows, so that nothing moves when they come. Sort by Hours, and the server sorts. Then type 13 into Hours: the server refuses it, the old value comes back, and a tooltip at the cell says why. Enter opens it again with the 13.
 
 Your app writes `load`, which answers with some of the rows and how many there are, and `save`, if people may change them. The grid asks for the rows that people stop at and for those a screen further on. It uses no answer that comes after another sort or search, and shows a button to try again where `load` fails.
+
+A column of check boxes selects the rows that are loaded, and has no box in its heading. For a choice such as "All 12,400 entries", put a button beside the grid, and send your server the search in place of the keys.
 
 ```dart
 import 'package:minimal_ui/minimal_ui.dart';
