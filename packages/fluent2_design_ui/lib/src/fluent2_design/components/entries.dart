@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../parts/calendar.dart';
 import '../parts/relief.dart';
+import '../parts/windows.dart';
 import '../icons.dart';
 import '../localizations.dart';
 import '../parts/key_focus.dart';
@@ -1103,6 +1104,8 @@ class _RangeDay extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     final c = t.colors;
+    final win = fluent2OnWindows(t) ? Fluent2WinColors.of(t) : null;
+    final accent = win == null ? null : Fluent2WinAccent.of(t);
     final end =
         day.isRangeStart || day.isRangeEnd || day.selected || day.isPreviewEnd;
     final half = lead || tail;
@@ -1134,21 +1137,22 @@ class _RangeDay extends StatelessWidget {
         !end &&
         !band &&
         !tinted &&
+        win == null &&
         const {
           Fluent2Press.hover,
           Fluent2Press.pressed,
         }.contains((week ?? states).press);
     final ink = !live
-        ? c.neutralForegroundDisabled
+        ? win?.textFillColorDisabled ?? c.neutralForegroundDisabled
         : end
-        ? c.neutralForegroundOnBrand
+        ? win?.textOnAccentFillColorPrimary ?? c.neutralForegroundOnBrand
         : lit
         ? c.neutralForeground1Static
         : !day.inMonth
-        ? c.neutralForeground3
+        ? win?.textFillColorSecondary ?? c.neutralForeground3
         : band
-        ? c.brandForeground2
-        : c.neutralForeground1;
+        ? accent?.text ?? c.brandForeground2
+        : win?.textFillColorPrimary ?? c.neutralForeground1;
     final Widget face = Stack(
       alignment: Alignment.center,
       children: [
@@ -1179,28 +1183,33 @@ class _RangeDay extends StatelessWidget {
             shape: BoxShape.circle,
             color: end && live
                 ? press.pick(
-                    c.brandBackground,
-                    c.brandBackgroundHover,
-                    c.brandBackgroundPressed,
+                    accent?.fill ?? c.brandBackground,
+                    accent?.fillSecondary ?? c.brandBackgroundHover,
+                    accent?.fillTertiary ?? c.brandBackgroundPressed,
                   )
                 : band
                 ? null
                 : live
                 ? press.pick(
                     c.transparentBackground,
-                    tinted
-                        ? fluent2SubtleStep(t, c.subtleBackgroundHover)
-                        : fluent2SubtleStep(t, c.brandBackgroundInvertedHover),
-                    tinted
-                        ? fluent2SubtleStep(t, c.subtleBackgroundPressed)
-                        : fluent2SubtleStep(
-                            t,
-                            c.brandBackgroundInvertedPressed,
-                          ),
+                    win?.subtleFillColorSecondary ??
+                        fluent2SubtleStep(
+                          t,
+                          tinted
+                              ? c.subtleBackgroundHover
+                              : c.brandBackgroundInvertedHover,
+                        ),
+                    win?.subtleFillColorTertiary ??
+                        fluent2SubtleStep(
+                          t,
+                          tinted
+                              ? c.subtleBackgroundPressed
+                              : c.brandBackgroundInvertedPressed,
+                        ),
                   )
                 : null,
             border: day.isToday && !end
-                ? Border.all(color: c.compoundBrandStroke)
+                ? Border.all(color: accent?.fill ?? c.compoundBrandStroke)
                 : null,
           ),
           child: Text(

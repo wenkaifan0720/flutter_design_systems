@@ -12,6 +12,8 @@
 
 - The name of the month over a calendar is now a button: it leads to the months of the year, and from there to other
   years.
+- With `Fluent2Device.windows` the calendar looks as it does in Windows 11: today is filled, the selected day has a
+  ring, and a day that can't be selected has a line through it.
 
 ## 5.15.0
 

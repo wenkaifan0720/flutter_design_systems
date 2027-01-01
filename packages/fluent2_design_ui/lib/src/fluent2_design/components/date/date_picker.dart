@@ -20,6 +20,7 @@ import '../pressable/pressable.dart';
 import '../sheet.dart';
 
 import '../../styled.dart';
+import '../../parts/windows.dart';
 import '../../parts/words.dart';
 
 // The calendar's own idea of a day: midnight, local, as its controller holds one.
@@ -312,9 +313,12 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
     // neighbour's, where a tap would go to the wrong day.
     final touch = Fluent2Layout.padded(context);
     final target = Fluent2Layout.hitTargetOf(context);
-    return LayoutBuilder(
+    final win = fluent2OnWindows(t) ? Fluent2WinColors.of(t) : null;
+    final calendar = LayoutBuilder(
       builder: (context, box) {
-        final room = box.maxWidth.isFinite ? box.maxWidth : columns * 40.0;
+        final room = box.maxWidth.isFinite
+            ? box.maxWidth
+            : columns * (win == null ? 40.0 : fluent2WinDayCell);
         // A whole even number of pixels, so the disc and its day's number
         // sit on whole pixels in it rather than straddling one.
         double even(double v) => (v / 2).floorToDouble() * 2;
@@ -322,6 +326,8 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
         final phone = fluent2OnMobile(t);
         final own = phone
             ? even((room / columns).clamp(32.0, 48.0))
+            : win != null
+            ? even((room / columns).clamp(32.0, fluent2WinDayCell))
             : wide
             ? 32.0
             : even((room / columns).clamp(32.0, 44.0));
@@ -332,11 +338,11 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
         final disc = math.max(
           0.0,
           math.min(
-            cell - 4,
+            cell - (win == null ? 4 : 2),
             // CalendarViewDayCell.swift: 5 round the disc in a row of 48.
             (phone
                     ? Fluent2Mobile.pick(t, 38.0, 36.0)
-                    : wide && !touch
+                    : win == null && wide && !touch
                     ? 28.0
                     : 40.0) +
                 growth,
@@ -379,14 +385,27 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
                     Fluent2CalendarWeek(states, height: disc, days: days),
                 weekNumberBuilder: (context, week, label) =>
                     Fluent2WeekNumber(label, height: row),
-                weekdayBuilder: (context, weekday, label) => Padding(
-                  padding: EdgeInsets.only(bottom: t.spacing.xs),
-                  child: Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: t.caption1Strong.c(c.neutralForeground2),
-                  ),
-                ),
+                weekdayBuilder: (context, weekday, label) => win != null
+                    ? Padding(
+                        // CalendarViewWeekDayPadding and -Margin.
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                        child: Text(
+                          Fluent2Localizations.of(context)
+                              .weekdaysShort[weekday - 1],
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: t.caption1Strong.c(win.textFillColorPrimary),
+                        ),
+                      )
+                    : Padding(
+                        padding: EdgeInsets.only(bottom: t.spacing.xs),
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: t.caption1Strong.c(c.neutralForeground2),
+                        ),
+                      ),
                 dayBuilder: (context, day, states) {
                   // The months over the days of a calendar to look at lead to
                   // others all the same.
@@ -401,6 +420,7 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
                       marked: marks.contains(day.date),
                       live: live,
                       shows: shows,
+                      struck: !live && !shows && _inBounds(day),
                     ),
                     _ => Fluent2CalendarPeriod(
                       day,
@@ -416,6 +436,20 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
         );
       },
     );
+    if (win == null || Fluent2CalendarSurface.isRound(context)) return calendar;
+    // CalendarViewBackground and -BorderBrush.
+    final corners = BorderRadius.circular(t.radiusMedium);
+    return Container(
+      decoration: BoxDecoration(
+        color: win.controlFillColorInputActive,
+        borderRadius: corners,
+      ),
+      foregroundDecoration: BoxDecoration(
+        border: Border.all(color: win.controlStrokeColorDefault),
+        borderRadius: corners,
+      ),
+      child: calendar,
+    );
   }
 }
 
@@ -429,6 +463,7 @@ class _Day extends StatelessWidget {
     required this.marked,
     required this.live,
     required this.shows,
+    required this.struck,
   });
 
   final RawCalendarDayDetails day;
@@ -438,6 +473,7 @@ class _Day extends StatelessWidget {
   final bool marked;
   final bool live;
   final bool shows;
+  final bool struck;
 
   @override
   Widget build(BuildContext context) {
@@ -449,6 +485,29 @@ class _Day extends StatelessWidget {
     // In a whole week the highlight is the week's, and a day has only its number.
     final week = Fluent2CalendarWeek.statesOf(context);
     final chosen = week?.selected ?? day.selected;
+    if (fluent2OnWindows(t)) {
+      return SizedBox.fromSize(
+        size: size,
+        child: Center(
+          child: SizedBox.square(
+            dimension: disc,
+            child: Fluent2WinCalendarItem(
+              day.label,
+              size: disc,
+              press: shows ? Fluent2Press.rest : (week ?? states).press,
+              live: live,
+              chosen: chosen,
+              isToday: isToday,
+              outside: !day.inMonth,
+              struck: struck,
+              marked: marked,
+              inWeek: week != null,
+              focused: states.contains(WidgetState.focused),
+            ),
+          ),
+        ),
+      );
+    }
     final colors = fluent2CalendarColors(
       t,
       press: shows ? Fluent2Press.rest : (week ?? states).press,
@@ -714,6 +773,15 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
       fluent2PlainText(widget.hint) ??
       Fluent2Localizations.of(context).selectADate;
 
+  // On Windows the calendar's own colour lies over the popover's
+  // (CalendarViewBackground).
+  static Widget _ground(Fluent2ThemeData t, Widget child) => fluent2OnWindows(t)
+      ? ColoredBox(
+          color: Fluent2WinColors.of(t).controlFillColorInputActive,
+          child: child,
+        )
+      : child;
+
   Fluent2Calendar _calendar(
     ValueChanged<DateTime> onChanged, {
     FocusNode? focusNode,
@@ -753,7 +821,11 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
           fluent2LocalizedString(context, (w) => w.chooseDate) ??
           RawWidgetsLocalizations.of(context).datePickerHelpText,
       builder: (sheetContext) => [
-        Center(child: _calendar(Navigator.of(sheetContext).pop)),
+        Center(
+          child: Fluent2CalendarSurface(
+            child: _calendar(Navigator.of(sheetContext).pop),
+          ),
+        ),
       ],
     );
     if (mounted && picked != null) widget.onChanged?.call(picked);
@@ -788,6 +860,7 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
       widget.size,
     ).merge(look.textStyle);
     final open = _portal.isShowing;
+    final win = fluent2OnWindows(t);
     // As a select: in a form's column, the column's width; elsewhere its
     // words (the hint, or a long date) with its room and glyph, at least
     // 250.
@@ -810,25 +883,29 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
         controller: _portal,
         width:
             fluent2CalendarWidth(context, numbersWeeks: numbers) +
-            2 * t.spacing.m +
-            2,
+            (win ? 0 : 2 * t.spacing.m + 2),
         isWhole: true,
         opener: _focus,
         onDismiss: () => setState(_portal.hide),
         popover: (context) => Fluent2PopoverSurface(
-          padding: EdgeInsets.all(t.spacing.m),
-          child: CallbackShortcuts(
-            bindings: {
-              const SingleActivator(LogicalKeyboardKey.escape): () {
-                setState(_portal.hide);
-                _focus.requestFocus();
+          padding: win ? EdgeInsets.zero : EdgeInsets.all(t.spacing.m),
+          child: _ground(
+            t,
+            CallbackShortcuts(
+              bindings: {
+                const SingleActivator(LogicalKeyboardKey.escape): () {
+                  setState(_portal.hide);
+                  _focus.requestFocus();
+                },
               },
-            },
-            // In a window too short for the whole month (a tablet on its
-            // side, its touch-tall header), the calendar scrolls rather
-            // than run past the popover.
-            child: SingleChildScrollView(
-              child: _calendar(_pick, focusNode: _gridFocus),
+              // In a window too short for the whole month (a tablet on its
+              // side, its touch-tall header), the calendar scrolls rather
+              // than run past the popover.
+              child: SingleChildScrollView(
+                child: Fluent2CalendarSurface(
+                  child: _calendar(_pick, focusNode: _gridFocus),
+                ),
+              ),
             ),
           ),
         ),
