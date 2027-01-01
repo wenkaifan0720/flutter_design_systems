@@ -1,4 +1,4 @@
-import 'dart:async' show scheduleMicrotask;
+import 'dart:async' show Timer, scheduleMicrotask;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -1253,6 +1253,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
   Offset? _from; // the finger that opens it, where it came down
   bool _slides = false; // it has gone on from there, and is now at
   Offset _at = Offset.zero;
+  Timer? _resting; // until it has rested over the open menu long enough to choose the row under it
+  bool _rested = false;
   GlassChange? _change, _paneChange;
   GlassLook? _look, _paneLook;
   late bool _away = widget.open;
@@ -1505,6 +1507,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
 
   @override
   void dispose() {
+    _resting?.cancel();
     _inside.dispose();
     _button.dispose();
     _focus.dispose();
@@ -1519,6 +1522,16 @@ class _GlassUnfoldState extends State<GlassUnfold>
   void _hold(Offset at) {
     _from = at;
     _askFor(keys: false);
+  }
+
+  // The same where the menu comes under a finger that has long been there. As on an iPhone, lifted soon it leaves the menu open, and after a
+  // rest it chooses the row that has come under it: held .6 s Back's menu stays, held .8 s one is on the page before.
+  void _holdLate(Offset at) {
+    _hold(_at = at);
+    _resting = Timer(
+      const Duration(milliseconds: 300),
+      () => _rested = _from != null,
+    );
   }
 
   // Asks the app to open it. The overlay opens at once, outside a build, so that the glass can go over to it in the frame that the app opens
@@ -1665,7 +1678,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
   }
 
   void _letGo(Offset at) {
-    final slid = _slides && widget.open;
+    final slid = (_slides || _rested) && widget.open;
     _lose();
     if (slid) _rows.choose(at);
   }
@@ -1673,7 +1686,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
   void _lose() {
     if (_from == null) return;
     _from = null;
-    _slides = false;
+    _slides = _rested = false;
+    _resting?.cancel();
     _rows.leave();
     _pulled.release(-1);
   }
@@ -2008,9 +2022,11 @@ class _GlassUnfoldState extends State<GlassUnfold>
       arrowKeyNavigation: !widget.pane,
       // Until it is measured what Tab does in a menu of Apple's, it goes from row to row.
       tabCloses: false,
-      // Android's back closes what lies over the page first; elsewhere the page has its own way back beside a pane.
+      // Android's back closes what lies over the page first; elsewhere the page has its own way back beside a pane. As it folds back the page
+      // can go again at once.
       holdsBack:
-          !widget.pane || defaultTargetPlatform == TargetPlatform.android,
+          !(_away && !widget.open) &&
+          (!widget.pane || defaultTargetPlatform == TargetPlatform.android),
       loopsFocus: !widget.pane,
       // Its scope takes the keyboard only so; where in it is said in [_enter].
       focusOnOpen: widget.pane,
@@ -2860,22 +2876,34 @@ Duration _rests(BuildContext context) => Duration(
       : 330,
 );
 
+// The same where a tap does something else. Apple's Back (iOS 27.2): held .31 s it goes back, from .42 s on its menu comes.
+const _lateRest = Duration(milliseconds: 400);
+
 /// Round a button in the child of a [GlassUnfold] whose glass is no button ([GlassUnfold.button]), which opens it with [GlassUnfold.ask] when
 /// it is tapped: a finger that rests on the button opens it too, and can go on from there to a row and choose it by letting go. A mouse does
 /// so from its press on, with either of its buttons.
 class UnfoldHold extends StatelessWidget {
   /// Creates it. [mouse] is off where a mouse gets another menu.
   const UnfoldHold({super.key, this.mouse = true, required this.child})
-    : _asks = true;
+    : _asks = true,
+      _late = false;
 
   /// The same round a button that does something else when it is tapped: only a mouse's second button opens the menu.
   const UnfoldHold.second({super.key, this.mouse = true, required this.child})
-    : _asks = false;
+    : _asks = false,
+      _late = false;
+
+  /// The same round a button that does something else when it is tapped, and opens the menu when a finger or a mouse rests on it for longer, or
+  /// a mouse's second button presses it.
+  const UnfoldHold.late({super.key, required this.child})
+    : mouse = true,
+      _asks = false,
+      _late = true;
 
   /// Whether a mouse's press opens it.
   final bool mouse;
 
-  final bool _asks;
+  final bool _asks, _late;
 
   /// The button.
   final Widget child;
@@ -2904,19 +2932,21 @@ class UnfoldHold extends StatelessWidget {
                   GlassUnfold._asked(context, () => unfold()?._hold(at)),
               unfold: unfold,
             ),
-          if (_asks)
+          if (_asks || _late)
             LongPressGestureRecognizer:
                 GestureRecognizerFactoryWithHandlers<
                   LongPressGestureRecognizer
                 >(
                   () => LongPressGestureRecognizer(
-                    duration: _rests(context),
-                    supportedDevices: _fingers,
+                    duration: _late ? _lateRest : _rests(context),
+                    supportedDevices: _late ? null : _fingers,
                   ),
                   (r) => r
                     ..onLongPressStart = ((e) => GlassUnfold._asked(
                       context,
-                      () => unfold()?._hold(e.globalPosition),
+                      () => _late
+                          ? unfold()?._holdLate(e.globalPosition)
+                          : unfold()?._hold(e.globalPosition),
                     ))
                     ..onLongPressMoveUpdate = ((e) =>
                         unfold()?._slide(e.globalPosition))

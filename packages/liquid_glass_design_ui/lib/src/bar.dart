@@ -164,6 +164,7 @@ class GlassBarItem {
     this.priority = GlassBarItemPriority.standard,
   }) : menu = null,
        _ownLabel = null,
+       _pages = false,
        _toggles = false,
        _color = null,
        assert(
@@ -172,12 +173,19 @@ class GlassBarItem {
        );
 
   /// The button that goes back: a chevron pointing to the start of the line.
+  ///
+  /// Held on an iPhone or an iPad it opens a menu of the pages before, by the titles in their bars, the nearest first, as iOS's does. One of them
+  /// chosen, those over it go together; a page that a [PopScope] holds is the last one comes back to, and is asked as [onPressed] would ask it.
+  /// It knows the pages of [GlassPageRoute] under its own, on the same navigator. Set [pagesBefore] to false where the button does something
+  /// other than go back to the page before.
   const GlassBarItem.back({
     required this.onPressed,
     this.semanticLabel,
+    bool pagesBefore = true,
     this.focusNode,
     this.autofocus = false,
-  }) : icon = const _Chevron(),
+  }) : _pages = pagesBefore,
+       icon = const _Chevron(),
        label = null,
        menu = null,
        selected = false,
@@ -200,6 +208,7 @@ class GlassBarItem {
        priority = GlassBarItemPriority.high,
        tag = null,
        _toggles = false,
+       _pages = false,
        _color = null,
        _ownLabel = _showSidebar;
 
@@ -217,6 +226,7 @@ class GlassBarItem {
        onPressed = null,
        selected = false,
        priority = GlassBarItemPriority.high,
+       _pages = false,
        _toggles = false,
        _color = null,
        _ownLabel = null;
@@ -234,6 +244,7 @@ class GlassBarItem {
        autofocus = false,
        priority = GlassBarItemPriority.standard,
        _ownLabel = null,
+       _pages = false,
        _toggles = true,
        _color = color;
 
@@ -264,6 +275,9 @@ class GlassBarItem {
   // it lies on when it is on; the accent when null.
   final bool _toggles;
   final Color? _color;
+
+  // Whether it opens a menu of the pages before, held.
+  final bool _pages;
 
   /// How long it stays in its bar where the bar is too narrow for every button of its group: the others go into a ··· menu at the group's
   /// end first, or into the group's own [GlassBarItem.menu]. Back, Show Sidebar and a menu button stay longest.
@@ -836,6 +850,19 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
       ? widget.wrap?.call(place, button) ?? button
       : button;
 
+  // What its Back opens, held: the pages before, by their titles.
+  List<GlassMenuItem> _pagesBefore(BuildContext context) => [
+    if (widget.items.any((item) => item._pages && item.onPressed != null))
+      for (final page in BarPage.allBefore(context))
+        GlassMenuItem(
+          label: page.title ?? GlassBarItem._back(context),
+          // The open menu holds its page, until it has heard that it closes.
+          onPressed: () => SchedulerBinding.instance
+            ..addPostFrameCallback((_) => page.comeBack())
+            ..ensureVisualUpdate(),
+        ),
+  ];
+
   // What a button that has gone into the menu is there.
   static GlassMenuItem _rowOf(BuildContext context, GlassBarItem item) {
     final words = item.label, menu = item.menu, own = item.icon;
@@ -922,7 +949,11 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
           ...items,
           if (more != null && !apart && overflow.isNotEmpty) more,
         ],
-        control = more != null && !apart && overflow.isEmpty;
+        control = more != null && !apart && overflow.isEmpty,
+        // Back's own, where the group has no other.
+        before = host == null && rows.isEmpty && !macSizesAt(context)
+            ? _pagesBefore(context)
+            : const <GlassMenuItem>[];
     final on = items.any(
       (item) => item.onPressed != null || (item.menu?.isNotEmpty ?? false),
     );
@@ -1011,6 +1042,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
                         dyed: tint != null,
                         first: i == 0,
                         last: i == line.length - 1,
+                        late: item._pages && before.isNotEmpty,
                       ),
                     ),
                 ],
@@ -1039,11 +1071,16 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
     final has =
             widget.shown &&
             (host != null ||
+                before.isNotEmpty ||
                 more != null &&
                     !apart &&
                     (overflow.isNotEmpty || _folded.isNotEmpty)),
         wrapped = has || keeps;
-    if (has) _menu = (rows, (host ?? more)!.semanticLabel);
+    if (has) {
+      _menu = before.isNotEmpty
+          ? (before, GlassBarItem._back(context))
+          : (rows, (host ?? more)!.semanticLabel);
+    }
     // Where a menu comes round the glass or goes, the buttons are built anew: the one that has the focus takes it again.
     final glass = (wrapped, shared);
     if (_wrapped != null && _wrapped != glass) {
@@ -1194,6 +1231,7 @@ class _Button extends StatefulWidget {
     required this.last,
     this.place = 0,
     this.onNode,
+    this.late = false,
   });
 
   final GlassBarItem item;
@@ -1204,7 +1242,8 @@ class _Button extends StatefulWidget {
   // A lone icon: a circle as high as the bar, whatever the icon's width.
   final bool round;
   final double night, strong;
-  final bool dyed, first, last;
+  // Whether its group's glass opens a menu when it is held, and not when it is pressed.
+  final bool dyed, first, last, late;
 
   @override
   State<_Button> createState() => _ButtonState();
@@ -1447,6 +1486,10 @@ class _ButtonState extends State<_Button>
     Widget button = _press.wrap(
       RawButton(
         onPressed: act,
+        // For a screen reader: a finger's hold opens it sooner.
+        onLongPress: widget.late
+            ? () => GlassUnfold.ask(context, keys: true)
+            : null,
         reach: reach.fromEdge
             ? RawPressReach.beyondEdge(
                 reach.distance,
@@ -1524,6 +1567,8 @@ class _ButtonState extends State<_Button>
             selected: item.selected,
             child: button,
           )
+        : widget.late
+        ? UnfoldHold.late(child: button)
         : menu == null
         ? button
         // A mouse gets a desktop's menu there, from its press.
@@ -3216,6 +3261,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
             GlassBarItem.back(
               onPressed: back,
               semanticLabel: SplitBarScope.backLabelOf(context),
+              // Back to the column before, not to a page.
+              pagesBefore: false,
             ),
           ],
         ),

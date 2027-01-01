@@ -1,3 +1,4 @@
+import 'dart:async' show unawaited;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
@@ -1480,8 +1481,43 @@ class GlassPageRoute<T> extends PageRoute<T> {
       final GlassPageRoute<dynamic> under => under._bars,
       _ => null,
     },
+    comeBack: _comeBack,
   );
   Route<dynamic>? _under;
+
+  // Goes back to this page past all that lie over it, as Back's menu asks: the one on top goes, those between go unseen with it. A page that
+  // doesn't let go (PopScope) is the last that one comes to, and is asked as Back asks it.
+  void _comeBack() {
+    final nav = navigator;
+    Route<dynamic>? top;
+    nav?.popUntil((route) {
+      top = route;
+      return true;
+    });
+    final over = <GlassPageRoute<dynamic>>[];
+    for (var route = top; route != this; route = over.last._under) {
+      if (route is! GlassPageRoute) return;
+      over.add(route);
+    }
+    final going = [
+      ...over.takeWhile(
+        (page) => page.popDisposition != RoutePopDisposition.doNotPop,
+      ),
+    ];
+    for (final page in going.skip(1)) {
+      page._passed = true;
+    }
+    if (going.length > 1) going.first._far = true;
+    for (final page in going) {
+      while (page.isCurrent) {
+        nav!.pop();
+      }
+    }
+    if (going.length < over.length) unawaited(nav!.maybePop());
+  }
+
+  // Whether it goes unseen, with one over it that goes further back; and whether it is that one, which doesn't go back into what it came out of.
+  bool _passed = false, _far = false;
 
   @override
   void didChangePrevious(Route<dynamic>? previousRoute) {
@@ -1511,7 +1547,7 @@ class GlassPageRoute<T> extends PageRoute<T> {
   // It is looked for where it lies on its page, which may be drawn back.
   (Source, Rect)? _found() {
     final from = this.from, nav = navigator, under = _under;
-    if (from == null || nav == null || !nav.mounted) return null;
+    if (from == null || nav == null || !nav.mounted || _far) return null;
     if (Moves.of(nav.context) != Moves.all || macSizesAt(nav.context)) {
       return null;
     }
@@ -1526,7 +1562,9 @@ class GlassPageRoute<T> extends PageRoute<T> {
   // Told what lies under it only after it is asked how it comes, it goes either way by the clock of the one it takes.
   @override
   Simulation? createSimulation({required bool forward}) {
-    if (from == null) return super.createSimulation(forward: forward);
+    if (from == null || _passed) {
+      return super.createSimulation(forward: forward);
+    }
     if (!forward && !_zoom.close()) return null;
     return _PageWay(_zoom, controller!.value, forward: forward);
   }
@@ -1803,6 +1841,7 @@ class GlassPageRoute<T> extends PageRoute<T> {
       overByHand: _byHand(_over),
       zoom: from == null ? null : _zoom,
       over: _overZooms,
+      passed: () => _passed,
       child: from == null ? child : _handsOver(context, child),
     ),
     Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0,
@@ -1986,6 +2025,7 @@ class _PageMoves extends StatefulWidget {
     required this.overByHand,
     required this.zoom,
     required this.over,
+    required this.passed,
     required this.child,
   });
 
@@ -1998,6 +2038,9 @@ class _PageMoves extends StatefulWidget {
   // How this page grows out of something, if it can; and whether the one over it did, with what shows round this one as it is drawn back.
   final PageZoom? zoom;
   final ({Color? ground})? Function() over;
+
+  // Whether it isn't seen as it goes.
+  final bool Function() passed;
   final Widget child;
 
   @override
@@ -2049,13 +2092,17 @@ class _PageMovesState extends State<_PageMoves> {
         zoom = widget.zoom,
         // Out of a card it doesn't come from the side, and the page under one that does isn't pushed there.
         into = _Unless(
-          widget.byHand ? widget.animation : _in,
-          () => zoom?.zooms ?? false,
-          1,
+          _Unless(
+            widget.byHand ? widget.animation : _in,
+            () => zoom?.zooms ?? false,
+            1,
+          ),
+          widget.passed,
+          0,
         ),
         back = _Unless(
           widget.overByHand ? widget.secondary : _over,
-          () => widget.over() != null,
+          () => widget.over() != null || widget.passed(),
           0,
         );
     final page = SlideTransition(
