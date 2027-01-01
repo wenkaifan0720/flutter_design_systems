@@ -42,6 +42,8 @@
   sees which row the menu is for. A chosen row has none.
 - **With a Mac's sizes a row of a `GlassReorderableSection` keeps its size while a mouse carries it.** It grew a little, as under a finger. In a
   part of a page with sizes of its own it also took the other ones as long as it was carried.
+- **A `GlassDraggable` that was let go is a part of its page again as soon as it is back in its place.** It stayed on top for a second, over a page
+  that came meanwhile, too.
 - **The command palette's keyboard begins with a capital**, as that of a `GlassSearchField` does and the searches of Apple's apps. Both have a
   `textCapitalization` now: `TextCapitalization.none` gives what was there.
 - **Arabic words are whole in a `GlassTabBar.strip` at large text sizes**, in an app with a font of its own: at twice the size the strip had 41 points
