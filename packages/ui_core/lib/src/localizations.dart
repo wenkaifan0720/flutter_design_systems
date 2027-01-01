@@ -775,6 +775,16 @@ abstract class RawWidgetsLocalizations {
     _ => '${formatDecimal(count)} rows',
   };
 
+  /// Says how many values that were pasted have no place in the cells, such as
+  /// words in a column with numbers ("3 values didn't fit").
+  String valuesLeftOutLabel(int count) => switch (count) {
+    1 => "${formatDecimal(count)} value didn't fit",
+    _ => "${formatDecimal(count)} values didn't fit",
+  };
+
+  /// Opens a cell, to change what is in it ("Edit").
+  String get editButtonLabel => 'Edit';
+
   /// The day that is [days] after today ("Today", "Tomorrow", "In 3 days"), or
   /// before it if [days] is negative ("Yesterday", "3 days ago").
   String relativeDayLabel(int days) => switch (days) {
@@ -1004,6 +1014,13 @@ abstract class RawWidgetsLocalizations {
   /// Says that a text in a field for money isn't an amount, or is one in another
   /// currency ("Can't read this amount").
   String get amountUnreadableLabel => "Can't read this amount";
+
+  /// Says that what was typed in a cell isn't a number ("Can't read this
+  /// number").
+  String get numberUnreadableLabel => "Can't read this number";
+
+  /// Says that what was typed in a cell isn't a date ("Can't read this date").
+  String get dateUnreadableLabel => "Can't read this date";
 
   /// Says that digits are missing in a phone number ("This phone number is too
   /// short").
@@ -1555,6 +1572,17 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
       };
 
   @override
+  String valuesLeftOutLabel(int count) =>
+      _translated?.valuesLeftOutLabel(count) ??
+      switch (count) {
+        1 => "${formatDecimal(count)} value didn't fit",
+        _ => "${formatDecimal(count)} values didn't fit",
+      };
+
+  @override
+  String get editButtonLabel => _translated?.editButtonLabel ?? 'Edit';
+
+  @override
   String relativeDayLabel(int days) =>
       _translated?.relativeDayLabel(days) ??
       switch (days) {
@@ -1793,6 +1821,14 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   @override
   String get amountUnreadableLabel =>
       _translated?.amountUnreadableLabel ?? "Can't read this amount";
+
+  @override
+  String get numberUnreadableLabel =>
+      _translated?.numberUnreadableLabel ?? "Can't read this number";
+
+  @override
+  String get dateUnreadableLabel =>
+      _translated?.dateUnreadableLabel ?? "Can't read this date";
 
   @override
   String get phoneTooShortLabel =>
@@ -3559,6 +3595,16 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
       _countedValue('rowCountLabel', count, super.rowCountLabel(count));
 
   @override
+  String valuesLeftOutLabel(int count) => _countedValue(
+    'valuesLeftOutLabel',
+    count,
+    super.valuesLeftOutLabel(count),
+  );
+
+  @override
+  String get editButtonLabel => _word('editButtonLabel', super.editButtonLabel);
+
+  @override
   String relativeDayLabel(int days) => _countedValue(
     days < 0 ? 'relativeDaysAgo' : 'relativeDaysAhead',
     days.abs(),
@@ -3830,6 +3876,14 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String get amountUnreadableLabel =>
       _word('amountUnreadableLabel', super.amountUnreadableLabel);
+
+  @override
+  String get numberUnreadableLabel =>
+      _word('numberUnreadableLabel', super.numberUnreadableLabel);
+
+  @override
+  String get dateUnreadableLabel =>
+      _word('dateUnreadableLabel', super.dateUnreadableLabel);
 
   @override
   String get phoneTooShortLabel =>

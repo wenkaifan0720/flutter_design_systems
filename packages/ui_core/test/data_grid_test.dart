@@ -285,7 +285,21 @@ void main() {
       t,
     ) async {
       await show(t);
-      expect(find.byType(RawScrollbar), findsNWidgets(2));
+      expect(
+        find.byWidgetPredicate(
+          (bar) =>
+              bar is RawScrollbar &&
+              // Not the one of the field.
+              find
+                  .ancestor(
+                    of: find.byWidget(bar),
+                    matching: find.byType(EditableText),
+                  )
+                  .evaluate()
+                  .isEmpty,
+        ),
+        findsNWidgets(2),
+      );
       await wheel(t, const Offset(0, 10));
       await t.pump(const Duration(milliseconds: 400));
       // Under the headings, where the thumb begins.

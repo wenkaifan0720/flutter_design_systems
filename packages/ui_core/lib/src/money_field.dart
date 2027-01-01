@@ -374,30 +374,9 @@ class _RawMoneyFieldState extends State<RawMoneyField> with TypedField {
     if (_value != old) widget.onChanged?.call(_value);
   }
 
-  // The currency that people mean by [sign], the field's own before another one
-  // that has the same.
-  String? _currencyOf(String sign) {
-    String plain(String text) => text
-        .replaceAll(RegExp('[.\\s\u{A0}\u{200E}\u{200F}]'), '')
-        .replaceAll('￥', '¥')
-        .toUpperCase();
-    final meant = plain(sign);
-    final all = [_currency, ...widget.currencies];
-    Iterable<String> signs(String currency) => [
-      currency,
-      currencySignOf(_words, currency).sign,
-      currencySignOf(const DefaultRawWidgetsLocalizations(), currency).sign,
-    ].map(plain);
-    for (final currency in all) {
-      if (signs(currency).contains(meant)) return currency;
-    }
-    // "$" for a dollar whose sign says which one it is.
-    if (!const [r'$', '¥', '£'].contains(meant)) return null;
-    for (final currency in all) {
-      if (signs(currency).any((s) => s.contains(meant))) return currency;
-    }
-    return null;
-  }
+  // The field's own currency before another one that has the same sign.
+  String? _currencyOf(String sign) =>
+      currencyMeant(sign, [_currency, ...widget.currencies], _words);
 
   @override
   Widget build(BuildContext context) {

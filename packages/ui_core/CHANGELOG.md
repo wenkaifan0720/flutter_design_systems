@@ -58,6 +58,12 @@
   The keyboard goes from cell to cell, and Shift, a mouse or a finger selects several (`RawDataGridController.range`),
   which Ctrl+C copies for a spreadsheet. A screen reader hears where people go. A right click on a heading, or a finger
   that holds it, asks for your menu of columns.
+- **People change what is in a `RawDataGrid`** where a column has `withValue`. They type over a cell, open it with Enter, a double
+  click or a second tap, go on with Enter and Tab, and paste from Excel, Numbers or Google Sheets. Numbers, money and dates are
+  read in the app's language, so your app gets a `num`, a `RawMoney` or a `DateTime`; a `FormatException` from `withValue`
+  keeps the cell open with its message. `onRowsChanged` gets all rows that changed at once, each as it was and as it is now,
+  which is also all that an undo needs. A changed row keeps its place in a sorted grid until people go to another one.
+- Words in all languages for it: `numberUnreadableLabel`, `dateUnreadableLabel`, `editButtonLabel` and `valuesLeftOutLabel`.
 - **`RawSchedule` shows an app's events by days and hours**, as in a calendar app: a day or several, a week, a month, a list, or people and rooms
   beside each other (`RawScheduleView`). The events are of any type and in any number; only those in sight are built. Those at the same time stand
   beside each other, each as wide as it can be, and what has no room is together as "12 more". Whole days and events of 24 hours or more stand above
