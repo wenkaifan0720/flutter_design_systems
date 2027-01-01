@@ -40,6 +40,7 @@ const STEPS = {
   raw: ['walk 1', 'type plum', 'key back', 'key command+a', 'walk 1', 'key shift+tab', 'next 1', 'act', 'tree'],
   beside: ['walk 1', 'type fig', 'key left', 'walk 1', 'type plum', 'key left', 'walk 1', 'type elm', 'key left', 'key command+a', 'key shift+tab', 'key shift+tab', 'key left'],
   late: ['type s', 'voice', 'wait 4000', 'type t', 'key left', 'key command+a', 'tree'],
+  cost: [],
   filled: ['next 2', 'act', 'next 1', 'tree'],
   states: ['walk 1', 'next 1', 'act', 'next 1', 'act', 'next 1', 'act', 'act', 'next 6', 'given', 'tree'],
   code: ['walk 1', 'type 42', 'key left'],
@@ -180,7 +181,7 @@ async function page(app, name, folder) {
 
   try {
     const log = () => (fs.existsSync(ask + '.log') ? fs.readFileSync(ask + '.log', 'utf8') : '');
-    for (const until = Date.now() + 40000; !log().includes('READY') && Date.now() < until; ) await pause(200);
+    for (const until = Date.now() + (name === 'cost' ? 100000 : 40000); !/READY|END/.test(log()) && Date.now() < until; ) await pause(200);
     await events(`set frontmost of (first process whose unix id is ${program.pid}) to true`);
     say('> opens');
     await listened(before, 2500, 9000);

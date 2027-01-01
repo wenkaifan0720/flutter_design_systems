@@ -325,6 +325,7 @@ Future<void> _cost() async {
   for (final (name, page) in [
     ('a table of 200 rows', _table()),
     ('200 rows, all built', _rows()),
+    ('the same and a password', _rows(isSecret: true)),
   ]) {
     show(KeyedSubtree(key: ValueKey(name), child: page));
     await Future<void>.delayed(const Duration(seconds: 3));
@@ -399,9 +400,11 @@ Widget _table() => GlassTable(
   ],
 );
 
-Widget _rows() => SingleChildScrollView(
+Widget _rows({bool isSecret = false}) => SingleChildScrollView(
   child: GlassListSection(
     children: [
+      if (isSecret)
+        const GlassPasswordField(semanticLabel: 'Password', autofocus: true),
       for (var i = 0; i < 200; i++)
         GlassListRow(
           title: Text('Name $i'),
