@@ -121,6 +121,39 @@ void main() {
     );
   });
 
+  testWidgets('the list has the edges of the page', (tester) async {
+    for (final (width, locale, left, right) in const [
+      (402.0, Locale('en'), 18.0, 384.0),
+      (402.0, Locale('ar'), 18.0, 384.0),
+      (800.0, Locale('en'), 58.0, 418.0),
+      (800.0, Locale('ar'), 382.0, 742.0),
+    ]) {
+      await _pump(tester, size: Size(width, 700), locale: locale);
+      await tester.tap(_button);
+      await tester.pumpAndSettle();
+      final panel = tester.getRect(
+        find.byWidgetPredicate(
+          (widget) => '${widget.runtimeType}' == 'MinimalKitPanel',
+        ),
+      );
+      expect(
+        (panel.left, panel.right),
+        (left, right),
+        reason: '$width $locale',
+      );
+      final name = tester.getRect(
+        find.descendant(of: _button, matching: find.byType(MinimalGlyph)),
+      );
+      expect(
+        locale.languageCode == 'ar' ? name.left : name.right,
+        locale.languageCode == 'ar'
+            ? (width == 402 ? 18 : 58)
+            : (width == 402 ? 384 : 742),
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('goes to the section with the keys, and closes', (tester) async {
     await _pump(tester, size: const Size(390, 700));
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);

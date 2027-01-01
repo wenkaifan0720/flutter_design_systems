@@ -87,7 +87,8 @@ class MinimalContents extends StatelessWidget {
     minPageWidth: _page,
     maxPageWidth: maxPageWidth,
     sideBuilder: (context, contents) => _Side(contents: contents),
-    topBuilder: (context, contents) => _Top(contents: contents),
+    topBuilder: (context, contents) =>
+        _Top(contents: contents, maxPageWidth: maxPageWidth),
     child: child,
   );
 
@@ -171,48 +172,55 @@ class _Side extends StatelessWidget {
 }
 
 class _Top extends StatelessWidget {
-  const _Top({required this.contents});
+  const _Top({required this.contents, required this.maxPageWidth});
 
   final RawContentsDetails contents;
+  final double maxPageWidth;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => RawPopover(
-      placement: const RawPopoverPlacement(
-        gap: MinimalSpacing.s4,
-        // Its own padding keeps it off the edges.
-        margin: 0,
-        matchAnchorWidth: false,
-      ),
-      semanticLabel: RawWidgetsLocalizations.of(context).contentsLabel,
-      anchorBuilder: (context, anchor) =>
-          _button(context, box.maxWidth, anchor.toggle, isOpen: anchor.isOpen),
-      overlayBuilder: (context, info) => Padding(
-        // The button goes from edge to edge, its list from margin to margin.
-        padding: const EdgeInsets.fromLTRB(
-          MinimalChromeMetrics.gutter,
-          0,
-          MinimalChromeMetrics.gutter,
-          MinimalSpacing.s8,
+    builder: (context, box) {
+      // The button goes from edge to edge, and begins and ends with the page,
+      // as its list does on a phone.
+      final page = math.min(box.maxWidth, maxPageWidth),
+          margin = (box.maxWidth - page) / 2 + MinimalChromeMetrics.gutter,
+          width = box.maxWidth - 2 * margin;
+      return RawPopover(
+        placement: const RawPopoverPlacement(
+          gap: MinimalSpacing.s4,
+          // Its own padding keeps it off the edges.
+          margin: 0,
+          matchAnchorWidth: false,
         ),
-        child: minimalKitPresence(
+        semanticLabel: RawWidgetsLocalizations.of(context).contentsLabel,
+        anchorBuilder: (context, anchor) => _button(
           context,
-          info,
-          MinimalKitPanel(
-            width: math.min(
-              360,
-              box.maxWidth - 2 * MinimalChromeMetrics.gutter,
+          margin,
+          width,
+          anchor.toggle,
+          isOpen: anchor.isOpen,
+        ),
+        overlayBuilder: (context, info) => Padding(
+          padding: EdgeInsets.fromLTRB(margin, 0, margin, MinimalSpacing.s8),
+          child: minimalKitPresence(
+            context,
+            info,
+            MinimalKitPanel(
+              width: box.maxWidth < MinimalLayout.compact
+                  ? width
+                  : math.min(360, width),
+              maxHeight: info.maxSize.height - MinimalSpacing.s8,
+              child: _entries(context, info.close),
             ),
-            maxHeight: info.maxSize.height - MinimalSpacing.s8,
-            child: _entries(context, info.close),
           ),
         ),
-      ),
-    ),
+      );
+    },
   );
 
   Widget _button(
     BuildContext context,
+    double margin,
     double width,
     VoidCallback toggle, {
     required bool isOpen,
@@ -228,8 +236,8 @@ class _Top extends StatelessWidget {
           constraints: BoxConstraints(
             minHeight: math.max(40, minimalTapTargetHeight(context)),
           ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: MinimalChromeMetrics.gutter,
+          padding: EdgeInsets.symmetric(
+            horizontal: margin,
             vertical: MinimalSpacing.s8,
           ),
           child: Row(
