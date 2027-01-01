@@ -243,6 +243,8 @@ class _RawMoneyFieldState extends State<RawMoneyField> with TypedField {
   late RawWidgetsLocalizations _words;
   // The last pasted text wasn't an amount.
   bool _refused = false;
+  // The decimal sign in the text is from the field itself or a pasted amount.
+  bool _pointKnown = false;
   // The text has digits, and isn't an amount.
   bool _unclear = false;
   // The focus has left the field since its amount was last right.
@@ -264,8 +266,10 @@ class _RawMoneyFieldState extends State<RawMoneyField> with TypedField {
     symbols: decimalSymbolsOf(_words),
     signed: (widget.min?.minorUnits ?? 0) < 0,
     currencyOf: _currencyOf,
-    onCurrency: (currency) {
-      _currency = currency;
+    isPointKnown: _pointKnown,
+    onAmount: (currency) {
+      _currency = currency ?? _currency;
+      _pointKnown = true;
       _formatter.format = _format();
     },
   );
@@ -308,7 +312,14 @@ class _RawMoneyFieldState extends State<RawMoneyField> with TypedField {
   void _show() {
     final money = _value;
     _unclear = false;
+    _knowPoint(money != null);
     write(money == null ? '' : _typed.write(money));
+  }
+
+  void _knowPoint(bool known) {
+    if (known == _pointKnown) return;
+    _pointKnown = known;
+    _formatter.format = _format();
   }
 
   @override
@@ -326,6 +337,9 @@ class _RawMoneyFieldState extends State<RawMoneyField> with TypedField {
 
   @override
   void typed() {
+    if (!controller.text.contains(_typed.symbols.decimalSeparator)) {
+      _knowPoint(false);
+    }
     final value = _typed.read(controller.text);
     final unclear = _typed.isUnclear(controller.text);
     if (value == _value && unclear == _unclear) return;

@@ -227,9 +227,44 @@ void main() {
         '90.|00',
         '90.5|0',
         '90.50|',
-        '90.505|',
+        '90.50|',
       ]);
     });
+
+    testWidgets(
+      'a digit behind the cents that the field filled in is refused',
+      (t) async {
+        await show(t, value: const RawMoney(8500, 'EUR'));
+        caret(5);
+        expect(await put(t, '5'), '85.00|');
+        // The same with an amount that was typed and left.
+        text.clear();
+        await type(t, '1.23');
+        await leave(t);
+        focus.requestFocus();
+        await t.pump();
+        caret(4);
+        expect(await put(t, '4'), '1.23|');
+        await leave(t);
+        expect((text.text, field.errorText), ('1.23', null));
+        // And with one that was pasted.
+        focus.requestFocus();
+        await t.pump();
+        text.clear();
+        await put(t, '€1.234,50');
+        expect(await put(t, '5'), '1,234.50|');
+        // Not once the sign is another one.
+        text.clear();
+        expect((await type(t, '1.234,5')).last, '1,234.5|');
+        await show(
+          t,
+          value: const RawMoney(85500, 'KWD'),
+          currencies: const ['KWD'],
+        );
+        caret(6);
+        expect(await put(t, ','), '85.500|');
+      },
+    );
 
     testWidgets('three digits after the decimal sign, and then another sign', (
       t,

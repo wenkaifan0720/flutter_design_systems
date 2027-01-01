@@ -1,0 +1,11 @@
+{
+  "order": 19,
+  "group": "Inputs",
+  "title": "Money field",
+  "opens": "click",
+  "opener": "currency",
+  "examples": {
+    "set-hourly-rate": "Set an hourly rate"
+  },
+  "phonePreviewHeight": 640
+}

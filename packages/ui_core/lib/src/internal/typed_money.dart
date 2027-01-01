@@ -17,8 +17,9 @@ class TypedMoney extends TypedText {
     required this.currency,
     required this.symbols,
     this.signed = false,
+    this.isPointKnown = false,
     this.currencyOf,
-    this.onCurrency,
+    this.onAmount,
   });
 
   /// The currency's ISO 4217 code.
@@ -30,12 +31,16 @@ class TypedMoney extends TypedText {
   /// Whether it can be below zero.
   final bool signed;
 
+  /// Whether the decimal sign in the text is known to be one, as in an amount that
+  /// the field wrote itself. Else it may have parted thousands: see [isUnclear].
+  final bool isPointKnown;
+
   /// The currency that a sign or a code stands for, in a text that is pasted;
   /// null if the field doesn't have it.
   final String? Function(String sign)? currencyOf;
 
-  /// Called with the currency of a pasted amount if it is another one.
-  final void Function(String currency)? onCurrency;
+  /// Called as a whole amount is pasted, with its currency if that is another one.
+  final void Function(String? currency)? onAmount;
 
   // More digits than a double holds to the last one.
   static const _most = 15;
@@ -106,9 +111,7 @@ class TypedMoney extends TypedText {
     if (text.length > 1 && !now.contains(_digit)) {
       final (amount, currency) = readAmount(text) ?? (null, null);
       if (amount == null) return null;
-      if (currency != null && currency != this.currency) {
-        onCurrency?.call(currency);
-      }
+      onAmount?.call(currency == this.currency ? null : currency);
       // A minus that is there already stays.
       final all = amount.startsWith('-') ? amount : '$now$amount';
       return (all, all.length);
@@ -172,7 +175,8 @@ class TypedMoney extends TypedText {
   // Whether the decimal sign in [kept] can also have parted thousands.
   bool _isThousand(String kept) {
     final point = kept.indexOf('.');
-    return point >= 0 &&
+    return !isPointKnown &&
+        point >= 0 &&
         kept.length - point - 1 == _group &&
         !const {'', '-', '0', '-0'}.contains(kept.substring(0, point));
   }
