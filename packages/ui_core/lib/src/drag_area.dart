@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'haptics.dart';
+import 'internal/control_inside.dart';
 import 'internal/drag_page.dart';
 import 'internal/dragged_tab.dart';
 import 'internal/dragging.dart';
@@ -527,6 +528,18 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
   // What it is in a row of tabs; null elsewhere.
   DraggedTab? _tab;
 
+  // Whether something in it has the focus for itself, such as the button of a
+  // menu. Then a screen reader has to reach both, so it isn't read as one.
+  bool _hasControl = false;
+
+  void _lookInside() {
+    if (!mounted) return;
+    final has =
+        _tab == null &&
+        focusNode.descendants.any((node) => node.canRequestFocus);
+    if (has != _hasControl) setState(() => _hasControl = has);
+  }
+
   // The thing if the keyboard holds it, and took it here.
   _Taken? get _byKeys => switch (_page?.dragging.held) {
     final _Taken held
@@ -733,6 +746,7 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
     super.build(context);
     final words = RawWidgetsLocalizations.of(context);
     final held = _byKeys, press = widget.onPressed, tab = _tab;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _lookInside());
     final actions = {
       if (held == null && (tab?.canMove ?? true))
         CustomSemanticsAction(label: words.boardPickUpLabel): _pickUp,
@@ -752,37 +766,43 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
       actions: actions,
       child: Listener(
         onPointerDown: _pointerDown,
-        child: RawButton(
-          focusNode: focusNode,
-          enabled: tab?.enabled ?? true,
-          selected: tab?.selected ?? false,
-          onPressed: held != null ? () => _put(held) : press,
-          role: tab != null
-              ? RawButtonRole.tab
-              : press == null && held == null
-              ? RawButtonRole.none
-              : RawButtonRole.button,
-          mouseCursor:
-              tab?.mouseCursor ??
-              (press == null && tab == null ? SystemMouseCursors.grab : null),
-          semanticHint: tab?.canMove ?? true
-              ? words.boardItemHint(
-                  _spaceSelects
-                      ? altEnterLabel(context)
-                      : words.keyboardKeySpace,
-                )
-              : null,
-          onKeyEvent: (_, event) => _key(event),
-          // In the button, so that the actions are its own.
-          builder: (context, states, _) => HeldSemantics(
-            page: held == null ? null : _page,
-            actions: actions,
-            child: widget.builder(context, {
-              ...tab == null
-                  ? states.difference(const {WidgetState.disabled})
-                  : states,
-              if (_isHeld && !_isEdgeHeld) WidgetState.dragged,
-            }),
+        child: ControlInside(
+          isThere: tab == null ? _hasControl : null,
+          child: RawButton(
+            focusNode: focusNode,
+            enabled: tab?.enabled ?? true,
+            selected: tab?.selected ?? false,
+            onPressed: held != null ? () => _put(held) : press,
+            role: tab != null
+                ? RawButtonRole.tab
+                : press == null && held == null
+                ? RawButtonRole.none
+                : RawButtonRole.button,
+            mouseCursor:
+                tab?.mouseCursor ??
+                (press == null && tab == null ? SystemMouseCursors.grab : null),
+            semanticHint: tab?.canMove ?? true
+                ? words.boardItemHint(
+                    _spaceSelects
+                        ? altEnterLabel(context)
+                        : words.keyboardKeySpace,
+                  )
+                : null,
+            onKeyEvent: (_, event) => _key(event),
+            // In the button, so that the actions are its own.
+            builder: (context, states, _) => HeldSemantics(
+              page: held == null ? null : _page,
+              actions: actions,
+              child: ControlInside(
+                isThere: null,
+                child: widget.builder(context, {
+                  ...tab == null
+                      ? states.difference(const {WidgetState.disabled})
+                      : states,
+                  if (_isHeld && !_isEdgeHeld) WidgetState.dragged,
+                }),
+              ),
+            ),
           ),
         ),
       ),
