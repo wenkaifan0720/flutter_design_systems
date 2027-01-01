@@ -199,6 +199,8 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   closes the list first.
 - `RawNavigationSafeArea` keeps a rail or a sidebar clear of the notch of a phone held sideways. Put it inside the background, which goes
   on under the notch.
+- **The pointer reaches a submenu in a straight line.** The rows it crosses on the way neither light up nor open their own submenus, until it
+  rests on one of them or turns elsewhere. So it is in every menu with submenus, unless `submenuDelay` is set.
 
 ### Changed
 

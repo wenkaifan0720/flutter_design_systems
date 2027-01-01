@@ -29,6 +29,7 @@ import 'internal/flutter_portal.dart';
 import 'internal/quiet_focus.dart';
 import 'internal/row_actions.dart';
 import 'internal/screen_part.dart';
+import 'internal/submenu_way.dart';
 import 'internal/surface_focus.dart';
 import 'internal/way_left.dart';
 import 'internal/web_semantics.dart';
@@ -971,6 +972,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
 
   // Whether the pointer moved last in the surface, else the keys.
   final ValueNotifier<bool> _byPointer = ValueNotifier(false);
+  final RawSubmenuWay _submenuWay = RawSubmenuWay();
   // The keys of a surface no item holds (a menu's typed letters).
   final ValueNotifier<FocusOnKeyEventCallback?> _surfaceKeys = ValueNotifier(
     null,
@@ -1429,6 +1431,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     _surfaceNode.dispose();
     _placed.dispose();
     _byPointer.dispose();
+    _submenuWay.dispose();
     _surfaceKeys.dispose();
     _anchorArea.dispose();
     super.dispose();
@@ -2044,6 +2047,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       byPointer: _byPointer,
       onKey: _surfaceKeys,
       openedBy: _openedBy,
+      submenuWay: _submenuWay,
       child: surface,
     );
     // Above the scope, so a key from the scope itself bubbles through them.
