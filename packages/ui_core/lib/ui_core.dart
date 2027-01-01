@@ -50,6 +50,7 @@ export 'src/draw_ahead.dart';
 export 'src/drag_escape.dart';
 export 'src/enter_to_send.dart';
 export 'src/escape_clears.dart';
+export 'src/filter.dart';
 export 'src/focus_in_view.dart';
 export 'src/focus_shown.dart';
 export 'src/follow_end.dart';

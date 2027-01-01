@@ -12,6 +12,7 @@ import 'internal/localizations_data.dart';
 import 'internal/money_data.dart';
 import 'internal/money_text.dart';
 import 'internal/segments.dart';
+import 'internal/templates.dart';
 import 'money.dart';
 import 'platform.dart' show RawPlatformScope;
 import 'work_mark.dart' show RawWorkState;
@@ -2513,25 +2514,6 @@ class _RawLocalizationsDelegate
   String toString() => 'RawWidgetsLocalizations.delegate(30 locales)';
 }
 
-final _placeholder = RegExp(r'\{(\w+)\}');
-final _letter = RegExp(r'\p{L}', unicode: true);
-// A letter written from right to left, or the mark that makes signs run that way,
-// as in Arabic's date pattern.
-final _rtlLetter = RegExp(
-  '[\u{200F}\u{590}-\u{8FF}\u{FB1D}-\u{FDFF}\u{FE70}-\u{FEFC}]',
-);
-
-// [value] for a place in [template]. If the one is written from right to left
-// and the other from left to right, marks around the value (Unicode's first
-// strong isolate) keep the punctuation next to it where it belongs.
-String _apart(String value, String template) {
-  final text = template.replaceAll(_placeholder, '');
-  if (!text.contains(_letter) || !value.contains(_letter)) return value;
-  return text.contains(_rtlLetter) == value.contains(_rtlLetter)
-      ? value
-      : '\u{2068}$value\u{2069}';
-}
-
 /// A design system's own texts in the app's language, for those that
 /// [RawWidgetsLocalizations] doesn't have.
 ///
@@ -2611,10 +2593,7 @@ class RawTranslations {
   ]) {
     final template = _texts?[name];
     if (template == null) return english;
-    return template.replaceAllMapped(_placeholder, (m) {
-      final value = values[m[1]];
-      return value == null ? m[0]! : _apart(value, template);
-    });
+    return fillTemplate(template, (name) => values[name]);
   }
 }
 
@@ -2641,15 +2620,13 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   // [template] with each {name} replaced: a number in the locale's digits, a
   // name apart from a sentence that runs the other way.
-  String _fill(String template, Map<String, Object> values) =>
-      template.replaceAllMapped(_placeholder, (m) {
-        final value = values[m[1]];
-        return switch (value) {
-          final int n => _digits(n),
-          null => m[0]!,
-          _ => _apart('$value', template),
-        };
-      });
+  String _fill(String template, Map<String, Object> values) => fillTemplate(
+    template,
+    (name) => switch (values[name]) {
+      final int n => _digits(n),
+      final value => value?.toString(),
+    },
+  );
 
   String _message(String key, String english, Map<String, Object> values) {
     final template = _data.words[key];
@@ -2663,7 +2640,7 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
     if (forms == null) return english;
     final form =
         forms['=$count'] ??
-        forms[_pluralCategory(_data.plural, count)] ??
+        forms[pluralCategory(_data.plural, count)] ??
         forms['other']!;
     return _fill(form, {'count': count});
   }
@@ -3208,7 +3185,7 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
     if (forms == null) return english;
     final form =
         forms['=$count'] ??
-        forms[_pluralCategory(_data.plural, count)] ??
+        forms[pluralCategory(_data.plural, count)] ??
         forms['other']!;
     return _fill(form, {'count': formatDecimal(count)});
   }
@@ -3801,63 +3778,6 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String get releaseToRefreshLabel =>
       _word('releaseToRefreshLabel', super.releaseToRefreshLabel);
-}
-
-// The plural category of the whole number [n] under [rule] (CLDR's rules,
-// for counts).
-String _pluralCategory(String rule, int n) {
-  final i = n.abs();
-  final i10 = i % 10;
-  final i100 = i % 100;
-  final fewSlavic = i10 >= 2 && i10 <= 4 && (i100 < 12 || i100 > 14);
-  return switch (rule) {
-    'one' => i == 1 ? 'one' : 'other',
-    'zeroOne' => i <= 1 ? 'one' : 'other',
-    'eastSlavic' =>
-      i10 == 1 && i100 != 11
-          ? 'one'
-          : fewSlavic
-          ? 'few'
-          : 'many',
-    'polish' =>
-      i == 1
-          ? 'one'
-          : fewSlavic
-          ? 'few'
-          : 'many',
-    'czech' =>
-      i == 1
-          ? 'one'
-          : i >= 2 && i <= 4
-          ? 'few'
-          : 'other',
-    'arabic' =>
-      i == 0
-          ? 'zero'
-          : i == 1
-          ? 'one'
-          : i == 2
-          ? 'two'
-          : i100 >= 3 && i100 <= 10
-          ? 'few'
-          : i100 >= 11
-          ? 'many'
-          : 'other',
-    'hebrew' =>
-      i == 1
-          ? 'one'
-          : i == 2
-          ? 'two'
-          : 'other',
-    'romanian' =>
-      i == 1
-          ? 'one'
-          : i == 0 || (i100 >= 1 && i100 <= 19)
-          ? 'few'
-          : 'other',
-    'filipino' => i10 != 4 && i10 != 6 && i10 != 9 ? 'one' : 'other',
-    _ => 'other',
-  };
 }
 
 class _DefaultDesignLocalizationsDelegate

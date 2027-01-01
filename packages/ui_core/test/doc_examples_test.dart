@@ -33,6 +33,8 @@ class _FadeIn extends RawArrivalPainter {
 
 typedef _Message = ({List<double> levels, Duration length});
 
+typedef Task = ({String title, DateTime due});
+
 class _Player {
   Duration position = Duration.zero;
 
@@ -756,6 +758,44 @@ final Map<String, DocExample> _examples = {
   ),
   'RawCommandShortcut': (context) =>
       RawCommandShortcut(onOpen: () {}, child: const SizedBox()),
+  'RawFilterField': (context) {
+    final fields = <RawFilterField<Task>>[
+      RawFilterField.text(
+        'title',
+        label: 'Title',
+        valueOf: (task) => task.title,
+      ),
+      RawFilterField.date(
+        'due',
+        label: 'Due date',
+        valueOf: (task) => task.due,
+      ),
+    ];
+    return fields;
+  },
+  'RawFilterDate': (context) => const RawFilterCondition(
+    'due',
+    RawFilterOperator.before,
+    RawFilterDate.weekday(DateTime.friday),
+  ),
+  'RawFilterWords': (context) {
+    const fields = [RawFilterField<Task>.text('title', label: 'Title')];
+    final filter = RawFilterGroup.fromJson('["title","empty"]', fields);
+    return Text(RawFilterWords.of(context).describe(filter, fields));
+  },
+  'RawFilterWords, a text of your own': (context) =>
+      Text(TaskFilterWords.of(context).addFilterLabel),
+  'RawFilterGroup': (context) => const RawFilterGroup.all([
+    RawFilterCondition(
+      'due',
+      RawFilterOperator.before,
+      RawFilterDate.weekday(DateTime.friday),
+    ),
+    RawFilterGroup.any([
+      RawFilterCondition('project', RawFilterOperator.anyOf, {'guide', 'shop'}),
+      RawFilterCondition('hours', RawFilterOperator.greaterThan, 2),
+    ]),
+  ]),
   'RawTableColumns': (context) {
     var layout = const RawTableLayout();
     void keepLayout(RawTableLayout now) => layout = now;
@@ -2914,6 +2954,13 @@ final extensions = RawThemeExtensions(const [
 final glow = extensions.get<BrandGlow>()?.glow;
 
 /// [DefaultRawWidgetsLocalizations]'s example: an app with one text of its own.
+class TaskFilterWords extends RawFilterWords {
+  TaskFilterWords.of(super.context) : super.of();
+
+  @override
+  String get addFilterLabel => 'Narrow down';
+}
+
 class AppTexts extends DefaultRawWidgetsLocalizations {
   AppTexts(super.locale) : super.forLocale();
 
