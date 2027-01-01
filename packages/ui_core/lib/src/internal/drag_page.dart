@@ -558,6 +558,81 @@ class HeldWhere extends StatelessWidget {
   }
 }
 
+/// What goes along at its own size, and no wider than 240 while the pointer isn't
+/// over the widget it comes from: a folder under it is seen.
+///
+/// The pointer stays on what it holds.
+class HeldNarrower extends StatelessWidget {
+  /// Shows [child], the copy of [held], in its room.
+  const HeldNarrower({
+    super.key,
+    required this.held,
+    required this.page,
+    required this.isInside,
+    this.constraints,
+    this.isStepped = false,
+    required this.child,
+  });
+
+  /// The thing.
+  final DraggedThing held;
+
+  /// The page that carries it. Without one it keeps its size.
+  final DragPage? page;
+
+  /// Whether the pointer is over the widget that it comes from.
+  final ValueGetter<bool> isInside;
+
+  /// What the height of [child] follows. Null keeps the thing's own, and lets it
+  /// grow while it is narrower.
+  final BoxConstraints? constraints;
+
+  /// Whether the width changes at once, for a design on a grid.
+  final bool isStepped;
+
+  /// What goes along.
+  final Widget child;
+
+  static const double _narrow = 240;
+
+  Widget _wide(double width, Widget child) {
+    final Size(width: whole, :height) = held.size;
+    final room =
+        constraints ??
+        BoxConstraints(
+          minHeight: height,
+          maxHeight: width < whole ? double.infinity : height,
+        );
+    return OverflowBox(
+      minWidth: width,
+      maxWidth: width,
+      minHeight: room.minHeight,
+      maxHeight: room.maxHeight,
+      alignment: FractionalOffset(whole > 0 ? held.grab.dx / whole : 0, 0),
+      child: child,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final page = this.page, whole = held.size.width;
+    if (page == null || whole <= _narrow) return _wide(whole, child);
+    return ListenableBuilder(
+      listenable: page,
+      builder: (context, child) => TweenAnimationBuilder(
+        tween: Tween(end: held.landing || isInside() ? whole : _narrow),
+        duration: !isStepped && RawMotionScope.of(context) == RawMotionMode.full
+            ? const Duration(milliseconds: 150)
+            : Duration.zero,
+        curve: Curves.easeOut,
+        builder: (context, width, child) => _wide(width, child!),
+        child: child,
+      ),
+      child: child,
+    );
+  }
+}
+
 /// How long something rests on what is closed until that opens.
 const Duration dragOpensAfter = Duration(milliseconds: 500);
 

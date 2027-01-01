@@ -35,7 +35,7 @@
   action and says each place. What is `selected` goes along, a closed folder opens as a card rests on it, and the page scrolls near its edges.
   `RawDragArea.of(context).startDrag` begins a drag of your own, such as of files from another app.
 - In a `RawDragArea` the cards of a `RawBoard` go into the other targets of the page too, such as a bin or a folder, and the `selected` cards go
-  together. `onMove` is called once for each. A board alone works as before.
+  together. `onMove` is called once for each. A board alone works as before, and `feedbackBuilder` draws what goes along under the pointer.
 - The items of a `RawReorderableList` go to the other targets of a `RawDragArea` too, and the `selected` ones together. With the keyboard Alt+Enter
   takes an item, or Space on its handle, and a screen reader has "Pick up". A list alone is used as before. What drags an item is `reorder.handle`:
   Flutter's own `ReorderableDragStartListener` in an item does nothing any more. `feedbackBuilder` draws what goes along under the pointer.

@@ -539,8 +539,12 @@ class _HeldItem<T extends Object> extends DraggedThing implements NearSpot {
             removeTop: true,
             child: _HeldByHandle(
               isHovered: isHovered,
-              child: _withWidth(
-                Builder(
+              child: HeldNarrower(
+                held: this,
+                page: list._page,
+                isInside: () => list._hasSpot,
+                constraints: constraints,
+                child: Builder(
                   builder: (context) => list._lifted(context, this, lift),
                 ),
               ),
@@ -556,34 +560,6 @@ class _HeldItem<T extends Object> extends DraggedThing implements NearSpot {
             ),
           );
     return themes?.wrap(shown) ?? shown;
-  }
-
-  // As wide as in the list, and narrower outside it: a folder under it is seen.
-  // The pointer stays on what it holds.
-  Widget _withWidth(Widget child) {
-    Widget wide(double width, Widget child) => OverflowBox(
-      minWidth: width,
-      maxWidth: width,
-      minHeight: constraints.minHeight,
-      maxHeight: constraints.maxHeight,
-      alignment: FractionalOffset(size.width > 0 ? grab.dx / size.width : 0, 0),
-      child: child,
-    );
-    final page = list._page, whole = size.width;
-    if (page == null || whole <= _narrow) return wide(whole, child);
-    return ListenableBuilder(
-      listenable: page,
-      builder: (context, child) => TweenAnimationBuilder(
-        tween: Tween(end: landing || list._hasSpot ? whole : _narrow),
-        duration: RawMotionScope.of(context) == RawMotionMode.full
-            ? const Duration(milliseconds: 150)
-            : Duration.zero,
-        curve: Curves.easeOut,
-        builder: (context, width, child) => wide(width, child!),
-        child: child,
-      ),
-      child: child,
-    );
   }
 
   @override
@@ -615,9 +591,6 @@ class _HeldItem<T extends Object> extends DraggedThing implements NearSpot {
 
 // How long the items take to make room for a held one.
 const Duration _glides = Duration(milliseconds: 250);
-
-// How wide an item goes along outside the list.
-const double _narrow = 240;
 
 // How far beside the list a held item still goes into it, in a page where nothing
 // else is there.
