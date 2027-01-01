@@ -50,6 +50,7 @@ class SpectrumTagInput<T extends Object> extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.labelText,
+    this.semanticLabel,
     this.hintText,
     this.helperText,
     this.errorText,
@@ -99,6 +100,9 @@ class SpectrumTagInput<T extends Object> extends StatefulWidget {
   /// The label.
   final String? labelText;
 
+  /// The name for a screen reader; [labelText] when null.
+  final String? semanticLabel;
+
   /// Shown while it is empty.
   final String? hintText;
 
@@ -142,6 +146,7 @@ class SpectrumTagInput<T extends Object> extends StatefulWidget {
     properties
       ..add(IterableProperty<T>('values', values))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'off'))
       ..add(
         DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
@@ -191,7 +196,8 @@ class _SpectrumTagInputState<T extends Object>
     );
     return spectrumField(
       size: own,
-      labelText: widget.labelText,
+      labelText: widget.labelText ?? widget.semanticLabel,
+      showsLabel: widget.labelText != null,
       helperText: widget.helperText,
       errorText: widget.errorText,
       required: widget.required,
@@ -216,7 +222,7 @@ class _SpectrumTagInputState<T extends Object>
           separators: widget.separators,
           controller: widget.controller,
           focusNode: _focus,
-          semanticLabel: widget.labelText,
+          semanticLabel: widget.semanticLabel ?? widget.labelText,
           fieldBuilder: (context, field) => SpectrumEntry(
             controller: field.controller,
             focusNode: field.focusNode,

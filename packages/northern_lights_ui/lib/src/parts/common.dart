@@ -7,9 +7,19 @@ import '../light/face.dart';
 import '../light/surface.dart';
 import '../light/touch.dart';
 import '../theme/colors.dart';
+import '../theme/device.dart';
 import '../theme/effects.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+
+/// Whether the components at [context] have the sizes for a finger: by the
+/// [AuroraThemeData.device] of the theme, or else by what the page is used with.
+bool auroraForFingers(BuildContext context) =>
+    switch (AuroraTheme.of(context).device) {
+      AuroraDevice.mobile => true,
+      AuroraDevice.desktop => false,
+      null => RawTapTargets.of(context).inputOn() == RawInput.touch,
+    };
 
 // What every part shares. Not exported.
 
@@ -21,7 +31,7 @@ class AuroraPart {
       theme = AuroraTheme.of(context),
       look = RawStyleOf(layers, states),
       direction = Directionality.of(context),
-      isTouch = RawTapTargets.of(context).inputOn() == RawInput.touch {
+      isTouch = auroraForFingers(context) {
     effects = auroraEffectsOf(context, style: look);
   }
 
@@ -39,7 +49,7 @@ class AuroraPart {
   /// The direction of the text.
   final TextDirection direction;
 
-  /// Whether it is used with a finger. It is then larger.
+  /// Whether it has the sizes for a finger.
   final bool isTouch;
 
   /// The settings of the light.

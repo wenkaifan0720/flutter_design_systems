@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `FrostedApp`: The app itself: theme, dark theme, background, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
+- `FrostedApp`: The app itself: theme, dark theme, background, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 23 more.
 - `FrostedScaffold`: Every page: its bar, its scrolling body, its footer with the main act. Needs `body`. Takes `topBar`, `footer`, `scroll`, `padding`, `lights`, `maxWidth`.
 - `FrostedPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `maintainState`, `fullscreenDialog`, `allowSnapshotting`.
 - `FrostedButtonRow`: Two or three buttons in a page's footer. Needs `children`. Takes `columns`.

@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `MinimalApp`: The app itself: Minimal in light and dark mode, page transitions, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers` and 22 more.
+- `MinimalApp`: The app itself: Minimal in light and dark mode, page transitions, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers` and 23 more.
 - `MinimalScaffold`: Every page: its top bar, its body, its footer for the page's buttons. Needs `body`. Takes `topBar`, `footer`, `floating`, `scroll`, `padding`, `fullBleed`, `maxWidth`.
 - `MinimalPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `requestFocus`, `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `barrierDismissible`.
 - `MinimalNavItem`: One of the main pages in the app shell. First `icon`, `label`, without their names.

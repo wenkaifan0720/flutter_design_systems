@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import 'material/ink.dart';
 import 'material/part.dart';
 import 'parts/toast.dart';
+import 'theme/device.dart';
 import 'theme/effects.dart';
 import 'theme/theme.dart';
 
@@ -26,6 +27,7 @@ class StreamlineHost extends StatelessWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
     this.effects,
   });
 
@@ -41,6 +43,13 @@ class StreamlineHost extends StatelessWidget {
   /// Light or dark mode; null follows the platform.
   final Brightness? brightness;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `StreamlineDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [StreamlineTheme] around it.
+  final StreamlineDevice? device;
+
   /// How strongly the materials shine, in place of the theme's; null keeps the
   /// theme's.
   final StreamlineEffects? effects;
@@ -52,7 +61,9 @@ class StreamlineHost extends StatelessWidget {
         ? darkTheme ?? StreamlineThemeData.dark()
         : theme ?? StreamlineThemeData.light();
     final dial = effects;
-    if (dial != null) data = data.copyWith(effects: dial);
+    if (dial != null || device != null) {
+      data = data.copyWith(effects: dial, device: device);
+    }
     final themed = StreamlineTheme(
       data: data,
       child: AnnotatedRegion<SystemUiOverlayStyle>(
@@ -77,9 +88,15 @@ class StreamlineHost extends StatelessWidget {
       ),
     );
     // Streamline's floors, unless the app declared its own.
-    return RawTapTargets.maybeOf(context) == null
-        ? RawTapTargetScope(targets: StreamlineTheme.tapTargets, child: themed)
-        : themed;
+    final above = RawTapTargets.maybeOf(context);
+    final tall = data.device == StreamlineDevice.mobile;
+    if (above != null && !tall) return themed;
+    final targets = above ?? StreamlineTheme.tapTargets;
+    return RawTapTargetScope(
+      // What is made for a finger is as large to press with a mouse.
+      targets: tall ? targets.copyWith(pointer: targets.touch) : targets,
+      child: themed,
+    );
   }
 
   @override
@@ -133,6 +150,7 @@ class StreamlineApp extends StatefulWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
     this.effects,
     this.locale,
     this.localizationsDelegates,
@@ -152,6 +170,7 @@ class StreamlineApp extends StatefulWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
     this.effects,
     this.locale,
     this.localizationsDelegates,
@@ -207,6 +226,13 @@ class StreamlineApp extends StatefulWidget {
   /// Light or dark mode; null follows the platform.
   final Brightness? brightness;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `StreamlineDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [StreamlineTheme] around it.
+  final StreamlineDevice? device;
+
   /// How strongly the materials shine, in place of the themes'; null keeps the
   /// themes'.
   final StreamlineEffects? effects;
@@ -252,6 +278,7 @@ class _StreamlineAppState extends State<StreamlineApp> {
       theme: widget.theme,
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
+      device: widget.device,
       effects: widget.effects,
       child: FocusTraversalGroup(
         policy: _order,

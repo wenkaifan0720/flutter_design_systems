@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [screen.md](parts/screen.md).
 
-- `TermApp`: The app itself: light and dark theme, page transitions, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
+- `TermApp`: The app itself: light and dark theme, page transitions, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
 - `TermScreen`: Every page: its top bar and its scrolling body. Needs `title`, `body`. Takes `subtitle`, `leading`, `automaticallyImplyLeading`, `actions`, `maxCols`, `alignment`.
 - `TermPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `maintainState`, `fullscreenDialog`.
 - `TermNavigationDestination`: A page of the app in a TermScaffold, with its shortcut. Needs `label`. Takes `glyph`, `shortcut`, `badge`.

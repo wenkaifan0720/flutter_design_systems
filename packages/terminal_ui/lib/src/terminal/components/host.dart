@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../crt.dart';
+import '../device.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'feedback.dart';
@@ -18,11 +19,13 @@ TermThemeData _themeOf(
   TermThemeData? theme,
   TermThemeData? darkTheme,
   RawNamedPalette? palette,
+  TermDevice? device,
 }) {
   final chosen = palette ?? TermThemeData.defaultPalette;
-  return wanted == Brightness.dark
+  final data = wanted == Brightness.dark
       ? darkTheme ?? TermThemeData.fromPalette(chosen, Brightness.dark)
       : theme ?? TermThemeData.fromPalette(chosen, Brightness.light);
+  return device == null ? data : data.copyWith(device: device);
 }
 
 /// Gives an app Terminal's theme, its background and its toasts, for an app without [TermApp].
@@ -45,6 +48,7 @@ class TermHost extends StatelessWidget {
     this.darkTheme,
     this.palette,
     this.brightness,
+    this.device,
     super.key,
   });
 
@@ -59,6 +63,13 @@ class TermHost extends StatelessWidget {
 
   /// Whether the app is light or dark; null follows the device.
   final Brightness? brightness;
+
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `TermDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [TermTheme] around it.
+  final TermDevice? device;
 
   /// The app.
   final Widget child;
@@ -84,6 +95,7 @@ class TermHost extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(EnumProperty<TermDevice>('device', device, defaultValue: null))
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       );
@@ -96,6 +108,7 @@ class TermHost extends StatelessWidget {
       theme: theme,
       darkTheme: darkTheme,
       palette: palette,
+      device: device,
     );
     return AnimatedTermTheme(
       data: data,
@@ -146,6 +159,7 @@ class TermApp extends StatefulWidget {
     this.darkTheme,
     this.palette,
     this.brightness,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -181,6 +195,7 @@ class TermApp extends StatefulWidget {
     this.darkTheme,
     this.palette,
     this.brightness,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -254,6 +269,13 @@ class TermApp extends StatefulWidget {
 
   /// Whether the app is light or dark; null follows the device.
   final Brightness? brightness;
+
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `TermDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [TermTheme] around it.
+  final TermDevice? device;
 
   /// The language; null follows the device.
   final Locale? locale;
@@ -331,6 +353,7 @@ class TermApp extends StatefulWidget {
           defaultValue: null,
         ),
       )
+      ..add(EnumProperty<TermDevice>('device', device, defaultValue: null))
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
@@ -370,6 +393,7 @@ class _TermAppState extends State<TermApp> {
       darkTheme: widget.darkTheme,
       palette: widget.palette,
       brightness: widget.brightness,
+      device: widget.device,
       child: FocusTraversalGroup(
         policy: _order,
         child: builder == null
@@ -386,6 +410,7 @@ class _TermAppState extends State<TermApp> {
       theme: widget.theme,
       darkTheme: widget.darkTheme,
       palette: widget.palette,
+      device: widget.device,
     );
     final color = widget.color ?? data.accent;
     final Widget app = _usesRouter

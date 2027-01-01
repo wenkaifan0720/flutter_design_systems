@@ -46,6 +46,7 @@ export 'brutal/collections.dart';
 export 'brutal/confirm.dart';
 export 'brutal/counter.dart';
 export 'brutal/date_time_picker.dart';
+export 'brutal/device.dart';
 export 'brutal/dial_picker.dart';
 export 'brutal/display.dart';
 export 'brutal/entry.dart';

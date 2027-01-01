@@ -106,11 +106,14 @@ class _StintStreamlineState extends State<StintStreamline> {
 }
 
 /// [look] with buttons and banks of keys as high as its search field, on every
-/// page: 46, a button's bezel being 2 of them.
+/// page: 46, and 38 on a computer, a button's bezel being 2 of them.
 StreamlineThemeData _sized(StreamlineThemeData look) {
   StreamlineStyle high(double height, StreamlineStyle? style) =>
-      StreamlineStyle(minimumSize: WidgetStatePropertyAll(Size(0, height)))
-          .merge(style);
+      StreamlineStyle(
+        minimumSize: WidgetStatePropertyAll(
+          Size(0, look.density.height(height)),
+        ),
+      ).merge(style);
   return look.copyWith(
     buttonStyle: high(44, look.buttonStyle),
     primaryButtonStyle: high(44, look.primaryButtonStyle),

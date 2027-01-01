@@ -393,11 +393,7 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
         room.vertical;
     final trailing = widget.trailing;
     final more = trailing != null
-        ? math.max(
-            0.0,
-            (RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30) -
-                line,
-          )
+        ? math.max(0.0, (auroraForFingers(context) ? 44 : 30) - line)
         : 0.0;
     final high = math.max(
       least?.height ?? part.height + (part.isTouch ? 2 : 4),

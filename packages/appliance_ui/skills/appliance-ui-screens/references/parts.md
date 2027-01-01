@@ -6,10 +6,10 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `ApplianceApp`: The app itself: theme, dark theme, housing, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
+- `ApplianceApp`: The app itself: theme, dark theme, housing, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 23 more.
 - `ApplianceScreen`: Every page: its bar, its scrolling body, its footer with the main key. Needs `body`. Takes `topBar`, `footer`, `scroll`, `fullBleed`, `maxWidth`, `scrollController`.
 - `AppliancePageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `fullscreenDialog`.
-- `ApplianceHost`: Round every page of an app that stands on another app widget. Needs `child`. Takes `palette`, `light`, `dark`, `brightness`, `density`.
+- `ApplianceHost`: Round every page of an app that stands on another app widget. Needs `child`. Takes `palette`, `light`, `dark`, `brightness`, `density`, `device`.
 
 ## Forms
 

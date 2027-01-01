@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'device.dart';
 import 'fonts.dart';
 
 /// The style of a component, as `ButtonStyle` is in Material. For each
@@ -1756,7 +1757,8 @@ class KeycapThemeData with Diagnosticable {
   KeycapThemeData({
     required this.colors,
     KeycapTextTheme? textTheme,
-    RawDensity? density,
+    this._density,
+    this.device,
     this.shapeScheme = keycapShapeScheme,
     this.profile = KeycapProfile.classic,
     this.legend = KeycapLegendPlacement.centred,
@@ -1845,22 +1847,32 @@ class KeycapThemeData with Diagnosticable {
     this.mentionsStyle,
     this.imageViewerStyle,
     this.boardStyle,
-  }) : textTheme = textTheme ?? KeycapTextTheme.from(colors),
-       density = density ?? RawDensity.adaptivePlatformDensity;
+  }) : textTheme = textTheme ?? KeycapTextTheme.from(colors);
 
   /// Keycap's theme for light mode.
-  factory KeycapThemeData.light({RawDensity? density}) =>
-      KeycapThemeData(colors: KeycapColors.light, density: density);
+  factory KeycapThemeData.light({RawDensity? density, KeycapDevice? device}) =>
+      KeycapThemeData(
+        colors: KeycapColors.light,
+        density: density,
+        device: device,
+      );
 
   /// Keycap's theme for dark mode.
-  factory KeycapThemeData.dark({RawDensity? density}) =>
-      KeycapThemeData(colors: KeycapColors.dark, density: density);
+  factory KeycapThemeData.dark({RawDensity? density, KeycapDevice? device}) =>
+      KeycapThemeData(
+        colors: KeycapColors.dark,
+        density: density,
+        device: device,
+      );
 
   /// Keycap's theme for [brightness].
-  factory KeycapThemeData.of(Brightness brightness, {RawDensity? density}) =>
-      brightness == Brightness.light
-      ? KeycapThemeData.light(density: density)
-      : KeycapThemeData.dark(density: density);
+  factory KeycapThemeData.of(
+    Brightness brightness, {
+    RawDensity? density,
+    KeycapDevice? device,
+  }) => brightness == Brightness.light
+      ? KeycapThemeData.light(density: density, device: device)
+      : KeycapThemeData.dark(density: density, device: device);
 
   /// Keycap in your own colours: [accent] for the main button, [background] for
   /// the page, and [alpha] and [modifier] to tint the other buttons; see
@@ -1879,6 +1891,7 @@ class KeycapThemeData with Diagnosticable {
     Color? background,
     RawTypeface? typeface,
     RawDensity? density,
+    KeycapDevice? device,
   }) {
     final colors = KeycapColors.from(
       brightness: brightness,
@@ -1893,6 +1906,7 @@ class KeycapThemeData with Diagnosticable {
           ? null
           : KeycapTextTheme.from(colors, typeface: typeface),
       density: density,
+      device: device,
     );
   }
 
@@ -1904,7 +1918,13 @@ class KeycapThemeData with Diagnosticable {
 
   /// How much space the controls take. By default they are smaller on a desktop
   /// than on a phone.
-  final RawDensity density;
+  RawDensity get density =>
+      _density ?? device?.density ?? RawDensity.adaptivePlatformDensity;
+  final RawDensity? _density;
+
+  /// The device that the components are made for: [KeycapDevice.desktop] or
+  /// [KeycapDevice.mobile]. When null, it is the one that the app runs on.
+  final KeycapDevice? device;
 
   /// The corner radii of all components; [keycapShapeScheme] by default.
   /// `extraSmall` is for small controls, `small` for buttons and fields, and
@@ -2269,6 +2289,7 @@ class KeycapThemeData with Diagnosticable {
     KeycapColors? colors,
     KeycapTextTheme? textTheme,
     RawDensity? density,
+    KeycapDevice? device,
     RawShapeScheme? shapeScheme,
     KeycapProfile? profile,
     KeycapLegendPlacement? legend,
@@ -2364,7 +2385,8 @@ class KeycapThemeData with Diagnosticable {
         (colors == null
             ? this.textTheme
             : this.textTheme._recoloured(this.colors, colors)),
-    density: density ?? this.density,
+    density: density ?? _density,
+    device: device ?? this.device,
     shapeScheme: shapeScheme ?? this.shapeScheme,
     profile: profile ?? this.profile,
     legend: legend ?? this.legend,
@@ -2541,7 +2563,10 @@ class KeycapThemeData with Diagnosticable {
     return KeycapThemeData(
       colors: KeycapColors.lerp(a.colors, b.colors, t),
       textTheme: KeycapTextTheme.lerp(a.textTheme, b.textTheme, t),
-      density: RawDensity.lerp(a.density, b.density, t),
+      density: a._density == null && b._density == null
+          ? null
+          : RawDensity.lerp(a.density, b.density, t),
+      device: (t < 0.5 ? a : b).device,
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
       profile: KeycapProfile.lerp(a.profile, b.profile, t),
       legend: t < 0.5 ? a.legend : b.legend,
@@ -2638,7 +2663,8 @@ class KeycapThemeData with Diagnosticable {
       other is KeycapThemeData &&
       other.colors == colors &&
       other.textTheme == textTheme &&
-      other.density == density &&
+      other._density == _density &&
+      other.device == device &&
       other.shapeScheme == shapeScheme &&
       other.profile == profile &&
       other.legend == legend &&
@@ -2659,7 +2685,8 @@ class KeycapThemeData with Diagnosticable {
   int get hashCode => Object.hash(
     colors,
     textTheme,
-    density,
+    _density,
+    device,
     shapeScheme,
     profile,
     legend,
@@ -2684,6 +2711,7 @@ class KeycapThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<KeycapColors>('colors', colors))
       ..add(DiagnosticsProperty<KeycapTextTheme>('textTheme', textTheme))
       ..add(DiagnosticsProperty<RawDensity>('density', density))
+      ..add(EnumProperty<KeycapDevice>('device', device, defaultValue: null))
       ..add(DiagnosticsProperty<RawShapeScheme>('shapeScheme', shapeScheme))
       ..add(DiagnosticsProperty<KeycapProfile>('profile', profile))
       ..add(EnumProperty<KeycapLegendPlacement>('legend', legend))
@@ -2763,7 +2791,10 @@ class KeycapTheme extends StatelessWidget {
       child: RawSpacingScope(
         spacing: RawSpacing.fallback,
         child: RawTapTargetScope(
-          targets: data.tapTargets,
+          // What is made for a finger is as large to press with a mouse.
+          targets: data.device == KeycapDevice.mobile
+              ? data.tapTargets.copyWith(pointer: data.tapTargets.touch)
+              : data.tapTargets,
           child: DefaultSelectionStyle(
             cursorColor: colors.accent.top,
             selectionColor: colors.accent.top.withValues(alpha: 0.28),

@@ -245,6 +245,8 @@ class _BackupsPageState extends State<BackupsPage> {
   `theme.textTheme.heading04`.
 - A table is directly on the page with its `CarbonToolbar` above it; the toolbar's main button is the page's. In a form
   the buttons are below the last field, in a wide window at its start.
+- On a computer fields are 40 high and text is 14; on a phone and a tablet fields are 48 high and text is 16. That comes by itself. Set `device: CarbonDevice.mobile` on `CarbonApp` only for a till
+  or a screen on a wall.
 - Another page: `Navigator.of(context).push(CarbonPageRoute<void>(builder: (context) => const BackupsPage()))`. Its
   `CarbonAppBar` takes `onBack: () => Navigator.of(context).pop()`.
 
@@ -264,6 +266,7 @@ Read [references/form.md](references/form.md) before you write a page whose answ
 | A setting that takes effect at once | `CarbonSwitch` | `CarbonCheckbox` |
 | A yes or no that is sent with a form | `CarbonCheckbox` | `CarbonSwitch` |
 | A condition that narrows a list, on or off | `CarbonChip` | `CarbonTabBar`, `CarbonButton` |
+| Conditions that people put together, each a field, a comparison and a value | `CarbonFilterEditor` | a `CarbonDialog` with a field for every fact |
 | Items of one kind, one under the other | `CarbonListTile` in a `CarbonListGroup` | a `CarbonCard` for each item |
 | One subject with its own content and acts | `CarbonCard` | cards inside cards |
 | The facts of one record | `CarbonDescriptionList` | `CarbonTable` |

@@ -21,6 +21,8 @@
 ### Fixed
 
 - `DesignTapTargetGuideline` takes the two times of a `RawTimeRangeField` as one field, as it does a day with its time.
+- `DesignFocusMarkCheck` takes a ring round a control and what stands beside it, such as a tag and its cross, as whole. It
+  said that the ring was cut.
 
 ## 2.17.0
 

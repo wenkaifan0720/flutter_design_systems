@@ -33,7 +33,8 @@ MinimalApp(
 
 | Value | What it changes |
 | --- | --- |
-| `density` | How tall controls and rows are: `MinimalDensity.standard`, `comfortable` or `compact`, the default on a desktop. |
+| `device` | Whether controls have the sizes for a computer or the larger ones for a phone and a tablet. |
+| `density` | How tall controls and rows are: `MinimalDensity.standard`, `comfortable` or `compact`. |
 | `shapeScheme` | The corners, such as `MinimalShapes(radius: 12).scheme`. |
 | `cardTreatment` | Cards: `MinimalCardTreatment.outlined`, `flat`, `inset`, `raised` or `tinted`. |
 | `hairline`, `borderWidth`, `focusWidth` | How thick the lines, the borders and the focus ring are. |
@@ -66,6 +67,19 @@ MinimalThemeData.standard().copyWith(
 ```
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:minimal_ui/minimal_parts.dart`.
+
+## On a computer, a tablet and a phone
+
+On a computer controls are 28 high and rows of a menu 32. On a phone and a tablet controls are 32 high and rows of a menu 40. That comes by itself. `device` sets one of the two for the whole app, here the larger one for a till or a screen on a wall, where a mouse gets the larger sizes too:
+
+```dart
+MinimalApp(
+  device: MinimalDevice.mobile,
+  home: const HomePage(),
+)
+```
+
+For a part of a page, set `device` in a theme around it. A `density` in the theme, such as `MinimalDensity.comfortable`, sets the sizes whatever the device is. A phone's browser is a phone, and a narrow window on a computer is still a computer's. Whether the main pages are in a bar or at the side depends on the width of the window alone.
 
 ## Make a component of your own
 

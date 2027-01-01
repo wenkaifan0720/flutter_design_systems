@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 import '../chrome_metrics.dart';
+import '../device.dart';
 
 /// Gives a control enough room to be pressed: 40 on each side for a finger, and less for a mouse.
 ///
@@ -57,6 +58,15 @@ class RetroDesktopReach extends StatelessWidget {
   /// The least height that can be pressed at [context].
   static double least(BuildContext context) =>
       RetroDesktopChromeMetrics.targetOf(context);
+
+  /// Whether the controls at [context] are drawn as high as a finger needs them: by the device in the theme, or else
+  /// where a finger is used.
+  static bool isTall(BuildContext context) =>
+      switch (RetroDesktopTheme.of(context).device) {
+        RetroDesktopDevice.desktop => false,
+        RetroDesktopDevice.mobile => true,
+        null => padsAcross(context),
+      };
 
   /// Whether there is room at the sides too, as for a finger.
   static bool padsAcross(BuildContext context) =>

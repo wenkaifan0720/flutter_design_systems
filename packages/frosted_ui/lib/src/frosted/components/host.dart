@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart'
     show RawBackdropScope, RawGradientHost, RawPlatformScope;
 
+import '../device.dart';
 import '../parts/first_use.dart';
 import '../parts/light_frame.dart';
 import '../parts/toaster.dart';
@@ -35,6 +36,7 @@ class FrostedHost extends StatelessWidget {
     this.brightness,
     this.platform,
     this.density,
+    this.device,
     super.key,
   });
 
@@ -57,6 +59,13 @@ class FrostedHost extends StatelessWidget {
   /// MaterialApp(builder: (context, child) => FrostedHost(density: FrostedDensity.compact, child: child!), home: const Text('Home'))
   /// ```
   final FrostedDensity? density;
+
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `FrostedDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [FrostedTheme] around it.
+  final FrostedDevice? device;
 
   /// Light or dark; null uses that of the platform.
   final Brightness? brightness;
@@ -104,7 +113,9 @@ class FrostedHost extends StatelessWidget {
     final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
     final dense = density;
     FrostedThemeData packed(FrostedThemeData t) =>
-        dense == null ? t : t.copyWith(density: dense);
+        dense == null && device == null
+        ? t
+        : t.copyWith(density: dense, device: device);
     final night = packed(
       darkTheme ?? theme?.darkTwin ?? FrostedThemeData.opal(Brightness.dark),
     );
@@ -186,6 +197,7 @@ class FrostedHost extends StatelessWidget {
       ..add(
         EnumProperty<TargetPlatform>('platform', platform, defaultValue: null),
       )
+      ..add(EnumProperty<FrostedDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<FrostedDensity>(
           'density',

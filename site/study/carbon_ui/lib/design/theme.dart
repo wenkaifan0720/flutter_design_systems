@@ -1,5 +1,4 @@
 import 'package:carbon_ui/carbon_ui.dart';
-import 'package:stint_core/stint_core.dart' show shownDensity;
 
 import 'palettes.dart' as colors;
 import 'presets/carbon_presets.dart' as recipes;
@@ -36,7 +35,7 @@ CarbonThemeData siteTheme(
   );
 }
 
-/// [siteTheme] with the density of the platform in force ([shownDensity]).
+/// [siteTheme] for the device at [context].
 CarbonThemeData siteThemeOn(
   BuildContext context,
   String? style,
@@ -44,14 +43,7 @@ CarbonThemeData siteThemeOn(
   Brightness brightness,
 ) {
   final theme = siteTheme(style, palette, brightness);
-  return theme.copyWith(
-    density: shownDensity(
-      context,
-      theme.density,
-      compact: CarbonDensity.compact,
-      standard: CarbonDensity.standard,
-    ),
-  );
+  return theme.copyWith(device: CarbonDevice.adaptive(context));
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

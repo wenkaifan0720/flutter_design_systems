@@ -1,5 +1,4 @@
 import 'package:clay_ui/clay_ui.dart';
-import 'package:stint_core/stint_core.dart' show shownDensity;
 
 import 'palettes.dart' as colors;
 import 'presets/clay_presets.dart' as recipes;
@@ -48,8 +47,8 @@ ClayThemeData siteTheme(String? style, String? palette, Brightness brightness) {
   return p == null ? base : p.style(base.colors);
 }
 
-/// [siteTheme] with what the page round it has changed ([siteSettings]) and the
-/// density of the platform in force ([shownDensity]).
+/// [siteTheme] with what the page round it has changed ([siteSettings]), for
+/// the device at [context].
 ClayThemeData siteThemeOn(
   BuildContext context,
   String? style,
@@ -57,15 +56,7 @@ ClayThemeData siteThemeOn(
   Brightness brightness,
 ) {
   final theme = siteSettings.on(context, siteTheme(style, palette, brightness));
-  return theme.copyWith(
-    density: shownDensity(
-      context,
-      theme.density,
-      compact: ClayDensity.compact,
-      standard: ClayDensity.standard,
-      fixed: style == 'stone',
-    ),
-  );
+  return theme.copyWith(device: ClayDevice.adaptive(context));
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

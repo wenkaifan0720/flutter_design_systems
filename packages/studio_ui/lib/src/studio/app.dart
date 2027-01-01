@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
 import 'actions.dart';
+import 'device.dart';
 import 'feedback.dart';
 import 'parts/page_measure.dart';
 import 'navigation.dart';
@@ -46,6 +47,7 @@ class StudioApp extends StatefulWidget {
     this.darkTheme,
     this.brightness,
     this.density,
+    this.device,
     Map<String, WidgetBuilder> this.routes = const <String, WidgetBuilder>{},
     this.initialRoute,
     this.onGenerateRoute,
@@ -89,6 +91,7 @@ class StudioApp extends StatefulWidget {
     this.darkTheme,
     this.brightness,
     this.density,
+    this.device,
     this.onNavigationNotification,
     this.builder,
     this.title,
@@ -133,6 +136,13 @@ class StudioApp extends StatefulWidget {
 
   /// The density for both themes; null keeps that of each.
   final StudioDensity? density;
+
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `StudioDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [StudioTheme] around it.
+  final StudioDevice? device;
 
   /// {@macro flutter.widgets.widgetsApp.routes}
   final Map<String, WidgetBuilder>? routes;
@@ -247,6 +257,7 @@ class StudioApp extends StatefulWidget {
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
+      ..add(EnumProperty<StudioDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<StudioDensity>(
           'density',
@@ -293,6 +304,7 @@ class _StudioAppState extends State<StudioApp> {
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
       density: widget.density,
+      device: widget.device,
       child: FocusTraversalGroup(
         policy: _order,
         child: builder == null
@@ -438,6 +450,7 @@ class StudioHost extends StatelessWidget {
     this.darkTheme,
     this.brightness,
     this.density,
+    this.device,
     required this.child,
   });
 
@@ -458,6 +471,13 @@ class StudioHost extends StatelessWidget {
   /// ```
   final StudioDensity? density;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `StudioDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [StudioTheme] around it.
+  final StudioDevice? device;
+
   /// The app.
   final Widget child;
 
@@ -468,7 +488,9 @@ class StudioHost extends StatelessWidget {
         (wanted == Brightness.dark ? darkTheme : theme) ??
         StudioThemeData.anodised(wanted);
     final density = this.density;
-    final data = density == null ? built : built.copyWith(density: density);
+    final data = density == null && device == null
+        ? built
+        : built.copyWith(density: density, device: device);
     return RawGradientHost(
       child: AnimatedStudioTheme(
         data: data,
@@ -512,6 +534,7 @@ class StudioHost extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(EnumProperty<StudioDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<StudioDensity>(
           'density',

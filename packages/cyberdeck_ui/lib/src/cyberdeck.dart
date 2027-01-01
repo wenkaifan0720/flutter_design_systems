@@ -70,6 +70,7 @@ export 'cyberdeck/date_time_picker.dart';
 export 'cyberdeck/dial_picker.dart';
 export 'cyberdeck/cut.dart'
     show CyberdeckCutBorder, CyberdeckDiamondBorder, CyberdeckSurface;
+export 'cyberdeck/device.dart';
 export 'cyberdeck/feedback.dart';
 export 'cyberdeck/follow_end.dart';
 export 'cyberdeck/fonts.dart' hide cyberdeckRegisteredFamily;

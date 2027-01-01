@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'device.dart';
 import 'overlays.dart';
 import 'page_transitions.dart';
 import 'theme.dart';
@@ -31,6 +32,7 @@ class CarbonApp extends StatefulWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
     Map<String, WidgetBuilder> this.routes = const <String, WidgetBuilder>{},
     this.initialRoute,
     this.onGenerateRoute,
@@ -73,6 +75,7 @@ class CarbonApp extends StatefulWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
     this.onNavigationNotification,
     this.builder,
     this.title,
@@ -114,6 +117,13 @@ class CarbonApp extends StatefulWidget {
 
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
+
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `CarbonDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [CarbonTheme] around it.
+  final CarbonDevice? device;
 
   /// {@macro flutter.widgets.widgetsApp.routes}
   final Map<String, WidgetBuilder>? routes;
@@ -225,6 +235,7 @@ class CarbonApp extends StatefulWidget {
           defaultValue: null,
         ),
       )
+      ..add(EnumProperty<CarbonDevice>('device', device, defaultValue: null))
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       );
@@ -266,6 +277,7 @@ class _CarbonAppState extends State<CarbonApp> {
       theme: widget.theme,
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
+      device: widget.device,
       child: FocusTraversalGroup(
         policy: _order,
         child: builder == null
@@ -424,6 +436,7 @@ class CarbonHost extends StatelessWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
   });
 
   /// The app's navigator, as the `builder:` passes it.
@@ -438,12 +451,20 @@ class CarbonHost extends StatelessWidget {
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `CarbonDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [CarbonTheme] around it.
+  final CarbonDevice? device;
+
   @override
   Widget build(BuildContext context) {
     final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
-    final data =
+    final given =
         (wanted == Brightness.dark ? darkTheme : theme) ??
         CarbonThemeData.of(wanted);
+    final data = device == null ? given : given.copyWith(device: device);
     final themed = AnimatedCarbonTheme(
       data: data,
       child: Builder(

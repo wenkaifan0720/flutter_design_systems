@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart' show RawDrawAhead;
 
 import '../chrome_metrics.dart';
+import '../device.dart';
 import '../knobs.dart';
 import '../theme.dart';
 import 'toast.dart';
@@ -26,6 +27,7 @@ class MinimalHost extends StatelessWidget {
     this.dark,
     this.brightness,
     this.density,
+    this.device,
     this.customize,
     super.key,
   });
@@ -46,6 +48,13 @@ class MinimalHost extends StatelessWidget {
   /// ```
   final MinimalDensity? density;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `MinimalDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [MinimalTheme] around it.
+  final MinimalDevice? device;
+
   /// Changes both themes, after [light], [dark] and [density]: your own corners
   /// or typefaces.
   final MinimalThemeData Function(MinimalThemeData theme)? customize;
@@ -59,8 +68,11 @@ class MinimalHost extends StatelessWidget {
         this.brightness ?? MediaQuery.platformBrightnessOf(context);
     final changes = this.customize ?? (MinimalThemeData t) => t;
     final density = this.density;
-    MinimalThemeData customize(MinimalThemeData t) =>
-        changes(density == null ? t : t.copyWith(density: density));
+    MinimalThemeData customize(MinimalThemeData t) => changes(
+      density == null && device == null
+          ? t
+          : t.copyWith(density: density, device: device),
+    );
     final dark = customize(this.dark ?? _base(Brightness.dark));
     final t = brightness == Brightness.dark
         ? dark
@@ -117,6 +129,7 @@ class MinimalHost extends StatelessWidget {
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
+      ..add(EnumProperty<MinimalDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<MinimalDensity>(
           'density',

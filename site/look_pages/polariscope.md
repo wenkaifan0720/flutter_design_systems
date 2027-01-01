@@ -68,6 +68,10 @@ PolariscopeApp(
 
 `PolariscopeDensity.compact` as the theme's `density` makes controls lower, and `motion` sets how fast the bands follow a press.
 
+## On a computer, a tablet and a phone
+
+There is no setting for the device: buttons are 40 high and fields 46 everywhere, which suits a mouse and a finger.
+
 ## Make a component of your own
 
 `RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `PolariscopeCard` draws the plastic, whose coloured bands move by themselves when the button round it is hovered or pressed. Pass the keyboard focus on to it.

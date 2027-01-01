@@ -50,6 +50,7 @@
 - A `RawDataGridController` that is to group or sort by a column it doesn't have says which one. It said "No element".
 - A `RawDialPicker` in more room than its drawing takes, such as a wide column, goes to the value under the pointer. It took the middle of
   the room for that of the dial.
+- A tap on a row of a `RawPicker` just after another keeps that row. While the wheel was still coming to rest it could go back to the first one.
 
 ## 3.28.0
 

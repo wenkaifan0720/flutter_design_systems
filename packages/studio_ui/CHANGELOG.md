@@ -1,5 +1,12 @@
 ## 5.14.0
 
+### Added
+
+- `StudioDevice` says which device the components are made for. With `desktop` controls and rows are 36 high. With
+  `mobile`, for a phone and a tablet, they are 44 high. Set `device` on `StudioApp`, on a `StudioHost` or in
+  `StudioThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the room of a finger too,
+  for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
+
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `StudioMeter`, `StudioStepper` and `StudioPagination` after the name, such as "Storage,

@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart'
         RawWidgetsLocalizations;
 
 import '../density.dart';
+import '../device.dart';
 import '../page_motion.dart';
 import '../theme.dart';
 import 'host.dart';
@@ -46,6 +47,7 @@ class LedgerApp extends StatefulWidget {
     this.brightness,
     this.platform,
     this.density,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -88,6 +90,7 @@ class LedgerApp extends StatefulWidget {
     this.brightness,
     this.platform,
     this.density,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -189,6 +192,13 @@ class LedgerApp extends StatefulWidget {
   /// How high buttons, fields and rows are, in both themes; null takes each
   /// theme's own.
   final LedgerDensity? density;
+
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `LedgerDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [LedgerTheme] around it.
+  final LedgerDevice? device;
 
   /// The language; null follows the device.
   final Locale? locale;
@@ -338,6 +348,7 @@ class LedgerApp extends StatefulWidget {
       ..add(
         EnumProperty<TargetPlatform>('platform', platform, defaultValue: null),
       )
+      ..add(EnumProperty<LedgerDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<LedgerDensity>(
           'density',
@@ -468,6 +479,7 @@ class _LedgerAppState extends State<LedgerApp> {
       brightness: widget.brightness,
       platform: widget.platform,
       density: widget.density,
+      device: widget.device,
       child: FocusTraversalGroup(policy: _order, child: app),
     );
   }

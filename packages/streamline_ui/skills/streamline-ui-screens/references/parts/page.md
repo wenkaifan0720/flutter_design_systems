@@ -18,6 +18,7 @@ The app itself: the look in light and dark mode, page motion, toasts.
 - `StreamlineThemeData? theme`: The theme in light mode; null uses `StreamlineThemeData.light`.
 - `StreamlineThemeData? darkTheme`: The theme in dark mode; null uses `StreamlineThemeData.dark`.
 - `Brightness? brightness`: Light or dark mode; null follows the platform.
+- `StreamlineDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `StreamlineEffects? effects`: How strongly the materials shine, in place of the themes'; null keeps the themes'.
 - `Locale? locale`: The app's language; null follows the platform.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's localizations, before those of ui_core.
@@ -73,5 +74,7 @@ Tells the parts on a panel of your own that they sit in the enamel.
 - `required Widget child`: The widget below this widget in the tree.
 
 ## Its pieces
+
+`StreamlineDevice`: `desktop`, `mobile`
 
 `StreamlineFinish`: `mirror`, `satin`, `brushed`

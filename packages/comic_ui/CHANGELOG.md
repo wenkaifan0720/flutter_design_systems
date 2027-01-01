@@ -1,5 +1,12 @@
 ## 5.17.0
 
+### Added
+
+- `ComicDevice` gives a computer sizes of its own. With `desktop` controls and rows of a menu are 40 high and not 48.
+  With `mobile` they are as large as before, and a mouse gets the room of a finger too, for a till or a screen on a
+  wall. Set `device` on `ComicApp`, on a `ComicHost` or in `ComicThemeData`; `ComicDevice.adaptive(context)` asks the
+  device. Without it nothing changes, and a `density` still sets the sizes whatever the device is.
+
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `ComicSparkline`, `ComicPageDots`, `ComicStepProgress`, `ComicTimeline`, `ComicMeter` and

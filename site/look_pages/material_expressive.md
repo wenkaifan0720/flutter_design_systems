@@ -62,6 +62,10 @@ ExpressiveFilledButton(
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:material_expressive_ui/material_expressive_parts.dart`.
 
+## On a computer, a tablet and a phone
+
+There is no setting for the device: Google has one set of sizes, and the width of the window decides the rest, such as a bar or a rail. Only fields are lower on a computer, 48 and not 56.
+
 ## Make a component of your own
 
 `ExpressivePressable` is the press area and the surface in one: it changes its shape and its colour in each state, with Material's ripple and focus ring. For what else moves, `ExpressiveSpringTween` moves a value on one of the springs that `ExpressiveMotionKey` names.

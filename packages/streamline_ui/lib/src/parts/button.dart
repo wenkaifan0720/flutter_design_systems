@@ -10,6 +10,7 @@ import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
 import '../material/touch.dart';
+import '../theme/device.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -512,7 +513,10 @@ class StreamlineIconButton extends StatelessWidget {
       autofocus: autofocus,
       semanticLabel: semanticLabel,
       statesController: statesController,
-      minimumSize: const Size.square(48),
+      // A mouse needs no more than the key it sees.
+      minimumSize: Size.square(
+        theme.device == StreamlineDevice.desktop ? 40 : 48,
+      ),
       mouseCursor: cursorOf(layers),
       builder: (context, states, _) {
         final look = RawStyleOf(layers, states);

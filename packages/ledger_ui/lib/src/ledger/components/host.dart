@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 import 'package:flutter/widgets.dart';
 
 import '../density.dart';
+import '../device.dart';
 import '../theme.dart';
 import 'toast.dart';
 
@@ -29,6 +30,7 @@ class LedgerHost extends StatelessWidget {
     this.brightness,
     this.platform,
     this.density,
+    this.device,
     super.key,
   });
 
@@ -52,6 +54,13 @@ class LedgerHost extends StatelessWidget {
   /// LedgerHost(currency: 'EUR', density: LedgerDensity.compact, child: app)
   /// ```
   final LedgerDensity? density;
+
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `LedgerDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [LedgerTheme] around it.
+  final LedgerDevice? device;
 
   /// The currency of every amount, as an ISO 4217 code such as 'EUR'.
   ///
@@ -154,6 +163,7 @@ class LedgerHost extends StatelessWidget {
       ..add(
         EnumProperty<TargetPlatform>('platform', platform, defaultValue: null),
       )
+      ..add(EnumProperty<LedgerDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<LedgerDensity>(
           'density',
@@ -167,8 +177,9 @@ class LedgerHost extends StatelessWidget {
   Widget build(BuildContext context) {
     final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
     final tight = density;
-    LedgerThemeData dense(LedgerThemeData t) =>
-        tight == null ? t : t.copyWith(density: tight);
+    LedgerThemeData dense(LedgerThemeData t) => tight == null && device == null
+        ? t
+        : t.copyWith(density: tight, device: device);
     final night = dense(darkTheme ?? _base(Brightness.dark));
     final t = wanted == Brightness.dark
         ? night

@@ -6,10 +6,12 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../display.dart' show CarbonSpinner;
 import '../icons.dart';
 import '../layer.dart';
 import '../popovers.dart' show CarbonMenuItem;
 import '../theme.dart';
+import 'choice_faces.dart';
 import 'styled.dart';
 import 'words.dart';
 
@@ -133,6 +135,7 @@ class CarbonMenuRow extends StatelessWidget {
     this.focused = false,
     this.isOption = false,
     this.selected = false,
+    this.hasCheckbox = false,
     this.checked,
     this.isDestructiveAction = false,
     this.divider = false,
@@ -166,6 +169,10 @@ class CarbonMenuRow extends StatelessWidget {
   /// Whether it is the chosen option: it has a checkmark at its end.
   final bool selected;
 
+  /// Whether several can be [selected]: it has a checkbox at its start in place
+  /// of the checkmark.
+  final bool hasCheckbox;
+
   /// Whether it is checked, in a menu with choices; null in a menu without them.
   final bool? checked;
 
@@ -183,6 +190,28 @@ class CarbonMenuRow extends StatelessWidget {
 
   /// The styles of the menu, the first over the last.
   final List<RawStyle?> styles;
+
+  // As a [CarbonCheckbox].
+  Widget _box(BuildContext context, CarbonThemeData theme) {
+    final c = theme.colors;
+    return SizedBox.square(
+      dimension: CarbonMetrics.of(context).checkSide,
+      child: CarbonFrame(
+        decoration: CarbonDecoration(
+          fill: selected ? (enabled ? c.iconPrimary : c.iconDisabled) : null,
+          edge: selected
+              ? null
+              : enabled
+              ? c.iconPrimary
+              : c.iconDisabled,
+          radii: BorderRadiusDirectional.circular(
+            math.min(theme.shapes.corners.extraSmall, 5),
+          ),
+        ),
+        child: CarbonChoiceTick(value: selected, color: c.iconInverse),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -248,6 +277,10 @@ class CarbonMenuRow extends StatelessWidget {
             ),
             child: Row(
               children: [
+                if (hasCheckbox) ...[
+                  _box(context, theme),
+                  const SizedBox(width: CarbonSpacing.spacing03),
+                ],
                 if (checked case final on?) ...[
                   SizedBox.square(
                     dimension: layered.iconSize ?? 16,
@@ -306,7 +339,7 @@ class CarbonMenuRow extends StatelessWidget {
                       child: trailing!,
                     ),
                   ),
-                ] else if (selected) ...[
+                ] else if (selected && !hasCheckbox) ...[
                   const SizedBox(width: CarbonSpacing.spacing06),
                   CarbonIcon(
                     CarbonIcons.checkmark,
@@ -364,4 +397,69 @@ Widget carbonMenuEntryRow(
         states.contains(WidgetState.hovered) ||
         states.contains(WidgetState.pressed),
   );
+}
+
+/// What a list shows while a search for its options runs.
+Widget carbonSearchLoading(BuildContext context) => _SearchLine(
+  child: Row(
+    spacing: CarbonSpacing.spacing04,
+    children: [
+      const CarbonSpinner(size: 16),
+      Flexible(child: Text(RawWidgetsLocalizations.of(context).loadingLabel)),
+    ],
+  ),
+);
+
+/// What a list shows when the search for its options failed: a message, and a
+/// row that tries again.
+Widget carbonSearchFailed(
+  BuildContext context,
+  RawSearchError error, [
+  List<RawStyle?> styles = const [],
+]) {
+  final words = RawWidgetsLocalizations.of(context);
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      // The list says it as it appears; the row would say it twice.
+      ExcludeSemantics(
+        child: _SearchLine(child: Text(words.searchFailedMessage)),
+      ),
+      ExcludeFocus(
+        child: RawButton(
+          onPressed: error.retry,
+          semanticLabel: words.retryButtonLabel,
+          builder: (context, states, _) => CarbonMenuRow(
+            styles: styles,
+            label: words.retryButtonLabel,
+            highlighted: error.focused || states.contains(WidgetState.hovered),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class _SearchLine extends StatelessWidget {
+  const _SearchLine({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CarbonTheme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: CarbonSpacing.spacing05,
+        vertical: CarbonSpacing.spacing03,
+      ),
+      child: DefaultTextStyle.merge(
+        style: theme.textTheme.bodyCompact01.copyWith(
+          color: theme.colors.textSecondary,
+        ),
+        child: child,
+      ),
+    );
+  }
 }

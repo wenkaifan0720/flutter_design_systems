@@ -85,6 +85,7 @@ export 'terminal/components/swap.dart';
 export 'terminal/components/text_field.dart';
 export 'terminal/components/wayfinding.dart';
 export 'terminal/components/work_mark.dart';
+export 'terminal/device.dart';
 export 'terminal/fonts.dart';
 export 'terminal/grid.dart';
 export 'terminal/localizations.dart';

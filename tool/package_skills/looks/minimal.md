@@ -179,6 +179,8 @@ class _IssuesPageState extends State<IssuesPage> {
   `MinimalScaffold`; with a total or a count beside it, as a `MinimalActionBar`. There is no floating button.
 - Two to five main pages: `MinimalAppShell.branches` with a `MinimalScaffold` for each. It is a tab bar on a phone, a
   rail from 600 and a sidebar from 960.
+- On a computer controls are 28 high and rows of a menu 32; on a phone and a tablet controls are 32 high and rows of a menu 40. That comes by itself. Set `device: MinimalDevice.mobile` on `MinimalApp` only for a till
+  or a screen on a wall.
 - Another page: `Navigator.of(context).push(MinimalPageRoute<void>(builder: (context) => const IssuesPage()))`. The bar
   shows its back button by itself.
 

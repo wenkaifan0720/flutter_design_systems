@@ -6,6 +6,7 @@ import 'dart:math' as math;
 
 import 'tones.dart';
 import 'component_themes.dart';
+import 'device.dart';
 import 'shapes.dart';
 import 'knobs.dart';
 import 'ink.dart';
@@ -1562,7 +1563,8 @@ class ComicThemeData with Diagnosticable {
     this.onDots, {
     this.shapeScheme = comicShapeScheme,
     ComicShapes? shapes,
-    this.density = ComicDensity.standard,
+    this._density,
+    this.device,
     this.typeface = ComicTypeface.look,
     this.components = const ComicComponentThemes(),
     this.motion = const ComicMotion(),
@@ -1588,6 +1590,7 @@ class ComicThemeData with Diagnosticable {
     RawShapeScheme? shapeScheme,
     ComicShapes? shapes,
     ComicDensity? density,
+    ComicDevice? device,
     ComicTypeface? typeface,
     ComicComponentThemes? components,
     ComicMotion? motion,
@@ -1606,6 +1609,7 @@ class ComicThemeData with Diagnosticable {
     return shapeScheme == null &&
             shapes == null &&
             density == null &&
+            device == null &&
             typeface == null &&
             components == null &&
             motion == null &&
@@ -1621,6 +1625,7 @@ class ComicThemeData with Diagnosticable {
             shapeScheme: shapeScheme,
             shapes: shapes,
             density: density,
+            device: device,
             typeface: typeface,
             components: components,
             motion: motion,
@@ -1694,7 +1699,13 @@ class ComicThemeData with Diagnosticable {
   final ComicShapes shapes;
 
   /// How high the controls are.
-  final ComicDensity density;
+  ComicDensity get density =>
+      _density ?? device?.density ?? ComicDensity.standard;
+  final ComicDensity? _density;
+
+  /// The device that the components are made for: [ComicDevice.desktop] or
+  /// [ComicDevice.mobile]. When null, they have the sizes of [ComicDevice.mobile] everywhere.
+  final ComicDevice? device;
 
   /// The fonts, and how large they are.
   final ComicTypeface typeface;
@@ -1907,6 +1918,7 @@ class ComicThemeData with Diagnosticable {
     RawShapeScheme? shapeScheme,
     ComicShapes? shapes,
     ComicDensity? density,
+    ComicDevice? device,
     ComicTypeface? typeface,
     ComicComponentThemes? components,
     ComicMotion? motion,
@@ -1926,7 +1938,8 @@ class ComicThemeData with Diagnosticable {
     onDots ?? this.onDots,
     shapeScheme: shapeScheme ?? this.shapeScheme,
     shapes: shapes ?? (shapeScheme == null ? this.shapes : null),
-    density: density ?? this.density,
+    density: density ?? _density,
+    device: device ?? this.device,
     typeface: typeface ?? this.typeface,
     motion: motion ?? this.motion,
     components: components ?? this.components,
@@ -1953,7 +1966,10 @@ class ComicThemeData with Diagnosticable {
       // Between two held schemes, not held again.
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
       shapes: ComicShapes.lerp(a.shapes, b.shapes, t),
-      density: ComicDensity.lerp(a.density, b.density, t),
+      density: a._density == null && b._density == null
+          ? null
+          : ComicDensity.lerp(a.density, b.density, t),
+      device: t < .5 ? a.device : b.device,
       typeface: ComicTypeface.lerp(a.typeface, b.typeface, t),
       components: ComicComponentThemes.lerp(a.components, b.components, t),
       motion: ComicMotion.lerp(a.motion, b.motion, t),
@@ -1980,7 +1996,8 @@ class ComicThemeData with Diagnosticable {
           other.onDots == onDots &&
           other.shapeScheme == shapeScheme &&
           other.shapes == shapes &&
-          other.density == density &&
+          other._density == _density &&
+          other.device == device &&
           other.typeface == typeface &&
           other.components == components &&
           other.motion == motion &&
@@ -2000,7 +2017,8 @@ class ComicThemeData with Diagnosticable {
     onDots,
     shapeScheme,
     shapes,
-    density,
+    _density,
+    device,
     typeface,
     components,
     motion,
@@ -2023,6 +2041,9 @@ class ComicThemeData with Diagnosticable {
     properties.add(DiagnosticsProperty('shapeScheme', shapeScheme));
     properties.add(DiagnosticsProperty('shapes', shapes));
     properties.add(DiagnosticsProperty('density', density));
+    properties.add(
+      EnumProperty<ComicDevice>('device', device, defaultValue: null),
+    );
     properties.add(DiagnosticsProperty('typeface', typeface));
     properties.add(DiagnosticsProperty('components', components));
     properties.add(DiagnosticsProperty('motion', motion));
@@ -2225,10 +2246,15 @@ class _ComicInstall extends StatelessWidget {
     Widget under = child;
     // The theme's tap floors; with none given, Comic's (40 for a finger and a pointer alike) unless the app declares its
     // own above.
-    if (data.tapTargets case final targets?) {
-      under = RawTapTargetScope(targets: targets, child: under);
-    } else if (RawTapTargets.maybeOf(context) == null) {
-      under = RawTapTargetScope(targets: comicTapTargets, child: under);
+    final above = RawTapTargets.maybeOf(context);
+    final tall = data.device == ComicDevice.mobile;
+    if (data.tapTargets != null || above == null || tall) {
+      final targets = data.tapTargets ?? above ?? comicTapTargets;
+      under = RawTapTargetScope(
+        // What is made for a finger is as large to press with a mouse.
+        targets: tall ? targets.copyWith(pointer: targets.touch) : targets,
+        child: under,
+      );
     }
     // Comic's faces with their cap heights, over any an app scopes above: each label centres by its own capitals.
     under = RawTypefaceScope.merge(

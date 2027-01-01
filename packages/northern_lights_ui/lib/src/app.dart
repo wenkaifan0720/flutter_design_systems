@@ -10,6 +10,7 @@ import 'light/sight.dart';
 import 'parts/scroll_behavior.dart';
 import 'parts/toast.dart';
 import 'theme/colors.dart';
+import 'theme/device.dart';
 import 'theme/effects.dart';
 import 'theme/theme.dart';
 
@@ -43,6 +44,7 @@ class AuroraApp extends StatefulWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
     this.effects,
     this.locale,
     this.localizationsDelegates,
@@ -79,6 +81,7 @@ class AuroraApp extends StatefulWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
     this.effects,
     this.locale,
     this.localizationsDelegates,
@@ -169,6 +172,13 @@ class AuroraApp extends StatefulWidget {
   /// Whether the app is light or dark; null follows the device.
   final Brightness? brightness;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `AuroraDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [AuroraTheme] around it.
+  final AuroraDevice? device;
+
   /// The settings of the light in both themes, in place of their own.
   final AuroraEffects? effects;
 
@@ -216,6 +226,7 @@ class AuroraApp extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('title', title))
+      ..add(EnumProperty<AuroraDevice>('device', device, defaultValue: null))
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
@@ -250,6 +261,7 @@ class _AuroraAppState extends State<AuroraApp> {
       theme: widget.theme,
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
+      device: widget.device,
       effects: widget.effects,
       scrollBehavior: widget.scrollBehavior,
       child: builder == null
@@ -353,6 +365,7 @@ class AuroraHost extends StatefulWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
     this.effects,
     this.scrollBehavior = const AuroraScrollBehavior(),
   });
@@ -369,6 +382,13 @@ class AuroraHost extends StatefulWidget {
   /// Whether it is light or dark; null follows the device.
   final Brightness? brightness;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `AuroraDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [AuroraTheme] around it.
+  final AuroraDevice? device;
+
   /// The settings of the light in both themes, in place of their own.
   final AuroraEffects? effects;
 
@@ -382,6 +402,7 @@ class AuroraHost extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(EnumProperty<AuroraDevice>('device', device, defaultValue: null))
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
@@ -413,7 +434,7 @@ class _AuroraHostState extends State<AuroraHost> {
     final data = wanted == Brightness.dark
         ? widget.darkTheme ?? AuroraThemeData.dark()
         : widget.theme ?? AuroraThemeData.light();
-    return data.copyWith(effects: widget.effects);
+    return data.copyWith(effects: widget.effects, device: widget.device);
   }
 
   @override

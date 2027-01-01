@@ -6,6 +6,11 @@
   screen reader. The selected ones go together. The page "Drag and drop" shows it, and how files from another app get there.
 - `editor` of a `MinimalMentions`, for mentions and commands in any text editor, such as one for formatted text. It needs ui_core 3.29.0.
 - A `MinimalDataGrid` has check boxes that select rows, with a `RawDataGridColumn.selection()`.
+- `MinimalDevice` says which device the components are made for. With `desktop` controls are 28 high and rows of a
+  menu 32. With `mobile`, for a phone and a tablet, controls are 32 high and rows of a menu 40. Set `device` on
+  `MinimalApp`, on a `MinimalHost` or in `MinimalThemeData`. Without it the device decides, as before. With `mobile` a
+  mouse gets the room of a finger too, for a till or a screen on a wall. A `density` still sets the sizes whatever the
+  device is.
 
 ### Fixed
 
