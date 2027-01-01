@@ -460,6 +460,33 @@ final Map<String, Widget Function()> everyPart = {
     showTime: true,
     onChanged: any,
   ),
+  'week picker': () => SpectrumDatePicker(
+    labelText: 'Sprint',
+    unit: RawCalendarUnit.week,
+    value: DateTime(2026, 12, 15),
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2030),
+    onChanged: any,
+  ),
+  'month range picker': () => SpectrumDateRangePicker(
+    labelText: 'Report',
+    unit: RawCalendarUnit.month,
+    value: SpectrumDateRange(
+      start: DateTime(2026, 10),
+      end: DateTime(2026, 12, 31),
+    ),
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2030),
+    onChanged: any,
+  ),
+  'time range picker': () => const SpectrumTimeRangePicker(
+    labelText: 'Night shift',
+    value: RawTimeRange(
+      SpectrumTimeOfDay(hour: 22, minute: 0),
+      SpectrumTimeOfDay(hour: 6, minute: 0),
+    ),
+    onChanged: any,
+  ),
   'date range picker': () => SpectrumDateRangePicker(
     labelText: 'Leave',
     value: SpectrumDateRange(

@@ -41,7 +41,7 @@ class SpectrumDateRange {
 DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 
 /// A calendar to choose a day, or with [SpectrumCalendar.range] a range of
-/// days.
+/// days. With [unit] it is for whole weeks, months, quarters or years.
 ///
 /// For a field that opens a calendar, use a [SpectrumDatePicker].
 ///
@@ -63,8 +63,11 @@ class SpectrumCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onDateChanged,
     this.selectedDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.months = 1,
     this.autofocus = false,
     this.style,
@@ -81,8 +84,11 @@ class SpectrumCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onRangeChanged,
     this.selectedRange,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.months = 1,
     this.namedRanges = const [],
     this.autofocus = false,
@@ -109,13 +115,26 @@ class SpectrumCalendar extends StatefulWidget {
   /// Called with the range when both days are selected; null disables it.
   final ValueChanged<SpectrumDateRange>? onRangeChanged;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; all can when null.
+  /// Whether a day can be chosen; all can when null. Of a month, a quarter or a
+  /// year it gets the first day.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months are side by side.
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; that of
+  /// the app's language when null.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers where
+  /// weeks are chosen.
+  final bool? showWeekNumbers;
+
+  /// How many months are side by side; where months, quarters or years are
+  /// chosen, how many pages of them.
   final int months;
 
   /// Ranges to choose by name, such as "Last 7 days", beside or above the
@@ -154,6 +173,21 @@ class SpectrumCalendar extends StatefulWidget {
           defaultValue: null,
         ),
       )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(IntProperty('months', months, defaultValue: 1))
       ..add(
         IterableProperty<String>('namedRanges', [
@@ -177,6 +211,7 @@ class _SpectrumCalendarState extends State<SpectrumCalendar> {
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
     mode: widget._range ? RawCalendarMode.range : RawCalendarMode.single,
+    unit: widget.unit,
     selectedDate: widget.selectedDate,
     selectedRange: switch (widget.selectedRange) {
       final span? => RawDateRange(span.start, span.end),
@@ -193,6 +228,7 @@ class _SpectrumCalendarState extends State<SpectrumCalendar> {
     final rebuilt =
         old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate ||
+        old.unit != widget.unit ||
         old._range != widget._range;
     final moved = widget._range
         ? widget.selectedRange != old.selectedRange &&
@@ -226,9 +262,14 @@ class _SpectrumCalendarState extends State<SpectrumCalendar> {
 
   @override
   Widget build(BuildContext context) {
+    final numbers =
+        (widget.showWeekNumbers ?? widget.unit == RawCalendarUnit.week) &&
+        widget.unit.index <= RawCalendarUnit.week.index;
     final calendar = SpectrumMonths(
       controller: _controller,
       months: widget.months,
+      firstWeekday: widget.firstWeekday,
+      showWeekNumbers: numbers,
       autofocus: widget.autofocus,
       onChanged: _changed,
       style: widget.style,
@@ -239,7 +280,11 @@ class _SpectrumCalendarState extends State<SpectrumCalendar> {
             controller: _controller,
             ranges: widget.namedRanges,
             months: widget.months,
-            width: SpectrumMonths.widthOf(context, months: widget.months),
+            width: SpectrumMonths.widthOf(
+              context,
+              months: widget.months,
+              showWeekNumbers: numbers,
+            ),
             onChanged: (range) => _changed(range.end!),
             calendar: calendar,
           );
@@ -253,6 +298,8 @@ class SpectrumMonths extends StatelessWidget {
     super.key,
     required this.controller,
     this.months = 1,
+    this.firstWeekday,
+    this.showWeekNumbers = false,
     this.autofocus = false,
     this.isError = false,
     this.onChanged,
@@ -264,6 +311,12 @@ class SpectrumMonths extends StatelessWidget {
 
   /// How many months are shown.
   final int months;
+
+  /// The first day of a week; that of the app's language when null.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it.
+  final bool showWeekNumbers;
 
   /// Whether a day takes the focus when it first appears.
   final bool autofocus;
@@ -283,11 +336,17 @@ class SpectrumMonths extends StatelessWidget {
   static const double _beside = 8, _under = 4;
 
   /// The greatest width of [months]; on a phone, the width of the window.
-  static double widthOf(BuildContext context, {int months = 1}) {
+  static double widthOf(
+    BuildContext context, {
+    int months = 1,
+    bool showWeekNumbers = false,
+  }) {
     final window = MediaQuery.sizeOf(context).width;
     if (window < 480) return window;
     final day = 32 * SpectrumTheme.of(context).textTheme.scale.factor;
-    return months * (7 * day + 6 * _beside) + (months - 1) * _gap;
+    final week = 7 * day + 6 * _beside;
+    return months * (showWeekNumbers ? week * 8 / 7 : week) +
+        (months - 1) * _gap;
   }
 
   @override
@@ -296,10 +355,18 @@ class SpectrumMonths extends StatelessWidget {
     // are.
     maxScaleFactor: 1.3,
     child: ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: widthOf(context, months: months)),
+      constraints: BoxConstraints(
+        maxWidth: widthOf(
+          context,
+          months: months,
+          showWeekNumbers: showWeekNumbers,
+        ),
+      ),
       child: LayoutBuilder(
         builder: (context, room) {
-          final month = (room.maxWidth - (months - 1) * _gap) / months;
+          final whole = (room.maxWidth - (months - 1) * _gap) / months;
+          // The numbers have a column as wide as one of the seven.
+          final month = showWeekNumbers ? whole * 7 / 8 : whole;
           final day = math.min(
             32 * SpectrumTheme.of(context).textTheme.scale.factor,
             (month - 6 * _beside) / 7,
@@ -310,26 +377,28 @@ class SpectrumMonths extends StatelessWidget {
     ),
   );
 
-  int _placeOf(DateTime month) {
-    final first = controller.month;
-    return (month.year - first.year) * 12 + month.month - first.month;
-  }
-
   // Days of the side [day], [beside] apart.
   Widget _build(BuildContext context, double day, {required double beside}) {
     final layers = [style, SpectrumTheme.of(context).calendarStyle];
     final part = SpectrumPart(context, layers, const {});
     final c = part.colors;
     final words = RawWidgetsLocalizations.of(context);
-    final first = words.firstDayOfWeek;
+    final first = firstWeekday ?? words.firstDayOfWeek;
     return RawCalendarDatePicker(
       controller: controller,
       months: months,
+      firstWeekday: firstWeekday,
+      showWeekNumbers: showWeekNumbers,
       autofocus: autofocus,
       onChanged: onChanged,
-      showOutsideDays: false,
+      // A week is chosen whole, also where it is in two months.
+      showOutsideDays: controller.unit == RawCalendarUnit.week,
       headerBuilder: (context, header) {
-        final place = _placeOf(header.month);
+        final name = Text(
+          header.label,
+          textAlign: TextAlign.center,
+          style: part.text(part.type.title.l, part.ink(c.heading)),
+        );
         return Padding(
           padding: const EdgeInsets.only(bottom: 24),
           child: Row(
@@ -339,22 +408,26 @@ class SpectrumMonths extends StatelessWidget {
               // each name is in the middle and the weeks stand level.
               _arrow(
                 SpectrumIcons.chevronLeft,
-                words.previousMonthTooltip,
+                header.previousLabel,
                 header.previous,
-                shown: place <= 0,
+                shown: header.index == 0,
               ),
               Expanded(
-                child: Text(
-                  header.label,
-                  textAlign: TextAlign.center,
-                  style: part.text(part.type.title.l, part.ink(c.heading)),
-                ),
+                child: header.zoomOut == null
+                    ? name
+                    : Center(
+                        child: SpectrumActionButton(
+                          quiet: true,
+                          onPressed: header.zoomOut,
+                          child: name,
+                        ),
+                      ),
               ),
               _arrow(
                 SpectrumIcons.chevronRight,
-                words.nextMonthTooltip,
+                header.nextLabel,
                 header.next,
-                shown: place >= months - 1,
+                shown: header.index == months - 1,
               ),
             ],
           ),
@@ -379,17 +452,43 @@ class SpectrumMonths extends StatelessWidget {
         spacing: _gap,
         children: [for (final month in list) Expanded(child: month)],
       ),
-      dayBuilder: (context, details, states) => _day(
-        SpectrumPart(context, layers, {
+      weekNumberBuilder: (context, week, label) => SizedBox(
+        height: day + _under,
+        child: Center(
+          child: Text(
+            label,
+            maxLines: 1,
+            style: part.type.body.xs.copyWith(color: c.detail),
+          ),
+        ),
+      ),
+      weekBuilder: (context, states, days) =>
+          _week(SpectrumPart(context, layers, states), days, size: day),
+      dayBuilder: (context, details, states) {
+        final part = SpectrumPart(context, layers, {
           ...states,
           if (!details.enabled) WidgetState.disabled,
-        }),
-        details,
-        words: words,
-        size: day,
-        beside: beside,
-        column: (details.date.weekday - first) % 7,
-      ),
+        });
+        final column = (details.date.weekday - first) % 7;
+        return switch (details.unit) {
+          RawCalendarUnit.day => _day(
+            part,
+            details,
+            words: words,
+            size: day,
+            beside: beside,
+            column: column,
+          ),
+          RawCalendarUnit.week => _weekDay(
+            part,
+            details,
+            size: day,
+            beside: beside,
+            column: column,
+          ),
+          _ => _period(part, details, size: day),
+        };
+      },
     );
   }
 
@@ -416,7 +515,196 @@ class SpectrumMonths extends StatelessWidget {
   static Widget _inColumn(int column, Widget child) =>
       Align(alignment: AlignmentDirectional(-1 + column / 3, 0), child: child);
 
-  bool _isIn(RawCalendarDayDetails day) => day.inRange || day.inPreview;
+  // The whole of a week, for the pointer and the focus.
+  Widget _week(SpectrumPart part, Widget days, {required double size}) {
+    final c = part.colors;
+    final over =
+        part.isActive &&
+        !part.isFocused &&
+        !part.isSelected &&
+        !part.isDisabled;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Center(
+            child: part.surface(
+              SpectrumFace(
+                fill: c.gray[100].withValues(alpha: over ? 1 : 0),
+                radius: double.infinity,
+                focusGap: 2,
+              ),
+              child: SizedBox(height: size, width: double.infinity),
+            ),
+          ),
+        ),
+        days,
+      ],
+    );
+  }
+
+  // A day of a week that is chosen whole.
+  Widget _weekDay(
+    SpectrumPart part,
+    RawCalendarDayDetails day, {
+    required double size,
+    required double beside,
+    required int column,
+  }) {
+    final c = part.colors;
+    final chosen = day.isChosen && !part.isDisabled;
+    final (fill, _) = c.strongFill(isError ? c.negative : c.accent);
+    return _inBand(
+      part,
+      day,
+      height: size + _under,
+      closesStart: day.isRowStart,
+      closesEnd: day.isRowEnd,
+      reach: beside / 2,
+      fill: chosen ? fill : null,
+      column: column,
+      child: SizedBox.square(
+        dimension: size,
+        child: _words(
+          part,
+          day,
+          ink: part.ink(
+            part.isDisabled || !day.inMonth && !chosen
+                ? c.disabled
+                : chosen
+                ? const Color(0xFFFFFFFF)
+                : c.body,
+          ),
+          size: size,
+        ),
+      ),
+    );
+  }
+
+  // A month, a quarter or a year.
+  Widget _period(
+    SpectrumPart part,
+    RawCalendarDayDetails day, {
+    required double size,
+  }) {
+    final c = part.colors;
+    final chosen = day.isChosen;
+    final (fill, active) = c.strongFill(isError ? c.negative : c.accent);
+    final off = c.gray[100].withValues(alpha: 0);
+    return Center(
+      child: _inBand(
+        part,
+        day,
+        height: size + 12,
+        closesStart: day.isRowStart || day.isRangeStart,
+        closesEnd: day.isRowEnd || day.isRangeEnd || day.isPreviewEnd,
+        reach: 0,
+        child: SpectrumPressable(
+          minSize: Size.zero,
+          child: part.surface(
+            SpectrumFace(
+              fill: part.isDisabled
+                  ? off
+                  : chosen
+                  ? part.isActive
+                        ? active
+                        : fill
+                  : part.isHovered || part.isPressed
+                  ? day.inBand
+                        ? (isError
+                              ? c.negative
+                              : c.palette[SpectrumHue.blue])[500]
+                        : c.gray[100]
+                  : off,
+              radius: double.infinity,
+              focusGap: chosen ? 2 : -2,
+            ),
+            child: Container(
+              width: double.infinity,
+              height: size,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: _words(
+                part,
+                day,
+                ink: part.ink(
+                  part.isDisabled
+                      ? c.disabled
+                      : chosen
+                      ? const Color(0xFFFFFFFF)
+                      : part.isActive
+                      ? c.heading
+                      : c.body,
+                ),
+                size: size,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // The number or the name of [day], with a dot under today's.
+  static Widget _words(
+    SpectrumPart part,
+    RawCalendarDayDetails day, {
+    required Color ink,
+    required double size,
+  }) => Stack(
+    alignment: Alignment.center,
+    children: [
+      Text(
+        day.label,
+        maxLines: 1,
+        softWrap: false,
+        style: part.text(part.type.body.s, ink),
+      ),
+      if (day.isToday)
+        Positioned(
+          bottom: size / 8,
+          child: DecoratedBox(
+            decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
+            child: SizedBox.square(dimension: part.px(4)),
+          ),
+        ),
+    ],
+  );
+
+  // [child] before its share of a range's band, or of a week's own [fill].
+  Widget _inBand(
+    SpectrumPart part,
+    RawCalendarDayDetails day, {
+    required double height,
+    required bool closesStart,
+    required bool closesEnd,
+    required double reach,
+    Color? fill,
+    int? column,
+    required Widget child,
+  }) {
+    final c = part.colors;
+    final band = isError ? c.negative : c.palette[SpectrumHue.blue];
+    final ltr = part.direction == TextDirection.ltr;
+    _Band paint(Color color, {bool isEdge = false}) => _Band(
+      color,
+      isEdge: isEdge,
+      closesLeft: ltr ? closesStart : closesEnd,
+      closesRight: ltr ? closesEnd : closesStart,
+      reach: reach,
+    );
+    final piece = fill == null && !day.inBand
+        ? child
+        : CustomPaint(
+            painter: paint(fill ?? c.subtle(band)),
+            foregroundPainter: fill == null
+                ? paint(isError ? band[900] : band[800], isEdge: true)
+                : null,
+            child: child,
+          );
+    return SizedBox(
+      height: height,
+      child: column == null ? Center(child: piece) : _inColumn(column, piece),
+    );
+  }
 
   Widget _day(
     SpectrumPart part,
@@ -429,17 +717,11 @@ class SpectrumMonths extends StatelessWidget {
     final c = part.colors;
     final isStart = day.isRangeStart;
     final isEnd = day.isRangeEnd || day.isPreviewEnd;
-    final chosen = day.selected || isStart || isEnd;
-    final whole = switch (controller.selectedRange) {
-      RawDateRange(:final start, :final end?) => start != end,
-      _ => false,
-    };
-    final banded = _isIn(day) && (whole || day.inPreview);
+    final chosen = day.isChosen;
+    final banded = day.inBand;
     final date = day.date;
-    final isFirst = date.day == 1;
-    final isLast = date.add(const Duration(days: 1, hours: 2)).day == 1;
-    final closesStart = isStart || column == 0 || isFirst;
-    final closesEnd = isEnd || column == 6 || isLast;
+    final closesStart = isStart || day.isRowStart;
+    final closesEnd = isEnd || day.isRowEnd;
     final ltr = part.direction == TextDirection.ltr;
     final blue = c.palette[SpectrumHue.blue];
     final band = isError ? c.negative : blue;
@@ -584,6 +866,7 @@ class _Band extends CustomPainter {
           isEdge
               ? (Paint()
                   ..color = color
+                  ..strokeWidth = 1
                   ..style = PaintingStyle.stroke)
               : paint,
         )
