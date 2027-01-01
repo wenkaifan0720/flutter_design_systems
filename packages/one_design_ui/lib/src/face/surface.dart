@@ -205,9 +205,9 @@ class _OneSurfaceState extends State<OneSurface>
       from,
       to,
       _n.mix.x,
-      onA: _n.from,
-      onB: _n.fill,
-      page: _colors!.card,
+      // As they are seen on the card: mixed, they are what is drawn.
+      onA: Color.alphaBlend(_n.from, _colors!.card),
+      onB: Color.alphaBlend(_n.fill, _colors!.card),
     ),
     (_, final to) => to,
   };

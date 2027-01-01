@@ -1522,14 +1522,15 @@ class _AnimatedGlossSurfaceState extends State<AnimatedGlossSurface>
     // Glazes do not overshoot; the press's travel and lift may, a little.
     final colours = GlossSurfaceDecoration.lerp(_from, _to, t.clamp(0.0, 1.0));
     double d(double a, double b) => a + (b - a) * t;
+    // The middles as they are seen on the page: mixed, they are what is drawn.
+    final page = GlossTheme.of(context).colors.page;
     return colours.copyWith(
       foreground: RawPalette.lerpForeground(
         _from.foreground,
         _to.foreground,
         t,
-        onA: _from.middle,
-        onB: _to.middle,
-        page: GlossTheme.of(context).colors.page,
+        onA: Color.alphaBlend(_from.middle, page),
+        onB: Color.alphaBlend(_to.middle, page),
       ),
       travel: d(_from.travel, _to.travel).clamp(0.0, 1.0),
       lift: d(_from.lift, _to.lift).clamp(-1.0, 1.0),

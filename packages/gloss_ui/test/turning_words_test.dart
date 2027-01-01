@@ -1,5 +1,7 @@
 // A day can be read in every frame as it is chosen: its figure changes colour at the
 // moment both colours read on what is drawn.
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
@@ -49,18 +51,30 @@ void main() {
         page,
       );
 
+      const days = ['12', '17'];
+      final before = {for (final day in days) day: figure(day)};
+      final film = <(String, Color, Color)>[];
       await tester.tap(find.text('17'));
       for (var frame = 0; frame < 40; frame++) {
         await tester.pump(const Duration(milliseconds: 16));
-        for (final day in ['12', '17']) {
-          expect(
-            RawPalette.contrastRatio(figure(day), drawn(day)),
-            greaterThan(2.8),
-            reason: '$day, frame $frame',
-          );
+        for (final day in days) {
+          film.add(('$day, frame $frame', figure(day), drawn(day)));
         }
       }
+      await tester.pumpAndSettle();
       expect(chosen.day, 17);
+      for (final (name, now, ground) in film) {
+        double read(Color color) => RawPalette.contrastRatio(color, ground);
+        final day = name.substring(0, 2);
+        // Halfway, white and the accent of today read equally well: at 2.70.
+        expect(read(now), greaterThan(2.7), reason: name);
+        if (read(now) >= 4.5) continue;
+        expect(
+          read(now),
+          greaterThan(math.max(read(before[day]!), read(figure(day))) - 0.01),
+          reason: '$name: the other colour reads better',
+        );
+      }
     });
   }
 }
