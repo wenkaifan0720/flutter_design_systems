@@ -158,6 +158,67 @@ void main() {
     expect(presses, 1, reason: 'lifted back on it');
   });
 
+  testWidgets('a press right after a tap is let go outside too', (
+    tester,
+  ) async {
+    await tester.pumpWidget(stage(scope: apple));
+    for (final (kind, outside) in const [
+      (PointerDeviceKind.mouse, Offset(150, 110)),
+      (PointerDeviceKind.touch, Offset(215, 110)),
+    ]) {
+      presses = 0;
+      await tester.tapAt(middle, kind: kind);
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(isPressed(), isTrue, reason: 'the tap shows its least time');
+      final again = await tester.startGesture(middle, kind: kind);
+      await tester.pump();
+      await again.moveTo(outside);
+      await tester.pump();
+      expect(isPressed(), isFalse);
+      await again.up();
+      await tester.pumpAndSettle();
+      expect(presses, 1, reason: '$kind');
+    }
+  });
+
+  testWidgets('quick taps act each, and a list still takes the next press', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      stage(
+        scope: apple,
+        round: (button) => SizedBox(
+          width: 40,
+          height: 100,
+          child: ListView(children: [button, const SizedBox(height: 400)]),
+        ),
+      ),
+    );
+    for (final kind in const [
+      PointerDeviceKind.mouse,
+      PointerDeviceKind.touch,
+    ]) {
+      presses = 0;
+      for (var i = 0; i < 3; i++) {
+        await tester.tapAt(middle, kind: kind);
+        await tester.pump(const Duration(milliseconds: 40));
+        expect(isPressed(), isTrue);
+      }
+      await tester.pumpAndSettle();
+      expect(presses, 3, reason: '$kind');
+      expect(isPressed(), isFalse);
+    }
+    await tester.tapAt(middle);
+    await tester.pump(const Duration(milliseconds: 40));
+    final finger = await tester.startGesture(middle);
+    await finger.moveBy(const Offset(0, -30));
+    await tester.pump();
+    expect(isPressed(), isFalse, reason: 'the list scrolls');
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(presses, 4);
+  });
+
   testWidgets('the reach counts from the box that takes the taps, not from '
       'the face drawn in it', (tester) async {
     // A face 20 by 20 in a box 44 by 44 that takes the taps: its left top at

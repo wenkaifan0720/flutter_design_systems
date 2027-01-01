@@ -19,6 +19,8 @@
 - Page Up and Page Down scroll the page on a tablet with a keyboard, also when a sidebar beside it is a list, too. Flutter's own action threw
   an error there.
 - A toast makes room for the next one with a movement, and the others close up with one as it leaves. They jumped.
+- A press on a `RawButton` within a tenth of a second of the last tap shows and lets go like any other. Slid off the button
+  and let go there, it still acted.
 
 ## 3.25.0
 
