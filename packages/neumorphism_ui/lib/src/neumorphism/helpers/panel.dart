@@ -69,7 +69,7 @@ NeumorphicStyle neumorphicOptionStyleIn(NeumorphicThemeData theme) =>
         ),
       );
 
-/// The space above and below the words of a row in [theme].
+/// The space above and below the label of a row in [theme].
 double neumorphicRowRoomIn(NeumorphicThemeData theme) =>
     theme.device == null ? 10 : math.max(4, 10 + theme.density.heightDelta / 2);
 

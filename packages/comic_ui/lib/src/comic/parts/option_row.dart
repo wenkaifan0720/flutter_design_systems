@@ -45,7 +45,7 @@ Widget comicFieldOption(
   );
 }
 
-/// The space above and below the words of a row of a menu or a list in [theme]: 12, or that of the device that the theme
+/// The space above and below the label of a row of a menu or a list in [theme]: 12, or that of the device that the theme
 /// names.
 double comicRowRoomIn(ComicThemeData theme) =>
     theme.device == null ? 12 : math.max(4, 12 + theme.density.heightDelta / 2);
