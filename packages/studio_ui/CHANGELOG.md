@@ -1,5 +1,14 @@
 ## 5.14.0
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `StudioMeter`, `StudioStepper` and `StudioPagination` after the name, such as "Storage,
+  70%". It read the name alone.
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
+
+## 5.13.0
+
 ### Added
 
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
@@ -11,8 +20,6 @@
 
 ### Fixed
 
-- On a Mac, VoiceOver reads the value of `StudioMeter`, `StudioStepper` and `StudioPagination` after the name, such as "Storage,
-  70%". It read the name alone.
 - A `StudioTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
 - A screen reader hears the error of a radio group, a `StudioStepper` and a `StudioTimePicker` once as it comes, and
@@ -23,8 +30,6 @@
   sideways.** The last destinations ran out of it, where nobody could reach them.
 - On a phone held sideways they keep clear of the notch. It lay over the icons.
 - A screen reader finds the words of an `error` widget once, with its field. It read them a second time under it.
-- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
-  the menus of macOS. It went on to the next.
 
 ## 5.12.0
 
