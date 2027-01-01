@@ -3,6 +3,8 @@
 - **With an iPad's sizes the second button of a mouse or a trackpad opens the menu of a button**, as on an iPad: of a `GlassMenu`, of a
   `GlassBarItem.menu` in a bar and of a `GlassSplitButton`, there on its words too. It did nothing. In a browser it does so where your app has turned
   the browser's own menu off, with `BrowserContextMenu.disableContextMenu`.
+- **With an iPad's sizes a long click opens a `GlassContextMenu`**, as a finger that rests there does and as on an iPad: what is held lifts, and the
+  pointer can go on to a row. It counted as a click. A right click still shows the menu alone at the pointer.
 
 ## 1.5.0
 

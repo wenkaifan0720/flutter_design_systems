@@ -247,6 +247,50 @@ void main() {
     },
   );
 
+  testWidgets(
+    "a long click on what has a context menu opens it as a finger's hold does",
+    (t) async {
+      await show(t, buttons.values.last.$1());
+      final mouse = await press(t, opener('card'));
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.text('Share'), findsNothing, reason: 'after .5 s');
+      for (var i = 0; i < 40; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      expect(find.text('Share'), findsOneWidget, reason: 'after 1.1 s');
+      await mouse.up();
+      await t.pumpAndSettle();
+      expect(find.text('Share'), findsOneWidget, reason: 'let go');
+      expect(ran, isEmpty);
+    },
+  );
+
+  testWidgets('a long click goes on to a row and chooses it', (t) async {
+    await show(t, buttons.values.last.$1());
+    final mouse = await press(t, opener('card'));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pumpAndSettle();
+    await mouse.moveTo(t.getCenter(find.text('Move')));
+    await t.pump(const Duration(milliseconds: 100));
+    await mouse.up();
+    await t.pumpAndSettle();
+    expect(ran, ['Move']);
+  });
+
+  testWidgets("with a Mac's sizes a long click is a click", (t) async {
+    await show(t, GlassSizes.desktop(child: buttons.values.last.$1()));
+    final mouse = await press(t, opener('card'));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pumpAndSettle();
+    expect(find.text('Share'), findsNothing);
+    await mouse.up();
+    await t.pumpAndSettle();
+    expect(ran, ['tapped']);
+    expect(find.text('Share'), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
   testWidgets('of two context menus one in the other the inner one opens', (
     t,
   ) async {
