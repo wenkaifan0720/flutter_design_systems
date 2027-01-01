@@ -1012,8 +1012,10 @@ class RawDataGridController<R extends Object>
   List<RawDataGridColumn<R>> get columns =>
       super.columns as List<RawDataGridColumn<R>>;
 
-  RawDataGridColumn<R> _columnOf(String id) =>
-      columns.firstWhere((column) => column.id == id);
+  RawDataGridColumn<R> _columnOf(String id) => columns.firstWhere(
+    (column) => column.id == id,
+    orElse: () => throw ArgumentError('The grid has no column "$id".'),
+  );
 
   /// What stands at the top of a [RawDataGridController.tree]. Give it new ones
   /// when something in them has changed; [rows] has them all.

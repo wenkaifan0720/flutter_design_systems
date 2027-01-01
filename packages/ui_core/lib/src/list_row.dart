@@ -57,7 +57,7 @@ class RawListRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Parts(
-    row: Builder(builder: (context) => builder(context, const _Room())),
+    row: Builder(builder: (context) => builder(context, _Room(context))),
     control: control,
   );
 
@@ -224,16 +224,38 @@ class _RenderListRow extends RenderBox
 
 // The control's room at the end of the row's content.
 class _Room extends LeafRenderObjectWidget {
-  const _Room();
+  const _Room(this.row);
+
+  // Where the row is built: another row may lie between it and the room.
+  final BuildContext row;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderRoom();
+  _RenderRoom createRenderObject(BuildContext context) =>
+      _RenderRoom(row.findAncestorRenderObjectOfType<_RenderListRow>()!);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderRoom renderObject) =>
+      renderObject.listRow = row
+          .findAncestorRenderObjectOfType<_RenderListRow>()!;
 }
 
 class _RenderRoom extends RenderBox {
-  _RenderListRow? _listRow;
+  _RenderRoom(this._listRow);
 
-  Size get _wanted => _listRow?._roomSize ?? Size.zero;
+  _RenderListRow _listRow;
+  set listRow(_RenderListRow value) {
+    if (_listRow == value) return;
+    _leave();
+    _listRow = value;
+    if (attached) value._room = this;
+    markNeedsLayout();
+  }
+
+  Size get _wanted => _listRow._roomSize;
+
+  void _leave() {
+    if (_listRow._room == this) _listRow._room = null;
+  }
 
   // Its middle in [row], from where each box down to it lies.
   Offset centreIn(_RenderListRow row) {
@@ -251,17 +273,12 @@ class _RenderRoom extends RenderBox {
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    var above = parent;
-    while (above != null && above is! _RenderListRow) {
-      above = above.parent;
-    }
-    _listRow = (above as _RenderListRow?)?.._room = this;
+    _listRow._room = this;
   }
 
   @override
   void detach() {
-    if (_listRow?._room == this) _listRow?._room = null;
-    _listRow = null;
+    _leave();
     super.detach();
   }
 

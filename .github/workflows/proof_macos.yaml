@@ -34,33 +34,29 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - name: Resolve the workspace
         run: flutter pub get
-      # Without the sandbox, in which it could neither read the questions nor write the answers; and as wide as on Windows.
-      - name: Build the pages
-        working-directory: packages/liquid_glass_design_ui/example
+      # Ordinary text fields without the sandbox, in which it could neither read the questions nor write the answers: with ui_core as it was
+      # published before VoiceOver was told anything, with the names alone, and with all of it.
+      - name: Build the plain fields three times
         run: |
-          flutter create --platforms=macos --project-name liquid_glass_design_ui_example .
-          /usr/libexec/PlistBuddy -c "Set :com.apple.security.app-sandbox false" macos/Runner/Release.entitlements
-          cp ../../../.github/proof/MainFlutterWindow.swift macos/Runner/MainFlutterWindow.swift
-          flutter build macos --release -t lib/reader.dart
-      # Ordinary text fields, with ui_core as it was published before VoiceOver was told anything, and as it is here.
-      - name: Build the plain fields twice
-        run: |
-          for which in before after; do
+          git clone --quiet --depth 1 --branch uicore/mac-names "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/only_names"
+          test "$(git -C "$RUNNER_TEMP/only_names" rev-parse HEAD)" = cf0ef00c076d258532bfd069b4b17d2f1aeb00c6
+          for which in before names after; do
             dir="$RUNNER_TEMP/$which"
             flutter create --platforms=macos --project-name plain "$dir" > /dev/null
             cp .github/proof/plain/*.dart "$dir/lib/"
             /usr/libexec/PlistBuddy -c "Set :com.apple.security.app-sandbox false" "$dir/macos/Runner/Release.entitlements"
           done
           (cd "$RUNNER_TEMP/before" && flutter pub add ui_core:3.27.0 && flutter build macos --release)
+          (cd "$RUNNER_TEMP/names" && flutter pub add ui_core --path="$RUNNER_TEMP/only_names/packages/ui_core" && flutter build macos --release)
           (cd "$RUNNER_TEMP/after" && flutter pub add ui_core --path="$GITHUB_WORKSPACE/packages/ui_core" && flutter build macos --release)
       - name: What VoiceOver says
-        timeout-minutes: 17
+        timeout-minutes: 18
         run: |
-          app=$(find packages/liquid_glass_design_ui/example/build/macos/Build/Products/Release -maxdepth 1 -name '*.app')
-          node .github/proof/voice.mjs "$app/Contents/MacOS/$(basename "$app" .app)" read begins,worth,panel,systembar,window,sheet,alert,menus "before=$RUNNER_TEMP/before/build/macos/Build/Products/Release/plain.app/Contents/MacOS/plain" "after=$RUNNER_TEMP/after/build/macos/Build/Products/Release/plain.app/Contents/MacOS/plain"
+          built() { echo "$1=$RUNNER_TEMP/$1/build/macos/Build/Products/Release/plain.app/Contents/MacOS/plain"; }
+          node .github/proof/voice.mjs - read three "$(built before)" "$(built names)" "$(built after)"
       - name: Should the app have crashed
         if: always()
-        run: cp ~/Library/Logs/DiagnosticReports/liquid_glass*.ips read/ 2> /dev/null || true
+        run: cp ~/Library/Logs/DiagnosticReports/plain*.ips read/ 2> /dev/null || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

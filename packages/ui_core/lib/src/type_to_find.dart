@@ -40,12 +40,16 @@ class RawTypeToFind extends StatefulWidget {
   const RawTypeToFind({
     super.key,
     this.enabled = true,
+    this.inMenu = false,
     this.labelOf,
     required this.child,
   });
 
   /// Whether a letter goes to a row.
   final bool enabled;
+
+  /// {@macro ui_core.RawTypedLetters.inMenu}
+  final bool inMenu;
 
   /// The text by which the row with this focus node is found, null for a row
   /// that isn't. When this is null, the row's own text is used.
@@ -62,6 +66,7 @@ class RawTypeToFind extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
+      ..add(FlagProperty('inMenu', value: inMenu, ifTrue: 'in a menu'))
       ..add(
         ObjectFlagProperty<String? Function(FocusNode row)?>.has(
           'labelOf',
@@ -72,7 +77,15 @@ class RawTypeToFind extends StatefulWidget {
 }
 
 class _RawTypeToFindState extends State<RawTypeToFind> {
-  final RawTypedLetters _letters = RawTypedLetters();
+  late RawTypedLetters _letters = RawTypedLetters(inMenu: widget.inMenu);
+
+  @override
+  void didUpdateWidget(RawTypeToFind old) {
+    super.didUpdateWidget(old);
+    if (widget.inMenu == old.inMenu) return;
+    _letters.dispose();
+    _letters = RawTypedLetters(inMenu: widget.inMenu);
+  }
 
   @override
   void dispose() {
@@ -165,7 +178,21 @@ class _RawTypeToFindState extends State<RawTypeToFind> {
 ///
 /// {@category Overlays & routes}
 class RawTypedLetters {
+  /// Finds rows by what is typed from now on.
+  RawTypedLetters({this.inMenu = false});
+
+  /// {@template ui_core.RawTypedLetters.inMenu}
+  /// Whether the rows are a menu's.
+  ///
+  /// On a Mac a letter goes to the first row of a menu that starts with it,
+  /// each time; in a list, and elsewhere, the same letter again goes on to the
+  /// next.
+  /// {@endtemplate}
+  final bool inMenu;
+
   static const Duration _run = Duration(milliseconds: 700);
+
+  static bool get _onMac => defaultTargetPlatform == TargetPlatform.macOS;
 
   String _typed = '';
   Timer? _pause;
@@ -199,8 +226,10 @@ class RawTypedLetters {
     _pause?.cancel();
     _pause = Timer(_run, () => _typed = '');
     var to = _find(_typed, labels, from);
-    // Letters that spell nothing start over from this one.
-    if (to == null && _typed != letter) {
+    // Letters that spell nothing start over from this one. On a Mac the same one
+    // typed quickly stays where it is, in its lists (AppKit's, macOS 27.3) as in
+    // its menus.
+    if (to == null && _typed != letter && !(_onMac && _same(_typed))) {
       _typed = letter;
       to = _find(letter, labels, from);
     }
@@ -209,14 +238,21 @@ class RawTypedLetters {
 
   int? _find(String typed, List<String?> labels, int from) {
     final first = typed.characters.first;
-    final query = typed.characters.every((c) => c == first) ? first : typed;
-    final start = from < 0 ? 0 : from + (query == first ? 1 : 0);
+    final query = !_onMac && _same(typed) ? first : typed;
+    final start = switch (query == first) {
+      _ when from < 0 => 0,
+      true => _onMac && inMenu ? 0 : from + 1,
+      false => from,
+    };
     for (var k = 0; k < labels.length; k++) {
       final i = (start + k) % labels.length;
       if (labels[i]?.toLowerCase().startsWith(query) ?? false) return i;
     }
     return null;
   }
+
+  static bool _same(String typed) =>
+      typed.characters.every((c) => c == typed.characters.first);
 
   /// Forgets what was typed, and stops waiting for more.
   void dispose() => _pause?.cancel();

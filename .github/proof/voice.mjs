@@ -46,7 +46,8 @@ const STEPS = {
   repeat: ['walk 1', 'type fig', 'walk 1', 'type plum', 'walk 2', 'type pear', 'key left', 'key shift+tab', 'key shift+tab', 'type s', 'tree'],
   cleared: ['walk 1', 'type fig', 'walk 2', 'key space', 'walk 1', 'key shift+tab', 'key shift+tab', 'key space', 'walk 1', 'key space', 'walk 1', 'tree'],
   plain: ['walk 1', 'type fig pie', 'key left', 'key shift+left', 'key option+left', 'key command+a', 'key back', 'type pear', 'walk 1', 'type elm', 'key shift+tab', 'walk 2', 'type one', 'key enter', 'type two', 'key up', 'key down', 'walk 1', 'key shift+tab', 'next 1', 'next 1', 'back 1', 'back 1', 'away'],
-  plain_secret: ['walk 1', 'type fig pie', 'key left', 'key shift+left', 'key option+left', 'key command+a', 'key back', 'type pear', 'walk 1', 'type elm', 'key shift+tab', 'walk 2', 'type one', 'key enter', 'type two', 'key up', 'key down', 'walk 1', 'key shift+tab', 'next 1', 'next 1', 'back 1', 'back 1', 'away'],
+  // Into the password and out of it, twice, with the keyboard; then VoiceOver goes through all of it by itself.
+  plain_secret: ['walk 1', 'type fig', 'walk 1', 'type elm', 'walk 3', 'type plum', 'key left', 'key shift+tab', 'key shift+tab', 'key shift+tab', 'key shift+tab', 'walk 4', 'type s', 'key back', 'key command+a', 'key shift+tab', 'key shift+tab', 'key shift+tab', 'type s', 'key shift+tab', 'next 4', 'back 2', 'away'],
   filled: ['next 2', 'act', 'next 1', 'tree'],
   states: ['walk 1', 'next 1', 'act', 'next 1', 'act', 'next 1', 'act', 'act', 'next 6', 'given', 'tree'],
   values: ['walk 1', 'next 4', 'given', 'tree'],
@@ -277,7 +278,10 @@ async function page(app, name, folder) {
         } else if (verb === 'away') {
           await events('set frontmost of process "Finder" to true');
           await pause(1500);
+          say(`  with the keys, while another app is in front: ${await keysOf(program.pid)}`);
           await events(`set frontmost of (first process whose unix id is ${program.pid}) to true`);
+          await pause(1500);
+          say(`  with the keys, back in front: ${await keysOf(program.pid)}`);
         }
         else if (verb === 'do') say(`  ${(await own(`press ${what}`)).trim()}`);
         else {
@@ -588,6 +592,48 @@ if (names.startsWith('begins')) {
   }
   asking?.kill();
   await voiceOver.stop().catch(() => {});
+  console.log(table.join('\n'), faults.length ? `\nFAULTS\n${faults.join('\n')}` : '\nno fault');
+  process.exit(faults.length ? 1 : 0);
+}
+// The same plain fields three times: as published, with the names alone, and with all of it. And what the app does while nobody does anything.
+if (names === 'three') {
+  const where = path.resolve(folder), to = Object.fromEntries(others.map((one) => one.split('=')));
+  const spent = async (pid) => {
+    const { stdout } = await run('/bin/ps', ['-o', 'time=', '-p', String(pid)]);
+    return stdout.trim().split(':').map(Number).reduce((all, part) => all * 60 + part, 0);
+  };
+  await voiceOver.start({ capture: false, restoreUserScreenReader: false });
+  listen();
+  const told = () => fs.writeFileSync(path.join(where, 'TABLE.txt'), table.join('\n'));
+  for (const which of Object.keys(to)) fs.mkdirSync(path.join(where, which), { recursive: true });
+  for (const turn of [1, 2]) {
+    for (const which of Object.keys(to)) {
+      await scene(new Scene(path.resolve(to[which]), 'plain', path.join(where, which), `rest_${turn}`, false), async (made) => {
+        for (let i = 0; i < 4; i++) await made.key('tab');
+        await pause(4000);
+        made.say(`with the keys: ${await keysOf(made.program.pid)}`);
+        const before = await spent(made.program.pid), began = Date.now();
+        await pause(20000);
+        const all = ((await spent(made.program.pid)) - before) * 1000, time = Date.now() - began;
+        table.push(`${which} ${turn}: ${all.toFixed(0)} ms of the processor in ${time} ms at rest, ${((all / time) * 100).toFixed(2)} %`);
+        made.say(table.at(-1));
+      });
+      told();
+    }
+  }
+  for (const name of ['plain_secret', 'plain']) {
+    for (const which of Object.keys(to)) {
+      await page(path.resolve(to[which]), name, path.join(where, which));
+      console.log(which, name, 'ended');
+    }
+  }
+  asking?.kill();
+  await voiceOver.stop().catch(() => {});
+  // And with the reader off: the texts that other programs get.
+  await switchedOff();
+  await pause(3000);
+  for (const which of Object.keys(to)) await scene(new Scene(path.resolve(to[which]), 'plain_secret', path.join(where, which), 'unread', which !== 'before'), unread);
+  fs.writeFileSync(path.join(where, 'FAULTS.txt'), faults.join('\n') || 'none');
   console.log(table.join('\n'), faults.length ? `\nFAULTS\n${faults.join('\n')}` : '\nno fault');
   process.exit(faults.length ? 1 : 0);
 }
