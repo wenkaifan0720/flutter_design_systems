@@ -1848,6 +1848,7 @@
   "dialog": {"of":"861d4b90","seen":{"corner":"rrrr","border":"oooo","shadow":"oooo"}},
   "disclosure": {"of":"f014c063","seen":{"border":"rrrr"}},
   "divider": {"of":"db977fe6","seen":{"corner":"rrrr","border":"rrrr"}},
+  "docked-panels": {"of":"e15ecc9f","seen":{"corner":"rrrr","border":"rrrr"}},
   "empty-state": {"of":"36daab3d","seen":{"corner":"rrrr","border":"rrrr"}},
   "file-upload": {"of":"dbbcb651","seen":{"corner":"rrrr","border":"rrrr"}},
   "filter-editor": {"of":"1fb10c8a","seen":{"corner":"rrrr","border":"rrrr","shadow":"oooo"}},
