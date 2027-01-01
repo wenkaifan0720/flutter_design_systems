@@ -712,13 +712,10 @@ class _KeycapKit extends StudioKit {
             onPressed: () => onChanged(option),
           ),
       ],
-      builder: (context, anchor) => Semantics(
-        container: true,
-        button: true,
+      builder: (context, anchor) => StintRowSemantics(
         expanded: anchor.isOpen,
         label: '$label: $name',
         onTap: anchor.toggle,
-        excludeSemantics: true,
         child: KeycapButton(
           style: KeycapButton.styleFrom(
             strength: KeycapStrength.low,
@@ -824,11 +821,10 @@ class _KeycapKit extends StudioKit {
     VoidCallback? onPressed,
     (String, VoidCallback)? remove,
   }) => switch (remove) {
-    (final said, final act) => KeycapChip(
-      Text(label),
-      selected: true,
-      deleteLabel: said,
-      onDeleted: act,
+    (final said, final act) => StintRowSemantics(
+      label: said,
+      onTap: act,
+      child: KeycapChip(Text(label), selected: true, onDeleted: act),
     ),
     null when on == null => KeycapButton(
       style: _small(context),

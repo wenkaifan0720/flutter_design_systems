@@ -704,13 +704,10 @@ class _ClayKit extends StudioKit {
             onPressed: () => onChanged(option),
           ),
       ],
-      builder: (context, toggle, open) => Semantics(
-        container: true,
-        button: true,
+      builder: (context, toggle, open) => StintRowSemantics(
         expanded: open,
         label: '$label: $name',
         onTap: toggle,
-        excludeSemantics: true,
         child: ClayButton(
           style: ClayStyle.from(
             padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 12, 8),
@@ -826,12 +823,9 @@ class _ClayKit extends StudioKit {
           onSelected: on == null ? null : (_) => onPressed?.call(),
           onPressed: on == null ? onPressed : null,
         )
-      : Semantics(
-          container: true,
-          button: true,
+      : StintRowSemantics(
           label: remove.$1,
           onTap: remove.$2,
-          excludeSemantics: true,
           child: ClayChip(
             label: Text(label),
             selected: true,

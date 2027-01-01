@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'drag_escape.dart';
 import 'focus_shown.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'internal/drags.dart';
@@ -391,54 +392,59 @@ class _RawColorAreaState extends State<RawColorArea> {
                       builder: (context, box) {
                         final size = Size(box.maxWidth, box.maxHeight);
                         final t = widget.thumbSize;
-                        return RawGestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          gestures: {
-                            PressPanRecognizer:
-                                GestureRecognizerFactoryWithHandlers<
-                                  PressPanRecognizer
-                                >(
-                                  () => PressPanRecognizer(debugOwner: this),
-                                  (drag) => drag
-                                    ..onDown = ((d) {
-                                      Focus.maybeOf(
-                                        context,
-                                        createDependency: false,
-                                      )?.requestFocus();
-                                      _at(d.localPosition, size);
-                                    })
-                                    ..onStart = ((_) =>
-                                        setState(() => _dragging = true))
-                                    ..onUpdate = ((d) =>
-                                        _at(d.localPosition, size))
-                                    ..onEnd = ((_) =>
-                                        setState(() => _dragging = false))
-                                    ..onCancel = (() =>
-                                        setState(() => _dragging = false))
-                                    ..gestureSettings =
-                                        MediaQuery.maybeGestureSettingsOf(
+                        return RawDragEscape<HSVColor>(
+                          value: hsv,
+                          onEscape: (before) => _c.value = before,
+                          child: RawGestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            gestures: {
+                              PressPanRecognizer:
+                                  GestureRecognizerFactoryWithHandlers<
+                                    PressPanRecognizer
+                                  >(
+                                    () => PressPanRecognizer(debugOwner: this),
+                                    (drag) => drag
+                                      ..onDown = ((d) {
+                                        Focus.maybeOf(
                                           context,
-                                        ),
+                                          createDependency: false,
+                                        )?.requestFocus();
+                                        _at(d.localPosition, size);
+                                      })
+                                      ..onStart = ((_) =>
+                                          setState(() => _dragging = true))
+                                      ..onUpdate = ((d) =>
+                                          _at(d.localPosition, size))
+                                      ..onEnd = ((_) =>
+                                          setState(() => _dragging = false))
+                                      ..onCancel = (() =>
+                                          setState(() => _dragging = false))
+                                      ..gestureSettings =
+                                          MediaQuery.maybeGestureSettingsOf(
+                                            context,
+                                          ),
+                                  ),
+                            },
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Positioned.fill(
+                                  child: widget.builder(context, area),
                                 ),
-                          },
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              Positioned.fill(
-                                child: widget.builder(context, area),
-                              ),
-                              Positioned(
-                                left: hsv.saturation * size.width - t.width / 2,
-                                top:
-                                    (1 - hsv.value) * size.height -
-                                    t.height / 2,
-                                width: t.width,
-                                height: t.height,
-                                child: Center(
-                                  child: widget.thumbBuilder(context, area),
+                                Positioned(
+                                  left:
+                                      hsv.saturation * size.width - t.width / 2,
+                                  top:
+                                      (1 - hsv.value) * size.height -
+                                      t.height / 2,
+                                  width: t.width,
+                                  height: t.height,
+                                  child: Center(
+                                    child: widget.thumbBuilder(context, area),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         );
                       },
@@ -588,68 +594,73 @@ class _RawColorSliderState extends State<RawColorSlider> {
             cursor: _dragging
                 ? SystemMouseCursors.grabbing
                 : SystemMouseCursors.click,
-            child: GestureDetector(
-              supportedDevices: controlDragDevices,
-              behavior: HitTestBehavior.opaque,
-              // The handle is the slider to a screen reader.
-              excludeFromSemantics: true,
-              // As RawSlider's: a finger that scrolls the page from here
-              // leaves the colour as it is.
-              onTapDown: (d) => at(d.localPosition.dx),
-              onHorizontalDragStart: (d) {
-                at(d.localPosition.dx);
-                setState(() => _dragging = true);
-              },
-              onHorizontalDragUpdate: (d) => at(d.localPosition.dx),
-              onHorizontalDragEnd: (_) => setState(() => _dragging = false),
-              onHorizontalDragCancel: () => setState(() => _dragging = false),
-              child: SizedBox(
-                height: t.height,
-                width: box.maxWidth,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned(
-                      left: t.width / 2,
-                      right: t.width / 2,
-                      top: 0,
-                      bottom: 0,
-                      // The track spans the row; its own height, centred.
-                      child: Center(
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: ExcludeSemantics(
-                            child: widget.trackBuilder(context, ch, hsv),
+            child: RawDragEscape<HSVColor>(
+              value: hsv,
+              onEscape: (before) => c.value = before,
+              child: GestureDetector(
+                supportedDevices: controlDragDevices,
+                behavior: HitTestBehavior.opaque,
+                // The handle is the slider to a screen reader.
+                excludeFromSemantics: true,
+                // As RawSlider's: a finger that scrolls the page from here
+                // leaves the colour as it is.
+                onTapDown: (d) => at(d.localPosition.dx),
+                onHorizontalDragStart: (d) {
+                  at(d.localPosition.dx);
+                  setState(() => _dragging = true);
+                },
+                onHorizontalDragUpdate: (d) => at(d.localPosition.dx),
+                onHorizontalDragEnd: (_) => setState(() => _dragging = false),
+                onHorizontalDragCancel: () => setState(() => _dragging = false),
+                child: SizedBox(
+                  height: t.height,
+                  width: box.maxWidth,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        left: t.width / 2,
+                        right: t.width / 2,
+                        top: 0,
+                        bottom: 0,
+                        // The track spans the row; its own height, centred.
+                        child: Center(
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: ExcludeSemantics(
+                              child: widget.trackBuilder(context, ch, hsv),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    Positioned(
-                      left: (rtl ? 1 - f : f) * usable,
-                      top: 0,
-                      width: t.width,
-                      height: t.height,
-                      child: RawValueHandle(
-                        value: ch.of(hsv),
-                        max: ch.max,
-                        step: ch == RawColorChannel.hue ? 1 : 0.01,
-                        pageStep: ch == RawColorChannel.hue ? 10 : 0.1,
-                        dragging: _dragging,
-                        minimumSize: t,
-                        focusNode: widget.focusNode,
-                        autofocus: widget.autofocus,
-                        semanticLabel:
-                            widget.semanticLabel ?? words.colorChannelLabel(ch),
-                        // In the reader's digits: the hue in degrees ("270°"),
-                        // the others as a percentage.
-                        semanticFormatterCallback: ch == RawColorChannel.hue
-                            ? (v) => '${words.formatDecimal(v.round())}°'
-                            : words.formatPercent,
-                        onChanged: (v) => _setChannel(c, ch, v),
-                        builder: widget.thumbBuilder,
+                      Positioned(
+                        left: (rtl ? 1 - f : f) * usable,
+                        top: 0,
+                        width: t.width,
+                        height: t.height,
+                        child: RawValueHandle(
+                          value: ch.of(hsv),
+                          max: ch.max,
+                          step: ch == RawColorChannel.hue ? 1 : 0.01,
+                          pageStep: ch == RawColorChannel.hue ? 10 : 0.1,
+                          dragging: _dragging,
+                          minimumSize: t,
+                          focusNode: widget.focusNode,
+                          autofocus: widget.autofocus,
+                          semanticLabel:
+                              widget.semanticLabel ??
+                              words.colorChannelLabel(ch),
+                          // In the reader's digits: the hue in degrees ("270°"),
+                          // the others as a percentage.
+                          semanticFormatterCallback: ch == RawColorChannel.hue
+                              ? (v) => '${words.formatDecimal(v.round())}°'
+                              : words.formatPercent,
+                          onChanged: (v) => _setChannel(c, ch, v),
+                          builder: widget.thumbBuilder,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

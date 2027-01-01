@@ -2,6 +2,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
@@ -97,7 +98,8 @@ class RawRefreshIndicator extends StatefulWidget {
   /// The list, or another vertical scroll view.
   final Widget child;
 
-  /// How far to pull until it refreshes.
+  /// How far to pull until it refreshes: a quarter of the list's height at the
+  /// most, as a bouncing list gives way by a share of its height only.
   final double triggerDistance;
 
   /// The height of the indicator while it refreshes.
@@ -160,6 +162,7 @@ class RawRefreshIndicatorState extends State<RawRefreshIndicator>
   );
   RawRefreshIndicatorMode _mode = RawRefreshIndicatorMode.inactive;
   double _pull = 0;
+  late double _trigger = widget.triggerDistance;
 
   @override
   void dispose() {
@@ -225,6 +228,7 @@ class RawRefreshIndicatorState extends State<RawRefreshIndicator>
         : m.minScrollExtent - m.pixels;
     if (n is ScrollStartNotification) {
       _pull = 0;
+      _trigger = math.min(widget.triggerDistance, m.viewportDimension / 4);
     } else if (n is OverscrollNotification && n.dragDetails != null) {
       // A clamping list: the overscroll is the pull.
       final by = up ? n.overscroll : -n.overscroll;
@@ -261,7 +265,7 @@ class RawRefreshIndicatorState extends State<RawRefreshIndicator>
     _extent.value = _pull / 2;
     final mode = _pull == 0
         ? RawRefreshIndicatorMode.inactive
-        : _pull >= widget.triggerDistance
+        : _pull >= _trigger
         ? RawRefreshIndicatorMode.armed
         : RawRefreshIndicatorMode.drag;
     if (mode != _mode) setState(() => _mode = mode);
@@ -326,7 +330,7 @@ class RawRefreshIndicatorState extends State<RawRefreshIndicator>
                           progress: switch (_mode) {
                             RawRefreshIndicatorMode.refresh ||
                             RawRefreshIndicatorMode.done => 1,
-                            _ => _pull / widget.triggerDistance,
+                            _ => _pull / _trigger,
                           },
                           extent: extent,
                         ),

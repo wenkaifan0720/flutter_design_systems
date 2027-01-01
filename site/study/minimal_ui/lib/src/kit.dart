@@ -788,12 +788,9 @@ class _MinimalKit extends StudioKit {
     (String, VoidCallback)? remove,
   }) => remove == null
       ? MinimalChip(Text(label), selected: on ?? false, onPressed: onPressed)
-      : Semantics(
-          container: true,
-          button: true,
+      : StintRowSemantics(
           label: remove.$1,
           onTap: remove.$2,
-          excludeSemantics: true,
           child: MinimalChip(
             Text(label),
             selected: true,

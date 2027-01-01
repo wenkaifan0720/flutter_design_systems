@@ -23,6 +23,9 @@ enum RawFocusArrival {
 
   /// It was given back, such as after a dialog closed.
   restore,
+
+  /// A popover or a sheet opened and put it on its first control.
+  opened,
 }
 
 /// Whether the focus should be visible, and how it got where it is.
@@ -62,11 +65,14 @@ abstract final class RawFocusVisible {
   }
 
   /// Whether the focus came from the keyboard, so that a tooltip shows. False
-  /// if the focus was given back.
+  /// if the focus was given back, or put there by what opened.
   static bool get keyboardArrival {
     if (!shown) return false;
     final arrival = RawFocusVisible.arrival;
-    if (arrival == RawFocusArrival.restore) return false;
+    if (arrival == RawFocusArrival.restore ||
+        arrival == RawFocusArrival.opened) {
+      return false;
+    }
     return arrival == RawFocusArrival.keyboard ||
         FocusManager.instance.highlightStrategy ==
             FocusHighlightStrategy.alwaysTraditional;
@@ -85,6 +91,8 @@ abstract final class RawFocusVisible {
     if (RawQuietFocus.isRestoring ||
         (old != null && old is! FocusScopeNode && _lost(old))) {
       input.arrival = RawFocusArrival.restore;
+    } else if (RawQuietFocus.isOpening) {
+      input.arrival = RawFocusArrival.opened;
     } else {
       input.arrival =
           input.shown && manager.highlightMode == FocusHighlightMode.traditional

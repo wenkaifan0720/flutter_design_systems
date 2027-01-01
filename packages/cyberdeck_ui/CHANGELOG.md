@@ -10,6 +10,11 @@
   theme.
 - The skill `cyberdeck-ui-screens` has a page on making a component of your own, with a whole example.
 
+### Fixed
+
+- Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
+  dialog, and the value stayed where the pointer was.
+
 ## 5.14.0
 
 ### Fixed

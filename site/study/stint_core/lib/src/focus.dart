@@ -30,11 +30,11 @@ bool get stintTypes {
           at.findAncestorWidgetOfExactType<EditableText>() != null);
 }
 
-/// One node for a pressable row that a look reads in words of its own
+/// One node for a pressable row or button that a look reads in words of its own
 /// ([label], [value]) rather than its tile's: the words, the press
-/// ([onTap], the tile's own) and the keyboard's focus on the tile inside,
-/// which the node reports as its own so that a screen reader follows Tab
-/// onto the row.
+/// ([onTap], the tile's own), whether its menu is open ([expanded]) and the
+/// keyboard's focus on the tile inside, which the node reports as its own so
+/// that a screen reader follows Tab onto the row.
 ///
 /// A bare `Semantics(excludeSemantics: true)` round the tile keeps the
 /// words but drops the tile's press and focus with the rest: Tab still
@@ -45,6 +45,7 @@ class StintRowSemantics extends StatefulWidget {
     super.key,
     required this.label,
     this.value,
+    this.expanded,
     required this.onTap,
     required this.child,
   });
@@ -54,6 +55,9 @@ class StintRowSemantics extends StatefulWidget {
 
   /// What it holds, if anything.
   final String? value;
+
+  /// Whether the menu that it opens is open. Null for one that opens none.
+  final bool? expanded;
 
   /// What a press does: the tile's own press.
   final VoidCallback onTap;
@@ -70,11 +74,13 @@ class _StintRowSemanticsState extends State<StintRowSemantics> {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     button: true,
     focusable: true,
     focused: _focused,
     label: widget.label,
     value: widget.value,
+    expanded: widget.expanded,
     onTap: widget.onTap,
     excludeSemantics: true,
     // Hears the tile's focus and takes none: the tile stays the stop.

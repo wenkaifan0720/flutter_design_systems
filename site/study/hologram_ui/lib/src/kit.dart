@@ -612,13 +612,10 @@ class _ProjectorKit extends StudioKit {
             onPressed: () => onChanged(option),
           ),
       ],
-      builder: (context, anchor) => Semantics(
-        container: true,
-        button: true,
+      builder: (context, anchor) => StintRowSemantics(
         expanded: anchor.isOpen,
         label: '$label: $name',
         onTap: anchor.toggle,
-        excludeSemantics: true,
         child: HologramButton(
           style: _inLine(text(context).row),
           onPressed: anchor.toggle,
@@ -733,12 +730,9 @@ class _ProjectorKit extends StudioKit {
           selected: on ?? false,
           onSelected: (_) => onPressed?.call(),
         )
-      : Semantics(
-          container: true,
-          button: true,
+      : StintRowSemantics(
           label: remove.$1,
           onTap: remove.$2,
-          excludeSemantics: true,
           child: HologramChip(
             label: Text(label),
             selected: true,

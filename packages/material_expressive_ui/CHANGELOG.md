@@ -8,6 +8,8 @@
 
 - The list of an `ExpressiveMentions` opens and closes with a movement, as a menu of an `ExpressiveMenuBar` does. It
   was there and gone at once.
+- Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
+  dialog, and the value stayed where the pointer was.
 
 ## 5.9.0
 

@@ -186,7 +186,11 @@ class _Question extends StatelessWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: CivicSpacing.s4,
+                // In Arabic the line under a link stands deeper, clear of the
+                // letters that reach down.
+                spacing: Directionality.of(context) == TextDirection.rtl
+                    ? CivicSpacing.s12
+                    : CivicSpacing.s4,
                 children: [
                   _LinkWords(question),
                   Text(facts.join(w.dot), style: text.quiet),
@@ -232,7 +236,15 @@ class _Question extends StatelessWidget {
                 spacing: CivicSpacing.s12,
                 children: [
                   _Face(need.agent, size: 36),
-                  Expanded(child: Text(facts.join(w.dot), style: text.quiet)),
+                  Expanded(
+                    child: Text(
+                      // No break within a name: the way to the talk goes
+                      // under before one is cut.
+                      [for (final fact in facts) fact.replaceAll(' ', '\u00A0')]
+                          .join(w.dot),
+                      style: text.quiet,
+                    ),
+                  ),
                 ],
               ),
             ),

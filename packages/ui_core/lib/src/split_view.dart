@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'backdrop_blur.dart';
+import 'drag_escape.dart';
 import 'internal/drags.dart' show controlDragDevices;
 import 'internal/key_owner.dart';
 import 'localizations.dart';
@@ -306,29 +307,35 @@ class _RawSplitViewState extends State<RawSplitView> {
           ),
         );
 
-        final grip = GestureDetector(
-          supportedDevices: controlDragDevices,
-          behavior: HitTestBehavior.opaque,
-          onHorizontalDragDown: horizontal ? down : null,
-          onHorizontalDragStart: horizontal ? start : null,
-          onHorizontalDragUpdate: horizontal ? drag : null,
-          onHorizontalDragEnd: horizontal ? end : null,
-          onHorizontalDragCancel: horizontal ? end : null,
-          onVerticalDragDown: horizontal ? null : down,
-          onVerticalDragStart: horizontal ? null : start,
-          onVerticalDragUpdate: horizontal ? null : drag,
-          onVerticalDragEnd: horizontal ? null : end,
-          onVerticalDragCancel: horizontal ? null : end,
-          // Not a recognizer: with a second one a drag would start later.
-          child: Listener(
-            onPointerDown: _pointerDown,
-            onPointerUp: (event) {
-              if (!_isDoubleClick(event)) return;
-              _restore = null;
-              final back = _atFirst.clamp(lo, hi);
-              if (back != f) _set(back);
-            },
-            child: handle,
+        final grip = RawDragEscape<double>(
+          value: f,
+          onEscape: (before) {
+            if (_dragging) _set(before);
+          },
+          child: GestureDetector(
+            supportedDevices: controlDragDevices,
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragDown: horizontal ? down : null,
+            onHorizontalDragStart: horizontal ? start : null,
+            onHorizontalDragUpdate: horizontal ? drag : null,
+            onHorizontalDragEnd: horizontal ? end : null,
+            onHorizontalDragCancel: horizontal ? end : null,
+            onVerticalDragDown: horizontal ? null : down,
+            onVerticalDragStart: horizontal ? null : start,
+            onVerticalDragUpdate: horizontal ? null : drag,
+            onVerticalDragEnd: horizontal ? null : end,
+            onVerticalDragCancel: horizontal ? null : end,
+            // Not a recognizer: with a second one a drag would start later.
+            child: Listener(
+              onPointerDown: _pointerDown,
+              onPointerUp: (event) {
+                if (!_isDoubleClick(event)) return;
+                _restore = null;
+                final back = _atFirst.clamp(lo, hi);
+                if (back != f) _set(back);
+              },
+              child: handle,
+            ),
           ),
         );
         final at = a + d / 2 - hit / 2;

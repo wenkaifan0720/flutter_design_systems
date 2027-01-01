@@ -657,6 +657,49 @@ void checkPages({
     });
   }
 
+  testWidgets('a screen reader hears each control that Tab reaches', (
+    tester,
+  ) async {
+    Future<Set<String>> heardOn(String page) async {
+      await studio.open(tester, 'page=$page', width: desktop, height: 900);
+      final said = <String>{};
+      final silent = <String>{};
+      for (var i = 0; i < 40; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump(const Duration(milliseconds: 50));
+        final focus = FocusManager.instance.primaryFocus;
+        if (focus == null || focus is FocusScopeNode) continue;
+        final here = [
+          for (final node in heard(tester))
+            if (node.getSemanticsData() case final data
+                when data.flagsCollection.isFocused == Tristate.isTrue)
+              data.label.isEmpty ? data.tooltip : data.label,
+        ];
+        said.addAll(here);
+        if (here.isNotEmpty) continue;
+        final words = find.descendant(
+          of: find.byElementPredicate((element) => element == focus.context),
+          matching: find.byType(RichText),
+        );
+        silent.add(
+          [
+            for (final text in tester.widgetList<RichText>(words))
+              text.text.toPlainText(),
+          ].join(' '),
+        );
+      }
+      expect(silent, isEmpty, reason: page);
+      return said;
+    }
+
+    await heardOn('settings');
+    // All tasks, a filter with its chip.
+    expect(
+      await heardOn('tasks&layout=list&status=all'),
+      contains(w.remove(w.statusName(TaskStatus.all))),
+    );
+  });
+
   testWidgets(
     'the filters\' status and order are a Tab stop each, and the '
     'arrow keys choose',

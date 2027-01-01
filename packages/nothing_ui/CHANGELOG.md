@@ -12,6 +12,8 @@
   gone at once.
 - A press beside a sheet of `showNothingBottomSheet` or `showNothingActionSheet` in a wide window closes it. It did
   nothing, and a drag there moved the sheet. It needs ui_core 3.26.0.
+- Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
+  dialog, and the value stayed where the pointer was.
 
 ## 1.3.0
 

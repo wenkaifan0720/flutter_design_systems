@@ -686,12 +686,9 @@ class _ExpressiveKit extends StudioKit {
     VoidCallback? onPressed,
     (String, VoidCallback)? remove,
   }) => remove != null
-      ? Semantics(
-          container: true,
-          button: true,
+      ? StintRowSemantics(
           label: remove.$1,
           onTap: remove.$2,
-          excludeSemantics: true,
           child: ExpressiveChip.filter(
             Text(label),
             selected: true,

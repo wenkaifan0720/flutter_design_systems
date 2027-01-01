@@ -789,10 +789,10 @@ class _DeskKit extends StudioKit {
           selected: on ?? false,
           onSelected: onPressed == null ? null : (_) => onPressed(),
         )
-      : StudioChip(
-          label: Text(label),
-          onDeleted: remove.$2,
-          deleteLabel: remove.$1,
+      : StintRowSemantics(
+          label: remove.$1,
+          onTap: remove.$2,
+          child: StudioChip(label: Text(label), onDeleted: remove.$2),
         );
 
   // What a person fills in.

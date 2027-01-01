@@ -861,10 +861,8 @@ class _OneKit extends StudioKit {
           onSelected: (_) => onPressed?.call(),
         )
       // A press takes it away: it says so to a screen reader.
-      : Semantics(
+      : StintRowSemantics(
           label: remove.$1,
-          button: true,
-          excludeSemantics: true,
           onTap: remove.$2,
           child: OneChip(
             selected: true,

@@ -108,6 +108,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         ),
       );
       final phone = context.isPhone;
+      final list = MediaQuery.sizeOf(context).width >= CivicLayout.expanded;
       final places = [...Place.tabs, if (!phone) Place.settings];
       return CivicTour(
         steps: [
@@ -161,7 +162,20 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                         w.nameOf(place),
                         if (waitingIn(place) > 0) waitingWords(place),
                       ].join(', '),
-                      labelWidget: Text(w.nameOf(place)),
+                      // The list at the side has no signs: the number stands
+                      // there, as it does in a wider window.
+                      labelWidget: list && waitingIn(place) > 0
+                          ? Row(
+                              children: [
+                                Expanded(child: Text(w.nameOf(place))),
+                                _Count(
+                                  waitingIn(place),
+                                  waits: true,
+                                  label: '',
+                                ),
+                              ],
+                            )
+                          : Text(w.nameOf(place)),
                     ),
                 ],
                 selectedIndex: places.indexOf(phone ? c.place.inBar : c.place),

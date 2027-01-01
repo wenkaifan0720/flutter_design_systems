@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'chart_scale.dart' show RawLinearScale, RawScaleTick;
+import 'drag_escape.dart';
 import 'gauge.dart' show RawGauge;
 import 'gradients.dart' show RawLinearGradient;
 import 'haptics.dart';
@@ -1000,6 +1001,10 @@ class _RawDialPickerState extends State<RawDialPicker> {
     });
   }
 
+  void _undo(double before) {
+    if (_dragging && before != _sent) widget.onChanged?.call(_sent = before);
+  }
+
   @override
   void didUpdateWidget(RawDialPicker oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -1081,22 +1086,26 @@ class _RawDialPickerState extends State<RawDialPicker> {
         minimumSize: Size.zero,
         builder: (context, states) => RawHapticsScope(
           haptics: haptics,
-          child: RawGestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            gestures: _enabled ? _gestures(context) : const {},
-            child: ExcludeSemantics(
-              child: widget.builder(
-                context,
-                RawDialDetails(
-                  value: value,
-                  min: widget.min,
-                  max: widget.max,
-                  startAngle: start,
-                  sweepAngle: sweep,
-                  ticks: ticks,
-                  label: write(value),
-                  states: states,
+          child: RawDragEscape<double>(
+            value: widget.value,
+            onEscape: _enabled ? _undo : null,
+            child: RawGestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              gestures: _enabled ? _gestures(context) : const {},
+              child: ExcludeSemantics(
+                child: widget.builder(
+                  context,
+                  RawDialDetails(
+                    value: value,
+                    min: widget.min,
+                    max: widget.max,
+                    startAngle: start,
+                    sweepAngle: sweep,
+                    ticks: ticks,
+                    label: write(value),
+                    states: states,
+                  ),
                 ),
               ),
             ),

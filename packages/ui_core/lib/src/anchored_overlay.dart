@@ -1509,7 +1509,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
         if (widget.arrowKeyNavigation && _openedBy == RawOpenedBy.pointer) {
           _focusSurface();
         } else {
-          _focusEdge(first: true);
+          RawQuietFocus.open(_scope, () => _focusEdge(first: true));
         }
       });
     }

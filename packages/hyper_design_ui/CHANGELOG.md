@@ -15,6 +15,10 @@
   at once.
 - A press beside a sheet of `showHyperBottomSheet` in a wide window closes it. It did nothing, and a drag there moved
   the sheet. The same goes for `showHyperActionSheet` with `dialogFrom: null`. It needs ui_core 3.26.0.
+- Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
+  dialog, and the value stayed where the pointer was.
+- An icon button or a chip that is turned on by a key, or under a pointer, goes straight from its one colour to the other. On a picture and in
+  the dark theme it was dark for a moment in between.
 
 ## 1.3.0
 

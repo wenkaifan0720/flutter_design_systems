@@ -705,12 +705,9 @@ class _SketchKit extends StudioKit {
                 selected: on,
                 onSelected: onPressed == null ? null : (_) => onPressed(),
               )
-      : Semantics(
-          container: true,
-          button: true,
+      : StintRowSemantics(
           label: remove.$1,
           onTap: remove.$2,
-          excludeSemantics: true,
           child: SketchChip(
             label: Text(label),
             selected: true,

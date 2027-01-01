@@ -295,7 +295,9 @@ class _SideRow extends StatelessWidget {
                       width: 24,
                       child: Align(
                         alignment: AlignmentDirectional.centerStart,
-                        child: mark,
+                        // A face is a mark, too: in large text it stays as
+                        // large as the others.
+                        child: MediaQuery.withNoTextScaling(child: mark),
                       ),
                     ),
                     Expanded(

@@ -15,7 +15,8 @@ import 'internal/cancel_key.dart';
 /// end as usual, and the pointer moves nothing until it is pressed again. The
 /// key does nothing else, so a dialog round the control stays open.
 ///
-/// `RawSlider` and `RawRangeSlider` have it.
+/// The sliders, the dial, the colour picker and the split view of ui_core have
+/// it.
 ///
 /// ```dart
 /// RawDragEscape<double>(
