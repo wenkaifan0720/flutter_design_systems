@@ -1,0 +1,373 @@
+// A page to photograph on Windows and Linux. PROOF names the scene and light or dark, PROOF_LOG the file it writes to.
+import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/needs.dart';
+import 'package:liquid_glass_design_ui/src/programs.dart';
+
+final _asked = (Platform.environment['PROOF'] ?? 'buttons,light,desktop').split(
+  ',',
+);
+final _out = Platform.environment['PROOF_LOG'];
+final _clock = Stopwatch()..start();
+
+void say(String what) {
+  final line = '${_clock.elapsedMilliseconds} ${_asked.join(' ')}: $what\n';
+  stdout.write(line);
+  if (_out != null)
+    File(_out!).writeAsStringSync(line, mode: FileMode.append, flush: true);
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  FlutterError.onError = (details) =>
+      say('ERROR ${details.exceptionAsString()}');
+  PlatformDispatcher.instance.onError = (error, stack) {
+    say('ERROR $error\n$stack');
+    return true;
+  };
+  say(
+    'platform $defaultTargetPlatform, Impeller ${ui.ImageFilter.isShaderFilterSupported}',
+  );
+  void needs() => say(
+    'needs: dense ${SystemNeeds.instance.value.dense}, contrast ${SystemNeeds.instance.value.contrast}, '
+    'Flutter says high contrast ${PlatformDispatcher.instance.accessibilityFeatures.highContrast}, '
+    '${PlatformDispatcher.instance.platformBrightness}',
+  );
+  needs();
+  SystemNeeds.instance.addListener(needs);
+  AppLifecycleListener(onStateChange: (state) => say('$state'));
+  await loadGlass();
+  say('glass ready ${GlassPrograms.ready}, complete ${GlassPrograms.complete}');
+  runApp(
+    GlassApp(
+      title: 'Proof',
+      brightness: _asked[1] == 'dark' ? Brightness.dark : Brightness.light,
+      device: _asked[2] == 'mobile' ? GlassDevice.mobile : GlassDevice.desktop,
+      home: const Proof(),
+    ),
+  );
+}
+
+class Proof extends StatefulWidget {
+  const Proof({super.key});
+
+  @override
+  State<Proof> createState() => _ProofState();
+}
+
+class _ProofState extends State<Proof> {
+  final _menu = GlobalKey(), _photo = GlobalKey();
+  final _scroll = ScrollController();
+  bool _sheet = false, _on = true;
+  double _amount = .6;
+  int _tab = 0, _view = 1;
+
+  String get _scene => _asked[0];
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_play());
+  }
+
+  Future<void> _wait(int ms) =>
+      Future<void>.delayed(Duration(milliseconds: ms));
+
+  void _click(Offset at, {int buttons = kPrimaryButton}) {
+    final binding = GestureBinding.instance, view = View.of(context).viewId;
+    binding
+      ..handlePointerEvent(
+        PointerAddedEvent(
+          position: at,
+          kind: PointerDeviceKind.mouse,
+          viewId: view,
+        ),
+      )
+      ..handlePointerEvent(
+        PointerDownEvent(
+          position: at,
+          kind: PointerDeviceKind.mouse,
+          buttons: buttons,
+          pointer: 7,
+          viewId: view,
+        ),
+      )
+      ..handlePointerEvent(
+        PointerUpEvent(
+          position: at,
+          kind: PointerDeviceKind.mouse,
+          pointer: 7,
+          viewId: view,
+        ),
+      )
+      ..handlePointerEvent(
+        PointerRemovedEvent(
+          position: at,
+          kind: PointerDeviceKind.mouse,
+          viewId: view,
+        ),
+      );
+  }
+
+  Offset _middle(GlobalKey key) {
+    final box = key.currentContext!.findRenderObject()! as RenderBox;
+    return box.localToGlobal(box.size.center(Offset.zero));
+  }
+
+  Future<void> _play() async {
+    await _wait(2500);
+    say(
+      'window ${MediaQuery.sizeOf(context)}, ${MediaQuery.devicePixelRatioOf(context)}x, text ${DefaultTextStyle.of(context).style.fontFamily}',
+    );
+    switch (_scene) {
+      case 'menu':
+        _click(_middle(_menu));
+      case 'context':
+        _click(_middle(_photo), buttons: kSecondaryButton);
+      case 'bar':
+        // The title's place: the first on the bar.
+        _click(const Offset(34, 15));
+      case 'sheet':
+        setState(() => _sheet = true);
+      case 'scroll':
+        final times = <FrameTiming>[];
+        SchedulerBinding.instance.addTimingsCallback(times.addAll);
+        await _scroll.animateTo(
+          900,
+          duration: const Duration(seconds: 3),
+          curve: Curves.linear,
+        );
+        await _wait(1200);
+        int middle(Duration Function(FrameTiming) of) {
+          final all = [for (final t in times) of(t).inMicroseconds]..sort();
+          return all.isEmpty ? -1 : all[all.length ~/ 2];
+        }
+        say(
+          'scroll: ${times.length} frames, build ${middle((t) => t.buildDuration)} us, raster ${middle((t) => t.rasterDuration)} us',
+        );
+    }
+    await _wait(2500);
+    say('READY');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final page = switch (_scene) {
+      'bar' => _menuBar(),
+      _ => _page(),
+    };
+    return GlassSheet(
+      open: _sheet,
+      onOpenChanged: (open) => setState(() => _sheet = open),
+      semanticLabel: 'A sheet',
+      content: (context) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          spacing: 16,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'A walk along the cliffs',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+            ),
+            const Text(
+              'Nine kilometres, half of them uphill. Bring water and something against the wind.',
+            ),
+            GlassButton(onPressed: () {}, child: const Text('Start')),
+          ],
+        ),
+      ),
+      child: page,
+    );
+  }
+
+  List<GlassMenuItem> get _items => [
+    GlassMenuItem(
+      label: 'New album',
+      shortcut: const SingleActivator(LogicalKeyboardKey.keyN, control: true),
+      onPressed: () {},
+    ),
+    GlassMenuItem(
+      label: 'Open …',
+      shortcut: const SingleActivator(
+        LogicalKeyboardKey.keyO,
+        control: true,
+        shift: true,
+      ),
+      onPressed: () {},
+    ),
+    GlassMenuItem(
+      label: 'Rename',
+      shortcut: const SingleActivator(LogicalKeyboardKey.enter, alt: true),
+      onPressed: () {},
+    ),
+    GlassMenuItem.submenu(
+      label: 'Move to',
+      items: [GlassMenuItem(label: 'Holidays', onPressed: () {})],
+    ),
+    const GlassMenuItem.divider(),
+    GlassMenuItem(label: 'Sort by name', checked: true, onPressed: () {}),
+    GlassMenuItem(
+      label: 'Delete',
+      shortcut: const SingleActivator(LogicalKeyboardKey.delete),
+      isDestructiveAction: true,
+      onPressed: () {},
+    ),
+  ];
+
+  Widget _menuBar() => GlassMenuBar(
+    appName: 'Proof',
+    menus: [
+      GlassMenuItem.submenu(label: 'File', items: _items),
+      GlassMenuItem.submenu(
+        label: 'View',
+        items: [GlassMenuItem(label: 'Grid', checked: true, onPressed: () {})],
+      ),
+    ],
+    child: _page(),
+  );
+
+  Widget _page() => Stack(
+    children: [
+      Positioned.fill(
+        child: ListView(
+          controller: _scroll,
+          padding: EdgeInsets.zero,
+          children: [
+            for (final name in const [
+              'cliffs',
+              'meadow',
+              'night',
+              'cliffs',
+              'meadow',
+            ])
+              Image.asset('assets/$name.jpg', height: 380, fit: BoxFit.cover),
+          ],
+        ),
+      ),
+      Positioned(
+        left: 24,
+        right: 24,
+        top: 48,
+        child: Column(
+          spacing: 20,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 14,
+              runSpacing: 14,
+              children: [
+                GlassButton(onPressed: () {}, child: const Text('Share')),
+                GlassButton(
+                  onPressed: () {},
+                  kind: GlassKind.clear,
+                  child: const Text('Clear'),
+                ),
+                GlassButton(
+                  onPressed: () {},
+                  tint: const Color(0xFF0088FF),
+                  child: const Text('Save'),
+                ),
+                GlassButton(onPressed: null, child: const Text('Off')),
+                GlassButton.round(
+                  onPressed: () {},
+                  semanticLabel: 'Add',
+                  icon: const Text('+'),
+                ),
+                GlassMenu(
+                  key: _menu,
+                  semanticLabel: 'Options',
+                  items: _items,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    child: Text('Options'),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(
+              width: 320,
+              child: GlassSegmentedControl<int>(
+                value: _view,
+                onChanged: (i) => setState(() => _view = i),
+                children: const {
+                  0: Text('Day'),
+                  1: Text('Week'),
+                  2: Text('Month'),
+                },
+              ),
+            ),
+            Row(
+              spacing: 20,
+              children: [
+                GlassSwitch(
+                  value: _on,
+                  onChanged: (on) => setState(() => _on = on),
+                ),
+                SizedBox(
+                  width: 220,
+                  child: GlassSlider(
+                    value: _amount,
+                    onChanged: (v) => setState(() => _amount = v),
+                  ),
+                ),
+              ],
+            ),
+            GlassContextMenu(
+              items: _items,
+              child: Container(
+                key: _photo,
+                width: 220,
+                height: 130,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Image.asset('assets/night.jpg', fit: BoxFit.cover),
+              ),
+            ),
+            const SizedBox(
+              width: 320,
+              child: Glass(
+                child: Padding(
+                  padding: EdgeInsets.all(20),
+                  child: Text(
+                    'A pane of glass with some words on it, over a photograph.',
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      Positioned(
+        left: 0,
+        right: 0,
+        bottom: 20,
+        child: Center(
+          child: SizedBox(
+            width: 380,
+            child: GlassTabBar(
+              tabs: const [
+                GlassTab(label: 'Today', icon: Text('T')),
+                GlassTab(label: 'Places', icon: Text('P')),
+                GlassTab(label: 'You', icon: Text('Y')),
+              ],
+              index: _tab,
+              onChanged: (i) => setState(() => _tab = i),
+              semanticLabel: 'Sections',
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
