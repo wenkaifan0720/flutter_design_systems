@@ -79,10 +79,16 @@ class _PageTurnState extends State<PageTurn> {
   // The page that [_page] took the place of, for the frame in which it does.
   Widget? _before;
 
-  // What stands over the page it was opened from, that page, and whether it is
-  // on its way back to it.
-  _OpensOverState? _over;
-  Widget? _under;
+  // What stands over the page it was opened from, and that page: last what is on
+  // top, and before it what that was opened from, where it leads back, too. And
+  // the same of the page before.
+  var _stack = <(_OpensOverState, Widget)>[], _stackBefore = _none;
+  static const _none = <(_OpensOverState, Widget)>[];
+
+  _OpensOverState? get _over => _stack.lastOrNull?.$1;
+  Widget? get _under => _stack.lastOrNull?.$2;
+
+  // Whether it is on its way back to that page.
   bool _goesBack = false;
 
   // Each page keeps what it holds as it goes under another and comes back.
@@ -114,19 +120,24 @@ class _PageTurnState extends State<PageTurn> {
     }
     if (under != null && Widget.canUpdate(under, page)) {
       if (_goesBack || _over!.widget.leadsBack?.call() == true) {
+        final over = _over!;
         _goesBack = true;
-        _under = page;
-        _over!._uncover(_kept(page));
+        _stack.last = (over, page);
+        over._uncover(_kept(page));
         return;
       }
       // It shows something else than it did, and begins with that.
       _keys.remove(_name(page));
     }
     _before = _page;
+    _stackBefore = _stack;
     _page = page;
-    _over = _under = null;
+    _stack = [];
     _goesBack = false;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _before = null);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _before = null;
+      _stackBefore = _none;
+    });
   }
 
   // The page that [over], opened in [place], comes in over; null where that isn't
@@ -140,15 +151,13 @@ class _PageTurnState extends State<PageTurn> {
     if (now != null && _keys[_name(before)]?.currentState?._place == now) {
       return null;
     }
-    _over = over;
-    _under = before;
+    _stack = [..._stackBefore, (over, before)];
     return _kept(before);
   }
 
   // [over] has the list of its own place under it from now on.
-  void _letGo(_OpensOverState over) {
-    if (_over == over) _over = _under = null;
-  }
+  void _letGo(_OpensOverState over) =>
+      _stack.removeWhere((one) => one.$1 == over);
 
   // What [over] had opened is gone. Whether the page under it is the page now.
   bool _isBack(_OpensOverState over) {
@@ -157,8 +166,7 @@ class _PageTurnState extends State<PageTurn> {
       return false;
     }
     setState(() {
-      _page = _under!;
-      _over = _under = null;
+      _page = _stack.removeLast().$2;
       _goesBack = false;
     });
     _keys[_name(_page)]?.currentState?._focus.currentState?._takeAfterFrame();

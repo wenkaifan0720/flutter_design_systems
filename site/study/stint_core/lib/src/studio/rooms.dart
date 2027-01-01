@@ -19,7 +19,7 @@ Widget roomsPlace(StudioHost host, {required Widget Function() overview}) =>
       key: const ValueKey(Place.projects),
       host: host,
       opened: () => host.c.openedProject,
-      close: () => host.c.openProject(null),
+      close: host.leaveTalk,
       list: overview,
       page: (id, back) => RoomPage(id, onBack: back),
     );

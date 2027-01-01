@@ -238,6 +238,19 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
   /// back there.
   String? cameFrom;
 
+  /// Today, where the open talk was opened from there: closed, it leads back to it,
+  /// and not to the talks or the projects.
+  Place? talkFrom;
+
+  void _opensTalk() => talkFrom = c.place == Place.today ? Place.today : null;
+
+  /// Leaves the open talk for the page it was opened from.
+  void leaveTalk() => switch (talkFrom) {
+    final from? => c.navigate(from),
+    null when c.place == Place.projects => c.openProject(null),
+    null => c.openChat(null),
+  };
+
   /// Whether a question of the app's own is open.
   bool asking = false;
 
@@ -295,6 +308,7 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
       begun.update(place, (times) => times + 1, ifAbsent: () => 1);
       leftAt.remove(place);
     }
+    talkFrom = null;
     c.navigate(place);
   }
 
@@ -331,24 +345,30 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
 
   /// Opens a project's room.
   Future<void> openRoom(String project) async {
-    if (await mayLeave() && mounted) c.showProject(project);
+    if (!await mayLeave() || !mounted) return;
+    _opensTalk();
+    c.showProject(project);
   }
 
   Future<void> openTalk(String id) async {
     if (!await mayLeave() || !mounted) return;
+    _opensTalk();
     c.navigate(Place.chats);
     c.openChat(id);
   }
 
   /// Starts a chat: whom it is for comes first.
   Future<void> newChat() async {
-    await go(Place.chats);
-    if (mounted && c.place == Place.chats) c.openChat('new');
+    if (!await mayLeave() || !mounted) return;
+    _opensTalk();
+    c.navigate(Place.chats);
+    c.openChat('new');
   }
 
   /// Opens the chat with [who], or a new one.
   Future<void> message(String who) async {
     if (!await mayLeave() || !mounted) return;
+    _opensTalk();
     c.navigate(Place.chats);
     crew.chatWith([who]);
   }
@@ -357,6 +377,7 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
   Future<void> showAgent(String agent) async {
     if (!await mayLeave() || !mounted) return;
     about = agent;
+    _opensTalk();
     c.navigate(Place.chats);
     crew.chatWith([agent]);
   }

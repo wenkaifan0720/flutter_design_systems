@@ -43,6 +43,33 @@ class _Tasks extends StatelessWidget {
   );
 }
 
+/// A page named [name], opened from the one named [from], to which it leads back.
+class _Over extends StatelessWidget {
+  _Over(this.at, this.name, this.from) : super(key: ValueKey(name));
+
+  final ValueNotifier<String> at;
+  final String name, from;
+
+  @override
+  Widget build(BuildContext context) => WhatIsOpen(
+    changes: at,
+    opened: () => at.value == name ? name : null,
+    builder: (context, id) => OpensOver(
+      place: this,
+      opened: id,
+      leadsBack: () => at.value == from,
+      close: () => at.value = from,
+      route: (builder) => PageRouteBuilder<void>(
+        pageBuilder: (context, _, _) => builder(context),
+        transitionsBuilder: (_, animation, _, child) =>
+            FadeTransition(opacity: animation, child: child),
+      ),
+      list: (_) => const Text('the board'),
+      page: (_, id) => Text(id),
+    ),
+  );
+}
+
 class _App {
   final place = ValueNotifier('today');
   final open = ValueNotifier<String?>(null);
@@ -146,6 +173,50 @@ void main() {
     expect(app.place.value, 'today');
     expect(today, findsOneWidget);
     expect(find.text('task one'), findsNothing);
+  });
+
+  testWidgets('what is opened from an opened page leads back to that, and that '
+      'to its own', (tester) async {
+    final at = ValueNotifier('today');
+    addTearDown(at.dispose);
+    await tester.pumpWidget(
+      appOf(
+        ValueListenableBuilder(
+          valueListenable: at,
+          builder: (context, now, _) => PageTurn(
+            child: switch (now) {
+              'today' => const _Page('today'),
+              'a talk' => _Over(at, now, 'today'),
+              _ => _Over(at, now, 'a talk'),
+            },
+          ),
+        ),
+      ),
+    );
+    final talk = find.text('a talk'), task = find.text('a task');
+    // Both pages are seen on the way from one to the other, and never the board.
+    Future<void> go(String to, Finder from, Finder next) async {
+      at.value = to;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(from, findsOneWidget, reason: 'to $to');
+      expect(next, findsOneWidget, reason: 'to $to');
+      await frames(tester, () => expect(board, findsNothing));
+      expect(from, findsNothing, reason: 'to $to');
+      expect(next, findsOneWidget, reason: 'to $to');
+    }
+
+    await go('a talk', today, talk);
+    await go('a task', talk, task);
+    await go('a talk', task, talk);
+    await go('today', talk, today);
+    // Left for another page, nothing stays under that one.
+    await go('a talk', today, talk);
+    await go('a task', talk, task);
+    at.value = 'today';
+    await frames(tester, () => expect(board, findsNothing));
+    expect(today, findsOneWidget);
+    await go('a talk', today, talk);
   });
 
   testWidgets('what is open from the start stands there at once', (

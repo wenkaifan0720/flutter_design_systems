@@ -42,7 +42,8 @@ Set<String> wordsBetween(
 }
 
 /// From one page to the next there is no third: a task, a chat or a project opened
-/// from any page, closed again, and a place chosen while one is open. In every
+/// from any page, closed again, and a place chosen while one is open. A talk opened
+/// on Today leads back there, with a task of its own closed before, too. In every
 /// frame only the page one leaves and the page one goes to are drawn, and one of
 /// them always is. On a computer, a tablet and a phone, with the board and with the
 /// list.
@@ -190,6 +191,25 @@ void checkTurns(StudioTester studio, {Map<String, String> unless = const {}}) {
         await go('a project to Chats', () => host().go(Place.chats));
         await go('Chats to an agent', () => host().showAgent('pin'));
         await go('an agent to Today', () => host().go(Place.today));
+        // A talk leads back to where it was opened: to Today, or to its own list.
+        await start('today');
+        await go('Today to a talk', () => host().openRoom('guide'));
+        await go(
+          'a talk to its task',
+          () => host().open(task(0), from: 'guide'),
+        );
+        await go('a task back to its talk', () => host().leaveTask());
+        shows('A task back to its talk', Place.projects, opened: true);
+        await go('a talk back to Today', () => host().leaveTalk());
+        shows('A talk back', Place.today);
+        await go('Today to Chats', () => host().go(Place.chats));
+        await go('Chats to a chat', () => host().openTalk('quill'));
+        await go('a chat back to Chats', () => host().leaveTalk());
+        shows('A chat back', Place.chats);
+        await go('Chats to Today', () => host().go(Place.today));
+        await go('Today to a chat', () => host().openTalk('quill'));
+        await go('a chat back to Today', () => host().leaveTalk());
+        shows('A chat of Today back', Place.today);
         expect(faults, isEmpty, reason: faults.join('\n'));
       }, variant: deviceAt(width));
     }

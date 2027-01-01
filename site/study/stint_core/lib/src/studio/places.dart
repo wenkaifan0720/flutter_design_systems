@@ -28,7 +28,8 @@ class WhenReady extends StatelessWidget {
 /// A place whose list opens pages. Beside the look's own list of rooms and
 /// chats, which has the same names, the opened page stands in the place itself;
 /// elsewhere it comes in over the list, or over the page it was opened from, and a
-/// finger from the edge takes it out again.
+/// finger from the edge takes it out again. A talk opened on Today keeps Today under
+/// it ([StudioHost.talkFrom]).
 class PlaceThatOpens extends StatelessWidget {
   const PlaceThatOpens({
     super.key,
@@ -60,10 +61,12 @@ class PlaceThatOpens extends StatelessWidget {
           child: id == null ? list() : OpenedPage(child: page(id, null)),
         );
       }
+      final from = host.talkFrom;
       return OpensOver(
         place: this,
         navigator: navigator,
         opened: id,
+        leadsBack: from == null ? null : () => host.c.place == from,
         close: close,
         route: host.kit.route,
         list: (_) => list(),

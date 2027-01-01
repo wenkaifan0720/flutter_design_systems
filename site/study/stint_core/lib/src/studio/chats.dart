@@ -18,7 +18,7 @@ Widget chatsPlace(StudioHost host) => PlaceThatOpens(
   key: const ValueKey(Place.chats),
   host: host,
   opened: () => host.c.openedChat,
-  close: () => host.c.openChat(null),
+  close: host.leaveTalk,
   // Beside the look's own list, which has the chats, the place starts a new
   // one.
   list: () => host.beside ? const NewChat() : const ChatList(),
