@@ -944,14 +944,14 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     return _onScreen(Rect.fromLTRB(left, top, right, bottom));
   }
 
-  // The pinned ones lie over all others, and the totals over the rows.
+  // The totals lie over all rows, and the pinned ones over the others.
   static int _depthOf(_Part part) =>
+      (part.band > 0 ? 3 : 0) +
       switch (part.side) {
         0 => 0,
-        2 => 2,
-        _ => 4,
-      } +
-      math.max(0, part.band);
+        2 => 1,
+        _ => 2,
+      };
 
   @override
   Rect describeApproximatePaintClip(RenderObject child) =>

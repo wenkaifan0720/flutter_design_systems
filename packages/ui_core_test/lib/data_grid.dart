@@ -670,6 +670,36 @@ void testDataGrid({
       );
     }, variant: onMac);
 
+    testWidgets('has a line over the totals where a row is cut off', (
+      tester,
+    ) async {
+      final [name, hours, billed] = _columns(hasTotal: true, isPinned: true);
+      await test.show(
+        tester,
+        RawDataGridController(
+          rows: _rows(1000),
+          // "Total" reaches across the second one, which has no sum.
+          columns: [name, billed, hours],
+        ),
+      );
+      await tester.pumpAndSettle();
+      final total = tester.getCenter(find.text('Total')).dy;
+      final row =
+          tester.getCenter(find.text('Row 2')).dy -
+          tester.getCenter(find.text('Row 1')).dy;
+      // Beside the names, in the pinned column.
+      final colors = await test.colorsDown(
+        tester,
+        110,
+        total - row * .7,
+        total,
+      );
+      expect(
+        colors.where((color) => color != colors.first && color != colors.last),
+        isNotEmpty,
+      );
+    }, variant: onMac);
+
     testWidgets('closes and opens a group with a press anywhere on its line', (
       tester,
     ) async {
@@ -870,11 +900,13 @@ List<RawDataGridColumn<DataGridTestRow>> _columns({
   bool canChange = false,
   bool client = false,
   bool hasTotal = false,
+  bool isPinned = false,
 }) => [
   RawDataGridColumn.text(
     id: 'name',
     label: 'Name',
     width: 140,
+    pinned: isPinned ? RawDataGridPin.start : null,
     hideable: false,
     valueOf: (row) => row.name,
     withValue: canChange
