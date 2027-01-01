@@ -33,7 +33,7 @@ class _AddUpHoursState extends State<AddUpHours> {
       RawDataGridColumn.text(
         id: 'client',
         label: 'Client',
-        width: 140,
+        width: 160,
         valueOf: (entry) => entry.client,
       ),
       RawDataGridColumn.number(

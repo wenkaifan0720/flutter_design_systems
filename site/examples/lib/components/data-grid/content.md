@@ -32,7 +32,7 @@ A row can hold others, such as a project and its parts. Press the arrow to open 
 
 ## Load entries from a server
 
-Here are 20,000 entries on a pretended server, which takes half a second to answer. Drag the scroll bar: grey bars stand for rows on their way, as high as the rows, so that nothing moves when they come. Sort by Hours, and the server sorts. Then type 13 into Hours: the server refuses it, the old value comes back, and a tooltip at the cell says why. Enter opens it again with the 13.
+Here are 20,000 entries on a pretended server, which takes half a second to answer. Drag the scroll bar: pale bars stand for rows on their way, as high as the rows, so that nothing moves when they come. Sort by Hours, and the server sorts. Then type 13 into Hours: the server refuses it, the old value comes back, and a tooltip at the cell says why. Enter opens it again with the 13.
 
 Your app writes `load`, which answers with some of the rows and how many there are, and `save`, if people may change them. The grid asks for the rows that people stop at and for those a screen further on. It uses no answer that comes after another sort or search, and shows a button to try again where `load` fails.
 
