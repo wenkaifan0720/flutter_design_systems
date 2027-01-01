@@ -11,12 +11,12 @@ permissions:
 jobs:
   hands:
     runs-on: macos-26
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build the window and the driver
+      - name: Build the two windows and the driver
         run: bash .github/proof_hands/build.sh
       # GitHub's screen has 768 lines, and the window wants nearly all of them.
       - name: The system, and its Dock out of the way
@@ -26,11 +26,11 @@ jobs:
           killall Dock || true
           sleep 3
       # Each ends by itself; the next is taken whatever came of it.
-      - name: A window in front and one behind, a right click's ring, what is dragged
-        timeout-minutes: 18
+      - name: AppKit's window in front and behind another, SwiftUI's search, questions, list and pages
+        timeout-minutes: 27
         run: |
           all=0
-          for part in front ring behind drags; do bash .github/proof_hands/run.sh $part || all=1; done
+          for part in front ring behind drags search ask rows pages; do bash .github/proof_hands/run.sh $part || all=1; done
           exit $all
       # Words and numbers alone.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

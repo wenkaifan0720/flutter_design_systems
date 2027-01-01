@@ -4,12 +4,13 @@ import ApplicationServices
 // Moves the pointer and presses the keys over our own test window, by CGEvent, and writes down when. Only for GitHub's Mac: it takes the
 // mouse and the keyboard. Before every step it asks whether the window under the pointer is ours, and it stops at once when it is not, when
 // another mouse or keyboard says anything, or when the time is up.
-// driver <menus|menukeys|over|one|bar|lists|drags|front|ring|behind> <folder> [rehearse]
+// The parts search, ask, rows and pages have a second window, with SwiftUI's controls.
+// driver <menus|menukeys|over|one|bar|lists|drags|front|ring|behind|search|ask|rows|pages> <folder> [rehearse]
 // A rehearsal goes through the same steps with the window behind all others and posts nothing: no pointer, no key. It asks at every place
 // what of ours is there, and says how long the part takes.
 
 let args = CommandLine.arguments, run = args[1], out = URL(fileURLWithPath: args[2]), rehearsing = args.count > 3
-let limit = 170.0
+let limit = 170.0, seconds = ["search", "ask", "rows", "pages"].contains(run), home = seconds ? "Parts" : "Hands"
 func now() -> Double { ProcessInfo.processInfo.systemUptime }
 let began = now()
 
@@ -18,7 +19,7 @@ final class Window {
   var said: [String] = [], lock = NSLock()
   var frame = CGRect.zero, number = 0
   init(behind: Bool) throws {
-    task.executableURL = URL(fileURLWithPath: args[0]).deletingLastPathComponent().appendingPathComponent("Hands.app/Contents/MacOS/Hands")
+    task.executableURL = URL(fileURLWithPath: args[0]).deletingLastPathComponent().appendingPathComponent("\(home).app/Contents/MacOS/\(home)")
     task.arguments = (behind ? ["--behind"] : []) + ["--out", out.path]
     task.standardInput = inp; task.standardOutput = outp
     outp.fileHandleForReading.readabilityHandler = { [self] h in
@@ -99,7 +100,7 @@ func there(_ p: CGPoint) {
 }
 
 // Where things are, from the accessibility tree's public frames.
-struct Thing { let id: String, words: String, role: String, r: CGRect }
+struct Thing { let id: String, words: String, role: String, sub: String, r: CGRect }
 func things() -> [Thing] {
   let a = AXUIElementCreateApplication(win.task.processIdentifier); AXUIElementSetMessagingTimeout(a, 1)
   var all: [Thing] = []
@@ -109,7 +110,7 @@ func things() -> [Thing] {
     if let v = value(e, kAXPositionAttribute) { AXValueGetValue(v as! AXValue, .cgPoint, &p) }
     if let v = value(e, kAXSizeAttribute) { AXValueGetValue(v as! AXValue, .cgSize, &s) }
     let words = [kAXTitleAttribute, kAXDescriptionAttribute, kAXValueAttribute].compactMap { value(e, $0) as? String }.filter { !$0.isEmpty }.joined(separator: "|")
-    all.append(Thing(id: value(e, "AXIdentifier") as? String ?? "", words: words, role: value(e, kAXRoleAttribute) as? String ?? "", r: CGRect(origin: p, size: s)))
+    all.append(Thing(id: value(e, "AXIdentifier") as? String ?? "", words: words, role: value(e, kAXRoleAttribute) as? String ?? "", sub: value(e, kAXSubroleAttribute) as? String ?? "", r: CGRect(origin: p, size: s)))
     guard deep < 14 else { return }
     for c in value(e, kAXChildrenAttribute) as? [AXUIElement] ?? [] { if value(c, kAXRoleAttribute) as? String != "AXMenuBar" { walk(c, deep + 1) } }
   }
@@ -167,7 +168,7 @@ func frontIsOurs() -> Bool {
 }
 
 func spot(_ r: CGRect, _ across: Double = 0.5, _ along: Double = 0.5) -> CGPoint { CGPoint(x: r.minX + r.width * across, y: r.minY + r.height * along) }
-var quiet: CGPoint { CGPoint(x: win.frame.minX + 330, y: win.frame.minY + 640) }
+var quiet: CGPoint { seconds ? CGPoint(x: win.frame.maxX - 30, y: win.frame.maxY - 12) : CGPoint(x: win.frame.minX + 330, y: win.frame.minY + 640) }
 
 /// In, held, let go, out: each long enough to come to rest.
 func press(_ name: String, _ across: Double = 0.5, _ along: Double = 0.5, held time: Double = 0.55, hoverOnly: Bool = false) {
@@ -356,6 +357,86 @@ func drags() {
   if let f = find("field") { say("words chosen by a drag, dragged on past the field's end"); jump(spot(f, 0.1)); wait(0.2); down(); wait(0.1); glide(spot(f, 0.45), 0.3); glide(CGPoint(x: f.maxX + 60, y: f.midY + 40), 0.3); wait(0.2); up(); who(); say("Shift-click in it"); click(at: spot(f, 0.2), .maskShift); who() }
 }
 
+/// Two fingers on a trackpad, as the system tells an app of them: laid on, moved, lifted, and thrown on where [thrown].
+func fingers(_ x: Double, _ y: Double, _ time: Double, thrown: Bool = false) {
+  func one(_ dx: Double, _ dy: Double, _ phase: Int64, _ on: Int64) {
+    look(); ours(at); if rehearsing { return }
+    let e = CGEvent(scrollWheelEvent2Source: source, units: .pixel, wheelCount: 2, wheel1: Int32(dy.rounded()), wheel2: Int32(dx.rounded()), wheel3: 0)!
+    e.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1); e.setIntegerValueField(CGEventField(rawValue: 99)!, value: phase); e.setIntegerValueField(CGEventField(rawValue: 123)!, value: on)
+    e.post(tap: .cgSessionEventTap); usleep(16000)
+  }
+  let n = max(2, Int(time * 60)); note("fingers \(x) \(y)")
+  one(0, 0, 1, 0); for _ in 0..<n { one(x / Double(n), y / Double(n), 2, 0) }; one(0, 0, 4, 0)
+  if thrown { var v = (x / Double(n), y / Double(n)); one(v.0, v.1, 0, 1); for _ in 0..<40 { v = (v.0 * 0.92, v.1 * 0.92); one(v.0, v.1, 0, 2) }; one(0, 0, 0, 3) }
+  note("fingers up")
+}
+/// Where things of the window are now, those that [pick] takes.
+func places(_ pick: (Thing) -> Bool) {
+  known = things()
+  for t in known where t.r.width > 0 && pick(t) { note("place \(t.role) \(t.sub) '\(t.words.prefix(40))' at \(Int(t.r.minX - win.frame.minX)) \(Int(t.r.minY - win.frame.minY)) size \(Int(t.r.width)) \(Int(t.r.height))") }
+}
+
+/// SwiftUI's search in a bar.
+func searchPart() {
+  func field() -> CGRect? { known.first { $0.sub == "AXSearchField" && $0.r.width > 0 }?.r }
+  func see() { places { $0.sub == "AXSearchField" || ["All", "Mine"].contains($0.words) || $0.words == "Red" || $0.role == "AXMenuItem" || $0.sub == "AXToolbarButton" } ; who() }
+  say("at rest"); wait(0.5); see()
+  guard field() != nil || rehearsing else { places { _ in true }; return }
+  func into() { if let r = field() { jump(spot(r)); wait(0.2); tap(); wait(0.8) } }
+  say("a click on it"); into(); see()
+  say("p typed"); type("p"); wait(1); see()
+  say("Down, Return"); key(125); wait(0.4); who(); key(36); wait(0.7); see()
+  say("Escape"); key(53); wait(0.6); see(); say("Escape again"); key(53); wait(0.6); see()
+  say("empty, a click elsewhere"); into(); who(); jump(quiet); wait(0.2); tap(); wait(0.8); see()
+  say("a token, Backspace twice"); win.tell("token"); wait(0.5); into(); key(124); wait(0.2); see(); key(51); wait(0.5); see(); key(51); wait(0.5); see(); key(53); wait(0.3); key(53); wait(0.4)
+  say("Command-F"); jump(quiet); tap(); wait(0.4); key(3, .maskCommand); wait(0.7); see(); key(53); wait(0.4)
+  say("a narrow window"); win.tell("wide 380"); wait(1); win.frame.size.width = 380; see(); places { $0.role == "AXButton" }; say("its search, clicked"); if let r = known.first(where: { $0.role == "AXButton" && $0.words.lowercased().contains("search") })?.r ?? field() { jump(spot(r)); wait(0.2); tap(); wait(0.9) }; see()
+}
+
+/// SwiftUI's questions: an action's list, alerts one after the other and over a sheet.
+func asks() {
+  func close() { win.tell("tidy"); wait(0.7); fresh() }
+  func see() { places { $0.role == "AXSheet" || $0.role == "AXPopover" || ($0.role == "AXButton" && !$0.words.isEmpty) }; who() }
+  for (word, k, f) in [("Escape", CGKeyCode(53), CGEventFlags()), ("Command-Period", 47, .maskCommand), ("Return", 36, [])] { say("ask: \(word)"); open("ask", 0.9); if word == "Escape" { see() }; key(k, f); wait(0.7); close() }
+  say("ask: the arrows, Tab and Space"); open("ask", 0.9); key(125); wait(0.2); who(); key(48); wait(0.2); who(); key(49); wait(0.7); close()
+  say("ask: a click beside it"); open("ask", 0.9); jump(quiet); wait(0.2); tap(); wait(0.7); close()
+  say("ask many"); open("ask many", 1); see(); key(53); wait(0.6); close()
+  for (word, k) in [("Escape", CGKeyCode(53)), ("Return", 36)] { say("one answer: \(word)"); open("one answer", 0.9); key(k); wait(0.7); close() }
+  say("the second from the first's answer"); open("two alerts", 0.9); key(36); wait(1.4); see(); key(36); wait(0.8); close()
+  say("two at once, AppKit's"); win.tell("two"); wait(1.5); see(); key(36); wait(1.4); see(); key(36); wait(0.8)
+  say("long words"); open("long words", 1); see(); key(36); wait(0.6); close()
+  say("pressed on one answer, let go on the other"); open("two alerts", 0.9); fresh(); if let a = find("Go on"), let b = find("Stop") { jump(spot(a)); wait(0.2); down(); wait(0.3); glide(spot(b), 0.3); wait(0.2); up(); wait(0.7) }; close()
+  say("an alert over a sheet: Escape, then Escape again"); open("sheet", 1); fresh(); open("alert here", 1); see(); key(53); wait(0.8); who(); key(53); wait(0.8); see(); close()
+  say("another window comes while it asks"); open("ask", 0.9); win.tell("second"); wait(0.8); known = things(); see(); win.tell("main"); wait(0.8); see(); key(53); wait(0.6); close()
+}
+
+/// SwiftUI's list under a mouse and two fingers.
+func rowsPart() {
+  win.tell("page rows"); wait(0.8); fresh()
+  func see() { places { $0.role == "AXButton" && !$0.words.isEmpty } }
+  func at(_ n: String) { if let r = find(n) { jump(spot(r)); wait(0.3) } }
+  say("pressed on a row, let go on another"); at("Apples"); down(); wait(0.3); if let b = find("Dates") { glide(spot(b), 0.4) }; wait(0.2); up(); wait(0.5)
+  say("a click on a row"); at("Bananas"); tap(); wait(0.5); who(); say("Delete"); key(51); wait(0.4)
+  say("two fingers to the left, 70"); at("Berries"); fingers(-70, 0, 0.3); wait(0.8); see(); say("a click on another row"); at("Figs"); tap(); wait(0.8); see()
+  say("once more, then two fingers on another row"); at("Berries"); fingers(-70, 0, 0.3); wait(0.6); at("Dates"); fingers(-70, 0, 0.3); wait(0.8); see(); say("the list scrolled"); fingers(0, -80, 0.3); wait(0.8); see(); fingers(0, 200, 0.3); wait(0.6)
+  say("to the left, 500"); fresh(); at("Berries"); fingers(-500, 0, 0.5); wait(1); see(); say("to the right, 70"); fresh(); at("Grapes"); fingers(70, 0, 0.3); wait(0.8); see(); say("Escape"); key(53); wait(0.6); see()
+  say("pulled past the top by two fingers"); fingers(0, 160, 0.5); wait(1); say("a wheel past the top"); wheel(60); wait(0.8); say("thrown down"); fingers(0, -200, 0.2, thrown: true); wait(1.2); say("thrown to the top"); fingers(0, 600, 0.2, thrown: true); wait(1.2)
+  say("a row dragged to the foot and held there"); fresh(); at("Apples"); down(); wait(0.3); glide(CGPoint(x: win.frame.minX + 200, y: win.frame.maxY - 8), 0.5); wait(2.5); say("held 30 above it"); glide(CGPoint(x: win.frame.minX + 200, y: win.frame.maxY - 30), 0.1); wait(1.5); key(53); wait(0.4); up(); wait(0.6)
+}
+
+/// SwiftUI's pages, a tip, a switch's words, a link, a calendar under two fingers.
+func pagesPart() {
+  win.tell("page pages"); wait(1.5); fresh()
+  func see(_ n: [String]) { places { t in n.contains { t.words.contains($0) } } }
+  say("the tip as it stands"); see(["Add a thing", "Close", "Add"]); say("a click beside it"); click("Beside"); wait(0.5); see(["Add a thing"]); say("a click on the part it points at"); click("Add"); wait(0.5); see(["Add a thing"])
+  say("a switch's words"); click("A switch's words", 0.2); say("a box's words"); click("A box's words", 0.6); say("a section's words"); click("A section", 0.6)
+  say("a link, rested on, clicked"); fresh(); if let r = known.first(where: { $0.role == "AXLink" })?.r ?? find("our page") { jump(spot(r)); wait(2); tap(); wait(0.6) }; places { $0.role == "AXLink" }
+  say("two fingers to the side over a calendar"); known = things(); if let d = known.first(where: { $0.role == "AXDateTimeArea" || $0.sub == "AXCalendar" || $0.role == "AXDateField" })?.r { jump(spot(d)); wait(0.3); places { $0.r.minY >= d.minY && $0.role == "AXStaticText" }; fingers(-200, 0, 0.3); wait(1); places { $0.r.minY >= d.minY && $0.role == "AXStaticText" }; tap(); wait(0.5); for k in [124, 125, 116] as [CGKeyCode] { key(k); wait(0.4) } } else { places { _ in true } }
+  say("the colour"); click("Colour", 0.9); wait(1); places { $0.role == "AXWindow" || $0.role == "AXButton" && $0.r.width < 60 }; win.tell("tidy"); wait(0.5); fresh()
+  say("a page"); click("Open One"); wait(0.6); fresh(); say("a page further"); click("Deeper"); wait(0.6); fresh(); see(["Back", "Page"]); say("three quick clicks on Back"); if let b = known.first(where: { $0.role == "AXButton" && $0.words.contains("Back") })?.r { jump(spot(b)); wait(0.3); for _ in 0..<3 { tap(); wait(0.05) }; wait(1) } else { places { $0.role == "AXButton" } }
+  win.tell("tidy"); wait(0.6); fresh(); say("a page, and a click while it still comes"); if let r = find("Open Two") { jump(spot(r)); wait(0.3); tap(); wait(0.05); tap(); wait(1) }; say("two fingers to the right"); jump(CGPoint(x: win.frame.midX, y: win.frame.midY)); fingers(300, 0, 0.3, thrown: true); wait(1.2)
+}
+
 /// Whether every part is there that the steps look for; nothing is moved or pressed.
 func check() {
   let names = ["popup", "pull", "other", "field", "second", "combo", "area", "sheet", "alert", "popover", "semitransient", "slider", "stepper", "segments", "check a", "switch", "table"], bar = ["one", "two", "three", "off", "alone"]
@@ -411,6 +492,7 @@ func ring() {
   say("Up past the first row"); focus("popup"); key(49); wait(0.5); key(115); wait(0.3); key(126); wait(0.3); key(126); wait(0.3); key(53); wait(0.5)
   say("Up at once in a menu with no row lit"); focus("pull"); key(49); wait(0.5); key(126); wait(0.4); key(53); wait(0.5)
   say("Tab four times in a menu with parts"); focus("pull"); key(49); wait(0.5); for _ in 0..<4 { key(48); wait(0.3) }; say("Shift-Tab"); key(48, .maskShift); wait(0.3); key(53); wait(0.5)
+  if let r = find("long") { for t in [1.0, 2.0, 3.0] { say("a long menu, \(t) s at its lower edge"); let was = things(); jump(spot(r)); wait(0.2); tap(); wait(0.9); if let m = opened(was) { jump(CGPoint(x: m.midX, y: m.maxY - 40)); wait(0.3); jump(CGPoint(x: m.midX, y: m.maxY - 5)); wait(t); jump(CGPoint(x: m.midX, y: m.maxY - 40)); wait(0.4) }; key(53); wait(0.5) } }
   say("bb at once"); focus("popup"); key(49); wait(0.5); key(115); wait(0.3); type("b"); type("b"); wait(0.5); key(53); wait(0.5)
   win.tell("watch")
 }
@@ -432,7 +514,7 @@ func left() {
   }
 }
 
-func play() { switch run { case "one": one(); case "front": inFront(); case "ring": ring(); case "behind": left(); case "check": check(); case "menus": menus(); case "menukeys": menukeys(); case "over": overs(); case "bar": bar(); case "lists": lists(); case "drags": drags(); default: stop("no such part", 9) } }
+func play() { switch run { case "one": one(); case "front": inFront(); case "ring": ring(); case "search": searchPart(); case "ask": asks(); case "rows": rowsPart(); case "pages": pagesPart(); case "behind": left(); case "check": check(); case "menus": menus(); case "menukeys": menukeys(); case "over": overs(); case "bar": bar(); case "lists": lists(); case "drags": drags(); default: stop("no such part", 9) } }
 
 /// Notes each window as it comes and goes: a menu, a tooltip, a sheet. Of other programs only that one came, and whose.
 func notice() {
@@ -476,6 +558,7 @@ func main() {
       let left = CGEvent(source: nil)!.location
       stop("rehearsed \(run) in \(Int((now() - began).rounded(.up))) s; pointer \(left == start ? "where it was" : "moved by its user")", 0)
     }
+    if run == "ask" { win.tell("page ask"); usleep(900000) }
     // Ours in front, and the first click on an empty place of it.
     let asked = now()
     while owner(quiet) != win.task.processIdentifier && now() - asked < 3 { usleep(50000) }
