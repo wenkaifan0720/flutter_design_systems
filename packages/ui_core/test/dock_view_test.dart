@@ -588,6 +588,114 @@ void main() {
     });
   });
 
+  group('a side with two groups', () {
+    for (final direction in TextDirection.values) {
+      testWidgets('closes as a whole and opens as it was ($direction)', (
+        tester,
+      ) async {
+        final app = await _open(
+          tester,
+          _App(
+            direction: direction,
+            layout: const RawDockLayout(
+              RawDockSplit(
+                children: [
+                  RawDockSplit(
+                    axis: Axis.vertical,
+                    extent: 220,
+                    children: [
+                      RawDockGroup(['tasks'], flex: 2),
+                      RawDockGroup(['outline', 'tags']),
+                    ],
+                  ),
+                  RawDockGroup(['one'], id: 'middle'),
+                ],
+              ),
+            ),
+          ),
+        );
+        final state = tester.state<_ContentState>(_panel('tasks'));
+        state.scroll.jumpTo(200);
+        final tasks = tester.getRect(_panel('tasks'));
+        final outline = tester.getRect(_panel('outline'));
+
+        await tester.tap(_tab('tasks'));
+        await tester.pump();
+        expect(_panel('tasks'), findsNothing);
+        expect(_panel('outline'), findsNothing);
+        // What is left are all tabs at that side, one below the other.
+        final tabs = [
+          for (final id in ['tasks', 'outline', 'tags'])
+            tester.getRect(_tab(id)),
+        ];
+        expect({for (final tab in tabs) tab.left.round()}, hasLength(1));
+        expect(tabs[0].bottom, lessThan(tabs[1].top));
+        expect(tabs[1].bottom, lessThan(tabs[2].top));
+        expect(_width(tester, 'one'), greaterThan(950));
+
+        await tester.tap(_tab('tags'));
+        await tester.pump();
+        expect(tester.getRect(_panel('tasks')), tasks);
+        expect(tester.getRect(_panel('tags')), outline);
+        expect(tester.state(_panel('tasks')), same(state));
+        expect(state.scroll.offset, 200);
+
+        // Enter on its divider does the same.
+        await tester.ensureVisible(_tab('outline'));
+        await tester.tap(_tab('outline'));
+        await tester.pump();
+        expect(_panel('outline'), findsOneWidget);
+        final open = app.layout;
+        tester.state<_ContentState>(_panel('outline')).focus.requestFocus();
+        await tester.pump();
+        await _key(tester, LogicalKeyboardKey.tab);
+        for (final isOpen in [false, true]) {
+          await _key(tester, LogicalKeyboardKey.enter);
+          expect(_panel('tasks'), isOpen ? findsOneWidget : findsNothing);
+          expect(_panel('outline'), isOpen ? findsOneWidget : findsNothing);
+        }
+        expect(app.layout.root, open.root);
+      });
+    }
+
+    testWidgets('closes to a row at the bottom', (tester) async {
+      await _open(
+        tester,
+        const _App(
+          layout: RawDockLayout(
+            RawDockSplit(
+              axis: Axis.vertical,
+              children: [
+                RawDockGroup(['one'], id: 'middle'),
+                RawDockSplit(
+                  extent: 200,
+                  children: [
+                    RawDockGroup(['time']),
+                    RawDockGroup(['log', 'tags']),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final height = tester.getSize(_panel('one')).height;
+      await tester.tap(_tab('log'));
+      await tester.pump();
+      expect(_panel('time'), findsNothing);
+      final tabs = [
+        for (final id in ['time', 'log', 'tags']) tester.getRect(_tab(id)),
+      ];
+      expect({for (final tab in tabs) tab.top.round()}, hasLength(1));
+      expect(tabs[0].right, lessThan(tabs[1].left));
+      expect(tester.getSize(_panel('one')).height, greaterThan(height + 150));
+      await tester.tap(_tab('time'));
+      await tester.pump();
+      expect(tester.getSize(_panel('one')).height, height);
+      expect(_panel('log'), findsOneWidget);
+    });
+  });
+
   testWidgets('with little height the one with the focus keeps its own', (
     tester,
   ) async {

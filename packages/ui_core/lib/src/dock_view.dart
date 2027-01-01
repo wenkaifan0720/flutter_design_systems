@@ -107,8 +107,8 @@ typedef RawDockBarBuilder = Widget Function(
 /// goes: what is typed, how far it is scrolled, a video that plays.
 ///
 /// Dividers move by a drag and by the arrow keys. A press on the selected tab
-/// closes a group with an extent to its tabs, as Enter on the divider does. F6
-/// goes from group to group. If the window is too narrow for the smallest sizes,
+/// closes a side, an area with an extent, to its tabs, as Enter on the divider
+/// does. F6 goes from group to group. If the window is too narrow for the smallest sizes,
 /// all panels are tabs of one group, and the [layout] stays as it is.
 ///
 /// ```dart
@@ -302,8 +302,8 @@ class _RawDockViewState extends State<RawDockView> {
     final front = [
       _front,
       widget.layout.front,
-      for (final (group, _) in widget.layout.root.groups())
-        if (group.expanded) dockShown(group, _least),
+      for (final own in widget.layout.root.groups())
+        if (own.isOpen) dockShown(own.group, _least),
     ].where(_panels.containsKey).firstOrNull;
     return RawDockLayout(
       RawDockGroup([
@@ -315,7 +315,7 @@ class _RawDockViewState extends State<RawDockView> {
 
   bool _isTooNarrow(double width) {
     final root = widget.layout.root;
-    final seen = root.groups().where((group) => group.$1.isSeen(_least));
+    final seen = root.groups().where((own) => own.group.isSeen(_least));
     if (seen.length < 2) return false;
     final least = root.leastWidth(_least, gap: widget.dividerThickness);
     return width < least + (_isNarrow ? _slack : 0);
@@ -356,29 +356,24 @@ class _RawDockViewState extends State<RawDockView> {
 
   String _idOf(String panel) => 'RawDockView ${shortHash(this)} $panel';
 
-  // A group with an extent is a side, which closes to its tabs. The others share
-  // the room, and one of them closed would leave a hole.
-  bool _closes(RawDockGroup group, Axis? axis) =>
-      axis != null && group.extent != null;
-
   void _press(String panel) {
     final layout = widget.layout;
-    final (group, axis) = layout.root.groups().firstWhere(
-      (group) => group.$1.panels.contains(panel),
+    final (:group, around: _, :isOpen) = layout.root.groups().firstWhere(
+      (own) => own.group.panels.contains(panel),
     );
     if (_isNarrow) {
       if (_front != null) setState(() => _front = null);
       // One of a closed group is only in front: that stays closed.
       _change(
-        group.expanded
+        isOpen
             ? layout.select(panel)
             : RawDockLayout(layout.root, front: panel),
       );
       return;
     }
-    final isOpen = group.expanded && dockShown(group, _least) == panel;
+    final isShown = isOpen && dockShown(group, _least) == panel;
     _change(
-      isOpen && _closes(group, axis)
+      isShown && layout.root.isInSide(panel)
           ? layout.collapse(panel)
           : layout.select(panel),
     );
@@ -386,33 +381,14 @@ class _RawDockViewState extends State<RawDockView> {
 
   // Enter on a divider: closes the side next to it, or opens it again.
   void _toggle(DockGap gap) {
-    var node = widget.layout.root;
-    for (final i in gap.path) {
-      node = (node as RawDockSplit).children[i];
-    }
-    final areas = (node as RawDockSplit).children;
-    for (final area in [areas[gap.index], areas[gap.next]]) {
-      if (area is! RawDockGroup || !_closes(area, gap.axis)) continue;
-      final panel = dockShown(area, _least);
-      if (panel == null) continue;
-      _change(
-        area.expanded
-            ? widget.layout.collapse(panel)
-            : widget.layout.select(panel),
-      );
-      return;
-    }
+    if (dockToggled(widget.layout, gap, _least) case final next?) _change(next);
   }
 
   // A double click on a divider: two that share the room have as much each.
   void _even(DockGap gap) {
     final moves = gap.moves;
     if (moves == null) return;
-    var node = widget.layout.root;
-    for (final i in gap.path) {
-      node = (node as RawDockSplit).children[i];
-    }
-    final areas = (node as RawDockSplit).children;
+    final areas = dockAreas(widget.layout.root, gap.path);
     final (before, after) = moves;
     if (areas[before].extent != null || areas[after].extent != null) return;
     final half = (gap.sizes[before]! + gap.sizes[after]!) / 2;
@@ -458,13 +434,11 @@ class _RawDockViewState extends State<RawDockView> {
     final layout = _arranged();
     if (_resizing.value == null) _shown.value = layout;
     final groups = layout.root.groups();
-    final places = _placed([for (final (group, _) in groups) group]);
+    final places = _placed([for (final own in groups) own.group]);
     // Which group a panel is in, and whether it is the one that is shown.
     final homes = <String, (int, bool)>{};
-    for (final (i, (group, axis)) in groups.indexed) {
-      final front = axis == null || group.expanded
-          ? dockShown(group, _least)
-          : null;
+    for (final (i, (:group, around: _, :isOpen)) in groups.indexed) {
+      final front = isOpen ? dockShown(group, _least) : null;
       for (final panel in group.panels) {
         homes[panel] = (i, panel == front);
       }
@@ -501,7 +475,7 @@ class _RawDockViewState extends State<RawDockView> {
                       },
                     ),
                   ),
-              for (final (i, (group, _)) in groups.indexed)
+              for (final (i, (:group, around: _, isOpen: _)) in groups.indexed)
                 if (dockShown(group, _least) == null)
                   DockChild(
                     key: ValueKey((empty: places[i].key)),
@@ -521,11 +495,11 @@ class _RawDockViewState extends State<RawDockView> {
                       ),
                     ),
                   ),
-              for (final (i, (group, axis)) in groups.indexed)
+              for (final (i, own) in groups.indexed)
                 DockChild(
                   key: places[i].key,
                   slot: (bar: i),
-                  child: _ordered(i * 1.0, _bar(group, axis, places[i], focus)),
+                  child: _ordered(i * 1.0, _bar(own, places[i], focus)),
                 ),
               for (final (i, (axis, group)) in layout.root.gaps(_least).indexed)
                 DockChild(
@@ -566,12 +540,11 @@ class _RawDockViewState extends State<RawDockView> {
   );
 
   Widget _bar(
-    RawDockGroup group,
-    Axis? around,
+    DockGroup own,
     _Place place,
     TraversalRequestFocusCallback? focus,
   ) {
-    final isOpen = group.expanded || around == null;
+    final (:group, :around, :isOpen) = own;
     final axis = !isOpen && around == Axis.horizontal
         ? Axis.vertical
         : Axis.horizontal;

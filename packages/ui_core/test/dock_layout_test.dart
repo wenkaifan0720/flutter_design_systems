@@ -271,6 +271,68 @@ void main() {
     expect(_layout.select('two'), same(_layout));
   });
 
+  group('a side with several groups', () {
+    const layout = RawDockLayout(
+      RawDockSplit(
+        children: [
+          RawDockSplit(
+            axis: Axis.vertical,
+            extent: 260,
+            children: [
+              RawDockGroup(['tasks'], flex: 2),
+              RawDockGroup(['outline', 'tags'], selected: 'tags'),
+              RawDockGroup(['log'], extent: 80),
+            ],
+          ),
+          RawDockGroup(['one'], id: 'middle'),
+        ],
+      ),
+      front: 'tags',
+    );
+    RawDockNode side(RawDockLayout layout) =>
+        (layout.root as RawDockSplit).children.first;
+
+    test('closes as a whole, and opens as it was', () {
+      final closed = layout.collapse('tasks');
+      expect(side(closed).expanded, isFalse);
+      expect(closed.panels, layout.panels);
+      for (final panel in ['tasks', 'tags', 'log']) {
+        expect(closed.isExpanded(panel), isFalse, reason: panel);
+      }
+      expect(closed.isExpanded('one'), isTrue);
+      expect(closed.front, isNull);
+      expect(RawDockLayout.fromJson(closed.toJson()), closed);
+      expect(closed.select('tags'), layout);
+      // A tab that comes in opens it too.
+      final put = closed.put('one', near: 'outline');
+      expect(side(put).expanded, isTrue);
+      expect(put.isExpanded('tasks'), isTrue);
+    });
+
+    test('a group in it with an extent of its own closes alone', () {
+      final closed = layout.collapse('log');
+      expect(side(closed).expanded, isTrue);
+      expect(closed.isExpanded('log'), isFalse);
+      expect(closed.isExpanded('tasks'), isTrue);
+      // As the whole side goes and comes, that one stays as it is.
+      final again = closed.collapse('tasks').select('tasks');
+      expect(again.isExpanded('tags'), isTrue);
+      expect(again.isExpanded('log'), isFalse);
+    });
+
+    test('stays closed when one group is left of it', () {
+      final left = layout.collapse('tasks').remove('tasks').remove('log');
+      expect(side(left), isA<RawDockGroup>());
+      expect(side(left).extent, 260);
+      expect(left.isExpanded('tags'), isFalse);
+    });
+
+    test('a panel that is not there is not open', () {
+      expect(layout.isExpanded('gone'), isFalse);
+      expect(layout.collapse('gone'), same(layout));
+    });
+  });
+
   group('JSON', () {
     test('there and back', () {
       for (final layout in [

@@ -268,12 +268,12 @@ final Map<String, DocExample> _examples = {
         ],
       ),
     );
-    final opened = layout.put('licence', near: 'middle');
+    final opened = layout.put('license', near: 'middle');
     final saved = jsonEncode(opened);
     return Text(saved, textDirection: TextDirection.ltr);
   },
   'RawDockView': (context) {
-    var layout = const RawDockLayout(RawDockGroup(['readme', 'licence']));
+    var layout = const RawDockLayout(RawDockGroup(['readme', 'license']));
     void setState(VoidCallback change) => change();
     return RawDockView(
       layout: layout,
