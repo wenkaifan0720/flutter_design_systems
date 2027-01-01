@@ -70,7 +70,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - `GlassMenuItem`: One row of a menu, a submenu, a heading, a line between groups, or a few acts side by side. Needs `label`, `onPressed`. Takes `subtitle`, `icon`, `isDestructiveAction`, `checked`, `shortcut`, `closeOnActivate`.
 - `GlassToastAnchor`: The button a toast comes out of. Needs `tag`, `child`.
 - `GlassContextMenu`: Commands on a right click or a long press. Needs `items`, `child`. Takes `preview`, `previewShape`, `onPreviewTap`, `brightness`.
-- `GlassDraggable`: A thing a finger holds and carries off, by itself or out of its GlassContextMenu. Needs `data`, `child`. Takes `axis`, `feedback`, `childWhenDragging`, `feedbackOffset`, `shape`, `dragAnchorStrategy`, `onDragStarted`, `onDragUpdate` and 3 more.
+- `GlassDraggable`: A thing a finger holds and carries off, by itself or out of its GlassContextMenu. Needs `data`, `child`. Takes `axis`, `feedback`, `childWhenDragging`, `feedbackOffset`, `shape`, `dragAnchorStrategy`, `enabled`, `onDragStarted` and 4 more.
 
 ## Actions
 
