@@ -47,6 +47,7 @@ final class Fluent2WinColors {
     required this.controlStrokeColorSecondary,
     required this.controlStrokeColorOnAccentDefault,
     required this.controlStrokeColorOnAccentSecondary,
+    required this.controlStrokeColorOnAccentTertiary,
     required this.controlStrongStrokeColorDefault,
     required this.controlStrongStrokeColorDisabled,
     required this.cardStrokeColorDefault,
@@ -153,6 +154,10 @@ final class Fluent2WinColors {
 
   /// `ControlStrokeColorOnAccentSecondary`.
   final Color controlStrokeColorOnAccentSecondary;
+
+  /// `ControlStrokeColorOnAccentTertiary`; in high contrast the
+  /// `HighlightText` that the line in a split button that is on has there.
+  final Color controlStrokeColorOnAccentTertiary;
 
   /// `ControlStrongStrokeColorDefault`.
   final Color controlStrongStrokeColorDefault;
@@ -263,6 +268,7 @@ final class Fluent2WinColors {
     controlStrokeColorSecondary: Color(0x29000000),
     controlStrokeColorOnAccentDefault: Color(0x14FFFFFF),
     controlStrokeColorOnAccentSecondary: Color(0x66000000),
+    controlStrokeColorOnAccentTertiary: Color(0x37000000),
     controlStrongStrokeColorDefault: Color(0x72000000),
     controlStrongStrokeColorDisabled: Color(0x37000000),
     cardStrokeColorDefault: Color(0x0F000000),
@@ -320,6 +326,7 @@ final class Fluent2WinColors {
     controlStrokeColorSecondary: Color(0x18FFFFFF),
     controlStrokeColorOnAccentDefault: Color(0x14FFFFFF),
     controlStrokeColorOnAccentSecondary: Color(0x23000000),
+    controlStrokeColorOnAccentTertiary: Color(0x37000000),
     controlStrongStrokeColorDefault: Color(0x8BFFFFFF),
     controlStrongStrokeColorDisabled: Color(0x28FFFFFF),
     cardStrokeColorDefault: Color(0x19000000),
@@ -377,6 +384,7 @@ final class Fluent2WinColors {
     controlStrokeColorSecondary: fluent2ContrastInk,
     controlStrokeColorOnAccentDefault: fluent2ContrastInk,
     controlStrokeColorOnAccentSecondary: fluent2ContrastInk,
+    controlStrokeColorOnAccentTertiary: fluent2ContrastPage,
     controlStrongStrokeColorDefault: fluent2ContrastInk,
     controlStrongStrokeColorDisabled: fluent2ContrastOff,
     cardStrokeColorDefault: fluent2ContrastInk,

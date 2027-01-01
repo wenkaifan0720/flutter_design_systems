@@ -16,6 +16,7 @@ A split button joins an action with a menu of its variants.
 - `required Widget child`: The label of the main action.
 - `required VoidCallback? onPressed`: Called when the main action is pressed; null disables that half.
 - `required List<Fluent2SplitAction> actions`: The entries of the menu; when empty, the second half is disabled.
+- `bool? selected`: Whether it is on, for a button that turns something on and off.
 - `String? menuLabel`: The name of the second half for a screen reader; when null, `Fluent2Localizations.moreOptionsFor` with the label.
 - `Fluent2ButtonAppearance appearance = Fluent2ButtonAppearance.secondary`: How strongly it stands out.
 - `Fluent2ButtonSize size = Fluent2ButtonSize.medium`: The size.
@@ -26,6 +27,14 @@ A split button joins an action with a menu of its variants.
 `Fluent2ButtonAppearance`: `secondary`, `primary`, `outline`, `subtle`, `transparent`
 
 `Fluent2ButtonSize`: `small`, `medium`, `large`
+
+`Fluent2Icon(icon, …)`: A Fluent icon that can be drawn filled.
+
+- `IconData icon`: The regular icon.
+- `IconData? filled`: The filled icon; Fluent's own for `icon` when null.
+- `double? size`: The size; the `IconTheme`'s when null.
+- `Color? color`: The colour; the `IconTheme`'s when null.
+- `String? semanticLabel`: The name for a screen reader; when null it is left out, which is right beside a visible label.
 
 `Fluent2SplitAction(label, …)`: An entry in the menu of a `Fluent2SplitButton`.
 
@@ -69,6 +78,49 @@ class _SaveOptionsState extends State<SaveOptions> {
       const SizedBox(height: 12),
       Text(result),
     ],
+  );
+}
+```
+
+## Turn a list on and off
+
+```dart
+import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+class TurnListOn extends StatefulWidget {
+  const TurnListOn({super.key});
+
+  @override
+  State<TurnListOn> createState() => _TurnListOnState();
+}
+
+class _TurnListOnState extends State<TurnListOn> {
+  static const kinds = {
+    'Bullets': Fluent2Icons.textBulletListLtr,
+    'Tasks': Fluent2Icons.taskListLtr,
+  };
+
+  String kind = 'Bullets';
+  bool isOn = true;
+
+  @override
+  Widget build(BuildContext context) => Fluent2SplitButton(
+    icon: Fluent2Icon(kinds[kind]!),
+    selected: isOn,
+    onPressed: () => setState(() => isOn = !isOn),
+    menuLabel: 'Kind of list',
+    actions: [
+      for (final MapEntry(key: name, value: icon) in kinds.entries)
+        Fluent2SplitAction(
+          name,
+          icon: Fluent2Icon(icon),
+          onPressed: () => setState(() {
+            kind = name;
+            isOn = true;
+          }),
+        ),
+    ],
+    child: Text(kind),
   );
 }
 ```

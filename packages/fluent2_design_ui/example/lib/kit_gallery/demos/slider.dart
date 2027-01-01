@@ -38,6 +38,23 @@ Widget kitSliderDemo(Brightness brightness) => kitScreen(
       children: [kitSpecimenSliderStepped()],
     ),
     kitSection(
+      'Slider, upright',
+      children: [
+        SizedBox(
+          height: 140,
+          child: _Live<double>(
+            60,
+            (v, set) => Fluent2Slider(
+              semanticLabel: 'Bass',
+              axis: Axis.vertical,
+              value: v,
+              onChanged: set,
+            ),
+          ),
+        ),
+      ],
+    ),
+    kitSection(
       'Slider, disabled',
       children: [
         const Fluent2Slider(

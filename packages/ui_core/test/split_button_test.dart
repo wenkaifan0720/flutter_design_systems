@@ -175,6 +175,52 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('one that turns something on and off says which', (tester) async {
+    final semantics = tester.ensureSemantics();
+    for (final selected in [null, false, true]) {
+      await tester.pumpWidget(
+        harness(
+          Center(
+            child: RawSplitButton(
+              label: 'List',
+              selected: selected,
+              onPressed: () => _ran.add('list'),
+              actions: [RawSplitAction(label: 'Numbers', onPressed: () {})],
+              buttonBuilder: (context, details) {
+                _states[details.part.name] = details.states;
+                return Text(details.part.name);
+              },
+              itemBuilder: (context, action, states) => Text(action.label),
+              surfaceBuilder: (context, info, items) => Column(children: items),
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('List')),
+        isSemantics(
+          label: 'List',
+          isButton: true,
+          hasSelectedState: selected != null,
+          isSelected: selected ?? false,
+          hasToggledState: false,
+          hasTapAction: true,
+        ),
+        reason: '$selected',
+      );
+      expect(
+        _states['main']!.contains(WidgetState.selected),
+        selected ?? false,
+        reason: '$selected',
+      );
+      // The menu is closed.
+      expect(_states['toggle'], isNot(contains(WidgetState.selected)));
+    }
+    await tester.tap(find.text('main'));
+    expect(_ran, ['list']);
+    semantics.dispose();
+  });
+
   for (final direction in TextDirection.values) {
     testWidgets(
       'the default menu shifts to the screen margin in ${direction.name}',

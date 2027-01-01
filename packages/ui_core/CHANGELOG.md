@@ -214,6 +214,8 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   `topBuilder` draws a button or tabs above it. `RawContentsList` draws the entries, with a mark that slides, and takes the focus along with the
   keyboard or a screen reader. `RawContentsController` opens the page at a heading, such as for a link that ends with `#install`.
   With `maxPageWidth` the page and its list stand together in the middle of a wide window, and a wheel beside them scrolls the page too.
+- `selected` of a `RawSplitButton` is for one that turns something on and off, such as a list with the kinds of list in
+  its menu. A screen reader says whether it is on.
 
 ### Changed
 
