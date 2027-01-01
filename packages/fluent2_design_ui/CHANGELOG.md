@@ -9,6 +9,26 @@
   says which days can be picked.
 - `Fluent2TimeRangePicker` takes a range of times, such as 9:00 to 17:30. The list of the end says how long each choice
   is, and an end before the start is on the next day.
+
+### Changed
+
+- The name of the month over a calendar is now a button: it leads to the months of the year, and from there to other
+  years.
+- With `Fluent2Device.windows` the calendar looks as it does in Windows 11: today is filled, the selected day has a
+  ring, and a day that can't be selected has a line through it.
+- With `Fluent2Device.windows` a submenu opens once the mouse has rested on its entry for 400 milliseconds, as in
+  Windows, and not at once.
+
+### Fixed
+
+- In the list of a `Fluent2Select`, the second text of an option is no longer cut while there is room, and the scroll
+  bar no longer touches it.
+- On a phone the label of a `Fluent2FormField` stands as close to a `Fluent2TimePicker` as to other fields.
+
+## 5.15.0
+
+### Added
+
 - An entry of a `Fluent2Menu` can have `children`, a menu that opens beside it. `isRadio` marks it as one of several.
 - `Fluent2MenuBar` is the row of an app's menus, such as File, Edit and View. The mouse opens a menu as it goes down and
   moves on to the next one, the arrow keys go through them all, and on Windows Alt and a letter opens one. The letters
@@ -38,10 +58,6 @@
 
 ### Changed
 
-- The name of the month over a calendar is now a button: it leads to the months of the year, and from there to other
-  years.
-- With `Fluent2Device.windows` the calendar looks as it does in Windows 11: today is filled, the selected day has a
-  ring, and a day that can't be selected has a line through it.
 - On Windows a menu has the sizes of Windows 11: it is 96 to 456 wide, its words stand in columns after the mark and the
   icon, and a submenu covers the edge of its menu. An entry that is on has only its mark, a dot for one of several. It
   was filled, with a blue bar at its start.
@@ -56,14 +72,9 @@
   `Fluent2TextField` with `password` too, and needs ui_core 3.28.0.
 - On Windows an icon keeps its shape under the pointer, as in Windows 11. It was drawn filled there, as on the web. The
   icon of a toggle or a tab that is on is still filled.
-- With `Fluent2Device.windows` a submenu opens once the mouse has rested on its entry for 400 milliseconds, as in
-  Windows, and not at once.
 
 ### Fixed
 
-- In the list of a `Fluent2Select`, the second text of an option is no longer cut while there is room, and the scroll
-  bar no longer touches it.
-- On a phone the label of a `Fluent2FormField` stands as close to a `Fluent2TimePicker` as to other fields.
 - The page of `Fluent2Pagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A `Fluent2Tooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
