@@ -989,7 +989,8 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
     return low >= _built.length ? (_built.length - 1, 2) : (low, -1);
   }
 
-  // Below the last row, in what scrolls the tree.
+  // Below the last row, in what scrolls the tree. What is beside that, as in a page
+  // that scrolls as a whole, isn't meant.
   bool _isBelow(Offset at) {
     if (!mounted) return false;
     final tree = context.findRenderObject(),
@@ -997,9 +998,11 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>>
             .findAncestorStateOfType<ScrollableState>()
             ?.context
             .findRenderObject();
-    return tree is RenderBox &&
-        list is RenderBox &&
-        tree.globalToLocal(at).dy >= tree.size.height &&
+    if (tree is! RenderBox || list is! RenderBox) return false;
+    final Offset(:dx, :dy) = tree.globalToLocal(at);
+    return dx >= 0 &&
+        dx < tree.size.width &&
+        dy >= tree.size.height &&
         list.size.contains(list.globalToLocal(at));
   }
 
