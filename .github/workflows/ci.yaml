@@ -330,19 +330,26 @@ jobs:
           cache: true
       - name: Resolve the workspace
         run: flutter pub get
-      - name: Build the example
-        working-directory: packages/liquid_glass_design_ui/example
-        run: flutter build web --wasm --no-web-resources-cdn
-      - name: Install the browsers
+      - name: Install the browsers, and meanwhile build the example
         run: |
-          npm --prefix site/tool install --no-audit --no-fund
-          npx --prefix site/tool playwright-core install webkit chromium
+          (npm --prefix site/tool install --no-audit --no-fund &&
+            npx --prefix site/tool playwright-core install webkit chromium) &
+          browsers=$!
+          (cd packages/liquid_glass_design_ui/example && flutter build web --wasm --no-web-resources-cdn)
+          wait $browsers
       - name: WebGL and the example are as without it
+        # In both browsers at once. What Chromium says is printed after what WebKit does.
         run: |
-          python3 -m http.server 8000 --directory packages/liquid_glass_design_ui/example/build/web &
+          python3 -m http.server 8000 --directory packages/liquid_glass_design_ui/example/build/web 2> /dev/null &
           until curl -sf http://127.0.0.1:8000/ > /dev/null; do sleep 1; done
-          DEBUG=pw:browser node site/tool/programs_ahead_test.mjs --app http://127.0.0.1:8000/
-          node site/tool/programs_ahead_test.mjs --browser chromium --app http://127.0.0.1:8000/
+          red=0
+          node site/tool/programs_ahead_test.mjs --browser chromium --app http://127.0.0.1:8000/ > chromium.txt 2>&1 &
+          chromium=$!
+          DEBUG=pw:browser node site/tool/programs_ahead_test.mjs --app http://127.0.0.1:8000/ || red=1
+          wait $chromium || red=1
+          echo 'In Chromium:'
+          cat chromium.txt
+          exit $red
 
   stint:
     # Stint, the team planner the site builds in every look (site/study): strict analysis, every edition's tests and the
