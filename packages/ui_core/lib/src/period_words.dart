@@ -50,6 +50,33 @@ class RawPeriodWords {
     });
   }
 
+  /// A length of time in hours and minutes, such as "8 hr 30 min". Of none it is
+  /// "0 min".
+  String durationLabel(Duration duration) {
+    final hours = duration.inHours;
+    final minutes = duration.inMinutes % 60;
+    final inHours = _names.counted('hours', hours);
+    final inMinutes = _names.counted('minutes', minutes);
+    if (hours == 0) return inMinutes;
+    if (minutes == 0) return inHours;
+    return _names.filled('hoursMinutes', {
+      'hours': inHours,
+      'minutes': inMinutes,
+    });
+  }
+
+  /// The name of the time at which a range begins, such as "Start".
+  String get startTimeLabel => _names.text('startTime');
+
+  /// The name of the time at which a range ends, such as "End".
+  String get endTimeLabel => _names.text('endTime');
+
+  /// What stands beside a range that ends on the next day, such as "next day".
+  String get nextDayLabel => _names.text('nextDay');
+
+  /// What is wrong with a range that begins and ends at the same time.
+  String get sameTimesLabel => _names.text('sameTimes');
+
   /// The button that shows the year before.
   String get previousYearLabel => _names.text('previousYear');
 

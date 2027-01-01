@@ -82,7 +82,10 @@
   is the press for it, and `previousLabel` and `nextLabel` name the two arrows there. A `headerBuilder` of your own works as before without them.
 - `showWeekNumbers` of a `RawCalendarDatePicker` puts the number of each week beside it. `rawWeekOf` counts them, as in ISO 8601 where weeks begin
   on Monday. `weekBuilder` draws round a week that is selected as a whole.
-- `RawPeriodWords` names a quarter and a week in 30 languages, such as "Q4 2026" and "Week 53 of 2026".
+- **`RawTimeRange` is a range of times, such as 9:00 to 17:30**, and `RawTimeRangeField` a field in which people type or paste one. An end before the
+  start is on the next day, as for a night shift, and a start that passes the end takes it along.
+- `showDay: false` makes a `RawDateField` a field for a month, such as the 11/2029 of a bank card.
+- `RawPeriodWords` names a quarter, a week and a length of time in 30 languages, such as "Q4 2026", "Week 53 of 2026" and "8 hr 30 min".
 - `RawNamedDateRange.lastMonth()` and the others have their name in the app's language when you give none. It is the one that `RawFilterWords` has.
 - `submenuDelay` of a `RawMenuBar`, a `RawContextMenu` and a `RawSubmenuRow` is how long the pointer rests on an item before its submenu
   opens, and on another one before it closes, such as 400 milliseconds on Windows.

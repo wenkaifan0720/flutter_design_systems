@@ -150,6 +150,7 @@ export 'src/tile.dart';
 export 'src/text_field.dart';
 export 'src/text_selection.dart';
 export 'src/theme_extensions.dart';
+export 'src/time_range.dart';
 export 'src/toast.dart';
 export 'src/toggle_group.dart';
 export 'src/toolbar.dart';
