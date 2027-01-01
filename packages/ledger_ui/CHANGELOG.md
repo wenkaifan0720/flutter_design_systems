@@ -4,11 +4,18 @@
 
 - `LedgerMenuAnchor` opens a `LedgerMenu` from a button, right under it. Build the button in `anchor`.
 - `onOpenChanged` of `LedgerPopover` says that it opens or closes.
+- `LedgerDateField`, `LedgerDateRangeField`, `LedgerDatePicker` and `LedgerDateRangePicker` take whole weeks, months, quarters
+  or years with `calendarUnit`, such as the month of a statement or a tax quarter. `firstWeekday` sets the first day of
+  the week, and `showWeekNumbers` shows the number of each week.
+- `LedgerTimeRangePicker` is a field to type a start and an end, such as opening hours, also over midnight. It shows the
+  length beside them.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
 
 ### Changed
 
 - On a tablet and a computer the calendar of a `LedgerDateField` and a `LedgerDateRangeField` opens under the field, and
   a press on a day takes it. It opened in a dialog with a button for it. On a phone it still opens in a sheet.
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
 ## 5.13.0
 

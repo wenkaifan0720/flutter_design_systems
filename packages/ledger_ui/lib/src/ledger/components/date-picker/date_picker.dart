@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
+import '../../parts/calendar_marks.dart';
 import '../../parts/corners.dart';
 import '../../parts/error_under.dart';
 import '../../parts/field_frame.dart';
@@ -21,6 +22,7 @@ import '../icon-button/icon_button.dart';
 import '../money/money.dart';
 import '../popover/popover.dart';
 import '../pressable/pressable.dart';
+import '../inputs/inputs.dart';
 import '../sheet.dart';
 import '../text-field/text_field.dart';
 
@@ -61,7 +63,8 @@ enum LedgerDatePickerPresentation {
 /// Picks a day, a time or both, from a row, a calendar or wheels.
 ///
 /// In a form, use a [LedgerDateField]. Days and times are written in the app's
-/// language. The current day is only marked if you give it as [currentDate].
+/// language. The current day is only marked if you give it as [currentDate]. With
+/// [calendarUnit] it is for a whole week, month, quarter or year, in the calendar.
 ///
 /// ```dart
 /// LedgerDatePicker(labelText: 'Due', value: due, mode: LedgerDatePickerMode.dateAndTime, onChanged: setDue)
@@ -77,12 +80,20 @@ class LedgerDatePicker extends StatefulWidget {
     this.firstDate,
     this.lastDate,
     this.currentDate,
+    this.calendarUnit = RawCalendarUnit.day,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.use24hFormat = false,
     this.onClear,
     this.style,
     this.errorText,
     super.key,
-  });
+  }) : assert(
+         calendarUnit == RawCalendarUnit.day ||
+             mode == LedgerDatePickerMode.date &&
+                 presentation != LedgerDatePickerPresentation.wheel,
+         'Wheels and times are for days.',
+       );
 
   /// The day and the time; null for none yet.
   final DateTime? value;
@@ -115,6 +126,17 @@ class LedgerDatePicker extends StatefulWidget {
 
   /// The day marked as today; null marks none.
   final DateTime? currentDate;
+
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit calendarUnit;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers where
+  /// weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Whether to use the 24-hour clock where the app's language doesn't.
   final bool use24hFormat;
@@ -161,6 +183,21 @@ class LedgerDatePicker extends StatefulWidget {
         ),
       )
       ..add(
+        EnumProperty<RawCalendarUnit>(
+          'calendarUnit',
+          calendarUnit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
+      ..add(
         FlagProperty(
           'use24hFormat',
           value: use24hFormat,
@@ -199,7 +236,10 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
     return DateTime(day.year, day.month, day.day, v.hour, v.minute);
   }
 
-  void _set(DateTime v) => widget.onChanged?.call(_kept(v));
+  // A month is its first day, which may be before the first that can be chosen.
+  void _set(DateTime v) => widget.onChanged?.call(
+    widget.calendarUnit == RawCalendarUnit.day ? _kept(v) : v,
+  );
 
   Future<void> _raise(LedgerDatePickerMode part) async {
     // A day's sheet stands on the chosen day; with none chosen it opens on
@@ -222,6 +262,9 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
           firstDate: widget.firstDate,
           lastDate: widget.lastDate,
           currentDate: widget.currentDate,
+          calendarUnit: widget.calendarUnit,
+          firstWeekday: widget.firstWeekday,
+          showWeekNumbers: widget.showWeekNumbers,
           use24hFormat: widget.use24hFormat,
           onChanged: (next) => draft.value = next,
         ),
@@ -265,6 +308,9 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
               value: _shown,
               chosen: widget.value != null,
               today: widget.currentDate,
+              unit: widget.calendarUnit,
+              firstWeekday: widget.firstWeekday,
+              showWeekNumbers: widget.showWeekNumbers,
               first: widget.firstDate,
               last: widget.lastDate,
               live: live,
@@ -408,7 +454,14 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
                 _Pill(
                   style: widget.style,
                   wrong: wrong,
-                  dates.day(v),
+                  widget.calendarUnit == RawCalendarUnit.day
+                      ? dates.day(v)
+                      : RawPeriodWords.of(context).dateLabel(
+                          v,
+                          unit: widget.calendarUnit,
+                          firstWeekday: widget.firstWeekday,
+                          numbersWeeks: widget.showWeekNumbers ?? true,
+                        ),
                   label:
                       (widget.labelText ??
                       LedgerLocalizations.of(context).date),
@@ -502,91 +555,6 @@ class LedgerDateTimePicker extends StatelessWidget {
   /// below the text; a `side` goes all around instead.
   final LedgerStyle? style;
 
-  // A ruled line, as a text field's, round the figures; [trailing] at its end.
-  ({
-    RawDateFieldFrameBuilder frame,
-    RawDateLiteralBuilder literal,
-    RawDateSegmentBuilder segment,
-  })
-  _ruled(
-    BuildContext context, {
-    required bool enabled,
-    required String? label,
-    String? helper,
-    String? error,
-    required Widget trailing,
-  }) {
-    final t = context.ledgerTheme;
-    final words = LedgerTextField.textStyleOf(t)
-        .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
-    final so = LedgerStyleOf(
-      [style, t.components.textField],
-      {if (!enabled) WidgetState.disabled},
-    );
-    final ink =
-        so.foregroundColor ?? (enabled ? t.textPrimary : t.textTertiary);
-    final figures = so.textStyleIn(words, ink);
-    return (
-      frame: (context, states, segments) => RawInputDecorator(
-        labelText: label,
-        helperText: helper,
-        errorText: error,
-        isError: states.contains(WidgetState.error),
-        enabled: enabled,
-        builder: (context, parts) =>
-            LedgerFieldFrame(parts: parts, line: parts.control, style: style),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: ledgerGrownHeight(context, LedgerTextField.heightOf(t)),
-          ),
-          child: Row(
-            spacing: 6,
-            children: [
-              Expanded(
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  // The first figure stands where a text field's text starts,
-                  // and its highlight reaches past it.
-                  child: Transform.translate(
-                    offset: Directionality.of(context) == TextDirection.rtl
-                        ? const Offset(_figureRoom, 0)
-                        : const Offset(-_figureRoom, 0),
-                    child: segments,
-                  ),
-                ),
-              ),
-              trailing,
-            ],
-          ),
-        ),
-      ),
-      literal: (context, literal) =>
-          Text(literal, style: figures.colored(t.textSecondary)),
-      segment: (context, segment) {
-        final on = enabled && segment.states.contains(WidgetState.focused);
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: on ? t.textPrimary : null,
-            borderRadius: BorderRadius.circular(2),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: _figureRoom),
-            child: Text(
-              segment.text,
-              style: figures.colored(
-                on
-                    ? t.textInverse
-                    : segment.isPlaceholder
-                    ? t.textTertiary
-                    : ink,
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   Future<void> _raise(BuildContext context) async {
     final raw = RawWidgetsLocalizations.of(context);
     RawDateTimePickerDetails? latest;
@@ -607,6 +575,7 @@ class LedgerDateTimePicker extends StatelessWidget {
             latest = picker;
             final time = _ruled(
               context,
+              style: style,
               enabled: true,
               label: raw.timePickerInputHelpText,
               trailing: ledgerGlyph(
@@ -666,6 +635,7 @@ class LedgerDateTimePicker extends StatelessWidget {
     final enabled = onChanged != null;
     final line = _ruled(
       context,
+      style: style,
       enabled: enabled,
       label: labelText,
       helper: helperText,
@@ -739,6 +709,91 @@ class LedgerDateTimePicker extends StatelessWidget {
         DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
       );
   }
+}
+
+// A ruled line, as a text field's, round the figures; [trailing] at its end.
+({
+  RawDateFieldFrameBuilder frame,
+  RawDateLiteralBuilder literal,
+  RawDateSegmentBuilder segment,
+})
+_ruled(
+  BuildContext context, {
+  required LedgerStyle? style,
+  required bool enabled,
+  required String? label,
+  String? helper,
+  String? error,
+  required Widget trailing,
+}) {
+  final t = context.ledgerTheme;
+  final words = LedgerTextField.textStyleOf(t)
+      .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+  final so = LedgerStyleOf(
+    [style, t.components.textField],
+    {if (!enabled) WidgetState.disabled},
+  );
+  final ink = so.foregroundColor ?? (enabled ? t.textPrimary : t.textTertiary);
+  final figures = so.textStyleIn(words, ink);
+  return (
+    frame: (context, states, segments) => RawInputDecorator(
+      labelText: label,
+      helperText: helper,
+      errorText: error,
+      isError: states.contains(WidgetState.error),
+      enabled: enabled,
+      builder: (context, parts) =>
+          LedgerFieldFrame(parts: parts, line: parts.control, style: style),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: ledgerGrownHeight(context, LedgerTextField.heightOf(t)),
+        ),
+        child: Row(
+          spacing: 6,
+          children: [
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                // The first figure stands where a text field's text starts,
+                // and its highlight reaches past it.
+                child: Transform.translate(
+                  offset: Directionality.of(context) == TextDirection.rtl
+                      ? const Offset(_figureRoom, 0)
+                      : const Offset(-_figureRoom, 0),
+                  child: segments,
+                ),
+              ),
+            ),
+            trailing,
+          ],
+        ),
+      ),
+    ),
+    literal: (context, literal) =>
+        Text(literal, style: figures.colored(t.textSecondary)),
+    segment: (context, segment) {
+      final on = enabled && segment.states.contains(WidgetState.focused);
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: on ? t.textPrimary : null,
+          borderRadius: BorderRadius.circular(2),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: _figureRoom),
+          child: Text(
+            segment.text,
+            style: figures.colored(
+              on
+                  ? t.textInverse
+                  : segment.isPlaceholder
+                  ? t.textTertiary
+                  : ink,
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 /// The days, months and numbers of a picker in the app's language.
@@ -904,6 +959,9 @@ class _Calendar extends StatefulWidget {
     required this.value,
     required this.chosen,
     required this.today,
+    required this.unit,
+    required this.firstWeekday,
+    required this.showWeekNumbers,
     required this.first,
     required this.last,
     required this.live,
@@ -920,6 +978,9 @@ class _Calendar extends StatefulWidget {
   /// Whether [value] is chosen, or only says which month to show.
   final bool chosen;
   final DateTime? today;
+  final RawCalendarUnit unit;
+  final int? firstWeekday;
+  final bool? showWeekNumbers;
   final DateTime? first;
   final DateTime? last;
 
@@ -939,6 +1000,12 @@ class _CalendarState extends State<_Calendar> {
 
   DateTime? get _chosen => widget.chosen ? _day(widget.value) : null;
 
+  // Whether the calendar holds another day than its owner.
+  bool get _isStale => switch (_chosen) {
+    null => _controller.selectedDate != null,
+    final day => !_controller.isSelected(day),
+  };
+
   // The month opens on the value, which is where the keyboard's day starts;
   // the day is struck only when it is chosen.
   RawCalendarController _make() {
@@ -947,6 +1014,7 @@ class _CalendarState extends State<_Calendar> {
     return RawCalendarController(
       firstDate: first,
       lastDate: last.isBefore(first) ? first : last,
+      unit: widget.unit,
       selectedDate: _chosen,
       initialMonth: widget.value,
       // Nothing here reads the clock: a day is ringed only when one is given.
@@ -960,7 +1028,8 @@ class _CalendarState extends State<_Calendar> {
     super.didUpdateWidget(old);
     // A day chosen elsewhere brings the calendar with it; one picked here is
     // already the controller's, and leaves the shown month where it is.
-    if (_controller.selectedDate != _chosen ||
+    if (_isStale ||
+        old.unit != widget.unit ||
         old.first != widget.first ||
         old.last != widget.last ||
         old.today != widget.today ||
@@ -985,7 +1054,7 @@ class _CalendarState extends State<_Calendar> {
     // The picker shows its owner's day: where the owner kept its own, the
     // struck day goes back to it once the owner has had its say.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _controller.selectedDate != _chosen) setState(_renew);
+      if (mounted && _isStale) setState(_renew);
     });
   }
 
@@ -997,15 +1066,19 @@ class _CalendarState extends State<_Calendar> {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final dates = _Dates.of(context);
-    final words = RawWidgetsLocalizations.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         RawCalendarDatePicker(
           controller: _controller,
-          // A month shows its own days alone.
-          showOutsideDays: false,
+          firstWeekday: widget.firstWeekday,
+          showWeekNumbers: ledgerNumbersWeeks(
+            widget.unit,
+            widget.showWeekNumbers,
+          ),
+          // A month shows its own days alone. A week is chosen whole.
+          showOutsideDays: widget.unit == RawCalendarUnit.week,
           onChanged: _picked,
           monthLabel: dates.month,
           dayLabel: dates.longDay,
@@ -1015,24 +1088,13 @@ class _CalendarState extends State<_Calendar> {
             child: Row(
               spacing: _arrowGap,
               children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    liveRegion: true,
-                    // The month's name wraps at the reader's larger text,
-                    // never cut short.
-                    child: Text(
-                      header.label,
-                      style: t.barTitle.colored(t.textPrimary),
-                    ),
-                  ),
-                ),
+                Expanded(child: LedgerCalendarName(header)),
                 LedgerIconButton.outlined(
                   const LedgerRoleGlyph(
                     RawGlyph.chevronStart,
                     LucideIcons.chevronLeft,
                   ),
-                  semanticLabel: words.previousMonthTooltip,
+                  semanticLabel: header.previousLabel,
                   size: LedgerIconButtonSize.small,
                   // Both on the reading end, so the last stands on the
                   // keyline.
@@ -1044,7 +1106,7 @@ class _CalendarState extends State<_Calendar> {
                     RawGlyph.chevronEnd,
                     LucideIcons.chevronRight,
                   ),
-                  semanticLabel: words.nextMonthTooltip,
+                  semanticLabel: header.nextLabel,
                   size: LedgerIconButtonSize.small,
                   tapAlignment: AlignmentDirectional.centerEnd,
                   onPressed: header.next,
@@ -1065,14 +1127,43 @@ class _CalendarState extends State<_Calendar> {
               ),
             ),
           ),
-          dayBuilder: (context, day, states) => _CalendarDay(
-            day: day,
+          weekNumberBuilder: (context, number, label) =>
+              LedgerWeekNumber(label),
+          weekBuilder: (context, week, states, days) => LedgerPeriodMark(
+            day: week,
             states: states,
-            figure: dates.figure(day.date.day),
-            open: _inRange(day.date),
-            ringed: widget.today != null && day.isToday,
             style: widget.style,
+            child: days,
           ),
+          dayBuilder: (context, day, states) {
+            // Nothing here reads the clock.
+            final isRinged = widget.today != null && day.isToday;
+            return switch (day.unit) {
+              RawCalendarUnit.day => _CalendarDay(
+                day: day,
+                states: states,
+                figure: dates.figure(day.date.day),
+                open: _inRange(day.date),
+                ringed: isRinged,
+                style: widget.style,
+              ),
+              RawCalendarUnit.week => LedgerWeekDay(
+                day: day,
+                isRinged: isRinged,
+              ),
+              // Where the page is as high as that of the days, it keeps its own
+              // height.
+              _ => Center(
+                heightFactor: 1,
+                child: LedgerPeriodMark(
+                  day: day,
+                  states: states,
+                  isRinged: isRinged,
+                  style: widget.style,
+                ),
+              ),
+            };
+          },
         ),
         // In a card at its field the card's edge closes the month.
         if (!_AtField.around(context)) ...[
@@ -1445,7 +1536,8 @@ class _Wheel extends StatelessWidget {
   static const double _fade = .45;
 }
 
-/// A form field for a day; pressing it opens a calendar.
+/// A form field for a day; pressing it opens a calendar. With [calendarUnit] it
+/// is for a whole week, month, quarter or year, and [value] is its first day.
 ///
 /// ```dart
 /// LedgerDateField(labelText: 'Due date', value: due, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (d) => setState(() => due = d))
@@ -1463,6 +1555,9 @@ class LedgerDateField extends StatefulWidget {
     this.firstDate,
     this.lastDate,
     this.currentDate,
+    this.calendarUnit = RawCalendarUnit.day,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.onClear,
     this.focusNode,
     this.autofocus = false,
@@ -1499,6 +1594,17 @@ class LedgerDateField extends StatefulWidget {
 
   /// The day marked as today; null marks none.
   final DateTime? currentDate;
+
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit calendarUnit;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers where
+  /// weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Called when the day is cleared; null shows no button for it.
   final VoidCallback? onClear;
@@ -1541,6 +1647,21 @@ class LedgerDateField extends StatefulWidget {
         DiagnosticsProperty<DateTime>(
           'currentDate',
           currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'calendarUnit',
+          calendarUnit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
           defaultValue: null,
         ),
       )
@@ -1593,6 +1714,9 @@ class _LedgerDateFieldState extends State<LedgerDateField> {
           firstDate: widget.firstDate,
           lastDate: widget.lastDate,
           currentDate: widget.currentDate,
+          calendarUnit: widget.calendarUnit,
+          firstWeekday: widget.firstWeekday,
+          showWeekNumbers: widget.showWeekNumbers,
           onChanged: (next) => draft.value = next,
         ),
       ),
@@ -1639,8 +1763,18 @@ class _LedgerDateFieldState extends State<LedgerDateField> {
         open: _open || isOpen,
         style: widget.style,
         onTap: onTap,
-        shown: day == null ? null : raw.formatMediumDate(day),
-        spoken: day == null ? null : raw.formatFullDate(day),
+        shown: day == null
+            ? null
+            : RawPeriodWords.of(context).dateLabel(
+                day,
+                unit: widget.calendarUnit,
+                firstWeekday: widget.firstWeekday,
+                numbersWeeks: widget.showWeekNumbers ?? true,
+              ),
+        // A day is heard with its weekday.
+        spoken: day == null || widget.calendarUnit != RawCalendarUnit.day
+            ? null
+            : raw.formatFullDate(day),
       ),
       month: (context, close) => [
         LedgerDatePicker(
@@ -1650,6 +1784,9 @@ class _LedgerDateFieldState extends State<LedgerDateField> {
           firstDate: widget.firstDate,
           lastDate: widget.lastDate,
           currentDate: widget.currentDate,
+          calendarUnit: widget.calendarUnit,
+          firstWeekday: widget.firstWeekday,
+          showWeekNumbers: widget.showWeekNumbers,
           onChanged: (next) {
             close();
             widget.onChanged?.call(next);
@@ -1669,7 +1806,8 @@ class _LedgerDateFieldState extends State<LedgerDateField> {
   }
 }
 
-/// A form field for a range of days; pressing it opens a calendar.
+/// A form field for a range of days; pressing it opens a calendar. With
+/// [calendarUnit] the range is of whole weeks, months, quarters or years.
 ///
 /// ```dart
 /// LedgerDateRangeField(labelText: 'Statement period', value: period, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (span) => setState(() => period = span))
@@ -1687,6 +1825,9 @@ class LedgerDateRangeField extends StatefulWidget {
     this.errorText,
     this.isRequired = false,
     this.currentDate,
+    this.calendarUnit = RawCalendarUnit.day,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.unit = 'nights',
     this.spanLabel,
@@ -1725,6 +1866,17 @@ class LedgerDateRangeField extends StatefulWidget {
 
   /// The day marked as today; null marks none.
   final DateTime? currentDate;
+
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit calendarUnit;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers where
+  /// weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges to choose by name, such as "Last 7 days".
   final List<RawNamedDateRange> namedRanges;
@@ -1779,6 +1931,21 @@ class LedgerDateRangeField extends StatefulWidget {
         DiagnosticsProperty<DateTime>(
           'currentDate',
           currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'calendarUnit',
+          calendarUnit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
           defaultValue: null,
         ),
       )
@@ -1843,6 +2010,9 @@ class _LedgerDateRangeFieldState extends State<LedgerDateRangeField> {
               firstDate: widget.firstDate,
               lastDate: widget.lastDate,
               currentDate: widget.currentDate,
+              calendarUnit: widget.calendarUnit,
+              firstWeekday: widget.firstWeekday,
+              showWeekNumbers: widget.showWeekNumbers,
               namedRanges: widget.namedRanges,
               unit: widget.unit,
               spanLabel: widget.spanLabel,
@@ -1873,6 +2043,14 @@ class _LedgerDateRangeFieldState extends State<LedgerDateRangeField> {
     final start = widget.value?.start;
     final end = widget.value?.end;
     final whole = start != null && end != null;
+    final periods = whole && widget.calendarUnit != RawCalendarUnit.day
+        ? RawPeriodWords.of(context).rangeLabel(
+            widget.value!,
+            unit: widget.calendarUnit,
+            firstWeekday: widget.firstWeekday,
+            numbersWeeks: widget.showWeekNumbers ?? true,
+          )
+        : null;
     return _MonthAtField(
       label: widget.labelText ?? raw.dateRangePickerHelpText,
       onRaise: widget.onChanged == null ? null : _raise,
@@ -1891,11 +2069,13 @@ class _LedgerDateRangeFieldState extends State<LedgerDateRangeField> {
         open: _open || isOpen,
         style: widget.style,
         onTap: onTap,
-        shown: whole
-            ? '${start.year == end.year ? raw.formatShortMonthDay(start) : raw.formatMediumDate(start)}'
-                  ' – ${raw.formatMediumDate(end)}'
-            : null,
-        spoken: whole
+        shown:
+            periods ??
+            (whole
+                ? '${start.year == end.year ? raw.formatShortMonthDay(start) : raw.formatMediumDate(start)}'
+                      ' – ${raw.formatMediumDate(end)}'
+                : null),
+        spoken: whole && periods == null
             ? '${raw.formatFullDate(start)} – ${raw.formatFullDate(end)}'
             : null,
       ),
@@ -1905,6 +2085,9 @@ class _LedgerDateRangeFieldState extends State<LedgerDateRangeField> {
           firstDate: widget.firstDate,
           lastDate: widget.lastDate,
           currentDate: widget.currentDate,
+          calendarUnit: widget.calendarUnit,
+          firstWeekday: widget.firstWeekday,
+          showWeekNumbers: widget.showWeekNumbers,
           namedRanges: widget.namedRanges,
           unit: widget.unit,
           spanLabel: widget.spanLabel,
@@ -2039,7 +2222,7 @@ Widget _ledgerPickedLine(
       focusNode: focusNode,
       autofocus: autofocus,
       semanticLabel: labelText == null ? hintText : null,
-      value: spoken,
+      value: spoken ?? shown,
       expanded: open,
       isError: wrong,
       child: ConstrainedBox(
@@ -2089,4 +2272,345 @@ Widget _ledgerPickedLine(
       ),
     ),
   );
+}
+
+/// A field for a start and an end, such as opening hours, to type in or to pick on
+/// wheels. It shows how long the range is.
+///
+/// An end before the start is on the next day, as of a night shift, and the field
+/// says so.
+///
+/// ```dart
+/// LedgerTimeRangePicker(labelText: 'Open', value: hours, onChanged: (next) => setState(() => hours = next))
+/// ```
+class LedgerTimeRangePicker extends StatelessWidget {
+  /// A field showing [value].
+  const LedgerTimeRangePicker({
+    required this.value,
+    required this.onChanged,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.use24hFormat = false,
+    this.style,
+    super.key,
+  });
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label above it, and the title of the sheet.
+  final String? labelText;
+
+  /// The help text under it.
+  final String? helperText;
+
+  /// The error text under it.
+  final String? errorText;
+
+  /// Whether to use the 24-hour clock where the app's language doesn't.
+  final bool use24hFormat;
+
+  /// Its style, over [LedgerComponentThemes.textField]. `sideColor` is the line
+  /// below the text; a `side` goes all around instead.
+  final LedgerStyle? style;
+
+  // In a narrow window the wheels come in a sheet.
+  Future<void> _raise(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?> change,
+  ) async {
+    final words = RawWidgetsLocalizations.of(context);
+    final picked = await ledgerShowDraftSheet<RawTimeRange, RawTimeRange>(
+      context,
+      title: labelText ?? words.timePickerDialHelpText,
+      initial: range ?? _next(),
+      builder: (draft) => ValueListenableBuilder(
+        valueListenable: draft,
+        builder: (context, range, _) => _TimeRangeWheels(
+          value: range,
+          use24h: use24hFormat,
+          onChanged: (next) => draft.value = next,
+        ),
+      ),
+      foot: (sheetContext, draft) => [
+        ValueListenableBuilder(
+          valueListenable: draft,
+          builder: (context, range, _) => LedgerButton.filled(
+            Text(words.doneButtonLabel),
+            expand: true,
+            onPressed: range.isEmpty
+                ? null
+                : () => Navigator.of(sheetContext).pop(range),
+          ),
+        ),
+      ],
+    );
+    if (picked != null) change(picked);
+  }
+
+  // Without a range the hour that comes.
+  static RawTimeRange _next() {
+    final hour = DateTime.now().hour + 1;
+    return RawTimeRange(
+      RawTimeOfDay(hour: hour % 24, minute: 0),
+      RawTimeOfDay(hour: (hour + 1) % 24, minute: 0),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final t = context.ledgerTheme;
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final enabled = change != null;
+    final isWrong = range != null && range.isEmpty;
+    return _MonthAtField(
+      label: labelText ?? words.timePickerDialHelpText,
+      onRaise: enabled ? () => _raise(context, range, change) : null,
+      field: (context, isOpen, onTap) {
+        final line = _ruled(
+          context,
+          style: style,
+          enabled: enabled,
+          label: labelText,
+          helper: helperText,
+          error: errorText ?? (isWrong ? periods.sameTimesLabel : null),
+          trailing: LedgerIconButton(
+            ledgerGlyph(
+              context,
+              LucideIcons.clock,
+              size: 18,
+              color: enabled ? t.textSecondary : t.textTertiary,
+            ),
+            semanticLabel: words.timePickerDialHelpText,
+            size: LedgerIconButtonSize.small,
+            onPressed: onTap,
+          ),
+        );
+        return RawTimeRangeField(
+          value: range,
+          onChanged: change,
+          alwaysUse24HourFormat: use24hFormat ? true : null,
+          semanticLabel: labelText,
+          frameBuilder: (context, states, times) => line.frame(
+            context,
+            states,
+            // On one line, or under one another where that is too long.
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: LedgerSpacing.s12,
+              children: [
+                times,
+                if (range != null && !isWrong)
+                  // A screen reader hears it with the range.
+                  ExcludeSemantics(
+                    child: Padding(
+                      // Where the figures begin, and clear of the line on one of
+                      // its own.
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: _figureRoom,
+                        vertical: LedgerSpacing.s6,
+                      ),
+                      child: Text(
+                        [
+                          periods.durationLabel(range.duration),
+                          if (range.endsNextDay) periods.nextDayLabel,
+                        ].join(' · '),
+                        style: t.bodySmall.colored(
+                          enabled ? t.textSecondary : t.textTertiary,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          separatorBuilder: (context) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: LedgerSpacing.s4),
+            child: line.literal(context, '–'),
+          ),
+          literalBuilder: line.literal,
+          segmentBuilder: line.segment,
+        );
+      },
+      month: (context, close) => [
+        _TimeRangeDraft(
+          value: range ?? _next(),
+          use24h: use24hFormat,
+          onCancel: close,
+          onCommit: (next) {
+            close();
+            change?.call(next);
+          },
+        ),
+      ],
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<RawTimeRange>('value', value))
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawTimeRange?>>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(
+        FlagProperty('use24hFormat', value: use24hFormat, ifTrue: '24-hour'),
+      )
+      ..add(
+        DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// The wheels at the field. They change a draft until Done.
+class _TimeRangeDraft extends StatefulWidget {
+  const _TimeRangeDraft({
+    required this.value,
+    required this.use24h,
+    required this.onCancel,
+    required this.onCommit,
+  });
+
+  final RawTimeRange value;
+  final bool use24h;
+  final VoidCallback onCancel;
+  final ValueChanged<RawTimeRange> onCommit;
+
+  @override
+  State<_TimeRangeDraft> createState() => _TimeRangeDraftState();
+}
+
+class _TimeRangeDraftState extends State<_TimeRangeDraft> {
+  late RawTimeRange _draft = widget.value;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final commit = _draft.isEmpty ? null : () => widget.onCommit(_draft);
+    return CallbackShortcuts(
+      bindings: {
+        if (commit != null) ...{
+          // Not as it repeats: Enter may still be down from opening the wheels.
+          const SingleActivator(
+            LogicalKeyboardKey.enter,
+            includeRepeats: false,
+          ): commit,
+          const SingleActivator(
+            LogicalKeyboardKey.numpadEnter,
+            includeRepeats: false,
+          ): commit,
+        },
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: LedgerSpacing.s16,
+        children: [
+          _TimeRangeWheels(
+            value: _draft,
+            use24h: widget.use24h,
+            onChanged: (next) => setState(() => _draft = next),
+          ),
+          Row(
+            spacing: LedgerSpacing.s8,
+            children: [
+              Expanded(
+                child: LedgerButton(
+                  Text(words.cancelButtonLabel),
+                  expand: true,
+                  onPressed: widget.onCancel,
+                ),
+              ),
+              Expanded(
+                child: LedgerButton.filled(
+                  Text(words.doneButtonLabel),
+                  expand: true,
+                  onPressed: commit,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// One set of wheels for the start and the end of a range.
+class _TimeRangeWheels extends StatefulWidget {
+  const _TimeRangeWheels({
+    required this.value,
+    required this.use24h,
+    required this.onChanged,
+  });
+
+  final RawTimeRange value;
+  final bool use24h;
+  final ValueChanged<RawTimeRange> onChanged;
+
+  @override
+  State<_TimeRangeWheels> createState() => _TimeRangeWheelsState();
+}
+
+class _TimeRangeWheelsState extends State<_TimeRangeWheels> {
+  bool _isEnd = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final RawTimeRange(:start, :end) = widget.value;
+    final time = _isEnd ? end : start;
+    final h24 = _Dates.of(context).twentyFour(use24h: widget.use24h);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: LedgerSpacing.s12,
+      children: [
+        LedgerSegmentedControl(
+          options: const [false, true],
+          value: _isEnd,
+          labelOf: (isEnd) => isEnd
+              ? '${periods.endTimeLabel} ${words.formatTimeOfDay(end, alwaysUse24HourFormat: h24)}'
+              : '${periods.startTimeLabel} ${words.formatTimeOfDay(start, alwaysUse24HourFormat: h24)}',
+          onChanged: (isEnd) => setState(() => _isEnd = isEnd),
+        ),
+        Center(
+          heightFactor: 1,
+          child: _Clock(
+            value: DateTime(2000, 1, 1, time.hour, time.minute),
+            use24h: widget.use24h,
+            onChanged: (at) {
+              final next = RawTimeOfDay(hour: at.hour, minute: at.minute);
+              widget.onChanged(
+                _isEnd ? RawTimeRange(start, next) : RawTimeRange(next, end),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
 }

@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../chrome_metrics.dart';
 import '../../format.dart';
 import '../../localizations.dart';
+import '../../parts/calendar_marks.dart';
 import '../../parts/face.dart';
 import '../../parts/named_ranges.dart';
 import '../../parts/pointer_wash.dart';
@@ -24,13 +25,15 @@ import '../../style.dart';
 import '../../parts/rules.dart';
 import '../../parts/styled.dart';
 
-export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
+export 'package:ui_core/ui_core.dart'
+    show RawCalendarUnit, RawNamedDateRange, RawTimeRange;
 
 /// A range of days; its end is null while only its first day is chosen.
 /// Ledger's name for ui_core's [RawDateRange].
 typedef LedgerDateRange = RawDateRange;
 
-/// A calendar that picks a range of days: first its start, then its end.
+/// A calendar that picks a range of days: first its start, then its end. With
+/// [calendarUnit] it is for whole weeks, months, quarters or years.
 ///
 /// In a form, use a [LedgerDateRangeField].
 ///
@@ -45,6 +48,9 @@ class LedgerDateRangePicker extends StatefulWidget {
     required this.onChanged,
     this.value,
     this.currentDate,
+    this.calendarUnit = RawCalendarUnit.day,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.months = 1,
     this.namedRanges = const [],
     this.unit = 'nights',
@@ -69,6 +75,17 @@ class LedgerDateRangePicker extends StatefulWidget {
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit calendarUnit;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers where
+  /// weeks are chosen.
+  final bool? showWeekNumbers;
+
   /// How many months are shown.
   final int months;
 
@@ -76,7 +93,7 @@ class LedgerDateRangePicker extends StatefulWidget {
   final List<RawNamedDateRange> namedRanges;
 
   /// The word after the number of nights, such as "nights"; it isn't
-  /// translated. See [spanLabel].
+  /// translated. See [spanLabel]. The number shows only where days are chosen.
   final String unit;
 
   /// Writes the number of nights in the range, in place of [unit].
@@ -116,6 +133,21 @@ class LedgerDateRangePicker extends StatefulWidget {
           defaultValue: null,
         ),
       )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'calendarUnit',
+          calendarUnit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(IntProperty('months', months))
       ..add(
         IterableProperty<String>('namedRanges', [
@@ -145,6 +177,7 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
     mode: RawCalendarMode.range,
+    unit: widget.calendarUnit,
     selectedRange: widget.value,
     currentDate: widget.currentDate,
   );
@@ -152,10 +185,14 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
   @override
   void didUpdateWidget(LedgerDateRangePicker old) {
     super.didUpdateWidget(old);
-    final held = _controller.selectedRange;
-    final same =
-        held?.start == widget.value?.start && held?.end == widget.value?.end;
-    if (!same ||
+    // A range of months may come as any two days in them, which the calendar
+    // rounds to whole months.
+    final isStale =
+        widget.value != _controller.selectedRange &&
+        (widget.value != old.value ||
+            widget.calendarUnit == RawCalendarUnit.day);
+    if (isStale ||
+        old.calendarUnit != widget.calendarUnit ||
         old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate) {
       _controller.dispose();
@@ -167,12 +204,6 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
   void dispose() {
     _controller.dispose();
     super.dispose();
-  }
-
-  // The place of [month] among those that show.
-  int _placeOf(DateTime month) {
-    final first = _controller.month;
-    return (month.year - first.year) * 12 + month.month - first.month;
   }
 
   void _chosen(DateTime _) {
@@ -227,11 +258,20 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
 
   Widget _picker(BuildContext context) {
     final t = context.ledgerTheme;
-    final words = RawWidgetsLocalizations.of(context);
-    final range = _controller.selectedRange;
+    final held = _controller.selectedRange;
+    // The calendar rounds weeks to the language's first day, once it is built.
+    final range =
+        widget.calendarUnit == RawCalendarUnit.week && held?.end != null
+        ? widget.value ?? held
+        : held;
     final calendar = RawCalendarDatePicker(
       controller: _controller,
       months: widget.months,
+      firstWeekday: widget.firstWeekday,
+      showWeekNumbers: ledgerNumbersWeeks(
+        widget.calendarUnit,
+        widget.showWeekNumbers,
+      ),
       minDayWidth: RawTapTargets.of(context).sizeOn().width,
       onChanged: widget.onChanged == null ? null : _chosen,
       monthsBuilder: (context, months) => Row(
@@ -240,24 +280,15 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
         children: [for (final m in months) Expanded(child: m)],
       ),
       headerBuilder: (context, header) {
-        final place = _placeOf(header.month);
+        final place = header.index;
         return Padding(
           padding: const EdgeInsets.only(bottom: LedgerSpacing.s12),
           child: Row(
             spacing: LedgerSpacing.s8,
             children: [
               Expanded(
-                child: Semantics(
-                  header: true,
-                  liveRegion: true,
-                  child: RawWholeLetters(
-                    child: Text(
-                      header.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.barTitle.colored(t.textPrimary),
-                    ),
-                  ),
+                child: RawWholeLetters(
+                  child: LedgerCalendarName(header, maxLines: 1),
                 ),
               ),
               // Months side by side share a pair of arrows: back over the first,
@@ -270,7 +301,7 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
                       RawGlyph.chevronStart,
                       LucideIcons.chevronLeft,
                     ),
-                    semanticLabel: words.previousMonthTooltip,
+                    semanticLabel: header.previousLabel,
                     size: LedgerIconButtonSize.small,
                     tapAlignment: AlignmentDirectional.centerEnd,
                     onPressed: header.previous,
@@ -289,7 +320,7 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
                         RawGlyph.chevronEnd,
                         LucideIcons.chevronRight,
                       ),
-                      semanticLabel: words.nextMonthTooltip,
+                      semanticLabel: header.nextLabel,
                       size: LedgerIconButtonSize.small,
                       tapAlignment: AlignmentDirectional.centerEnd,
                       onPressed: header.next,
@@ -314,14 +345,49 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
           ),
         ),
       ),
-      dayBuilder: (context, day, states) =>
-          _Day(day: day, states: states, style: widget.style),
+      weekNumberBuilder: (context, number, label) => LedgerWeekNumber(label),
+      weekBuilder: (context, week, states, days) => LedgerPeriodMark(
+        day: week,
+        states: states,
+        style: widget.style,
+        child: days,
+      ),
+      dayBuilder: (context, day, states) => switch (day.unit) {
+        RawCalendarUnit.day => _Day(
+          day: day,
+          states: states,
+          style: widget.style,
+        ),
+        RawCalendarUnit.week => LedgerWeekDay(day: day, isRinged: day.isToday),
+        // Where the page is as high as that of the days, it keeps its own height.
+        _ => Center(
+          heightFactor: 1,
+          child: LedgerPeriodMark(
+            day: day,
+            states: states,
+            style: widget.style,
+            isRinged: day.isToday,
+          ),
+        ),
+      },
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _Span(range: range, unit: widget.unit, label: widget.spanLabel),
+        _Span(
+          range: range,
+          unit: widget.unit,
+          label: widget.spanLabel,
+          dateLabel: widget.calendarUnit == RawCalendarUnit.day
+              ? null
+              : (date) => RawPeriodWords.of(context).dateLabel(
+                  date,
+                  unit: widget.calendarUnit,
+                  firstWeekday: widget.firstWeekday,
+                  numbersWeeks: widget.showWeekNumbers ?? true,
+                ),
+        ),
         const SizedBox(height: LedgerSpacing.s16),
         if (widget.namedRanges.isEmpty)
           calendar
@@ -342,11 +408,20 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
 
 /// The first and the last day above the calendar.
 class _Span extends StatelessWidget {
-  const _Span({required this.range, required this.unit, this.label});
+  const _Span({
+    required this.range,
+    required this.unit,
+    this.label,
+    this.dateLabel,
+  });
 
   final LedgerDateRange? range;
   final String unit;
   final String Function(int nights)? label;
+
+  /// Writes the week, the month, the quarter or the year of a date; null writes
+  /// days and counts the nights.
+  final String Function(DateTime date)? dateLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -365,7 +440,8 @@ class _Span extends StatelessWidget {
             builder: (context, s, _) => Text(
               d == null
                   ? '—'
-                  : LedgerFormat.date(context, d, showWeekday: true),
+                  : dateLabel?.call(d) ??
+                        LedgerFormat.date(context, d, showWeekday: true),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.figureSmall.colored(s.foregroundColor),
@@ -374,7 +450,9 @@ class _Span extends StatelessWidget {
         ],
       ),
     );
-    final nights = r?.end?.difference(r.start).inDays;
+    final nights = dateLabel == null
+        ? r?.end?.difference(r.start).inDays
+        : null;
     final words = LedgerLocalizations.of(context);
     // The app's own words for the span first; a unit left at its default
     // reads the app's words for the nights.
@@ -436,9 +514,6 @@ class _Day extends StatelessWidget {
     final hovered = states.contains(WidgetState.hovered);
     final held = states.contains(WidgetState.pressed);
     final focused = states.contains(WidgetState.focused);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    // The band runs from the start's middle to the end's: a half band on
-    // each end day, the whole cell between.
     final so = LedgerStyleOf(
       [style, t.components.calendar],
       {
@@ -447,34 +522,6 @@ class _Day extends StatelessWidget {
         if (!day.enabled) WidgetState.disabled,
       },
     );
-    final banded = day.inRange || day.inPreview;
-    // The band is the sunken paper, darker than the page's and than the
-    // raised paper of a sheet or a dialog, so it shows on each.
-    final bandColor = day.inRange ? t.surfaceAlt : t.hairline;
-    // A span of one day has no band, chosen or under the pointer: with
-    // the start waiting, the pointer on the start draws nothing beside it.
-    final single = day.isRangeStart && (day.isRangeEnd || day.isPreviewEnd);
-    Widget band(double mark) {
-      if (!banded || single || !day.inMonth) return const SizedBox.shrink();
-      final startHalf = day.isRangeStart;
-      final endHalf = day.isRangeEnd || day.isPreviewEnd;
-      return Align(
-        alignment: startHalf
-            ? (rtl ? Alignment.centerLeft : Alignment.centerRight)
-            : endHalf
-            ? (rtl ? Alignment.centerRight : Alignment.centerLeft)
-            : Alignment.center,
-        child: FractionallySizedBox(
-          widthFactor: startHalf || endHalf ? .5 : 1,
-          child: SizedBox(
-            height: mark,
-            width: double.infinity,
-            child: CustomPaint(painter: _BandPaint(bandColor)),
-          ),
-        ),
-      );
-    }
-
     final ink = !day.enabled
         ? t.textFaint
         : end
@@ -503,7 +550,7 @@ class _Day extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              band(mark),
+              LedgerSpanBand(day: day, height: mark),
               // The keyboard's day wears the double rule under its round, as
               // a focused day does in the calendar; a ring is today's alone.
               LedgerFocusRing(
@@ -559,22 +606,4 @@ class _Day extends StatelessWidget {
   }
 
   static const double _ring = LedgerChromeMetrics.focusRing;
-}
-
-/// Paints the background between the two days.
-class _BandPaint extends CustomPainter {
-  const _BandPaint(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) => canvas.drawRect(
-    Offset.zero & size,
-    Paint()
-      ..color = color
-      ..isAntiAlias = false,
-  );
-
-  @override
-  bool shouldRepaint(_BandPaint oldDelegate) => oldDelegate.color != color;
 }
