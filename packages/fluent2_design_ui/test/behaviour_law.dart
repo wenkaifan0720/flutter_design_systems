@@ -13,6 +13,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:fluent2_design_ui/src/fluent2_design/components/input/field_core.dart'
+    show Fluent2PopoverSurface;
 import 'package:fluent2_design_ui/src/fluent2_design/components/pressable/pressable.dart'
     show Fluent2PressTarget;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -20,9 +22,18 @@ import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'tiers.dart';
 
 // A route raised over the page: its barrier is tinted (a dialog's, a sheet's).
+// Or a popover, which fades in as a route does.
 final _raisedRoute = find.byWidgetPredicate(
-  (w) => w is AnimatedModalBarrier || (w is ModalBarrier && w.color != null),
+  (w) =>
+      w is AnimatedModalBarrier ||
+      (w is ModalBarrier && w.color != null) ||
+      w is Fluent2PopoverSurface,
 );
+
+// An open overlay keeps a callback for the next frame, whenever that is, and
+// asks for none; an animation asks for one.
+bool _isMoving(WidgetTester tester) =>
+    tester.hasRunningAnimations && tester.binding.hasScheduledFrame;
 
 // Whether a text or an icon changes into another: the old one is still there.
 bool _changing(WidgetTester tester) => find
@@ -367,7 +378,7 @@ void behaviourLaw(
         }
         await tester.pump();
         await tester.pump();
-        if (tester.hasRunningAnimations) {
+        if (_isMoving(tester)) {
           // Only a route the press raised may still move, or a text that
           // changes, such as "Copied": ui_core's routes and swaps fade under
           // Reduce Motion, on a spring that settles within 300 ms.
@@ -378,7 +389,7 @@ void behaviourLaw(
           );
           await tester.pump(const Duration(milliseconds: 300));
         }
-        expect(tester.hasRunningAnimations, isFalse);
+        expect(_isMoving(tester), isFalse);
         expect(tester.takeException(), isNull);
       });
 
