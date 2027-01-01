@@ -35,6 +35,16 @@ Widget kitListBehavioursDemo(Brightness brightness) => kitScreen(
         ),
       ],
     ),
+    kitSection(
+      'From one to the other',
+      children: [
+        const _Filing(),
+        kitNote(
+          'Drag a page into a folder, or a folder into another. With the '
+          'keyboard Alt+Enter takes it, and Enter puts it down.',
+        ),
+      ],
+    ),
   ],
 );
 
@@ -174,6 +184,65 @@ class _Files extends StatelessWidget {
       initiallyExpanded: [_tree.first],
       iconBuilder: _iconOf,
       onActivate: (n) => showMinimalSnackBar(context, n.name),
+    ),
+  );
+}
+
+class _Filing extends StatefulWidget {
+  const _Filing();
+
+  @override
+  State<_Filing> createState() => _FilingState();
+}
+
+class _FilingState extends State<_Filing> {
+  final List<String> _folders = ['Travel', 'House', 'Receipts'];
+  final Map<String, List<String>> _inside = {
+    'House': ['Kitchen', 'Garden'],
+  };
+  final List<int> _pages = [1, 2, 3, 4];
+
+  List<String> _of(String? folder) =>
+      folder == null ? _folders : _inside.putIfAbsent(folder, () => []);
+
+  @override
+  Widget build(BuildContext context) => RawDragArea(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: MinimalSpacing.s12,
+      children: [
+        MinimalCard(
+          padding: const EdgeInsets.all(MinimalSpacing.s4),
+          child: MinimalTreeView<String>(
+            semanticLabel: 'Folders',
+            roots: _folders,
+            childrenOf: (folder) => _inside[folder] ?? const [],
+            labelOf: (folder) => folder,
+            iconBuilder: (context, folder, open) =>
+                Icon(open ? LucideIcons.folderOpen : LucideIcons.folder),
+            onMove: (move) => setState(() {
+              _of(move.fromParent).removeAt(move.fromIndex);
+              _of(move.parent).insert(move.index, move.node);
+            }),
+            onAccept: (folder, drag) {
+              setState(() => _pages.removeWhere(drag.items.contains));
+              showMinimalSnackBar(context, 'Put in $folder');
+            },
+          ),
+        ),
+        if (_pages.isNotEmpty)
+          MinimalCard(
+            padding: EdgeInsets.zero,
+            child: MinimalReorderableListView<int>(
+              items: _pages,
+              labelOf: (page) => 'Page $page',
+              dragWithMouse: true,
+              onReorder: (from, to) =>
+                  setState(() => _pages.insert(to, _pages.removeAt(from))),
+              itemBuilder: (context, page) => Text('Page $page'),
+            ),
+          ),
+      ],
     ),
   );
 }

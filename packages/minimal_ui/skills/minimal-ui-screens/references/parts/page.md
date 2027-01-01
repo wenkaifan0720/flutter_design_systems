@@ -98,6 +98,43 @@ A section of a page with its small heading, for what isn't a list.
 - `VoidCallback? onAction`: Called when that button is pressed; null disables it.
 - `bool gutter = false`: Whether the heading gets the side padding of the page (`MinimalChromeMetrics.gutter`) or the card, to line up with the rows of a `MinimalListSection`.
 
+## `RawDragArea`
+
+The part of a page in which rows, cards and folders are dragged from one place to another.
+
+`RawDragArea(…)`
+
+- `Iterable<Object> selected = const []`: The `RawDraggable.data` of the things that are selected.
+- `bool useRootOverlay = false`: Whether what is dragged is shown in the root overlay and not in the nearest one.
+- `RawMotion motion = dragGoesBack`: How a thing that isn't accepted goes back.
+- `required Widget child`: The widget with the things and the targets.
+
+## `RawDraggable`
+
+Something of your own that can be dragged in a RawDragArea.
+
+`RawDraggable<T>(…)`
+
+- `required T data`: What the targets get, different for each thing in the area.
+- `required String label`: The name of the thing, which a screen reader says as it is moved.
+- `required Widget Function(BuildContext, Set<WidgetState>) builder`: Builds the thing for its states: `WidgetState.dragged` in its place while it is dragged, and not only an edge of it, and those of a `RawButton`.
+- `Widget? Function(BuildContext, RawDrag<T>)? feedbackBuilder`: Builds what goes along, at most as large as the thing, such as a smaller card with the number of `RawDrag.items`.
+- `Set<RawDragEdge> edges = const {}`: The edges that can be moved by themselves in a `RawDragPlaces`.
+- `VoidCallback? onPressed`: Called when the thing is pressed; null does nothing.
+- `FocusNode? focusNode`: The focus node of the thing.
+
+## `RawDragTarget`
+
+A place of your own that takes what is dragged, such as a bin.
+
+`RawDragTarget<T>(…)`
+
+- `required String label`: The name of the target, which a screen reader says as something comes there.
+- `bool Function(RawDrag<T>)? onWillAccept`: Returns whether it accepts a drag; null accepts each one with data of the type `T`.
+- `required ValueChanged<RawDrag<T>> onAccept`: Called once with everything that was put here.
+- `VoidCallback? onOpen`: Opens a closed folder: called when something has rested on the target for half a second, and with the keyboard for the arrow key into it.
+- `required Widget Function(BuildContext, RawDrag<T>?) builder`: Builds the target.
+
 ## `MinimalActionBar`
 
 A bar at the bottom of a page, with a total or a count beside the main action.
@@ -128,3 +165,10 @@ The widths the layout changes at, and how wide a page's content gets.
 
 - `double horizontal = 0`: The steps for padding at the sides.
 - `double vertical = 0`: The steps for height.
+
+`RawDrag<T>(…)`: What is dragged, as a `RawDragTarget` and `RawDragPlaces` hear of it.
+
+- `required T taken`: The thing that was taken.
+- `required List<T> items`: The things that are dragged: `taken`, or all in `RawDragArea.selected` if it is one of them, in their order there.
+- `RawDragEdge? edge`: The edge that is dragged; null if the thing itself is.
+- `Offset grab = Offset.zero`: From the top start corner of `taken` to where the pointer holds it, or from its bottom end corner if its end is dragged.
