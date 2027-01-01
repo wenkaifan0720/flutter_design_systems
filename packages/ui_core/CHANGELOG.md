@@ -7,6 +7,8 @@
   middle, and a press beside it closes it.
 - `RawToaster.gap` is the space between two toasts. It opens and closes with the toast that comes or goes.
 - `closeMotion` of a `RawTour` says how it ends, as on the other overlays.
+- `RawDevice.of` says whether an app runs on a phone, a tablet or a desktop, in a browser too, for a design of its own for each. It goes by
+  the platform (`RawPlatformScope`) and the shorter side of the window, so a phone on its side stays a phone.
 
 ### Fixed
 
