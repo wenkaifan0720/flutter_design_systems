@@ -18,6 +18,8 @@
   their ground. For a moment they were white on white.
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
+- The check mark of a `SpectrumCheckbox` shrinks as it goes and grows as it comes, as in Spectrum's own components. It
+  was there and gone at once.
 
 ## 1.4.0
 
