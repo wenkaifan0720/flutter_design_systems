@@ -436,21 +436,6 @@ String lookFacts(String id, Json look) {
     );
   }
   var fontDownloads = '';
-  if (id == 'gloss') {
-    final assets = Directory.fromUri(
-      site.uri.resolve('study/gloss_ui/assets/'),
-    );
-    final destination = Directory.fromUri(
-      output.uri.resolve('looks/gloss/code/assets/'),
-    );
-    destination.createSync(recursive: true);
-    for (final file in assets.listSync().whereType<File>()) {
-      file.copySync(
-        File.fromUri(destination.uri.resolve(file.uri.pathSegments.last)).path,
-      );
-    }
-    fontDownloads = '<p>For Instrument, download <a href="code/assets/IBMPlexSans.ttf" download>IBM Plex Sans</a> and its <a href="code/assets/IBMPlexSans-OFL.txt" download>font licence</a>. Declare <code>assets/IBMPlexSans.ttf</code> in your Flutter assets and call <code>await loadPorcelainFonts()</code> before starting the app.</p>';
-  }
   for (final (style, font) in [
     for (final style in (look['styles'] as Map).keys.cast<String>())
       for (final font in fontsOf(look, style)) (style, font),

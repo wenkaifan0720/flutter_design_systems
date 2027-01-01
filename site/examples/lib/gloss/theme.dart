@@ -3,7 +3,8 @@ import 'package:stint_gloss/design/theme.dart';
 
 import '../preview_platform.dart';
 
-export 'package:stint_gloss/fonts.dart' show loadGlossSiteFonts;
+export 'package:gloss_ui/gloss_ui.dart' show glossLoadFonts;
+export 'package:stint_gloss/fonts.dart' show siteStyleFonts;
 
 Widget wrapLook(
   Brightness brightness,

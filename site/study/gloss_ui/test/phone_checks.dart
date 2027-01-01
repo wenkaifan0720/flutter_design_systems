@@ -1,11 +1,11 @@
-import 'package:stint_gloss/fonts.dart';
 import 'package:stint_gloss/stint_gloss.dart';
 
 import '../../stint_core/test/support/phone.dart';
+import 'fonts.dart';
 
 void main() {
   checkPhone(
-    loadFonts: loadGlossSiteFonts,
+    loadFonts: loadTestFonts,
     talk: 'chat',
     keepsChanges: true,
     app: (launch, repository) =>

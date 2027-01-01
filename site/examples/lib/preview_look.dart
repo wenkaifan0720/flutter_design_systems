@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:stint_core/stint_core.dart' show StyleFonts;
 
 /// The route table and application theme of one deferred example library.
 class PreviewLook {
@@ -8,6 +9,7 @@ class PreviewLook {
     this.examples, {
     this.toEdges = const {},
     this.android = false,
+    this.styleFonts,
   });
 
   final String name;
@@ -29,4 +31,8 @@ class PreviewLook {
   /// Whether the look comes from Android, so that its phone is an Android one:
   /// "phone": "android" in looks.json. Any other look's is an iPhone.
   final bool android;
+
+  /// The typefaces of the look's styles, where they have some: the look's
+  /// "styleFonts" in looks.json.
+  final StyleFonts? styleFonts;
 }

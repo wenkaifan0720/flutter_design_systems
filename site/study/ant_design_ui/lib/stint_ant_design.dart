@@ -22,7 +22,7 @@ part 'src/time.dart';
 
 /// Loads the typefaces before a host app mounts its study.
 Future<Widget> openStintAntDesign(StintLaunch launch) async {
-  await loadAntDesignSiteFonts();
+  await Future.wait([loadAntDesignSiteFonts(), siteStyleFonts.loadFor(launch)]);
   return StintAntDesign(launch: launch);
 }
 

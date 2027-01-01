@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:stint_civic/fonts.dart';
 import 'package:stint_civic/stint_civic.dart';
 import 'package:stint_core/stint_core.dart';
 
 import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
+import 'fonts.dart';
 
 // What is Civic's own on the pages: one question at a time, with its number,
 // and what was answered stays with the way to change it.
@@ -16,7 +16,7 @@ void main() {
   const w = StintWords();
   final studio = StudioTester(
     (launch, repository) => StintCivic(launch: launch, repository: repository),
-    loadFonts: loadCivicSiteFonts,
+    loadFonts: loadTestFonts,
   );
   final print = w.questionOn(CardKind.print);
   final names = w.questionOn(CardKind.names);

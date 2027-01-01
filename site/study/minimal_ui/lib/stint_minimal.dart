@@ -20,9 +20,9 @@ part 'src/today.dart';
 part 'src/projects.dart';
 part 'src/time.dart';
 
-/// Loads the bundled look typography before a host app mounts its study.
+/// Loads the typefaces before a host app mounts its study.
 Future<Widget> openStintMinimal(StintLaunch launch) async {
-  await loadMinimalSiteFonts();
+  await Future.wait([minimalLoadFonts(), siteStyleFonts.loadFor(launch)]);
   return StintMinimal(launch: launch);
 }
 
