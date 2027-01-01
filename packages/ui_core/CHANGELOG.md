@@ -65,7 +65,6 @@
 - **`RawDragHandle` is a grip that a finger drags without holding first.** With an `edge` it makes the thing longer or shorter, such as an event by
   its end. With the keyboard Shift with an arrow key does that, and a screen reader has "Move the start" and "Move the end" (`RawDraggable.edges`).
   `startDrag` with an `edge` draws a new event.
-- `boardPickUpLabel` of `RawWidgetsLocalizations` is the word for taking a thing to move it, in all languages.
 - `boardPickUpLabel`, `dragStartLabel` and `dragEndLabel` of `RawWidgetsLocalizations` are the words for it, in all languages.
 - `submenuDelay` of a `RawMenuBar`, a `RawContextMenu` and a `RawSubmenuRow` is how long the pointer rests on an item before its submenu
   opens, and on another one before it closes, such as 400 milliseconds on Windows.
