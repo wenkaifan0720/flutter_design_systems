@@ -3,19 +3,21 @@
 // (Apache-2.0, see THIRD_PARTY_NOTICES), by tool/phone_data.py. Don't edit it by
 // hand.
 
-/// By country, a line on its numbers, and then one for each way of writing them.
-/// The parts of a line stand between semicolons.
-///
-/// The first line has: the calling code; `main` for the country that a number is
-/// taken for where several share the code; the lengths a number can have; what a
-/// number begins with at home alone, and what stands for it abroad; what one dials
-/// for abroad, if it isn't 00; the numbers of this one of several countries, and
-/// those of all of them.
-///
-/// Each other line has: the groups of digits; how they are written abroad and at
-/// home, where `-` is not at all and an empty one is as abroad; `_` for a space
-/// after the 0 at home; and the digits it is for, each time by one digit more,
-/// from the third on.
+// A country has a line on its numbers, and then one for each way of writing them.
+// Semicolons stand between the fields of a line.
+//
+// The first line has: the calling code; `main` for the country that a number is
+// taken for where several share the code; the lengths a number can have; what a
+// number begins with at home alone, and what stands for it abroad; what one dials
+// for abroad, if it isn't 00; the numbers of this one of several countries, and
+// those of all of them.
+//
+// Each other line has: the groups of digits; how they are written abroad and at
+// home, where `-` is not at all and an empty one is as abroad; `_` for a space
+// after the 0 at home; and the digits it is for, each time by one digit more,
+// from the third on.
+
+/// The lines of each country, by its code.
 const Map<String, String> phoneData = {
   'AC': r'''
 247;;5,6;;;;;(?:[01589]\d|[2-467])\d{4}''',

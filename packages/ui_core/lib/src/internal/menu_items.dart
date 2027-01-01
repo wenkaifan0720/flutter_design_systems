@@ -273,7 +273,7 @@ class _RawMenuItemsState extends State<RawMenuItems> {
 
 /// The row of a submenu and the menu beside it. Right (Left in right to left),
 /// Enter, Space and a press open it at its first row; Left, or Escape, closes it
-/// and the focus comes back here. A pointer resting on it opens it, no row lit.
+/// and the focus comes back here. A pointer resting on it opens it, and no row is highlighted.
 class RawSubmenu extends StatefulWidget {
   /// The row of [entry], with its children beside it.
   const RawSubmenu({

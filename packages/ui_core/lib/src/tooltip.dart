@@ -388,6 +388,14 @@ class RawTooltipContent extends StatefulWidget {
 
   @override
   State<RawTooltipContent> createState() => _RawTooltipContentState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Animation<double>>('animation', animation),
+    );
+  }
 }
 
 class _RawTooltipContentState extends State<RawTooltipContent> {

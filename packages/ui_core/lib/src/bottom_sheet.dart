@@ -288,7 +288,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   /// Draws how it comes and goes as a dialog ([dialogFrom]), round the panel;
   /// null fades it in from a little below.
   ///
-  /// At the foot of the window the sheet slides, and the animation stays at 1
+  /// At the bottom of the window the sheet slides, and the animation stays at 1
   /// there. So it does with Reduce Motion, when the route fades the sheet.
   final RouteTransitionsBuilder? transitionBuilder;
 

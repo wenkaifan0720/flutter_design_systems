@@ -17,16 +17,15 @@ import 'money.dart';
 import 'platform.dart' show RawPlatformScope;
 import 'work_mark.dart' show RawWorkState;
 
-/// The name of the language of [locale] in the tables, for the other parts of
-/// ui_core.
+/// The name of the language of [locale] in the tables, for the rest of ui_core.
 String languageKeyOf(Locale locale) => RawWidgetsLocalizations._key(locale);
 
-/// The digits and separators of [words], for the other parts of ui_core.
+/// The digits and separators of [words], for the rest of ui_core.
 decimal.DecimalSymbols decimalSymbolsOf(RawWidgetsLocalizations words) =>
     _defaultsOf(words)._symbols;
 
 /// The sign of [currency] in the language of [words], and whether it comes before
-/// the number, for the other parts of ui_core.
+/// the number, for the rest of ui_core.
 ({String sign, bool first}) currencySignOf(
   RawWidgetsLocalizations words,
   String currency,

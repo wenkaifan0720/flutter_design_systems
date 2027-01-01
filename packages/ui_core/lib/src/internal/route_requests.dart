@@ -14,6 +14,9 @@ mixin RawRouteCloseRequests<T> on ModalRoute<T> {
   // What asked the `maybePop` under way.
   RawOpenChangeReason? _pending;
 
+  /// Whether it asks before it closes.
+  bool get asksBeforeClose => closeRequest != null;
+
   /// What closes the route while a `PopScope` in it is asked; null for a back,
   /// and for a `maybePop` of the app.
   RawOpenChangeReason? get closeReason => _pending;

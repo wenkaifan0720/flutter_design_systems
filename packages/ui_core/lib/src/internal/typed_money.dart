@@ -94,7 +94,7 @@ class TypedMoney extends TypedText {
   /// One key after the other, or a whole amount that is pasted.
   ///
   /// A full stop or a comma is the decimal sign until the next keys show that it
-  /// wasn't. It wasn't if the language parts thousands with it and a third digit
+  /// wasn't. It wasn't if the language groups thousands with it and a third digit
   /// or another sign follows: then it is taken out and the digits close up. So
   /// "1,000" in English is a thousand, and "1,5" one and a half.
   @override
