@@ -72,10 +72,13 @@ class FrostedMentions extends StatelessWidget {
           width: FrostedChromeMetrics.outline,
         ),
       ),
+      // As a popover's.
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
       surfaceBuilder: (context, list) => FrostedStyled.surface(
         layers: [style, t.components.mentions],
         child: Builder(
           builder: (context) => FrostedPanel(
+            presence: RawMentions.placeOf(context)!.animation,
             width: math.min(
               MediaQuery.textScalerOf(context).scale(_width),
               MediaQuery.sizeOf(context).width - 2 * FrostedSpacing.s16,

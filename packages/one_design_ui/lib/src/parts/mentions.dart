@@ -76,6 +76,7 @@ class OneMentions extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(part.feel.corners == 0 ? 0 : 8),
       ),
+      motion: oneOpeningMotion,
       surfaceBuilder: (context, list) => SizedBox(
         width: math.min(
           MediaQuery.textScalerOf(context).scale(_wide),

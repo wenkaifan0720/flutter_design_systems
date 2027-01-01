@@ -88,6 +88,7 @@ class AuroraMentions extends StatelessWidget {
         devicePixelRatio: dpr,
         isReady: AuroraProgram.programOrNull != null,
       ),
+      motion: auroraOpeningMotion,
       surfaceBuilder: (context, list) => SizedBox(
         width: math.min(
           MediaQuery.textScalerOf(context).scale(_wide),
@@ -96,6 +97,7 @@ class AuroraMentions extends StatelessWidget {
         child: Builder(
           builder: (context) => AuroraMenuPanel(
             animation: RawMentions.placeOf(context)?.animation,
+            above: RawMentions.placeOf(context)?.side == RawPopoverSide.above,
             style: own,
             child: Padding(padding: const EdgeInsets.all(5), child: list),
           ),

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -77,6 +78,8 @@ class HyperMentions extends StatelessWidget {
         color: colorOf(mention).withValues(alpha: c.isDark ? 0.2 : 0.12),
         borderRadius: BorderRadius.circular(part.feel.corners == 0 ? 0 : 7),
       ),
+      motion: HyperMotion.menu,
+      closeMotion: HyperMotion.menuOut,
       surfaceBuilder: (context, list) => SizedBox(
         width: math.min(
           MediaQuery.textScalerOf(context).scale(_wide),

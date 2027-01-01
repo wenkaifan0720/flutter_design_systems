@@ -79,6 +79,7 @@ class PixelMentions extends StatelessWidget {
       pieceDecoration: (mention) => BoxDecoration(
         color: Color.lerp(c.well.face, colour(mention), c.isDark ? .24 : .16),
       ),
+      motion: theme.motion.travel(3),
       surfaceBuilder: (context, list) => SizedBox(
         width: grid.floorExtent(
           math.min(

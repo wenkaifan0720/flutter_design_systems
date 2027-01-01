@@ -22,7 +22,11 @@ const RawMotion civicOptionsMotion = RawMotion.spring(
 
 /// [list] as far as it is open in its field: it fades in and out.
 Widget civicOptionsFade(BuildContext context, Widget list) => FadeTransition(
-  opacity: RawCombobox.animationOf(context).drive(_shown),
+  // Of a list of mentions, else of a combobox or a multi-select.
+  opacity:
+      (RawMentions.placeOf(context)?.animation ??
+              RawCombobox.animationOf(context))
+          .drive(_shown),
   child: list,
 );
 

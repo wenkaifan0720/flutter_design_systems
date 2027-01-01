@@ -66,13 +66,21 @@ class ApplianceMentions extends StatelessWidget {
         borderRadius: const BorderRadius.all(Radius.circular(3)),
       ),
       highlightFollowsPointer: true,
-      surfaceBuilder: (context, list) => SizedBox(
-        width: math.min(
-          MediaQuery.textScalerOf(context).scale(_width),
-          MediaQuery.sizeOf(context).width - 2 * ApplianceSpacing.regular,
-        ),
-        child: ApplianceMenuPlate(scroll: false, style: own, child: list),
-      ),
+      motion: theme.motion.lid,
+      surfaceBuilder: (context, list) {
+        final place = RawMentions.placeOf(context)!;
+        return SizedBox(
+          width: math.min(
+            MediaQuery.textScalerOf(context).scale(_width),
+            MediaQuery.sizeOf(context).width - 2 * ApplianceSpacing.regular,
+          ),
+          child: ApplianceMenuReveal(
+            animation: place.animation,
+            below: place.side != RawPopoverSide.above,
+            child: ApplianceMenuPlate(scroll: false, style: own, child: list),
+          ),
+        );
+      },
       headerBuilder: (context, label) => Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(
           ApplianceSpacing.medium,

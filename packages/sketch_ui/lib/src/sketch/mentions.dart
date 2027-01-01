@@ -78,22 +78,33 @@ class SketchMentions extends StatelessWidget {
         seed: sketchSeed(mention.text),
         roughness: theme.effects.line,
       ),
-      surfaceBuilder: (context, list) => SizedBox(
-        width: math.min(
-          MediaQuery.textScalerOf(context).scale(_width),
-          MediaQuery.sizeOf(context).width - 2 * SketchSpacing.regular,
-        ),
-        child: SketchPanel(
-          seed: 0x6d656e74,
-          style: layered,
-          padding: sketchPadding(
-            layered,
-            context,
-            const EdgeInsets.all(SketchSpacing.tight),
-          ),
-          child: list,
-        ),
+      motion: RawMotion.spring(
+        dampingRatio: SketchMotion.of(context).panelSpring.dampingRatio,
+        stiffness: SketchMotion.of(context).panelSpring.stiffness,
       ),
+      surfaceBuilder: (context, list) {
+        final place = RawMentions.placeOf(context)!;
+        return SizedBox(
+          width: math.min(
+            MediaQuery.textScalerOf(context).scale(_width),
+            MediaQuery.sizeOf(context).width - 2 * SketchSpacing.regular,
+          ),
+          child: SketchPanelReveal(
+            animation: place.animation,
+            below: place.side != RawPopoverSide.above,
+            child: SketchPanel(
+              seed: 0x6d656e74,
+              style: layered,
+              padding: sketchPadding(
+                layered,
+                context,
+                const EdgeInsets.all(SketchSpacing.tight),
+              ),
+              child: list,
+            ),
+          ),
+        );
+      },
       headerBuilder: (context, label) => Padding(
         padding: const EdgeInsets.fromLTRB(
           SketchSpacing.medium,

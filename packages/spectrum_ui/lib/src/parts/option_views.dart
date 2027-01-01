@@ -100,19 +100,23 @@ class SpectrumOptionsPiece extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 7),
-    child: SpectrumOpening(
-      animation: RawCombobox.animationOf(context),
-      from: spectrumOpensAt(
-        RawCombobox.sideOf(context) ?? RawPopoverSide.below,
-        Directionality.of(context),
+  Widget build(BuildContext context) {
+    // Of a list of mentions, else of a combobox or a tag input.
+    final place = RawMentions.placeOf(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: SpectrumOpening(
+        animation: place?.animation ?? RawCombobox.animationOf(context),
+        from: spectrumOpensAt(
+          place?.side ?? RawCombobox.sideOf(context) ?? RawPopoverSide.below,
+          Directionality.of(context),
+        ),
+        child: SpectrumFloating(
+          layers: [style, SpectrumTheme.of(context).menuStyle],
+          padding: const EdgeInsets.all(8),
+          child: child,
+        ),
       ),
-      child: SpectrumFloating(
-        layers: [style, SpectrumTheme.of(context).menuStyle],
-        padding: const EdgeInsets.all(8),
-        child: child,
-      ),
-    ),
-  );
+    );
+  }
 }

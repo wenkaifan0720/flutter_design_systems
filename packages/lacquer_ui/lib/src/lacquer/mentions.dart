@@ -10,7 +10,8 @@ import 'package:ui_core/ui_core.dart';
 import 'corners.dart';
 import 'plate.dart';
 import 'searching.dart';
-import 'text_field.dart' show LacquerMenuPanel, LacquerMenuRow;
+import 'text_field.dart'
+    show LacquerMenuPanel, LacquerMenuReveal, LacquerMenuRow;
 import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart'
@@ -85,13 +86,24 @@ class LacquerMentions extends StatelessWidget {
       },
       // The typeface's spaces are narrow: some of each stays clear.
       piecePadding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-      surfaceBuilder: (context, list) => SizedBox(
-        width: math.min(
-          MediaQuery.textScalerOf(context).scale(_width),
-          MediaQuery.sizeOf(context).width - 2 * LacquerSpacing.regular,
-        ),
-        child: LacquerMenuPanel(style: over, child: list),
+      motion: RawMotion.spring(
+        dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+        stiffness: LacquerMotion.of(context).panelSpring.stiffness,
       ),
+      surfaceBuilder: (context, list) {
+        final place = RawMentions.placeOf(context)!;
+        return SizedBox(
+          width: math.min(
+            MediaQuery.textScalerOf(context).scale(_width),
+            MediaQuery.sizeOf(context).width - 2 * LacquerSpacing.regular,
+          ),
+          child: LacquerMenuReveal(
+            animation: place.animation,
+            below: place.side != RawPopoverSide.above,
+            child: LacquerMenuPanel(style: over, child: list),
+          ),
+        );
+      },
       headerBuilder: (context, label) => Padding(
         padding: const EdgeInsets.fromLTRB(10, 10, 10, LacquerSpacing.small),
         child: lacquerText(
