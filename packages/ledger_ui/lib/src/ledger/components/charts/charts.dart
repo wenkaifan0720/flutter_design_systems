@@ -303,7 +303,7 @@ List<LedgerRulerMark> _dayRuler(
         text: day == today
             ? (wide
                   ? RawWidgetsLocalizations.of(context).currentDateLabel
-                  : RawWidgetsLocalizations.of(context).formatDecimal(day))
+                  : RawWidgetsLocalizations.of(context).formatFigure(day))
             : _rulerDay(context, month, day),
         x: day == 1 ? 0 : x(day),
         first: day == 1 && day != today,
@@ -316,7 +316,7 @@ String _rulerDay(BuildContext context, DateTime month, int day) {
   final words = RawWidgetsLocalizations.of(context);
   return day == 1
       ? words.formatShortMonthDay(DateTime(month.year, month.month))
-      : words.formatDecimal(day);
+      : words.formatFigure(day);
 }
 
 /// A chart with its days below it.
@@ -352,8 +352,8 @@ class _WithRuler extends StatelessWidget {
 String _figure(BuildContext context, double v) {
   final words = RawWidgetsLocalizations.of(context);
   return v == v.roundToDouble()
-      ? words.formatDecimal(v.toInt())
-      : words.formatDecimal(v, fractionDigits: 2);
+      ? words.formatFigure(v.toInt())
+      : words.formatFigure(v, fractionDigits: 2);
 }
 
 /// A chart whose points can be picked with a mouse, a finger or the arrow keys.
@@ -2352,7 +2352,7 @@ class LedgerGoalChart extends StatelessWidget {
       final i = x.round();
       return names != null && i >= 0 && i < names.length
           ? names[i]
-          : RawWidgetsLocalizations.of(context).formatDecimal(i + 1);
+          : RawWidgetsLocalizations.of(context).formatFigure(i + 1);
     }
 
     final first = xs.reduce(math.min), last = xs.reduce(math.max);

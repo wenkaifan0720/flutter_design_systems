@@ -13,6 +13,7 @@ import '../theme/materials.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'error_line.dart';
 import 'field.dart';
 import 'focus.dart';
 import 'thumb.dart';
@@ -853,12 +854,9 @@ class PixelRadioGroup<T> extends StatelessWidget {
             : Semantics(label: semanticLabel, child: laidOut),
       ),
     );
-    final error = errorText;
-    if (error == null) return group;
-    // The field writes the message and marks the choices inside it; each
-    // choice keeps its own node.
-    return PixelField(
-      errorText: error,
+    return RawErrorBelow(
+      errorText: errorText,
+      errorBuilder: pixelErrorLine,
       enabled: change != null,
       mergeSemantics: false,
       child: group,

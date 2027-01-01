@@ -1147,10 +1147,13 @@ class ComicTextField extends StatelessWidget {
     if (validator != null || onSaved != null) {
       return _ComicTextFormField(field: this);
     }
-    return _FieldFocus(
-      node: focusNode,
-      builder: (context, node, hidden, toggle, hovered) =>
-          _build(context, node, hidden, toggle, hovered),
+    return RawErrorAnnouncer(
+      errorText: failureLine == null ? errorText : null,
+      child: _FieldFocus(
+        node: focusNode,
+        builder: (context, node, hidden, toggle, hovered) =>
+            _build(context, node, hidden, toggle, hovered),
+      ),
     );
   }
 
@@ -1587,10 +1590,10 @@ class ComicTextField extends StatelessWidget {
     );
   }
 
-  Widget _fieldLine(Widget line) => errorText == null
+  // The editor says the help or the error as its hint.
+  Widget _fieldLine(Widget line) => errorText == null || failureLine == null
       ? ExcludeSemantics(child: line)
-      : failureLine?.call(line) ??
-            Semantics(container: true, liveRegion: true, child: line);
+      : failureLine!(line);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

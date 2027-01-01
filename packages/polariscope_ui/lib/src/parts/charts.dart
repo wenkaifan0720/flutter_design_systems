@@ -97,7 +97,7 @@ String _xWords(
     RawChartXAxis.band =>
       categories != null && i >= 0 && i < categories.length
           ? categories[i]
-          : l.formatDecimal(i + 1.0),
+          : l.formatFigure(i + 1.0),
     RawChartXAxis.time => l.formatFullDate(
       DateTime.fromMillisecondsSinceEpoch(i),
     ),
@@ -106,7 +106,7 @@ String _xWords(
           ? ((x - i).abs() < 1e-6 && i >= 0 && i < categories.length
                 ? categories[i]
                 : '')
-          : l.formatDecimal(x),
+          : l.formatFigure(x),
   };
 }
 
@@ -797,7 +797,7 @@ class _Cartesian extends StatelessWidget {
                               inks[i % inks.length],
                               s.label,
                               formatY?.call(s.points[a.index].y!) ??
-                                  l.formatDecimal(s.points[a.index].y!),
+                                  l.formatFigure(s.points[a.index].y!),
                             ),
                       ],
                     ),
@@ -1393,7 +1393,7 @@ class PolariscopeDonutChart extends StatelessWidget {
                               ),
                               Text(
                                 formatValue?.call(slices[a].value) ??
-                                    l.formatDecimal(slices[a].value),
+                                    l.formatFigure(slices[a].value),
                                 style: theme.textTheme.title.copyWith(
                                   color: c.ink,
                                   fontFeatures: const [
@@ -1834,7 +1834,7 @@ class PolariscopeHeatmap extends StatelessWidget {
     final known = [for (final row in values) ...row.nonNulls];
     final least = min ?? (known.isEmpty ? null : known.reduce(math.min));
     final most = max ?? (known.isEmpty ? null : known.reduce(math.max));
-    String written(double v) => formatValue?.call(v) ?? l.formatDecimal(v);
+    String written(double v) => formatValue?.call(v) ?? l.formatFigure(v);
     final chart = LayoutBuilder(
       builder: (context, constraints) {
         final columns = values.fold(0, (m, r) => math.max(m, r.length));
@@ -1900,7 +1900,7 @@ class PolariscopeHeatmap extends StatelessWidget {
                               l.chartValueHeader,
                               v == null
                                   ? '–'
-                                  : formatValue?.call(v) ?? l.formatDecimal(v),
+                                  : formatValue?.call(v) ?? l.formatFigure(v),
                             ),
                           ],
                         ),

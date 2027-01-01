@@ -395,7 +395,7 @@ class _Chart extends StatelessWidget {
   };
 
   String _value(RawWidgetsLocalizations l, double value) =>
-      chart.valueFormat?.format(value, l) ?? l.formatDecimal(value);
+      chart.valueFormat?.format(value, l) ?? l.formatFigure(value);
 
   // Every amount in words.
   List<String> _values(RawWidgetsLocalizations l) => [
@@ -695,7 +695,7 @@ class _Chart extends StatelessWidget {
     }
     return chart._xAxis == RawChartXAxis.time
         ? l.formatFullDate(DateTime.fromMillisecondsSinceEpoch(x.round()))
-        : l.formatDecimal(x);
+        : l.formatFigure(x);
   }
 
   // Where the rings of the picked place stand: one on every line, by its

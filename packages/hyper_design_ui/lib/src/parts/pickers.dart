@@ -399,7 +399,7 @@ class HyperDialPicker extends StatelessWidget {
         [
               details.label,
               for (final value in [min, min + step, max - step, max])
-                format?.call(value, words) ?? words.formatDecimal(value),
+                format?.call(value, words) ?? words.formatFigure(value),
             ]
             .map((text) => _sizeOf(context, text, large))
             .reduce((a, b) => a.width > b.width ? a : b);

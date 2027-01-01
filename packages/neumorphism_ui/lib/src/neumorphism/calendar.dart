@@ -5,7 +5,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -14,6 +13,7 @@ import 'controls.dart';
 import 'fields.dart' show NeumorphicFormField;
 import 'frames.dart';
 import 'helpers/cell_bank.dart' show neumorphicControlWidth;
+import 'helpers/error_under.dart';
 import 'helpers/panel.dart';
 import 'localizations.dart';
 import 'raised.dart';
@@ -764,17 +764,10 @@ class _NeumorphicDateRangePickerState extends State<NeumorphicDateRangePicker>
 
   @override
   Widget build(BuildContext context) {
-    final errorText = widget.errorText;
-    if (errorText == null) return _built(context);
-    // The field writes the failure under the part, the look's mark leading it, and says it as the part's hint; the
-    // part is heard as invalid.
-    return NeumorphicFormField(
-      errorText: errorText,
-      group: true,
-      child: Semantics(
-        validationResult: SemanticsValidationResult.invalid,
-        child: Builder(builder: _built),
-      ),
+    return neumorphicErrorUnder(
+      errorText: widget.errorText,
+      enabled: true,
+      child: Builder(builder: _built),
     );
   }
 

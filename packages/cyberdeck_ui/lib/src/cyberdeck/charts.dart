@@ -565,7 +565,7 @@ enum _ChartMode { line, bar, area }
 String Function(double value) _sayIn(BuildContext context) {
   final words = RawWidgetsLocalizations.of(context);
   return (v) =>
-      words.formatDecimal(v, fractionDigits: v == v.roundToDouble() ? 0 : 1);
+      words.formatFigure(v, fractionDigits: v == v.roundToDouble() ? 0 : 1);
 }
 
 /// A chart with its values as a table below it, when somebody opens that.
@@ -1025,7 +1025,7 @@ class _CartesianPainter extends CustomPainter {
                 ? categories![i]
                 : (i < details.xTicks.length
                       ? details.xTicks[i].label
-                      : words.formatDecimal(i + 1)),
+                      : words.formatFigure(i + 1)),
             slotCentre(i),
           ),
       ], size.width);

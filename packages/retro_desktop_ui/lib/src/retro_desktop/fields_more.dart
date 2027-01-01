@@ -707,6 +707,7 @@ class _InputGroupState extends State<RetroDesktopInputGroup> {
       label: retroDesktopTextOr(widget.label, widget.labelText),
       note: errorWords ?? retroDesktopTextOr(widget.helper, widget.helperText),
       error: errorWords != null,
+      errorText: error,
       child: group,
     );
   }
@@ -719,10 +720,14 @@ class _Labelled extends StatelessWidget {
     this.label,
     this.note,
     this.error = false,
+    this.errorText,
   });
   final Widget child;
   final Widget? label, note;
   final bool error;
+
+  /// What is wrong in words, which the control says as its hint.
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
@@ -732,31 +737,29 @@ class _Labelled extends StatelessWidget {
     final child = RetroDesktopReach.padsAcross(context)
         ? this.child
         : RetroDesktopReach(keepsPoint: true, child: this.child);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (label != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
-            child: ExcludeSemantics(
-              child: RetroDesktopSlotText(label!, style: t.textTheme.body),
+    return RawErrorAnnouncer(
+      errorText: errorText,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (label != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
+              child: ExcludeSemantics(
+                child: RetroDesktopSlotText(label!, style: t.textTheme.body),
+              ),
             ),
-          ),
-        child,
-        if (note != null)
-          Padding(
-            padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
-            child: error
-                ? Semantics(
-                    liveRegion: true,
-                    child: retroDesktopFieldNote(t, note!, error: true),
-                  )
-                : ExcludeSemantics(
-                    child: retroDesktopFieldNote(t, note!, error: false),
-                  ),
-          ),
-      ],
+          child,
+          if (note != null)
+            Padding(
+              padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
+              child: ExcludeSemantics(
+                child: retroDesktopFieldNote(t, note!, error: error),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -1000,6 +1003,7 @@ class RetroDesktopCombobox<T extends Object> extends StatelessWidget {
           retroDesktopTextOr(error, errorText) ??
           retroDesktopTextOr(helper, helperText),
       error: errorText != null || error != null,
+      errorText: errorText ?? retroDesktopPlainText(error),
       child: box,
     );
   }

@@ -607,9 +607,7 @@ class _ModalPaneState extends State<_ModalPane> {
               ),
       ),
     );
-    return Semantics(
-      namesRoute: true,
-      explicitChildNodes: true,
+    return RawPageSemantics(
       label: termTextOf(title),
       child: _OnCells(
         cols: widget.cols,

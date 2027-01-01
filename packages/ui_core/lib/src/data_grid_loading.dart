@@ -130,3 +130,57 @@ enum RawDataGridFetchResult {
   /// gone.
   cancelled,
 }
+
+/// The answer to changes that a [RawDataGrid] saves: [RawDataGridController.lazy].
+///
+/// {@category Data display}
+@immutable
+class RawDataGridSaved<R extends Object> {
+  /// All are saved as they are, other than those [refused].
+  const RawDataGridSaved({this.rows = const [], this.refused = const {}});
+
+  /// The rows as the server has them now, where that isn't what people typed, such as
+  /// with a new amount. Others that changed along with them can be here too.
+  final List<R> rows;
+
+  /// The changes that weren't saved, by the `rowKey` of their row, each with the
+  /// reason for people to read.
+  final Map<Object, String> refused;
+
+  @override
+  String toString() =>
+      'RawDataGridSaved(${rows.length} rows, ${refused.length} refused)';
+}
+
+/// A change that wasn't saved, in the callback `onRefused` of a [RawDataGrid].
+///
+/// {@category Data display}
+@immutable
+class RawDataGridRefusal<R extends Object> {
+  /// Made by the grid.
+  const RawDataGridRefusal({
+    required this.change,
+    required this.errorText,
+    required this.settled,
+    this.error,
+    this.edit,
+  });
+
+  /// The row as it still is, and as people wanted it.
+  final RawDataGridChange<R> change;
+
+  /// Why, for people to read: the server's reason, or that it isn't saved.
+  final String errorText;
+
+  /// What `save` threw, such as without a connection: then
+  /// [RawDataGridController.retry] saves it once more. Null if the server refused it.
+  final Object? error;
+
+  /// Goes to the cell and opens it with what people typed, such as for a button that
+  /// says "Edit". Null if the row isn't there, such as after another search.
+  final VoidCallback? edit;
+
+  /// Completes when the cell isn't marked any more, since people typed something else,
+  /// left it as it is, or had it saved again. A message about it can go then.
+  final Future<void> settled;
+}

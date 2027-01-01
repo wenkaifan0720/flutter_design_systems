@@ -83,8 +83,7 @@ class GlossDialPicker extends StatelessWidget {
     final c = theme.colors;
     final type = theme.textTheme;
     final words = RawWidgetsLocalizations.of(context);
-    String written(double v) =>
-        format?.call(v, words) ?? words.formatDecimal(v);
+    String written(double v) => format?.call(v, words) ?? words.formatFigure(v);
     // The dial stands where its column starts, as a slider does, never
     // centred in it.
     return Align(

@@ -431,7 +431,7 @@ class _Plot extends StatelessWidget {
     final inks = [
       for (var i = 0; i < series.length; i++) colors[i] ?? defaults[i],
     ];
-    String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
+    String written(double v) => valueFormat?.format(v, l) ?? l.formatFigure(v);
     final direction = Directionality.of(context);
 
     if (series.every((s) => s.points.every((p) => p.y == null))) {
@@ -454,7 +454,7 @@ class _Plot extends StatelessWidget {
     final count = names?.length ?? 0;
     final line = _measure(
       context,
-      RawWidgetsLocalizations.of(context).formatDecimal(0),
+      RawWidgetsLocalizations.of(context).formatFigure(0),
       axis,
     ).height;
     // Bars as rows: their names stand in a column at the reading start,
@@ -491,7 +491,7 @@ class _Plot extends StatelessWidget {
                   (line -
                       _measure(
                         context,
-                        RawWidgetsLocalizations.of(context).formatDecimal(0),
+                        RawWidgetsLocalizations.of(context).formatFigure(0),
                         axis,
                         scaled: false,
                       ).height);
@@ -801,7 +801,7 @@ class _Plot extends StatelessWidget {
     );
     final lineH = _measure(
       context,
-      RawWidgetsLocalizations.of(context).formatDecimal(0),
+      RawWidgetsLocalizations.of(context).formatFigure(0),
       axis,
     ).height;
     // The value scale's figures, every second or third where they would
@@ -907,7 +907,7 @@ class _Plot extends StatelessWidget {
         lines = [
           (
             [
-              formatX?.call(p.x) ?? l.formatDecimal(p.x),
+              formatX?.call(p.x) ?? l.formatFigure(p.x),
               written(p.y ?? 0),
             ].join(l.listSeparator),
             null,
@@ -1623,7 +1623,7 @@ class HologramDonutChart extends StatelessWidget {
     final axis = _axisStyle(theme, look);
     final defaults = hologramSeriesColors(c, count: slices.length);
     final inks = [for (final (i, s) in slices.indexed) s.color ?? defaults[i]];
-    String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
+    String written(double v) => valueFormat?.format(v, l) ?? l.formatFigure(v);
     final total = slices.fold<double>(0, (a, s) => a + math.max(0, s.value));
     final size = math.min(this.size * _grown(context), room);
     final hole = ((size / 2 - thickness) / (size / 2)).clamp(0.0, 0.95);
@@ -1774,7 +1774,7 @@ class HologramDonutChart extends StatelessWidget {
                     ? middle(written(total), centerLabel)
                     : middle(
                         written(picked.value),
-                        '${picked.label} · ${l.formatDecimal(picked.share * 100, fractionDigits: 0)}%',
+                        '${picked.label} · ${l.formatFigure(picked.share * 100, fractionDigits: 0)}%',
                       ),
               ),
             ),
@@ -2160,7 +2160,7 @@ class HologramHeatmap extends StatelessWidget {
     final ink = color ?? c.light;
     final line = _measure(
       context,
-      RawWidgetsLocalizations.of(context).formatDecimal(0),
+      RawWidgetsLocalizations.of(context).formatFigure(0),
       axis,
     ).height;
     final rowsWidth = math.min(
@@ -2171,7 +2171,7 @@ class HologramHeatmap extends StatelessWidget {
       ),
     );
     final columns = values.fold<int>(0, (n, r) => math.max(n, r.length));
-    String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
+    String written(double v) => valueFormat?.format(v, l) ?? l.formatFigure(v);
     return LayoutBuilder(
       builder: (context, box) {
         final start = rowsWidth + 8;

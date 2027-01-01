@@ -777,11 +777,11 @@ String _xWords(
       final i = x.round();
       return categories != null && i >= 0 && i < categories.length
           ? categories[i]
-          : l.formatDecimal(i + 1.0);
+          : l.formatFigure(i + 1.0);
     case RawChartXAxis.time:
       return l.formatFullDate(DateTime.fromMillisecondsSinceEpoch(x.round()));
     case RawChartXAxis.linear:
-      return l.formatDecimal(x);
+      return l.formatFigure(x);
   }
 }
 
@@ -1025,7 +1025,7 @@ class _Cartesian extends StatelessWidget {
                               palette[i],
                               s.label,
                               formatY?.call(s.points[a.index].y!) ??
-                                  l.formatDecimal(s.points[a.index].y!),
+                                  l.formatFigure(s.points[a.index].y!),
                             ),
                       ],
                     ),
@@ -1654,7 +1654,7 @@ class ClayPieChart extends StatelessWidget {
     final layered = RawStyleOf([style, theme.pieChartStyle], const {});
     final palette = _palette(c, layered, slices.length, pastel: true);
     final total = slices.fold<double>(0, (a, s) => a + s.value);
-    String value(double v) => formatValue?.call(v) ?? l.formatDecimal(v);
+    String value(double v) => formatValue?.call(v) ?? l.formatFigure(v);
     String share(double v) => total <= 0 ? '' : l.formatPercent(v / total);
     final side = layered.squareOf(size);
     return _WithTable(

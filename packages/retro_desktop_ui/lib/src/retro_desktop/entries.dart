@@ -45,43 +45,48 @@ Widget _labelled(
   bool group = false,
   bool said = false,
 }) {
-  if (label == null && helper == null && error == null) return child;
   final t = retroDesktopThemeHere(context);
-  return Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      // A group of choices is titled as a list section is, as a group box's title headed its buttons; one field's
-      // label is set in the reading face.
-      if (label != null)
-        Padding(
-          padding: EdgeInsets.only(
-            bottom: group ? RetroDesktopSpacing.s8 : RetroDesktopSpacing.s6,
+  // The control keeps its focus as an error comes under it.
+  final control = KeyedSubtree(key: GlobalObjectKey(context), child: child);
+  return RawErrorAnnouncer(
+    errorText: error == null ? null : retroDesktopPlainText(error),
+    child: label == null && helper == null && error == null
+        ? control
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // A group of choices is titled as a list section is, as a group box's title headed its buttons; one field's
+              // label is set in the reading face.
+              if (label != null)
+                Padding(
+                  padding: EdgeInsets.only(
+                    bottom: group
+                        ? RetroDesktopSpacing.s8
+                        : RetroDesktopSpacing.s6,
+                  ),
+                  // Silent when the control says it itself (a select's button), so
+                  // it is heard once.
+                  child: ExcludeSemantics(
+                    excluding: said,
+                    child: RetroDesktopSlotText(
+                      label,
+                      style: group ? t.textTheme.small : t.textTheme.body,
+                    ),
+                  ),
+                ),
+              control,
+              if (error != null || helper != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
+                  child: retroDesktopFieldNote(
+                    t,
+                    error ?? helper!,
+                    error: error != null,
+                  ),
+                ),
+            ],
           ),
-          // Silent when the control says it itself (a select's button), so
-          // it is heard once.
-          child: ExcludeSemantics(
-            excluding: said,
-            child: RetroDesktopSlotText(
-              label,
-              style: group ? t.textTheme.small : t.textTheme.body,
-            ),
-          ),
-        ),
-      child,
-      if (error != null || helper != null)
-        Semantics(
-          liveRegion: error != null,
-          child: Padding(
-            padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
-            child: retroDesktopFieldNote(
-              t,
-              error ?? helper!,
-              error: error != null,
-            ),
-          ),
-        ),
-    ],
   );
 }
 
@@ -431,32 +436,35 @@ Widget _pickedField(
   final above = retroDesktopTextOr(label, labelText);
   final here = retroDesktopThemeHere(context);
   final note = errorWords ?? retroDesktopTextOr(helper, helperText);
-  return Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      // The box speaks its name, so the line above it is drawn only.
-      if (above != null)
-        Padding(
-          padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
-          child: ExcludeSemantics(
-            child: RetroDesktopSlotText(above, style: here.textTheme.body),
+  return RawErrorAnnouncer(
+    errorText: errorSaid,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // The box speaks its name, so the line above it is drawn only.
+        if (above != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
+            child: ExcludeSemantics(
+              child: RetroDesktopSlotText(above, style: here.textTheme.body),
+            ),
           ),
-        ),
-      press,
-      if (note != null)
-        Padding(
-          padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
-          child: errorWords != null
-              ? Semantics(
-                  liveRegion: true,
-                  child: retroDesktopFieldNote(here, errorWords, error: true),
-                )
-              : ExcludeSemantics(
-                  child: retroDesktopFieldNote(here, note, error: false),
-                ),
-        ),
-    ],
+        press,
+        // The box says it as its hint.
+        if (note != null)
+          Padding(
+            padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
+            child: ExcludeSemantics(
+              child: retroDesktopFieldNote(
+                here,
+                note,
+                error: errorWords != null,
+              ),
+            ),
+          ),
+      ],
+    ),
   );
 }
 
@@ -1535,7 +1543,7 @@ class _InputOtpState extends State<RetroDesktopInputOtp> {
     final decorate = hooks?.decorate;
     if (decorate != null) {
       field = decorate(field);
-    } else if (error != null || helper != null) {
+    } else {
       // Its error, else its help, read on the code's own node.
       field = MergeSemantics(
         child: Semantics(hint: error ?? helper, child: field),
@@ -1549,37 +1557,39 @@ class _InputOtpState extends State<RetroDesktopInputOtp> {
         errorWords ?? helperWords!,
         error: errorWords != null,
       );
-      message = errorWords != null
-          ? hooks?.failureLine?.call(drawn) ??
-                Semantics(liveRegion: true, child: drawn)
-          : ExcludeSemantics(child: drawn);
+      message =
+          (errorWords == null ? null : hooks?.failureLine?.call(drawn)) ??
+          ExcludeSemantics(child: drawn);
     }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
-          child: ExcludeSemantics(
-            child: RetroDesktopSlotText(
-              widget.label ?? Text(widget.labelText),
-              style: here.textTheme.body,
+    return RawErrorAnnouncer(
+      errorText: hooks?.failureLine == null ? error : null,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
+            child: ExcludeSemantics(
+              child: RetroDesktopSlotText(
+                widget.label ?? Text(widget.labelText),
+                style: here.textTheme.body,
+              ),
             ),
           ),
-        ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: MouseRegion(
-            cursor: enabled ? SystemMouseCursors.text : MouseCursor.defer,
-            child: Opacity(opacity: enabled ? 1 : .5, child: field),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: MouseRegion(
+              cursor: enabled ? SystemMouseCursors.text : MouseCursor.defer,
+              child: Opacity(opacity: enabled ? 1 : .5, child: field),
+            ),
           ),
-        ),
-        if (message != null)
-          Padding(
-            padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
-            child: message,
-          ),
-      ],
+          if (message != null)
+            Padding(
+              padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
+              child: message,
+            ),
+        ],
+      ),
     );
   }
 }

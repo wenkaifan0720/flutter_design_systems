@@ -398,58 +398,58 @@ class FrostedRadioGroup<T> extends StatelessWidget {
         RawInputDecorator.isErrorOf(context);
     // A group that takes no choice is drawn off once, as one thing: its
     // label, its options' words and their beads together (FrostedDim).
-    return Semantics(
-      container: true,
-      label: labelText ?? frostedPlainText(label),
-      explicitChildNodes: true,
-      child: FrostedDim(
-        off: onChanged == null,
-        child: RadioGroup<T>(
-          groupValue: value,
-          // A group that takes no choice turns each radio off.
-          onChanged: (choice) {
-            if (choice != null) onChanged?.call(choice);
-          },
-          child: RawRadioGroupTraversal<T>(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ExcludeSemantics(
-                  child: label != null
-                      ? DefaultTextStyle.merge(
-                          style: t.textTheme.labelMedium.c(
-                            t.colorScheme.textSecondary,
+    return RawErrorAnnouncer(
+      errorText: errorText ?? frostedPlainText(error),
+      child: Semantics(
+        container: true,
+        label: labelText ?? frostedPlainText(label),
+        explicitChildNodes: true,
+        child: FrostedDim(
+          off: onChanged == null,
+          child: RadioGroup<T>(
+            groupValue: value,
+            // A group that takes no choice turns each radio off.
+            onChanged: (choice) {
+              if (choice != null) onChanged?.call(choice);
+            },
+            child: RawRadioGroupTraversal<T>(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ExcludeSemantics(
+                    child: label != null
+                        ? DefaultTextStyle.merge(
+                            style: t.textTheme.labelMedium.c(
+                              t.colorScheme.textSecondary,
+                            ),
+                            child: label!,
+                          )
+                        : Text(
+                            labelText!,
+                            style: t.textTheme.labelMedium.c(
+                              t.colorScheme.textSecondary,
+                            ),
                           ),
-                          child: label!,
-                        )
-                      : Text(
-                          labelText!,
-                          style: t.textTheme.labelMedium.c(
-                            t.colorScheme.textSecondary,
-                          ),
-                        ),
-                ),
-                const SizedBox(height: FrostedSpacing.s4),
-                for (final option in options)
-                  _RadioSlot<T>(
-                    key: ObjectKey(option.value),
-                    takesChoice: onChanged != null,
-                    error: wrong,
-                    child: option,
                   ),
-                // What is wrong eases in under the choices.
-                FrostedHintSlot(
-                  child: switch (error ??
-                      (errorText == null ? null : Text(errorText!))) {
-                    final wrong? => Semantics(
-                      liveRegion: true,
-                      child: FrostedErrorText(child: wrong),
+                  const SizedBox(height: FrostedSpacing.s4),
+                  for (final option in options)
+                    _RadioSlot<T>(
+                      key: ObjectKey(option.value),
+                      takesChoice: onChanged != null,
+                      error: wrong,
+                      child: option,
                     ),
-                    null => null,
-                  },
-                ),
-              ],
+                  // What is wrong eases in under the choices.
+                  FrostedHintSlot(
+                    child: switch (error ??
+                        (errorText == null ? null : Text(errorText!))) {
+                      final wrong? => FrostedErrorText(child: wrong),
+                      null => null,
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -1209,40 +1209,49 @@ class FrostedFileUpload extends StatelessWidget {
         ),
       ),
     );
-    return Semantics(
-      container: true,
-      label: labelText ?? frostedPlainText(label),
-      explicitChildNodes: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        spacing: FrostedSpacing.s8,
-        children: [
-          ExcludeSemantics(
-            child: label != null
-                ? DefaultTextStyle.merge(
-                    style: FrostedTheme.pageOf(context).textTheme.labelMedium.c(
-                      FrostedTheme.pageOf(context).colorScheme.textSecondary,
+    return RawErrorAnnouncer(
+      errorText: errorText ?? frostedPlainText(error),
+      child: Semantics(
+        container: true,
+        label: labelText ?? frostedPlainText(label),
+        explicitChildNodes: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: FrostedSpacing.s8,
+          children: [
+            ExcludeSemantics(
+              child: label != null
+                  ? DefaultTextStyle.merge(
+                      style: FrostedTheme.pageOf(context).textTheme.labelMedium
+                          .c(
+                            FrostedTheme.pageOf(context)
+                                .colorScheme
+                                .textSecondary,
+                          ),
+                      child: label!,
+                    )
+                  : Text(
+                      labelText!,
+                      style: FrostedTheme.pageOf(context).textTheme.labelMedium
+                          .c(
+                            FrostedTheme.pageOf(context)
+                                .colorScheme
+                                .textSecondary,
+                          ),
                     ),
-                    child: label!,
-                  )
-                : Text(
-                    labelText!,
-                    style: FrostedTheme.pageOf(context).textTheme.labelMedium.c(
-                      FrostedTheme.pageOf(context).colorScheme.textSecondary,
-                    ),
-                  ),
-          ),
-          well,
-          for (final file in files)
-            _FileRow(
-              file: file,
-              onRemoved: onRemoved == null ? null : () => onRemoved!(file),
             ),
-          if (error ?? (errorText == null ? null : Text(errorText!))
-              case final wrong?)
-            Semantics(liveRegion: true, child: FrostedErrorText(child: wrong)),
-        ],
+            well,
+            for (final file in files)
+              _FileRow(
+                file: file,
+                onRemoved: onRemoved == null ? null : () => onRemoved!(file),
+              ),
+            if (error ?? (errorText == null ? null : Text(errorText!))
+                case final wrong?)
+              FrostedErrorText(child: wrong),
+          ],
+        ),
       ),
     );
   }

@@ -56,7 +56,7 @@ String _xWords(
     RawChartXAxis.band =>
       categories != null && i >= 0 && i < categories.length
           ? categories[i]
-          : l.formatDecimal(i + 1.0),
+          : l.formatFigure(i + 1.0),
     RawChartXAxis.time => l.formatFullDate(
       DateTime.fromMillisecondsSinceEpoch(i),
     ),
@@ -65,7 +65,7 @@ String _xWords(
           ? ((x - i).abs() < 1e-6 && i >= 0 && i < categories.length
                 ? categories[i]
                 : '')
-          : l.formatDecimal(x),
+          : l.formatFigure(x),
   };
 }
 
@@ -828,7 +828,7 @@ class _Cartesian extends StatelessWidget {
                             SeriesSample(mark, i),
                             d.series[i].label,
                             switch (d.series[i].points[a.index].y!) {
-                              final y => formatY?.call(y) ?? l.formatDecimal(y),
+                              final y => formatY?.call(y) ?? l.formatFigure(y),
                             },
                           ),
                       ],

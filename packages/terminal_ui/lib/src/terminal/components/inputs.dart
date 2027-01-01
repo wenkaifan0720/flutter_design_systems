@@ -15,6 +15,7 @@ import '../primitives/frame_edge.dart';
 import '../primitives/list_open.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
+import '../primitives/error_under.dart';
 import '../primitives/menu.dart';
 import '../primitives/reveal.dart';
 import '../primitives/spring.dart';
@@ -223,20 +224,11 @@ class TermOtpField extends StatelessWidget {
         maxScaleFactor: math.max(1, math.min(2, fits)),
         child: Builder(builder: _code),
       );
-      if (errorText == null) return code;
       // The note grows with the reader's text, as a field's does.
-      final theme = TermTheme.of(context);
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          code,
-          Text(
-            '${context.termGlyphs.cross} $errorText',
-            semanticsLabel: errorText,
-            style: theme.textStyle.copyWith(color: theme.danger),
-          ),
-        ],
+      return termErrorUnder(
+        errorText: errorText,
+        enabled: enabled,
+        child: code,
       );
     },
   );
@@ -543,20 +535,10 @@ class TermNumberField extends StatelessWidget {
         ],
       ],
     );
-    final message = errorText;
-    if (message == null) return row;
-    // The note under the number, as a field's error and the code's.
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        row,
-        Text(
-          '${context.termGlyphs.cross} $message',
-          semanticsLabel: message,
-          style: theme.textStyle.copyWith(color: theme.danger),
-        ),
-      ],
+    return termErrorUnder(
+      errorText: errorText,
+      enabled: change != null,
+      child: row,
     );
   }
 

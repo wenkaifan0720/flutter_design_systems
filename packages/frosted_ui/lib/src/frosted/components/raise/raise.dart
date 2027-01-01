@@ -270,10 +270,7 @@ class FrostedActionSheet<T> extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
     ];
-    return Semantics(
-      scopesRoute: true,
-      namesRoute: true,
-      explicitChildNodes: true,
+    return RawPageSemantics(
       label: frostedPlainText(title),
       child: SafeArea(
         top: false,

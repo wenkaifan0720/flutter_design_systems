@@ -5,6 +5,10 @@
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
   which rows are in sight. They need ui_core 3.28.0.
 
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
 ### Fixed
 
 - The page of `BrutalPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
@@ -12,6 +16,9 @@
 - A screen reader reads the number of a page in `BrutalPagination` once. It read it twice.
 - A `BrutalTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
+- A screen reader hears the name of a `BrutalDialog` and of a `BrutalSheet` as it opens, and on a computer the keyboard
+  focus goes into it. It needs ui_core 3.28.0.
+- On Android a screen reader no longer hears the error of a field twice. It needs ui_core 3.28.0.
 
 ## 5.12.0
 

@@ -65,13 +65,6 @@ void main() {
       expect(data.label, expected);
       expect(data.hint, error ?? '');
       expect(data.flagsCollection.isTextField, isTrue);
-      if (error != null) {
-        final announcement = tester
-            .getSemantics(find.text(error))
-            .getSemanticsData();
-        expect(announcement.label, error);
-        expect(announcement.flagsCollection.isLiveRegion, isTrue);
-      }
     }
   });
 

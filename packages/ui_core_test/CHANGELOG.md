@@ -1,5 +1,14 @@
 ## 2.17.0
 
+### Added
+
+- `opens_heard.dart` with `testOpensHeard` checks that a screen reader hears the name of a dialog, a sheet or a popover
+  as it opens, and that on a computer the focus goes into it.
+- `arrows_heard.dart` with `testArrowsHeard` checks that it hears the row that the arrow keys go to in a menu, a select,
+  a combobox and a command palette, and the one that Enter takes while one types.
+- `error_heard.dart` with `testErrorHeard` checks that it hears the error of a field as it comes and as it changes, and
+  that the field stays the same one meanwhile. All three need ui_core 3.28.0.
+
 ### Fixed
 
 - The checks no longer take a tab or an item of a menu for a button in a test for macOS, Windows or Linux, where ui_core 3.28.0 makes them

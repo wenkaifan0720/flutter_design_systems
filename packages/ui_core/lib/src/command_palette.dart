@@ -370,6 +370,7 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
   String _query = '';
   late List<RawCommand> _shown = _filter('');
   int? _announcedCount;
+  String? _announcedLabel;
 
   TextEditingController get _text =>
       widget.controller ?? (_ownText ??= TextEditingController());
@@ -480,17 +481,26 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
       _reveal.forget();
     });
     final n = _shown.length;
-    if (n != _announcedCount) {
-      _announcedCount = n;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final words = RawWidgetsLocalizations.of(context);
-        rawAnnounce(
-          context,
-          (widget.resultsMessage ?? words.commandPaletteResultsMessage)(n),
-        );
-      });
-    }
+    // What Enter runs now.
+    final label = _highlight < n && _shown[_highlight].enabled
+        ? _shown[_highlight].label
+        : null;
+    if (n == _announcedCount && label == _announcedLabel) return;
+    final isNewCount = n != _announcedCount;
+    _announcedCount = n;
+    _announcedLabel = label;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final words = RawWidgetsLocalizations.of(context);
+      rawAnnounce(
+        context,
+        [
+          if (isNewCount)
+            (widget.resultsMessage ?? words.commandPaletteResultsMessage)(n),
+          ?label,
+        ].join('. '),
+      );
+    });
   }
 
   int? _firstEnabled(int from, int by) {
@@ -523,7 +533,7 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
       _highlight = i;
       _byKey = true;
     });
-    rawAnnounce(context, _shown[i].label);
+    rawAnnounce(context, _announcedLabel = _shown[i].label);
   }
 
   // The pointer is on the command at [i], or a finger holds it.

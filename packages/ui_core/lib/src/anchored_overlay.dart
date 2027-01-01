@@ -21,7 +21,9 @@ import 'internal/focus_visible.dart';
 import 'internal/held_key.dart';
 import 'internal/kept_clear.dart';
 import 'internal/menu_scope.dart';
+import 'internal/open_surfaces.dart';
 import 'internal/overlay_order.dart';
+import 'internal/page_node.dart';
 import 'internal/placement.dart';
 import 'internal/flutter_portal.dart';
 import 'internal/quiet_focus.dart';
@@ -632,7 +634,8 @@ class RawPopover extends StatefulWidget {
   /// When false, Tab moves through it as [loopsFocus] says.
   final bool? tabCloses;
 
-  /// The popover's name for a screen reader.
+  /// The popover's name for a screen reader. Null uses its title, which is its
+  /// first `Semantics` with `header`, if it takes the focus and is no menu.
   final String? semanticLabel;
 
   /// The popover's role for a screen reader, such as [SemanticsRole.menu] or
@@ -1136,6 +1139,13 @@ class _RawAnchoredOverlayState extends State<RawPopover>
           (widget.arrowKeyNavigation || widget.focusOnOpen) &&
           !_inSurface);
 
+  // Whether it is a page of its own to a screen reader, which hears its name as
+  // it opens, and no menu or list, of which it hears the item that is marked.
+  bool get _isPage =>
+      _blocks &&
+      !_isMenu &&
+      (widget.role == null || widget.role == SemanticsRole.dialog);
+
   // Whether the surface hides the page now: while the stand-in holds the
   // surface's place, so no frame drops both, or has both.
   bool get _hidesPage =>
@@ -1406,6 +1416,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       ?..remove()
       ..dispose();
     _standIn = null;
+    _tellAround(false);
     _hearing.release();
     _leaveOuter();
     _hearEscape(false);
@@ -1480,9 +1491,19 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     _run(1, widget._token);
   }
 
+  // What round it waits for it to close, such as the controls of a player.
+  OpenSurfaces? _around;
+
+  void _tellAround(bool isOpen) {
+    if (isOpen) _around = OpenSurfaces.maybeOf(context);
+    _around?.onChanged(this, isOpen: isOpen);
+    if (!isOpen) _around = null;
+  }
+
   void _onOpen() {
     if (!_open) {
       _open = true;
+      _tellAround(true);
       widget.onOpenChanged?.call(true);
     }
     _joinOuter();
@@ -1549,6 +1570,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     setState(() => _closing = true);
     if (_open) {
       setState(() => _open = false);
+      _tellAround(false);
       widget.onOpenChanged?.call(false);
     }
     _leaveOuter();
@@ -1579,6 +1601,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     _presence.value = 0;
     if (_open) {
       _open = false;
+      _tellAround(false);
       widget.onOpenChanged?.call(false);
     }
     _syncStandIn();
@@ -1958,6 +1981,12 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     );
     Widget surface = _isMenu && RawWebSemantics.inBrowser
         ? MenuNode(label: widget.semanticLabel, child: content)
+        : _isPage
+        ? PageNode(
+            label: widget.semanticLabel,
+            role: widget.role ?? SemanticsRole.none,
+            child: MenuScope.none(child: content),
+          )
         : Semantics(
             container: true,
             explicitChildNodes: true,

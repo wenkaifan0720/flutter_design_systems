@@ -546,7 +546,7 @@ class LedgerStackBar extends StatelessWidget {
     }
     return formatValue?.call(value) ??
         RawWidgetsLocalizations.of(context)
-            .formatDecimal((value * 10).roundToDouble() / 10);
+            .formatFigure((value * 10).roundToDouble() / 10);
   }
 
   Widget _named(BuildContext context) {

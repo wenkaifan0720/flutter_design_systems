@@ -116,11 +116,7 @@ class BrutalFieldFrame extends StatelessWidget {
           children: [
             if (labelLine != null) ExcludeSemantics(child: labelLine),
             parts.control,
-            if (parts.errorText != null &&
-                !MediaQuery.supportsAnnounceOf(context))
-              message
-            else
-              ExcludeSemantics(child: message),
+            ExcludeSemantics(child: message),
           ],
         );
       },
@@ -154,11 +150,7 @@ Widget brutalErrorField({
             : CrossAxisAlignment.stretch,
         children: [
           parts.control,
-          if (parts.errorText != null &&
-              !MediaQuery.supportsAnnounceOf(context))
-            message
-          else
-            ExcludeSemantics(child: message),
+          ExcludeSemantics(child: message),
         ],
       );
     },

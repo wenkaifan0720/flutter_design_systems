@@ -90,7 +90,7 @@ class StreamlineDonutChart extends StatelessWidget {
     final seated = streamlineSeated(context, StreamlineDonutChart);
     final l = RawWidgetsLocalizations.of(context);
     String written(double value) =>
-        formatValue?.call(value) ?? l.formatDecimal(value);
+        formatValue?.call(value) ?? l.formatFigure(value);
     final slot = (size * 0.15).clamp(14.0, 40.0);
     final bezel = math.min(4.2, size * 0.03);
     final margin =

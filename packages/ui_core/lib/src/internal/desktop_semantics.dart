@@ -101,7 +101,8 @@ class _Heard {
   bool _first = true;
 
   // What was said. What a dialog covers leaves the tree and comes back with its
-  // nodes, and isn't said again.
+  // nodes, and isn't said again. A page that came without a name or a heading
+  // is false.
   final Expando<String> _regions = Expando();
   final Expando<bool> _pages = Expando();
 
@@ -133,12 +134,20 @@ class _Heard {
       return true;
     });
     if (!isHere) return;
-    void visit(SemanticsNode node, SemanticsNode page) {
+    // The first heading of each page that came without a name, or null before
+    // one: a page that is still empty isn't in it.
+    final headings = <SemanticsNode, SemanticsNode?>{};
+    void visit(SemanticsNode node, SemanticsNode page, String around) {
       final flags = node.flagsCollection;
       if (flags.scopesRoute) page = node;
-      if (flags.namesRoute && node.label.isNotEmpty && _pages[page] == null) {
+      if (page != root && node.label.isNotEmpty && _pages[page] == null) {
+        headings[page] ??= flags.isHeader ? node : null;
+      }
+      if (flags.namesRoute && node.label.isNotEmpty && _pages[page] != true) {
         _pages[page] = true;
-        _later(node, () => _wordsOf(page, node));
+        // A page in a page of its name is the same one.
+        if (node.label != around) _later(node, () => _wordsOf(page, node));
+        around = node.label;
       }
       final words = flags.isLiveRegion ? node.getSemanticsData().label : null;
       if (_regions[node] != words) {
@@ -151,24 +160,40 @@ class _Heard {
         );
       }
       node.visitChildren((child) {
-        visit(child, page);
+        visit(child, page, around);
         return true;
       });
     }
 
-    visit(root, root);
+    visit(root, root, '');
+    headings.forEach((page, heading) {
+      if (_pages[page] != null) return;
+      _pages[page] = heading != null;
+      if (heading != null) _later(heading, () => _wordsOf(page, heading));
+    });
     _first = false;
   }
 
   // The [name] of [page], or all that an alert says: these systems read the
   // question after its title. Where the keyboard stands on the name, it has
-  // been heard; on Windows also where it stands in the group of that name, which
-  // is read with what has the keyboard (heard from NVDA; a Mac's VoiceOver and
-  // Linux's Orca weren't asked).
+  // been heard. Windows also reads the group of that name with what has the
+  // keyboard in it. A Mac goes to the group by itself where nothing else is
+  // left, but not if somebody types in it. (As NVDA and VoiceOver said it;
+  // Linux's Orca wasn't asked.)
   String _wordsOf(SemanticsNode page, SemanticsNode name) {
-    final heard = defaultTargetPlatform == TargetPlatform.windows
-        ? _holdsFocus(name)
-        : _hasFocus(name);
+    final heard =
+        _hasFocus(name) ||
+        _hasFocus(page) && page.label == name.label ||
+        switch (defaultTargetPlatform) {
+          TargetPlatform.windows => _holds(name, _hasFocus),
+          TargetPlatform.macOS =>
+            _isAlone(name) &&
+                !_holds(
+                  name,
+                  (node) => _hasFocus(node) && node.flagsCollection.isTextField,
+                ),
+          _ => false,
+        };
     if (page.role != SemanticsRole.alertDialog) return heard ? '' : name.label;
     final words = {name.label};
     void visit(SemanticsNode node) {
@@ -190,11 +215,29 @@ class _Heard {
   static bool _hasFocus(SemanticsNode node) =>
       node.flagsCollection.isFocused == Tristate.isTrue;
 
-  static bool _holdsFocus(SemanticsNode node) {
-    if (_hasFocus(node)) return true;
+  static bool _holds(SemanticsNode node, bool Function(SemanticsNode) test) {
+    if (test(node)) return true;
     var holds = false;
-    node.visitChildren((child) => !(holds = _holdsFocus(child)));
+    node.visitChildren((child) => !(holds = _holds(child, test)));
     return holds;
+  }
+
+  // Whether nothing is beside [node] but what closes it.
+  static bool _isAlone(SemanticsNode node) {
+    for (var on = node; on.parent != null; on = on.parent!) {
+      var isAlone = true;
+      on.parent!.visitChildren((other) {
+        return isAlone = other == on || !_holds(other, _isSomething);
+      });
+      if (!isAlone) return false;
+    }
+    return true;
+  }
+
+  static bool _isSomething(SemanticsNode node) {
+    final data = node.getSemanticsData();
+    return !data.hasAction(SemanticsAction.dismiss) &&
+        (data.actions != 0 || data.label.isNotEmpty || data.value.isNotEmpty);
   }
 
   void _say(SemanticsNode node, String words) {

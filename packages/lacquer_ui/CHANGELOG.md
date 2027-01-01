@@ -5,6 +5,10 @@
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
   which rows are in sight. They need ui_core 3.28.0.
 
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
 ### Fixed
 
 - A row that is lifted out of a `LacquerReorderableList` leaves the line above it in the list. It took the line along.
@@ -13,6 +17,8 @@
 - A screen reader says the hint of an empty `LacquerTextField` once. It said it twice.
 - A `LacquerTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
+- A screen reader hears the error of a `LacquerRadioGroup`, a `LacquerNumberField` and a `LacquerTimePicker` once as it
+  comes, and stays in the field meanwhile. It needs ui_core 3.28.0.
 
 ## 5.14.0
 

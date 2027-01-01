@@ -102,6 +102,12 @@ there: on the web it is drawn like its buttons without a background, and its men
 `accessKey`, and Alt with that letter opens it in an app on Windows. The letters are shown while you hold Alt, as in
 Windows, and then those of the menu that is open.
 
+### Trees
+
+[`Fluent2Tree`](../../tree-view/fluent2/#check-several-items) has the rows of Windows 11: a line at the start of the
+selected one, and check boxes before the arrows. On the web they stand after them. Microsoft's tree has no sign for a
+folder that loads on Windows, so that is Fluent's spinner there too.
+
 ## Change the rest
 
 `customize` changes the light and the dark theme at once:

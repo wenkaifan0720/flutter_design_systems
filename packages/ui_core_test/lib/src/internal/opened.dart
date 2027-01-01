@@ -4,6 +4,7 @@ library;
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -60,6 +61,73 @@ List<String> idleOpensOn(WidgetTester tester) {
     }
   });
   return idle;
+}
+
+/// The nodes of the controls on the screen, by their names. A control that is made anew has another one.
+Set<(String, int)> idsOn(WidgetTester tester) {
+  final ids = <(String, int)>{};
+  _visit(tester, (node, data, rect) {
+    if (data.flagsCollection.isTextField ||
+        data.hasAction(SemanticsAction.tap)) {
+      ids.add((data.label, node.id));
+    }
+  });
+  return ids;
+}
+
+/// The middle of what has the focus.
+Offset? focusedOn(WidgetTester tester) {
+  Offset? middle;
+  _visit(tester, (node, data, rect) {
+    if (data.flagsCollection.isFocused == Tristate.isTrue) middle = rect.center;
+  });
+  return middle;
+}
+
+/// Goes to the first control on the screen with Tab and presses it with Enter.
+Future<void> openByKey(WidgetTester tester) async {
+  final control = controlsOn(tester).first.center;
+  for (var i = 0; i < 9 && focusedOn(tester) != control; i++) {
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+  }
+  expect(focusedOn(tester), control, reason: 'Tab never comes to its button.');
+  await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+  await restOf(tester);
+}
+
+/// What a screen reader is told from now on, until the test ends.
+List<String> hear(WidgetTester tester) {
+  final announced = <String>[];
+  final messenger = tester.binding.defaultBinaryMessenger;
+  messenger.setMockDecodedMessageHandler<dynamic>(
+    SystemChannels.accessibility,
+    (message) async {
+      if (message case {
+        'type': 'announce',
+        'data': {'message': final String words},
+      }) {
+        announced.add(words);
+      }
+      return null;
+    },
+  );
+  addTearDown(
+    () => messenger.setMockDecodedMessageHandler<dynamic>(
+      SystemChannels.accessibility,
+      null,
+    ),
+  );
+  return announced;
+}
+
+/// The names of the live regions on the screen.
+List<String> liveOn(WidgetTester tester) {
+  final live = <String>[];
+  _visit(tester, (node, data, rect) {
+    if (data.flagsCollection.isLiveRegion) live.add(data.label);
+  });
+  return live;
 }
 
 /// Whether the first text field on the screen says that its list is open; null when it says nothing.

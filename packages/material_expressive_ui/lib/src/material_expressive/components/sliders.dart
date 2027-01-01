@@ -15,6 +15,7 @@ import '../component_themes.dart';
 import 'form.dart' show ExpressiveFormField;
 import '../elevation.dart';
 import '../parts/focus_ring.dart';
+import '../parts/error_line.dart';
 import '../parts/group_tap_target.dart';
 import '../parts/style_side.dart';
 import '../parts/styled_content.dart';
@@ -2576,19 +2577,14 @@ class _QuantityStepperState extends State<ExpressiveNumberField> {
       widget.labelText ?? ExpressiveLocalizations.of(context).quantity;
 
   @override
-  Widget build(BuildContext context) {
-    final errorText = widget.errorText;
-    if (errorText == null) return RawStepButtons(child: _stepper(context));
-    // The field writes the message; the number inside it takes the error.
-    return ExpressiveFormField(
-      errorText: errorText,
-      enabled: _enabled,
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: RawStepButtons(child: Builder(builder: _stepper)),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => RawErrorBelow(
+    errorText: widget.errorText,
+    errorBuilder: expressiveErrorLine,
+    enabled: _enabled,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    // In a context of its own, in which it finds the error.
+    child: RawStepButtons(child: Builder(builder: _stepper)),
+  );
 
   Widget _stepper(BuildContext context) {
     final t = context.expressiveTheme;

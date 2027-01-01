@@ -223,7 +223,7 @@ class WeHeatmap extends StatelessWidget {
               WeReadoutRow(
                 value: value == null
                     ? '–'
-                    : valueFormat?.format(value, l) ?? l.formatDecimal(value),
+                    : valueFormat?.format(value, l) ?? l.formatFigure(value),
               ),
             ],
           ),

@@ -239,15 +239,19 @@ class ExpressiveFileUpload extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (bounds == null)
-          area
-        else
-          Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: ConstrainedBox(constraints: bounds, child: area),
-          ),
-        if (errorText case final message?) ExpressiveFieldError(Text(message)),
+        RawErrorBelow(
+          errorText: errorText,
+          mergeSemantics: false,
+          errorBuilder: (context, error) =>
+              ExcludeSemantics(child: ExpressiveFieldError(error)),
+          child: bounds == null
+              ? area
+              : Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: ConstrainedBox(constraints: bounds, child: area),
+                ),
+        ),
         for (var i = 0; i < files.length; i++)
           _FileRow(
             file: files[i],

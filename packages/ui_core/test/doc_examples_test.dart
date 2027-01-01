@@ -65,6 +65,8 @@ Future<({List<Uri> servers, int total})> findServers(
   bool descending = false,
 }) async => (servers: servers, total: servers.length);
 
+Future<Map<Uri, String>> saveServers(List<Uri> servers) async => const {};
+
 class _Player {
   Duration position = Duration.zero;
 
@@ -1087,6 +1089,12 @@ final Map<String, DocExample> _examples = {
           );
           return RawDataGridResponse(rows: servers, rowCount: total);
         },
+        save: (changes) async {
+          final refused = await saveServers([
+            for (final change in changes) change.after,
+          ]);
+          return RawDataGridSaved(refused: refused);
+        },
         columns: columns,
       ),
     );
@@ -1208,6 +1216,32 @@ final Map<String, DocExample> _examples = {
       semanticLabel: 'Name',
       builder: (context, states) => const Text('Name'),
     ),
+  ),
+  'RawErrorAnnouncer': (context) => RawErrorAnnouncer(
+    errorText: 'Pick a day',
+    child: Column(
+      children: [
+        RawButton(
+          semanticHint: 'Pick a day',
+          isError: true,
+          onPressed: () {},
+          builder: (context, states, child) => const Text('Any day'),
+        ),
+        const ExcludeSemantics(child: Text('Pick a day')),
+      ],
+    ),
+  ),
+  'RawErrorBelow': (context) => RawErrorBelow(
+    errorText: 'Pick one',
+    errorBuilder: (context, error) => error,
+    child: RawButton(
+      onPressed: () {},
+      builder: (context, states, child) => const Text('Delivery'),
+    ),
+  ),
+  'RawPageSemantics': (context) => const RawPageSemantics(
+    label: 'Share',
+    child: Column(children: [Text('Share'), Text('Only with your team')]),
   ),
   'RawOpener': (context) => RawOpener(
     isOpen: false,
@@ -1823,6 +1857,41 @@ final Map<String, DocExample> _examples = {
       onMove: (move) {},
     );
   },
+  'RawTree.onPressed': (context) {
+    final controller = _own(
+      RawTreeController<String>(
+        roots: const ['src'],
+        childrenOf: (node) => const [],
+        multiSelectionEnabled: true,
+      ),
+    );
+    return RawTree<String>(
+      controller: controller,
+      labelOf: (node) => node,
+      onPressed: (item) => item.hasChildren ? item.toggle() : item.select(),
+      rowBuilder: (context, item) => Row(
+        children: [
+          GestureDetector(
+            onTap: item.select,
+            child: Text(item.selected ? '☑' : '☐'),
+          ),
+          Text(item.row.node),
+        ],
+      ),
+    );
+  },
+  'RawTreeController.loadChildren': (context) {
+    final files = <String, List<String>>{};
+    Future<List<String>> list(String folder) async => const ['Hut.jpg'];
+    return _own(
+      RawTreeController<String>(
+        roots: const ['Photos'],
+        childrenOf: (folder) => files[folder] ?? const [],
+        hasChildrenToLoad: (folder) => !files.containsKey(folder),
+        loadChildren: (folder) async => files[folder] = await list(folder),
+      ),
+    );
+  },
   'RawTreeController': (context) => _own(
     RawTreeController<String>(
       roots: const ['src'],
@@ -2149,6 +2218,39 @@ final Map<String, DocExample> _examples = {
     extent: 16,
     child: Text('Review', style: TextStyle(fontSize: 12, height: 16 / 12)),
   ),
+  'RawPlayerControls': (context) => RawPlayerControls(
+    playback: playback,
+    onPlay: () {},
+    onPause: () {},
+    controlsBuilder: (context, details) => GestureDetector(
+      onTap: details.playOrPause,
+      child: Text(details.playback.isPlaying ? 'Pause' : 'Play'),
+    ),
+    child: const AspectRatio(aspectRatio: 16 / 9),
+  ),
+  'RawPlayerLine': (context) => RawPlayerControls(
+    playback: playback,
+    onPlay: () {},
+    onPause: () {},
+    onSeek: (position) {},
+    controlsBuilder: (context, details) => Align(
+      alignment: Alignment.bottomCenter,
+      child: RawPlayerLine(
+        details: details,
+        trackBuilder: (context, line) => Align(
+          alignment: Alignment.centerLeft,
+          widthFactor: 1,
+          child: FractionallySizedBox(
+            widthFactor: line.fraction,
+            child: const ColoredBox(
+              color: Color(0xFF2563EB),
+              child: SizedBox(width: double.infinity, height: 4),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
   'RawWizard': (context) => RawWizard(
     steps: const [
       RawWizardStep(id: 'name', title: 'Name', child: SizedBox()),
@@ -2350,6 +2452,30 @@ final Map<String, DocExample> _examples = {
     ],
     builder: (context, chart) => CustomPaint(size: chart.size),
   ),
+  'RawChartOverview': (context) {
+    final range = _own(RawChartRangeController());
+    const series = [
+      RawChartSeries(
+        label: 'Visits',
+        points: [RawChartPoint(0, 820), RawChartPoint(1, 1240)],
+      ),
+    ];
+    return RawChartOverview(
+      range: range,
+      series: series,
+      semanticLabel: 'Visits, overview',
+      builder: (context, overview) => CustomPaint(size: overview.chart.size),
+      partBuilder: (context, part, states) => const SizedBox.expand(),
+    );
+  },
+  'RawChartRange': (context) =>
+      RawChartRange.time(DateTime(2026, 3), DateTime(2026, 4)),
+  'RawChartRangeController': (context) {
+    final range = RawChartRangeController(const RawChartRange.last(7));
+    range.showAll();
+    _own(range);
+    return range;
+  },
   'RawPieChart': (context) => RawPieChart(
     semanticLabel: 'Spending',
     slices: const [
@@ -2397,11 +2523,7 @@ final Map<String, DocExample> _examples = {
   'RawModalRoute': (context) => RawModalRoute<void>(
     builder: (context, details) => Align(
       alignment: Alignment.bottomCenter,
-      child: Semantics(
-        namesRoute: true,
-        header: true,
-        child: const Text('Lemon tart'),
-      ),
+      child: Semantics(header: true, child: const Text('Lemon tart')),
     ),
   ),
   'RawModalRoute.closeOnEscape': (context) => RawModalRoute<void>(
@@ -3299,6 +3421,14 @@ Widget get revenuePlot => const Placeholder();
 const press = RawMotion.spring(dampingRatio: 0.8, stiffness: 1400);
 const fade = RawMotion.timed(duration: Duration(milliseconds: 150));
 final fromFlutter = RawMotion.fromAnimationStyle(AnimationStyle.noAnimation);
+
+/// [RawPlayback]'s example: a song that plays.
+const playback = RawPlayback(
+  position: Duration(seconds: 12),
+  duration: Duration(minutes: 4),
+  loaded: Duration(seconds: 40),
+  isPlaying: true,
+);
 
 /// [RawStyleSlot]'s example: a look's own slot, set and read back.
 const relief = RawStyleSlot<double>('demo.relief');

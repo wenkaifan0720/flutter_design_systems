@@ -84,7 +84,7 @@ class ApplianceGauge extends StatelessWidget {
     final c = theme.colors;
     final type = theme.textTheme;
     final l = RawWidgetsLocalizations.of(context);
-    String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
+    String written(double v) => valueFormat?.format(v, l) ?? l.formatFigure(v);
     return RawGauge(
       value: value,
       min: min,

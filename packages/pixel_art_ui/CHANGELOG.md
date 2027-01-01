@@ -9,6 +9,7 @@
 
 - In a wide window a sheet unrolls as a `PixelDialog` does, from a bar to the whole box, and goes the same way. It faded
   in from a little below.
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 
@@ -21,6 +22,10 @@
 - A screen reader says the hint of an empty `PixelTextField` once. It said it twice.
 - A `PixelTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
+- A screen reader hears the error of a `PixelRadioGroup` once as it comes, and stays in the field meanwhile. It needs
+  ui_core 3.28.0.
+- The button at the end of a `PixelTextField` keeps its place and the keyboard focus as an error comes. The error's sign
+  doesn't take its place any more.
 
 ## 5.11.0
 

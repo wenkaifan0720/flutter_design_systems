@@ -508,7 +508,7 @@ class _ComicChartState extends State<ComicChart> {
 
     String slotName(int i) => i >= 0 && i < widget.labels.length
         ? widget.labels[i]
-        : RawWidgetsLocalizations.of(context).formatDecimal(i + 1);
+        : RawWidgetsLocalizations.of(context).formatFigure(i + 1);
     _focus.canRequestFocus = !widget.loading && !nothing;
     final data = widget.loading || nothing
         ? const <RawChartSeries>[]

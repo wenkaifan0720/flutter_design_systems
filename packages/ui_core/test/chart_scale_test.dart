@@ -76,7 +76,7 @@ void main() {
       expect(labels(money), ['0', '500', '1,000', '1,500', '2,000']);
       final below = RawLinearScale.nice(min: -37, max: 12, start: 0, end: 1);
       expect([below.min, below.max], [-40, 20]);
-      expect(labels(below).first, '-40');
+      expect(labels(below).first, '−40');
     });
 
     test(

@@ -1,6 +1,7 @@
 /// Two fingers that spread or come together. Inside ui_core; not exported.
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 
 /// Hears two fingers that make something larger or smaller.
@@ -12,9 +13,15 @@ class PinchRecognizer extends OneSequenceGestureRecognizer {
   PinchRecognizer({super.debugOwner})
     : super(supportedDevices: const {PointerDeviceKind.touch});
 
+  /// Called as the second finger comes down, with the point between them.
+  ValueChanged<Offset>? onStart;
+
   /// Called with how much larger it got since the last call, and the point
   /// between the fingers on the screen.
   void Function(double by, Offset between)? onUpdate;
+
+  /// Called when one of the two fingers lifts.
+  VoidCallback? onEnd;
 
   final Map<int, Offset> _at = {};
   double _apart = 0;
@@ -28,7 +35,10 @@ class PinchRecognizer extends OneSequenceGestureRecognizer {
     if (_at.length < 2) return;
     _apart = _distance;
     resolve(GestureDisposition.accepted);
+    onStart?.call(_between);
   }
+
+  Offset get _between => (_at.values.first + _at.values.last) / 2;
 
   @override
   void handleNonAllowedPointer(PointerDownEvent event) {}
@@ -41,16 +51,15 @@ class PinchRecognizer extends OneSequenceGestureRecognizer {
       _at[event.pointer] = event.position;
       // Fingers that nearly touch say nothing.
       if (_at.length == 2 && !_over && _distance > 20 && _apart > 20) {
-        onUpdate?.call(
-          _distance / _apart,
-          (_at.values.first + _at.values.last) / 2,
-        );
+        onUpdate?.call(_distance / _apart, _between);
       }
       if (_at.length == 2) _apart = _distance;
     } else if (event is PointerUpEvent || event is PointerCancelEvent) {
       if (!_over) {
+        final pinched = _at.length == 2;
         _over = true;
         resolve(GestureDisposition.rejected);
+        if (pinched) onEnd?.call();
       }
     }
     stopTrackingIfPointerNoLongerDown(event);

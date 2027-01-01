@@ -9,10 +9,12 @@ import 'package:ui_core/ui_core.dart' show RawComboboxField;
 /// In an empty field it marks none until an arrow key is pressed, so that Enter
 /// doesn't choose something by accident.
 class CarbonListKeys {
-  bool _moved = false, _typed = false;
+  bool _moved = false;
+  TextEditingController? _text;
 
   /// Whether the row is marked. [hasValue] is whether the field has a value.
-  bool isShown({required bool hasValue}) => hasValue || _typed || _moved;
+  bool isShown({required bool hasValue}) =>
+      hasValue || _moved || (_text?.text.isNotEmpty ?? false);
 
   /// The text line of [field] from [builder], with what Enter does in it.
   /// [onMoved] is called when the first row gets marked.
@@ -22,7 +24,7 @@ class CarbonListKeys {
     required VoidCallback onMoved,
     required Widget Function(VoidCallback submit) builder,
   }) {
-    _typed = field.controller.text.isNotEmpty;
+    _text = field.controller;
     if (!field.isOpen) _moved = false;
     return Focus(
       canRequestFocus: false,
@@ -38,8 +40,13 @@ class CarbonListKeys {
         }
         _moved = true;
         onMoved();
+        if (!down) return KeyEventResult.ignored;
         // The list's own place is on the first row from the start.
-        return down ? KeyEventResult.handled : KeyEventResult.ignored;
+        Actions.maybeInvoke(
+          node.context!,
+          const AutocompleteFirstOptionIntent(),
+        );
+        return KeyEventResult.handled;
       },
       child: builder(() {
         if (!field.isOpen || isShown(hasValue: hasValue)) field.submit();

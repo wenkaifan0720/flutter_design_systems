@@ -324,7 +324,7 @@ class ExpressiveChartAxis {
       decimals++;
       scaled *= 10;
     }
-    return words?.formatDecimal(value, fractionDigits: decimals) ??
+    return words?.formatFigure(value, fractionDigits: decimals) ??
         value.toStringAsFixed(decimals);
   }
 
@@ -597,7 +597,7 @@ class ExpressiveChart extends StatelessWidget {
   // A value in the reader's digits and separators, to one decimal.
   static String Function(double value) _numberIn(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
-    return (value) => words.formatDecimal(
+    return (value) => words.formatFigure(
       value,
       fractionDigits: value == value.roundToDouble() ? 0 : 1,
     );

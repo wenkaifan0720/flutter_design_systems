@@ -145,6 +145,34 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   tab it isn't built again or laid out, and `TickerMode` tells it. In a narrow window all panels are tabs of one group, and with room again they are
   where they were. F6 goes from group to group.
 - `RawSliverList.builder` is a list by its number of rows, as `SliverList.builder` is. A `RawSliverList` can be reversed now, and run sideways.
+- **`RawListController` scrolls a `RawSliverList` to a row by its index**, at once or in some time, and builds none of the rows in between:
+  `rows.show(560)`. `initialIndex` opens the list there in its first frame, such as a chat at the first unread message. `alignment` puts the row
+  at the top, in the middle or at the bottom, below the bars of the page; a row that is already in sight isn't moved without one.
+  `firstVisible` and `lastVisible` are the rows in sight, for a button such as "3 new messages". In a `NestedScrollView` the head folds
+  on the way.
+- **`RawPlayerControls`, for a player of video or sound.** Give it a `RawPlayback` of your player (`video_player`, `media_kit`, `just_audio` or
+  your own) and do in the callbacks what people ask for; what has no callback has no button and no key. Over a picture the controls go away
+  after three seconds and come back with a move of the mouse, a tap, a key or a screen reader; they stay while a menu is open or the
+  keyboard is on one of them. Two taps at a side go back or on, and the space bar, the arrows and J, K, L, M, C and F do what they do in a
+  browser. The picture fills the window without being built again. Only the line is built as the position moves.
+- `RawPlayerLine` is the line to move along, with what is loaded, the chapters and the time over the pointer. The player goes there once, when
+  people let go. A screen reader doesn't say every second.
+- `formatPlaybackTime`, `timeLeftLabel` and `secondCountLabel` write a time as a player does, in all languages.
+- **People zoom in a `RawChart`** when you give it a `range`: with two fingers, with Control or Command and the wheel, or by marking a part with the
+  mouse. Then one finger or a sideways wheel moves it, and at its end goes on to the page or the pager around it. + and - zoom, 0 or a
+  double click shows all, and Shift with an arrow moves it. The heights follow what is in view: they grow at once and shrink when the hand lets go.
+- **Several charts show the same part** when they have the same `RawChartRangeController`. Its value is a `RawChartRange`, such as
+  `RawChartRange.last(30)` for the last 30 days, which stays there as new days come, and `null` is everything. So "7 days, 30 days, All" is a row
+  of buttons of yours.
+- **`RawChartOverview` is a small chart of everything below**, with a window on the part in view. People drag the window or one of its two ends, or
+  press where it should go, and the keyboard and a screen reader move all three.
+- `RawChartDetails.linesOf(series)` gives the lines to draw: what is in view, in pieces where values are missing, and only the lowest and the
+  highest for every two pixels. In Chrome with the processor slowed down six times, two charts of 10,000 points each move at 55 to 60 frames a
+  second with it, and at 5 when every point is drawn. `inView` is the same for bars, and `marked` the part under a mouse that marks.
+- **A tree can have check boxes and load its folders as they open.** With `RawTreeController.selectsDescendants` a node is selected with everything
+  under it, and `RawTreeItem.partlySelected` while only some of it is. `loadChildren` gets the children of a node that is opened for the first time;
+  `RawTreeItem.loading` is true meanwhile. `selected` and `expanded` of the controller can be set from code, and `RawTree.onPressed` says what a
+  press on a row does.
 - **Rows from a server or a database in a `RawDataGrid`.** With `RawDataGridController.lazy` your app writes one function that answers a
   `RawDataGridRequest`: which rows, sorted and searched by what. The grid is as long as the first answer says, asks for the rows that
   people stop at and a screen further on, and uses no answer that comes after another search. A database on the device may answer in a
@@ -152,11 +180,15 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   row that isn't there yet, and `failureBuilder` that loading failed, with a way to try again. `reload()` asks for all rows anew.
   Copying, emptying and pasting over rows that aren't there loads them first, up to 10,000, so that a copy is never less than what was
   selected. `onFetch` tells your app to show it, and how it went. `rowLimitLabel` says in all languages that there are too many.
-- **`RawListController` scrolls a `RawSliverList` to a row by its index**, at once or in some time, and builds none of the rows in between:
-  `rows.show(560)`. `initialIndex` opens the list there in its first frame, such as a chat at the first unread message. `alignment` puts the row
-  at the top, in the middle or at the bottom, below the bars of the page; a row that is already in sight isn't moved without one.
-  `firstVisible` and `lastVisible` are the rows in sight, for a button such as "3 new messages". In a `NestedScrollView` the head folds
-  on the way.
+  With a `save` people change the rows: a change is shown at once, and one that the server refuses comes back with the reason at its
+  cell, where Enter opens what was typed, and a tooltip in the cell shows for the keyboard and a finger too. `onRefused` tells your app,
+  `retry()` saves what was lost without a connection, `change()` saves what your app or an undo changes, and `update()` puts in rows that
+  somebody else has changed. `saveFailedMessage` is its text in all languages.
+- `RawToastController.isReplaced` says whether another toast with the same id has taken its place.
+- **`RawErrorAnnouncer` and `RawErrorBelow` are for a field that draws its error itself.** A screen reader is told the
+  error as it comes and as it changes, also on Android, and the control keeps its state and the keyboard focus.
+- `RawPageSemantics` is what a screen reader knows a dialog or a sheet by that you draw yourself: its name, or its first
+  heading, and on a computer the place of the keyboard focus until something in it takes it.
 
 ### Changed
 
@@ -166,6 +198,9 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   "Shift+Ctrl+Alt+N" on Linux, as GNOME does. It was "Alt+Ctrl+N" on both. macOS and iOS stay as they were.
 - **A calendar of several months for a range shows today's month last** where more days can be selected before today than after it, as for a report.
   It showed the next month beside it, mostly without a day to choose. A range for a stay opens as before, and so does a calendar with `initialMonth`.
+- A recording of an hour or more has hours in `playbackPositionLabel`: "0:12 of 1:12:05". It was "0:12 of 72:05".
+- Rulers, gauges and the axes and values of charts write a negative number with a real minus sign, "−5" and not "-5". Your own labels can do it too,
+  with `RawWidgetsLocalizations.formatFigure`; `formatDecimal` still writes what people type and copy.
 
 ### Fixed
 
@@ -229,6 +264,13 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   or go above it, if they have keys and the delegate has a `findChildIndexCallback`.
 - **A `RawSliverList` in a tab comes back at the rows that were read**, if its scroll view has a `PageStorageKey`. With rows of different
   heights it came back some rows further on.
+- A screen reader hears the name of a dialog, a sheet, a side sheet or a popover as it opens. Without a `semanticLabel`
+  that is its first heading, or its title. On a Mac, Windows and Linux the keyboard focus goes into it, which these
+  systems read.
+- The option that Enter takes is heard as one types in a `RawCombobox`, a `RawTagInput`, a `RawMentions` or a
+  `RawCommandPalette`, and the one that the arrow key opens the list at.
+- A `RawInputDecorator` tells its error on Android as on the other systems, and its control stays the same one for a
+  screen reader as the error comes and goes.
 
 ## 3.27.0
 

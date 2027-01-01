@@ -208,10 +208,7 @@ class Fluent2Flyout extends StatelessWidget {
         gap: withArrow ? 0 : Fluent2Spacing.xs,
         preferBelow: preferBelow,
         builder: (popContext) => themes.wrap(
-          Semantics(
-            scopesRoute: true,
-            namesRoute: true,
-            explicitChildNodes: true,
+          RawPageSemantics(
             label: label ?? Fluent2Localizations.of(context).popover,
             child: withArrow
                 ? Fluent2Flyout._placed(

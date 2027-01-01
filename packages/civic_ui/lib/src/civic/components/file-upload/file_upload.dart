@@ -177,7 +177,6 @@ class CivicFileUpload extends StatelessWidget {
           );
           return CivicFieldFrame(
             parts: civicFieldSlots(
-              context,
               parts,
               label: label,
               helper: helper,

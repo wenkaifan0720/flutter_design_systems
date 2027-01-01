@@ -14,6 +14,7 @@ import 'package:ui_core/ui_core.dart';
 import '../component_themes.dart';
 import 'form.dart' show ExpressiveFormField;
 import '../parts/cap_label.dart';
+import '../parts/error_line.dart';
 import '../parts/part_style.dart';
 import '../parts/corners.dart';
 import '../parts/field_node.dart';
@@ -581,21 +582,19 @@ class _ExpressiveDatePickerState extends State<ExpressiveDatePicker> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final errorText = widget.errorText;
-    if (errorText == null) return _built(context);
-    // The field writes the message under the picker, said as its hint.
-    return ExpressiveFormField(
-      errorText: errorText,
-      enabled: widget.onChanged != null,
-      group: true,
-      // The picker's group is heard as invalid.
-      child: Semantics(
-        validationResult: SemanticsValidationResult.invalid,
-        child: Builder(builder: _built),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => RawErrorBelow(
+    errorText: widget.errorText,
+    errorBuilder: expressiveErrorLine,
+    enabled: widget.onChanged != null,
+    mergeSemantics: false,
+    // The picker's group is heard as invalid.
+    child: Semantics(
+      validationResult: widget.errorText == null
+          ? SemanticsValidationResult.none
+          : SemanticsValidationResult.invalid,
+      child: Builder(builder: _built),
+    ),
+  );
 
   Widget _built(BuildContext context) => ExpressiveTheme(
     data: context.expressiveTheme.copyWith(
@@ -2795,21 +2794,19 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final errorText = widget.errorText;
-    if (errorText == null) return _built(context);
-    // The field writes the message under the picker, said as its hint.
-    return ExpressiveFormField(
-      errorText: errorText,
-      enabled: widget.onChanged != null,
-      group: true,
-      // The picker's group is heard as invalid.
-      child: Semantics(
-        validationResult: SemanticsValidationResult.invalid,
-        child: Builder(builder: _built),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => RawErrorBelow(
+    errorText: widget.errorText,
+    errorBuilder: expressiveErrorLine,
+    enabled: widget.onChanged != null,
+    mergeSemantics: false,
+    // The picker's group is heard as invalid.
+    child: Semantics(
+      validationResult: widget.errorText == null
+          ? SemanticsValidationResult.none
+          : SemanticsValidationResult.invalid,
+      child: Builder(builder: _built),
+    ),
+  );
 
   Widget _built(BuildContext context) => ExpressiveTheme(
     data: context.expressiveTheme.copyWith(
@@ -4248,24 +4245,21 @@ class ExpressiveTimePicker extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
   @override
-  Widget build(BuildContext context) {
-    final plate = _TimePlate(
-      style: style,
-      child: Builder(builder: _buildPicker),
-    );
-    final errorText = this.errorText;
-    if (errorText == null) return plate;
-    // The field writes the message under the picker, said as its hint.
-    return ExpressiveFormField(
-      errorText: errorText,
-      group: true,
-      // The picker's group is heard as invalid.
-      child: Semantics(
-        validationResult: SemanticsValidationResult.invalid,
-        child: plate,
+  Widget build(BuildContext context) => RawErrorBelow(
+    errorText: errorText,
+    errorBuilder: expressiveErrorLine,
+    mergeSemantics: false,
+    // The picker's group is heard as invalid.
+    child: Semantics(
+      validationResult: errorText == null
+          ? SemanticsValidationResult.none
+          : SemanticsValidationResult.invalid,
+      child: _TimePlate(
+        style: style,
+        child: Builder(builder: _buildPicker),
       ),
-    );
-  }
+    ),
+  );
 
   Widget _buildPicker(BuildContext context) {
     final colors = _TimeColors.of(

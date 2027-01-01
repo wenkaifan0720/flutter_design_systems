@@ -94,7 +94,7 @@ export 'cyberdeck/stat.dart';
 export 'cyberdeck/sliders.dart';
 export 'cyberdeck/sound_bars.dart';
 export 'cyberdeck/swap.dart';
-export 'cyberdeck/text_field.dart';
+export 'cyberdeck/text_field.dart' hide cyberdeckMessageLine;
 export 'cyberdeck/text_selection.dart';
 export 'cyberdeck/theme.dart';
 export 'cyberdeck/wayfinding.dart';

@@ -52,8 +52,8 @@ const double _labelGap = StudioSpacing.small;
 // A figure in the reader's digits: whole, or to one place.
 String _figure(RawWidgetsLocalizations words, double v) =>
     v == v.roundToDouble()
-    ? words.formatDecimal(v.toInt())
-    : words.formatDecimal(v, fractionDigits: 1);
+    ? words.formatFigure(v.toInt())
+    : words.formatFigure(v, fractionDigits: 1);
 
 // The glass's room round what is drawn on it: least beside the scale, at the
 // reading start.
@@ -802,7 +802,7 @@ Widget _axesChart(
   final direction = Directionality.of(context);
   final readOut = [
     for (final s in series)
-      '${s.label}: ${[for (final (i, v) in s.values.indexed) '${i < labels.length ? labels[i] : words.formatDecimal(i + 1)} ${_figure(words, v)}'].join(', ')}',
+      '${s.label}: ${[for (final (i, v) in s.values.indexed) '${i < labels.length ? labels[i] : words.formatFigure(i + 1)} ${_figure(words, v)}'].join(', ')}',
   ].join('. ');
   _AxesPainter scope(int? at, {int? focusAt}) => painter(c, text, direction, at)
     ..words = words

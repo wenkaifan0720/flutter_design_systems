@@ -17,7 +17,7 @@ export 'package:ui_core/ui_core.dart' show RawDialDetails;
 /// The arrow keys move it by [step], Page Up and Page Down by [pageStep].
 ///
 /// ```dart
-/// ComicDialPicker(value: degrees, min: 10, max: 30, step: 0.5, label: 'Living room', format: (v, l) => '${l.formatDecimal(v)} °C', onChanged: (v) => setState(() => degrees = v))
+/// ComicDialPicker(value: degrees, min: 10, max: 30, step: 0.5, label: 'Living room', format: (v, l) => '${l.formatFigure(v)} °C', onChanged: (v) => setState(() => degrees = v))
 /// ```
 class ComicDialPicker extends StatelessWidget {
   /// A dial at [value].
@@ -86,7 +86,7 @@ class ComicDialPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
     final l = RawWidgetsLocalizations.of(context);
-    String written(double v) => format?.call(v, l) ?? l.formatDecimal(v);
+    String written(double v) => format?.call(v, l) ?? l.formatFigure(v);
     // It stands at the start of a stretching parent, as a slider's label
     // does, never centred in it.
     return Align(

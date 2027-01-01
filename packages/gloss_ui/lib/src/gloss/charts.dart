@@ -52,7 +52,7 @@ class GlossSlice {
 /// [value] in the reader's digits, shortened past a thousand (1.2k).
 String _compact(double value, String figure, RawWidgetsLocalizations words) {
   if (value.abs() < 1000) return figure;
-  final k = words.formatDecimal(
+  final k = words.formatFigure(
     value / 1000,
     fractionDigits: value % 1000 == 0 ? 0 : 1,
   );
@@ -147,7 +147,7 @@ class _Framed extends StatelessWidget {
       final i = x.round();
       return i >= 0 && i < labels.length
           ? labels[i]
-          : words.formatDecimal(i + 1);
+          : words.formatFigure(i + 1);
     }
 
     final names = [for (var i = 0; i < n; i++) name(i.toDouble())];
@@ -358,7 +358,7 @@ Widget _table(
     xAxis: RawChartXAxis.band,
     categories: [
       for (var i = 0; i < n; i++)
-        i < labels.length ? labels[i] : words.formatDecimal(i + 1),
+        i < labels.length ? labels[i] : words.formatFigure(i + 1),
     ],
     valueFormat: format,
     xHeader: labelHeader ?? '',
@@ -493,7 +493,7 @@ String _readOut(
   RawChartValueFormat format,
 ) => [
   for (final s in series)
-    '${s.label}: ${[for (final (i, v) in s.values.indexed) '${i < labels.length ? labels[i] : words.formatDecimal(i + 1)} ${format.format(v, words)}'].join(', ')}',
+    '${s.label}: ${[for (final (i, v) in s.values.indexed) '${i < labels.length ? labels[i] : words.formatFigure(i + 1)} ${format.format(v, words)}'].join(', ')}',
 ].join('. ');
 
 /// Paints the grid and the labels of both axes.

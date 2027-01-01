@@ -715,6 +715,18 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
       ],
     );
 
+    Widget scope(Widget child) => ModalRoute.of(context) is _ModalSheetRoute
+        ? RawPageSemantics(
+            fallbackLabel: localizations.bottomSheetLabel,
+            child: child,
+          )
+        : Semantics(
+            container: true,
+            explicitChildNodes: true,
+            namesRoute: true,
+            label: localizations.bottomSheetLabel,
+            child: child,
+          );
     final surface = AnimatedBuilder(
       animation: motion,
       builder: (context, _) => ExpressiveSurface(
@@ -725,12 +737,8 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
         shape: t.shapes.of(ExpressiveSheetBottomTokens.dockedContainerShape),
         color: color,
         contentColor: contentColor,
-        child: Semantics(
-          container: true,
-          explicitChildNodes: true,
-          namesRoute: true,
-          label: localizations.bottomSheetLabel,
-          child: AnimatedBuilder(
+        child: scope(
+          AnimatedBuilder(
             animation: motion,
             builder: (context, child) => Transform(
               alignment: Alignment.topCenter,

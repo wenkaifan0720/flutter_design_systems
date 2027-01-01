@@ -41,6 +41,7 @@ Widget kitAccordionDemo(Brightness brightness) => kitScreen(
         children: [Fluent2Accordion(size: size, items: _items())],
       ),
     kitSection('Tree', children: [kitSpecimenTree()]),
+    kitSection('Tree with check boxes', children: [kitSpecimenTreeChecks()]),
     kitSection(
       'Tree, small',
       children: [
@@ -208,4 +209,15 @@ Widget kitSpecimenDisclosure() => Builder(
       ],
     );
   },
+);
+
+Widget kitSpecimenTreeChecks() => _Live<Set<String>>(
+  const {'mark'},
+  (values, set) => Fluent2Tree<String>(
+    semanticLabel: 'Files to copy',
+    items: _folders,
+    selected: values,
+    initiallyExpanded: const {'design', 'logos'},
+    onSelectionChanged: set,
+  ),
 );

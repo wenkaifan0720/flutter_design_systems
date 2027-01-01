@@ -256,7 +256,7 @@ class SpectrumDonutChart extends StatelessWidget {
           children: [
             Text(
               valueFormat?.format(slice.value, l) ??
-                  l.formatDecimal(slice.value),
+                  l.formatFigure(slice.value),
               style: _figure(part),
             ),
             Text(

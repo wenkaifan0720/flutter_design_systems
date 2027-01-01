@@ -882,10 +882,7 @@ Future<int?> showExpressiveNavigationDrawer(
       ),
       builder: (context) => Align(
         alignment: AlignmentDirectional.centerStart,
-        child: Semantics(
-          scopesRoute: true,
-          namesRoute: true,
-          explicitChildNodes: true,
+        child: RawPageSemantics(
           label: RawWidgetsLocalizations.of(context).drawerLabel,
           child: ExpressiveNavigationRail._modal(
             destinations: destinations,

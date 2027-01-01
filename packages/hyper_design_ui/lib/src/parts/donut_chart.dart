@@ -255,7 +255,7 @@ class HyperDonutChart extends StatelessWidget {
           children: [
             Text(
               valueFormat?.format(slice.value, l) ??
-                  l.formatDecimal(slice.value),
+                  l.formatFigure(slice.value),
               style: part.text(
                 text.headline.copyWith(
                   fontFeatures: const [FontFeature.tabularFigures()],

@@ -4,8 +4,15 @@
     "items",
     "value",
     "onChanged",
+    "selectsBranches",
+    "selected",
+    "onSelectionChanged",
+    "expanded",
     "initiallyExpanded",
+    "onExpansionChanged",
+    "onLoad",
     "size",
-    "semanticLabel"
+    "semanticLabel",
+    "style"
   ]
 }

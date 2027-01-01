@@ -15,6 +15,7 @@ import 'button.dart';
 import 'cap.dart';
 import 'localizations.dart';
 import 'parts/backlight.dart';
+import 'parts/error_under.dart';
 import 'parts/search_lines.dart';
 import 'select.dart';
 import 'fields.dart' show KeycapField;
@@ -1124,18 +1125,14 @@ class KeycapDropZone extends StatelessWidget {
   final bool active;
 
   @override
-  Widget build(BuildContext context) {
-    final errorText = this.errorText;
-    if (errorText == null) return _zone(context);
-    // The field writes the message under the zone and says it as the zone's hint; the zone is heard as invalid. Its
-    // button is a helper and stays as it is.
-    return KeycapField(
-      errorText: errorText,
-      enabled: onPressed != null,
-      mergeSemantics: false,
-      child: Builder(builder: _zone),
-    );
-  }
+  // The zone says the error as its hint and is heard as invalid. Its button stays as it is.
+  Widget build(BuildContext context) => RawErrorBelow(
+    errorText: errorText,
+    errorBuilder: keycapErrorLine,
+    enabled: onPressed != null,
+    mergeSemantics: false,
+    child: Builder(builder: _zone),
+  );
 
   // The zone's well, watching the focus inside it (its button's): in error its edge takes the full danger ink while
   // the focus is in it, as a field's does.

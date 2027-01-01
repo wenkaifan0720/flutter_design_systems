@@ -13,6 +13,7 @@ import '../component_themes.dart';
 import '../format.dart';
 import '../glyphs.dart';
 import '../helpers/cap_label.dart';
+import '../helpers/error_under.dart';
 import '../helpers/controls.dart';
 import '../helpers/face.dart';
 import '../helpers/field.dart';
@@ -499,19 +500,13 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final errorText = widget.errorText;
-    final picker = _picker(context);
-    if (errorText == null) return picker;
-    // The message under the picker, as a form field prints it; the field
-    // keeps the values' own nodes (a date and a time are two).
-    return MinimalFormField(
-      errorText: errorText,
-      group: true,
-      enabled: widget.onChanged != null,
-      child: picker,
-    );
-  }
+  Widget build(BuildContext context) => minimalErrorUnder(
+    errorText: widget.errorText,
+    // A date and a time are two controls.
+    group: true,
+    enabled: widget.onChanged != null,
+    child: _picker(context),
+  );
 
   // Whether its value is wrong: its own error, or a form field's round it.
   bool _wrong(BuildContext context) =>

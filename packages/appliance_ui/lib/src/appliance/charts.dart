@@ -288,7 +288,7 @@ class _SeriesChartState extends State<_SeriesChart> {
     );
     final line = applianceLabelSize(
       context,
-      RawWidgetsLocalizations.of(context).formatDecimal(0),
+      RawWidgetsLocalizations.of(context).formatFigure(0),
       axisStyle,
     ).height;
     final factor = scale.scale(axisStyle.fontSize!) / axisStyle.fontSize!;
