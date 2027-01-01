@@ -140,11 +140,9 @@ class RawListSelection<T extends Object> extends StatefulWidget {
   /// Builds the frame that a mouse draws round cards to choose them, as on the
   /// desktop of a Mac; null when it draws none. Needs [multiple].
   ///
-  /// It begins on the background between the cards. A press there lets go of what
-  /// was chosen, and each card that the frame touches is chosen at once. With
-  /// Shift, or Cmd, on Windows and Linux Ctrl, what was chosen stays and the
-  /// frame turns each card over; on an iPad it adds them with Shift. Near an edge
-  /// the page scrolls.
+  /// It begins between the cards, and each card that it touches is chosen at
+  /// once. With Shift, Cmd or Ctrl what was chosen stays, and the frame turns each
+  /// card over; on an iPad it adds them with Shift.
   ///
   /// Colour the page outside of this list: the frame lies behind [child]. None is
   /// drawn where [ScrollBehavior.dragDevices] lets a mouse scroll the page.
