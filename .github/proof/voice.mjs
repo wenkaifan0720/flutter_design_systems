@@ -45,6 +45,8 @@ const STEPS = {
   stands: ['next 1', 'back 1', 'type fig', 'walk 1', 'type plum', 'key left', 'key shift+tab', 'next 1', 'type s', 'back 1', 'tree'],
   repeat: ['walk 1', 'type fig', 'walk 1', 'type plum', 'walk 2', 'type pear', 'key left', 'key shift+tab', 'key shift+tab', 'type s', 'tree'],
   cleared: ['walk 1', 'type fig', 'walk 2', 'key space', 'walk 1', 'key shift+tab', 'key shift+tab', 'key space', 'walk 1', 'key space', 'walk 1', 'tree'],
+  plain: ['walk 1', 'type fig pie', 'key left', 'key shift+left', 'key option+left', 'key command+a', 'key back', 'type pear', 'walk 1', 'type elm', 'key shift+tab', 'walk 2', 'type one', 'key enter', 'type two', 'key up', 'key down', 'walk 1', 'key shift+tab', 'next 1', 'next 1', 'back 1', 'back 1', 'away'],
+  plain_secret: ['walk 1', 'type fig pie', 'key left', 'key shift+left', 'key option+left', 'key command+a', 'key back', 'type pear', 'walk 1', 'type elm', 'key shift+tab', 'walk 2', 'type one', 'key enter', 'type two', 'key up', 'key down', 'walk 1', 'key shift+tab', 'next 1', 'next 1', 'back 1', 'back 1', 'away'],
   filled: ['next 2', 'act', 'next 1', 'tree'],
   states: ['walk 1', 'next 1', 'act', 'next 1', 'act', 'next 1', 'act', 'act', 'next 6', 'given', 'tree'],
   values: ['walk 1', 'next 4', 'given', 'tree'],

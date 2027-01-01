@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'control_inside.dart';
 import 'semantics_proxy.dart';
 
 /// Marks the content of a [RowActions].
@@ -207,8 +208,11 @@ class RenderRowActions extends _Holder {
     }
     config
       ..isSemanticBoundary = true
-      ..isMergingSemanticsOfDescendants = _chainDown(child)
-          .any((node) => node is RenderMergeSemantics);
+      ..isMergingSemanticsOfDescendants = _chainDown(child).any(
+        (node) =>
+            node is RenderMergeSemantics &&
+            (node is! RenderMergeSemanticsWhen || node.isMerging),
+      );
     _offer(config, all);
   }
 

@@ -20,6 +20,21 @@ class _Folder {
   final List<String> tasks = [];
 }
 
+// A text with a state of its own.
+class _Counted extends StatefulWidget {
+  const _Counted(this.text);
+
+  final String text;
+
+  @override
+  State<_Counted> createState() => _CountedState();
+}
+
+class _CountedState extends State<_Counted> {
+  @override
+  Widget build(BuildContext context) => Text(widget.text);
+}
+
 // The page of an app: folders at the left, tasks at the right.
 class _Page extends StatefulWidget {
   const _Page({
@@ -705,6 +720,212 @@ void main() {
     expect(page.office.tasks, ['Task 1']);
     expect(page.pressed, isEmpty);
     handle.dispose();
+  });
+
+  testWidgets('a button under what is carried does not light up', (
+    tester,
+  ) async {
+    Widget button(String label) => RawButton(
+      onPressed: () {},
+      builder: (context, states, _) => SizedBox(
+        height: 50,
+        child: Text(
+          '$label${states.contains(WidgetState.hovered) ? ' lit' : ''}',
+        ),
+      ),
+    );
+    Widget page({required bool isThere}) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: MediaQuery(
+        data: const MediaQueryData(size: Size(800, 600)),
+        child: Overlay.wrap(
+          child: Column(
+            children: [
+              button('Save'),
+              if (isThere)
+                RawDragArea(
+                  child: RawDraggable<String>(
+                    data: 'Plan',
+                    label: 'Plan',
+                    builder: (context, states) => SizedBox(
+                      height: 50,
+                      child: Text(
+                        'Plan${states.contains(WidgetState.hovered) ? ' lit' : ''}',
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(page(isThere: true));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: const Offset(400, 75));
+    await tester.pump();
+    expect(find.text('Plan lit'), findsOne);
+
+    await mouse.down(const Offset(400, 75));
+    await mouse.moveTo(const Offset(400, 60));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Plan lit'), findsNothing);
+    await mouse.moveTo(const Offset(400, 25));
+    await tester.pump();
+    expect(find.text('Save lit'), findsNothing);
+
+    // It is let go of there: now the button under the mouse answers.
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(find.text('Save lit'), findsOne);
+
+    // What is dragged goes away with its page.
+    await mouse.moveTo(const Offset(400, 75));
+    await mouse.down(const Offset(400, 75));
+    await mouse.moveTo(const Offset(400, 60));
+    await tester.pump();
+    await mouse.moveTo(const Offset(400, 25));
+    await tester.pump();
+    expect(find.text('Save lit'), findsNothing);
+    await tester.pumpWidget(page(isThere: false));
+    await tester.pump();
+    expect(find.text('Save lit'), findsOne);
+    await mouse.up();
+  });
+
+  testWidgets('a wheel and a trackpad scroll the page under what is carried', (
+    tester,
+  ) async {
+    var heard = 0;
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: const MediaQueryData(size: Size(800, 600)),
+          child: Listener(
+            onPointerSignal: (_) => heard++,
+            child: Overlay.wrap(
+              child: RawDragArea(
+                child: SingleChildScrollView(
+                  controller: scroll,
+                  child: Column(
+                    children: [
+                      RawDraggable<String>(
+                        data: 'Plan',
+                        label: 'Plan',
+                        builder: (context, states) =>
+                            const SizedBox(height: 50, child: Text('Plan')),
+                      ),
+                      const SizedBox(height: 3000),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final mouse = TestPointer(1, PointerDeviceKind.mouse);
+    await tester.sendEventToBinding(mouse.down(const Offset(400, 25)));
+    await tester.sendEventToBinding(mouse.move(const Offset(400, 60)));
+    await tester.sendEventToBinding(mouse.move(const Offset(400, 300)));
+    await tester.pump();
+    await tester.sendEventToBinding(
+      const PointerScrollEvent(
+        position: Offset(400, 300),
+        scrollDelta: Offset(0, 120),
+      ),
+    );
+    await tester.pump();
+    expect(scroll.offset, 120);
+    expect(heard, 1);
+
+    final trackpad = await tester.createGesture(
+      pointer: 2,
+      kind: PointerDeviceKind.trackpad,
+    );
+    await trackpad.panZoomStart(const Offset(400, 300));
+    await trackpad.panZoomUpdate(
+      const Offset(400, 300),
+      pan: const Offset(0, -40),
+    );
+    await trackpad.panZoomUpdate(
+      const Offset(400, 300),
+      pan: const Offset(0, -100),
+    );
+    await tester.pump();
+    expect(scroll.offset, greaterThan(180));
+    await trackpad.panZoomEnd();
+    await tester.sendEventToBinding(mouse.up());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a screen reader reaches a button in a thing as well', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    var opened = 0;
+    Widget page({required bool hasButton}) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: MediaQuery(
+        data: const MediaQueryData(size: Size(800, 600)),
+        child: RawDragArea(
+          child: RawDraggable<String>(
+            data: 'Plan',
+            label: 'Plan',
+            onPressed: () {},
+            builder: (context, states) => Row(
+              children: [
+                const Expanded(child: _Counted('Plan')),
+                if (hasButton)
+                  RawButton(
+                    onPressed: () => opened++,
+                    semanticLabel: 'Move to',
+                    builder: (context, states, _) =>
+                        const SizedBox.square(dimension: 48),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(page(hasButton: false));
+    await tester.pump();
+    final state = tester.state(find.byType(_Counted));
+    expect(
+      tester.getSemantics(find.text('Plan')),
+      isSemantics(label: 'Plan', isButton: true),
+    );
+
+    await tester.pumpWidget(page(hasButton: true));
+    await tester.pump();
+    final plan = find.semantics.byLabel('Plan');
+    expect(plan, findsOne);
+    expect(
+      plan.evaluate().single,
+      isSemantics(
+        label: 'Plan',
+        isButton: true,
+        hasTapAction: true,
+        customActions: const [CustomSemanticsAction(label: 'Pick up')],
+      ),
+    );
+    final button = find.semantics.byLabel('Move to');
+    expect(
+      button.evaluate().single,
+      isSemantics(label: 'Move to', isButton: true, hasTapAction: true),
+    );
+    tester.semantics.tap(button);
+    expect(opened, 1);
+    // What it looks like is the same as before.
+    expect(tester.state(find.byType(_Counted)), same(state));
+    semantics.dispose();
   });
 
   testWidgets('a screen reader comes from the last place of a list to what is '

@@ -305,6 +305,42 @@ class RawDataGridColumn<R extends Object> extends RawDataColumn<R> {
              : null,
        );
 
+  /// A column at the start with a check box in each row that selects it, and one
+  /// in its heading for all rows. Its width is [RawDataGrid.selectionExtent].
+  ///
+  /// The selected rows are [RawDataGridController.selectedRows]. Space and Enter
+  /// turn the check boxes of all selected cells over. With Shift a press selects
+  /// all rows from the last one that was pressed.
+  ///
+  /// In a [RawDataGridController.lazy] there is none in the heading, as few of the
+  /// rows are there: put "Select all 12,400" beside the grid, and keep that answer
+  /// with the query for the server.
+  const RawDataGridColumn.selection({super.id = 'selection'})
+    : _textOf = _nothing,
+      valueOf = null,
+      width = null,
+      minWidth = 0,
+      maxWidth = double.infinity,
+      pinned = RawDataGridPin.start,
+      resizable = false,
+      movable = false,
+      hideable = false,
+      startsHidden = false,
+      _write = null,
+      _copy = null,
+      _plain = null,
+      _read = null,
+      _with = null,
+      _withValue = null,
+      hasTotal = false,
+      _isYesNo = false,
+      super(label: '');
+
+  static String _nothing(Object _) => '';
+
+  /// Whether its check boxes select rows: a [RawDataGridColumn.selection].
+  bool get selectsRows => _textOf == _nothing;
+
   /// The width it has at first. The columns without one share what the others
   /// leave, all the same width. Larger text makes it wider, as it does
   /// [minWidth] and [maxWidth].
@@ -488,20 +524,30 @@ class RawDataGridColumn<R extends Object> extends RawDataColumn<R> {
   };
 
   // Its place in the grid, whose text is [grown] times as large as usual.
-  RawTableColumn _placed(double grown) => RawTableColumn(
-    id: id,
-    label: label,
-    width: switch (width) {
-      final width? => width * grown,
-      null => null,
-    },
-    minWidth: minWidth * grown,
-    maxWidth: maxWidth * grown,
-    resizable: resizable,
-    movable: movable,
-    hideable: hideable,
-    startsHidden: startsHidden,
-  );
+  RawTableColumn _placed(double grown, double selectionExtent) => selectsRows
+      ? RawTableColumn(
+          id: id,
+          width: selectionExtent,
+          minWidth: selectionExtent,
+          maxWidth: selectionExtent,
+          resizable: false,
+          movable: false,
+          hideable: false,
+        )
+      : RawTableColumn(
+          id: id,
+          label: label,
+          width: switch (width) {
+            final width? => width * grown,
+            null => null,
+          },
+          minWidth: minWidth * grown,
+          maxWidth: maxWidth * grown,
+          resizable: resizable,
+          movable: movable,
+          hideable: hideable,
+          startsHidden: startsHidden,
+        );
 }
 
 // A value to sort by; nothing comes last.
@@ -1250,6 +1296,14 @@ class RawDataGridController<R extends Object>
   List<Object> _groups = const [];
   // The columns as the grid shows them.
   late List<String> _ids = [for (final column in columns) column.id];
+
+  List<String> _withText(List<String> ids) => [
+    for (final id in ids)
+      if (!_columnOf(id).selectsRows) id,
+  ];
+
+  // The first one that says something: what a row is called.
+  String get _named => _withText(_ids).firstOrNull ?? _ids.first;
   _RawDataGridState<R>? _grid;
 
   /// Selects the cell of [column] in the line at [row]. With [extend], as with
@@ -1637,6 +1691,7 @@ class RawDataGridCell<R extends Object> {
     required this.column,
     required this.text,
     required this.states,
+    this.isRowSelected = false,
     this.errorText,
     this.onChanged,
     this.depth,
@@ -1665,6 +1720,10 @@ class RawDataGridCell<R extends Object> {
   /// [errorText].
   final Set<WidgetState> states;
 
+  /// Whether its row is selected, as [RawDataGridController.toggle] does it. The
+  /// [states] don't tell it from a selected cell.
+  final bool isRowSelected;
+
   /// Why what people typed last isn't saved; null if nothing is wrong. Mark the cell,
   /// and put a tooltip with these words round what is in it: it also shows while the
   /// keyboard is in the cell or a finger has chosen it. The [text] is the old one.
@@ -1673,10 +1732,13 @@ class RawDataGridCell<R extends Object> {
   /// Puts another value into the cell, for a check box or a switch in it: a
   /// [bool] in a column with yes or no. Null where people can't change it. Such a
   /// control takes no keyboard of its own, as Space turns it over from the cell.
+  /// In a [RawDataGridColumn.selection] it selects the row.
   final ValueChanged<Object?>? onChanged;
 
-  /// The value, for a cell that doesn't show its [text].
-  Object? get value => column.valueOf?.call(row);
+  /// The value, for a cell that doesn't show its [text]: [isRowSelected] in a
+  /// [RawDataGridColumn.selection].
+  Object? get value =>
+      column.selectsRows ? isRowSelected : column.valueOf?.call(row);
 
   /// How deep the row stands in a [RawDataGridController.tree], with 0 at the top.
   /// Draw the cell as much further in. Null in every column but the one that is
@@ -1836,6 +1898,8 @@ class RawDataGridHeading<R extends Object> {
     required this.column,
     required this.sort,
     required this.states,
+    this.selection,
+    this.onSelectAll,
   });
 
   /// The column.
@@ -1848,6 +1912,14 @@ class RawDataGridHeading<R extends Object> {
   /// heading lies over others, and [WidgetState.scrolledUnder] as in its cells
   /// ([RawDataGridCell.states]).
   final Set<WidgetState> states;
+
+  /// How many rows are selected, for a check box in place of the label: all, some or
+  /// none. Null in a column with a label, and in a [RawDataGridController.lazy].
+  final RawDataTableSelection? selection;
+
+  /// Selects all rows, or none if all are, for that check box. Null where
+  /// [selection] is, and without rows. Such a control takes no keyboard of its own.
+  final VoidCallback? onSelectAll;
 }
 
 /// A table of thousands of rows, each [rowExtent] high, that scrolls down under
@@ -1890,6 +1962,7 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
     ),
     this.edgeExtent = 6,
     this.edgeBuilder,
+    this.selectionExtent = 48,
     required this.headingBuilder,
     required this.cellBuilder,
     this.summaryBuilder,
@@ -1949,6 +2022,10 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
   final Widget Function(BuildContext context, Set<WidgetState> states)?
   edgeBuilder;
 
+  /// How wide a [RawDataGridColumn.selection] is: as your check box needs it, with
+  /// the space round it.
+  final double selectionExtent;
+
   /// Builds a heading.
   final Widget Function(BuildContext context, RawDataGridHeading<R> heading)
   headingBuilder;
@@ -1958,7 +2035,9 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
   cellBuilder;
 
   /// Draws a cell in the line of a group, and in the last line, which has the
-  /// totals and stays at the bottom. Null shows only the texts.
+  /// totals and stays at the bottom. What that one draws above itself, such as a
+  /// shadow 1 pixel high, lies over the line of the last row. Null shows only the
+  /// texts.
   final Widget Function(BuildContext context, RawDataGridSummary<R> summary)?
   summaryBuilder;
 
@@ -2094,6 +2173,9 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
         >.has('edgeBuilder', edgeBuilder),
       )
       ..add(
+        DoubleProperty('selectionExtent', selectionExtent, defaultValue: 48),
+      )
+      ..add(
         ObjectFlagProperty<
           Widget Function(BuildContext context, RawDataGridHeading<R> heading)
         >.has('headingBuilder', headingBuilder),
@@ -2183,7 +2265,8 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   late List<RawTableColumn> columns = _places;
 
   List<RawTableColumn> get _places => [
-    for (final column in widget.controller.columns) column._placed(_grown),
+    for (final column in widget.controller.columns)
+      column._placed(_grown, widget.selectionExtent),
   ];
 
   // How much larger than usual the text is.
@@ -2479,7 +2562,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     if (!focused) return;
     final controller = widget.controller;
     if (controller.range.value == null && controller.rowCount > 0) {
-      controller.selectCell(_grid?.firstSeen ?? 0, controller._ids.first);
+      controller.selectCell(_grid?.firstSeen ?? 0, controller._named);
     }
     // A mouse is over the cell, which mustn't move away under it.
     if (!_drawing) _reveal();
@@ -2506,7 +2589,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     }
     if (_edit.value != null) {
       if (_editKey(event) case final result?) return result;
-    } else if (_toggleKey(event)) {
+    } else if (_toggleKey(event) || _selectKey(event)) {
       return KeyEventResult.handled;
     } else if (_isEditable) {
       if (_changeKey(event) case final result?) return result;
@@ -2605,7 +2688,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     };
     if (!isKey ||
         !line.holds ||
-        line.row != null && range.column != controller._ids.first ||
+        line.row != null && range.column != controller._named ||
         keys.isShiftPressed ||
         keys.isControlPressed ||
         keys.isMetaPressed ||
@@ -2614,6 +2697,47 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     }
     if (event is KeyDownEvent) _toggle(line);
     return true;
+  }
+
+  // Selects the rows of the selected cells in a column of check boxes, or none of
+  // them if the one with the keyboard is.
+  bool _selectKey(KeyEvent event) {
+    final controller = widget.controller,
+        range = controller.range.value!,
+        keys = HardwareKeyboard.instance,
+        row = controller.rowAt(range.row);
+    final isKey = switch (event.logicalKey) {
+      LogicalKeyboardKey.enter ||
+      LogicalKeyboardKey.numpadEnter ||
+      LogicalKeyboardKey.space => true,
+      _ => false,
+    };
+    if (!isKey ||
+        row == null ||
+        !controller._columnOf(range.column).selectsRows ||
+        keys.isShiftPressed ||
+        keys.isControlPressed ||
+        keys.isMetaPressed ||
+        keys.isAltPressed) {
+      return false;
+    }
+    if (event is KeyDownEvent) {
+      _selectRows(range, selected: !controller.isSelected(row));
+    }
+    return true;
+  }
+
+  void _selectRows(RawDataGridRange range, {required bool selected}) {
+    final controller = widget.controller;
+    unawaited(
+      _withRows(range.firstRow, range.lastRow, (first, last) {
+        controller.setSelected([
+          for (var i = first; i <= last; i++) ?controller.rowAt(i),
+        ], selected: selected);
+        _sayAgain();
+        return RawDataGridFetchResult.done;
+      }, again: () => _selectRows(range, selected: selected)),
+    );
   }
 
   void _toggle(_Line<R> line) {
@@ -3120,6 +3244,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     final controller = widget.controller,
         range = into ?? controller.range.value;
     if (range == null || !_isEditable) return;
+    if (controller._withText(controller._ids).isEmpty) return;
     final cells = readCells(text);
     if (_copied case (text: final copied, :final summaries)
         when copied == text) {
@@ -3152,8 +3277,13 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   // From the row [top] on, and from the first column of [range].
   void _pasteCells(List<List<String>> cells, RawDataGridRange range, int top) {
     final controller = widget.controller,
-        ids = controller._ids,
-        start = math.max(0, ids.indexOf(range.columns.first)),
+        ids = controller._withText(controller._ids),
+        start = math.max(
+          0,
+          ids.indexOf(
+            controller._withText(range.columns).firstOrNull ?? ids.first,
+          ),
+        ),
         wide = cells.fold(0, (most, line) => math.max(most, line.length)),
         columns = math.min(wide, ids.length - start);
     // They go from row to row, past the lines of groups.
@@ -3394,7 +3524,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
         _opener = event.pointer;
         return;
       }
-      _startDrawing(EdgePull.marks);
+      if (!column.selectsRows) _startDrawing(EdgePull.marks);
       _press(cell);
     }
   }
@@ -3436,7 +3566,10 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     controller.selectCell(
       cell.row,
       id,
-      extend: HardwareKeyboard.instance.isShiftPressed,
+      // On a check box Shift is for the rows.
+      extend:
+          HardwareKeyboard.instance.isShiftPressed &&
+          !controller.columns[cell.column].selectsRows,
     );
     _takeKeyboard();
   }
@@ -3550,6 +3683,8 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   Future<void> _copy({RawDataGridRange? range, bool cuts = false}) async {
     final cells = range ?? widget.controller.range.value;
     if (cells == null) return;
+    final columns = widget.controller._withText(cells.columns);
+    if (columns.isEmpty) return;
     final mine = _copying = Object();
     final loads = widget.controller._loads;
     final waits =
@@ -3559,7 +3694,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
       cells.lastRow,
       (first, last) async {
         if (_copying != mine) return RawDataGridFetchResult.cancelled;
-        final text = _textOf(cells.columns, first, last);
+        final text = _textOf(columns, first, last);
         try {
           await Clipboard.setData(ClipboardData(text: text));
         } on PlatformException {
@@ -3571,7 +3706,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
             (row, column, _, _) => column._put(row, '', context),
             first: first,
             last: last,
-            columns: cells.columns,
+            columns: columns,
           );
           _sayAgain();
         }
@@ -3649,25 +3784,30 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     _waits = line.waits;
     final isCounted = controller._loads?.isCounted ?? true;
     String say(String id) {
-      final column = controller.columns[_placeOf(id)],
-          text = row == null
-              ? column._totalText(line.totalOf(column), context)
-              : column.textOf(row, context);
+      final column = controller.columns[_placeOf(id)];
+      if (row != null && column.selectsRows) {
+        return controller.isSelected(row)
+            ? words.selectedLabel
+            : words.selectRowLabel;
+      }
+      final text = row == null
+          ? column._totalText(line.totalOf(column), context)
+          : column.textOf(row, context);
       return text.isEmpty ? words.emptyValueLabel : text;
     }
 
-    final first = controller._ids.first, otherRow = at.row != before?.row;
+    final first = controller._named, otherRow = at.row != before?.row;
     final column = controller.columns[_placeOf(at.column)];
     rawAnnounce(
       context,
       [
         if (line.waits) words.loadingLabel,
         if (otherRow && line.sumsUp)
-          _labelOf(line, controller.columns[_placeOf(first)])!,
+          _labelOf(line, controller._columnOf(controller._ids.first))!,
         if (otherRow && line.by != null) words.rowCountLabel(line.rowCount),
         if (otherRow && row != null && at.column != first) say(first),
         if (row != null || line.sumsUp && column.hasTotal) ...[
-          if (at.column != before?.column) column.label,
+          if (at.column != before?.column && !column.selectsRows) column.label,
           say(at.column),
           ?_errorOf(line.key, at.column),
         ],
@@ -3963,6 +4103,14 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   Widget _heading(int i) {
     final controller = widget.controller, column = controller.columns[i];
     final sort = controller.sortOf(column.id);
+    final selection = !column.selectsRows || controller._loads != null
+        ? null
+        : controller.selectedCount == 0
+        ? RawDataTableSelection.none
+        : controller.pageSelection;
+    final selectAll = selection == null || controller.filteredRows.isEmpty
+        ? null
+        : controller.togglePage;
     // Without rows the first one is all that Tab can reach.
     final node = _headingOf(column.id)
       ..skipTraversal = controller.rowCount > 0 || i != model.order.first;
@@ -3979,6 +4127,8 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
                 if (movingId.value == column.id) WidgetState.dragged,
                 if (_isOver(i)) WidgetState.scrolledUnder,
               },
+              selection: selection,
+              onSelectAll: selectAll,
             ),
           ),
         );
@@ -4002,7 +4152,19 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
             table: this,
             index: i,
             onChooseColumns: widget.onChooseColumns,
-            child: column.sortable
+            child: selectAll != null
+                ? RawButton(
+                    focusNode: node,
+                    onPressed: selectAll,
+                    role: RawButtonRole.checkbox,
+                    checked: selection == RawDataTableSelection.all,
+                    mixed: selection == RawDataTableSelection.some,
+                    semanticLabel: RawWidgetsLocalizations.of(context)
+                        .selectAllButtonLabel,
+                    excludeSemantics: true,
+                    builder: (context, states, _) => heading(context, states),
+                  )
+                : column.sortable
                 ? RawButton(
                     focusNode: node,
                     onPressed: () => controller.sort(column.id),
@@ -4037,7 +4199,14 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
               index: i,
               before: 0,
               after: 0,
-              builder: widget.edgeBuilder,
+              builder: switch (widget.edgeBuilder) {
+                // Its edge is at the other side.
+                final build? when column.pinned == RawDataGridPin.end => (
+                  context,
+                  states,
+                ) => Transform.flip(flipX: true, child: build(context, states)),
+                final build => build,
+              },
             ),
           ),
       ],
@@ -4175,10 +4344,14 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
         place = (row: index, column: widget.column),
         words = RawWidgetsLocalizations.of(context),
         canChange = row != null && grid._canChange(_column),
-        isFirst = _column.id == controller._ids.first,
+        isFirst =
+            _column.id ==
+            (row == null ? controller._ids.first : controller._named),
         isOpen = controller._isOpen(line),
         toggle = isFirst && line.holds ? _toggle : null,
         error = grid._errorOf(line.key, _column.id);
+    if (row != null && _column.selectsRows) return _selects(row);
+    final turns = canChange && _column._isYesNo;
     final cell = Semantics(
       hint: error,
       selected: _states.contains(WidgetState.selected) || _current
@@ -4187,6 +4360,8 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
       expanded: toggle == null ? null : isOpen,
       onTap: row == null && toggle != null
           ? toggle
+          : turns
+          ? () => _put(_column.valueOf?.call(row) != true)
           : () => grid._press(place, opens: true),
       customSemanticsActions: {
         CustomSemanticsAction(
@@ -4194,7 +4369,7 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
               ? words.expandedIconTapHint
               : words.collapsedIconTapHint,
         ): ?toggle,
-        if (canChange)
+        if (canChange && !turns)
           CustomSemanticsAction(label: words.editButtonLabel): () {
             grid
               .._ask(place)
@@ -4220,6 +4395,7 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
                 column: _column,
                 text: _column.textOf(row, context),
                 states: _states,
+                isRowSelected: controller.isSelected(row),
                 errorText: error,
                 onChanged: canChange ? _put : null,
                 depth: controller._childrenOf != null && isFirst
@@ -4230,9 +4406,9 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
               ),
             ),
     );
+    // One thing for a screen reader, also with a tooltip or a checkbox in it.
     return error == null
-        ? cell
-        // One thing for a screen reader, also with a tooltip in it.
+        ? (turns ? MergeSemantics(child: cell) : cell)
         : MergeSemantics(
             child: CellReason(
               isAt:
@@ -4242,13 +4418,55 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
           );
   }
 
+  // The same for the check box of a row, which has the whole cell for a press.
+  void _select() {
+    final grid = widget.grid, controller = grid.widget.controller;
+    if (!grid._ask((row: widget.index, column: widget.column))) return;
+    controller.toggle(
+      controller.rowAt(widget.index)!,
+      extend: HardwareKeyboard.instance.isShiftPressed,
+    );
+    grid._sayAgain();
+  }
+
+  Widget _selects(R row) {
+    final _Cell(:grid, :index) = widget;
+    final controller = grid.widget.controller,
+        words = RawWidgetsLocalizations.of(context),
+        name = controller._columnOf(controller._named).textOf(row, context),
+        isSelected = controller.isSelected(row);
+    return Semantics(
+      label: name.isEmpty ? words.selectRowLabel : words.selectForLabel(name),
+      checked: isSelected,
+      selected: _current ? true : null,
+      onTap: _select,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _select,
+        child: grid.widget.cellBuilder(
+          context,
+          RawDataGridCell(
+            row: row,
+            index: index,
+            column: _column,
+            text: '',
+            states: _states,
+            isRowSelected: isSelected,
+            onChanged: (_) => _select(),
+          ),
+        ),
+      ),
+    );
+  }
+
   // A row that isn't there yet, or that couldn't be loaded.
   Widget _waiting() {
     final _Cell(:grid, :index, :column) = widget;
     final controller = grid.widget.controller, loads = controller._loads!;
-    final isLoading = loads.errorAt(index) == null;
+    final isLoading = loads.errorAt(index) == null && !_column.selectsRows;
     return Semantics(
-      label: isLoading && _column.id == controller._ids.first
+      label: isLoading && _column.id == controller._named
           ? RawWidgetsLocalizations.of(context).loadingLabel
           : null,
       selected: _current ? true : null,
