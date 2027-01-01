@@ -1,6 +1,6 @@
 # Data grid: `MinimalDataGrid`
 
-A data grid is a table of thousands of rows whose cells people can select and copy.
+A data grid is a table of thousands of rows whose cells people can select, copy and change.
 
 **Use it** for records people work through, such as the time entries of a year.
 
@@ -17,6 +17,7 @@ A data grid is a table of thousands of rows whose cells people can select and co
 - `String? semanticLabel`: What a screen reader calls the grid.
 - `RawTableLayout layout = const RawTableLayout()`: The widths and the order people chose, and the columns they hid, as `onLayoutChanged` gave them.
 - `ValueChanged<RawTableLayout>? onLayoutChanged`: Called with the new layout when people have changed it.
+- `ValueChanged<List<RawDataGridChange<R>>>? onRowsChanged`: Called with the rows that people have changed, all at once for what they paste.
 - `Widget? Function(BuildContext, RawDataGridCell<R>)? cellBuilder`: Builds a cell in place of its text, such as a status badge; return null for a cell with its text.
 - `FocusNode? focusNode`: The focus of the grid; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it comes, if nothing else has it.
@@ -30,6 +31,12 @@ A data grid is a table of thousands of rows whose cells people can select and co
 - `required RawDataGridColumn<R> column`: The column.
 - `required String text`: What the cell says.
 - `required Set<WidgetState> states`: The states: `WidgetState.hovered` while a mouse is over the row, `WidgetState.focused` in the cell with the keyboard, `WidgetState.selected` in a selected row and in each of several selected cells, `WidgetState.dragged` while the column is moved, when the cell lies over others, and `WidgetState.scrolledUnder` in the pinned column that others scroll away under, for a line between them.
+- `ValueChanged<Object?>? onChanged`: Puts another value into the cell, for a check box or a switch in it: a `bool` in a column with yes or no.
+
+`RawDataGridChange<R>(…)`: A row that people have changed in a `RawDataGrid`.
+
+- `required R before`: The row as it was.
+- `required R after`: The row with the new values.
 
 `RawDataGridController<R>(…)`: Holds the rows of a `RawDataGrid`, and how they are filtered, sorted and selected.
 
@@ -47,6 +54,8 @@ A data grid is a table of thousands of rows whose cells people can select and co
 - `Map<String, bool> shown = const {}`: The columns that people hid or showed, by their ids: false for one that is hidden, and true for one that started hidden (`RawTableColumn.startsHidden`) and isn't any more.
 
 `RawTableLayout.fromJson(…)`: The layout that `toJson` wrote. Also takes `Map<String, Object?> json`. Without `order`, `widths`, `room`, `shown`.
+
+Used with it: [`MinimalButton`](button.md), [`MinimalButtonVariant`](button.md).
 
 ## Copy hours into a spreadsheet
 
@@ -122,6 +131,126 @@ class _CopyHoursState extends State<CopyHours> {
       semanticLabel: 'Time entries',
       layout: layout,
       onLayoutChanged: (now) => setState(() => layout = now),
+    ),
+  );
+}
+```
+
+## Change the hours
+
+Type over a cell, or open it with Enter, a double click or a second tap, and go on with Enter or Tab. Paste a column from your spreadsheet into Hours: the grid reads numbers, money and dates in the language of the app and says how many values didn't fit. Your app gets all rows that changed at once, so that one press of Undo takes them back.
+
+```dart
+import 'package:minimal_ui/minimal_ui.dart';
+
+typedef Entry = ({int id, String task, double hours, bool isBilled});
+
+class ChangeHours extends StatefulWidget {
+  const ChangeHours({super.key});
+  @override
+  State<ChangeHours> createState() => _ChangeHoursState();
+}
+
+class _ChangeHoursState extends State<ChangeHours> {
+  static const tasks = ['Draw the map', 'Press check', 'Write captions'];
+
+  final entries = RawDataGridController<Entry>(
+    rows: [
+      for (var i = 0; i < 2000; i++)
+        (
+          id: i,
+          task: tasks[i % 3],
+          hours: (i * 7 % 15 + 1) / 4,
+          isBilled: i % 4 == 0,
+        ),
+    ],
+    rowKey: (entry) => entry.id,
+    columns: [
+      RawDataGridColumn.text(
+        id: 'task',
+        label: 'Task',
+        minWidth: 150,
+        valueOf: (entry) => entry.task,
+        withValue: (entry, task) => (
+          id: entry.id,
+          task: task,
+          hours: entry.hours,
+          isBilled: entry.isBilled,
+        ),
+      ),
+      RawDataGridColumn.number(
+        id: 'hours',
+        label: 'Hours',
+        width: 90,
+        fractionDigits: 2,
+        valueOf: (entry) => entry.hours,
+        withValue: (entry, hours) => hours != null && hours > 24
+            ? throw const FormatException('24 hours at most')
+            : (
+                id: entry.id,
+                task: entry.task,
+                hours: hours?.toDouble() ?? 0,
+                isBilled: entry.isBilled,
+              ),
+      ),
+      RawDataGridColumn.yesNo(
+        id: 'billed',
+        label: 'Billed',
+        width: 90,
+        valueOf: (entry) => entry.isBilled,
+        withValue: (entry, isBilled) => (
+          id: entry.id,
+          task: entry.task,
+          hours: entry.hours,
+          isBilled: isBilled,
+        ),
+      ),
+    ],
+  );
+  final changed = <List<RawDataGridChange<Entry>>>[];
+
+  void put(Iterable<Entry> rows) {
+    final now = {for (final entry in rows) entry.id: entry};
+    setState(
+      () => entries.rows = [
+        for (final entry in entries.rows) now[entry.id] ?? entry,
+      ],
+    );
+  }
+
+  @override
+  void dispose() {
+    entries.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 480, maxHeight: 340),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        Expanded(
+          child: MinimalDataGrid(
+            controller: entries,
+            semanticLabel: 'Time entries',
+            onRowsChanged: (changes) {
+              changed.add(changes);
+              put([for (final change in changes) change.after]);
+            },
+          ),
+        ),
+        MinimalButton(
+          variant: MinimalButtonVariant.secondary,
+          onPressed: changed.isEmpty
+              ? null
+              : () => put([
+                  for (final change in changed.removeLast()) change.before,
+                ]),
+          child: const Text('Undo'),
+        ),
+      ],
     ),
   );
 }
