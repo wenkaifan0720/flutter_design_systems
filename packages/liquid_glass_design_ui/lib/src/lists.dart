@@ -2175,20 +2175,24 @@ mixin _Passing<W extends StatefulWidget>
           ),
           null => null,
         },
-        child: IgnorePointer(
-          ignoring: e.going,
-          child: ExcludeSemantics(
-            excluding: e.going,
-            child: _Ruled(
-              child: column != null
-                  ? row
-                  : ShapeHolder(
-                      shape: GlassShape.rounded(
-                        e.first ? look.radius : 0,
-                        bottom: e.last ? look.radius : 0,
+        // On its way out it is out of reach, for the keyboard too.
+        child: ExcludeFocus(
+          excluding: e.going,
+          child: IgnorePointer(
+            ignoring: e.going,
+            child: ExcludeSemantics(
+              excluding: e.going,
+              child: _Ruled(
+                child: column != null
+                    ? row
+                    : ShapeHolder(
+                        shape: GlassShape.rounded(
+                          e.first ? look.radius : 0,
+                          bottom: e.last ? look.radius : 0,
+                        ),
+                        child: Ground(color: look.color, child: _cut(row)),
                       ),
-                      child: Ground(color: look.color, child: _cut(row)),
-                    ),
+              ),
             ),
           ),
         ),

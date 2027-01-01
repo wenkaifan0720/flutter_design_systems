@@ -76,6 +76,8 @@
   stayed in the card's place for some .4 s.
 - **A card in a `GlassContextMenu` stays in sight while a finger holds it, also after the menu had no items for a while**, as when several cards
   are picked. With a Mac's sizes it was gone until the menu opened.
+- **Tab passes a row that is on its way out of a `GlassListSection` or a `GlassSliverListSection`**, and a row that had the keyboard gives it up
+  as it goes. Until it was gone it could still be reached, and Tab went back to it.
 - **The hint of a `GlassTextField` and of the command palette goes with the first letter**, as an iPhone's does. For a frame or two it stood under it.
 
 ## 1.5.3
