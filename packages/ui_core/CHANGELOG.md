@@ -140,6 +140,17 @@
 - **`RawImageCrop` is that part as a value**: a rectangle in the image's own pixels and how it is turned, equal by its content, to and from JSON, for
   a server that cuts. `toImage` cuts here, such as for an upload, and **`RawCroppedImage` shows the part in any `Image` or avatar**. A photo is cut
   as people see it, however the camera was held, and one of 48 megapixels takes about 30 MB on a phone while people crop it, not 195.
+- **People zoom in a `RawChart`** when you give it a `range`: with two fingers, with Control or Command and the wheel, or by marking a part with the
+  mouse. Then one finger or a sideways wheel moves it, and at its end goes on to the page or the pager around it. The keys + and - zoom, 0 or a
+  double click shows all, and Shift with an arrow moves it. The heights follow what is in view: they grow at once and shrink when the hand lets go.
+- **Several charts show the same part** when they have the same `RawChartRangeController`. Its value is a `RawChartRange`, such as
+  `RawChartRange.last(30)` for the last 30 days, which stays there as new days come, and `null` is everything. So "7 days, 30 days, All" is a row
+  of buttons of yours.
+- **`RawChartOverview` is a small chart of everything below**, with a window on the part in view. People drag the window or one of its two ends, or
+  press where it should go, and the keyboard and a screen reader move all three.
+- `RawChartDetails.linesOf(series)` gives the lines to draw: what is in view, in pieces where values are missing, and only the lowest and the
+  highest for every two pixels. In Chrome with the processor slowed down six times, two charts of 10,000 points each move at 55 to 60 frames a
+  second with it, and at 5 when every point is drawn. `inView` is the same for bars, and `marked` the part under a mouse that marks.
 - Words in all languages for it, such as `cropImageLabel`, `turnLeftTooltip`, `mirrorTooltip`, `straightenLabel` and `resetButtonLabel`.
 
 ### Changed
