@@ -70,6 +70,27 @@ void main() {
     }, variant: TargetPlatformVariant.only(platform));
   }
 
+  testWidgets("a companion's mark is no larger beside the face in large text", (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=today&scale=2', width: 1440);
+    // Without room for the names, each mark is on its face's corner.
+    final marks = find.descendant(
+      of: find.byType(PositionedDirectional),
+      matching: find.byType(PixelWorkMark),
+    );
+    expect(marks, findsWidgets);
+    for (final mark in marks.evaluate()) {
+      final faces = find
+          .ancestor(
+            of: find.byWidget(mark.widget),
+            matching: find.byType(Stack),
+          )
+          .first;
+      expect(mark.size!.width, lessThan(tester.getSize(faces).width / 2));
+    }
+  });
+
   testWidgets('the count beside Comments is whole in letters twice as large', (
     tester,
   ) async {
