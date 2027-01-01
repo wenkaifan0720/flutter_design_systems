@@ -182,11 +182,12 @@ void testPeriodPickers({
     if (!isInPage) await openByKey(tester);
     // The calendar is one stop for Tab, and the arrows go through its months.
     bool isInside() {
-      final focused = FocusManager.instance.primaryFocus!.rect;
+      final focused = FocusManager.instance.primaryFocus!;
+      if (focused is FocusScopeNode) return false;
       return [
         for (final name in const ['October 2026', 'November 2026'])
           _find(tester, name),
-      ].every((place) => place != null && focused.contains(place.center));
+      ].every((place) => place != null && focused.rect.contains(place.center));
     }
 
     for (var tabs = 0; tabs < 12 && !isInside(); tabs++) {

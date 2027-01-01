@@ -1603,6 +1603,8 @@ class _MonthArrows extends StatelessWidget {
     this.on = true,
     required this.previous,
     required this.next,
+    this.previousLabel,
+    this.nextLabel,
   });
 
   final double column;
@@ -1611,10 +1613,15 @@ class _MonthArrows extends StatelessWidget {
   final bool on;
   final VoidCallback? previous;
   final VoidCallback? next;
+  // What the two do, where they don't turn to another month.
+  final String? previousLabel;
+  final String? nextLabel;
 
   @override
   Widget build(BuildContext context) {
     final strings = ExpressiveLocalizations.of(context);
+    final previousLabel = this.previousLabel ?? strings.previousMonth;
+    final nextLabel = this.nextLabel ?? strings.nextMonth;
     final slot = math.max(column, ExpressiveDatePickerBehavior.cellSize);
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -1626,8 +1633,8 @@ class _MonthArrows extends StatelessWidget {
               child: ExpressiveIconButton(
                 Icon(_monthBack(context)),
                 onPressed: previous,
-                semanticLabel: strings.previousMonth,
-                tooltip: strings.previousMonth,
+                semanticLabel: previousLabel,
+                tooltip: previousLabel,
               ),
             ),
           ),
@@ -1638,8 +1645,8 @@ class _MonthArrows extends StatelessWidget {
               child: ExpressiveIconButton(
                 Icon(_monthOn(context)),
                 onPressed: next,
-                semanticLabel: strings.nextMonth,
-                tooltip: strings.nextMonth,
+                semanticLabel: nextLabel,
+                tooltip: nextLabel,
               ),
             ),
           ),
@@ -1692,12 +1699,14 @@ class _YearMenuButton extends StatelessWidget {
     required this.expanded,
     required this.color,
     required this.onTap,
+    this.semanticLabel,
   });
 
   final String label;
   final bool expanded;
   final Color color;
   final VoidCallback onTap;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -1716,6 +1725,7 @@ class _YearMenuButton extends StatelessWidget {
       contentColor: ambient,
       onPressed: onTap,
       semanticLabel:
+          semanticLabel ??
           '$label, ${expanded ? ExpressiveLocalizations.of(context).toDays : ExpressiveLocalizations.of(context).toYears}',
       child: ExpressiveStyledContent(
         minimumSize: const Size(0, ExpressiveButtonSmallTokens.containerHeight),
@@ -3167,7 +3177,8 @@ class _NamedRanges extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // The docked date picker.
 
-/// A field that opens a calendar beside it. A chosen day closes the calendar.
+/// A field that opens a calendar beside it, to choose a day, or with another
+/// [unit] a whole week, month, quarter or year. A choice closes the calendar.
 ///
 /// The date can't be typed in it.
 class ExpressiveDockedDatePicker extends StatefulWidget {
@@ -3181,7 +3192,9 @@ class ExpressiveDockedDatePicker extends StatefulWidget {
     this.lastDate,
     this.selectableDayPredicate,
     this.currentDate,
+    this.unit = RawCalendarUnit.day,
     this.firstDayOfWeek,
+    this.showWeekNumbers,
     this.supportingText,
     this.format,
     this.kind = ExpressiveTextFieldKind.filled,
@@ -3217,6 +3230,14 @@ class ExpressiveDockedDatePicker extends StatefulWidget {
   /// The first day of the week, from [DateTime.monday] to [DateTime.sunday];
   /// that of the app's language when null.
   final int? firstDayOfWeek;
+
+  /// What people choose: a day, or a whole week, month, quarter or year, which
+  /// [value] has as its first day.
+  final RawCalendarUnit unit;
+
+  /// Whether the number of each week is beside it, and that of a chosen week in
+  /// the field; when null, only where people choose weeks.
+  final bool? showWeekNumbers;
 
   /// The help text under it.
   final String? supportingText;
@@ -3279,7 +3300,22 @@ class ExpressiveDockedDatePicker extends StatefulWidget {
           defaultValue: null,
         ),
       )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
       ..add(IntProperty('firstDayOfWeek', firstDayOfWeek, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'showWeekNumbers',
+          value: showWeekNumbers,
+          ifTrue: 'week numbers',
+          ifFalse: 'no week numbers',
+        ),
+      )
       ..add(
         StringProperty('supportingText', supportingText, defaultValue: null),
       )
@@ -3305,8 +3341,51 @@ class _ExpressiveDockedDatePickerState
   final TextEditingController _text = TextEditingController();
   bool _open = false;
 
-  String _shown(DateTime? day) =>
-      day == null ? '' : widget.format?.call(day) ?? _fieldDate(context, day);
+  String _shown(DateTime? day) => day == null
+      ? ''
+      : widget.format?.call(day) ??
+            (widget.unit == RawCalendarUnit.day
+                ? _fieldDate(context, day)
+                : RawPeriodWords.of(context).dateLabel(
+                    day,
+                    unit: widget.unit,
+                    firstWeekday: widget.firstDayOfWeek,
+                    numbersWeeks: widget.showWeekNumbers ?? true,
+                  ));
+
+  // The calendar of whole weeks, months, quarters or years, and that with the
+  // numbers of the weeks, in the container of the date picker.
+  Widget _periods(DateTime? chosen, ValueChanged<DateTime> onChanged) =>
+      ColoredBox(
+        color: context.expressiveTheme.colors.role(
+          ExpressiveDatePickerModalTokens.containerColor,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            ExpressiveDatePickerBehavior.horizontalPadding,
+            0,
+            ExpressiveDatePickerBehavior.horizontalPadding,
+            ExpressiveSpacing.s12,
+          ),
+          child: ExpressiveCalendar(
+            style: widget.style,
+            unit: widget.unit,
+            value: chosen,
+            firstDate:
+                widget.firstDate ??
+                DateTime(ExpressiveDatePickerBehavior.firstYear.toInt()),
+            lastDate:
+                widget.lastDate ??
+                DateTime(ExpressiveDatePickerBehavior.lastYear.toInt(), 12, 31),
+            selectableDayPredicate: widget.selectableDayPredicate,
+            currentDate: widget.currentDate,
+            firstDayOfWeek: widget.firstDayOfWeek,
+            showWeekNumbers: widget.showWeekNumbers,
+            autofocus: true,
+            onChanged: onChanged,
+          ),
+        ),
+      );
 
   // The app's language decides how the date is printed.
   @override
@@ -3322,7 +3401,10 @@ class _ExpressiveDockedDatePickerState
     if (!_sameDay(old.value, widget.value) &&
         !(old.value == null && widget.value == null)) {
       _text.text = _shown(widget.value);
-    } else if (old.format != widget.format) {
+    } else if (old.format != widget.format ||
+        old.unit != widget.unit ||
+        old.firstDayOfWeek != widget.firstDayOfWeek ||
+        old.showWeekNumbers != widget.showWeekNumbers) {
       _text.text = _shown(widget.value);
     }
   }
@@ -3350,22 +3432,29 @@ class _ExpressiveDockedDatePickerState
         child: SizedBox(
           width: ExpressiveDatePickerModalTokens.containerWidth,
           child: StatefulBuilder(
-            builder: (context, update) => ExpressiveDatePicker(
-              style: widget.style,
-              selected: chosen,
-              showHeader: false,
-              showModeToggle: false,
-              firstDate: widget.firstDate,
-              lastDate: widget.lastDate,
-              selectableDayPredicate: widget.selectableDayPredicate,
-              currentDate: widget.currentDate,
-              firstDayOfWeek: widget.firstDayOfWeek,
-              onChanged: (d) {
-                update(() => chosen = d);
-                widget.onChanged?.call(d);
+            builder: (context, update) {
+              void choose(DateTime day) {
+                update(() => chosen = day);
+                widget.onChanged?.call(day);
                 ExpressivePopover.close(context);
-              },
-            ),
+              }
+
+              return widget.unit != RawCalendarUnit.day ||
+                      (widget.showWeekNumbers ?? false)
+                  ? _periods(chosen, choose)
+                  : ExpressiveDatePicker(
+                      style: widget.style,
+                      selected: chosen,
+                      showHeader: false,
+                      showModeToggle: false,
+                      firstDate: widget.firstDate,
+                      lastDate: widget.lastDate,
+                      selectableDayPredicate: widget.selectableDayPredicate,
+                      currentDate: widget.currentDate,
+                      firstDayOfWeek: widget.firstDayOfWeek,
+                      onChanged: choose,
+                    );
+            },
           ),
         ),
       ),
@@ -3383,7 +3472,9 @@ class _ExpressiveDockedDatePickerState
       controller: _text,
       kind: widget.kind,
       labelText: widget.label ?? ExpressiveLocalizations.of(context).date,
-      hintText: ExpressiveLocalizations.of(context).datePattern,
+      hintText: widget.unit == RawCalendarUnit.day
+          ? ExpressiveLocalizations.of(context).datePattern
+          : null,
       helperText: widget.supportingText,
       errorText: widget.errorText,
       readOnly: true,
@@ -3469,77 +3560,6 @@ class ExpressiveDateTimePicker extends StatelessWidget {
   /// The style of the field.
   final ExpressiveComponentThemeData? style;
 
-  // The outlined frame round the figures; [trailing] at its end.
-  ({
-    RawDateFieldFrameBuilder frame,
-    RawDateLiteralBuilder literal,
-    RawDateSegmentBuilder segment,
-  })
-  _outlined(
-    BuildContext context, {
-    required bool enabled,
-    required Widget trailing,
-  }) {
-    final t = context.expressiveTheme;
-    final c = t.colors;
-    final figures = t.type.bodyLarge.copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    return (
-      frame: (context, states, segments) => ExpressiveFieldFrame(
-        states: {...states, if (errorText != null) WidgetState.error},
-        style: style,
-        padding: const EdgeInsetsDirectional.only(
-          start: ExpressiveSpacing.s16,
-          end: ExpressiveSpacing.s4,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: segments,
-              ),
-            ),
-            trailing,
-          ],
-        ),
-      ),
-      literal: (context, literal) => Text(
-        literal,
-        style: figures.copyWith(
-          color: enabled
-              ? c.onSurfaceVariant
-              : c.onSurface.withValues(alpha: 0.38),
-        ),
-      ),
-      segment: (context, segment) {
-        final on = enabled && segment.states.contains(WidgetState.focused);
-        return DecoratedBox(
-          decoration: ShapeDecoration(
-            color: on ? c.primaryContainer : null,
-            shape: t.shapes.extraSmall,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: Text(
-              segment.text,
-              style: figures.copyWith(
-                color: !enabled
-                    ? c.onSurface.withValues(alpha: 0.38)
-                    : on
-                    ? c.onPrimaryContainer
-                    : segment.isPlaceholder
-                    ? c.onSurfaceVariant
-                    : c.onSurface,
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   Future<void> _show(BuildContext context) async {
     final strings = ExpressiveLocalizations.of(context);
     final raw = RawWidgetsLocalizations.of(context);
@@ -3563,9 +3583,11 @@ class ExpressiveDateTimePicker extends StatelessWidget {
               ExpressivePopover.close(popover);
             },
             builder: (context, picker) {
-              final time = _outlined(
+              final time = _typedField(
                 context,
                 enabled: true,
+                isError: errorText != null,
+                style: style,
                 trailing: const Padding(
                   padding: EdgeInsets.all(ExpressiveSpacing.s8),
                   child: ExpressiveGlyph(RawGlyph.clock),
@@ -3646,9 +3668,11 @@ class ExpressiveDateTimePicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onChanged != null;
     final strings = ExpressiveLocalizations.of(context);
-    final field = _outlined(
+    final field = _typedField(
       context,
       enabled: enabled,
+      isError: errorText != null,
+      style: style,
       trailing: ExpressiveIconButton(
         const ExpressiveGlyph(RawGlyph.calendar),
         onPressed: enabled ? () => _show(context) : null,
@@ -3734,6 +3758,242 @@ class ExpressiveDateTimePicker extends StatelessWidget {
         ),
       );
   }
+}
+
+/// A field for a range of times in a day, such as opening hours, which people
+/// type. It shows the length beside them.
+///
+/// An end before the start is on the next day, as of a night shift, and the field
+/// says so.
+///
+/// ```dart
+/// ExpressiveTimeRangePicker(label: 'Opening hours', value: hours, onChanged: (next) => setState(() => hours = next))
+/// ```
+class ExpressiveTimeRangePicker extends StatelessWidget {
+  /// A field with [value].
+  const ExpressiveTimeRangePicker({
+    required this.value,
+    required this.onChanged,
+    this.label,
+    this.supportingText,
+    this.errorText,
+    this.alwaysUse24HourFormat,
+    this.semanticLabel,
+    this.style,
+    super.key,
+  });
+
+  /// The range; null while a part of it is empty.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label.
+  final String? label;
+
+  /// The help text under it.
+  final String? supportingText;
+
+  /// The error text under it.
+  final String? errorText;
+
+  /// Whether it uses a 24-hour clock; null follows the platform.
+  final bool? alwaysUse24HourFormat;
+
+  /// What a screen reader calls it, where it has no [label].
+  final String? semanticLabel;
+
+  /// The style of the field.
+  final ExpressiveComponentThemeData? style;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final t = context.expressiveTheme;
+    final words = RawPeriodWords.of(context);
+    final enabled = change != null;
+    final isWrong = range != null && range.isEmpty;
+    final error = errorText ?? (isWrong ? words.sameTimesLabel : null);
+    final quiet = enabled
+        ? t.colors.onSurfaceVariant
+        : t.colors.onSurface.withValues(alpha: 0.38);
+    final field = _typedField(
+      context,
+      enabled: enabled,
+      isError: error != null,
+      style: style,
+      trailing: Padding(
+        padding: const EdgeInsets.all(ExpressiveSpacing.s8),
+        child: IconTheme.merge(
+          data: IconThemeData(color: quiet),
+          child: const ExpressiveGlyph(RawGlyph.clock),
+        ),
+      ),
+    );
+    return ExpressiveFormField(
+      labelText: label,
+      helperText: supportingText,
+      errorText: error,
+      enabled: enabled,
+      child: RawTimeRangeField(
+        value: range,
+        onChanged: change,
+        alwaysUse24HourFormat: alwaysUse24HourFormat,
+        semanticLabel: label ?? semanticLabel,
+        frameBuilder: (context, states, times) => field.frame(
+          context,
+          states,
+          // On one line, or under one another where that is too long.
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: ExpressiveSpacing.s12,
+            children: [
+              times,
+              if (range != null && !isWrong)
+                // A screen reader hears it with the range.
+                ExcludeSemantics(
+                  child: Padding(
+                    // On the line of the figures, which have room round them.
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: Text(
+                      [
+                        words.durationLabel(range.duration),
+                        if (range.endsNextDay) words.nextDayLabel,
+                      ].join(' · '),
+                      style: t.type.bodyMedium.copyWith(color: quiet),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        literalBuilder: field.literal,
+        separatorBuilder: (context) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: ExpressiveSpacing.s4),
+          child: field.literal(context, '–'),
+        ),
+        segmentBuilder: field.segment,
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RawTimeRange?>('value', value, defaultValue: null),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawTimeRange?>?>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(
+        StringProperty('supportingText', supportingText, defaultValue: null),
+      )
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'alwaysUse24HourFormat',
+          value: alwaysUse24HourFormat,
+          ifTrue: '24-hour',
+          ifFalse: '12-hour',
+        ),
+      )
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
+  }
+}
+
+// The outlined frame round the figures; [trailing] at its end.
+({
+  RawDateFieldFrameBuilder frame,
+  RawDateLiteralBuilder literal,
+  RawDateSegmentBuilder segment,
+})
+_typedField(
+  BuildContext context, {
+  required bool enabled,
+  required Widget trailing,
+  bool isError = false,
+  ExpressiveComponentThemeData? style,
+}) {
+  final t = context.expressiveTheme;
+  final c = t.colors;
+  final figures = t.type.bodyLarge.copyWith(
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+  return (
+    frame: (context, states, segments) => ExpressiveFieldFrame(
+      states: {...states, if (isError) WidgetState.error},
+      style: style,
+      padding: const EdgeInsetsDirectional.only(
+        start: ExpressiveSpacing.s16,
+        end: ExpressiveSpacing.s4,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: segments,
+            ),
+          ),
+          trailing,
+        ],
+      ),
+    ),
+    literal: (context, literal) => Text(
+      literal,
+      style: figures.copyWith(
+        color: enabled
+            ? c.onSurfaceVariant
+            : c.onSurface.withValues(alpha: 0.38),
+      ),
+    ),
+    segment: (context, segment) {
+      final on = enabled && segment.states.contains(WidgetState.focused);
+      return DecoratedBox(
+        decoration: ShapeDecoration(
+          color: on ? c.primaryContainer : null,
+          shape: t.shapes.extraSmall,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Text(
+            segment.text,
+            style: figures.copyWith(
+              color: !enabled
+                  ? c.onSurface.withValues(alpha: 0.38)
+                  : on
+                  ? c.onPrimaryContainer
+                  : segment.isPlaceholder
+                  ? c.onSurfaceVariant
+                  : c.onSurface,
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -7679,10 +7939,11 @@ double _timeSupportingHeight(BuildContext context) {
 // ---------------------------------------------------------------------------
 
 /// A calendar on a page, to choose a day, or with [ExpressiveCalendar.range] a
-/// range.
+/// range. With another [unit] people choose whole weeks, months, quarters or
+/// years.
 ///
-/// The arrow keys move by a day or a week, and Page Up and Page Down by a
-/// month.
+/// The name of the month leads to the other months and years. The arrow keys
+/// move by a day or a week, and Page Up and Page Down by a month.
 ///
 /// ```dart
 /// ExpressiveCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), value: day, onChanged: setDay)
@@ -7696,8 +7957,10 @@ class ExpressiveCalendar extends StatefulWidget {
     this._onChanged,
     this.currentDate,
     this.selectableDayPredicate,
+    this.unit = RawCalendarUnit.day,
     this.months = 1,
     this.firstDayOfWeek,
+    this.showWeekNumbers,
     this.focusNode,
     this.autofocus = false,
     this.style,
@@ -7718,9 +7981,11 @@ class ExpressiveCalendar extends StatefulWidget {
     void Function(DateTime? start, DateTime? end)? onChanged,
     this.currentDate,
     this.selectableDayPredicate,
+    this.unit = RawCalendarUnit.day,
     this.months = 1,
     this.namedRanges = const [],
     this.firstDayOfWeek,
+    this.showWeekNumbers,
     this.focusNode,
     this.autofocus = false,
     this.style,
@@ -7742,7 +8007,14 @@ class ExpressiveCalendar extends StatefulWidget {
   /// Whether a day can be chosen; when null, every day can.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months are side by side.
+  /// What people choose: days, or whole weeks, months, quarters or years.
+  ///
+  /// The value of a month is its first day, and a range of months ends on the
+  /// last day of its last month.
+  final RawCalendarUnit unit;
+
+  /// How many months are side by side, or with months, quarters or years how
+  /// many pages of them.
   final int months;
 
   /// Ranges to choose by name, such as "Last 7 days", beside or above the
@@ -7752,6 +8024,10 @@ class ExpressiveCalendar extends StatefulWidget {
   /// The first day of the week, from [DateTime.monday] to [DateTime.sunday];
   /// that of the app's language when null.
   final int? firstDayOfWeek;
+
+  /// Whether the number of each week is beside it; when null, only where people
+  /// choose weeks.
+  final bool? showWeekNumbers;
 
   /// The first day of the range, or null.
   final DateTime? start;
@@ -7800,6 +8076,13 @@ class ExpressiveCalendar extends StatefulWidget {
           selectableDayPredicate,
         ),
       )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
       ..add(IntProperty('months', months, defaultValue: 1))
       ..add(
         IterableProperty<String>('namedRanges', [
@@ -7807,6 +8090,14 @@ class ExpressiveCalendar extends StatefulWidget {
         ], ifEmpty: null),
       )
       ..add(IntProperty('firstDayOfWeek', firstDayOfWeek, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'showWeekNumbers',
+          value: showWeekNumbers,
+          ifTrue: 'week numbers',
+          ifFalse: 'no week numbers',
+        ),
+      )
       ..add(DiagnosticsProperty<DateTime?>('start', start, defaultValue: null))
       ..add(DiagnosticsProperty<DateTime?>('end', end, defaultValue: null))
       ..add(
@@ -7837,6 +8128,7 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
   RawCalendarController _make() => RawCalendarController(
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
+    unit: widget.unit,
     mode: widget._range ? RawCalendarMode.range : RawCalendarMode.single,
     selectedDate: widget._value,
     selectedRange: widget._range && widget.start != null
@@ -7850,10 +8142,18 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
   void didUpdateWidget(ExpressiveCalendar old) {
     super.didUpdateWidget(old);
     final range = _controller.selectedRange;
-    final changed = widget._range
-        ? range?.start != widget.start || range?.end != widget.end
-        : _controller.selectedDate != widget._value;
+    final changed = switch (widget._value) {
+      // Another day of the month that is chosen changes nothing.
+      _ when widget._range && widget.unit != RawCalendarUnit.day =>
+        (widget.start != old.start || widget.end != old.end) &&
+            (range?.start != widget.start || range?.end != widget.end),
+      _ when widget._range =>
+        range?.start != widget.start || range?.end != widget.end,
+      final day? => !_controller.isSelected(day),
+      null => _controller.selectedDate != null,
+    };
     if (changed ||
+        old.unit != widget.unit ||
         old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate ||
         old._range != widget._range) {
@@ -7868,13 +8168,12 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
     super.dispose();
   }
 
-  // The place of [month] among those that show.
-  int _placeOf(DateTime month) {
-    final first = _controller.month;
-    return (month.year - first.year) * DateTime.monthsPerYear +
-        month.month -
-        first.month;
-  }
+  bool get _numbersWeeks =>
+      widget.showWeekNumbers ?? widget.unit == RawCalendarUnit.week;
+
+  // The width of a page: seven days, and the numbers of their weeks.
+  double get _width =>
+      _month + (_numbersWeeks ? ExpressiveDatePickerBehavior.cellSize : 0);
 
   void _changed(DateTime day) {
     if (widget._range) {
@@ -7897,7 +8196,7 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
   Widget _buildWithNamedRanges(BuildContext context, BoxConstraints box) {
     const gap = ExpressiveSpacing.s24;
     final months = widget.months;
-    final width = months * _month + (months - 1) * gap;
+    final width = months * _width + (months - 1) * gap;
     final beside = box.maxWidth >= _NamedRanges.width + gap + width;
     final list = _NamedRanges(
       controller: _controller,
@@ -7942,6 +8241,7 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
       months: widget.months,
       firstWeekday: widget.firstDayOfWeek ?? strings.firstDayOfWeek,
       showOutsideDays: false,
+      showWeekNumbers: _numbersWeeks,
       // Where seven 48dp cells do not fit, a day keeps its 48dp cell and
       // overhangs its seventh, as the date picker's days do.
       minDayWidth: ExpressiveDatePickerBehavior.cellSize,
@@ -7953,8 +8253,8 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
           const gap = ExpressiveSpacing.s24;
           // Side by side at their own width; one under the other as wide as
           // there is room.
-          final width = months.length > 1 && box.maxWidth >= 2 * _month + gap
-              ? _month
+          final width = months.length > 1 && box.maxWidth >= 2 * _width + gap
+              ? _width
               : box.maxWidth;
           return Wrap(
             spacing: gap,
@@ -7968,35 +8268,60 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
       // The month's width is its grid's: the arrows stand on the columns of
       // the week's last two days. At large text a long month takes a second
       // line, and the row grows with it.
-      headerBuilder: (context, header) => ConstrainedBox(
-        constraints: const BoxConstraints(
-          minHeight: ExpressiveDatePickerBehavior.monthYearHeight,
-        ),
-        child: LayoutBuilder(
-          builder: (context, constraints) => Row(
-            children: <Widget>[
-              const SizedBox(width: ExpressiveSpacing.s12),
-              Expanded(
-                child: Text(
-                  header.label,
-                  style: t.type.labelLarge.copyWith(color: colors.navigation),
-                ),
-              ),
-              IconTheme.merge(
-                data: IconThemeData(color: colors.navigation),
-                child: _MonthArrows(
-                  column: constraints.maxWidth / DateTime.daysPerWeek,
-                  // Back over the first month, on over the last.
-                  back: _placeOf(header.month) == 0,
-                  on: _placeOf(header.month) == widget.months - 1,
-                  previous: header.previous,
-                  next: header.next,
-                ),
-              ),
-            ],
+      headerBuilder: (context, header) {
+        final showsDays = header.unit.index <= RawCalendarUnit.week.index;
+        return ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: ExpressiveDatePickerBehavior.monthYearHeight,
           ),
-        ),
-      ),
+          child: LayoutBuilder(
+            builder: (context, constraints) => Row(
+              children: <Widget>[
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: header.zoomOut == null
+                        ? Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              start: ExpressiveSpacing.s12,
+                            ),
+                            child: Text(
+                              header.label,
+                              style: t.type.labelLarge.copyWith(
+                                color: colors.navigation,
+                              ),
+                            ),
+                          )
+                        : _YearMenuButton(
+                            label: header.label,
+                            semanticLabel: header.label,
+                            expanded: false,
+                            color: colors.navigation,
+                            onTap: header.zoomOut!,
+                          ),
+                  ),
+                ),
+                IconTheme.merge(
+                  data: IconThemeData(color: colors.navigation),
+                  child: _MonthArrows(
+                    column:
+                        constraints.maxWidth /
+                        (DateTime.daysPerWeek +
+                            (showsDays && _numbersWeeks ? 1 : 0)),
+                    // Back over the first month, on over the last.
+                    back: header.index == 0,
+                    on: header.index == widget.months - 1,
+                    previous: header.previous,
+                    next: header.next,
+                    previousLabel: showsDays ? null : header.previousLabel,
+                    nextLabel: showsDays ? null : header.nextLabel,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
       weekdayBuilder: (context, weekday, label) => SizedBox(
         width: ExpressiveDatePickerBehavior.cellSize,
         height: ExpressiveDatePickerBehavior.cellSize,
@@ -8009,108 +8334,297 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
           ),
         ),
       ),
-      dayBuilder: (context, day, states) {
-        final chosen = day.selected || day.isRangeStart || day.isRangeEnd;
-        final band = day.inRange || day.inPreview;
-        // The day a waiting start's preview ends on (the pointer's, or the
-        // keyboard's): its band stops there with a finished end's round cap.
-        final previewEnd = day.isPreviewEnd && !day.inRange;
-        final ltr = Directionality.of(context) == TextDirection.ltr;
-        final half = ExpressiveDatePickerBehavior.cellSize / 2;
-        final inset =
-            (ExpressiveDatePickerBehavior.cellSize -
-                ExpressiveDatePickerModalTokens.dateContainerWidth) /
-            2;
-        final own = ExpressivePartStyle(t.calendarTheme, widget.style, {
-          ...states,
-          if (chosen) WidgetState.selected,
-          if (!day.enabled) WidgetState.disabled,
-        });
-        final rangeColor = own.outline ?? colors.rangeContainer;
-        final face = ExpressiveStateContainer(
-          states: states,
-          // A style's shape or radius, else its corners over the day's
-          // circle.
-          shape: expressiveOutline(
-            t,
-            own.layered,
-            own.states,
-            t.shapes.of(ExpressiveDatePickerModalTokens.dateContainerShape),
+      weekNumberBuilder: (context, week, label) => SizedBox.square(
+        dimension: ExpressiveDatePickerBehavior.cellSize,
+        child: Center(
+          child: Text(
+            label,
+            style: t.type.labelMedium.copyWith(color: colors.weekday),
           ),
-          color:
-              own.background ??
-              colors.dayContainer(selected: chosen, enabled: day.enabled),
-          contentColor:
-              own.foreground ??
-              colors.dayContent(
-                today: day.isToday,
-                selected: chosen,
-                inRange: day.inRange,
-                enabled: day.enabled,
+        ),
+      ),
+      weekBuilder: (context, week, states, days) =>
+          _week(t, colors, week, states, days),
+      dayBuilder: (context, day, states) => switch (day.unit) {
+        RawCalendarUnit.day => _day(t, colors, day, states),
+        RawCalendarUnit.week => _weekDay(t, colors, day),
+        _ => _period(t, colors, day, states),
+      },
+    );
+  }
+
+  // The space over and under a day's container.
+  static const double _inset =
+      (ExpressiveDatePickerBehavior.cellSize -
+          ExpressiveDatePickerModalTokens.dateContainerHeight) /
+      2;
+
+  ExpressivePartStyle _styleOf(
+    ExpressiveThemeData t,
+    RawCalendarDayDetails day,
+    Set<WidgetState> states,
+  ) => ExpressivePartStyle(t.calendarTheme, widget.style, {
+    ...states,
+    if (day.isChosen) WidgetState.selected,
+    if (!day.enabled) WidgetState.disabled,
+  });
+
+  // Today's ring; a chosen day has none.
+  BorderSide _ring(
+    _DateColors colors,
+    RawCalendarDayDetails day,
+    ExpressivePartStyle own,
+  ) => day.isToday && !day.isChosen
+      ? own.side ??
+            BorderSide(
+              color: colors.todayBorder,
+              width: ExpressiveDatePickerModalTokens
+                  .dateTodayContainerOutlineWidth,
+            )
+      : BorderSide.none;
+
+  // The circle of a day, or the longer container of a month or a week.
+  Widget _container(
+    ExpressiveThemeData t,
+    _DateColors colors,
+    RawCalendarDayDetails day,
+    Set<WidgetState> states, {
+    required Widget child,
+  }) {
+    final own = _styleOf(t, day, states);
+    return ExpressiveStateContainer(
+      states: states,
+      // A style's shape or radius, else its corners over the day's circle.
+      shape: expressiveOutline(
+        t,
+        own.layered,
+        own.states,
+        t.shapes.of(ExpressiveDatePickerModalTokens.dateContainerShape),
+      ),
+      color:
+          own.background ??
+          colors.dayContainer(selected: day.isChosen, enabled: day.enabled),
+      contentColor: own.foreground ?? _ink(colors, day),
+      side: day.unit == RawCalendarUnit.week
+          ? BorderSide.none
+          : _ring(colors, day, own),
+      child: child,
+    );
+  }
+
+  static Color _ink(_DateColors colors, RawCalendarDayDetails day) =>
+      day.unit.index <= RawCalendarUnit.week.index || day.inRange
+      ? colors.dayContent(
+          today: day.isToday,
+          selected: day.isChosen,
+          inRange: day.inRange,
+          enabled: day.enabled,
+        )
+      : colors.yearContent(
+          current: day.isToday,
+          selected: day.isChosen,
+          enabled: day.enabled,
+        );
+
+  // A day's number on its container's middle, by its capitals.
+  static Widget _number(
+    ExpressiveThemeData t,
+    RawCalendarDayDetails day,
+    ExpressivePartStyle own, {
+    Color? color,
+  }) => Center(
+    child: expressiveCapLabel(
+      Text(
+        day.label,
+        style: t.type
+            .of(ExpressiveDatePickerModalTokens.dateLabelTextFont)
+            .merge(own.textStyle)
+            .copyWith(color: color),
+      ),
+    ),
+  );
+
+  Widget _day(
+    ExpressiveThemeData t,
+    _DateColors colors,
+    RawCalendarDayDetails day,
+    Set<WidgetState> states,
+  ) {
+    final own = _styleOf(t, day, states);
+    final rangeColor = own.outline ?? colors.rangeContainer;
+    // The day a waiting start's preview ends on (the pointer's, or the
+    // keyboard's): its band stops there with a finished end's round cap.
+    final previewEnd = day.isPreviewEnd && !day.inRange;
+    return SizedBox.square(
+      dimension: ExpressiveDatePickerBehavior.cellSize,
+      child: Stack(
+        alignment: Alignment.center,
+        children: <Widget>[
+          if (previewEnd && !day.isRangeStart)
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _PreviewEndPainter(
+                  color: rangeColor.withValues(alpha: 0.5),
+                  diameter: ExpressiveDatePickerModalTokens.dateContainerWidth,
+                  ltr: Directionality.of(context) == TextDirection.ltr,
+                ),
               ),
-          side: day.isToday && !chosen
-              ? own.side ??
-                    BorderSide(
-                      color: colors.todayBorder,
-                      width: ExpressiveDatePickerModalTokens
-                          .dateTodayContainerOutlineWidth,
-                    )
-              : BorderSide.none,
-          child: SizedBox.square(
-            dimension: ExpressiveDatePickerModalTokens.dateContainerWidth,
-            // The day's number on its container's middle, by its capitals.
-            child: Center(
-              child: expressiveCapLabel(
-                Text(
-                  day.label,
-                  style: t.type
-                      .of(ExpressiveDatePickerModalTokens.dateLabelTextFont)
-                      .merge(own.textStyle),
+            )
+          else if (!previewEnd)
+            ?_band(day, rangeColor, inset: _inset),
+          _container(
+            t,
+            colors,
+            day,
+            states,
+            child: SizedBox.square(
+              dimension: ExpressiveDatePickerModalTokens.dateContainerWidth,
+              child: _number(t, day, own),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // The band of a range behind [day]: from the middle of the first to that of
+  // the last.
+  static Widget? _band(
+    RawCalendarDayDetails day,
+    Color color, {
+    required double inset,
+  }) => !day.inBand || (day.isRangeStart && day.isRangeEnd)
+      ? null
+      : Positioned.fill(
+          top: inset,
+          bottom: inset,
+          child: FractionallySizedBox(
+            widthFactor: day.isRangeStart || day.isRangeEnd ? 0.5 : 1,
+            alignment: day.isRangeStart
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.centerStart,
+            // Its edges on whole pixels, so that a week's band is one piece.
+            child: ColoredBox(
+              color: day.inRange ? color : color.withValues(alpha: 0.5),
+              isAntiAlias: false,
+            ),
+          ),
+        );
+
+  // A month, a quarter or a year, as Material's date picker has its years.
+  Widget _period(
+    ExpressiveThemeData t,
+    _DateColors colors,
+    RawCalendarDayDetails day,
+    Set<WidgetState> states,
+  ) {
+    final own = _styleOf(t, day, states);
+    const gap = ExpressiveDatePickerBehavior.yearsVerticalSpacing / 2;
+    return Stack(
+      alignment: Alignment.center,
+      children: <Widget>[
+        ?_band(day, own.outline ?? colors.rangeContainer, inset: gap),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: gap),
+          child: _container(
+            t,
+            colors,
+            day,
+            states,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth:
+                    ExpressiveDatePickerModalTokens.selectionYearContainerWidth,
+                minHeight: ExpressiveDatePickerModalTokens
+                    .selectionYearContainerHeight,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: ExpressiveSpacing.s4,
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Text(
+                    day.label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: t.type
+                        .of(
+                          ExpressiveDatePickerModalTokens
+                              .selectionYearLabelTextFont,
+                        )
+                        .merge(own.textStyle),
+                  ),
                 ),
               ),
             ),
           ),
-        );
-        return SizedBox.square(
-          dimension: ExpressiveDatePickerBehavior.cellSize,
-          child: Stack(
-            alignment: Alignment.center,
-            children: <Widget>[
-              if (previewEnd && !day.isRangeStart)
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: _PreviewEndPainter(
-                      color: rangeColor.withValues(alpha: 0.5),
-                      diameter:
-                          ExpressiveDatePickerModalTokens.dateContainerWidth,
-                      ltr: ltr,
-                    ),
-                  ),
-                )
-              else if (band &&
-                  !previewEnd &&
-                  !(day.isRangeStart && day.isRangeEnd))
-                Positioned(
-                  top: inset,
-                  bottom: inset,
-                  left: (ltr ? day.isRangeStart : day.isRangeEnd) ? half : 0,
-                  right: (ltr ? day.isRangeEnd : day.isRangeStart) ? half : 0,
-                  // Its edges on whole pixels, so that a week's band is one
-                  // piece.
-                  child: ColoredBox(
-                    color: day.inRange
-                        ? rangeColor
-                        : rangeColor.withValues(alpha: 0.5),
-                    isAntiAlias: false,
-                  ),
-                ),
-              face,
-            ],
-          ),
-        );
-      },
+        ),
+      ],
     );
   }
+
+  // A day of a week that is chosen whole.
+  Widget _weekDay(
+    ExpressiveThemeData t,
+    _DateColors colors,
+    RawCalendarDayDetails day,
+  ) {
+    final own = _styleOf(t, day, const {});
+    return SizedBox.square(
+      dimension: ExpressiveDatePickerBehavior.cellSize,
+      child: Padding(
+        padding: const EdgeInsets.all(_inset),
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            shape: t.shapes
+                .of(ExpressiveDatePickerModalTokens.dateContainerShape)
+                .copyWith(side: _ring(colors, day, own)),
+          ),
+          child: _number(
+            t,
+            day,
+            own,
+            color: own.foreground ?? _ink(colors, day),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // What is round the [days] of a whole week.
+  Widget _week(
+    ExpressiveThemeData t,
+    _DateColors colors,
+    RawCalendarDayDetails week,
+    Set<WidgetState> states,
+    Widget days,
+  ) => Stack(
+    alignment: Alignment.center,
+    children: <Widget>[
+      if (week.inBand && !week.isChosen)
+        Positioned.fill(
+          top: _inset,
+          bottom: _inset,
+          child: ColoredBox(
+            color: _styleOf(t, week, states).outline ?? colors.rangeContainer,
+          ),
+        ),
+      Positioned.fill(
+        top: _inset,
+        bottom: _inset,
+        child: _container(
+          t,
+          colors,
+          week,
+          states,
+          child: const SizedBox.expand(),
+        ),
+      ),
+      days,
+    ],
+  );
 }
 
 /// Paints the end of a range that isn't chosen yet.
