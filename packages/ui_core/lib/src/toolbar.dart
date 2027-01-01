@@ -358,8 +358,9 @@ typedef RawToolbarOverflowBuilder = Widget Function(
 /// [overflowBuilder] builds the button from the indexes of the hidden children
 /// and must offer them, as in a menu. Set [priorityOf] to hide others than the
 /// last ones first, and [isSeparator] so that no separator stands at the end.
-/// If your button has no size, it takes no space, and neither does the gap
-/// before it.
+/// Set [alwaysShowsOverflow] when its menu also has commands of its own. If
+/// your button has no size, it takes no space, and neither does the gap before
+/// it.
 ///
 /// ```dart
 /// RawToolbar(
@@ -394,13 +395,14 @@ class RawToolbarOverflow extends StatefulWidget {
     this.isSeparator,
     this.priorityOf,
     this.squeezesLast = true,
+    this.alwaysShowsOverflow = false,
   }) : assert(spacing >= 0);
 
   /// The controls, in order.
   final List<Widget> children;
 
   /// Builds the button for the children that don't fit. It is shown only when
-  /// there are some.
+  /// there are some, or always with [alwaysShowsOverflow].
   final RawToolbarOverflowBuilder overflowBuilder;
 
   /// The direction of the line.
@@ -422,6 +424,10 @@ class RawToolbarOverflow extends StatefulWidget {
   /// wide as the line. False hides it as well. It matters only when the
   /// overflow button has no size.
   final bool squeezesLast;
+
+  /// Whether the overflow button is there when every child fits, too, as for a
+  /// menu that always has some commands in it.
+  final bool alwaysShowsOverflow;
 
   @override
   State<RawToolbarOverflow> createState() => _RawToolbarOverflowState();
@@ -449,6 +455,13 @@ class RawToolbarOverflow extends StatefulWidget {
           'squeezesLast',
           value: squeezesLast,
           ifFalse: 'folds the last',
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'alwaysShowsOverflow',
+          value: alwaysShowsOverflow,
+          ifTrue: 'always shows the overflow button',
         ),
       )
       ..add(
@@ -560,6 +573,7 @@ class _RawToolbarOverflowState extends State<RawToolbarOverflow> {
       }
       folded = hidden.isNotEmpty;
     }
+    final always = widget.alwaysShowsOverflow;
     return _OverflowLine(
       key: _line,
       direction: widget.direction,
@@ -569,6 +583,7 @@ class _RawToolbarOverflowState extends State<RawToolbarOverflow> {
           ? null
           : [for (var i = 0; i < n; i++) isSeparator(i) ? 0 : rank(i)],
       squeezesLast: widget.squeezesLast,
+      always: always,
       textDirection: Directionality.of(context),
       onLaidOut: _laidOut,
       children: [
@@ -585,8 +600,8 @@ class _RawToolbarOverflowState extends State<RawToolbarOverflow> {
           canRequestFocus: false,
           skipTraversal: true,
           includeSemantics: false,
-          descendantsAreFocusable: folded,
-          descendantsAreTraversable: folded,
+          descendantsAreFocusable: folded || always,
+          descendantsAreTraversable: folded || always,
           child: widget.overflowBuilder(context, hidden),
         ),
       ],
@@ -601,6 +616,7 @@ class _OverflowLine extends MultiChildRenderObjectWidget {
     required this.separators,
     required this.ranks,
     required this.squeezesLast,
+    required this.always,
     required this.textDirection,
     required this.onLaidOut,
     super.key,
@@ -612,6 +628,7 @@ class _OverflowLine extends MultiChildRenderObjectWidget {
   final List<bool> separators;
   final List<int>? ranks;
   final bool squeezesLast;
+  final bool always;
   final TextDirection textDirection;
   final ValueChanged<List<bool>> onLaidOut;
 
@@ -622,6 +639,7 @@ class _OverflowLine extends MultiChildRenderObjectWidget {
     separators: separators,
     ranks: ranks,
     squeezesLast: squeezesLast,
+    always: always,
     textDirection: textDirection,
     onLaidOut: onLaidOut,
   );
@@ -637,6 +655,7 @@ class _OverflowLine extends MultiChildRenderObjectWidget {
       ..separators = separators
       ..ranks = ranks
       ..squeezesLast = squeezesLast
+      ..always = always
       ..textDirection = textDirection
       ..onLaidOut = onLaidOut;
   }
@@ -649,7 +668,7 @@ class _OverflowParentData extends ContainerBoxParentData<RenderBox> {}
 typedef _LaidLine = ({
   Size size,
   List<bool> kept,
-  bool folded,
+  bool more,
   List<(RenderBox, Offset)> placed,
 });
 
@@ -664,6 +683,7 @@ class _RenderOverflowLine extends RenderBox
     required this._separators,
     required this._ranks,
     required this._squeezesLast,
+    required this._always,
     required this._textDirection,
     required this.onLaidOut,
   });
@@ -703,6 +723,13 @@ class _RenderOverflowLine extends RenderBox
     markNeedsLayout();
   }
 
+  bool _always;
+  set always(bool value) {
+    if (value == _always) return;
+    _always = value;
+    markNeedsLayout();
+  }
+
   TextDirection _textDirection;
   set textDirection(TextDirection value) {
     if (value == _textDirection) return;
@@ -715,7 +742,7 @@ class _RenderOverflowLine extends RenderBox
   // Which of the children (the overflow control aside) stand in the line, and
   // whether the overflow control does.
   List<bool> _kept = const [];
-  bool _folded = true;
+  bool _more = true;
 
   bool get _horizontal => _direction == Axis.horizontal;
 
@@ -737,6 +764,7 @@ class _RenderOverflowLine extends RenderBox
     for (var i = 0; i < n; i++) {
       all += extents[i] + (i > 0 ? _spacing : 0);
     }
+    if (_always && more > 0) all += more + (n > 0 ? _spacing : 0);
     if (all <= room + precisionErrorTolerance) return n;
     // A control of no size takes no spacing either.
     var used = more > 0 ? more : -_spacing;
@@ -789,7 +817,7 @@ class _RenderOverflowLine extends RenderBox
   ) {
     final n = extents.length;
     double along(List<bool> stand, bool folded) {
-      final control = folded && more > 0;
+      final control = (folded || _always) && more > 0;
       var sum = control ? more : 0.0;
       var count = control ? 1 : 0;
       for (var i = 0; i < n; i++) {
@@ -823,7 +851,7 @@ class _RenderOverflowLine extends RenderBox
       return (
         size: constraints.smallest,
         kept: const [],
-        folded: false,
+        more: false,
         placed: const [],
       );
     }
@@ -851,18 +879,20 @@ class _RenderOverflowLine extends RenderBox
     final extents = [for (var i = 0; i < items.length; i++) extent(i)];
     final ranks = _ranks;
     final List<bool> kept;
-    final bool folded;
+    final bool stands;
     if (ranks == null || ranks.length != items.length) {
       final shown = _fit(extents, _main(moreSize), room);
       kept = [for (var i = 0; i < items.length; i++) i < shown];
-      folded = shown < items.length;
+      stands = _always || shown < items.length;
     } else {
       kept = _fitByRank(extents, _main(moreSize), room, ranks);
       // A separator dropped from an end of the line folds nothing.
-      folded = [
-        for (var i = 0; i < items.length; i++)
-          if (!kept[i] && !_isSeparator(i)) i,
-      ].isNotEmpty;
+      stands =
+          _always ||
+          [
+            for (var i = 0; i < items.length; i++)
+              if (!kept[i] && !_isSeparator(i)) i,
+          ].isNotEmpty;
     }
     var along = 0.0;
     var cross = 0.0;
@@ -873,7 +903,7 @@ class _RenderOverflowLine extends RenderBox
       cross = math.max(cross, _cross(sizes[i]));
       count++;
     }
-    if (folded && _main(moreSize) > 0) {
+    if (stands && _main(moreSize) > 0) {
       along += _main(moreSize) + (count > 0 ? _spacing : 0);
       cross = math.max(cross, _cross(moreSize));
     }
@@ -896,8 +926,8 @@ class _RenderOverflowLine extends RenderBox
     for (var i = 0; i < items.length; i++) {
       if (kept[i]) place(items[i], sizes[i]);
     }
-    if (folded) place(more, moreSize);
-    return (size: size, kept: kept, folded: folded, placed: placed);
+    if (stands) place(more, moreSize);
+    return (size: size, kept: kept, more: stands, placed: placed);
   }
 
   @override
@@ -910,7 +940,7 @@ class _RenderOverflowLine extends RenderBox
     size = laid.size;
     if (childCount == 0) return;
     _kept = laid.kept;
-    _folded = laid.folded;
+    _more = laid.more;
     for (final child in getChildrenAsList()) {
       (child.parentData! as _OverflowParentData).offset = Offset.zero;
     }
@@ -949,15 +979,17 @@ class _RenderOverflowLine extends RenderBox
     (child) => child.getDryBaseline(constraints.loosen(), baseline),
   );
 
-  // Along the line: every child at its widest, or, at the least, the
-  // overflow control alone.
+  // Along the line: every child at its widest, and the overflow control where
+  // it always stands, or, at the least, that alone.
   double _intrinsicAlong(double cross, {required bool least}) {
     final children = getChildrenAsList();
     if (children.isEmpty) return 0;
     if (least) return _along(children.last, cross);
     final items = children.sublist(0, children.length - 1);
-    return items.fold(0.0, (sum, c) => sum + _along(c, cross)) +
-        _spacing * math.max(0, items.length - 1);
+    final more = _always ? _along(children.last, cross) : 0.0;
+    final count = items.length + (more > 0 ? 1 : 0);
+    return items.fold(more, (sum, c) => sum + _along(c, cross)) +
+        _spacing * math.max(0, count - 1);
   }
 
   // How long [child] wants to be.
@@ -1000,7 +1032,7 @@ class _RenderOverflowLine extends RenderBox
     return [
       for (var i = 0; i < n; i++)
         if (i < kept.length && kept[i]) children[i],
-      if (_folded || kept.length != n) children.last,
+      if (_more || kept.length != n) children.last,
     ];
   }
 
