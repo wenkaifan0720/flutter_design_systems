@@ -62,9 +62,16 @@ class DocsPart {
         json['order']! as int,
         folder,
       );
-      final headings = (json['examples']! as Map<String, Object?>)
-          .cast<String, String>();
-      parts.add(part.._readLook(page, headings));
+      // Some examples are only for the looks that examplesIn names.
+      final own = (json['examplesIn'] as Map<String, Object?>?) ?? const {};
+      parts.add(
+        part.._readLook(page, {
+          for (final MapEntry(:key, :value)
+              in (json['examples']! as Map<String, Object?>).entries)
+            if ((own[key] as List<Object?>?)?.contains(page.look) ?? true)
+              key: value! as String,
+        }),
+      );
     }
     return parts..sort((a, b) => a.order.compareTo(b.order));
   }

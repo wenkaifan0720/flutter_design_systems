@@ -14,6 +14,10 @@ A button runs an action on the current screen.
 
 Save the draft, then reset the example to try the action again.
 
+## Hold a button
+
+Hold Zoom in: the number goes up, slowly at first and then quicker. A short press changes it once.
+
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab moves the focus to a button that is on. Enter or Space presses it. One that is off is passed over.

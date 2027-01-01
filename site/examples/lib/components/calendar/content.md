@@ -12,6 +12,10 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 Choose a day in November, then go to December and choose another. The date below the calendar changes with it.
 
+## Choose several days
+
+Choose a few days, one after the other, then one of them again to let it go. The number below the calendar changes with it.
+
 ## Shared behaviour
 
 - **Keyboard and focus.** The days are one Tab stop. The arrow keys go by a day or a week, Home and End to the ends of the week, Page Up and Page Down by a month, and with Shift by a year. Enter or Space chooses the day.

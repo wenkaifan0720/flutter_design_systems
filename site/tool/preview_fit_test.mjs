@@ -104,11 +104,12 @@ async function readFrames(page, look, others = []) {
   return read;
 }
 
-// Each page's frames by look: a look of its own heights has its own, '' is every other look's.
+// Each page's frames by look: a look with heights or examples of its own has its own, '' is every other look's.
 const frames = {};
 await each(pages, async page => {
-  const {lookPreviewHeights = {}, examplePreviewHeights = {}} = manifests[page];
-  const named = [...Object.keys(lookPreviewHeights), ...Object.keys(examplePreviewHeights).filter(name => name.includes('/')).map(name => name.split('/')[0])];
+  const {lookPreviewHeights = {}, examplePreviewHeights = {}, examplesIn = {}} = manifests[page];
+  const named = [...Object.keys(lookPreviewHeights), ...Object.keys(examplePreviewHeights).filter(name => name.includes('/')).map(name => name.split('/')[0]),
+    ...Object.values(examplesIn).flat()];
   const here = Object.keys(lookData).filter(look => takes(look, page));
   const own = here.filter(look => named.includes(look));
   const shared = here.find(look => !own.includes(look));

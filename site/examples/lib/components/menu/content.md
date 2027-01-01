@@ -14,6 +14,10 @@ A menu is a list of commands or choices that opens from a button.
 
 Open Sort files and choose Date. The order is shown below the button. Open the menu again: Date is marked. Choose Name to go back.
 
+## Choose what to show
+
+Open Photo options and choose Dates: the menu stays open for the next choice. Copy and Share, side by side at the top, close it.
+
 ## Shared behaviour
 
 - **Keyboard and focus.** Enter or Space opens the menu. Up and Down go through it, Enter runs a command, and Escape closes the menu. The focus goes back to the button. In most design systems a letter goes to the next command that begins with it.

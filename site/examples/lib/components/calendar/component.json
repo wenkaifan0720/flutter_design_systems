@@ -4,6 +4,12 @@
   "title": "Inline calendar",
   "previewHeight": 560,
   "examples": {
-    "pick-day": "Choose a day on the calendar"
+    "pick-day": "Choose a day on the calendar",
+    "pick-days": "Choose several days"
+  },
+  "examplesIn": {
+    "pick-days": [
+      "liquid_glass"
+    ]
   }
 }

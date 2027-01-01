@@ -3,7 +3,13 @@
   "group": "Inputs",
   "title": "Form field",
   "examples": {
-    "name-project": "Name a project"
+    "name-project": "Name a project",
+    "count-guests": "Correct a number in a row"
   },
-  "phonePreviewHeight": 640
+  "phonePreviewHeight": 640,
+  "examplesIn": {
+    "count-guests": [
+      "liquid_glass"
+    ]
+  }
 }
