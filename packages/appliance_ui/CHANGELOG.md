@@ -6,6 +6,9 @@
   then showed another number.
 - An `ApplianceTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin",
   it showed the new ones.
+- A menu, a popover, a calendar, the card of an `ApplianceTour` and the list of a select, a combobox, a field with tags or mentions close as
+  fast as the menu of an `ApplianceMenuBar`. They stood there unchanged for a moment first.
+- The chosen row of an `ApplianceMenu` goes straight to its grey as the pointer or a key comes to it. It was pink on the way.
 
 ## 5.13.0
 
