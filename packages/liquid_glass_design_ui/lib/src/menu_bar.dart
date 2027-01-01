@@ -16,6 +16,7 @@ import 'package:ui_core/ui_core.dart'
 import 'desk_menu.dart';
 import 'menu_item.dart';
 import 'over_all.dart';
+import 'reader.dart';
 import 'resize.dart';
 import 'sizes.dart' show macLineHeight;
 import 'tones.dart';
@@ -506,6 +507,7 @@ class _GlassMenuBarState extends State<GlassMenuBar> with ClosesOnResize {
       onKeyEvent: (_, event) => _titleKey(i, event),
       child: Semantics(
         role: SemanticsRole.menuItem,
+        button: knowsFlagsAlone ? true : null,
         label: label,
         expanded: _open == i,
         onTap: () => _open == i ? _close() : _show(i, keys: true),

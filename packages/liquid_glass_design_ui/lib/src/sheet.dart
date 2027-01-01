@@ -38,6 +38,7 @@ import 'motion.dart';
 import 'on_glass.dart';
 import 'over_all.dart';
 import 'passage.dart';
+import 'reader.dart';
 import 'resize.dart';
 import 'return_presses.dart';
 import 'ring.dart';
@@ -1770,8 +1771,10 @@ class _GlassSheetState extends State<GlassSheet>
     required bool shown,
   }) {
     content = ReturnPresses(child: PageOrder(child: content));
-    if (heights == null) return content;
-    return FocusTraversalGroup(
+    Widget named(Widget sheet) =>
+        OpenedPage(name: widget.semanticLabel, holds: !_clear, child: sheet);
+    if (heights == null) return named(content);
+    final sheet = FocusTraversalGroup(
       policy: OrderedTraversalPolicy(requestFocusCallback: rawFocusInView),
       child: Stack(
         fit: StackFit.passthrough,
@@ -1802,6 +1805,7 @@ class _GlassSheetState extends State<GlassSheet>
         ],
       ),
     );
+    return named(sheet);
   }
 
   // Along the bottom of a screen its lower corners follow those of the screen, the more as it comes out to them, and are square once it
@@ -1959,7 +1963,6 @@ class _GlassSheetState extends State<GlassSheet>
             widget.dismissible &&
                 defaultTargetPlatform == TargetPlatform.android,
         loopsFocus: !_clear,
-        semanticLabel: widget.semanticLabel,
         placement: const RawPopoverPlacement(
           matchAnchorWidth: false,
           margin: 0,
