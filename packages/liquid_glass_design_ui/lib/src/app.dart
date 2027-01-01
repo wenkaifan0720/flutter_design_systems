@@ -1870,6 +1870,8 @@ class GlassPageRoute<T> extends PageRoute<T> {
           devices = ScrollConfiguration.of(context).dragDevices,
           settings = MediaQuery.maybeGestureSettingsOf(context);
       return Listener(
+        // Where the page is empty too.
+        behavior: HitTestBehavior.translucent,
         onPointerDown: (e) {
           if (!_held && !_hand.active) _finger = _down = e.position;
         },
@@ -1880,6 +1882,7 @@ class GlassPageRoute<T> extends PageRoute<T> {
         },
         onPointerPanZoomUpdate: (e) => _finger = e.position + e.pan,
         child: RawGestureDetector(
+          behavior: HitTestBehavior.translucent,
           gestures: {
             _BackSwipe: GestureRecognizerFactoryWithHandlers<_BackSwipe>(
               () => _BackSwipe(
@@ -1919,6 +1922,8 @@ class GlassPageRoute<T> extends PageRoute<T> {
     builder: (context) {
       final width = MediaQuery.sizeOf(context).width;
       return Listener(
+        // Where the page is empty too.
+        behavior: HitTestBehavior.translucent,
         onPointerDown: (e) {
           if (!_held) _finger = _down = e.position;
         },
@@ -1927,10 +1932,12 @@ class GlassPageRoute<T> extends PageRoute<T> {
           if (!_held) _finger = _down = e.position;
         },
         child: RawGestureDetector(
+          behavior: HitTestBehavior.translucent,
           gestures: {
             _BackSwipe: GestureRecognizerFactoryWithHandlers<_BackSwipe>(
               () => _BackSwipe(
-                () => _canSwipe,
+                // One that grew out of something gets smaller instead.
+                () => _canSwipe && !_zoom.zooms,
                 supportedDevices: ScrollConfiguration.of(context).dragDevices,
                 debugOwner: this,
               ),
@@ -1956,7 +1963,7 @@ class GlassPageRoute<T> extends PageRoute<T> {
   Widget _swipeable(Widget page, double side) {
     if (from != null) page = _anywhere(page, side);
     if (fullscreenDialog) return page;
-    if (from == null) page = _pulledBack(page, side);
+    page = _pulledBack(page, side);
     return Stack(
       fit: StackFit.passthrough,
       children: [
