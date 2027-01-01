@@ -36,7 +36,8 @@ void main() {
       index: 0,
       onChanged: (_) {},
     ),
-    'a search field': () => const GlassSearchField(),
+    // Without the keyboard: this is about the light alone, and a field that types needs an Overlay and has a caret.
+    'a search field': () => const ExcludeFocus(child: GlassSearchField()),
   };
 
   // What a finger does after it has come down. Each is done in the light and in the dark, on a page and over a photo.

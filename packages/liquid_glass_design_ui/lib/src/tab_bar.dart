@@ -39,6 +39,7 @@ import 'source.dart';
 import 'squircle.dart';
 import 'tone.dart' show isToned;
 import 'tones.dart';
+import 'whole_glass.dart';
 
 /// One tab of a [GlassTabBar].
 @immutable
@@ -796,8 +797,8 @@ class GlassTabBar extends StatelessWidget {
         grow = name - least;
     return StripWords(
       on: _strip,
-      child: Padding(
-        padding: const EdgeInsets.all(4),
+      child: WholeGlass(
+        edge: 4,
         child: SizedBox(
           height: _strip ? sizes.key - 8 + grow * 1.25 : 54,
           child: Faint(
@@ -1075,8 +1076,8 @@ class GlassTabBar extends StatelessWidget {
         tint: tint,
         touch: const GlassTouch.bar(),
         shape: shape,
-        child: Padding(
-          padding: const EdgeInsets.all(4),
+        child: WholeGlass(
+          edge: 4,
           child: SizedBox(
             width: width,
             child: TonesChange(
@@ -2848,10 +2849,12 @@ class _Within extends CustomClipper<Path> {
       .expandToInclude(_folding.at(size) & Size(_folding.width, size.height))
       .inflate(40);
 
+  // Both as round boxes, which are always drawn the same way round. Flutter's outline of a squircle runs the other way in a browser (3.47): where
+  // the two lie over each other the path had a hole, and a finger that came down on the lens fell through it.
   @override
   Path getClip(Size size) {
     final path = Path()..addRRect(glass(size));
-    if (lens(size) case final lens?) path.addRSuperellipse(lens);
+    if (lens(size) case final lens?) path.addRRect(Squircle.rounded(lens));
     return path;
   }
 

@@ -15,6 +15,7 @@ import 'hand.dart';
 import 'moving_page.dart';
 import 'opened_by.dart' show MouseHeard;
 import 'over_all.dart' show HostLook;
+import 'over_keyboard.dart';
 import 'page_beneath.dart';
 import 'page_zoom.dart';
 import 'programs.dart';
@@ -52,6 +53,9 @@ const glassTapTargets = RawTapTargets(
 /// [glassWithoutWasm] is set.
 ///
 /// On Android it gives the status and navigation bars the page's brightness, so that their icons show on it; iOS chooses its own.
+///
+/// Where an on-screen keyboard would cover the field that is typed in, the list that field is in scrolls it over the keyboard, and a list goes
+/// on until its last row is over the keyboard too. A page needs no room of its own for that; one that leaves it has it once.
 ///
 /// ```dart
 /// WidgetsApp(
@@ -168,7 +172,9 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
         explicitChildNodes: true,
         // Round the navigator, which takes the order for its routes. The keys that scroll a page find it on any route, also one that is no
         // [GlassPageRoute].
-        child: PageOrder(child: RawPageKeys(child: widget.child)),
+        child: PageOrder(
+          child: RawPageKeys(child: OverKeyboard(child: widget.child)),
+        ),
       ),
     );
     // On a screen of its own in an app without glass, menus and popovers would open in the Navigator's overlay, off this page.
@@ -775,7 +781,7 @@ double iosPull(double finger, double length) =>
 /// ```dart
 /// ListView(physics: const GlassBouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()), children: rows)
 /// ```
-class GlassBouncingScrollPhysics extends ScrollPhysics {
+class GlassBouncingScrollPhysics extends ScrollPhysics implements GoesFurther {
   /// Creates it.
   const GlassBouncingScrollPhysics({
     this.decelerationRate = ScrollDecelerationRate.normal,
@@ -893,7 +899,7 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
       _Pull.of(_list) != null ||
       // iOS's page gives however short it is.
       position.axis == Axis.vertical && _markOn(_pages, _list) != null ||
-      super.shouldAcceptUserOffset(position);
+      super.shouldAcceptUserOffset(_longer(_list, position));
 
   @override
   Simulation? createBallisticSimulation(
@@ -920,7 +926,7 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
     final large = largeTitle || _markOn(_largeTitles, _list) != null;
     // Until its large title is gone a page moves one to one, however short it is.
     final end = math.max(
-      position.maxScrollExtent,
+      position.maxScrollExtent + furtherOf(_list),
       position.minScrollExtent + _Left.roomOf(_list),
     );
     final ahead = toStart
@@ -980,6 +986,15 @@ bool bringsOut(ScrollPosition position) {
   return false;
 }
 
+// [list] as it scrolls with a keyboard over its foot.
+ScrollMetrics _longer(Element? list, ScrollMetrics position) =>
+    switch (furtherOf(list)) {
+      0 => position,
+      final more => position.copyWith(
+        maxScrollExtent: position.maxScrollExtent + more,
+      ),
+    };
+
 // How a list shares a finger's way with what comes out at its top. Where both stand is one number: how far the list is scrolled less how far
 // the part is out.
 abstract final class _Pull {
@@ -995,6 +1010,8 @@ abstract final class _Pull {
     double step,
     double Function(ScrollMetrics, double) list,
   ) {
+    // A keyboard may cover the foot of the list now.
+    lookAtFoot(scrollable);
     final moved = _drag(scrollable, position, step, list);
     // A screen reader scrolls a page by a drag of most of its height in one step.
     if (step.abs() < position.viewportDimension / 2) {
@@ -1040,9 +1057,9 @@ abstract final class _Pull {
         whole = part?.whole ?? 0,
         room = _Left.roomOf(scrollable),
         top = position.minScrollExtent,
-        last = position.maxScrollExtent;
+        last = position.maxScrollExtent + furtherOf(scrollable);
     if (whole == 0 && room == 0 || position.pixels < top) {
-      return list(position, velocity);
+      return list(_longer(scrollable, position), velocity);
     }
     final out = top - whole,
         gone = top + room,
@@ -1223,7 +1240,7 @@ class _Shared extends Simulation {
 }
 
 // The platform's own scrolling, where that isn't an iPhone's.
-class _PullPhysics extends ScrollPhysics {
+class _PullPhysics extends ScrollPhysics implements GoesFurther {
   const _PullPhysics(this._list, {super.parent});
 
   final Element? _list;
@@ -1234,7 +1251,12 @@ class _PullPhysics extends ScrollPhysics {
 
   @override
   bool shouldAcceptUserOffset(ScrollMetrics position) =>
-      _Pull.of(_list) != null || super.shouldAcceptUserOffset(position);
+      _Pull.of(_list) != null ||
+      super.shouldAcceptUserOffset(_longer(_list, position));
+
+  @override
+  double applyBoundaryConditions(ScrollMetrics position, double value) =>
+      super.applyBoundaryConditions(_longer(_list, position), value);
 
   @override
   double applyPhysicsToUserOffset(ScrollMetrics position, double offset) =>

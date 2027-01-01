@@ -35,6 +35,28 @@
   high in place of 34 and a large one 66 in place of 50, a `GlassSegmentedControl` and a `GlassToggleGroup` 39 in place of 32, and 28 with a
   Mac's sizes. A `GlassTag`, a `GlassBreadcrumb`, a `GlassSplitButton`, a `GlassHoldToConfirm`, a `GlassMenuPicker` and the rows of a menu grew,
   too. With Thai words it was up to three points.
+- **A field that an on-screen keyboard would cover is scrolled over it**, in any list on a `GlassApp` or a `GlassHost`, as on an iPhone, and the
+  list's last row can be scrolled over the keyboard too. Both stayed behind the keyboard unless the app left room for it. Room that your app leaves
+  by itself counts, so nothing is left twice, and you can take yours out. A page that doesn't scroll stays as it is.
+- **A `GlassTextField` for plain words begins each sentence with a capital**, as an iPhone's fields do. One for mail and web addresses, numbers, a
+  password or the name of an account doesn't, as its `keyboardType`, `obscureText` and `autofillHints` say. Your own `textCapitalization`
+  goes: `TextCapitalization.none` gives what was there.
+- **On an iPhone and an iPad a field of one line has the keyboard's grey Return**, where it was a blue Done. It ends typing as before. Your own
+  `textInputAction` goes.
+- **The magnifier over a field's words is a drop of clear glass**, on a phone and a tablet: it comes out of the line as a finger holds the caret or
+  pulls a handle, stands over the finger and shows the words there a quarter larger, and sinks back as the finger lets go. It was a small one
+  with a blue ring that made nothing larger. With Reduce Transparency it is a plain one, and with Reduce Motion it fades in its place.
+- An empty field with an Arabic or a Thai hint is as high as with words in it, in an app with a font of its own. It was up to a point higher and
+  got lower with the first letter.
+
+## 1.5.3
+
+- **In a browser a `GlassTabBar` with an `accessory`, or one that gets small as the page scrolls, hears every tap and slide on its tabs.** After a change
+  of tab the next one that began on the chosen tab was not heard, and neither was a quick tap back to the tab before.
+- **All of a tab bar's glass chooses a tab**, up to its rim and round its ends, as on an iPhone: a `GlassTabBar` along the bottom, a strip and a
+  rail, and the pages of a `GlassPagination`. A tap within 4 points of the edge did nothing.
+- **A tap anywhere on a search field begins to write**, on its lens and at both ends too, as on an iPhone and a Mac; with a Mac's sizes a click there
+  marks the words in it. The search of a bar, of a tab bar and of a find bar does the same. Before, only the words took it.
 
 ## 1.5.2
 
