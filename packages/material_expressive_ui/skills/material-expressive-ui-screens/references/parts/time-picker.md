@@ -6,6 +6,7 @@ A time picker takes a time of day.
 
 **Use instead:**
 
+- [`ExpressiveTimeRangePicker`](time-range-picker.md) for a start and an end.
 - [`ExpressiveDateTimePicker`](date-time-picker.md) for a time on a certain day.
 - [`ExpressiveNumberField`](number-field.md) for a length of time, such as 45 minutes.
 
