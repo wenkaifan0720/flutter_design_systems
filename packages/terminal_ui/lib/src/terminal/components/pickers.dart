@@ -814,8 +814,7 @@ class _TermDatePickerState extends State<TermDatePicker> {
       // Each opening starts the keys on the chosen day, wherever they were
       // left the last time.
       onOpen: () {
-        final day = _calendar.selectedDate;
-        if (day != null) _calendar.focus(day);
+        if (widget.value case final day?) _calendar.focus(day);
       },
       calendar: (close, days) => TermCalendar(
         controller: _calendar,
@@ -1020,8 +1019,7 @@ class _TermDateRangePickerState extends State<TermDateRangePicker> {
       style: widget.style,
       // Each opening starts the keys on the range's first day.
       onOpen: () {
-        final start = _calendar.selectedRange?.start;
-        if (start != null) _calendar.focus(start);
+        if (value != null) _calendar.focus(value.start);
       },
       beside: widget.namedRanges.isEmpty ? 0 : TermNamedRanges.roomOf(context),
       calendar: (close, days) => TermCalendar(

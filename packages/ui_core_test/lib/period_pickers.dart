@@ -91,20 +91,24 @@ void testPeriodPickers({
     if (!isInPage) await _open(tester, opener, direction);
   }
 
-  Widget one(RawCalendarUnit unit, List<DateTime> told, {DateTime? value}) =>
-      _Held<DateTime>(
-        value: value ?? _today,
-        told: told,
-        builder: (value, onChanged) => picker((
-          unit: unit,
-          firstDate: DateTime(2016, 2, 16),
-          lastDate: DateTime(2030, 6, 20),
-          currentDate: _today,
-          firstWeekday: DateTime.monday,
-          value: value,
-          onChanged: onChanged,
-        )),
-      );
+  Widget one(
+    RawCalendarUnit unit,
+    List<DateTime> told, {
+    DateTime? value,
+    int firstWeekday = DateTime.monday,
+  }) => _Held<DateTime>(
+    value: value ?? _today,
+    told: told,
+    builder: (value, onChanged) => picker((
+      unit: unit,
+      firstDate: DateTime(2016, 2, 16),
+      lastDate: DateTime(2030, 6, 20),
+      currentDate: _today,
+      firstWeekday: firstWeekday,
+      value: value,
+      onChanged: onChanged,
+    )),
+  );
 
   Widget two(RawCalendarUnit unit, List<RawDateRange> told) =>
       _Held<RawDateRange>(
@@ -183,6 +187,26 @@ void testPeriodPickers({
     },
     variant: _computers,
   );
+
+  testWidgets('a week opens in the month that it begins in', (tester) async {
+    final semantics = tester.ensureSemantics();
+    // A Sunday: where weeks begin on Monday, its week begins in October.
+    await show(
+      tester,
+      one(
+        RawCalendarUnit.week,
+        [],
+        value: DateTime(2026, 11),
+        firstWeekday: DateTime.sunday,
+      ),
+    );
+    expect(
+      _find(tester, 'November 2026'),
+      isNotNull,
+      reason: 'Another month shows.',
+    );
+    semantics.dispose();
+  }, variant: _computers);
 
   testWidgets('the days of a chosen week have one ink', skip: weekHasEnds, (
     tester,
