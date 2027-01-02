@@ -454,8 +454,15 @@ class _MonthName extends StatelessWidget {
     return RawButton(
       onPressed: onPressed,
       mouseCursor: SystemMouseCursors.click,
-      builder: (context, states, _) =>
-          MouldedItem(states: states, inset: 0, child: name),
+      builder: (context, states, _) => MouldedItem(
+        states: states,
+        inset: 0,
+        // As high as the arrows beside it.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 32),
+          child: Center(widthFactor: 1, heightFactor: 1, child: name),
+        ),
+      ),
     );
   }
 }

@@ -832,6 +832,7 @@ final _parts = <String, _Part>{
       onChanged: _on(hit),
     ),
     keys: false,
+    pressable: false,
   ),
 };
 

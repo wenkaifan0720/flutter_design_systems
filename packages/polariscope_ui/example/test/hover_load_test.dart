@@ -89,7 +89,7 @@ void main() {
   const sheets = {
     'parts': (PartsSheet(), 42),
     'forms': (FormsSheet(), 51),
-    'pickers': (PickersSheet(), 81),
+    'pickers': (PickersSheet(), 90),
     'lists': (ListsSheet(), 32),
     'navigation': (NavigationSheet(), 30),
     'feedback': (FeedbackSheet(), 5),
