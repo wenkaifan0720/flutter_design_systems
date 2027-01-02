@@ -25,24 +25,38 @@ jobs:
           defaults write com.apple.dock autohide -bool true
           killall Dock || true
           sleep 3
-      # Each ends by itself; the next is taken whatever came of it. The window writes down which settings it was given.
-      - name: How things come and go, and what glass lets through, by each setting
+      # GitHub's Mac comes with less motion and less transparency on. Each part is taken only once the system itself says it has the settings
+      # asked for, and its answer stands beside the part's numbers. Each part ends by itself; the next is taken whatever came of it.
+      - name: A Mac as it comes, then with more contrast
         timeout-minutes: 27
         run: |
           all=0
-          part() { AS=$1 bash .github/proof_hands/run.sh "$2" || all=1; }
-          setting() { defaults write com.apple.universalaccess "$1" -bool "$2"; sleep 2; }
+          said() { osascript -l JavaScript .github/proof_hands/settings.js; }
+          settings() {
+            defaults write com.apple.universalaccess reduceMotion -bool "$1"
+            defaults write com.apple.universalaccess reduceTransparency -bool "$2"
+            defaults write com.apple.universalaccess increaseContrast -bool "$3"
+            for _ in $(seq 1 20); do
+              [[ "$(said)" == "$1 $2 $3" ]] && return
+              sleep 1
+            done
+            echo "the system says $(said), asked for $1 $2 $3"
+            exit 7
+          }
+          part() {
+            mkdir -p ".github/proof_hands/out/$1"
+            echo "less motion, less transparency, more contrast: $(said)" | tee ".github/proof_hands/out/$1/settings.txt"
+            AS=$1 bash .github/proof_hands/run.sh "$2" || all=1
+          }
+          said
+          settings false false false
           part moves moves
+          part moves_again moves
           part looks looks
-          setting reduceMotion true
-          part moves_less_motion moves
-          setting reduceMotion false
-          setting reduceTransparency true
-          part looks_less_transparency looks
-          setting reduceTransparency false
-          setting increaseContrast true
+          for p in behind menus over pages search ask lists front; do part $p $p; done
+          # The system's own switch for more contrast turns less transparency on with it.
+          settings false true true
           part looks_more_contrast looks
-          setting increaseContrast false
           exit $all
       # Words and numbers alone.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
