@@ -90,39 +90,45 @@ void main() {
     expect(told, [DateTime(2026, 10, 31)]);
   });
 
-  testWidgets('the band of a week has no seam where a day ends in a pixel', (
-    tester,
-  ) async {
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      app(
-        Center(
-          child: SizedBox(
-            // Eight columns of 87.5 pixels.
-            width: 350,
-            child: OneCalendar(
-              cells: false,
-              unit: RawCalendarUnit.week,
-              firstDate: DateTime(2026),
-              lastDate: DateTime(2027),
-              firstWeekday: DateTime.monday,
-              selectedDate: DateTime(2026, 11, 16),
-              onDateChanged: (_) {},
+  for (final unit in const [RawCalendarUnit.day, RawCalendarUnit.week]) {
+    testWidgets('the band of a range of ${unit.name}s is one piece, up to the '
+        'disc of its last day', (tester) async {
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        app(
+          Center(
+            child: SizedBox(
+              // Eight columns of 87.5 pixels: a day is wider than its column.
+              width: 350,
+              child: OneCalendar.range(
+                cells: false,
+                unit: unit,
+                firstDate: DateTime(2026),
+                lastDate: DateTime(2027),
+                firstWeekday: DateTime.monday,
+                showWeekNumbers: true,
+                selectedRange: OneDateRange(
+                  start: DateTime(2026, 11, 9),
+                  end: DateTime(2026, 11, 22),
+                ),
+                onRangeChanged: (_) {},
+              ),
             ),
           ),
+          TextDirection.ltr,
         ),
-        TextDirection.ltr,
-      ),
-    );
-    await tester.pumpAndSettle();
-    final picture = await seen(tester);
-    // Over the figures, under the edge of the band.
-    final from = (tester.getCenter(find.text('17')) - const Offset(0, 12)) * 2;
-    final to = tester.getCenter(find.text('21')).dx * 2;
-    expect({
-      for (var x = from.dx; x < to; x++)
-        colorAt(tester, picture, Offset(x, from.dy)),
-    }, hasLength(1));
-  });
+      );
+      await tester.pumpAndSettle();
+      final picture = await seen(tester);
+      // Over the figures, under the edge of the band, and up to the disc.
+      final from =
+          (tester.getCenter(find.text('17')) - const Offset(0, 12)) * 2;
+      final to = (tester.getCenter(find.text('22')).dx - 15) * 2;
+      expect({
+        for (var x = from.dx; x < to; x++)
+          colorAt(tester, picture, Offset(x, from.dy)),
+      }, hasLength(1));
+    });
+  }
 }

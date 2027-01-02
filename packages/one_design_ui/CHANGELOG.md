@@ -19,6 +19,8 @@
   gets lower than 28 by it.
 - On a Mac, VoiceOver reads the value of `OneStepProgress` and `OneTimeline` after the name, such as "Payment, done". It read the
   name alone.
+- The band behind a range of days reaches the disc of the last day. It ended one day before. On a narrow phone it has no
+  darker lines between the days.
 
 ## 1.5.0
 
