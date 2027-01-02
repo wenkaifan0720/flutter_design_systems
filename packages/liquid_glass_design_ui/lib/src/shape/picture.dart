@@ -143,8 +143,6 @@ class PictureSkipped implements Exception {
 abstract final class PictureReader {
   // A ten-to-one drawing at full detail, at most 2 MiB to read back.
   static const _side = 2048, _pixels = 512 * 1024;
-  // Ordinary letters share a smaller read so the page can draw again soon.
-  static const _together = 160000;
   // A mark in the last corner tells that all of it has been read.
   static const _mark = 4;
 
@@ -240,19 +238,15 @@ abstract final class PictureReader {
     } while (_asked.isNotEmpty);
   }
 
-  // A few at a time: reading holds up the page.
+  // As many at a time as fit into one picture: each holds up the page, and a phrase should set out soon after it is asked for.
   static Future<void> _readSome() async {
-    var pixels = 0, wide = 0, high = 0;
+    var wide = 0, high = 0;
     final now = _asked.takeWhile((one) {
       final width = wide + one.width, height = math.max(high, one.height);
-      final more = one.width * one.height;
-      if (pixels > 0 && (pixels + more >= _together || !_fits(width, height))) {
-        return false;
-      }
+      if (wide > 0 && !_fits(width, height)) return false;
       one.left = wide;
       wide = width;
       high = height;
-      pixels += more;
       return true;
     }).toList();
     _asked.removeRange(0, now.length);
