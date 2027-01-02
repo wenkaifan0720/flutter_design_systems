@@ -471,7 +471,8 @@ class _MonthName extends StatelessWidget {
           EdgeInsets.symmetric(horizontal: SketchSpacing.small),
         ),
       ),
-      child: Text(header.label),
+      // In large text the year goes on in a second line.
+      child: Text(header.label, maxLines: 2),
     );
   }
 }
