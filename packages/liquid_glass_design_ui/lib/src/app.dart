@@ -1042,12 +1042,15 @@ class GlassBouncingScrollPhysics extends ScrollPhysics implements GoesFurther {
         ? position.pixels - end
         : position.minScrollExtent - position.pixels;
     if (behind > 0) {
-      // Back from past the other edge: along the same curve, and one to one once there.
+      // Back along the same curve. One step can take a short list past both ends.
       final finger = fingerAt(behind, !toStart);
+      if (step <= finger) {
+        return sign * (behind - pastBy(finger - step, !toStart));
+      }
+      final left = step - finger, room = end - position.minScrollExtent;
       return sign *
-          (step <= finger
-              ? behind - pastBy(finger - step, !toStart)
-              : behind + step - finger);
+          (behind +
+              (left <= room ? left : room + pastBy(left - room, toStart)));
     }
     final room = math.max(-ahead, 0.0);
     if (step <= room) return offset;
@@ -2143,6 +2146,7 @@ class _PageMovesState extends State<_PageMoves> {
   @override
   Widget build(BuildContext context) {
     final side = Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0,
+        desk = macSizesAt(context),
             // How far the page beneath goes, of its width.
             beneath =
             .3,
@@ -2208,8 +2212,6 @@ class _PageMovesState extends State<_PageMoves> {
                 begin: Offset.zero,
                 end: Offset(-side * beneath, 0),
               ).animate(back),
-              // Two quick clicks on Back go back two pages on a Mac: the second one finds the next page's where it is about to be.
-              transformHitTests: !macSizesAt(context),
               child: AnimatedBuilder(
                 animation: back,
                 // The page beneath darkens a little as the new one covers it. Under one that grows out of it, it is drawn back as well.
@@ -2243,6 +2245,10 @@ class _PageMovesState extends State<_PageMoves> {
                   );
                 },
                 child: MovingPage(
+                  returning: () =>
+                      desk &&
+                      into.isCompleted &&
+                      back.status == AnimationStatus.reverse,
                   away: (size) {
                     final way = side * (1 - into.value - beneath * back.value);
                     return way == 0 ? null : Offset(way * size.width, 0);

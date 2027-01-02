@@ -1782,7 +1782,7 @@ class GlassRefreshControl extends StatefulWidget {
   final Widget child;
 
   /// How far under the top of [child] the gap above the list opens. When null, where the bar's buttons end that a [GlassBarRoom] lays over
-  /// the page ([RawScrollPadding.scrolled]), and without one at the safe area's top.
+  /// the page ([RawScrollPadding.scrolled]), and without one at the safe area's top. For a reversed list, measured from the bottom.
   final double? edgeOffset;
 
   /// Light or dark, for the spinner; the platform's when null.
@@ -1846,6 +1846,8 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   BuildContext? _list;
   _Holding? _held;
   bool _refreshing = false, _leaving = false, _drag = false;
+  // A refresh can finish while the same fingers are still pulling.
+  bool _triggered = false;
 
   /// Whether a refresh is under way.
   bool get refreshing => _refreshing;
@@ -1867,6 +1869,10 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   bool _mac = false;
   double get _holdAt => _mac ? _refreshHoldMac : _refreshHold;
 
+  // The hold is always past the start of the list. In a reversed list the gap opens upwards from the bottom.
+  bool _up = false;
+  double _along(double dy) => _up ? -dy : dy;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -1875,13 +1881,16 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
 
   // Takes the list at [list] as the one to pull. After another one it starts anew, as the finger that pulled the last has no hold of it, and
   // comes down too while that refreshes.
-  void _find(BuildContext list) {
+  void _find(BuildContext list, AxisDirection direction) {
+    final up = direction == AxisDirection.up;
+    if (_up != up) setState(() => _up = up);
     if (identical(list, _list)) return;
     final first = _list == null;
     _list = list;
     _mark(Scrollable.maybeOf(list)?.context);
     if (first) return;
     _drag = false;
+    _triggered = false;
     _letGo = true;
     _travel = _letGoTravel = _letGoPull = 0;
     _opened.value = 0;
@@ -1940,17 +1949,25 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
     } finally {
       if (mounted) {
         // Done, the spinner goes at once (55.45) and the list back up; a Mac's goes with the list.
-        final held = _held?.on ?? false;
+        final held = _held?.on ?? false, position = _position;
         _travel = _letGoTravel = 0;
         setState(() {
           _refreshing = false;
-          _leaving = _mac && held && Moves.of(context) != Moves.none;
+          _leaving =
+              _mac &&
+              held &&
+              position != null &&
+              position.pixels != position.minScrollExtent &&
+              Moves.of(context) != Moves.none;
         });
-        if (!_leaving) _noSpinner();
+        if (!_leaving) {
+          // A refresh can finish before the list has moved at all.
+          if (_mac && held) _turn.stop();
+          _noSpinner();
+        }
         unawaited(
           SemanticsService.sendAnnouncement(view, words.refreshedMessage, way),
         );
-        final position = _position;
         if (position is ScrollActivityDelegate && held) {
           _leaving
               ? _leave(position!)
@@ -1962,10 +1979,9 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
 
   // A Mac's list goes up and takes the spinner along.
   void _leave(ScrollPosition position) {
-    final delegate = position as ScrollActivityDelegate;
     late final _Holding up;
     up = _Holding(
-      delegate,
+      position as ScrollActivityDelegate,
       vsync: this,
       from: position.pixels,
       to: position.minScrollExtent,
@@ -1977,7 +1993,8 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
           setState(() => _leaving = false);
           _noSpinner();
         }
-        if (up.on) delegate.goBallistic(0);
+        // A change of physics takes the motion to a new position.
+        if (up.on) up.delegate.goBallistic(0);
       },
     );
     position.beginActivity(up);
@@ -2014,7 +2031,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   // Finds the list once it is laid out, so that a refresh started from elsewhere can bring it down.
   bool _measured(ScrollMetricsNotification n) {
     if (n.depth == 0 && n.metrics.axis == Axis.vertical) {
-      _find(n.context);
+      _find(n.context, n.metrics.axisDirection);
     }
     return false;
   }
@@ -2022,7 +2039,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   void _touched(PointerDownEvent e) {
     if (_pointer != null || !mounted) return;
     _pointer = e.pointer;
-    _anchor = e.position.dy;
+    _anchor = _along(e.position.dy);
     _travel = 0;
   }
 
@@ -2033,14 +2050,20 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
     if (e.pointer != _pointer || position == null || !position.hasPixels) {
       return;
     }
-    // Until the list is at its top the finger only scrolls it; from there on, its way down counts.
+    // Only the finger's way past the start of the list counts.
+    final at = _along(e.position.dy);
     _anchor = position.pixels > position.minScrollExtent + .5
-        ? e.position.dy
-        : math.min(_anchor, e.position.dy);
-    _travel = math.max(0, e.position.dy - _anchor);
+        ? at
+        : math.min(_anchor, at);
+    _travel = math.max(0, at - _anchor);
     if (_letGo || _mac) return;
     _opened.value = _share(_travel);
-    if (!_refreshing && _drag && _opened.value >= _refreshAt) {
+    _tryRefresh();
+  }
+
+  void _tryRefresh() {
+    if (_drag && !_triggered && !_refreshing && _opened.value >= _refreshAt) {
+      _triggered = true;
       unawaited(refresh());
     }
   }
@@ -2051,18 +2074,21 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
 
   bool _scrolled(ScrollNotification n) {
     if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
-    if (n.context case final list?) _find(list);
+    if (n.context case final list?) _find(list, n.metrics.axisDirection);
     final position = n.context == null ? null : _position;
     final pull = math.max(0.0, n.metrics.minScrollExtent - n.metrics.pixels);
     if (n is ScrollStartNotification && n.dragDetails != null) {
       _drag = true;
+      _triggered = false;
       _letGo = false;
     } else if (n is ScrollUpdateNotification && n.dragDetails != null) {
       _drag = true;
       _letGo = false;
-      // Dragged with no finger down (a trackpad): its way past the top as the list has it.
+      // Dragged with no finger down (a trackpad): its way past the start as the list has it.
       if (_pointer == null) {
-        _travel = pull > 0 ? math.max(0, _travel + n.dragDetails!.delta.dy) : 0;
+        _travel = pull > 0
+            ? math.max(0, _travel + _along(n.dragDetails!.delta.dy))
+            : 0;
       }
     } else if (n is ScrollEndNotification && _drag) {
       _drag = false;
@@ -2080,11 +2106,8 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
                       ? _letGoTravel * math.min(pull / _letGoPull, 1)
                       : 0),
           );
-    if (n is ScrollUpdateNotification &&
-        n.dragDetails != null &&
-        !_refreshing &&
-        _opened.value >= _refreshAt) {
-      unawaited(refresh());
+    if (n is ScrollUpdateNotification && n.dragDetails != null) {
+      _tryRefresh();
     } else if (_refreshing &&
         position != null &&
         !(_held?.on ?? false) &&
@@ -2104,7 +2127,9 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
     final bar = RawScrollPadding.maybeOf(context),
         edge =
             widget.edgeOffset ??
-            (bar == null
+            (_up
+                ? bar?.scrolled.bottom ?? MediaQuery.paddingOf(context).bottom
+                : bar == null
                 ? MediaQuery.paddingOf(context).top
                 : bar.scrolled.top - (_mac ? 0 : _barFoot)),
         words = RawWidgetsLocalizations.of(context);
@@ -2130,7 +2155,8 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
               children: [
                 widget.child,
                 Positioned(
-                  top: edge,
+                  top: _up ? null : edge,
+                  bottom: _up ? edge : null,
                   left: 0,
                   right: 0,
                   height: _gapToSpinner + _spinAcross / 2 + _holdAt,
@@ -2148,6 +2174,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
                             refreshing: _refreshing,
                             leaving: _leaving,
                             mac: _mac,
+                            up: _up,
                             there: () => _hasList,
                             ink: Color.lerp(
                               const Color(0xFF000000),
@@ -2226,13 +2253,14 @@ class _RefreshPainter extends CustomPainter {
     required this.refreshing,
     required this.leaving,
     required this.mac,
+    required this.up,
     required this.there,
     required this.ink,
   }) : super(repaint: Listenable.merge([pull, opened, turn, shade, step]));
 
   final ValueListenable<double> pull, opened, turn, shade;
   final RawLoop step;
-  final bool refreshing, leaving, mac;
+  final bool refreshing, leaving, mac, up;
 
   /// Whether there is a list: with none there is no gap over it.
   final bool Function() there;
@@ -2251,14 +2279,18 @@ class _RefreshPainter extends CustomPainter {
     final gap = pull.value;
     if (gap <= 0 || !there()) return;
     // In the gap only.
-    canvas.clipRect(Rect.fromLTWH(0, 0, size.width, gap));
-    // It stays put as the gap opens; while it refreshes it goes up with a list scrolled up past the hold.
+    canvas.clipRect(
+      Rect.fromLTWH(0, up ? size.height - gap : 0, size.width, gap),
+    );
+    // It stays put as the gap opens and goes with the list as it closes past the hold.
+    final fromEdge =
+        (mac ? _gapToSpinnerMac : _gapToSpinner) +
+        (refreshing
+            ? math.min(0.0, gap - (mac ? _refreshHoldMac : _refreshHold))
+            : 0);
     final centre = Offset(
       size.width / 2,
-      (mac ? _gapToSpinnerMac : _gapToSpinner) +
-          (refreshing
-              ? math.min(0.0, gap - (mac ? _refreshHoldMac : _refreshHold))
-              : 0),
+      up ? size.height - fromEdge : fromEdge,
     );
     final left = leaving ? math.min(gap / _refreshHoldMac, 1.0) : 1.0,
         scale = left * (mac ? _spinAcrossMac / _spinAcross : 1.0),
@@ -2290,6 +2322,7 @@ class _RefreshPainter extends CustomPainter {
       old.refreshing != refreshing ||
       old.leaving != leaving ||
       old.mac != mac ||
+      old.up != up ||
       old.ink != ink;
 }
 

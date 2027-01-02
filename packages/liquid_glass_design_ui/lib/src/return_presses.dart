@@ -139,12 +139,13 @@ class _ReturnPressesState extends State<ReturnPresses> {
         at?.getInheritedWidgetOfExactType<_Presses>()?.state != this) {
       return KeyEventResult.ignored;
     }
-    if (at!.findAncestorStateOfType<EditableTextState>() case final text?
-        when !text.widget.readOnly) {
+    final text = at!.findAncestorStateOfType<EditableTextState>();
+    // The arrows select words in a read-only field too.
+    if (arrow && text != null) return KeyEventResult.ignored;
+    if (text != null && !text.widget.readOnly) {
       final field = at.getInheritedWidgetOfExactType<ReturnField>(),
           composing = text.textEditingValue.composing;
-      if (arrow ||
-          press == null ||
+      if (press == null ||
           _startsLine(text.widget) ||
           composing.isValid && !composing.isCollapsed ||
           (field?.keeps ?? false) ||

@@ -39,6 +39,7 @@ import 'margin.dart';
 import 'menu.dart' show GlassMenu;
 import 'menu_item.dart';
 import 'motion.dart';
+import 'moving_page.dart';
 import 'page_follow.dart';
 import 'press_reach.dart';
 import 'return_presses.dart' show ReturnButton;
@@ -1609,6 +1610,9 @@ class _ButtonState extends State<_Button>
         ),
       ),
     );
+    if (desk && item._ownLabel == GlassBarItem._back) {
+      button = MetaData(metaData: off ? null : MovingPage.back, child: button);
+    }
     // A Mac names a button without words to a pointer that rests on it.
     if (desk &&
         label == null &&

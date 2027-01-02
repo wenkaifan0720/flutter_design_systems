@@ -77,8 +77,10 @@ class GlassAlertAction {
   /// Whether it is the answer an alert suggests, as Save once a name is typed: filled with the accent, its words white, and Return chooses
   /// it wherever the keyboard is in the alert. One answer at most.
   ///
-  /// With a Mac's sizes an alert or a confirmation dialog where no answer is so suggests the first that is neither
-  /// [isDestructiveAction] nor [cancel]. On a phone and a tablet a confirmation dialog shows it as the others.
+  /// With a Mac's sizes Return chooses this answer, in a [GlassConfirmationDialog] too, and also where it is an [isDestructiveAction]: leave it
+  /// out there unless Return may delete.
+  /// Without a default, an alert or dialog suggests the first answer that is neither [isDestructiveAction] nor [cancel], if there is one.
+  /// On a phone and a tablet a confirmation dialog shows the default as it does the others.
   final bool isDefaultAction;
 
   /// What [showGlassAlert] hands back when it is chosen, for an app that would rather wait for the answer than give each something to do:
@@ -1497,6 +1499,8 @@ class _Grows extends StatelessWidget {
 /// With a Mac's sizes it is an alert in the middle of the window, as a Mac's is, wherever [child] stands. Cancel is always there: yours, with its own
 /// words, or one in the app's language when [actions] has none; beside a single action, and under several. For actions on one thing of the page,
 /// shown where that thing is, use a [GlassMenu] or a [GlassContextMenu].
+///
+/// With a Mac's sizes Return chooses an answer too: see [GlassAlertAction.isDefaultAction].
 ///
 /// ```dart
 /// GlassConfirmationDialog(

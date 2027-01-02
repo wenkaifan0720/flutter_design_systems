@@ -1,9 +1,10 @@
 ## 1.11.0
 
-- **Changed: with a Mac's sizes Return always gives an alert's suggested answer**, as on a Mac, wherever the keyboard is in it. Where no answer is
-  `isDefaultAction`, that is the first that is neither red nor Cancel, and it is filled with the accent; so in `GlassConfirmationDialog` too. Where there are
-  only red ones and Cancel, Return does nothing. The arrows no longer go from answer to answer: Tab does, and Space presses the one it is on. Before,
-  two arrows and Return could delete.
+- **Changed: with a Mac's sizes Return gives an alert's suggested answer**, wherever the keyboard is in it. Return chooses the answer marked
+  `isDefaultAction` even when it is red. `GlassConfirmationDialog` used to ignore that mark. If you set both `isDestructiveAction` and
+  `isDefaultAction` on Delete, remove `isDefaultAction` to keep Return from deleting. With no mark, the first answer that is neither red nor
+  Cancel is filled with the accent and Return chooses it. With only red answers and Cancel and no mark, Return does nothing. Tab goes from
+  answer to answer now and the arrows don't. Space presses the one the keyboard is on.
 - **A chosen row has a ring in the accent, too, while a right click has its menu open**, as on a Mac. Only a row that wasn't chosen had it. Round a row
   that is filled with the accent it is thinner and stands a little off the fill.
 - **A `GlassToolbarSearch` at the end of a Mac's bar gives way in a narrow window**, as on a Mac: to the title, which keeps 160 points, and to the other
